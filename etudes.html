@@ -14,7 +14,7 @@
 <h1>Études</h1>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
-<nav class="tabs" style="padding:0 0 10px;flex-wrap:wrap"><a href="#etquinte" data-g="etquinte" class="on">Étude Quinté+</a><a href="#etout" data-g="etout">Outsiders</a><a href="#ettrot" data-g="ettrot">Trotteurs</a><a href="#etperfs" data-g="etperfs">5 dernières perfs</a></nav>
+<nav class="tabs" style="padding:0 0 10px;flex-wrap:wrap"><a href="#etquinte" data-g="etquinte" class="on">Étude Quinté+</a><a href="#etout" data-g="etout">Outsiders</a><a href="#ettrot" data-g="ettrot">Trotteurs</a><a href="#etperfs" data-g="etperfs">5 dernières perfs</a><a href="#ettickets" data-g="ettickets">Études tickets</a></nav>
 <p class="lead" id="titre"></p>
 <div id="pages"></div>
 </div>
@@ -89,6 +89,31 @@ function perfs(el){
     z.innerHTML = h;
   }).catch(function(){ document.getElementById('pfZone').innerHTML = '<p class="empty">Données PMU indisponibles pour le moment.</p>'; });
 }
+// ÉTUDES TICKETS : « Tickets Tableau » (lignes A-D + Classement pondéré), étude en cours
+function etTickets(el){
+  el.innerHTML = '<div class="note" style="border-left:5px solid #c62832;margin:6px 0 12px"><b>⚠️ Étude en cours sur la fabrication de tickets.</b><br>Ces tickets servent à tester une nouvelle méthode : ce ne sont pas des conseils de jeu. Ils sont faits uniquement avec le tableau des lignes A, B, C, D et le Classement pondéré du Quinté+ : 3 tickets avec les colonnes 1 et 2, 3 avec les colonnes 3 et 4, 2 avec les colonnes 5 et 6, 2 avec les colonnes 7 et 8. La <b>base</b> (case dorée) est le cheval le plus cité des 2 colonnes. Les résultats sont suivis course après course.</div><div id="ttZone"><p class="empty">Chargement…</p></div>';
+  fetch('/api/membres/etude-tickets', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+    var z = document.getElementById('ttZone');
+    if (d.erreur) { z.innerHTML = '<p class="empty">' + E2(d.erreur) + '</p>'; return; }
+    if (d.vide || !d.tickets || !d.tickets.length) { z.innerHTML = '<p class="empty">Les tickets arrivent dès que le Quinté+ du jour est publié.</p>'; return; }
+    var arr = d.arrivee || [], res = {};
+    (d.resultats || []).forEach(function(x){ res[x.t] = x; });
+    var h = '<p class="lead"><b>Quinté+ du ' + E2(d.date) + '</b>' + (d.hippodrome ? ' · ' + E2(d.hippodrome) : '') + (d.discipline ? ' · ' + E2(d.discipline) : '') + '</p>';
+    if (d.nonPartants && d.nonPartants.length) h += '<p class="note2">Non-partant' + (d.nonPartants.length > 1 ? 's' : '') + ' retiré' + (d.nonPartants.length > 1 ? 's' : '') + ' des tickets : ' + d.nonPartants.join(', ') + '.</p>';
+    if (arr.length >= 3) h += '<p style="margin:6px 0">Arrivée : <b>' + arr.join(' - ') + '</b></p>';
+    h += '<div style="overflow-x:auto"><table class="st" style="font-size:15px;text-align:center"><tr><th>Ticket</th><th>Colonnes</th><th colspan="6">Chevaux (la base en premier)</th>' + (arr.length >= 3 ? '<th>Résultat</th>' : '') + '</tr>';
+    d.tickets.forEach(function(t){
+      var r = res[t.t], gagne = r && r.jeux.length;
+      h += '<tr' + (gagne ? ' style="background:#e2efda"' : '') + '><td><b>T' + t.t + '</b></td><td style="white-space:nowrap">' + E2(t.colonnes) + '</td>' +
+        t.chevaux.map(function(n, i){ var dans = arr.slice(0, 5).indexOf(n) >= 0; return '<td title="' + E2(d.noms && d.noms[n] || '') + '" style="' + (i === 0 ? 'background:#f0be3c;' : '') + 'font-weight:' + (i === 0 || dans ? '800' : '600') + (dans ? ';color:#c62832' : '') + '">' + n + '</td>'; }).join('') +
+        (arr.length >= 3 ? '<td style="text-align:left;font-size:13px">' + (gagne ? '<b class="pos">' + r.jeux.map(E2).join(' · ') + '</b>' : '<span class="note2">' + (r ? r.nb : 0) + ' des premiers à la suite</span>') + '</td>' : '') + '</tr>';
+    });
+    h += '</table></div>';
+    var n = d.tickets.length;
+    h += '<p class="note2">Mise si chaque ticket de 6 est joué en combiné : Tiercé ' + (n * 20) + ' € · Quarté+ ' + eur(n * 22.5) + ' · Multi ' + (n * 45) + ' € · Quinté+ ' + (n * 12) + ' € (' + n + ' tickets). En rouge : les chevaux de l\'arrivée. « Dans l\'ordre écrit » : le ticket, lu de gauche à droite, donne l\'arrivée dans l\'ordre.</p>';
+    z.innerHTML = h;
+  }).catch(function(){ document.getElementById('ttZone').innerHTML = '<p class="empty">Données indisponibles pour le moment.</p>'; });
+}
 var eur = function(v){ return (Math.round(v * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €'; };
 function etQuinte(el){
   el.innerHTML = '<p class="empty">Calcul en cours…</p>';
@@ -158,6 +183,7 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
       if (g === 'etquinte') { document.getElementById('titre').textContent = ''; etQuinte(el); return; }
       if (g === 'etout') { document.getElementById('titre').textContent = ''; etOut(el); return; }
       if (g === 'etperfs') { document.getElementById('titre').textContent = ''; perfs(el); return; }
+      if (g === 'ettickets') { document.getElementById('titre').textContent = ''; etTickets(el); return; }
       if (!h || !h.n) { el.innerHTML = '<p class="empty">L\'étude du jour arrive.</p>'; return; }
       var t = ''; for (var i = 0; i < h.n; i++) t += '<img class="hpage" loading="lazy" src="'+(h.depot ? '/etudes-img/'+g+'-'+(i+1)+'.jpg?v='+encodeURIComponent(h.v) : '/api/membres/hippo-image?g='+g+'&i='+i+'&v='+encodeURIComponent(h.v||''))+'" alt="Étude '+(i+1)+'">';
       el.innerHTML = t;
@@ -165,7 +191,7 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
     }
     lb.onclick = function(){ lb.hidden = true; };
     document.querySelectorAll('nav.tabs a[data-g]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); montrer(a.getAttribute('data-g')); history.replaceState(null, '', '#' + a.getAttribute('data-g')); }; });
-    var hh = location.hash.slice(1); montrer(['etout','ettrot','etperfs'].indexOf(hh) >= 0 ? hh : 'etquinte');
+    var hh = location.hash.slice(1); montrer(['etout','ettrot','etperfs','ettickets'].indexOf(hh) >= 0 ? hh : 'etquinte');
   }).catch(function(){ document.getElementById('refus').hidden = false; });
 </script>
 </body>
