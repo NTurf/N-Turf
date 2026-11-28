@@ -133,7 +133,8 @@ export async function ticketsQuinte(db) {
   for (const { cle } of L) {
     const iso = cle.slice(8);
     let r = await lireContenu(db, 'tdq-' + iso);
-    if (!r || !r.final) {
+    // v2 (28/11) : 2 sur 4 / Trio / Multi / couplés saisis par place = chevaux en combiné → on recalcule ces jours-là
+    if (!r || !r.final || (iso >= '2026-11-28' && r.v !== 2)) {
       if (iso > auj() || appelsPmu >= 4) continue; // pas encore couru, ou assez d'appels pour cette fois
       const T = await lireContenu(db, cle);
       if (!T || !Array.isArray(T.tickets) || !T.tickets.length) continue;
@@ -156,7 +157,7 @@ export async function ticketsQuinte(db) {
           const manuel = t.gainManuel !== undefined && t.gainManuel !== null && t.gainManuel !== '';
           return { auteur: t.auteur || 'N-TURF', pari: t.pari, mise: r2(NTT.cout(t, partants)), gagne: r2(manuel ? parseFloat(t.gainManuel) || 0 : (g ? g.gagne : 0)), detail: g ? g.detail : [] };
         });
-        r = { final: !attente, date: iso, arrivee: arr.slice(0, 5), tickets: tk,
+        r = { v: 2, final: !attente, date: iso, arrivee: arr.slice(0, 5), tickets: tk,
           // pour le contre-contrôle : les rapports lus et les combinaisons gagnantes sans rapport
           manque: tk.flatMap((x) => (x.detail || []).filter((l) => /en attente/.test(l)).map((l) => x.pari + ' : ' + l)),
           lus: raps.filter((x) => /Tiercé|Quarté|Quinté/.test(x.nom)).map((x) => x.nom + ' ' + String(x.euros).replace('.', ',') + ' €'),

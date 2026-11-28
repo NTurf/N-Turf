@@ -18,6 +18,20 @@ var NTT = (function(){
   function F(n){ var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
   function nums(t){ var out = []; String(t||'').split(/[^0-9]+/).forEach(function(x){ var n = parseInt(x,10); if (n > 0 && n < 31 && out.indexOf(n) < 0) out.push(n); }); return out; }
 
+  // Paris sans ordre (2 sur 4, Trio, Multi, Couplés) saisis « par place » avec plus de cases que de chevaux du pari
+  // (ex. 2 sur 4 : 7 10 1) : ce sont des chevaux joués en combiné, pas des places (7-10, 7-1, 10-1)
+  var SANS_ORDRE = ['2 sur 4', 'Trio', 'Multi', 'Couplé gagnant', 'Couplé placé'];
+  function norm(t){
+    var P = PARIS[t && t.pari];
+    if (!P || t.formule !== 'positions' || SANS_ORDRE.indexOf(t.pari) < 0) return t;
+    var sp = t.spec || [], fixes = sp.filter(function(v){ return v !== 'X'; });
+    if (sp.length === P.k) return t;
+    var o = {}; for (var k in t) o[k] = t[k];
+    if (fixes.length === sp.length) { o.formule = 'combine'; o.chevaux = fixes; o.associes = []; o.spec = undefined; o.depuisPlaces = true; return o; }
+    if (fixes.length < P.k) { o.formule = 'reduit'; o.bases = fixes; o.spec = undefined; return o; }
+    return t;
+  }
+
   // ensemble des chevaux possibles d'un ticket
   function pool(t, partants){
     if (t.formule === 'champ') { var p = []; for (var i = 1; i <= (partants || 0); i++) p.push(i); return p; }
@@ -50,6 +64,7 @@ var NTT = (function(){
     (function rec(i){ if (i === cols.length) { cb(acc.slice()); return; } cols[i].forEach(function(n){ if (!used[n]) { used[n] = 1; acc.push(n); rec(i+1); acc.pop(); used[n] = 0; } }); })(0);
   }
   function combinaisons(t, partants){
+    t = norm(t);
     var P = PARIS[t.pari]; if (!P) return 0;
     if (t.formule === 'positions' || (t.formule === 'champ' && t.spec)) { if (!parPlace(t)) return 0; var c = 0; tuples(t, function(){ c++; }, partants); return c; }
     if (t.formule === 'ligne') return (t.chevaux || []).length === P.k ? 1 : 0;
@@ -109,6 +124,7 @@ var NTT = (function(){
   //  - Quarté+ avec 1 non-partant : 2 fois le rapport Bonus si les 3 autres sont les 3 premiers (dans n'importe quel ordre), sinon perdue ;
   //  - Quinté+ avec 1 non-partant : requalifiée en Quarté+ sur les 4 autres chevaux (ordre, désordre, bonus 3).
   function gains(t, arrivee, raps, partants, np){
+    t = norm(t);
     var P = PARIS[t.pari]; if (!P || !arrivee || arrivee.length < Math.min(P.k, 4)) return null;
     var A = arrivee, T3 = A.slice(0,3), T4 = A.slice(0,4), T5 = A.slice(0,5), NP = np || [];
     var lignes = {}, manque = false;
@@ -181,6 +197,7 @@ var NTT = (function(){
   // le nom des chevaux de base d'un ticket en champ réduit (« Base : 9 NOM DU CHEVAL »)
   function basesNoms(t, noms){
     noms = t.noms || noms || {};
+    if (t.depuisPlaces) { var Lc = t.chevaux || []; return Lc.some(function(n){ return noms[n]; }) ? '<p class="assoc"><b>Chevaux :</b> '+Lc.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>' : ''; }
     var B = t.formule === 'reduit' ? (t.bases || []) : t.formule === 'positions' ? (t.spec || []).filter(function(v){ return v !== 'X'; }) : [];
     if (!B.length || !B.some(function(n){ return noms[n]; })) return '';
     return '<p class="assoc"><b>'+(B.length > 1 ? 'Bases' : 'Base')+' :</b> '+B.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>';
@@ -191,8 +208,8 @@ var NTT = (function(){
     if (!T || !T.tickets || !T.tickets.length) return '<p class="empty">Les tickets du jour arrivent.</p>';
     var totM = 0, totG = 0, fini = arr.length >= 3, attente = false;
     var h = '<p class="lead">Tickets du Quinté+ du '+esc(T.date || '')+'</p>';
-    T.tickets.forEach(function(t, i){
-      var P = PARIS[t.pari] || {}, nb = combinaisons(t, partants), c = nb * (t.mise || 0); totM += c;
+    T.tickets.forEach(function(t0, i){
+      var t = norm(t0), P = PARIS[t.pari] || {}, nb = combinaisons(t, partants), c = nb * (t.mise || 0); totM += c;
       var g = fini ? gains(t, arr, raps, partants, ctx.np) : null, gagne = null;
       if (t.gainManuel !== undefined && t.gainManuel !== null && t.gainManuel !== '') gagne = parseFloat(t.gainManuel) || 0;
       else if (g) { gagne = g.gagne; if (g.attente) attente = true; }
@@ -286,8 +303,8 @@ var NTT = (function(){
 
   // tickets sur d'autres courses que le Quinté+ (couplé, trio, tiercé… en combiné, champ réduit ou champ total)
   function renduAutres(X){
-    return ((X && X.autres) || []).map(function(t){
-      var r = t.resultat, arr = t.arrivee || [], P = PARIS[t.pari] || {};
+    return ((X && X.autres) || []).map(function(t0){
+      var t = norm(t0), r = t.resultat, arr = t.arrivee || [], P = PARIS[t.pari] || {};
       var h = '<div class="tkt'+(r && r.gagne > 0 ? ' gagnant' : '')+'"><div class="tkh"><b>🎟️ '+esc(t.pari)+'</b><span>'+esc(FORMULES[t.formule] || '')+'</span></div>' +
         '<p class="assoc">R'+t.r+'C'+t.c+(t.heure ? ' · '+hm(t.heure) : '')+(t.hippodrome ? ' · '+esc(t.hippodrome) : '')+(t.libelle ? ' — '+esc(t.libelle) : '')+'</p>' +
         '<div class="sel">'+vue(t).map(function(n){ return '<span class="ch'+((t.formule==='champ' || t.formule==='reduit') && n !== 'X' ? ' piv' : '')+(n === 'X' ? ' xx' : '')+(arr.slice(0, Math.max(3, P.k || 3)).indexOf(n) >= 0 ? ' hit' : '')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
@@ -304,5 +321,5 @@ var NTT = (function(){
     }).join('');
   }
 
-  return { basesNoms: basesNoms, renduAutres: renduAutres, renduExtras: renduExtras, paragraphes: paragraphes, PARIS: PARIS, FORMULES: FORMULES, parPlace: parPlace, specChamp: specChamp, lireSpec: lireSpec, vue: vue, combinaisons: combinaisons, cout: cout, gains: gains, rendu: rendu, lireTexte: lireTexte, nums: nums, eur: eur, esc: esc };
+  return { basesNoms: basesNoms, renduAutres: renduAutres, renduExtras: renduExtras, paragraphes: paragraphes, PARIS: PARIS, FORMULES: FORMULES, norm: norm, parPlace: parPlace, specChamp: specChamp, lireSpec: lireSpec, vue: vue, combinaisons: combinaisons, cout: cout, gains: gains, rendu: rendu, lireTexte: lireTexte, nums: nums, eur: eur, esc: esc };
 })();
