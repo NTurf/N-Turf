@@ -1,5 +1,5 @@
 import { entrer, json } from './_commun.js';
-import { auj, programme, controler, depart, trace } from '../../_balancoire.js';
+import { auj, lendemainIso, programme, controler, depart, trace } from '../../_balancoire.js';
 
 // Poser (ou reposer) sa feuille de jeux du jour. Elle se verrouille au départ de sa première course.
 // L'administrateur peut poser la feuille de n'importe quel joueur (jeux dictés), même après un départ : c'est tracé.
@@ -7,7 +7,9 @@ export async function onRequestPost({ request, env }) {
   const x = await entrer(request, env); if (x.refus) return x.refus;
   const { db, u, a } = x;
   let b; try { b = await request.json(); } catch (e) { return json({ erreur: 'Demande illisible.' }, 400); }
-  const iso = a.admin && /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : auj();
+  // un joueur pose sa feuille pour aujourd'hui, ou pour demain (préparée la veille au soir) ; l'administrateur pour n'importe quel jour
+  const today = auj(), dateOk = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '');
+  const iso = dateOk && (a.admin || b.date === today || b.date === lendemainIso(today)) ? b.date : today;
   const jid = a.admin && b.joueur ? parseInt(b.joueur, 10) : (a.joueur && a.joueur.id);
   if (!jid) return json({ erreur: 'Aucun joueur.' }, 400);
   const jr = await db.prepare('SELECT statut FROM bal_jours WHERE date = ?').bind(iso).first();
