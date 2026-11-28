@@ -10,7 +10,12 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(db, request);
   if (!u) return json({ erreur: 'Réservé aux membres.' }, 401);
   const q = new URL(request.url).searchParams.get('date');
-  const today = auj(), iso = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : today;
+  const today = auj();
+  // tickets N-TURF publiés pour une journée à venir (fichier du lendemain déjà publié) : la page s'ouvre sur cette journée
+  const tPub = await lireContenu(db, 'tickets');
+  const isoPub = tPub && /^\d{2}\/\d{2}\/\d{4}$/.test(tPub.date || '') ? tPub.date.split('/').reverse().join('-') : null;
+  const defaut = isoPub && isoPub > today && tPub.tickets && tPub.tickets.length ? isoPub : today;
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : defaut;
   let P = [], erreurPmu = false;
   try { P = await programme(db, iso); } catch (e) { erreurPmu = true; }
   try { await resoudre(db, iso, P); } catch (e) {}
@@ -26,7 +31,12 @@ export async function onRequestGet({ request, env }) {
     for (const k of cles) { const [r, c] = k.split('-'), x = L.get(`tdpart-${d}-R${r}C${c}`), o = {}; for (const h of (x && x.participants) || []) o[h.numPmu] = h.nom; noms[k] = o; }
   } catch (e) {}
   const jours = ((await db.prepare('SELECT DISTINCT date FROM td_pubs WHERE supprime = 0 ORDER BY date DESC LIMIT 120').all()).results || []).map((x) => x.date);
-  if (!jours.includes(today)) jours.unshift(today);
+  // les journées qui ont des tickets N-TURF du Quinté+ apparaissent aussi dans la liste des dates
+  const jt = ((await db.prepare("SELECT cle FROM contenu WHERE cle LIKE 'tickets-____-__-__' ORDER BY cle DESC LIMIT 120").all()).results || []).map((x) => x.cle.slice(8));
+  for (const j of jt) if (!jours.includes(j)) jours.push(j);
+  if (!jours.includes(today)) jours.push(today);
+  if (!jours.includes(iso)) jours.push(iso);
+  jours.sort().reverse();
   const anciens = (await lireContenu(db, 'tickets-' + iso)) || null; // tickets N-TURF du Quinté+ (fichier)
   // cheval du jour, reports et texte publiés avec les tickets (Administration > Tickets du jour)
   let extras = null; try { extras = anciens ? await extrasResultats(db, iso, anciens.extras) : null; } catch (e) { extras = null; }
