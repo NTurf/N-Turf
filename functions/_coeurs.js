@@ -1,5 +1,5 @@
 // Coups de cœur saisis depuis l'Administration : ajoutés aux choix ❤ du fichier course par course
-import { norm } from './_pmu.js';
+import { norm, memeHippo } from './_pmu.js';
 import { lireContenu } from './_auth.js';
 
 export function fusionCoeurs(cpc, coeurs) {
@@ -7,7 +7,8 @@ export function fusionCoeurs(cpc, coeurs) {
   const out = JSON.parse(JSON.stringify(cpc));
   for (const l of coeurs.lignes) {
     const h = norm(l.h);
-    const re = out.reunions.find((r) => { const a = norm(r.brut || r.hippodrome), b = norm(r.hippodrome); return h && ((a && (a.includes(h) || h.includes(a))) || (b && (b.includes(h) || h.includes(b)))); });
+    // même hippodrome, même avec une petite faute dans le nom du fichier (« Laumagne » / « Lomagne »)
+    const re = h && out.reunions.find((r) => memeHippo(r.brut || r.hippodrome, l.h) || memeHippo(r.hippodrome, l.h));
     if (!re) continue;
     const c = (re.courses || []).find((k) => parseInt(String(k.course).replace(/\D/g, ''), 10) === l.c);
     if (!c) continue;

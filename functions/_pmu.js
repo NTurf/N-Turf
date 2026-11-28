@@ -16,6 +16,14 @@ function ecart(a, b) {
   }
   return p[n];
 }
+// Deux noms d'hippodrome désignent-ils le même ? (contenu l'un dans l'autre, ou une petite faute de frappe)
+export function memeHippo(x, y) {
+  const a = norm(x), b = norm(y);
+  if (!a || !b) return false;
+  if (a.includes(b) || b.includes(a)) return true;
+  const h = a.length < b.length ? a : b;
+  return h.length >= 5 && ecart(a, b) <= Math.max(1, Math.floor(h.length / 6));
+}
 export function trouverReunion(reunions, nom) {
   const h = norm(nom); if (!h) return null;
   const noms = (r) => [norm(r.hippodrome && r.hippodrome.libelleCourt), norm(r.hippodrome && r.hippodrome.libelleLong)].filter(Boolean);
