@@ -1,0 +1,32 @@
+# Site N-TURF (n-turf.net) — règles pour toute modification
+
+Site de Bruno (administrateur, pseudo « N-Turf »), en français, hébergé sur Cloudflare Pages
+(fonctions dans `functions/`, base D1 liée sous le nom `DB`). Toute publication sur `main` part en ligne.
+
+## Règle n° 1 : la journée de demain se prépare la veille au soir
+
+Bruno et les contributeurs préparent la journée du lendemain dès le soir (fichier N-Turf du lendemain
+publié ou mis en attente, tickets, coups de cœur, Balançoire, Ticket du jour…). Le 28/11/2026, plusieurs
+pages ont bloqué parce qu'elles ne connaissaient que « aujourd'hui ». Donc, pour toute page ou API :
+
+- Ne jamais figer une action sur la date du jour côté serveur (`auj()`, `toLocaleDateString('fr-CA')`…) :
+  accepter la date envoyée par la page quand c'est **aujourd'hui ou demain** (l'administrateur : tout jour).
+- Côté page : un formulaire de publication doit rester disponible sur **aujourd'hui et demain**,
+  et demain doit toujours être proposé dans les listes de dates.
+- Quand la journée du jour est finie / close et que celle de demain existe, la page s'ouvre sur demain.
+- Les pages d'administration utilisent `attente.js` (barre « Je prépare : Aujourd'hui | Demain »).
+
+## Règle n° 2 : noms d'hippodrome
+
+Ne jamais comparer un nom d'hippodrome par simple `includes` : utiliser `trouverReunion` / `memeHippo`
+de `functions/_pmu.js` (tolèrent une faute de frappe). Le course par course publié est corrigé
+d'après le programme PMU (`functions/api/admin/cpc.js`).
+
+## Règle n° 3 : rapports PMU
+
+Une combinaison gagnante sans rapport n'est jamais comptée perdante (« en attente »). Le PMU ne publie
+souvent plus qu'un « Bonus 4sur5 » au Quinté+ : il paie aussi le Bonus 4.
+
+## Vérifier avant d'envoyer
+
+`node --check` / import des fonctions modifiées, et contrôle des `<script>` des pages HTML modifiées.
