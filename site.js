@@ -58,6 +58,8 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   side.addEventListener('click', function(e){ if (e.target.tagName === 'A') fermer(); });
   function marquer(){ side.querySelectorAll('.mainnav a').forEach(function(a){ a.classList.toggle('on', actif(a.getAttribute('href'))); }); }
   marquer(); window.addEventListener('hashchange', marquer);
+  // Onglet Analyses : caché tant qu'aucune analyse n'est publiée pour aujourd'hui ou demain
+  var lienAna = side.querySelector('.mainnav a[href="/analyses.html"]'); if (lienAna) lienAna.style.display = 'none';
 
   // Bandeau défilant, le même sur toutes les pages
   fetch('/api/public', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
@@ -96,6 +98,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     .then(function(r){ return r.ok ? r.json() : {connecte:false}; })
     .catch(function(){ return {connecte:false}; })
     .then(function(m){
+      if (lienAna && (m.analyses || /\/analyses(\.html)?$/.test(location.pathname))) lienAna.style.display = '';
       if (m.connecte) {
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
         if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261127a'; document.body.appendChild(cs); }
