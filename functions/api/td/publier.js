@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initTd, contributeur, programme, trouver, auj, NTT } from '../../_td.js';
+import { initTd, contributeur, programme, trouver, auj, demain, NTT } from '../../_td.js';
 import { BASE, get } from '../../_pmu.js';
 
 // Publier un pronostic ou un ticket sur une course du jour. Publication libre et immédiate pour les contributeurs autorisés,
@@ -14,7 +14,8 @@ export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch (e) { return json({ erreur: 'Demande illisible.' }, 400); }
   if (b.accepter) { await db.prepare("UPDATE td_contributeurs SET accepte = datetime('now') WHERE user_id = ?").bind(u.id).run(); return json({ ok: true }); }
   if (!c.accepte) return json({ erreur: 'Lis et accepte d\'abord la règle de la rubrique.', charte: true }, 400);
-  const iso = auj();
+  // publication pour aujourd'hui ou pour demain (préparée la veille au soir)
+  const iso = b.date && (b.date === auj() || b.date === demain()) ? b.date : auj();
   let P; try { P = await programme(db, iso); } catch (e) { return json({ erreur: 'Le programme du PMU ne répond pas, réessaie dans un instant.' }, 502); }
   const r = parseInt(b.r, 10), cn = parseInt(b.c, 10), course = trouver(P, r, cn);
   if (!course) return json({ erreur: 'Course introuvable au programme du jour.' }, 400);

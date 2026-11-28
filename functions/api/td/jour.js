@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
 import { BASE, lotCache } from '../../_pmu.js';
-import { initTd, contributeur, programme, resoudre, auj, CHARTE, PARIS, extrasResultats } from '../../_td.js';
+import { initTd, contributeur, programme, resoudre, auj, demain, CHARTE, PARIS, extrasResultats } from '../../_td.js';
 
 // Le Ticket du jour d'une date : programme (réunions, courses), publications de chaque contributeur, résultats
 export async function onRequestGet({ request, env }) {
@@ -36,13 +36,14 @@ export async function onRequestGet({ request, env }) {
   for (const j of jt) if (!jours.includes(j)) jours.push(j);
   if (!jours.includes(today)) jours.push(today);
   if (!jours.includes(iso)) jours.push(iso);
+  if (!jours.includes(demain())) jours.push(demain()); // pour préparer la journée de demain
   jours.sort().reverse();
   const anciens = (await lireContenu(db, 'tickets-' + iso)) || null; // tickets N-TURF du Quinté+ (fichier)
   // cheval du jour, reports et texte publiés avec les tickets (Administration > Tickets du jour)
   let extras = null; try { extras = anciens ? await extrasResultats(db, iso, anciens.extras) : null; } catch (e) { extras = null; }
   const c = await contributeur(db, u);
   return json({
-    date: iso, aujourdhui: today, maintenant: Date.now(), erreurPmu, jours, charte: CHARTE, parisTous: PARIS,
+    date: iso, aujourdhui: today, publiable: [today, demain()], maintenant: Date.now(), erreurPmu, jours, charte: CHARTE, parisTous: PARIS,
     moi: { id: u.id, admin, contributeur: c ? { signature: c.signature, droits: c.droits, accepte: !!c.accepte } : null },
     reunions: P.filter((r) => r.france || avecPubs.has(r.r)),
     pubs: pubs.map((p) => ({ ...p, noms: noms[`${p.r}-${p.c}`] || {}, chevaux: p.chevaux ? JSON.parse(p.chevaux) : null, ticket: p.ticket ? JSON.parse(p.ticket) : null, resultat: p.resultat ? JSON.parse(p.resultat) : null, moi: p.auteur_id === u.id })),

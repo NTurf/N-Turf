@@ -296,8 +296,9 @@
   // ---------- Formulaire de publication (contributeurs autorisés) : 1. la course, 2. ce que je publie, 3. mon commentaire ----------
   function formulaire(){
     var C = D.moi.contributeur, z = $('fPub');
-    $('cPub').hidden = !C || D.date !== D.aujourdhui;
-    if (!C || D.date !== D.aujourdhui) return;
+    var ouvert = C && (D.publiable || [D.aujourdhui]).indexOf(D.date) >= 0;
+    $('cPub').hidden = !ouvert;
+    if (!ouvert) return;
     $('maSig').textContent = '— tu publies sous le nom « ' + C.signature + ' »';
     if (!C.accepte) {
       z.innerHTML = '<div class="charte"><p><b>Règle de la rubrique</b></p><p>' + E(D.charte) + '</p><p>Une publication supprimée ne compte pas dans les statistiques.</p><button type="button" class="btn" id="bAcc">J\'ai lu et j\'accepte</button></div>';
@@ -386,7 +387,7 @@
     $('pGo').onclick = function(){
       var err = TYPE === 'simple' ? verifNums('pS', 'le numéro de ton cheval') : TYPE === 'couple' ? (verifNums('pK', $('pKf').value === 'reduit' ? 'ta ou tes bases' : 'les numéros de tes chevaux') || ($('pKf').value === 'reduit' ? verifNums('pKa', 'tes associés') : '')) : (TYPE === 'prono' || TYPE === 'coeur') ? verifNums('pCh', TYPE === 'coeur' ? 'le numéro de ton coup de cœur' : 'les numéros de tes chevaux') : '';
       $('pErr').textContent = err; if (err) return;
-      var b = { r: +$('pR').value, c: +$('pC').value, commentaire: $('pCom').value };
+      var b = { r: +$('pR').value, c: +$('pC').value, commentaire: $('pCom').value, date: D.date };
       if (TYPE === 'prono' || TYPE === 'coeur') { b.type = TYPE; b.chevaux = NTT.nums($('pCh').value); }
       else if (TYPE === 'simple' || TYPE === 'couple') { b.type = 'jeu'; var j = jeu(); if (TYPE === 'simple') b.jeu = { mise: j.mise, simple: j.simple, sg: j.sg, sp: j.sp }; else b.jeu = { mise: j.mise, couple: j.couple, associes: j.associes, reduit: j.reduit, cg: j.cg, cp: j.cp }; b.joue = $('pJ').checked; }
       else { b.type = 'ticket'; b.ticket = ticket(); if (!b.ticket) return; b.joue = $('pJ').checked; }
