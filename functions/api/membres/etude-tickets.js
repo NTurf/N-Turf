@@ -3,7 +3,7 @@ import { preparer } from '../../_pmu.js';
 import { etudeQuinte } from '../../_etudes_auto.js';
 import { fabriquerTickets, resultatTickets } from '../../_tickets_tableau.js';
 
-// Études tickets : les 10 « Tickets Tableau » du Quinté+ publié (lignes A-D + Classement pondéré),
+// Études tickets : les 3 « Tickets Tableau » du Quinté+ publié (tableau sur 7 lignes : A-D, Pondéré, Synthèse, Perso),
 // avec les non-partants retirés et, une fois la course courue, ce que chaque ticket a touché.
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
@@ -17,9 +17,9 @@ export async function onRequestGet({ request, env }) {
   try { await preparer(db); pmu = await etudeQuinte(db); } catch (e) { pmu = null; }
   const okPmu = pmu && !pmu.vide && pmu.date === q.date && Array.isArray(pmu.lignes) && pmu.lignes.length;
   const partants = okPmu ? new Set(pmu.lignes.map((x) => x.n)) : null;
-  const tous = new Set([...(q.lignes.A || []), ...(q.lignes.B || []), ...(q.lignes.C || []), ...(q.lignes.D || []), ...(q.pondere || [])].map(Number));
+  const tous = new Set([...(q.lignes.A || []), ...(q.lignes.B || []), ...(q.lignes.C || []), ...(q.lignes.D || []), ...(q.pondere || []), ...(q.synthese || []), ...(q.perso || [])].map(Number));
   const np = partants ? [...tous].filter((n) => !partants.has(n)) : [];
-  const tickets = fabriquerTickets(q.lignes, q.pondere, np);
+  const tickets = fabriquerTickets(q, np);
   const noms = {}; if (okPmu) pmu.lignes.forEach((x) => { noms[x.n] = x.nom; });
   const arrivee = okPmu && Array.isArray(pmu.arrivee) ? pmu.arrivee : [];
   return json({

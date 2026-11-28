@@ -91,7 +91,7 @@ function perfs(el){
 }
 // ÉTUDES TICKETS : « Tickets Tableau » (lignes A-D + Classement pondéré), étude en cours
 function etTickets(el){
-  el.innerHTML = '<div class="note" style="border-left:5px solid #c62832;margin:6px 0 12px"><b>⚠️ Étude en cours sur la fabrication de tickets.</b><br>Ces tickets servent à tester une nouvelle méthode : ce ne sont pas des conseils de jeu. Ils sont faits uniquement avec le tableau des lignes A, B, C, D et le Classement pondéré du Quinté+ : 3 tickets avec les colonnes 1 et 2, 3 avec les colonnes 3 et 4, 2 avec les colonnes 5 et 6, 2 avec les colonnes 7 et 8. La <b>base</b> (case dorée) est le cheval le plus cité des 2 colonnes. Les résultats sont suivis course après course.</div><div id="ttZone"><p class="empty">Chargement…</p></div>';
+  el.innerHTML = '<div class="note" style="border-left:5px solid #c62832;margin:6px 0 12px"><b>⚠️ Étude en cours sur la fabrication de tickets.</b><br>Ces tickets servent à tester une nouvelle méthode : ce ne sont pas des conseils de jeu, et sur nos archives cette méthode n\'est pas encore gagnante. Ils sont faits uniquement avec le tableau du Quinté+ (lignes A, B, C, D, Classement pondéré, Synthèse et Pronos Perso) : <b>un ticket par paire de colonnes</b> (colonnes 1 et 2, 3 et 4, 5 et 6), avec les 6 chevaux les plus cités de la paire. La <b>base</b> (case dorée) est le cheval le plus cité des 2 colonnes. Les résultats sont suivis course après course.</div><div id="ttZone"><p class="empty">Chargement…</p></div>';
   fetch('/api/membres/etude-tickets', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
     var z = document.getElementById('ttZone');
     if (d.erreur) { z.innerHTML = '<p class="empty">' + E2(d.erreur) + '</p>'; return; }
