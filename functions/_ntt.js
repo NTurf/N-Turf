@@ -90,7 +90,7 @@ var NTT = (function(){
   var CLES = {
     'Tiercé ordre': ['tierceordre'], 'Tiercé désordre': ['tiercedesordre'], 'Tiercé 1 NP': ['tierce1np'],
     'Quarté ordre': ['quarteordre'], 'Quarté désordre': ['quartedesordre'], 'Quarté bonus 3': ['quartebonus3', 'quartebonus'],
-    'Quinté ordre': ['quinteordre'], 'Quinté désordre': ['quintedesordre'], 'Quinté bonus 4': ['quintebonus4'],
+    'Quinté ordre': ['quinteordre'], 'Quinté désordre': ['quintedesordre'], 'Quinté bonus 4': ['quintebonus4', 'quintebonus4sur5'],
     'Quinté bonus 4 sur 5': ['quintebonus4sur5'], 'Quinté bonus 3': ['quintebonus3'],
     'Multi en 4': ['multien4', 'multi'], '2 sur 4': ['2sur4', 'deuxsurquatre'], 'Trio': ['trio'], 'Super 4': ['super4'],
     'Couplé gagnant': ['couplegagnant']

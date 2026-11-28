@@ -74,6 +74,8 @@ export function lireRapportsConcours(blocs) {
     else if (l.endsWith('ordre')) o.o = v;
   });
   ordreDes('TIERCE', R.t); ordreDes('QUARTE_PLUS', R.qa); ordreDes('QUINTE_PLUS', R.qi);
+  // le PMU ne publie souvent plus qu'un « Bonus 4sur5 » : il paie aussi les 4 premiers (Bonus 4)
+  if (!R.qi.b4 && R.qi.b45) R.qi.b4 = R.qi.b45;
   each('MULTI', (r) => { if (/en4$/.test(n(r.libelle)) || n(r.libelle) === 'multien4') R.m4 = val(r); });
   return R;
 }
