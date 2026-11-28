@@ -1,4 +1,34 @@
 import { json, initDb, currentUser, peutPublier, ecrireContenu, noDb } from '../../_auth.js';
+import { BASE, norm, cache, get, preparer, trouverReunion } from '../../_pmu.js';
+
+// Nom d'hippodrome du PMU mis en forme : « BEAUMONT DE LOMAGNE » -> « Beaumont de Lomagne »
+function joliNom(s) {
+  return String(s || '').toLowerCase().replace(/(^|[\s-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(De|Du|Des|La|Le|Les|Sur|En|Et|D'|L')\b/g, (m) => m.toLowerCase()).replace(/^./, (c) => c.toUpperCase());
+}
+
+// Une faute de frappe dans un nom d'hippodrome du fichier (« Laumagne » pour « Lomagne ») est corrigée
+// d'après le programme du PMU, pour que partants, cœurs, arrivées et rapports s'y rattachent partout.
+async function corrigerNoms(db, d) {
+  const m = String(d.date || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return [];
+  await preparer(db);
+  const dp = m[1] + m[2] + m[3];
+  const prog = await cache(db, 'prog-' + dp, 60, () => get(`${BASE}/${dp}`));
+  const reunions = (prog && prog.programme && prog.programme.reunions) || [];
+  const faits = [];
+  for (const r of d.reunions) {
+    const nom = r.brut || r.hippodrome;
+    const reu = trouverReunion(reunions, nom);
+    if (!reu || !reu.hippodrome) continue;
+    const a = norm(reu.hippodrome.libelleCourt), b = norm(reu.hippodrome.libelleLong), h = norm(nom);
+    if (h && ((a && (a.includes(h) || h.includes(a))) || (b && (b.includes(h) || h.includes(b))))) continue; // nom déjà bon
+    const juste = joliNom(reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong);
+    faits.push(nom + ' → ' + juste);
+    r.hippodrome = juste; r.brut = juste;
+  }
+  return faits;
+}
 
 // Réception du course par course lu dans le fichier Excel (administrateur seulement)
 export async function onRequestPost({ request, env }) {
@@ -12,8 +42,10 @@ export async function onRequestPost({ request, env }) {
   try { d = await request.json(); } catch { return json({ erreur: 'Données illisibles.' }, 400); }
   if (JSON.stringify(d).length > 300000) return json({ erreur: 'Données trop volumineuses.' }, 400);
   if (!d || !Array.isArray(d.reunions)) return json({ erreur: 'Aucune réunion.' }, 400);
-  if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true }); }
+  let corrections = [];
+  try { corrections = await corrigerNoms(env.DB, d); } catch (e) { corrections = []; } // le PMU ne répond pas : on publie tel quel
+  if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true, corrections }); }
   await ecrireContenu(env.DB, 'cpc', d);
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) await ecrireContenu(env.DB, 'cpc-' + d.date.split('/').reverse().join('-'), d);
-  return json({ ok: true });
+  return json({ ok: true, corrections });
 }
