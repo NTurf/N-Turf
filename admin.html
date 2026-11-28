@@ -136,10 +136,10 @@ function publier(attente, b){
     .then(function(r){ if (r.ok && archive && archive.length) return fetch('/api/admin/contenu', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'cpc_archive', data: { maj: new Date().toISOString(), courses: archive } })}).then(function(){ return r; }); return r; })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
-      if (x.ok && attente) { m.className = 'msg ok'; m.textContent = 'Mis en attente. Le site garde la journée en cours. Quand tu voudras, appuie sur « Basculer le site sur cette journée » en haut de la page.'; etatAttente(); window.scrollTo({top:0, behavior:'smooth'}); }
-      else if (x.ok) { m.className = 'msg ok'; m.innerHTML = 'Publié ! Les membres voient maintenant la mise à jour, et l\'accueil est à jour.<br><a href="/pronostics.html">Voir la page Pronostics</a> · <a href="/">Voir l\'accueil</a>'; }
-      if (x.ok && typeF === 'quinte' && ARCH.length) envoyerArchive().then(function(n){ if (n !== null) m.innerHTML += '<br>Archives du tableau de saisie : ' + (n ? n + ' jour' + (n > 1 ? 's' : '') + ' ajouté' + (n > 1 ? 's' : '') + ' depuis ton fichier.' : 'déjà toutes à jour.'); }).catch(function(){ m.innerHTML += '<br>Les archives du fichier n\'ont pas pu être envoyées, elles le seront au prochain envoi.'; });
-      else { m.className = 'msg err'; m.textContent = x.d.erreur || 'Erreur.'; b.disabled = false; }
+      if (!x.ok) { m.className = 'msg err'; m.textContent = x.d.erreur || 'Erreur.'; b.disabled = false; return; }
+        if (attente) { m.className = 'msg ok'; m.textContent = 'Mis en attente. Le site garde la journée en cours. Quand tu voudras, appuie sur « Basculer le site sur cette journée » en haut de la page.'; etatAttente(); window.scrollTo({top:0, behavior:'smooth'}); }
+        else { m.className = 'msg ok'; m.innerHTML = 'Publié ! Les membres voient maintenant la mise à jour, et l\'accueil est à jour.<br><a href="/pronostics.html">Voir la page Pronostics</a> · <a href="/">Voir l\'accueil</a>'; }
+        if (typeF === 'quinte' && ARCH.length) envoyerArchive().then(function(n){ if (n !== null) m.innerHTML += '<br>Archives du tableau de saisie : ' + (n ? n + ' jour' + (n > 1 ? 's' : '') + ' ajouté' + (n > 1 ? 's' : '') + ' depuis ton fichier.' : 'déjà toutes à jour.'); }).catch(function(){ m.innerHTML += '<br>Les archives du fichier n\'ont pas pu être envoyées, elles le seront au prochain envoi.'; });
     }).catch(function(){ m.className='msg err'; m.textContent='Connexion impossible, réessaie.'; b.disabled=false; });
 }
 document.getElementById('publier').onclick = function(){ publier(false, this); };
