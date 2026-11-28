@@ -1,5 +1,5 @@
 import { json, initDb, lireContenu, noDb } from '../_auth.js';
-import { BASE, norm, cache, get, preparer, lireRapports } from '../_pmu.js';
+import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion } from '../_pmu.js';
 import { resultatsFanny } from '../_fanny.js';
 import { cpcAvecCoeurs } from '../_coeurs.js';
 import { initConcours, calculerSiPret, courseDuJour, parisJour, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
@@ -18,7 +18,7 @@ async function touchesDuJour(db, cpc) {
   let appels = 0;
   for (const re of cpc.reunions) {
     const h = norm(re.brut || re.hippodrome);
-    const pr = reunions.find((r) => { const a = norm(r.hippodrome && r.hippodrome.libelleCourt), b = norm(r.hippodrome && r.hippodrome.libelleLong); return (a && (a.includes(h) || h.includes(a))) || (b && (b.includes(h) || h.includes(b))); });
+    const pr = trouverReunion(reunions, h);
     if (!pr) continue;
     for (const c of re.courses || []) {
       const num = parseInt(String(c.course).replace(/\D/g, ''), 10);
@@ -82,7 +82,7 @@ export async function onRequestGet({ env }) {
       const reus = (prog && prog.programme && prog.programme.reunions) || [];
       for (const re of cpc.reunions) {
         const h = norm(re.brut || re.hippodrome);
-        const pr = reus.find((r) => { const a = norm(r.hippodrome && r.hippodrome.libelleCourt), b = norm(r.hippodrome && r.hippodrome.libelleLong); return (a && (a.includes(h) || h.includes(a))) || (b && (b.includes(h) || h.includes(b))); });
+        const pr = trouverReunion(reus, h);
         for (const c of re.courses || []) {
           const num = parseInt(String(c.course).replace(/\D/g, ''), 10);
           const pc = pr && (pr.courses || []).find((x) => x.numOrdre === num);

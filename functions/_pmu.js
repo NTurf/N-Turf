@@ -4,6 +4,28 @@ export const BASE = 'https://online.turfinfo.api.pmu.fr/rest/client/1/programme'
 export const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/hippodrome( de| d'| du)?/g, '').replace(/[^a-z]/g, '');
 
+// Retrouve une réunion du programme PMU d'après le nom d'hippodrome saisi (« Vincennes », « Beaumont de Lomagne »…).
+// D'abord par nom contenu ; sinon on tolère une petite faute de frappe (ex. « Laumagne » pour « Lomagne »).
+function ecart(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 99;
+  let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const c = [i];
+    for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    p = c;
+  }
+  return p[n];
+}
+export function trouverReunion(reunions, nom) {
+  const h = norm(nom); if (!h) return null;
+  const noms = (r) => [norm(r.hippodrome && r.hippodrome.libelleCourt), norm(r.hippodrome && r.hippodrome.libelleLong)].filter(Boolean);
+  const exacte = (reunions || []).find((r) => noms(r).some((a) => a.includes(h) || h.includes(a)));
+  if (exacte) return exacte;
+  let best = null, bd = 99;
+  for (const r of reunions || []) for (const a of noms(r)) { const d = ecart(a, h); if (d < bd) { bd = d; best = r; } }
+  return best && h.length >= 5 && bd <= Math.max(1, Math.floor(h.length / 6)) ? best : null;
+}
+
 export async function cache(db, cle, ttlSec, fn) {
   const now = Date.now();
   const r = await db.prepare('SELECT data, expire FROM pmu_cache WHERE cle = ?').bind(cle).first();

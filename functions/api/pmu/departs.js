@@ -1,5 +1,5 @@
 import { json, initDb, currentUser } from '../../_auth.js';
-import { BASE, norm, cache, get, preparer } from '../../_pmu.js';
+import { BASE, norm, cache, get, preparer, trouverReunion } from '../../_pmu.js';
 import { cpcAvecCoeurs } from '../../_coeurs.js';
 
 // Alertes de départ : les courses du jour encore à courir, avec l'heure de départ à jour du PMU
@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
   const reunions = (prog && prog.programme && prog.programme.reunions) || [];
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
   const publiees = cpc && cpc.date === auj && Array.isArray(cpc.reunions) ? cpc.reunions : [];
-  const trouver = (nom) => { const h = norm(nom); return h && reunions.find((r) => { const a = norm(r.hippodrome && r.hippodrome.libelleCourt), b = norm(r.hippodrome && r.hippodrome.libelleLong); return (a && (a.includes(h) || h.includes(a))) || (b && (b.includes(h) || h.includes(b))); }); };
+  const trouver = (nom) => { const h = norm(nom); return h && trouverReunion(reunions, h); };
   const now = Date.now(), out = [], vus = new Set();
   const ajouter = (r, c, hippodrome, lien) => {
     const cle = `R${r.numOfficiel}C${c.numOrdre}`;

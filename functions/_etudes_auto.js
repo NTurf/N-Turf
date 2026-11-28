@@ -1,5 +1,5 @@
 // Études calculées automatiquement à partir des données publiques du PMU (aucune capture à envoyer)
-import { BASE, norm, cache, get, detailReunion, detailCourse, lotCache } from './_pmu.js';
+import { BASE, norm, cache, get, detailReunion, detailCourse, lotCache, trouverReunion } from './_pmu.js';
 import { cpcAvecCoeurs } from './_coeurs.js';
 import { lireContenu } from './_auth.js';
 import { limites, classer, chevauxFormule, estTrot } from './_formule.js';
@@ -29,7 +29,7 @@ export async function outsiders(db, d) {
   const reunions = await programme(db, d);
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
   const publiees = cpc && cpc.date === ddmmyyyy(d) && Array.isArray(cpc.reunions) ? cpc.reunions : [];
-  const trouver = (nom) => { const h = norm(nom); return h && reunions.find((r) => { const a = norm(r.hippodrome && r.hippodrome.libelleCourt), b = norm(r.hippodrome && r.hippodrome.libelleLong); return (a && (a.includes(h) || h.includes(a))) || (b && (b.includes(h) || h.includes(b))); }); };
+  const trouver = (nom) => { const h = norm(nom); return h && trouverReunion(reunions, h); };
   const choix = [];
   for (const re of publiees) { const r = trouver(re.brut || re.hippodrome); if (r && !choix.includes(r)) choix.push(r); }
   const out = [];
