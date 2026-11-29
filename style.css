@@ -615,7 +615,7 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
   .forum #zone .charte{order:-6}.forum #salons,.forum #eqNote,.forum #bSig,.forum #pSig{order:-5}
   .forum #bSig{align-self:flex-start}.forum #salons[hidden]{display:none}
   .forum #repBar{order:-4}.forum #fEnv{order:-3;margin:0 0 8px}.forum #msg{order:-2}
-  .forum .fil{background:#fff;padding:0;border-radius:8px}
+  .forum .fil{background:#fff;padding:0;border-radius:8px;height:auto;min-height:0;overflow:visible}
   .forum .fth{border-bottom:3px solid #fff}
   .forum .fr{display:grid;grid-template-columns:1fr 26px 160px 110px;align-items:center;gap:8px;padding:3px 10px;background:#c6d7f2;border-left:5px solid #1E5BB5;cursor:pointer;border-bottom:1px solid #fff;font-size:14px;line-height:1.3}
   .forum .fr.frep{background:#f8faff;border-left:5px solid #c6d7f2;padding-left:28px}
