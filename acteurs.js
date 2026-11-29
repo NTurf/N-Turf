@@ -4,7 +4,7 @@ var NTACT = (function(){
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function paras(t){ return esc(t).split(/\n{2,}/).map(function(p){ return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join(''); }
   function bloc(titre, t){ return t ? '<div class="bloc"><h3>' + esc(titre) + '</h3>' + paras(t) + '</div>' : ''; }
-  var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie" };
+  var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie", hippodrome: "Le mot de la société des courses" };
   function fiche(f){
     var ph = f.photos || [];
     var h = '<div class="fpro">';

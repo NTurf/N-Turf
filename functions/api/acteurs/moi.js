@@ -31,8 +31,9 @@ export async function onRequestPost({ request, env }) {
     const verif = String(b.verif || '').trim().slice(0, 300);
     if (nom.length < 2) return json({ erreur: 'Indique le nom de ton élevage, de ton écurie ou ton nom d\'entraîneur.' }, 400);
     if (verif.length < 3) return json({ erreur: 'Indique un moyen de vérifier que c\'est bien toi.' }, 400);
-    await env.DB.prepare('INSERT INTO acteurs_demandes (user_id, type, nom, verif, message) VALUES (?, ?, ?, ?, ?)')
-      .bind(u.id, b.type, nom, verif, String(b.message || '').trim().slice(0, 1000)).run();
+    const hippo = b.type === 'hippodrome' ? String(b.hippo || '').replace(/[^a-z0-9-]/g, '').slice(0, 40) : null;
+    await env.DB.prepare('INSERT INTO acteurs_demandes (user_id, type, nom, verif, message, hippo) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(u.id, b.type, nom, verif, String(b.message || '').trim().slice(0, 1000), hippo).run();
     return json({ ok: true });
   }
 
@@ -41,6 +42,7 @@ export async function onRequestPost({ request, env }) {
 
   if (b.action === 'enregistrer') {
     const d = nettoyer(b.data);
+    d.hippo = (JSON.parse(f.data).hippo) || '';
     if (d.nom.length < 2) return json({ erreur: 'Le nom de la fiche est obligatoire.' }, 400);
     await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, visible = ? WHERE id = ?').bind(JSON.stringify(d), b.visible ? 1 : 0, f.id).run();
     await signaler();

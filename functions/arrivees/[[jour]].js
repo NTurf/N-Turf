@@ -27,7 +27,7 @@ function page(titre, desc, canon, corps) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129p"></head>
+<link rel="stylesheet" href="/nturf.css?v=20261129q"></head>
 <body data-page="arrivees">
 <main>
 ${corps}

@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129p">
+<link rel="stylesheet" href="/nturf.css?v=20261129q">
 </head>
 <body data-page="acteurs">
 <main>
@@ -43,9 +43,26 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
       '<p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '">Itinéraire</a> <a class="btn ghost" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + q + '">Voir sur OpenStreetMap</a></p></div>' +
     '<div class="bloc"><h3>Bon à savoir</h3><div class="puces">' + (h.infos || []).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '<span>Disciplines : ' + E(h.disciplines) + '</span><span>Corde ' + E(h.corde) + '</span></div></div>' +
     '<div class="bloc"><h3>Société des courses</h3><p><b>' + E(h.societe) + '</b>' + (h.telephone ? '<br>Téléphone : <a href="tel:' + h.telephone.replace(/ /g, '') + '">' + E(h.telephone) + '</a>' : '') + '</p>' +
-      '<p class="note2" style="margin-top:6px">Vous faites partie de cette société ? Complétez la fiche avec vos photos, horaires, restauration et événements : <a href="mailto:n.turf.contact@gmail.com?subject=Fiche%20' + encodeURIComponent(h.nom) + '">écrivez-nous</a>.</p></div>' +
+      '</div>' +
+    '<div id="soc"></div>' +
     '</div>' +
+    '<section class="card dirigeant" id="invit"><h2>Vous êtes dirigeant de cet hippodrome ?</h2><p>Président, secrétaire, membre de la société des courses : nourrissez vous-même cette page. Ajoutez vos photos, votre présentation, vos événements, la restauration et vos informations pratiques, quand vous voulez. C\'est gratuit.</p>' +
+      '<p><a class="btn" href="/ma-fiche.html?h=' + h.id + '">Gérer la page de cet hippodrome</a></p><p class="note2">Créez votre compte N-TURF, puis envoyez votre demande : nous vérifions que vous représentez bien la société avant de vous ouvrir la page.</p></section>' +
     '<p class="note2">Informations mises à jour le ' + E(d.maj) + ', d\'après les sources publiques (France Galop, offices de tourisme). Une erreur ? <a href="mailto:n.turf.contact@gmail.com?subject=Correction%20' + encodeURIComponent(h.nom) + '">Signalez-la</a>.</p>';
+  // Contenu fourni par la société des courses, si elle gère la page
+  fetch('/api/acteurs?hippo=' + encodeURIComponent(h.id), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(x){
+    var f = x && x.fiche; if (!f) return;
+    var ph = f.photos || [], P = function(t){ return E(t).split(/\n{2,}/).map(function(s){ return '<p>' + s.replace(/\n/g, '<br>') + '</p>'; }).join(''); };
+    if (ph.length) { var old = z.querySelector('.fpro .photo'); var img = document.createElement('img'); img.className = 'photo-une'; img.alt = h.nom; img.src = '/api/acteurs/photo?id=' + ph[0]; old.replaceWith(img); }
+    var s = '';
+    if (f.presentation) s += '<div class="bloc"><h3>Présentation par la société des courses</h3>' + P(f.presentation) + '</div>';
+    if (f.mot) s += '<div class="bloc"><h3>Le mot de la société des courses</h3>' + P(f.mot) + '</div>';
+    if (f.annonces) s += '<div class="bloc"><h3>Événements et infos pratiques</h3>' + P(f.annonces) + '</div>';
+    if (ph.length > 1) s += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(i){ return '<a href="/api/acteurs/photo?id=' + i + '" target="_blank" rel="noopener"><img src="/api/acteurs/photo?id=' + i + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
+    if (f.contact) s += '<div class="bloc"><h3>Contact</h3>' + P(f.contact) + '</div>';
+    document.getElementById('soc').innerHTML = s;
+    document.getElementById('invit').innerHTML = '<p class="note2" style="margin:0">✔ Page tenue à jour par la société des courses.</p>';
+  }).catch(function(){});
 }).catch(function(){ document.getElementById('zone').innerHTML = '<section class="card"><p>La fiche n\'a pas pu être chargée.</p></section>'; });
 </script>
 </body>

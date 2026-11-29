@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129p">
+<link rel="stylesheet" href="/nturf.css?v=20261129q">
 </head>
 <body data-page="acteurs">
 <main>
@@ -25,8 +25,9 @@
   <h2>Demander ma fiche</h2>
   <p>Remplis ce petit formulaire. Nous vérifions que c'est bien toi, puis nous ouvrons ta fiche : tu pourras alors la remplir et la modifier toi-même, quand tu veux.</p>
   <label class="champ">Je suis
-    <select id="dType"><option value="">— choisir —</option><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="ecurie">Écurie de propriétaires (propriétaire seul ou groupement)</option></select></label>
-  <label class="champ">Nom de l'élevage, de l'écurie, ou ton nom d'entraîneur<input id="dNom" maxlength="120"></label>
+    <select id="dType"><option value="">— choisir —</option><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="ecurie">Écurie de propriétaires (propriétaire seul ou groupement)</option><option value="hippodrome">Dirigeant d'hippodrome (société des courses)</option></select></label>
+  <label class="champ" id="lHip" hidden>Quel hippodrome ?<select id="dHip"></select></label>
+  <label class="champ"><span id="lNom">Nom de l'élevage, de l'écurie, ou ton nom d'entraîneur</span><input id="dNom" maxlength="120"></label>
   <label class="champ">Comment vérifier que c'est bien toi ?<small>Ta fiche LeTrot ou France Galop, ton numéro de téléphone, ta page Facebook…</small><input id="dVerif" maxlength="300"></label>
   <label class="champ">Message (facultatif)<textarea id="dMsg" maxlength="1000"></textarea></label>
   <p><button type="button" class="btn" id="dEnv">Envoyer ma demande</button></p>
@@ -66,11 +67,24 @@
 </div>
 </main>
 <script src="/site.js?v=20261129g"></script>
-<script src="/acteurs.js?v=20261129a"></script>
+<script src="/acteurs.js?v=20261129b"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact'];
-var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie" };
+var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie", hippodrome: "Le mot de la société des courses" };
+var HIPS = [];
+// Demande d'un dirigeant d'hippodrome : liste des hippodromes, et hippodrome déjà choisi depuis sa fiche (?h=zonza)
+fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  HIPS = d.hippodromes || [];
+  $('dHip').innerHTML = HIPS.map(function(h){ return '<option value="' + h.id + '">' + h.nom + ' (' + h.ville + ')</option>'; }).join('');
+  var h = new URLSearchParams(location.search).get('h');
+  if (h !== null) { $('dType').value = 'hippodrome'; if (HIPS.some(function(x){ return x.id === h; })) $('dHip').value = h; typeDemande(); }
+}).catch(function(){});
+function typeDemande(){
+  var hip = $('dType').value === 'hippodrome';
+  $('lHip').hidden = !hip;
+  $('lNom').textContent = hip ? 'Nom de la société des courses, et ta fonction (président, secrétaire…)' : "Nom de l'élevage, de l'écurie, ou ton nom d'entraîneur";
+}
 var F = null;
 function poster(b){ return fetch('/api/acteurs/moi', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
 function charger(){
@@ -87,8 +101,11 @@ function remplir(){
   CH.forEach(function(k){ $('f_' + k).value = F[k] || ''; });
   $('fVis').checked = !!F.visible;
   $('lMot').firstChild.nodeValue = MOT[F.type] || 'Le mot';
+  var hip = F.type === 'hippodrome';
+  ['f_vedette', 'f_vedetteTexte', 'f_chevaux'].forEach(function(k){ $(k).closest('label').hidden = hip; });
+  $('f_annonces').closest('label').firstChild.nodeValue = hip ? 'Événements, restauration, infos pratiques' : 'Annonces';
   $('etat').textContent = F.masque ? 'Ta fiche a été mise en pause par N-TURF : écris-nous pour en savoir plus.' : (F.visible ? 'Ta fiche est en ligne.' : 'Ta fiche est cachée : coche la case ci-dessous pour la mettre en ligne.');
-  $('fVoir').href = '/fiche-acteur.html?id=' + F.id; $('fVoir').hidden = !(F.visible && !F.masque);
+  $('fVoir').href = F.type === 'hippodrome' && F.hippo ? '/fiche-hippodrome.html?id=' + F.hippo : '/fiche-acteur.html?id=' + F.id; $('fVoir').hidden = !(F.visible && !F.masque);
   $('phList').innerHTML = (F.photos || []).map(function(id, i){
     return '<figure><img src="/api/acteurs/photo?id=' + id + '&t=' + Date.now() + '" alt="">' + (i === 0 ? '<b>Photo principale</b><br>' : '<button type="button" data-a="photoPremiere" data-id="' + id + '">Mettre en premier</button>') + '<button type="button" data-a="photoSuppr" data-id="' + id + '">Supprimer</button></figure>';
   }).join('');
@@ -111,9 +128,10 @@ function alleger(file){
     img.src = url;
   });
 }
+$('dType').onchange = typeDemande;
 $('dEnv').onclick = function(){
   $('dMsgRet').textContent = 'Envoi…';
-  poster({ action: 'demande', type: $('dType').value, nom: $('dNom').value, verif: $('dVerif').value, message: $('dMsg').value }).then(function(r){
+  poster({ action: 'demande', type: $('dType').value, nom: $('dNom').value, verif: $('dVerif').value, message: $('dMsg').value, hippo: $('dHip').value }).then(function(r){
     if (r.erreur) { $('dMsgRet').textContent = r.erreur; return; }
     charger();
   });

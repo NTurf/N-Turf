@@ -7,7 +7,7 @@ export async function onRequestGet({ request, env }) {
   await initDb(env.DB); await initActeurs(env.DB);
   const u = await currentUser(env.DB, request);
   if (!u || u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
-  const dem = await env.DB.prepare(`SELECT d.id, d.quand, d.type, d.nom, d.verif, d.message, d.user_id, us.pseudo, us.email
+  const dem = await env.DB.prepare(`SELECT d.id, d.quand, d.type, d.nom, d.verif, d.message, d.hippo, d.user_id, us.pseudo, us.email
     FROM acteurs_demandes d LEFT JOIN users us ON us.id = d.user_id WHERE d.statut = 'attente' ORDER BY d.id`).all();
   const fr = await env.DB.prepare(`SELECT f.id, f.type, f.data, f.visible, f.masque, f.maj, f.maj_vue, f.user_id, us.pseudo
     FROM acteurs_fiches f LEFT JOIN users us ON us.id = f.user_id ORDER BY f.maj_vue, f.maj DESC, f.id`).all();
@@ -31,9 +31,9 @@ export async function onRequestPost({ request, env }) {
     if (b.action === 'accepter') {
       const deja = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE user_id = ?').bind(d.user_id).first();
       if (!deja) {
-        const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires' }[d.type] || '';
+        const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses' }[d.type] || '';
         await env.DB.prepare('INSERT INTO acteurs_fiches (user_id, type, data, visible, maj_vue) VALUES (?, ?, ?, 0, 1)')
-          .bind(d.user_id, TYPES[d.type] ? d.type : 'eleveur', JSON.stringify(nettoyer({ nom: d.nom, sousTitre: kick }))).run();
+          .bind(d.user_id, TYPES[d.type] ? d.type : 'eleveur', JSON.stringify(nettoyer({ nom: d.nom, sousTitre: kick, hippo: d.hippo || '' }))).run();
       }
     }
     await env.DB.prepare("UPDATE acteurs_demandes SET statut = ?, traite = datetime('now') WHERE id = ?").bind(b.action === 'accepter' ? 'acceptee' : 'refusee', id).run();
