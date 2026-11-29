@@ -46,7 +46,11 @@ export async function onRequestPost({ request, env }) {
   if (/^hippo_et/.test(b.cle) && b.data && !b.data.date) { const q = await lireContenu(env.DB, 'quinte'); if (q && q.date) b.data.date = q.date; }
   await ecrireContenu(env.DB, b.cle, b.data || {});
   // publié directement en ligne (même pour demain) : l'ancienne version en attente ne doit pas l'écraser à la bascule
-  if (EN_ATTENTE.includes(b.cle) && b.cle !== 'quinte' && b.cle !== 'cpc') await env.DB.prepare('DELETE FROM contenu WHERE cle = ?').bind(b.cle + '_attente').run();
+  // l'ancienne version en attente est gardée de côté (jamais effacée), pour pouvoir la reprendre
+  if (EN_ATTENTE.includes(b.cle) && b.cle !== 'quinte' && b.cle !== 'cpc') {
+    const ka = b.cle + '_attente', att = await lireContenu(env.DB, ka);
+    if (att) { await ecrireContenu(env.DB, ka + '_sauve', att); await env.DB.prepare('DELETE FROM contenu WHERE cle = ?').bind(ka).run(); }
+  }
   // les tickets publiés sont aussi gardés par date, pour les bilans
   if (b.cle === 'tickets' && b.data && /^\d{2}\/\d{2}\/\d{4}$/.test(b.data.date || '')) {
     await ecrireContenu(env.DB, 'tickets-' + b.data.date.split('/').reverse().join('-'), b.data);
