@@ -9,7 +9,8 @@ import { lireContenu, ecrireContenu } from './_auth.js';
 
 export const PARIS = Object.keys(NTT.PARIS); // Tiercé, Quarté+, Quinté+, Multi, 2 sur 4, Trio, Super 4
 // Codes PMU de chaque pari, pour ne proposer que ce qui existe sur la course
-const CODES = { 'Tiercé': ['TIERCE'], 'Quarté+': ['QUARTE_PLUS'], 'Quinté+': ['QUINTE_PLUS'], 'Multi': ['MULTI', 'MINI_MULTI'], '2 sur 4': ['DEUX_SUR_QUATRE'], 'Trio': ['TRIO'], 'Super 4': ['SUPER_QUATRE'], 'Couplé gagnant': ['COUPLE_GAGNANT'], 'Couplé placé': ['COUPLE_PLACE'] };
+const CODES = { 'Tiercé': ['TIERCE'], 'Quarté+': ['QUARTE_PLUS'], 'Quinté+': ['QUINTE_PLUS'], 'Multi': ['MULTI', 'MINI_MULTI'], '2 sur 4': ['DEUX_SUR_QUATRE'], 'Trio': ['TRIO'], 'Super 4': ['SUPER_QUATRE'], 'Couplé gagnant': ['COUPLE_GAGNANT'], 'Couplé placé': ['COUPLE_PLACE'],
+  'Couplé gagnant-placé': ['COUPLE_GAGNANT'], 'Simple gagnant': ['SIMPLE_GAGNANT', 'E_SIMPLE_GAGNANT'], 'Simple placé': ['SIMPLE_PLACE', 'E_SIMPLE_PLACE'], 'Simple gagnant-placé': ['SIMPLE_GAGNANT', 'E_SIMPLE_GAGNANT'] };
 export const CHARTE = "La rubrique Ticket du jour fonctionne sur le principe de la publication libre par les contributeurs autorisés, avec modération a posteriori. L'administrateur conserve le droit de supprimer toute publication qu'il estime inadaptée ou ne correspondant pas à l'esprit de la rubrique.";
 export const auj = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 // le lendemain (les contributeurs peuvent préparer la journée de demain)
@@ -59,7 +60,7 @@ export async function programme(db, iso) {
       return { c: c.numOrdre, libelle: c.libelle || '', heure: Number(c.heureDepart) || 0, partants: c.nombreDeclaresPartants || 0,
         discipline: c.discipline || '', distance: c.distance || null,
         quinte: codes.includes('QUINTE_PLUS'), pick5: codes.some((x) => /PICK/.test(x)),
-        paris: PARIS.filter((p) => CODES[p].some((k) => codes.includes(k))),
+        paris: PARIS.filter((p) => (CODES[p] || []).some((k) => codes.includes(k))),
         arrivee: Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [] };
     }),
   }));

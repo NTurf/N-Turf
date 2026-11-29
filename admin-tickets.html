@@ -110,7 +110,7 @@ function ctx(){
   return { noms: (function(){ var o = {}; ((LIVE && LIVE.partants) || []).forEach(function(p){ o[p.n] = p.nom; }); return o; })(), arrivee: arr, rapports: raps, partants: partants() };
 }
 function remplirSelects(){
-  $('fPari').innerHTML = Object.keys(NTT.PARIS).map(function(k){ return '<option>'+k+'</option>'; }).join('');
+  $('fPari').innerHTML = Object.keys(NTT.PARIS).filter(function(k){ return !NTT.PARIS[k].gp && !/^Simple/.test(k); }).map(function(k){ return '<option>'+k+'</option>'; }).join('');
   $('fPari').value = 'Quinté+';
   $('aF').innerHTML = NTT.MENU.map(function(k){ return '<option value="'+k+'">'+NTT.FORMULES[k]+'</option>'; }).join('');
   $('fForm').innerHTML = NTT.MENU.map(function(k){ return '<option value="'+k+'">'+NTT.FORMULES[k]+'</option>'; }).join('');
