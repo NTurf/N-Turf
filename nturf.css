@@ -813,3 +813,9 @@ details.video-pliee{display:block;padding:8px 14px}
 details.video-pliee summary{cursor:pointer;font-weight:700;color:var(--blue);list-style:none;text-align:center}
 details.video-pliee summary::-webkit-details-marker{display:none}
 details.video-pliee summary span{font-weight:400;color:var(--soft);font-size:.9em}
+/* Fiches hippodromes : plan et calendrier */
+.fpro iframe.carte{display:block;width:100%;height:300px;border:0;border-radius:10px;margin:10px 0}
+.cal{display:flex;flex-wrap:wrap;gap:6px}
+.cal span{background:var(--navy2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600;color:var(--navy)}
+.cal span.passee{color:var(--mute);text-decoration:line-through;font-weight:400}
+.cal span.proch{background:var(--blue);border-color:var(--blue);color:#fff}

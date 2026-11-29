@@ -1,0 +1,121 @@
+{
+ "maj": "29/11/2026",
+ "hippodromes": [
+  {
+   "id": "zonza",
+   "nom": "Hippodrome de Viseo",
+   "ville": "Zonza",
+   "region": "Corse",
+   "accroche": "L'hippodrome le plus haut d'Europe, au pied des Aiguilles de Bavella",
+   "adresse": "3440 Strada di Bavedda (route de Bavella), 20124 Zonza",
+   "carte": "Hippodrome de Viseo, Zonza",
+   "societe": "Société hippique de Zonza",
+   "telephone": "06 12 85 79 34",
+   "disciplines": "Galop (plat) et trot",
+   "corde": "à droite",
+   "presentation": "Inauguré en 1928, l'hippodrome de Viseo fait partie de l'histoire des courses en Corse. Niché dans la forêt de l'Alta Rocca, au pied des Aiguilles de Bavella, c'est l'hippodrome le plus haut d'Europe. D'abord simple champ de courses, il a été modernisé et répond aux normes de sécurité actuelles. Ses réunions d'été attirent un très large public.",
+   "acces": "En venant de Zonza, prendre la direction de Bavella. L'entrée principale se trouve à 4 km, sur la droite, avec un parking (ouverture à 13 h). Une deuxième entrée, 500 m plus loin, est l'entrée des propriétaires, avec un parking ouvert au public.",
+   "infos": [
+    "Réunions l'été, le dimanche, première course à 14 h",
+    "5 courses de galop et 2 courses de trot par réunion",
+    "Jauge de sécurité : 2 450 personnes",
+    "Gratuit pour les moins de 12 ans",
+    "Animaux acceptés, parking autocars"
+   ],
+   "saison": {
+    "annee": 2026,
+    "dates": [
+     "28/06",
+     "12/07",
+     "26/07",
+     "09/08",
+     "23/08"
+    ]
+   }
+  },
+  {
+   "id": "biguglia",
+   "nom": "Hippodrome de Casatorra",
+   "ville": "Biguglia",
+   "region": "Corse",
+   "accroche": "L'hippodrome de Bastia et du nord de l'île",
+   "adresse": "Lieu-dit Casatorra, 20620 Biguglia",
+   "carte": "Hippodrome de Casatorra, Biguglia",
+   "societe": "Société des courses de Biguglia",
+   "disciplines": "Galop (plat) et trot",
+   "corde": "à droite",
+   "presentation": "Situé à Biguglia, aux portes de Bastia, l'hippodrome de Casatorra accueille des réunions de mars à octobre. On y organise aussi des manifestations autour du cheval corse, comme la Journée du cheval et de l'âne.",
+   "acces": "Au sud de Bastia, sur la commune de Biguglia, lieu-dit Casatorra.",
+   "infos": [
+    "Réunions de mars à octobre",
+    "Courses de plat et de trot attelé"
+   ],
+   "saison": {
+    "annee": 2026,
+    "dates": [
+     "21/03",
+     "03/05",
+     "31/05",
+     "13/09",
+     "11/10"
+    ]
+   }
+  },
+  {
+   "id": "prunelli",
+   "nom": "Hippodrome de Calzarellu",
+   "ville": "Prunelli-di-Fiumorbo",
+   "region": "Corse",
+   "accroche": "L'hippodrome de la plaine orientale, au bord de la mer",
+   "adresse": "Route du bord de mer, 20243 Prunelli-di-Fiumorbo",
+   "carte": "Hippodrome de Calzarellu, Prunelli-di-Fiumorbo",
+   "societe": "Société des courses de Prunelli-di-Fiumorbo",
+   "disciplines": "Galop (plat) et trot",
+   "corde": "à gauche",
+   "presentation": "Sur la plaine orientale, l'hippodrome de Calzarellu propose des réunions du printemps à la fin de l'automne. Sa piste de galop mesure 20 mètres de large. En 2023, il a accueilli pour la première fois en Corse une étape du Championnat des jockeys de la Méditerranée.",
+   "acces": "Prunelli-di-Fiumorbo, route du bord de mer, sur la plaine orientale.",
+   "infos": [
+    "Piste de galop de 20 m de large",
+    "5 courses de galop et 2 courses de trot par réunion"
+   ],
+   "saison": {
+    "annee": 2026,
+    "dates": [
+     "06/04",
+     "14/06",
+     "27/09",
+     "24/10",
+     "15/11"
+    ]
+   }
+  },
+  {
+   "id": "ajaccio",
+   "nom": "Hippodrome de Vignetta",
+   "ville": "Ajaccio",
+   "region": "Corse",
+   "accroche": "L'hippodrome de la cité impériale",
+   "adresse": "Vignetta, 20090 Ajaccio",
+   "carte": "Hippodrome de Vignetta, Ajaccio",
+   "societe": "Société des courses hippiques d'Ajaccio",
+   "disciplines": "Galop (plat) et trot",
+   "corde": "à droite",
+   "presentation": "L'hippodrome de Vignetta, à Ajaccio, accueille des réunions de mars à novembre. On y court notamment le Grand Prix de Vignetta et le Grand Prix de la Ville d'Ajaccio.",
+   "acces": "Ajaccio, quartier de Vignetta.",
+   "infos": [
+    "Grand Prix de Vignetta et Grand Prix de la Ville d'Ajaccio",
+    "Courses de plat et de trot"
+   ],
+   "saison": {
+    "annee": 2026,
+    "dates": [
+     "08/03",
+     "19/04",
+     "17/05",
+     "06/09",
+     "08/11"
+    ]
+   }
+  }
+ ]
+}

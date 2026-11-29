@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hippodrome – N-TURF Les Acteurs des courses</title>
+<meta name="description" content="Fiche d'hippodrome : adresse, accès, plan, société des courses et calendrier des réunions.">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261129p">
+</head>
+<body data-page="acteurs">
+<main>
+<h1>Les Acteurs des courses</h1>
+<p class="acteurs-sous">Hippodromes</p>
+<div id="zone"><p class="note2">Chargement…</p></div>
+<p><a class="btn ghost" href="/hippodromes.html">Tous les hippodromes</a></p>
+</main>
+<script src="/site.js?v=20261129g"></script>
+<script>
+function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+function dateLongue(jjmm, an){ var p = jjmm.split('/'), d = new Date(an, +p[1] - 1, +p[0]); return JOURS[d.getDay()] + ' ' + (+p[0]) + ' ' + MOIS[d.getMonth()]; }
+function prochaine(h){ var auj = new Date(); auj.setHours(0,0,0,0); var L = (h.saison && h.saison.dates) || [];
+  for (var i = 0; i < L.length; i++) { var p = L[i].split('/'), d = new Date(h.saison.annee, +p[1] - 1, +p[0]); if (d >= auj) return L[i]; } return null; }
+var id = new URLSearchParams(location.search).get('id');
+fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  var h = d.hippodromes.filter(function(x){ return x.id === id; })[0], z = document.getElementById('zone');
+  if (!h) { z.innerHTML = '<section class="card"><p>Hippodrome introuvable.</p></section>'; return; }
+  document.title = h.nom + ' (' + h.ville + ') – N-TURF Les Acteurs des courses';
+  var q = encodeURIComponent(h.carte), p = prochaine(h), auj = new Date(); auj.setHours(0,0,0,0);
+  var cal = (h.saison.dates || []).map(function(x){ var a = x.split('/'), dt = new Date(h.saison.annee, +a[1] - 1, +a[0]); return '<span class="' + (dt < auj ? 'passee' : '') + (x === p ? ' proch' : '') + '">' + dateLongue(x, h.saison.annee) + '</span>'; }).join('');
+  z.innerHTML = '<div class="fpro">' +
+    '<div class="photo">Photos de l\'hippodrome : à venir, fournies par la société des courses</div>' +
+    '<div class="tete"><div class="kick">Hippodrome · ' + E(h.region) + '</div><div class="nom">' + E(h.nom) + '</div><div class="lieu">' + E(h.ville) + ' · ' + E(h.accroche) + '</div></div>' +
+    '<div class="bloc"><h3>Présentation</h3><p>' + E(h.presentation) + '</p></div>' +
+    '<div class="bloc vedette"><h3>Prochaine réunion</h3><div class="cv">' + (p ? dateLongue(p, h.saison.annee) : 'Saison ' + h.saison.annee + ' terminée') + '</div>' + (p ? '' : '<p>Le programme ' + (h.saison.annee + 1) + ' sera affiché ici dès sa parution.</p>') + '</div>' +
+    '<div class="bloc"><h3>Calendrier ' + h.saison.annee + ' (galop)</h3><div class="cal">' + cal + '</div><p class="note2" style="margin-top:6px">Programme officiel des courses plates de Corse publié par France Galop. Les réunions peuvent être modifiées par les sociétés de courses.</p></div>' +
+    '<div class="bloc"><h3>Plan et accès</h3><p>' + E(h.acces) + '</p><p style="margin-top:8px"><b>Adresse :</b> ' + E(h.adresse) + '</p>' +
+      '<iframe class="carte" title="Plan d\'accès" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + q + '&z=13&output=embed"></iframe>' +
+      '<p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '">Itinéraire</a> <a class="btn ghost" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + q + '">Voir sur OpenStreetMap</a></p></div>' +
+    '<div class="bloc"><h3>Bon à savoir</h3><div class="puces">' + (h.infos || []).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '<span>Disciplines : ' + E(h.disciplines) + '</span><span>Corde ' + E(h.corde) + '</span></div></div>' +
+    '<div class="bloc"><h3>Société des courses</h3><p><b>' + E(h.societe) + '</b>' + (h.telephone ? '<br>Téléphone : <a href="tel:' + h.telephone.replace(/ /g, '') + '">' + E(h.telephone) + '</a>' : '') + '</p>' +
+      '<p class="note2" style="margin-top:6px">Vous faites partie de cette société ? Complétez la fiche avec vos photos, horaires, restauration et événements : <a href="mailto:n.turf.contact@gmail.com?subject=Fiche%20' + encodeURIComponent(h.nom) + '">écrivez-nous</a>.</p></div>' +
+    '</div>' +
+    '<p class="note2">Informations mises à jour le ' + E(d.maj) + ', d\'après les sources publiques (France Galop, offices de tourisme). Une erreur ? <a href="mailto:n.turf.contact@gmail.com?subject=Correction%20' + encodeURIComponent(h.nom) + '">Signalez-la</a>.</p>';
+}).catch(function(){ document.getElementById('zone').innerHTML = '<section class="card"><p>La fiche n\'a pas pu être chargée.</p></section>'; });
+</script>
+</body>
+</html>
