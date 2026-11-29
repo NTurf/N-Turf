@@ -30,3 +30,9 @@ souvent plus qu'un « Bonus 4sur5 » au Quinté+ : il paie aussi le Bonus 4.
 ## Vérifier avant d'envoyer
 
 `node --check` / import des fonctions modifiées, et contrôle des `<script>` des pages HTML modifiées.
+
+## Feuille de style et cache
+
+La feuille de style s'appelle `nturf.css` (ancienne `style.css`, renommée le 29/11/2026 : une vieille copie
+restait coincée dans le cache de Cloudflare). `_headers` interdit à Cloudflare de garder en cache les `.css`
+et `.js`. Après chaque modification, changer le `?v=` dans toutes les pages et fonctions qui les chargent.

@@ -1,7 +1,11 @@
 /*.js
   Cache-Control: no-cache
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
 /*.css
   Cache-Control: no-cache
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
 /*.html
   Cache-Control: no-cache
 /
