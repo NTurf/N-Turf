@@ -15,7 +15,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/style.css?v=20261129j">
+<link rel="stylesheet" href="/style.css?v=20261129k">
 </head>
 <body data-page="accueil">
 
@@ -25,11 +25,39 @@
   <p class="lead">Le collectif des passionnés de courses hippiques, réunis par la même passion.</p>
 
   <section class="card">
-    <h2>Deux espaces</h2>
-    <div class="rubs">
-      <a class="rub" href="/pronostics.html#quinte"><b>Pronostics</b><span>Quinté+, course par course, Ticket du jour, concours, tchat, outils, arrivées et rapports.</span><em>Entrer →</em></a>
-      <a class="rub" href="/acteurs.html"><b>Les Acteurs des courses</b><span>Éleveurs, entraîneurs et écuries de propriétaires présentent leur travail et leurs chevaux.</span><em>Entrer →</em></a>
+    <p style="margin:0">Turfistes, pronostiqueurs, éleveurs, entraîneurs, propriétaires : N-TURF réunit tous ceux qui aiment les courses. Chacun y trouve sa place, pour partager son travail, ses chevaux et sa passion.</p>
+  </section>
+
+  <div class="portes">
+    <a class="porte" href="/pronostics.html#quinte"><span class="pic">🏇</span><b>Pronostics</b><span>Quinté+, course par course, Ticket du jour, concours gratuits, tchat, outils, arrivées et rapports.</span><em>Entrer →</em></a>
+    <a class="porte" href="/acteurs.html"><span class="pic">🐴</span><b>Les Acteurs des courses</b><span>Éleveurs, entraîneurs et écuries de propriétaires présentent leur travail et leurs chevaux.</span><em>Entrer →</em></a>
+  </div>
+
+  <section class="card">
+    <h2>En ce moment sur N-TURF</h2>
+    <div class="apercus">
+  <div class="apercu">
+    <h3>🏇 Côté Pronostics</h3>
+    <p class="note2" style="margin:0 0 4px"><b>Quinté+ du jour</b> : les 3 premiers de notre synthèse</p>
+    <p id="qCourse" class="note2" style="margin:0 0 6px"></p>
+    <div class="top3" id="top3"></div>
+    <p id="qEmpty" class="empty">La synthèse du jour arrive.</p>
+    <p class="note2">Synthèse complète, tickets, course par course, concours, tchat et outils pour les membres (inscription gratuite).</p>
+    <p><a class="btn" href="/pronostics.html#quinte">Entrer côté Pronostics</a></p>
+  </div>
+
+
+      <div class="apercu">
+        <h3>🐴 Côté Acteurs des courses</h3>
+        <div id="dernFiches"><p class="note2">Éleveurs, entraîneurs et écuries de propriétaires ont maintenant leur espace sur N-TURF, avec une page gratuite pour présenter leurs chevaux.</p></div>
+        <p><a class="btn" href="/acteurs.html">Découvrir l'espace</a> <a class="btn ghost" href="/ma-fiche.html">Vous êtes du métier ?</a></p>
+      </div>
     </div>
+  </section>
+
+  <section class="card" id="billetCard" hidden>
+    <h2>Le Journal N-TURF</h2>
+    <div id="billet"></div>
   </section>
 
   <section class="card" style="text-align:center">
@@ -39,21 +67,17 @@
   </section>
 
   <section class="card">
-    <h2>Notre travail</h2>
-    <p>N-TURF existe depuis de nombreuses années. Il a réuni une grande communauté de turfistes jusqu'en 2012. Il revient aujourd'hui avec les mêmes principes : un travail sérieux chaque jour et une transparence totale sur les résultats et les mises, qu'on gagne ou qu'on perde.</p>
-    <p>Chaque jour, nos approches (TCR, ALGO, PERSO) étudient le Quinté+ et les autres réunions. Elles donnent une synthèse, des tickets chiffrés et des outils pour construire votre propre jeu.</p>
+    <h2>Notre histoire</h2>
+    <p>N-TURF a réuni une grande communauté de turfistes jusqu'en 2012. Il revient aujourd'hui avec les mêmes principes : le sérieux, le partage et une transparence totale, qu'on gagne ou qu'on perde.</p>
+    <p>Aujourd'hui, N-TURF s'ouvre à tout le monde des courses : les turfistes et pronostiqueurs d'un côté, les éleveurs, entraîneurs et propriétaires de l'autre, réunis sur le même site.</p>
   </section>
 
-  <section class="card">
-    <h2>Quinté+ du jour</h2>
-    <p id="qCourse" class="lead"></p>
-    <p class="lead">Les 3 premiers de notre synthèse :</p>
-    <div class="top3" id="top3"></div>
-    <p id="qEmpty" class="empty">La synthèse du jour arrive.</p>
-    <p class="lock">🔒 La synthèse complète, les tickets et les outils sont réservés aux membres inscrits.</p>
-    <p style="text-align:center"><a class="btn" href="/inscription.html">S'inscrire gratuitement</a></p>
-  </section>
+  <a class="card rejoindre" href="/rejoindre.html" style="display:block;text-decoration:none;border-color:var(--gold)">
+    <h2>Rejoindre le collectif</h2>
+    <p style="color:var(--soft)">Pronostiqueur, passionné, lad, éleveur, entraîneur, propriétaire : vous pouvez avoir votre espace sur N-TURF, en gardant votre nom, vos réseaux et votre liberté. <b style="color:var(--blue)">Découvrez comment nous rejoindre →</b></p>
+  </a>
 
+  <h2 class="sep-jeu">Côté jeu</h2>
   <a class="globe" href="/concours.html" style="text-decoration:none"><div class="gi">🔮</div><div><div class="gt">Concours Quinté+</div><div class="gs" id="cAcc">Gratuit, en fers à cheval · Globe de Cristal du mois</div></div><div class="gd"><b id="cRest">–</b><small>jours restants</small></div></a>
 
   <a class="card nouveau" href="/pronos-membres.html" style="display:block;text-decoration:none;border:2px solid #e5243b;background:#fff5f5">
@@ -62,26 +86,10 @@
     <p style="color:var(--soft);margin:0">Chaque membre donne son prono sur la course de son choix (4 chevaux) et choisit ses paris : simple gagnant ou placé, couplé gagnant ou placé, trio, multi, et les paris en ordre sur les petites courses. Le site le vérifie après l'arrivée et affiche le net mise déduite. <b style="color:#e5243b">Donnez au moins 3 pronos par jour pour voir les pronos des autres membres, le classement et les stats de chacun.</b> <b style="color:var(--blue)">Voir comment faire →</b></p>
   </a>
 
-  <a class="card rejoindre" href="/rejoindre.html" style="display:block;text-decoration:none;border-color:var(--gold)">
-    <h2>Pronostiqueur, passionné, lad, éleveur, entraîneur ?</h2>
-    <p style="color:var(--soft)">Vous pouvez avoir votre espace dédié sur N-TURF. C'est un collectif : chacun garde son nom, ses réseaux et sa liberté. <b style="color:var(--blue)">Découvrez comment nous rejoindre →</b></p>
-  </a>
-
-  <section class="card" id="billetCard" hidden>
-    <h2>Le Journal N-TURF</h2>
-    <div id="billet"></div>
-  </section>
-
   <section class="card">
     <h2>Arrivées du jour</h2>
     <div id="arrivees"><p class="empty">Les arrivées apparaîtront ici après chaque course.</p></div>
     <p><a class="btn ghost" href="/arrivees">Toutes les arrivées et rapports, jour par jour</a></p>
-  </section>
-
-  <section class="card" style="text-align:center">
-    <h2>📲 N-TURF sur ton téléphone</h2>
-    <p>Installe le site comme une application : l'icône N-TURF sur ton écran d'accueil, en un appui.</p>
-    <p><a class="btn" href="/installer.html">Installer l'application</a></p>
   </section>
 
   <section class="card">
@@ -95,6 +103,14 @@
       <a class="tile" href="/concours.html"><b>Concours Quinté+</b><small>Gratuit, 3 podiums et le Globe de Cristal</small></a>
     </div>
   </section>
+
+  <section class="card" style="text-align:center">
+    <h2>📲 N-TURF sur ton téléphone</h2>
+    <p>Installe le site comme une application : l'icône N-TURF sur ton écran d'accueil, en un appui.</p>
+    <p><a class="btn" href="/installer.html">Installer l'application</a></p>
+  </section>
+
+
 </main>
 <script>
 fetch('/api/concours/classements', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
@@ -108,6 +124,14 @@ fetch('/api/concours/classements', {cache:'no-store'}).then(function(r){ return 
 </script>
 
 <script src="/site.js?v=20261129f"></script>
+<script src="/acteurs.js?v=20261129a"></script>
+<script>
+fetch('/api/acteurs', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  var L = (d.fiches || []).slice(-3).reverse();
+  if (!L.length) return;
+  document.getElementById('dernFiches').innerHTML = '<p class="note2" style="margin:0 0 6px">Les dernières fiches :</p><div class="rubs">' + L.map(NTACT.carte).join('') + '</div>';
+}).catch(function(){});
+</script>
 <script>
 fetch('/api/journal/dernier').then(function(r){return r.json()}).then(function(d){
   var b=d&&d.billet; if(!b) return;

@@ -755,3 +755,16 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
   .mainnav hr.navsep{margin:3px 12px}
   .comptitre{padding:8px 16px 2px;font-size:12px}
 }
+/* Accueil : deux portes d'entrée et aperçus des deux espaces */
+.portes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.porte{display:block;background:#fff;border:2px solid var(--blue);border-radius:14px;padding:16px;text-decoration:none;color:var(--txt);text-align:center}
+.porte:hover{background:var(--navy2)}
+.porte .pic{display:block;font-size:34px;line-height:1;margin-bottom:6px}
+.porte b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.porte span{display:block;font-size:14px;color:var(--soft)}
+.porte em{display:inline-block;margin-top:10px;font-style:normal;font-weight:800;color:var(--blue)}
+.apercus{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.apercu{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.apercu h3{margin:0 0 6px;font-size:18px;color:var(--navy)}
+.apercu .rubs{grid-template-columns:1fr}
+.sep-jeu{margin:26px 0 0;padding-top:12px;border-top:2px solid var(--line);font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--navy)}
