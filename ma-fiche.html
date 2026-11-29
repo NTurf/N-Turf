@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129q">
+<link rel="stylesheet" href="/nturf.css?v=20261129r">
 </head>
 <body data-page="acteurs">
 <main>
@@ -24,6 +24,7 @@
 <section class="card" id="formDem" hidden>
   <h2>Demander ma fiche</h2>
   <p>Remplis ce petit formulaire. Nous vérifions que c'est bien toi, puis nous ouvrons ta fiche : tu pourras alors la remplir et la modifier toi-même, quand tu veux.</p>
+  <p class="note2" style="border-left:3px solid var(--gold);padding-left:8px">Pas le temps de la remplir ? Envoie-nous ton fichier Excel (chevaux, poulains…), tes photos et quelques lignes à <a href="mailto:n.turf.contact@gmail.com?subject=Ma%20page%20N-TURF%20%3A%20vous%20vous%20en%20chargez">n.turf.contact@gmail.com</a> : nous nous chargeons de tout.</p>
   <label class="champ">Je suis
     <select id="dType"><option value="">— choisir —</option><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="ecurie">Écurie de propriétaires (propriétaire seul ou groupement)</option><option value="hippodrome">Dirigeant d'hippodrome (société des courses)</option></select></label>
   <label class="champ" id="lHip" hidden>Quel hippodrome ?<select id="dHip"></select></label>
@@ -40,8 +41,9 @@
 </section>
 
 <div id="edit" hidden>
+  <section class="card dirigeant" id="modeNt" hidden><p style="margin:0"><b>Mode N-TURF</b> : tu remplis la fiche <b id="ntNom"></b> à la place du pro. Il n'est pas averti, et tu n'as pas d'alerte pour tes propres modifications. <a href="/admin-acteurs.html">Retour aux fiches</a></p></section>
   <section class="card">
-    <h2>Ma fiche</h2>
+    <h2 id="eTit">Ma fiche</h2>
     <p class="note2" id="etat"></p>
     <label class="champ"><span><input type="checkbox" id="fVis" style="width:auto"> Ma fiche est visible par tout le monde</span><small>Décoche pour la cacher le temps de la préparer.</small></label>
     <label class="champ">Nom<input id="f_nom" maxlength="120"></label>
@@ -51,7 +53,11 @@
     <label class="champ" id="lMot">Le mot<small>Des nouvelles de tes chevaux, une course qui arrive… On parle des chevaux, pas de conseils de jeu.</small><textarea id="f_mot" maxlength="2000"></textarea></label>
     <label class="champ">Cheval vedette (facultatif)<input id="f_vedette" maxlength="120"></label>
     <label class="champ">Quelques mots sur lui<textarea id="f_vedetteTexte" maxlength="600"></textarea></label>
-    <label class="champ">Mes chevaux<small>Un nom par ligne.</small><textarea id="f_chevaux" maxlength="3000"></textarea></label>
+    <label class="champ">Mes chevaux<small>Un nom par ligne. Pour une liste complète avec les origines, les années, les gains…, utilise plutôt le tableau ci-dessous.</small><textarea id="f_chevaux" maxlength="3000"></textarea></label>
+    <div class="champ" id="tabZone"><b>Tableau des chevaux</b><small>Ouvre ton fichier Excel, sélectionne le tableau avec sa ligne de titres (Nom, Année, Père, Mère…), copie-le, puis colle-le ici. Jusqu'à 600 chevaux et 12 colonnes.</small>
+      <textarea id="tabColle" placeholder="Colle ici ton tableau Excel" style="min-height:90px"></textarea>
+      <p style="margin:6px 0"><button type="button" class="btn ghost" id="tabLire">Lire le tableau collé</button> <button type="button" class="btn ghost" id="tabVider">Retirer le tableau</button></p>
+      <p class="note2" id="tabEtat"></p><div class="tabch-wrap" id="tabApercu"></div></div>
     <label class="champ">Annonces<small>Chevaux à vendre, places à l'entraînement, recherche de personnel…</small><textarea id="f_annonces" maxlength="3000"></textarea></label>
     <label class="champ">Contact (facultatif)<small>Visible par tout le monde : ne mets que ce que tu veux montrer.</small><input id="f_contact" maxlength="300"></label>
     <p><button type="button" class="btn" id="fEnr">Enregistrer</button> <a class="btn ghost" id="fVoir" href="#" target="_blank" hidden>Voir ma fiche</a></p>
@@ -59,7 +65,7 @@
   </section>
   <section class="card">
     <h2>Mes photos</h2>
-    <p class="note2">Jusqu'à 6 photos. La première est la photo principale de ta fiche. Elles sont allégées automatiquement pour s'afficher vite sur téléphone.</p>
+    <p class="note2">Jusqu'à <span id="phMax">12</span> photos. Tu peux en choisir plusieurs d'un coup. La première est la photo principale de ta fiche. Elles sont allégées automatiquement pour s'afficher vite sur téléphone.</p>
     <input type="file" id="fPh" accept="image/*" multiple style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--blue);border-radius:10px">
     <p class="msg" id="phMsg"></p>
     <div class="mfph" id="phList"></div>
@@ -67,7 +73,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261129g"></script>
-<script src="/acteurs.js?v=20261129b"></script>
+<script src="/acteurs.js?v=20261129c"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact'];
@@ -76,7 +82,12 @@ var HIPS = [];
 // Demande d'un dirigeant d'hippodrome : liste des hippodromes, et hippodrome déjà choisi depuis sa fiche (?h=zonza)
 fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
   HIPS = d.hippodromes || [];
-  $('dHip').innerHTML = HIPS.map(function(h){ return '<option value="' + h.id + '">' + h.nom + ' (' + h.ville + ')</option>'; }).join('');
+  var regs = [];
+  HIPS.forEach(function(h){ if (regs.indexOf(h.region) < 0) regs.push(h.region); });
+  $('dHip').innerHTML = '<option value="">— choisir —</option>' + regs.map(function(r){
+    return '<optgroup label="' + NTACT.esc(r) + '">' + HIPS.filter(function(h){ return h.region === r; }).sort(function(a, b){ return a.nom.localeCompare(b.nom, 'fr'); })
+      .map(function(h){ return '<option value="' + h.id + '">' + NTACT.esc(h.nom + (h.ville ? ' (' + h.ville + ')' : '')) + '</option>'; }).join('') + '</optgroup>';
+  }).join('');
   var h = new URLSearchParams(location.search).get('h');
   if (h !== null) { $('dType').value = 'hippodrome'; if (HIPS.some(function(x){ return x.id === h; })) $('dHip').value = h; typeDemande(); }
 }).catch(function(){});
@@ -85,12 +96,13 @@ function typeDemande(){
   $('lHip').hidden = !hip;
   $('lNom').textContent = hip ? 'Nom de la société des courses, et ta fonction (président, secrétaire…)' : "Nom de l'élevage, de l'écurie, ou ton nom d'entraîneur";
 }
-var F = null;
-function poster(b){ return fetch('/api/acteurs/moi', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
+var F = null, TAB = null, FICHE = new URLSearchParams(location.search).get('fiche');
+function poster(b){ if (FICHE) b.fiche = FICHE; return fetch('/api/acteurs/moi', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
 function charger(){
-  fetch('/api/acteurs/moi', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  fetch('/api/acteurs/moi' + (FICHE ? '?fiche=' + encodeURIComponent(FICHE) : ''), { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
     ['pasco','formDem','attente','edit'].forEach(function(k){ $(k).hidden = true; });
     if (!d.connecte) { $('pasco').hidden = false; return; }
+    if (d.erreur) { $('attTxt').textContent = d.erreur; $('attente').hidden = false; return; }
     if (d.fiche) { F = d.fiche; remplir(); $('edit').hidden = false; return; }
     if (d.demande && d.demande.statut === 'attente') { $('attTxt').textContent = 'Ta demande pour « ' + d.demande.nom + ' » est en cours de vérification. Ta fiche sera ouverte dès qu\'elle sera acceptée : reviens sur cette page.'; $('attente').hidden = false; return; }
     if (d.demande && d.demande.statut === 'refusee') $('dMsgRet').textContent = 'Ta précédente demande n\'a pas été acceptée. Tu peux en refaire une, ou nous écrire à n.turf.contact@gmail.com.';
@@ -100,9 +112,14 @@ function charger(){
 function remplir(){
   CH.forEach(function(k){ $('f_' + k).value = F[k] || ''; });
   $('fVis').checked = !!F.visible;
+  $('modeNt').hidden = !F.parAdmin; $('ntNom').textContent = '« ' + (F.nom || '') + ' »' + (F.geree ? ' (gérée par N-TURF)' : '');
+  $('eTit').textContent = F.parAdmin ? 'Fiche « ' + (F.nom || '') + ' »' : 'Ma fiche';
+  $('phMax').textContent = F.maxPhotos || 12;
+  TAB = F.tableau || null; montrerTab();
   $('lMot').firstChild.nodeValue = MOT[F.type] || 'Le mot';
   var hip = F.type === 'hippodrome';
   ['f_vedette', 'f_vedetteTexte', 'f_chevaux'].forEach(function(k){ $(k).closest('label').hidden = hip; });
+  $('tabZone').hidden = hip;
   $('f_annonces').closest('label').firstChild.nodeValue = hip ? 'Événements, restauration, infos pratiques' : 'Annonces';
   $('etat').textContent = F.masque ? 'Ta fiche a été mise en pause par N-TURF : écris-nous pour en savoir plus.' : (F.visible ? 'Ta fiche est en ligne.' : 'Ta fiche est cachée : coche la case ci-dessous pour la mettre en ligne.');
   $('fVoir').href = F.type === 'hippodrome' && F.hippo ? '/fiche-hippodrome.html?id=' + F.hippo : '/fiche-acteur.html?id=' + F.id; $('fVoir').hidden = !(F.visible && !F.masque);
@@ -137,7 +154,7 @@ $('dEnv').onclick = function(){
   });
 };
 $('fEnr').onclick = function(){
-  var data = {}; CH.forEach(function(k){ data[k] = $('f_' + k).value; });
+  var data = {}; CH.forEach(function(k){ data[k] = $('f_' + k).value; }); data.tableau = TAB;
   $('fMsg').textContent = 'Enregistrement…';
   poster({ action: 'enregistrer', data: data, visible: $('fVis').checked }).then(function(r){
     $('fMsg').textContent = r.erreur ? r.erreur : 'C\'est enregistré.';
@@ -156,6 +173,29 @@ $('fPh').onchange = function(){
     }).catch(function(e){ $('phMsg').textContent = e.message; });
   })();
 };
+// Tableau collé depuis Excel (colonnes séparées par des tabulations ; un export .csv avec des « ; » marche aussi)
+function lireTableau(txt){
+  var L = String(txt || '').replace(/\r/g, '').split('\n').filter(function(l){ return l.replace(/[\t; ]/g, '') !== ''; });
+  if (L.length < 2) return null;
+  var sep = L[0].indexOf('\t') >= 0 ? '\t' : (L[0].indexOf(';') >= 0 ? ';' : null);
+  if (!sep) return null;
+  var cut = function(l){ return l.split(sep).map(function(c){ return c.replace(/^"|"$/g, '').trim(); }); };
+  var cols = cut(L[0]).slice(0, 12);
+  while (cols.length && !cols[cols.length - 1]) cols.pop();
+  if (!cols.length) return null;
+  return { cols: cols, rows: L.slice(1, 601).map(function(l){ return cut(l).slice(0, cols.length); }) };
+}
+function montrerTab(){
+  if (!TAB) { $('tabEtat').textContent = 'Pas encore de tableau.'; $('tabApercu').innerHTML = ''; return; }
+  $('tabEtat').textContent = TAB.rows.length + ' chevaux, ' + TAB.cols.length + ' colonnes' + (F && JSON.stringify(F.tableau) === JSON.stringify(TAB) ? '.' : ' : pense à cliquer sur « Enregistrer ».');
+  $('tabApercu').innerHTML = NTACT.tableau(TAB, 8);
+}
+$('tabLire').onclick = function(){
+  var t = lireTableau($('tabColle').value);
+  if (!t) { $('tabEtat').textContent = 'Je ne reconnais pas de tableau : copie-le directement depuis Excel, avec la ligne des titres.'; return; }
+  TAB = t; $('tabColle').value = ''; montrerTab();
+};
+$('tabVider').onclick = function(){ if (TAB && !confirm('Retirer le tableau des chevaux ?')) return; TAB = null; montrerTab(); };
 charger();
 </script>
 </body>

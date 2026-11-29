@@ -1,121 +1,2153 @@
 {
- "maj": "29/11/2026",
- "hippodromes": [
-  {
-   "id": "zonza",
-   "nom": "Hippodrome de Viseo",
-   "ville": "Zonza",
-   "region": "Corse",
-   "accroche": "L'hippodrome le plus haut d'Europe, au pied des Aiguilles de Bavella",
-   "adresse": "3440 Strada di Bavedda (route de Bavella), 20124 Zonza",
-   "carte": "Hippodrome de Viseo, Zonza",
-   "societe": "Société hippique de Zonza",
-   "telephone": "06 12 85 79 34",
-   "disciplines": "Galop (plat) et trot",
-   "corde": "à droite",
-   "presentation": "Inauguré en 1928, l'hippodrome de Viseo fait partie de l'histoire des courses en Corse. Niché dans la forêt de l'Alta Rocca, au pied des Aiguilles de Bavella, c'est l'hippodrome le plus haut d'Europe. D'abord simple champ de courses, il a été modernisé et répond aux normes de sécurité actuelles. Ses réunions d'été attirent un très large public.",
-   "acces": "En venant de Zonza, prendre la direction de Bavella. L'entrée principale se trouve à 4 km, sur la droite, avec un parking (ouverture à 13 h). Une deuxième entrée, 500 m plus loin, est l'entrée des propriétaires, avec un parking ouvert au public.",
-   "infos": [
-    "Réunions l'été, le dimanche, première course à 14 h",
-    "5 courses de galop et 2 courses de trot par réunion",
-    "Jauge de sécurité : 2 450 personnes",
-    "Gratuit pour les moins de 12 ans",
-    "Animaux acceptés, parking autocars"
-   ],
-   "saison": {
-    "annee": 2026,
-    "dates": [
-     "28/06",
-     "12/07",
-     "26/07",
-     "09/08",
-     "23/08"
-    ]
-   }
-  },
-  {
-   "id": "biguglia",
-   "nom": "Hippodrome de Casatorra",
-   "ville": "Biguglia",
-   "region": "Corse",
-   "accroche": "L'hippodrome de Bastia et du nord de l'île",
-   "adresse": "Lieu-dit Casatorra, 20620 Biguglia",
-   "carte": "Hippodrome de Casatorra, Biguglia",
-   "societe": "Société des courses de Biguglia",
-   "disciplines": "Galop (plat) et trot",
-   "corde": "à droite",
-   "presentation": "Situé à Biguglia, aux portes de Bastia, l'hippodrome de Casatorra accueille des réunions de mars à octobre. On y organise aussi des manifestations autour du cheval corse, comme la Journée du cheval et de l'âne.",
-   "acces": "Au sud de Bastia, sur la commune de Biguglia, lieu-dit Casatorra.",
-   "infos": [
-    "Réunions de mars à octobre",
-    "Courses de plat et de trot attelé"
-   ],
-   "saison": {
-    "annee": 2026,
-    "dates": [
-     "21/03",
-     "03/05",
-     "31/05",
-     "13/09",
-     "11/10"
-    ]
-   }
-  },
-  {
-   "id": "prunelli",
-   "nom": "Hippodrome de Calzarellu",
-   "ville": "Prunelli-di-Fiumorbo",
-   "region": "Corse",
-   "accroche": "L'hippodrome de la plaine orientale, au bord de la mer",
-   "adresse": "Route du bord de mer, 20243 Prunelli-di-Fiumorbo",
-   "carte": "Hippodrome de Calzarellu, Prunelli-di-Fiumorbo",
-   "societe": "Société des courses de Prunelli-di-Fiumorbo",
-   "disciplines": "Galop (plat) et trot",
-   "corde": "à gauche",
-   "presentation": "Sur la plaine orientale, l'hippodrome de Calzarellu propose des réunions du printemps à la fin de l'automne. Sa piste de galop mesure 20 mètres de large. En 2023, il a accueilli pour la première fois en Corse une étape du Championnat des jockeys de la Méditerranée.",
-   "acces": "Prunelli-di-Fiumorbo, route du bord de mer, sur la plaine orientale.",
-   "infos": [
-    "Piste de galop de 20 m de large",
-    "5 courses de galop et 2 courses de trot par réunion"
-   ],
-   "saison": {
-    "annee": 2026,
-    "dates": [
-     "06/04",
-     "14/06",
-     "27/09",
-     "24/10",
-     "15/11"
-    ]
-   }
-  },
-  {
-   "id": "ajaccio",
-   "nom": "Hippodrome de Vignetta",
-   "ville": "Ajaccio",
-   "region": "Corse",
-   "accroche": "L'hippodrome de la cité impériale",
-   "adresse": "Vignetta, 20090 Ajaccio",
-   "carte": "Hippodrome de Vignetta, Ajaccio",
-   "societe": "Société des courses hippiques d'Ajaccio",
-   "disciplines": "Galop (plat) et trot",
-   "corde": "à droite",
-   "presentation": "L'hippodrome de Vignetta, à Ajaccio, accueille des réunions de mars à novembre. On y court notamment le Grand Prix de Vignetta et le Grand Prix de la Ville d'Ajaccio.",
-   "acces": "Ajaccio, quartier de Vignetta.",
-   "infos": [
-    "Grand Prix de Vignetta et Grand Prix de la Ville d'Ajaccio",
-    "Courses de plat et de trot"
-   ],
-   "saison": {
-    "annee": 2026,
-    "dates": [
-     "08/03",
-     "19/04",
-     "17/05",
-     "06/09",
-     "08/11"
-    ]
-   }
-  }
- ]
+"maj": "29/11/2026",
+"hippodromes": [
+{
+"id": "zonza",
+"nom": "Hippodrome de Viseo",
+"ville": "Zonza",
+"region": "Corse",
+"accroche": "L'hippodrome le plus haut d'Europe, au pied des Aiguilles de Bavella",
+"adresse": "3440 Strada di Bavedda (route de Bavella), 20124 Zonza",
+"carte": "Hippodrome de Viseo, Zonza",
+"societe": "Société hippique de Zonza",
+"telephone": "06 12 85 79 34",
+"disciplines": "Galop (plat) et trot",
+"corde": "à droite",
+"presentation": "Inauguré en 1928, l'hippodrome de Viseo fait partie de l'histoire des courses en Corse. Niché dans la forêt de l'Alta Rocca, au pied des Aiguilles de Bavella, c'est l'hippodrome le plus haut d'Europe. D'abord simple champ de courses, il a été modernisé et répond aux normes de sécurité actuelles. Ses réunions d'été attirent un très large public.",
+"acces": "En venant de Zonza, prendre la direction de Bavella. L'entrée principale se trouve à 4 km, sur la droite, avec un parking (ouverture à 13 h). Une deuxième entrée, 500 m plus loin, est l'entrée des propriétaires, avec un parking ouvert au public.",
+"infos": [
+"Réunions l'été, le dimanche, première course à 14 h",
+"5 courses de galop et 2 courses de trot par réunion",
+"Jauge de sécurité : 2 450 personnes",
+"Gratuit pour les moins de 12 ans",
+"Animaux acceptés, parking autocars"
+],
+"saison": {
+"annee": 2026,
+"dates": [
+"28/06",
+"12/07",
+"26/07",
+"09/08",
+"23/08"
+]
+},
+"pmu": "ZONZA",
+"complet": true
+},
+{
+"id": "biguglia",
+"nom": "Hippodrome de Casatorra",
+"ville": "Biguglia",
+"region": "Corse",
+"accroche": "L'hippodrome de Bastia et du nord de l'île",
+"adresse": "Lieu-dit Casatorra, 20620 Biguglia",
+"carte": "Hippodrome de Casatorra, Biguglia",
+"societe": "Société des courses de Biguglia",
+"disciplines": "Galop (plat) et trot",
+"corde": "à droite",
+"presentation": "Situé à Biguglia, aux portes de Bastia, l'hippodrome de Casatorra accueille des réunions de mars à octobre. On y organise aussi des manifestations autour du cheval corse, comme la Journée du cheval et de l'âne.",
+"acces": "Au sud de Bastia, sur la commune de Biguglia, lieu-dit Casatorra.",
+"infos": [
+"Réunions de mars à octobre",
+"Courses de plat et de trot attelé"
+],
+"saison": {
+"annee": 2026,
+"dates": [
+"21/03",
+"03/05",
+"31/05",
+"13/09",
+"11/10"
+]
+},
+"pmu": "BIGUGLIA",
+"complet": true
+},
+{
+"id": "prunelli",
+"nom": "Hippodrome de Calzarellu",
+"ville": "Prunelli-di-Fiumorbo",
+"region": "Corse",
+"accroche": "L'hippodrome de la plaine orientale, au bord de la mer",
+"adresse": "Route du bord de mer, 20243 Prunelli-di-Fiumorbo",
+"carte": "Hippodrome de Calzarellu, Prunelli-di-Fiumorbo",
+"societe": "Société des courses de Prunelli-di-Fiumorbo",
+"disciplines": "Galop (plat) et trot",
+"corde": "à gauche",
+"presentation": "Sur la plaine orientale, l'hippodrome de Calzarellu propose des réunions du printemps à la fin de l'automne. Sa piste de galop mesure 20 mètres de large. En 2023, il a accueilli pour la première fois en Corse une étape du Championnat des jockeys de la Méditerranée.",
+"acces": "Prunelli-di-Fiumorbo, route du bord de mer, sur la plaine orientale.",
+"infos": [
+"Piste de galop de 20 m de large",
+"5 courses de galop et 2 courses de trot par réunion"
+],
+"saison": {
+"annee": 2026,
+"dates": [
+"06/04",
+"14/06",
+"27/09",
+"24/10",
+"15/11"
+]
+},
+"pmu": "PRUNELLI",
+"complet": true
+},
+{
+"id": "ajaccio",
+"nom": "Hippodrome de Vignetta",
+"ville": "Ajaccio",
+"region": "Corse",
+"accroche": "L'hippodrome de la cité impériale",
+"adresse": "Vignetta, 20090 Ajaccio",
+"carte": "Hippodrome de Vignetta, Ajaccio",
+"societe": "Société des courses hippiques d'Ajaccio",
+"disciplines": "Galop (plat) et trot",
+"corde": "à droite",
+"presentation": "L'hippodrome de Vignetta, à Ajaccio, accueille des réunions de mars à novembre. On y court notamment le Grand Prix de Vignetta et le Grand Prix de la Ville d'Ajaccio.",
+"acces": "Ajaccio, quartier de Vignetta.",
+"infos": [
+"Grand Prix de Vignetta et Grand Prix de la Ville d'Ajaccio",
+"Courses de plat et de trot"
+],
+"saison": {
+"annee": 2026,
+"dates": [
+"08/03",
+"19/04",
+"17/05",
+"06/09",
+"08/11"
+]
+},
+"pmu": "AJACCIO",
+"complet": true
+},
+{
+"id": "abbeville",
+"nom": "Abbeville",
+"region": "Hauts-de-France",
+"disciplines": "Trot, Plat",
+"pmu": "ABBEVILLE",
+"carte": "Hippodrome Abbeville, France"
+},
+{
+"id": "agen",
+"nom": "Agen",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "AGEN",
+"carte": "Hippodrome Agen, France"
+},
+{
+"id": "agon-coutainville",
+"nom": "Agon-Coutainville",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "AGON COUTAINVILLE",
+"carte": "Hippodrome Agon-Coutainville, France"
+},
+{
+"id": "aire-sur-l-adour",
+"nom": "Aire-sur-l'Adour",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "AIRE SUR L'ADOUR",
+"carte": "Hippodrome Aire-sur-l'Adour, France"
+},
+{
+"id": "aix-les-bains",
+"nom": "Aix-les-Bains",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "AIX LES BAINS",
+"carte": "Hippodrome Aix-les-Bains, France"
+},
+{
+"id": "alencon",
+"nom": "Alençon",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "ALENCON",
+"carte": "Hippodrome Alençon, France"
+},
+{
+"id": "ambrieres-les-vallees",
+"nom": "Ambrières-les-Vallées",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "AMBRIERES LES VALLEES",
+"carte": "Hippodrome Ambrières-les-Vallées, France"
+},
+{
+"id": "amiens",
+"nom": "Amiens",
+"region": "Hauts-de-France",
+"disciplines": "Trot, Plat",
+"pmu": "AMIENS",
+"carte": "Hippodrome Amiens, France"
+},
+{
+"id": "angers",
+"nom": "Angers",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "ANGERS",
+"carte": "Hippodrome Angers, France"
+},
+{
+"id": "angouleme",
+"nom": "Angoulême",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ANGOULEME",
+"carte": "Hippodrome Angoulême, France"
+},
+{
+"id": "argentan",
+"nom": "Argentan",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ARGENTAN",
+"carte": "Hippodrome Argentan, France"
+},
+{
+"id": "arras",
+"nom": "Arras",
+"region": "Hauts-de-France",
+"disciplines": "Trot, Plat",
+"pmu": "ARRAS",
+"carte": "Hippodrome Arras, France"
+},
+{
+"id": "auch",
+"nom": "Auch",
+"region": "Occitanie",
+"disciplines": "Trot, Plat",
+"pmu": "AUCH",
+"carte": "Hippodrome Auch, France"
+},
+{
+"id": "aurillac",
+"nom": "Aurillac",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "AURILLAC",
+"carte": "Hippodrome Aurillac, France"
+},
+{
+"id": "paris-auteuil",
+"nom": "Paris-Auteuil",
+"region": "Île-de-France",
+"disciplines": "Obstacle",
+"pmu": "AUTEUIL",
+"carte": "Hippodrome Paris-Auteuil, France"
+},
+{
+"id": "avignon",
+"nom": "Avignon",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "AVIGNON",
+"carte": "Hippodrome Avignon, France"
+},
+{
+"id": "avranches",
+"nom": "Avranches",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "AVRANCHES",
+"carte": "Hippodrome Avranches, France"
+},
+{
+"id": "bacqueville-en-caux",
+"nom": "Bacqueville-en-Caux",
+"region": "Normandie",
+"disciplines": "",
+"pmu": "BACQUEVILLE EN CAUX",
+"carte": "Hippodrome Bacqueville-en-Caux, France"
+},
+{
+"id": "bagneres-de-luchon",
+"nom": "Bagnères-de-Luchon",
+"region": "Occitanie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "BAGNERES DE LUCHON",
+"carte": "Hippodrome Bagnères-de-Luchon, France"
+},
+{
+"id": "bagnoles-de-l-orne",
+"nom": "Bagnoles-de-l'Orne",
+"region": "Normandie",
+"disciplines": "Trot, Obstacle",
+"pmu": "BAGNOLES DE L'ORNE",
+"carte": "Hippodrome Bagnoles-de-l'Orne, France"
+},
+{
+"id": "bazas",
+"nom": "Bazas",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "BAZAS",
+"carte": "Hippodrome Bazas, France"
+},
+{
+"id": "beaumont-de-lomagne",
+"nom": "Beaumont-de-Lomagne",
+"region": "Occitanie",
+"disciplines": "Trot, Plat",
+"pmu": "BEAUMONT DE LOMAGNE",
+"carte": "Hippodrome Beaumont-de-Lomagne, France"
+},
+{
+"id": "beaupreau",
+"nom": "Beaupréau",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "BEAUPREAU",
+"carte": "Hippodrome Beaupréau, France"
+},
+{
+"id": "berck-sur-mer",
+"nom": "Berck-sur-Mer",
+"region": "Hauts-de-France",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "BERCK SUR MER",
+"carte": "Hippodrome Berck-sur-Mer, France"
+},
+{
+"id": "bernay",
+"nom": "Bernay",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "BERNAY",
+"carte": "Hippodrome Bernay, France"
+},
+{
+"id": "biarritz",
+"nom": "Biarritz",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "BIARRITZ",
+"carte": "Hippodrome Biarritz, France"
+},
+{
+"id": "bihorel",
+"nom": "Bihorel",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "BIHOREL",
+"carte": "Hippodrome Bihorel, France"
+},
+{
+"id": "blain",
+"nom": "Blain",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "BLAIN",
+"carte": "Hippodrome Blain, France"
+},
+{
+"id": "bollene",
+"nom": "Bollène",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat",
+"pmu": "BOLLENE",
+"carte": "Hippodrome Bollène, France"
+},
+{
+"id": "bordeaux-le-bouscat",
+"nom": "Bordeaux-Le Bouscat",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Obstacle",
+"pmu": "BORDEAUX LE BOUSCAT",
+"carte": "Hippodrome Bordeaux-Le Bouscat, France"
+},
+{
+"id": "bourigny",
+"nom": "Bourigny",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "BOURIGNY",
+"carte": "Hippodrome Bourigny, France"
+},
+{
+"id": "brehal",
+"nom": "Bréhal",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "BREHAL",
+"carte": "Hippodrome Bréhal, France"
+},
+{
+"id": "cabourg",
+"nom": "Cabourg",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "CABOURG",
+"carte": "Hippodrome Cabourg, France"
+},
+{
+"id": "caen",
+"nom": "Caen",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "CAEN",
+"carte": "Hippodrome Caen, France"
+},
+{
+"id": "cagnes-sur-mer",
+"nom": "Cagnes-sur-Mer",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CAGNES SUR MER",
+"carte": "Hippodrome Cagnes-sur-Mer, France"
+},
+{
+"id": "carcassonne",
+"nom": "Carcassonne",
+"region": "Occitanie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CARCASSONNE",
+"carte": "Hippodrome Carcassonne, France"
+},
+{
+"id": "carentan",
+"nom": "Carentan",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "CARENTAN",
+"carte": "Hippodrome Carentan, France"
+},
+{
+"id": "carhaix",
+"nom": "Carhaix",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CARHAIX",
+"carte": "Hippodrome Carhaix, France"
+},
+{
+"id": "carpentras",
+"nom": "Carpentras",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat",
+"pmu": "CARPENTRAS",
+"carte": "Hippodrome Carpentras, France"
+},
+{
+"id": "castelsarrasin",
+"nom": "Castelsarrasin",
+"region": "Occitanie",
+"disciplines": "Trot, Plat",
+"pmu": "CASTELSARRASIN",
+"carte": "Hippodrome Castelsarrasin, France"
+},
+{
+"id": "castera-verduzan",
+"nom": "Castéra-Verduzan",
+"region": "Occitanie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CASTERA VERDUZAN",
+"carte": "Hippodrome Castéra-Verduzan, France"
+},
+{
+"id": "castillonnes",
+"nom": "Castillonnès",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "CASTILLONNES",
+"carte": "Hippodrome Castillonnès, France"
+},
+{
+"id": "cavaillon",
+"nom": "Cavaillon",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat",
+"pmu": "CAVAILLON",
+"carte": "Hippodrome Cavaillon, France"
+},
+{
+"id": "cazaubon",
+"nom": "Cazaubon (Barbotan-les-Thermes)",
+"region": "Occitanie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CAZAUBON",
+"carte": "Hippodrome Cazaubon, France"
+},
+{
+"id": "chalons-en-champagne",
+"nom": "Châlons-en-Champagne",
+"region": "Grand Est",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CHALONS EN CHAMPAGNE",
+"carte": "Hippodrome Châlons-en-Champagne, France"
+},
+{
+"id": "chateau-du-loir",
+"nom": "Château-du-Loir",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat",
+"pmu": "CHATEAU DU LOIR",
+"carte": "Hippodrome Château-du-Loir, France"
+},
+{
+"id": "chateau-gontier",
+"nom": "Château-Gontier",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CHATEAU GONTIER",
+"carte": "Hippodrome Château-Gontier, France"
+},
+{
+"id": "chateaubriant",
+"nom": "Châteaubriant",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "CHATEAUBRIANT",
+"carte": "Hippodrome Châteaubriant, France"
+},
+{
+"id": "chateauroux",
+"nom": "Châteauroux",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CHATEAUROUX",
+"carte": "Hippodrome Châteauroux, France"
+},
+{
+"id": "chatillon-sur-chalaronne",
+"nom": "Châtillon-sur-Chalaronne",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CHATILLON SUR CHALARONNE",
+"carte": "Hippodrome Châtillon-sur-Chalaronne, France"
+},
+{
+"id": "chalais",
+"nom": "Chalais",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat",
+"pmu": "CHALAIS",
+"carte": "Hippodrome Chalais, France"
+},
+{
+"id": "challans",
+"nom": "Challans",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CHALLANS",
+"carte": "Hippodrome Challans, France"
+},
+{
+"id": "chantilly",
+"nom": "Chantilly",
+"region": "Hauts-de-France",
+"disciplines": "Plat",
+"pmu": "CHANTILLY",
+"carte": "Hippodrome Chantilly, France"
+},
+{
+"id": "charroux",
+"nom": "Charroux",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat",
+"pmu": "CHARROUX",
+"carte": "Hippodrome Charroux, France"
+},
+{
+"id": "chartres",
+"nom": "Chartres",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot",
+"pmu": "CHARTRES",
+"carte": "Hippodrome Chartres, France"
+},
+{
+"id": "cherbourg",
+"nom": "Cherbourg",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "CHERBOURG",
+"carte": "Hippodrome Cherbourg, France"
+},
+{
+"id": "chinon",
+"nom": "Chinon",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CHINON",
+"carte": "Hippodrome Chinon, France"
+},
+{
+"id": "cholet",
+"nom": "Cholet",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "CHOLET",
+"carte": "Hippodrome Cholet, France"
+},
+{
+"id": "deauville-clairefontaine",
+"nom": "Deauville-Clairefontaine",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CLAIREFONTAINE",
+"carte": "Hippodrome de Clairefontaine, Tourgéville"
+},
+{
+"id": "cluny",
+"nom": "Cluny",
+"region": "Bourgogne-Franche-Comté",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "CLUNY",
+"carte": "Hippodrome Cluny, France"
+},
+{
+"id": "combree",
+"nom": "Combrée",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "COMBREE",
+"carte": "Hippodrome Combrée, France"
+},
+{
+"id": "compiegne",
+"nom": "Compiègne",
+"region": "Hauts-de-France",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "COMPIEGNE",
+"carte": "Hippodrome Compiègne, France"
+},
+{
+"id": "cordemais",
+"nom": "Cordemais",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "CORDEMAIS",
+"carte": "Hippodrome Cordemais, France"
+},
+{
+"id": "corlay",
+"nom": "Corlay",
+"region": "Bretagne",
+"disciplines": "Obstacle",
+"pmu": "CORLAY",
+"carte": "Hippodrome Corlay, France"
+},
+{
+"id": "craon",
+"nom": "Craon",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "CRAON",
+"carte": "Hippodrome Craon, France"
+},
+{
+"id": "dax",
+"nom": "Dax",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Obstacle",
+"pmu": "DAX",
+"carte": "Hippodrome Dax, France"
+},
+{
+"id": "deauville-la-touques",
+"nom": "Deauville-La Touques",
+"region": "Normandie",
+"disciplines": "Plat",
+"pmu": "DEAUVILLE",
+"carte": "Hippodrome Deauville La Touques"
+},
+{
+"id": "dieppe",
+"nom": "Dieppe",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "DIEPPE",
+"carte": "Hippodrome Dieppe, France"
+},
+{
+"id": "dinan",
+"nom": "Dinan",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "DINAN",
+"carte": "Hippodrome Dinan, France"
+},
+{
+"id": "divonne-les-bains",
+"nom": "Divonne-les-Bains",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "DIVONNE LES BAINS",
+"carte": "Hippodrome Divonne-les-Bains, France"
+},
+{
+"id": "domfront",
+"nom": "Domfront",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "DOMFRONT",
+"carte": "Hippodrome Domfront, France"
+},
+{
+"id": "dozule",
+"nom": "Dozulé",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "DOZULE",
+"carte": "Hippodrome Dozulé, France"
+},
+{
+"id": "dreux",
+"nom": "Dreux",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot",
+"pmu": "DREUX",
+"carte": "Hippodrome Dreux, France"
+},
+{
+"id": "durtal",
+"nom": "Durtal",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "DURTAL",
+"carte": "Hippodrome Durtal, France"
+},
+{
+"id": "eauze",
+"nom": "Eauze",
+"region": "Occitanie",
+"disciplines": "Trot, Plat",
+"pmu": "EAUZE",
+"carte": "Hippodrome Eauze, France"
+},
+{
+"id": "ecommoy",
+"nom": "Écommoy",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ECOMMOY",
+"carte": "Hippodrome Écommoy, France"
+},
+{
+"id": "elbeuf",
+"nom": "Elbeuf",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "ELBEUF",
+"carte": "Hippodrome Elbeuf, France"
+},
+{
+"id": "enghien-soisy",
+"nom": "Enghien-Soisy",
+"region": "Île-de-France",
+"disciplines": "Trot, Obstacle",
+"pmu": "ENGHIEN",
+"carte": "Hippodrome Enghien-Soisy, France"
+},
+{
+"id": "erbray",
+"nom": "Erbray",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ERBRAY",
+"carte": "Hippodrome Erbray, France"
+},
+{
+"id": "evreux",
+"nom": "Évreux",
+"region": "Normandie",
+"disciplines": "Trot, Plat",
+"pmu": "EVREUX",
+"carte": "Hippodrome Évreux, France"
+},
+{
+"id": "feurs",
+"nom": "Feurs",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot",
+"pmu": "FEURS",
+"carte": "Hippodrome Feurs, France"
+},
+{
+"id": "fleurance",
+"nom": "Fleurance",
+"region": "Occitanie",
+"disciplines": "Trot",
+"pmu": "FLEURANCE",
+"carte": "Hippodrome Fleurance, France"
+},
+{
+"id": "fontainebleau",
+"nom": "Fontainebleau",
+"region": "Île-de-France",
+"disciplines": "Plat, Obstacle",
+"pmu": "FONTAINEBLEAU",
+"carte": "Hippodrome Fontainebleau, France"
+},
+{
+"id": "fougeres",
+"nom": "Fougères",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "FOUGERES",
+"carte": "Hippodrome Fougères, France"
+},
+{
+"id": "francheville",
+"nom": "Francheville",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "FRANCHEVILLE",
+"carte": "Hippodrome Francheville, France"
+},
+{
+"id": "gabarret",
+"nom": "Gabarret",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat",
+"pmu": "GABARRET",
+"carte": "Hippodrome Gabarret, France"
+},
+{
+"id": "gemozac",
+"nom": "Gémozac",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "GEMOZAC",
+"carte": "Hippodrome Gémozac, France"
+},
+{
+"id": "genets",
+"nom": "Genêts",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "GENETS",
+"carte": "Hippodrome Genêts, France"
+},
+{
+"id": "gournay-en-bray",
+"nom": "Gournay-en-Bray",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "GOURNAY EN BRAY",
+"carte": "Hippodrome Gournay-en-Bray, France"
+},
+{
+"id": "graignes",
+"nom": "Graignes",
+"region": "Normandie",
+"disciplines": "Trot, Obstacle",
+"pmu": "GRAIGNES",
+"carte": "Hippodrome Graignes, France"
+},
+{
+"id": "gramat",
+"nom": "Gramat",
+"region": "Occitanie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "GRAMAT",
+"carte": "Hippodrome Gramat, France"
+},
+{
+"id": "granville",
+"nom": "Granville",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "GRANVILLE",
+"carte": "Hippodrome Granville, France"
+},
+{
+"id": "grenade-sur-garonne",
+"nom": "Grenade-sur-Garonne",
+"region": "Occitanie",
+"disciplines": "Trot, Plat",
+"pmu": "GRENADE SUR GARONNE",
+"carte": "Hippodrome Grenade-sur-Garonne, France"
+},
+{
+"id": "guemene-penfao",
+"nom": "Guémené-Penfao",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "GUEMENE PENFAO",
+"carte": "Hippodrome Guémené-Penfao, France"
+},
+{
+"id": "guer-coetquidan",
+"nom": "Guer-Coëtquidan",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "GUER COETQUIDAN",
+"carte": "Hippodrome Guer-Coëtquidan, France"
+},
+{
+"id": "guerlesquin",
+"nom": "Guerlesquin",
+"region": "Bretagne",
+"disciplines": "Trot, Obstacle",
+"pmu": "GUERLESQUIN",
+"carte": "Hippodrome Guerlesquin, France"
+},
+{
+"id": "guingamp",
+"nom": "Guingamp",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "GUINGAMP",
+"carte": "Hippodrome Guingamp, France"
+},
+{
+"id": "hyeres",
+"nom": "Hyères",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "HYERES",
+"carte": "Hippodrome Hyères, France"
+},
+{
+"id": "issigeac",
+"nom": "Issigeac",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "ISSIGEAC",
+"carte": "Hippodrome Issigeac, France"
+},
+{
+"id": "jallais",
+"nom": "Jallais",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "JALLAIS",
+"carte": "Hippodrome Jallais, France"
+},
+{
+"id": "jarnac",
+"nom": "Jarnac",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "JARNAC",
+"carte": "Hippodrome Jarnac, France"
+},
+{
+"id": "josselin",
+"nom": "Josselin",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "JOSSELIN",
+"carte": "Hippodrome Josselin, France"
+},
+{
+"id": "jullianges",
+"nom": "Jullianges",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot",
+"pmu": "JULLIANGES",
+"carte": "Hippodrome Jullianges, France"
+},
+{
+"id": "jullouville",
+"nom": "Jullouville",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "JULLOUVILLE",
+"carte": "Hippodrome Jullouville, France"
+},
+{
+"id": "karukera",
+"nom": "Karukera (Guadeloupe)",
+"region": "Outre-mer",
+"disciplines": "Plat",
+"pmu": "KARUKERA",
+"carte": "Hippodrome Karukera, Guadeloupe"
+},
+{
+"id": "l-isle-sur-la-sorgue",
+"nom": "L'Isle-sur-la-Sorgue",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat",
+"pmu": "L'ISLE SUR LA SORGUE",
+"carte": "Hippodrome L'Isle-sur-la-Sorgue, France"
+},
+{
+"id": "la-barre-en-ouche",
+"nom": "La Barre-en-Ouche",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "LA BARRE EN OUCHE",
+"carte": "Hippodrome La Barre-en-Ouche, France"
+},
+{
+"id": "la-capelle",
+"nom": "La Capelle",
+"region": "Hauts-de-France",
+"disciplines": "Trot",
+"pmu": "LA CAPELLE",
+"carte": "Hippodrome La Capelle, France"
+},
+{
+"id": "la-chartre-sur-le-loir",
+"nom": "La Chartre-sur-le-Loir",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "LA CHARTRE SUR LE LOIR",
+"carte": "Hippodrome La Chartre-sur-le-Loir, France"
+},
+{
+"id": "la-clayette",
+"nom": "La Clayette",
+"region": "Bourgogne-Franche-Comté",
+"disciplines": "Trot",
+"pmu": "LA CLAYETTE",
+"carte": "Hippodrome La Clayette, France"
+},
+{
+"id": "la-ferte-bernard",
+"nom": "La Ferté-Bernard",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "LA FERTE BERNARD",
+"carte": "Hippodrome La Ferté-Bernard, France"
+},
+{
+"id": "la-ferte-vidame",
+"nom": "La Ferté-Vidame",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot",
+"pmu": "LA FERTE VIDAME",
+"carte": "Hippodrome La Ferté-Vidame, France"
+},
+{
+"id": "la-gacilly",
+"nom": "La Gacilly",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LA GACILLY",
+"carte": "Hippodrome La Gacilly, France"
+},
+{
+"id": "la-guerche-de-bretagne",
+"nom": "La Guerche-de-Bretagne",
+"region": "Bretagne",
+"disciplines": "Trot, Plat",
+"pmu": "LA GUERCHE DE BRETAGNE",
+"carte": "Hippodrome La Guerche-de-Bretagne, France"
+},
+{
+"id": "la-reole",
+"nom": "La Réole",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LA REOLE",
+"carte": "Hippodrome La Réole, France"
+},
+{
+"id": "la-roche-posay",
+"nom": "La Roche-Posay",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LA ROCHE POSAY",
+"carte": "Hippodrome La Roche-Posay, France"
+},
+{
+"id": "la-roche-sur-yon",
+"nom": "La Roche-sur-Yon",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LA ROCHE SUR YON",
+"carte": "Hippodrome La Roche-sur-Yon, France"
+},
+{
+"id": "la-rochelle",
+"nom": "La Rochelle",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LA ROCHELLE",
+"carte": "Hippodrome La Rochelle, France"
+},
+{
+"id": "la-teste-de-buch",
+"nom": "La Teste-de-Buch",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Obstacle",
+"pmu": "LA TESTE DE BUCH",
+"carte": "Hippodrome La Teste-de-Buch, France"
+},
+{
+"id": "landivisiau",
+"nom": "Landivisiau",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LANDIVISIAU",
+"carte": "Hippodrome Landivisiau, France"
+},
+{
+"id": "langon",
+"nom": "Langon",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LANGON",
+"carte": "Hippodrome Langon, France"
+},
+{
+"id": "lannemezan",
+"nom": "Lannemezan",
+"region": "Occitanie",
+"disciplines": "Trot, Plat",
+"pmu": "LANNEMEZAN",
+"carte": "Hippodrome Lannemezan, France"
+},
+{
+"id": "laon",
+"nom": "Laon",
+"region": "Hauts-de-France",
+"disciplines": "Trot",
+"pmu": "LAON",
+"carte": "Hippodrome Laon, France"
+},
+{
+"id": "laval",
+"nom": "Laval",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "LAVAL",
+"carte": "Hippodrome Laval, France"
+},
+{
+"id": "le-croise-laroche",
+"nom": "Le Croisé-Laroche",
+"region": "Hauts-de-France",
+"disciplines": "Trot, Plat",
+"pmu": "LE CROISE LAROCHE",
+"carte": "Hippodrome Le Croisé-Laroche, France"
+},
+{
+"id": "le-dorat",
+"nom": "Le Dorat",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LE DORAT",
+"carte": "Hippodrome Le Dorat, France"
+},
+{
+"id": "le-grand-fougeray",
+"nom": "Le Grand-Fougeray",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LE GRAND FOUGERAY",
+"carte": "Hippodrome Le Grand-Fougeray, France"
+},
+{
+"id": "le-lion-d-angers",
+"nom": "Le Lion-d'Angers",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LE LION D'ANGERS",
+"carte": "Hippodrome Le Lion-d'Angers, France"
+},
+{
+"id": "le-mans",
+"nom": "Le Mans",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LE MANS",
+"carte": "Hippodrome Le Mans, France"
+},
+{
+"id": "le-mont-saint-michel",
+"nom": "Le Mont-Saint-Michel (Pontorson)",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "LE MONT SAINT MICHEL",
+"carte": "Hippodrome Le Mont-Saint-Michel, France"
+},
+{
+"id": "le-neubourg",
+"nom": "Le Neubourg",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "LE NEUBOURG",
+"carte": "Hippodrome Le Neubourg, France"
+},
+{
+"id": "le-pertre",
+"nom": "Le Pertre",
+"region": "Bretagne",
+"disciplines": "Trot, Obstacle",
+"pmu": "LE PERTRE",
+"carte": "Hippodrome Le Pertre, France"
+},
+{
+"id": "le-pin-au-haras",
+"nom": "Le Pin-au-Haras",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LE PIN AU HARAS",
+"carte": "Hippodrome Le Pin-au-Haras, France"
+},
+{
+"id": "le-sap",
+"nom": "Le Sap",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "LE SAP",
+"carte": "Hippodrome Le Sap, France"
+},
+{
+"id": "le-touquet",
+"nom": "Le Touquet",
+"region": "Hauts-de-France",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LE TOUQUET",
+"carte": "Hippodrome Le Touquet, France"
+},
+{
+"id": "les-andelys",
+"nom": "Les Andelys",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "LES ANDELYS",
+"carte": "Hippodrome Les Andelys, France"
+},
+{
+"id": "les-sables-d-olonne",
+"nom": "Les Sables-d'Olonne",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LES SABLES D'OLONNE",
+"carte": "Hippodrome Les Sables-d'Olonne, France"
+},
+{
+"id": "lesparre-medoc",
+"nom": "Lesparre-Médoc",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat",
+"pmu": "LESPARRE",
+"carte": "Hippodrome Lesparre-Médoc, France"
+},
+{
+"id": "libourne",
+"nom": "Libourne",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LIBOURNE",
+"carte": "Hippodrome Libourne, France"
+},
+{
+"id": "lignieres",
+"nom": "Lignières",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LIGNIERES",
+"carte": "Hippodrome Lignières, France"
+},
+{
+"id": "limoges",
+"nom": "Limoges",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LIMOGES",
+"carte": "Hippodrome Limoges, France"
+},
+{
+"id": "lisieux",
+"nom": "Lisieux",
+"region": "Normandie",
+"disciplines": "Trot, Plat",
+"pmu": "LISIEUX",
+"carte": "Hippodrome Lisieux, France"
+},
+{
+"id": "parislongchamp",
+"nom": "ParisLongchamp",
+"region": "Île-de-France",
+"disciplines": "Plat",
+"pmu": "LONGCHAMP",
+"carte": "Hippodrome ParisLongchamp, France"
+},
+{
+"id": "loudeac",
+"nom": "Loudéac",
+"region": "Bretagne",
+"disciplines": "Trot, Obstacle",
+"pmu": "LOUDEAC",
+"carte": "Hippodrome Loudéac, France"
+},
+{
+"id": "lucon",
+"nom": "Luçon",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LUCON",
+"carte": "Hippodrome Luçon, France"
+},
+{
+"id": "luxe",
+"nom": "Luxé",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LUXE",
+"carte": "Hippodrome Luxé, France"
+},
+{
+"id": "lyon-la-soie",
+"nom": "Lyon-La Soie",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LYON LA SOIE",
+"carte": "Hippodrome Lyon-La Soie, France"
+},
+{
+"id": "lyon-parilly",
+"nom": "Lyon-Parilly",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "LYON PARILLY",
+"carte": "Hippodrome Lyon-Parilly, France"
+},
+{
+"id": "meral",
+"nom": "Méral",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MERAL",
+"carte": "Hippodrome Méral, France"
+},
+{
+"id": "machecoul",
+"nom": "Machecoul",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MACHECOUL",
+"carte": "Hippodrome Machecoul, France"
+},
+{
+"id": "madinina",
+"nom": "Madinina (Martinique)",
+"region": "Outre-mer",
+"disciplines": "Trot, Plat",
+"pmu": "MADININA",
+"carte": "Hippodrome Madinina, Rivière-Salée, Martinique"
+},
+{
+"id": "maisons-laffitte",
+"nom": "Maisons-Laffitte",
+"region": "Île-de-France",
+"disciplines": "Plat",
+"pmu": "MAISONS LAFFITTE",
+"carte": "Hippodrome Maisons-Laffitte, France"
+},
+{
+"id": "mamers",
+"nom": "Mamers",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "MAMERS",
+"carte": "Hippodrome Mamers, France"
+},
+{
+"id": "mansle",
+"nom": "Mansle",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "MANSLE",
+"carte": "Hippodrome Mansle, France"
+},
+{
+"id": "marans",
+"nom": "Marans",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "MARANS",
+"carte": "Hippodrome Marans, France"
+},
+{
+"id": "marseille-borely",
+"nom": "Marseille-Borély",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat",
+"pmu": "MARSEILLE BORELY",
+"carte": "Hippodrome Marseille-Borély, France"
+},
+{
+"id": "marseille-vivaux",
+"nom": "Marseille-Vivaux",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MARSEILLE VIVAUX",
+"carte": "Hippodrome Marseille-Vivaux, France"
+},
+{
+"id": "maure-de-bretagne",
+"nom": "Maure-de-Bretagne",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MAURE DE BRETAGNE",
+"carte": "Hippodrome Maure-de-Bretagne, France"
+},
+{
+"id": "mauron",
+"nom": "Mauron",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MAURON",
+"carte": "Hippodrome Mauron, France"
+},
+{
+"id": "meslay-du-maine",
+"nom": "Meslay-du-Maine",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "MESLAY DU MAINE",
+"carte": "Hippodrome Meslay-du-Maine, France"
+},
+{
+"id": "miramont-de-guyenne",
+"nom": "Miramont-de-Guyenne",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "MIRAMONT DE GUYENNE",
+"carte": "Hippodrome Miramont-de-Guyenne, France"
+},
+{
+"id": "mirande",
+"nom": "Mirande",
+"region": "Occitanie",
+"disciplines": "Trot",
+"pmu": "MIRANDE",
+"carte": "Hippodrome Mirande, France"
+},
+{
+"id": "les-molieres",
+"nom": "Les Molières (Chemazé)",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MOLIERES",
+"carte": "Hippodrome Les Molières, France"
+},
+{
+"id": "mondoubleau",
+"nom": "Mondoubleau",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot",
+"pmu": "MONDOUBLEAU",
+"carte": "Hippodrome Mondoubleau, France"
+},
+{
+"id": "monflanquin",
+"nom": "Monflanquin",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "MONFLANQUIN",
+"carte": "Hippodrome Monflanquin, France"
+},
+{
+"id": "monpazier",
+"nom": "Monpazier",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "MONPAZIER",
+"carte": "Hippodrome Monpazier, France"
+},
+{
+"id": "mont-de-marsan",
+"nom": "Mont-de-Marsan",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Plat, Obstacle",
+"pmu": "MONT DE MARSAN",
+"carte": "Hippodrome Mont-de-Marsan, France"
+},
+{
+"id": "montauban",
+"nom": "Montauban",
+"region": "Occitanie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MONTAUBAN",
+"carte": "Hippodrome Montauban, France"
+},
+{
+"id": "montendre",
+"nom": "Montendre",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MONTENDRE",
+"carte": "Hippodrome Montendre, France"
+},
+{
+"id": "montier-en-der",
+"nom": "Montier-en-Der",
+"region": "Grand Est",
+"disciplines": "Trot, Obstacle",
+"pmu": "MONTIER EN DER",
+"carte": "Hippodrome Montier-en-Der, France"
+},
+{
+"id": "montignac-charente",
+"nom": "Montignac-Charente",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MONTIGNAC CHARENTE",
+"carte": "Hippodrome Montignac-Charente, France"
+},
+{
+"id": "montlucon-neris-les-bains",
+"nom": "Montluçon-Néris-les-Bains",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Obstacle",
+"pmu": "MONTLUCON",
+"carte": "Hippodrome Montluçon-Néris-les-Bains, France"
+},
+{
+"id": "montmirail",
+"nom": "Montmirail",
+"region": "Grand Est",
+"disciplines": "Trot, Obstacle",
+"pmu": "MONTMIRAIL",
+"carte": "Hippodrome Montmirail, France"
+},
+{
+"id": "montrevault",
+"nom": "Montrevault",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat",
+"pmu": "MONTREVAULT",
+"carte": "Hippodrome Montrevault, France"
+},
+{
+"id": "morlaix",
+"nom": "Morlaix",
+"region": "Bretagne",
+"disciplines": "Trot, Obstacle",
+"pmu": "MORLAIX",
+"carte": "Hippodrome Morlaix, France"
+},
+{
+"id": "moulins",
+"nom": "Moulins",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "MOULINS",
+"carte": "Hippodrome Moulins, France"
+},
+{
+"id": "nimes",
+"nom": "Nîmes",
+"region": "Occitanie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "NIMES",
+"carte": "Hippodrome Nîmes, France"
+},
+{
+"id": "nancy-brabois",
+"nom": "Nancy-Brabois",
+"region": "Grand Est",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "NANCY",
+"carte": "Hippodrome Nancy-Brabois, France"
+},
+{
+"id": "nantes",
+"nom": "Nantes",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "NANTES",
+"carte": "Hippodrome Nantes, France"
+},
+{
+"id": "neuille-pont-pierre",
+"nom": "Neuillé-Pont-Pierre",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot",
+"pmu": "NEUILLE PONT PIERRE",
+"carte": "Hippodrome Neuillé-Pont-Pierre, France"
+},
+{
+"id": "niort",
+"nom": "Niort",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "NIORT",
+"carte": "Hippodrome Niort, France"
+},
+{
+"id": "nort-sur-erdre",
+"nom": "Nort-sur-Erdre",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "NORT SUR ERDRE",
+"carte": "Hippodrome Nort-sur-Erdre, France"
+},
+{
+"id": "nuille-sur-vicoin",
+"nom": "Nuillé-sur-Vicoin",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "NUILLE SUR VICOIN",
+"carte": "Hippodrome Nuillé-sur-Vicoin, France"
+},
+{
+"id": "oraison",
+"nom": "Oraison",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat",
+"pmu": "ORAISON",
+"carte": "Hippodrome Oraison, France"
+},
+{
+"id": "orleans",
+"nom": "Orléans (Ligny-le-Ribault)",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ORLEANS",
+"carte": "Hippodrome Orléans, France"
+},
+{
+"id": "paray-le-monial",
+"nom": "Paray-le-Monial",
+"region": "Bourgogne-Franche-Comté",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "PARAY LE MONIAL",
+"carte": "Hippodrome Paray-le-Monial, France"
+},
+{
+"id": "pau",
+"nom": "Pau",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Obstacle",
+"pmu": "PAU",
+"carte": "Hippodrome Pau, France"
+},
+{
+"id": "plesse",
+"nom": "Plessé",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "PLESSE",
+"carte": "Hippodrome Plessé, France"
+},
+{
+"id": "plestin-les-greves",
+"nom": "Plestin-les-Grèves",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "PLESTIN LES GREVES",
+"carte": "Hippodrome Plestin-les-Grèves, France"
+},
+{
+"id": "ploubalay-lancieux",
+"nom": "Ploubalay-Lancieux",
+"region": "Bretagne",
+"disciplines": "Trot",
+"pmu": "PLOUBALAY",
+"carte": "Hippodrome Ploubalay-Lancieux, France"
+},
+{
+"id": "plouescat",
+"nom": "Plouescat",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "PLOUESCAT",
+"carte": "Hippodrome Plouescat, France"
+},
+{
+"id": "pompadour",
+"nom": "Pompadour",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Plat, Obstacle",
+"pmu": "POMPADOUR",
+"carte": "Hippodrome Pompadour, France"
+},
+{
+"id": "pons",
+"nom": "Pons",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "PONS",
+"carte": "Hippodrome Pons, France"
+},
+{
+"id": "pontchateau",
+"nom": "Pontchâteau",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "PONTCHATEAU",
+"carte": "Hippodrome Pontchâteau, France"
+},
+{
+"id": "pontivy",
+"nom": "Pontivy",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "PONTIVY",
+"carte": "Hippodrome Pontivy, France"
+},
+{
+"id": "pornichet-la-baule",
+"nom": "Pornichet-La Baule",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "PORNICHET",
+"carte": "Hippodrome Pornichet-La Baule, France"
+},
+{
+"id": "portbail",
+"nom": "Portbail",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "PORTBAIL",
+"carte": "Hippodrome Portbail, France"
+},
+{
+"id": "questembert",
+"nom": "Questembert",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "QUESTEMBERT",
+"carte": "Hippodrome Questembert, France"
+},
+{
+"id": "ranes",
+"nom": "Rânes",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "RANES",
+"carte": "Hippodrome Rânes, France"
+},
+{
+"id": "rambouillet",
+"nom": "Rambouillet",
+"region": "Île-de-France",
+"disciplines": "Trot",
+"pmu": "RAMBOUILLET",
+"carte": "Hippodrome Rambouillet, France"
+},
+{
+"id": "redon",
+"nom": "Redon",
+"region": "Bretagne",
+"disciplines": "Trot, Plat",
+"pmu": "REDON",
+"carte": "Hippodrome Redon, France"
+},
+{
+"id": "reims",
+"nom": "Reims",
+"region": "Grand Est",
+"disciplines": "Trot",
+"pmu": "REIMS",
+"carte": "Hippodrome Reims, France"
+},
+{
+"id": "richelieu",
+"nom": "Richelieu",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot",
+"pmu": "RICHELIEU",
+"carte": "Hippodrome Richelieu, France"
+},
+{
+"id": "rochefort-sur-loire",
+"nom": "Rochefort-sur-Loire",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ROCHEFORT SUR LOIRE",
+"carte": "Hippodrome Rochefort-sur-Loire, France"
+},
+{
+"id": "rostrenen",
+"nom": "Rostrenen",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ROSTRENEN",
+"carte": "Hippodrome Rostrenen, France"
+},
+{
+"id": "rouen",
+"nom": "Rouen (Saint-Étienne-du-Rouvray)",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ROUEN",
+"carte": "Hippodrome Rouen, France"
+},
+{
+"id": "royan-la-palmyre",
+"nom": "Royan-La Palmyre",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "ROYAN",
+"carte": "Hippodrome Royan-La Palmyre, France"
+},
+{
+"id": "sable-sur-sarthe",
+"nom": "Sablé-sur-Sarthe",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SABLE SUR SARTHE",
+"carte": "Hippodrome Sablé-sur-Sarthe, France"
+},
+{
+"id": "saint-brieuc",
+"nom": "Saint-Brieuc",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SAINT BRIEUC",
+"carte": "Hippodrome Saint-Brieuc, France"
+},
+{
+"id": "saint-jean-de-monts",
+"nom": "Saint-Jean-de-Monts",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SAINT JEAN DE MONTS",
+"carte": "Hippodrome Saint-Jean-de-Monts, France"
+},
+{
+"id": "saint-malo",
+"nom": "Saint-Malo",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SAINT MALO",
+"carte": "Hippodrome Saint-Malo, France"
+},
+{
+"id": "saint-omer",
+"nom": "Saint-Omer",
+"region": "Hauts-de-France",
+"disciplines": "Trot",
+"pmu": "SAINT OMER",
+"carte": "Hippodrome Saint-Omer, France"
+},
+{
+"id": "saint-ouen-des-toits",
+"nom": "Saint-Ouën-des-Toits",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "SAINT OUEN DES TOITS",
+"carte": "Hippodrome Saint-Ouën-des-Toits, France"
+},
+{
+"id": "saint-pierre-la-cour",
+"nom": "Saint-Pierre-la-Cour",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "SAINT PIERRE LA COUR",
+"carte": "Hippodrome Saint-Pierre-la-Cour, France"
+},
+{
+"id": "saint-pierre-sur-dives",
+"nom": "Saint-Pierre-sur-Dives",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "SAINT PIERRE SUR DIVES",
+"carte": "Hippodrome Saint-Pierre-sur-Dives, France"
+},
+{
+"id": "saint-pol-de-leon",
+"nom": "Saint-Pol-de-Léon",
+"region": "Bretagne",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SAINT POL DE LEON",
+"carte": "Hippodrome Saint-Pol-de-Léon, France"
+},
+{
+"id": "saint-cloud",
+"nom": "Saint-Cloud",
+"region": "Île-de-France",
+"disciplines": "Plat",
+"pmu": "SAINT CLOUD",
+"carte": "Hippodrome Saint-Cloud, France"
+},
+{
+"id": "saint-galmier",
+"nom": "Saint-Galmier",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SAINT GALMIER",
+"carte": "Hippodrome Saint-Galmier, France"
+},
+{
+"id": "sainte-marie-du-mont",
+"nom": "Sainte-Marie-du-Mont",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "SAINTE MARIE DU MONT",
+"carte": "Hippodrome Sainte-Marie-du-Mont, France"
+},
+{
+"id": "salon-de-provence",
+"nom": "Salon-de-Provence",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot, Plat",
+"pmu": "SALON DE PROVENCE",
+"carte": "Hippodrome Salon-de-Provence, France"
+},
+{
+"id": "sault",
+"nom": "Sault",
+"region": "Provence-Alpes-Côte d'Azur",
+"disciplines": "Trot",
+"pmu": "SAULT",
+"carte": "Hippodrome Sault, France"
+},
+{
+"id": "saumur",
+"nom": "Saumur",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SAUMUR",
+"carte": "Hippodrome Saumur, France"
+},
+{
+"id": "savenay",
+"nom": "Savenay",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "SAVENAY",
+"carte": "Hippodrome Savenay, France"
+},
+{
+"id": "savigny-sur-braye",
+"nom": "Savigny-sur-Braye",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot",
+"pmu": "SAVIGNY SUR BRAYE",
+"carte": "Hippodrome Savigny-sur-Braye, France"
+},
+{
+"id": "segre",
+"nom": "Segré",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "SEGRE",
+"carte": "Hippodrome Segré, France"
+},
+{
+"id": "seiches-sur-le-loir",
+"nom": "Seiches-sur-le-Loir",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SEICHES SUR LE LOIR",
+"carte": "Hippodrome Seiches-sur-le-Loir, France"
+},
+{
+"id": "senonnes-pouance",
+"nom": "Senonnes-Pouancé",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SENONNES",
+"carte": "Hippodrome Senonnes-Pouancé, France"
+},
+{
+"id": "sille-le-guillaume",
+"nom": "Sillé-le-Guillaume",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "SILLE LE GUILLAUME",
+"carte": "Hippodrome Sillé-le-Guillaume, France"
+},
+{
+"id": "strasbourg",
+"nom": "Strasbourg",
+"region": "Grand Est",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "STRASBOURG",
+"carte": "Hippodrome Strasbourg, France"
+},
+{
+"id": "tarbes",
+"nom": "Tarbes",
+"region": "Occitanie",
+"disciplines": "Plat",
+"pmu": "TARBES",
+"carte": "Hippodrome Tarbes, France"
+},
+{
+"id": "thouars",
+"nom": "Thouars",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot, Plat",
+"pmu": "THOUARS",
+"carte": "Hippodrome Thouars, France"
+},
+{
+"id": "toulouse",
+"nom": "Toulouse",
+"region": "Occitanie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "TOULOUSE",
+"carte": "Hippodrome Toulouse, France"
+},
+{
+"id": "tours",
+"nom": "Tours (Nouzilly)",
+"region": "Centre-Val de Loire",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "TOURS",
+"carte": "Hippodrome Tours, France"
+},
+{
+"id": "trie-sur-baise",
+"nom": "Trie-sur-Baïse",
+"region": "Occitanie",
+"disciplines": "Trot",
+"pmu": "TRIE SUR BAISE",
+"carte": "Hippodrome Trie-sur-Baïse, France"
+},
+{
+"id": "valence-sur-baise",
+"nom": "Valence-sur-Baïse",
+"region": "Occitanie",
+"disciplines": "Trot",
+"pmu": "VALENCE SUR BAISE",
+"carte": "Hippodrome Valence-sur-Baïse, France"
+},
+{
+"id": "valognes",
+"nom": "Valognes",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "VALOGNES",
+"carte": "Hippodrome Valognes, France"
+},
+{
+"id": "vannes",
+"nom": "Vannes",
+"region": "Bretagne",
+"disciplines": "Trot, Plat",
+"pmu": "VANNES",
+"carte": "Hippodrome Vannes, France"
+},
+{
+"id": "vernon",
+"nom": "Vernon",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "VERNON",
+"carte": "Hippodrome Vernon, France"
+},
+{
+"id": "vertou",
+"nom": "Vertou",
+"region": "Pays de la Loire",
+"disciplines": "Trot, Obstacle",
+"pmu": "VERTOU",
+"carte": "Hippodrome Vertou, France"
+},
+{
+"id": "vesoul",
+"nom": "Vesoul",
+"region": "Bourgogne-Franche-Comté",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "VESOUL",
+"carte": "Hippodrome Vesoul, France"
+},
+{
+"id": "vibraye",
+"nom": "Vibraye",
+"region": "Pays de la Loire",
+"disciplines": "Trot",
+"pmu": "VIBRAYE",
+"carte": "Hippodrome Vibraye, France"
+},
+{
+"id": "vic-en-bigorre",
+"nom": "Vic-en-Bigorre",
+"region": "Occitanie",
+"disciplines": "Trot, Plat",
+"pmu": "VIC EN BIGORRE",
+"carte": "Hippodrome Vic-en-Bigorre, France"
+},
+{
+"id": "vic-fezensac",
+"nom": "Vic-Fezensac",
+"region": "Occitanie",
+"disciplines": "Trot, Plat",
+"pmu": "VIC FEZENSAC",
+"carte": "Hippodrome Vic-Fezensac, France"
+},
+{
+"id": "vichy",
+"nom": "Vichy",
+"region": "Auvergne-Rhône-Alpes",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "VICHY",
+"carte": "Hippodrome Vichy, France"
+},
+{
+"id": "villedieu-les-poeles",
+"nom": "Villedieu-les-Poêles",
+"region": "Normandie",
+"disciplines": "Trot",
+"pmu": "VILLEDIEU LES POELES",
+"carte": "Hippodrome Villedieu-les-Poêles, France"
+},
+{
+"id": "villeneuve-sur-lot",
+"nom": "Villeneuve-sur-Lot",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "VILLENEUVE SUR LOT",
+"carte": "Hippodrome Villeneuve-sur-Lot, France"
+},
+{
+"id": "villereal",
+"nom": "Villeréal",
+"region": "Nouvelle-Aquitaine",
+"disciplines": "Trot",
+"pmu": "VILLEREAL",
+"carte": "Hippodrome Villeréal, France"
+},
+{
+"id": "paris-vincennes",
+"nom": "Paris-Vincennes",
+"region": "Île-de-France",
+"disciplines": "Trot",
+"pmu": "VINCENNES",
+"carte": "Hippodrome Paris-Vincennes, France"
+},
+{
+"id": "vire",
+"nom": "Vire",
+"region": "Normandie",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "VIRE",
+"carte": "Hippodrome Vire, France"
+},
+{
+"id": "vitre",
+"nom": "Vitré",
+"region": "Bretagne",
+"disciplines": "Trot, Obstacle",
+"pmu": "VITRE",
+"carte": "Hippodrome Vitré, France"
+},
+{
+"id": "vitteaux",
+"nom": "Vitteaux",
+"region": "Bourgogne-Franche-Comté",
+"disciplines": "Trot",
+"pmu": "VITTEAUX",
+"carte": "Hippodrome Vitteaux, France"
+},
+{
+"id": "vittel",
+"nom": "Vittel",
+"region": "Grand Est",
+"disciplines": "Trot, Plat, Obstacle",
+"pmu": "VITTEL",
+"carte": "Hippodrome Vittel, France"
+},
+{
+"id": "wissembourg",
+"nom": "Wissembourg",
+"region": "Grand Est",
+"disciplines": "Plat, Obstacle",
+"pmu": "WISSEMBOURG",
+"carte": "Hippodrome Wissembourg, France"
+}
+]
 }

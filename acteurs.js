@@ -14,15 +14,27 @@ var NTACT = (function(){
     h += bloc('Présentation', f.presentation);
     h += bloc(MOT[f.type] || 'Le mot', f.mot);
     if (f.vedette) h += '<div class="bloc vedette"><h3>Notre cheval vedette</h3><div class="cv">' + esc(f.vedette) + '</div>' + (f.vedetteTexte ? paras(f.vedetteTexte) : '') + '</div>';
-    if (f.chevaux) h += '<div class="bloc"><h3>Nos chevaux</h3><div class="puces">' + f.chevaux.split('\n').map(function(c){ c = c.trim(); return c ? '<span>' + esc(c) + '</span>' : ''; }).join('') + '</div></div>';
+    if (f.tableau && f.tableau.rows && f.tableau.rows.length) h += '<div class="bloc"><h3>Nos chevaux <small class="note2">' + f.tableau.rows.length + '</small></h3>' + (f.tableau.rows.length > 12 ? '<input type="search" class="tabch-q" placeholder="Chercher un cheval…" oninput="NTACT.filtrer(this)">' : '') + '<div class="tabch-wrap">' + tableau(f.tableau) + '</div></div>';
+    if (f.chevaux) h += '<div class="bloc"><h3>' + (f.tableau && f.tableau.rows && f.tableau.rows.length ? 'Autres chevaux' : 'Nos chevaux') + '</h3><div class="puces">' + f.chevaux.split('\n').map(function(c){ c = c.trim(); return c ? '<span>' + esc(c) + '</span>' : ''; }).join('') + '</div></div>';
     if (ph.length > 1) h += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(id){ return '<a href="/api/acteurs/photo?id=' + id + '" target="_blank" rel="noopener"><img src="/api/acteurs/photo?id=' + id + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
     h += bloc('Annonces', f.annonces);
     h += bloc('Contact', f.contact);
     return h + '</div>';
   }
+  // Tableau des chevaux (collé depuis Excel par le pro ou par N-TURF)
+  function tableau(t, max){
+    var rows = max ? t.rows.slice(0, max) : t.rows;
+    return '<table class="tabch"><thead><tr>' + t.cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function(r){ return '<tr>' + t.cols.map(function(c, i){ return '<td>' + esc(r[i] || '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+      (max && t.rows.length > max ? '<p class="note2">… et ' + (t.rows.length - max) + ' autres lignes.</p>' : '');
+  }
+  function filtrer(inp){
+    var q = inp.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    inp.parentNode.querySelectorAll('.tabch tbody tr').forEach(function(tr){ tr.hidden = q && tr.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(q) < 0; });
+  }
   function carte(f){
     return '<a class="rub" href="/fiche-acteur.html?id=' + f.id + '">' + (f.photo ? '<img class="rubimg" src="/api/acteurs/photo?id=' + f.photo + '" alt="" loading="lazy">' : '') +
       '<b>' + esc(f.nom) + '</b><span>' + esc([f.sousTitre, f.lieu].filter(Boolean).join(' · ')) + '</span><em>Voir la fiche →</em></a>';
   }
-  return { esc: esc, fiche: fiche, carte: carte, TYPES: TYPES };
+  return { esc: esc, fiche: fiche, carte: carte, tableau: tableau, filtrer: filtrer, TYPES: TYPES };
 })();

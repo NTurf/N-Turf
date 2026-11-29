@@ -25,6 +25,19 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch { return json({ erreur: 'Demande invalide.' }, 400); }
   const id = parseInt(b.id, 10);
 
+  // « Nous nous en chargeons » : N-TURF crée la fiche lui-même, à partir de ce que le pro a envoyé (fichier Excel, photos…)
+  if (b.action === 'creer') {
+    if (!TYPES[b.type]) return json({ erreur: 'Choisis le type de fiche.' }, 400);
+    const nom = String(b.nom || '').trim().slice(0, 120);
+    if (nom.length < 2) return json({ erreur: 'Indique le nom de la fiche.' }, 400);
+    const hippo = b.type === 'hippodrome' ? String(b.hippo || '').replace(/[^a-z0-9-]/g, '').slice(0, 40) : '';
+    if (b.type === 'hippodrome' && !hippo) return json({ erreur: 'Choisis l\'hippodrome.' }, 400);
+    const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses' }[b.type];
+    const d = nettoyer({ nom, sousTitre: kick, hippo }); d.par = 'nturf';
+    const r = await env.DB.prepare('INSERT INTO acteurs_fiches (user_id, type, data, visible, maj_vue) VALUES (NULL, ?, ?, 0, 1)').bind(b.type, JSON.stringify(d)).run();
+    return json({ ok: true, id: r.meta && r.meta.last_row_id });
+  }
+
   if (b.action === 'accepter' || b.action === 'refuser') {
     const d = await env.DB.prepare("SELECT * FROM acteurs_demandes WHERE id = ? AND statut = 'attente'").bind(id).first();
     if (!d) return json({ erreur: 'Demande introuvable ou déjà traitée.' }, 404);
@@ -43,6 +56,17 @@ export async function onRequestPost({ request, env }) {
   if (!f) return json({ erreur: 'Fiche introuvable.' }, 404);
   if (b.action === 'vu') { await env.DB.prepare('UPDATE acteurs_fiches SET maj_vue = 1 WHERE id = ?').bind(id).run(); return json({ ok: true }); }
   if (b.action === 'masquer') { await env.DB.prepare('UPDATE acteurs_fiches SET masque = ? WHERE id = ?').bind(b.masque ? 1 : 0, id).run(); return json({ ok: true }); }
+  // Confier la fiche à un membre (pseudo ou e-mail) : il pourra la modifier lui-même ; « retirer » la rend à N-TURF
+  if (b.action === 'confier') {
+    const qui = String(b.membre || '').trim();
+    const m = qui ? await env.DB.prepare('SELECT id, pseudo FROM users WHERE lower(pseudo) = lower(?) OR lower(email) = lower(?)').bind(qui, qui).first() : null;
+    if (!m) return json({ erreur: 'Aucun membre ne porte ce pseudo ou cet e-mail.' }, 404);
+    const deja = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE user_id = ? AND id <> ?').bind(m.id, id).first();
+    if (deja) return json({ erreur: m.pseudo + ' a déjà une fiche.' }, 400);
+    await env.DB.prepare('UPDATE acteurs_fiches SET user_id = ? WHERE id = ?').bind(m.id, id).run();
+    return json({ ok: true, pseudo: m.pseudo });
+  }
+  if (b.action === 'retirer') { await env.DB.prepare('UPDATE acteurs_fiches SET user_id = NULL WHERE id = ?').bind(id).run(); return json({ ok: true }); }
   if (b.action === 'supprimer') {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM acteurs_photos WHERE fiche_id = ?').bind(id),

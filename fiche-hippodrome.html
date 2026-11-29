@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129q">
+<link rel="stylesheet" href="/nturf.css?v=20261129r">
 </head>
 <body data-page="acteurs">
 <main>
@@ -29,26 +29,38 @@ var id = new URLSearchParams(location.search).get('id');
 fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
   var h = d.hippodromes.filter(function(x){ return x.id === id; })[0], z = document.getElementById('zone');
   if (!h) { z.innerHTML = '<section class="card"><p>Hippodrome introuvable.</p></section>'; return; }
-  document.title = h.nom + ' (' + h.ville + ') – N-TURF Les Acteurs des courses';
-  var q = encodeURIComponent(h.carte), p = prochaine(h), auj = new Date(); auj.setHours(0,0,0,0);
-  var cal = (h.saison.dates || []).map(function(x){ var a = x.split('/'), dt = new Date(h.saison.annee, +a[1] - 1, +a[0]); return '<span class="' + (dt < auj ? 'passee' : '') + (x === p ? ' proch' : '') + '">' + dateLongue(x, h.saison.annee) + '</span>'; }).join('');
+  document.title = h.nom + (h.ville ? ' (' + h.ville + ')' : '') + ' – Hippodrome – N-TURF Les Acteurs des courses';
+  var q = encodeURIComponent(h.carte), sa = h.saison, p = sa ? prochaine(h) : null, auj = new Date(); auj.setHours(0,0,0,0);
+  var cal = sa ? (sa.dates || []).map(function(x){ var a = x.split('/'), dt = new Date(sa.annee, +a[1] - 1, +a[0]); return '<span class="' + (dt < auj ? 'passee' : '') + (x === p ? ' proch' : '') + '">' + dateLongue(x, sa.annee) + '</span>'; }).join('') : '';
+  var lieu = [h.ville, h.accroche].filter(Boolean).join(' · ') || E(h.disciplines);
+  var mail = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Page hippodrome : ' + h.nom);
   z.innerHTML = '<div class="fpro">' +
     '<div class="photo">Photos de l\'hippodrome : à venir, fournies par la société des courses</div>' +
-    '<div class="tete"><div class="kick">Hippodrome · ' + E(h.region) + '</div><div class="nom">' + E(h.nom) + '</div><div class="lieu">' + E(h.ville) + ' · ' + E(h.accroche) + '</div></div>' +
-    '<div class="bloc"><h3>Présentation</h3><p>' + E(h.presentation) + '</p></div>' +
-    '<div class="bloc vedette"><h3>Prochaine réunion</h3><div class="cv">' + (p ? dateLongue(p, h.saison.annee) : 'Saison ' + h.saison.annee + ' terminée') + '</div>' + (p ? '' : '<p>Le programme ' + (h.saison.annee + 1) + ' sera affiché ici dès sa parution.</p>') + '</div>' +
-    '<div class="bloc"><h3>Calendrier ' + h.saison.annee + ' (galop)</h3><div class="cal">' + cal + '</div><p class="note2" style="margin-top:6px">Programme officiel des courses plates de Corse publié par France Galop. Les réunions peuvent être modifiées par les sociétés de courses.</p></div>' +
-    '<div class="bloc"><h3>Plan et accès</h3><p>' + E(h.acces) + '</p><p style="margin-top:8px"><b>Adresse :</b> ' + E(h.adresse) + '</p>' +
+    '<div class="tete"><div class="kick">Hippodrome · ' + E(h.region) + '</div><div class="nom">' + E(h.nom) + '</div><div class="lieu">' + E(lieu) + '</div></div>' +
+    (h.presentation ? '<div class="bloc"><h3>Présentation</h3><p>' + E(h.presentation) + '</p></div>' : '') +
+    '<div class="bloc vedette" id="pmu"><h3>Prochaines réunions</h3>' +
+      (sa ? '<div class="cv">' + (p ? dateLongue(p, sa.annee) : 'Saison ' + sa.annee + ' terminée') + '</div>' + (p ? '' : '<p>Le programme ' + (sa.annee + 1) + ' sera affiché ici dès sa parution.</p>') : '<p id="pmuTxt">Recherche dans le programme des courses…</p>') + '</div>' +
+    (sa ? '<div class="bloc"><h3>Calendrier ' + sa.annee + ' (galop)</h3><div class="cal">' + cal + '</div><p class="note2" style="margin-top:6px">Programme officiel des courses plates de Corse publié par France Galop. Les réunions peuvent être modifiées par les sociétés de courses.</p></div>' : '') +
+    '<div class="bloc"><h3>Plan et accès</h3>' + (h.acces ? '<p>' + E(h.acces) + '</p>' : '') + (h.adresse ? '<p style="margin-top:8px"><b>Adresse :</b> ' + E(h.adresse) + '</p>' : '') +
       '<iframe class="carte" title="Plan d\'accès" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + q + '&z=13&output=embed"></iframe>' +
       '<p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '">Itinéraire</a> <a class="btn ghost" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + q + '">Voir sur OpenStreetMap</a></p></div>' +
-    '<div class="bloc"><h3>Bon à savoir</h3><div class="puces">' + (h.infos || []).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '<span>Disciplines : ' + E(h.disciplines) + '</span><span>Corde ' + E(h.corde) + '</span></div></div>' +
-    '<div class="bloc"><h3>Société des courses</h3><p><b>' + E(h.societe) + '</b>' + (h.telephone ? '<br>Téléphone : <a href="tel:' + h.telephone.replace(/ /g, '') + '">' + E(h.telephone) + '</a>' : '') + '</p>' +
-      '</div>' +
+    '<div class="bloc"><h3>Bon à savoir</h3><div class="puces">' + (h.infos || []).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '<span>Disciplines : ' + E(h.disciplines) + '</span>' + (h.corde ? '<span>Corde ' + E(h.corde) + '</span>' : '') + '</div></div>' +
+    (h.societe ? '<div class="bloc"><h3>Société des courses</h3><p><b>' + E(h.societe) + '</b>' + (h.telephone ? '<br>Téléphone : <a href="tel:' + h.telephone.replace(/ /g, '') + '">' + E(h.telephone) + '</a>' : '') + '</p></div>' : '') +
     '<div id="soc"></div>' +
     '</div>' +
-    '<section class="card dirigeant" id="invit"><h2>Vous êtes dirigeant de cet hippodrome ?</h2><p>Président, secrétaire, membre de la société des courses : nourrissez vous-même cette page. Ajoutez vos photos, votre présentation, vos événements, la restauration et vos informations pratiques, quand vous voulez. C\'est gratuit.</p>' +
-      '<p><a class="btn" href="/ma-fiche.html?h=' + h.id + '">Gérer la page de cet hippodrome</a></p><p class="note2">Créez votre compte N-TURF, puis envoyez votre demande : nous vérifions que vous représentez bien la société avant de vous ouvrir la page.</p></section>' +
-    '<p class="note2">Informations mises à jour le ' + E(d.maj) + ', d\'après les sources publiques (France Galop, offices de tourisme). Une erreur ? <a href="mailto:n.turf.contact@gmail.com?subject=Correction%20' + encodeURIComponent(h.nom) + '">Signalez-la</a>.</p>';
+    '<section class="card dirigeant" id="invit"><h2>Vous êtes dirigeant de cet hippodrome ?</h2><p>Président, secrétaire, membre de la société des courses : faites vivre cette page. Photos, présentation, accès, restauration, événements, tarifs…</p>' +
+      '<p><b>Deux façons, au choix :</b></p><div class="puces" style="margin-bottom:10px"><span>Vous la gérez vous-même, quand vous voulez</span><span>Ou vous nous envoyez vos photos et vos infos : nous mettons la page en forme pour vous</span></div>' +
+      '<p><a class="btn" href="/ma-fiche.html?h=' + h.id + '">Gérer la page moi-même</a> <a class="btn ghost" href="' + mail + '">Envoyer mes photos et infos</a></p><p class="note2">C\'est gratuit. Pour gérer la page, créez votre compte N-TURF puis envoyez votre demande : nous vérifions que vous représentez bien la société avant de vous l\'ouvrir.</p></section>' +
+    '<p class="note2">' + (h.complet ? 'Informations mises à jour le ' + E(d.maj) + ', d\'après les sources publiques (France Galop, offices de tourisme).' : 'Fiche créée d\'après les informations publiques des courses françaises. Les réunions à venir sont lues dans le programme officiel du PMU, quelques jours à l\'avance.') + ' Une erreur ? <a href="mailto:n.turf.contact@gmail.com?subject=Correction%20' + encodeURIComponent(h.nom) + '">Signalez-la</a>.</p>';
+  // Réunions des prochains jours d'après le programme du PMU
+  fetch('/api/hippodromes/reunions?id=' + encodeURIComponent(h.id), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(x){
+    var L = (x && x.par && x.par[h.id]) || [], t = document.getElementById('pmuTxt');
+    if (!L.length) { if (t) t.textContent = 'Pas de réunion annoncée dans les jours qui viennent. Le programme des courses est publié quelques jours à l\'avance.'; return; }
+    var html = '<div class="cal">' + L.map(function(m){ var a = m.date.split('/'), dt = new Date(+a[2], +a[1] - 1, +a[0]);
+      var hr = m.premiere ? new Date(m.premiere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
+      return '<span class="proch">' + JOURS[dt.getDay()] + ' ' + (+a[0]) + ' ' + MOIS[dt.getMonth()] + (hr ? ' · ' + hr : '') + ' · ' + m.courses + ' courses' + (m.disciplines.length ? ' · ' + E(m.disciplines.join(', ')) : '') + '</span>'; }).join('') + '</div>';
+    if (t) t.outerHTML = html; else document.getElementById('pmu').insertAdjacentHTML('beforeend', '<p style="margin-top:8px"><b>Au programme du PMU :</b></p>' + html);
+  }).catch(function(){ var t = document.getElementById('pmuTxt'); if (t) t.textContent = 'Programme des courses momentanément indisponible.'; });
   // Contenu fourni par la société des courses, si elle gère la page
   fetch('/api/acteurs?hippo=' + encodeURIComponent(h.id), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(x){
     var f = x && x.fiche; if (!f) return;
@@ -61,7 +73,7 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
     if (ph.length > 1) s += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(i){ return '<a href="/api/acteurs/photo?id=' + i + '" target="_blank" rel="noopener"><img src="/api/acteurs/photo?id=' + i + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
     if (f.contact) s += '<div class="bloc"><h3>Contact</h3>' + P(f.contact) + '</div>';
     document.getElementById('soc').innerHTML = s;
-    document.getElementById('invit').innerHTML = '<p class="note2" style="margin:0">✔ Page tenue à jour par la société des courses.</p>';
+    document.getElementById('invit').innerHTML = '<p class="note2" style="margin:0">✔ Page tenue à jour ' + (f.par === 'nturf' ? 'par N-TURF avec la société des courses' : 'par la société des courses') + '.</p>';
   }).catch(function(){});
 }).catch(function(){ document.getElementById('zone').innerHTML = '<section class="card"><p>La fiche n\'a pas pu être chargée.</p></section>'; });
 </script>

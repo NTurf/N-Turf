@@ -3,7 +3,9 @@
 // L'administrateur ne valide pas chaque modification, mais il est averti de chaque mise à jour.
 export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome (société des courses)' };
 export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300, hippo: 40 };
-export const MAX_PHOTOS = 6;
+// Photos : 12 pour une fiche tenue par le pro ; 40 quand N-TURF met la fiche en forme à partir de ce que le pro envoie
+export const MAX_PHOTOS = 12;
+export const MAX_PHOTOS_NTURF = 40;
 
 let pret = false;
 export async function initActeurs(db) {
@@ -24,7 +26,19 @@ export async function initActeurs(db) {
 export function nettoyer(d) {
   const o = {};
   for (const [k, max] of Object.entries(CHAMPS)) o[k] = String((d && d[k]) || '').replace(/\r/g, '').trim().slice(0, max);
+  o.tableau = tableauPropre(d && d.tableau);
   return o;
+}
+
+// Tableau des chevaux (collé depuis Excel) : { cols: [...], rows: [[...], ...] }, au plus 12 colonnes et 600 lignes
+export function tableauPropre(t) {
+  if (typeof t === 'string') { try { t = JSON.parse(t); } catch (e) { t = null; } }
+  if (!t || !Array.isArray(t.cols) || !Array.isArray(t.rows)) return null;
+  const cel = (x) => String(x == null ? '' : x).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120);
+  const cols = t.cols.slice(0, 12).map(cel);
+  if (!cols.some(Boolean)) return null;
+  const rows = t.rows.slice(0, 600).map((r) => (Array.isArray(r) ? r : []).slice(0, cols.length).map(cel)).filter((r) => r.some(Boolean));
+  return rows.length ? { cols, rows } : null;
 }
 
 export async function ficheDe(db, userId) {

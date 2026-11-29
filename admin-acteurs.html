@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129q">
+<link rel="stylesheet" href="/nturf.css?v=20261129r">
 </head>
 <body data-page="admin">
 <main>
@@ -21,6 +21,14 @@
   <p class="note2">Vérifie que c'est bien la personne (coup de fil, Messenger, fiche officielle) avant d'accepter. En acceptant, sa fiche est créée, cachée : c'est lui qui la remplit et la met en ligne.</p>
   <div id="dem"></div>
 </section>
+<section class="card dirigeant">
+  <h2>Créer une fiche à la place d'un pro</h2>
+  <p class="note2">Formule « nous nous en chargeons » : le pro t'envoie son fichier Excel, ses photos, ses textes. Tu crées sa fiche ici (cachée au départ), tu la remplis avec « Modifier », tu lui fais relire, puis tu la mets en ligne. Plus tard, tu pourras la lui confier pour qu'il la gère lui-même.</p>
+  <label class="champ">Type<select id="cType"><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="ecurie">Écurie de propriétaires</option><option value="hippodrome">Hippodrome (société des courses)</option></select></label>
+  <label class="champ" id="cHipL" hidden>Hippodrome<select id="cHip"></select></label>
+  <label class="champ">Nom de la fiche<input id="cNom" maxlength="120" placeholder="Ex. Haras Trussardi"></label>
+  <p><button type="button" class="btn" id="cOk">Créer et remplir la fiche</button></p>
+</section>
 <section class="card">
   <h2>Fiches</h2>
   <p class="note2">Le badge <span class="nouveau">nouveau</span> signale une fiche modifiée depuis ta dernière visite : clique sur « Voir » pour la relire. Tu peux mettre une fiche en pause sans la supprimer.</p>
@@ -30,7 +38,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261129g"></script>
-<script src="/acteurs.js?v=20261129b"></script>
+<script src="/acteurs.js?v=20261129c"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome' }, D = null;
@@ -45,10 +53,12 @@ function charger(){
         '<button type="button" class="btn" data-a="accepter" data-id="' + x.id + '">Accepter</button> <button type="button" class="btn ghost" data-a="refuser" data-id="' + x.id + '">Refuser</button></div>';
     }).join('') : '<p class="note2">Aucune demande en attente.</p>';
     $('fic').innerHTML = d.fiches.length ? d.fiches.map(function(f){
-      var etat = f.masque ? 'en pause (par toi)' : (f.visible ? 'en ligne' : 'cachée par le pro');
+      var etat = f.masque ? 'en pause (par toi)' : (f.visible ? 'en ligne' : 'cachée');
       return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(f.nom) + '</b>' + (f.nouveau ? '<span class="nouveau">nouveau</span>' : '') +
-        '<br><span class="note2">' + E(TY[f.type] || f.type) + ' · membre ' + E(f.pseudo || '?') + ' · ' + etat + ' · modifiée le ' + quand(f.maj) + '</span><br>' +
+        '<br><span class="note2">' + E(TY[f.type] || f.type) + ' · ' + (f.user_id ? 'gérée par ' + E(f.pseudo || '?') : 'gérée par N-TURF') + ' · ' + etat + ' · modifiée le ' + quand(f.maj) + '</span><br>' +
         '<button type="button" class="btn" data-a="voir" data-id="' + f.id + '">Voir</button> ' +
+        '<a class="btn ghost" href="/ma-fiche.html?fiche=' + f.id + '">Modifier</a> ' +
+        (f.user_id ? '<button type="button" class="btn ghost" data-a="retirer" data-id="' + f.id + '">Reprendre la main</button> ' : '<button type="button" class="btn ghost" data-a="confier" data-id="' + f.id + '">Confier au pro</button> ') +
         '<button type="button" class="btn ghost" data-a="masquer" data-m="' + (f.masque ? 0 : 1) + '" data-id="' + f.id + '">' + (f.masque ? 'Remettre en ligne' : 'Mettre en pause') + '</button> ' +
         '<button type="button" class="btn ghost" data-a="supprimer" data-id="' + f.id + '">Supprimer</button><div id="ap' + f.id + '"></div></div>';
     }).join('') : '<p class="note2">Aucune fiche pour l\'instant.</p>';
@@ -63,10 +73,27 @@ function action(b){
     if (f.nouveau) poster({ action: 'vu', id: id }).then(function(){ f.nouveau = false; var s = b.parentNode.querySelector('.nouveau'); if (s) s.remove(); });
     return;
   }
+  if (a === 'confier') {
+    var qui = prompt('Pseudo ou e-mail du compte N-TURF du pro (il doit d\'abord créer son compte) :');
+    if (!qui) return;
+    poster({ action: 'confier', id: id, membre: qui }).then(function(r){ $('msg').textContent = r.erreur || ('Fiche confiée à ' + r.pseudo + ' : il peut maintenant la modifier depuis « Ma fiche ».'); charger(); });
+    return;
+  }
+  if (a === 'retirer' && !confirm('Reprendre la main sur cette fiche ? Le pro ne pourra plus la modifier.')) return;
   if (a === 'supprimer' && !confirm('Supprimer définitivement cette fiche et ses photos ?')) return;
   if (a === 'refuser' && !confirm('Refuser cette demande ?')) return;
   poster({ action: a, id: id, masque: b.getAttribute('data-m') === '1' }).then(function(r){ $('msg').textContent = r.erreur || ''; charger(); });
 }
+$('cType').onchange = function(){ $('cHipL').hidden = this.value !== 'hippodrome'; };
+fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  $('cHip').innerHTML = d.hippodromes.slice().sort(function(a, b){ return a.nom.localeCompare(b.nom, 'fr'); }).map(function(h){ return '<option value="' + h.id + '">' + E(h.nom + (h.ville ? ' (' + h.ville + ')' : '') + ' · ' + h.region) + '</option>'; }).join('');
+}).catch(function(){});
+$('cOk').onclick = function(){
+  poster({ action: 'creer', type: $('cType').value, nom: $('cNom').value, hippo: $('cHip').value }).then(function(r){
+    if (r.erreur) { $('msg').textContent = r.erreur; return; }
+    location.href = '/ma-fiche.html?fiche=' + r.id;
+  });
+};
 NTURF_MOI.then(function(m){
   if (!(m.connecte && m.role === 'admin')) { $('refus').hidden = false; return; }
   $('zone').hidden = false; charger();

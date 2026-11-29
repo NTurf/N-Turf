@@ -1,5 +1,13 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS, MAX_PHOTOS_NTURF } from '../../_acteurs.js';
+
+// L'administrateur peut ouvrir n'importe quelle fiche (?fiche=12) pour la remplir à la place du pro (« N-TURF s'en charge »)
+async function laFiche(db, u, ficheId) {
+  const id = parseInt(ficheId, 10);
+  if (id && u.role === 'admin') return { f: await db.prepare('SELECT * FROM acteurs_fiches WHERE id = ?').bind(id).first(), parAdmin: true };
+  return { f: await ficheDe(db, u.id), parAdmin: false };
+}
+const sortie = async (db, f, parAdmin) => ({ id: f.id, type: f.type, visible: !!f.visible, masque: !!f.masque, maj: f.maj, ...JSON.parse(f.data), photos: await photosDe(db, f.id), parAdmin, geree: !f.user_id, maxPhotos: (parAdmin || !f.user_id) ? MAX_PHOTOS_NTURF : MAX_PHOTOS });
 
 // Espace pro : la demande d'accès, puis la gestion de sa propre fiche
 export async function onRequestGet({ request, env }) {
@@ -7,8 +15,9 @@ export async function onRequestGet({ request, env }) {
   await initDb(env.DB); await initActeurs(env.DB);
   const u = await currentUser(env.DB, request);
   if (!u) return json({ connecte: false });
-  const f = await ficheDe(env.DB, u.id);
-  if (f) return json({ connecte: true, fiche: { id: f.id, type: f.type, visible: !!f.visible, masque: !!f.masque, maj: f.maj, ...JSON.parse(f.data), photos: await photosDe(env.DB, f.id) } });
+  const { f, parAdmin } = await laFiche(env.DB, u, new URL(request.url).searchParams.get('fiche'));
+  if (parAdmin && !f) return json({ connecte: true, erreur: 'Fiche introuvable.' }, 404);
+  if (f) return json({ connecte: true, fiche: await sortie(env.DB, f, parAdmin) });
   const d = await env.DB.prepare('SELECT type, nom, statut, quand FROM acteurs_demandes WHERE user_id = ? ORDER BY id DESC LIMIT 1').bind(u.id).first();
   return json({ connecte: true, demande: d || null });
 }
@@ -20,7 +29,8 @@ export async function onRequestPost({ request, env }) {
   if (!u) return json({ erreur: 'Connecte-toi d\'abord à ton compte.' }, 401);
   let b;
   try { b = await request.json(); } catch { return json({ erreur: 'Demande invalide.' }, 400); }
-  const f = await ficheDe(env.DB, u.id);
+  const { f, parAdmin } = await laFiche(env.DB, u, b.fiche);
+  if (parAdmin && !f) return json({ erreur: 'Fiche introuvable.' }, 404);
 
   if (b.action === 'demande') {
     if (f) return json({ erreur: 'Tu as déjà ta fiche.' }, 400);
@@ -38,11 +48,13 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!f) return json({ erreur: 'Ta fiche n\'est pas encore ouverte.' }, 403);
-  const signaler = () => env.DB.prepare("UPDATE acteurs_fiches SET maj = datetime('now'), maj_vue = 0 WHERE id = ?").bind(f.id).run();
+  // le pro modifie : l'administrateur est averti ; l'administrateur modifie lui-même : pas d'alerte pour lui
+  const signaler = () => env.DB.prepare("UPDATE acteurs_fiches SET maj = datetime('now'), maj_vue = ? WHERE id = ?").bind(parAdmin ? 1 : 0, f.id).run();
 
   if (b.action === 'enregistrer') {
-    const d = nettoyer(b.data);
-    d.hippo = (JSON.parse(f.data).hippo) || '';
+    const d = nettoyer(b.data), avant = JSON.parse(f.data);
+    d.hippo = avant.hippo || '';
+    if (avant.par) d.par = avant.par;
     if (d.nom.length < 2) return json({ erreur: 'Le nom de la fiche est obligatoire.' }, 400);
     await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, visible = ? WHERE id = ?').bind(JSON.stringify(d), b.visible ? 1 : 0, f.id).run();
     await signaler();
@@ -52,7 +64,8 @@ export async function onRequestPost({ request, env }) {
     if (typeof b.data !== 'string' || !b.data.startsWith('data:image/jpeg;base64,')) return json({ erreur: 'Image invalide.' }, 400);
     if (b.data.length > 1000000) return json({ erreur: 'Image trop lourde.' }, 400);
     const n = (await photosDe(env.DB, f.id)).length;
-    if (n >= MAX_PHOTOS) return json({ erreur: 'Tu as déjà ' + MAX_PHOTOS + ' photos : supprimes-en une d\'abord.' }, 400);
+    const max = (parAdmin || !f.user_id) ? MAX_PHOTOS_NTURF : MAX_PHOTOS;
+    if (n >= max) return json({ erreur: 'Il y a déjà ' + max + ' photos : supprimes-en une d\'abord.' }, 400);
     await env.DB.prepare('INSERT INTO acteurs_photos (fiche_id, data, ordre) VALUES (?, ?, ?)').bind(f.id, b.data, n + 1).run();
     await signaler();
     return json({ ok: true });

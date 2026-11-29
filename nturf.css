@@ -820,3 +820,23 @@ details.video-pliee summary span{font-weight:400;color:var(--soft);font-size:.9e
 .cal span.passee{color:var(--mute);text-decoration:line-through;font-weight:400}
 .cal span.proch{background:var(--blue);border-color:var(--blue);color:#fff}
 section.card.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
+/* Hippodromes de France : recherche, régions, liste compacte */
+.regs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.regs a{font-size:13px;padding:3px 9px;border:1px solid var(--line,#2a3c63);border-radius:999px;text-decoration:none;color:var(--blue)}
+.hips{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.hipl{display:block;padding:8px 10px;border:1px solid var(--line,#2a3c63);border-radius:10px;text-decoration:none;color:inherit}
+.hipl:hover{border-color:var(--blue)}
+.hipl b{font-size:15px}.hipl small{opacity:.7}
+.hipl span{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+.hipl span.proch{color:var(--gold-t);opacity:1;font-weight:700}
+/* Deux formules pour les pros */
+.formules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0;text-align:left}
+.formules>div{border:1px solid var(--line,#2a3c63);border-radius:12px;padding:10px 12px}
+.formules b{display:block;color:var(--blue);margin-bottom:4px}
+.formules span{font-size:14px}
+/* Tableau des chevaux collé depuis Excel */
+.tabch-wrap{overflow-x:auto;max-height:520px;overflow-y:auto;margin-top:6px}
+.tabch{border-collapse:collapse;width:100%;font-size:13.5px}
+.tabch th{position:sticky;top:0;background:var(--navy2,#13284f);text-align:left;padding:6px 8px;white-space:nowrap}
+.tabch td{padding:5px 8px;border-top:1px solid var(--line,#2a3c63);white-space:nowrap}
+.tabch-q{width:100%;margin:4px 0 2px;padding:8px 10px;border-radius:8px;border:1px solid var(--line,#2a3c63);background:var(--navy2,#13284f);color:inherit}
