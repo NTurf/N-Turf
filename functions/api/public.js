@@ -132,7 +132,7 @@ export async function onRequestGet({ env }) {
       try {
         const f = await resultatsFanny(db, await lireContenu(db, 'fanny'));
         if (f && f.date === aujourdhui()) for (const l of f.lignes || []) {
-          if (l.gagnant) b.push(`Fanny, ${l.h} C${l.c} : le ${l.gagnant.n} gagne${l.gagnant.euros ? ' (' + eur(l.gagnant.euros) + ' le gagnant)' : ''}`);
+          if (l.gagnant) b.push(`Fanny, ${l.h} C${l.c} : le ${l.gagnant.n}${l.gagnant.nom ? ' ' + l.gagnant.nom : ''} gagne${l.gagnant.euros ? ' (' + eur(l.gagnant.euros) + ' le gagnant)' : ''}`);
           if (l.cg) b.push(`Fanny, ${l.h} C${l.c} : couplé gagnant${l.cg.euros ? ' à ' + eur(l.cg.euros) : ''}`);
         }
       } catch (e) {}
