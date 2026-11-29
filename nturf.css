@@ -799,3 +799,7 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
   .top3{margin:6px 0}
   .sep-jeu{margin:16px 0 0;padding-top:8px;font-size:19px}
 }
+/* Ordinateur : tout le site affiché plus petit (environ 3/4 de la taille) */
+@media (min-width:900px){
+  html{zoom:.78}
+}

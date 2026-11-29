@@ -22,7 +22,7 @@ function page(titre, desc, canon, corps, type = 'website') {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129l">
+<link rel="stylesheet" href="/nturf.css?v=20261129m">
 <style>.billet .txt{line-height:1.6;overflow-wrap:anywhere}.billet .par{color:var(--soft);font-size:14px;margin:-4px 0 10px}.blist h2{margin-bottom:2px}.blist h2 a{text-decoration:none}</style></head>
 <body data-page="journal">
 <main>
