@@ -3,12 +3,24 @@ import { initActeurs, TYPES, photosDe, photosPubliques } from '../../_acteurs.js
 
 // Fiches préparées et mises en ligne par N-TURF (fichier data/acteurs.json, photos dans data/acteurs/<id>/)
 // (une fiche reprise par le pro sur son compte n'est plus servie depuis le fichier : c'est celle de la base qui compte)
+let TOUS = {};
 async function statiques(env, request) {
-  let L = [];
-  try { const d = await (await env.ASSETS.fetch(new URL('/data/acteurs.json', request.url))).json(); L = (d.fiches || []).filter((f) => f.visible !== false); } catch (e) { return []; }
+  let L = []; TOUS = {};
+  try { const d = await (await env.ASSETS.fetch(new URL('/data/acteurs.json', request.url))).json(); (d.fiches || []).forEach((f) => { TOUS[f.id] = f; }); L = (d.fiches || []).filter((f) => f.visible !== false); } catch (e) { return []; }
   const r = await env.DB.prepare("SELECT data FROM acteurs_fiches WHERE data LIKE '%\"source\"%'").all();
   const repris = new Set((r.results || []).map((x) => { try { return JSON.parse(x.data).source; } catch (e) { return null; } }).filter(Boolean));
   return L.filter((f) => !repris.has(f.id));
+}
+
+// Fiche de la base : les photos que N-TURF ajoute dans le fichier (data/acteurs/<id>/) restent servies après la reprise par le pro
+function enrichir(f) {
+  const d = JSON.parse(f.data), st = d.source && TOUS[d.source];
+  if (st) { d.photosFixes = (st.photos || []).filter((x) => typeof x === 'string'); if (st.legendes) d.legendes = Object.assign({}, st.legendes, d.legendes || {}); }
+  return { ...f, data: d };
+}
+async function publique(env, f0) {
+  const f = enrichir(f0);
+  return { id: f.id, type: f.type, maj: f.maj, ...f.data, photos: await photosPubliques(env.DB, f) };
 }
 
 // Public : liste des fiches visibles d'une rubrique (?type=eleveur) ou une fiche (?id=12)
@@ -24,7 +36,7 @@ export async function onRequestGet({ request, env }) {
     const r = await env.DB.prepare("SELECT id, type, data, maj FROM acteurs_fiches WHERE type = 'hippodrome' AND visible = 1 AND masque = 0").all();
     const f = (r.results || []).find((x) => JSON.parse(x.data).hippo === hip);
     if (!f) return json({ fiche: null });
-    return json({ fiche: { id: f.id, type: f.type, maj: f.maj, ...JSON.parse(f.data), photos: await photosPubliques(env.DB, f) } });
+    return json({ fiche: await publique(env, f) });
   }
   const sid = String(q.get('id') || '');
   if (sid && !/^\d+$/.test(sid)) {
@@ -32,14 +44,14 @@ export async function onRequestGet({ request, env }) {
     if (st) return json({ fiche: st });
     // fiche reprise par le pro : l'ancien lien (?id=benoit-travert) mène à sa fiche à lui
     const r = await env.DB.prepare("SELECT id, type, data, maj FROM acteurs_fiches WHERE visible = 1 AND masque = 0 AND data LIKE ?").bind('%"source":"' + sid.replace(/[^a-z0-9-]/g, '') + '"%').first();
-    if (r) return json({ fiche: { id: r.id, type: r.type, maj: r.maj, ...JSON.parse(r.data), photos: await photosPubliques(env.DB, r) } });
+    if (r) return json({ fiche: await publique(env, r) });
     return json({ erreur: 'Cette fiche n\'existe pas ou n\'est pas publiée.' }, 404);
   }
   const id = parseInt(sid, 10);
   if (id) {
     const f = await env.DB.prepare('SELECT id, type, data, maj FROM acteurs_fiches WHERE id = ? AND visible = 1 AND masque = 0').bind(id).first();
     if (!f) return json({ erreur: 'Cette fiche n\'existe pas ou n\'est pas publiée.' }, 404);
-    return json({ fiche: { id: f.id, type: f.type, maj: f.maj, ...JSON.parse(f.data), photos: await photosPubliques(env.DB, f) } });
+    return json({ fiche: await publique(env, f) });
   }
   const type = TYPES[q.get('type')] ? q.get('type') : null;
   const r = await env.DB.prepare("SELECT id, type, data FROM acteurs_fiches WHERE visible = 1 AND masque = 0 AND type <> 'hippodrome'" + (type ? ' AND type = ?' : '') + ' ORDER BY id')
@@ -47,8 +59,8 @@ export async function onRequestGet({ request, env }) {
   const fiches = S.filter((f) => f.type !== 'hippodrome' && (!type || f.type === type))
     .map((f) => ({ id: f.id, type: f.type, nom: f.nom, sousTitre: f.sousTitre, lieu: f.lieu, photo: (f.photos || [])[0] || null }));
   for (const f of r.results || []) {
-    const d = JSON.parse(f.data);
-    const ph = await photosPubliques(env.DB, f);
+    const e = enrichir(f), d = e.data;
+    const ph = await photosPubliques(env.DB, e);
     fiches.push({ id: f.id, type: f.type, nom: d.nom, sousTitre: d.sousTitre, lieu: d.lieu, photo: ph[0] || null });
   }
   return json({ fiches });

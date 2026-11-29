@@ -55,8 +55,23 @@
    },
    "annonces": "",
    "contact": "",
-   "photos": [],
-   "pseudoPro": "Benoît 14"
+   "photos": [
+    "/data/acteurs/benoit-travert/l-arnacoeur.jpg",
+    "/data/acteurs/benoit-travert/hamilton-first.jpg",
+    "/data/acteurs/benoit-travert/kennedy-texan.jpg",
+    "/data/acteurs/benoit-travert/normandy-night.jpg",
+    "/data/acteurs/benoit-travert/panoramix.jpg",
+    "/data/acteurs/benoit-travert/queen-karlita.jpg"
+   ],
+   "pseudoPro": "Benoît 14",
+   "legendes": {
+    "/data/acteurs/benoit-travert/l-arnacoeur.jpg": "L'ARNACOEUR à Lisieux",
+    "/data/acteurs/benoit-travert/hamilton-first.jpg": "HAMILTON FIRST, Craon, 4 septembre 2023",
+    "/data/acteurs/benoit-travert/kennedy-texan.jpg": "KENNEDY TEXAN",
+    "/data/acteurs/benoit-travert/normandy-night.jpg": "NORMANDY NIGHT à Graignes",
+    "/data/acteurs/benoit-travert/panoramix.jpg": "PANORAMIX (Studio Delaroque)",
+    "/data/acteurs/benoit-travert/queen-karlita.jpg": "QUEEN KARLITA"
+   }
   }
  ]
 }

@@ -10,7 +10,7 @@ var NTACT = (function(){
   function fiche(f){
     var ph = f.photos || [];
     var h = '<div class="fpro">';
-    h += ph.length ? '<img class="photo-une" src="' + src(ph[0]) + '" alt="">' : '';
+    h += ph.length ? '<img class="photo-une" src="' + src(ph[0]) + '" alt="' + esc((f.legendes && f.legendes[ph[0]]) || '') + '">' + (f.legendes && f.legendes[ph[0]] ? '<p class="note2" style="margin:4px 0 0;text-align:center">' + esc(f.legendes[ph[0]]) + '</p>' : '') : '';
     h += '<div class="tete">' + (f.sousTitre ? '<div class="kick">' + esc(f.sousTitre) + '</div>' : '') +
          '<div class="nom">' + esc(f.nom) + '</div>' + (f.lieu ? '<div class="lieu">' + esc(f.lieu) + '</div>' : '') + '</div>';
     h += bloc('Présentation', f.presentation);
@@ -18,7 +18,7 @@ var NTACT = (function(){
     if (f.vedette) h += '<div class="bloc vedette"><h3>Notre cheval vedette</h3><div class="cv">' + esc(f.vedette) + '</div>' + (f.vedetteTexte ? paras(f.vedetteTexte) : '') + '</div>';
     if (f.tableau && f.tableau.rows && f.tableau.rows.length) h += '<div class="bloc"><h3>Nos chevaux <small class="note2">' + f.tableau.rows.length + '</small></h3>' + (f.tableau.rows.length > 12 ? '<input type="search" class="tabch-q" placeholder="Chercher un cheval…" oninput="NTACT.filtrer(this)">' : '') + '<div class="tabch-wrap">' + tableau(f.tableau) + '</div></div>';
     if (f.chevaux) h += '<div class="bloc"><h3>' + (f.tableau && f.tableau.rows && f.tableau.rows.length ? 'Autres chevaux' : 'Nos chevaux') + '</h3><div class="puces">' + f.chevaux.split('\n').map(function(c){ c = c.trim(); return c ? '<span>' + esc(c) + '</span>' : ''; }).join('') + '</div></div>';
-    if (ph.length > 1) h += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(id){ return '<a href="' + src(id) + '" target="_blank" rel="noopener"><img src="' + src(id) + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
+    if (ph.length > 1) h += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(id){ var lg = f.legendes && f.legendes[id]; return '<a href="' + src(id) + '" target="_blank" rel="noopener"' + (lg ? ' class="leg"' : '') + '><img src="' + src(id) + '" alt="' + esc(lg || '') + '" loading="lazy">' + (lg ? '<span>' + esc(lg) + '</span>' : '') + '</a>'; }).join('') + '</div></div>';
     h += bloc('Annonces', f.annonces);
     h += bloc('Contact', f.contact);
     return h + '</div>';
