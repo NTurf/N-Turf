@@ -652,3 +652,37 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 .smi:hover{background:#e3ecfa;transform:scale(1.15)}
 .forum .smi{font-size:18px}
 .forum #smiMain{order:-3;margin:-4px 0 12px}
+
+/* Les Acteurs des courses (éleveurs, entraîneurs, écuries de propriétaires) */
+.mainnav a.sub{padding:8px 20px 8px 34px;font-size:14px;font-weight:600}
+.acteurs-sous{margin:-2px 0 6px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.rubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rub{display:block;background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--txt)}
+.rub b{display:block;font-size:18px;color:var(--navy);margin-bottom:4px}
+.rub span{font-size:14px;color:var(--soft)}
+.rub em{display:inline-block;margin-top:8px;font-style:normal;font-weight:800;font-size:14px;color:var(--blue)}
+.exemple{background:#fff4d6;border:1px solid #c99a1e;color:#6b4d00;border-radius:10px;padding:10px 14px;font-size:14px;margin:14px 0}
+.fpro{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0}
+.fpro .photo{height:150px;background:#c3d7ee;border-bottom:2px dashed #7b9cc4;display:flex;align-items:center;justify-content:center;color:#3c5f8a;font-weight:700;font-size:14px;text-align:center;padding:0 12px}
+.fpro .tete{padding:16px}
+.fpro .kick{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.fpro .nom{margin:4px 0 2px;font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;line-height:1.05;color:var(--navy)}
+.fpro .lieu{font-size:14px;color:var(--soft)}
+.fpro .bloc{border-top:1px solid var(--line);padding:14px 16px}
+.fpro .bloc h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
+.fpro .bloc p{margin:0;font-size:14px;color:var(--soft)}
+.fpro .vide{border:2px dashed #7b9cc4;border-radius:10px;padding:10px 12px;color:#3c5f8a;font-size:14px}
+.fpro .vedette{background:var(--navy);color:#fff}
+.fpro .vedette h3{color:#9fc0e6;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.fpro .vedette .cv{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;line-height:1.1}
+.fpro .vedette p{color:#cfe0f3}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.chiffres div{background:#1d4e89;border-radius:10px;padding:8px;text-align:center;font-size:12px;color:#cfe0f3}
+.chiffres b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:22px;color:#fff}
+.lignes{width:100%;border-collapse:collapse;font-size:14px}
+.lignes th{text-align:left;font-size:12px;color:var(--blue);background:var(--navy2);padding:6px 8px}
+.lignes td{padding:7px 8px;border-top:1px solid var(--line)}
+.lignes td.r,.lignes th.r{text-align:right}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puces span{background:var(--navy2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--navy)}
+.suivre{display:block;width:100%;margin-top:4px;font-size:16px;padding:13px}

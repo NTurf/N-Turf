@@ -23,6 +23,11 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     ['/lives.html', 'Nos lives'],
     ['/outils.html', 'Outils'],
     null,
+    ['/acteurs.html', 'Les Acteurs des courses'],
+    ['/eleveurs.html', 'Éleveurs', 'sub'],
+    ['/entraineurs.html', 'Entraîneurs', 'sub'],
+    ['/ecuries.html', 'Écuries de propriétaires', 'sub'],
+    null,
     ['/stats.html', 'Statistiques'],
     ['/arrivees', 'Arrivées et rapports'],
     ['/archives.html', 'Archives'],
@@ -48,7 +53,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   // Menu en barre latérale à gauche (toujours visible sur ordinateur, tiroir sur téléphone)
   var side = document.createElement('aside');
   side.className = 'sidenav'; side.id = 'sidenav';
-  side.innerHTML = '<nav class="mainnav">' + tabs.map(function(t){ return t ? '<a href="'+t[0]+'">'+t[1]+'</a>' : '<hr class="navsep">'; }).join('') + '</nav>';
+  side.innerHTML = '<nav class="mainnav">' + tabs.map(function(t){ return t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join('') + '</nav>';
   document.body.insertBefore(side, h.nextSibling);
   var voile = document.createElement('div'); voile.className = 'voile'; document.body.appendChild(voile);
   document.body.classList.add('avec-side');
