@@ -768,3 +768,34 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 .apercu h3{margin:0 0 6px;font-size:18px;color:var(--navy)}
 .apercu .rubs{grid-template-columns:1fr}
 .sep-jeu{margin:26px 0 0;padding-top:12px;border-top:2px solid var(--line);font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--navy)}
+/* Ordinateur : tout plus compact, pour avoir une vue d'ensemble de la page sans défiler */
+@media (min-width:900px){
+  body{font-size:15px}
+  main{max-width:1100px;padding:10px 16px}
+  .bar{padding:4px 16px}
+  .bar img.banniere{height:44px}
+  .devise{padding:0 10px 3px}
+  .devise b{font-size:14px}
+  .devise span{font-size:11.5px}
+  .compart{padding:2px 8px 3px}
+  .compart .cpb{font-size:15px;padding:3px 10px 2px}
+  .ticker span{padding:4px 0;padding-left:100%;font-size:14px}
+  h1{font-size:24px}
+  h2{font-size:18px;margin:0 0 6px}
+  .lead{font-size:15px}
+  section.card{padding:10px 14px;margin:10px 0}
+  h1.nlogo{margin:0 0 2px}
+  h1.nlogo span{font-size:34px}
+  .portes{margin:10px 0;gap:10px}
+  .porte{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 14px}
+  .porte .pic{font-size:26px;margin:0}
+  .porte b{font-size:19px;margin:0}
+  .porte .ptx span{font-size:13px}
+  .porte em{margin:0;white-space:nowrap}
+  .apercus{gap:10px}
+  .apercu{padding:8px 12px}
+  .apercu h3{font-size:16px}
+  .top3 div{width:48px;height:48px;font-size:20px}
+  .top3{margin:6px 0}
+  .sep-jeu{margin:16px 0 0;padding-top:8px;font-size:19px}
+}
