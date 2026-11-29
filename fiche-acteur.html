@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Acteurs des courses – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/style.css?v=20261129d">
+</head>
+<body data-page="acteurs">
+<main>
+<h1>Les Acteurs des courses</h1>
+<p class="acteurs-sous" id="rub">Éleveurs · Entraîneurs · Écuries de propriétaires</p>
+<div id="zone"><p class="note2">Chargement…</p></div>
+<p><a class="btn ghost" id="retour" href="/acteurs.html">← Retour</a></p>
+</main>
+<script src="/site.js?v=20261129f"></script>
+<script src="/acteurs.js?v=20261129a"></script>
+<script>
+var PAGES = { eleveur: '/eleveurs.html', entraineur: '/entraineurs.html', ecurie: '/ecuries.html' };
+var id = new URLSearchParams(location.search).get('id');
+fetch('/api/acteurs?id=' + encodeURIComponent(id || ''), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  var z = document.getElementById('zone');
+  if (!d.fiche) { z.innerHTML = '<section class="card"><p>' + NTACT.esc(d.erreur || 'Fiche introuvable.') + '</p></section>'; return; }
+  z.innerHTML = NTACT.fiche(d.fiche);
+  document.title = d.fiche.nom + ' – Les Acteurs des courses – N-TURF';
+  document.getElementById('rub').textContent = NTACT.TYPES[d.fiche.type] || '';
+  document.getElementById('retour').href = PAGES[d.fiche.type] || '/acteurs.html';
+}).catch(function(){ document.getElementById('zone').innerHTML = '<section class="card"><p>La fiche n\'a pas pu être chargée.</p></section>'; });
+</script>
+</body>
+</html>

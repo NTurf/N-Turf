@@ -1,0 +1,28 @@
+// Les Acteurs des courses : affichage d'une fiche (page publique, aperçu du pro, administration)
+var NTACT = (function(){
+  var TYPES = { eleveur: 'Éleveurs', entraineur: 'Entraîneurs', ecurie: 'Écuries de propriétaires' };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function paras(t){ return esc(t).split(/\n{2,}/).map(function(p){ return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join(''); }
+  function bloc(titre, t){ return t ? '<div class="bloc"><h3>' + esc(titre) + '</h3>' + paras(t) + '</div>' : ''; }
+  var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie" };
+  function fiche(f){
+    var ph = f.photos || [];
+    var h = '<div class="fpro">';
+    h += ph.length ? '<img class="photo-une" src="/api/acteurs/photo?id=' + ph[0] + '" alt="">' : '';
+    h += '<div class="tete">' + (f.sousTitre ? '<div class="kick">' + esc(f.sousTitre) + '</div>' : '') +
+         '<div class="nom">' + esc(f.nom) + '</div>' + (f.lieu ? '<div class="lieu">' + esc(f.lieu) + '</div>' : '') + '</div>';
+    h += bloc('Présentation', f.presentation);
+    h += bloc(MOT[f.type] || 'Le mot', f.mot);
+    if (f.vedette) h += '<div class="bloc vedette"><h3>Notre cheval vedette</h3><div class="cv">' + esc(f.vedette) + '</div>' + (f.vedetteTexte ? paras(f.vedetteTexte) : '') + '</div>';
+    if (f.chevaux) h += '<div class="bloc"><h3>Nos chevaux</h3><div class="puces">' + f.chevaux.split('\n').map(function(c){ c = c.trim(); return c ? '<span>' + esc(c) + '</span>' : ''; }).join('') + '</div></div>';
+    if (ph.length > 1) h += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(id){ return '<a href="/api/acteurs/photo?id=' + id + '" target="_blank" rel="noopener"><img src="/api/acteurs/photo?id=' + id + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
+    h += bloc('Annonces', f.annonces);
+    h += bloc('Contact', f.contact);
+    return h + '</div>';
+  }
+  function carte(f){
+    return '<a class="rub" href="/fiche-acteur.html?id=' + f.id + '">' + (f.photo ? '<img class="rubimg" src="/api/acteurs/photo?id=' + f.photo + '" alt="" loading="lazy">' : '') +
+      '<b>' + esc(f.nom) + '</b><span>' + esc([f.sousTitre, f.lieu].filter(Boolean).join(' · ')) + '</span><em>Voir la fiche →</em></a>';
+  }
+  return { esc: esc, fiche: fiche, carte: carte, TYPES: TYPES };
+})();

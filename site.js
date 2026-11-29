@@ -34,9 +34,11 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     null,
     ['/eleveurs.html', 'Éleveurs'],
     ['/entraineurs.html', 'Entraîneurs'],
-    ['/ecuries.html', 'Écuries de propriétaires']
+    ['/ecuries.html', 'Écuries de propriétaires'],
+    null,
+    ['/ma-fiche.html', 'Espace pro : ma fiche']
   ];
-  var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries)(\.html)?$/.test(location.pathname);
+  var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries|ma-fiche|fiche-acteur)(\.html)?$/.test(location.pathname);
   var estAccueil = /^\/(index(\.html)?)?$/.test(location.pathname);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
            : [['/', 'Accueil'], null].concat(PRONOS);
@@ -131,6 +133,10 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
         if (m.balancoire && !estActeurs) { var nav = side.querySelector('.mainnav'); var lb = document.createElement('a'); lb.href = '/balancoire'; lb.textContent = '🔒 La Balançoire'; lb.style.fontWeight = '800'; if (location.pathname === '/balancoire') lb.className = 'on'; var acc = nav.querySelector('a[href="/"]'); nav.insertBefore(lb, acc ? acc.nextSibling : nav.firstChild); }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
         if (m.demandesMdp && !/admin-membres/.test(location.pathname)) { var mn = document.querySelector('main'); if (mn) { var dm = document.createElement('a'); dm.href = '/admin-membres.html#demandes'; dm.style.cssText = 'display:block;background:#c62832;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dm.textContent = '🔑 ' + m.demandesMdp + ' demande' + (m.demandesMdp > 1 ? 's' : '') + ' de mot de passe oublié — toucher pour répondre'; mn.insertBefore(dm, mn.firstChild); } }
+        // Administrateur : Acteurs des courses, nouvelles demandes de fiche ou fiches mises à jour
+        if ((m.acteursDemandes || m.acteursMajs) && !/admin-acteurs/.test(location.pathname)) { var mna = document.querySelector('main'); if (mna) { var da = document.createElement('a'); da.href = '/admin-acteurs.html'; da.style.cssText = 'display:block;background:#1E5BB5;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none';
+          var t = []; if (m.acteursDemandes) t.push(m.acteursDemandes + (m.acteursDemandes > 1 ? ' demandes de fiche' : ' demande de fiche')); if (m.acteursMajs) t.push(m.acteursMajs + (m.acteursMajs > 1 ? ' fiches mises à jour' : ' fiche mise à jour'));
+          da.textContent = '🐴 Acteurs des courses : ' + t.join(' · ') + ' → voir'; mna.insertBefore(da, mna.firstChild); } }
         // Alertes de départ des courses, sur toutes les pages
         var al = document.createElement('script'); al.src = '/alertes.js?v=20261128a'; document.body.appendChild(al);
         var b = h.querySelector('.compte');

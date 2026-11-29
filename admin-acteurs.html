@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Acteurs des courses (administration) – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/style.css?v=20261129d">
+</head>
+<body data-page="admin">
+<main>
+<h1>Les Acteurs des courses</h1>
+<div id="refus" class="note" hidden>Cette page est réservée à l'administrateur.</div>
+<div id="zone" hidden>
+<section class="card" id="demandes">
+  <h2>Demandes de fiche</h2>
+  <p class="note2">Vérifie que c'est bien la personne (coup de fil, Messenger, fiche officielle) avant d'accepter. En acceptant, sa fiche est créée, cachée : c'est lui qui la remplit et la met en ligne.</p>
+  <div id="dem"></div>
+</section>
+<section class="card">
+  <h2>Fiches</h2>
+  <p class="note2">Le badge <span class="nouveau">nouveau</span> signale une fiche modifiée depuis ta dernière visite : clique sur « Voir » pour la relire. Tu peux mettre une fiche en pause sans la supprimer.</p>
+  <div id="fic"></div>
+</section>
+<p class="msg" id="msg"></p>
+</div>
+</main>
+<script src="/site.js?v=20261129f"></script>
+<script src="/acteurs.js?v=20261129a"></script>
+<script>
+function $(i){ return document.getElementById(i); }
+var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires' }, D = null;
+function poster(b){ return fetch('/api/admin/acteurs', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
+function quand(s){ return s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; }
+function charger(){
+  fetch('/api/admin/acteurs', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    D = d;
+    $('dem').innerHTML = d.demandes.length ? d.demandes.map(function(x){
+      return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + '<br><span class="note2">Membre : ' + E(x.pseudo) + ' (' + E(x.email) + ') · ' + quand(x.quand) + '</span>' +
+        '<p style="margin:6px 0"><b>Vérification :</b> ' + E(x.verif) + (x.message ? '<br><b>Message :</b> ' + E(x.message) : '') + '</p>' +
+        '<button type="button" class="btn" data-a="accepter" data-id="' + x.id + '">Accepter</button> <button type="button" class="btn ghost" data-a="refuser" data-id="' + x.id + '">Refuser</button></div>';
+    }).join('') : '<p class="note2">Aucune demande en attente.</p>';
+    $('fic').innerHTML = d.fiches.length ? d.fiches.map(function(f){
+      var etat = f.masque ? 'en pause (par toi)' : (f.visible ? 'en ligne' : 'cachée par le pro');
+      return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(f.nom) + '</b>' + (f.nouveau ? '<span class="nouveau">nouveau</span>' : '') +
+        '<br><span class="note2">' + E(TY[f.type] || f.type) + ' · membre ' + E(f.pseudo || '?') + ' · ' + etat + ' · modifiée le ' + quand(f.maj) + '</span><br>' +
+        '<button type="button" class="btn" data-a="voir" data-id="' + f.id + '">Voir</button> ' +
+        '<button type="button" class="btn ghost" data-a="masquer" data-m="' + (f.masque ? 0 : 1) + '" data-id="' + f.id + '">' + (f.masque ? 'Remettre en ligne' : 'Mettre en pause') + '</button> ' +
+        '<button type="button" class="btn ghost" data-a="supprimer" data-id="' + f.id + '">Supprimer</button><div id="ap' + f.id + '"></div></div>';
+    }).join('') : '<p class="note2">Aucune fiche pour l\'instant.</p>';
+    document.querySelectorAll('#zone button[data-a]').forEach(function(b){ b.onclick = function(){ action(b); }; });
+  });
+}
+function action(b){
+  var a = b.getAttribute('data-a'), id = +b.getAttribute('data-id');
+  if (a === 'voir') {
+    var f = D.fiches.filter(function(x){ return x.id === id; })[0], z = $('ap' + id);
+    z.innerHTML = z.innerHTML ? '' : NTACT.fiche(f);
+    if (f.nouveau) poster({ action: 'vu', id: id }).then(function(){ f.nouveau = false; var s = b.parentNode.querySelector('.nouveau'); if (s) s.remove(); });
+    return;
+  }
+  if (a === 'supprimer' && !confirm('Supprimer définitivement cette fiche et ses photos ?')) return;
+  if (a === 'refuser' && !confirm('Refuser cette demande ?')) return;
+  poster({ action: a, id: id, masque: b.getAttribute('data-m') === '1' }).then(function(r){ $('msg').textContent = r.erreur || ''; charger(); });
+}
+NTURF_MOI.then(function(m){
+  if (!(m.connecte && m.role === 'admin')) { $('refus').hidden = false; return; }
+  $('zone').hidden = false; charger();
+});
+</script>
+</body>
+</html>

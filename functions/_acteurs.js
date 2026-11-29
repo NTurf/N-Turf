@@ -1,0 +1,45 @@
+// Les Acteurs des courses : fiches des éleveurs, entraîneurs et écuries de propriétaires.
+// Un membre fait une demande, l'administrateur l'accepte, le pro gère ensuite lui-même sa fiche.
+// L'administrateur ne valide pas chaque modification, mais il est averti de chaque mise à jour.
+export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires' };
+export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300 };
+export const MAX_PHOTOS = 6;
+
+let pret = false;
+export async function initActeurs(db) {
+  if (pret) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS acteurs_demandes (id INTEGER PRIMARY KEY AUTOINCREMENT, quand TEXT NOT NULL DEFAULT (datetime('now')),
+      user_id INTEGER NOT NULL, type TEXT NOT NULL, nom TEXT NOT NULL, verif TEXT, message TEXT, statut TEXT NOT NULL DEFAULT 'attente', traite TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS acteurs_fiches (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, type TEXT NOT NULL, data TEXT NOT NULL,
+      visible INTEGER NOT NULL DEFAULT 0, masque INTEGER NOT NULL DEFAULT 0, cree TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT, maj_vue INTEGER NOT NULL DEFAULT 1)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS acteurs_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, fiche_id INTEGER NOT NULL, data TEXT NOT NULL, ordre INTEGER NOT NULL DEFAULT 0)`),
+  ]);
+  pret = true;
+}
+
+// Ne garde que les champs connus, coupés à leur longueur maximale
+export function nettoyer(d) {
+  const o = {};
+  for (const [k, max] of Object.entries(CHAMPS)) o[k] = String((d && d[k]) || '').replace(/\r/g, '').trim().slice(0, max);
+  return o;
+}
+
+export async function ficheDe(db, userId) {
+  return await db.prepare('SELECT * FROM acteurs_fiches WHERE user_id = ?').bind(userId).first();
+}
+
+export async function photosDe(db, ficheId) {
+  const r = await db.prepare('SELECT id FROM acteurs_photos WHERE fiche_id = ? ORDER BY ordre, id').bind(ficheId).all();
+  return (r.results || []).map((p) => p.id);
+}
+
+// Pour l'administrateur : demandes en attente et fiches mises à jour depuis sa dernière visite
+export async function compteurs(db) {
+  try {
+    await initActeurs(db);
+    const a = await db.prepare("SELECT COUNT(*) AS n FROM acteurs_demandes WHERE statut = 'attente'").first();
+    const b = await db.prepare('SELECT COUNT(*) AS n FROM acteurs_fiches WHERE maj_vue = 0').first();
+    return { demandes: a ? a.n : 0, majs: b ? b.n : 0 };
+  } catch (e) { return { demandes: 0, majs: 0 }; }
+}

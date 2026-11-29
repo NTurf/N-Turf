@@ -1,0 +1,68 @@
+import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS } from '../../_acteurs.js';
+
+// Espace pro : la demande d'accès, puis la gestion de sa propre fiche
+export async function onRequestGet({ request, env }) {
+  if (!env.DB) return noDb();
+  await initDb(env.DB); await initActeurs(env.DB);
+  const u = await currentUser(env.DB, request);
+  if (!u) return json({ connecte: false });
+  const f = await ficheDe(env.DB, u.id);
+  if (f) return json({ connecte: true, fiche: { id: f.id, type: f.type, visible: !!f.visible, masque: !!f.masque, maj: f.maj, ...JSON.parse(f.data), photos: await photosDe(env.DB, f.id) } });
+  const d = await env.DB.prepare('SELECT type, nom, statut, quand FROM acteurs_demandes WHERE user_id = ? ORDER BY id DESC LIMIT 1').bind(u.id).first();
+  return json({ connecte: true, demande: d || null });
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.DB) return noDb();
+  await initDb(env.DB); await initActeurs(env.DB);
+  const u = await currentUser(env.DB, request);
+  if (!u) return json({ erreur: 'Connecte-toi d\'abord à ton compte.' }, 401);
+  let b;
+  try { b = await request.json(); } catch { return json({ erreur: 'Demande invalide.' }, 400); }
+  const f = await ficheDe(env.DB, u.id);
+
+  if (b.action === 'demande') {
+    if (f) return json({ erreur: 'Tu as déjà ta fiche.' }, 400);
+    const enCours = await env.DB.prepare("SELECT 1 AS o FROM acteurs_demandes WHERE user_id = ? AND statut = 'attente'").bind(u.id).first();
+    if (enCours) return json({ erreur: 'Ta demande est déjà en attente.' }, 400);
+    if (!TYPES[b.type]) return json({ erreur: 'Choisis ce que tu es : éleveur, entraîneur ou écurie.' }, 400);
+    const nom = String(b.nom || '').trim().slice(0, 120);
+    const verif = String(b.verif || '').trim().slice(0, 300);
+    if (nom.length < 2) return json({ erreur: 'Indique le nom de ton élevage, de ton écurie ou ton nom d\'entraîneur.' }, 400);
+    if (verif.length < 3) return json({ erreur: 'Indique un moyen de vérifier que c\'est bien toi.' }, 400);
+    await env.DB.prepare('INSERT INTO acteurs_demandes (user_id, type, nom, verif, message) VALUES (?, ?, ?, ?, ?)')
+      .bind(u.id, b.type, nom, verif, String(b.message || '').trim().slice(0, 1000)).run();
+    return json({ ok: true });
+  }
+
+  if (!f) return json({ erreur: 'Ta fiche n\'est pas encore ouverte.' }, 403);
+  const signaler = () => env.DB.prepare("UPDATE acteurs_fiches SET maj = datetime('now'), maj_vue = 0 WHERE id = ?").bind(f.id).run();
+
+  if (b.action === 'enregistrer') {
+    const d = nettoyer(b.data);
+    if (d.nom.length < 2) return json({ erreur: 'Le nom de la fiche est obligatoire.' }, 400);
+    await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, visible = ? WHERE id = ?').bind(JSON.stringify(d), b.visible ? 1 : 0, f.id).run();
+    await signaler();
+    return json({ ok: true });
+  }
+  if (b.action === 'photo') {
+    if (typeof b.data !== 'string' || !b.data.startsWith('data:image/jpeg;base64,')) return json({ erreur: 'Image invalide.' }, 400);
+    if (b.data.length > 1000000) return json({ erreur: 'Image trop lourde.' }, 400);
+    const n = (await photosDe(env.DB, f.id)).length;
+    if (n >= MAX_PHOTOS) return json({ erreur: 'Tu as déjà ' + MAX_PHOTOS + ' photos : supprimes-en une d\'abord.' }, 400);
+    await env.DB.prepare('INSERT INTO acteurs_photos (fiche_id, data, ordre) VALUES (?, ?, ?)').bind(f.id, b.data, n + 1).run();
+    await signaler();
+    return json({ ok: true });
+  }
+  if (b.action === 'photoSuppr' || b.action === 'photoPremiere') {
+    const pid = parseInt(b.id, 10);
+    const p = await env.DB.prepare('SELECT id FROM acteurs_photos WHERE id = ? AND fiche_id = ?').bind(pid, f.id).first();
+    if (!p) return json({ erreur: 'Photo introuvable.' }, 404);
+    if (b.action === 'photoSuppr') await env.DB.prepare('DELETE FROM acteurs_photos WHERE id = ?').bind(pid).run();
+    else await env.DB.prepare('UPDATE acteurs_photos SET ordre = CASE WHEN id = ? THEN 0 ELSE ordre + 1 END WHERE fiche_id = ?').bind(pid, f.id).run();
+    await signaler();
+    return json({ ok: true });
+  }
+  return json({ erreur: 'Action inconnue.' }, 400);
+}

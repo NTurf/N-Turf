@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ma fiche – Les Acteurs des courses – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/style.css?v=20261129d">
+</head>
+<body data-page="acteurs">
+<main>
+<h1>Ma fiche</h1>
+<p class="acteurs-sous">Espace pro · Les Acteurs des courses</p>
+
+<section class="card" id="pasco" hidden>
+  <h2>Connecte-toi d'abord</h2>
+  <p>Pour demander ta fiche, crée ton compte N-TURF (c'est gratuit) ou connecte-toi.</p>
+  <p><a class="btn" href="/inscription.html">Créer mon compte</a> <a class="btn ghost" href="/inscription.html#connexion">Me connecter</a></p>
+</section>
+
+<section class="card" id="formDem" hidden>
+  <h2>Demander ma fiche</h2>
+  <p>Remplis ce petit formulaire. Nous vérifions que c'est bien toi, puis nous ouvrons ta fiche : tu pourras alors la remplir et la modifier toi-même, quand tu veux.</p>
+  <label class="champ">Je suis
+    <select id="dType"><option value="">— choisir —</option><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="ecurie">Écurie de propriétaires (propriétaire seul ou groupement)</option></select></label>
+  <label class="champ">Nom de l'élevage, de l'écurie, ou ton nom d'entraîneur<input id="dNom" maxlength="120"></label>
+  <label class="champ">Comment vérifier que c'est bien toi ?<small>Ta fiche LeTrot ou France Galop, ton numéro de téléphone, ta page Facebook…</small><input id="dVerif" maxlength="300"></label>
+  <label class="champ">Message (facultatif)<textarea id="dMsg" maxlength="1000"></textarea></label>
+  <p><button type="button" class="btn" id="dEnv">Envoyer ma demande</button></p>
+  <p class="msg" id="dMsgRet"></p>
+</section>
+
+<section class="card" id="attente" hidden>
+  <h2>Demande envoyée</h2>
+  <p id="attTxt"></p>
+</section>
+
+<div id="edit" hidden>
+  <section class="card">
+    <h2>Ma fiche</h2>
+    <p class="note2" id="etat"></p>
+    <label class="champ"><span><input type="checkbox" id="fVis" style="width:auto"> Ma fiche est visible par tout le monde</span><small>Décoche pour la cacher le temps de la préparer.</small></label>
+    <label class="champ">Nom<input id="f_nom" maxlength="120"></label>
+    <label class="champ">Sous-titre<small>Ex. « Éleveur de trotteurs », « Entraîneur et driver · trot »</small><input id="f_sousTitre" maxlength="120"></label>
+    <label class="champ">Lieu<small>Commune, région, centre d'entraînement… (pas ton adresse exacte)</small><input id="f_lieu" maxlength="160"></label>
+    <label class="champ">Présentation<small>Ton histoire, ton métier, ce qui te tient à cœur.</small><textarea id="f_presentation" maxlength="4000" style="min-height:150px"></textarea></label>
+    <label class="champ" id="lMot">Le mot<small>Des nouvelles de tes chevaux, une course qui arrive… On parle des chevaux, pas de conseils de jeu.</small><textarea id="f_mot" maxlength="2000"></textarea></label>
+    <label class="champ">Cheval vedette (facultatif)<input id="f_vedette" maxlength="120"></label>
+    <label class="champ">Quelques mots sur lui<textarea id="f_vedetteTexte" maxlength="600"></textarea></label>
+    <label class="champ">Mes chevaux<small>Un nom par ligne.</small><textarea id="f_chevaux" maxlength="3000"></textarea></label>
+    <label class="champ">Annonces<small>Chevaux à vendre, places à l'entraînement, recherche de personnel…</small><textarea id="f_annonces" maxlength="3000"></textarea></label>
+    <label class="champ">Contact (facultatif)<small>Visible par tout le monde : ne mets que ce que tu veux montrer.</small><input id="f_contact" maxlength="300"></label>
+    <p><button type="button" class="btn" id="fEnr">Enregistrer</button> <a class="btn ghost" id="fVoir" href="#" target="_blank" hidden>Voir ma fiche</a></p>
+    <p class="msg" id="fMsg"></p>
+  </section>
+  <section class="card">
+    <h2>Mes photos</h2>
+    <p class="note2">Jusqu'à 6 photos. La première est la photo principale de ta fiche. Elles sont allégées automatiquement pour s'afficher vite sur téléphone.</p>
+    <input type="file" id="fPh" accept="image/*" multiple style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--blue);border-radius:10px">
+    <p class="msg" id="phMsg"></p>
+    <div class="mfph" id="phList"></div>
+  </section>
+</div>
+</main>
+<script src="/site.js?v=20261129f"></script>
+<script src="/acteurs.js?v=20261129a"></script>
+<script>
+function $(i){ return document.getElementById(i); }
+var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact'];
+var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie" };
+var F = null;
+function poster(b){ return fetch('/api/acteurs/moi', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
+function charger(){
+  fetch('/api/acteurs/moi', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    ['pasco','formDem','attente','edit'].forEach(function(k){ $(k).hidden = true; });
+    if (!d.connecte) { $('pasco').hidden = false; return; }
+    if (d.fiche) { F = d.fiche; remplir(); $('edit').hidden = false; return; }
+    if (d.demande && d.demande.statut === 'attente') { $('attTxt').textContent = 'Ta demande pour « ' + d.demande.nom + ' » est en cours de vérification. Ta fiche sera ouverte dès qu\'elle sera acceptée : reviens sur cette page.'; $('attente').hidden = false; return; }
+    if (d.demande && d.demande.statut === 'refusee') $('dMsgRet').textContent = 'Ta précédente demande n\'a pas été acceptée. Tu peux en refaire une, ou nous écrire à n.turf.contact@gmail.com.';
+    $('formDem').hidden = false;
+  });
+}
+function remplir(){
+  CH.forEach(function(k){ $('f_' + k).value = F[k] || ''; });
+  $('fVis').checked = !!F.visible;
+  $('lMot').firstChild.nodeValue = MOT[F.type] || 'Le mot';
+  $('etat').textContent = F.masque ? 'Ta fiche a été mise en pause par N-TURF : écris-nous pour en savoir plus.' : (F.visible ? 'Ta fiche est en ligne.' : 'Ta fiche est cachée : coche la case ci-dessous pour la mettre en ligne.');
+  $('fVoir').href = '/fiche-acteur.html?id=' + F.id; $('fVoir').hidden = !(F.visible && !F.masque);
+  $('phList').innerHTML = (F.photos || []).map(function(id, i){
+    return '<figure><img src="/api/acteurs/photo?id=' + id + '&t=' + Date.now() + '" alt="">' + (i === 0 ? '<b>Photo principale</b><br>' : '<button type="button" data-a="photoPremiere" data-id="' + id + '">Mettre en premier</button>') + '<button type="button" data-a="photoSuppr" data-id="' + id + '">Supprimer</button></figure>';
+  }).join('');
+  $('phList').querySelectorAll('button').forEach(function(b){
+    b.onclick = function(){ poster({ action: b.getAttribute('data-a'), id: b.getAttribute('data-id') }).then(function(r){ if (r.erreur) $('phMsg').textContent = r.erreur; charger(); }); };
+  });
+}
+function alleger(file){
+  return new Promise(function(ok, ko){
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function(){
+      var w = Math.min(1200, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth);
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+      var q = 0.82, d = c.toDataURL('image/jpeg', q);
+      while (d.length > 900000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+      URL.revokeObjectURL(url); ok(d);
+    };
+    img.onerror = function(){ ko(new Error('Photo illisible : ' + file.name)); };
+    img.src = url;
+  });
+}
+$('dEnv').onclick = function(){
+  $('dMsgRet').textContent = 'Envoi…';
+  poster({ action: 'demande', type: $('dType').value, nom: $('dNom').value, verif: $('dVerif').value, message: $('dMsg').value }).then(function(r){
+    if (r.erreur) { $('dMsgRet').textContent = r.erreur; return; }
+    charger();
+  });
+};
+$('fEnr').onclick = function(){
+  var data = {}; CH.forEach(function(k){ data[k] = $('f_' + k).value; });
+  $('fMsg').textContent = 'Enregistrement…';
+  poster({ action: 'enregistrer', data: data, visible: $('fVis').checked }).then(function(r){
+    $('fMsg').textContent = r.erreur ? r.erreur : 'C\'est enregistré.';
+    if (!r.erreur) charger();
+  });
+};
+$('fPh').onchange = function(){
+  var fs = [].slice.call(this.files); this.value = '';
+  var i = 0;
+  (function suite(){
+    if (i >= fs.length) { $('phMsg').textContent = fs.length ? 'Photos ajoutées.' : ''; charger(); return; }
+    $('phMsg').textContent = 'Envoi de la photo ' + (i + 1) + ' sur ' + fs.length + '…';
+    alleger(fs[i++]).then(function(d){ return poster({ action: 'photo', data: d }); }).then(function(r){
+      if (r.erreur) { $('phMsg').textContent = r.erreur; charger(); return; }
+      suite();
+    }).catch(function(e){ $('phMsg').textContent = e.message; });
+  })();
+};
+charger();
+</script>
+</body>
+</html>

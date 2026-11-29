@@ -12,7 +12,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/style.css?v=20261129c">
+<link rel="stylesheet" href="/style.css?v=20261129d">
 </head>
 <body data-page="entraineurs">
 <main>
@@ -20,6 +20,8 @@
 <p class="acteurs-sous">Éleveurs · Entraîneurs · Écuries de propriétaires</p>
 <h2 style="margin-top:14px">Entraîneurs</h2>
 <p class="lead">Ceux qui préparent les chevaux au quotidien. Présentez votre écurie, votre effectif et vos partants.</p>
+<section class="card" id="reels" hidden><div class="rubs" id="liste"></div></section>
+<div id="exemple">
 <div class="exemple"><b>Exemple de présentation.</b> L'entraîneur et les chevaux de cette page sont inventés. Ils montrent ce que pourrait être votre page.</div>
 <div class="fpro">
   <div class="photo">[ Photo de l'écurie ou d'un cheval à l'entraînement ]</div>
@@ -40,14 +42,25 @@
   <div class="bloc"><h3>Prochains partants</h3><p>Les partants de l'écurie s'affichent ici avec l'hippodrome et l'heure de la course.</p></div>
   <div class="bloc"><h3>Annonces de l'écurie</h3><p>Places à l'entraînement pour de nouveaux propriétaires, chevaux à vendre, recherche de lad ou d'apprenti.</p></div>
 </div>
+</div>
 <section class="card" style="border-color:var(--gold);text-align:center">
   <h2>Vous êtes du métier ?</h2>
   <p>Éleveur, entraîneur, propriétaire ou groupement de propriétaires : écrivez-nous en quelques lignes, nous préparons votre page avec vous.</p>
   <p class="adr" style="font-size:19px;font-weight:800;color:var(--blue)">n.turf.contact@gmail.com</p>
-  <p><a class="btn" href="mailto:n.turf.contact@gmail.com?subject=Les%20Acteurs%20des%20courses">Contactez-nous</a></p>
+  <p><a class="btn" href="/ma-fiche.html">Demander ma fiche</a> <a class="btn ghost" href="mailto:n.turf.contact@gmail.com?subject=Les%20Acteurs%20des%20courses">Nous écrire</a></p>
+  <p class="note2">Pour demander votre fiche, créez d'abord votre compte N-TURF (gratuit), puis remplissez la demande : nous vérifions que c'est bien vous avant d'ouvrir votre fiche.</p>
   <p class="note2">Votre page est gratuite. Rien n'est publié sans votre accord, et vous pouvez la faire retirer à tout moment.</p>
 </section>
 </main>
-<script src="/site.js?v=20261129e"></script>
+<script src="/site.js?v=20261129f"></script>
+<script src="/acteurs.js?v=20261129a"></script>
+<script>
+fetch('/api/acteurs?type=entraineur', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  if (!d.fiches || !d.fiches.length) return;
+  document.getElementById('liste').innerHTML = d.fiches.map(NTACT.carte).join('');
+  document.getElementById('reels').hidden = false;
+  document.getElementById('exemple').hidden = true;
+}).catch(function(){});
+</script>
 </body>
 </html>

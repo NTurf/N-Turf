@@ -701,3 +701,17 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 .compart .cpd:last-child .cpm{left:auto;right:0;transform:none}
 @media (max-width:480px){.compart .cpb{font-size:15px;padding:5px 7px 3px}}
 .comptitre{padding:14px 20px 4px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.fpro .photo-une{display:block;width:100%;max-height:340px;object-fit:cover;border-bottom:1px solid var(--line)}
+.fpro .bloc p+p{margin-top:8px}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.galerie img{width:100%;height:110px;object-fit:cover;border-radius:8px;display:block}
+.rub .rubimg{display:block;width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px}
+.mfph{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.mfph figure{margin:0;background:var(--navy2);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12px}
+.mfph img{width:100%;height:100px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px}
+.mfph button{font-size:12px;margin:2px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.champ{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-weight:700;font-size:14px;color:var(--navy)}
+.champ small{font-weight:400;color:var(--mute)}
+.champ input,.champ textarea,.champ select{font:inherit;font-weight:400;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt);width:100%}
+.champ textarea{min-height:90px;resize:vertical}
+.nouveau{display:inline-block;background:#c62832;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px}

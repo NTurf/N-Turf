@@ -1,5 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../_auth.js';
 import { nbOuvertes } from '../_mdp.js';
+import { compteurs } from '../_acteurs.js';
 
 // Onglet Analyses : visible seulement s'il y a une analyse pour aujourd'hui ou demain
 async function analysesDuJour(db) {
@@ -21,5 +22,7 @@ export async function onRequestGet({ request, env }) {
   if (!balancoire) { try { balancoire = !!(await env.DB.prepare('SELECT 1 AS o FROM bal_joueurs WHERE user_id = ? AND actif = 1').bind(u.id).first()); } catch (e) {} }
   // Administrateur : nombre de demandes « mot de passe oublié » en attente
   const demandesMdp = u.role === 'admin' ? await nbOuvertes(env.DB) : 0;
-  return json({ connecte: true, ...u, balancoire, demandesMdp, analyses });
+  // Administrateur : Acteurs des courses, demandes d'accès en attente et fiches mises à jour
+  const acteurs = u.role === 'admin' ? await compteurs(env.DB) : { demandes: 0, majs: 0 };
+  return json({ connecte: true, ...u, balancoire, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs });
 }
