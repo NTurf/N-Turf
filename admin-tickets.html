@@ -129,7 +129,7 @@ function associesDuJour(){
 }
 function majCout(){
   var t = lireForm(), nb = NTT.combinaisons(t, partants());
-  $('lCh').firstChild.textContent = t.formule === 'champ' ? 'Bases, et X à la place voulue = tous les partants (ex. 9 X 12)' : t.formule === 'positions' ? 'Chevaux par place, X = associés (ex. 14 16 X)' : t.formule === 'reduit' ? 'Base(s) (les associés dans la case Associés)' : 'Chevaux';
+  $('lCh').firstChild.textContent = t.formule === 'champ' ? 'Bases, et un X par place libre = tous les partants (ex. 9 X 12, ou 11 6 X X X)' : t.formule === 'positions' ? 'Chevaux par place, X = associés, 2 ou 3 X possibles (ex. 14 16 X ou 11 6 X X X)' : t.formule === 'reduit' ? 'Base(s) (les associés dans la case Associés)' : 'Chevaux';
   if (!nb && t.formule === 'champ' && t.spec) { var P = NTT.PARIS[t.pari]; $('fCout').textContent = 'Avec le X placé, écris une case par place : ' + P.k + ' pour le ' + t.pari + ' (ex. ' + ['9','X','12','13','14'].slice(0, P.k).join(' ') + ').'; return; }
   $('fCout').textContent = nb + ' combinaison' + (nb>1?'s':'') + ' × ' + NTT.eur(t.mise) + ' = ' + NTT.eur(nb * t.mise) + (t.formule === 'champ' ? ' (' + partants() + ' partants)' : '');
 }

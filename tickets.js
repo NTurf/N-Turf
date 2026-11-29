@@ -23,6 +23,7 @@ var NTT = (function(){
   var SANS_ORDRE = ['2 sur 4', 'Trio', 'Multi', 'Couplé gagnant', 'Couplé placé'];
   function norm(t){
     var P = PARIS[t && t.pari];
+    t = completer(t, P);
     if (!P || t.formule !== 'positions' || SANS_ORDRE.indexOf(t.pari) < 0) return t;
     var sp = t.spec || [], fixes = sp.filter(function(v){ return v !== 'X'; });
     if (sp.length === P.k) return t;
@@ -30,6 +31,17 @@ var NTT = (function(){
     if (fixes.length === sp.length) { o.formule = 'combine'; o.chevaux = fixes; o.associes = []; o.spec = undefined; o.depuisPlaces = true; return o; }
     if (fixes.length < P.k) { o.formule = 'reduit'; o.bases = fixes; o.spec = undefined; return o; }
     return t;
+  }
+
+  // Champ (total ou réduit par place) écrit avec moins de cases que de places, avec 2 ou 3 X (ex. Quinté+ 11 6 X X) :
+  // les places qui manquent sont des X (11 6 X X X). Un X par place libre, autant de X qu'on veut.
+  function completer(t, P){
+    if (!t || !P || (t.formule !== 'champ' && t.formule !== 'positions')) return t;
+    var sp = t.spec || [];
+    if (sp.indexOf('X') < 0 || sp.length >= P.k) return t;
+    var o = {}; for (var k in t) o[k] = t[k];
+    o.spec = sp.slice(); while (o.spec.length < P.k) o.spec.push('X');
+    return o;
   }
 
   // ensemble des chevaux possibles d'un ticket
@@ -60,8 +72,12 @@ var NTT = (function(){
   function tuples(t, cb, partants){
     var tous = [];
     if (t.formule === 'champ') { var fixes = (t.spec || []).filter(function(v){ return v !== 'X'; }); for (var i = 1; i <= (partants || 0); i++) if (fixes.indexOf(i) < 0) tous.push(i); }
-    var cols = (t.spec || []).map(function(v){ return v === 'X' ? (t.formule === 'champ' ? tous : (t.associes || [])) : [v]; }), used = {}, acc = [];
-    (function rec(i){ if (i === cols.length) { cb(acc.slice()); return; } cols[i].forEach(function(n){ if (!used[n]) { used[n] = 1; acc.push(n); rec(i+1); acc.pop(); used[n] = 0; } }); })(0);
+    var sp = t.spec || [], P = PARIS[t.pari] || {}, ens = !P.ordre;
+    var cols = sp.map(function(v){ return v === 'X' ? (t.formule === 'champ' ? tous : (t.associes || [])) : [v]; }), used = {}, acc = [];
+    // Paris où la combinaison est un ensemble de chevaux (Tiercé, Quarté+, Quinté+, Trio, Couplés…) : avec 2 X ou plus,
+    // 9-12 et 12-9 aux places X sont la même combinaison → comptée une seule fois (chevaux des X pris dans l'ordre de la liste).
+    // Super 4 (ordre) : chaque ordre est une combinaison.
+    (function rec(i, dern){ if (i === cols.length) { cb(acc.slice()); return; } var estX = sp[i] === 'X'; cols[i].forEach(function(n, j){ if (used[n] || (ens && estX && j <= dern)) return; used[n] = 1; acc.push(n); rec(i+1, ens && estX ? j : dern); acc.pop(); used[n] = 0; }); })(0, -1);
   }
   function combinaisons(t, partants){
     t = norm(t);
@@ -162,8 +178,16 @@ var NTT = (function(){
         case 'Couplé placé': if (T3.length === 3 && contient(T3, S)) ajoute('Couplé placé ' + S.slice().sort(function(a, b){ return a - b; }).join('-')); break;
       }
     }
+    // les chevaux des X sont rangés comme à l'arrivée quand c'est possible (pour reconnaître l'ordre exact)
+    function rangerX(sp, L, A){
+      var xs = [], R = L.slice(); sp.forEach(function(v, i){ if (v === 'X') xs.push(L[i]); });
+      var libres = xs.slice();
+      sp.forEach(function(v, i){ if (v === 'X' && libres.indexOf(A[i]) >= 0) { R[i] = A[i]; libres.splice(libres.indexOf(A[i]), 1); } else if (v === 'X') R[i] = null; });
+      sp.forEach(function(v, i){ if (v === 'X' && R[i] === null) R[i] = libres.shift(); });
+      return R;
+    }
     if (parPlace(t)) {
-      tuples(t, function(L){ evalue(L, L.every(function(n, i){ return A[i] === n; }) ? true : 'rang'); }, partants);
+      tuples(t, function(L){ L = rangerX(t.spec || [], L, A); evalue(L, L.every(function(n, i){ return A[i] === n; }) ? true : 'rang'); }, partants);
     } else if (t.formule === 'ligne') {
       var L = t.chevaux || [];
       var exact = L.slice(0, P.k).every(function(n, i){ return A[i] === n; });
@@ -188,9 +212,12 @@ var NTT = (function(){
 
   // ---- affichage ----
   // ce qui s'écrit sur le ticket : le X reste à la place choisie
+  // un X par place libre : Quinté+ avec 3 bases = 11 6 8 X X ; avec 2 bases = 11 6 X X X
+  function xLibres(t){ var P = PARIS[t.pari], n = P ? P.k - (t.bases || []).length : 1; var o = []; for (var i = 0; i < Math.max(1, n); i++) o.push('X'); return o; }
   function vue(t){
-    if (t.formule === 'champ') return t.spec ? t.spec : (t.bases || []).concat(['X']);
-    if (t.formule === 'reduit') return (t.bases || []).concat(['X']);
+    t = completer(t, PARIS[t.pari]);
+    if (t.formule === 'champ') return t.spec ? t.spec : (t.bases || []).concat(xLibres(t));
+    if (t.formule === 'reduit') return (t.bases || []).concat(xLibres(t));
     return t.formule === 'positions' ? (t.spec || []) : (t.chevaux || []);
   }
 
