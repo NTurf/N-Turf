@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "N-TURF Pronostics",
+  "name": "N-TURF",
   "short_name": "N-TURF",
-  "description": "Pronostics hippiques N-TURF : Quinté+, course par course, outils et chat.",
+  "description": "N-TURF, le collectif des passionnés de courses hippiques, réunis par la même passion.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
