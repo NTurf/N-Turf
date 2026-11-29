@@ -280,12 +280,12 @@ var NTT = (function(){
   // le nom des chevaux de base d'un ticket en champ réduit (« Base : 9 NOM DU CHEVAL »)
   function basesNoms(t, noms){
     noms = t.noms || noms || {};
-    if (t.depuisPlaces) { var Lc = t.chevaux || []; return Lc.some(function(n){ return noms[n]; }) ? '<p class="assoc"><b>Chevaux :</b> '+Lc.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>' : ''; }
+    if (t.depuisPlaces) { var Lc = t.chevaux || []; return Lc.some(function(n){ return noms[n]; }) ? '<p class="assoc noms"><b>Chevaux :</b> '+Lc.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>' : ''; }
     if (t.formule === 'libre') { var Ul = []; (t.places || []).forEach(function(p){ if (p !== 'X') p.forEach(function(n){ if (Ul.indexOf(n) < 0) Ul.push(n); }); });
-      return Ul.some(function(n){ return noms[n]; }) ? '<p class="assoc"><b>Chevaux :</b> '+Ul.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>' : ''; }
+      return Ul.some(function(n){ return noms[n]; }) ? '<p class="assoc noms"><b>Chevaux :</b> '+Ul.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>' : ''; }
     var B = t.formule === 'reduit' ? (t.bases || []) : t.formule === 'positions' ? (t.spec || []).filter(function(v){ return v !== 'X'; }) : [];
     if (!B.length || !B.some(function(n){ return noms[n]; })) return '';
-    return '<p class="assoc"><b>'+(B.length > 1 ? 'Bases' : 'Base')+' :</b> '+B.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>';
+    return '<p class="assoc noms"><b>'+(B.length > 1 ? 'Bases' : 'Base')+' :</b> '+B.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>';
   }
   function rendu(T, ctx){
     ctx = ctx || {};
