@@ -15,6 +15,7 @@
 <p class="lead" id="hello">🔒 Réservé aux membres inscrits. Les rubriques ouvrent au fur et à mesure.</p>
 <div class="grid">
 <a class="tile" id="tAdmin" href="/admin.html" hidden style="border-color:var(--gold)"><b>Administration</b><small>Mettre à jour le site avec ton fichier</small></a>
+<a class="tile" id="tFanny" href="/admin-fanny.html" hidden style="border-color:var(--gold)"><b>Mes repérés (Fanny)</b><small>Publier mes chevaux repérés du jour</small></a>
 <a class="tile" id="tBal" href="/balancoire" hidden style="border-color:#1E5BB5"><b>🔒 La Balançoire</b><small>Espace privé de l'équipe</small></a>
 <a class="tile" href="/pronostics.html"><b>Pronostics</b><small>Quinté+ et course par course, synthèse complète</small><span class="soon" style="color:var(--green)">Ouvert</span></a>
 <a class="tile" href="/ticket-du-jour.html"><b>Ticket du jour</b><small>Le journal du jour : pronostics et tickets de nos contributeurs</small><span class="soon" style="color:var(--green)">Ouvert</span></a>
@@ -40,6 +41,7 @@ NTURF_MOI.then(function(m){
     document.getElementById('cta').hidden=true;
     if(m.publier) document.getElementById('tAdmin').hidden=false;
     if(m.balancoire) document.getElementById('tBal').hidden=false;
+    if(m.fanny && !m.publier) document.getElementById('tFanny').hidden=false;
   }
 });
 </script>

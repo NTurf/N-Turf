@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(env.DB, request);
   if (!u || u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
   await prepAnalyses(env.DB); await initBal(env.DB);
-  const r = await env.DB.prepare(`SELECT (SELECT 1 FROM bal_joueurs b WHERE b.user_id = u.id AND b.actif = 1) AS balancoire, u.id, u.pseudo, u.email, u.role, u.moderateur, u.publier, u.banni, u.hippo, u.redacteur, u.equipe, u.created_at, u.last_login, a.auteur AS analyste FROM users u LEFT JOIN analystes a ON a.user_id = u.id WHERE u.role != 'robot' ORDER BY u.created_at DESC`).all();
+  const r = await env.DB.prepare(`SELECT (SELECT 1 FROM bal_joueurs b WHERE b.user_id = u.id AND b.actif = 1) AS balancoire, u.id, u.pseudo, u.email, u.role, u.moderateur, u.publier, u.banni, u.hippo, u.redacteur, u.equipe, u.fanny, u.created_at, u.last_login, a.auteur AS analyste FROM users u LEFT JOIN analystes a ON a.user_id = u.id WHERE u.role != 'robot' ORDER BY u.created_at DESC`).all();
   await initMdp(env.DB);
   const dem = (await env.DB.prepare('SELECT d.id, d.quand, d.login, d.contact, d.user_id, u.pseudo, u.email FROM mdp_demandes d LEFT JOIN users u ON u.id = d.user_id WHERE d.traite = 0 ORDER BY d.id').all()).results || [];
   return json({ membres: r.results || [], auteurs: AUTEURS, demandes: dem });
@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env }) {
     await initMdp(env.DB); await env.DB.prepare('UPDATE mdp_demandes SET traite = 1 WHERE user_id = ?').bind(cible.id).run();
     return json({ ok: true, mdp, pseudo: cible.pseudo });
   }
-  const champs = ['moderateur', 'publier', 'banni', 'hippo', 'redacteur', 'equipe'].filter((k) => k in b);
+  const champs = ['moderateur', 'publier', 'banni', 'hippo', 'redacteur', 'equipe', 'fanny'].filter((k) => k in b);
   for (const k of champs) {
     await env.DB.prepare(`UPDATE users SET ${k} = ? WHERE id = ?`).bind(b[k] ? 1 : 0, cible.id).run();
   }

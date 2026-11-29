@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, peutPublier, peutHippo, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, peutPublier, peutHippo, peutFanny, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
 
 // Lecture / écriture de contenus par l'administrateur (brouillon et tickets publiés)
 // Contenus qu'on peut préparer pour le lendemain (publiés au moment de la bascule)
@@ -11,6 +11,7 @@ async function admin(env, request, cle) {
   await initDb(env.DB);
   const u = await currentUser(env.DB, request);
   if (peutPublier(u)) return u;
+  if (peutFanny(u) && cle === 'fanny') return u;
   return peutHippo(u) && ['hippo_quinte', 'hippo_pick5'].includes(cle) ? u : null;
 }
 
