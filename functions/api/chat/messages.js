@@ -16,8 +16,9 @@ export async function onRequestGet({ request, env }) {
   const salon = L[q.get('salon')] ? q.get('salon') : 'general';
   const apres = parseInt(q.get('apres') || '0', 10) || 0;
   let r;
+  const nb = Math.min(600, Math.max(100, parseInt(q.get('nb') || '100', 10) || 100));
   if (apres) r = await env.DB.prepare(`SELECT ${COLS} ${FROM} WHERE m.salon = ? AND m.id > ? ORDER BY m.id LIMIT 200`).bind(salon, apres).all();
-  else r = await env.DB.prepare(`SELECT * FROM (SELECT ${COLS} ${FROM} WHERE m.salon = ? ORDER BY m.id DESC LIMIT 100) ORDER BY id`).bind(salon).all();
+  else r = await env.DB.prepare(`SELECT * FROM (SELECT ${COLS} ${FROM} WHERE m.salon = ? ORDER BY m.id DESC LIMIT ?) ORDER BY id`).bind(salon, nb).all();
   // messages supprimés depuis la dernière lecture (pour les retirer de l'écran)
   const sup = apres ? (await env.DB.prepare('SELECT id FROM chat_messages WHERE salon = ? AND supprime = 1 AND id <= ? ORDER BY id DESC LIMIT 200').bind(salon, apres).all()).results.map((x) => x.id) : [];
   const msgs = (r.results || []).map((m) => m.supprime ? { id: m.id, supprime: 1, cree: m.cree } : {

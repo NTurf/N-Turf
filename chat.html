@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/style.css?v=20261129f">
+<link rel="stylesheet" href="/style.css?v=20261129g">
 </head>
 <body data-page="membres" class="chatpage">
 <main>
@@ -35,7 +35,7 @@
 </main>
 <script src="/site.js?v=20261129f"></script>
 <script>
-var S = { salon: 'general', dernier: 0, moi: null, msgs: {}, ordre: [], rep: null };
+var S = { salon: 'general', dernier: 0, moi: null, msgs: {}, ordre: [], rep: null, page: 0 }, PARPAGE = 30;
 try { S.salon = localStorage.getItem('nt_salon') || 'general'; } catch(e) {}
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -62,7 +62,18 @@ function dessinerForum(){
     return '<div class="fr'+(rep?' frep':'')+(moi?' moi':'')+'" id="m'+id+'" data-id="'+id+'"><div class="ftx">'+(rep?'<span class="fsub">↳</span> ':'')+esc(m.texte)+'</div>' +
       '<button type="button" class="fplus crep" data-r="'+id+'" title="Répondre" aria-label="Répondre">+</button>' +
       '<a class="fps'+(m.modo?' modo':'')+'" href="/fiche.html?p='+encodeURIComponent(m.pseudo)+'" onclick="event.stopPropagation()">'+esc(m.pseudo)+'</a><span class="fdt">'+dh(m.cree)+'</span></div>'; };
-  f.innerHTML = tetes.length ? tetes.map(function(id){ return '<div class="fth">' + ligne(id, false) + (fils[id] || []).map(function(x){ return ligne(x, true); }).join('') + '</div>'; }).join('') : '<p class="empty">Aucun message pour l\'instant. Lance la discussion !</p>';
+  // pages de 30 messages environ (comme sur ZEturf) : une conversation n'est jamais coupée en deux
+  var pages = [[]], nbp = 0;
+  tetes.forEach(function(id){ var n = 1 + (fils[id] || []).length; if (nbp >= PARPAGE) { pages.push([]); nbp = 0; } pages[pages.length - 1].push(id); nbp += n; });
+  if (S.page >= pages.length) S.page = pages.length - 1; if (S.page < 0) S.page = 0;
+  var pager = '';
+  if (pages.length > 1) {
+    pager = '<div class="fpager">' + (S.page > 0 ? '<button type="button" data-p="' + (S.page - 1) + '">‹ Plus récents</button>' : '') +
+      pages.map(function(x, i){ return '<button type="button" data-p="' + i + '"' + (i === S.page ? ' class="on"' : '') + '>' + (i + 1) + '</button>'; }).join('') +
+      (S.page < pages.length - 1 ? '<button type="button" data-p="' + (S.page + 1) + '">Plus anciens ›</button>' : '') + '</div>';
+  }
+  f.innerHTML = tetes.length ? pager + pages[S.page].map(function(id){ return '<div class="fth">' + ligne(id, false) + (fils[id] || []).map(function(x){ return ligne(x, true); }).join('') + '</div>'; }).join('') + pager : '<p class="empty">Aucun message pour l\'instant. Lance la discussion !</p>';
+  f.querySelectorAll('.fpager button').forEach(function(b){ b.onclick = function(){ S.page = +b.getAttribute('data-p'); dessinerForum(); f.scrollIntoView({ block: 'start' }); }; });
   f.querySelectorAll('.fr').forEach(function(el){ el.onclick = function(){ boite(+el.getAttribute('data-id'), el); }; });
   f.querySelectorAll('.crep').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); boite(+b.getAttribute('data-r'), b.closest('.fr')); }; });
 }
@@ -147,12 +158,12 @@ function salons(L){
   if (!L[S.salon]) S.salon = 'general';
   $('salons').hidden = Object.keys(L).length < 2; $('eqNote').hidden = S.salon !== 'equipe';
   $('salons').innerHTML = Object.keys(L).map(function(k){ return '<a href="#" data-s="'+k+'" class="'+(k===S.salon?'on':'')+'">'+esc(L[k])+'</a>'; }).join('');
-  $('salons').querySelectorAll('a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); S.salon = a.getAttribute('data-s'); try { localStorage.setItem('nt_salon', S.salon); } catch(x) {} finRep(); S.dernier = 0; S.msgs = {}; S.ordre = []; $('fil').innerHTML = '<p class="empty">Chargement…</p>'; charger(true); }; });
+  $('salons').querySelectorAll('a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); S.salon = a.getAttribute('data-s'); try { localStorage.setItem('nt_salon', S.salon); } catch(x) {} finRep(); S.dernier = 0; S.msgs = {}; S.ordre = []; S.page = 0; $('fil').innerHTML = '<p class="empty">Chargement…</p>'; charger(true); }; });
 }
 var enCours = false;
 function charger(premier){
   if (enCours) return; enCours = true;
-  fetch('/api/chat/messages?salon=' + S.salon + '&apres=' + S.dernier, {credentials:'same-origin'})
+  fetch('/api/chat/messages?salon=' + S.salon + '&apres=' + S.dernier + (FORUM && !S.dernier ? '&nb=600' : ''), {credentials:'same-origin'})
     .then(function(r){ if (r.status === 401) { location.reload(); throw 0; } return r.json(); })
     .then(function(d){
       S.moi = d.moi;
@@ -186,7 +197,7 @@ $('fEnv').onsubmit = function(e){
   fetch('/api/chat/messages', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ salon: S.salon, texte: t, reponse: S.rep }) })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
-      if (x.ok) { finRep(); $('txt').value = ''; $('txt').style.height = 'auto'; $('msg').textContent = ''; charger(); setTimeout(function(){ $('fil').scrollTop = FORUM ? 0 : $('fil').scrollHeight; }, 400); }
+      if (x.ok) { finRep(); S.page = 0; $('txt').value = ''; $('txt').style.height = 'auto'; $('msg').textContent = ''; charger(); setTimeout(function(){ $('fil').scrollTop = FORUM ? 0 : $('fil').scrollHeight; }, 400); }
       else { $('msg').className = 'msg err'; $('msg').textContent = x.d.erreur || 'Erreur.'; }
     }).catch(function(){ $('msg').className = 'msg err'; $('msg').textContent = 'Connexion impossible, réessaie.'; })
     .then(function(){ bt.disabled = false; });

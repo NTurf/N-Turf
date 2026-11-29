@@ -715,3 +715,7 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 .champ input,.champ textarea,.champ select{font:inherit;font-weight:400;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt);width:100%}
 .champ textarea{min-height:90px;resize:vertical}
 .nouveau{display:inline-block;background:#c62832;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px}
+/* Tchat (ordinateur) : pages de 30 messages */
+.fpager{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:8px;background:#fff}
+.fpager button{min-width:32px;padding:4px 9px;border:1px solid #c6d7f2;border-radius:6px;background:#fff;color:#1E5BB5;font-weight:700;font-size:13px;cursor:pointer}
+.fpager button.on{background:#1E5BB5;color:#fff;border-color:#1E5BB5}
