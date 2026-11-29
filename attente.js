@@ -17,7 +17,7 @@
       el.innerHTML = '<span>Je prépare :</span>' +
         '<a href="' + base + '" class="' + (demain ? '' : 'on') + '">Aujourd\'hui (' + jourFr(0) + ')</a>' +
         '<a href="' + base + '?demain=1" class="' + (demain ? 'on' : '') + '">Demain (' + jourFr(1) + ')</a>' +
-        (demain ? '<p class="note2">Mode « demain » : tout ce que tu publies ici est mis en attente. Rien ne change pour les membres tant que tu n\'as pas appuyé sur « Basculer » dans l\'Administration.</p>' : '');
+        (demain ? '<p class="note2">Mode « demain » : tu prépares la journée du ' + jourFr(1) + '. Ce que tu publies ici est visible des membres tout de suite, sans basculer.</p>' : '');
     }
   };
 })();

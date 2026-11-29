@@ -29,7 +29,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261129r"></script>
-<script src="/attente.js?v=20261125a"></script>
+<script src="/attente.js?v=20261129v"></script>
 <script>
 var IMGS = [], G = 'etquinte', NOMS = { etquinte: 'Études Quinté+', etr1: 'Études Réunion 1', etout: 'Études outsiders', ettrot: 'Études trotteurs' };
 function $(i){ return document.getElementById(i); }
@@ -85,11 +85,11 @@ NTURF_MOI.then(function(m){
     var v = Date.now().toString(36);
     IMGS.reduce(function(p, d, i){ return p.then(function(){
       m2.textContent = 'Envoi de la page ' + (i+1) + ' sur ' + IMGS.length + '…';
-      return fetch('/api/admin/hippo-image' + NTA.q1, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ g: G, i: i, data: d }) })
+      return fetch('/api/admin/hippo-image', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ g: G, i: i, data: d }) })
         .then(function(r){ if (!r.ok) return r.json().then(function(x){ throw new Error(x.erreur || 'Erreur'); }); });
     }); }, Promise.resolve())
-    .then(function(){ return fetch('/api/admin/contenu' + NTA.q1, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G, data: { titre: $('titre').value.trim(), n: IMGS.length, v: v } }) }); })
-    .then(function(){ m2.className = 'msg ok'; m2.innerHTML = (NTA.demain ? 'Mis en attente pour demain dans ' + NOMS[G] + ' : les pages passeront en ligne quand tu basculeras. ' : 'Publié dans ' + NOMS[G] + ' ! ') + '<a href="/etudes.html#' + G + '">Voir la page des membres</a>'; b.disabled = false; })
+    .then(function(){ return fetch('/api/admin/contenu', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G, data: { titre: $('titre').value.trim(), n: IMGS.length, v: v, date: NTA.date } }) }); })
+    .then(function(){ m2.className = 'msg ok'; m2.innerHTML = ('Publié dans ' + NOMS[G] + (NTA.demain ? ' pour le ' + NTA.date : '') + ' ! ') + '<a href="/etudes.html#' + G + '">Voir la page des membres</a>'; b.disabled = false; })
     .catch(function(e){ m2.className = 'msg err'; m2.textContent = e.message || 'Connexion impossible, réessaie.'; b.disabled = false; });
   };
 });

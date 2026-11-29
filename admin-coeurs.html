@@ -39,7 +39,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261129r"></script>
-<script src="/attente.js?v=20261125a"></script>
+<script src="/attente.js?v=20261129v"></script>
 <script>
 (function(){
   var auj = NTA.date; NTA.barre(document.getElementById('modeJour'));
@@ -78,13 +78,13 @@
     var m = document.getElementById('msg');
     if (!L.length) { m.className = 'msg err'; m.textContent = 'Ajoute au moins une course.'; return; }
     m.className = 'msg'; m.textContent = 'Publication…';
-    fetch('/api/admin/contenu' + NTA.q1, {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'coeurs', data: { date: auj, lignes: L, maj: new Date().toISOString() } })})
+    fetch('/api/admin/contenu', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'coeurs', data: { date: auj, lignes: L, maj: new Date().toISOString() } })})
       .then(function(r){ return r.json(); }).then(function(d){
-        if (d.ok) { m.className = 'msg ok'; m.innerHTML = (NTA.demain ? '✓ Mis en attente pour demain. Il passera en ligne quand tu basculeras. ' : '✓ Publié. ') + ' <a href="/pronostics.html#cpc">Voir le course par course</a>'; }
+        if (d.ok) { m.className = 'msg ok'; m.innerHTML = (NTA.demain ? '✓ Publié pour le ' + auj + ', visible tout de suite. ' : '✓ Publié. ') + ' <a href="/pronostics.html#cpc">Voir le course par course</a>'; }
         else { m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
       });
   };
-  fetch('/api/admin/contenu?cle=coeurs' + NTA.q, {credentials:'same-origin'}).then(function(r){
+  fetch('/api/admin/contenu?cle=coeurs', {credentials:'same-origin'}).then(function(r){
     if (!r.ok) { document.getElementById('refus').hidden = false; return null; }
     return r.json();
   }).then(function(d){
