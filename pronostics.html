@@ -39,7 +39,18 @@
 .fj .fch small{font:700 12px Arial,sans-serif;margin-left:auto}
 .fj .frg{color:#8e1f28}.fj .fnp{color:#777;font-style:italic}
 .fj .pos{color:#157a3a;font-weight:800}
-.fj .fbil{border-top:2px solid #eba3bf;padding-top:6px;font:14px Arial,sans-serif;text-align:center}
+.fj .fbil{font:14px Arial,sans-serif}
+.fj .fbk{border:2px solid #d98aa9;background:#fffafc;padding:8px 10px;margin:0 0 10px}
+.fj .fbk h4{font:900 17px Georgia,serif;margin:0 0 4px;color:#7a2a4c}
+.fj .fbk p{margin:2px 0 6px;line-height:1.45}
+.fj .fbl{border-top:1px dotted #e3a9c0;padding:4px 0}
+.fj .fbl1{font-weight:700;font-size:13px}
+.fj .fbl2{display:flex;justify-content:space-between;gap:6px;font-size:13px}
+.fj .fbl.tot{border-top:2px solid #d98aa9}
+.fj .fbl.tot .fbl1{font-size:14px}
+.fj .neg{color:#c62832;font-weight:800}
+.fj .fatt{color:#8a6d00;font-size:12.5px}
+.fj .fnote{font-size:12px;color:#666;font-style:italic;text-align:center}
 .fj .vide2{text-align:center;font-style:italic;color:#666;padding:20px 0}
 </style>
 </head>
@@ -142,7 +153,23 @@ function chargerFanny(){
       });
       h += '</section>';
     });
-    if (nCour) h += '<div class="fbil">Bilan du jour : <b>' + G.length + '</b> gagnant' + (G.length > 1 ? 's' : '') + ' et <b>' + nCg + '</b> couplé' + (nCg > 1 ? 's' : '') + ' gagnant' + (nCg > 1 ? 's' : '') + ' sur ' + nCour + ' course' + (nCour > 1 ? 's' : '') + ' courue' + (nCour > 1 ? 's' : '') + '</div>';
+    var B = d.bilan, iso = f.date.split('/').reverse().join('-');
+    var net = function(x){ return '<b class="' + (x >= 0 ? 'pos' : 'neg') + '">' + (x >= 0 ? '+' : '−') + eur(Math.abs(x)) + '</b>'; };
+    var lg = function(lib, mi, ga, cl){ return '<div class="fbl' + (cl || '') + '"><div class="fbl1">' + lib + '</div><div class="fbl2"><span>mise ' + eur(mi) + '</span><span>rapporte ' + eur(ga) + '</span><span>net ' + net(ga - mi) + '</span></div></div>'; };
+    var bloc = function(t, titre){
+      if (!t || (!t.courses && !t.attente)) return '';
+      var m = t.miseS + t.miseC, g = t.gainS + t.gainC;
+      return '<div class="fbk"><h4>' + titre + '</h4>' +
+        '<p>' + t.courses + ' course' + (t.courses > 1 ? 's' : '') + ' courue' + (t.courses > 1 ? 's' : '') + ' · ' + t.chevaux + ' chevaux joués<br>' +
+        '<b>' + t.gagnants + '</b> gagnant' + (t.gagnants > 1 ? 's' : '') + ' · <b>' + t.places + '</b> placé' + (t.places > 1 ? 's' : '') + ' · <b>' + t.couples + '</b> couplé' + (t.couples > 1 ? 's' : '') + ' gagnant' + (t.couples > 1 ? 's' : '') + '</p>' +
+        lg('Simple : 1 € gagnant + 1 € placé', t.miseS, t.gainS) + lg('Couplé gagnant : 1 € la combinaison', t.miseC, t.gainC) + lg('Total', m, g, ' tot') +
+        (t.attente ? '<p class="fatt">⏳ ' + t.attente + ' course' + (t.attente > 1 ? 's' : '') + ' en attente des rapports officiels (pas comptée' + (t.attente > 1 ? 's' : '') + ')</p>' : '') + '</div>';
+    };
+    if (B && B.total) {
+      var tj = (B.jours || []).filter(function(x){ return x.date === f.date; })[0];
+      var hb = bloc(tj, 'Bilan du jour') + bloc(B.total, 'Depuis le ' + B.depuis + (B.total.jours > 1 ? ' (' + B.total.jours + ' jours)' : ''));
+      if (hb) h += '<div class="rub">Le bilan de Fanny</div><div class="fbil">' + hb + '<p class="fnote">Masse égale : chaque cheval 1 € gagnant + 1 € placé, et le couplé gagnant en combiné sur ses chevaux de la course. Non-partant remboursé. Rapports officiels du PMU.</p></div>';
+    }
     el.innerHTML = h + '</div>';
   }).catch(function(){ el.innerHTML = '<p class="empty">Connexion impossible, réessaie.</p>'; });
   if (!fannyMinuteur) fannyMinuteur = setInterval(function(){ if (location.hash === '#fanny') chargerFanny(); }, 60000);

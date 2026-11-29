@@ -43,3 +43,77 @@ export async function resultatsFanny(db, f) {
   });
   return { ...f, lignes };
 }
+
+// ---------------------------------------------------------------------------
+// Bilan de Fanny, à masse égale : chaque cheval 1 € gagnant + 1 € placé,
+// et le couplé gagnant en combiné sur ses chevaux de la course (1 € la combinaison).
+// Non-partant : remboursé (ni mise ni gain). Course courue sans rapport publié : « en attente », jamais perdante.
+// Couplé gagnant compté seulement s'il existe (plus de 7 partants).
+const comb2 = (n) => (n >= 2 ? (n * (n - 1)) / 2 : 0);
+
+function bilanCourse(l, c, raps, parts) {
+  const np = new Set(((parts && parts.participants) || []).filter((p) => p.statut === 'NON_PARTANT').map((p) => p.numPmu));
+  const ch = l.ch.filter((n) => !np.has(n));
+  const a = c && Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [];
+  if (!a.length || !ch.length) return null; // pas courue (ou rien de joué)
+  const R = lireRapports(raps);
+  if (!R.some((r) => r.nom === 'Gagnant')) return { attente: true };
+  const partants = c.nombreDeclaresPartants ? c.nombreDeclaresPartants - np.size : 99;
+  const o = { courses: 1, chevaux: ch.length, gagnants: 0, places: 0, couples: 0, miseS: ch.length * 2, gainS: 0, miseC: 0, gainC: 0, attente: false };
+  const g = R.find((r) => r.nom === 'Gagnant');
+  if (ch.includes(a[0])) { o.gagnants = 1; o.gainS += g.euros; }
+  const pl = R.filter((r) => /^Placé \d+$/.test(r.nom));
+  for (const n of ch) {
+    const r = pl.find((x) => Number(x.nom.slice(6)) === n);
+    if (r) { o.places++; o.gainS += r.euros; }
+    else if (!pl.length && a.slice(0, 3).includes(n)) o.attente = true; // placés pas encore publiés
+  }
+  if (partants > 7 && ch.length >= 2) {
+    o.miseC = comb2(ch.length);
+    if (ch.includes(a[0]) && ch.includes(a[1])) {
+      const k = R.find((r) => r.nom === 'Couplé gagnant');
+      if (k) { o.couples = 1; o.gainC = k.euros; } else o.attente = true;
+    }
+  }
+  return o;
+}
+
+const vide = () => ({ jours: 0, courses: 0, chevaux: 0, gagnants: 0, places: 0, couples: 0, miseS: 0, gainS: 0, miseC: 0, gainC: 0, attente: 0 });
+function ajouter(t, o) { for (const k of ['courses', 'chevaux', 'gagnants', 'places', 'couples', 'miseS', 'gainS', 'miseC', 'gainC']) t[k] += o[k] || 0; }
+const arr2 = (x) => Math.round(x * 100) / 100;
+
+export async function bilanFanny(db) {
+  return cache(db, 'bilan-fanny', 120, async () => {
+    const r = await db.prepare("SELECT cle, data FROM contenu WHERE cle LIKE 'fanny-____-__-__' ORDER BY cle").all();
+    const J = (r.results || []).map((x) => { try { return JSON.parse(x.data); } catch (e) { return null; } })
+      .filter((f) => f && Array.isArray(f.lignes) && f.lignes.length && /^\d{2}\/\d{2}\/\d{4}$/.test(f.date || ''));
+    const dj = (f) => f.date.split('/').join('');
+    const P = await lotCache(db, J.map((f) => ({ cle: 'prog-' + dj(f), url: `${BASE}/${dj(f)}`, ttl: () => 600 })));
+    const trouve = (f, l) => {
+      const re = (((P.get('prog-' + dj(f)) || {}).programme || {}).reunions || []).find((x) => x.numOfficiel === l.r);
+      return re && (re.courses || []).find((k) => k.numOrdre === l.c);
+    };
+    const items = [];
+    for (const f of J) for (const l of f.lignes) {
+      const c = trouve(f, l), d = dj(f);
+      if (!c || !Array.isArray(c.ordreArrivee) || !c.ordreArrivee.length) continue;
+      items.push({ cle: `part-${d}-R${l.r}C${l.c}`, url: `${BASE}/${d}/R${l.r}/C${l.c}/participants`, ttl: () => 86400 });
+      items.push({ cle: `rap2-${d}-R${l.r}C${l.c}`, url: `${BASE}/${d}/R${l.r}/C${l.c}/rapports-definitifs`, ttl: (x) => (lireRapports(x).length ? 86400 : 60) });
+    }
+    const M = await lotCache(db, items);
+    const jours = [], total = vide();
+    for (const f of J) {
+      const t = vide(); t.date = f.date;
+      for (const l of f.lignes) {
+        const c = trouve(f, l), d = dj(f);
+        const o = bilanCourse(l, c, M.get(`rap2-${d}-R${l.r}C${l.c}`), M.get(`part-${d}-R${l.r}C${l.c}`));
+        if (!o) continue;
+        if (o.attente) { t.attente++; continue; } // course entière en attente : ni mise ni gain comptés
+        ajouter(t, o);
+      }
+      if (t.courses || t.attente) { t.jours = 1; jours.push(t); ajouter(total, t); total.jours++; total.attente += t.attente; }
+    }
+    for (const t of [...jours, total]) for (const k of ['miseS', 'gainS', 'miseC', 'gainC']) t[k] = arr2(t[k]);
+    return { depuis: jours.length ? jours[0].date : null, jours, total };
+  });
+}
