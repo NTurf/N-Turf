@@ -30,7 +30,7 @@ fetch('/api/membres/tickets', {credentials:'same-origin'})
       if (LIVE && LIVE.trouve) {
         if (!arr.length && LIVE.arrivee.length) arr = LIVE.arrivee;
         raps = (LIVE.rapports || []).concat(raps);
-        if (LIVE.partants.length) part = LIVE.partants.filter(function(p){ return !p.np; }).length;
+        if (LIVE.partants.length) part = LIVE.partants.length; // tous les chevaux déclarés, non-partants compris : le X d'un champ les couvre (règlement NP appliqué à part)
       }
       return { noms: (function(){ var o = {}; ((LIVE && LIVE.partants) || []).forEach(function(p){ o[p.n] = p.nom; }); return o; })(), arrivee: arr, rapports: raps, partants: part, np: LIVE && LIVE.trouve ? (LIVE.partants || []).filter(function(p){ return p.np; }).map(function(p){ return p.n; }) : [] };
     }

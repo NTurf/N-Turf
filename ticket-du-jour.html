@@ -245,7 +245,7 @@
   var LIVEQ = null;
   function ctxQ(cq){
     var L = LIVEQ && LIVEQ.date === D.date && LIVEQ.d && LIVEQ.d.trouve ? LIVEQ.d : null;
-    return { noms: (function(){ var o = {}; ((L && L.partants) || []).forEach(function(p){ o[p.n] = p.nom; }); return o; })(), arrivee: (L && L.arrivee && L.arrivee.length ? L.arrivee : (cq && cq.arrivee) || []), rapports: (L && L.rapports) || [], partants: L && L.partants && L.partants.length ? L.partants.filter(function(p){ return !p.np; }).length : (cq && cq.partants) || 0, np: L && L.partants ? L.partants.filter(function(p){ return p.np; }).map(function(p){ return p.n; }) : [] };
+    return { noms: (function(){ var o = {}; ((L && L.partants) || []).forEach(function(p){ o[p.n] = p.nom; }); return o; })(), arrivee: (L && L.arrivee && L.arrivee.length ? L.arrivee : (cq && cq.arrivee) || []), rapports: (L && L.rapports) || [], partants: L && L.partants && L.partants.length ? L.partants.length : (cq && cq.partants) || 0, np: L && L.partants ? L.partants.filter(function(p){ return p.np; }).map(function(p){ return p.n; }) : [] };
   }
   function chargerQ(){
     if (!D || !D.anciens) return;

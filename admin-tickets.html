@@ -101,7 +101,7 @@
 <script>
 var B = { date: '', tickets: [] }, Q = null, LIVE = null;
 function $(i){ return document.getElementById(i); }
-function partants(){ if (LIVE && LIVE.partants && LIVE.partants.length) return LIVE.partants.filter(function(p){ return !p.np; }).length; return Q && Q.partants || 0; }
+function partants(){ if (LIVE && LIVE.partants && LIVE.partants.length) return LIVE.partants.length; return Q && Q.partants || 0; }
 function ctx(){
   var raps = Object.keys((Q && Q.rapports) || {}).map(function(k){ return { nom: k, euros: Q.rapports[k] }; });
   var arr = (Q && Q.arrivee) || [];
@@ -210,7 +210,7 @@ function dessinerReports(){
   $('rListe').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ X().reports.splice(+b.getAttribute('data-i'), 1); dessinerReports(); dessiner(); }; });
 }
 
-function nbPartants(r, c){ var k = course(r, c); return k && k.partants ? k.partants.filter(function(p){ return !p.np; }).length : 0; }
+function nbPartants(r, c){ var k = course(r, c); return k && k.partants ? k.partants.length : 0; }
 function lireAutre(){
   var f = $('aF').value, ch = NTT.nums($('aCh').value), m = parseFloat(String($('aMi').value).replace(',', '.')) || 0;
   return { r: +$('aR').value, c: +$('aC').value, pari: $('aP').value, formule: f, chevaux: f === 'combine' ? ch : [], bases: f === 'combine' ? [] : ch, associes: f === 'reduit' ? NTT.nums($('aAs').value) : [], mise: m, commentaire: $('aCom').value.trim() };

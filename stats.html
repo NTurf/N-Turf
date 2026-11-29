@@ -136,7 +136,7 @@ fetch('/api/membres/stats-tickets', {credentials:'same-origin'}).then(function(r
       if (l && l.trouve) {
         if (!j.ctx.arrivee.length && l.arrivee.length) j.ctx.arrivee = l.arrivee;
         j.ctx.rapports = (l.rapports || []).concat(j.ctx.rapports);
-        if (l.partants && l.partants.length) { j.ctx.partants = l.partants.filter(function(p){ return !p.np; }).length; j.ctx.np = l.partants.filter(function(p){ return p.np; }).map(function(p){ return p.n; }); }
+        if (l.partants && l.partants.length) { j.ctx.partants = l.partants.length; j.ctx.np = l.partants.filter(function(p){ return p.np; }).map(function(p){ return p.n; }); }
       }
     }).catch(function(){});
   })).then(function(){ TJ = J; dessinerTickets(); });
