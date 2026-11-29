@@ -15,6 +15,19 @@
 <h1>Administration</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
+<section class="card" id="cMaj" style="border:2px solid var(--gold)">
+<h2>Mettre à jour le site</h2>
+<p style="color:var(--soft)">Choisis ton fichier N-Turf (Quinté) ou ton fichier course par course : le site reconnaît lequel c'est, le lit, puis te montre le résultat. Rien n'est publié tant que tu n'as pas appuyé sur « Publier ».</p>
+<input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
+<p id="msg" class="msg"></p>
+</section>
+<section class="card" id="apercu" hidden>
+<h2>Ce que verront les membres</h2>
+<div id="rendu"></div>
+<p id="infoDate" class="note2"></p>
+<p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="publier">Publier maintenant</button><button class="btn ghost" id="publierAttente">Mettre en attente (je basculerai moi-même)</button></p>
+<p id="msg2" class="msg"></p>
+</section>
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
 <section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
 <section class="card" id="cBal" hidden><h2>🔒 La Balançoire</h2><p style="color:var(--soft)">Espace privé de l'équipe : jeux du jour, cagnottes, joueurs (onglet Gestion).</p><p><a class="btn" href="/balancoire">Ouvrir La Balançoire</a></p></section>
@@ -26,12 +39,7 @@
 <p><button class="valider" id="basculer" type="button">Basculer le site sur cette journée</button></p>
 <p id="msgB" class="msg"></p>
 </section>
-<section class="card">
-<h2>Mettre à jour le site</h2>
-<p style="color:var(--soft)">Choisis ton fichier N-Turf (Quinté) ou ton fichier course par course : le site reconnaît lequel c'est, le lit, puis te montre le résultat. Rien n'est publié tant que tu n'as pas appuyé sur « Publier ».</p>
-<input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
-<p id="msg" class="msg"></p>
-</section>
+
 <section class="card"><h2>Tickets du jour</h2><p style="color:var(--soft)">Prépare tes tickets en brouillon, vérifie l'aperçu, puis publie.</p><p><a class="btn" href="/admin-tickets.html">Tickets du jour</a> <a class="btn ghost" href="/admin-tickets.html?demain=1">Préparer demain</a></p></section>
 <section class="card" style="border-color:var(--gold)"><h2>Historique des tickets (une seule fois)</h2><p style="color:var(--soft)">Reprend dans le site les tickets de l'ancienne page (bilan du 17 au 21/11, puis 22 et 23/11). L'historique du course par course, lui, se met tout seul quand tu publies ton fichier course par course.</p><p><a class="btn" href="/admin-import-historique.html">Importer l&#39;historique des tickets</a></p></section>
 <section class="card"><h2>Compléter mon fichier course par course</h2><p style="color:var(--soft)">Le soir : dépose ton fichier, le site y met les arrivées et les rapports du PMU et te le rend, prêt à archiver.</p><p><a class="btn" href="/admin-cpc-completer.html">Compléter mon fichier</a></p></section>
@@ -42,16 +50,10 @@
 <section class="card"><h2>Études</h2><p style="color:var(--soft)">Publie les images d'étude (Quinté+, Réunion 1, outsiders, trotteurs) pour les membres.</p><p><a class="btn" href="/admin-etudes.html">Études du jour</a> <a class="btn ghost" href="/admin-etudes.html?demain=1">Préparer demain</a></p></section>
 <section class="card" style="border-color:var(--blue)"><h2>🐴 Les Acteurs des courses</h2><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Acteurs des courses</a></p></section>
 <section class="card"><h2>Pronos Hippodrome</h2><p style="color:var(--soft)">Publie les pages d'Hippodrome (images) telles quelles.</p><p><a class="btn" href="/admin-hippodrome.html">Hippodrome du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
-<section class="card" id="apercu" hidden>
-<h2>Ce que verront les membres</h2>
-<div id="rendu"></div>
-<p id="infoDate" class="note2"></p>
-<p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="publier">Publier maintenant</button><button class="btn ghost" id="publierAttente">Mettre en attente (je basculerai moi-même)</button></p>
-<p id="msg2" class="msg"></p>
-</section>
+
 </div>
 </main>
-<script src="/site.js?v=20261129q"></script>
+<script src="/site.js?v=20261129r"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/quinte.js?v=20261128a"></script>
 <script>
@@ -99,7 +101,7 @@ document.getElementById('fichier').onchange = function(){
         rendu.innerHTML = NT.afficher(donnees);
         msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Vérifie ci-dessous, puis publie.'; majBoutons(); majBoutons();
       }
-      document.getElementById('apercu').hidden = false;
+      document.getElementById('apercu').hidden = false; document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
       document.getElementById('msg2').textContent = ''; document.getElementById('publier').disabled = false;
     } catch(e) {
       msg.className = 'msg err'; msg.textContent = e.message || 'Fichier illisible.';

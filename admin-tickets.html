@@ -95,7 +95,7 @@
 </section>
 </div>
 </main>
-<script src="/site.js?v=20261129q"></script>
+<script src="/site.js?v=20261129r"></script>
 <script src="/attente.js?v=20261125a"></script>
 <script src="/tickets.js?v=20261129a"></script>
 <script>
@@ -290,7 +290,7 @@ NTURF_MOI.then(function(m){
     Q = x[1].quinte;
     var br = x[0].data;
     if (br && br.tickets && (!Q || br.date === Q.date)) B = br;
-    $('etat').textContent = Q ? 'Quinté+ du ' + Q.date + (Q.partants ? ' · ' + Q.partants + ' partants' : '') : (NTA.demain ? 'Mets d\'abord en attente ton fichier N-Turf de demain (Administration → Mettre à jour le site).' : 'Publie d\'abord ton fichier N-Turf du jour.');
+    if (Q) $('etat').textContent = 'Quinté+ du ' + Q.date + (Q.partants ? ' · ' + Q.partants + ' partants' : ''); else $('etat').innerHTML = (NTA.demain ? 'Mets d\'abord en attente ton fichier N-Turf de demain : ' : 'Publie d\'abord ton fichier N-Turf du jour : ') + '<a class="btn" href="/admin.html#cMaj">Mettre à jour le site (envoyer mon fichier)</a>';
     majCout(); initExtras(); dessiner();
     if (Q && Q.date) fetch('/api/pmu/quinte?date=' + encodeURIComponent(Q.date)).then(function(r){ return r.json(); }).then(function(l){ if (l && l.trouve) { LIVE = l; majCout(); dessiner(); } }).catch(function(){});
   });
