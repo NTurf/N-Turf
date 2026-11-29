@@ -133,7 +133,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261129r"></script>
-<script src="/tickets.js?v=20261129x"></script>
+<script src="/tickets.js?v=20261129y"></script>
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); };
@@ -227,7 +227,7 @@
         if (X && X.reports && X.reports.length) c += X.reports.map(function(p){
           var r = p.resultat, J = p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant', ok = function(rg){ return rg && (p.pari !== 'G' ? rg <= 3 : rg === 1); };
           return '<div class="item"><div class="ou"><b>🔁 Report ' + J + '</b> · R' + p.r + (p.hippodrome ? ' ' + E(p.hippodrome) : '') + '</div>' +
-            '<div class="sel">C' + p.c1 + (p.heure1 ? ' (' + hm(p.heure1) + ')' : '') + ' <span class="ch piv' + (ok(p.rang1) ? ' hit' : '') + '">' + p.n1 + '</span> ' + E(p.nom1 || '') + ' → C' + p.c2 + (p.heure2 ? ' (' + hm(p.heure2) + ')' : '') + ' <span class="ch piv' + (ok(p.rang2) ? ' hit' : '') + '">' + p.n2 + '</span> ' + E(p.nom2 || '') + '</div>' +
+            '<div class="sel">Course ' + p.c1 + (p.heure1 ? ' (' + hm(p.heure1) + ')' : '') + ' <span class="ch piv' + (ok(p.rang1) ? ' hit' : '') + '">' + p.n1 + '</span> ' + E(p.nom1 || '') + ' → Course ' + p.c2 + (p.heure2 ? ' (' + hm(p.heure2) + ')' : '') + ' <span class="ch piv' + (ok(p.rang2) ? ' hit' : '') + '">' + p.n2 + '</span> ' + E(p.nom2 || '') + '</div>' +
             '<div class="res">' + EUR(p.mise) + ' sur le ' + p.n1 + ', tout ce qu\'il rapporte rejoué sur le ' + p.n2 + '</div>' + (p.commentaire ? '<p class="com">« ' + E(p.commentaire) + ' »</p>' : '') +
             (r ? '<div class="res">' + (r.np ? 'Un cheval non partant : se reporter au règlement du PMU.' : r.attente ? 'Le ' + p.n1 + ' rapporte <b class="pos">' + EUR(r.reporte) + '</b>, reportés sur le ' + p.n2 + '.' : 'Rapporté <b>' + EUR(r.gagne) + '</b> pour ' + EUR(r.mise) + ' · net ' + netH(r.gagne - r.mise)) + '</div>' : '') + '</div>';
         }).join('');
