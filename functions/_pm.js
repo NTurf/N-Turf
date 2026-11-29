@@ -17,7 +17,9 @@ const TAILLE = { SG: 1, SP: 1, CG: 2, CP: 2, TR: 3, M4: 4 };
 // anciens pronos (avant le 24/11/26 au soir) : un seul jeu
 const ANCIENS = { simple: 'Simple', couple: 'Couplé placé', trio: 'Trio', multi: 'Multi en 4' };
 
+let _pret_prepPm = false;
 export async function prepPm(db) {
+  if (_pret_prepPm) return; // une seule fois par instance (évite de relire la base à chaque requête)
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS pm_pronos (
       id INTEGER PRIMARY KEY AUTOINCREMENT, jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL,
@@ -34,6 +36,9 @@ export async function prepPm(db) {
       user_id INTEGER NOT NULL, mot TEXT, statut TEXT NOT NULL DEFAULT 'attente', mise REAL, gains REAL, detail TEXT, essai INTEGER,
       cree TEXT NOT NULL DEFAULT (datetime('now')))`),
     db.prepare('CREATE INDEX IF NOT EXISTS pmrep_jour ON pm_reports (jour, reunion)'),
+    // pronos et reports encore à calculer : retrouvés sans relire tout l'historique
+    db.prepare('CREATE INDEX IF NOT EXISTS pm_statut ON pm_pronos (statut, jour)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS pmrep_statut ON pm_reports (statut, jour)'),
   ]);
   for (const col of ['paris TEXT', 'essai INTEGER', 'cdj INTEGER', 'cdj_mise REAL', 'cdj_gains REAL', 'cdj_g REAL', 'cdj_p REAL']) {
     try { await db.prepare('ALTER TABLE pm_pronos ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ }
@@ -42,6 +47,7 @@ export async function prepPm(db) {
   const vieux = await db.prepare('SELECT id, chevaux, jeu FROM pm_pronos WHERE paris IS NULL LIMIT 300').all();
   const q = (vieux.results || []).map((p) => db.prepare("UPDATE pm_pronos SET paris = ?, statut = 'attente', essai = NULL WHERE id = ?").bind(JSON.stringify(convertirAncien(p)), p.id));
   if (q.length) await db.batch(q);
+  _pret_prepPm = true;
 }
 
 // sous-ensembles de k chevaux en gardant l'ordre du membre ; tout = toutes les permutations

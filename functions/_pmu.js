@@ -101,8 +101,11 @@ export function lireRapports(blocs) {
 }
 
 
+let _pret_preparer = false;
 export async function preparer(db) {
+  if (_pret_preparer) return; // une seule fois par instance (évite de relire la base à chaque requête)
   await db.prepare('CREATE TABLE IF NOT EXISTS pmu_cache (cle TEXT PRIMARY KEY, data TEXT NOT NULL, expire INTEGER NOT NULL)').run();
+  _pret_preparer = true;
 }
 
 export function dateParam(u) {

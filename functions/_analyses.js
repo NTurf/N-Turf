@@ -3,7 +3,9 @@ import { currentUser, peutPublier } from './_auth.js';
 // Analyses texte des pronostiqueurs (TikTokeurs). Les auteurs possibles sont fixés ici.
 export const AUTEURS = ["L'Oeil du Trot", 'Turfiste.com', 'Fanny la Dynamite'];
 
+let _pret_prepAnalyses = false;
 export async function prepAnalyses(db) {
+  if (_pret_prepAnalyses) return; // une seule fois par instance (évite de relire la base à chaque requête)
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS analyses (
       id INTEGER PRIMARY KEY AUTOINCREMENT, jour TEXT NOT NULL, auteur TEXT NOT NULL,
@@ -13,6 +15,7 @@ export async function prepAnalyses(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS analystes (user_id INTEGER PRIMARY KEY, auteur TEXT NOT NULL)'),
   ]);
   try { await db.prepare('ALTER TABLE analyses ADD COLUMN html INTEGER NOT NULL DEFAULT 0').run(); } catch (e) { /* déjà là */ }
+  _pret_prepAnalyses = true;
 }
 
 // Toutes les rubriques : les auteurs fixes + celles des membres à qui Bruno a donné le droit (à leur pseudo)

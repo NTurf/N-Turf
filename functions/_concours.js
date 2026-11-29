@@ -33,7 +33,9 @@ export async function jourConcours(db) {
 export const isoVersPmu = (iso) => iso.split('-').reverse().join('');
 export const isoVersFr = (iso) => iso.split('-').reverse().join('/');
 
+let _pret_initConcours = false;
 export async function initConcours(db) {
+  if (_pret_initConcours) return; // une seule fois par instance (évite de relire la base à chaque requête)
   await preparer(db);
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS concours_jours (
@@ -43,6 +45,7 @@ export async function initConcours(db) {
       date TEXT NOT NULL, user_id INTEGER NOT NULL, chevaux TEXT NOT NULL, saisi TEXT NOT NULL,
       retenu TEXT, gains REAL, detail TEXT, PRIMARY KEY (date, user_id))`),
   ]);
+  _pret_initConcours = true;
 }
 
 // ---------- Lecture des rapports PMU ----------
@@ -317,10 +320,13 @@ export async function dernierJourCalcule(db) {
 }
 
 // ---------- Corrections exceptionnelles de l'administrateur (toujours tracées) ----------
+let _pret_initCorrections = false;
 export async function initCorrections(db) {
+  if (_pret_initCorrections) return; // une seule fois par instance (évite de relire la base à chaque requête)
   await db.prepare(`CREATE TABLE IF NOT EXISTS concours_corrections (
     id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, user_id INTEGER NOT NULL, ancien TEXT, nouveau TEXT NOT NULL,
     motif TEXT, par INTEGER NOT NULL, quand TEXT NOT NULL DEFAULT (datetime('now')))`).run();
+  _pret_initCorrections = true;
 }
 
 // ---------- Synthèse collective des pronostics des membres ----------

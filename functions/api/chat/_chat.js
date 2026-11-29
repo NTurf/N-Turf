@@ -14,6 +14,8 @@ export async function initChat(db) {
       supprime INTEGER NOT NULL DEFAULT 0
     )`),
     db.prepare('CREATE INDEX IF NOT EXISTS chat_salon_id ON chat_messages (salon, id)'),
+    // messages supprimés d'un salon : lus sans parcourir tout l'historique à chaque rafraîchissement
+    db.prepare('CREATE INDEX IF NOT EXISTS chat_salon_sup ON chat_messages (salon, supprime, id)'),
     db.prepare(`CREATE TABLE IF NOT EXISTS chat_signalements (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       message_id INTEGER NOT NULL,

@@ -1,5 +1,7 @@
 // Le Journal N-TURF : billets écrits par les rédacteurs autorisés, publiés après validation de l'administrateur
+let _pret_prepJournal = false;
 export async function prepJournal(db) {
+  if (_pret_prepJournal) return; // une seule fois par instance (évite de relire la base à chaque requête)
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS billets (
       id INTEGER PRIMARY KEY AUTOINCREMENT, titre TEXT NOT NULL, texte TEXT NOT NULL,
@@ -7,6 +9,7 @@ export async function prepJournal(db) {
       cree TEXT NOT NULL DEFAULT (datetime('now')), modifie TEXT, publie_le TEXT)`),
     db.prepare('CREATE INDEX IF NOT EXISTS billets_statut ON billets (statut, publie_le)'),
   ]);
+  _pret_prepJournal = true;
 }
 
 export function slug(t) {

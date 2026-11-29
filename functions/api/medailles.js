@@ -1,6 +1,7 @@
 import { json, initDb, noDb } from '../_auth.js';
 import { initConcours, parisJour, bornesMois, classement } from '../_concours.js';
 import { prepPm } from '../_pm.js';
+import { cache, preparer } from '../_pmu.js';
 
 // Médailles du mois : les 3 premiers membres du concours Quinté+ (Globe de Cristal)
 // et les 3 premiers des Pronos des membres. Affichées à côté de leur pseudo sur tout le site.
@@ -8,6 +9,13 @@ import { prepPm } from '../_pm.js';
 export async function onRequestGet({ env }) {
   if (!env.DB) return noDb();
   const db = env.DB;
+  // calculé au plus une fois toutes les 10 minutes pour tout le site (et non à chaque page ouverte)
+  await initDb(db); await preparer(db);
+  const out = await cache(db, 'medailles', 600, () => calculer(db));
+  return json(out, 200, { 'cache-control': 'public, max-age=300' });
+}
+
+async function calculer(db) {
   const out = { quinte: {}, pronos: {} };
   try {
     await initDb(db); await initConcours(db);
@@ -23,5 +31,5 @@ export async function onRequestGet({ env }) {
       GROUP BY p.user_id ORDER BY (SUM(p.gains) - SUM(p.mise)) DESC, SUM(p.gains) DESC LIMIT 3`).bind(mois).all();
     (r.results || []).forEach((x, i) => { out.pronos[x.pseudo] = i + 1; });
   } catch (e) {}
-  return json(out, 200, { 'cache-control': 'public, max-age=300' });
+  return out;
 }

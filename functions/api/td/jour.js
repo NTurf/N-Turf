@@ -32,7 +32,7 @@ export async function onRequestGet({ request, env }) {
   } catch (e) {}
   const jours = ((await db.prepare('SELECT DISTINCT date FROM td_pubs WHERE supprime = 0 ORDER BY date DESC LIMIT 120').all()).results || []).map((x) => x.date);
   // les journées qui ont des tickets N-TURF du Quinté+ apparaissent aussi dans la liste des dates
-  const jt = ((await db.prepare("SELECT cle FROM contenu WHERE cle LIKE 'tickets-____-__-__' ORDER BY cle DESC LIMIT 120").all()).results || []).map((x) => x.cle.slice(8));
+  const jt = ((await db.prepare("SELECT cle FROM contenu WHERE cle >= 'tickets-2000' AND cle < 'tickets-3000' ORDER BY cle DESC LIMIT 120").all()).results || []).map((x) => x.cle.slice(8));
   for (const j of jt) if (!jours.includes(j)) jours.push(j);
   if (!jours.includes(today)) jours.push(today);
   if (!jours.includes(iso)) jours.push(iso);
