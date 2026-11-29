@@ -129,7 +129,7 @@
 <p class="msg" id="msg"></p>
 </div>
 </main>
-<script src="/site.js?v=20261129g"></script>
+<script src="/site.js?v=20261129q"></script>
 <script src="/tickets.js?v=20261129a"></script>
 <script>
 (function(){
@@ -426,7 +426,7 @@
   $('suiv').onclick = function(){ var i = D.jours.indexOf(D.date); if (i > 0) charger(D.jours[i - 1]); };
   charger('');
   // les arrivées et les résultats arrivent seuls
-  setInterval(function(){ if (!document.hidden && D && D.date === D.aujourdhui && !$('cPub').open) charger(D.date); }, 90000);
+  setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden) && D && D.date === D.aujourdhui && !$('cPub').open) charger(D.date); }, 90000);
 })();
 </script>
 </body>

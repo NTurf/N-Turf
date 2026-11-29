@@ -33,7 +33,7 @@
 <!-- emplacement réservé aux futures bannières publicitaires (colonne de droite sur ordinateur) -->
 <aside id="pubChat" class="pubslot" aria-label="Publicité"></aside>
 </main>
-<script src="/site.js?v=20261129g"></script>
+<script src="/site.js?v=20261129q"></script>
 <script>
 var S = { salon: 'general', dernier: 0, moi: null, msgs: {}, ordre: [], rep: null, page: 0 }, PARPAGE = 30;
 try { S.salon = localStorage.getItem('nt_salon') || 'general'; } catch(e) {}
@@ -205,7 +205,7 @@ $('fEnv').onsubmit = function(e){
 NTURF_MOI.then(function(m){
   if (!m.connecte) { $('refus').hidden = false; return; }
   $('zone').hidden = false; charger(true);
-  setInterval(function(){ if (!document.hidden) charger(); }, 6000);
+  setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) charger(); }, 8000);
 });
 </script>
 </body>

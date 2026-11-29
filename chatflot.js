@@ -102,6 +102,6 @@
 
   ouvrir(S.ouvert);
   charger(true);
-  setInterval(function () { if (!document.hidden && S.ouvert) charger(); }, 6000);
-  setInterval(function () { if (!document.hidden && !S.ouvert) charger(); }, 60000);
+  setInterval(function () { if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden) && S.ouvert) charger(); }, 8000);
+  setInterval(function () { if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden) && !S.ouvert) charger(); }, 180000);
 })();

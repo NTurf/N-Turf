@@ -1,5 +1,13 @@
 // L'ancienne adresse n-turf.pages.dev renvoie vers n-turf.net (les pages du site ne passent plus par le serveur, pour ne pas épuiser le quota gratuit de Cloudflare)
 if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.net' + location.pathname + location.search + location.hash);
+// Économie du quota gratuit Cloudflare : les rafraîchissements automatiques s'arrêtent quand l'onglet est caché
+// ou que personne n'a touché la page depuis 30 minutes (page oubliée ouverte) ; ils repartent au premier geste.
+(function(){
+  var geste = Date.now();
+  ['pointerdown','keydown','scroll','touchstart','mousemove'].forEach(function(e){ window.addEventListener(e, function(){ geste = Date.now(); }, {passive:true}); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) geste = Date.now(); });
+  window.NT_ACTIF = function(){ return !document.hidden && Date.now() - geste < 30 * 60000; };
+})();
 // En-tête et pied de page communs à toutes les pages
 (function(){
   var page = document.body.getAttribute('data-page') || '';
@@ -129,7 +137,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
       if (m.analyses || /\/analyses(\.html)?$/.test(location.pathname)) lienAna.forEach(function(a){ a.style.display = ''; });
       if (m.connecte) {
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
-        if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261127a'; document.body.appendChild(cs); }
+        if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261129q'; document.body.appendChild(cs); }
         // La Balançoire : lien privé, seulement pour ses joueurs
         if (m.balancoire && !estActeurs) { var nav = side.querySelector('.mainnav'); var lb = document.createElement('a'); lb.href = '/balancoire'; lb.textContent = '🔒 La Balançoire'; lb.style.fontWeight = '800'; if (location.pathname === '/balancoire') lb.className = 'on'; var acc = nav.querySelector('a[href="/"]'); nav.insertBefore(lb, acc ? acc.nextSibling : nav.firstChild); }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
@@ -139,7 +147,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
           var t = []; if (m.acteursDemandes) t.push(m.acteursDemandes + (m.acteursDemandes > 1 ? ' demandes de fiche' : ' demande de fiche')); if (m.acteursMajs) t.push(m.acteursMajs + (m.acteursMajs > 1 ? ' fiches mises à jour' : ' fiche mise à jour'));
           da.textContent = '🐴 Acteurs des courses : ' + t.join(' · ') + ' → voir'; mna.insertBefore(da, mna.firstChild); } }
         // Alertes de départ des courses, sur toutes les pages
-        var al = document.createElement('script'); al.src = '/alertes.js?v=20261128a'; document.body.appendChild(al);
+        var al = document.createElement('script'); al.src = '/alertes.js?v=20261129q'; document.body.appendChild(al);
         var b = h.querySelector('.compte');
         var w = document.createElement('span');
         w.className = 'who';
@@ -157,7 +165,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
           if (!d) return; var n = (d.nonlus || 0);
           mpl.innerHTML = '✉' + (n ? '<sup>' + n + '</sup>' : '');
         }).catch(function(){}); };
-        majMp(); setInterval(majMp, 60000);
+        majMp(); setInterval(function(){ if (NT_ACTIF()) majMp(); }, 180000);
       }
       // Qui est en ligne : voyant vert et nombre ; la liste des pseudos (vers leur fiche) pour les membres
       var enl = document.createElement('div'); enl.className = 'enligne'; enl.hidden = true;
@@ -172,7 +180,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
           : '<span><a href="/inscription.html#connexion">Connecte-toi</a> pour voir qui est en ligne.</span>';
       }).catch(function(){}); };
       document.getElementById('enlB').onclick = function(){ var l = document.getElementById('enlL'); l.hidden = !l.hidden; };
-      majEnl(); setInterval(majEnl, 60000);
+      majEnl(); setInterval(function(){ if (NT_ACTIF()) majEnl(); }, 180000);
       return m;
     });
 })();

@@ -72,7 +72,7 @@
 </details>
 </section>
 </main>
-<script src="/site.js?v=20261129g"></script>
+<script src="/site.js?v=20261129q"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -278,7 +278,7 @@
   document.getElementById('jSuiv').onclick = function(){ var J = D && D.jours || [], i = J.indexOf(D.date); if (i > 0) changerJour(J[i - 1]); };
   chargerJour().then(chargerCl).then(tic);
   // Rafraîchit toutes les minutes : dès que l'arrivée est validée, les résultats apparaissent
-  setInterval(function(){ if (D && D.course && !D.course.calcule && (Date.now() + ecart) > D.course.cloture) chargerJour().then(chargerCl); }, 60000);
+  setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden) && D && D.course && !D.course.calcule && (Date.now() + ecart) > D.course.cloture) chargerJour().then(chargerCl); }, 60000);
 })();
 </script>
 </body>

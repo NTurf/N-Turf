@@ -67,7 +67,7 @@
 <section class="card" id="sF" hidden><div id="renduF"><p class="empty">Chargement…</p></div></section>
 </div>
 </main>
-<script src="/site.js?v=20261129g"></script>
+<script src="/site.js?v=20261129q"></script>
 <script src="/quinte.js?v=20261128a"></script>
 <script>
 fetch('/api/membres/quinte', {credentials:'same-origin'})
@@ -78,7 +78,7 @@ fetch('/api/membres/quinte', {credentials:'same-origin'})
     var q = x.d.quinte, elQ = document.getElementById('rendu');
     elQ.innerHTML = NT.afficher(q);
     function majQ(){ NT.chargerQuinte(q, function(l){ if (l) elQ.innerHTML = NT.afficher(q, l); }); }
-    majQ(); setInterval(majQ, 60000);
+    majQ(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) majQ(); }, 60000);
     return fetch('/api/membres/cpc', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
       var el = document.getElementById('renduC'), cpc = d.cpc;
       function dessiner(live){
@@ -89,7 +89,7 @@ fetch('/api/membres/quinte', {credentials:'same-origin'})
       }
       dessiner();
       function maj(){ NT.chargerLive(cpc, dessiner); }
-      maj(); setInterval(maj, 60000);
+      maj(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) maj(); }, 60000);
     });
   }).catch(function(){ document.getElementById('refus').hidden = false; });
 // Chaque rubrique s'ouvre seule depuis le menu de gauche ; la page Quinté+ propose ses liens (tickets, étude, Hippodrome)
@@ -172,7 +172,7 @@ function chargerFanny(){
     }
     el.innerHTML = h + '</div>';
   }).catch(function(){ el.innerHTML = '<p class="empty">Connexion impossible, réessaie.</p>'; });
-  if (!fannyMinuteur) fannyMinuteur = setInterval(function(){ if (location.hash === '#fanny') chargerFanny(); }, 60000);
+  if (!fannyMinuteur) fannyMinuteur = setInterval(function(){ if (location.hash === '#fanny' && (window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) chargerFanny(); }, 60000);
 }
 </script>
 </body>

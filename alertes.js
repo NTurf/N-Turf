@@ -43,7 +43,7 @@
     }).catch(function () {});
   }
   charger();
-  setInterval(function () { if (!document.hidden) charger(); }, 60000);
+  setInterval(function () { if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) charger(); }, 300000);
   setInterval(function () { if (!document.hidden) verifier(); }, 15000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) charger(); });
 })();
