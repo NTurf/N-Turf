@@ -719,3 +719,18 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 .fpager{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:8px;background:#fff}
 .fpager button{min-width:32px;padding:4px 9px;border:1px solid #c6d7f2;border-radius:6px;background:#fff;color:#1E5BB5;font-weight:700;font-size:13px;cursor:pointer}
 .fpager button.on{background:#1E5BB5;color:#fff;border-color:#1E5BB5}
+/* Tchat (ordinateur) : en-tête plus compact, le fil remonte */
+@media (min-width:900px){
+  .forum main > h1{font-size:26px;margin:0 0 4px}
+  .forum #zone .charte{padding:3px 10px;margin:0 0 4px;font-size:13px}
+  .forum #salons{padding:0 0 4px !important}
+  .forum nav.tabs a{padding:3px 12px;font-size:13px}
+  .forum #bSig{margin:0 0 4px !important;padding:4px 10px;font-size:13px}
+  .forum #fEnv{margin:0 0 2px}
+  .forum .envoi textarea{padding:6px 10px;font-size:15px}
+  .forum .envoi .btn{padding:6px 12px}
+  .forum #smiMain{margin:0 0 6px}
+  .forum #smiMain .smibar{margin:2px 0 0}
+  .forum .smi{font-size:16px;padding:1px}
+  .forum .fpager{padding:4px}
+}
