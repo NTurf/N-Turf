@@ -86,6 +86,7 @@
 <h2>Brouillon</h2>
 <div id="liste"></div>
 <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="bSave">Enregistrer le brouillon</button><button type="button" class="btn" id="bPub">Publier aux membres</button><button type="button" class="btn ghost" id="bVide">Tout effacer</button></p>
+<p class="note2">« Publier aux membres » met les tickets en ligne tout de suite, même ceux de demain (pas besoin de basculer).</p>
 <p class="msg" id="bMsg"></p>
 </section>
 
@@ -154,9 +155,9 @@ function dessiner(){
   });
   $('apercu').innerHTML = (B.tickets.length || !aExtras() ? NTT.rendu(B, ctx()) : '') + NTT.renduExtras(extrasApercu());
 }
-function envoyer(cle, msg){
+function envoyer(cle, msg, direct){
   B.date = Q && Q.date || B.date || NTA.date;
-  return fetch('/api/admin/contenu' + NTA.q1, { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ cle: cle, data: B }) })
+  return fetch('/api/admin/contenu' + (direct ? '' : NTA.q1), { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ cle: cle, data: B }) })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){ $('bMsg').className = 'msg ' + (x.ok ? 'ok' : 'err'); $('bMsg').textContent = x.ok ? msg : (x.d.erreur || 'Erreur.'); return x.ok; })
     .catch(function(){ $('bMsg').className = 'msg err'; $('bMsg').textContent = 'Connexion impossible, réessaie.'; });
@@ -319,7 +320,7 @@ NTURF_MOI.then(function(m){
   $('bSave').onclick = function(){ envoyer('tickets_brouillon', 'Brouillon enregistré. Rien n\'est encore visible des membres.'); };
   $('bPub').onclick = function(){
     if (!B.tickets.length && !aExtras()) { $('bMsg').className = 'msg err'; $('bMsg').textContent = 'Rien à publier : ajoute un ticket, un cheval du jour, un report ou un texte.'; return; }
-    envoyer('tickets_brouillon', '').then(function(ok){ if (ok) envoyer('tickets', NTA.demain ? 'Mis en attente pour demain : ils passeront en ligne quand tu basculeras.' : 'Publié ! Les membres voient maintenant ces tickets.'); });
+    envoyer('tickets_brouillon', '').then(function(ok){ if (ok) envoyer('tickets', 'Publié ! Les membres voient maintenant les tickets du ' + B.date + '.', true); });
   };
   $('bVide').onclick = function(){ if (B.tickets.length) { B.tickets = []; dessiner(); $('bMsg').className = 'msg'; $('bMsg').textContent = 'Brouillon vidé (pense à l\'enregistrer).'; } };
 });

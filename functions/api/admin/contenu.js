@@ -45,6 +45,8 @@ export async function onRequestPost({ request, env }) {
   // une étude publiée porte la date du Quinté+ en ligne
   if (/^hippo_et/.test(b.cle) && b.data && !b.data.date) { const q = await lireContenu(env.DB, 'quinte'); if (q && q.date) b.data.date = q.date; }
   await ecrireContenu(env.DB, b.cle, b.data || {});
+  // tickets publiés directement en ligne : l'ancienne version en attente ne doit pas les écraser à la bascule
+  if (b.cle === 'tickets') await env.DB.prepare("DELETE FROM contenu WHERE cle = 'tickets_attente'").run();
   // les tickets publiés sont aussi gardés par date, pour les bilans
   if (b.cle === 'tickets' && b.data && /^\d{2}\/\d{2}\/\d{4}$/.test(b.data.date || '')) {
     await ecrireContenu(env.DB, 'tickets-' + b.data.date.split('/').reverse().join('-'), b.data);
