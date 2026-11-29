@@ -617,17 +617,17 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
   .forum #repBar{order:-4}.forum #fEnv{order:-3;margin:0 0 8px}.forum #msg{order:-2}
   .forum .fil{background:#fff;padding:0;border-radius:8px}
   .forum .fth{border-bottom:3px solid #fff}
-  .forum .fr{display:grid;grid-template-columns:1fr 34px 170px 120px;align-items:center;gap:10px;padding:9px 12px;background:#c6d7f2;border-left:6px solid #1E5BB5;cursor:pointer;border-bottom:2px solid #fff}
-  .forum .fr.frep{background:#f8faff;border-left:6px solid #c6d7f2;padding-left:34px}
+  .forum .fr{display:grid;grid-template-columns:1fr 26px 160px 110px;align-items:center;gap:8px;padding:3px 10px;background:#c6d7f2;border-left:5px solid #1E5BB5;cursor:pointer;border-bottom:1px solid #fff;font-size:14px;line-height:1.3}
+  .forum .fr.frep{background:#f8faff;border-left:5px solid #c6d7f2;padding-left:28px}
   .forum .fr.moi{border-left-color:#e0a800}
   .forum .ftx{font-weight:600;color:#0e2a5c;word-break:break-word;white-space:pre-wrap}
   .forum .frep .ftx{font-weight:500}
   .forum .fsub{color:#8fb0e0;font-weight:900}
-  .forum .fplus{width:30px;height:30px;border-radius:50%;border:0;background:#1E5BB5;color:#fff;font:900 18px Arial;cursor:pointer;line-height:30px;padding:0}
-  .forum .fps{justify-self:start;background:#fff;border-radius:6px;padding:3px 10px;font-weight:800;color:#1E5BB5;text-decoration:none;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .forum .fplus{width:22px;height:22px;border-radius:50%;border:0;background:#1E5BB5;color:#fff;font:900 14px Arial;cursor:pointer;line-height:22px;padding:0}
+  .forum .fps{justify-self:start;background:#fff;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:800;color:#1E5BB5;text-decoration:none;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .forum .fps.modo{color:#d8232f}
   .forum .frep .fps,.forum .frep .fdt{background:#e3ecfa}
-  .forum .fdt{justify-self:end;background:#fff;border-radius:16px;padding:4px 12px;font-weight:700;font-size:13px;color:#0e2a5c;white-space:nowrap}
+  .forum .fdt{justify-self:end;background:#fff;border-radius:12px;padding:1px 8px;font-weight:700;font-size:12px;color:#0e2a5c;white-space:nowrap}
   .forum .fr.flash{outline:2px solid #f0be3c}
 }
 /* Emplacement des futures publicités : colonne de droite sur grand écran, invisible tant qu'il est vide */
