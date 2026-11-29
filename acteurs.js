@@ -1,6 +1,8 @@
 // Les Acteurs des courses : affichage d'une fiche (page publique, aperçu du pro, administration)
 var NTACT = (function(){
   var TYPES = { eleveur: 'Éleveurs', entraineur: 'Entraîneurs', ecurie: 'Écuries de propriétaires' };
+  // photo d'une fiche : numéro (photo envoyée sur le site) ou chemin (fiche préparée par N-TURF)
+  function src(p){ return typeof p === 'string' ? p : '/api/acteurs/photo?id=' + p; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function paras(t){ return esc(t).split(/\n{2,}/).map(function(p){ return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join(''); }
   function bloc(titre, t){ return t ? '<div class="bloc"><h3>' + esc(titre) + '</h3>' + paras(t) + '</div>' : ''; }
@@ -8,7 +10,7 @@ var NTACT = (function(){
   function fiche(f){
     var ph = f.photos || [];
     var h = '<div class="fpro">';
-    h += ph.length ? '<img class="photo-une" src="/api/acteurs/photo?id=' + ph[0] + '" alt="">' : '';
+    h += ph.length ? '<img class="photo-une" src="' + src(ph[0]) + '" alt="">' : '';
     h += '<div class="tete">' + (f.sousTitre ? '<div class="kick">' + esc(f.sousTitre) + '</div>' : '') +
          '<div class="nom">' + esc(f.nom) + '</div>' + (f.lieu ? '<div class="lieu">' + esc(f.lieu) + '</div>' : '') + '</div>';
     h += bloc('Présentation', f.presentation);
@@ -16,7 +18,7 @@ var NTACT = (function(){
     if (f.vedette) h += '<div class="bloc vedette"><h3>Notre cheval vedette</h3><div class="cv">' + esc(f.vedette) + '</div>' + (f.vedetteTexte ? paras(f.vedetteTexte) : '') + '</div>';
     if (f.tableau && f.tableau.rows && f.tableau.rows.length) h += '<div class="bloc"><h3>Nos chevaux <small class="note2">' + f.tableau.rows.length + '</small></h3>' + (f.tableau.rows.length > 12 ? '<input type="search" class="tabch-q" placeholder="Chercher un cheval…" oninput="NTACT.filtrer(this)">' : '') + '<div class="tabch-wrap">' + tableau(f.tableau) + '</div></div>';
     if (f.chevaux) h += '<div class="bloc"><h3>' + (f.tableau && f.tableau.rows && f.tableau.rows.length ? 'Autres chevaux' : 'Nos chevaux') + '</h3><div class="puces">' + f.chevaux.split('\n').map(function(c){ c = c.trim(); return c ? '<span>' + esc(c) + '</span>' : ''; }).join('') + '</div></div>';
-    if (ph.length > 1) h += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(id){ return '<a href="/api/acteurs/photo?id=' + id + '" target="_blank" rel="noopener"><img src="/api/acteurs/photo?id=' + id + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
+    if (ph.length > 1) h += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(id){ return '<a href="' + src(id) + '" target="_blank" rel="noopener"><img src="' + src(id) + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
     h += bloc('Annonces', f.annonces);
     h += bloc('Contact', f.contact);
     return h + '</div>';
@@ -33,8 +35,8 @@ var NTACT = (function(){
     inp.parentNode.querySelectorAll('.tabch tbody tr').forEach(function(tr){ tr.hidden = q && tr.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(q) < 0; });
   }
   function carte(f){
-    return '<a class="rub" href="/fiche-acteur.html?id=' + f.id + '">' + (f.photo ? '<img class="rubimg" src="/api/acteurs/photo?id=' + f.photo + '" alt="" loading="lazy">' : '') +
+    return '<a class="rub" href="/fiche-acteur.html?id=' + encodeURIComponent(f.id) + '">' + (f.photo ? '<img class="rubimg" src="' + src(f.photo) + '" alt="" loading="lazy">' : '') +
       '<b>' + esc(f.nom) + '</b><span>' + esc([f.sousTitre, f.lieu].filter(Boolean).join(' · ')) + '</span><em>Voir la fiche →</em></a>';
   }
-  return { esc: esc, fiche: fiche, carte: carte, tableau: tableau, filtrer: filtrer, TYPES: TYPES };
+  return { src: src, esc: esc, fiche: fiche, carte: carte, tableau: tableau, filtrer: filtrer, TYPES: TYPES };
 })();

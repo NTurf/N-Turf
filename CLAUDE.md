@@ -36,3 +36,11 @@ souvent plus qu'un « Bonus 4sur5 » au Quinté+ : il paie aussi le Bonus 4.
 La feuille de style s'appelle `nturf.css` (ancienne `style.css`, renommée le 29/11/2026 : une vieille copie
 restait coincée dans le cache de Cloudflare). `_headers` interdit à Cloudflare de garder en cache les `.css`
 et `.js`. Après chaque modification, changer le `?v=` dans toutes les pages et fonctions qui les chargent.
+
+## Fiches des Acteurs des courses préparées par Claude
+
+Quand Bruno donne les informations d'un pro (avec son accord), Claude crée la fiche dans `data/acteurs.json`
+(id texte, ex. `benoit-travert`) et met les photos dans `data/acteurs/<id>/` (JPEG allégés ~1200 px), puis publie.
+`/api/acteurs` mélange ces fiches avec celles de la base (gérées par les pros eux-mêmes). Ne jamais inventer
+de présentation ni de « mot » : seulement ce que le pro a fourni. Si le pro veut reprendre la main plus tard,
+Bruno crée sa fiche dans l'administration et on retire l'entrée du fichier.

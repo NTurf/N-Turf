@@ -1,0 +1,28 @@
+{
+"note": "Fiches préparées et mises en ligne par N-TURF à partir des informations envoyées par les pros, avec leur accord. Photos dans data/acteurs/<id>/.",
+"fiches": [
+{
+"id": "benoit-travert",
+"type": "eleveur",
+"visible": true,
+"nom": "Élevage Benoît Travert",
+"sousTitre": "Éleveur de trotteurs",
+"lieu": "Cottun (Normandie)",
+"presentation": "",
+"mot": "",
+"vedette": "L'ARNACOEUR",
+"vedetteTexte": "Hongre bai né en 2021, par Roc Meslois et Delight Roc. 10 victoires dont 7 d'affilée en 2026, plus de 100 000 € de gains. Record 1'14\"1 à Cabourg.",
+"chevaux": "",
+"tableau": { "cols": ["Cheval", "Victoires", "Gains", "À savoir"], "rows": [
+  ["HAMILTON FIRST", "12", "164 245 €", ""],
+  ["KENNEDY TEXAN", "4", "69 770 €", ""],
+  ["NORMANDY NIGHT", "1", "15 630 €", ""],
+  ["PANORAMIX", "", "", "À l'entraînement chez Anthony Tintillier"],
+  ["QUEEN KARLITA", "", "", ""]
+] },
+"annonces": "",
+"contact": "",
+"photos": []
+}
+]
+}

@@ -19,6 +19,7 @@
 <p><a class="btn ghost" href="/hippodromes.html">Tous les hippodromes</a></p>
 </main>
 <script src="/site.js?v=20261129g"></script>
+<script src="/acteurs.js?v=20261129d"></script>
 <script>
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -65,12 +66,12 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
   fetch('/api/acteurs?hippo=' + encodeURIComponent(h.id), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(x){
     var f = x && x.fiche; if (!f) return;
     var ph = f.photos || [], P = function(t){ return E(t).split(/\n{2,}/).map(function(s){ return '<p>' + s.replace(/\n/g, '<br>') + '</p>'; }).join(''); };
-    if (ph.length) { var old = z.querySelector('.fpro .photo'); var img = document.createElement('img'); img.className = 'photo-une'; img.alt = h.nom; img.src = '/api/acteurs/photo?id=' + ph[0]; old.replaceWith(img); }
+    if (ph.length) { var old = z.querySelector('.fpro .photo'); var img = document.createElement('img'); img.className = 'photo-une'; img.alt = h.nom; img.src = NTACT.src(ph[0]); old.replaceWith(img); }
     var s = '';
     if (f.presentation) s += '<div class="bloc"><h3>Présentation par la société des courses</h3>' + P(f.presentation) + '</div>';
     if (f.mot) s += '<div class="bloc"><h3>Le mot de la société des courses</h3>' + P(f.mot) + '</div>';
     if (f.annonces) s += '<div class="bloc"><h3>Événements et infos pratiques</h3>' + P(f.annonces) + '</div>';
-    if (ph.length > 1) s += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(i){ return '<a href="/api/acteurs/photo?id=' + i + '" target="_blank" rel="noopener"><img src="/api/acteurs/photo?id=' + i + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
+    if (ph.length > 1) s += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(i){ return '<a href="' + NTACT.src(i) + '" target="_blank" rel="noopener"><img src="' + NTACT.src(i) + '" alt="" loading="lazy"></a>'; }).join('') + '</div></div>';
     if (f.contact) s += '<div class="bloc"><h3>Contact</h3>' + P(f.contact) + '</div>';
     document.getElementById('soc').innerHTML = s;
     document.getElementById('invit').innerHTML = '<p class="note2" style="margin:0">✔ Page tenue à jour ' + (f.par === 'nturf' ? 'par N-TURF avec la société des courses' : 'par la société des courses') + '.</p>';
