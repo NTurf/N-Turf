@@ -130,7 +130,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261129r"></script>
-<script src="/tickets.js?v=20261129a"></script>
+<script src="/tickets.js?v=20261129t"></script>
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); };
@@ -335,8 +335,8 @@
         '<label id="pKaL" style="display:none">Associés<input id="pKa" inputmode="text" autocomplete="off" placeholder="ex. 3 7 11 14"></label>' + (petit ? '<p class="note2">Course de 7 partants ou moins : seul le couplé ordre existe, joué dans les deux sens.</p>' : '<div class="lig">' + coche('pCG', 'Gagnant', true) + coche('pCP', 'Placé', false) + '</div>') + miseC + joue;
       else {
         var P = (D.moi.contributeur.droits.paris || []).filter(function(p){ return c && c.paris.indexOf(p) >= 0; });
-        h = P.length ? '<label>Pari<select id="pPari">' + P.map(function(p){ return '<option>' + E(p) + '</option>'; }).join('') + '</select></label><label>Formule<select id="pF">' + Object.keys(NTT.FORMULES).map(function(f){ return '<option value="' + f + '">' + E(NTT.FORMULES[f]) + '</option>'; }).join('') + '</select></label>' +
-          '<label>Chevaux (en champ : un X par place libre, à la place voulue, ex. 9 X 12 ou 11 6 X X X)<input id="pCh" autocapitalize="characters" placeholder="ex. 9 12 13 14 6"></label><label>Mise par combinaison (€)<input id="pMi" inputmode="decimal"></label><label>Associés (facultatif, pour X)<input id="pAs" inputmode="numeric"></label>' + joue
+        h = P.length ? '<label>Pari<select id="pPari">' + P.map(function(p){ return '<option>' + E(p) + '</option>'; }).join('') + '</select></label><label>Formule<select id="pF">' + NTT.MENU.map(function(f){ return '<option value="' + f + '">' + E(NTT.FORMULES[f]) + '</option>'; }).join('') + '</select></label>' +
+          '<label>Chevaux (champ total ou réduit : le X reste où tu l'écris, ex. 5 X 15 13 X · champ libre : une place par /, ex. 5 6 / 15 / X)<input id="pCh" autocapitalize="characters" placeholder="ex. 9 12 13 14 6"></label><label>Mise par combinaison (€)<input id="pMi" inputmode="decimal"></label><label>Associés (facultatif, pour X)<input id="pAs" inputmode="numeric"></label>' + joue
           : '<p class="empty">Aucun des paris qui te sont ouverts n\'existe sur cette course.</p>';
       }
       $('pZ').innerHTML = h;
@@ -347,11 +347,8 @@
     }
     function ticket(){
       var pari = $('pPari') && $('pPari').value; if (!pari) return null;
-      var f = $('pF').value, txt = $('pCh').value, t = { pari: pari, formule: f, chevaux: [], bases: [], associes: NTT.nums($('pAs').value), mise: parseFloat(String($('pMi').value).replace(',', '.')) || 0 };
-      if (f === 'positions') t.spec = NTT.lireSpec(txt);
-      else if (f === 'reduit') t.bases = NTT.nums(txt);
-      else if (f === 'champ') { t.bases = NTT.nums(txt); var sc = NTT.specChamp(NTT.lireSpec(txt), pari); if (sc) t.spec = sc; }
-      else t.chevaux = NTT.nums(txt);
+      var t = NTT.depuisSaisie($('pF').value, $('pCh').value, NTT.nums($('pAs').value), pari);
+      t.pari = pari; t.mise = parseFloat(String($('pMi').value).replace(',', '.')) || 0;
       return t;
     }
     function jeu(){

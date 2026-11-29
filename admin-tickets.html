@@ -67,7 +67,7 @@
 <label>Réunion<select id="aR"></select></label>
 <label>Course<select id="aC"></select></label>
 <label>Pari<select id="aP"></select></label>
-<label>Formule<select id="aF"><option value="combine">Combiné</option><option value="reduit">Champ réduit (base + associés)</option><option value="champ">Champ total (base + tous les partants)</option></select></label>
+<label>Formule<select id="aF"></select></label>
 <label id="aLch">Chevaux<input id="aCh" inputmode="text" autocomplete="off" placeholder="ex. 9 12 3"></label>
 <label id="aLas">Associés<input id="aAs" inputmode="text" autocomplete="off" placeholder="ex. 3 7 11 14"></label>
 <label>Mise par combinaison (€)<input id="aMi" inputmode="decimal"></label>
@@ -98,7 +98,7 @@
 </main>
 <script src="/site.js?v=20261129r"></script>
 <script src="/attente.js?v=20261125a"></script>
-<script src="/tickets.js?v=20261129a"></script>
+<script src="/tickets.js?v=20261129t"></script>
 <script>
 var B = { date: '', tickets: [] }, Q = null, LIVE = null;
 function $(i){ return document.getElementById(i); }
@@ -112,16 +112,17 @@ function ctx(){
 function remplirSelects(){
   $('fPari').innerHTML = Object.keys(NTT.PARIS).map(function(k){ return '<option>'+k+'</option>'; }).join('');
   $('fPari').value = 'Quinté+';
-  $('fForm').innerHTML = Object.keys(NTT.FORMULES).map(function(k){ return '<option value="'+k+'">'+NTT.FORMULES[k]+'</option>'; }).join('');
+  $('aF').innerHTML = NTT.MENU.map(function(k){ return '<option value="'+k+'">'+NTT.FORMULES[k]+'</option>'; }).join('');
+  $('fForm').innerHTML = NTT.MENU.map(function(k){ return '<option value="'+k+'">'+NTT.FORMULES[k]+'</option>'; }).join('');
   $('fMise').value = String(NTT.PARIS['Quinté+'].mise).replace('.', ',');
 }
 function lireForm(){
   var f = $('fForm').value, ch = NTT.nums($('fCh').value);
   var spec = NTT.lireSpec($('fCh').value);
   var ass = NTT.nums($('fAss').value); if (f === 'positions' && !ass.length) ass = associesDuJour();
-  return { id: Date.now().toString(36), auteur: $('fAut').value, pari: $('fPari').value, formule: f,
-    chevaux: f === 'champ' || f === 'positions' || f === 'reduit' ? [] : ch, bases: f === 'champ' || f === 'reduit' ? ch : [], spec: f === 'positions' ? spec : f === 'champ' ? NTT.specChamp(spec, $('fPari').value) : undefined,
-    mise: parseFloat($('fMise').value.replace(',', '.')) || 0, associes: ass };
+  var o = NTT.depuisSaisie(f, $('fCh').value, ass, $('fPari').value);
+  o.id = Date.now().toString(36); o.auteur = $('fAut').value; o.pari = $('fPari').value; o.mise = parseFloat($('fMise').value.replace(',', '.')) || 0;
+  return o;
 }
 function associesDuJour(){
   var U = []; if (!Q || !Q.approches) return U;
@@ -130,7 +131,7 @@ function associesDuJour(){
 }
 function majCout(){
   var t = lireForm(), nb = NTT.combinaisons(t, partants());
-  $('lCh').firstChild.textContent = t.formule === 'champ' ? 'Bases, et un X par place libre = tous les partants (ex. 9 X 12, ou 11 6 X X X)' : t.formule === 'positions' ? 'Chevaux par place, X = associés, 2 ou 3 X possibles (ex. 14 16 X ou 11 6 X X X)' : t.formule === 'reduit' ? 'Base(s) (les associés dans la case Associés)' : 'Chevaux';
+  $('lCh').firstChild.textContent = t.formule === 'champ' ? 'Bases, et un X par place libre = tous les partants (ex. 9 X 12, ou 11 6 X X X)' : t.formule === 'positions' ? 'Une case par place, le X reste où tu l\'écris = associés (ex. 5 X 15 13 X)' : t.formule === 'libre' ? 'Les chevaux de chaque place séparés par / (ex. 5 6 / 15 13 / 8 9 11 / X), X = tous les partants' : t.formule === 'reduit' ? 'Base(s) (les associés dans la case Associés)' : 'Chevaux';
   if (!nb && t.formule === 'champ' && t.spec) { var P = NTT.PARIS[t.pari]; $('fCout').textContent = 'Avec le X placé, écris une case par place : ' + P.k + ' pour le ' + t.pari + ' (ex. ' + ['9','X','12','13','14'].slice(0, P.k).join(' ') + ').'; return; }
   $('fCout').textContent = nb + ' combinaison' + (nb>1?'s':'') + ' × ' + NTT.eur(t.mise) + ' = ' + NTT.eur(nb * t.mise) + (t.formule === 'champ' ? ' (' + partants() + ' partants)' : '');
 }
@@ -213,20 +214,22 @@ function dessinerReports(){
 
 function nbPartants(r, c){ var k = course(r, c); return k && k.partants ? k.partants.length : 0; }
 function lireAutre(){
-  var f = $('aF').value, ch = NTT.nums($('aCh').value), m = parseFloat(String($('aMi').value).replace(',', '.')) || 0;
-  return { r: +$('aR').value, c: +$('aC').value, pari: $('aP').value, formule: f, chevaux: f === 'combine' ? ch : [], bases: f === 'combine' ? [] : ch, associes: f === 'reduit' ? NTT.nums($('aAs').value) : [], mise: m, commentaire: $('aCom').value.trim() };
+  var f = $('aF').value, m = parseFloat(String($('aMi').value).replace(',', '.')) || 0;
+  var o = NTT.depuisSaisie(f, $('aCh').value, NTT.nums($('aAs').value), $('aP').value);
+  o.r = +$('aR').value; o.c = +$('aC').value; o.pari = $('aP').value; o.mise = m; o.commentaire = $('aCom').value.trim();
+  return o;
 }
 function majAutre(){
   var f = $('aF').value;
-  $('aLch').firstChild.textContent = f === 'combine' ? 'Chevaux' : 'Base(s)';
-  $('aLas').style.display = f === 'reduit' ? '' : 'none';
+  $('aLch').firstChild.textContent = f === 'combine' ? 'Chevaux' : f === 'champ' ? 'Base(s), X = tous les partants (ex. 9 X 12)' : f === 'positions' ? 'Une case par place, le X reste où tu l\'écris (ex. 5 X 15)' : 'Chevaux de chaque place séparés par / (ex. 5 6 / 15 / X)';
+  $('aLas').style.display = f === 'positions' ? '' : 'none';
   var t = lireAutre(), n = nbPartants(t.r, t.c), nb = NTT.combinaisons(t, n);
-  $('aCout').textContent = nb ? nb + ' combinaison' + (nb > 1 ? 's' : '') + ' × ' + NTT.eur(t.mise) + ' = ' + NTT.eur(nb * t.mise) + (f === 'champ' ? ' (' + n + ' partants)' : '') : (t.chevaux.length || t.bases.length ? 'Aucune combinaison : vérifie les chevaux et la formule.' : '');
+  $('aCout').textContent = nb ? nb + ' combinaison' + (nb > 1 ? 's' : '') + ' × ' + NTT.eur(t.mise) + ' = ' + NTT.eur(nb * t.mise) + (f === 'champ' ? ' (' + n + ' partants)' : '') : (t.chevaux.length || t.bases.length || (t.spec && t.spec.length) || (t.places && t.places.length) ? 'Aucune combinaison : vérifie les chevaux et la formule.' : '');
 }
 function dessinerAutres(){
   var L = X().autres;
   $('aListe').innerHTML = L.map(function(t, i){ var R = reu(t.r), n = nbPartants(t.r, t.c);
-    return '<div class="trow"><div><b>' + NTT.esc(t.pari) + '</b> · ' + NTT.esc(NTT.FORMULES[t.formule]) + ' · R' + t.r + 'C' + t.c + (R ? ' ' + NTT.esc(R.h) : '') + '<br><span class="mono">' + NTT.esc(NTT.vue(t).join(' ')) + (t.formule === 'reduit' ? ' · X = ' + NTT.esc(t.associes.join(' ')) : '') + '</span> — ' + NTT.eur(NTT.cout(t, n)) + '</div><div class="tact"><button data-i="' + i + '">✕</button></div></div>'; }).join('');
+    return '<div class="trow"><div><b>' + NTT.esc(t.pari) + '</b> · ' + NTT.esc(NTT.FORMULES[t.formule]) + ' · R' + t.r + 'C' + t.c + (R ? ' ' + NTT.esc(R.h) : '') + '<br><span class="mono">' + NTT.esc(NTT.vue(t).join(' ')) + ((t.formule === 'reduit' || t.formule === 'positions') && t.associes.length ? ' · X = ' + NTT.esc(t.associes.join(' ')) : '') + '</span> — ' + NTT.eur(NTT.cout(t, n)) + '</div><div class="tact"><button data-i="' + i + '">✕</button></div></div>'; }).join('');
   $('aListe').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ X().autres.splice(+b.getAttribute('data-i'), 1); dessinerAutres(); dessiner(); }; });
 }
 function initAutres(){

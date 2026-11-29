@@ -12,7 +12,9 @@ var NTT = (function(){
     'Couplé gagnant': { k: 2, mise: 1.5 },
     'Couplé placé':   { k: 2, mise: 1.5 }
   };
-  var FORMULES = { combine: 'Combiné', ligne: 'Ligne (dans l\'ordre écrit)', champ: 'Champ (X = tous les partants, à la place voulue)', positions: 'Champ réduit par place (X = associés)', reduit: 'Champ réduit (bases + associés)' };
+  // Quatre formules au choix (MENU). « reduit » et « ligne » restent lisibles pour les anciens tickets.
+  var FORMULES = { combine: 'Combiné', champ: 'Champ total', positions: 'Champ réduit', libre: 'Champ libre', reduit: 'Champ réduit', ligne: 'Ligne' };
+  var MENU = ['combine', 'champ', 'positions', 'libre'];
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function eur(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }
   function C(n, k){ if (k < 0 || n < k) return 0; var r = 1; for (var i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
@@ -37,9 +39,13 @@ var NTT = (function(){
   // Champ (total ou réduit par place) écrit avec moins de cases que de places, avec 2 ou 3 X (ex. Quinté+ 11 6 X X) :
   // les places qui manquent sont des X (11 6 X X X). Un X par place libre, autant de X qu'on veut.
   function completer(t, P){
+    if (t && P && t.formule === 'libre') {
+      var pl = t.places || []; if (pl.length >= P.k) return t;
+      var q = {}; for (var kk in t) q[kk] = t[kk]; q.places = pl.slice(); while (q.places.length < P.k) q.places.push('X'); return q;
+    }
     if (!t || !P || (t.formule !== 'champ' && t.formule !== 'positions')) return t;
     var sp = t.spec || [];
-    if (sp.indexOf('X') < 0 || sp.length >= P.k) return t;
+    if (sp.length >= P.k || (sp.indexOf('X') < 0 && t.formule !== 'positions')) return t;
     var o = {}; for (var k in t) o[k] = t[k];
     o.spec = sp.slice(); while (o.spec.length < P.k) o.spec.push('X');
     return o;
@@ -55,7 +61,7 @@ var NTT = (function(){
   // champ réduit par place : chaque place reçoit un cheval précis ou X (= la liste des associés)
   // Champ avec X placé à la main (ex. 9 X 12 13 14) : chaque place = un cheval précis, ou X = tous les autres partants
   function parPlace(t){
-    if (t.formule === 'positions') return true;
+    if (t.formule === 'positions' || t.formule === 'libre') return true;
     var P = PARIS[t.pari];
     return t.formule === 'champ' && !!P && !!t.spec && t.spec.indexOf('X') >= 0 && t.spec.length === P.k;
   }
@@ -69,8 +75,27 @@ var NTT = (function(){
     if (spec.length < P.k && nbX === 1 && ix === spec.length - 1) return undefined;
     return spec;
   }
+  // champ libre écrit « 5 6 / 15 / 13 8 / X » : une place par morceau, X = tous les partants
+  function lirePlaces(txt){ return String(txt||'').split('/').map(function(x){ return /^\s*x\s*$/i.test(x) ? 'X' : nums(x); }).filter(function(p){ return p === 'X' || p.length; }); }
+  // une saisie (formule + case Chevaux + case Associés) -> les champs du ticket ; le X reste toujours à la place écrite
+  function depuisSaisie(f, txt, associes, pari){
+    var o = { formule: f, chevaux: [], bases: [], spec: undefined, places: undefined, associes: [] };
+    if (f === 'positions') { o.spec = lireSpec(txt); o.associes = associes || []; }
+    else if (f === 'champ') { o.bases = nums(txt); o.spec = specChamp(lireSpec(txt), pari); }
+    else if (f === 'libre') o.places = lirePlaces(txt);
+    else if (f === 'reduit') { o.bases = nums(txt); o.associes = associes || []; }
+    else o.chevaux = nums(txt);
+    return o;
+  }
   function lireSpec(txt){ return String(txt||'').split(/[\s,;.\/-]+/).filter(Boolean).map(function(x){ return /^x$/i.test(x) ? 'X' : parseInt(x,10); }).filter(function(x){ return x === 'X' || x > 0; }); }
   function tuples(t, cb, partants){
+    if (t.formule === 'libre') {
+      // champ libre : une liste de chevaux par place (X = tous les partants) ; chaque ligne différente = une combinaison
+      var ens2 = SANS_ORDRE.indexOf(t.pari) >= 0, vus = {}, tousL = []; for (var a = 1; a <= (partants || 0); a++) tousL.push(a);
+      var colsL = (t.places || []).map(function(p){ return p === 'X' ? tousL : p; }), useL = {}, accL = [];
+      (function recL(i){ if (i === colsL.length) { if (ens2) { var cl = accL.slice().sort(function(x, y){ return x - y; }).join('-'); if (vus[cl]) return; vus[cl] = 1; } cb(accL.slice()); return; } colsL[i].forEach(function(n){ if (useL[n]) return; useL[n] = 1; accL.push(n); recL(i+1); accL.pop(); useL[n] = 0; }); })(0);
+      return;
+    }
     var tous = [];
     if (t.formule === 'champ') { var fixes = (t.spec || []).filter(function(v){ return v !== 'X'; }); for (var i = 1; i <= (partants || 0); i++) if (fixes.indexOf(i) < 0) tous.push(i); }
     var sp = t.spec || [], ens = SANS_ORDRE.indexOf(t.pari) >= 0;
@@ -83,7 +108,7 @@ var NTT = (function(){
   function combinaisons(t, partants){
     t = norm(t);
     var P = PARIS[t.pari]; if (!P) return 0;
-    if (t.formule === 'positions' || (t.formule === 'champ' && t.spec)) { if (!parPlace(t)) return 0; var c = 0; tuples(t, function(){ c++; }, partants); return c; }
+    if (t.formule === 'positions' || t.formule === 'libre' || (t.formule === 'champ' && t.spec)) { if (!parPlace(t)) return 0; var c = 0; tuples(t, function(){ c++; }, partants); return c; }
     if (t.formule === 'ligne') return (t.chevaux || []).length === P.k ? 1 : 0;
     if (t.formule === 'reduit') {
       var bb = (t.bases || []).length; if (!bb || bb >= P.k) return 0;
@@ -190,7 +215,7 @@ var NTT = (function(){
     if (parPlace(t)) {
       // chaque permutation est jouée telle quelle ; pour les paris sans ordre, les chevaux des X sont rangés comme à l'arrivée
       var sansOrdre = SANS_ORDRE.indexOf(t.pari) >= 0;
-      tuples(t, function(L){ if (sansOrdre) L = rangerX(t.spec || [], L, A); evalue(L, L.every(function(n, i){ return A[i] === n; }) ? true : 'rang'); }, partants);
+      tuples(t, function(L){ if (sansOrdre && t.formule !== 'libre') L = rangerX(t.spec || [], L, A); evalue(L, L.every(function(n, i){ return A[i] === n; }) ? true : 'rang'); }, partants);
     } else if (t.formule === 'ligne') {
       var L = t.chevaux || [];
       var exact = L.slice(0, P.k).every(function(n, i){ return A[i] === n; });
@@ -221,6 +246,7 @@ var NTT = (function(){
     t = completer(t, PARIS[t.pari]);
     if (t.formule === 'champ') return t.spec ? t.spec : (t.bases || []).concat(xLibres(t));
     if (t.formule === 'reduit') return (t.bases || []).concat(xLibres(t));
+    if (t.formule === 'libre') return (t.places || []).map(function(p){ return p === 'X' ? 'X' : p.join('-'); });
     return t.formule === 'positions' ? (t.spec || []) : (t.chevaux || []);
   }
 
@@ -228,6 +254,8 @@ var NTT = (function(){
   function basesNoms(t, noms){
     noms = t.noms || noms || {};
     if (t.depuisPlaces) { var Lc = t.chevaux || []; return Lc.some(function(n){ return noms[n]; }) ? '<p class="assoc"><b>Chevaux :</b> '+Lc.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>' : ''; }
+    if (t.formule === 'libre') { var Ul = []; (t.places || []).forEach(function(p){ if (p !== 'X') p.forEach(function(n){ if (Ul.indexOf(n) < 0) Ul.push(n); }); });
+      return Ul.some(function(n){ return noms[n]; }) ? '<p class="assoc"><b>Chevaux :</b> '+Ul.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>' : ''; }
     var B = t.formule === 'reduit' ? (t.bases || []) : t.formule === 'positions' ? (t.spec || []).filter(function(v){ return v !== 'X'; }) : [];
     if (!B.length || !B.some(function(n){ return noms[n]; })) return '';
     return '<p class="assoc"><b>'+(B.length > 1 ? 'Bases' : 'Base')+' :</b> '+B.map(function(n){ return esc(n)+(noms[n] ? ' '+esc(noms[n]) : ''); }).join(' · ')+'</p>';
@@ -249,6 +277,7 @@ var NTT = (function(){
       h += '<div class="sel">'+ch.map(function(n){ var hit = arr.slice(0,5).indexOf(n) >= 0; return '<span class="ch'+((t.formule==='champ' || t.formule==='reduit') && n !== 'X' ? ' piv' : '')+(n === 'X' ? ' xx' : '')+(hit?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
       h += basesNoms(t, ctx.noms);
       if (t.formule === 'champ' && t.spec) h += '<p class="assoc">X = tous les autres partants, à la place indiquée</p>';
+      else if (t.formule === 'libre') h += '<p class="assoc">Une case par place (1er, 2e, 3e…)' + (ch.indexOf('X') >= 0 ? ' · X = tous les partants' : '') + '</p>';
       else if (t.associes && t.associes.length) h += '<p class="assoc">X = associés : '+t.associes.map(esc).join(' - ')+'</p>';
       h += '<div class="tkb"><span>'+nb+' combinaison'+(nb>1?'s':'')+' × '+eur(t.mise || 0)+'</span><b>'+eur(c)+'</b></div>';
       if (gagne !== null) {
@@ -283,7 +312,8 @@ var NTT = (function(){
       if (!pari) { erreurs.push('Ligne '+(i+1)+' : pari inconnu « '+p[0]+' »'); return; }
       var t = { id: Date.now().toString(36) + i, pari: pari, auteur: p[1] || 'Choix Bruno', formule: 'combine', chevaux: [], bases: [], mise: PARIS[pari].mise, associes: [] };
       var f = cle(p[3] || '');
-      if (f.indexOf('place') === 0 || f.indexOf('reduit') === 0) { t.formule = 'positions'; t.spec = lireSpec(p[2]); }
+      if (f.indexOf('libre') === 0) { t.formule = 'libre'; t.places = lirePlaces(p[2]); }
+      else if (f.indexOf('place') === 0 || f.indexOf('reduit') === 0) { t.formule = 'positions'; t.spec = lireSpec(p[2]); }
       else if (f.indexOf('champ') === 0) { t.formule = 'champ'; t.bases = nums(p[2]); var sc = specChamp(lireSpec(p[2]), pari); if (sc) t.spec = sc; }
       else { t.chevaux = nums(p[2]); if (f.indexOf('ligne') === 0 || f.indexOf('ordre') === 0) t.formule = 'ligne'; }
       if (p[4]) { var m = parseFloat(p[4].replace(',', '.')); if (m > 0) t.mise = m; }
@@ -340,7 +370,8 @@ var NTT = (function(){
         '<div class="sel">'+vue(t).map(function(n){ return '<span class="ch'+((t.formule==='champ' || t.formule==='reduit') && n !== 'X' ? ' piv' : '')+(n === 'X' ? ' xx' : '')+(arr.slice(0, Math.max(3, P.k || 3)).indexOf(n) >= 0 ? ' hit' : '')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
       h += basesNoms(t);
       if (t.formule === 'champ') h += '<p class="assoc">X = tous les autres partants</p>';
-      else if (t.formule === 'reduit' && t.associes && t.associes.length) h += '<p class="assoc">X = associés : '+t.associes.map(esc).join(' - ')+'</p>';
+      else if ((t.formule === 'reduit' || t.formule === 'positions') && t.associes && t.associes.length) h += '<p class="assoc">X = associés : '+t.associes.map(esc).join(' - ')+'</p>';
+      else if (t.formule === 'libre') h += '<p class="assoc">Une case par place (1er, 2e, 3e…)</p>';
       if (t.commentaire) h += '<p class="assoc" style="font-style:italic">« '+esc(t.commentaire)+' »</p>';
       if (t.nb) h += '<div class="tkb"><span>'+t.nb+' combinaison'+(t.nb > 1 ? 's' : '')+' × '+eur(t.mise || 0)+'</span><b>'+eur(t.cout || 0)+'</b></div>';
       if (arr.length) h += '<p class="assoc">Arrivée : <b>'+arr.slice(0, 4).join(' - ')+'</b></p>';
@@ -351,7 +382,7 @@ var NTT = (function(){
     }).join('');
   }
 
-  return { basesNoms: basesNoms, renduAutres: renduAutres, renduExtras: renduExtras, paragraphes: paragraphes, PARIS: PARIS, FORMULES: FORMULES, norm: norm, parPlace: parPlace, specChamp: specChamp, lireSpec: lireSpec, vue: vue, combinaisons: combinaisons, cout: cout, gains: gains, rendu: rendu, lireTexte: lireTexte, nums: nums, eur: eur, esc: esc };
+  return { basesNoms: basesNoms, renduAutres: renduAutres, renduExtras: renduExtras, paragraphes: paragraphes, PARIS: PARIS, FORMULES: FORMULES, MENU: MENU, depuisSaisie: depuisSaisie, lirePlaces: lirePlaces, norm: norm, parPlace: parPlace, specChamp: specChamp, lireSpec: lireSpec, vue: vue, combinaisons: combinaisons, cout: cout, gains: gains, rendu: rendu, lireTexte: lireTexte, nums: nums, eur: eur, esc: esc };
 })();
 
 export default NTT;
