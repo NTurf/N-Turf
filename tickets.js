@@ -370,8 +370,8 @@ var NTT = (function(){
     (X.reports || []).forEach(function(p){
       var r = p.resultat, P = p.pari === 'GP' ? 'gagnant + placé' : p.pari === 'P' ? 'placé' : 'gagnant';
       h += '<div class="tkt'+(r && r.gagne > 0 ? ' gagnant' : '')+'"><div class="tkh"><b>🔁 Report '+P+'</b><span>R'+p.r+(p.hippodrome ? ' · '+esc(p.hippodrome) : '')+'</span></div>' +
-        '<div class="sel"><small>Course '+p.c1+(p.heure1 ? ' '+hm(p.heure1) : '')+'</small> <span class="ch piv'+(p.rang1 && (p.pari !== 'G' ? p.rang1 <= 3 : p.rang1 === 1) ? ' hit' : '')+'">'+p.n1+'</span> '+esc(p.nom1 || '')+
-        ' <b>→</b> <small>Course '+p.c2+(p.heure2 ? ' '+hm(p.heure2) : '')+'</small> <span class="ch piv'+(p.rang2 && (p.pari !== 'G' ? p.rang2 <= 3 : p.rang2 === 1) ? ' hit' : '')+'">'+p.n2+'</span> '+esc(p.nom2 || '')+'</div>' +
+        '<div class="sel"><b style="color:#1E5BB5">Course '+p.c1+'</b> <span class="ch piv'+(p.rang1 && (p.pari !== 'G' ? p.rang1 <= 3 : p.rang1 === 1) ? ' hit' : '')+'">'+p.n1+'</span> '+esc(p.nom1 || '')+
+        ' <b>→</b> <b style="color:#1E5BB5">Course '+p.c2+'</b> <span class="ch piv'+(p.rang2 && (p.pari !== 'G' ? p.rang2 <= 3 : p.rang2 === 1) ? ' hit' : '')+'">'+p.n2+'</span> '+esc(p.nom2 || '')+'</div>' +
         '<p class="assoc">'+eur(p.mise)+' sur le '+p.n1+' en simple '+P+' ; tout ce qu\'il rapporte est rejoué sur le '+p.n2+'.</p>' +
         (p.commentaire ? '<p class="assoc" style="font-style:italic">« '+esc(p.commentaire)+' »</p>' : '') +
         '<div class="tkb"><span>Mise</span><b>'+eur(p.mise)+'</b></div>';
