@@ -45,6 +45,20 @@ export async function ficheDe(db, userId) {
   return await db.prepare('SELECT * FROM acteurs_fiches WHERE user_id = ?').bind(userId).first();
 }
 
+// Photos publiques d'une fiche : celles mises en ligne par N-TURF avant que le pro reprenne la main (chemins), puis les siennes
+export async function photosPubliques(db, f) {
+  const d = typeof f.data === 'string' ? JSON.parse(f.data) : (f.data || {});
+  return [...(Array.isArray(d.photosFixes) ? d.photosFixes : []), ...(await photosDe(db, f.id))];
+}
+
+// Retrouver un membre par pseudo ou e-mail, sans tenir compte des accents, majuscules et espaces (« Benoit xiv » = « Benoît XIV »)
+const simple = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '');
+export async function membreParNom(db, qui) {
+  const q = simple(qui); if (!q) return null;
+  const r = await db.prepare('SELECT id, pseudo, email FROM users').all();
+  return (r.results || []).find((u) => simple(u.pseudo) === q || simple(u.email) === q) || null;
+}
+
 export async function photosDe(db, ficheId) {
   const r = await db.prepare('SELECT id FROM acteurs_photos WHERE fiche_id = ? ORDER BY ordre, id').bind(ficheId).all();
   return (r.results || []).map((p) => p.id);

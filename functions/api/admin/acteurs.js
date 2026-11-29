@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, photosDe } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, photosDe, membreParNom } from '../../_acteurs.js';
 
 // Les Acteurs des courses : demandes d'accès et fiches (administrateur seul)
 export async function onRequestGet({ request, env }) {
@@ -13,7 +13,14 @@ export async function onRequestGet({ request, env }) {
     FROM acteurs_fiches f LEFT JOIN users us ON us.id = f.user_id ORDER BY f.maj_vue, f.maj DESC, f.id`).all();
   const fiches = [];
   for (const f of fr.results || []) fiches.push({ id: f.id, type: f.type, visible: !!f.visible, masque: !!f.masque, maj: f.maj, nouveau: !f.maj_vue, pseudo: f.pseudo, user_id: f.user_id, ...JSON.parse(f.data), photos: await photosDe(env.DB, f.id) });
-  return json({ demandes: dem.results || [], fiches });
+  // fiches tenues par N-TURF (data/acteurs.json) pas encore confiées à leur pro
+  let statiques = [];
+  try {
+    const d = await (await env.ASSETS.fetch(new URL('/data/acteurs.json', request.url))).json();
+    const repris = new Set(fiches.map((f) => f.source).filter(Boolean));
+    statiques = (d.fiches || []).filter((f) => !repris.has(f.id)).map((f) => ({ id: f.id, nom: f.nom, type: f.type, pseudoPro: f.pseudoPro || '' }));
+  } catch (e) { /* pas de fichier */ }
+  return json({ demandes: dem.results || [], fiches, statiques });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -52,14 +59,25 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare("UPDATE acteurs_demandes SET statut = ?, traite = datetime('now') WHERE id = ?").bind(b.action === 'accepter' ? 'acceptee' : 'refusee', id).run();
     return json({ ok: true });
   }
+  // Confier au pro une fiche tenue par N-TURF : elle passe dans la base, sur son compte, avec tout son contenu
+  if (b.action === 'confierStatique') {
+    let st = null;
+    try { st = ((await (await env.ASSETS.fetch(new URL('/data/acteurs.json', request.url))).json()).fiches || []).find((x) => x.id === b.sid); } catch (e) { /* */ }
+    if (!st) return json({ erreur: 'Fiche introuvable.' }, 404);
+    const m = await membreParNom(env.DB, b.membre);
+    if (!m) return json({ erreur: 'Aucun membre ne porte ce pseudo ou cet e-mail : vérifie l\'orthographe dans « Membres ».' }, 404);
+    if (await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE user_id = ?').bind(m.id).first()) return json({ erreur: m.pseudo + ' a déjà une fiche.' }, 400);
+    const d = nettoyer(st); d.hippo = st.hippo || ''; d.source = st.id; d.photosFixes = (st.photos || []).filter((p) => typeof p === 'string');
+    await env.DB.prepare('INSERT INTO acteurs_fiches (user_id, type, data, visible, maj_vue) VALUES (?, ?, ?, 1, 1)').bind(m.id, TYPES[st.type] ? st.type : 'eleveur', JSON.stringify(d)).run();
+    return json({ ok: true, pseudo: m.pseudo });
+  }
   const f = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE id = ?').bind(id).first();
   if (!f) return json({ erreur: 'Fiche introuvable.' }, 404);
   if (b.action === 'vu') { await env.DB.prepare('UPDATE acteurs_fiches SET maj_vue = 1 WHERE id = ?').bind(id).run(); return json({ ok: true }); }
   if (b.action === 'masquer') { await env.DB.prepare('UPDATE acteurs_fiches SET masque = ? WHERE id = ?').bind(b.masque ? 1 : 0, id).run(); return json({ ok: true }); }
   // Confier la fiche à un membre (pseudo ou e-mail) : il pourra la modifier lui-même ; « retirer » la rend à N-TURF
   if (b.action === 'confier') {
-    const qui = String(b.membre || '').trim();
-    const m = qui ? await env.DB.prepare('SELECT id, pseudo FROM users WHERE lower(pseudo) = lower(?) OR lower(email) = lower(?)').bind(qui, qui).first() : null;
+    const m = await membreParNom(env.DB, b.membre);
     if (!m) return json({ erreur: 'Aucun membre ne porte ce pseudo ou cet e-mail.' }, 404);
     const deja = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE user_id = ? AND id <> ?').bind(m.id, id).first();
     if (deja) return json({ erreur: m.pseudo + ' a déjà une fiche.' }, 400);

@@ -55,6 +55,8 @@ export async function onRequestPost({ request, env }) {
     const d = nettoyer(b.data), avant = JSON.parse(f.data);
     d.hippo = avant.hippo || '';
     if (avant.par) d.par = avant.par;
+    if (avant.source) d.source = avant.source;
+    if (avant.photosFixes) d.photosFixes = avant.photosFixes;
     if (d.nom.length < 2) return json({ erreur: 'Le nom de la fiche est obligatoire.' }, 400);
     await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, visible = ? WHERE id = ?').bind(JSON.stringify(d), b.visible ? 1 : 0, f.id).run();
     await signaler();

@@ -29,6 +29,11 @@
   <label class="champ">Nom de la fiche<input id="cNom" maxlength="120" placeholder="Ex. Haras Trussardi"></label>
   <p><button type="button" class="btn" id="cOk">Créer et remplir la fiche</button></p>
 </section>
+<section class="card" id="stZone" hidden>
+  <h2>Fiches tenues par N-TURF</h2>
+  <p class="note2">Ces fiches sont mises en ligne par Claude avec ce que tu lui transmets. Si le pro veut la modifier lui-même, clique sur « Confier » : elle passe sur son compte, avec tout son contenu.</p>
+  <div id="st"></div>
+</section>
 <section class="card">
   <h2>Fiches</h2>
   <p class="note2">Le badge <span class="nouveau">nouveau</span> signale une fiche modifiée depuis ta dernière visite : clique sur « Voir » pour la relire. Tu peux mettre une fiche en pause sans la supprimer.</p>
@@ -62,6 +67,11 @@ function charger(){
         '<button type="button" class="btn ghost" data-a="masquer" data-m="' + (f.masque ? 0 : 1) + '" data-id="' + f.id + '">' + (f.masque ? 'Remettre en ligne' : 'Mettre en pause') + '</button> ' +
         '<button type="button" class="btn ghost" data-a="supprimer" data-id="' + f.id + '">Supprimer</button><div id="ap' + f.id + '"></div></div>';
     }).join('') : '<p class="note2">Aucune fiche pour l\'instant.</p>';
+    $('stZone').hidden = !(d.statiques && d.statiques.length);
+    $('st').innerHTML = (d.statiques || []).map(function(x){
+      return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(x.nom) + '</b><br><span class="note2">' + E(TY[x.type] || x.type) + ' · tenue par N-TURF · en ligne</span><br>' +
+        '<a class="btn ghost" href="/fiche-acteur.html?id=' + encodeURIComponent(x.id) + '" target="_blank">Voir</a> <button type="button" class="btn" data-a="confierStatique" data-sid="' + E(x.id) + '" data-pro="' + E(x.pseudoPro) + '">' + (x.pseudoPro ? 'Confier à ' + E(x.pseudoPro) : 'Confier au pro') + '</button></div>';
+    }).join('');
     document.querySelectorAll('#zone button[data-a]').forEach(function(b){ b.onclick = function(){ action(b); }; });
   });
 }
@@ -71,6 +81,12 @@ function action(b){
     var f = D.fiches.filter(function(x){ return x.id === id; })[0], z = $('ap' + id);
     z.innerHTML = z.innerHTML ? '' : NTACT.fiche(f);
     if (f.nouveau) poster({ action: 'vu', id: id }).then(function(){ f.nouveau = false; var s = b.parentNode.querySelector('.nouveau'); if (s) s.remove(); });
+    return;
+  }
+  if (a === 'confierStatique') {
+    var qui = b.getAttribute('data-pro') || prompt('Pseudo ou e-mail du compte N-TURF du pro :');
+    if (!qui || !confirm('Confier « ' + b.parentNode.querySelector('b').textContent + ' » à ' + qui + ' ? Il pourra la modifier depuis « Ma fiche ».')) return;
+    poster({ action: 'confierStatique', sid: b.getAttribute('data-sid'), membre: qui }).then(function(r){ $('msg').textContent = r.erreur || ('Fiche confiée à ' + r.pseudo + ' : il la retrouve dans « Ma fiche » (menu Acteurs des courses → Espace pro).'); charger(); });
     return;
   }
   if (a === 'confier') {
