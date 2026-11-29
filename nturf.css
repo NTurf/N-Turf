@@ -803,3 +803,8 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 @media (min-width:900px){
   html{zoom:.78}
 }
+/* Titres des portes, aperçus et boutons du haut : police Barlow, en bleu (plus de noir) */
+.porte b,.apercu h3,.sep-jeu{font-family:'Barlow',sans-serif;font-weight:700;color:var(--blue);letter-spacing:0}
+.compart .cpb{font-family:'Barlow',sans-serif;font-weight:600;color:#3B5078;letter-spacing:0}
+.compart .cpb.on,.compart .cpb:hover{color:var(--blue)}
+.comptitre{font-family:'Barlow',sans-serif}
