@@ -393,7 +393,7 @@ var NTT = (function(){
     return ((X && X.autres) || []).map(function(t0){
       var t = norm(t0), r = t.resultat, arr = t.arrivee || [], P = PARIS[t.pari] || {};
       var h = '<div class="tkt'+(r && r.gagne > 0 ? ' gagnant' : '')+'"><div class="tkh"><b>🎟️ '+esc(t.pari)+'</b><span>'+esc(FORMULES[t.formule] || '')+'</span></div>' +
-        '<p class="assoc">R'+t.r+'C'+t.c+(t.heure ? ' · '+hm(t.heure) : '')+(t.hippodrome ? ' · '+esc(t.hippodrome) : '')+(t.libelle ? ' — '+esc(t.libelle) : '')+'</p>' +
+        '<p class="assoc crsl">R'+t.r+'C'+t.c+(t.heure ? ' · '+hm(t.heure) : '')+(t.hippodrome ? ' · '+esc(t.hippodrome) : '')+(t.libelle ? ' — '+esc(t.libelle) : '')+'</p>' +
         '<div class="sel">'+vue(t).map(function(n){ return '<span class="ch'+((t.formule==='champ' || t.formule==='reduit') && n !== 'X' ? ' piv' : '')+(n === 'X' ? ' xx' : '')+(arr.slice(0, Math.max(3, P.k || 3)).indexOf(n) >= 0 ? ' hit' : '')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
       h += basesNoms(t);
       if (t.formule === 'champ') h += '<p class="assoc">X = tous les autres partants</p>';
