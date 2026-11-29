@@ -51,18 +51,18 @@
 <h3>🔁 Report</h3>
 <div class="frm">
 <label>Réunion<select id="rR"></select></label>
-<label>Jeu<select id="rP"><option value="G">Simple gagnant</option><option value="P">Simple placé</option></select></label>
+<label>Jeu<select id="rP"><option value="G">Gagnant sur gagnant</option><option value="P">Placé sur placé</option><option value="GP">Gagnant-placé sur gagnant-placé</option></select></label>
 <label>1re course<select id="rC1"></select></label>
 <label>1er cheval<select id="rN1"></select></label>
 <label>2e course (plus tard)<select id="rC2"></select></label>
 <label>2e cheval<select id="rN2"></select></label>
-<label>Mise (€)<input id="rMi" inputmode="decimal" value="1"></label>
+<label>Mise (€, en GP : sur chacun)<input id="rMi" inputmode="decimal" value="1"></label>
 <label>Commentaire (facultatif)<input id="rCom" maxlength="200"></label>
 </div>
 <p><button type="button" class="btn ghost" id="rAdd">Ajouter ce report</button></p>
 <div id="rListe"></div>
 <h3>🎟️ Ticket sur une autre course</h3>
-<p class="note2">Couplé, Trio, Tiercé… sur n'importe quelle course du jour, en combiné, en champ réduit (base + associés) ou en champ total.</p>
+<p class="note2">Un cheval seul (simple gagnant, placé ou gagnant-placé), couplé (gagnant, placé ou gagnant-placé), trio, 2 sur 4, multi, super 4, sur n'importe quelle course du jour.</p>
 <div class="frm">
 <label>Réunion<select id="aR"></select></label>
 <label>Course<select id="aC"></select></label>
@@ -98,7 +98,7 @@
 </main>
 <script src="/site.js?v=20261129r"></script>
 <script src="/attente.js?v=20261125a"></script>
-<script src="/tickets.js?v=20261129t"></script>
+<script src="/tickets.js?v=20261129u"></script>
 <script>
 var B = { date: '', tickets: [] }, Q = null, LIVE = null;
 function $(i){ return document.getElementById(i); }
@@ -208,7 +208,7 @@ function majCheval(){
 function dessinerReports(){
   var L = X().reports;
   $('rListe').innerHTML = L.length ? L.map(function(p, i){ var R = reu(p.r);
-    return '<div class="trow"><div><b>Report ' + (p.pari === 'P' ? 'placé' : 'gagnant') + '</b> · R' + p.r + (R ? ' ' + NTT.esc(R.h) : '') + '<br><span class="mono">C' + p.c1 + ' n° ' + p.n1 + ' ' + NTT.esc(nomDe(p.r, p.c1, p.n1)) + ' → C' + p.c2 + ' n° ' + p.n2 + ' ' + NTT.esc(nomDe(p.r, p.c2, p.n2)) + '</span> — ' + NTT.eur(p.mise) + '</div><div class="tact"><button data-i="' + i + '">✕</button></div></div>'; }).join('') : '';
+    return '<div class="trow"><div><b>Report ' + (p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant') + '</b> · R' + p.r + (R ? ' ' + NTT.esc(R.h) : '') + '<br><span class="mono">C' + p.c1 + ' n° ' + p.n1 + ' ' + NTT.esc(nomDe(p.r, p.c1, p.n1)) + ' → C' + p.c2 + ' n° ' + p.n2 + ' ' + NTT.esc(nomDe(p.r, p.c2, p.n2)) + '</span> — ' + NTT.eur(p.pari === 'GP' ? 2 * p.mise : p.mise) + '</div><div class="tact"><button data-i="' + i + '">✕</button></div></div>'; }).join('') : '';
   $('rListe').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ X().reports.splice(+b.getAttribute('data-i'), 1); dessinerReports(); dessiner(); }; });
 }
 
@@ -221,7 +221,7 @@ function lireAutre(){
 }
 function majAutre(){
   var f = $('aF').value;
-  $('aLch').firstChild.textContent = f === 'combine' ? 'Chevaux' : f === 'champ' ? 'Base(s), X = tous les partants (ex. 9 X 12)' : f === 'positions' ? 'Une case par place, le X reste où tu l\'écris (ex. 5 X 15)' : 'Chevaux de chaque place séparés par / (ex. 5 6 / 15 / X)';
+  $('aLch').firstChild.textContent = f === 'combine' ? (/^Simple/.test($('aP').value) ? 'Cheval (ou plusieurs : un pari par cheval)' : 'Chevaux') : f === 'champ' ? 'Base(s), X = tous les partants (ex. 9 X 12)' : f === 'positions' ? 'Une case par place, le X reste où tu l\'écris (ex. 5 X 15)' : 'Chevaux de chaque place séparés par / (ex. 5 6 / 15 / X)';
   $('aLas').style.display = f === 'positions' ? '' : 'none';
   var t = lireAutre(), n = nbPartants(t.r, t.c), nb = NTT.combinaisons(t, n);
   $('aCout').textContent = nb ? nb + ' combinaison' + (nb > 1 ? 's' : '') + ' × ' + NTT.eur(t.mise) + ' = ' + NTT.eur(nb * t.mise) + (f === 'champ' ? ' (' + n + ' partants)' : '') : (t.chevaux.length || t.bases.length || (t.spec && t.spec.length) || (t.places && t.places.length) ? 'Aucune combinaison : vérifie les chevaux et la formule.' : '');
@@ -233,7 +233,7 @@ function dessinerAutres(){
   $('aListe').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ X().autres.splice(+b.getAttribute('data-i'), 1); dessinerAutres(); dessiner(); }; });
 }
 function initAutres(){
-  var P = ['Couplé gagnant', 'Couplé placé', 'Trio', '2 sur 4', 'Tiercé', 'Quarté+', 'Multi', 'Super 4', 'Quinté+'];
+  var P = NTT.PARIS_AUTRES;
   $('aP').innerHTML = P.map(function(p){ return '<option>' + p + '</option>'; }).join('');
   $('aMi').value = String(NTT.PARIS[$('aP').value].mise).replace('.', ',');
   optsReu($('aR'));

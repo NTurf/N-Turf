@@ -10,8 +10,16 @@ var NTT = (function(){
     'Trio':     { k: 3, mise: 1 },
     'Super 4':  { k: 4, mise: 3, ordre: true },
     'Couplé gagnant': { k: 2, mise: 1.5 },
-    'Couplé placé':   { k: 2, mise: 1.5 }
+    'Couplé placé':   { k: 2, mise: 1.5 },
+    // sur une autre course : un cheval seul, et le gagnant + placé (deux paris par combinaison, même mise sur chacun)
+    'Couplé gagnant-placé': { k: 2, mise: 1.5, gp: ['Couplé gagnant', 'Couplé placé'] },
+    'Simple gagnant': { k: 1, mise: 1 },
+    'Simple placé':   { k: 1, mise: 1 },
+    'Simple gagnant-placé': { k: 1, mise: 1, gp: ['Simple gagnant', 'Simple placé'] }
   };
+  // les paris d'une autre course que le Quinté+ (jamais de Tiercé, Quarté+ ou Quinté+ sur une autre course)
+  var PARIS_AUTRES = ['Simple gagnant', 'Simple placé', 'Simple gagnant-placé', 'Couplé gagnant', 'Couplé placé', 'Couplé gagnant-placé', 'Trio', '2 sur 4', 'Multi', 'Super 4'];
+  function sousPari(t, nom){ var o = {}; for (var k in t) o[k] = t[k]; o.pari = nom; return o; }
   // Quatre formules au choix (MENU). « reduit » et « ligne » restent lisibles pour les anciens tickets.
   var FORMULES = { combine: 'Combiné', champ: 'Champ total', positions: 'Champ réduit', libre: 'Champ libre', reduit: 'Champ réduit', ligne: 'Ligne' };
   var MENU = ['combine', 'champ', 'positions', 'libre'];
@@ -23,7 +31,7 @@ var NTT = (function(){
 
   // Paris sans ordre (2 sur 4, Trio, Multi, Couplés) saisis « par place » avec plus de cases que de chevaux du pari
   // (ex. 2 sur 4 : 7 10 1) : ce sont des chevaux joués en combiné, pas des places (7-10, 7-1, 10-1)
-  var SANS_ORDRE = ['2 sur 4', 'Trio', 'Multi', 'Couplé gagnant', 'Couplé placé'];
+  var SANS_ORDRE = ['2 sur 4', 'Trio', 'Multi', 'Couplé gagnant', 'Couplé placé', 'Couplé gagnant-placé', 'Simple gagnant', 'Simple placé', 'Simple gagnant-placé'];
   function norm(t){
     var P = PARIS[t && t.pari];
     t = completer(t, P);
@@ -106,6 +114,7 @@ var NTT = (function(){
     (function rec(i, dern){ if (i === cols.length) { cb(acc.slice()); return; } var estX = sp[i] === 'X'; cols[i].forEach(function(n, j){ if (used[n] || (ens && estX && j <= dern)) return; used[n] = 1; acc.push(n); rec(i+1, ens && estX ? j : dern); acc.pop(); used[n] = 0; }); })(0, -1);
   }
   function combinaisons(t, partants){
+    var G = PARIS[t && t.pari]; if (G && G.gp) return 2 * combinaisons(sousPari(t, G.gp[0]), partants);
     t = norm(t);
     var P = PARIS[t.pari]; if (!P) return 0;
     if (t.formule === 'positions' || t.formule === 'libre' || (t.formule === 'champ' && t.spec)) { if (!parPlace(t)) return 0; var c = 0; tuples(t, function(){ c++; }, partants); return c; }
@@ -134,10 +143,18 @@ var NTT = (function(){
     'Quinté ordre': ['quinteordre'], 'Quinté désordre': ['quintedesordre'], 'Quinté bonus 4': ['quintebonus4', 'quintebonus4sur5'],
     'Quinté bonus 4 sur 5': ['quintebonus4sur5'], 'Quinté bonus 3': ['quintebonus3'],
     'Multi en 4': ['multien4', 'multi'], '2 sur 4': ['2sur4', 'deuxsurquatre'], 'Trio': ['trio'], 'Super 4': ['super4'],
-    'Couplé gagnant': ['couplegagnant']
+    'Couplé gagnant': ['couplegagnant'], 'Gagnant': ['gagnant']
   };
   function rapport(nom, raps){
     // couplé placé : un rapport par paire (« Couplé placé 2-7 »), retrouvé par ses deux numéros
+    var msp = String(nom).match(/^Placé (\d+)$/);
+    if (msp) {
+      for (var q = 0; q < raps.length; q++) {
+        var mm = String(raps[q].nom || '').match(/^placé\s+(\d+)$/i);
+        if (mm && +mm[1] === +msp[1]) { var ee = raps[q].euros; return typeof ee === 'string' ? (parseFloat(ee.replace(',', '.')) || 0) : ee; }
+      }
+      return undefined;
+    }
     var mcp = String(nom).match(/^Couplé placé (\d+)-(\d+)$/);
     if (mcp) {
       for (var j = 0; j < raps.length; j++) {
@@ -166,8 +183,16 @@ var NTT = (function(){
   //  - Quarté+ avec 1 non-partant : 2 fois le rapport Bonus si les 3 autres sont les 3 premiers (dans n'importe quel ordre), sinon perdue ;
   //  - Quinté+ avec 1 non-partant : requalifiée en Quarté+ sur les 4 autres chevaux (ordre, désordre, bonus 3).
   function gains(t, arrivee, raps, partants, np){
+    var G = PARIS[t && t.pari];
+    if (G && G.gp) {
+      // gagnant + placé : les deux paris, chacun à la mise indiquée
+      var a = gains(sousPari(t, G.gp[0]), arrivee, raps, partants, np), b = gains(sousPari(t, G.gp[1]), arrivee, raps, partants, np);
+      if (!a || !b) return null;
+      return { gagne: a.gagne + b.gagne, detail: a.detail.concat(b.detail), attente: a.attente || b.attente };
+    }
     t = norm(t);
-    var P = PARIS[t.pari]; if (!P || !arrivee || arrivee.length < Math.min(P.k, 4)) return null;
+    var P = PARIS[t.pari]; if (!P || !arrivee || arrivee.length < Math.min(Math.max(P.k, 2), 4)) return null;
+    var nPlaces = partants && partants <= 7 ? 2 : 3; // simple placé : 2 places à 7 partants ou moins
     var A = arrivee, T3 = A.slice(0,3), T4 = A.slice(0,4), T5 = A.slice(0,5), NP = np || [];
     var lignes = {}, manque = false;
     function ajoute(nom){ lignes[nom] = (lignes[nom] || 0) + 1; }
@@ -175,7 +200,7 @@ var NTT = (function(){
     function evalue(S, ordreExact){
       var nNP = NP.length ? S.filter(function(n){ return NP.indexOf(n) >= 0; }).length : 0;
       // couplé avec un non-partant : la combinaison est remboursée
-      if (nNP >= 1 && /^Couplé/.test(t.pari)) { ajoute('Remboursé (non-partants)'); return; }
+      if (nNP >= 1 && /^(Couplé|Simple)/.test(t.pari)) { ajoute('Remboursé (non-partants)'); return; }
       if (nNP >= 2 && (t.pari === 'Tiercé' || t.pari === 'Quarté+' || t.pari === 'Quinté+')) { ajoute('Remboursé (non-partants)'); return; }
       if (nNP === 1) {
         var R = S.filter(function(n){ return NP.indexOf(n) < 0; }), ord = ordreExact !== false && ordreExact !== null;
@@ -200,6 +225,8 @@ var NTT = (function(){
         case '2 sur 4': if (contient(T4, S)) ajoute('2 sur 4'); break;
         case 'Trio': if (contient(S, T3)) ajoute('Trio'); break;
         case 'Super 4': if (ordreExact === true) ajoute('Super 4'); break;
+        case 'Simple gagnant': if (S[0] === A[0]) ajoute('Gagnant'); break;
+        case 'Simple placé': if (A.slice(0, nPlaces).indexOf(S[0]) >= 0) ajoute('Placé ' + S[0]); break;
         case 'Couplé gagnant': if (A.length >= 2 && contient(S, A.slice(0,2))) ajoute('Couplé gagnant'); break;
         case 'Couplé placé': if (T3.length === 3 && contient(T3, S)) ajoute('Couplé placé ' + S.slice().sort(function(a, b){ return a - b; }).join('-')); break;
       }
@@ -342,16 +369,16 @@ var NTT = (function(){
       h += '</div>';
     }
     (X.reports || []).forEach(function(p){
-      var r = p.resultat, P = p.pari === 'P' ? 'placé' : 'gagnant';
+      var r = p.resultat, P = p.pari === 'GP' ? 'gagnant + placé' : p.pari === 'P' ? 'placé' : 'gagnant';
       h += '<div class="tkt'+(r && r.gagne > 0 ? ' gagnant' : '')+'"><div class="tkh"><b>🔁 Report '+P+'</b><span>R'+p.r+(p.hippodrome ? ' · '+esc(p.hippodrome) : '')+'</span></div>' +
-        '<div class="sel"><small>C'+p.c1+(p.heure1 ? ' '+hm(p.heure1) : '')+'</small> <span class="ch piv'+(p.rang1 && (p.pari === 'P' ? p.rang1 <= 3 : p.rang1 === 1) ? ' hit' : '')+'">'+p.n1+'</span> '+esc(p.nom1 || '')+
-        ' <b>→</b> <small>C'+p.c2+(p.heure2 ? ' '+hm(p.heure2) : '')+'</small> <span class="ch piv'+(p.rang2 && (p.pari === 'P' ? p.rang2 <= 3 : p.rang2 === 1) ? ' hit' : '')+'">'+p.n2+'</span> '+esc(p.nom2 || '')+'</div>' +
+        '<div class="sel"><small>C'+p.c1+(p.heure1 ? ' '+hm(p.heure1) : '')+'</small> <span class="ch piv'+(p.rang1 && (p.pari !== 'G' ? p.rang1 <= 3 : p.rang1 === 1) ? ' hit' : '')+'">'+p.n1+'</span> '+esc(p.nom1 || '')+
+        ' <b>→</b> <small>C'+p.c2+(p.heure2 ? ' '+hm(p.heure2) : '')+'</small> <span class="ch piv'+(p.rang2 && (p.pari !== 'G' ? p.rang2 <= 3 : p.rang2 === 1) ? ' hit' : '')+'">'+p.n2+'</span> '+esc(p.nom2 || '')+'</div>' +
         '<p class="assoc">'+eur(p.mise)+' sur le '+p.n1+' en simple '+P+' ; tout ce qu\'il rapporte est rejoué sur le '+p.n2+'.</p>' +
         (p.commentaire ? '<p class="assoc" style="font-style:italic">« '+esc(p.commentaire)+' »</p>' : '') +
         '<div class="tkb"><span>Mise</span><b>'+eur(p.mise)+'</b></div>';
       if (r && r.np) h += '<p class="assoc" style="color:#b06000;font-weight:700">Un cheval du report est non partant : se reporter au règlement du PMU.</p>';
       else if (r && r.attente) h += '<div class="tkb"><span>Le '+p.n1+' rapporte, reporté sur le '+p.n2+'</span><b class="pos">'+eur(r.reporte)+'</b></div><p class="note2">Résultat final après la course '+p.c2+'.</p>';
-      else if (r) h += (r.reporte ? '<div class="tkb"><span>Le '+p.n1+' rapporte, reporté sur le '+p.n2+'</span><b>'+eur(r.reporte)+'</b></div>' : '<div class="tkb"><span>Le '+p.n1+' n\'est pas '+(p.pari === 'P' ? 'placé' : 'gagnant')+'</span><b>report perdu</b></div>') +
+      else if (r) h += (r.reporte ? '<div class="tkb"><span>Le '+p.n1+' rapporte, reporté sur le '+p.n2+'</span><b>'+eur(r.reporte)+'</b></div>' : '<div class="tkb"><span>Le '+p.n1+' n\'est pas '+(p.pari === 'G' ? 'gagnant' : 'placé')+'</span><b>report perdu</b></div>') +
         '<div class="tkb"><span>Gagné</span><b class="'+(r.gagne > 0 ? 'pos' : '')+'">'+eur(r.gagne)+'</b></div><div class="tkb"><span>Net pour '+eur(r.mise)+' misés</span>'+net(r.gagne, r.mise)+'</div>';
       else h += '<p class="note2">Le résultat s\'affichera après les courses.</p>';
       h += '</div>';
@@ -382,7 +409,7 @@ var NTT = (function(){
     }).join('');
   }
 
-  return { basesNoms: basesNoms, renduAutres: renduAutres, renduExtras: renduExtras, paragraphes: paragraphes, PARIS: PARIS, FORMULES: FORMULES, MENU: MENU, depuisSaisie: depuisSaisie, lirePlaces: lirePlaces, norm: norm, parPlace: parPlace, specChamp: specChamp, lireSpec: lireSpec, vue: vue, combinaisons: combinaisons, cout: cout, gains: gains, rendu: rendu, lireTexte: lireTexte, nums: nums, eur: eur, esc: esc };
+  return { basesNoms: basesNoms, renduAutres: renduAutres, renduExtras: renduExtras, paragraphes: paragraphes, PARIS: PARIS, PARIS_AUTRES: PARIS_AUTRES, FORMULES: FORMULES, MENU: MENU, depuisSaisie: depuisSaisie, lirePlaces: lirePlaces, norm: norm, parPlace: parPlace, specChamp: specChamp, lireSpec: lireSpec, vue: vue, combinaisons: combinaisons, cout: cout, gains: gains, rendu: rendu, lireTexte: lireTexte, nums: nums, eur: eur, esc: esc };
 })();
 
 export default NTT;

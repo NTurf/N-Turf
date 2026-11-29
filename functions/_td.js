@@ -224,12 +224,15 @@ export async function extrasResultats(db, iso, X) {
   if (!aDesExtras(X)) return null;
   const N = (v) => { const n = parseInt(v, 10); return n > 0 && n < 100 ? n : 0; };
   const out = { cheval: X.cheval && N(X.cheval.n) ? { r: N(X.cheval.r), c: N(X.cheval.c), n: N(X.cheval.n), commentaire: String(X.cheval.commentaire || '').slice(0, 200) } : null,
-    reports: (X.reports || []).filter((p) => N(p.n1) && N(p.n2)).map((p) => ({ r: N(p.r), c1: N(p.c1), n1: N(p.n1), c2: N(p.c2), n2: N(p.n2), pari: p.pari === 'P' ? 'P' : 'G', mise: Math.round((Number(p.mise) || 1) * 100) / 100, commentaire: String(p.commentaire || '').slice(0, 200) })),
+    reports: (X.reports || []).filter((p) => N(p.n1) && N(p.n2)).map((p) => ({ r: N(p.r), c1: N(p.c1), n1: N(p.n1), c2: N(p.c2), n2: N(p.n2), pari: p.pari === 'P' || p.pari === 'GP' ? p.pari : 'G', mise: Math.round((Number(p.mise) || 1) * 100) / 100, commentaire: String(p.commentaire || '').slice(0, 200) })),
     titre: String(X.titre || '').slice(0, 80), texte: String(X.texte || '').slice(0, 5000),
     // tickets sur d'autres courses (couplé, trio, tiercé… en combiné, champ réduit ou champ total)
     autres: (X.autres || []).filter((t) => t && NTT.PARIS[t.pari] && NTT.FORMULES[t.formule] && N(t.r) && N(t.c)).map((t) => {
       const L = (a) => [...new Set((Array.isArray(a) ? a : []).map(N).filter(Boolean))];
-      return { r: N(t.r), c: N(t.c), pari: t.pari, formule: t.formule, chevaux: L(t.chevaux), bases: L(t.bases), associes: L(t.associes),
+      // champ total / réduit : le X garde sa place ; champ libre : une liste de chevaux par place
+      const spec = Array.isArray(t.spec) ? t.spec.map((v) => (v === 'X' ? 'X' : N(v))).filter(Boolean).slice(0, 8) : undefined;
+      const places = Array.isArray(t.places) ? t.places.map((p) => (p === 'X' ? 'X' : L(p))).filter((p) => p === 'X' || p.length).slice(0, 8) : undefined;
+      return { r: N(t.r), c: N(t.c), pari: t.pari, formule: t.formule, chevaux: L(t.chevaux), bases: L(t.bases), associes: L(t.associes), spec, places,
         mise: Math.round((Number(t.mise) || NTT.PARIS[t.pari].mise) * 100) / 100, commentaire: String(t.commentaire || '').slice(0, 200) };
     }) };
   const besoins = new Set();
@@ -265,19 +268,22 @@ export async function extrasResultats(db, iso, X) {
     else if (i.fini) k.resultat = { rang: i.rang, gagne: i.g, place: i.p, mise: 2 };
   }
   for (const p of out.reports) {
-    const a = info(p.r, p.c1, p.n1), b = info(p.r, p.c2, p.n2), mise = Number(p.mise) || 1, cle = p.pari === 'P' ? 'p' : 'g';
+    const a = info(p.r, p.c1, p.n1), b = info(p.r, p.c2, p.n2), m1 = Number(p.mise) || 1, cle = p.pari === 'P' ? 'p' : 'g';
+    // GP sur GP : un report gagnant sur gagnant et un report placé sur placé, chacun à la mise indiquée
+    const mise = p.pari === 'GP' ? 2 * m1 : m1;
     Object.assign(p, { nom1: a.nom, nom2: b.nom, np1: a.np, np2: b.np, heure1: a.heure, heure2: b.heure, hippodrome: a.hippodrome || b.hippodrome, arrivee1: a.arrivee, arrivee2: b.arrivee, rang1: a.rang, rang2: b.rang });
     if (a.np || b.np) { p.resultat = { np: true, mise, attente: !(a.fini || a.np) || !(b.fini || b.np) }; continue; } // non-partant : on n'invente pas de calcul
     if (!a.fini) continue;
-    const g1 = r2(mise * a[cle]);
+    const cles = p.pari === 'GP' ? ['g', 'p'] : [cle];
+    const g1 = r2(cles.reduce((s, k) => s + m1 * a[k], 0));
     if (!g1) { p.resultat = { mise, reporte: 0, gagne: 0 }; continue; }
     if (!b.fini) { p.resultat = { mise, reporte: g1, attente: true }; continue; }
-    p.resultat = { mise, reporte: g1, gagne: r2(g1 * b[cle]) };
+    p.resultat = { mise, reporte: g1, gagne: r2(cles.reduce((s, k) => s + m1 * a[k] * b[k], 0)) };
   }
   for (const t of out.autres) {
     const i = info(t.r, t.c, 0);
     // champ réduit : le nom des chevaux de base
-    if (t.formule === 'reduit') { const parts = L.get(`tdpart-${d}-R${t.r}C${t.c}`), noms = {}; for (const h of (parts && parts.participants) || []) if (t.bases.includes(h.numPmu)) noms[h.numPmu] = h.nom; t.noms = noms; }
+    if (t.formule === 'reduit' || t.formule === 'positions' || t.formule === 'combine' || t.formule === 'libre') { const parts = L.get(`tdpart-${d}-R${t.r}C${t.c}`), noms = {}, siens = [...t.bases, ...t.chevaux, ...(t.spec || []).filter((v) => v !== 'X'), ...(t.places || []).flatMap((p) => (p === 'X' ? [] : p))]; for (const h of (parts && parts.participants) || []) if (siens.includes(h.numPmu)) noms[h.numPmu] = h.nom; t.noms = noms; }
     Object.assign(t, { heure: i.heure, hippodrome: i.hippodrome, libelle: i.libelle, arrivee: i.arrivee, nb: NTT.combinaisons(t, i.nb), cout: r2(NTT.cout(t, i.nb)) });
     if (!i.fini) continue;
     const g = NTT.gains(t, i.arrivee, i.raps, i.nb, i.nps);
