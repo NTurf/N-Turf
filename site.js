@@ -56,9 +56,9 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     '<span class="compte"><a class="btn" href="/inscription.html">S\'inscrire</a></span></div>' +
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques</b><span>Réunis par la même passion</span></a>' +
     '<nav class="compart" id="compart">' +
-      '<a class="cb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
-      '<div class="cd"><button type="button" class="cb' + (!estActeurs && !estAccueil ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cm">' + liens(PRONOS) + '</div></div>' +
-      '<div class="cd"><button type="button" class="cb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cm">' + liens(ACTEURS) + '</div></div>' +
+      '<a class="cpb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
+      '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
+      '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
     '</nav>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
@@ -78,13 +78,13 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   // Onglet Analyses : caché tant qu'aucune analyse n'est publiée pour aujourd'hui ou demain
   var lienAna = document.querySelectorAll('a[href="/analyses.html"]'); lienAna.forEach(function(a){ a.style.display = 'none'; });
   // Boutons déroulants des deux compartiments
-  var cds = h.querySelectorAll('.compart .cd');
+  var cds = h.querySelectorAll('.compart .cpd');
   function fermerCd(sauf){ cds.forEach(function(d){ if (d !== sauf) { d.classList.remove('ouvert'); d.querySelector('button').setAttribute('aria-expanded', 'false'); } }); }
   cds.forEach(function(d){
     var bt = d.querySelector('button');
     bt.onclick = function(e){ e.stopPropagation(); var o = !d.classList.contains('ouvert'); fermerCd(d); d.classList.toggle('ouvert', o); bt.setAttribute('aria-expanded', o ? 'true' : 'false'); };
   });
-  document.addEventListener('click', function(e){ if (!e.target.closest('.compart .cd')) fermerCd(null); });
+  document.addEventListener('click', function(e){ if (!e.target.closest('.compart .cpd')) fermerCd(null); });
 
   // Bandeau défilant, le même sur toutes les pages
   fetch('/api/public', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){

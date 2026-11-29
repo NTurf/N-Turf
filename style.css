@@ -688,15 +688,16 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 .suivre{display:block;width:100%;margin-top:4px;font-size:16px;padding:13px}
 
 /* Les deux compartiments : Accueil | Pronostics ▾ | Les Acteurs des courses ▾ */
-.compart{display:flex;justify-content:center;gap:6px;padding:6px 8px 8px;background:#fff;border-top:1px solid var(--line);flex-wrap:wrap}
-.compart .cb{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;letter-spacing:.02em;color:var(--navy);background:var(--navy2);border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;text-decoration:none;cursor:pointer;line-height:1.2}
-.compart .cb.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.compart .cd{position:relative}
-.compart .cm{display:none;position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);min-width:230px;max-height:70vh;overflow-y:auto;background:#fff;border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(13,30,61,.25);padding:6px 0;z-index:50;text-align:left}
-.compart .cd.ouvert .cm{display:block}
-.compart .cm a{display:block;padding:9px 16px;color:var(--navy);text-decoration:none;font-weight:700;font-size:15px}
-.compart .cm a:hover{background:var(--navy2);color:var(--blue)}
-.compart .cm hr.navsep{border:0;border-top:1px solid var(--line);margin:4px 10px}
-.compart .cd:last-child .cm{left:auto;right:0;transform:none}
-@media (max-width:480px){.compart .cb{font-size:15px;padding:6px 9px}}
+.compart{display:flex;justify-content:center;align-items:center;gap:4px;padding:4px 8px 6px;background:#fff;border-top:1px solid var(--line);flex-wrap:wrap}
+.compart .cpb{display:inline-block;margin:0;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:.02em;color:var(--navy);background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 12px 4px;text-decoration:none;cursor:pointer;line-height:1.2;box-shadow:none}
+.compart .cpb:hover{color:var(--blue)}
+.compart .cpb.on{color:var(--blue);border-bottom-color:var(--blue)}
+.compart .cpd{position:relative;display:inline-block}
+.compart .cpm{display:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:230px;max-height:70vh;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(13,30,61,.18);padding:6px 0;z-index:50;text-align:left}
+.compart .cpd.ouvert .cpm{display:block}
+.compart .cpm a{display:block;padding:9px 16px;color:var(--navy);text-decoration:none;font-weight:600;font-size:15px}
+.compart .cpm a:hover{background:var(--navy2);color:var(--blue)}
+.compart .cpm hr.navsep{border:0;border-top:1px solid var(--line);margin:4px 10px}
+.compart .cpd:last-child .cpm{left:auto;right:0;transform:none}
+@media (max-width:480px){.compart .cpb{font-size:15px;padding:5px 7px 3px}}
 .comptitre{padding:14px 20px 4px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
