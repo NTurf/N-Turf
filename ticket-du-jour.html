@@ -336,7 +336,7 @@
       else {
         var P = (D.moi.contributeur.droits.paris || []).filter(function(p){ return c && c.paris.indexOf(p) >= 0; });
         h = P.length ? '<label>Pari<select id="pPari">' + P.map(function(p){ return '<option>' + E(p) + '</option>'; }).join('') + '</select></label><label>Formule<select id="pF">' + NTT.MENU.map(function(f){ return '<option value="' + f + '">' + E(NTT.FORMULES[f]) + '</option>'; }).join('') + '</select></label>' +
-          '<label>Chevaux (champ total ou réduit : le X reste où tu l'écris, ex. 5 X 15 13 X · champ libre : une place par /, ex. 5 6 / 15 / X)<input id="pCh" autocapitalize="characters" placeholder="ex. 9 12 13 14 6"></label><label>Mise par combinaison (€)<input id="pMi" inputmode="decimal"></label><label>Associés (facultatif, pour X)<input id="pAs" inputmode="numeric"></label>' + joue
+          '<label>Chevaux (champ total ou réduit : le X reste à la place écrite, ex. 5 X 15 13 X · champ libre : une place par /, ex. 5 6 / 15 / X)<input id="pCh" autocapitalize="characters" placeholder="ex. 9 12 13 14 6"></label><label>Mise par combinaison (€)<input id="pMi" inputmode="decimal"></label><label>Associés (facultatif, pour X)<input id="pAs" inputmode="numeric"></label>' + joue
           : '<p class="empty">Aucun des paris qui te sont ouverts n\'existe sur cette course.</p>';
       }
       $('pZ').innerHTML = h;
