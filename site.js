@@ -4,8 +4,8 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
 (function(){
   var page = document.body.getAttribute('data-page') || '';
   // Barre de navigation principale
-  var tabs = [
-    ['/', 'Accueil'],
+  // Deux compartiments : les Pronostics et Les Acteurs des courses
+  var PRONOS = [
     ['/journal', 'Le Journal N-TURF'],
     null,
     ['/pronostics.html#quinte', 'Pronos Quinté+'],
@@ -23,17 +23,24 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     ['/lives.html', 'Nos lives'],
     ['/outils.html', 'Outils'],
     null,
-    ['/acteurs.html', 'Les Acteurs des courses'],
-    ['/eleveurs.html', 'Éleveurs', 'sub'],
-    ['/entraineurs.html', 'Entraîneurs', 'sub'],
-    ['/ecuries.html', 'Écuries de propriétaires', 'sub'],
-    null,
     ['/stats.html', 'Statistiques'],
     ['/arrivees', 'Arrivées et rapports'],
     ['/archives.html', 'Archives'],
     ['/rejoindre.html', 'Rejoindre N-TURF'],
     ['/membres.html', 'Espace membres']
   ];
+  var ACTEURS = [
+    ['/acteurs.html', 'Présentation'],
+    null,
+    ['/eleveurs.html', 'Éleveurs'],
+    ['/entraineurs.html', 'Entraîneurs'],
+    ['/ecuries.html', 'Écuries de propriétaires']
+  ];
+  var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries)(\.html)?$/.test(location.pathname);
+  var estAccueil = /^\/(index(\.html)?)?$/.test(location.pathname);
+  var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
+           : [['/', 'Accueil'], null].concat(PRONOS);
+  function liens(l){ return l.map(function(t){ return t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
   function actif(u){
     var n = function(z){ return (z || '/').replace(/\/index(\.html)?$/, '/').replace(/\.html$/, ''); };
     var p = n(location.pathname), x = u.split('#');
@@ -48,12 +55,17 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     '<div class="bar"><button type="button" class="burger" id="burger" aria-label="Menu"><span class="bico">☰</span><span class="blab">Menu</span></button><a class="logo" href="/"><img class="banniere" src="/banniere.png?v=3" alt="N-TURF – Le collectif des passionnés de courses hippiques"></a><span class="sp"></span>' +
     '<span class="compte"><a class="btn" href="/inscription.html">S\'inscrire</a></span></div>' +
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques</b><span>Réunis par la même passion</span></a>' +
+    '<nav class="compart" id="compart">' +
+      '<a class="cb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
+      '<div class="cd"><button type="button" class="cb' + (!estActeurs && !estAccueil ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cm">' + liens(PRONOS) + '</div></div>' +
+      '<div class="cd"><button type="button" class="cb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cm">' + liens(ACTEURS) + '</div></div>' +
+    '</nav>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
   // Menu en barre latérale à gauche (toujours visible sur ordinateur, tiroir sur téléphone)
   var side = document.createElement('aside');
   side.className = 'sidenav'; side.id = 'sidenav';
-  side.innerHTML = '<nav class="mainnav">' + tabs.map(function(t){ return t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join('') + '</nav>';
+  side.innerHTML = '<div class="comptitre">' + (estActeurs ? 'Les Acteurs des courses' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
   document.body.insertBefore(side, h.nextSibling);
   var voile = document.createElement('div'); voile.className = 'voile'; document.body.appendChild(voile);
   document.body.classList.add('avec-side');
@@ -64,7 +76,15 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   function marquer(){ side.querySelectorAll('.mainnav a').forEach(function(a){ a.classList.toggle('on', actif(a.getAttribute('href'))); }); }
   marquer(); window.addEventListener('hashchange', marquer);
   // Onglet Analyses : caché tant qu'aucune analyse n'est publiée pour aujourd'hui ou demain
-  var lienAna = side.querySelector('.mainnav a[href="/analyses.html"]'); if (lienAna) lienAna.style.display = 'none';
+  var lienAna = document.querySelectorAll('a[href="/analyses.html"]'); lienAna.forEach(function(a){ a.style.display = 'none'; });
+  // Boutons déroulants des deux compartiments
+  var cds = h.querySelectorAll('.compart .cd');
+  function fermerCd(sauf){ cds.forEach(function(d){ if (d !== sauf) { d.classList.remove('ouvert'); d.querySelector('button').setAttribute('aria-expanded', 'false'); } }); }
+  cds.forEach(function(d){
+    var bt = d.querySelector('button');
+    bt.onclick = function(e){ e.stopPropagation(); var o = !d.classList.contains('ouvert'); fermerCd(d); d.classList.toggle('ouvert', o); bt.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+  });
+  document.addEventListener('click', function(e){ if (!e.target.closest('.compart .cd')) fermerCd(null); });
 
   // Bandeau défilant, le même sur toutes les pages
   fetch('/api/public', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
@@ -103,12 +123,12 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     .then(function(r){ return r.ok ? r.json() : {connecte:false}; })
     .catch(function(){ return {connecte:false}; })
     .then(function(m){
-      if (lienAna && (m.analyses || /\/analyses(\.html)?$/.test(location.pathname))) lienAna.style.display = '';
+      if (m.analyses || /\/analyses(\.html)?$/.test(location.pathname)) lienAna.forEach(function(a){ a.style.display = ''; });
       if (m.connecte) {
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
         if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261127a'; document.body.appendChild(cs); }
         // La Balançoire : lien privé, seulement pour ses joueurs
-        if (m.balancoire) { var nav = side.querySelector('.mainnav'); var lb = document.createElement('a'); lb.href = '/balancoire'; lb.textContent = '🔒 La Balançoire'; lb.style.fontWeight = '800'; if (location.pathname === '/balancoire') lb.className = 'on'; var acc = nav.querySelector('a[href="/"]'); nav.insertBefore(lb, acc ? acc.nextSibling : nav.firstChild); }
+        if (m.balancoire && !estActeurs) { var nav = side.querySelector('.mainnav'); var lb = document.createElement('a'); lb.href = '/balancoire'; lb.textContent = '🔒 La Balançoire'; lb.style.fontWeight = '800'; if (location.pathname === '/balancoire') lb.className = 'on'; var acc = nav.querySelector('a[href="/"]'); nav.insertBefore(lb, acc ? acc.nextSibling : nav.firstChild); }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
         if (m.demandesMdp && !/admin-membres/.test(location.pathname)) { var mn = document.querySelector('main'); if (mn) { var dm = document.createElement('a'); dm.href = '/admin-membres.html#demandes'; dm.style.cssText = 'display:block;background:#c62832;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dm.textContent = '🔑 ' + m.demandesMdp + ' demande' + (m.demandesMdp > 1 ? 's' : '') + ' de mot de passe oublié — toucher pour répondre'; mn.insertBefore(dm, mn.firstChild); } }
         // Alertes de départ des courses, sur toutes les pages
