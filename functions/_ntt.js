@@ -73,11 +73,11 @@ var NTT = (function(){
   function tuples(t, cb, partants){
     var tous = [];
     if (t.formule === 'champ') { var fixes = (t.spec || []).filter(function(v){ return v !== 'X'; }); for (var i = 1; i <= (partants || 0); i++) if (fixes.indexOf(i) < 0) tous.push(i); }
-    var sp = t.spec || [], P = PARIS[t.pari] || {}, ens = !P.ordre;
+    var sp = t.spec || [], ens = SANS_ORDRE.indexOf(t.pari) >= 0;
     var cols = sp.map(function(v){ return v === 'X' ? (t.formule === 'champ' ? tous : (t.associes || [])) : [v]; }), used = {}, acc = [];
-    // Paris où la combinaison est un ensemble de chevaux (Tiercé, Quarté+, Quinté+, Trio, Couplés…) : avec 2 X ou plus,
-    // 9-12 et 12-9 aux places X sont la même combinaison → comptée une seule fois (chevaux des X pris dans l'ordre de la liste).
-    // Super 4 (ordre) : chaque ordre est une combinaison.
+    // Tiercé, Quarté+, Quinté+ et Super 4 joués par place : chaque permutation des chevaux aux places X est une combinaison
+    // à part, payée à part (1 2 3 X X avec 4 et 5 = 1-2-3-4-5 et 1-2-3-5-4 : 2 combinaisons, donc 2 fois la mise).
+    // Paris sans ordre (Trio, Multi, 2 sur 4, Couplés) : 9-12 et 12-9 aux places X sont la même combinaison, comptée une fois.
     (function rec(i, dern){ if (i === cols.length) { cb(acc.slice()); return; } var estX = sp[i] === 'X'; cols[i].forEach(function(n, j){ if (used[n] || (ens && estX && j <= dern)) return; used[n] = 1; acc.push(n); rec(i+1, ens && estX ? j : dern); acc.pop(); used[n] = 0; }); })(0, -1);
   }
   function combinaisons(t, partants){
@@ -188,7 +188,9 @@ var NTT = (function(){
       return R;
     }
     if (parPlace(t)) {
-      tuples(t, function(L){ L = rangerX(t.spec || [], L, A); evalue(L, L.every(function(n, i){ return A[i] === n; }) ? true : 'rang'); }, partants);
+      // chaque permutation est jouée telle quelle ; pour les paris sans ordre, les chevaux des X sont rangés comme à l'arrivée
+      var sansOrdre = SANS_ORDRE.indexOf(t.pari) >= 0;
+      tuples(t, function(L){ if (sansOrdre) L = rangerX(t.spec || [], L, A); evalue(L, L.every(function(n, i){ return A[i] === n; }) ? true : 'rang'); }, partants);
     } else if (t.formule === 'ligne') {
       var L = t.chevaux || [];
       var exact = L.slice(0, P.k).every(function(n, i){ return A[i] === n; });
