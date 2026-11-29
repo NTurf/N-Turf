@@ -808,3 +808,8 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 .compart .cpb{font-family:'Barlow',sans-serif;font-weight:600;color:#3B5078;letter-spacing:0}
 .compart .cpb.on,.compart .cpb:hover{color:var(--blue)}
 .comptitre{font-family:'Barlow',sans-serif}
+/* Accueil : vidéo de présentation cachée derrière un lien */
+details.video-pliee{display:block;padding:8px 14px}
+details.video-pliee summary{cursor:pointer;font-weight:700;color:var(--blue);list-style:none;text-align:center}
+details.video-pliee summary::-webkit-details-marker{display:none}
+details.video-pliee summary span{font-weight:400;color:var(--soft);font-size:.9em}
