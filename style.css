@@ -734,3 +734,16 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
   .forum .smi{font-size:16px;padding:1px}
   .forum .fpager{padding:4px}
 }
+/* Tchat (ordinateur) : règles, salons et signalements sur une seule ligne */
+@media (min-width:900px){
+  .forum main > h1{font-size:22px;line-height:1;margin:0 0 2px}
+  .forum #zone{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:4px}
+  .forum #zone > *{flex:0 0 100%}
+  .forum #zone > .charte,.forum #zone > #salons,.forum #zone > #bSig{flex:0 0 auto;margin:0 !important}
+  .forum #zone > #salons{max-width:none;padding:0 !important;justify-content:flex-start}
+  .forum #zone > .charte[open]{flex:0 0 100%}
+  .forum #msg{margin:0;min-height:0}
+  .forum #msg:empty{display:none}
+  .forum #smiMain{margin:0 0 2px}
+  .forum .fil{margin-top:2px}
+}
