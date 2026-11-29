@@ -33,8 +33,11 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return noDb();
   if (!(await droit(env, request))) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const db = env.DB, fait = [];
+  // { cle } : ne publier que cette rubrique (ce qu'on avait mis en attente), le reste ne bouge pas
+  let b = {}; try { b = await request.json(); } catch (e) { b = {}; }
+  const seule = b && LISTE.includes(b.cle) ? (b.cle === 'tickets' ? ['tickets', 'tickets_brouillon'] : [b.cle]) : null;
   const qa = await lireContenu(db, 'quinte_attente');
-  for (const k of LISTE) {
+  for (const k of (seule || LISTE)) {
     const d = await lireContenu(db, k + '_attente');
     if (!d) continue;
     if (k.startsWith('hippo_')) {
@@ -53,6 +56,6 @@ export async function onRequestPost({ request, env }) {
     await db.prepare('DELETE FROM contenu WHERE cle = ?').bind(k + '_attente').run();
     fait.push(k);
   }
-  if (!fait.length) return json({ erreur: 'Aucune journée en attente.' }, 400);
+  if (!fait.length) return json({ erreur: seule ? 'Rien en attente ici : choisis tes pages puis « Publier ».' : 'Aucune journée en attente.' }, 400);
   return json({ ok: true, fait });
 }

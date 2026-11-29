@@ -85,7 +85,7 @@
 <section class="card">
 <h2>Brouillon</h2>
 <div id="liste"></div>
-<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="bSave">Enregistrer le brouillon</button><button type="button" class="btn" id="bPub">Publier aux membres</button><button type="button" class="btn ghost" id="bVide">Tout effacer</button></p>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="bSave">Enregistrer le brouillon</button><button type="button" class="btn" id="bPub">Publier aux membres</button><button type="button" class="btn ghost" id="bAtt">Mettre en attente</button><button type="button" class="btn ghost" id="bVide">Tout effacer</button></p>
 <p class="note2">« Publier aux membres » met les tickets en ligne tout de suite, même ceux de demain (pas besoin de basculer).</p>
 <p class="msg" id="bMsg"></p>
 </section>
@@ -158,7 +158,7 @@ function dessiner(){
 }
 function envoyer(cle, msg, direct){
   B.date = Q && Q.date || B.date || NTA.date;
-  return fetch('/api/admin/contenu' + (direct ? '' : NTA.q1), { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ cle: cle, data: B }) })
+  return fetch('/api/admin/contenu' + (direct === 'attente' ? '?attente=1' : direct ? '' : NTA.q1), { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ cle: cle, data: B }) })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){ $('bMsg').className = 'msg ' + (x.ok ? 'ok' : 'err'); $('bMsg').textContent = x.ok ? msg : (x.d.erreur || 'Erreur.'); return x.ok; })
     .catch(function(){ $('bMsg').className = 'msg err'; $('bMsg').textContent = 'Connexion impossible, réessaie.'; });
@@ -324,6 +324,10 @@ NTURF_MOI.then(function(m){
   $('bPub').onclick = function(){
     if (!B.tickets.length && !aExtras()) { $('bMsg').className = 'msg err'; $('bMsg').textContent = 'Rien à publier : ajoute un ticket, un cheval du jour, un report ou un texte.'; return; }
     envoyer('tickets_brouillon', '').then(function(ok){ if (ok) envoyer('tickets', 'Publié ! Les membres voient maintenant les tickets du ' + B.date + '.', true); });
+  };
+  $('bAtt').onclick = function(){
+    if (!B.tickets.length && !aExtras()) { $('bMsg').className = 'msg err'; $('bMsg').textContent = 'Rien à mettre en attente.'; return; }
+    envoyer('tickets_brouillon', '').then(function(ok){ if (ok) envoyer('tickets', 'Mis en attente (' + (B.date || NTA.date) + ') : rien n\'est visible des membres. Appuie sur « Publier aux membres » quand tu veux.', 'attente'); });
   };
   $('bVide').onclick = function(){ if (B.tickets.length) { B.tickets = []; dessiner(); $('bMsg').className = 'msg'; $('bMsg').textContent = 'Brouillon vidé (pense à l\'enregistrer).'; } };
 });

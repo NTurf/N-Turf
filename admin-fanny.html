@@ -39,6 +39,7 @@
 <section class="card">
   <p class="sub">3. Publie : ses chevaux apparaissent dans l'onglet Fanny, et le site trouve tout seul ses gagnants et ses couplés gagnants.</p>
   <button class="valider" id="publier" type="button">Publier les repérés de Fanny</button>
+  <button class="btn ghost" id="attente" type="button" style="margin-top:8px">Mettre en attente (je publierai plus tard)</button>
   <p class="msg" id="msg"></p>
 </section>
 </div>
@@ -83,17 +84,20 @@
     document.getElementById('n1').focus();
     dessiner();
   };
-  document.getElementById('publier').onclick = function(){
+  function envoi(att){
     var m = document.getElementById('msg');
     if (!L.length) { m.className = 'msg err'; m.textContent = 'Ajoute au moins une course.'; return; }
-    m.className = 'msg'; m.textContent = 'Publication…';
-    fetch('/api/admin/contenu', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'fanny', data: { date: auj, lignes: L, maj: new Date().toISOString() } })})
+    m.className = 'msg'; m.textContent = att ? 'Mise en attente…' : 'Publication…';
+    // Publier = en ligne tout de suite ; Mettre en attente = gardé de côté, tu publies quand tu veux
+    fetch('/api/admin/contenu' + (att ? '?attente=1' : ''), {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'fanny', data: { date: auj, lignes: L, maj: new Date().toISOString() } })})
       .then(function(r){ return r.json(); }).then(function(d){
-        if (d.ok) { m.className = 'msg ok'; m.innerHTML = (NTA.demain ? '✓ Publié pour le ' + auj + ', visible tout de suite. ' : '✓ Publié. ') + ' <a href="/pronostics.html#fanny">Voir l\'onglet Fanny</a>'; }
+        if (d.ok) { m.className = 'msg ok'; m.innerHTML = att ? '✓ Mis en attente (' + auj + '). Rien n\'est visible des membres. Appuie sur « Publier » quand tu veux.' : '✓ Publié pour le ' + auj + ', visible tout de suite. <a href="/pronostics.html#fanny">Voir l\'onglet Fanny</a>'; }
         else { m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
       });
-  };
-  (NTA.demain ? fetch('/api/admin/contenu?cle=fanny&attente=1', {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(x){ return x && x.data && x.data.date === auj ? { ok: true, json: function(){ return x; } } : fetch('/api/admin/contenu?cle=fanny', {credentials:'same-origin'}); }) : fetch('/api/admin/contenu?cle=fanny', {credentials:'same-origin'})).then(function(r){
+  }
+  document.getElementById('publier').onclick = function(){ envoi(false); };
+  document.getElementById('attente').onclick = function(){ envoi(true); };
+  (true ? fetch('/api/admin/contenu?cle=fanny&attente=1', {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(x){ return x && x.data && x.data.date === auj ? { ok: true, json: function(){ return x; } } : fetch('/api/admin/contenu?cle=fanny', {credentials:'same-origin'}); }) : fetch('/api/admin/contenu?cle=fanny', {credentials:'same-origin'})).then(function(r){
     if (!r.ok) { document.getElementById('refus').hidden = false; return null; }
     return r.json();
   }).then(function(d){

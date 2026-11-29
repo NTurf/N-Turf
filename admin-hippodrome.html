@@ -23,7 +23,7 @@
 <input type="file" id="fichiers" accept="image/*" multiple style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p class="msg" id="msg"></p>
 <div class="hgrid" id="liste"></div>
-<p><button type="button" class="btn" id="pub" disabled>Publier aux membres</button></p>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="pub">Publier aux membres</button><button type="button" class="btn ghost" id="pubAtt" disabled>Mettre en attente (je publierai plus tard)</button></p>
 <p class="msg" id="msg2"></p>
 </section>
 </div>
@@ -59,7 +59,7 @@ function dessiner(){
       dessiner();
     };
   });
-  $('pub').disabled = !IMGS.length;
+  $('pubAtt').disabled = !IMGS.length;
 }
 NTURF_MOI.then(function(m){
   if (!(m.connecte && (m.publier || m.hippo))) { $('refus').hidden = false; return; }
@@ -80,18 +80,29 @@ NTURF_MOI.then(function(m){
       .catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message; dessiner(); });
     this.value = '';
   };
-  $('pub').onclick = function(){
-    var b = this; b.disabled = true; var m2 = $('msg2'); m2.className = 'msg';
+  $('pub').onclick = function(){ envoi(this, false); };
+  $('pubAtt').onclick = function(){ envoi(this, true); };
+  function E2(x){ return String(x).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+  function envoi(b, att){
+    var Q1 = att ? '?attente=1' : '';
+    // rien de choisi : « Publier » met en ligne ce qui avait été mis en attente pour cette rubrique
+    if (!att && !IMGS.length) {
+      var m0 = $('msg2'); b.disabled = true; m0.className = 'msg'; m0.textContent = 'Publication de ce qui était en attente…';
+      fetch('/api/admin/basculer', { method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G }) }).then(function(r){ return r.json(); })
+        .then(function(d){ b.disabled = false; m0.className = 'msg ' + (d.ok ? 'ok' : 'err'); m0.innerHTML = d.ok ? 'Publié dans ' + NOMS[G] + ' : ce qui était en attente est en ligne.' : E2(d.erreur || 'Erreur.'); })
+        .catch(function(){ b.disabled = false; m0.className = 'msg err'; m0.textContent = 'Connexion impossible, réessaie.'; });
+      return;
+    } b.disabled = true; var m2 = $('msg2'); m2.className = 'msg';
     var v = Date.now().toString(36);
     IMGS.reduce(function(p, d, i){ return p.then(function(){
       m2.textContent = 'Envoi de la page ' + (i+1) + ' sur ' + IMGS.length + '…';
-      return fetch('/api/admin/hippo-image', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ g: G, i: i, data: d }) })
+      return fetch('/api/admin/hippo-image' + Q1, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ g: G, i: i, data: d }) })
         .then(function(r){ if (!r.ok) return r.json().then(function(x){ throw new Error(x.erreur || 'Erreur'); }); });
     }); }, Promise.resolve())
-    .then(function(){ return fetch('/api/admin/contenu', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G, data: { titre: $('titre').value.trim(), n: IMGS.length, v: v, date: NTA.date } }) }); })
-    .then(function(){ m2.className = 'msg ok'; m2.innerHTML = ('Publié dans ' + NOMS[G] + (NTA.demain ? ' pour le ' + NTA.date : '') + ' ! ') + '<a href="/hippodrome.html#' + G + '">Voir la page des membres</a>'; b.disabled = false; })
+    .then(function(){ return fetch('/api/admin/contenu' + Q1, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G, data: { titre: $('titre').value.trim(), n: IMGS.length, v: v, date: NTA.date } }) }); })
+    .then(function(){ m2.className = 'msg ok'; m2.innerHTML = (att ? 'Mis en attente dans ' + NOMS[G] + ' : rien n\'est visible des membres. Appuie sur « Publier aux membres » quand tu veux. ' : 'Publié dans ' + NOMS[G] + (NTA.demain ? ' pour le ' + NTA.date : '') + ' ! ') + '<a href="/hippodrome.html#' + G + '">Voir la page des membres</a>'; b.disabled = false; })
     .catch(function(e){ m2.className = 'msg err'; m2.textContent = e.message || 'Connexion impossible, réessaie.'; b.disabled = false; });
-  };
+  }
 });
 </script>
 </body>
