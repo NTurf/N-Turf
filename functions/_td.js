@@ -85,7 +85,7 @@ export async function resoudre(db, iso, P) {
   const items = [];
   for (const k of cles.keys()) {
     const [r, c] = k.split('-');
-    items.push({ cle: `tdrap-${d}-R${r}C${c}`, url: `${BASE}/${d}/R${r}/C${c}/rapports-definitifs`, ttl: (x) => (Array.isArray(x) && x.some((b) => b.typePari === 'SIMPLE_PLACE') ? 86400 : 0) });
+    items.push({ cle: `tdrap-${d}-R${r}C${c}`, url: `${BASE}/${d}/R${r}/C${c}/rapports-definitifs`, ttl: (x) => (Array.isArray(x) && x.some((b) => /^(E_)?SIMPLE_PLACE$/.test(b.typePari || '')) ? 86400 : 0) });
     items.push({ cle: `tdpart-${d}-R${r}C${c}`, url: `${BASE}/${d}/R${r}/C${c}/participants`, ttl: () => 3600 });
   }
   const L = await lotCache(db, items), faits = [];
@@ -93,7 +93,7 @@ export async function resoudre(db, iso, P) {
     const k = `${p.r}-${p.c}`, c = cles.get(k); if (!c) continue;
     const [r, cc] = k.split('-');
     const blocs = L.get(`tdrap-${d}-R${r}C${cc}`);
-    if (!Array.isArray(blocs) || !blocs.some((b) => b.typePari === 'SIMPLE_PLACE')) continue;
+    if (!Array.isArray(blocs) || !blocs.some((b) => /^(E_)?SIMPLE_PLACE$/.test(b.typePari || ''))) continue;
     const parts = L.get(`tdpart-${d}-R${r}C${cc}`);
     const partants = ((parts && parts.participants) || []).filter((x) => x.statut !== 'NON_PARTANT').length || c.partants;
     const raps = lireRapports(blocs), arr = c.arrivee;
@@ -149,7 +149,7 @@ export async function ticketsQuinte(db) {
         if (!C || C.heure > now || C.arrivee.length < 5) continue;
         const d = pmuDate(iso);
         const blocs = await cache(db, `tdqrap-${d}`, 600, () => get(`${BASE}/${d}/R${R.r}/C${C.c}/rapports-definitifs`));
-        if (!Array.isArray(blocs) || !blocs.some((b) => b.typePari === 'SIMPLE_PLACE')) continue;
+        if (!Array.isArray(blocs) || !blocs.some((b) => /^(E_)?SIMPLE_PLACE$/.test(b.typePari || ''))) continue;
         const parts = await cache(db, `tdqpart-${d}`, 3600, () => get(`${BASE}/${d}/R${R.r}/C${C.c}/participants`));
         const partants = ((parts && parts.participants) || []).filter((x) => x.statut !== 'NON_PARTANT').length || C.partants;
         const raps = lireRapports(blocs), arr = C.arrivee;
@@ -164,7 +164,7 @@ export async function ticketsQuinte(db) {
           // pour le contre-contrôle : les rapports lus et les combinaisons gagnantes sans rapport
           manque: tk.flatMap((x) => (x.detail || []).filter((l) => /en attente/.test(l)).map((l) => x.pari + ' : ' + l)),
           lus: raps.filter((x) => /Tiercé|Quarté|Quinté/.test(x.nom)).map((x) => x.nom + ' ' + String(x.euros).replace('.', ',') + ' €'),
-          bruts: blocs.filter((b) => ['TIERCE', 'QUARTE_PLUS', 'QUINTE_PLUS'].includes(b.typePari)).flatMap((b) => (b.rapports || []).map((x) => b.typePari + ' « ' + (x.libelle || '') + ' » ' + (x.combinaison || '') + ' : ' + (Number(x.dividendePourUnEuro) / 100) + ' €')) };
+          bruts: blocs.filter((b) => ['TIERCE', 'QUARTE_PLUS', 'QUINTE_PLUS'].includes(String(b.typePari || '').replace(/^E_/, ''))).flatMap((b) => (b.rapports || []).map((x) => b.typePari + ' « ' + (x.libelle || '') + ' » ' + (x.combinaison || '') + ' : ' + (Number(x.dividendePourUnEuro) / 100) + ' €')) };
         if (r.final) await ecrireContenu(db, 'tdq-' + iso, r);
       } catch (e) { continue; }
     }
@@ -246,14 +246,14 @@ export async function extrasResultats(db, iso, X) {
   for (const k of besoins) {
     const [r, c] = k.split('-'), co = trouver(P, +r, +c);
     items.push({ cle: `tdpart-${d}-R${r}C${c}`, url: `${BASE}/${d}/R${r}/C${c}/participants`, ttl: () => 3600 });
-    if (co && co.heure < now && co.arrivee.length >= 3) items.push({ cle: `tdrap-${d}-R${r}C${c}`, url: `${BASE}/${d}/R${r}/C${c}/rapports-definitifs`, ttl: (x) => (Array.isArray(x) && x.some((b) => b.typePari === 'SIMPLE_PLACE') ? 86400 : 0) });
+    if (co && co.heure < now && co.arrivee.length >= 3) items.push({ cle: `tdrap-${d}-R${r}C${c}`, url: `${BASE}/${d}/R${r}/C${c}/rapports-definitifs`, ttl: (x) => (Array.isArray(x) && x.some((b) => /^(E_)?SIMPLE_PLACE$/.test(b.typePari || '')) ? 86400 : 0) });
   }
   let L = new Map(); try { L = await lotCache(db, items); } catch (e) {}
   // ce qu'on sait d'un cheval : nom, non-partant, course (heure, hippodrome), arrivée, rapports gagnant/placé pour 1 €
   const info = (r, c, n) => {
     const R = P.find((x) => x.r === +r), co = trouver(P, +r, +c) || {};
     const parts = L.get(`tdpart-${d}-R${r}C${c}`), h = ((parts && parts.participants) || []).find((x) => x.numPmu === +n);
-    const blocs = L.get(`tdrap-${d}-R${r}C${c}`), fini = Array.isArray(blocs) && blocs.some((b) => b.typePari === 'SIMPLE_PLACE');
+    const blocs = L.get(`tdrap-${d}-R${r}C${c}`), fini = Array.isArray(blocs) && blocs.some((b) => /^(E_)?SIMPLE_PLACE$/.test(b.typePari || ''));
     const arr = co.arrivee || [], rang = arr.indexOf(+n) + 1;
     let g = 0, pl = 0;
     if (fini) for (const x of lireRapports(blocs)) { if (x.nom === 'Gagnant' && rang === 1) g = x.euros; const m = String(x.nom).match(/^Placé\s+(\d+)$/); if (m && +m[1] === +n) pl = x.euros; }

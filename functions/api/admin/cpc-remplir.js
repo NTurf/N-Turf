@@ -10,8 +10,8 @@ function rapportsFichier(blocs, arr) {
   const pris = new Map();
   for (const b of Array.isArray(blocs) ? blocs : []) {
     if (!b || !b.typePari) continue;
-    const cur = pris.get(b.typePari);
-    if (!cur || (cur.audience !== 'NATIONAL' && b.audience === 'NATIONAL')) pris.set(b.typePari, b);
+    const tp = String(b.typePari).replace(/^E_/, ''), cur = pris.get(tp);
+    if (!cur || (cur.audience !== 'NATIONAL' && b.audience === 'NATIONAL') || (/^E_/.test(cur.typePari) && !/^E_/.test(b.typePari))) pris.set(tp, b);
   }
   const R = (k) => { const b = pris.get(k); return b && !b.rembourse ? (b.rapports || []).filter((r) => !String(r.combinaison || '').includes('NP')) : null; };
   const paire = (a, b) => [a, b].sort((x, y) => x - y).join('-');

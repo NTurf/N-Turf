@@ -59,8 +59,8 @@ export function lireRapportsConcours(blocs) {
   const pris = new Map();
   for (const b of blocs) {
     if (!b || !b.typePari) continue;
-    const cur = pris.get(b.typePari);
-    if (!cur || (cur.audience !== 'NATIONAL' && b.audience === 'NATIONAL')) pris.set(b.typePari, b);
+    const tp = String(b.typePari).replace(/^E_/, ''), cur = pris.get(tp);
+    if (!cur || (cur.audience !== 'NATIONAL' && b.audience === 'NATIONAL') || (/^E_/.test(cur.typePari) && !/^E_/.test(b.typePari))) pris.set(tp, b);
   }
   const each = (k, f) => { const b = pris.get(k); if (b && !b.rembourse) (b.rapports || []).forEach((r) => { if (!String(r.combinaison || '').includes('NP')) f(r); }); };
   each('SIMPLE_GAGNANT', (r) => { const c = nums(r.combinaison)[0]; if (c) R.g[c] = val(r); });

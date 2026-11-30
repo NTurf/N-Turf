@@ -64,7 +64,7 @@ export function controler(brut, partants) {
 
 // ---------- Calcul des résultats ----------
 function blocs(raw, re) {
-  const L = (Array.isArray(raw) ? raw : []).filter((b) => b && re.test(b.typePari || '') && !b.rembourse);
+  const L = (Array.isArray(raw) ? raw : []).filter((b) => b && re.test(String(b.typePari || '').replace(/^E_/, '')) && !b.rembourse);
   return L.find((b) => b.audience === 'NATIONAL') || L[0] || null;
 }
 const memes = (a, b) => a.length === b.length && a.every((x) => b.includes(x));

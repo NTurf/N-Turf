@@ -55,6 +55,10 @@ export async function get(url) {
   return r.json();
 }
 
+// Courses étrangères (ex. Mons) : le PMU n'y propose que des « e-paris » (E_SIMPLE_GAGNANT, E_COUPLE_PLACE, E_TRIO…).
+// On lit leur type sans le « E_ » : ce sont les mêmes rapports pour 1 €. Si un pari existe en version normale ET « e- », la version normale passe devant.
+export const typeDe = (b) => String((b && b.typePari) || '').replace(/^E_/, '');
+export const prefere = (cur, b) => !cur || (cur.audience !== 'NATIONAL' && b.audience === 'NATIONAL') || (/^E_/.test(cur.typePari || '') && !/^E_/.test(b.typePari || '') && (cur.audience === b.audience || b.audience === 'NATIONAL'));
 const LIB = {
   TIERCE: 'Tiercé', QUARTE_PLUS: 'Quarté+', QUINTE_PLUS: 'Quinté+',
   SIMPLE_GAGNANT: 'Gagnant', SIMPLE_PLACE: 'Placé', COUPLE_GAGNANT: 'Couplé gagnant', COUPLE_PLACE: 'Couplé placé',
@@ -67,7 +71,7 @@ export function lireRapports(blocs) {
   const choisis = new Map();
   for (const b of blocs) {
     if (!b || b.rembourse) continue;
-    const k = b.typePari;
+    const k = typeDe(b);
     if (!(k in LIB) && !/MULTI/.test(k)) continue;
     if (['TIERCE', 'QUARTE_PLUS', 'QUINTE_PLUS'].includes(k)) {
       if (b.audience && b.audience !== 'NATIONAL') continue;
@@ -80,7 +84,7 @@ export function lireRapports(blocs) {
       continue;
     }
     const cur = choisis.get(k);
-    if (!cur || (cur.audience !== 'NATIONAL' && b.audience === 'NATIONAL')) choisis.set(k, b);
+    if (prefere(cur, b)) choisis.set(k, b);
   }
   const multis = [...choisis.keys()].filter((k) => /MULTI/.test(k));
   const ordre = ['SIMPLE_GAGNANT', 'SIMPLE_PLACE', 'COUPLE_GAGNANT', 'COUPLE_PLACE', 'COUPLE_ORDRE', 'TRIO', 'TRIO_ORDRE', 'DEUX_SUR_QUATRE', ...multis, 'SUPER_QUATRE'];
