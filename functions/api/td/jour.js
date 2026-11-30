@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
 import { BASE, lotCache } from '../../_pmu.js';
-import { initTd, contributeur, programme, resoudre, auj, demain, CHARTE, PARIS, extrasResultats } from '../../_td.js';
+import { initTd, contributeur, programme, resoudre, auj, demain, CHARTE, PARIS, extrasResultats, bilanExtrasBruno } from '../../_td.js';
 
 // Le Ticket du jour d'une date : programme (réunions, courses), publications de chaque contributeur, résultats
 export async function onRequestGet({ request, env }) {
@@ -43,12 +43,13 @@ export async function onRequestGet({ request, env }) {
   // cheval du jour, reports et texte publiés avec les tickets (Administration > Tickets du jour)
   let extras = null; try { extras = anciens ? await extrasResultats(db, iso, anciens.extras) : null; } catch (e) { extras = null; }
   const c = u ? await contributeur(db, u) : null;
+  let bilanBruno = null; try { bilanBruno = await bilanExtrasBruno(db); } catch (e) { bilanBruno = null; }
   return json({
     date: iso, aujourdhui: today, publiable: [today, demain()], maintenant: Date.now(), erreurPmu, jours, charte: CHARTE, parisTous: PARIS,
     visiteur, moi: { id: u ? u.id : 0, admin, contributeur: c ? { signature: c.signature, droits: c.droits, accepte: !!c.accepte } : null },
     reunions: P.filter((r) => r.france || avecPubs.has(r.r)),
     pubs: pubs.map((p) => ({ ...p, noms: noms[`${p.r}-${p.c}`] || {}, chevaux: p.chevaux ? JSON.parse(p.chevaux) : null, ticket: p.ticket ? JSON.parse(p.ticket) : null, resultat: p.resultat ? JSON.parse(p.resultat) : null, moi: !!u && p.auteur_id === u.id })),
     anciens: anciens && anciens.tickets && anciens.tickets.length ? anciens : null,
-    extras,
+    extras, bilanBruno,
   });
 }

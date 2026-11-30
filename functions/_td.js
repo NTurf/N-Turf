@@ -293,3 +293,38 @@ export async function extrasResultats(db, iso, X) {
   }
   return out;
 }
+
+// ---------- Bilan du Ticket du jour de Bruno (cheval du jour, reports, tickets sur d'autres courses) ----------
+// Même principe que la fiche du jour des membres : cheval du jour à 1 € gagnant + 1 € placé, bilan du mois et depuis le début.
+// Chaque journée est calculée une fois (avec les rapports officiels) puis gardée : au plus 2 journées nouvelles par appel.
+export async function bilanExtrasBruno(db) {
+  const rows = (await db.prepare("SELECT cle, data FROM contenu WHERE cle >= 'tickets-2000' AND cle < 'tickets-3000' ORDER BY cle").all()).results || [];
+  const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }), mois = auj.slice(0, 7);
+  const B = () => ({ n: 0, gagnants: 0, places: 0, mises: 0, gains: 0 });
+  const out = { cheval: { tout: B(), mois: B() }, reports: { tout: B(), mois: B() }, autres: { tout: B(), mois: B() }, enCours: 0, depuis: null };
+  let nouveaux = 0;
+  for (const row of rows) {
+    const iso = row.cle.slice(8); if (iso > auj) continue;
+    let X = null; try { X = JSON.parse(row.data).extras; } catch (e) { X = null; }
+    if (!aDesExtras(X)) continue;
+    const cle = 'tdxb2-' + iso, c = await db.prepare('SELECT data, expire FROM pmu_cache WHERE cle = ?').bind(cle).first();
+    let J = c && c.expire > Date.now() ? JSON.parse(c.data) : null;
+    if (!J) {
+      if (nouveaux >= 2) { out.enCours++; continue; }
+      nouveaux++;
+      let R = null; try { R = await extrasResultats(db, iso, X); } catch (e) { R = null; }
+      J = { cheval: null, reports: [], autres: [] }; let fini = !!R;
+      if (R && R.cheval) { const r = R.cheval.resultat; if (r && !r.np) J.cheval = { mise: 2, gains: r2((r.gagne || 0) + (r.place || 0)), g: r.rang === 1, p: (r.place || 0) > 0 }; else if (!r) fini = false; }
+      for (const p of (R && R.reports) || []) { const r = p.resultat; if (r && !r.np && !r.attente) J.reports.push({ mise: r.mise, gains: r.gagne || 0 }); else if (!r || r.attente) fini = false; }
+      for (const t of (R && R.autres) || []) { const r = t.resultat; if (r && !r.attente) J.autres.push({ mise: r.mise, gains: r.gagne || 0 }); else fini = false; }
+      await db.prepare('INSERT INTO pmu_cache (cle, data, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET data = excluded.data, expire = excluded.expire')
+        .bind(cle, JSON.stringify(J), Date.now() + (fini ? 60 * 86400000 : 600000)).run();
+    }
+    if (!out.depuis) out.depuis = iso;
+    const ajout = (k, x) => { for (const b of [out[k].tout, ...(iso.slice(0, 7) === mois ? [out[k].mois] : [])]) { b.n++; b.mises = r2(b.mises + x.mise); b.gains = r2(b.gains + x.gains); if (x.g || (x.g === undefined && x.gains > 0)) b.gagnants++; if (x.p) b.places++; } };
+    if (J.cheval) ajout('cheval', J.cheval);
+    for (const x of J.reports) ajout('reports', x);
+    for (const x of J.autres) ajout('autres', x);
+  }
+  return out;
+}

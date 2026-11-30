@@ -169,6 +169,17 @@
   function brancherOnglets(){
     $('rendu').querySelectorAll('.ong').forEach(function(b){ b.onclick = function(){ ONG = b.getAttribute('data-sig'); try { localStorage.setItem('tdOnglet', ONG); } catch (e) {} dessiner(); }; });
   }
+  // Bilan du Ticket de Bruno : cheval du jour (1 € gagnant + 1 € placé), reports, tickets sur d'autres courses — du mois et depuis le début
+  function bilanBr(b){
+    if (!b || !(b.cheval.tout.n || b.reports.tout.n || b.autres.tout.n)) return '';
+    var nt = function(x){ var n = x.gains - x.mises; return '<b class="' + (n >= 0 ? 'pos' : 'neg') + '">' + (n >= 0 ? '+' : '−') + EUR(Math.abs(n)) + '</b>'; };
+    var ligne = function(titre, x, cdj){ return x.n ? '<tr><td>' + titre + '</td><td>' + x.n + (cdj ? '<br><small>' + x.gagnants + ' gagn. · ' + x.places + ' placés</small>' : '<br><small>' + x.gagnants + ' gagnant' + (x.gagnants > 1 ? 's' : '') + '</small>') + '</td><td>' + EUR(x.mises) + '</td><td>' + EUR(x.gains) + '</td><td>' + nt(x) + '</td></tr>' : ''; };
+    var bloc = function(lab, k){ var h = ligne('❤ Cheval du jour', b.cheval[k], true) + ligne('🔁 Reports', b.reports[k]) + ligne('🎟️ Autres courses', b.autres[k]); return h ? '<tr><th colspan="5" style="text-align:left;padding-top:6px">' + lab + '</th></tr>' + h : ''; };
+    var mois = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    return '<div class="rub">Le bilan du Ticket de Bruno</div><div class="case" style="font-family:Arial,sans-serif;font-size:14px"><table style="width:100%;border-collapse:collapse"><tr><th></th><th>Joués</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>' +
+      bloc('Ce mois-ci (' + mois + ')', 'mois') + bloc('Depuis le début' + (b.depuis ? ' (' + fr(b.depuis) + ')' : ''), 'tout') + '</table>' +
+      '<p class="note2" style="margin:6px 0 0">Cheval du jour : 1 € gagnant + 1 € placé (2 € par jour). Rapports officiels du PMU. Les tickets du Quinté+ ont leur bilan dans l\'onglet Statistiques.' + (b.enCours ? ' Calcul des journées précédentes en cours…' : '') + '</p></div>';
+  }
   function dessiner(){
     var d = D, P0 = d.pubs.filter(function(p){ return !p.supprime; }); // les publications supprimées ne s'affichent plus, même pour l'administrateur (elles restent listées dans Administration > Ticket du jour)
     // un Ticket du jour par pronostiqueur : Bruno, Hippodrome… (un onglet chacun, on passe de l'un à l'autre)
@@ -204,6 +215,7 @@
       });
       h += '</div>';
     }
+    if (BR) h += bilanBr(d.bilanBruno);
     // ---- Une seule case par pronostiqueur, « Choix de Bruno » en premier ; dedans, ses propositions à la suite ----
     var Q = P.filter(function(p){ return p.type !== 'coeur'; });
     var cq = null, rq = null; (d.reunions || []).forEach(function(R){ (R.courses || []).forEach(function(c){ if (c.quinte) { cq = c; rq = R; } }); });
