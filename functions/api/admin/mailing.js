@@ -1,4 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { prepJeu } from '../../_jeu.js';
+import { prepFiches } from '../../_fiches.js';
 import { initMail, mailPret, emailOk, envoyerUn, envoyerLot, gabarit, texteVersHtml, lienDesabo } from '../../_mail.js';
 
 // MAILING – COMMUNICATION AUX MEMBRES (administrateur seul)
@@ -9,14 +11,14 @@ const GROUPES = {
   tous: { nom: 'Tous les membres', sql: '1 = 1' },
   moderateurs: { nom: 'Modérateurs', sql: "(u.moderateur = 1 OR u.role = 'admin')" },
   contributeurs: { nom: 'Contributeurs du Ticket du jour', sql: 'u.id IN (SELECT user_id FROM td_contributeurs WHERE actif = 1)' },
-  balancoire: { nom: 'Joueurs de La Balançoire', sql: 'u.id IN (SELECT user_id FROM bal_joueurs WHERE actif = 1 AND user_id IS NOT NULL)' },
+  balancoire: { nom: 'Joueurs de La Balançoire', sql: 'u.id IN (SELECT DISTINCT user_id FROM bj_paris)' },
   concours: { nom: 'Joueurs du concours Quinté+', sql: 'u.id IN (SELECT DISTINCT user_id FROM concours_pronos)' },
-  pronos: { nom: 'Membres qui donnent des pronos', sql: 'u.id IN (SELECT DISTINCT user_id FROM pm_pronos)' },
+  pronos: { nom: 'Membres qui publient leur fiche', sql: 'u.id IN (SELECT DISTINCT user_id FROM fm_pubs)' },
   inactifs: { nom: 'Pas venus depuis 30 jours', sql: "(u.last_login IS NULL OR u.last_login < datetime('now', '-30 days'))" },
 };
 async function admin(env, request) {
   if (!env.DB) return { err: noDb() };
-  const db = env.DB; await initDb(db); await initMail(db);
+  const db = env.DB; await initDb(db); await initMail(db); await prepJeu(db); await prepFiches(db);
   const u = await currentUser(db, request);
   if (!u || u.role !== 'admin') return { err: json({ erreur: 'Réservé à l\'administrateur.' }, 403) };
   return { db, u };

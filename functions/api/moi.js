@@ -17,12 +17,9 @@ export async function onRequestGet({ request, env }) {
   // l'administrateur et les analystes gardent l'onglet pour pouvoir écrire
   if (!analyses && u.role === 'admin') analyses = true;
   if (!analyses) { try { analyses = !!(await env.DB.prepare('SELECT 1 AS o FROM analystes WHERE user_id = ?').bind(u.id).first()); } catch (e) {} }
-  // La Balançoire : le lien n'apparaît que pour ses joueurs et l'administrateur
-  let balancoire = u.role === 'admin';
-  if (!balancoire) { try { balancoire = !!(await env.DB.prepare('SELECT 1 AS o FROM bal_joueurs WHERE user_id = ? AND actif = 1').bind(u.id).first()); } catch (e) {} }
   // Administrateur : nombre de demandes « mot de passe oublié » en attente
   const demandesMdp = u.role === 'admin' ? await nbOuvertes(env.DB) : 0;
   // Administrateur : Acteurs des courses, demandes d'accès en attente et fiches mises à jour
   const acteurs = u.role === 'admin' ? await compteurs(env.DB) : { demandes: 0, majs: 0 };
-  return json({ connecte: true, ...u, balancoire, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs });
+  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs });
 }

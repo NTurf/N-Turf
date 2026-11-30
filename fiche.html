@@ -21,9 +21,8 @@
 <p class="bio" id="bio"></p>
 <p id="act"></p>
 </section>
-<section class="card" id="pmz" hidden><h2 style="margin:0 0 6px">Ses pronos, jeu par jeu</h2><div class="pills"><button type="button" class="pill on" data-pp="mois">Ce mois-ci</button><button type="button" class="pill" data-pp="tout">Depuis le début</button></div><div id="pmb"></div><p class="note2">Mise de 1 € par pari, aux vrais rapports PMU. Le net est le gain mise déduite.</p><p><a href="/pronos-membres.html">Voir les pronos des membres</a></p></section>
 </main>
-<script src="/site.js?v=20261130b"></script>
+<script src="/site.js?v=20261130c"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -43,26 +42,8 @@ fetch('/api/social/fiche?pseudo=' + encodeURIComponent(P), {credentials:'same-or
   else if (d.contact.statut === 'accepte') a = '<a class="btn" href="/messages.html?avec=' + encodeURIComponent(d.pseudo) + '">✉ Messages</a>';
   else if (d.contact.statut === 'attente' && d.contact.parMoi) a = '<span class="note2">Ta demande de contact attend sa réponse.</span>';
   else if (d.contact.statut === 'attente') a = '<a class="btn" href="/messages.html?avec=' + encodeURIComponent(d.pseudo) + '">Voir sa demande de contact</a>';
-  a = '<a class="btn" href="/fiche-pronos.html?p=' + encodeURIComponent(d.pseudo) + '">📰 ' + (d.moi ? 'Ma fiche de pronostics' : 'Sa fiche de pronostics') + '</a> <a class="btn ghost" href="/fiche-jour.html?p=' + encodeURIComponent(d.pseudo) + '">📋 ' + (d.moi ? 'Ma fiche du jour' : 'Sa fiche du jour') + '</a> ' + a;
+  a = '<a class="btn" href="/fiche-pronos.html?p=' + encodeURIComponent(d.pseudo) + '">📰 ' + (d.moi ? 'Ma fiche de pronostics' : 'Sa fiche de pronostics') + '</a>' + a;
   $('act').innerHTML = a;
-  fetch('/api/pm?bilan=' + encodeURIComponent(d.pseudo), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(b){
-    if (!b) return;
-    if (b.verrou) { $('pmz').hidden = false; $('pmb').innerHTML = '<div class="note">🔒 Les stats des autres membres sont réservées à ceux qui donnent au moins ' + b.verrou.min + ' pronos par jour. Aujourd\'hui, tu en as donné ' + b.verrou.n + ' sur ' + b.verrou.min + '.</div>'; document.querySelectorAll('[data-pp]').forEach(function(x){ x.hidden = true; }); return; }
-    var TYPES = {SG:'Simple gagnant', SP:'Simple placé', CG:'Couplé gagnant', CP:'Couplé placé', CO:'Couplé ordre', TR:'Trio', TO:'Trio ordre', DQ:'2 sur 4', M4:'Multi en 4', S4:'Super 4 ordre', RP:'Report'};
-    function Fe(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',') + ' €'; }
-    function Fn(x){ return (x > 0 ? '+' : x < 0 ? '−' : '') + Fe(Math.abs(x)); }
-    function cl(x){ return x > 0 ? 'pos' : x < 0 ? 'neg' : ''; }
-    function voir(k){
-      document.querySelectorAll('[data-pp]').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-pp') === k); });
-      var B = b[k], T = B.types, m = 0, g = 0; T.forEach(function(x){ m += x.mise; g += x.gains; }); var n = Math.round((g - m) * 100) / 100;
-      $('pmb').innerHTML = T.length ? '<p class="note2">' + B.pronos + ' prono' + (B.pronos > 1 ? 's' : '') + ' vérifié' + (B.pronos > 1 ? 's' : '') + '</p><table class="st"><tr><th>Jeu</th><th>Paris</th><th>Gagnés</th><th>Mise</th><th>Net</th></tr>' + T.map(function(x){ return '<tr><td>'+TYPES[x.t]+'</td><td>'+x.paris+'</td><td>'+x.gagnes+'</td><td>'+Fe(x.mise)+'</td><td class="'+cl(x.net)+'"><b>'+Fn(x.net)+'</b></td></tr>'; }).join('') + '<tr><td><b>Total</b></td><td></td><td></td><td><b>'+Fe(m)+'</b></td><td class="'+cl(n)+'"><b>'+Fn(n)+'</b></td></tr></table>' : '<p class="empty">Pas encore de prono vérifié sur cette période.</p>';
-      // le cheval du jour : 1 € gagnant + 1 € placé chaque jour
-      var K = b.cdj && b.cdj[k];
-      if (K && K.jours) $('pmb').innerHTML += '<h3 style="margin:12px 0 4px">⭐ Son cheval du jour</h3><p class="note2" style="margin:0 0 4px">1 € gagnant + 1 € placé chaque jour, à masse égale.</p><table class="st"><tr><th>Jours</th><th>Gagnants</th><th>Placés</th><th>Mise</th><th>Retour</th><th>Net</th></tr><tr><td>' + K.jours + '</td><td>' + K.gagnants + '</td><td>' + K.places + '</td><td>' + Fe(K.mise) + '</td><td>' + Fe(K.gains) + '</td><td class="' + cl(K.net) + '"><b>' + Fn(K.net) + '</b></td></tr></table>';
-    }
-    document.querySelectorAll('[data-pp]').forEach(function(x){ x.onclick = function(){ voir(x.getAttribute('data-pp')); }; });
-    $('pmz').hidden = false; voir('mois');
-  }).catch(function(){});
 });
 </script>
 </body>

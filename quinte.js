@@ -286,9 +286,9 @@ var NT = (function(){
           h += '<div class="prixc">'+(x.lc.libelle ? '<b>'+esc(x.lc.libelle)+'</b>' : '')+(inf.length ? '<span>'+esc(inf.join(' · '))+'</span>' : '')+
             (x.lc.conditions ? '<details><summary>Conditions de la course</summary><p>'+esc(x.lc.conditions)+'</p></details>' : '')+'</div>';
         }
-        // Lien vers les pronos des membres de cette course (le nombre est rempli après l'affichage)
+        // Lien vers la course dans La Balançoire (jeu virtuel)
         var ncrs = parseInt(String(c.course).replace(/\D/g,''), 10), jIso = String(d.date || '').split('/').reverse().join('-');
-        if (L && L.reunion && /^\d{4}-\d{2}-\d{2}$/.test(jIso)) h += '<a class="pmlien" data-pm="'+L.reunion+'-'+ncrs+'" data-j="'+jIso+'" href="/pronos-membres.html?jour='+jIso+'&r='+L.reunion+'&c='+ncrs+'">👥 Pronos des membres : donne le tien</a>';
+        if (L && L.reunion && /^\d{4}-\d{2}-\d{2}$/.test(jIso)) h += '<a class="pmlien" data-pm="'+L.reunion+'-'+ncrs+'" data-j="'+jIso+'" href="/jeu.html#course/'+jIso+'/'+L.reunion+'/'+ncrs+'">🎯 Jouer cette course à La Balançoire</a>';
         if (!c.synthese.length) h += '<p class="empty">La synthèse arrive.</p>';
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
           return '<span class="ch '+(k < 3 ? 'piv' : '')+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>';
@@ -367,7 +367,9 @@ var NT = (function(){
       });
     }).catch(function(){});
   }
+  // (Pronos des membres supprimés le 30/11/2026 : le lien mène maintenant à La Balançoire, plus de compteur)
   function majPm(el){
+    return;
     var a = el.querySelector('.pmlien'); if (!a) return;
     fetch('/api/pm?jour=' + a.getAttribute('data-j'), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(t){
       if (!t) return; var C = {}; (t.comptes || []).forEach(function(x){ C[x.r + '-' + x.c] = x.n; });

@@ -25,7 +25,6 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     ['/hippodrome.html', 'Pronos Hippodrome'],
     ['/fiches-membres.html', 'Fiches des membres'],
     ['/jeu.html', 'La Balançoire – jeu virtuel'],
-    ['/pronos-membres.html', 'Pronos des membres'],
     ['/pronostics.html#fanny', 'Repérés de Fanny'],
     ['/analyses.html', 'Analyses'],
     null,
@@ -142,8 +141,6 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
         if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261129q'; document.body.appendChild(cs); }
         // Administration : lien direct pour ceux qui ont le droit de publier
         if (m.publier && !estActeurs) { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; la.style.fontWeight = '800'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
-        // La Balançoire : lien privé, seulement pour ses joueurs
-        if (m.balancoire && !estActeurs) { var nav = side.querySelector('.mainnav'); var lb = document.createElement('a'); lb.href = '/balancoire'; lb.textContent = '🔒 La Balançoire'; lb.style.fontWeight = '800'; if (location.pathname === '/balancoire') lb.className = 'on'; var acc = nav.querySelector('a[href="/"]'); nav.insertBefore(lb, acc ? acc.nextSibling : nav.firstChild); }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
         if (m.demandesMdp && !/admin-membres/.test(location.pathname)) { var mn = document.querySelector('main'); if (mn) { var dm = document.createElement('a'); dm.href = '/admin-membres.html#demandes'; dm.style.cssText = 'display:block;background:#c62832;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dm.textContent = '🔑 ' + m.demandesMdp + ' demande' + (m.demandesMdp > 1 ? 's' : '') + ' de mot de passe oublié — toucher pour répondre'; mn.insertBefore(dm, mn.firstChild); } }
         // Administrateur : Acteurs des courses, nouvelles demandes de fiche ou fiches mises à jour
