@@ -110,8 +110,8 @@ const uniq = (L) => { const o = []; for (const v of Array.isArray(L) ? L : []) {
 // Contrôle d'un jeu envoyé par la page. partants = [{n, np}]. Renvoie { jeu } (normalisé, avec nb de combinaisons) ou { erreur }
 export function controler(b, dispo, partants) {
   const T = TYPES[b && b.t];
-  if (!T) return { erreur: 'Type de pari inconnu.' };
-  if (!dispo.includes(b.t)) return { erreur: `${T.nom} : ce pari n'est pas proposé sur cette course.` };
+  if (!T) return { erreur: 'Type de jeu inconnu.' };
+  if (!dispo.includes(b.t)) return { erreur: `${T.nom} : ce jeu n'est pas proposé sur cette course.` };
   const f = T.f.includes(b.formule) ? b.formule : 'unitaire';
   const ok = partants.filter((p) => !p.np).map((p) => p.n);
   const chevaux = uniq(b.chevaux), bases = uniq(b.bases), associes = uniq(b.associes).filter((n) => !bases.includes(n));
@@ -119,8 +119,8 @@ export function controler(b, dispo, partants) {
   const faux = tous.filter((n) => !ok.includes(n));
   if (faux.length) return { erreur: `Le ${faux.join(', ')} ${faux.length > 1 ? 'ne sont pas partants' : "n'est pas partant"}.` };
   const mise = Math.round((Number(b.mise) || 0) * 100) / 100;
-  if (!(mise >= MISE_MIN)) return { erreur: 'Mise minimum : 0,50 neurone par combinaison.' };
-  if (mise > 1000) return { erreur: 'Mise trop forte.' };
+  if (!(mise >= MISE_MIN)) return { erreur: 'Minimum : 0,50 neurone par combinaison.' };
+  if (mise > 1000) return { erreur: 'Montant trop élevé.' };
   const tout = !!b.toutOrdre;
   const jeu = { t: b.t, formule: f, chevaux: [], bases: [], associes: [], toutOrdre: false, mise };
   let nb = 0;

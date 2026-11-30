@@ -148,7 +148,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
             '<div style="padding:12px 16px">' +
             '<p style="margin:0 0 10px">À partir d\'aujourd\'hui, chaque jour :</p>' +
             '<p style="margin:0 0 10px">📰 <b>Ta fiche de pronostics, à ton nom</b> : publie tes sélections course par course, avec ton analyse si tu le souhaites. Tous les membres peuvent la consulter, et ton historique est gardé.</p>' +
-            '<p style="margin:0 0 12px">🎯 <b>La Balançoire, le nouveau jeu virtuel</b> : joue comme sur un vrai site de paris, avec 20 neurones par jour (aucun argent réel). Les chevaux joués construisent automatiquement la synthèse des pronos des membres.</p>' +
+            '<p style="margin:0 0 12px">🎯 <b>La Balançoire, le nouveau jeu virtuel</b> : choisis tes courses et tes chevaux comme un vrai turfiste, avec 20 neurones par jour (aucun argent réel). Les chevaux joués construisent automatiquement la synthèse des pronos des membres.</p>' +
             '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/fiche-pronos.html?p=' + encodeURIComponent(m.pseudo || '') + '#publier">Ma fiche</a><a class="btn" href="/jeu.html">Jouer à La Balançoire</a><button type="button" class="btn ghost" id="annFerme" style="color:#0e2a5c;border-color:#0e2a5c">Fermer <span id="annSec">60</span></button></p>' +
             '</div></div>';
           document.body.appendChild(v);

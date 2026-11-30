@@ -135,10 +135,10 @@ export async function onRequestPost({ request, env }) {
   // ---- Annuler un pari (jusqu'à la clôture) ----
   if (b.action === 'annuler') {
     const x = await db.prepare("SELECT * FROM bj_paris WHERE id = ? AND user_id = ? AND statut = 'attente'").bind(+b.id, u.id).first();
-    if (!x) return json({ erreur: 'Pari introuvable.' }, 404);
-    if (!x.heure || Date.now() >= x.heure - CLOTURE) return json({ erreur: 'Trop tard : les paris sont clos 5 minutes avant le départ.' }, 403);
+    if (!x) return json({ erreur: 'Sélection introuvable.' }, 404);
+    if (!x.heure || Date.now() >= x.heure - CLOTURE) return json({ erreur: 'Trop tard : les sélections sont closes 5 minutes avant le départ.' }, 403);
     await db.batch([
-      db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) SELECT ?, 'annulation', ?, ?, ? WHERE EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = 'attente')").bind(u.id, x.total, `Pari annulé : ${TYPES[x.t].nom} ${x.hippo || ''} C${x.course}`, x.id, x.id),
+      db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) SELECT ?, 'annulation', ?, ?, ? WHERE EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = 'attente')").bind(u.id, x.total, `Sélection annulée : ${TYPES[x.t].nom} ${x.hippo || ''} C${x.course}`, x.id, x.id),
       db.prepare("UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ? AND EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = 'attente')").bind(x.total, u.id, x.id),
       db.prepare("UPDATE bj_paris SET statut = 'annule', regle = datetime('now') WHERE id = ? AND statut = 'attente'").bind(x.id),
     ]);
@@ -155,7 +155,7 @@ export async function onRequestPost({ request, env }) {
     const br = courseBrute(p, R, Cn);
     if (!br) return json({ erreur: 'Course introuvable au programme PMU.' }, 404);
     const heure = br.c.heureDepart || null;
-    if (!heure || Date.now() >= heure - CLOTURE) return json({ erreur: 'Paris clos : on ne joue plus 5 minutes avant le départ.' }, 403);
+    if (!heure || Date.now() >= heure - CLOTURE) return json({ erreur: 'Sélections closes : on ne joue plus 5 minutes avant le départ.' }, 403);
     const det = await detailCourse(db, jour.slice(8, 10) + jour.slice(5, 7) + jour.slice(0, 4), R, br.c);
     const dispo = parisCourse(br.c);
     const L = Array.isArray(b.jeux) ? b.jeux.slice(0, 20) : [];
@@ -164,7 +164,7 @@ export async function onRequestPost({ request, env }) {
     for (const x of L) { const c = controler(x, dispo, det.partants); if (c.erreur) return json({ erreur: c.erreur }, 400); jeux.push(c.jeu); }
     const total = r2(jeux.reduce((s, j) => s + j.total, 0));
     const res = await db.prepare('UPDATE bj_comptes SET capital = ROUND(capital - ?, 2) WHERE user_id = ? AND capital >= ? - 0.001').bind(total, u.id, total).run();
-    if (!res.meta || !res.meta.changes) return json({ erreur: `Ticket de ${nf(total)} neurones : tu n'as que ${nf(cpt.capital)} neurones disponibles.` }, 400);
+    if (!res.meta || !res.meta.changes) return json({ erreur: `Sélection de ${nf(total)} neurones : tu n'as que ${nf(cpt.capital)} neurones disponibles.` }, 400);
     const hippo = (br.reu.hippodrome && (br.reu.hippodrome.libelleCourt || br.reu.hippodrome.libelleLong)) || 'R' + R;
     const q = [];
     for (const j of jeux) {
@@ -174,7 +174,7 @@ export async function onRequestPost({ request, env }) {
     }
     try { await db.batch(q); } catch (e) {
       await db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(total, u.id).run();
-      return json({ erreur: 'Le pari n\'a pas pu être enregistré. Tes neurones sont rendus.' }, 500);
+      return json({ erreur: 'La sélection n\'a pas pu être enregistrée. Tes neurones sont rendus.' }, 500);
     }
     return json({ ok: true, total, compte: await compte(db, u.id) });
   }
