@@ -41,13 +41,14 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var D = null;
+  var D = null, essais = 0;
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function eur(v){ return (Math.round(v * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
   function ligneJeu(x){ return x.jeu + (x.ordre === true ? ' dans l\'ordre' : x.ordre === false ? ' dans le désordre' : '') + (x.detail ? ' · ' + x.detail : ''); }
   function valeur(x){ return x.gain ? 'gagné ' + eur(x.gain) + (x.mise ? ' (mise ' + eur(x.mise) + ')' : '') : eur(x.pour1) + ' pour 1 €'; }
   function charger(){
     fetch('/api/palmares').then(function(r){ return r.json(); }).then(function(d){
+      if (d.erreur) { essais++; $('rendu').innerHTML = '<p class="note2">Calcul en cours, nouvel essai… <small>(' + E(d.erreur) + ')</small></p>'; if (essais < 8) setTimeout(charger, 3000); else $('rendu').innerHTML = '<p class="empty">Le palmarès n\'a pas pu être calculé : ' + E(d.erreur) + '</p>'; return; }
       D = d;
       var h = '';
       if (d.enCours > 0) h += '<p class="note2">Encore ' + d.enCours + ' jour(s) en cours de calcul : la page se complète toute seule…</p>';
@@ -58,8 +59,8 @@
       if (!(d.categories || []).length) h += '<p class="empty">Pas encore de résultat à afficher.</p>';
       $('rendu').innerHTML = h;
       $('bVid').disabled = !(d.categories || []).length;
-      if (d.enCours > 0) setTimeout(charger, 4000);
-    }).catch(function(){ $('rendu').innerHTML = '<p class="empty">Le palmarès n\'a pas pu être calculé. Réessaie dans un instant.</p>'; });
+      if (d.enCours > 0) setTimeout(charger, 2500);
+    }).catch(function(){ essais++; if (essais < 8) { $('rendu').innerHTML = '<p class="note2">Calcul en cours, nouvel essai…</p>'; setTimeout(charger, 3000); } else $('rendu').innerHTML = '<p class="empty">Le palmarès n\'a pas pu être calculé. Réessaie dans un instant.</p>'; });
   }
   charger();
 

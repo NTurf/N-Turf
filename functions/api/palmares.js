@@ -14,8 +14,20 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const fr = (iso) => iso.split('-').reverse().join('/');
 const num = (v) => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };
 
+async function ecrireCache(db, cle, data, ms) {
+  await db.prepare('INSERT INTO pmu_cache (cle, data, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET data = excluded.data, expire = excluded.expire').bind(cle, JSON.stringify(data), Date.now() + ms).run();
+}
 async function jourQuinte(db, dq) {
-  return cache(db, 'palm2-' + dq, 600, async () => {
+  const cle = 'palm2-' + dq, r = await db.prepare('SELECT data, expire FROM pmu_cache WHERE cle = ?').bind(cle).first();
+  if (r && r.expire > Date.now()) return JSON.parse(r.data);
+  // une place vide d'abord : si ce jour fait planter le calcul, il est sauté pendant 1 heure et les autres jours passent
+  await ecrireCache(db, cle, { jour: dq, arrivee: [], items: [], complet: false }, 3600000);
+  const o = await calculerJour(db, dq);
+  await ecrireCache(db, cle, o, o.complet ? 30 * 86400000 : 600000);
+  return o;
+}
+async function calculerJour(db, dq) {
+  {
     const Q = await lireContenu(db, 'quinte-' + dq);
     const T = await lireContenu(db, 'tickets-' + dq);
     let arr = (Q && Q.arrivee) || [];
@@ -35,21 +47,23 @@ async function jourQuinte(db, dq) {
     }
     const partants = (Q && Q.partants) || nbp || 0;
     for (const t of (T && T.tickets) || []) {
-      let g = 0;
-      if (t.gainManuel !== undefined && t.gainManuel !== null && t.gainManuel !== '') g = num(t.gainManuel);
-      else { const r = NTT.gains(t, arr, raps, partants, np); g = r ? r.gagne : 0; }
-      if (g > 0) out.items.push({ jeu: t.pari, qui: 'Ticket ' + (t.auteur ? 'de ' + t.auteur : 'du jour'), gain: r2(g), mise: r2(NTT.cout(t, partants)) });
+      try {
+        let g = 0;
+        if (t.gainManuel !== undefined && t.gainManuel !== null && t.gainManuel !== '') g = num(t.gainManuel);
+        else { const r = NTT.gains(t, arr, raps, partants, np); g = r ? r.gagne : 0; }
+        if (g > 0) out.items.push({ jeu: t.pari, qui: 'Ticket ' + (t.auteur ? 'de ' + t.auteur : 'du jour'), gain: r2(g), mise: r2(NTT.cout(t, partants)) });
+      } catch (e) {}
     }
     out.complet = arr.length >= 5 && raps.length > 0;
     return out;
-  }).then(async (o) => {
-    // jour complet : gardé 30 jours
-    if (o && o.complet) await db.prepare('UPDATE pmu_cache SET expire = ? WHERE cle = ?').bind(Date.now() + 30 * 86400000, 'palm2-' + dq).run();
-    return o;
-  });
+  }
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet(ctx) {
+  try { return await palmares(ctx); }
+  catch (e) { return json({ erreur: 'Calcul interrompu : ' + String((e && e.message) || e).slice(0, 200), reessayer: true }, 200); }
+}
+async function palmares({ env }) {
   if (!env.DB) return noDb();
   const db = env.DB;
   await initDb(db); await preparer(db);
@@ -59,9 +73,9 @@ export async function onRequestGet({ env }) {
   const Q = [];
   let calcules = 0;
   for (const dq of jours) {
-    // au plus 4 jours nouveaux par appel (limite d'appels du site gratuit) : les suivants viennent à l'appel d'après
+    // au plus 1 jour nouveau par appel (limite d'appels du site gratuit) : les suivants viennent à l'appel d'après
     const deja = await db.prepare('SELECT expire FROM pmu_cache WHERE cle = ?').bind('palm2-' + dq).first();
-    if (!(deja && deja.expire > Date.now())) { if (calcules >= 4) continue; calcules++; }
+    if (!(deja && deja.expire > Date.now())) { if (calcules >= 1) continue; calcules++; }
     try { Q.push(await jourQuinte(db, dq)); } catch (e) {}
   }
   const cat = {};
@@ -72,17 +86,27 @@ export async function onRequestGet({ env }) {
     const k = /Quinté/.test(x.jeu) ? 'Quinté+' : /Quarté/.test(x.jeu) ? 'Quarté+' : /Tierc/.test(x.jeu) ? 'Tiercé' : /Multi/.test(x.jeu) ? 'Multi' : /Coupl/.test(x.jeu) ? 'Couplé gagnant' : /Simple|Gagnant/.test(x.jeu) ? 'Simple gagnant' : 'Autres';
     ajout(k, { date: fr(j.jour), course: 'Quinté+', arrivee: j.arrivee, ...x, val });
   }
-  // Course par course (archive du fichier)
-  const arch = await lireContenu(db, 'cpc_archive');
-  for (const c of (arch && arch.courses) || []) {
-    const s = (c.s || []).map(Number), a = (c.a || []).map(Number);
-    if (a.length < 2 || !s.length) continue;
-    const base = { date: c.d, course: [c.h, c.c].filter(Boolean).join(' '), arrivee: a.slice(0, 4), qui: 'Synthèse course par course' };
-    if (s[0] === a[0] && num(c.g)) ajout('Simple gagnant', { ...base, jeu: 'Simple gagnant', detail: 'le ' + a[0] + ', 1er de notre synthèse', pour1: num(c.g), val: num(c.g) });
-    if (s.length >= 2 && a.length >= 2 && s.slice(0, 2).includes(a[0]) && s.slice(0, 2).includes(a[1]) && num(c.cg)) ajout('Couplé gagnant', { ...base, jeu: 'Couplé gagnant', detail: a[0] + '-' + a[1] + ', nos 2 premiers', pour1: num(c.cg), val: num(c.cg) });
-    if (a.length >= 3 && a.slice(0, 3).every((n) => s.slice(0, 3).includes(n)) && num(c.t)) ajout('Trio', { ...base, jeu: 'Trio', detail: a.slice(0, 3).join('-') + ', nos 3 premiers', pour1: num(c.t), val: num(c.t) });
-    if (a.length >= 4 && a.slice(0, 4).every((n) => s.includes(n)) && num(c.m4)) ajout('Multi', { ...base, jeu: 'Multi en 4', detail: 'les 4 premiers dans nos 8', pour1: num(c.m4), val: num(c.m4) });
-  }
+  // Course par course (archive du fichier) : gros fichier, résultat gardé 30 minutes
+  let cpcItems = [];
+  try {
+    cpcItems = await cache(db, 'palm2-cpc', 1800, async () => {
+      const L = [], arch = await lireContenu(db, 'cpc_archive');
+      for (const c of (arch && arch.courses) || []) {
+        const s = (c.s || []).map(Number), a = (c.a || []).map(Number);
+        if (a.length < 2 || !s.length) continue;
+        const base = { date: c.d, course: [c.h, c.c].filter(Boolean).join(' '), arrivee: a.slice(0, 4), qui: 'Synthèse course par course' };
+        if (s[0] === a[0] && num(c.g)) L.push(['Simple gagnant', { ...base, jeu: 'Simple gagnant', detail: 'le ' + a[0] + ', 1er de notre synthèse', pour1: num(c.g), val: num(c.g) }]);
+        if (s.length >= 2 && s.slice(0, 2).includes(a[0]) && s.slice(0, 2).includes(a[1]) && num(c.cg)) L.push(['Couplé gagnant', { ...base, jeu: 'Couplé gagnant', detail: a[0] + '-' + a[1] + ', nos 2 premiers', pour1: num(c.cg), val: num(c.cg) }]);
+        if (a.length >= 3 && a.slice(0, 3).every((n) => s.slice(0, 3).includes(n)) && num(c.t)) L.push(['Trio', { ...base, jeu: 'Trio', detail: a.slice(0, 3).join('-') + ', nos 3 premiers', pour1: num(c.t), val: num(c.t) }]);
+        if (a.length >= 4 && a.slice(0, 4).every((n) => s.includes(n)) && num(c.m4)) L.push(['Multi', { ...base, jeu: 'Multi en 4', detail: 'les 4 premiers dans nos 8', pour1: num(c.m4), val: num(c.m4) }]);
+      }
+      // on ne garde que les 8 meilleurs par jeu (et le nombre total)
+      const par = {}; for (const [k, x] of L) (par[k] = par[k] || []).push(x);
+      return Object.keys(par).map((k) => [k, par[k].length, par[k].sort((x, y) => y.val - x.val).slice(0, 8)]);
+    });
+  } catch (e) { cpcItems = []; }
+  const nbCpc = {};
+  for (const [k, n, top] of cpcItems) { nbCpc[k] = n; for (const x of top) ajout(k, x); }
   const ORDRE = ['Quinté+', 'Quarté+', 'Tiercé', 'Couplé gagnant', 'Simple gagnant', 'Trio', 'Multi', 'Autres'];
   const categories = ORDRE.filter((k) => cat[k] && cat[k].length).map((k) => {
     const L = cat[k].sort((a, b) => b.val - a.val);
@@ -94,7 +118,7 @@ export async function onRequestGet({ env }) {
       const y = { ...x }; vus.set(cle, y); top.push(y);
     }
     const nbOrdre = L.filter((x) => x.ordre).length;
-    return { titre: k, nb: top.length, nbOrdre, top: top.slice(0, 6) };
+    return { titre: k, nb: top.length + Math.max(0, (nbCpc[k] || 0) - (cat[k] || []).filter((x) => x.qui === 'Synthèse course par course').length), nbOrdre, top: top.slice(0, 6) };
   });
   return json({ maj: new Date().toISOString(), jours: jours.length, enCours: jours.length - Q.length, categories });
 }
