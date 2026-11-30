@@ -98,6 +98,8 @@ function etTickets(el){
     if (d.vide || !d.tickets || !d.tickets.length) { z.innerHTML = '<p class="empty">Les tickets arrivent dès que le Quinté+ du jour est publié.</p>'; return; }
     var arr = d.arrivee || [], res = {};
     (d.resultats || []).forEach(function(x){ res[x.t] = x; });
+    var tch = {}; (d.touches || []).forEach(function(x){ tch[x.t] = x.touches; });
+    function txtTouches(T){ return T.map(function(x){ return x.multi ? x.jeu + (x.euros ? ' <b>' + eur(x.euros) + '</b>' : '') : x.jeu + ' ' + (x.ordre ? 'dans l\'ordre' : 'dans le désordre') + (x.euros ? ' <b>' + eur(x.euros) + '</b>' : ''); }).join('<br>'); }
     var h = '<p class="lead"><b>Quinté+ du ' + E2(d.date) + '</b>' + (d.hippodrome ? ' · ' + E2(d.hippodrome) : '') + (d.discipline ? ' · ' + E2(d.discipline) : '') + '</p>';
     if (d.nonPartants && d.nonPartants.length) h += '<p class="note2">Non-partant' + (d.nonPartants.length > 1 ? 's' : '') + ' retiré' + (d.nonPartants.length > 1 ? 's' : '') + ' des tickets : ' + d.nonPartants.join(', ') + '.</p>';
     if (arr.length >= 3) h += '<p style="margin:6px 0">Arrivée : <b>' + arr.join(' - ') + '</b></p>';
@@ -106,7 +108,7 @@ function etTickets(el){
       var r = res[t.t], gagne = r && r.jeux.length;
       h += '<tr' + (gagne ? ' style="background:#e2efda"' : '') + '><td><b>T' + t.t + '</b></td><td style="white-space:nowrap">' + E2(t.colonnes) + '</td>' +
         t.chevaux.map(function(n, i){ var dans = arr.slice(0, 5).indexOf(n) >= 0; return '<td title="' + E2(d.noms && d.noms[n] || '') + '" style="' + (i === 0 ? 'background:#f0be3c;' : '') + 'font-weight:' + (i === 0 || dans ? '800' : '600') + (dans ? ';color:#c62832' : '') + '">' + n + '</td>'; }).join('') +
-        (arr.length >= 3 ? '<td style="text-align:left;font-size:13px">' + (gagne ? '<b class="pos">' + r.jeux.map(E2).join(' · ') + '</b>' : '<span class="note2">' + (r ? r.nb : 0) + ' des premiers à la suite</span>') + '</td>' : '') + '</tr>';
+        (arr.length >= 3 ? '<td style="text-align:left;font-size:13px">' + (tch[t.t] && tch[t.t].length ? '<span class="pos" style="font-weight:700">' + txtTouches(tch[t.t]) + '</span><br><small class="note2">pour 1 €</small>' : gagne ? '<b class="pos">' + r.jeux.map(E2).join(' · ') + '</b>' : '<span class="note2">' + (r ? r.nb : 0) + ' des premiers à la suite</span>') + '</td>' : '') + '</tr>';
     });
     h += '</table></div>';
     var n = d.tickets.length;

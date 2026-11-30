@@ -1,5 +1,6 @@
 import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
-import { preparer } from '../../_pmu.js';
+import { preparer, BASE, cache, get, detailCourse } from '../../_pmu.js';
+import { touchesTicket, rapportsQuinte } from '../../_touches_quinte.js';
 import { etudeQuinte } from '../../_etudes_auto.js';
 import { fabriquerTickets, resultatTickets } from '../../_tickets_tableau.js';
 
@@ -22,7 +23,14 @@ export async function onRequestGet({ request, env }) {
   const tickets = fabriquerTickets(q, np);
   const noms = {}; if (okPmu) pmu.lignes.forEach((x) => { noms[x.n] = x.nom; });
   const arrivee = okPmu && Array.isArray(pmu.arrivee) ? pmu.arrivee : [];
-  return json({
+  // ce que chaque ticket a touché, avec le rapport (ordre / désordre, Multi)
+  let touches = null;
+  if (arrivee.length >= 3) {
+    let raps = [];
+    try { raps = (await rapportsQuinte(db, q.date.split('/').reverse().join('-'), q, { cache, get, BASE, detailCourse })).raps; } catch (e) { raps = []; }
+    touches = tickets.map((tk) => ({ t: tk.t, touches: touchesTicket(tk.chevaux, arrivee, raps) }));
+  }
+  return json({ touches,
     date: q.date, discipline: q.discipline || '', hippodrome: okPmu ? pmu.hippodrome : '', libelle: okPmu ? pmu.libelle : '',
     lignes: q.lignes, pondere: q.pondere || [], nonPartants: np, noms, tickets,
     arrivee: arrivee.slice(0, 5), resultats: resultatTickets(tickets, arrivee),

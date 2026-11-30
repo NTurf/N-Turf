@@ -2,7 +2,8 @@ import { json, initDb, lireContenu, noDb } from '../_auth.js';
 import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion, detailCourse } from '../_pmu.js';
 import { resultatsFanny } from '../_fanny.js';
 import { cpcAvecCoeurs } from '../_coeurs.js';
-import { touchesClassements, texteTouches } from '../_touches_quinte.js';
+import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, rapportsQuinte } from '../_touches_quinte.js';
+import { fabriquerTickets } from '../_tickets_tableau.js';
 import { initConcours, calculerSiPret, courseDuJour, parisJour, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
 
 const eur = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
@@ -118,19 +119,16 @@ export async function onRequestGet({ env }) {
           b.push(`${quand} : arrivée ${arr.join(' - ')}`);
           const dans = syn.slice(0, 5).filter((n) => arr.includes(n));
           if (dans.length) b.push(`${quand} : ${dans.length} des 5 premiers de notre synthèse à l'arrivée (${dans.join(', ')})`);
-          // Classement pondéré, Synthèse, Pronos Perso : Tiercé / Quarté+ / Quinté+ touchés, ordre ou désordre, avec le rapport
+          // Classement pondéré, Synthèse, Pronos Perso, puis les 3 tickets de l'Étude tickets : touchés, ordre ou désordre, avec le rapport
           try {
-            let raps = Q && Q.rapports ? Object.keys(Q.rapports).map((k) => ({ nom: k, euros: Q.rapports[k] })) : [];
-            let T = touchesClassements(Q, arr, raps);
-            if (T.some((t) => t.touches.some((x) => !x.euros))) {
-              const d = dq.slice(8, 10) + dq.slice(5, 7) + dq.slice(0, 4);
-              const prog = await cache(db, 'prog-' + d, 60, () => get(`${BASE}/${d}`));
-              for (const r of (prog && prog.programme && prog.programme.reunions) || []) for (const c of r.courses || []) {
-                if ((c.paris || []).some((p) => p.codePari === 'QUINTE_PLUS')) { const det = await detailCourse(db, d, r.numOfficiel, c); raps = raps.concat(det.rapports || []); }
+            const { raps, np } = await rapportsQuinte(db, dq, Q, { cache, get, BASE, detailCourse });
+            for (const t of touchesClassements(Q, arr, raps)) b.push(`${quand} : ${t.titre === 'Pronos Perso' ? 'les Pronos Perso de Bruno' : t.titre === 'Synthèse' ? 'notre Synthèse' : 'notre Classement pondéré'}, ${texteTouches(t)}`);
+            if (Q && Q.lignes && Array.isArray(Q.lignes.A) && Q.lignes.A.length) {
+              for (const tk of fabriquerTickets(Q, np)) {
+                const T = touchesTicket(tk.chevaux, arr, raps);
+                if (T.length) b.push(`${quand} : Étude tickets, ticket T${tk.t} (${tk.chevaux.join(' ')}), ${texteTouchesTicket(T)}`);
               }
-              T = touchesClassements(Q, arr, raps);
             }
-            for (const t of T) b.push(`${quand} : ${t.titre === 'Pronos Perso' ? 'les Pronos Perso de Bruno' : t.titre === 'Synthèse' ? 'notre Synthèse' : 'notre Classement pondéré'}, ${texteTouches(t)}`);
           } catch (e) {}
         }
       } catch (e) {}
