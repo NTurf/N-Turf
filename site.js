@@ -23,7 +23,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     null,
     ['/pronostics.html#cpc', 'Pronos course par course'],
     ['/hippodrome.html', 'Pronos Hippodrome'],
-    ['/fiches-membres.html', 'Fiches des membres'],
+    ['/fiches-membres.html', 'Fiches des membres – leur ticket du jour'],
     ['/jeu.html', 'La Balançoire – le prono des membres'],
     ['/pronostics.html#fanny', 'Repérés de Fanny'],
     ['/analyses.html', 'Analyses'],

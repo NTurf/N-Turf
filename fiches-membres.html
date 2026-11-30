@@ -14,7 +14,7 @@
 <body data-page="fiches">
 <main>
 <h1>Les fiches des membres</h1>
-<p class="lead">Chaque membre a sa fiche : ses sélections, ses analyses s'il le souhaite, et son historique.</p>
+<p class="lead"><b>La vitrine du jour des membres : chacun publie ici son ticket du jour</b>, comme le Ticket du jour de Bruno ou d'Hippodrome. Ses chevaux, ses jeux et, s'il le veut, son analyse, visibles par tous. Toi aussi, publie le tien dans ta fiche.</p>
 <section class="card" id="vitrineMembres" data-titre="oui"><p class="note2">Chargement…</p></section>
 <section class="card" id="tous" hidden>
   <h2>Toutes les fiches</h2>
@@ -27,7 +27,7 @@
   <p class="note2" style="margin:0">Tu peux modifier ta publication jusqu'au départ de la course. Ensuite, elle reste dans ton historique. Le bilan se calcule à 1 € par pari, aux vrais rapports PMU (cheval du jour : 1 € gagnant + 1 € placé). Tiercé, Quarté+, Quinté+ et sélections : le résultat est indiqué, sans mise.</p>
 </section>
 </main>
-<script src="/site.js?v=20261130u"></script>
+<script src="/site.js?v=20261130v"></script>
 <script src="/vitrine.js?v=20261130a"></script>
 <script>
 fetch('/api/fiches?membres=1', {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
