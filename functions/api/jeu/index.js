@@ -1,5 +1,7 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer, detailCourse } from '../../_pmu.js';
+import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
+import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
 
 // La Balançoire — jeu virtuel en neurones (réservé aux membres connectés)
@@ -77,7 +79,22 @@ export async function onRequestGet({ request, env }) {
     const jour = isoOk(q.get('synthese')) ? q.get('synthese') : jourParis();
     const joue = await db.prepare("SELECT 1 AS o FROM bj_paris WHERE user_id = ? AND jour = ? AND statut != 'annule' LIMIT 1").bind(u.id, jour).first();
     if (!joue && u.role !== 'admin' && !u.moderateur) return json({ jour, verrou: true });
-    return json({ jour, syntheses: await syntheseJour(db, jour) });
+    const W = await cache(db, 'jeu-poids-' + jour, 600, () => poids(db, jour));
+    return json({ jour, syntheses: await syntheseJour(db, jour, W) });
+  }
+
+  // Statistiques (cahier des charges, points 13 à 15) : chacun voit toujours les siennes ; celles des autres et les classements
+  // sont réservés à ceux qui ont déjà joué. Les mises réelles des autres ne sont jamais montrées (seulement à masse égale).
+  if (q.get('stats')) {
+    const S = await cache(db, 'jeu-stats', 300, () => statsJeu(db));
+    const moi = S.find((x) => x.id === u.id) || null;
+    const a = u.role === 'admin' || !!u.moderateur || !!(await db.prepare('SELECT 1 AS o FROM bj_paris WHERE user_id = ? LIMIT 1').bind(u.id).first());
+    const regles = { minType: MIN_TYPE, minTout: MIN_TOUT, minJours: MIN_JOURS, serie: SERIE };
+    if (!a) return json({ verrou: true, moi, regles });
+    const sans = (i) => { const o = { ...i }; delete o.mise; delete o.gains; delete o.net; return o; };
+    const membres = S.map((x) => ({ pseudo: x.pseudo, moi: x.id === u.id, tout: x.id === u.id ? x.tout : sans(x.tout), familles: x.familles.map((f) => (x.id === u.id ? f : sans(f))), valeur: x.valeur }))
+      .sort((a, b) => b.tout.paris - a.tout.paris);
+    return json({ moi, membres, classements: classements(S), regles });
   }
 
   if (q.get('mouvements')) {

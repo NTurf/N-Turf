@@ -378,7 +378,9 @@ var NT = (function(){
         if (!z) { z = document.createElement('div'); z.className = 'pmsyn'; l.parentNode.insertBefore(z, l.nextSibling); }
         if (t.verrou) { z.innerHTML = '<small>🔒 Synthèse des membres : joue au moins un pari à La Balançoire aujourd\'hui pour la voir.</small>'; return; }
         if (!S || !S.top.length) { z.innerHTML = '<small>Synthèse des membres : pas encore de joueur sur cette course.</small>'; return; }
-        z.innerHTML = '<b>Synthèse des membres</b> <small>(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</small> ' + S.top.map(function(x, i){ return '<span class="' + (i < 3 ? 'pt3' : '') + '" title="' + x.voix + ' joueur' + (x.voix > 1 ? 's' : '') + '">' + x.n + '</span>'; }).join('');
+        var lg = function(L){ return L.map(function(x, i){ return '<span class="' + (i < 3 ? 'pt3' : '') + '" title="' + x.voix + ' joueur' + (x.voix > 1 ? 's' : '') + '">' + x.n + '</span>'; }).join(''); };
+        z.innerHTML = '<b>Synthèse des membres</b> <small>(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</small> ' + lg(S.top) +
+          (S.pond && S.pond.length ? '<br><small style="width:100%"></small><small><i>Pondérée par les résultats :</i></small> ' + lg(S.pond) : '');
       });
     }).catch(function(){});
   }

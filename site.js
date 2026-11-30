@@ -206,7 +206,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     });
 })();
 
-// Médailles du mois à côté des pseudos : 🥇🥈🥉 concours Quinté+ (bleu) et Pronos des membres (vert)
+// Médailles du mois à côté des pseudos : 🥇🥈🥉 concours Quinté+ (bleu) et La Balançoire (vert)
 (function(){
   if (document.body.getAttribute('data-page') === 'admin') return;
   var M = null, RANG = ['', '🥇', '🥈', '🥉'], ORD = ['', '1er', '2e', '3e'];
@@ -215,7 +215,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   function badges(ps){
     var h = '', q = M.q[cle(ps)], p = M.p[cle(ps)];
     if (q) h += '<span class="med q" title="' + ORD[q] + ' du concours Quinté+ ce mois-ci (Globe de Cristal)">' + RANG[q] + '<small>Quinté+</small></span>';
-    if (p) h += '<span class="med p" title="' + ORD[p] + ' des Pronos des membres ce mois-ci">' + RANG[p] + '<small>Pronos</small></span>';
+    if (p) h += '<span class="med p" title="' + ORD[p] + ' de La Balançoire ce mois-ci">' + RANG[p] + '<small>Balançoire</small></span>';
     return h;
   }
   function poser(){

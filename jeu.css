@@ -81,3 +81,4 @@
 .jw .bk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.jw .bk input{width:90px}
 .jw .mv{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #e3eaf5;font-size:13px}
 .jw .arrv{font:800 20px 'Barlow Condensed',Arial,sans-serif;color:var(--nv)}.jw .arrv .hit{color:var(--rg)}
+.jw .gr small{display:block;color:#5b6b85;font-size:11px;line-height:1.3}
