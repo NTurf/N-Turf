@@ -33,7 +33,6 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     ['/outils.html', 'Outils'],
     null,
     ['/stats.html', 'Statistiques'],
-    ['/palmares.html', '🏆 Palmarès'],
     ['/arrivees', 'Arrivées et rapports'],
     ['/archives.html', 'Archives'],
     ['/rejoindre.html', 'Rejoindre N-TURF'],
