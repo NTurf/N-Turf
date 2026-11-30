@@ -1,6 +1,6 @@
 // LA BALANÇOIRE — jeu virtuel pédagogique (cahier des charges du 30/11/2026, partie 2)
 // Une interface de site de paris (programme, course, type de pari, chevaux, ticket, PARIER), mais en « neurones » :
-// unité fictive sans valeur, aucun argent réel. Mise minimum 0,50 neurone par combinaison.
+// unité fictive sans valeur, aucun argent réel. Mise minimum 0,25 neurone par combinaison.
 // Capital : 20 neurones par jour. Chaque matin, le complément qui remet le joueur à 20 est un PRÊT de Picsou (dette).
 // Le crédit non utilisé et les gains restent acquis. La dette baisse seulement par remboursement volontaire.
 // Banque de Picsou : réserve où le joueur met ses gains à l'abri, et d'où il peut les retirer pour rejouer.
@@ -10,7 +10,7 @@
 import { BASE, cache, get, detailCourse } from './_pmu.js';
 import NTT from './_ntt.js';
 
-export const CREDIT = 20, MISE_MIN = 0.5, CLOTURE = 5 * 60000;
+export const CREDIT = 20, MISE_MIN = 0.25, CLOTURE = 5 * 60000;
 const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 export const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
@@ -119,7 +119,7 @@ export function controler(b, dispo, partants) {
   const faux = tous.filter((n) => !ok.includes(n));
   if (faux.length) return { erreur: `Le ${faux.join(', ')} ${faux.length > 1 ? 'ne sont pas partants' : "n'est pas partant"}.` };
   const mise = Math.round((Number(b.mise) || 0) * 100) / 100;
-  if (!(mise >= MISE_MIN)) return { erreur: 'Minimum : 0,50 neurone par combinaison.' };
+  if (!(mise >= MISE_MIN)) return { erreur: 'Minimum : 0,25 neurone par combinaison.' };
   if (mise > 1000) return { erreur: 'Montant trop élevé.' };
   const tout = !!b.toutOrdre;
   const jeu = { t: b.t, formule: f, chevaux: [], bases: [], associes: [], toutOrdre: false, mise };

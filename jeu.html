@@ -50,7 +50,7 @@ var FNOM = {unitaire:'Unitaire', reduit:'Réduit', total:'Total'};
 // Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
 function typesCourse(P){ var L = []; P.forEach(function(k){ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
-var CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], TOUT = false, MISE = 0.5, PAN = [], MSG = '', JP = '';
+var CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], TOUT = false, MISE = 0.25, PAN = [], MSG = '', JP = '';
 
 function compte(c){
   CPT = c;
@@ -190,10 +190,10 @@ function brancherCourse(){
   document.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-a'); var k = B.indexOf(n); if (k >= 0) B.splice(k, 1); bascule(AS, n); MSG = ''; dessinerCourse(); }; });
   document.querySelectorAll('[data-pr]').forEach(function(b){ b.onclick = function(){ PAN.splice(+b.getAttribute('data-pr'), 1); dessinerCourse(); }; });
   $('vider').onclick = function(){ SEL = []; B = []; AS = []; MSG = ''; dessinerCourse(); };
-  function lireMise(){ var v = parseFloat(String($('mise').value).replace(',', '.')); MISE = isNaN(v) ? 0.5 : Math.max(0.5, Math.round(v * 100) / 100); }
+  function lireMise(){ var v = parseFloat(String($('mise').value).replace(',', '.')); MISE = isNaN(v) ? 0.25 : Math.max(0.25, Math.round(v * 100) / 100); }
   $('mise').onchange = function(){ lireMise(); dessinerCourse(); };
-  $('mm').onclick = function(){ lireMise(); MISE = Math.max(0.5, Math.round((MISE - 0.5) * 100) / 100); dessinerCourse(); };
-  $('mp').onclick = function(){ lireMise(); MISE = Math.round((MISE + 0.5) * 100) / 100; dessinerCourse(); };
+  $('mm').onclick = function(){ lireMise(); MISE = Math.max(0.25, Math.round((MISE - 0.25) * 100) / 100); dessinerCourse(); };
+  $('mp').onclick = function(){ lireMise(); MISE = Math.round((MISE + 0.25) * 100) / 100; dessinerCourse(); };
   $('ajout').onclick = function(){
     lireMise(); var nb = nbComb();
     if (!nb) { MSG = '<span class="neg">Ton ticket n\'est pas complet.</span>'; dessinerCourse(); return; }
@@ -307,7 +307,7 @@ function vRegles(){
     '<p><b>Le neurone</b> est une unité fictive de N-TURF, sans aucune valeur en argent. Pas de dépôt, pas de retrait, pas d\'achat : c\'est un jeu pour apprendre.</p>' +
     '<p><b>20 neurones par jour.</b> Ce que tu n\'as pas joué reste à toi, et tes gains aussi. Chaque jour, si tu as moins de 20 neurones, Picsou te prête le complément pour revenir à 20 : ce prêt s\'ajoute à ta dette. Si tu as plus de 20 grâce à tes gains, tu gardes tout et tu ne dois rien de plus.</p>' +
     '<p><b>La banque de Picsou</b> garde ta réserve. Ta dette ne baisse que quand tu rembourses toi-même.</p>' +
-    '<p><b>Les jeux</b> sont ceux proposés sur chaque course (simple, couplé, trio, multi, tiercé, quarté+, quinté+…), avec les résultats officiels : chaque combinaison gagnante rapporte selon le rapport officiel pour 1 neurone engagé. Minimum : 0,50 neurone par combinaison.</p>' +
+    '<p><b>Les jeux</b> sont ceux proposés sur chaque course (simple, couplé, trio, multi, tiercé, quarté+, quinté+…), avec les résultats officiels : chaque combinaison gagnante rapporte selon le rapport officiel pour 1 neurone engagé. Minimum : 0,25 neurone par combinaison.</p>' +
     '<p><b>Clôture</b> 5 minutes avant le départ : jusque-là, tu peux annuler une sélection (tes neurones te sont rendus). Ensuite, plus rien ne change. Course annulée ou reportée : remboursée.</p>' +
     '<p><b>Gagnant-placé</b> : la case SGP (simple) ou CGP (couplé) joue d\'un seul coup le gagnant et le placé, au même montant. Tu retrouves ensuite tes deux sélections (gagnant et placé) dans Mes sélections.</p>' +
     '<p><b>Formules</b> : unitaire (tes chevaux, toutes les combinaisons s\'il y en a plus que le jeu n\'en demande), réduit (bases B + chevaux C) et total (bases avec tous les autres partants).</p></div>';
