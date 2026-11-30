@@ -62,7 +62,7 @@
 .jw .slip .l3{display:flex;gap:8px}
 .jw .slip .pan{flex:none;width:58px;border:2px solid var(--nv);background:#fff;border-radius:12px;font-size:22px;cursor:pointer;position:relative}
 .jw .slip .pan span{position:absolute;top:-6px;right:-6px;background:var(--rg);color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:0 5px}
-.jw .slip .go{flex:1;border:0;border-radius:12px;background:var(--rg);color:#fff;font:900 24px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.06em;padding:10px;cursor:pointer}
+.jw .slip .go{flex:1;border:0;border-radius:12px;background:var(--rg);color:#fff;font:900 19px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.03em;margin-right:52px;padding:10px;cursor:pointer}
 .jw .slip .go:disabled{background:#f1c3ca;cursor:default}
 .jw .slip .msg{font-size:13px;font-weight:700;margin:6px 0 0;min-height:1em}
 .jw .panl{border:1px solid var(--li);border-radius:10px;padding:6px 8px;margin:0 0 8px;font-size:14px}
