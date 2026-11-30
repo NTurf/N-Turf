@@ -60,7 +60,7 @@ export function texteTouchesTicket(T) {
 // Rapports du Quinté+ d'un jour (AAAA-MM-JJ) : ceux du fichier publié, complétés par ceux du PMU, + les non-partants
 export async function rapportsQuinte(db, dq, Q, pmu) {
   let raps = Q && Q.rapports ? Object.keys(Q.rapports).map((k) => ({ nom: k, euros: Q.rapports[k] })) : [];
-  let np = [];
+  let np = [], arrivee = [], partants = 0;
   try {
     const d = dq.slice(8, 10) + dq.slice(5, 7) + dq.slice(0, 4);
     const prog = await pmu.cache(db, 'prog-' + d, 60, () => pmu.get(`${pmu.BASE}/${d}`));
@@ -69,8 +69,9 @@ export async function rapportsQuinte(db, dq, Q, pmu) {
         const det = await pmu.detailCourse(db, d, r.numOfficiel, c);
         raps = raps.concat(det.rapports || []);
         np = (det.partants || []).filter((p) => p.np).map((p) => p.n);
+        arrivee = det.arrivee || []; partants = (det.partants || []).filter((p) => !p.np).length;
       }
     }
   } catch (e) {}
-  return { raps, np };
+  return { raps, np, arrivee, partants };
 }
