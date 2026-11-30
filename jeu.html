@@ -38,13 +38,18 @@ function post(b){ return fetch('/api/jeu', {method:'POST', credentials:'same-ori
 
 var TY = {
   SG:{n:'Simple gagnant',c:'SG',k:1,f:['unitaire'],cl:'k1'}, SP:{n:'Simple placé',c:'SP',k:1,f:['unitaire'],cl:'k1'},
+  SGP:{n:'Simple gagnant-placé',c:'SGP',k:1,f:['unitaire'],cl:'k1',duo:['SG','SP']},
   CG:{n:'Couplé gagnant',c:'CG',k:2,f:['unitaire','reduit','total'],cl:'k2'}, CP:{n:'Couplé placé',c:'CP',k:2,f:['unitaire','reduit','total'],cl:'k2'},
+  CGP:{n:'Couplé gagnant-placé',c:'CGP',k:2,f:['unitaire','reduit','total'],cl:'k2',duo:['CG','CP']},
   CO:{n:'Couplé ordre',c:'CO',k:2,o:1,f:['unitaire'],cl:'k2'}, TR:{n:'Trio',c:'Trio',k:3,f:['unitaire','reduit','total'],cl:'k3'},
   TO:{n:'Trio ordre',c:'TO',k:3,o:1,f:['unitaire'],cl:'k3'}, DQ:{n:'2 sur 4',c:'2/4',k:2,f:['unitaire','reduit','total'],cl:'k4'},
   MU:{n:'Multi',c:'Multi',k:4,max:7,f:['unitaire'],cl:'k4'}, S4:{n:'Super 4',c:'S4',k:4,o:1,f:['unitaire','reduit','total'],cl:'k4'},
   TI:{n:'Tiercé',c:'Tiercé',k:3,f:['unitaire','reduit','total'],cl:'k5'}, QU:{n:'Quarté+',c:'Quarté+',k:4,f:['unitaire','reduit','total'],cl:'k5'}, QN:{n:'Quinté+',c:'Quinté+',k:5,f:['unitaire','reduit','total'],cl:'k5'}
 };
 var FNOM = {unitaire:'Unitaire', reduit:'Réduit', total:'Total'};
+// Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
+function typesCourse(P){ var L = []; P.forEach(function(k){ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
+function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
 var CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], TOUT = false, MISE = 0.5, PAN = [], MSG = '', JP = '';
 
 function compte(c){
@@ -82,9 +87,10 @@ function dessinerProg(){
 function ouvrir(j, r, c){ JP = j; D = {r:r, c:c, charge:true}; T = ''; F = 'unitaire'; SEL = []; B = []; AS = []; TOUT = false; MSG = ''; location.hash = 'course/' + j + '/' + r + '/' + c; aller('course'); }
 function vCourse(){
   $('vue').innerHTML = '<div class="blk">Chargement de la course…</div>';
-  api('course=1&jour=' + JP + '&r=' + D.r + '&c=' + D.c).then(function(d){ D = d; compte(d.compte); if (!T || d.paris.indexOf(T) < 0) T = d.paris[0] || ''; dessinerCourse(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + ' <a href="#" id="ret">Retour au programme</a></div>'; $('ret').onclick = function(ev){ ev.preventDefault(); aller('prog'); }; });
+  api('course=1&jour=' + JP + '&r=' + D.r + '&c=' + D.c).then(function(d){ D = d; compte(d.compte); d.types = typesCourse(d.paris); if (!T || d.types.indexOf(T) < 0) T = d.types[0] || ''; dessinerCourse(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + ' <a href="#" id="ret">Retour au programme</a></div>'; $('ret').onclick = function(ev){ ev.preventDefault(); aller('prog'); }; });
 }
-function nbComb(){
+function nbComb(){ var t = TY[T]; return t ? nbBase() * (t.duo ? 2 : 1) : 0; }
+function nbBase(){
   var t = TY[T]; if (!t) return 0;
   function Cn(n, k){ if (k < 0 || n < k) return 0; var r = 1; for (var i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
   function An(n, k){ if (n < k) return 0; var r = 1; for (var i = 0; i < k; i++) r *= (n - i); return r; }
@@ -106,7 +112,8 @@ function ecrit(){
   var x = []; for (var i = B.length; i < t.k; i++) x.push('<i>X</i>');
   return B.join(' ') + ' ' + x.join(' ') + ' / ' + (F === 'total' ? 'tous' : (AS.length ? AS.join(' ') : '?'));
 }
-function aideFormule(){
+function aideFormule(){ return aideBase() + (T === 'SGP' ? ' Chaque cheval est joué à la fois gagnant et placé : 2 sélections par cheval.' : T === 'CGP' ? ' Chaque couplé est joué à la fois gagnant et placé : 2 sélections par combinaison.' : ''); }
+function aideBase(){
   var t = TY[T];
   if (T === 'MU') return 'Choisis de 4 à 7 chevaux (Multi en 4, 5, 6 ou 7) : gagnant si les 4 premiers sont dans ta sélection.';
   if (F === 'unitaire') return t.k === 1 ? 'Touche un ou plusieurs chevaux : une sélection par cheval.' : 'Touche au moins ' + t.k + ' chevaux' + (t.o ? ', dans l\'ordre d\'arrivée que tu prévois' : '') + '. Avec plus de ' + t.k + ' chevaux, toutes les combinaisons sont jouées.';
@@ -125,7 +132,7 @@ function dessinerCourse(){
   h += '<div class="blk" id="synm" hidden></div>';
   if (d.mesParis.length) h += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   if (d.ouvert && d.paris.length) {
-    h += '<div class="blk"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.paris.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
+    h += '<div class="blk"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
     h += '<div class="blk" style="padding:12px 0 0"><div style="padding:0 12px"><div class="et"><span>2</span><b>Choisis tes chevaux</b></div>';
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
@@ -198,7 +205,7 @@ function brancherCourse(){
     if (nb) L.push({jour:JP, r:D.r, c:D.c, jeu:jeuCourant()});
     if (!L.length) return;
     // un envoi par course (le panier peut mélanger plusieurs courses)
-    var G = {}; L.forEach(function(p){ var k = p.jour + '|' + p.r + '|' + p.c; (G[k] = G[k] || {jour:p.jour, r:p.r, c:p.c, jeux:[]}).jeux.push(p.jeu); });
+    var G = {}; L.forEach(function(p){ var k = p.jour + '|' + p.r + '|' + p.c; (G[k] = G[k] || {jour:p.jour, r:p.r, c:p.c, jeux:[]}).jeux.push.apply(G[k].jeux, eclater(p.jeu)); });
     bt.disabled = true; $('msg').textContent = 'Enregistrement…';
     var cles = Object.keys(G), fait = 0;
     (function suivant(){
@@ -302,6 +309,7 @@ function vRegles(){
     '<p><b>La banque de Picsou</b> garde ta réserve. Ta dette ne baisse que quand tu rembourses toi-même.</p>' +
     '<p><b>Les jeux</b> sont ceux proposés sur chaque course (simple, couplé, trio, multi, tiercé, quarté+, quinté+…), avec les résultats officiels : chaque combinaison gagnante rapporte selon le rapport officiel pour 1 neurone engagé. Minimum : 0,50 neurone par combinaison.</p>' +
     '<p><b>Clôture</b> 5 minutes avant le départ : jusque-là, tu peux annuler une sélection (tes neurones te sont rendus). Ensuite, plus rien ne change. Course annulée ou reportée : remboursée.</p>' +
+    '<p><b>Gagnant-placé</b> : la case SGP (simple) ou CGP (couplé) joue d\'un seul coup le gagnant et le placé, au même montant. Tu retrouves ensuite tes deux sélections (gagnant et placé) dans Mes sélections.</p>' +
     '<p><b>Formules</b> : unitaire (tes chevaux, toutes les combinaisons s\'il y en a plus que le jeu n\'en demande), réduit (bases B + chevaux C) et total (bases avec tous les autres partants).</p></div>';
 }
 // ---------- Départ ----------

@@ -158,7 +158,7 @@ export async function onRequestPost({ request, env }) {
     if (!heure || Date.now() >= heure - CLOTURE) return json({ erreur: 'Sélections closes : on ne joue plus 5 minutes avant le départ.' }, 403);
     const det = await detailCourse(db, jour.slice(8, 10) + jour.slice(5, 7) + jour.slice(0, 4), R, br.c);
     const dispo = parisCourse(br.c);
-    const L = Array.isArray(b.jeux) ? b.jeux.slice(0, 20) : [];
+    const L = Array.isArray(b.jeux) ? b.jeux.slice(0, 40) : [];
     if (!L.length) return json({ erreur: 'Ton ticket est vide.' }, 400);
     const jeux = [];
     for (const x of L) { const c = controler(x, dispo, det.partants); if (c.erreur) return json({ erreur: c.erreur }, 400); jeux.push(c.jeu); }
