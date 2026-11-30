@@ -23,7 +23,7 @@
 </section>
 <section class="card" id="pmz" hidden><h2 style="margin:0 0 6px">Ses pronos, jeu par jeu</h2><div class="pills"><button type="button" class="pill on" data-pp="mois">Ce mois-ci</button><button type="button" class="pill" data-pp="tout">Depuis le début</button></div><div id="pmb"></div><p class="note2">Mise de 1 € par pari, aux vrais rapports PMU. Le net est le gain mise déduite.</p><p><a href="/pronos-membres.html">Voir les pronos des membres</a></p></section>
 </main>
-<script src="/site.js?v=20261129r"></script>
+<script src="/site.js?v=20261130a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -43,7 +43,7 @@ fetch('/api/social/fiche?pseudo=' + encodeURIComponent(P), {credentials:'same-or
   else if (d.contact.statut === 'accepte') a = '<a class="btn" href="/messages.html?avec=' + encodeURIComponent(d.pseudo) + '">✉ Messages</a>';
   else if (d.contact.statut === 'attente' && d.contact.parMoi) a = '<span class="note2">Ta demande de contact attend sa réponse.</span>';
   else if (d.contact.statut === 'attente') a = '<a class="btn" href="/messages.html?avec=' + encodeURIComponent(d.pseudo) + '">Voir sa demande de contact</a>';
-  a = '<a class="btn ghost" href="/fiche-jour.html?p=' + encodeURIComponent(d.pseudo) + '">📋 ' + (d.moi ? 'Ma fiche du jour' : 'Sa fiche du jour') + '</a> ' + a;
+  a = '<a class="btn" href="/fiche-pronos.html?p=' + encodeURIComponent(d.pseudo) + '">📰 ' + (d.moi ? 'Ma fiche de pronostics' : 'Sa fiche de pronostics') + '</a> <a class="btn ghost" href="/fiche-jour.html?p=' + encodeURIComponent(d.pseudo) + '">📋 ' + (d.moi ? 'Ma fiche du jour' : 'Sa fiche du jour') + '</a> ' + a;
   $('act').innerHTML = a;
   fetch('/api/pm?bilan=' + encodeURIComponent(d.pseudo), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(b){
     if (!b) return;

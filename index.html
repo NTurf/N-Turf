@@ -16,6 +16,7 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
 <link rel="stylesheet" href="/nturf.css?v=20261129s">
+<link rel="stylesheet" href="/fiches.css?v=20261130a">
 </head>
 <body data-page="accueil">
 
@@ -32,6 +33,8 @@
     <a class="porte" href="/pronostics.html#quinte"><span class="pic">🏇</span><span class="ptx"><b>Pronostics</b><span>Quinté+, course par course, Ticket du jour, concours gratuits, tchat, outils, arrivées et rapports.</span></span><em>Entrer →</em></a>
     <a class="porte" href="/acteurs.html"><span class="pic">🐴</span><span class="ptx"><b>Les Acteurs des courses</b><span>Éleveurs, entraîneurs et écuries de propriétaires présentent leur travail et leurs chevaux.</span></span><em>Entrer →</em></a>
   </div>
+
+  <section class="card" id="vitrineMembres"></section>
 
   <section class="card">
     <h2>En ce moment sur N-TURF</h2>
@@ -123,7 +126,8 @@ fetch('/api/concours/classements', {cache:'no-store'}).then(function(r){ return 
 }).catch(function(){});
 </script>
 
-<script src="/site.js?v=20261129r"></script>
+<script src="/site.js?v=20261130a"></script>
+<script src="/vitrine.js?v=20261130a"></script>
 <script src="/acteurs.js?v=20261129e"></script>
 <script>
 // Vidéo de présentation : cachée derrière un lien, elle se lance quand on l'ouvre et s'arrête quand on la referme

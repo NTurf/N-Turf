@@ -1,0 +1,147 @@
+import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { preparer } from '../../_pmu.js';
+import { prepPm, coursePm } from '../../_pm.js';
+import { prepFiches, controler, verifierFiches, calculerCourse, bilans, TYPES_F, EN_EUROS } from '../../_fiches.js';
+
+// Fiches éditoriales des membres
+// GET ?vitrine=AAAA-MM-JJ            : en-têtes des membres qui ont publié ce jour-là (visiteur : seulement le nombre)
+// GET ?membres=1                     : tous les membres qui ont déjà publié (pour retrouver leurs fiches)
+// GET ?fiche=pseudo&jour=AAAA-MM-JJ  : la fiche d'un membre ce jour-là + son historique (jours publiés)
+// GET ?course=1&jour=…&r=…&c=…       : partants d'une course et ma publication sur cette course (formulaire)
+// POST {jour, r, c, sels:[{t, ch:[…]}], analyse}  : publier / modifier (jusqu'au départ de la course)
+// POST {action:'supprimer', id}  · {action:'devise', devise}
+const isoOk = (j) => /^\d{4}-\d{2}-\d{2}$/.test(j || '');
+const jourFr = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+
+async function base(env, request) {
+  if (!env.DB) return { err: noDb() };
+  const db = env.DB; await initDb(db); await preparer(db); await prepPm(db); await prepFiches(db);
+  const u = await currentUser(db, request);
+  return { db, u };
+}
+async function devises(db, ids) {
+  if (!ids.length) return {};
+  const r = await db.prepare(`SELECT user_id, devise FROM fm_profil WHERE user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
+  const o = {}; (r.results || []).forEach((x) => { o[x.user_id] = x.devise || ''; }); return o;
+}
+// en-têtes (pseudo, devise, bilan du mois et depuis le début) d'une liste de membres
+async function entetes(db, rows, mois) {
+  const ids = rows.map((x) => x.user_id);
+  const [dv, bm, bt] = await Promise.all([devises(db, ids), bilans(db, ids, mois), bilans(db, ids, null)]);
+  return rows.map((x) => ({ pseudo: x.pseudo, devise: dv[x.user_id] || '', n: x.n, dernier: x.dernier || null, mois: bm[x.user_id] || null, tout: bt[x.user_id] || null }));
+}
+
+export async function onRequestGet({ request, env }) {
+  const { err, db, u } = await base(env, request); if (err) return err;
+  const q = new URL(request.url).searchParams;
+  try { await verifierFiches(db); } catch (e) { /* on réessaiera */ }
+
+  if (q.get('vitrine')) {
+    const jour = isoOk(q.get('vitrine')) ? q.get('vitrine') : jourFr();
+    const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, COUNT(*) AS n, MAX(p.maj) AS dernier FROM fm_pubs p JOIN users u ON u.id = p.user_id
+      WHERE p.jour = ? AND u.banni = 0 GROUP BY p.user_id ORDER BY dernier DESC`).bind(jour).all()).results || [];
+    if (!u) return json({ connecte: false, jour, nb: rows.length });
+    return json({ connecte: true, jour, moiPseudo: u.pseudo, membres: await entetes(db, rows, jour.slice(0, 7)) });
+  }
+
+  if (!u) return json({ erreur: 'Connectez-vous pour voir les fiches des membres.' }, 401);
+
+  if (q.get('membres')) {
+    const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, COUNT(*) AS n, MAX(p.jour) AS dernier FROM fm_pubs p JOIN users u ON u.id = p.user_id
+      WHERE u.banni = 0 GROUP BY p.user_id ORDER BY dernier DESC, n DESC`).all()).results || [];
+    return json({ moiPseudo: u.pseudo, membres: await entetes(db, rows, jourFr().slice(0, 7)) });
+  }
+
+  if (q.get('course')) {
+    const jour = q.get('jour'), R = +q.get('r'), C = +q.get('c');
+    if (!isoOk(jour) || !R || !C) return json({ erreur: 'Course invalide.' }, 400);
+    const info = await coursePm(db, jour, R, C).catch(() => null);
+    if (!info) return json({ erreur: 'Course introuvable au programme PMU.' }, 404);
+    const mien = await db.prepare('SELECT id, sels, analyse FROM fm_pubs WHERE jour = ? AND reunion = ? AND course = ? AND user_id = ?').bind(jour, R, C, u.id).first();
+    return json({ course: info, ouvert: !!(info.heure && Date.now() < info.heure && !(info.arrivee || []).length), mien: mien ? { id: mien.id, sels: JSON.parse(mien.sels || '[]'), analyse: mien.analyse || '' } : null, types: TYPES_F });
+  }
+
+  if (q.get('fiche')) {
+    const m = await db.prepare('SELECT id, pseudo, role, moderateur, created_at FROM users WHERE pseudo = ? COLLATE NOCASE AND banni = 0').bind(q.get('fiche')).first();
+    if (!m) return json({ erreur: 'Membre introuvable.' }, 404);
+    const soi = m.id === u.id;
+    // historique : les jours où il a publié (les 90 derniers), avec le bilan de chaque jour
+    const hist = (await db.prepare(`SELECT jour, COUNT(*) AS n, SUM(CASE WHEN statut = 'calcule' THEN mise ELSE 0 END) AS mise, SUM(CASE WHEN statut = 'calcule' THEN gains ELSE 0 END) AS gains,
+      SUM(CASE WHEN statut = 'attente' THEN 1 ELSE 0 END) AS att FROM fm_pubs WHERE user_id = ? GROUP BY jour ORDER BY jour DESC LIMIT 90`).bind(m.id).all()).results || [];
+    let jour = isoOk(q.get('jour')) ? q.get('jour') : null;
+    if (!jour) jour = hist.find((h) => h.jour <= jourFr(1)) ? hist.find((h) => h.jour <= jourFr(1)).jour : jourFr();
+    const sel = () => db.prepare('SELECT * FROM fm_pubs WHERE user_id = ? AND jour = ? ORDER BY heure, reunion, course').bind(m.id, jour).all();
+    let rows = (await sel()).results || [];
+    // une course courue dont le résultat n'est pas encore calculé : on le calcule tout de suite
+    const aCalc = rows.filter((p) => p.statut === 'attente' && (!p.heure || p.heure < Date.now()));
+    if (aCalc.length) { for (const p of aCalc) { try { await calculerCourse(db, jour, p.reunion, p.course); } catch (e) {} } rows = (await sel()).results || []; }
+    const pubs = await Promise.all(rows.map(async (p) => {
+      const c = await coursePm(db, jour, p.reunion, p.course).catch(() => null) || {};
+      const ouvert = !!(c.heure && Date.now() < c.heure && !(c.arrivee || []).length);
+      const noms = {}; (c.partants || []).forEach((h) => { noms[h.n] = h.nom; });
+      let detail = null; try { detail = p.detail ? JSON.parse(p.detail) : null; } catch (e) { detail = null; }
+      return {
+        id: p.id, r: p.reunion, c: p.course, hippo: c.hippo || p.hippo || ('R' + p.reunion), libelle: c.libelle || '', heure: c.heure || p.heure || null,
+        discipline: c.discipline || '', distance: c.distance || null, partants: (c.partants || []).filter((h) => !h.np).length,
+        np: (c.partants || []).filter((h) => h.np).map((h) => h.n),
+        sels: JSON.parse(p.sels || '[]'), noms, analyse: p.analyse || '', publie: p.cree, maj: p.maj,
+        arrivee: (c.arrivee || []).slice(0, 5), ouvert, statut: p.statut, mise: p.mise, gains: p.gains, detail,
+      };
+    }));
+    const [dv, bm, bt] = await Promise.all([devises(db, [m.id]), bilans(db, [m.id], jour.slice(0, 7)), bilans(db, [m.id], null)]);
+    const R2 = (x) => Math.round((x || 0) * 100) / 100;
+    return json({
+      pseudo: m.pseudo, moi: soi, modo: u.role === 'admin' || !!u.moderateur, devise: dv[m.id] || '', inscrit: m.created_at, jour,
+      mois: bm[m.id] || null, tout: bt[m.id] || null, pubs, types: TYPES_F, enEuros: EN_EUROS,
+      historique: hist.map((h) => ({ jour: h.jour, n: h.n, mise: R2(h.mise), net: R2((h.gains || 0) - (h.mise || 0)), attente: h.att })),
+      moiPseudo: u.pseudo,
+    });
+  }
+  return json({ erreur: 'Demande inconnue.' }, 400);
+}
+
+export async function onRequestPost({ request, env }) {
+  const { err, db, u } = await base(env, request); if (err) return err;
+  if (!u) return json({ erreur: 'Connectez-vous pour publier.' }, 401);
+  let b = {}; try { b = await request.json(); } catch (e) { return json({ erreur: 'Requête invalide.' }, 400); }
+  const admin = u.role === 'admin';
+
+  if (b.action === 'devise') {
+    const d = String(b.devise || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    await db.prepare("INSERT INTO fm_profil (user_id, devise, maj) VALUES (?, ?, datetime('now')) ON CONFLICT(user_id) DO UPDATE SET devise = excluded.devise, maj = excluded.maj").bind(u.id, d).run();
+    return json({ ok: true, devise: d });
+  }
+
+  if (b.action === 'supprimer') {
+    const p = await db.prepare('SELECT id, user_id, heure FROM fm_pubs WHERE id = ?').bind(+b.id).first();
+    if (!p) return json({ erreur: 'Publication introuvable.' }, 404);
+    const modo = admin || !!u.moderateur;
+    if (p.user_id !== u.id && !modo) return json({ erreur: 'Ce n\'est pas ta publication.' }, 403);
+    // l'historique est conservé : après le départ, seul un modérateur peut retirer une publication
+    if (!modo && (!p.heure || Date.now() >= p.heure)) return json({ erreur: 'La course est partie : la publication reste dans ton historique.' }, 403);
+    await db.prepare('DELETE FROM fm_pubs WHERE id = ?').bind(p.id).run();
+    return json({ ok: true });
+  }
+
+  const jour = b.jour, R = +b.r, C = +b.c;
+  if (!isoOk(jour) || !R || !C) return json({ erreur: 'Choisis une réunion et une course.' }, 400);
+  // Règle n° 1 du site : aujourd'hui et demain (l'administrateur : tout jour)
+  if (!admin && jour !== jourFr(0) && jour !== jourFr(1)) return json({ erreur: 'On publie pour aujourd\'hui ou demain.' }, 400);
+  const info = await coursePm(db, jour, R, C).catch(() => null);
+  if (!info) return json({ erreur: 'Course introuvable au programme PMU.' }, 404);
+  if (!admin && (!info.heure || Date.now() >= info.heure || (info.arrivee || []).length)) return json({ erreur: 'Trop tard : la course est partie.' }, 403);
+  const c = controler(b.sels, info.partants || []);
+  if (c.erreur) return json({ erreur: c.erreur }, 400);
+  // un seul cheval du jour par jour, toutes courses confondues
+  if (c.sels.some((s) => s.t === 'CDJ')) {
+    const autres = (await db.prepare('SELECT reunion, course, sels FROM fm_pubs WHERE user_id = ? AND jour = ?').bind(u.id, jour).all()).results || [];
+    const deja = autres.find((x) => !(x.reunion === R && x.course === C) && /"t":"CDJ"/.test(x.sels || ''));
+    if (deja) return json({ erreur: `Tu as déjà un cheval du jour (R${deja.reunion} C${deja.course}). Retire-le d'abord de cette course-là.` }, 400);
+  }
+  const analyse = String(b.analyse || '').replace(/\r/g, '').trim().slice(0, 3000);
+  await db.prepare(`INSERT INTO fm_pubs (jour, reunion, course, hippo, heure, user_id, sels, analyse) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(jour, reunion, course, user_id) DO UPDATE SET sels = excluded.sels, analyse = excluded.analyse, hippo = excluded.hippo, heure = excluded.heure,
+    statut = 'attente', mise = NULL, gains = NULL, detail = NULL, essai = NULL, maj = datetime('now')`)
+    .bind(jour, R, C, info.hippo || null, info.heure || null, u.id, JSON.stringify(c.sels), analyse || null).run();
+  return json({ ok: true });
+}

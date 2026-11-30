@@ -1,0 +1,44 @@
+/* Fiches éditoriales des membres : en-têtes de journal miniatures et fiche complète */
+.vit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+@media(min-width:700px){.vit{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ment{display:block;background:#fff;border:2px solid #0e2a5c;border-radius:10px;overflow:hidden;text-decoration:none;color:#0D1E3D}
+.ment .mh{background:#0e2a5c;color:#fff;padding:6px 9px;font:800 19px/1.15 'Barlow Condensed',Arial,sans-serif;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ment .mb{padding:6px 9px;font-size:13px;line-height:1.45}
+.ment .dv{font-style:italic;color:#1E5BB5;min-height:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ment .mb b.pos,.fe .pos{color:#13702f}.ment .mb b.neg,.fe .neg{color:#b3121f}
+.vit-vide{color:#5b6b85;font-size:14px;margin:6px 0}
+.vit-t{font:700 14px Arial,sans-serif;color:#0e2a5c;margin:10px 0 2px}
+/* fiche complète */
+.fe{background:#fff;border:2px solid #0e2a5c;border-radius:12px;overflow:hidden;margin:0 0 14px;color:#0D1E3D}
+.fe .feh{background:#0e2a5c;color:#fff;padding:10px 14px}
+.fe .feh small{display:block;font-size:11px;letter-spacing:.12em;color:#B5D4F4}
+.fe .feh h1{margin:0;color:#fff;font:800 30px/1.1 'Barlow Condensed',Arial,sans-serif}
+.fe .feh .dv{font-style:italic;color:#B5D4F4;font-size:14px}
+.fe .fbil{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;background:#B5D4F4;padding:6px 14px;font-size:13px}
+.fe .fbil a{color:#0e2a5c;font-weight:700}
+.fpub{padding:10px 14px;border-top:3px double #0e2a5c}
+.fpub .fcrs{font:700 14px Arial,sans-serif;color:#1E5BB5}
+.fpub .fcrs span{font-weight:400;color:#5b6b85}
+.fsel{padding:6px 0;border-bottom:1px dotted #b9c6dc}
+.fsel:last-child{border-bottom:0}
+.fsel .ty{font-size:12px;color:#1E5BB5;text-transform:none}
+.fsel .fch{font-size:19px;font-weight:800;line-height:1.3}
+.fsel .fch .hit{color:#e5243b}
+.fsel .nm{font-size:13px;color:#3B5078}
+.fsel .res{font-size:13px;margin-top:2px}
+.fpub .ana{font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.6;white-space:pre-wrap;background:#f4f7fc;border-left:3px solid #0e2a5c;padding:6px 10px;margin:8px 0 2px}
+.fpub .farr{font-size:14px;margin:6px 0 0;padding:0;border:0}
+.fpub .farr b.hit{color:#e5243b}
+.fpub .meta{font-size:12px;color:#7586A3;margin-top:4px}
+.hist{display:flex;flex-wrap:wrap;gap:6px}
+.hist a{display:inline-block;padding:4px 9px;border:1px solid #9fbbe0;border-radius:16px;font-size:13px;color:#0e2a5c;text-decoration:none;background:#fff}
+.hist a.on{background:#0e2a5c;color:#fff;border-color:#0e2a5c}
+/* formulaire de publication */
+.pts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pts button{min-width:44px;padding:6px 8px;border:1.5px solid #9fbbe0;border-radius:8px;background:#fff;color:#0e2a5c;font-weight:800;font-size:16px;cursor:pointer}
+.pts button.on{background:#0e2a5c;color:#fff;border-color:#0e2a5c}
+.pts button small{display:block;font-weight:400;font-size:10px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ordre{font-size:18px;font-weight:800;color:#0e2a5c;min-height:1.4em}
+.lsel{margin:6px 0;padding:0;list-style:none}
+.lsel li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #d5deec}
+.lsel li button{background:none;border:0;color:#b3121f;font-size:18px;cursor:pointer}

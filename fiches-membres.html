@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les fiches des membres – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261129s">
+<link rel="stylesheet" href="/fiches.css?v=20261130a">
+</head>
+<body data-page="fiches">
+<main>
+<h1>Les fiches des membres</h1>
+<p class="lead">Chaque membre a sa fiche : ses sélections, ses analyses s'il le souhaite, et son historique.</p>
+<section class="card" id="vitrineMembres" data-titre="oui"><p class="note2">Chargement…</p></section>
+<section class="card" id="tous" hidden>
+  <h2>Toutes les fiches</h2>
+  <p class="note2">Tous les membres qui ont déjà publié, du plus récent au plus ancien. Touche un en-tête pour ouvrir la fiche et son historique.</p>
+  <div class="vit" id="liste"></div>
+</section>
+<section class="card">
+  <h2>Comment ça marche</h2>
+  <p style="margin:0 0 6px">Tu publies course par course : cheval du jour, simples, couplés, trio, multi, Tiercé, Quarté+, Quinté+ ou une simple sélection de chevaux. L'analyse est facultative : certains aiment expliquer, d'autres donnent juste leurs chevaux.</p>
+  <p class="note2" style="margin:0">Tu peux modifier ta publication jusqu'au départ de la course. Ensuite, elle reste dans ton historique. Le bilan se calcule à 1 € par pari, aux vrais rapports PMU (cheval du jour : 1 € gagnant + 1 € placé). Tiercé, Quarté+, Quinté+ et sélections : le résultat est indiqué, sans mise.</p>
+</section>
+</main>
+<script src="/site.js?v=20261130a"></script>
+<script src="/vitrine.js?v=20261130a"></script>
+<script>
+fetch('/api/fiches?membres=1', {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+  if (!d || !d.membres.length) return;
+  function F(j){ return j.slice(8,10) + '/' + j.slice(5,7); }
+  document.getElementById('liste').innerHTML = d.membres.map(function(m){ return NT_ENTETE(m, '', m.n + ' publication' + (m.n > 1 ? 's' : '') + ' · dernière le ' + F(m.dernier)); }).join('');
+  document.getElementById('tous').hidden = false;
+}).catch(function(){});
+</script>
+</body>
+</html>
