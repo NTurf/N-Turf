@@ -137,6 +137,26 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     .then(function(m){
       if (m.analyses || /\/analyses(\.html)?$/.test(location.pathname)) lienAna.forEach(function(a){ a.style.display = ''; });
       if (m.connecte) {
+        // Annonce du 30/11/2026 (fiches des membres + La Balançoire) : une seule fois par membre, 1 minute à l'écran
+        (function(){
+          var cle = 'nt_annonce_20261130_' + String(m.pseudo || '').toLowerCase();
+          try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) { return; }
+          var v = document.createElement('div');
+          v.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(8,20,45,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+          v.innerHTML = '<div style="background:#fff;color:#0D1E3D;max-width:420px;width:100%;border-radius:16px;border:3px solid #F0B429;overflow:hidden;font-size:16px;line-height:1.45">' +
+            '<div style="background:#0e2a5c;color:#F0B429;font:800 22px \'Barlow Condensed\',Arial,sans-serif;padding:12px 16px">🆕 Nouveau sur N-TURF</div>' +
+            '<div style="padding:12px 16px">' +
+            '<p style="margin:0 0 10px">À partir d\'aujourd\'hui, chaque jour :</p>' +
+            '<p style="margin:0 0 10px">📰 <b>Ta fiche de pronostics, à ton nom</b> : publie tes sélections course par course, avec ton analyse si tu le souhaites. Tous les membres peuvent la consulter, et ton historique est gardé.</p>' +
+            '<p style="margin:0 0 12px">🎯 <b>La Balançoire, le nouveau jeu virtuel</b> : joue comme sur un vrai site de paris, avec 20 neurones par jour (aucun argent réel). Les chevaux joués serviront à construire la synthèse des pronos des membres.</p>' +
+            '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/fiche-pronos.html?p=' + encodeURIComponent(m.pseudo || '') + '#publier">Ma fiche</a><a class="btn" href="/jeu.html">Jouer à La Balançoire</a><button type="button" class="btn ghost" id="annFerme" style="color:#0e2a5c;border-color:#0e2a5c">Fermer <span id="annSec">60</span></button></p>' +
+            '</div></div>';
+          document.body.appendChild(v);
+          var n = 60, t = setInterval(function(){ n--; var s = document.getElementById('annSec'); if (s) s.textContent = n; if (n <= 0) fermer(); }, 1000);
+          function fermer(){ clearInterval(t); if (v.parentNode) v.parentNode.removeChild(v); }
+          document.getElementById('annFerme').onclick = fermer;
+          v.addEventListener('click', function(e){ if (e.target === v) fermer(); });
+        })();
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
         if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261129q'; document.body.appendChild(cs); }
         // Administration : lien direct pour ceux qui ont le droit de publier
