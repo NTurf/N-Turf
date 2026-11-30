@@ -1,0 +1,233 @@
+// LA BALANÇOIRE — jeu virtuel pédagogique (cahier des charges du 30/11/2026, partie 2)
+// Une interface de site de paris (programme, course, type de pari, chevaux, ticket, PARIER), mais en « neurones » :
+// unité fictive sans valeur, aucun argent réel. Mise minimum 0,50 neurone par combinaison.
+// Capital : 20 neurones par jour. Chaque matin, le complément qui remet le joueur à 20 est un PRÊT de Picsou (dette).
+// Le crédit non utilisé et les gains restent acquis. La dette baisse seulement par remboursement volontaire.
+// Banque de Picsou : réserve où le joueur met ses gains à l'abri, et d'où il peut les retirer pour rejouer.
+// Clôture des paris 5 minutes avant le départ. Gains crédités seulement avec les rapports définitifs PMU (pour 1 € × mise).
+// Les calculs Tiercé / Quarté+ / Quinté+ / Trio / Couplés / 2 sur 4 / Super 4 / Simples passent par le moteur des tickets
+// du site (_ntt.js : règlement PMU des non-partants, bonus, rapports en attente). Couplé ordre, Trio ordre et Multi : ici.
+import { BASE, cache, get, detailCourse } from './_pmu.js';
+import NTT from './_ntt.js';
+
+export const CREDIT = 20, MISE_MIN = 0.5, CLOTURE = 5 * 60000;
+const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
+export const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
+
+// Types de paris : code PMU, nombre de chevaux du pari, nom dans le moteur des tickets, formules permises
+export const TYPES = {
+  SG: { nom: 'Simple gagnant', court: 'SG', code: 'SIMPLE_GAGNANT', k: 1, ntt: 'Simple gagnant', f: ['unitaire'] },
+  SP: { nom: 'Simple placé', court: 'SP', code: 'SIMPLE_PLACE', k: 1, ntt: 'Simple placé', f: ['unitaire'] },
+  CG: { nom: 'Couplé gagnant', court: 'CG', code: 'COUPLE_GAGNANT', k: 2, ntt: 'Couplé gagnant', f: ['unitaire', 'reduit', 'total'] },
+  CP: { nom: 'Couplé placé', court: 'CP', code: 'COUPLE_PLACE', k: 2, ntt: 'Couplé placé', f: ['unitaire', 'reduit', 'total'] },
+  CO: { nom: 'Couplé ordre', court: 'CO', code: 'COUPLE_ORDRE', k: 2, ordre: true, f: ['unitaire'] },
+  TR: { nom: 'Trio', court: 'Trio', code: 'TRIO', k: 3, ntt: 'Trio', f: ['unitaire', 'reduit', 'total'] },
+  TO: { nom: 'Trio ordre', court: 'TO', code: 'TRIO_ORDRE', k: 3, ordre: true, f: ['unitaire'] },
+  DQ: { nom: '2 sur 4', court: '2/4', code: 'DEUX_SUR_QUATRE', k: 2, ntt: '2 sur 4', f: ['unitaire', 'reduit', 'total'] },
+  MU: { nom: 'Multi', court: 'Multi', code: 'MULTI', k: 4, max: 7, f: ['unitaire'] },
+  S4: { nom: 'Super 4', court: 'S4', code: 'SUPER_QUATRE', k: 4, ordre: true, ntt: 'Super 4', f: ['unitaire', 'reduit', 'total'] },
+  TI: { nom: 'Tiercé', court: 'Tiercé', code: 'TIERCE', k: 3, ntt: 'Tiercé', f: ['unitaire', 'reduit', 'total'] },
+  QU: { nom: 'Quarté+', court: 'Quarté+', code: 'QUARTE_PLUS', k: 4, ntt: 'Quarté+', f: ['unitaire', 'reduit', 'total'] },
+  QN: { nom: 'Quinté+', court: 'Quinté+', code: 'QUINTE_PLUS', k: 5, ntt: 'Quinté+', f: ['unitaire', 'reduit', 'total'] },
+};
+export const ORDRE = ['SG', 'SP', 'CG', 'CP', 'CO', 'TR', 'TO', 'DQ', 'MU', 'S4', 'TI', 'QU', 'QN'];
+// paris proposés par le PMU sur une course (E_… = mêmes paris sur internet, MINI_MULTI = Multi)
+export function parisCourse(c) {
+  const codes = new Set((c.paris || []).map((p) => String(p.codePari || '').replace(/^E_/, '').replace(/^MINI_MULTI$/, 'MULTI')));
+  return ORDRE.filter((t) => codes.has(TYPES[t].code));
+}
+
+let _pret = false;
+export async function prepJeu(db) {
+  if (_pret) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS bj_comptes (user_id INTEGER PRIMARY KEY, capital REAL NOT NULL DEFAULT 0, banque REAL NOT NULL DEFAULT 0,
+      dette REAL NOT NULL DEFAULT 0, jour TEXT NOT NULL DEFAULT '', cree TEXT NOT NULL DEFAULT (datetime('now')))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS bj_paris (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, jour TEXT NOT NULL,
+      reunion INTEGER NOT NULL, course INTEGER NOT NULL, hippo TEXT, heure INTEGER, t TEXT NOT NULL, formule TEXT NOT NULL, jeu TEXT NOT NULL,
+      nb INTEGER NOT NULL, mise REAL NOT NULL, total REAL NOT NULL, statut TEXT NOT NULL DEFAULT 'attente', gains REAL, detail TEXT, essai INTEGER,
+      cree TEXT NOT NULL DEFAULT (datetime('now')), regle TEXT)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS bjp_user ON bj_paris (user_id, jour)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS bjp_statut ON bj_paris (statut, jour, reunion, course)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS bj_mouv (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, quand TEXT NOT NULL DEFAULT (datetime('now')),
+      type TEXT NOT NULL, montant REAL NOT NULL, texte TEXT, pari_id INTEGER)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS bjm_user ON bj_mouv (user_id, id)'),
+  ]);
+  _pret = true;
+}
+
+// Compte du joueur, renouvelé une fois par jour (le complément jusqu'à 20 est un prêt de Picsou)
+export async function compte(db, uid) {
+  const auj = jourParis();
+  await db.prepare('INSERT OR IGNORE INTO bj_comptes (user_id) VALUES (?)').bind(uid).run();
+  const avant = await db.prepare('SELECT * FROM bj_comptes WHERE user_id = ?').bind(uid).first();
+  if (avant.jour !== auj) {
+    const res = await db.prepare(`UPDATE bj_comptes SET dette = ROUND(dette + MAX(0, ? - capital), 2), capital = MAX(capital, ?), jour = ? WHERE user_id = ? AND jour != ?`)
+      .bind(CREDIT, CREDIT, auj, uid, auj).run();
+    const pret = r2(Math.max(0, CREDIT - avant.capital));
+    if (res && res.meta && res.meta.changes && pret > 0) await db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte) VALUES (?, 'pret', ?, ?)").bind(uid, pret, `Crédit du jour : Picsou te prête ${pret.toFixed(2).replace('.', ',')} neurones pour revenir à ${CREDIT}`).run();
+  }
+  const c = await db.prepare('SELECT * FROM bj_comptes WHERE user_id = ?').bind(uid).first();
+  const e = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t FROM bj_paris WHERE user_id = ? AND statut = 'attente'").bind(uid).first();
+  return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), engages: r2(e.t), enAttente: e.n, depuis: c.cree };
+}
+
+// ---------- Programme et course ----------
+export async function prog(db, iso) {
+  return cache(db, 'prog-' + pmuDate(iso), 120, () => get(`${BASE}/${pmuDate(iso)}`));
+}
+const arriveeDe = (c) => Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [];
+export function programme(p) {
+  const now = Date.now();
+  return ((p && p.programme && p.programme.reunions) || []).map((r) => ({
+    r: r.numOfficiel, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || ('R' + r.numOfficiel),
+    pays: (r.pays && r.pays.code) || '', debut: Math.min(...(r.courses || []).map((c) => c.heureDepart || Infinity)),
+    courses: (r.courses || []).map((c) => ({
+      c: c.numOrdre, heure: c.heureDepart || null, discipline: c.discipline || '', libelle: c.libelle || '',
+      quinte: (c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS'), paris: parisCourse(c).length,
+      etat: arriveeDe(c).length ? 'couru' : (c.heureDepart && now < c.heureDepart - CLOTURE ? 'ouvert' : 'ferme'),
+    })),
+  }));
+}
+export function courseBrute(p, R, C) {
+  const reu = ((p && p.programme && p.programme.reunions) || []).find((r) => r.numOfficiel === R);
+  const c = reu && (reu.courses || []).find((x) => x.numOrdre === C);
+  return c ? { reu, c } : null;
+}
+
+// ---------- Les jeux ----------
+const C = (n, k) => { if (k < 0 || n < k) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+const A = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r *= (n - i); return n >= k ? r : 0; };
+function arrangements(L, k) {
+  const out = [];
+  const rec = (acc, rest) => { if (acc.length === k) { out.push(acc.slice()); return; } rest.forEach((n, i) => rec([...acc, n], rest.filter((_, j) => j !== i))); };
+  rec([], L);
+  return out;
+}
+const uniq = (L) => { const o = []; for (const v of Array.isArray(L) ? L : []) { const n = +v; if (n > 0 && !o.includes(n)) o.push(n); } return o; };
+
+// Contrôle d'un jeu envoyé par la page. partants = [{n, np}]. Renvoie { jeu } (normalisé, avec nb de combinaisons) ou { erreur }
+export function controler(b, dispo, partants) {
+  const T = TYPES[b && b.t];
+  if (!T) return { erreur: 'Type de pari inconnu.' };
+  if (!dispo.includes(b.t)) return { erreur: `${T.nom} : ce pari n'est pas proposé sur cette course.` };
+  const f = T.f.includes(b.formule) ? b.formule : 'unitaire';
+  const ok = partants.filter((p) => !p.np).map((p) => p.n);
+  const chevaux = uniq(b.chevaux), bases = uniq(b.bases), associes = uniq(b.associes).filter((n) => !bases.includes(n));
+  const tous = [...chevaux, ...bases, ...associes];
+  const faux = tous.filter((n) => !ok.includes(n));
+  if (faux.length) return { erreur: `Le ${faux.join(', ')} ${faux.length > 1 ? 'ne sont pas partants' : "n'est pas partant"}.` };
+  const mise = Math.round((Number(b.mise) || 0) * 100) / 100;
+  if (!(mise >= MISE_MIN)) return { erreur: 'Mise minimum : 0,50 neurone par combinaison.' };
+  if (mise > 1000) return { erreur: 'Mise trop forte.' };
+  const tout = !!b.toutOrdre;
+  const jeu = { t: b.t, formule: f, chevaux: [], bases: [], associes: [], toutOrdre: false, mise };
+  let nb = 0;
+  if (f === 'unitaire') {
+    const n = chevaux.length;
+    if (b.t === 'MU') { if (n < 4 || n > T.max) return { erreur: 'Multi : de 4 à 7 chevaux (Multi en 4, 5, 6 ou 7).' }; nb = 1; }
+    else if (n < T.k) return { erreur: `${T.nom} : choisis au moins ${T.k} cheva${T.k > 1 ? 'ux' : 'l'}.` };
+    else if (T.k === 1) nb = n;
+    else if (T.ordre) { jeu.toutOrdre = tout || n > T.k; nb = jeu.toutOrdre ? A(n, T.k) : 1; }
+    else nb = n === T.k ? 1 : C(n, T.k);
+    jeu.chevaux = chevaux;
+  } else {
+    if (!bases.length || bases.length >= T.k) return { erreur: `${T.nom} ${f === 'reduit' ? 'réduit' : 'total'} : de 1 à ${T.k - 1} base${T.k > 2 ? 's' : ''}.` };
+    const comp = f === 'total' ? ok.filter((n) => !bases.includes(n)) : associes;
+    if (comp.length < T.k - bases.length) return { erreur: `${T.nom} : pas assez de chevaux en complément (il en faut au moins ${T.k - bases.length}).` };
+    jeu.bases = bases; jeu.associes = f === 'total' ? [] : associes;
+    const cr = C(comp.length, T.k - bases.length);
+    nb = T.ordre ? cr * A(T.k, T.k) : cr;
+  }
+  if (!nb) return { erreur: 'Aucune combinaison.' };
+  if (nb > 5000) return { erreur: `Trop de combinaisons (${nb}). Réduis ta sélection.` };
+  jeu.nb = nb; jeu.total = r2(nb * mise);
+  return { jeu };
+}
+// jeu → ticket du moteur des tickets (_ntt.js)
+function ticketNtt(j, ok) {
+  const T = TYPES[j.t], base = { pari: T.ntt, mise: j.mise };
+  if (j.formule === 'reduit') return { ...base, formule: 'reduit', bases: j.bases, associes: j.associes };
+  if (j.formule === 'total') return { ...base, formule: 'reduit', bases: j.bases, associes: ok.filter((n) => !j.bases.includes(n)) };
+  if (T.k > 1 && j.chevaux.length === T.k && !(T.ordre && j.toutOrdre)) return { ...base, formule: 'ligne', chevaux: j.chevaux };
+  return { ...base, formule: 'combine', chevaux: j.chevaux };
+}
+// Écriture du jeu comme sur un ticket : « 1 2 X X X / 3 4 », « 7 - 3 », « 2 4 9 12 »
+export function ecrire(j) {
+  const T = TYPES[j.t];
+  if (j.formule === 'unitaire') return j.chevaux.join(T.ordre && !j.toutOrdre ? ' - ' : ' ');
+  const x = Array(T.k - j.bases.length).fill('X');
+  return [...j.bases, ...x].join(' ') + (j.formule === 'total' ? ' / tous' : ' / ' + j.associes.join(' '));
+}
+
+// Gains d'un jeu (en neurones) avec les rapports définitifs. null = rapport encore attendu pour une combinaison gagnante.
+export function evaluer(j, det) {
+  const T = TYPES[j.t], arr = det.arrivee || [], raps = det.rapports || [];
+  const np = det.partants.filter((p) => p.np).map((p) => p.n), ok = det.partants.filter((p) => !p.np).map((p) => p.n);
+  const cle = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const rap = (nom) => { const r = raps.find((x) => cle(x.nom) === cle(nom)); return r ? Number(r.euros) || 0 : undefined; };
+  if (T.ntt) {
+    const g = NTT.gains(ticketNtt(j, ok), arr, raps, ok.length, np);
+    if (!g || g.attente) return null;
+    return { gains: r2(g.gagne), detail: g.detail };
+  }
+  // Couplé ordre, Trio ordre, Multi
+  const combos = j.t === 'MU' ? [j.chevaux] : (j.toutOrdre ? arrangements(j.chevaux, T.k) : [j.chevaux]);
+  let gains = 0; const detail = [];
+  for (const L of combos) {
+    if (L.some((n) => np.includes(n))) { gains += j.mise; detail.push(L.join('-') + ' : remboursé (non-partant)'); continue; }
+    let gagne = false, nom = '';
+    if (j.t === 'MU') { gagne = arr.length >= 4 && arr.slice(0, 4).every((n) => L.includes(n)); nom = 'Multi en ' + L.length; }
+    else { gagne = arr.length >= T.k && L.every((n, i) => arr[i] === n); nom = T.nom; }
+    if (!gagne) continue;
+    const r = rap(nom);
+    if (r === undefined) return null;
+    gains += r * j.mise; detail.push(`${nom} ${L.join('-')} : ${r2(r * j.mise).toFixed(2).replace('.', ',')} neurones`);
+  }
+  return { gains: r2(gains), detail };
+}
+
+// Règle les paris en attente dont la course est courue (quelques courses par appel). Course annulée : remboursement.
+export async function regler(db, max = 4) {
+  const auj = jourParis(), now = Date.now();
+  const L = (await db.prepare(`SELECT jour, reunion, course, MIN(COALESCE(essai, 0)) AS e FROM bj_paris WHERE statut = 'attente' AND jour <= ? AND (heure IS NULL OR heure < ?)
+    GROUP BY jour, reunion, course HAVING e < ? ORDER BY e LIMIT ?`).bind(auj, now, now - 90000, max).all()).results || [];
+  for (const x of L) {
+    await db.prepare("UPDATE bj_paris SET essai = ? WHERE jour = ? AND reunion = ? AND course = ? AND statut = 'attente'").bind(now, x.jour, x.reunion, x.course).run();
+    try { await reglerCourse(db, x.jour, x.reunion, x.course); } catch (e) { /* on réessaiera */ }
+  }
+}
+export async function reglerCourse(db, jour, R, Cn) {
+  const p = await prog(db, jour);
+  const b = courseBrute(p, R, Cn);
+  const paris = (await db.prepare("SELECT * FROM bj_paris WHERE jour = ? AND reunion = ? AND course = ? AND statut = 'attente'").bind(jour, R, Cn).all()).results || [];
+  if (!paris.length) return;
+  const q = [];
+  // course disparue du programme ou jamais courue la veille : annulée / reportée → remboursée
+  const annulee = !b ? jour < jourParis() : (!arriveeDe(b.c).length && jour < jourParis());
+  if (annulee) { for (const x of paris) q.push(...credit(db, x, x.total, 'rembourse', `Course annulée ou reportée : ${x.hippo || 'R' + R} C${Cn} remboursée`, ['Course annulée ou reportée : remboursé'])); }
+  else {
+    if (!b || !arriveeDe(b.c).length) return;
+    const det = await detailCourse(db, pmuDate(jour), R, b.c);
+    if (!det.rapports || !det.rapports.length) return;
+    for (const x of paris) {
+      const j = JSON.parse(x.jeu);
+      const e = evaluer(j, det);
+      if (!e) continue;
+      const st = e.gains > 0 ? (e.gains === x.total && e.detail.every((d) => /rembours/i.test(d)) ? 'rembourse' : 'gagne') : 'perdu';
+      q.push(...credit(db, x, e.gains, st, e.gains > 0 ? `${TYPES[x.t].nom} ${x.hippo || 'R' + R} C${Cn} : ${st === 'rembourse' ? 'remboursé' : 'gagné'}` : '', e.detail));
+    }
+  }
+  if (q.length) await db.batch(q);
+}
+// crédit du gain + statut du pari, dans la même opération, seulement si le pari était encore en attente (jamais deux fois)
+function credit(db, x, gains, statut, texte, detail) {
+  const g = r2(gains), L = [];
+  if (g > 0) {
+    L.push(db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) SELECT ?, 'gain', ?, ?, ? WHERE EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = 'attente')").bind(x.user_id, g, texte, x.id, x.id));
+    L.push(db.prepare("UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ? AND EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = 'attente')").bind(g, x.user_id, x.id));
+  }
+  L.push(db.prepare("UPDATE bj_paris SET statut = ?, gains = ?, detail = ?, regle = datetime('now') WHERE id = ? AND statut = 'attente'").bind(statut, g, JSON.stringify(detail || []), x.id));
+  return L;
+}
