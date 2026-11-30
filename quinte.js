@@ -105,6 +105,24 @@ var NT = (function(){
     }
     return { couleurs: couleurs, parPlace: parPlace };
   }
+  // Ce qu'ont touché le Classement pondéré, la Synthèse et les Pronos Perso (même calcul que functions/_touches_quinte.js) :
+  // les k premiers de l'arrivée tous dans le classement ; ordre si le classement les cite dans l'ordre d'arrivée.
+  function cleR(x){ return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function touchesClassements(q, arr, raps){
+    var out = [], A = (arr || []).map(Number);
+    [['pondere','Classement pondéré'],['synthese','Synthèse'],['perso','Pronos Perso']].forEach(function(c){
+      var L = (q[c[0]] || []).map(Number), T = [];
+      [[5,'Quinté+','Quinté'],[4,'Quarté+','Quarté'],[3,'Tiercé','Tiercé']].forEach(function(j){
+        var k = j[0]; if (A.length < k || L.length < k) return;
+        var top = A.slice(0, k); if (!top.every(function(n){ return L.indexOf(n) >= 0; })) return;
+        var pos = top.map(function(n){ return L.indexOf(n); }), ordre = pos.every(function(v, i){ return !i || v > pos[i-1]; });
+        var cl = cleR(j[2] + (ordre ? 'ordre' : 'desordre')), r = (raps || []).filter(function(x){ return cleR(x.nom) === cl && Number(x.euros) > 0; })[0];
+        T.push({ jeu: j[1], ordre: ordre, euros: r ? Number(r.euros) : null });
+      });
+      if (T.length) out.push({ titre: c[1], touches: T });
+    });
+    return out;
+  }
   function ligneNums(titre, a){ return '<tr><th>'+titre+'</th><td>'+(a && a.length ? a.map(function(n){ return '<span class="nb">'+esc(n)+'</span>'; }).join('') : '<span class="empty">aucun</span>')+'</td></tr>'; }
 
   // partie : rien = tout (page Pronos) ; 'saisie' = tableau de saisie seul ; 'quinte' = le reste (approches, cotes, rapports)
@@ -133,11 +151,13 @@ var NT = (function(){
         return '<td class="'+(hit?'arr':'')+(col?' col':'')+'"'+(col ? ' style="background:'+col+'"' : '')+'>'+esc(n)+'</td>';
       }).join('')+'</tr>';
     });
+    var TCL = touchesClassements(q, arr, raps), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
     [['Classement pondéré', q.pondere], ['Synthèse', q.synthese, 'syn'], ['Pronos Perso', q.perso]].forEach(function(r){
       if (!r[1] || !r[1].length) return;
-      h += '<tr class="'+(r[2]||'bas')+'"><th>'+r[0]+'</th>'+r[1].map(function(n){ return '<td'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</td>'; }).join('')+'</tr>';
+      h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n){ return '<td'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</td>'; }).join('')+'</tr>';
     });
     h += '</table>';
+    if (TCL.length && !etat) h += '<div style="border:2px solid #c8102e;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff5f5"><b style="color:#c8102e">🎯 Ce qu\'ont touché nos classements</b>'+TCL.map(function(t){ return '<div style="margin-top:4px"><b>'+esc(t.titre)+'</b> : '+t.touches.map(function(x){ return x.jeu+' '+(x.ordre ? 'dans l\'ordre' : 'dans le désordre')+(x.euros ? ' <b>'+euros(x.euros)+'</b> pour 1 €' : ''); }).join(' · ')+'</div>'; }).join('')+'</div>';
     if (mc.parPlace.length){
       h += '<p class="note2">Les cases en couleur sont les 3 qui donnent le plus souvent chaque place (la plus foncée = la meilleure) :</p><p class="legende">'+
         ['1er','2e','3e','4e','5e'].map(function(t, p){ return TEINTES[p].map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+' le '+t; }).join(' &nbsp; ')+'</p>';
