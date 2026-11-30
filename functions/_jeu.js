@@ -231,3 +231,33 @@ function credit(db, x, gains, statut, texte, detail) {
   L.push(db.prepare("UPDATE bj_paris SET statut = ?, gains = ?, detail = ?, regle = datetime('now') WHERE id = ? AND statut = 'attente'").bind(statut, g, JSON.stringify(detail || []), x.id));
   return L;
 }
+
+// ---------- Synthèse des membres (cahier des charges, point 17) ----------
+// Alimentée automatiquement par les paris de La Balançoire : aucune saisie en plus pour le membre.
+// Synthèse « brute » : pour chaque course, chaque cheval compte le nombre de JOUEURS qui l'ont joué (un joueur = une voix,
+// quel que soit le montant engagé : la qualité d'un choix ne dépend pas de la mise). À égalité, on départage par le nombre
+// de joueurs qui en ont fait une base (base d'un réduit ou d'un total, ou cheval joué en simple).
+// La synthèse « pondérée » par les résultats passés de chaque joueur viendra avec les statistiques.
+export async function syntheseJour(db, jour) {
+  const rows = (await db.prepare("SELECT user_id, reunion, course, t, formule, jeu FROM bj_paris WHERE jour = ? AND statut != 'annule'").bind(jour).all()).results || [];
+  const C = new Map(); // 'r-c' -> { joueurs:Set, chevaux: Map n -> {voix:Set, bases:Set} }
+  for (const x of rows) {
+    let j = {}; try { j = JSON.parse(x.jeu); } catch (e) { continue; }
+    const k = x.reunion + '-' + x.course;
+    let c = C.get(k); if (!c) { c = { joueurs: new Set(), chevaux: new Map() }; C.set(k, c); }
+    c.joueurs.add(x.user_id);
+    const simple = TYPES[x.t] && TYPES[x.t].k === 1;
+    const L = [...(j.chevaux || []), ...(j.bases || []), ...(j.associes || [])];
+    const bases = new Set([...(j.bases || []), ...(simple ? (j.chevaux || []) : [])]);
+    for (const n of new Set(L)) {
+      let h = c.chevaux.get(n); if (!h) { h = { voix: new Set(), bases: new Set() }; c.chevaux.set(n, h); }
+      h.voix.add(x.user_id); if (bases.has(n)) h.bases.add(x.user_id);
+    }
+  }
+  const out = {};
+  for (const [k, c] of C) {
+    out[k] = { joueurs: c.joueurs.size, top: [...c.chevaux].map(([n, h]) => ({ n, voix: h.voix.size, bases: h.bases.size }))
+      .sort((a, b) => b.voix - a.voix || b.bases - a.bases || a.n - b.n).slice(0, 8) };
+  }
+  return out;
+}

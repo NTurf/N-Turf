@@ -25,7 +25,7 @@
   <div id="vue"></div>
 </div>
 </main>
-<script src="/site.js?v=20261130d"></script>
+<script src="/site.js?v=20261130e"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -122,6 +122,7 @@ function dessinerCourse(){
     h += '<div class="clo">Arrivée : <span class="arrv">' + c.arrivee.slice(0, d.paris.indexOf('QN') >= 0 ? 5 : 4).map(function(n){ return mes[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</span></div>';
   } else h += '<div class="clo' + (d.ouvert ? '' : ' non') + '" id="clo"></div>';
   h += '</div><div class="autres">' + d.autres.map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + ' <small>' + hm(x.heure) + '</small></button>'; }).join('') + '</div>';
+  h += '<div class="blk" id="synm" hidden></div>';
   if (d.mesParis.length) h += '<div class="blk"><h2>Mes paris sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   if (d.ouvert && d.paris.length) {
     h += '<div class="blk"><div class="et"><span>1</span><b>Choisis un type de pari</b></div><div class="typ">' + d.paris.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
@@ -141,6 +142,18 @@ function dessinerCourse(){
   } else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Paris clos : on ne joue plus 5 minutes avant le départ.' : 'Pas de pari proposé sur cette course.') + '</div>';
   $('vue').innerHTML = h;
   brancherCourse();
+  synthese();
+}
+// Synthèse des membres de la course (paris de La Balançoire) : visible dès qu'on a joué un pari ce jour-là
+function synthese(){
+  var z = $('synm'); if (!z) return;
+  api('synthese=' + JP).then(function(t){
+    var S = t.syntheses && t.syntheses[D.r + '-' + D.c], arr = (D.course.arrivee || []).slice(0, 4);
+    z.hidden = false;
+    if (t.verrou) { z.innerHTML = '<b>🔒 Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Joue au moins un pari aujourd\'hui pour voir les chevaux les plus joués par les membres.</p>'; return; }
+    if (!S || !S.top.length) { z.innerHTML = '<b>Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Pas encore de joueur sur cette course.</p>'; return; }
+    z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + S.top.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:40px;padding:3px 4px;border-radius:8px;border:2px solid ' + (i < 3 ? '#b8860b;background:#f6d77a' : '#9fbbe0;background:#dce8f7') + ';font-weight:800;color:' + (arr.indexOf(x.n) >= 0 ? '#c8102e' : '#0e2a5c') + '">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + x.voix + ' j.</small></span>'; }).join('') + '</div>';
+  }).catch(function(){});
 }
 function slip(){
   var nb = nbComb(), tot = Math.round(nb * MISE * 100) / 100, t = TY[T];

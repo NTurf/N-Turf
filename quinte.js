@@ -367,18 +367,19 @@ var NT = (function(){
       });
     }).catch(function(){});
   }
-  // (Pronos des membres supprimés le 30/11/2026 : le lien mène maintenant à La Balançoire, plus de compteur)
+  // Synthèse des membres sous chaque course : construite automatiquement à partir des paris de La Balançoire,
+  // visible seulement par ceux qui ont joué au moins un pari ce jour-là
   function majPm(el){
-    return;
     var a = el.querySelector('.pmlien'); if (!a) return;
-    fetch('/api/pm?jour=' + a.getAttribute('data-j'), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(t){
-      if (!t) return; var C = {}; (t.comptes || []).forEach(function(x){ C[x.r + '-' + x.c] = x.n; });
-      el.querySelectorAll('.pmlien').forEach(function(l){ var n = C[l.getAttribute('data-pm')] || 0; l.textContent = n ? '👥 ' + n + ' prono' + (n > 1 ? 's' : '') + ' de membres' : '👥 Pronos des membres : donne le tien'; l.classList.toggle('pmn', n > 0);
-        // la synthèse des membres sous le lien, seulement pour ceux qui participent (3 pronos par jour)
+    fetch('/api/jeu?synthese=' + a.getAttribute('data-j'), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(t){
+      if (!t) return;
+      el.querySelectorAll('.pmlien').forEach(function(l){
         var S = t.syntheses && t.syntheses[l.getAttribute('data-pm')], z = l.nextElementSibling && l.nextElementSibling.classList.contains('pmsyn') ? l.nextElementSibling : null;
-        if (S && S.top.length) { if (!z) { z = document.createElement('div'); z.className = 'pmsyn'; l.parentNode.insertBefore(z, l.nextSibling); }
-          z.innerHTML = '<b>Synthèse des membres</b> <small>(' + S.membres + ')</small> ' + S.top.map(function(x, i){ return '<span class="' + (i < 3 ? 'pt3' : '') + '">' + x + '</span>'; }).join(''); }
-        else if (z) z.remove(); });
+        if (!z) { z = document.createElement('div'); z.className = 'pmsyn'; l.parentNode.insertBefore(z, l.nextSibling); }
+        if (t.verrou) { z.innerHTML = '<small>🔒 Synthèse des membres : joue au moins un pari à La Balançoire aujourd\'hui pour la voir.</small>'; return; }
+        if (!S || !S.top.length) { z.innerHTML = '<small>Synthèse des membres : pas encore de joueur sur cette course.</small>'; return; }
+        z.innerHTML = '<b>Synthèse des membres</b> <small>(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</small> ' + S.top.map(function(x, i){ return '<span class="' + (i < 3 ? 'pt3' : '') + '" title="' + x.voix + ' joueur' + (x.voix > 1 ? 's' : '') + '">' + x.n + '</span>'; }).join('');
+      });
     }).catch(function(){});
   }
   // Archive du fichier (feuille « Archive ») : tous les Quinté+ passés, au même format que le jour (tableau de saisie, approches, arrivée, rapports, cotes).

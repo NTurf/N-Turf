@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer, detailCourse } from '../../_pmu.js';
-import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
+import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
 
 // La Balançoire — jeu virtuel en neurones (réservé aux membres connectés)
 // GET ?compte=1                         : mon compte (capital, banque, dette, engagés) — renouvelé chaque jour
@@ -70,6 +70,14 @@ export async function onRequestGet({ request, env }) {
       ? await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND jour = ? AND statut != 'annule' ORDER BY heure, id").bind(u.id, jour).all()
       : await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND statut != 'annule' ORDER BY jour DESC, heure DESC, id DESC LIMIT 150").bind(u.id).all()).results || [];
     return json({ paris: rows.map(vuePari), compte: await compte(db, u.id) });
+  }
+
+  // Synthèse des membres d'un jour : réservée à ceux qui ont joué au moins un pari ce jour-là (administrateur et modérateurs toujours)
+  if (q.get('synthese')) {
+    const jour = isoOk(q.get('synthese')) ? q.get('synthese') : jourParis();
+    const joue = await db.prepare("SELECT 1 AS o FROM bj_paris WHERE user_id = ? AND jour = ? AND statut != 'annule' LIMIT 1").bind(u.id, jour).first();
+    if (!joue && u.role !== 'admin' && !u.moderateur) return json({ jour, verrou: true });
+    return json({ jour, syntheses: await syntheseJour(db, jour) });
   }
 
   if (q.get('mouvements')) {
