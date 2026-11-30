@@ -8,7 +8,8 @@ export async function onRequestGet({ request, env }) {
   const db = env.DB;
   await initDb(db); await initTd(db);
   const u = await currentUser(db, request);
-  if (!u) return json({ erreur: 'Réservé aux membres.' }, 401);
+  // visiteur non connecté : il voit le Ticket du jour de Bruno (choix du 30/11/2026), les autres restent réservés aux membres
+  const visiteur = !u;
   const q = new URL(request.url).searchParams.get('date');
   const today = auj();
   // tickets N-TURF publiés pour une journée à venir (fichier du lendemain déjà publié) : la page s'ouvre sur cette journée
@@ -19,9 +20,9 @@ export async function onRequestGet({ request, env }) {
   let P = [], erreurPmu = false;
   try { P = await programme(db, iso); } catch (e) { erreurPmu = true; }
   try { await resoudre(db, iso, P); } catch (e) {}
-  const admin = u.role === 'admin';
-  const pubs = (await db.prepare(`SELECT id, r, c, hippodrome, course, auteur_id, signature, type, chevaux, ticket, cout, joue, commentaire, cree, supprime, motif, resultat
-    FROM td_pubs WHERE date = ? ${admin ? '' : 'AND supprime = 0'} ORDER BY r, c, id`).bind(iso).all()).results || [];
+  const admin = !!u && u.role === 'admin';
+  const pubs = ((await db.prepare(`SELECT id, r, c, hippodrome, course, auteur_id, signature, type, chevaux, ticket, cout, joue, commentaire, cree, supprime, motif, resultat
+    FROM td_pubs WHERE date = ? ${admin ? '' : 'AND supprime = 0'} ORDER BY r, c, id`).bind(iso).all()).results || []).filter((p) => !visiteur || /bruno/i.test(p.signature || ''));
   const avecPubs = new Set(pubs.map((p) => p.r));
   // le nom des chevaux de chaque course où il y a une publication (affiché à côté des numéros)
   const noms = {};
@@ -41,12 +42,12 @@ export async function onRequestGet({ request, env }) {
   const anciens = (await lireContenu(db, 'tickets-' + iso)) || null; // tickets N-TURF du Quinté+ (fichier)
   // cheval du jour, reports et texte publiés avec les tickets (Administration > Tickets du jour)
   let extras = null; try { extras = anciens ? await extrasResultats(db, iso, anciens.extras) : null; } catch (e) { extras = null; }
-  const c = await contributeur(db, u);
+  const c = u ? await contributeur(db, u) : null;
   return json({
     date: iso, aujourdhui: today, publiable: [today, demain()], maintenant: Date.now(), erreurPmu, jours, charte: CHARTE, parisTous: PARIS,
-    moi: { id: u.id, admin, contributeur: c ? { signature: c.signature, droits: c.droits, accepte: !!c.accepte } : null },
+    visiteur, moi: { id: u ? u.id : 0, admin, contributeur: c ? { signature: c.signature, droits: c.droits, accepte: !!c.accepte } : null },
     reunions: P.filter((r) => r.france || avecPubs.has(r.r)),
-    pubs: pubs.map((p) => ({ ...p, noms: noms[`${p.r}-${p.c}`] || {}, chevaux: p.chevaux ? JSON.parse(p.chevaux) : null, ticket: p.ticket ? JSON.parse(p.ticket) : null, resultat: p.resultat ? JSON.parse(p.resultat) : null, moi: p.auteur_id === u.id })),
+    pubs: pubs.map((p) => ({ ...p, noms: noms[`${p.r}-${p.c}`] || {}, chevaux: p.chevaux ? JSON.parse(p.chevaux) : null, ticket: p.ticket ? JSON.parse(p.ticket) : null, resultat: p.resultat ? JSON.parse(p.resultat) : null, moi: !!u && p.auteur_id === u.id })),
     anciens: anciens && anciens.tickets && anciens.tickets.length ? anciens : null,
     extras,
   });

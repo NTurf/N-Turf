@@ -122,6 +122,7 @@
 </head>
 <body data-page="membres">
 <main>
+<div id="invite" class="note" hidden>👋 Voici le Ticket du jour de Bruno, ouvert à tous. <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir aussi les tickets des autres pronostiqueurs, le course par course, les études, le Tchat et les concours.</div>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
 <div class="jourbar"><button type="button" class="btn ghost" id="prec">◀</button><select id="jour"></select><button type="button" class="btn ghost" id="suiv">▶</button></div>
@@ -153,6 +154,7 @@
   function charger(date){
     return fetch('/api/td/jour' + (date ? '?date=' + date : ''), {credentials:'same-origin', cache:'no-store'}).then(function(r){ if (r.status === 401) throw 0; return r.json(); }).then(function(d){
       D = d; ecart = d.maintenant - Date.now(); $('zone').hidden = false;
+      var iv = $('invite'); if (iv) iv.hidden = !d.visiteur;
       $('jour').innerHTML = d.jours.map(function(j){ return '<option value="' + j + '"' + (j === d.date ? ' selected' : '') + '>' + fr(j) + (j === d.aujourdhui ? ' (aujourd\'hui)' : '') + '</option>'; }).join('');
       dessiner(); formulaire(); chargerQ();
     }).catch(function(){ $('refus').hidden = false; });
