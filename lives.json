@@ -1,17 +1,79 @@
 [
  {
+  "groupe": "createurs",
   "nom": "L'Oeil du Trot",
   "tiktok": "loeil.du.trot",
   "texte": "Passionné de trot : analyse, outsiders, Œil du Jour, interviews de professionnels"
  },
  {
+  "groupe": "createurs",
   "nom": "Turfiste.com",
   "tiktok": "turfiste.com",
   "texte": "Analyse et pronos, une vidéo info et débrief par jour, interviews et immersions"
  },
  {
+  "groupe": "createurs",
   "nom": "Fanny la Dynamite",
   "tiktok": "fannyladynamite",
   "texte": "Les repérés de Fanny, dans le respect, la joie et la bonne humeur"
+ },
+ {
+  "groupe": "createurs",
+  "nom": "Fou du turf",
+  "tiktok": "fouduturf",
+  "texte": ""
+ },
+ {
+  "groupe": "courses",
+  "nom": "Hippodrome de Paris-Vincennes",
+  "tiktok": "paris_vincennes_hippo",
+  "hippo": "paris-vincennes",
+  "texte": "La vie de l'hippodrome"
+ },
+ {
+  "groupe": "courses",
+  "nom": "Hippodrome de Feurs",
+  "tiktok": "hippodrome.de.feurs",
+  "hippo": "feurs",
+  "texte": "La vie de l'hippodrome"
+ },
+ {
+  "groupe": "courses",
+  "nom": "Hippodrome de Carpentras",
+  "tiktok": "hippodromedecarpentras",
+  "hippo": "carpentras",
+  "texte": "La vie de l'hippodrome"
+ },
+ {
+  "groupe": "courses",
+  "nom": "Hippodrome de Dieppe",
+  "tiktok": "hippodrome.dieppe",
+  "hippo": "dieppe",
+  "texte": "La vie de l'hippodrome"
+ },
+ {
+  "groupe": "courses",
+  "nom": "Hippodrome de Langon",
+  "tiktok": "hippodrome.langon",
+  "hippo": "langon",
+  "texte": "La vie de l'hippodrome"
+ },
+ {
+  "groupe": "ecuries",
+  "nom": "Écurie A. de Jesus",
+  "tiktok": "ecurie.a.de.jesus",
+  "texte": ""
+ },
+ {
+  "groupe": "ecuries",
+  "nom": "Écurie William Bigeon",
+  "tiktok": "ecuriewilliambigeon",
+  "texte": ""
+ },
+ {
+  "groupe": "ecuries",
+  "nom": "Haras de Couronne",
+  "tiktok": "haras.de.couronne",
+  "texte": ""
  }
 ]

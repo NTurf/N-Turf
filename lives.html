@@ -3,41 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nos lives – N-TURF</title>
+<title>Nos créateurs – N-TURF</title>
+<meta name="description" content="Les créateurs de contenu des courses hippiques, la vie des hippodromes et des écuries, en vidéo et en live.">
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129s">
+<link rel="stylesheet" href="/nturf.css?v=20261201c">
 <style>
-.live{display:flex;align-items:center;gap:12px;padding:14px;margin:10px 0}
+.groupe{margin:22px 0 6px}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;margin:10px 0}
 .live .pt{width:14px;height:14px;border-radius:50%;background:#b9c3d3;flex:none}
+.live.on{border:2px solid #e5243b}
 .live.on .pt{background:#e5243b;box-shadow:0 0 0 0 rgba(229,36,59,.6);animation:pl 1.4s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 10px rgba(229,36,59,0)}100%{box-shadow:0 0 0 0 rgba(229,36,59,0)}}
-.live .tx{flex:1}.live .tx b{display:block;font-size:1.1em}.live .tx small{color:var(--soft)}
+.live .tx{flex:1;min-width:180px}.live .tx b{display:block;font-size:1.1em}.live .tx small{color:var(--soft)}
 .live .etat{font-weight:700;color:#e5243b}
+.live .bts{display:flex;gap:8px;flex-wrap:wrap}
+.live .vids{flex-basis:100%}
+.live .vids blockquote{margin:6px auto 0}
+.btn.rouge{background:#e5243b;border-color:#e5243b;color:#fff}
 </style>
 </head>
-<body data-page="membres">
+<body data-page="lives">
 <main>
-<h1>Nos lives</h1>
-<div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
-<div id="zone" hidden>
-<p class="lead">Les passionnés qui font des lives sur TikTok. Le voyant devient rouge quand ils sont en direct.</p>
-<div id="liste"></div>
-<p class="note2">Le voyant est vérifié toutes les trois minutes environ. Le bouton ouvre toujours leur TikTok, qu'ils soient en live ou non.</p>
-</div>
+<h1>Nos créateurs</h1>
+<p class="lead">Les créateurs de contenu des courses, la vie des hippodromes et des écuries. Le voyant devient rouge quand ils sont en live.</p>
+<div id="liste"><p class="note2">Chargement…</p></div>
+<p class="note2">Le voyant est vérifié toutes les trois minutes environ. Les vidéos se regardent ici ; le live et le profil complet s'ouvrent sur TikTok.<br>Vous faites des vidéos sur les courses ? <a href="/contact.html">Contactez-nous</a> pour avoir votre espace.</p>
 </main>
-<script src="/site.js?v=20261130x"></script>
+<script src="/site.js?v=20261201c"></script>
 <script>
 function E(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var GROUPES = [['createurs', 'Les créateurs'], ['courses', 'La vie des courses – hippodromes'], ['ecuries', 'Écuries et haras']];
+var ouverts = {};
+function carte(p){
+  var prof = 'https://www.tiktok.com/@' + encodeURIComponent(p.tiktok);
+  return '<section class="card live' + (p.live ? ' on' : '') + '" data-t="' + E(p.tiktok) + '"><span class="pt"></span><div class="tx"><b>' + E(p.nom) + '</b><small>@' + E(p.tiktok) + (p.texte ? ' · ' + E(p.texte) : '') + '</small>' +
+    (p.hippo ? '<small><a href="/fiche-hippodrome.html?id=' + encodeURIComponent(p.hippo) + '">Voir la fiche de l\'hippodrome</a></small>' : '') +
+    (p.live ? '<div class="etat">● EN LIVE</div>' : '') + '</div><div class="bts">' +
+    (p.live ? '<a class="btn rouge" href="' + prof + '/live" target="_blank" rel="noopener">Rejoindre le live</a>' : '') +
+    '<button type="button" class="btn" onclick="videos(this)">' + (ouverts[p.tiktok] ? 'Masquer les vidéos' : 'Voir ses vidéos') + '</button>' +
+    '<a class="btn" href="' + prof + '" target="_blank" rel="noopener" style="background:#fff;color:var(--navy)">TikTok ↗</a></div><div class="vids"></div></section>';
+}
+function embed(box, t){
+  box.innerHTML = '<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@' + E(t) + '" data-unique-id="' + E(t) + '" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@' + E(t) + '">@' + E(t) + '</a></section></blockquote>';
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.tiktok.com/embed.js'; box.appendChild(s);
+}
+function videos(b){
+  var c = b.closest('.live'), t = c.getAttribute('data-t'), box = c.querySelector('.vids');
+  if (ouverts[t]) { delete ouverts[t]; box.innerHTML = ''; b.textContent = 'Voir ses vidéos'; return; }
+  ouverts[t] = 1; b.textContent = 'Masquer les vidéos'; embed(box, t);
+}
+var dernier = '';
 function charger(){
-  fetch('/api/membres/lives', {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(d){
-    document.getElementById('zone').hidden = false;
-    document.getElementById('liste').innerHTML = (d.lives || []).map(function(p){
-      var url = 'https://www.tiktok.com/@' + encodeURIComponent(p.tiktok) + (p.live ? '/live' : '');
-      return '<section class="card live' + (p.live ? ' on' : '') + '"><span class="pt"></span><div class="tx"><b>' + E(p.nom) + '</b><small>@' + E(p.tiktok) + (p.texte ? ' · ' + E(p.texte) : '') + '</small>' + (p.live ? '<div class="etat">● EN LIVE</div>' : '') + '</div><a class="btn" href="' + url + '" target="_blank" rel="noopener">' + (p.live ? 'Rejoindre le live' : 'Voir son TikTok') + '</a></section>';
+  fetch('/api/createurs', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(d){
+    var L = d.createurs || [];
+    var cle = L.map(function(p){ return p.tiktok + (p.live ? 1 : 0); }).join(',');
+    if (cle === dernier) return; dernier = cle;
+    document.getElementById('liste').innerHTML = GROUPES.map(function(g){
+      var x = L.filter(function(p){ return (p.groupe || 'createurs') === g[0]; });
+      x.sort(function(a, b){ return (b.live ? 1 : 0) - (a.live ? 1 : 0); });
+      return x.length ? '<h2 class="groupe">' + g[1] + '</h2>' + x.map(carte).join('') : '';
     }).join('') || '<p class="empty">Bientôt ici.</p>';
-  }).catch(function(){ document.getElementById('refus').hidden = false; });
+    Object.keys(ouverts).forEach(function(t){ var c = document.querySelector('.live[data-t="' + t + '"] .vids'); if (c) embed(c, t); });
+  }).catch(function(){ if (!dernier) document.getElementById('liste').innerHTML = '<p class="empty">La liste n\'a pas pu être chargée.</p>'; });
 }
 charger(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) charger(); }, 180000);
 </script>

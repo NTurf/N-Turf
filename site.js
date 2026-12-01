@@ -29,7 +29,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     ['/analyses.html', 'Analyses'],
     null,
     ['/chat.html', 'Tchat'],
-    ['/lives.html', 'Nos lives'],
+    ['/lives.html', 'Nos créateurs', 'navcrea'],
     ['/outils.html', 'Outils'],
     null,
     ['/stats.html', 'Statistiques'],
@@ -50,6 +50,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   ];
   var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome)(\.html)?$/.test(location.pathname);
   var estAccueil = /^\/(index(\.html)?)?$/.test(location.pathname);
+  var estCrea = /^\/lives(\.html)?$/.test(location.pathname);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
            : [['/', 'Accueil'], null].concat(PRONOS);
   function liens(l){ return l.map(function(t){ return t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
@@ -69,11 +70,22 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques</b><span>Réunis par la même passion</span></a>' +
     '<nav class="compart" id="compart">' +
       '<a class="cpb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
-      '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
+      '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
       '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
+      '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" id="cpbCrea" href="/lives.html">Nos créateurs</a>' +
     '</nav>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
+  // Nos créateurs : quand un créateur est en live, le bouton « Nos créateurs » passe au rouge et clignote, sur toutes les pages, pour tous
+  function majLive(){
+    fetch('/api/createurs', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      var n = d ? (d.enLive || 0) : 0;
+      document.querySelectorAll('#cpbCrea, .mainnav a.navcrea, #burger').forEach(function(a){ a.classList.toggle('crea-live', n > 0); });
+      var b = document.getElementById('cpbCrea'); if (b) b.textContent = n > 0 ? '● En live' : 'Nos créateurs';
+      if (b) b.title = n > 0 ? (n > 1 ? n + ' créateurs en live' : 'Un créateur est en live') : '';
+    }).catch(function(){});
+  }
+  setTimeout(majLive, 800); setInterval(function(){ if (NT_ACTIF()) majLive(); }, 180000);
   // Menu en barre latérale à gauche (toujours visible sur ordinateur, tiroir sur téléphone)
   var side = document.createElement('aside');
   side.className = 'sidenav'; side.id = 'sidenav';

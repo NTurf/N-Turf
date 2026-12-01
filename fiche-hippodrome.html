@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261129s">
+<link rel="stylesheet" href="/nturf.css?v=20261201c">
 </head>
 <body data-page="acteurs">
 <main>
@@ -18,7 +18,7 @@
 <div id="zone"><p class="note2">Chargement…</p></div>
 <p><a class="btn ghost" href="/hippodromes.html">Tous les hippodromes</a></p>
 </main>
-<script src="/site.js?v=20261130x"></script>
+<script src="/site.js?v=20261201c"></script>
 <script src="/acteurs.js?v=20261129e"></script>
 <script>
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -62,6 +62,14 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
       return '<span class="proch">' + JOURS[dt.getDay()] + ' ' + (+a[0]) + ' ' + MOIS[dt.getMonth()] + (hr ? ' · ' + hr : '') + ' · ' + m.courses + ' courses' + (m.disciplines.length ? ' · ' + E(m.disciplines.join(', ')) : '') + '</span>'; }).join('') + '</div>';
     if (t) t.outerHTML = html; else document.getElementById('pmu').insertAdjacentHTML('beforeend', '<p style="margin-top:8px"><b>Au programme du PMU :</b></p>' + html);
   }).catch(function(){ var t = document.getElementById('pmuTxt'); if (t) t.textContent = 'Programme des courses momentanément indisponible.'; });
+  // Son TikTok, s'il est dans Nos créateurs (lives.json) : les vidéos s'affichent ici aussi
+  fetch('/lives.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(L){
+    var c = (L || []).filter(function(p){ return p.hippo === h.id; })[0]; if (!c) return;
+    var t = E(c.tiktok), b = document.createElement('div'); b.className = 'bloc';
+    b.innerHTML = '<h3>En vidéo sur TikTok</h3><blockquote class="tiktok-embed" cite="https://www.tiktok.com/@' + t + '" data-unique-id="' + t + '" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@' + t + '">@' + t + '</a></section></blockquote><p class="note2"><a href="/lives.html">Tous nos créateurs</a></p>';
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.tiktok.com/embed.js'; b.appendChild(s);
+    var soc = document.getElementById('soc'); soc.parentNode.insertBefore(b, soc);
+  }).catch(function(){});
   // Contenu fourni par la société des courses, si elle gère la page
   fetch('/api/acteurs?hippo=' + encodeURIComponent(h.id), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(x){
     var f = x && x.fiche; if (!f) return;
