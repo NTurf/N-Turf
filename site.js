@@ -161,9 +161,16 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
 
   // Membre connecté : afficher son pseudo à la place de « S'inscrire »
   window.NTURF_MOI = fetch('/api/moi', {credentials:'same-origin'})
-    .then(function(r){ return r.ok ? r.json() : {connecte:false}; })
-    .catch(function(){ return {connecte:false}; })
+    .then(function(r){ return r.ok ? r.json() : {connecte:false, horsService: r.status === 404 || r.status >= 500}; })
+    .catch(function(){ return {connecte:false, horsService: true}; })
     .then(function(m){
+      // Serveur du site indisponible (ex. plafond gratuit de Cloudflare atteint) : on prévient au lieu d'afficher des pages vides
+      if (m.horsService) {
+        var hs = document.createElement('div');
+        hs.style.cssText = 'background:#b3261e;color:#fff;text-align:center;padding:10px 14px;font-weight:700;font-size:15px;line-height:1.4';
+        hs.innerHTML = '⚠️ La partie membres du site est momentanément indisponible (connexion, Tchat, pronostics, jeux). Tout revient vers 1 h du matin, sans aucune perte. Merci de votre patience !';
+        h.parentNode.insertBefore(hs, h.nextSibling);
+      }
       if (m.analyses || /\/analyses(\.html)?$/.test(location.pathname)) lienAna.forEach(function(a){ a.style.display = ''; });
       if (m.connecte) {
         // Annonce du 30/11/2026 (fiches des membres + La Balançoire) : une seule fois par membre, 1 minute à l'écran
