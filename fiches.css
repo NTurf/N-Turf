@@ -48,3 +48,6 @@
 .spechk{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:#fff}
 .spechk label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .indep{border-left:3px solid #8fb3e6;padding:6px 10px;background:#f2f6fc;border-radius:6px}
+.fstats{padding:10px 14px;border-top:1px solid #dfe6f1}
+.fstats>small{display:block;color:#5a6a85;margin:2px 0 6px}
+.fstats table td small,#clasL td small{display:block;color:#6b7a93;font-size:11px}

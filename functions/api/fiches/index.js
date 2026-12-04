@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer } from '../../_pmu.js';
 import { prepPm, coursePm } from '../../_pm.js';
-import { prepFiches, controler, verifierFiches, calculerCourse, bilans, TYPES_F, EN_EUROS, SPECIALITES } from '../../_fiches.js';
+import { prepFiches, controler, verifierFiches, calculerCourse, bilans, statsPronostiqueur, classementVitrine, MINIMA, TYPES_F, EN_EUROS, SPECIALITES } from '../../_fiches.js';
 
 // Vitrine des pronostiqueurs (ex-fiches des membres) : lecture ouverte à tous, publication réservée aux membres (04/12/2026)
 // GET ?vitrine=AAAA-MM-JJ            : en-têtes des pronostiqueurs qui ont publié ce jour-là
@@ -51,6 +51,9 @@ export async function onRequestGet({ request, env }) {
     return json({ connecte: !!u, moiPseudo: u ? u.pseudo : null, membres: await entetes(db, rows, jourFr().slice(0, 7)) });
   }
 
+  // classement des pronostiqueurs (public) : jour, semaine, mois
+  if (q.get('classement')) return json({ ...(await classementVitrine(db, jourFr())), minima: MINIMA });
+
   if (q.get('course')) {
     if (!u) return json({ erreur: 'Connecte-toi pour publier.' }, 401);
     const jour = q.get('jour'), R = +q.get('r'), C = +q.get('c');
@@ -90,10 +93,11 @@ export async function onRequestGet({ request, env }) {
     }));
     const [pf, bm, bt] = await Promise.all([profils(db, [m.id]), bilans(db, [m.id], jour.slice(0, 7)), bilans(db, [m.id], null)]);
     const prof = pf[m.id] || { devise: '', specialites: [] };
+    const stats = await statsPronostiqueur(db, m.id);
     const R2 = (x) => Math.round((x || 0) * 100) / 100;
     return json({
       pseudo: m.pseudo, moi: soi, modo: !!u && (u.role === 'admin' || !!u.moderateur), devise: prof.devise, specialites: prof.specialites, listeSpe: SPECIALITES, inscrit: m.created_at, jour, connecte: !!u,
-      mois: bm[m.id] || null, tout: bt[m.id] || null, pubs, types: TYPES_F, enEuros: EN_EUROS,
+      mois: bm[m.id] || null, tout: bt[m.id] || null, stats, pubs, types: TYPES_F, enEuros: EN_EUROS,
       historique: hist.map((h) => ({ jour: h.jour, n: h.n, mise: R2(h.mise), net: R2((h.gains || 0) - (h.mise || 0)), attente: h.att })),
       moiPseudo: u ? u.pseudo : null,
     });

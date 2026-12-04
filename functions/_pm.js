@@ -246,6 +246,7 @@ export async function coursePm(db, jour, R, C) {
   const partants = ((parts && parts.participants) || []).map((p) => ({ n: p.numPmu, nom: p.nom, musique: p.musique || '', np: p.statut === 'NON_PARTANT' })).sort((a, b) => a.n - b.n);
   const arrivee = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])) : [];
   const info = { hippo: (reu.hippodrome && (reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong)) || 'R' + R, libelle: c.libelle || '', heure: c.heureDepart || null, discipline: c.discipline || '', specialite: c.specialite || '', distance: c.distance || null, allocation: c.montantPrix || null, corde: c.corde || '', conditions: c.conditions || '', partants, arrivee, definitive: false };
+  { const G = groupesArrivee(c); if (G.some((g) => g.length > 1)) info.variantes = variantesArrivee(G); } // dead-heat
   if (arrivee.length) {
     const attente = await db.prepare("SELECT id, paris FROM pm_pronos WHERE jour = ? AND reunion = ? AND course = ? AND statut = 'attente'").bind(jour, R, C).all();
     let raw = null;

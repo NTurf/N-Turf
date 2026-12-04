@@ -6,20 +6,24 @@
 // Bilan : 1 € par pari aux vrais rapports définitifs PMU, pour les jeux qui ont un rapport simple
 // (cheval du jour = 1 € gagnant + 1 € placé). Tiercé, Quarté+, Quinté+ et sélections libres : résultat indiqué, sans mise.
 // Règle n° 3 du site : une combinaison gagnante sans rapport n'est jamais comptée perdante (reste « en attente »).
-import { BASE, cache, get } from './_pmu.js';
+import { BASE, cache, get, lireRapports } from './_pmu.js';
+import NTT from './_ntt.js';
 import { isoVersPmu, coursePm } from './_pm.js';
 
 export const TYPES_F = {
   CDJ: 'Cheval du jour', SGP: 'Simple gagnant et placé', SG: 'Simple gagnant', SP: 'Simple placé',
-  CG: 'Couplé gagnant', CP: 'Couplé placé', TR: 'Trio', MU: 'Multi', TI: 'Tiercé', QU: 'Quarté+', QN: 'Quinté+', SEL: 'Sélection',
+  CG: 'Couplé gagnant', CP: 'Couplé placé', DQ: '2 sur 4', TR: 'Trio', MU: 'Multi', TI: 'Tiercé', QU: 'Quarté+', QN: 'Quinté+', SEL: 'Sélection',
 };
 // nombre de chevaux : [minimum, maximum]
-const NB = { CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
+const NB = { CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], DQ: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
 // jeux qui n'existent pas au PMU sur les courses de 7 partants ou moins (seuls les jeux en ordre y sont proposés)
-const PAS_PETITE = ['CG', 'CP', 'TR', 'MU', 'TI', 'QU', 'QN'];
+const PAS_PETITE = ['CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN'];
 // Spécialités qu'un pronostiqueur peut déclarer sur sa fiche (déclarées, à distinguer de ses statistiques réelles)
 export const SPECIALITES = ['Trot attelé', 'Trot monté', 'Plat', 'Obstacles', 'Simple', 'Couplé', '2 sur 4', 'Trio', 'Multi', 'Tiercé', 'Quarté+', 'Quinté+'];
-export const EN_EUROS = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'TR', 'MU'];
+// Jeux comptés en euros : 1 € par pari ; Tiercé, Quarté+, Quinté+ en combiné au tarif de base PMU
+// (1 € / 1,50 € / 2 € la combinaison, vrais rapports, bonus compris) depuis le 04/12/2026
+export const EN_EUROS = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN'];
+const NTT_PARI = { TI: 'Tiercé', QU: 'Quarté+', QN: 'Quinté+' };
 
 let _pret = false;
 export async function prepFiches(db) {
@@ -38,6 +42,17 @@ export async function prepFiches(db) {
   ]);
   // Vitrine des pronostiqueurs (04/12/2026) : spécialités déclarées par le pronostiqueur (la « devise » devient sa présentation)
   try { await db.prepare('ALTER TABLE fm_profil ADD COLUMN specialites TEXT').run(); } catch (e) { /* déjà là */ }
+  // 04/12/2026 : Tiercé, Quarté+, Quinté+ (et 2 sur 4) comptés en euros : les publications déjà calculées qui en contiennent
+  // sont recalculées une fois (elles repassent « en attente » et verifierFiches les refait)
+  try {
+    const f = await db.prepare("SELECT 1 AS o FROM pmu_cache WHERE cle = 'fm-recalc-20261204'").first();
+    if (!f) {
+      await db.batch([
+        db.prepare(`UPDATE fm_pubs SET statut = 'attente', essai = NULL WHERE statut = 'calcule' AND (sels LIKE '%"t":"TI"%' OR sels LIKE '%"t":"QU"%' OR sels LIKE '%"t":"QN"%')`),
+        db.prepare("INSERT INTO pmu_cache (cle, data, expire) VALUES ('fm-recalc-20261204', '1', ?) ON CONFLICT(cle) DO NOTHING").bind(Date.now() + 3650 * 86400000),
+      ]);
+    }
+  } catch (e) { /* pmu_cache absente : on réessaiera */ }
   _pret = true;
 }
 
@@ -92,6 +107,7 @@ function parisDe(s) {
   if (s.t === 'CDJ' || s.t === 'SGP') s.ch.forEach((n) => { P.push({ t: 'SG', c: [n] }); P.push({ t: 'SP', c: [n] }); });
   if (s.t === 'SG' || s.t === 'SP') s.ch.forEach((n) => P.push({ t: s.t, c: [n] }));
   if (s.t === 'CG' || s.t === 'CP') combis(s.ch, 2).forEach((c) => P.push({ t: s.t, c }));
+  if (s.t === 'DQ') combis(s.ch, 2).forEach((c) => P.push({ t: 'DQ', c }));
   if (s.t === 'TR') combis(s.ch, 3).forEach((c) => P.push({ t: 'TR', c }));
   if (s.t === 'MU') P.push({ t: 'MU', c: s.ch.slice() });
   return P;
@@ -103,6 +119,7 @@ function gagneArrivee(p, a, nb) {
   if (p.t === 'SP') return a.slice(0, places).includes(p.c[0]);
   if (p.t === 'CG') return a.length >= 2 && memes(p.c, a.slice(0, 2));
   if (p.t === 'CP') return a.length >= 3 && p.c.every((n) => a.slice(0, 3).includes(n));
+  if (p.t === 'DQ') return a.length >= 4 && p.c.every((n) => a.slice(0, 4).includes(n));
   if (p.t === 'TR') return a.length >= 3 && memes(p.c, a.slice(0, 3));
   if (p.t === 'MU') return a.length >= 4 && a.slice(0, 4).every((n) => p.c.includes(n));
   return false;
@@ -124,14 +141,25 @@ function texteResultat(s, a) {
 }
 
 // Évalue toutes les sélections d'une publication. Renvoie null tant qu'un rapport manque pour un pari gagnant.
-export function evaluerPub(sels, raw, np, arrivee, nb) {
+export function evaluerPub(sels, raw, np, arrivee, nb, variantes) {
   const B = {
     SG: blocs(raw, /^SIMPLE_GAGNANT$/), SP: blocs(raw, /^SIMPLE_PLACE$/), CG: blocs(raw, /^COUPLE_GAGNANT$/),
-    CP: blocs(raw, /^COUPLE_PLACE$/), TR: blocs(raw, /^TRIO$/), MU: blocs(raw, /^MULTI$|^E_MULTI$/),
+    CP: blocs(raw, /^COUPLE_PLACE$/), DQ: blocs(raw, /^DEUX_SUR_QUATRE$/), TR: blocs(raw, /^TRIO$/), MU: blocs(raw, /^MULTI$|^E_MULTI$/),
   };
-  let mise = 0, gains = 0, attente = false;
+  let mise = 0, gains = 0, attente = false, raps = null;
   const detail = sels.map((s) => {
     if (!EN_EUROS.includes(s.t)) return { t: s.t, ...texteResultat(s, arrivee) };
+    // Tiercé, Quarté+, Quinté+ : le moteur des tickets du site (combiné, non-partants, bonus, dead-heat)
+    if (NTT_PARI[s.t]) {
+      if (!raps) raps = lireRapports(raw);
+      const t = { pari: NTT_PARI[s.t], formule: 'combine', chevaux: s.ch.slice(), mise: NTT.PARIS[NTT_PARI[s.t]].mise };
+      const m = Math.round(NTT.cout(t, nb) * 100) / 100, g = NTT.gains(t, arrivee, raps, nb, np, variantes);
+      if (!g || g.attente) { attente = true; return { t: s.t }; }
+      mise += m; gains += g.gagne;
+      // joué en combiné : payé en désordre (règle de Bruno), donc pas de mention « dans l'ordre »
+      const tr = texteResultat(s, arrivee); if (tr.ok) tr.txt = `${TYPES_F[s.t]} dans la sélection`;
+      return { t: s.t, mise: m, gains: Math.round(g.gagne * 100) / 100, lignes: g.detail, ...tr };
+    }
     let m = 0, g = 0;
     const P = parisDe(s).map((p) => {
       if (p.c.some((n) => np.includes(n))) return { t: p.t, c: p.c, r: 0, np: 1 };
@@ -141,6 +169,8 @@ export function evaluerPub(sels, raw, np, arrivee, nb) {
         const bloc = B.MU && (B.MU.rapports || []).find((x) => lib.test(String(x.libelle || '').trim()));
         r = gagneArrivee(p, arrivee, nb) && bloc ? (Number(bloc.dividendePourUnEuro) || 0) / 100 : 0;
       } else r = rapport(B[p.t], p.c);
+      // 2 sur 4 : si le PMU ne détaille pas les paires, son rapport unique
+      if (p.t === 'DQ' && !r && gagneArrivee(p, arrivee, nb) && B.DQ && (B.DQ.rapports || [])[0]) r = (Number(B.DQ.rapports[0].dividendePourUnEuro) || 0) / 100;
       if (!r && gagneArrivee(p, arrivee, nb)) attente = true;
       m += 1; g += r;
       return { t: p.t, c: p.c, r: Math.round(r * 100) / 100 };
@@ -174,7 +204,7 @@ export async function calculerCourse(db, jour, R, C) {
   const q = [];
   for (const p of L) {
     let sels = []; try { sels = JSON.parse(p.sels || '[]'); } catch (e) { sels = []; }
-    const e = evaluerPub(sels, raw, np, info.arrivee, nb);
+    const e = evaluerPub(sels, raw, np, info.arrivee, nb, info.variantes);
     if (e) q.push(db.prepare("UPDATE fm_pubs SET statut = 'calcule', mise = ?, gains = ?, detail = ? WHERE id = ?").bind(e.mise, e.gains, JSON.stringify(e.detail), p.id));
   }
   if (q.length) await db.batch(q);
@@ -190,4 +220,56 @@ export async function bilans(db, ids, mois) {
   const out = {};
   for (const x of r.results || []) { const m = Math.round((x.mise || 0) * 100) / 100, g = Math.round((x.gains || 0) * 100) / 100; out[x.user_id] = { pubs: x.n, mise: m, gains: g, net: Math.round((g - m) * 100) / 100 }; }
   return out;
+}
+
+// ---------- Vitrine des pronostiqueurs : statistiques par type de jeu et classement (04/12/2026) ----------
+export const FAMILLES = [
+  ['simple', 'Simple gagnant et placé', ['CDJ', 'SGP', 'SG', 'SP']], ['couple', 'Couplé', ['CG', 'CP']], ['dq', '2 sur 4', ['DQ']],
+  ['trio', 'Trio', ['TR']], ['multi', 'Multi', ['MU']], ['tierce', 'Tiercé', ['TI']], ['quarte', 'Quarté+', ['QU']], ['quinte', 'Quinté+', ['QN']],
+];
+const r2 = (x) => Math.round((x || 0) * 100) / 100;
+// Statistiques d'un pronostiqueur : par famille de jeu, nombre de courses, gagnants, mise, gains, net, période
+export async function statsPronostiqueur(db, uid) {
+  const rows = (await db.prepare("SELECT jour, detail FROM fm_pubs WHERE user_id = ? AND statut = 'calcule' ORDER BY jour").bind(uid).all()).results || [];
+  const F = {}; FAMILLES.forEach(([k, nom]) => { F[k] = { cle: k, nom, courses: 0, gagnantes: 0, mise: 0, gains: 0, du: null, au: null }; });
+  for (const p of rows) {
+    let det = []; try { det = JSON.parse(p.detail || '[]') || []; } catch (e) { det = []; }
+    const vu = {};
+    for (const d of det) {
+      if (!d || d.mise == null) continue;
+      const fam = FAMILLES.find((f) => f[2].includes(d.t)); if (!fam) continue;
+      const x = F[fam[0]];
+      x.mise += d.mise || 0; x.gains += d.gains || 0;
+      if (!vu[fam[0]]) { vu[fam[0]] = { g: 0 }; x.courses++; x.du = x.du || p.jour; x.au = p.jour; }
+      vu[fam[0]].g += d.gains || 0;
+    }
+    Object.keys(vu).forEach((k) => { if (vu[k].g > 0) F[k].gagnantes++; });
+  }
+  const L = Object.values(F).filter((x) => x.courses).map((x) => ({ ...x, mise: r2(x.mise), gains: r2(x.gains), net: r2(x.gains - x.mise) }));
+  const tot = L.reduce((a, x) => ({ mise: a.mise + x.mise, gains: a.gains + x.gains }), { mise: 0, gains: 0 });
+  return { familles: L, total: { courses: rows.length, mise: r2(tot.mise), gains: r2(tot.gains), net: r2(tot.gains - tot.mise), du: rows.length ? rows[0].jour : null, au: rows.length ? rows[rows.length - 1].jour : null } };
+}
+
+// Bornes de la semaine (lundi-dimanche) et du mois d'un jour AAAA-MM-JJ
+function bornes(jour) {
+  const d = new Date(jour + 'T12:00:00Z'), w = (d.getUTCDay() + 6) % 7;
+  const lun = new Date(d.getTime() - w * 86400000), dim = new Date(lun.getTime() + 6 * 86400000);
+  const iso = (x) => x.toISOString().slice(0, 10);
+  const fin = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0));
+  return { sem: [iso(lun), iso(dim)], mois: [jour.slice(0, 8) + '01', iso(fin)] };
+}
+export const MINIMA = { jour: 3, semaine: 10, mois: 20 };
+// Classement : ce que rapporte chaque euro misé, avec mise et net ; minimum de fiches (publications calculées avec mise)
+export async function classementVitrine(db, auj) {
+  const dj = (await db.prepare("SELECT MAX(jour) AS j FROM fm_pubs WHERE statut = 'calcule' AND mise > 0 AND jour <= ?").bind(auj).first() || {}).j || auj;
+  const b = bornes(auj);
+  const periode = async (du, au, min) => {
+    const r = (await db.prepare(`SELECT p.user_id, u.pseudo, COUNT(*) AS n, SUM(p.mise) AS mise, SUM(p.gains) AS gains FROM fm_pubs p JOIN users u ON u.id = p.user_id
+      WHERE p.statut = 'calcule' AND p.mise > 0 AND p.jour BETWEEN ? AND ? AND u.banni = 0 GROUP BY p.user_id`).bind(du, au).all()).results || [];
+    const T = r.map((x) => ({ pseudo: x.pseudo, fiches: x.n, mise: r2(x.mise), gains: r2(x.gains), net: r2((x.gains || 0) - (x.mise || 0)), parEuro: x.mise ? Math.round((x.gains / x.mise) * 100) / 100 : 0 }));
+    const classes = T.filter((x) => x.fiches >= min).sort((a, c) => c.parEuro - a.parEuro || c.net - a.net || c.fiches - a.fiches);
+    const attente = T.filter((x) => x.fiches < min).sort((a, c) => c.fiches - a.fiches);
+    return { du, au, minimum: min, classes, attente };
+  };
+  return { jour: await periode(dj, dj, MINIMA.jour), semaine: await periode(b.sem[0], b.sem[1], MINIMA.semaine), mois: await periode(b.mois[0], b.mois[1], MINIMA.mois) };
 }
