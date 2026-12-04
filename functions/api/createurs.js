@@ -1,7 +1,7 @@
 import { json, initDb } from '../_auth.js';
 import { cache, preparer } from '../_pmu.js';
 
-// Nos créateurs : la liste (lives.json) et, pour chacun, s'il est en direct sur TikTok.
+// Créateurs de contenu : la liste (lives.json) et, pour chacun, s'il est en direct sur TikTok.
 // Ouvert à tous, sans inscription (le voyant « en live » doit se voir de partout).
 // Un seul passage chez TikTok toutes les 3 minutes au plus, pour toute la liste (économie du quota Cloudflare).
 // TikTok ne donne pas d'accès officiel : on lit sa page « live ». Si TikTok bloque, le voyant reste simplement éteint.

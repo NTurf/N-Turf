@@ -18,7 +18,7 @@
 <div id="zone"><p class="note2">Chargement…</p></div>
 <p><a class="btn ghost" href="/hippodromes.html">Tous les hippodromes</a></p>
 </main>
-<script src="/site.js?v=20261204f"></script>
+<script src="/site.js?v=20261204g"></script>
 <script src="/acteurs.js?v=20261129e"></script>
 <script>
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -66,7 +66,7 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
   fetch('/lives.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(L){
     var c = (L || []).filter(function(p){ return p.hippo === h.id; })[0]; if (!c) return;
     var t = E(c.tiktok), b = document.createElement('div'); b.className = 'bloc';
-    b.innerHTML = '<h3>En vidéo sur TikTok</h3><blockquote class="tiktok-embed" cite="https://www.tiktok.com/@' + t + '" data-unique-id="' + t + '" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@' + t + '">@' + t + '</a></section></blockquote><p class="note2"><a href="/lives.html">Tous nos créateurs</a></p>';
+    b.innerHTML = '<h3>En vidéo sur TikTok</h3><blockquote class="tiktok-embed" cite="https://www.tiktok.com/@' + t + '" data-unique-id="' + t + '" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@' + t + '">@' + t + '</a></section></blockquote><p class="note2"><a href="/lives.html">Tous les créateurs de contenu</a></p>';
     var s = document.createElement('script'); s.async = true; s.src = 'https://www.tiktok.com/embed.js'; b.appendChild(s);
     var soc = document.getElementById('soc'); soc.parentNode.insertBefore(b, soc);
   }).catch(function(){});

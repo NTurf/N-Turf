@@ -29,7 +29,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     ['/analyses.html', 'Analyses'],
     null,
     ['/chat.html', 'Tchat'],
-    ['/lives.html', 'Nos créateurs', 'navcrea'],
+    ['/lives.html', 'Créateurs de contenu', 'navcrea'],
     ['/outils.html', 'Outils'],
     null,
     ['/stats.html', 'Statistiques'],
@@ -73,16 +73,16 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
       '<a class="cpb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
       '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
       '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
-      '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" id="cpbCrea" href="/lives.html">Nos créateurs</a>' +
+      '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" id="cpbCrea" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
-  // Nos créateurs : quand un créateur est en live, le bouton « Nos créateurs » passe au rouge et clignote, sur toutes les pages, pour tous
+  // Créateurs de contenu : quand un créateur est en live, le bouton « Créateurs de contenu » passe au rouge et clignote, sur toutes les pages, pour tous
   function majLive(){
     fetch('/api/createurs', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       var n = d ? (d.enLive || 0) : 0;
       document.querySelectorAll('#cpbCrea, .mainnav a.navcrea, #burger').forEach(function(a){ a.classList.toggle('crea-live', n > 0); });
-      var b = document.getElementById('cpbCrea'); if (b) b.textContent = n > 0 ? '● En live' : 'Nos créateurs';
+      var b = document.getElementById('cpbCrea'); if (b) b.textContent = n > 0 ? '● En live' : 'Créateurs de contenu';
       if (b) b.title = n > 0 ? (n > 1 ? n + ' créateurs en live' : 'Un créateur est en live') : '';
     }).catch(function(){});
   }
