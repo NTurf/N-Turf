@@ -1,5 +1,6 @@
 import { initDb, noDb, currentUser } from '../../_auth.js';
 import { initActeurs } from '../../_acteurs.js';
+import { octets } from '../../_image.js';
 
 // Photo d'une fiche (?id=…), servie seulement si la fiche est publiée, ou à son propriétaire et à l'administrateur
 export async function onRequestGet({ request, env }) {
@@ -13,7 +14,6 @@ export async function onRequestGet({ request, env }) {
     const u = await currentUser(env.DB, request);
     if (!u || (u.role !== 'admin' && u.id !== p.user_id)) return new Response('Introuvable', { status: 404 });
   }
-  const b64 = p.data.replace(/^data:image\/jpeg;base64,/, '');
-  const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const bin = octets(p.data);
   return new Response(bin, { headers: { 'content-type': 'image/jpeg', 'cache-control': publique ? 'public, max-age=86400' : 'private, no-store' } });
 }
