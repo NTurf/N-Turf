@@ -1,4 +1,5 @@
-// Annuaire automatique des Acteurs des courses (04/12/2026) : entraîneurs et écuries de propriétaires,
+// Annuaire automatique des Acteurs des courses (04/12/2026) : entraîneurs, écuries de propriétaires, jockeys et drivers
+// (professionnels et amateurs : un cavalier ou driver vu dans une course réservée aux amateurs est marqué « amateur »),
 // créés à partir des partants officiels du PMU (courses françaises), sans attendre qu'ils nous contactent.
 // - Entraîneurs : tous (métier exercé publiquement : licence, résultats officiels).
 // - Écuries : seulement les noms d'écurie ou de société (Écurie…, Haras…, Stud…, SARL…). Un propriétaire qui court
@@ -24,6 +25,12 @@ export async function prepAnnuaire(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS an_courses (jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL,
       etat INTEGER NOT NULL DEFAULT 0, essai INTEGER, heure INTEGER, PRIMARY KEY (jour, reunion, course))`),
   ]);
+  // jockeys et drivers (04/12/2026) : colonnes ajoutées ; à la première fois, les courses déjà lues sont relues
+  let neuf = false;
+  try { await db.prepare('ALTER TABLE an_partants ADD COLUMN monte TEXT').run(); neuf = true; } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE an_pros ADD COLUMN amateur INTEGER NOT NULL DEFAULT 0').run(); } catch (e) { /* déjà là */ }
+  await db.prepare('CREATE INDEX IF NOT EXISTS an_part_monte ON an_partants (monte, jour)').run();
+  if (neuf) await db.prepare('UPDATE an_courses SET etat = 0, essai = NULL').run();
   _pret = true;
 }
 
@@ -60,6 +67,7 @@ async function traiter(db, x) {
   const G = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((g) => (Array.isArray(g) ? g : [g]).map(Number)) : [];
   const place = {}; let rang = 1; for (const g of G) { for (const n of g) place[n] = rang; rang += g.length; }
   const couru = G.length > 0;
+  const courseAmateur = /amateur|gentlem/i.test([c.libelle, c.conditions, c.categorieParticularite, c.libelleCourt].filter(Boolean).join(' '));
   const q = [];
   if (x.etat === 0) {
     const parts = await cache(db, `part-${d}-R${x.reunion}C${x.course}`, 600, () => get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`));
@@ -68,6 +76,12 @@ async function traiter(db, x) {
     for (const p of L) {
       const entr = String(p.entraineur || '').trim(), prop = String(p.proprietaire || '').trim();
       const eid = entr ? slug('entraineur', entr) : null, cid = prop && estEcurie(prop) ? slug('ecurie', prop) : null;
+      // jockey ou driver ; amateur s'il monte dans une course réservée aux amateurs (gentlemen, cavalières…)
+      const dr = String(p.driver || p.jockey || '').trim(), amat = courseAmateur ? 1 : 0;
+      const did = dr ? slug('jockey', dr) : null;
+      if (did) q.push(db.prepare(`INSERT INTO an_pros (id, type, nom, disc, premier, dernier, amateur) VALUES (?, 'jockey', ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET disc = CASE WHEN instr(COALESCE(an_pros.disc, ''), excluded.disc) > 0 THEN an_pros.disc ELSE trim(COALESCE(an_pros.disc, '') || ' ' || excluded.disc) END,
+        premier = MIN(an_pros.premier, excluded.premier), dernier = MAX(an_pros.dernier, excluded.dernier), amateur = MAX(an_pros.amateur, excluded.amateur)`).bind(did, dr, disc, x.jour, x.jour, amat));
       if (eid) q.push(db.prepare(`INSERT INTO an_pros (id, type, nom, disc, premier, dernier) VALUES (?, 'entraineur', ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET disc = CASE WHEN instr(COALESCE(an_pros.disc, ''), excluded.disc) > 0 THEN an_pros.disc ELSE trim(COALESCE(an_pros.disc, '') || ' ' || excluded.disc) END,
         premier = MIN(an_pros.premier, excluded.premier), dernier = MAX(an_pros.dernier, excluded.dernier)`).bind(eid, entr, disc, x.jour, x.jour));
@@ -75,8 +89,8 @@ async function traiter(db, x) {
         ON CONFLICT(id) DO UPDATE SET disc = CASE WHEN instr(COALESCE(an_pros.disc, ''), excluded.disc) > 0 THEN an_pros.disc ELSE trim(COALESCE(an_pros.disc, '') || ' ' || excluded.disc) END,
         casaque = COALESCE(excluded.casaque, an_pros.casaque), premier = MIN(an_pros.premier, excluded.premier), dernier = MAX(an_pros.dernier, excluded.dernier)`)
         .bind(cid, prop, disc, p.urlCasaque || null, x.jour, x.jour));
-      q.push(db.prepare(`INSERT OR REPLACE INTO an_partants (jour, reunion, course, num, hippo, prix, disc, cheval, entr, ecurie, place) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(x.jour, x.reunion, x.course, p.numPmu, hippo, c.libelle || '', disc, p.nom || '', eid, cid, couru ? (place[p.numPmu] || 0) : null));
+      q.push(db.prepare(`INSERT OR REPLACE INTO an_partants (jour, reunion, course, num, hippo, prix, disc, cheval, entr, ecurie, monte, place) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(x.jour, x.reunion, x.course, p.numPmu, hippo, c.libelle || '', disc, p.nom || '', eid, cid, did, couru ? (place[p.numPmu] || 0) : null));
     }
   } else if (couru) {
     const rows = (await db.prepare('SELECT num FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).all()).results || [];
@@ -90,9 +104,9 @@ async function traiter(db, x) {
 async function recompter(db, ids) {
   const q = [];
   for (const id of ids) q.push(db.prepare(`UPDATE an_pros SET
-    partants = (SELECT COUNT(*) FROM an_partants WHERE entr = ?1 OR ecurie = ?1),
-    victoires = (SELECT COUNT(*) FROM an_partants WHERE (entr = ?1 OR ecurie = ?1) AND place = 1),
-    places = (SELECT COUNT(*) FROM an_partants WHERE (entr = ?1 OR ecurie = ?1) AND place BETWEEN 1 AND 3) WHERE id = ?1`).bind(id));
+    partants = (SELECT COUNT(*) FROM an_partants WHERE entr = ?1 OR ecurie = ?1 OR monte = ?1),
+    victoires = (SELECT COUNT(*) FROM an_partants WHERE (entr = ?1 OR ecurie = ?1 OR monte = ?1) AND place = 1),
+    places = (SELECT COUNT(*) FROM an_partants WHERE (entr = ?1 OR ecurie = ?1 OR monte = ?1) AND place BETWEEN 1 AND 3) WHERE id = ?1`).bind(id));
   for (let i = 0; i < q.length; i += 50) await db.batch(q.slice(i, i + 50));
 }
 
@@ -109,8 +123,8 @@ export async function avancerAnnuaire(db, max = 3, jours = null) {
   for (const x of L) {
     try {
       await traiter(db, x);
-      const r = (await db.prepare('SELECT entr, ecurie FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).all()).results || [];
-      r.forEach((p) => { if (p.entr) touches.add(p.entr); if (p.ecurie) touches.add(p.ecurie); });
+      const r = (await db.prepare('SELECT entr, ecurie, monte FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).all()).results || [];
+      r.forEach((p) => { if (p.entr) touches.add(p.entr); if (p.ecurie) touches.add(p.ecurie); if (p.monte) touches.add(p.monte); });
     } catch (e) { await db.prepare('UPDATE an_courses SET essai = ? WHERE jour = ? AND reunion = ? AND course = ?').bind(now, x.jour, x.reunion, x.course).run(); }
   }
   if (touches.size) await recompter(db, [...touches]);
@@ -128,7 +142,7 @@ export async function listeAnnuaire(db, type, q, tri, page) {
   const f = q ? ' AND nom LIKE ?' : '', args = [type].concat(q ? ['%' + q.replace(/[%_]/g, '') + '%'] : []);
   const n = (await db.prepare(`SELECT COUNT(*) AS n FROM an_pros WHERE type = ? AND ${sansMasque}${f}`).bind(...args).first()).n;
   const ord = tri === 'nom' ? 'nom COLLATE NOCASE' : tri === 'recent' ? 'dernier DESC, victoires DESC' : 'victoires DESC, places DESC, partants DESC';
-  const L = (await db.prepare(`SELECT id, nom, disc, casaque, partants, victoires, places, premier, dernier FROM an_pros WHERE type = ? AND ${sansMasque}${f}
+  const L = (await db.prepare(`SELECT id, nom, disc, casaque, amateur, partants, victoires, places, premier, dernier FROM an_pros WHERE type = ? AND ${sansMasque}${f}
     ORDER BY ${ord} LIMIT 50 OFFSET ?`).bind(...args, Math.max(0, (page || 0) * 50)).all()).results || [];
   return { total: n, page: page || 0, fiches: L };
 }
@@ -136,13 +150,14 @@ export async function ficheAnnuaire(db, id) {
   await prepAnnuaire(db);
   const p = await db.prepare(`SELECT * FROM an_pros WHERE id = ? AND ${sansMasque}`).bind(id).first();
   if (!p) return null;
-  const col = p.type === 'ecurie' ? 'ecurie' : 'entr', autre = p.type === 'ecurie' ? 'entr' : 'ecurie';
+  // jockey/driver : ses montes, et les entraîneurs pour qui il monte le plus ; écurie : ses entraîneurs ; entraîneur : ses écuries
+  const col = p.type === 'ecurie' ? 'ecurie' : p.type === 'jockey' ? 'monte' : 'entr', autre = p.type === 'entraineur' ? 'ecurie' : 'entr';
   const auj = jourParis(0);
   const courses = (await db.prepare(`SELECT jour, reunion, course, num, hippo, prix, disc, cheval, place FROM an_partants WHERE ${col} = ? ORDER BY jour DESC, reunion, course LIMIT 60`).bind(id).all()).results || [];
   const liens = (await db.prepare(`SELECT a.id, a.nom, COUNT(*) AS n FROM an_partants x JOIN an_pros a ON a.id = x.${autre} WHERE x.${col} = ? AND a.masque = 0 GROUP BY a.id ORDER BY n DESC LIMIT 12`).bind(id).all()).results || [];
   const chevaux = (await db.prepare(`SELECT cheval, COUNT(*) AS n, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS v, MAX(jour) AS dernier FROM an_partants WHERE ${col} = ? GROUP BY cheval ORDER BY dernier DESC, n DESC LIMIT 40`).bind(id).all()).results || [];
   return {
-    fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque: p.casaque, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier },
+    fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque: p.casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier },
     prochains: courses.filter((c) => c.place === null && c.jour >= auj).reverse(), resultats: courses.filter((c) => c.place !== null).slice(0, 30), chevaux, liens,
   };
 }

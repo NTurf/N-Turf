@@ -19,7 +19,7 @@
   <p><a class="btn" href="/ma-fiche.html">Réclamer ma fiche</a> <a class="btn ghost" id="mail" href="mailto:n.turf.contact@gmail.com">Nous écrire</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261204e"></script>
+<script src="/site.js?v=20261204f"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -29,19 +29,20 @@
   fetch('/api/annuaire?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
     var z = document.getElementById('z');
     if (!d.fiche) { z.innerHTML = '<p class="empty">Fiche introuvable.</p>'; return; }
-    var f = d.fiche, ecu = f.type === 'ecurie';
+    var f = d.fiche, ecu = f.type === 'ecurie', jk = f.type === 'jockey';
+    var trot = /Trot/.test(f.disc || ''), galop = /Plat|Obstacle/.test(f.disc || ''), metier = jk ? (trot && !galop ? 'Driver' : galop && !trot ? 'Jockey' : 'Jockey et driver') + (f.amateur ? ' amateur' : '') : ecu ? 'Écurie de propriétaires' : 'Entraîneur';
     document.title = f.nom + ' – N-TURF';
-    document.getElementById('retour').href = ecu ? '/ecuries.html' : '/entraineurs.html';
-    document.getElementById('retour').textContent = ecu ? 'Annuaire des écuries' : 'Annuaire des entraîneurs';
+    document.getElementById('retour').href = ecu ? '/ecuries.html' : jk ? '/jockeys.html' : '/entraineurs.html';
+    document.getElementById('retour').textContent = ecu ? 'Annuaire des écuries' : jk ? 'Annuaire des jockeys et drivers' : 'Annuaire des entraîneurs';
     document.getElementById('mail').href = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Ma fiche N-TURF : ' + f.nom);
     var h = '<div class="fpro"><div class="tete">' + (f.casaque ? '<img class="casq" src="' + E(f.casaque) + '" alt="Casaque">' : '') +
-      '<div class="kick">' + (ecu ? 'Écurie de propriétaires' : 'Entraîneur') + (f.disc ? ' · ' + E(f.disc.toLowerCase()) : '') + '</div><div class="nom">' + E(f.nom) + '</div>' +
+      '<div class="kick">' + metier + (f.disc ? ' · ' + E(f.disc.toLowerCase()) : '') + '</div><div class="nom">' + E(f.nom) + '</div>' +
       '<div class="lieu">Fiche automatique de l\'annuaire · données officielles des courses depuis le ' + fr(f.premier) + '</div></div>' +
-      '<div class="bloc vedette"><h3>Depuis le ' + fr(f.premier) + '</h3><div class="chiffres"><div><b>' + f.victoires + '</b>victoire' + (f.victoires > 1 ? 's' : '') + '</div><div><b>' + f.places + '</b>fois dans les 3</div><div><b>' + f.partants + '</b>partant' + (f.partants > 1 ? 's' : '') + '</div></div></div>';
-    if (d.prochains.length) h += '<div class="bloc"><h3>Prochains partants</h3><table class="st">' + d.prochains.map(function(c){ return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><b>' + E(c.cheval) + '</b><small>' + E(c.hippo) + ' · R' + c.reunion + 'C' + c.course + ' · ' + E(c.prix) + '</small></td></tr>'; }).join('') + '</table></div>';
+      '<div class="bloc vedette"><h3>Depuis le ' + fr(f.premier) + '</h3><div class="chiffres"><div><b>' + f.victoires + '</b>victoire' + (f.victoires > 1 ? 's' : '') + '</div><div><b>' + f.places + '</b>fois dans les 3</div><div><b>' + f.partants + '</b>' + (jk ? 'monte' : 'partant') + (f.partants > 1 ? 's' : '') + '</div></div></div>';
+    if (d.prochains.length) h += '<div class="bloc"><h3>' + (jk ? 'Prochaines montes' : 'Prochains partants') + '</h3><table class="st">' + d.prochains.map(function(c){ return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><b>' + E(c.cheval) + '</b><small>' + E(c.hippo) + ' · R' + c.reunion + 'C' + c.course + ' · ' + E(c.prix) + '</small></td></tr>'; }).join('') + '</table></div>';
     if (d.resultats.length) h += '<div class="bloc"><h3>Derniers résultats</h3><table class="st">' + d.resultats.map(function(c){ return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><b>' + E(c.cheval) + '</b><small>' + E(c.hippo) + ' · ' + E(c.prix) + '</small></td><td>' + pl(c.place) + '</td></tr>'; }).join('') + '</table></div>';
-    if (d.chevaux.length) h += '<div class="bloc"><h3>Les chevaux vus au départ</h3><div class="puces">' + d.chevaux.map(function(c){ return '<span>' + E(c.cheval) + (c.v ? ' · ' + c.v + ' vict.' : '') + '</span>'; }).join('') + '</div></div>';
-    if (d.liens.length) h += '<div class="bloc"><h3>' + (ecu ? 'Ses entraîneurs' : 'Écuries dont il entraîne des chevaux') + '</h3><div class="puces">' + d.liens.map(function(x){ return '<a href="/pro.html?id=' + encodeURIComponent(x.id) + '"><span>' + E(x.nom) + ' (' + x.n + ')</span></a>'; }).join('') + '</div></div>';
+    if (d.chevaux.length) h += '<div class="bloc"><h3>' + (jk ? (trot && !galop ? 'Les chevaux drivés' : 'Les chevaux montés') : 'Les chevaux vus au départ') + '</h3><div class="puces">' + d.chevaux.map(function(c){ return '<span>' + E(c.cheval) + (c.v ? ' · ' + c.v + ' vict.' : '') + '</span>'; }).join('') + '</div></div>';
+    if (d.liens.length) h += '<div class="bloc"><h3>' + (ecu ? 'Ses entraîneurs' : jk ? 'Les entraîneurs pour qui il monte le plus' : 'Écuries dont il entraîne des chevaux') + '</h3><div class="puces">' + d.liens.map(function(x){ return '<a href="/pro.html?id=' + encodeURIComponent(x.id) + '"><span>' + E(x.nom) + ' (' + x.n + ')</span></a>'; }).join('') + '</div></div>';
     h += '</div>';
     z.innerHTML = h;
   }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });

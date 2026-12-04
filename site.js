@@ -44,11 +44,12 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     ['/eleveurs.html', 'Éleveurs'],
     ['/entraineurs.html', 'Entraîneurs'],
     ['/ecuries.html', 'Écuries de propriétaires'],
+    ['/jockeys.html', 'Jockeys et drivers'],
     ['/hippodromes.html', 'Hippodromes'],
     null,
     ['/ma-fiche.html', 'Espace pro : ma fiche']
   ];
-  var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome)(\.html)?$/.test(location.pathname);
+  var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome)(\.html)?$/.test(location.pathname);
   var estAccueil = /^\/(index(\.html)?)?$/.test(location.pathname);
   var estCrea = /^\/lives(\.html)?$/.test(location.pathname);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
