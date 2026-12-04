@@ -11,16 +11,16 @@
 </head>
 <body data-page="membres">
 <main>
-<h1>Études</h1>
+<h1 id="h1e">Études</h1>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
-<nav class="tabs" style="padding:0 0 10px;flex-wrap:wrap"><a href="#etquinte" data-g="etquinte" class="on">Étude Quinté+</a><a href="#etout" data-g="etout">Outsiders</a><a href="#ettrot" data-g="ettrot">Trotteurs</a><a href="#etperfs" data-g="etperfs">5 dernières perfs</a><a href="#ettickets" data-g="ettickets">Études tickets</a></nav>
+<nav class="tabs" style="padding:0 0 10px;flex-wrap:wrap"><a href="#etquinte" data-g="etquinte" class="on">Étude Quinté+</a><a href="#ettickets" data-g="ettickets">Études tickets</a><a href="#etout" data-g="etout">Outsiders</a><a href="#ettrot" data-g="ettrot">Trotteurs</a><a href="#etperfs" data-g="etperfs">5 dernières perfs</a></nav>
 <p class="lead" id="titre"></p>
 <div id="pages"></div>
 </div>
 </main>
 <div id="lb" hidden><img alt=""></div>
-<script src="/site.js?v=20261204h"></script>
+<script src="/site.js?v=20261204i"></script>
 <script>
 
 function jourFr(k){ return new Date(Date.now() + k*86400000).toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric'}); }
@@ -177,8 +177,13 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
     if (qIso) ['etquinte', 'etr1', 'etout', 'ettrot'].forEach(function(g){ var h = d[g]; if (!h || !h.n) return; var j = jourEtude(h); if (j && (j.sur ? j.iso !== qIso : j.iso < qIso)) d[g] = null; });
     document.getElementById('zone').hidden = false;
     var el = document.getElementById('pages'), lb = document.getElementById('lb');
+    // deux familles dans le menu (04/12/2026) : Études Quinté+ et Études course par course ; seuls les onglets de la famille s'affichent
+    var FQ = ['etquinte', 'ettickets'], fam = function(g){ return FQ.indexOf(g) >= 0 ? 'q' : 'c'; };
     function montrer(g){
-      document.querySelectorAll('nav.tabs a[data-g]').forEach(function(a){ a.className = a.getAttribute('data-g') === g ? 'on' : ''; });
+      var f = fam(g);
+      document.getElementById('h1e').textContent = f === 'q' ? 'Études Quinté+' : 'Études course par course';
+      document.title = (f === 'q' ? 'Études Quinté+' : 'Études course par course') + ' – N-TURF';
+      document.querySelectorAll('nav.tabs a[data-g]').forEach(function(a){ a.className = a.getAttribute('data-g') === g ? 'on' : ''; a.hidden = fam(a.getAttribute('data-g')) !== f; });
       var h = d[g];
       document.getElementById('titre').textContent = h && h.titre || '';
       if (g === 'ettrot') { document.getElementById('titre').textContent = ''; trot(el, null); return; }
@@ -193,7 +198,8 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
     }
     lb.onclick = function(){ lb.hidden = true; };
     document.querySelectorAll('nav.tabs a[data-g]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); montrer(a.getAttribute('data-g')); history.replaceState(null, '', '#' + a.getAttribute('data-g')); }; });
-    var hh = location.hash.slice(1); montrer(['etout','ettrot','etperfs','ettickets'].indexOf(hh) >= 0 ? hh : 'etquinte');
+    function depart(){ var hh = location.hash.slice(1); montrer(['etout','ettrot','etperfs','ettickets'].indexOf(hh) >= 0 ? hh : 'etquinte'); }
+    depart(); window.addEventListener('hashchange', depart);
   }).catch(function(){ document.getElementById('refus').hidden = false; });
 </script>
 </body>

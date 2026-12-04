@@ -33,7 +33,7 @@ function page(titre, desc, canon, corps) {
 ${corps}
 <section class="card"><h2>Envie d'aller plus loin ?</h2><p>Les membres voient chaque jour la synthèse complète, les tickets, les études, les concours et le Tchat. L'inscription est gratuite.</p><p><a class="btn" href="/inscription.html">S'inscrire gratuitement</a></p></section>
 </main>
-<script src="/site.js?v=20261204h"></script>
+<script src="/site.js?v=20261204i"></script>
 </body>
 </html>`;
 }

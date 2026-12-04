@@ -13,30 +13,31 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   var page = document.body.getAttribute('data-page') || '';
   // Barre de navigation principale
   // Deux compartiments : les Pronostics et Les Acteurs des courses
-  var PRONOS = [
+  var PRONOS = [ // organigramme voulu par Bruno le 04/12/2026
     ['/journal', 'Le Journal N-TURF'],
     null,
     ['/pronostics.html#quinte', 'Pronos Quinté+'],
-    ['/ticket-du-jour.html', 'Ticket de Bruno'],
-    ['/etudes.html', 'Études'],
     ['/concours.html', 'Concours Quinté+'],
+    ['/etudes.html#etquinte', 'Études Quinté+'],
     null,
+    ['/ticket-du-jour.html', 'Ticket de Bruno'],
     ['/pronostics.html#cpc', 'Pronos course par course'],
-    ['/hippodrome.html', 'Pronos Hippodrome'],
-    ['/fiches-membres.html', 'Vitrine des pronostiqueurs'],
     ['/jeu.html', 'La Balançoire – le prono des membres'],
-    ['/pronostics.html#fanny', 'Repérés de Fanny'],
+    ['/etudes.html#etout', 'Études course par course'],
     ['/analyses.html', 'Analyses'],
     null,
+    ['/hippodrome.html', 'Pronos Hippodrome'],
+    ['/pronostics.html#fanny', 'Repérés de Fanny'],
+    ['/fiches-membres.html', 'Vitrine des pronostiqueurs'],
+    null,
     ['/chat.html', 'Tchat'],
-    ['/lives.html', 'Créateurs de contenu', 'navcrea'],
     ['/outils.html', 'Outils'],
     null,
     ['/stats.html', 'Statistiques'],
     ['/arrivees', 'Arrivées et rapports'],
     ['/archives.html', 'Archives'],
-    ['/rejoindre.html', 'Rejoindre N-TURF'],
-    ['/membres.html', 'Espace membres']
+    ['/membres.html', 'Espace membres'],
+    ['/rejoindre.html', 'Rejoindre N-TURF']
   ];
   var ACTEURS = [
     ['/acteurs.html', 'Présentation'],
@@ -53,13 +54,15 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   var estAccueil = /^\/(index(\.html)?)?$/.test(location.pathname);
   var estCrea = /^\/lives(\.html)?$/.test(location.pathname);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
-           : [['/', 'Accueil'], null].concat(PRONOS);
+           : [['/', 'Accueil']].concat(PRONOS);
   function liens(l){ return l.map(function(t){ return t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
   function actif(u){
     var n = function(z){ return (z || '/').replace(/\/index(\.html)?$/, '/').replace(/\.html$/, ''); };
     var p = n(location.pathname), x = u.split('#');
     if (p === '/ticket-du-jour' && /[?&]de=hippodrome/.test(location.search)) p = '/hippodrome'; // ticket d'Hippodrome = sa page
     if (n(x[0]) !== p) return false;
+    // Études : deux familles (Quinté+ et course par course) dans la même page
+    if (p === '/etudes') { var fam = function(g){ return /^(etquinte|ettickets)?$/.test(g || '') ? 'q' : 'c'; }; return fam(x[1]) === fam(location.hash.slice(1)); }
     if (x[1] === 'quinte') return location.hash !== '#cpc' && location.hash !== '#fanny';
     if (x[1] === 'fanny') return location.hash === '#fanny';
     if (x[1] === 'cpc') return location.hash === '#cpc';
