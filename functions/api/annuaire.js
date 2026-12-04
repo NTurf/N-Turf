@@ -13,6 +13,6 @@ export async function onRequestGet({ request, env }) {
     const f = await ficheAnnuaire(db, q.get('id'));
     return f ? json(f) : json({ erreur: 'Fiche introuvable.' }, 404);
   }
-  const type = ['ecurie', 'jockey'].includes(q.get('type')) ? q.get('type') : 'entraineur';
+  const type = ['ecurie', 'jockey', 'eleveur'].includes(q.get('type')) ? q.get('type') : 'entraineur';
   return json(await listeAnnuaire(db, type, String(q.get('q') || '').trim().slice(0, 40), q.get('tri'), Math.max(0, parseInt(q.get('page') || '0', 10) || 0)));
 }

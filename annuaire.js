@@ -4,11 +4,12 @@
   var type = z.getAttribute('data-type') || 'entraineur', q = '', tri = 'victoires', page = 0, L = [];
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
-  var TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', entraineur: 'Annuaire des entraîneurs' };
+  var TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };
   z.innerHTML = '<h2>' + TIT[type] + '</h2>' +
     '<p class="note2">Créé automatiquement à partir des partants officiels des courses françaises (PMU) et mis à jour chaque jour : chevaux au départ, résultats officiels' + (type === 'ecurie' ? ', casaque' : '') + '.' +
     (type === 'ecurie' ? ' Seules les écuries et sociétés y figurent ; un propriétaire qui court sous son nom peut demander sa page.' : '') +
-    (type === 'jockey' ? ' Professionnels et amateurs (repérés dans les courses réservées aux amateurs).' : '') + '</p>' +
+    (type === 'jockey' ? ' Professionnels et amateurs (repérés dans les courses réservées aux amateurs).' : '') +
+    (type === 'eleveur' ? ' L\'éleveur est celui que publient les courses pour chaque cheval ; les chiffres sont ceux des chevaux nés chez lui.' : '') + '</p>' +
     '<div class="anrech"><input id="anQ" type="search" placeholder="Rechercher un nom…"><select id="anT"><option value="victoires">Les plus victorieux</option><option value="recent">Vus récemment</option><option value="nom">Par nom</option></select></div>' +
     '<div id="anL" class="anl"><p class="note2">Chargement…</p></div><p id="anPlus" hidden><button type="button" class="btn ghost">Voir plus</button></p>';
   function carte(x){

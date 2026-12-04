@@ -30,7 +30,7 @@
   <p><button type="button" class="btn" id="cOk">Créer et remplir la fiche</button></p>
 </section>
 <section class="card" id="anZone">
-  <h2>Annuaire automatique (entraîneurs, écuries, jockeys et drivers)</h2>
+  <h2>Annuaire automatique (éleveurs, entraîneurs, écuries, jockeys et drivers)</h2>
   <p class="note2">Rempli chaque jour avec les partants des courses françaises. Le bouton rattrape les 30 derniers jours (laisse la page ouverte jusqu'à la fin).</p>
   <p id="anEtat" class="note2">…</p>
   <p><button type="button" class="btn" id="anGo">Rattraper les 30 derniers jours</button> <span id="anMsg" class="note2"></span></p>
@@ -125,7 +125,7 @@ NTURF_MOI.then(function(m){
 // Annuaire automatique (04/12/2026)
 (function(){
   function post(b){ return fetch('/api/admin/annuaire', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json(); }); }
-  function etat(){ post({action:'etat'}).then(function(d){ if (d.erreur) { document.getElementById('anZone').hidden = true; return; } document.getElementById('anEtat').textContent = d.entraineurs + ' entraîneurs · ' + d.ecuries + ' écuries · ' + (d.jockeys || 0) + ' jockeys et drivers · ' + d.courses + ' courses lues · ' + d.enFile + ' en attente' + (d.masques ? ' · ' + d.masques + ' fiche(s) retirée(s)' : ''); }); }
+  function etat(){ post({action:'etat'}).then(function(d){ if (d.erreur) { document.getElementById('anZone').hidden = true; return; } document.getElementById('anEtat').textContent = d.entraineurs + ' entraîneurs · ' + d.ecuries + ' écuries · ' + (d.jockeys || 0) + ' jockeys et drivers · ' + (d.eleveurs || 0) + ' éleveurs · ' + d.courses + ' courses lues · ' + d.enFile + ' en attente' + (d.masques ? ' · ' + d.masques + ' fiche(s) retirée(s)' : ''); }); }
   etat();
   document.getElementById('anGo').onclick = function(){
     var b = this, m = document.getElementById('anMsg'), jours = [];

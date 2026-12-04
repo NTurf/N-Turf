@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (b.action === 'etat') {
     const n = async (sql) => (await db.prepare(sql).first()).n;
-    return json({ ok: true, entraineurs: await n("SELECT COUNT(*) AS n FROM an_pros WHERE type = 'entraineur'"), ecuries: await n("SELECT COUNT(*) AS n FROM an_pros WHERE type = 'ecurie'"), jockeys: await n("SELECT COUNT(*) AS n FROM an_pros WHERE type = 'jockey'"),
+    return json({ ok: true, entraineurs: await n("SELECT COUNT(*) AS n FROM an_pros WHERE type = 'entraineur'"), ecuries: await n("SELECT COUNT(*) AS n FROM an_pros WHERE type = 'ecurie'"), jockeys: await n("SELECT COUNT(*) AS n FROM an_pros WHERE type = 'jockey'"), eleveurs: await n("SELECT COUNT(*) AS n FROM an_pros WHERE type = 'eleveur'"),
       masques: await n('SELECT COUNT(*) AS n FROM an_pros WHERE masque = 1'), courses: await n('SELECT COUNT(*) AS n FROM an_courses WHERE etat = 2'), enFile: await n('SELECT COUNT(*) AS n FROM an_courses WHERE etat < 2') });
   }
   return json({ erreur: 'Action inconnue.' }, 400);
