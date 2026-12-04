@@ -5,6 +5,7 @@ import { cpcAvecCoeurs } from '../_coeurs.js';
 import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, rapportsQuinte } from '../_touches_quinte.js';
 import { fabriquerTickets } from '../_tickets_tableau.js';
 import { reparerDeadHeat } from '../_reparation.js';
+import { avancerAnnuaire } from '../_annuaire.js';
 import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
 
 const eur = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
@@ -69,6 +70,7 @@ export async function onRequestGet({ env }) {
   // dead-heat : jours du concours restés ouverts et résultats déjà enregistrés de la course du 02/12/2026 (une seule fois)
   try { await initConcours(db); await rattraper(db, parisJour()); } catch (e) {}
   try { await reparerDeadHeat(db); } catch (e) {}
+  try { await avancerAnnuaire(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
   const arrivees = [];

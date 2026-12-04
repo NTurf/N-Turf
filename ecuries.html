@@ -12,7 +12,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261204c">
+<link rel="stylesheet" href="/nturf.css?v=20261204e">
 </head>
 <body data-page="ecuries">
 <main>
@@ -44,6 +44,7 @@
   <div class="bloc"><h3>La vie de l'écurie</h3><p>Photos de victoires, sorties à l'hippodrome, nouvelles des chevaux au repos.</p></div>
 </div>
 </div>
+<section class="card" id="annuaire" data-type="ecurie"></section>
 <section class="card" style="border-color:var(--gold);text-align:center">
   <h2>Vous êtes du métier ?</h2>
   <p>Éleveur, entraîneur, propriétaire ou groupement de propriétaires : votre page est gratuite. <b>Deux formules, au choix :</b></p>
@@ -54,11 +55,12 @@
   <p class="adr" style="font-size:19px;font-weight:800;color:var(--blue)">n.turf.contact@gmail.com</p>
   <p><a class="btn" href="mailto:n.turf.contact@gmail.com?subject=Ma%20page%20N-TURF%20%3A%20vous%20vous%20en%20chargez">Envoyer mes fichiers et photos</a> <a class="btn ghost" href="/ma-fiche.html">Gérer ma page moi-même</a></p>
   <p class="note2">Vos fichiers par e-mail, par Messenger ou par WhatsApp : comme cela vous arrange. Pour gérer la page vous-même, créez d'abord votre compte N-TURF (gratuit) puis faites la demande : nous vérifions que c'est bien vous. Vous pouvez aussi commencer avec nous, et reprendre la main plus tard.</p>
-  <p class="note2">Votre page est gratuite. Rien n'est publié sans votre accord, et vous pouvez la faire retirer à tout moment.</p>
+  <p class="note2">Votre page est gratuite. Vos textes et photos ne sont publiés qu'avec votre accord ; l'annuaire ne reprend que les données officielles publiques des courses. Vous pouvez faire retirer votre fiche à tout moment.</p>
 </section>
 </main>
-<script src="/site.js?v=20261204d"></script>
+<script src="/site.js?v=20261204e"></script>
 <script src="/acteurs.js?v=20261129e"></script>
+<script src="/annuaire.js?v=20261204a"></script>
 <script>
 fetch('/api/acteurs?type=ecurie', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
   if (!d.fiches || !d.fiches.length) return;

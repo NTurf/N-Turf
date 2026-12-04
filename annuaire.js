@@ -1,0 +1,29 @@
+// Annuaire automatique des entraîneurs et écuries (04/12/2026) : liste avec recherche, dans tout élément id="annuaire" data-type="entraineur|ecurie"
+(function(){
+  var z = document.getElementById('annuaire'); if (!z) return;
+  var type = z.getAttribute('data-type') || 'entraineur', q = '', tri = 'victoires', page = 0, L = [];
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
+  z.innerHTML = '<h2>' + (type === 'ecurie' ? 'Annuaire des écuries' : 'Annuaire des entraîneurs') + '</h2>' +
+    '<p class="note2">Créé automatiquement à partir des partants officiels des courses françaises (PMU) et mis à jour chaque jour : chevaux au départ, résultats officiels' + (type === 'ecurie' ? ', casaque' : '') + '.' +
+    (type === 'ecurie' ? ' Seules les écuries et sociétés y figurent ; un propriétaire qui court sous son nom peut demander sa page.' : '') + '</p>' +
+    '<div class="anrech"><input id="anQ" type="search" placeholder="Rechercher un nom…"><select id="anT"><option value="victoires">Les plus victorieux</option><option value="recent">Vus récemment</option><option value="nom">Par nom</option></select></div>' +
+    '<div id="anL" class="anl"><p class="note2">Chargement…</p></div><p id="anPlus" hidden><button type="button" class="btn ghost">Voir plus</button></p>';
+  function carte(x){
+    return '<a class="anc" href="/pro.html?id=' + encodeURIComponent(x.id) + '">' + (x.casaque ? '<img src="' + E(x.casaque) + '" alt="" loading="lazy">' : '') +
+      '<b>' + E(x.nom) + '</b><small>' + E(x.disc || '') + '</small><span>' + x.victoires + ' victoire' + (x.victoires > 1 ? 's' : '') + ' · ' + x.places + ' fois dans les 3 · ' + x.partants + ' partant' + (x.partants > 1 ? 's' : '') + '</span><span class="d">Vu le ' + fr(x.dernier) + '</span></a>';
+  }
+  function charger(plus){
+    if (!plus) { page = 0; L = []; }
+    fetch('/api/annuaire?type=' + type + '&tri=' + tri + '&page=' + page + (q ? '&q=' + encodeURIComponent(q) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      L = L.concat(d.fiches || []);
+      document.getElementById('anL').innerHTML = L.length ? L.map(carte).join('') : '<p class="empty">' + (q ? 'Aucun nom trouvé.' : 'L\'annuaire se remplit avec les courses du jour : revenez un peu plus tard.') + '</p>';
+      document.getElementById('anPlus').hidden = L.length >= d.total;
+    }).catch(function(){ document.getElementById('anL').innerHTML = '<p class="empty">Annuaire indisponible pour le moment.</p>'; });
+  }
+  var t = null;
+  document.getElementById('anQ').oninput = function(){ var v = this.value.trim(); clearTimeout(t); t = setTimeout(function(){ q = v; charger(); }, 350); };
+  document.getElementById('anT').onchange = function(){ tri = this.value; charger(); };
+  document.querySelector('#anPlus button').onclick = function(){ page++; charger(true); };
+  charger();
+})();

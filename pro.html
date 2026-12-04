@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annuaire des Acteurs des courses – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261204e">
+</head>
+<body data-page="pro">
+<main>
+<p class="acteurs-sous"><a href="/acteurs.html">Les Acteurs des courses</a> · <a id="retour" href="/entraineurs.html">Annuaire</a></p>
+<div id="z"><p class="note2">Chargement…</p></div>
+<section class="card" style="border-color:var(--gold)">
+  <h2>Vous êtes ce professionnel ?</h2>
+  <p>Cette fiche reprend seulement des données officielles publiques des courses (partants, résultats). <b>Réclamez-la gratuitement</b> pour la compléter vous-même (présentation, photos, annonces), ou envoyez-nous vos informations et nous nous en chargeons. Vous pouvez aussi demander qu'elle soit retirée.</p>
+  <p><a class="btn" href="/ma-fiche.html">Réclamer ma fiche</a> <a class="btn ghost" id="mail" href="mailto:n.turf.contact@gmail.com">Nous écrire</a></p>
+</section>
+</main>
+<script src="/site.js?v=20261204e"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
+  function pl(p){ return p === 1 ? '<b class="pos">1er</b>' : p > 1 ? p + 'e' : 'non placé'; }
+  var id = new URLSearchParams(location.search).get('id') || '';
+  fetch('/api/annuaire?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    var z = document.getElementById('z');
+    if (!d.fiche) { z.innerHTML = '<p class="empty">Fiche introuvable.</p>'; return; }
+    var f = d.fiche, ecu = f.type === 'ecurie';
+    document.title = f.nom + ' – N-TURF';
+    document.getElementById('retour').href = ecu ? '/ecuries.html' : '/entraineurs.html';
+    document.getElementById('retour').textContent = ecu ? 'Annuaire des écuries' : 'Annuaire des entraîneurs';
+    document.getElementById('mail').href = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Ma fiche N-TURF : ' + f.nom);
+    var h = '<div class="fpro"><div class="tete">' + (f.casaque ? '<img class="casq" src="' + E(f.casaque) + '" alt="Casaque">' : '') +
+      '<div class="kick">' + (ecu ? 'Écurie de propriétaires' : 'Entraîneur') + (f.disc ? ' · ' + E(f.disc.toLowerCase()) : '') + '</div><div class="nom">' + E(f.nom) + '</div>' +
+      '<div class="lieu">Fiche automatique de l\'annuaire · données officielles des courses depuis le ' + fr(f.premier) + '</div></div>' +
+      '<div class="bloc vedette"><h3>Depuis le ' + fr(f.premier) + '</h3><div class="chiffres"><div><b>' + f.victoires + '</b>victoire' + (f.victoires > 1 ? 's' : '') + '</div><div><b>' + f.places + '</b>fois dans les 3</div><div><b>' + f.partants + '</b>partant' + (f.partants > 1 ? 's' : '') + '</div></div></div>';
+    if (d.prochains.length) h += '<div class="bloc"><h3>Prochains partants</h3><table class="st">' + d.prochains.map(function(c){ return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><b>' + E(c.cheval) + '</b><small>' + E(c.hippo) + ' · R' + c.reunion + 'C' + c.course + ' · ' + E(c.prix) + '</small></td></tr>'; }).join('') + '</table></div>';
+    if (d.resultats.length) h += '<div class="bloc"><h3>Derniers résultats</h3><table class="st">' + d.resultats.map(function(c){ return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><b>' + E(c.cheval) + '</b><small>' + E(c.hippo) + ' · ' + E(c.prix) + '</small></td><td>' + pl(c.place) + '</td></tr>'; }).join('') + '</table></div>';
+    if (d.chevaux.length) h += '<div class="bloc"><h3>Les chevaux vus au départ</h3><div class="puces">' + d.chevaux.map(function(c){ return '<span>' + E(c.cheval) + (c.v ? ' · ' + c.v + ' vict.' : '') + '</span>'; }).join('') + '</div></div>';
+    if (d.liens.length) h += '<div class="bloc"><h3>' + (ecu ? 'Ses entraîneurs' : 'Écuries dont il entraîne des chevaux') + '</h3><div class="puces">' + d.liens.map(function(x){ return '<a href="/pro.html?id=' + encodeURIComponent(x.id) + '"><span>' + E(x.nom) + ' (' + x.n + ')</span></a>'; }).join('') + '</div></div>';
+    h += '</div>';
+    z.innerHTML = h;
+  }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });
+})();
+</script>
+</body>
+</html>
