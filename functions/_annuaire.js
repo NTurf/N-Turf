@@ -111,12 +111,19 @@ async function traiter(db, x) {
 }
 
 // Recompte des totaux d'une liste de fiches (partants, victoires, dans les 3)
+// Chaque fiche est comptée sur SA colonne (préfixe de l'id), par l'index : l'ancienne version cherchait l'id dans les
+// quatre colonnes à la fois (entr OU ecurie OU monte OU elev), ce qui relisait toute la table à chaque fiche
+// (des millions de lignes lues pendant un rattrapage : de quoi épuiser le quota de lecture de la base).
+const COL = { ent: 'entr', eco: 'ecurie', joc: 'monte', ele: 'elev' };
 async function recompter(db, ids) {
   const q = [];
-  for (const id of ids) q.push(db.prepare(`UPDATE an_pros SET
-    partants = (SELECT COUNT(*) FROM an_partants WHERE entr = ?1 OR ecurie = ?1 OR monte = ?1 OR elev = ?1),
-    victoires = (SELECT COUNT(*) FROM an_partants WHERE (entr = ?1 OR ecurie = ?1 OR monte = ?1 OR elev = ?1) AND place = 1),
-    places = (SELECT COUNT(*) FROM an_partants WHERE (entr = ?1 OR ecurie = ?1 OR monte = ?1 OR elev = ?1) AND place BETWEEN 1 AND 3) WHERE id = ?1`).bind(id));
+  for (const id of ids) {
+    const col = COL[String(id).slice(0, 3)]; if (!col) continue;
+    q.push(db.prepare(`UPDATE an_pros SET
+    partants = (SELECT COUNT(*) FROM an_partants WHERE ${col} = ?1),
+    victoires = (SELECT COUNT(*) FROM an_partants WHERE ${col} = ?1 AND place = 1),
+    places = (SELECT COUNT(*) FROM an_partants WHERE ${col} = ?1 AND place BETWEEN 1 AND 3) WHERE id = ?1`).bind(id));
+  }
   for (let i = 0; i < q.length; i += 50) await db.batch(q.slice(i, i + 50));
 }
 
