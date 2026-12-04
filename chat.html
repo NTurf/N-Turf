@@ -164,7 +164,8 @@ var enCours = false;
 function charger(premier){
   if (enCours) return; enCours = true;
   fetch('/api/chat/messages?salon=' + S.salon + '&apres=' + S.dernier + (FORUM && !S.dernier ? '&nb=600' : ''), {credentials:'same-origin'})
-    .then(function(r){ if (r.status === 401) { location.reload(); throw 0; } return r.json(); })
+    // non connecté : on affiche l'invitation, sans recharger la page (un rechargement en boucle coûtait des milliers d'appels)
+    .then(function(r){ if (r.status === 401) { $('zone').hidden = true; $('refus').hidden = false; S.stop = true; throw 0; } return r.json(); })
     .then(function(d){
       S.moi = d.moi;
       if (premier) salons(d.salons);
@@ -205,7 +206,7 @@ $('fEnv').onsubmit = function(e){
 NTURF_MOI.then(function(m){
   if (!m.connecte) { $('refus').hidden = false; return; }
   $('zone').hidden = false; charger(true);
-  setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) charger(); }, 12000);
+  setInterval(function(){ if (!S.stop && (window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) charger(); }, 12000);
 });
 </script>
 </body>

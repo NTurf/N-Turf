@@ -188,7 +188,7 @@ fetch('/api/public',{cache:'no-store'}).then(function(r){return r.json()}).then(
       montrer();
     }).catch(function(){});
   }
-  direct(); directQ(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) { direct(); directQ(); } },60000);
+  direct(); directQ(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) { direct(); directQ(); } },120000);
 }).catch(function(){});
 </script>
 </body>
