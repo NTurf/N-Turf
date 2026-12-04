@@ -17,7 +17,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
     ['/journal', 'Le Journal N-TURF'],
     null,
     ['/pronostics.html#quinte', 'Pronos Quinté+'],
-    ['/ticket-du-jour.html', 'Ticket du jour'],
+    ['/ticket-du-jour.html', 'Ticket de Bruno'],
     ['/etudes.html', 'Études'],
     ['/concours.html', 'Concours Quinté+'],
     null,
@@ -58,6 +58,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   function actif(u){
     var n = function(z){ return (z || '/').replace(/\/index(\.html)?$/, '/').replace(/\.html$/, ''); };
     var p = n(location.pathname), x = u.split('#');
+    if (p === '/ticket-du-jour' && /[?&]de=hippodrome/.test(location.search)) p = '/hippodrome'; // ticket d'Hippodrome = sa page
     if (n(x[0]) !== p) return false;
     if (x[1] === 'quinte') return location.hash !== '#cpc' && location.hash !== '#fanny';
     if (x[1] === 'fanny') return location.hash === '#fanny';

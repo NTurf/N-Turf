@@ -12,9 +12,9 @@
 <body data-page="membres">
 <main>
 <h1>Pronos Hippodrome</h1>
-<div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
+<div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>. Son <a href="/ticket-du-jour.html?de=hippodrome">Ticket du jour</a> est ouvert à tous.</div>
 <div id="zone" hidden>
-<nav class="tabs" style="padding:0 0 10px"><a href="#quinte" data-g="quinte" class="on">Quinté+</a><a href="#pick5" data-g="pick5">Super Pick 5</a></nav>
+<nav class="tabs" style="padding:0 0 10px"><a href="#quinte" data-g="quinte" class="on">Quinté+</a><a href="#pick5" data-g="pick5">Super Pick 5</a><a href="/ticket-du-jour.html?de=hippodrome">Ticket du jour</a></nav>
 <p class="lead" id="titre"></p>
 <div id="pages"></div>
 <p class="note2">Touche une page pour l'agrandir.</p>
@@ -22,7 +22,7 @@
 </div>
 </main>
 <div id="lb" hidden><img alt=""></div>
-<script src="/site.js?v=20261204g"></script>
+<script src="/site.js?v=20261204h"></script>
 <script>
 NTURF_MOI.then(function(m){ if (m.connecte && m.hippo) document.getElementById('pubH').hidden = false; });
 fetch('/api/membres/hippo', {credentials:'same-origin'})
