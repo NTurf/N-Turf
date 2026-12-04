@@ -15,8 +15,8 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(env.DB, request);
   let analyses = await analysesDuJour(env.DB);
   if (!u) return json({ connecte: false, analyses });
-  // l'administrateur et les analystes gardent l'onglet pour pouvoir écrire
-  if (!analyses && u.role === 'admin') analyses = true;
+  // les analystes gardent l'onglet pour pouvoir écrire ; l'administrateur voit le menu comme les membres
+  // (il écrit depuis l'Administration, lien « Écrire une analyse »)
   if (!analyses) { try { analyses = !!(await env.DB.prepare('SELECT 1 AS o FROM analystes WHERE user_id = ?').bind(u.id).first()); } catch (e) {} }
   // Administrateur : nombre de demandes « mot de passe oublié » en attente
   const demandesMdp = u.role === 'admin' ? await nbOuvertes(env.DB) : 0;
