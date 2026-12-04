@@ -80,7 +80,11 @@ async function traiter(db, x) {
   if (x.etat === 0) {
     const parts = await cache(db, `part-${d}-R${x.reunion}C${x.course}`, 600, () => get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`));
     const L = ((parts && parts.participants) || []).filter((p) => p.statut !== 'NON_PARTANT');
-    if (!L.length) { if (!couru) return; }
+    if (!L.length && !couru) {
+      // pas de partants : jour passé = course annulée (on ne la relit plus) ; sinon on réessaiera dans 10 minutes
+      await db.prepare('UPDATE an_courses SET etat = ?, essai = ? WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour < jourParis(0) ? 2 : x.etat, Date.now(), x.jour, x.reunion, x.course).run();
+      return;
+    }
     for (const p of L) {
       const entr = String(p.entraineur || '').trim(), prop = String(p.proprietaire || '').trim();
       const eid = entr ? slug('entraineur', entr) : null, cid = prop && estEcurie(prop) ? slug('ecurie', prop) : null;
