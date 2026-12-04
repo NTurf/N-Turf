@@ -182,20 +182,50 @@ var NTT = (function(){
   //  - Tiercé avec 1 non-partant : rapport « Tiercé 1 NP » si les 2 autres chevaux sont aux 2 premières places, sinon perdue ;
   //  - Quarté+ avec 1 non-partant : 2 fois le rapport Bonus si les 3 autres sont les 3 premiers (dans n'importe quel ordre), sinon perdue ;
   //  - Quinté+ avec 1 non-partant : requalifiée en Quarté+ sur les 4 autres chevaux (ordre, désordre, bonus 3).
-  function gains(t, arrivee, raps, partants, np){
+  // Dead-heat (chevaux ex aequo) : variantes = les ordres d'arrivée possibles (ex. 10-2-15-3-14 et 10-2-15-14-3, Quinté du 02/12/2026).
+  // Chaque combinaison est payée une seule fois, au meilleur des ordres possibles, avec le rapport publié pour sa combinaison.
+  function cleN(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+  function rapsVariante(raps, v){
+    var avec = {}; (raps || []).forEach(function(r){ if (r && r.comb && r.comb.length) avec[cleN(r.nom)] = 1; });
+    return (raps || []).filter(function(r){
+      var cb = r && r.comb; if (!cb || !cb.length) return !avec[cleN(r && r.nom)];
+      var nom = String(r.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), top = v.slice(0, cb.length);
+      if (top.length < cb.length) return false;
+      var dedans = cb.every(function(n){ return top.indexOf(n) >= 0; });
+      if (/desordre/.test(nom)) return dedans;
+      if (/ordre|super 4/.test(nom) || nom === 'gagnant') return cb.every(function(n, i){ return top[i] === n; });
+      if (/^(multi|mini multi|trio|couple gagnant)/.test(nom)) return dedans;
+      return true;
+    });
+  }
+  function gains(t, arrivee, raps, partants, np, variantes){
     var G = PARIS[t && t.pari];
     if (G && G.gp) {
       // gagnant + placé : les deux paris, chacun à la mise indiquée
-      var a = gains(sousPari(t, G.gp[0]), arrivee, raps, partants, np), b = gains(sousPari(t, G.gp[1]), arrivee, raps, partants, np);
+      var a = gains(sousPari(t, G.gp[0]), arrivee, raps, partants, np, variantes), b = gains(sousPari(t, G.gp[1]), arrivee, raps, partants, np, variantes);
       if (!a || !b) return null;
       return { gagne: a.gagne + b.gagne, detail: a.detail.concat(b.detail), attente: a.attente || b.attente };
     }
     t = norm(t);
     var P = PARIS[t.pari]; if (!P || !arrivee || arrivee.length < Math.min(Math.max(P.k, 2), 4)) return null;
     var nPlaces = partants && partants <= 7 ? 2 : 3; // simple placé : 2 places à 7 partants ou moins
-    var A = arrivee, T3 = A.slice(0,3), T4 = A.slice(0,4), T5 = A.slice(0,5), NP = np || [];
-    var lignes = {}, manque = false;
-    function ajoute(nom){ lignes[nom] = (lignes[nom] || 0) + 1; }
+    var V = variantes && variantes.length > 1 ? variantes : [arrivee];
+    var A, T3, T4, T5, NP = np || [], rapsV = raps;
+    var lignes = {}, manque = false, parCombi = {}, ordreCles = [], cleC = '', cand = null;
+    // une combinaison peut gagner selon plusieurs ordres d'arrivée : on garde le meilleur
+    function ajoute(nom){
+      if (!cand) cand = { noms: [], r: [], total: 0, manque: false };
+      var r = nom === 'Remboursé (non-partants)' ? 0 : rapport(nom, rapsV);
+      cand.noms.push(nom); cand.r.push(r);
+      if (r === undefined) cand.manque = true; else cand.total += (+r || 0);
+    }
+    function garder(){
+      if (!cand) return;
+      var b = parCombi[cleC];
+      if (!b) { parCombi[cleC] = cand; ordreCles.push(cleC); }
+      else if ((b.manque && !cand.manque) || (b.manque === cand.manque && cand.total > b.total)) parCombi[cleC] = cand;
+      cand = null;
+    }
     function memeOrdre(R, T){ return R.length >= T.length && T.every(function(n, i){ return R[i] === n; }); }
     function evalue(S, ordreExact){
       var nNP = NP.length ? S.filter(function(n){ return NP.indexOf(n) >= 0; }).length : 0;
@@ -239,28 +269,38 @@ var NTT = (function(){
       sp.forEach(function(v, i){ if (v === 'X' && R[i] === null) R[i] = libres.shift(); });
       return R;
     }
-    if (parPlace(t)) {
-      // chaque permutation est jouée telle quelle ; pour les paris sans ordre, les chevaux des X sont rangés comme à l'arrivée
-      var sansOrdre = SANS_ORDRE.indexOf(t.pari) >= 0;
-      tuples(t, function(L){ if (sansOrdre && t.formule !== 'libre') L = rangerX(t.spec || [], L, A); evalue(L, L.every(function(n, i){ return A[i] === n; }) ? true : 'rang'); }, partants);
-    } else if (t.formule === 'ligne') {
-      var L = t.chevaux || [];
-      var exact = L.slice(0, P.k).every(function(n, i){ return A[i] === n; });
-      evalue(L, exact ? true : 'rang');
-    } else if (P.ordre) {
-      // Super 4 combiné ou en champ : gagnant si les 4 premiers sont tous dans le jeu
-      var pl = pool(t, partants), bs = t.formule === 'champ' || t.formule === 'reduit' ? (t.bases || []) : [];
-      if (contient(pl, T4) && contient(T4, bs)) ajoute('Super 4');
-    } else {
-      sousEnsembles(pool(t, partants), P.k, t.formule === 'champ' || t.formule === 'reduit' ? (t.bases || []) : [], function(S){ evalue(S, false); });
-    }
+    V.forEach(function(Av){
+      A = Av; T3 = A.slice(0,3); T4 = A.slice(0,4); T5 = A.slice(0,5);
+      rapsV = V.length > 1 ? rapsVariante(raps, A) : raps;
+      if (parPlace(t)) {
+        // chaque permutation est jouée telle quelle ; pour les paris sans ordre, les chevaux des X sont rangés comme à l'arrivée
+        var sansOrdre = SANS_ORDRE.indexOf(t.pari) >= 0;
+        tuples(t, function(L){ cleC = L.join('-'); if (sansOrdre && t.formule !== 'libre') L = rangerX(t.spec || [], L, A); evalue(L, L.every(function(n, i){ return A[i] === n; }) ? true : 'rang'); garder(); }, partants);
+      } else if (t.formule === 'ligne') {
+        var L = t.chevaux || [];
+        var exact = L.slice(0, P.k).every(function(n, i){ return A[i] === n; });
+        cleC = 'ligne'; evalue(L, exact ? true : 'rang'); garder();
+      } else if (P.ordre) {
+        // Super 4 combiné ou en champ : gagnant si les 4 premiers sont tous dans le jeu
+        var pl = pool(t, partants), bs = t.formule === 'champ' || t.formule === 'reduit' ? (t.bases || []) : [];
+        cleC = 'super4:' + T4.join('-');
+        if (contient(pl, T4) && contient(T4, bs)) ajoute('Super 4');
+        garder();
+      } else {
+        sousEnsembles(pool(t, partants), P.k, t.formule === 'champ' || t.formule === 'reduit' ? (t.bases || []) : [], function(S){ cleC = S.join('-'); evalue(S, false); garder(); });
+      }
+    });
+    // une ligne par pari et par rapport (en cas de dead-heat, un même pari peut avoir deux rapports)
+    var ordreL = [];
+    ordreCles.forEach(function(k){ var c = parCombi[k]; c.noms.forEach(function(nom, i){ var id = nom + '|' + c.r[i]; if (!lignes[id]) { lignes[id] = { nom: nom, r: c.r[i], n: 0 }; ordreL.push(id); } lignes[id].n++; }); });
     var total = 0, detail = [];
-    Object.keys(lignes).forEach(function(nom){
-      if (nom === 'Remboursé (non-partants)') { var rb = (t.mise || 0) * lignes[nom]; total += rb; detail.push(lignes[nom] + ' × ' + nom + ' : ' + eur(rb)); return; }
-      var r = rapport(nom, raps);
-      if (r === undefined) { manque = true; detail.push(lignes[nom] + ' × ' + nom + ' (rapport en attente)'); return; }
-      var g = r * (t.mise || 0) * lignes[nom];
-      total += g; detail.push(lignes[nom] + ' × ' + nom + ' : ' + eur(g));
+    ordreL.forEach(function(id){
+      var x = lignes[id], nom = x.nom;
+      if (nom === 'Remboursé (non-partants)') { var rb = (t.mise || 0) * x.n; total += rb; detail.push(x.n + ' × ' + nom + ' : ' + eur(rb)); return; }
+      var r = x.r;
+      if (r === undefined) { manque = true; detail.push(x.n + ' × ' + nom + ' (rapport en attente)'); return; }
+      var g = r * (t.mise || 0) * x.n;
+      total += g; detail.push(x.n + ' × ' + nom + ' : ' + eur(g));
     });
     return { gagne: total, detail: detail, attente: manque };
   }
@@ -295,7 +335,7 @@ var NTT = (function(){
     var h = '<p class="lead">Tickets du Quinté+ du '+esc(T.date || '')+'</p>';
     T.tickets.forEach(function(t0, i){
       var t = norm(t0), P = PARIS[t.pari] || {}, nb = combinaisons(t, partants), c = nb * (t.mise || 0); totM += c;
-      var g = fini ? gains(t, arr, raps, partants, ctx.np) : null, gagne = null;
+      var g = fini ? gains(t, arr, raps, partants, ctx.np, ctx.variantes) : null, gagne = null;
       if (t.gainManuel !== undefined && t.gainManuel !== null && t.gainManuel !== '') gagne = parseFloat(t.gainManuel) || 0;
       else if (g) { gagne = g.gagne; if (g.attente) attente = true; }
       if (gagne !== null) totG += gagne;

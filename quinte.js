@@ -108,16 +108,40 @@ var NT = (function(){
   // Ce qu'ont touché le Classement pondéré, la Synthèse et les Pronos Perso (même calcul que functions/_touches_quinte.js) :
   // les k premiers de l'arrivée tous dans le classement ; ordre si le classement les cite dans l'ordre d'arrivée.
   function cleR(x){ return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-  function touchesClassements(q, arr, raps){
-    var out = [], A = (arr || []).map(Number);
+  // Dead-heat (variantes = ordres d'arrivée possibles) : on garde le meilleur, au rapport publié pour sa combinaison
+  function rapsVar(raps, v){
+    var avec = {}; (raps || []).forEach(function(r){ if (r && r.comb && r.comb.length) avec[cleR(r.nom)] = 1; });
+    return (raps || []).filter(function(r){
+      var cb = r && r.comb; if (!cb || !cb.length) return !avec[cleR(r && r.nom)];
+      var top = v.slice(0, cb.length), des = /desordre/.test(cleR(r.nom));
+      return top.length === cb.length && (des ? cb.every(function(n){ return top.indexOf(n) >= 0; }) : cb.every(function(n, i){ return top[i] === n; }));
+    });
+  }
+  // les k premiers, plus les chevaux à égalité avec le k-ième (dead-heat)
+  function jusqua(arr, ex, k){
+    (ex || []).forEach(function(x){ var fin = x.rang + x.chevaux.length - 1; if (x.rang <= k && fin > k) k = fin; });
+    return (arr || []).slice(0, k);
+  }
+  // dead-heat : deux rapports du même nom → on écrit la combinaison (« Quarté+ ordre 10-2-15-3 »)
+  function nomRap(T, r){ return r.comb && r.comb.length && T.filter(function(y){ return y.nom === r.nom; }).length > 1 ? r.nom + ' ' + r.comb.join('-') : r.nom; }
+  function noteEx(ex){
+    return (ex || []).map(function(x){ return '<p class="note2">⚖️ Dead-heat : '+x.chevaux.map(function(n){ return 'le '+n; }).join(' et ')+' à égalité pour la '+(x.rang === 1 ? '1re' : x.rang+'e')+' place.</p>'; }).join('');
+  }
+  function touchesClassements(q, arr, raps, variantes){
+    var out = [], V = (variantes && variantes.length > 1 ? variantes : [arr || []]).map(function(v){ return v.map(Number); });
     [['pondere','Classement pondéré'],['synthese','Synthèse'],['perso','Pronos Perso']].forEach(function(c){
       var L = (q[c[0]] || []).map(Number), T = [];
       [[5,'Quinté+','Quinté'],[4,'Quarté+','Quarté'],[3,'Tiercé','Tiercé']].forEach(function(j){
-        var k = j[0]; if (A.length < k || L.length < k) return;
-        var top = A.slice(0, k); if (!top.every(function(n){ return L.indexOf(n) >= 0; })) return;
-        var pos = top.map(function(n){ return L.indexOf(n); }), ordre = pos.every(function(v, i){ return !i || v > pos[i-1]; });
-        var cl = cleR(j[2] + (ordre ? 'ordre' : 'desordre')), r = (raps || []).filter(function(x){ return cleR(x.nom) === cl && Number(x.euros) > 0; })[0];
-        T.push({ jeu: j[1], ordre: ordre, euros: r ? Number(r.euros) : null });
+        var k = j[0], best = null; if (L.length < k) return;
+        V.forEach(function(A){
+          if (A.length < k) return;
+          var top = A.slice(0, k); if (!top.every(function(n){ return L.indexOf(n) >= 0; })) return;
+          var pos = top.map(function(n){ return L.indexOf(n); }), ordre = pos.every(function(v, i){ return !i || v > pos[i-1]; });
+          var cl = cleR(j[2] + (ordre ? 'ordre' : 'desordre')), r = (V.length > 1 ? rapsVar(raps, A) : (raps || [])).filter(function(x){ return cleR(x.nom) === cl && Number(x.euros) > 0; })[0];
+          var x = { jeu: j[1], ordre: ordre, euros: r ? Number(r.euros) : null };
+          if (!best || (x.ordre && !best.ordre) || (x.ordre === best.ordre && (x.euros || 0) > (best.euros || 0))) best = x;
+        });
+        if (best) T.push(best);
       });
       if (T.length) out.push({ titre: c[1], touches: T });
     });
@@ -130,7 +154,8 @@ var NT = (function(){
     if (!q) return '<p class="empty">Le Quinté du jour arrive.</p>';
     live = live && live.trouve ? live : null;
     var arr = q.arrivee || [], etat = '', raps = Object.keys(q.rapports || {}).map(function(k){ return { nom: k, euros: q.rapports[k] }; });
-    if (live && live.arrivee.length && (live.definitive || !arr.length)) { arr = live.arrivee.slice(0,5); etat = live.definitive ? '' : 'provisoire'; if (live.rapports.length) raps = live.rapports; }
+    var ex = [], variantes = null;
+    if (live && live.arrivee.length && (live.definitive || !arr.length)) { ex = live.exaequo || []; variantes = live.variantes || null; arr = jusqua(live.arrivee, ex, 5); etat = live.definitive ? '' : 'provisoire'; if (live.rapports.length) raps = live.rapports; }
     var noms = {}; if (live) live.partants.forEach(function(p){ noms[p.n] = p; });
     var heure = live && live.heure ? new Date(live.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}) : '';
     var h = '<p class="lead">Quinté+ du '+esc(q.date)+(live && live.libelle ? ' · '+esc(live.libelle) : '')+(heure?' · '+heure:'')+(q.partants?' · '+esc(q.partants)+' partants':'')+'</p>';
@@ -139,7 +164,7 @@ var NT = (function(){
         // rouge seulement sur un cheval cité dans nos lignes ou classements, jamais sur un cheval non cité
         var cite = ['A','B','C','D'].some(function(L){ return (q.lignes[L] || []).indexOf(n) >= 0; }) || [q.pondere, q.synthese, q.perso].some(function(t){ return (t || []).indexOf(n) >= 0; });
         return '<span class="ch'+(cite?' hit':'')+'">'+esc(n)+'</span>';
-      }).join('')+'</div>';
+      }).join('')+'</div>'+noteEx(ex);
     }
     var mc = meilleuresCases(q);
     if (partie !== 'quinte') {
@@ -151,7 +176,7 @@ var NT = (function(){
         return '<td class="'+(hit?'arr':'')+(col?' col':'')+'"'+(col ? ' style="background:'+col+'"' : '')+'>'+esc(n)+'</td>';
       }).join('')+'</tr>';
     });
-    var TCL = touchesClassements(q, arr, raps), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
+    var TCL = touchesClassements(q, arr, raps, variantes), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
     [['Classement pondéré', q.pondere], ['Synthèse', q.synthese, 'syn'], ['Pronos Perso', q.perso]].forEach(function(r){
       if (!r[1] || !r[1].length) return;
       h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n){ return '<td'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</td>'; }).join('')+'</tr>';
@@ -182,7 +207,7 @@ var NT = (function(){
       h += '<h3>Cotes du matin</h3><table class="rap cotes">'+q.cotes.map(function(c){ var p = noms[c.n]; return '<tr'+(p && p.np ? ' class="np"' : '')+'><td><b>'+c.n+'</b> '+(p ? esc(p.nom)+(p.np?' (NP)':'') : '')+'</td><td>'+esc(c.cote)+'</td></tr>'; }).join('')+'</table>';
     }
     if (raps.length){
-      h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r){ return '<tr><td>'+esc(r.nom)+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
+      h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
     }
     return h;
   }
@@ -280,7 +305,7 @@ var NT = (function(){
         var lc = L ? (L.courses || []).filter(function(x){ return x.num === num; })[0] : null;
         var arr = c.arrivee.slice(0,4), etat = '', raps = Object.keys(c.rapports).map(function(k){ return {nom:k, euros:c.rapports[k]}; });
         if (lc && lc.arrivee.length && (lc.definitive || !arr.length)) {
-          arr = lc.arrivee.slice(0,4); etat = lc.definitive ? '' : 'provisoire';
+          arr = jusqua(lc.arrivee, lc.exaequo, 4); etat = lc.definitive ? '' : 'provisoire';
           if (lc.rapports.length) raps = lc.rapports;
         }
         var parts = lc ? lc.partants : [];
@@ -316,7 +341,7 @@ var NT = (function(){
         var hors = c.choix.concat(c.notes).concat(x.repNums).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
         if (hors.length) h += '<p class="sub">Hors synthèse : '+hors.map(function(n){ return '<span class="ch bleu'+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>'; }).join('')+'</p>';
         if (top.length) h += '<div class="arrivee"><b>Arrivée'+(x.etat?' <span class="prov">(provisoire)</span>':'')+'</b> '+top.map(function(n){ return '<span class="ch'+(c.synthese.indexOf(n)>=0||hors.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
-        if (x.raps.length) h += '<table class="rap">'+x.raps.map(function(r){ return '<tr><td>'+esc(r.nom)+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
+        if (x.raps.length) h += '<table class="rap">'+x.raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
         if (x.parts.length) {
           var trot = /ATTELE|MONTE/.test((x.lc && x.lc.discipline) || '') || /trot/i.test(re.discipline || '');
           var dist = x.lc && x.lc.distance ? ' · ' + x.lc.distance + ' m' : '';

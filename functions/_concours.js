@@ -1,6 +1,6 @@
 // Concours Quinté+ N-TURF : règles validées par Bruno le 23/11/2026
 // Monnaie : fers à cheval. Gain = rapport PMU pour 1 € × mise d'une combinaison.
-import { BASE, cache, get, preparer } from './_pmu.js';
+import { BASE, cache, get, preparer, groupesArrivee, variantesArrivee } from './_pmu.js';
 import { lireContenu } from './_auth.js';
 import { limites, classer, chevauxFormule, estTrot } from './_formule.js';
 import ETUDES from './_etude_liste.js';
@@ -24,11 +24,23 @@ export const parisJour = () => new Date().toLocaleDateString('fr-CA', { timeZone
 // dès que ses rapports définitifs sont tombés (ou s'il n'y a pas de Quinté+ aujourd'hui), le concours passe au lendemain
 export async function jourConcours(db) {
   const auj = parisJour();
+  await rattraper(db, auj);
   let j = null;
   try { j = await calculerSiPret(db, auj); } catch (e) {}
   if (j && j.statut !== 'calcule') return auj;
   const t = new Date(auj + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1);
   return t.toISOString().slice(0, 10);
+}
+// Jours passés restés « ouverts » (ex. 02/12/2026, dead-heat : l'arrivée n'avait que 4 chevaux) : on les calcule
+let _rattrape = 0;
+export async function rattraper(db, auj) {
+  if (Date.now() - _rattrape < 10 * 60000) return; // au plus toutes les 10 minutes par instance
+  _rattrape = Date.now();
+  try {
+    const t = new Date(auj + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 15);
+    const L = (await db.prepare("SELECT date FROM concours_jours WHERE statut != 'calcule' AND date < ? AND date >= ? ORDER BY date").bind(auj, t.toISOString().slice(0, 10)).all()).results || [];
+    for (const x of L.slice(0, 3)) { try { await calculerSiPret(db, x.date); } catch (e) {} }
+  } catch (e) {}
 }
 export const isoVersPmu = (iso) => iso.split('-').reverse().join('');
 export const isoVersFr = (iso) => iso.split('-').reverse().join('/');
@@ -45,6 +57,8 @@ export async function initConcours(db) {
       date TEXT NOT NULL, user_id INTEGER NOT NULL, chevaux TEXT NOT NULL, saisi TEXT NOT NULL,
       retenu TEXT, gains REAL, detail TEXT, PRIMARY KEY (date, user_id))`),
   ]);
+  // arrivée place par place (dead-heat) : [[10],[2],[15],[3,14]]
+  try { await db.prepare('ALTER TABLE concours_jours ADD COLUMN groupes TEXT').run(); } catch (e) { /* déjà là */ }
   _pret_initConcours = true;
 }
 
@@ -54,7 +68,7 @@ const val = (r) => (Number(r && r.dividendePourUnEuro) || 0) / 100;
 const nums = (c) => String(c || '').split(/[^0-9]+/).filter(Boolean).map(Number);
 
 export function lireRapportsConcours(blocs) {
-  const R = { g: {}, p: {}, cg: {}, cp: {}, t: {}, qa: {}, qi: {}, m4: 0 };
+  const R = { g: {}, p: {}, cg: {}, cp: {}, t: {}, qa: {}, qi: {}, m4: 0, m4c: {} };
   if (!Array.isArray(blocs)) return R;
   const pris = new Map();
   for (const b of blocs) {
@@ -69,17 +83,18 @@ export function lireRapportsConcours(blocs) {
   each('COUPLE_PLACE', (r) => { const c = nums(r.combinaison); if (c.length === 2) R.cp[c.sort((a, b) => a - b).join('-')] = val(r); });
   const ordreDes = (k, o) => each(k, (r) => {
     // Le PMU écrit « Quinté+ ordre », « Quarté+ désordre », « Bonus 4sur5 », « Bonus 3 », « Bonus »…
-    const l = n(r.libelle), v = val(r);
+    // Dead-heat : un rapport par ordre d'arrivée possible → gardés par combinaison (oc : ordre exact, dc : désordre)
+    const l = n(r.libelle), v = val(r), cb = nums(r.combinaison);
     if (l.includes('bonus4sur5')) o.b45 = Math.max(o.b45 || 0, v);
-    else if (l.includes('bonus4')) o.b4 = v;
-    else if (l.includes('bonus3') || l.endsWith('bonus')) o.b3 = v;
-    else if (l.endsWith('desordre')) o.d = v;
-    else if (l.endsWith('ordre')) o.o = v;
+    else if (l.includes('bonus4')) o.b4 = Math.max(o.b4 || 0, v);
+    else if (l.includes('bonus3') || l.endsWith('bonus')) o.b3 = Math.max(o.b3 || 0, v);
+    else if (l.endsWith('desordre')) { o.d = Math.max(o.d || 0, v); if (cb.length) (o.dc = o.dc || {})[cb.slice().sort((a, b) => a - b).join('-')] = v; }
+    else if (l.endsWith('ordre')) { o.o = Math.max(o.o || 0, v); if (cb.length) (o.oc = o.oc || {})[cb.join('-')] = v; }
   });
   ordreDes('TIERCE', R.t); ordreDes('QUARTE_PLUS', R.qa); ordreDes('QUINTE_PLUS', R.qi);
   // le PMU ne publie souvent plus qu'un « Bonus 4sur5 » : il paie aussi les 4 premiers (Bonus 4)
   if (!R.qi.b4 && R.qi.b45) R.qi.b4 = R.qi.b45;
-  each('MULTI', (r) => { if (/en4$/.test(n(r.libelle)) || n(r.libelle) === 'multien4') R.m4 = val(r); });
+  each('MULTI', (r) => { if (/en4$/.test(n(r.libelle)) || n(r.libelle) === 'multien4') { R.m4 = Math.max(R.m4, val(r)); const cb = nums(r.combinaison); if (cb.length === 4) R.m4c[cb.sort((a, b) => a - b).join('-')] = val(r); } });
   return R;
 }
 
@@ -106,13 +121,20 @@ function combis(a, k) {
 const dansLOrdre = (liste, top) => top.every((h, i) => i === 0 || liste.indexOf(top[i - 1]) < liste.indexOf(h));
 
 // ---------- Calcul des gains d'un pronostic ----------
-export function calculer(liste, arr, R, fmt) {
+// V : les ordres d'arrivée possibles (dead-heat). Sans dead-heat : [arr].
+// Chaque combinaison jouée est payée une seule fois, au meilleur des ordres possibles,
+// avec le rapport publié par le PMU pour cette combinaison (ex. 02/12/2026 : Quarté+ ordre 10-2-15-3 = 2 094,90 ; 10-2-15-14 = 1 034,10).
+export function calculer(liste, arr, R, fmt, V) {
   const nQ = fmt === 8 ? 8 : 7; // chevaux joués au Quinté+
+  if (!Array.isArray(V) || !V.length) V = [arr];
   const L = [], add = (pari, type, fers) => { if (fers > 0) L.push({ pari, type, fers: r2(fers) }); };
-  const top = (k) => arr.slice(0, k);
+  const cleT = (t) => t.slice().sort((a, b) => a - b).join('-');
+  // rapport ordre / désordre d'un top donné : celui de sa combinaison s'il est publié, sinon le rapport unique
+  const rapO = (o, t) => (o.oc && Object.keys(o.oc).length ? (o.oc[t.join('-')] || 0) : (o.o || 0));
+  const rapD = (o, t) => (o.dc && Object.keys(o.dc).length ? (o.dc[cleT(t)] || 0) : (o.d || 0));
   // SGP : chevaux 1 et 2, 4 fers gagnant + 16 fers placé chacun
   liste.slice(0, 2).forEach((h) => {
-    if (arr[0] === h && R.g[h]) add('Simple', 'Gagnant du ' + h, R.g[h] * 4);
+    if (V.some((v) => v[0] === h) && R.g[h]) add('Simple', 'Gagnant du ' + h, R.g[h] * 4);
     if (R.p[h]) add('Simple', 'Placé du ' + h, R.p[h] * 16);
   });
   // Couplé : chevaux 1 à 3 (3 paires), 2 fers gagnant + 2 fers placé par paire
@@ -122,32 +144,49 @@ export function calculer(liste, arr, R, fmt) {
     if (R.cp[k]) add('Couplé', 'Placé ' + k, R.cp[k] * 2);
   });
   const odr = (nom, sel, k, mise, o) => {
-    const t = top(k);
     combis(sel, k).forEach((c) => {
-      if (t.length === k && t.every((h) => c.includes(h))) {
-        if (dansLOrdre(liste, t) && o.o) add(nom, 'Ordre', o.o * mise);
-        else add(nom, 'Désordre', (o.d || 0) * mise);
+      let best = null;
+      for (const v of V) {
+        const t = v.slice(0, k);
+        if (t.length !== k || !t.every((h) => c.includes(h))) continue;
+        const ro = dansLOrdre(liste, t) ? rapO(o, t) : 0;
+        const x = ro ? { type: 'Ordre', r: ro } : { type: 'Désordre', r: rapD(o, t) };
+        if (!best || x.r > best.r) best = x;
       }
+      if (best) add(nom, best.type, best.r * mise);
     });
   };
+  const dans = (c, t) => t.every((h) => c.includes(h));
   // Tiercé : chevaux 1 à 5 (ancien format) ou les 8, combiné, 1 fer la combinaison
   odr('Tiercé', liste.slice(0, fmt === 8 ? 8 : 5), 3, 1, R.t);
   // Quarté+ : chevaux 1 à 6 (ancien format) ou les 8, combiné, 1,50 fer la combinaison, + bonus 3
   const s6 = liste.slice(0, 6), sQa = liste.slice(0, fmt === 8 ? 8 : 6);
   odr('Quarté+', sQa, 4, 1.5, R.qa);
   if (R.qa.b3 && arr.length >= 4) combis(sQa, 4).forEach((c) => {
-    if (top(3).every((h) => c.includes(h)) && !c.includes(arr[3])) add('Quarté+', 'Bonus 3', R.qa.b3 * 1.5);
+    // bonus 3 : les 3 premiers, mais aucun des ordres possibles n'a ses 4 premiers dans la combinaison
+    if (V.some((v) => dans(c, v.slice(0, 3))) && !V.some((v) => dans(c, v.slice(0, 4)))) add('Quarté+', 'Bonus 3', R.qa.b3 * 1.5);
   });
   // Multi en 4 : chevaux 1 à 6, 3 fers la combinaison
-  if (R.m4 && arr.length >= 4) combis(s6, 4).forEach((c) => { if (top(4).every((h) => c.includes(h))) add('Multi en 4', 'Multi en 4', R.m4 * 3); });
+  if (R.m4 && arr.length >= 4) combis(s6, 4).forEach((c) => {
+    let r = 0;
+    for (const v of V) { const t = v.slice(0, 4); if (dans(c, t)) r = Math.max(r, Object.keys(R.m4c || {}).length ? (R.m4c[cleT(t)] || 0) : R.m4); }
+    if (r) add('Multi en 4', 'Multi en 4', r * 3);
+  });
   // Quinté+ : chevaux 1 à 7 (ancien format) ou 1 à 8, combiné, 2 fers la combinaison, + bonus 4, 4 sur 5, 3
   odr('Quinté+', liste.slice(0, nQ), 5, 2, R.qi);
   if (arr.length >= 5) combis(liste.slice(0, nQ), 5).forEach((c) => {
-    const k5 = top(5).filter((h) => c.includes(h)).length;
-    if (k5 === 4) {
-      if (top(4).every((h) => c.includes(h))) { if (R.qi.b4) add('Quinté+', 'Bonus 4', R.qi.b4 * 2); }
-      else if (R.qi.b45) add('Quinté+', 'Bonus 4 sur 5', R.qi.b45 * 2);
-    } else if (k5 === 3 && top(3).every((h) => c.includes(h)) && R.qi.b3) add('Quinté+', 'Bonus 3', R.qi.b3 * 2);
+    if (V.some((v) => v.length >= 5 && dans(c, v.slice(0, 5)))) return; // déjà payée au Quinté+
+    let best = null;
+    for (const v of V) {
+      const top = (k) => v.slice(0, k), k5 = top(5).filter((h) => c.includes(h)).length;
+      let x = null;
+      if (k5 === 4) {
+        if (dans(c, top(4))) { if (R.qi.b4) x = { type: 'Bonus 4', r: R.qi.b4 }; }
+        else if (R.qi.b45) x = { type: 'Bonus 4 sur 5', r: R.qi.b45 };
+      } else if (k5 === 3 && dans(c, top(3)) && R.qi.b3) x = { type: 'Bonus 3', r: R.qi.b3 };
+      if (x && (!best || x.r > best.r || (x.r === best.r && x.type === 'Bonus 4'))) best = x;
+    }
+    if (best) add('Quinté+', best.type, best.r * 2);
   });
   // Regroupe les lignes identiques (ex. plusieurs bonus 3)
   const g = [];
@@ -166,12 +205,12 @@ export async function courseDuJour(db, iso) {
       if (!(c.paris || []).some((p) => p.codePari === 'QUINTE_PLUS')) continue;
       const parts = await cache(db, `part-${d}-R${r.numOfficiel}C${c.numOrdre}`, 600, () => get(`${BASE}/${d}/R${r.numOfficiel}/C${c.numOrdre}/participants`));
       const partants = ((parts && parts.participants) || []).map((p) => ({ n: p.numPmu, nom: p.nom, np: p.statut === 'NON_PARTANT' })).sort((a, b) => a.n - b.n);
-      const arrivee = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [];
+      const G = groupesArrivee(c), arrivee = G.flat(); // dead-heat : tous les chevaux, ex aequo compris
       const hippo = (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '';
-      await db.prepare(`INSERT INTO concours_jours (date, reunion, course, hippodrome, libelle, heure, partants, arrivee, maj) VALUES (?,?,?,?,?,?,?,?,datetime('now'))
+      await db.prepare(`INSERT INTO concours_jours (date, reunion, course, hippodrome, libelle, heure, partants, arrivee, groupes, maj) VALUES (?,?,?,?,?,?,?,?,?,datetime('now'))
         ON CONFLICT(date) DO UPDATE SET reunion=excluded.reunion, course=excluded.course, hippodrome=excluded.hippodrome, libelle=excluded.libelle,
-        heure=excluded.heure, partants=excluded.partants, arrivee=excluded.arrivee, maj=excluded.maj`)
-        .bind(iso, r.numOfficiel, c.numOrdre, hippo, c.libelle || '', c.heureDepart || null, JSON.stringify(partants), JSON.stringify(arrivee)).run();
+        heure=excluded.heure, partants=excluded.partants, arrivee=excluded.arrivee, groupes=excluded.groupes, maj=excluded.maj`)
+        .bind(iso, r.numOfficiel, c.numOrdre, hippo, c.libelle || '', c.heureDepart || null, JSON.stringify(partants), JSON.stringify(arrivee), JSON.stringify(G)).run();
       return await db.prepare('SELECT * FROM concours_jours WHERE date = ?').bind(iso).first();
     }
   }
@@ -257,12 +296,15 @@ export async function calculerSiPret(db, iso) {
   const R = lireRapportsConcours(blocs);
   if (!R.qi.d && !R.qi.o) return j; // rapports pas encore définitifs
   const np = JSON.parse(j.partants || '[]').filter((p) => p.np).map((p) => p.n);
+  let G = []; try { G = JSON.parse(j.groupes || '[]'); } catch (e) {}
+  const V = G.length ? variantesArrivee(G) : [arr];
+  R.variantes = V.length > 1 ? V : undefined; // gardé avec les rapports (affichage « ex aequo »)
   try { await ajouterRobots(db, iso, j); } catch (e) {}
   const pr = await db.prepare('SELECT user_id, chevaux FROM concours_pronos WHERE date = ?').bind(iso).all();
   const maj = [];
   for (const p of pr.results || []) {
     const ret = pronoRetenu(JSON.parse(p.chevaux), np, formatDu(iso));
-    const c = calculer(ret, arr, R, formatDu(iso));
+    const c = calculer(ret, arr, R, formatDu(iso), V);
     maj.push(db.prepare('UPDATE concours_pronos SET retenu = ?, gains = ?, detail = ? WHERE date = ? AND user_id = ?')
       .bind(JSON.stringify(ret), c.gains, JSON.stringify(c.detail), iso, p.user_id));
   }

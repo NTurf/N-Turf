@@ -7,7 +7,7 @@
 // Clôture des paris 5 minutes avant le départ. Gains crédités seulement avec les rapports définitifs PMU (pour 1 € × mise).
 // Les calculs Tiercé / Quarté+ / Quinté+ / Trio / Couplés / 2 sur 4 / Super 4 / Simples passent par le moteur des tickets
 // du site (_ntt.js : règlement PMU des non-partants, bonus, rapports en attente). Couplé ordre, Trio ordre et Multi : ici.
-import { BASE, cache, get, detailCourse } from './_pmu.js';
+import { BASE, cache, get, detailCourse, rapportsVariante } from './_pmu.js';
 import NTT from './_ntt.js';
 
 export const CREDIT = 20, MISE_MIN = 0.25, CLOTURE = 5 * 60000;
@@ -77,7 +77,7 @@ export async function compte(db, uid) {
 export async function prog(db, iso) {
   return cache(db, 'prog-' + pmuDate(iso), 120, () => get(`${BASE}/${pmuDate(iso)}`));
 }
-const arriveeDe = (c) => Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [];
+const arriveeDe = (c) => Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])) : [];
 export function programme(p) {
   const now = Date.now();
   return ((p && p.programme && p.programme.reunions) || []).map((r) => ({
@@ -168,20 +168,27 @@ export function evaluer(j, det) {
   const cle = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const rap = (nom) => { const r = raps.find((x) => cle(x.nom) === cle(nom)); return r ? Number(r.euros) || 0 : undefined; };
   if (T.ntt) {
-    const g = NTT.gains(ticketNtt(j, ok), arr, raps, ok.length, np);
+    const g = NTT.gains(ticketNtt(j, ok), arr, raps, ok.length, np, det.variantes);
     if (!g || g.attente) return null;
     return { gains: r2(g.gagne), detail: g.detail };
   }
   // Couplé ordre, Trio ordre, Multi
   const combos = j.t === 'MU' ? [j.chevaux] : (j.toutOrdre ? arrangements(j.chevaux, T.k) : [j.chevaux]);
   let gains = 0; const detail = [];
+  // dead-heat : les ordres d'arrivée possibles ; chaque combinaison est payée une fois, au rapport de sa combinaison
+  const V = Array.isArray(det.variantes) && det.variantes.length > 1 ? det.variantes : [arr];
   for (const L of combos) {
     if (L.some((n) => np.includes(n))) { gains += j.mise; detail.push(L.join('-') + ' : remboursé (non-partant)'); continue; }
-    let gagne = false, nom = '';
-    if (j.t === 'MU') { gagne = arr.length >= 4 && arr.slice(0, 4).every((n) => L.includes(n)); nom = 'Multi en ' + L.length; }
-    else { gagne = arr.length >= T.k && L.every((n, i) => arr[i] === n); nom = T.nom; }
-    if (!gagne) continue;
-    const r = rap(nom);
+    const nom = j.t === 'MU' ? 'Multi en ' + L.length : T.nom;
+    let r, touche = false;
+    for (const v of V) {
+      const ok = j.t === 'MU' ? v.length >= 4 && v.slice(0, 4).every((n) => L.includes(n)) : v.length >= T.k && L.every((n, i) => v[i] === n);
+      if (!ok) continue;
+      touche = true;
+      const rv = V.length > 1 ? (() => { const x = rapportsVariante(raps, v).find((y) => cle(y.nom) === cle(nom)); return x ? Number(x.euros) || 0 : undefined; })() : rap(nom);
+      if (rv !== undefined && (r === undefined || rv > r)) r = rv;
+    }
+    if (!touche) continue;
     if (r === undefined) return null;
     gains += r * j.mise; detail.push(`${nom} ${L.join('-')} : ${r2(r * j.mise).toFixed(2).replace('.', ',')} neurones`);
   }

@@ -65,6 +65,57 @@ const LIB = {
   COUPLE_ORDRE: 'Couplé ordre', TRIO: 'Trio', TRIO_ORDRE: 'Trio ordre', DEUX_SUR_QUATRE: '2 sur 4', SUPER_QUATRE: 'Super 4',
 };
 
+const numsComb = (c) => String(c || '').split(/[^0-9]+/).filter(Boolean).map(Number).filter((n) => n > 0);
+const COMB_UTILE = /^(SIMPLE_GAGNANT|COUPLE_GAGNANT|COUPLE_ORDRE|TRIO|TRIO_ORDRE|SUPER_QUATRE|.*MULTI)$/;
+
+// ---------- Dead-heat (chevaux ex aequo, que la photo-finish n'a pas pu départager) ----------
+// Le PMU donne l'arrivée place par place : [[10],[2],[15],[3,14]] = le 3 et le 14 sont 4es ensemble (Quinté du 02/12/2026).
+// Autrefois on ne gardait que le 1er cheval de chaque place : le 14 disparaissait, l'arrivée n'avait que 4 chevaux
+// et le concours, les tickets et les statistiques du jour ne se calculaient pas.
+export const groupesArrivee = (c) => (Array.isArray(c && c.ordreArrivee) ? c.ordreArrivee : [])
+  .map((x) => (Array.isArray(x) ? x : [x]).map(Number).filter((n) => n > 0)).filter((g) => g.length);
+// Arrivée à plat, tous les chevaux (10-2-15-3-14)
+export const arriveeDe = (c) => groupesArrivee(c).flat();
+// Les ex aequo : [{ rang: 4, chevaux: [3, 14] }]
+export function exAequo(G) {
+  const out = []; let rang = 1;
+  for (const g of G || []) { if (g.length > 1) out.push({ rang, chevaux: g.slice() }); rang += g.length; }
+  return out;
+}
+// Rang officiel d'un cheval (ex aequo : même rang ; 0 s'il n'est pas classé)
+export function rangDe(G, n) { let r = 1; for (const g of G || []) { if (g.includes(+n)) return r; r += g.length; } return 0; }
+// Les ordres d'arrivée possibles jusqu'à la 5e place : une ligne par façon de ranger les ex aequo
+// ([[10],[2],[15],[3,14]] → 10-2-15-3-14 et 10-2-15-14-3). Sans dead-heat : une seule ligne, l'arrivée.
+export function variantesArrivee(G, places = 5) {
+  const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map((p) => [x].concat(p))));
+  let out = [[]], pos = 0;
+  for (const g of G || []) {
+    const P = pos < places && g.length > 1 ? perms(g) : [g];
+    out = out.flatMap((v) => P.map((p) => v.concat(p)));
+    if (out.length > 24) out = out.slice(0, 24);
+    pos += g.length;
+  }
+  return out.filter((v) => v.length);
+}
+// Les rapports qui valent pour un ordre d'arrivée donné (rapports avec combinaison, voir lireRapports)
+// (à n'utiliser que s'il y a dead-heat : un rapport sans combinaison, ex. celui du fichier, est alors écarté
+//  quand le PMU en publie un avec combinaison sous le même nom)
+const cleNom = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export function rapportsVariante(raps, v) {
+  const A = (v || []).map(Number);
+  const avecComb = new Set((raps || []).filter((r) => r && Array.isArray(r.comb) && r.comb.length).map((r) => cleNom(r.nom)));
+  return (raps || []).filter((r) => {
+    const cb = r && r.comb; if (!Array.isArray(cb) || !cb.length) return !avecComb.has(cleNom(r && r.nom));
+    const nom = String(r.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const top = A.slice(0, cb.length);
+    if (top.length < cb.length) return false;
+    if (/desordre/.test(nom)) return cb.every((n) => top.includes(n));
+    if (/ordre|super 4/.test(nom) || nom === 'gagnant') return cb.every((n, i) => top[i] === n);
+    if (/^(multi|mini multi|trio|couple gagnant)/.test(nom)) return cb.every((n) => top.includes(n));
+    return true;
+  });
+}
+
 export function lireRapports(blocs) {
   const out = [];
   if (!Array.isArray(blocs)) return out;
@@ -78,7 +129,13 @@ export function lireRapports(blocs) {
       // le PMU écrit déjà le nom du pari dans le libellé (« Tiercé ordre », « Quarté+ désordre ») : on ne le répète pas,
       // sinon « Tiercé tiercé ordre » ne correspond à rien et le rapport reste « en attente »
       const libre = (r) => String(r.libelle || '').toLowerCase().replace(/^\s*(tierc[eé]|quart[eé]\s*\+?|quint[eé]\s*\+?)\s*/, '').trim();
-      out.push(...(b.rapports || []).filter((r) => Number(r.dividendePourUnEuro) > 0 && !String(r.combinaison || '').includes('NP')).map((r) => ({ nom: LIB[k] + ' ' + libre(r), euros: Number(r.dividendePourUnEuro) / 100 })));
+      // la combinaison est gardée (sauf bonus) : en cas de dead-heat, le PMU publie un rapport par ordre d'arrivée possible
+      out.push(...(b.rapports || []).filter((r) => Number(r.dividendePourUnEuro) > 0 && !String(r.combinaison || '').includes('NP')).map((r) => {
+        const x = { nom: LIB[k] + ' ' + libre(r), euros: Number(r.dividendePourUnEuro) / 100 };
+        const cb = numsComb(r.combinaison);
+        if (cb.length && !/bonus/i.test(String(r.libelle || ''))) x.comb = cb;
+        return x;
+      }));
       // Tiercé avec un non-partant (règlement art. 79) : rapport « Tiercé 1 NP »
       if (k === 'TIERCE') { const np = (b.rapports || []).find((r) => Number(r.dividendePourUnEuro) > 0 && (String(r.combinaison || '').includes('NP') || /np|non/i.test(String(r.libelle || '')))); if (np) out.push({ nom: 'Tiercé 1 NP', euros: Number(np.dividendePourUnEuro) / 100 }); }
       continue;
@@ -97,11 +154,14 @@ export function lireRapports(blocs) {
       if ((!comb && !estMulti) || comb.includes('NP') || !Number.isFinite(c) || c <= 0) continue;
       const nom = estMulti ? (String(r.libelle || (k === 'MINI_MULTI' ? 'Mini Multi' : 'Multi')).replace(/^mini multi/i, 'Mini Multi').replace(/^multi/i, 'Multi')) : LIB[k];
       const avecComb = ['SIMPLE_PLACE', 'COUPLE_PLACE'].includes(k);
-      out.push({ nom: avecComb ? `${nom} ${comb}` : nom, euros: c / 100 });
+      const x = { nom: avecComb ? `${nom} ${comb}` : nom, euros: c / 100 };
+      // dead-heat : plusieurs gagnants, couplés, trios, multis… on garde la combinaison pour payer la bonne
+      if (COMB_UTILE.test(k) && numsComb(comb).length) x.comb = numsComb(comb);
+      out.push(x);
     }
   }
   const vus = new Set();
-  return out.filter((r) => { const k = r.nom + '|' + r.euros; if (vus.has(k)) return false; vus.add(k); return true; });
+  return out.filter((r) => { const k = r.nom + '|' + r.euros + '|' + (r.comb || []).join('-'); if (vus.has(k)) return false; vus.add(k); return true; });
 }
 
 
@@ -133,11 +193,10 @@ function construire(c, parts, rapports) {
     corde: p.placeCorde || null, oeil: OEIL[p.oeilleres] || '',
     cote: p.dernierRapportDirect && p.dernierRapportDirect.rapport ? p.dernierRapportDirect.rapport : (p.dernierRapportReference && p.dernierRapportReference.rapport ? p.dernierRapportReference.rapport : null),
   })).sort((a, b) => a.n - b.n);
-  const arrivee = arriveeDe(c);
-  return { num: C, libelle: c.libelle || '', heure: c.heureDepart || null, discipline: c.discipline || '', distance: dist || null, specialite: c.specialite || '', allocation: c.montantPrix || null, conditions: c.conditions || '', corde: c.corde || '', categorie: c.categorieParticularite || '', partants, arrivee, definitive: rapports.length > 0, rapports };
+  const G = groupesArrivee(c), arrivee = G.flat(), ex = exAequo(G);
+  return { num: C, exaequo: ex, variantes: ex.length ? variantesArrivee(G) : undefined, libelle: c.libelle || '', heure: c.heureDepart || null, discipline: c.discipline || '', distance: dist || null, specialite: c.specialite || '', allocation: c.montantPrix || null, conditions: c.conditions || '', corde: c.corde || '', categorie: c.categorieParticularite || '', partants, arrivee, definitive: rapports.length > 0, rapports };
 }
 
-const arriveeDe = (c) => Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [];
 const estQuinte = (c) => (c.paris || []).some((p) => p.codePari === 'QUINTE_PLUS');
 // Rapports complets ? (pour une course Quinté+, le PMU publie le Quinté+ après les simples)
 const complets = (c, rapports) => rapports.length > 0 && (!estQuinte(c) || rapports.some((x) => /quint/i.test(String(x.nom || ''))));

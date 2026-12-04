@@ -2,7 +2,7 @@
 // Plusieurs contributeurs autorisés publient leurs pronostics et leurs tickets course par course,
 // sans validation préalable ; l'administrateur peut supprimer après coup (modération a posteriori).
 // Tout est enregistré sous forme de données (pas d'images) pour les statistiques de chaque contributeur.
-import { BASE, cache, get, preparer, lotCache, lireRapports } from './_pmu.js';
+import { BASE, cache, get, preparer, lotCache, lireRapports, groupesArrivee, variantesArrivee, exAequo, rangDe } from './_pmu.js';
 import NTT from './_ntt.js';
 import { evaluer } from './_pm.js';
 import { lireContenu, ecrireContenu } from './_auth.js';
@@ -61,17 +61,19 @@ export async function programme(db, iso) {
         discipline: c.discipline || '', distance: c.distance || null,
         quinte: codes.includes('QUINTE_PLUS'), pick5: codes.some((x) => /PICK/.test(x)),
         paris: PARIS.filter((p) => (CODES[p] || []).some((k) => codes.includes(k))),
-        arrivee: Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [] };
+        // dead-heat : tous les chevaux ex aequo, leurs rangs et les ordres d'arrivée possibles
+        ...(() => { const G = groupesArrivee(c), ex = exAequo(G); return { arrivee: G.flat(), groupes: G, exaequo: ex, variantes: ex.length ? variantesArrivee(G) : undefined }; })() };
     }),
   }));
 }
 export const trouver = (P, r, c) => { const R = P.find((x) => x.r === r); return R && R.courses.find((x) => x.c === c); };
 
 // Résultat d'un pronostic (liste de chevaux dans l'ordre) face à l'arrivée officielle
-export function resultatProno(L, arr) {
+export function resultatProno(L, arr, G) {
   const t3 = arr.slice(0, 3), t4 = arr.slice(0, 4), t5 = arr.slice(0, 5);
   const dans = (T) => T.length && T.every((h) => L.includes(h));
-  return { gagnant: L[0] === arr[0], place: t3.includes(L[0]), dans3: t3.filter((h) => L.includes(h)).length,
+  const rg = G && G.length ? rangDe(G, L[0]) : arr.indexOf(L[0]) + 1; // dead-heat : rang officiel
+  return { gagnant: rg === 1, place: rg >= 1 && rg <= 3, dans3: t3.filter((h) => L.includes(h)).length,
     trio: t3.length === 3 && dans(t3), multi: t4.length === 4 && dans(t4), quinte: t5.length === 5 && dans(t5), gagnantCite: L.includes(arr[0]) };
 }
 
@@ -100,20 +102,20 @@ export async function resoudre(db, iso, P) {
     let res;
     if (p.type === 'coeur') {
       // 1 € gagnant + 1 € placé sur le coup de cœur, aux rapports officiels
-      const n = JSON.parse(p.chevaux || '[]')[0], rang = arr.indexOf(n) + 1;
+      const n = JSON.parse(p.chevaux || '[]')[0], rang = rangDe(c.groupes, n);
       let g = 0, pl = 0;
-      for (const x of raps) { if (x.nom === 'Gagnant' && rang === 1) g = x.euros; const m = String(x.nom).match(/^Placé\s+(\d+)$/); if (m && +m[1] === n) pl = x.euros; }
+      for (const x of raps) { if (x.nom === 'Gagnant' && rang === 1 && (!x.comb || x.comb[0] === n)) g = x.euros; const m = String(x.nom).match(/^Placé\s+(\d+)$/); if (m && +m[1] === n) pl = x.euros; }
       res = { arrivee: arr.slice(0, 5), rang: rang || null, gagne: r2(g), place: r2(pl), mise: 2 };
     } else if (p.type === 'jeu') {
       const t = JSON.parse(p.ticket || '{}'), np = ((parts && parts.participants) || []).filter((x) => x.statut === 'NON_PARTANT').map((x) => x.numPmu);
-      const ev = evaluer(t.paris || [], blocs, np, arr), m = t.mise || 1;
+      const ev = evaluer(t.paris || [], blocs, np, arr, c.variantes), m = t.mise || 1;
       const NOM = { SG: 'Gagnant', SP: 'Placé', CG: 'Couplé gagnant', CP: 'Couplé placé', CO: 'Couplé ordre' };
       res = { arrivee: arr.slice(0, 5), mise: r2(ev.mise * m), gagne: r2(ev.gains * m), detail: ev.detail.filter((x) => x.r > 0 || x.np).map((x) => `${NOM[x.t] || x.t} ${x.c.join('-')} : ${x.np ? 'remboursé' : (x.r * m).toFixed(2).replace('.', ',') + ' €'}`) };
     }
-    else if (p.type === 'prono') res = { arrivee: arr.slice(0, 5), ...resultatProno(JSON.parse(p.chevaux || '[]'), arr) };
+    else if (p.type === 'prono') res = { arrivee: arr.slice(0, 5), ...resultatProno(JSON.parse(p.chevaux || '[]'), arr, c.groupes) };
     else {
       const t = JSON.parse(p.ticket || '{}');
-      const g = NTT.gains(t, arr, raps, partants, ((parts && parts.participants) || []).filter((x) => x.statut === 'NON_PARTANT').map((x) => x.numPmu));
+      const g = NTT.gains(t, arr, raps, partants, ((parts && parts.participants) || []).filter((x) => x.statut === 'NON_PARTANT').map((x) => x.numPmu), c.variantes);
       if (g && g.attente) continue; // un rapport manque encore : on réessaiera
       const mise = r2(NTT.cout(t, partants));
       res = { arrivee: arr.slice(0, 5), mise, gagne: r2(g ? g.gagne : 0), detail: g ? g.detail : [] };
@@ -156,11 +158,11 @@ export async function ticketsQuinte(db) {
         const np = ((parts && parts.participants) || []).filter((x) => x.statut === 'NON_PARTANT').map((x) => x.numPmu);
         let attente = false;
         const tk = T.tickets.map((t) => {
-          const g = NTT.gains(t, arr, raps, partants, np); if (g && g.attente) attente = true;
+          const g = NTT.gains(t, arr, raps, partants, np, C.variantes); if (g && g.attente) attente = true;
           const manuel = t.gainManuel !== undefined && t.gainManuel !== null && t.gainManuel !== '';
           return { auteur: t.auteur || 'N-TURF', pari: t.pari, mise: r2(NTT.cout(t, partants)), gagne: r2(manuel ? parseFloat(t.gainManuel) || 0 : (g ? g.gagne : 0)), detail: g ? g.detail : [] };
         });
-        r = { v: 2, final: !attente, date: iso, arrivee: arr.slice(0, 5), tickets: tk,
+        r = { v: 2, final: !attente, date: iso, arrivee: arr.slice(0, 5), exaequo: C.exaequo && C.exaequo.length ? C.exaequo : undefined, tickets: tk,
           // pour le contre-contrôle : les rapports lus et les combinaisons gagnantes sans rapport
           manque: tk.flatMap((x) => (x.detail || []).filter((l) => /en attente/.test(l)).map((l) => x.pari + ' : ' + l)),
           lus: raps.filter((x) => /Tiercé|Quarté|Quinté/.test(x.nom)).map((x) => x.nom + ' ' + String(x.euros).replace('.', ',') + ' €'),
@@ -254,13 +256,13 @@ export async function extrasResultats(db, iso, X) {
     const R = P.find((x) => x.r === +r), co = trouver(P, +r, +c) || {};
     const parts = L.get(`tdpart-${d}-R${r}C${c}`), h = ((parts && parts.participants) || []).find((x) => x.numPmu === +n);
     const blocs = L.get(`tdrap-${d}-R${r}C${c}`), fini = Array.isArray(blocs) && blocs.some((b) => /^(E_)?SIMPLE_PLACE$/.test(b.typePari || ''));
-    const arr = co.arrivee || [], rang = arr.indexOf(+n) + 1;
+    const arr = co.arrivee || [], rang = rangDe(co.groupes, n);
     let g = 0, pl = 0;
-    if (fini) for (const x of lireRapports(blocs)) { if (x.nom === 'Gagnant' && rang === 1) g = x.euros; const m = String(x.nom).match(/^Placé\s+(\d+)$/); if (m && +m[1] === +n) pl = x.euros; }
+    if (fini) for (const x of lireRapports(blocs)) { if (x.nom === 'Gagnant' && rang === 1 && (!x.comb || x.comb[0] === +n)) g = x.euros; const m = String(x.nom).match(/^Placé\s+(\d+)$/); if (m && +m[1] === +n) pl = x.euros; }
     const tous = (parts && parts.participants) || [];
     return { nb: tous.filter((x) => x.statut !== 'NON_PARTANT').length || co.partants || 0, nps: tous.filter((x) => x.statut === 'NON_PARTANT').map((x) => x.numPmu), raps: fini ? lireRapports(blocs) : null,
       nom: h ? h.nom : '', np: !!(h && h.statut === 'NON_PARTANT'), heure: co.heure || 0, hippodrome: R ? R.h : '', libelle: co.libelle || '',
-      arrivee: arr.slice(0, 5), fini, rang: rang || null, g: r2(g), p: r2(pl) };
+      arrivee: arr.slice(0, 5), variantes: co.variantes, fini, rang: rang || null, g: r2(g), p: r2(pl) };
   };
   if (out.cheval) {
     const k = out.cheval, i = info(k.r, k.c, k.n);
@@ -287,7 +289,7 @@ export async function extrasResultats(db, iso, X) {
     if (t.formule === 'reduit' || t.formule === 'positions' || t.formule === 'combine' || t.formule === 'libre') { const parts = L.get(`tdpart-${d}-R${t.r}C${t.c}`), noms = {}, siens = [...t.bases, ...t.chevaux, ...(t.spec || []).filter((v) => v !== 'X'), ...(t.places || []).flatMap((p) => (p === 'X' ? [] : p))]; for (const h of (parts && parts.participants) || []) if (siens.includes(h.numPmu)) noms[h.numPmu] = h.nom; t.noms = noms; }
     Object.assign(t, { heure: i.heure, hippodrome: i.hippodrome, libelle: i.libelle, arrivee: i.arrivee, nb: NTT.combinaisons(t, i.nb), cout: r2(NTT.cout(t, i.nb)) });
     if (!i.fini) continue;
-    const g = NTT.gains(t, i.arrivee, i.raps, i.nb, i.nps);
+    const g = NTT.gains(t, i.arrivee, i.raps, i.nb, i.nps, i.variantes);
     // une combinaison gagnante dont le rapport manque n'est jamais comptée perdante
     t.resultat = g && g.attente ? { attente: true, mise: t.cout } : { mise: t.cout, gagne: r2(g ? g.gagne : 0), detail: g ? g.detail : [] };
   }

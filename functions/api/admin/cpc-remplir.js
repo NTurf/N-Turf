@@ -49,7 +49,7 @@ export async function onRequestPost({ request, env }) {
     const res = { brut: re.brut, trouve: !!pr, courses: [] };
     if (pr) for (const num of re.courses || []) {
       const c = (pr.courses || []).find((k) => k.numOrdre === num);
-      const arr = c && Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [];
+      const arr = c && Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])) : [];
       if (arr.length < 3) { res.courses.push({ num, etat: c ? 'pas encore courue' : 'pas au programme du PMU' }); continue; }
       let blocs = null;
       try { blocs = await cache(db, `rap-${d}-R${pr.numOfficiel}C${num}`, 120, () => get(`${BASE}/${d}/R${pr.numOfficiel}/C${num}/rapports-definitifs`)); } catch (e) { blocs = null; }

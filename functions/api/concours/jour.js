@@ -1,5 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { initConcours, initCorrections, calculerSiPret, courseDuJour, ajouterRobots, jourConcours, isoVersFr, misesDu, miseDu, formatDu, syntheseCollective } from '../../_concours.js';
+import { exAequo } from '../../_pmu.js';
 
 // Le concours Quinté+ d'un jour : la course, mon pronostic ; après la course, les pronostics de tous
 export async function onRequestGet({ request, env }) {
@@ -18,7 +19,8 @@ export async function onRequestGet({ request, env }) {
   if (j) {
     out.course = { reunion: j.reunion, course: j.course, hippodrome: j.hippodrome, libelle: j.libelle, heure: j.heure,
       cloture: j.heure ? j.heure - 5 * 60000 : null, partants: JSON.parse(j.partants || '[]'), arrivee: JSON.parse(j.arrivee || '[]'),
-      calcule: j.statut === 'calcule', rapports: j.rapports ? JSON.parse(j.rapports) : null };
+      calcule: j.statut === 'calcule', rapports: j.rapports ? JSON.parse(j.rapports) : null,
+      exaequo: (() => { try { return exAequo(JSON.parse(j.groupes || '[]')); } catch (e) { return []; } })() };
   }
   if (moi) out.moi = { chevaux: JSON.parse(moi.chevaux), retenu: moi.retenu ? JSON.parse(moi.retenu) : null, gains: moi.gains, detail: moi.detail ? JSON.parse(moi.detail) : null, saisi: moi.saisi };
   // Les pronostics des autres : visibles dès que le joueur a validé le sien (et par tous une fois la course calculée)

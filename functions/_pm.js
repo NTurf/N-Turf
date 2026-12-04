@@ -8,7 +8,7 @@
 //  - Courses de 7 partants ou moins : couplé ordre, trio ordre, Super 4 ordre, dans l'ordre où il a choisi ses chevaux
 //    (8 puis 5 = 8-5 ; s'il a mis 5-8 et que l'arrivée est 8-5, il perd), ou « tout ordre » (toutes les permutations, plus cher)
 // Chaque pari est stocké un par un (colonne paris) et vérifié après l'arrivée avec les rapports définitifs PMU.
-import { BASE, cache, get } from './_pmu.js';
+import { BASE, cache, get, groupesArrivee, variantesArrivee } from './_pmu.js';
 
 export const TYPES = { SG: 'Simple gagnant', SP: 'Simple placé', CG: 'Couplé gagnant', CP: 'Couplé placé', CO: 'Couplé ordre', TR: 'Trio', TO: 'Trio ordre', DQ: '2 sur 4', M4: 'Multi en 4', S4: 'Super 4 ordre', RP: 'Report' };
 export const ORDRE_TYPES = ['SG', 'SP', 'CG', 'CP', 'CO', 'TR', 'TO', 'DQ', 'M4', 'S4', 'RP'];
@@ -175,21 +175,25 @@ function rapport(bloc, combo, ordre) {
 
 // Résultat d'un prono avec les rapports définitifs : 1 € par pari.
 // detail = [{t, c, r}] : r = rapport pour 1 € (0 = perdu), np = remboursé (non-partant)
-export function evaluer(paris, raw, np, arrivee) {
+export function evaluer(paris, raw, np, arrivee, variantes) {
+  // dead-heat : les ordres d'arrivée possibles (sinon l'arrivée seule)
+  const V = Array.isArray(variantes) && variantes.length > 1 ? variantes : [arrivee || []];
   const B = {
     SG: blocs(raw, /^SIMPLE_GAGNANT$/), SP: blocs(raw, /^SIMPLE_PLACE$/), CG: blocs(raw, /^COUPLE_GAGNANT$/),
     CP: blocs(raw, /^COUPLE_PLACE$/), TR: blocs(raw, /^TRIO$/), M4: blocs(raw, /^MULTI$|^E_MULTI$/),
     CO: blocs(raw, /^COUPLE_ORDRE$/), TO: blocs(raw, /^TRIO_ORDRE$/), S4: blocs(raw, /^SUPER_QUATRE$/), DQ: blocs(raw, /^DEUX_SUR_QUATRE$|^E_DEUX_SUR_QUATRE$/),
   };
   // Multi en 4 : le PMU ne donne pas de combinaison, on compare aux 4 premiers de l'arrivée
-  const m4 = B.M4 ? ((B.M4.rapports || []).find((r) => /en\s*4$/i.test(String(r.libelle || '').trim())) || null) : null;
-  const top4 = (arrivee || []).slice(0, 4);
+  const m4s = B.M4 ? (B.M4.rapports || []).filter((r) => /en\s*4$/i.test(String(r.libelle || '').trim())) : [];
+  // Multi en 4 : le rapport de la combinaison si le PMU la donne (dead-heat), sinon le rapport unique
+  const rapM4 = (top) => { const c = m4s.find((r) => { const x = String(r.combinaison || '').split(/[^0-9]+/).filter(Boolean).map(Number); return x.length === 4 && memes(x, top); }) || m4s[0]; return c ? (Number(c.dividendePourUnEuro) || 0) / 100 : 0; };
+  const top4s = V.map((v) => v.slice(0, 4)).filter((t) => t.length >= 4);
   const out = { mise: 0, gains: 0, detail: [] };
   for (const p of paris) {
     if (p.c.some((n) => np.includes(n))) { out.detail.push({ t: p.t, c: p.c, r: 0, np: 1 }); continue; }
     out.mise += 1;
     // 2 sur 4 : gagnant si les 2 chevaux sont dans les 4 premiers ; rapport de la paire si le PMU la détaille, sinon le rapport unique
-    const r = p.t === 'DQ' ? (top4.length >= 4 && p.c.every((n) => top4.includes(n)) ? (rapport(B.DQ, p.c, false) || (B.DQ && B.DQ.rapports && B.DQ.rapports[0] ? (Number(B.DQ.rapports[0].dividendePourUnEuro) || 0) / 100 : 0)) : 0) : p.t === 'M4' ? (m4 && top4.length === 4 && memes(p.c, top4) ? (Number(m4.dividendePourUnEuro) || 0) / 100 : 0) : rapport(B[p.t], p.c, EN_ORDRE.includes(p.t));
+    const r = p.t === 'DQ' ? (top4s.some((t) => p.c.every((n) => t.includes(n))) ? (rapport(B.DQ, p.c, false) || (B.DQ && B.DQ.rapports && B.DQ.rapports[0] ? (Number(B.DQ.rapports[0].dividendePourUnEuro) || 0) / 100 : 0)) : 0) : p.t === 'M4' ? Math.max(0, ...top4s.filter((t) => memes(p.c, t)).map(rapM4)) : rapport(B[p.t], p.c, EN_ORDRE.includes(p.t));
     out.gains += r;
     out.detail.push({ t: p.t, c: p.c, r: Math.round(r * 100) / 100 });
   }
@@ -240,7 +244,7 @@ export async function coursePm(db, jour, R, C) {
   if (!c) return null;
   const parts = await cache(db, `part-${d}-R${R}C${C}`, 600, () => get(`${BASE}/${d}/R${R}/C${C}/participants`));
   const partants = ((parts && parts.participants) || []).map((p) => ({ n: p.numPmu, nom: p.nom, musique: p.musique || '', np: p.statut === 'NON_PARTANT' })).sort((a, b) => a.n - b.n);
-  const arrivee = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [];
+  const arrivee = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])) : [];
   const info = { hippo: (reu.hippodrome && (reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong)) || 'R' + R, libelle: c.libelle || '', heure: c.heureDepart || null, discipline: c.discipline || '', specialite: c.specialite || '', distance: c.distance || null, allocation: c.montantPrix || null, corde: c.corde || '', conditions: c.conditions || '', partants, arrivee, definitive: false };
   if (arrivee.length) {
     const attente = await db.prepare("SELECT id, paris FROM pm_pronos WHERE jour = ? AND reunion = ? AND course = ? AND statut = 'attente'").bind(jour, R, C).all();
@@ -249,7 +253,7 @@ export async function coursePm(db, jour, R, C) {
     if (Array.isArray(raw) && raw.length) {
       info.definitive = true;
       const np = partants.filter((p) => p.np).map((p) => p.n);
-      const q = (attente.results || []).map((p) => { const e = evaluer(JSON.parse(p.paris || '[]'), raw, np, arrivee); return db.prepare("UPDATE pm_pronos SET statut = 'calcule', mise = ?, gains = ?, detail = ? WHERE id = ?").bind(e.mise, e.gains, JSON.stringify(e.detail), p.id); });
+      const q = (attente.results || []).map((p) => { const e = evaluer(JSON.parse(p.paris || '[]'), raw, np, arrivee, variantesArrivee(groupesArrivee(c))); return db.prepare("UPDATE pm_pronos SET statut = 'calcule', mise = ?, gains = ?, detail = ? WHERE id = ?").bind(e.mise, e.gains, JSON.stringify(e.detail), p.id); });
       if (q.length) await db.batch(q);
       // Cheval du jour : 1 € gagnant + 1 € placé (non partant : remboursé), comme le cheval du jour de Bruno
       const cd = await db.prepare("SELECT id, cdj FROM pm_pronos WHERE jour = ? AND reunion = ? AND course = ? AND cdj IS NOT NULL AND cdj_mise IS NULL").bind(jour, R, C).all();

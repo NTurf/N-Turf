@@ -7,7 +7,7 @@ export async function resultatsFanny(db, f) {
   const d = f.date.split('/').join('');
   const prog = await cache(db, 'prog-' + d, 60, () => get(`${BASE}/${d}`));
   const reunions = (prog && prog.programme && prog.programme.reunions) || [];
-  const arr = (c) => (c && Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((a) => Array.isArray(a) ? a[0] : a) : []);
+  const arr = (c) => (c && Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((a) => (Array.isArray(a) ? a : [a])) : []);
   const infos = f.lignes.map((l) => {
     const re = reunions.find((r) => r.numOfficiel === l.r);
     return { l, c: re && (re.courses || []).find((k) => k.numOrdre === l.c) };
@@ -54,7 +54,7 @@ const comb2 = (n) => (n >= 2 ? (n * (n - 1)) / 2 : 0);
 function bilanCourse(l, c, raps, parts) {
   const np = new Set(((parts && parts.participants) || []).filter((p) => p.statut === 'NON_PARTANT').map((p) => p.numPmu));
   const ch = l.ch.filter((n) => !np.has(n));
-  const a = c && Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x) : [];
+  const a = c && Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])) : [];
   if (!a.length || !ch.length) return null; // pas courue (ou rien de joué)
   const R = lireRapports(raps);
   if (!R.some((r) => r.nom === 'Gagnant')) return { attente: true };

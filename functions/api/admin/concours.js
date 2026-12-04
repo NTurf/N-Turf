@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }) {
   ];
   if (j.statut === 'calcule' && j.rapports) {
     const np = JSON.parse(j.partants || '[]').filter((x) => x.np).map((x) => x.n);
-    const ret = pronoRetenu(ch, np, formatDu(iso)), c = calculer(ret, JSON.parse(j.arrivee || '[]'), JSON.parse(j.rapports), formatDu(iso));
+    const ret = pronoRetenu(ch, np, formatDu(iso)), R = JSON.parse(j.rapports), c = calculer(ret, JSON.parse(j.arrivee || '[]'), R, formatDu(iso), R.variantes);
     q.push(db.prepare('UPDATE concours_pronos SET chevaux = ?, retenu = ?, gains = ?, detail = ? WHERE date = ? AND user_id = ?').bind(JSON.stringify(ch), JSON.stringify(ret), c.gains, JSON.stringify(c.detail), iso, parseInt(b.user, 10)));
   } else q.push(db.prepare('UPDATE concours_pronos SET chevaux = ? WHERE date = ? AND user_id = ?').bind(JSON.stringify(ch), iso, parseInt(b.user, 10)));
   await db.batch(q);

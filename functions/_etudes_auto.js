@@ -124,7 +124,7 @@ export async function etudeTrot(db, d) {
     if (!chevaux.length) continue;
     const c = it.c, g = chevaux.map((h) => h.gains), fictif = Math.round((Math.min(...g) + Math.max(...g)) / 2);
     const lim = limites(c.conditions), L = lim.recul || lim.plafond;
-    const arrivee = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x).slice(0, 5) : [];
+    const arrivee = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])).slice(0, 5) : [];
     if (!parR.has(it.r)) parR.set(it.r, []);
     parR.get(it.r).push({ c: c.numOrdre, nom: c.libelle || '', heure: c.heureDepart || null, partants: chevaux.length, cotes: chevaux.some((h) => h.cote),
       limite: L, typeLimite: lim.recul ? 'recul' : (lim.plafond ? 'plafond' : null), fictif,

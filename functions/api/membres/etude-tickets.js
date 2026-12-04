@@ -26,9 +26,9 @@ export async function onRequestGet({ request, env }) {
   // ce que chaque ticket a touché, avec le rapport (ordre / désordre, Multi)
   let touches = null;
   if (arrivee.length >= 3) {
-    let raps = [];
-    try { raps = (await rapportsQuinte(db, q.date.split('/').reverse().join('-'), q, { cache, get, BASE, detailCourse })).raps; } catch (e) { raps = []; }
-    touches = tickets.map((tk) => ({ t: tk.t, touches: touchesTicket(tk.chevaux, arrivee, raps) }));
+    let raps = [], variantes;
+    try { const x = await rapportsQuinte(db, q.date.split('/').reverse().join('-'), q, { cache, get, BASE, detailCourse }); raps = x.raps; variantes = x.variantes; } catch (e) { raps = []; }
+    touches = tickets.map((tk) => ({ t: tk.t, touches: touchesTicket(tk.chevaux, arrivee, raps, variantes) }));
   }
   return json({ touches,
     date: q.date, discipline: q.discipline || '', hippodrome: okPmu ? pmu.hippodrome : '', libelle: okPmu ? pmu.libelle : '',

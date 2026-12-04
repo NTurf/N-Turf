@@ -1,10 +1,11 @@
 import { json, initDb, lireContenu, noDb } from '../_auth.js';
-import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion, detailCourse } from '../_pmu.js';
+import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion, detailCourse, exAequo } from '../_pmu.js';
 import { resultatsFanny } from '../_fanny.js';
 import { cpcAvecCoeurs } from '../_coeurs.js';
 import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, rapportsQuinte } from '../_touches_quinte.js';
 import { fabriquerTickets } from '../_tickets_tableau.js';
-import { initConcours, calculerSiPret, courseDuJour, parisJour, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
+import { reparerDeadHeat } from '../_reparation.js';
+import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
 
 const eur = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
 const rang = (r) => (r + 1) + (r ? 'e' : 'er');
@@ -26,7 +27,7 @@ async function touchesDuJour(db, cpc) {
       const num = parseInt(String(c.course).replace(/\D/g, ''), 10);
       const pc = (pr.courses || []).find((x) => x.numOrdre === num);
       if (!pc || !Array.isArray(pc.ordreArrivee) || !pc.ordreArrivee.length) continue;
-      const arr = pc.ordreArrivee.map((x) => Array.isArray(x) ? x[0] : x);
+      const arr = pc.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x]));
       const s = c.synthese || [], w = arr[0], r = s.indexOf(w);
       const multi = arr.length >= 4 && arr.slice(0, 4).every((n) => s.includes(n));
       const coeur = (c.choix || []).includes(w);
@@ -65,6 +66,9 @@ export async function onRequestGet({ env }) {
   if (!env.DB) return noDb();
   const db = env.DB;
   await initDb(db); await preparer(db);
+  // dead-heat : jours du concours restés ouverts et résultats déjà enregistrés de la course du 02/12/2026 (une seule fois)
+  try { await initConcours(db); await rattraper(db, parisJour()); } catch (e) {}
+  try { await reparerDeadHeat(db); } catch (e) {}
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
   const arrivees = [];
@@ -88,7 +92,7 @@ export async function onRequestGet({ env }) {
         for (const c of re.courses || []) {
           const num = parseInt(String(c.course).replace(/\D/g, ''), 10);
           const pc = pr && (pr.courses || []).find((x) => x.numOrdre === num);
-          const arr = (pc && Array.isArray(pc.ordreArrivee) ? pc.ordreArrivee.map((x) => (Array.isArray(x) ? x[0] : x)) : (c.arrivee || [])).slice(0, 4).map(Number);
+          const arr = (pc && Array.isArray(pc.ordreArrivee) ? pc.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])) : (c.arrivee || [])).slice(0, 4).map(Number);
           if (arr.length) cites[re.hippodrome + '|C' + num] = arr.filter((n) => (c.synthese || []).map(Number).includes(n));
         }
       }
@@ -108,7 +112,7 @@ export async function onRequestGet({ env }) {
         // la veille : on va chercher son arrivée au PMU si elle n'est pas encore enregistrée
         const veille = new Date(Date.parse(auj + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
         try { const v = await db.prepare('SELECT arrivee FROM concours_jours WHERE date = ?').bind(veille).first(); if (!v || JSON.parse(v.arrivee || '[]').length < 3) await courseDuJour(db, veille); } catch (e) {}
-        const cj = await db.prepare("SELECT date, arrivee FROM concours_jours WHERE date <= ? AND arrivee IS NOT NULL AND length(arrivee) > 4 ORDER BY date DESC LIMIT 1").bind(auj).first();
+        const cj = await db.prepare("SELECT date, arrivee, groupes FROM concours_jours WHERE date <= ? AND arrivee IS NOT NULL AND length(arrivee) > 4 ORDER BY date DESC LIMIT 1").bind(auj).first();
         const arr = cj ? JSON.parse(cj.arrivee || '[]').slice(0, 5) : [];
         let dq = null, syn = [], Q = null;
         if (arr.length >= 3) { dq = cj.date; Q = await lireContenu(db, 'quinte-' + dq); syn = (Q && Q.synthese) || []; }
@@ -116,16 +120,17 @@ export async function onRequestGet({ env }) {
         if (dq) {
           const hier = new Date(Date.parse(auj + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
           const quand = dq === auj ? 'Quinté+ du jour' : dq === hier ? 'Hier, Quinté+ du ' + isoVersFr(dq) : 'Quinté+ du ' + isoVersFr(dq);
-          b.push(`${quand} : arrivée ${arr.join(' - ')}`);
+          let exq = ''; try { exq = exAequo(JSON.parse((cj && cj.groupes) || '[]')).map((x) => ` (${x.chevaux.map((n) => 'le ' + n).join(' et ')} à égalité pour la ${x.rang === 1 ? '1re' : x.rang + 'e'} place, dead-heat)`).join(''); } catch (e) {}
+          b.push(`${quand} : arrivée ${arr.join(' - ')}${exq}`);
           const dans = syn.slice(0, 5).filter((n) => arr.includes(n));
           if (dans.length) b.push(`${quand} : ${dans.length} des 5 premiers de notre synthèse à l'arrivée (${dans.join(', ')})`);
           // Classement pondéré, Synthèse, Pronos Perso, puis les 3 tickets de l'Étude tickets : touchés, ordre ou désordre, avec le rapport
           try {
-            const { raps, np } = await rapportsQuinte(db, dq, Q, { cache, get, BASE, detailCourse });
-            for (const t of touchesClassements(Q, arr, raps)) b.push(`${quand} : ${t.titre === 'Pronos Perso' ? 'les Pronos Perso de Bruno' : t.titre === 'Synthèse' ? 'notre Synthèse' : 'notre Classement pondéré'}, ${texteTouches(t)}`);
+            const { raps, np, variantes } = await rapportsQuinte(db, dq, Q, { cache, get, BASE, detailCourse });
+            for (const t of touchesClassements(Q, arr, raps, variantes)) b.push(`${quand} : ${t.titre === 'Pronos Perso' ? 'les Pronos Perso de Bruno' : t.titre === 'Synthèse' ? 'notre Synthèse' : 'notre Classement pondéré'}, ${texteTouches(t)}`);
             if (Q && Q.lignes && Array.isArray(Q.lignes.A) && Q.lignes.A.length) {
               for (const tk of fabriquerTickets(Q, np)) {
-                const T = touchesTicket(tk.chevaux, arr, raps);
+                const T = touchesTicket(tk.chevaux, arr, raps, variantes);
                 if (T.length) b.push(`${quand} : Étude tickets, ticket T${tk.t} (${tk.chevaux.join(' ')}), ${texteTouchesTicket(T)}`);
               }
             }

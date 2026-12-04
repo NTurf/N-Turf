@@ -148,7 +148,7 @@
       return;
     }
     if (!c || !c.calcule) { z.hidden = true; t.hidden = true; return; }
-    var arr = '<div class="arrivee"><b>Arrivée</b> ' + c.arrivee.slice(0, 5).map(function(n){ return '<span class="ch">' + n + '</span>'; }).join('') + '</div>';
+    var arr = '<div class="arrivee"><b>Arrivée</b> ' + c.arrivee.slice(0, 5).map(function(n){ return '<span class="ch">' + n + '</span>'; }).join('') + '</div>' + exq(c);
     var h = '<h2>Résultat du ' + E(D.dateFr) + '</h2>' + arr;
     if (D.moi) {
       var net = (D.moi.gains || 0) - D.miseJour;
@@ -162,6 +162,10 @@
       }).join('') + '<p class="note2">Montants en fers gagnés (mise de ' + F(D.miseJour) + ' fers chacun). Touche un joueur pour voir le détail.</p>';
       t.hidden = false;
     } else t.hidden = true;
+  }
+  // Dead-heat : chevaux à égalité (ex. 02/12/2026 : le 3 et le 14 à égalité pour la 4e place)
+  function exq(c){
+    return (c && c.exaequo || []).map(function(x){ return '<p class="note2">⚖️ Dead-heat : ' + x.chevaux.map(function(n){ return 'le ' + n; }).join(' et ') + ' à égalité pour la ' + (x.rang === 1 ? '1re' : x.rang + 'e') + ' place (photo-finish sans départage). Les jeux sont payés selon les deux ordres, au rapport officiel de chaque combinaison.</p>'; }).join('');
   }
   // Synthèse collective : brute (nombre de joueurs qui citent chaque cheval) et pondérée (selon les résultats passés de chaque joueur)
   var ongS = 'brute';

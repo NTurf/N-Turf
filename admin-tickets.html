@@ -98,7 +98,7 @@
 </main>
 <script src="/site.js?v=20261201c"></script>
 <script src="/attente.js?v=20261129v"></script>
-<script src="/tickets.js?v=20261129z"></script>
+<script src="/tickets.js?v=20261204a"></script>
 <script>
 var B = { date: '', tickets: [] }, Q = null, LIVE = null;
 function $(i){ return document.getElementById(i); }
@@ -107,7 +107,7 @@ function ctx(){
   var raps = Object.keys((Q && Q.rapports) || {}).map(function(k){ return { nom: k, euros: Q.rapports[k] }; });
   var arr = (Q && Q.arrivee) || [];
   if (LIVE && LIVE.arrivee && LIVE.arrivee.length) { if (!arr.length) arr = LIVE.arrivee; raps = (LIVE.rapports || []).concat(raps); }
-  return { noms: (function(){ var o = {}; ((LIVE && LIVE.partants) || []).forEach(function(p){ o[p.n] = p.nom; }); return o; })(), arrivee: arr, rapports: raps, partants: partants() };
+  return { noms: (function(){ var o = {}; ((LIVE && LIVE.partants) || []).forEach(function(p){ o[p.n] = p.nom; }); return o; })(), arrivee: arr, rapports: raps, partants: partants(), variantes: LIVE && LIVE.variantes };
 }
 function remplirSelects(){
   $('fPari').innerHTML = Object.keys(NTT.PARIS).filter(function(k){ return !NTT.PARIS[k].gp && !/^Simple/.test(k); }).map(function(k){ return '<option>'+k+'</option>'; }).join('');
