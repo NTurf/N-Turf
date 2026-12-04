@@ -8,6 +8,18 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) geste = Date.now(); });
   window.NT_ACTIF = function(){ return !document.hidden && Date.now() - geste < 30 * 60000; };
 })();
+// Économie des appels au serveur (04/12/2026 : le plafond gratuit de 100 000 appels par jour a été atteint) :
+// les informations communes à toutes les pages (bandeau, créateurs en live, médailles, messages, membres en ligne,
+// départs) sont gardées quelques minutes dans le navigateur et ne sont pas redemandées à chaque page.
+window.NTC = function(url, ttl, opts, suffixe){
+  var k = 'ntc:' + url + (suffixe || '');
+  try { var c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && Date.now() - c.t < ttl * 1000) return Promise.resolve(c.d); } catch (e) {}
+  return fetch(url, opts || {}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
+    try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+    return d;
+  });
+};
+window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:') === 0) localStorage.removeItem(k); }); } catch (e) {} };
 // En-tête et pied de page communs à toutes les pages
 (function(){
   var page = document.body.getAttribute('data-page') || '';
@@ -83,7 +95,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   document.body.insertBefore(h, document.body.firstChild);
   // Créateurs de contenu : quand un créateur est en live, le bouton « Créateurs de contenu » passe au rouge et clignote, sur toutes les pages, pour tous
   function majLive(){
-    fetch('/api/createurs', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    NTC('/api/createurs', 170).then(function(d){
       var n = d ? (d.enLive || 0) : 0;
       document.querySelectorAll('#cpbCrea, .mainnav a.navcrea, #burger').forEach(function(a){ a.classList.toggle('crea-live', n > 0); });
       var b = document.getElementById('cpbCrea'); if (b) b.textContent = n > 0 ? '● En live' : 'Créateurs de contenu';
@@ -116,7 +128,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   document.addEventListener('click', function(e){ if (!e.target.closest('.compart .cpd')) fermerCd(null); });
 
   // Bandeau défilant, le même sur toutes les pages
-  fetch('/api/public', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  NTC('/api/public', 90).then(function(d){
     if (!d.bandeau || !d.bandeau.length) return;
     var e = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     document.getElementById('tickerText').innerHTML = d.bandeau.map(function(t){ t = String(t); return t.indexOf('!!') === 0 ? '<a href="/concours.html" style="color:#e5243b;font-weight:800;text-decoration:none">' + e(t.slice(2)) + '</a>' : e(t); }).join(' &nbsp;<b>•</b>&nbsp; ');
@@ -184,7 +196,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
-        if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261129q'; document.body.appendChild(cs); }
+        if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261204a'; document.body.appendChild(cs); }
         // Administration : lien direct pour ceux qui ont le droit de publier
         if (m.publier && !estActeurs) { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; la.style.fontWeight = '800'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
@@ -194,7 +206,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
           var t = []; if (m.acteursDemandes) t.push(m.acteursDemandes + (m.acteursDemandes > 1 ? ' demandes de fiche' : ' demande de fiche')); if (m.acteursMajs) t.push(m.acteursMajs + (m.acteursMajs > 1 ? ' fiches mises à jour' : ' fiche mise à jour'));
           da.textContent = '🐴 Acteurs des courses : ' + t.join(' · ') + ' → voir'; mna.insertBefore(da, mna.firstChild); } }
         // Alertes de départ des courses, sur toutes les pages
-        var al = document.createElement('script'); al.src = '/alertes.js?v=20261129q'; document.body.appendChild(al);
+        var al = document.createElement('script'); al.src = '/alertes.js?v=20261204a'; document.body.appendChild(al);
         var b = h.querySelector('.compte');
         var w = document.createElement('span');
         w.className = 'who';
@@ -203,12 +215,12 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
         b.replaceWith(w);
         w.querySelector('#logout').onclick = function(e){
           e.preventDefault();
-          fetch('/api/deconnexion',{method:'POST'}).then(function(){ location.href='/'; });
+          NTC_VIDER(); fetch('/api/deconnexion',{method:'POST'}).then(function(){ location.href='/'; });
         };
         // Messages privés : enveloppe avec le nombre de messages non lus et de demandes de contact
         var mpl = document.createElement('a'); mpl.href = '/messages.html'; mpl.className = 'mpbadge'; mpl.title = 'Mes messages'; mpl.textContent = '✉';
         w.insertBefore(mpl, w.firstChild); w.insertBefore(document.createTextNode(' '), mpl.nextSibling);
-        var majMp = function(){ fetch('/api/social/mp', {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+        var majMp = function(){ NTC('/api/social/mp', 170, {credentials:'same-origin'}, '#' + m.pseudo).then(function(d){
           if (!d) return; var n = (d.nonlus || 0);
           mpl.innerHTML = '✉' + (n ? '<sup>' + n + '</sup>' : '');
         }).catch(function(){}); };
@@ -218,7 +230,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
       var enl = document.createElement('div'); enl.className = 'enligne'; enl.hidden = true;
       enl.innerHTML = '<button type="button" id="enlB"><i></i><span></span></button><div id="enlL" hidden></div>';
       h.appendChild(enl);
-      var majEnl = function(){ fetch('/api/social/enligne', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      var majEnl = function(){ NTC('/api/social/enligne', 170, {credentials:'same-origin'}, m.connecte ? '#' + m.pseudo : '#v').then(function(d){
         enl.hidden = false;
         enl.querySelector('span').textContent = d.n + ' membre' + (d.n > 1 ? 's' : '') + ' en ligne';
         var e = function(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -255,5 +267,5 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
   }
   var attente = false;
   new MutationObserver(function(){ if (attente) return; attente = true; requestAnimationFrame(function(){ attente = false; poser(); }); }).observe(document.body, { childList: true, subtree: true });
-  fetch('/api/medailles').then(function(r){ return r.json(); }).then(function(d){ M = { q: table(d.quinte), p: table(d.pronos) }; poser(); }).catch(function(){});
+  NTC('/api/medailles', 900).then(function(d){ M = { q: table(d.quinte), p: table(d.pronos) }; poser(); }).catch(function(){});
 })();

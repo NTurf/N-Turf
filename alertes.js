@@ -36,7 +36,7 @@
     });
   }
   function charger() {
-    fetch('/api/pmu/departs', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    (window.NTC ? NTC('/api/pmu/departs', 280, { credentials: 'same-origin' }) : fetch('/api/pmu/departs', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })).then(function (d) {
       if (!d || !d.courses) return;
       jour = d.jour; L = d.courses; ecart = d.maintenant - Date.now(); // heure du serveur (si l'horloge du téléphone n'est pas à l'heure)
       verifier();
