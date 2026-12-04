@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261204h">
+<link rel="stylesheet" href="/nturf.css?v=20261204i">
 </head>
 <body data-page="membres">
 <main>
@@ -19,6 +19,9 @@
 <div class="pills" id="fPer"></div>
 <div id="rendu"></div>
 <p><a class="btn ghost" href="/stats-concours.html">📊 Statistiques des participants du concours Quinté+</a></p>
+<section class="card" id="repart"><h2>Répartition simple gagnant : 20 € par course</h2>
+<p class="note2">À chaque course du course par course, 20 € répartis en simple gagnant sur les <b>3 premiers de notre synthèse</b>, pour gagner la même somme quel que soit celui des trois qui gagne. Simulation faite avec les <b>cotes définitives et les rapports officiels du PMU</b>, depuis l'ouverture de n-turf.net (24/11/2026). Toutes les courses sont comptées, gagnantes ou perdantes. Quand les cotes sont trop basses pour qu'un gain soit possible, la course est « non jouable » : pas de mise.</p>
+<div id="renduRep"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="cTk"><h2>Bilan cumulé des tickets du Quinté+</h2><div id="renduTk"><p class="empty">Chargement…</p></div></section>
 <p class="note2" id="maj"></p>
 <p class="note2">Pour revoir ce qui a été donné un jour précis : <a href="/archives.html">Archives</a>.</p>
@@ -27,6 +30,31 @@
 <script src="/site.js?v=20261204k"></script>
 <script src="/tickets.js?v=20261204a"></script>
 <script>
+// Simulation répartition simple gagnant (publique) : bilans du jour, de la semaine, du mois, depuis le début, et jour par jour
+(function(){
+  function e(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }
+  function n(v){ return '<b class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'−')+e(Math.abs(v))+'</b>'; }
+  function fr(j){ return j.slice(8,10)+'/'+j.slice(5,7)+'/'+j.slice(0,4); }
+  function bloc(t, titre){ return '<div><b>'+titre+'</b><br>'+(t.jouees ? t.jouees+' course'+(t.jouees>1?'s':'')+' jouée'+(t.jouees>1?'s':'')+(t.nonjouables?' · '+t.nonjouables+' non jouable'+(t.nonjouables>1?'s':''):'')+'<br>'+t.gagnantes+' gagnante'+(t.gagnantes>1?'s':'')+'<br>Misé '+e(t.mise)+' · rapporté '+e(t.retour)+'<br>Net '+n(t.net) : '<span class="note2">Pas encore de course jouée</span>')+'</div>'; }
+  fetch('/api/repart', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    var z = document.getElementById('renduRep'); if (!z) return;
+    var h = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0">'+bloc(d.jour,"Aujourd'hui")+bloc(d.semaine,'Cette semaine')+bloc(d.mois,'Ce mois-ci')+bloc(d.tout,'Depuis le 24/11/2026')+'</div>';
+    if (d.jours.length) h += '<table class="st"><tr><th>Jour</th><th>Jouées</th><th>Gagnantes</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>'+d.jours.map(function(j){ return '<tr data-j="'+j.jour+'" style="cursor:pointer"><td><b>'+fr(j.jour)+'</b>'+(j.nonjouables?'<br><small class="note2">'+j.nonjouables+' non jouable'+(j.nonjouables>1?'s':'')+'</small>':'')+'</td><td>'+j.jouees+'</td><td>'+j.gagnantes+'</td><td>'+e(j.mise)+'</td><td>'+e(j.retour)+'</td><td>'+n(j.net)+'</td></tr><tr hidden id="rj'+j.jour+'"><td colspan="6"></td></tr>'; }).join('')+'</table><p class="note2">Touche un jour pour voir le détail, course par course.</p>';
+    else h += '<p class="empty">Le calcul des journées depuis le 24/11/2026 est en cours : revenez un peu plus tard.</p>';
+    z.innerHTML = h;
+    z.querySelectorAll('tr[data-j]').forEach(function(tr){ tr.onclick = function(){
+      var j = tr.getAttribute('data-j'), x = document.getElementById('rj'+j); if (!x.hidden) { x.hidden = true; return; }
+      x.hidden = false; x.firstChild.innerHTML = '<span class="note2">Chargement…</span>';
+      fetch('/api/repart?jour='+j, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(dd){
+        x.firstChild.innerHTML = dd.courses.filter(function(c){ return c.etat !== 'sanscote'; }).map(function(c){
+          return '<div style="padding:4px 0;border-bottom:1px dotted var(--line)"><b>'+c.hippo.replace(/[<>&]/g,'')+' C'+c.course+'</b> : '+(c.etat === 'joue'
+            ? c.chevaux.map(function(ch){ return '<span'+(ch.gagne?' class="pos"':'')+'>'+ch.n+' ('+e(ch.mise)+')</span>'; }).join(' · ')+' → net '+n(c.net)
+            : '<span class="note2">non jouable</span>')+'</div>'; }).join('') || '<span class="note2">Rien pour ce jour.</span>';
+      });
+    }; });
+    if (location.hash === '#repart') document.getElementById('repart').scrollIntoView();
+  }).catch(function(){ var z = document.getElementById('renduRep'); if (z) z.innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; });
+})();
 var C = [], F = { disc: 'Toutes', per: 'tout' };
 function $(i){ return document.getElementById(i); }
 function eur(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }

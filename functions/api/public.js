@@ -6,6 +6,7 @@ import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, ra
 import { fabriquerTickets } from '../_tickets_tableau.js';
 import { reparerDeadHeat } from '../_reparation.js';
 import { avancerAnnuaire } from '../_annuaire.js';
+import { avancerRepart, lignesBandeau } from '../_repart.js';
 import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
 
 const eur = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
@@ -70,6 +71,7 @@ export async function onRequestGet({ env }) {
   // dead-heat : jours du concours restés ouverts et résultats déjà enregistrés de la course du 02/12/2026 (une seule fois)
   try { await initConcours(db); await rattraper(db, parisJour()); } catch (e) {}
   try { await reparerDeadHeat(db); } catch (e) {}
+  try { await avancerRepart(db, 1); } catch (e) {} // simulation répartition simple gagnant : au plus toutes les 5 minutes
   try { await avancerAnnuaire(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
@@ -160,6 +162,8 @@ export async function onRequestGet({ env }) {
       try { jour = await touchesDuJour(db, cpc); } catch (e) { jour = []; }
       b.push(...jour);
       if (!jour.length) b.push(...bilanVeille(await lireContenu(db, 'cpc_archive')));
+      // simulation répartition simple gagnant : bilan des réunions terminées du jour (sinon celui de la veille)
+      try { b.push(...await lignesBandeau(db)); } catch (e) {}
       b.push('N-TURF : pronostics Quinté+ et course par course, mises et résultats en toute transparence');
       // Appel au concours, en rouge (« !! » devant = affiché en rouge), au début et à la fin du bandeau
       const pub = '!!🏆 CONCOURS QUINTÉ+ GRATUIT : saurez-vous battre TCR, ALGO, PERSO et les pronostics du site ? Faites votre prono avant le départ, le podium vous attend !';

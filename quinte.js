@@ -353,6 +353,15 @@ var NT = (function(){
         var hors = c.choix.concat(c.notes).concat(x.repNums).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
         if (hors.length) h += '<p class="sub">Hors synthèse : '+hors.map(function(n){ return '<span class="ch bleu'+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>'; }).join('')+'</p>';
         if (top.length) h += '<div class="arrivee"><b>Arrivée'+(x.etat?' <span class="prov">(provisoire)</span>':'')+'</b> '+top.map(function(n){ return '<span class="ch'+(c.synthese.indexOf(n)>=0||hors.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
+        // Simulation répartition simple gagnant (20 € sur les 3 premiers de la synthèse), dès les rapports officiels
+        if (window.NTREP && x.lc && x.lc.definitive && x.lc.arrivee.length && c.synthese.length >= 3) {
+          var ex1 = (x.lc.exaequo || []).filter(function(e){ return e.rang === 1; })[0];
+          var rs = NTREP.calculer(c.synthese, x.lc.partants, ex1 ? ex1.chevaux : [x.lc.arrivee[0]], x.lc.rapports);
+          var eu = function(v){ return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
+          if (rs.etat === 'joue') h += '<div class="repsim"><b>Répartition simple gagnant '+NTREP.MISE+' €</b> sur les 3 premiers : '+rs.chevaux.map(function(ch){ return '<span'+(ch.gagne?' class="pos"':'')+'>'+esc(ch.n)+' ('+eu(ch.mise)+')</span>'; }).join(' · ')+
+            '<br>Misé '+eu(rs.mise)+' · rapporté '+eu(rs.retour)+' · net <b class="'+(rs.net >= 0 ? 'pos' : 'neg')+'">'+(rs.net >= 0 ? '+' : '−')+eu(Math.abs(rs.net))+'</b> <a href="/stats.html#repart">Bilan</a></div>';
+          else if (rs.etat === 'nonjouable') h += '<div class="repsim"><b>Répartition simple gagnant '+NTREP.MISE+' €</b> : non jouable ('+esc(rs.raison)+') <a href="/stats.html#repart">Bilan</a></div>';
+        }
         if (x.raps.length) h += '<table class="rap">'+x.raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
         if (x.parts.length) {
           var trot = /ATTELE|MONTE/.test((x.lc && x.lc.discipline) || '') || /trot/i.test(re.discipline || '');

@@ -875,3 +875,7 @@ section.card.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
 .oc-ch button small{display:block;font-weight:400;font-size:10px}
 .oc-mode{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0;font-size:14px}
 .oc-tk td{text-align:center;padding:3px 5px}.oc-tk td.b{background:#f5d76e;font-weight:800}
+
+/* Simulation répartition simple gagnant (04/12/2026) */
+.repsim{margin:8px 0;padding:8px 10px;border:1px dashed var(--blue);border-radius:10px;background:#F3F7FD;font-size:14px;line-height:1.5}
+.repsim a{margin-left:6px;font-weight:700}
