@@ -18,6 +18,7 @@
 <p>Respect de tous : pas d'insulte, pas de moquerie, pas de publicité ni de lien vers d'autres sites de jeux. On parle turf, pronostics et jeux. Les pseudos en <b style="color:#d8232f">rouge</b> sont les modérateurs : ils peuvent retirer un message ou bannir un membre. Si un message te gêne, touche-le puis « Signaler ». Jeu responsable · Interdit aux mineurs.</p>
 </details>
 <nav class="tabs" id="salons" style="padding:6px 0 8px" hidden></nav>
+<p id="viderZ" hidden style="margin:0 0 8px"><button type="button" class="btn ghost" id="vider">🗑 Vider l'historique de ce salon</button></p>
 <p class="equipe-note" id="eqNote" hidden>🔒 Tchat de l'équipe : invisible pour les membres.</p>
 <button type="button" class="btn ghost" id="bSig" hidden style="margin-bottom:8px">Signalements (<span id="nSig">0</span>)</button>
 <div id="pSig" class="card" hidden></div>
@@ -167,7 +168,7 @@ function charger(premier){
     // non connecté : on affiche l'invitation, sans recharger la page (un rechargement en boucle coûtait des milliers d'appels)
     .then(function(r){ if (r.status === 401) { $('zone').hidden = true; $('refus').hidden = false; S.stop = true; throw 0; } return r.json(); })
     .then(function(d){
-      S.moi = d.moi;
+      S.moi = d.moi; $('viderZ').hidden = !(d.moi && d.moi.admin);
       if (premier) salons(d.salons);
       var nouveau = false;
       d.messages.forEach(function(m){ if (!S.msgs[m.id]) { S.ordre.push(m.id); nouveau = true; } S.msgs[m.id] = m; if (m.id > S.dernier) S.dernier = m.id; });
@@ -202,6 +203,11 @@ $('fEnv').onsubmit = function(e){
       else { $('msg').className = 'msg err'; $('msg').textContent = x.d.erreur || 'Erreur.'; }
     }).catch(function(){ $('msg').className = 'msg err'; $('msg').textContent = 'Connexion impossible, réessaie.'; })
     .then(function(){ bt.disabled = false; });
+};
+$('vider').onclick = function(){
+  if (!confirm('Effacer définitivement tous les messages de ce salon ?')) return;
+  fetch('/api/chat/action', { method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ action:'vider', salon: S.salon }) })
+    .then(function(r){ return r.json(); }).then(function(d){ if (d.ok) { S.dernier = 0; S.msgs = {}; S.ordre = []; $('fil').innerHTML = '<p class="empty">Historique vidé.</p>'; } else alert(d.erreur || 'Erreur.'); });
 };
 NTURF_MOI.then(function(m){
   if (!m.connecte) { $('refus').hidden = false; return; }

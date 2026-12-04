@@ -11,6 +11,17 @@ export async function onRequestPost({ request, env }) {
   if (!u) return json({ erreur: 'Connectez-vous.' }, 401);
   let b;
   try { b = await request.json(); } catch { return json({ erreur: 'Demande invalide.' }, 400); }
+  // Vider tout l'historique d'un salon (administrateur seulement, 04/12/2026)
+  if (b.action === 'vider') {
+    if (u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+    const salon = String(b.salon || '');
+    if (!salonsDe(u)[salon]) return json({ erreur: 'Salon inconnu.' }, 400);
+    await db.batch([
+      db.prepare('DELETE FROM chat_signalements WHERE message_id IN (SELECT id FROM chat_messages WHERE salon = ?)').bind(salon),
+      db.prepare('DELETE FROM chat_messages WHERE salon = ?').bind(salon),
+    ]);
+    return json({ ok: true, texte: 'Historique du salon vidé.' });
+  }
   const m = await db.prepare('SELECT id, user_id, pseudo, salon FROM chat_messages WHERE id = ?').bind(parseInt(b.id, 10)).first();
   // un message du tchat de l'équipe n'existe pas pour un membre ordinaire
   if (!m || !salonsDe(u)[m.salon]) return json({ erreur: 'Message introuvable.' }, 404);

@@ -28,7 +28,7 @@ export async function onRequestGet({ request, env }) {
   });
   let signalements = 0;
   if (u.moderateur) signalements = (await env.DB.prepare('SELECT COUNT(DISTINCT message_id) AS n FROM chat_signalements WHERE traite = 0').first()).n;
-  return json({ moi: { id: u.id, pseudo: u.pseudo, modo: u.moderateur }, salons: L, messages: msgs, supprimes: sup, signalements });
+  return json({ moi: { id: u.id, pseudo: u.pseudo, modo: u.moderateur, admin: u.role === 'admin' }, salons: L, messages: msgs, supprimes: sup, signalements });
 }
 
 // Écrire un message (éventuellement en réponse à un autre : { reponse: id })
