@@ -34,6 +34,8 @@ export async function prepAnnuaire(db) {
   // éleveurs (04/12/2026) : colonne ajoutée ; à la première fois, les courses déjà lues sont relues
   try { await db.prepare('ALTER TABLE an_partants ADD COLUMN elev TEXT').run(); neuf = true; } catch (e) { /* déjà là */ }
   await db.prepare('CREATE INDEX IF NOT EXISTS an_part_elev ON an_partants (elev, jour)').run();
+  // les courses à lire se trouvent par l'index (sans relire toute la file à chaque visite)
+  await db.prepare('CREATE INDEX IF NOT EXISTS an_courses_etat ON an_courses (etat, essai)').run();
   if (neuf) await db.prepare('UPDATE an_courses SET etat = 0, essai = NULL').run();
   _pret = true;
 }
@@ -128,13 +130,13 @@ async function recompter(db, ids) {
 }
 
 // Avance l'annuaire de quelques courses. jours : les jours à mettre en file (par défaut aujourd'hui et demain).
-export async function avancerAnnuaire(db, max = 3, jours = null) {
+export async function avancerAnnuaire(db, max = 3, jours = null, compter = false) {
   await prepAnnuaire(db);
   for (const j of jours || [jourParis(0), jourParis(1)]) { try { await enfiler(db, j, !!jours); } catch (e) { /* PMU indisponible */ } }
   const now = Date.now();
   // à faire : partants pas encore lus, ou course passée sans résultat (au plus une tentative toutes les 10 minutes)
   // partants pas encore lus, ou course partie dont on attend le résultat (une tentative toutes les 10 minutes au plus)
-  const L = (await db.prepare(`SELECT jour, reunion, course, etat FROM an_courses WHERE (etat = 0 OR (etat = 1 AND (heure IS NULL OR heure < ?)))
+  const L = (await db.prepare(`SELECT jour, reunion, course, etat FROM an_courses INDEXED BY an_courses_etat WHERE etat IN (0, 1) AND (etat = 0 OR heure IS NULL OR heure < ?)
     AND (essai IS NULL OR essai < ?) ORDER BY etat, jour DESC, reunion, course LIMIT ?`).bind(now, now - 10 * 60000, max).all()).results || [];
   const touches = new Set();
   for (const x of L) {
@@ -145,7 +147,8 @@ export async function avancerAnnuaire(db, max = 3, jours = null) {
     } catch (e) { await db.prepare('UPDATE an_courses SET essai = ? WHERE jour = ? AND reunion = ? AND course = ?').bind(now, x.jour, x.reunion, x.course).run(); }
   }
   if (touches.size) await recompter(db, [...touches]);
-  const reste = (await db.prepare('SELECT COUNT(*) AS n FROM an_courses WHERE etat = 0 OR (etat = 1 AND (heure IS NULL OR heure < ?))').bind(now).first()).n;
+  // le nombre restant n'est compté que pour l'administration (le compter à chaque visite relisait toute la file)
+  const reste = compter ? (await db.prepare('SELECT COUNT(*) AS n FROM an_courses WHERE etat = 0 OR (etat = 1 AND (heure IS NULL OR heure < ?))').bind(now).first()).n : null;
   return { traitees: L.length, reste };
 }
 

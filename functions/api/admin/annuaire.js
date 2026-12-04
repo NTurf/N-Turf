@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
     const r = await enfilerJour(db, b.jour);
     return json({ ok: true, courses: r ? r.nb : 0 });
   }
-  if (b.action === 'avancer') return json({ ok: true, ...(await avancerAnnuaire(db, 8, [])) });
+  if (b.action === 'avancer') return json({ ok: true, ...(await avancerAnnuaire(db, 8, [], true)) });
   if (b.action === 'masquer') {
     await db.prepare('UPDATE an_pros SET masque = ? WHERE id = ?').bind(b.masque ? 1 : 0, String(b.id || '')).run();
     return json({ ok: true });
