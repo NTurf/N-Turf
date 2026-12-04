@@ -15,7 +15,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261201c">
+<link rel="stylesheet" href="/nturf.css?v=20261204c">
 <link rel="stylesheet" href="/fiches.css?v=20261130a">
 </head>
 <body data-page="accueil">
@@ -121,7 +121,7 @@
 
 </main>
 <script>
-fetch('/api/concours/classements', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+fetch('/api/concours/classements?accueil=1', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
   var F = function(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',').replace(',00', ''); };
   document.getElementById('cRest').textContent = d.globe.restants;
   var t = [];
@@ -131,7 +131,7 @@ fetch('/api/concours/classements', {cache:'no-store'}).then(function(r){ return 
 }).catch(function(){});
 </script>
 
-<script src="/site.js?v=20261201c"></script>
+<script src="/site.js?v=20261204c"></script>
 <script src="/vitrine.js?v=20261130a"></script>
 <script src="/acteurs.js?v=20261129e"></script>
 <script>

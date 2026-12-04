@@ -150,6 +150,9 @@ var NT = (function(){
   function ligneNums(titre, a){ return '<tr><th>'+titre+'</th><td>'+(a && a.length ? a.map(function(n){ return '<span class="nb">'+esc(n)+'</span>'; }).join('') : '<span class="empty">aucun</span>')+'</td></tr>'; }
 
   // partie : rien = tout (page Pronos) ; 'saisie' = tableau de saisie seul ; 'quinte' = le reste (approches, cotes, rapports)
+  // Visiteur non inscrit : cases cachées et invitation à l'inscription gratuite (niveaux d'accès du 04/12/2026)
+  function cadenas(n){ var h = ''; for (var i = 0; i < (n || 0); i++) h += '<span class="ch asso lock" title="Réservé aux membres">🔒</span>'; return h; }
+  function invite(){ return '<p class="note2">🔒 La sélection complète est réservée aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>'; }
   function afficher(q, live, partie){
     if (!q) return '<p class="empty">Le Quinté du jour arrive.</p>';
     live = live && live.trouve ? live : null;
@@ -165,6 +168,14 @@ var NT = (function(){
         var cite = ['A','B','C','D'].some(function(L){ return (q.lignes[L] || []).indexOf(n) >= 0; }) || [q.pondere, q.synthese, q.perso].some(function(t){ return (t || []).indexOf(n) >= 0; });
         return '<span class="ch'+(cite?' hit':'')+'">'+esc(n)+'</span>';
       }).join('')+'</div>'+noteEx(ex);
+    }
+    if (q.limite) {
+      if (partie === 'saisie') return '<p class="note2">🔒 Le tableau de saisie est réservé aux membres. <a href="/inscription.html">Inscription gratuite</a></p>';
+      // visiteur : les 3 premiers de la synthèse N-TURF, le reste caché
+      h += '<h3>Synthèse N-TURF</h3>' + (q.synthese && q.synthese.length ? '<div class="sel">'+q.synthese.map(function(n){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+cadenas(q.masques)+'</div>' : '<p class="empty">La synthèse arrive.</p>');
+      h += '<p class="note2">🔒 Le tableau de saisie, les classements, les approches (TCR, ALGO…), les études et la sélection complète sont réservés aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>';
+      if (raps.length) h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
+      return h;
     }
     var mc = meilleuresCases(q);
     if (partie !== 'quinte') {
@@ -335,9 +346,10 @@ var NT = (function(){
         var ncrs = parseInt(String(c.course).replace(/\D/g,''), 10), jIso = String(d.date || '').split('/').reverse().join('-');
         if (L && L.reunion && /^\d{4}-\d{2}-\d{2}$/.test(jIso)) h += '<a class="pmlien" data-pm="'+L.reunion+'-'+ncrs+'" data-j="'+jIso+'" href="/jeu.html#course/'+jIso+'/'+L.reunion+'/'+ncrs+'">🎯 Donne ton prono sur cette course (La Balançoire)</a>';
         if (!c.synthese.length) h += '<p class="empty">La synthèse arrive.</p>';
+        // les 3 premiers en grand, les associés en cases aux 3/4 (04/12/2026) ; visiteur : cases cachées 🔒
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
-          return '<span class="ch '+(k < 3 ? 'piv' : '')+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>';
-        }).join('')+'</div>';
+          return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>';
+        }).join('')+cadenas(c.masques)+'</div>'+(c.masques ? invite() : '');
         var hors = c.choix.concat(c.notes).concat(x.repNums).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
         if (hors.length) h += '<p class="sub">Hors synthèse : '+hors.map(function(n){ return '<span class="ch bleu'+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>'; }).join('')+'</p>';
         if (top.length) h += '<div class="arrivee"><b>Arrivée'+(x.etat?' <span class="prov">(provisoire)</span>':'')+'</b> '+top.map(function(n){ return '<span class="ch'+(c.synthese.indexOf(n)>=0||hors.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
@@ -421,7 +433,7 @@ var NT = (function(){
       el.querySelectorAll('.pmlien').forEach(function(l){
         var S = t.syntheses && t.syntheses[l.getAttribute('data-pm')], z = l.nextElementSibling && l.nextElementSibling.classList.contains('pmsyn') ? l.nextElementSibling : null;
         if (!z) { z = document.createElement('div'); z.className = 'pmsyn'; l.parentNode.insertBefore(z, l.nextSibling); }
-        if (t.verrou) { z.innerHTML = '<small>🔒 Synthèse des membres : joue au moins un pari à La Balançoire aujourd\'hui pour la voir.</small>'; return; }
+        if (t.verrou) { z.innerHTML = '<small>🔒 Synthèse des membres : réservée aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou une course à La Balançoire pour la voir.</small>'; return; }
         if (!S || !S.top.length) { z.innerHTML = '<small>Synthèse des membres : pas encore de joueur sur cette course.</small>'; return; }
         var lg = function(L){ return L.map(function(x, i){ return '<span class="' + (i < 3 ? 'pt3' : '') + '" title="' + x.voix + ' joueur' + (x.voix > 1 ? 's' : '') + '">' + x.n + '</span>'; }).join(''); };
         z.innerHTML = '<b>Synthèse des membres</b> <small>(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</small> ' + lg(S.top) +

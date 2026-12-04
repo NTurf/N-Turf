@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261201c">
+<link rel="stylesheet" href="/nturf.css?v=20261204c">
 </head>
 <body data-page="membres">
 <main>
@@ -72,7 +72,7 @@
 </details>
 </section>
 </main>
-<script src="/site.js?v=20261201c"></script>
+<script src="/site.js?v=20261204c"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -142,12 +142,12 @@
       if (D.tous && D.tous.length) {
         t.innerHTML = '<h2>Les pronostics validés (' + D.tous.length + ')</h2>' + D.tous.map(function(p){
           return '<div class="ptous"><div class="summ"><b>' + (p.robot ? '🤖 ' : '') + E(p.pseudo) + '</b> <span class="lst">' + p.chevaux.slice(0, F7() ? 7 : 8).map(function(n){ return '<i>' + n + '</i>'; }).join('') + '</span>' + (F7() ? ' <small>compl. ' + p.chevaux[7] + '</small>' : '') + (p.saisi ? '<br><small class="note2">validé le ' + quand(p.saisi) + '</small>' : '') + (p.corrige ? ' <small class="note2">· ✎ corrigé par l\'administrateur</small>' : '') + '</div></div>';
-        }).join('') + '<p class="note2">Tu les vois parce que tu as validé le tien. Les gains apparaîtront dès l\'arrivée validée.</p>';
+        }).join('') + '<p class="note2">Tu les vois parce que tu participes aujourd\'hui. Les gains apparaîtront dès l\'arrivée validée.</p>';
         t.hidden = false;
-      } else t.hidden = true;
+      } else verrouTous(t);
       return;
     }
-    if (!c || !c.calcule) { z.hidden = true; t.hidden = true; return; }
+    if (!c || !c.calcule) { z.hidden = true; verrouTous(t); return; }
     var arr = '<div class="arrivee"><b>Arrivée</b> ' + c.arrivee.slice(0, 5).map(function(n){ return '<span class="ch">' + n + '</span>'; }).join('') + '</div>' + exq(c);
     var h = '<h2>Résultat du ' + E(D.dateFr) + '</h2>' + arr;
     if (D.moi) {
@@ -161,7 +161,13 @@
         return '<details class="ptous"><summary><span class="rg">' + (i + 1) + '</span><b>' + (p.robot ? '🤖 ' : '') + E(p.pseudo) + '</b><span class="lst">' + (p.retenu || p.chevaux).slice(0, F7() ? 7 : 8).map(function(n){ return '<i' + (c.arrivee.slice(0,5).indexOf(n) >= 0 ? ' class="hit"' : '') + '>' + n + '</i>'; }).join('') + '</span><span class="' + (p.net >= 0 ? 'pos' : 'neg') + '">' + F(p.gains) + '</span></summary>' + (p.corrige ? '<p class="note2">✎ Pronostic corrigé par l\'administrateur.</p>' : '') + lignes(p.detail) + '</details>';
       }).join('') + '<p class="note2">Montants en fers gagnés (mise de ' + F(D.miseJour) + ' fers chacun). Touche un joueur pour voir le détail.</p>';
       t.hidden = false;
-    } else t.hidden = true;
+    } else verrouTous(t);
+  }
+  // Niveaux d'accès (04/12/2026) : pronostics des autres, classement et synthèse réservés aux participants du jour
+  function verrouTous(t){
+    if (!D.verrou) { t.hidden = true; return; }
+    t.innerHTML = '<h2>🔒 Pronostics des autres, classement et synthèse</h2><p>Réservés aux participants du jour. Valide ton pronostic du concours Quinté+ ci-dessus, ou joue au moins une course à <a href="/jeu.html">La Balançoire</a>, pour tout débloquer aujourd\'hui.</p>';
+    t.hidden = false;
   }
   // Dead-heat : chevaux à égalité (ex. 02/12/2026 : le 3 et le 14 à égalité pour la 4e place)
   function exq(c){
@@ -214,7 +220,7 @@
     m.className = 'msg'; m.textContent = 'Enregistrement…';
     fetch('/api/concours/prono', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({chevaux: L})})
       .then(function(r){ return r.json(); }).then(function(d){
-        if (d.ok) { D.moi = {chevaux: d.chevaux, saisi: d.saisi}; chargerJour(); }
+        if (d.ok) { D.moi = {chevaux: d.chevaux, saisi: d.saisi}; chargerJour().then(chargerCl); } // le prono débloque aussitôt synthèse et classements
         else { m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
       }).catch(function(){ m.className = 'msg err'; m.textContent = 'Connexion impossible, réessaie.'; });
   };
@@ -246,12 +252,15 @@
   var CL = null, ong = 'jour';
   function chargerCl(){
     return fetch('/api/concours/classements', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-      CL = d; document.getElementById('gRest').textContent = d.globe.restants;
+      CL = d;
+      if (d.verrou) { document.getElementById('cl').innerHTML = '<div class="note">🔒 Les podiums et classements (jour, semaine, Globe de Cristal) sont réservés aux participants du jour. Valide ton pronostic du concours Quinté+, ou joue au moins une course à <a href="/jeu.html">La Balançoire</a>, pour les voir.</div>'; return; }
+      document.getElementById('gRest').textContent = d.globe.restants;
       if (d.globe.moi) document.getElementById('cap').textContent = F(d.globe.moi.net) + ' fers net';
       dessinerCl();
     });
   }
   function dessinerCl(){
+    if (!CL || CL.verrou) return;
     var b = CL[ong], z = document.getElementById('cl');
     var titre = ong === 'jour' ? (b.dateFr ? 'Quinté+ du ' + b.dateFr : 'Pas encore de course calculée') : ong === 'semaine' ? 'Semaine du ' + b.du + ' au ' + b.au : 'Mois en cours, du ' + b.du + ' au ' + b.au + ' (' + b.restants + ' jours restants)';
     var TOUT = b.liste || [];

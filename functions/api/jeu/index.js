@@ -3,6 +3,7 @@ import { preparer, detailCourse } from '../../_pmu.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
+import { synthesesOuvertes } from '../../_acces.js';
 
 // La Balançoire — jeu virtuel en neurones (réservé aux membres connectés)
 // GET ?compte=1                         : mon compte (capital, banque, dette, engagés) — renouvelé chaque jour
@@ -74,11 +75,11 @@ export async function onRequestGet({ request, env }) {
     return json({ paris: rows.map(vuePari), compte: await compte(db, u.id) });
   }
 
-  // Synthèse des membres d'un jour : réservée à ceux qui ont joué au moins un pari ce jour-là (administrateur et modérateurs toujours)
+  // Synthèse des membres d'un jour : réservée aux participants du jour (concours Quinté+ ou une course à La Balançoire),
+  // à l'administrateur et aux modérateurs (niveaux d'accès du 04/12/2026)
   if (q.get('synthese')) {
     const jour = isoOk(q.get('synthese')) ? q.get('synthese') : jourParis();
-    const joue = await db.prepare("SELECT 1 AS o FROM bj_paris WHERE user_id = ? AND jour = ? AND statut != 'annule' LIMIT 1").bind(u.id, jour).first();
-    if (!joue && u.role !== 'admin' && !u.moderateur) return json({ jour, verrou: true });
+    if (!(await synthesesOuvertes(db, u, jour))) return json({ jour, verrou: true });
     const W = await cache(db, 'jeu-poids-' + jour, 600, () => poids(db, jour));
     return json({ jour, syntheses: await syntheseJour(db, jour, W) });
   }
@@ -88,7 +89,7 @@ export async function onRequestGet({ request, env }) {
   if (q.get('stats')) {
     const S = await cache(db, 'jeu-stats', 300, () => statsJeu(db));
     const moi = S.find((x) => x.id === u.id) || null;
-    const a = u.role === 'admin' || !!u.moderateur || !!(await db.prepare('SELECT 1 AS o FROM bj_paris WHERE user_id = ? LIMIT 1').bind(u.id).first());
+    const a = await synthesesOuvertes(db, u); // participants du jour seulement
     const regles = { minType: MIN_TYPE, minTout: MIN_TOUT, minJours: MIN_JOURS, serie: SERIE };
     if (!a) return json({ verrou: true, moi, regles });
     const sans = (i) => { const o = { ...i }; delete o.mise; delete o.gains; delete o.net; return o; };

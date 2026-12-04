@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261201c">
+<link rel="stylesheet" href="/nturf.css?v=20261204c">
 <link rel="stylesheet" href="/jeu.css?v=20261130c">
 </head>
 <body data-page="jeu">
@@ -25,7 +25,7 @@
   <div id="vue"></div>
 </div>
 </main>
-<script src="/site.js?v=20261201c"></script>
+<script src="/site.js?v=20261204c"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -158,7 +158,7 @@ function synthese(){
   api('synthese=' + JP).then(function(t){
     var S = t.syntheses && t.syntheses[D.r + '-' + D.c], arr = (D.course.arrivee || []).slice(0, 4);
     z.hidden = false;
-    if (t.verrou) { z.innerHTML = '<b>🔒 Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Valide au moins une sélection aujourd\'hui pour voir les chevaux les plus joués par les membres.</p>'; return; }
+    if (t.verrou) { z.innerHTML = '<b>🔒 Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Réservée aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</p>'; return; }
     if (!S || !S.top.length) { z.innerHTML = '<b>Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Pas encore de joueur sur cette course.</p>'; return; }
     var L = SYNP ? S.pond : S.top;
     z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span><div class="jrs" style="margin:6px 0 0"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></div><p class="aide" style="margin:4px 0 0">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur dans le jeu qu\'il a joué.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + L.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:40px;padding:3px 4px;border-radius:8px;border:2px solid ' + (i < 3 ? '#b8860b;background:#f6d77a' : '#9fbbe0;background:#dce8f7') + ';font-weight:800;color:' + (arr.indexOf(x.n) >= 0 ? '#c8102e' : '#0e2a5c') + '">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</div>';
@@ -289,7 +289,7 @@ function blocStats(t, reel){
 function dessinerStats(){
   var d = STD, h = '';
   h += '<div class="blk"><h2>Mes statistiques</h2>' + (d.moi ? blocStats(d.moi.tout, true) + '<p class="aide" style="margin:8px 0 4px"><b>À masse égale</b> : chaque sélection est comptée pour 1 neurone par combinaison, quel que soit ce que tu as engagé. C\'est la qualité de tes pronos. Le <b>net réel</b> montre ta gestion du capital.</p>' + tabFam(d.moi.familles, true) : '<p class="aide">Tes statistiques apparaîtront dès que tes premières sélections seront réglées.</p>') + '</div>';
-  if (d.verrou) { $('vue').innerHTML = h + '<div class="blk">🔒 Les statistiques des autres joueurs et les classements sont réservés à ceux qui jouent. Valide ta première sélection pour y accéder.</div>'; return; }
+  if (d.verrou) { $('vue').innerHTML = h + '<div class="blk">🔒 Les statistiques des autres joueurs et les classements sont réservés aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</div>'; return; }
   var C = d.classements, K = [['general','Général'],['gestion','Gestion du capital'],['regularite','Régularité']].concat(Object.keys(C.familles).filter(function(k){ return C.familles[k].length; }).map(function(k){ return [k, ({SG:'Simple gagnant',SP:'Simple placé',CO:'Couplé',TR:'Trio',DQ:'2 sur 4',MU:'Multi',S4:'Super 4',TI:'Tiercé',QU:'Quarté+',QN:'Quinté+'})[k]]; }));
   h += '<div class="blk"><h2>Classements</h2><div class="jrs" style="flex-wrap:wrap">' + K.map(function(k){ return '<button type="button" data-ck="' + k[0] + '" class="' + (k[0] === STK ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>';
   var L, ligne;

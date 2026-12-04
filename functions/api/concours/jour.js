@@ -1,6 +1,7 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { initConcours, initCorrections, calculerSiPret, courseDuJour, ajouterRobots, jourConcours, isoVersFr, misesDu, miseDu, formatDu, syntheseCollective } from '../../_concours.js';
 import { exAequo } from '../../_pmu.js';
+import { synthesesOuvertes } from '../../_acces.js';
 
 // Le concours Quinté+ d'un jour : la course, mon pronostic ; après la course, les pronostics de tous
 export async function onRequestGet({ request, env }) {
@@ -23,9 +24,12 @@ export async function onRequestGet({ request, env }) {
       exaequo: (() => { try { return exAequo(JSON.parse(j.groupes || '[]')); } catch (e) { return []; } })() };
   }
   if (moi) out.moi = { chevaux: JSON.parse(moi.chevaux), retenu: moi.retenu ? JSON.parse(moi.retenu) : null, gains: moi.gains, detail: moi.detail ? JSON.parse(moi.detail) : null, saisi: moi.saisi };
-  // Les pronostics des autres : visibles dès que le joueur a validé le sien (et par tous une fois la course calculée)
+  // Les pronostics des autres, la synthèse et le classement du jour : réservés aux participants du jour
+  // (concours Quinté+ ou une course à La Balançoire), à l'administrateur et aux modérateurs (04/12/2026)
   const calc = j && j.statut === 'calcule';
-  if (j && (moi || calc || u.role === 'admin')) {
+  const ouvert = await synthesesOuvertes(db, u, iso);
+  out.verrou = !ouvert;
+  if (j && ouvert) {
     await initCorrections(db);
     const corr = new Set(((await db.prepare('SELECT DISTINCT user_id FROM concours_corrections WHERE date = ?').bind(iso).all()).results || []).map((x) => x.user_id));
     const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.chevaux, p.retenu, p.gains, p.detail, p.saisi FROM concours_pronos p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
@@ -36,7 +40,7 @@ export async function onRequestGet({ request, env }) {
   }
   // l'analyse des grilles : ouverte à ceux qui ont validé leur pronostic du jour (ou du lendemain), et à l'administrateur
   const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
-  out.grilles = u.role === 'admin' || !!(await db.prepare('SELECT 1 FROM concours_pronos WHERE user_id = ? AND date >= ? LIMIT 1').bind(u.id, auj).first());
+  out.grilles = ouvert || (await synthesesOuvertes(db, u, auj));
   out.participants = (await db.prepare('SELECT COUNT(*) AS n FROM concours_pronos WHERE date = ?').bind(iso).first()).n;
   // archives : les jours du concours, du plus récent au plus ancien (le jour en cours en tête)
   const courant = await jourConcours(db);

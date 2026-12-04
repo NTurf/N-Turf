@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261201c">
+<link rel="stylesheet" href="/nturf.css?v=20261204c">
 <style>
 .pos{color:#157a3a;font-weight:800}.neg{color:#c62832;font-weight:800}
 .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
@@ -35,7 +35,7 @@ select.big{font-size:16px;padding:9px;border-radius:10px;border:1.5px solid var(
 <section id="s-spec" hidden><div id="rSpec"></div></section>
 </div>
 </main>
-<script src="/site.js?v=20261201c"></script>
+<script src="/site.js?v=20261204c"></script>
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); };
@@ -108,6 +108,7 @@ select.big{font-size:16px;padding:9px;border-radius:10px;border:1.5px solid var(
     var voulu = decodeURIComponent(location.hash.replace('#', '')) || d.moi || (d.joueurs[0] && d.joueurs[0].pseudo);
     if (voulu) { $('qui').value = voulu; fiche(voulu); } else $('rFiche').innerHTML = '<p class="empty">Aucune course calculée pour l\'instant.</p>';
     $('qui').onchange = function(){ fiche(this.value); };
+    if (d.verrou) { var lk = '<div class="note">🔒 Le tableau comparatif et les classements sont réservés aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou une course à <a href="/jeu.html">La Balançoire</a> pour les voir. Ta propre fiche reste toujours visible.</div>'; $('rComp').innerHTML = lk; $('rSpec').innerHTML = lk; return; }
     comparatif(); specialites();
   }).catch(function(){ $('refus').hidden = false; });
 })();

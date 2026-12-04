@@ -1,4 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { synthesesOuvertes, jourParis } from '../../_acces.js';
 import { initConcours, calculerSiPret, parisJour, isoVersFr, bornesSemaine, bornesMois, classement, classementJour, dernierJourCalcule } from '../../_concours.js';
 
 // Les trois podiums : du jour, de la semaine (lundi-dimanche), Globe de Cristal (mois). Visibles de tous.
@@ -9,6 +10,10 @@ export async function onRequestGet({ request, env }) {
   const auj = parisJour();
   try { await calculerSiPret(db, auj); } catch (e) {}
   const u = await currentUser(db, request);
+  // Niveaux d'accès (04/12/2026) : les classements sont réservés aux participants du jour.
+  // Exception : les podiums de la page d'accueil (?accueil=1), vitrine du concours, restent visibles de tous.
+  const accueil = new URL(request.url).searchParams.get('accueil') === '1';
+  if (!accueil && !(await synthesesOuvertes(db, u, jourParis(1)))) return json({ verrou: true, connecte: !!u });
   const dj = await dernierJourCalcule(db);
   const [s1, s2] = bornesSemaine(auj), [m1, m2] = bornesMois(auj);
   const sem = await classement(db, s1, s2, false);

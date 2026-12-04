@@ -1,6 +1,7 @@
 import { json, initDb, currentUser, noDb } from '../_auth.js';
 import { nbOuvertes } from '../_mdp.js';
 import { compteurs } from '../_acteurs.js';
+import { statutDuJour } from '../_acces.js';
 
 // Onglet Analyses : visible seulement s'il y a une analyse pour aujourd'hui ou demain
 async function analysesDuJour(db) {
@@ -21,5 +22,7 @@ export async function onRequestGet({ request, env }) {
   const demandesMdp = u.role === 'admin' ? await nbOuvertes(env.DB) : 0;
   // Administrateur : Acteurs des courses, demandes d'accès en attente et fiches mises à jour
   const acteurs = u.role === 'admin' ? await compteurs(env.DB) : { demandes: 0, majs: 0 };
-  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs });
+  // Statut du jour (niveaux d'accès du 04/12/2026) : participant du jour = synthèses collectives ouvertes
+  let statut = null; try { statut = await statutDuJour(env.DB, u); } catch (e) { statut = null; }
+  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, statut });
 }

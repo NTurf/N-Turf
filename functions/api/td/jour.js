@@ -8,7 +8,7 @@ export async function onRequestGet({ request, env }) {
   const db = env.DB;
   await initDb(db); await initTd(db);
   const u = await currentUser(db, request);
-  // visiteur non connecté : il voit le Ticket du jour de Bruno (choix du 30/11/2026), les autres restent réservés aux membres
+  // visiteur non connecté : depuis le 04/12/2026, il voit tous les tickets (Bruno, Hippodrome, Fanny…), comme les membres
   const visiteur = !u;
   const q = new URL(request.url).searchParams.get('date');
   const today = auj();
@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
   try { await resoudre(db, iso, P); } catch (e) {}
   const admin = !!u && u.role === 'admin';
   const pubs = ((await db.prepare(`SELECT id, r, c, hippodrome, course, auteur_id, signature, type, chevaux, ticket, cout, joue, commentaire, cree, supprime, motif, resultat
-    FROM td_pubs WHERE date = ? ${admin ? '' : 'AND supprime = 0'} ORDER BY r, c, id`).bind(iso).all()).results || []).filter((p) => !visiteur || /bruno/i.test(p.signature || ''));
+    FROM td_pubs WHERE date = ? ${admin ? '' : 'AND supprime = 0'} ORDER BY r, c, id`).bind(iso).all()).results || []);
   const avecPubs = new Set(pubs.map((p) => p.r));
   // le nom des chevaux de chaque course où il y a une publication (affiché à côté des numéros)
   const noms = {};

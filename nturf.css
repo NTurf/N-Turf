@@ -848,3 +848,11 @@ section.card.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
 .compart .cpb.cpcrea.crea-live,.mainnav a.navcrea.crea-live{background:#e5243b;color:#fff !important;border-radius:6px;animation:crealive 1.4s ease-in-out infinite}
 .burger.crea-live{position:relative}.burger.crea-live::after{content:'';position:absolute;top:0;right:-2px;width:10px;height:10px;border-radius:50%;background:#e5243b;animation:crealive 1.4s ease-in-out infinite}
 @keyframes crealive{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* Niveaux d'accès (04/12/2026) : associés de la synthèse en cases aux 3/4, cases cachées aux visiteurs */
+.ch.asso{min-width:23px;height:23px;padding:0 3px;font-size:.78em;border-radius:6px;vertical-align:middle}
+.ch.lock{background:#eef2f8;color:#8a97ab;border:1.5px dashed #b8c4d6;font-size:.65em}
+.statutj{margin:8px auto;max-width:1100px;padding:7px 12px;border-radius:10px;font-size:14px;line-height:1.35}
+.statutj.ok{background:#e6f5ea;border:1.5px solid #8fcf9f;color:#1d5c2e}
+.statutj.non{background:#fff7e0;border:1.5px solid #f0c75a;color:#6b4e00}
+.statutj a{font-weight:700}

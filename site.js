@@ -169,6 +169,15 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
           document.getElementById('annFerme').onclick = fermer;
           v.addEventListener('click', function(e){ if (e.target === v) fermer(); });
         })();
+        // Statut du jour (04/12/2026) : synthèses collectives ouvertes ou non, et comment les débloquer
+        if (m.statut && m.role !== 'admin' && !estActeurs) {
+          var st = m.statut, bj = st.balancoire || 0, sj = document.createElement('div');
+          sj.className = 'statutj ' + (st.ouvert ? 'ok' : 'non');
+          sj.innerHTML = st.ouvert
+            ? '✅ <b>Tu participes aujourd\'hui</b>' + (st.concours ? ' · concours Quinté+ ✓' : '') + (bj ? ' · La Balançoire : ' + bj + ' course' + (bj > 1 ? 's' : '') : '') + ' — synthèses, classements et statistiques des membres ouverts.'
+            : '🔒 <b>Synthèses des membres fermées aujourd\'hui.</b> Joue le <a href="/concours.html">concours Quinté+</a> ou au moins une course à <a href="/jeu.html">La Balançoire</a> pour les débloquer.';
+          var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
+        }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
         if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261129q'; document.body.appendChild(cs); }
         // Administration : lien direct pour ceux qui ont le droit de publier
