@@ -7,7 +7,8 @@ let TOUS = {};
 async function statiques(env, request) {
   let L = []; TOUS = {};
   try { const d = await (await env.ASSETS.fetch(new URL('/data/acteurs.json', request.url))).json(); (d.fiches || []).forEach((f) => { TOUS[f.id] = f; }); L = (d.fiches || []).filter((f) => f.visible !== false); } catch (e) { return []; }
-  const r = await env.DB.prepare("SELECT data FROM acteurs_fiches WHERE data LIKE '%\"source\"%'").all();
+  // base indisponible (ex. quota du jour dépassé) : les fiches préparées par N-TURF restent servies
+  let r = {}; try { r = await env.DB.prepare("SELECT data FROM acteurs_fiches WHERE data LIKE '%\"source\"%'").all(); } catch (e) { r = {}; }
   const repris = new Set((r.results || []).map((x) => { try { return JSON.parse(x.data).source; } catch (e) { return null; } }).filter(Boolean));
   return L.filter((f) => !repris.has(f.id));
 }
@@ -26,9 +27,16 @@ async function publique(env, f0) {
 // Public : liste des fiches visibles d'une rubrique (?type=eleveur) ou une fiche (?id=12)
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
-  await initDb(env.DB); await initActeurs(env.DB);
+  let baseOk = true; try { await initDb(env.DB); await initActeurs(env.DB); } catch (e) { baseOk = false; }
   const q = new URL(request.url).searchParams;
   const S = await statiques(env, request);
+  if (!baseOk) {
+    // la base ne répond pas : on sert au moins les fiches du fichier (data/acteurs.json)
+    const hip0 = (q.get('hippo') || '').replace(/[^a-z0-9-]/g, ''), sid0 = String(q.get('id') || ''), t0 = TYPES[q.get('type')] ? q.get('type') : null;
+    if (hip0) return json({ fiche: S.find((f) => f.type === 'hippodrome' && f.hippo === hip0) || null });
+    if (sid0) { const st = S.find((f) => f.id === sid0); return st ? json({ fiche: st }) : json({ erreur: 'Fiche indisponible pour le moment.' }, 503); }
+    return json({ fiches: S.filter((f) => f.type !== 'hippodrome' && (!t0 || f.type === t0)).map((f) => ({ id: f.id, type: f.type, nom: f.nom, sousTitre: f.sousTitre, lieu: f.lieu, photo: (f.photos || [])[0] || null })) });
+  }
   const hip = (q.get('hippo') || '').replace(/[^a-z0-9-]/g, '');
   if (hip) {
     const st = S.find((f) => f.type === 'hippodrome' && f.hippo === hip);
