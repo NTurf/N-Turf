@@ -51,10 +51,10 @@ const discDe = (d) => (/ATTELE|MONTE/.test(d || '') ? 'Trot' : /HAIE|STEEPLE|CRO
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 
-// Les courses françaises d'un jour, mises en file (au plus toutes les 6 heures par jour et par instance)
+// Les courses françaises d'un jour, mises en file (au plus toutes les 12 heures par jour et par instance)
 const _enfile = {};
 async function enfiler(db, iso, force) {
-  if (!force && Date.now() - (_enfile[iso] || 0) < 6 * 3600000) return null; // le programme d'un jour : relu au plus toutes les 6 heures
+  if (!force && Date.now() - (_enfile[iso] || 0) < 12 * 3600000) return null; // le programme d'un jour : relu au plus toutes les 12 heures (Bruno, 04/12/2026)
   _enfile[iso] = Date.now();
   const prog = await cache(db, 'prog-' + pmuDate(iso), 600, () => get(`${BASE}/${pmuDate(iso)}`));
   const R = ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
