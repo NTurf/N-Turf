@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fiche de pronostics – N-TURF</title>
+<title>Vitrine des pronostiqueurs – N-TURF</title>
 <meta name="theme-color" content="#0D1E3D">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261204c">
-<link rel="stylesheet" href="/fiches.css?v=20261130a">
+<link rel="stylesheet" href="/fiches.css?v=20261204a">
 </head>
 <body data-page="fiches">
 <main>
@@ -29,9 +29,10 @@
   <p class="note2" style="margin:0 0 6px">Les jours publiés, avec le bilan de chaque jour (mise et net, à 1 € par pari).</p>
   <div class="hist" id="histL"></div>
 </section>
-<p><a href="/fiches-membres.html">← Toutes les fiches des membres</a></p>
+<p class="note2 indep">ℹ️ Pronostiqueur indépendant : il ne fait pas partie de l'équipe N-TURF, qui fournit seulement la plateforme de publication et d'archivage. Ses résultats ne sont pas garantis par N-TURF ; ses statistiques sont calculées automatiquement aux vrais rapports PMU, ses spécialités sont celles qu'il déclare.</p>
+<p><a href="/fiches-membres.html">← Toute la Vitrine des pronostiqueurs</a></p>
 </main>
-<script src="/site.js?v=20261204c"></script>
+<script src="/site.js?v=20261204d"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -61,8 +62,11 @@ function charger(){
 }
 function bil(b){ return b && b.mise ? 'mise ' + Fe(b.mise) + ' · net <b class="' + cl(b.net) + '">' + Fn(b.net) + '</b>' : 'pas encore de résultat'; }
 function dessiner(){
-  var d = D, h = '<div class="fe"><div class="feh"><small>N-TURF · LA FICHE DE</small><h1>' + E(d.pseudo) + '</h1>' +
-    '<div class="dv" id="dvz">' + E(d.devise || (d.moi ? 'Ajoute ta devise (ex. « Spécialiste du trot »)' : '')) + (d.moi ? ' <a href="#" id="dvEd" style="color:#F0B429;font-style:normal">✎</a>' : '') + '</div>' +
+  var d = D, sp = d.specialites || [];
+  var h = '<div class="fe"><div class="feh"><small>VITRINE DES PRONOSTIQUEURS · LA FICHE DE</small><h1>' + E(d.pseudo) + '</h1>' +
+    '<div id="dvz"><div class="dv">' + E(d.devise || (d.moi ? 'Présente-toi en quelques mots (facultatif)' : '')) + '</div>' +
+    (sp.length ? '<div class="spe2">Spécialités déclarées : ' + sp.map(E).join(' · ') + '</div>' : (d.moi ? '<div class="spe2">Spécialités : aucune déclarée</div>' : '')) +
+    (d.moi ? '<a href="#" id="dvEd" style="color:#F0B429;font-size:13px">✎ Modifier ma présentation et mes spécialités</a>' : '') + '</div>' +
     '<div class="dv" style="font-style:normal;color:#fff">' + longue(d.jour) + '</div></div>' +
     '<div class="fbil"><span>Mois : ' + bil(d.mois) + '</span><span>Depuis le début : ' + bil(d.tout) + '</span><a href="#hist">Historique ›</a></div>';
   var J = [[-1,'Hier'],[0,'Aujourd\'hui'],[1,'Demain']];
@@ -98,7 +102,18 @@ function dessiner(){
   document.querySelectorAll('[data-jr]').forEach(function(b){ b.onclick = function(){ JOUR = b.getAttribute('data-jr'); charger(); }; });
   document.querySelectorAll('[data-sup]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); if (!confirmer(a)) return; post({action:'supprimer', id:+a.getAttribute('data-sup')}).then(charger).catch(function(er){ a.textContent = er.message; }); }; });
   document.querySelectorAll('[data-mod]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); var t = a.getAttribute('data-mod').split('-'); FJ = D.jour; FR = +t[0]; FC = +t[1]; fJours(); $('publier').scrollIntoView(); }; });
-  if ($('dvEd')) $('dvEd').onclick = function(e){ e.preventDefault(); $('dvz').innerHTML = '<input id="dvIn" maxlength="60" value="' + E(D.devise) + '" placeholder="Spécialiste du trot" style="width:70%"> <button type="button" class="btn" id="dvOk" style="padding:4px 10px">OK</button>'; $('dvOk').onclick = function(){ post({action:'devise', devise:$('dvIn').value}).then(function(r){ D.devise = r.devise; dessiner(); }).catch(function(){}); }; };
+  // présentation (200 caractères) et spécialités déclarées, à cocher
+  if ($('dvEd')) $('dvEd').onclick = function(e){
+    e.preventDefault();
+    var L = D.listeSpe || [], S = D.specialites || [];
+    $('dvz').innerHTML = '<textarea id="dvIn" maxlength="200" rows="3" placeholder="Ex. : Turfiste depuis 20 ans, je joue surtout le trot en province." style="width:100%;box-sizing:border-box">' + E(D.devise) + '</textarea>' +
+      '<div style="margin:6px 0;font-size:13px;color:#fff">Mes spécialités :</div><div class="spechk">' + L.map(function(x){ return '<label><input type="checkbox" value="' + E(x) + '"' + (S.indexOf(x) >= 0 ? ' checked' : '') + '> ' + E(x) + '</label>'; }).join('') + '</div>' +
+      '<button type="button" class="btn" id="dvOk" style="padding:4px 12px;margin-top:6px">Enregistrer</button> <span id="dvMsg" style="font-size:13px"></span>';
+    $('dvOk').onclick = function(){
+      var sp = [].map.call(document.querySelectorAll('.spechk input:checked'), function(c){ return c.value; });
+      post({action:'profil', presentation:$('dvIn').value, specialites:sp}).then(function(r){ D.devise = r.devise; D.specialites = r.specialites; dessiner(); }).catch(function(er){ $('dvMsg').textContent = er.message; });
+    };
+  };
   // historique
   if (d.historique.length) {
     $('hist').hidden = false;

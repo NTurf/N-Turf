@@ -17,6 +17,8 @@ export const TYPES_F = {
 const NB = { CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
 // jeux qui n'existent pas au PMU sur les courses de 7 partants ou moins (seuls les jeux en ordre y sont proposés)
 const PAS_PETITE = ['CG', 'CP', 'TR', 'MU', 'TI', 'QU', 'QN'];
+// Spécialités qu'un pronostiqueur peut déclarer sur sa fiche (déclarées, à distinguer de ses statistiques réelles)
+export const SPECIALITES = ['Trot attelé', 'Trot monté', 'Plat', 'Obstacles', 'Simple', 'Couplé', '2 sur 4', 'Trio', 'Multi', 'Tiercé', 'Quarté+', 'Quinté+'];
 export const EN_EUROS = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'TR', 'MU'];
 
 let _pret = false;
@@ -34,6 +36,8 @@ export async function prepFiches(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS fm_statut ON fm_pubs (statut, jour)'),
     db.prepare('CREATE TABLE IF NOT EXISTS fm_profil (user_id INTEGER PRIMARY KEY, devise TEXT, maj TEXT)'),
   ]);
+  // Vitrine des pronostiqueurs (04/12/2026) : spécialités déclarées par le pronostiqueur (la « devise » devient sa présentation)
+  try { await db.prepare('ALTER TABLE fm_profil ADD COLUMN specialites TEXT').run(); } catch (e) { /* déjà là */ }
   _pret = true;
 }
 

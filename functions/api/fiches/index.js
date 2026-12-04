@@ -1,15 +1,15 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer } from '../../_pmu.js';
 import { prepPm, coursePm } from '../../_pm.js';
-import { prepFiches, controler, verifierFiches, calculerCourse, bilans, TYPES_F, EN_EUROS } from '../../_fiches.js';
+import { prepFiches, controler, verifierFiches, calculerCourse, bilans, TYPES_F, EN_EUROS, SPECIALITES } from '../../_fiches.js';
 
-// Fiches éditoriales des membres
-// GET ?vitrine=AAAA-MM-JJ            : en-têtes des membres qui ont publié ce jour-là (visiteur : seulement le nombre)
+// Vitrine des pronostiqueurs (ex-fiches des membres) : lecture ouverte à tous, publication réservée aux membres (04/12/2026)
+// GET ?vitrine=AAAA-MM-JJ            : en-têtes des pronostiqueurs qui ont publié ce jour-là
 // GET ?membres=1                     : tous les membres qui ont déjà publié (pour retrouver leurs fiches)
 // GET ?fiche=pseudo&jour=AAAA-MM-JJ  : la fiche d'un membre ce jour-là + son historique (jours publiés)
 // GET ?course=1&jour=…&r=…&c=…       : partants d'une course et ma publication sur cette course (formulaire)
 // POST {jour, r, c, sels:[{t, ch:[…]}], analyse}  : publier / modifier (jusqu'au départ de la course)
-// POST {action:'supprimer', id}  · {action:'devise', devise}
+// POST {action:'supprimer', id}  · {action:'devise', devise} · {action:'profil', presentation, specialites:[…]}
 const isoOk = (j) => /^\d{4}-\d{2}-\d{2}$/.test(j || '');
 const jourFr = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 
@@ -19,16 +19,18 @@ async function base(env, request) {
   const u = await currentUser(db, request);
   return { db, u };
 }
-async function devises(db, ids) {
+const lireSpe = (s) => { try { const L = JSON.parse(s || '[]'); return Array.isArray(L) ? L.filter((x) => SPECIALITES.includes(x)) : []; } catch (e) { return []; } };
+// présentation (ancienne « devise ») et spécialités déclarées
+async function profils(db, ids) {
   if (!ids.length) return {};
-  const r = await db.prepare(`SELECT user_id, devise FROM fm_profil WHERE user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
-  const o = {}; (r.results || []).forEach((x) => { o[x.user_id] = x.devise || ''; }); return o;
+  const r = await db.prepare(`SELECT user_id, devise, specialites FROM fm_profil WHERE user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
+  const o = {}; (r.results || []).forEach((x) => { o[x.user_id] = { devise: x.devise || '', specialites: lireSpe(x.specialites) }; }); return o;
 }
 // en-têtes (pseudo, devise, bilan du mois et depuis le début) d'une liste de membres
 async function entetes(db, rows, mois) {
   const ids = rows.map((x) => x.user_id);
-  const [dv, bm, bt] = await Promise.all([devises(db, ids), bilans(db, ids, mois), bilans(db, ids, null)]);
-  return rows.map((x) => ({ pseudo: x.pseudo, devise: dv[x.user_id] || '', n: x.n, dernier: x.dernier || null, mois: bm[x.user_id] || null, tout: bt[x.user_id] || null }));
+  const [pf, bm, bt] = await Promise.all([profils(db, ids), bilans(db, ids, mois), bilans(db, ids, null)]);
+  return rows.map((x) => ({ pseudo: x.pseudo, devise: (pf[x.user_id] || {}).devise || '', specialites: (pf[x.user_id] || {}).specialites || [], n: x.n, dernier: x.dernier || null, mois: bm[x.user_id] || null, tout: bt[x.user_id] || null }));
 }
 
 export async function onRequestGet({ request, env }) {
@@ -40,19 +42,17 @@ export async function onRequestGet({ request, env }) {
     const jour = isoOk(q.get('vitrine')) ? q.get('vitrine') : jourFr();
     const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, COUNT(*) AS n, MAX(p.maj) AS dernier FROM fm_pubs p JOIN users u ON u.id = p.user_id
       WHERE p.jour = ? AND u.banni = 0 GROUP BY p.user_id ORDER BY dernier DESC`).bind(jour).all()).results || [];
-    if (!u) return json({ connecte: false, jour, nb: rows.length });
-    return json({ connecte: true, jour, moiPseudo: u.pseudo, membres: await entetes(db, rows, jour.slice(0, 7)) });
+    return json({ connecte: !!u, jour, nb: rows.length, moiPseudo: u ? u.pseudo : null, membres: await entetes(db, rows, jour.slice(0, 7)) });
   }
-
-  if (!u) return json({ erreur: 'Connectez-vous pour voir les fiches des membres.' }, 401);
 
   if (q.get('membres')) {
     const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, COUNT(*) AS n, MAX(p.jour) AS dernier FROM fm_pubs p JOIN users u ON u.id = p.user_id
       WHERE u.banni = 0 GROUP BY p.user_id ORDER BY dernier DESC, n DESC`).all()).results || [];
-    return json({ moiPseudo: u.pseudo, membres: await entetes(db, rows, jourFr().slice(0, 7)) });
+    return json({ connecte: !!u, moiPseudo: u ? u.pseudo : null, membres: await entetes(db, rows, jourFr().slice(0, 7)) });
   }
 
   if (q.get('course')) {
+    if (!u) return json({ erreur: 'Connecte-toi pour publier.' }, 401);
     const jour = q.get('jour'), R = +q.get('r'), C = +q.get('c');
     if (!isoOk(jour) || !R || !C) return json({ erreur: 'Course invalide.' }, 400);
     const info = await coursePm(db, jour, R, C).catch(() => null);
@@ -64,7 +64,7 @@ export async function onRequestGet({ request, env }) {
   if (q.get('fiche')) {
     const m = await db.prepare('SELECT id, pseudo, role, moderateur, created_at FROM users WHERE pseudo = ? COLLATE NOCASE AND banni = 0').bind(q.get('fiche')).first();
     if (!m) return json({ erreur: 'Membre introuvable.' }, 404);
-    const soi = m.id === u.id;
+    const soi = !!u && m.id === u.id;
     // historique : les jours où il a publié (les 90 derniers), avec le bilan de chaque jour
     const hist = (await db.prepare(`SELECT jour, COUNT(*) AS n, SUM(CASE WHEN statut = 'calcule' THEN mise ELSE 0 END) AS mise, SUM(CASE WHEN statut = 'calcule' THEN gains ELSE 0 END) AS gains,
       SUM(CASE WHEN statut = 'attente' THEN 1 ELSE 0 END) AS att FROM fm_pubs WHERE user_id = ? GROUP BY jour ORDER BY jour DESC LIMIT 90`).bind(m.id).all()).results || [];
@@ -88,13 +88,14 @@ export async function onRequestGet({ request, env }) {
         arrivee: (c.arrivee || []).slice(0, 5), ouvert, statut: p.statut, mise: p.mise, gains: p.gains, detail,
       };
     }));
-    const [dv, bm, bt] = await Promise.all([devises(db, [m.id]), bilans(db, [m.id], jour.slice(0, 7)), bilans(db, [m.id], null)]);
+    const [pf, bm, bt] = await Promise.all([profils(db, [m.id]), bilans(db, [m.id], jour.slice(0, 7)), bilans(db, [m.id], null)]);
+    const prof = pf[m.id] || { devise: '', specialites: [] };
     const R2 = (x) => Math.round((x || 0) * 100) / 100;
     return json({
-      pseudo: m.pseudo, moi: soi, modo: u.role === 'admin' || !!u.moderateur, devise: dv[m.id] || '', inscrit: m.created_at, jour,
+      pseudo: m.pseudo, moi: soi, modo: !!u && (u.role === 'admin' || !!u.moderateur), devise: prof.devise, specialites: prof.specialites, listeSpe: SPECIALITES, inscrit: m.created_at, jour, connecte: !!u,
       mois: bm[m.id] || null, tout: bt[m.id] || null, pubs, types: TYPES_F, enEuros: EN_EUROS,
       historique: hist.map((h) => ({ jour: h.jour, n: h.n, mise: R2(h.mise), net: R2((h.gains || 0) - (h.mise || 0)), attente: h.att })),
-      moiPseudo: u.pseudo,
+      moiPseudo: u ? u.pseudo : null,
     });
   }
   return json({ erreur: 'Demande inconnue.' }, 400);
@@ -106,6 +107,14 @@ export async function onRequestPost({ request, env }) {
   let b = {}; try { b = await request.json(); } catch (e) { return json({ erreur: 'Requête invalide.' }, 400); }
   const admin = u.role === 'admin';
 
+  // présentation courte (200 caractères) et spécialités déclarées
+  if (b.action === 'profil') {
+    const d = String(b.presentation || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    const sp = (Array.isArray(b.specialites) ? b.specialites : []).filter((x, i, t) => SPECIALITES.includes(x) && t.indexOf(x) === i);
+    await db.prepare("INSERT INTO fm_profil (user_id, devise, specialites, maj) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(user_id) DO UPDATE SET devise = excluded.devise, specialites = excluded.specialites, maj = excluded.maj")
+      .bind(u.id, d, JSON.stringify(sp)).run();
+    return json({ ok: true, devise: d, specialites: sp });
+  }
   if (b.action === 'devise') {
     const d = String(b.devise || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     await db.prepare("INSERT INTO fm_profil (user_id, devise, maj) VALUES (?, ?, datetime('now')) ON CONFLICT(user_id) DO UPDATE SET devise = excluded.devise, maj = excluded.maj").bind(u.id, d).run();

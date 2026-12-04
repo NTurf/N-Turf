@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261204c">
-<link rel="stylesheet" href="/fiches.css?v=20261130a">
+<link rel="stylesheet" href="/fiches.css?v=20261204a">
 <style>
 /* Repérés de Fanny : même mise en page « quotidien papier » que le Ticket du jour, couleur rose de Fanny */
 .fj{background:#fdf0f5;border:1px solid #efc6d6;border-top:8px solid #f3b3cb;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px 16px 18px;margin:0;color:#1b1b1b;font-family:Georgia,'Times New Roman',serif}
@@ -63,15 +63,15 @@
 <div id="inviteV" class="note" hidden>👋 Tu visites N-TURF sans compte : tu vois les 3 premiers chevaux de chaque synthèse. <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les sélections complètes, le tableau du Quinté+, les études et participer au concours et à La Balançoire. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
 <nav class="tabs" id="liensQ" style="padding:0 0 10px;flex-wrap:wrap"><a href="#" class="on">Quinté+</a><a href="/tickets.html">Tickets</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/hippodrome.html#quinte">Pronos Hippodrome du Quinté+</a></nav>
-<nav class="tabs" id="liensC" style="padding:0 0 10px;flex-wrap:wrap;display:none"><a href="#" class="on">Course par course</a><a href="/fiches-membres.html">📰 Tickets du jour des membres</a><a href="/jeu.html">🎯 La Balançoire</a><a href="/etudes.html#etout">Outsiders du jour</a></nav>
+<nav class="tabs" id="liensC" style="padding:0 0 10px;flex-wrap:wrap;display:none"><a href="#" class="on">Course par course</a><a href="/fiches-membres.html">📰 Vitrine des pronostiqueurs</a><a href="/jeu.html">🎯 La Balançoire</a><a href="/etudes.html#etout">Outsiders du jour</a></nav>
 <span id="oQ" hidden></span><span id="oC" hidden></span><span id="oF" hidden></span>
 <section class="card" id="sQ"><div id="rendu"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="sC" hidden><div id="renduC"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="sF" hidden><div id="renduF"><p class="empty">Chargement…</p></div></section>
 </div>
 </main>
-<script src="/site.js?v=20261204c"></script>
-<script src="/vitrine.js?v=20261130a"></script>
+<script src="/site.js?v=20261204d"></script>
+<script src="/vitrine.js?v=20261204a"></script>
 <script src="/quinte.js?v=20261204c"></script>
 <script>
 fetch('/api/membres/quinte', {credentials:'same-origin'})
