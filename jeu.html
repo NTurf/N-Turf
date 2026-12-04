@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261204e">
+<link rel="stylesheet" href="/nturf.css?v=20261204g">
 <link rel="stylesheet" href="/jeu.css?v=20261130c">
 </head>
 <body data-page="jeu">
@@ -26,6 +26,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261204f"></script>
+<script src="/outils-course.js?v=20261204a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -145,10 +146,12 @@ function dessinerCourse(){
       var choisi = SEL.indexOf(p.n) >= 0 || B.indexOf(p.n) >= 0 || AS.indexOf(p.n) >= 0;
       return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + '"><div class="nu">' + p.n + '</div><div class="in"><b>' + E(p.nom) + '</b><small>' + [p.sexe && p.age ? p.sexe + '/' + p.age : '', p.monte, p.entr].filter(Boolean).map(E).join(' · ') + '</small><span class="mu">' + E(p.musique || '') + '</span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
     }).join('') + '</div>';
+    h += '<div class="blk oc" id="outilsC"></div>'; // outils intégrés (répartition, réducteur) : le joueur reste sur sa course
     h += slip();
   } else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';
   $('vue').innerHTML = h;
   brancherCourse();
+  if (window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS));
   synthese();
 }
 // Synthèse des membres de la course (paris de La Balançoire) : visible dès qu'on a joué un pari ce jour-là
