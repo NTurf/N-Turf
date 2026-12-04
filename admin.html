@@ -54,7 +54,7 @@
 </main>
 <script src="/site.js?v=20261201c"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
-<script src="/quinte.js?v=20261204a"></script>
+<script src="/quinte.js?v=20261204b"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -142,6 +142,7 @@ function publier(attente, b){
         if (attente) { m.className = 'msg ok'; m.textContent = 'Mis en attente. Le site garde la journée en cours. Quand tu voudras, appuie sur « Basculer le site sur cette journée » en haut de la page.'; etatAttente(); window.scrollTo({top:0, behavior:'smooth'}); }
         else { m.className = 'msg ok'; m.innerHTML = 'Publié ! Les membres voient maintenant la mise à jour, et l\'accueil est à jour.<br><a href="/pronostics.html">Voir la page Pronostics</a> · <a href="/">Voir l\'accueil</a>'; }
         if (x.d.corrections && x.d.corrections.length) { var cn = document.createElement('div'); cn.style.marginTop = '6px'; cn.textContent = 'Nom d\'hippodrome corrigé d\'après le PMU : ' + x.d.corrections.join(', ') + '.'; m.appendChild(cn); }
+        if (x.d.introuvables && x.d.introuvables.length) { var ci = document.createElement('div'); ci.style.cssText = 'margin-top:6px;color:#c8102e;font-weight:bold'; ci.textContent = '⚠️ Hippodrome introuvable au programme PMU du jour : ' + x.d.introuvables.join(', ') + '. Partants, musiques et arrivées ne pourront pas s\'afficher : vérifie le nom dans ton fichier.'; m.appendChild(ci); }
         if (typeF === 'quinte' && ARCH.length) envoyerArchive().then(function(n){ if (n !== null) m.innerHTML += '<br>Archives du tableau de saisie : ' + (n ? n + ' jour' + (n > 1 ? 's' : '') + ' ajouté' + (n > 1 ? 's' : '') + ' depuis ton fichier.' : 'déjà toutes à jour.'); }).catch(function(){ m.innerHTML += '<br>Les archives du fichier n\'ont pas pu être envoyées, elles le seront au prochain envoi.'; });
     }).catch(function(){ m.className='msg err'; m.textContent='Connexion impossible, réessaie.'; b.disabled=false; });
 }

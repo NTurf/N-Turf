@@ -370,7 +370,7 @@ var NT = (function(){
     var live = {}, reste = d.reunions.length;
     d.reunions.forEach(function(re, i){
       var cle = d.date + '|' + (re.brut || re.hippodrome);
-      fetch('/api/pmu/reunion?date='+encodeURIComponent(d.date)+'&hippo='+encodeURIComponent(re.brut || re.hippodrome))
+      fetch('/api/pmu/reunion?date='+encodeURIComponent(d.date)+'&hippo='+encodeURIComponent(re.brut || re.hippodrome)+'&r='+encodeURIComponent(String(re.nom || '').replace(/\D/g, '')))
         .then(function(r){ return r.json(); }).then(function(x){ if (x && x.trouve) DERNIER[cle] = x; live[i] = (x && x.trouve) ? x : (DERNIER[cle] || x); })
         .catch(function(){ if (DERNIER[cle]) live[i] = DERNIER[cle]; }).then(function(){ if (--reste === 0) fin(live); });
     });

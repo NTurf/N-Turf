@@ -77,7 +77,7 @@ export async function onRequestGet({ env }) {
       if (c.arrivee && c.arrivee.length) arrivees.push({ hippodrome: re.hippodrome, course: c.course, arrivee: c.arrivee.slice(0, 4) });
     }
   }
-  const reunionsJour = cpc && Array.isArray(cpc.reunions) ? cpc.reunions.map((r) => ({ hippodrome: r.hippodrome, brut: r.brut || r.hippodrome })) : [];
+  const reunionsJour = cpc && Array.isArray(cpc.reunions) ? cpc.reunions.map((r) => ({ hippodrome: r.hippodrome, brut: r.brut || r.hippodrome, nom: r.nom || '' })) : [];
   const dateCpc = cpc ? cpc.date : '';
   // Chevaux de notre synthèse arrivés dans les 4 premiers, pour les courses déjà courues seulement (jamais avant la course)
   const cites = {};

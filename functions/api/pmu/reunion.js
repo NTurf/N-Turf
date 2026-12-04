@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const prog = await cache(db, 'prog-' + d, 60, () => get(`${BASE}/${d}`));
     const reunions = prog && prog.programme && prog.programme.reunions || [];
-    const reu = trouverReunion(reunions, u.searchParams.get('hippo'));
+    const reu = trouverReunion(reunions, u.searchParams.get('hippo'), u.searchParams.get('r'));
     if (!reu) return json({ trouve: false });
     const courses = await detailReunion(db, d, reu);
     return json({ trouve: true, reunion: reu.numOfficiel, hippodrome: reu.hippodrome && reu.hippodrome.libelleCourt, courses });

@@ -24,14 +24,32 @@ export function memeHippo(x, y) {
   const h = a.length < b.length ? a : b;
   return h.length >= 5 && ecart(a, b) <= Math.max(1, Math.floor(h.length / 6));
 }
-export function trouverReunion(reunions, nom) {
-  const h = norm(nom); if (!h) return null;
+// Sons proches ramenés à la même écriture (« Mauchenchy » / « Mauquenchy », « Kagnes » / « Cagnes »…)
+const phon = (s) => s.replace(/sch|sh|ch/g, 's').replace(/qu|ck|q|c(?=[aou])|k/g, 'k').replace(/c(?=[eiy])/g, 's')
+  .replace(/ph/g, 'f').replace(/y/g, 'i').replace(/h/g, '').replace(/(.)\1+/g, '$1');
+// num : numéro de la réunion dans le fichier (« Réunion 5 »), utilisé en dernier recours
+export function trouverReunion(reunions, nom, num) {
+  // abréviations courantes : « St Brieuc », « Ste-… »
+  const h = norm(String(nom || '').replace(/\bste?\b\.?/gi, (m) => (/e/i.test(m.slice(2, 3)) ? 'sainte ' : 'saint '))); if (!h) return null;
+  const L = reunions || [];
   const noms = (r) => [norm(r.hippodrome && r.hippodrome.libelleCourt), norm(r.hippodrome && r.hippodrome.libelleLong)].filter(Boolean);
-  const exacte = (reunions || []).find((r) => noms(r).some((a) => a.includes(h) || h.includes(a)));
+  const exacte = L.find((r) => noms(r).some((a) => a.includes(h) || h.includes(a)));
   if (exacte) return exacte;
-  let best = null, bd = 99;
-  for (const r of reunions || []) for (const a of noms(r)) { const d = ecart(a, h); if (d < bd) { bd = d; best = r; } }
-  return best && h.length >= 5 && bd <= Math.max(1, Math.floor(h.length / 6)) ? best : null;
+  // nom approchant : faute de frappe ou mot mal entendu à la dictée
+  const d1 = (a, b) => Math.min(ecart(a, b), ecart(phon(a), phon(b)));
+  // le nom complet, ou son début quand le PMU l'allonge (« Kagnes » / « CAGNES/MER »)
+  const dist = (r) => Math.min(99, ...noms(r).map((a) => Math.min(d1(a, h), a.length > h.length ? d1(a.slice(0, h.length), h) + 1 : 99)));
+  const T = L.map((r) => ({ r, d: dist(r) })).sort((a, b) => a.d - b.d);
+  const best = T[0], second = T[1];
+  if (best && h.length >= 5) {
+    if (best.d <= Math.max(1, Math.floor(h.length / 6))) return best.r;
+    // plus tolérant (2 lettres sur 8…), à condition qu'aucune autre réunion ne soit aussi proche
+    if (best.d <= Math.max(2, Math.floor(h.length / 4)) && (!second || second.d > best.d)) return best.r;
+  }
+  // dernier recours : même numéro de réunion que dans le fichier, avec un nom qui ressemble encore un peu
+  const n = parseInt(String(num || '').replace(/\D/g, ''), 10);
+  if (n > 0) { const r = L.find((x) => x.numOfficiel === n); if (r && h.length >= 4 && dist(r) <= Math.ceil(h.length / 2)) return r; }
+  return null;
 }
 
 export async function cache(db, cle, ttlSec, fn) {

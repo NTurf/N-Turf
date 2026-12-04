@@ -9,7 +9,7 @@ function joliNom(s) {
 
 // Une faute de frappe dans un nom d'hippodrome du fichier (« Laumagne » pour « Lomagne ») est corrigée
 // d'après le programme du PMU, pour que partants, cœurs, arrivées et rapports s'y rattachent partout.
-async function corrigerNoms(db, d) {
+async function corrigerNoms(db, d, introuvables = []) {
   const m = String(d.date || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (!m) return [];
   await preparer(db);
@@ -19,8 +19,8 @@ async function corrigerNoms(db, d) {
   const faits = [];
   for (const r of d.reunions) {
     const nom = r.brut || r.hippodrome;
-    const reu = trouverReunion(reunions, nom);
-    if (!reu || !reu.hippodrome) continue;
+    const reu = trouverReunion(reunions, nom, r.nom); // « Réunion 5 » du fichier : dernier recours
+    if (!reu || !reu.hippodrome) { if (reunions.length) introuvables.push(nom); continue; }
     const a = norm(reu.hippodrome.libelleCourt), b = norm(reu.hippodrome.libelleLong), h = norm(nom);
     if (h && ((a && (a.includes(h) || h.includes(a))) || (b && (b.includes(h) || h.includes(b))))) continue; // nom déjà bon
     const juste = joliNom(reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong);
@@ -42,10 +42,10 @@ export async function onRequestPost({ request, env }) {
   try { d = await request.json(); } catch { return json({ erreur: 'Données illisibles.' }, 400); }
   if (JSON.stringify(d).length > 300000) return json({ erreur: 'Données trop volumineuses.' }, 400);
   if (!d || !Array.isArray(d.reunions)) return json({ erreur: 'Aucune réunion.' }, 400);
-  let corrections = [];
-  try { corrections = await corrigerNoms(env.DB, d); } catch (e) { corrections = []; } // le PMU ne répond pas : on publie tel quel
-  if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true, corrections }); }
+  let corrections = []; const introuvables = [];
+  try { corrections = await corrigerNoms(env.DB, d, introuvables); } catch (e) { corrections = []; } // le PMU ne répond pas : on publie tel quel
+  if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true, corrections, introuvables }); }
   await ecrireContenu(env.DB, 'cpc', d);
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) await ecrireContenu(env.DB, 'cpc-' + d.date.split('/').reverse().join('-'), d);
-  return json({ ok: true, corrections });
+  return json({ ok: true, corrections, introuvables });
 }

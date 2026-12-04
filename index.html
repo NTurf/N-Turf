@@ -172,7 +172,7 @@ fetch('/api/public',{cache:'no-store'}).then(function(r){return r.json()}).then(
   montrer();
   function direct(){
     (d.reunionsJour||[]).forEach(function(re){
-      fetch('/api/pmu/reunion?date='+encodeURIComponent(d.dateCpc)+'&hippo='+encodeURIComponent(re.brut)).then(function(r){return r.json()}).then(function(x){
+      fetch('/api/pmu/reunion?date='+encodeURIComponent(d.dateCpc)+'&hippo='+encodeURIComponent(re.brut)+'&r='+encodeURIComponent(String(re.nom || '').replace(/\D/g, ''))).then(function(r){return r.json()}).then(function(x){
         if(!x.trouve) return;
         x.courses.forEach(function(c){ if(c.arrivee.length) vues[re.hippodrome+'|C'+c.num]={hippodrome:re.hippodrome,course:'C'+c.num,arrivee:c.arrivee.slice(0,4),prov:!c.definitive}; });
         montrer();
