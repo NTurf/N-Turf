@@ -26,7 +26,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261204f"></script>
-<script src="/outils-course.js?v=20261204a"></script>
+<script src="/outils-course.js?v=20261204b"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -134,7 +134,8 @@ function dessinerCourse(){
   if (d.mesParis.length) h += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   if (d.ouvert && d.paris.length) {
     h += '<div class="blk"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
-    h += '<div class="blk" style="padding:12px 0 0"><div style="padding:0 12px"><div class="et"><span>2</span><b>Choisis tes chevaux</b></div>';
+    h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
+    h += '<div class="blk" style="padding:12px 0 0"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>';
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
     h += '<p class="aide">' + aideFormule() + '</p></div>';
@@ -146,7 +147,6 @@ function dessinerCourse(){
       var choisi = SEL.indexOf(p.n) >= 0 || B.indexOf(p.n) >= 0 || AS.indexOf(p.n) >= 0;
       return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + '"><div class="nu">' + p.n + '</div><div class="in"><b>' + E(p.nom) + '</b><small>' + [p.sexe && p.age ? p.sexe + '/' + p.age : '', p.monte, p.entr].filter(Boolean).map(E).join(' · ') + '</small><span class="mu">' + E(p.musique || '') + '</span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
     }).join('') + '</div>';
-    h += '<div class="blk oc" id="outilsC"></div>'; // outils intégrés (répartition, réducteur) : le joueur reste sur sa course
     h += slip();
   } else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';
   $('vue').innerHTML = h;
