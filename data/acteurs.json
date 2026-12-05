@@ -72,6 +72,27 @@
     "/data/acteurs/benoit-travert/panoramix.jpg": "PANORAMIX (Studio Delaroque)",
     "/data/acteurs/benoit-travert/queen-karlita.jpg": "QUEEN KARLITA"
    }
+  },
+  {
+   "id": "frederic-kalek",
+   "type": "ecurie",
+   "visible": true,
+   "nom": "Frédéric Kalek",
+   "sousTitre": "Propriétaire",
+   "lieu": "",
+   "presentation": "",
+   "mot": "",
+   "vedette": "KANSAS DE DIGEON",
+   "vedetteTexte": "Entraîné par G. Demoulin. Élevé à l'E.A.R.L Haras de Digeon.\nDernières courses : 9e du Prix Olyvoyage à Mauquenchy le 22/11/2026 (driver F. Kalek), 12e du Prix d'Étretat à Lyon-Parilly le 04/09/2026 (driver G. Demoulin).",
+   "chevaux": "",
+   "tableau": {
+    "cols": [],
+    "rows": []
+   },
+   "annonces": "",
+   "contact": "",
+   "photos": [],
+   "legendes": {}
   }
  ]
 }
