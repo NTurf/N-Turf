@@ -20,6 +20,18 @@ window.NTC = function(url, ttl, opts, suffixe){
   });
 };
 window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:') === 0) localStorage.removeItem(k); }); } catch (e) {} };
+// Langue et pays (05/12/2026) : 🇫🇷 Français / 🇸🇪 Svenska pour tout le site ; pays de l'annuaire des Acteurs des courses (France / Suède).
+// Les deux se choisissent séparément (un Suédois peut lire l'annuaire français en suédois) et sont gardés dans le navigateur.
+(function(){
+  var q = new URLSearchParams(location.search), L = 'fr', P = 'FR';
+  try {
+    if (q.get('lang')) localStorage.setItem('nt_lang', q.get('lang') === 'sv' ? 'sv' : 'fr');
+    if (q.get('pays')) localStorage.setItem('nt_pays', q.get('pays').toUpperCase() === 'SE' ? 'SE' : 'FR');
+    L = localStorage.getItem('nt_lang') === 'sv' ? 'sv' : 'fr';
+    P = localStorage.getItem('nt_pays') === 'SE' ? 'SE' : 'FR';
+  } catch (e) {}
+  window.NT_LANG = L; window.NT_PAYS = P;
+})();
 // En-tête et pied de page communs à toutes les pages
 (function(){
   var page = document.body.getAttribute('data-page') || '';
@@ -83,6 +95,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   var h = document.createElement('header');
   h.innerHTML =
     '<div class="bar"><button type="button" class="burger" id="burger" aria-label="Menu"><span class="bico">☰</span><span class="blab">Menu</span></button><a class="logo" href="/"><img class="banniere" src="/banniere.png?v=3" alt="N-TURF – Le collectif des passionnés de courses hippiques"></a><span class="sp"></span>' +
+    '<span class="langs" translate="no"><button type="button" data-l="fr" title="Français"' + (NT_LANG === 'fr' ? ' class="on"' : '') + '>🇫🇷</button><button type="button" data-l="sv" title="Svenska"' + (NT_LANG === 'sv' ? ' class="on"' : '') + '>🇸🇪</button></span>' +
     '<span class="compte"><a class="btn" href="/inscription.html">S\'inscrire</a></span></div>' +
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques</b><span>Réunis par la même passion</span></a>' +
     '<nav class="compart" id="compart">' +
@@ -93,6 +106,13 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '</nav>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
+  // Choix de la langue (drapeaux de l'en-tête)
+  var stl = document.createElement('style');
+  stl.textContent = '.langs{display:inline-flex;gap:2px;margin:0 6px}.langs button{background:none;border:2px solid transparent;border-radius:8px;font-size:20px;line-height:1;padding:2px 4px;cursor:pointer;opacity:.55}.langs button.on{opacity:1;border-color:#F0B429}' +
+    '.paysbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;font-weight:700}.paysbar a{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;color:#0D1E3D;background:#fff}.paysbar a.on{background:#1E5BB5;color:#fff}' +
+    'body.pays-se #reels{display:none!important}';
+  document.head.appendChild(stl);
+  h.querySelectorAll('.langs button').forEach(function(b){ b.onclick = function(){ try { localStorage.setItem('nt_lang', b.getAttribute('data-l')); } catch (e) {} var u = new URL(location.href); u.searchParams.delete('lang'); location.href = u.toString(); }; });
   // Créateurs de contenu : quand un créateur est en live, le bouton « Créateurs de contenu » passe au rouge et clignote, sur toutes les pages, pour tous
   function majLive(){
     NTC('/api/createurs', 170).then(function(d){
@@ -140,6 +160,21 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
 
   // Emplacements réservés aux futures publicités (vides et invisibles pour l'instant)
   var main = document.querySelector('main');
+  // Acteurs des courses : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
+  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur)(\.html)?$/.test(location.pathname)) {
+    var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
+    var lib = NT_LANG === 'sv' ? { t: 'Land:', FR: 'Frankrike', SE: 'Sverige' } : { t: 'Pays :', FR: 'France', SE: 'Suède' };
+    pb.innerHTML = '<span>' + lib.t + '</span><a href="?pays=FR" data-p="FR"' + (NT_PAYS === 'FR' ? ' class="on"' : '') + '>🇫🇷 ' + lib.FR + '</a><a href="?pays=SE" data-p="SE"' + (NT_PAYS === 'SE' ? ' class="on"' : '') + '>🇸🇪 ' + lib.SE + '</a>';
+    var h1 = main.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', pb); else main.insertBefore(pb, main.firstChild);
+    if (NT_PAYS === 'SE') {
+      document.body.classList.add('pays-se');
+      if (/^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(location.pathname)) {
+        Array.prototype.forEach.call(main.children, function(c){ if (c !== pb && c.tagName !== 'H1') c.style.display = 'none'; });
+        var sb = document.createElement('section'); sb.className = 'card'; sb.innerHTML = '<p style="text-align:center;font-weight:700">Les hippodromes de Suède arrivent bientôt.</p>';
+        pb.insertAdjacentElement('afterend', sb);
+      }
+    }
+  }
   if (main) {
     var p1 = document.createElement('div'); p1.className = 'pub'; p1.setAttribute('data-pub', 'haut'); p1.hidden = true; main.insertBefore(p1, main.firstChild);
     var p2 = document.createElement('div'); p2.className = 'pub'; p2.setAttribute('data-pub', 'bas'); p2.hidden = true; main.appendChild(p2);
@@ -150,6 +185,8 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p><a href="/installer.html">Installer l\'application</a>·<a href="/contact.html">Contactez-nous</a>·<a href="/plan.html">Plan du site</a>·<a href="/confidentialite.html">Confidentialité</a></p>' +
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
+  // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
+  if (NT_LANG === 'sv') { var tsv = document.createElement('script'); tsv.src = '/i18n-sv.js?v=20261205a'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

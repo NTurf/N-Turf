@@ -1,0 +1,136 @@
+// Version suédoise (05/12/2026) : chargée par site.js quand le visiteur choisit 🇸🇪 Svenska.
+// Les textes connus sont remplacés par leur traduction (menus, Les Acteurs des courses, annuaire, fiches).
+// Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
+(function(){
+  var D = {
+    // En-tête, menus, pied de page
+    'Menu': 'Meny', 'Accueil': 'Hem', 'Pronostics ▾': 'Tips ▾', 'Les Acteurs des courses ▾': 'Aktörerna inom travet ▾',
+    'Créateurs de contenu': 'Innehållsskapare', '● En live': '● Live nu', "S'inscrire": 'Registrera dig', 'Déconnexion': 'Logga ut',
+    'Le collectif des passionnés de courses hippiques': 'Kollektivet för alla som älskar hästsport', 'Réunis par la même passion': 'Förenade av samma passion',
+    'Pronostics': 'Tips', 'Le Journal N-TURF': 'N-TURF Journalen', 'Pronos Quinté+': 'Quinté+ tips', 'Concours Quinté+': 'Quinté+ tävling', 'Études Quinté+': 'Quinté+ studier',
+    'Ticket de Bruno': 'Brunos kupong', 'Pronos course par course': 'Tips lopp för lopp', 'La Balançoire – le prono des membres': 'La Balançoire – medlemmarnas tips',
+    'Études course par course': 'Studier lopp för lopp', 'Analyses': 'Analyser', 'Pronos Hippodrome': 'Hippodromes tips', 'Repérés de Fanny': 'Fannys spikar',
+    'Vitrine des pronostiqueurs': 'Tipsarnas skyltfönster', 'Tchat': 'Chatt', 'Outils': 'Verktyg', 'Statistiques': 'Statistik', 'Arrivées et rapports': 'Resultat och odds',
+    'Archives': 'Arkiv', 'Espace membres': 'Medlemssidor', 'Rejoindre N-TURF': 'Gå med i N-TURF', 'Présentation': 'Presentation',
+    'Les Acteurs des courses': 'Aktörerna inom travet', 'Éleveurs': 'Uppfödare', 'Entraîneurs': 'Tränare', 'Écuries de propriétaires': 'Ägarstall',
+    'Jockeys et drivers': 'Kuskar och jockeys', 'Hippodromes': 'Travbanor', 'Espace pro : ma fiche': 'Proffssida: min sida',
+    'Installer l\'application': 'Installera appen', 'Contactez-nous': 'Kontakta oss', 'Plan du site': 'Webbplatskarta', 'Confidentialité': 'Integritet',
+    'Jeu responsable · Interdit aux mineurs': 'Spela ansvarsfullt · Förbjudet för minderåriga', 'Pays :': 'Land:', 'France': 'Frankrike', 'Suède': 'Sverige',
+    // Présentation des Acteurs des courses
+    'Éleveurs · Entraîneurs · Écuries de propriétaires · Jockeys et drivers · Hippodromes': 'Uppfödare · Tränare · Ägarstall · Kuskar och jockeys · Travbanor',
+    'Éleveurs · Entraîneurs · Écuries de propriétaires · Jockeys et drivers': 'Uppfödare · Tränare · Ägarstall · Kuskar och jockeys',
+    'Derrière chaque cheval, il y a des femmes et des hommes. N-TURF leur ouvre ses pages, pour que les passionnés découvrent ceux qui font les courses.': 'Bakom varje häst finns kvinnor och män. N-TURF öppnar sina sidor för dem, så att alla travälskare får lära känna dem som gör sporten.',
+    'En 30 secondes : ce que N-TURF vous propose': 'På 30 sekunder: det här erbjuder N-TURF dig',
+    'Un espace pour tout le monde des courses': 'En plats för hela travvärlden',
+    "N-TURF est le collectif des passionnés de courses hippiques. Nos membres suivent les chevaux tous les jours : ils ont envie de savoir d'où ils viennent, qui les prépare et qui les fait courir. Cet espace est fait pour vous présenter à eux.": 'N-TURF är kollektivet för alla som älskar hästsport. Våra medlemmar följer hästarna varje dag: de vill veta var de kommer ifrån, vem som tränar dem och vem som äger dem. Här kan du presentera dig för dem.',
+    'On y parle des chevaux et du métier. Il ne contient aucun pronostic.': 'Här pratar vi om hästarna och yrket. Här finns inga speltips.',
+    'Trois rubriques': 'Avdelningar', 'Votre élevage, vos souches, vos produits et leurs résultats, vos chevaux à vendre.': 'Ditt uppfödningsstall, dina stammar, dina avkommor och deras resultat, dina hästar till salu.',
+    'Voir un exemple →': 'Se ett exempel →', "Votre écurie d'entraînement, votre effectif, vos partants, le mot de l'entraîneur.": 'Ditt träningsstall, dina hästar, dina starter, tränarens ord.',
+    "Les 257 hippodromes de France : plan d'accès, itinéraire, disciplines et prochaines réunions.": 'Frankrikes 257 banor: vägbeskrivning, karta, grenar och kommande tävlingsdagar.',
+    'Voir les hippodromes →': 'Se banorna →', "Un propriétaire ou un groupement d'amis : vos couleurs, vos chevaux, la vie de l'écurie.": 'En ägare eller ett kompisgäng: era färger, era hästar, livet i stallet.',
+    'Professionnels et amateurs : montes, victoires et résultats officiels, mis à jour chaque jour.': 'Proffs och amatörer: uppsittningar, segrar och officiella resultat, uppdaterade varje dag.',
+    "Voir l'annuaire ›": 'Se registret ›', 'Ce que votre page peut contenir': 'Det här kan din sida innehålla',
+    'Votre présentation': 'Din presentation', ': votre histoire, votre région, vos photos.': ': din historia, din region, dina bilder.',
+    'Vos chevaux et leurs résultats': 'Dina hästar och deras resultat', ', repris des résultats officiels des courses.': ', hämtade från de officiella resultaten.',
+    'Vos prochains partants': 'Dina kommande starter', ", pour que nos membres vous suivent sur l'hippodrome.": ', så att våra medlemmar kan följa dig på banan.',
+    'Vos annonces': 'Dina annonser', ": chevaux à vendre, places à l'entraînement, recherche de personnel.": ': hästar till salu, lediga träningsplatser, personal sökes.',
+    'Vous gardez la main': 'Du bestämmer', 'Vous écrivez vous-même': 'Du skriver själv', 'sur votre page, ou vous nous envoyez vos textes et vos photos : nous les mettons en ligne pour vous.': 'på din sida, eller skickar dina texter och bilder till oss: vi lägger ut dem åt dig.',
+    "Vos textes et vos photos ne sont publiés qu'avec votre accord": 'Dina texter och bilder publiceras bara med ditt godkännande',
+    ". L'annuaire automatique ne reprend que les données officielles publiques des courses (partants, résultats).": '. Det automatiska registret visar bara officiella, offentliga tävlingsuppgifter (starter, resultat).',
+    'Vous pouvez faire retirer votre page': 'Du kan få din sida borttagen', 'à tout moment, sur simple demande.': 'när som helst, det räcker att fråga.',
+    'Vous êtes du métier ?': 'Arbetar du med travet?', 'Éleveur, entraîneur, propriétaire ou groupement de propriétaires : votre page est gratuite.': 'Uppfödare, tränare, ägare eller ägargrupp: din sida är gratis.',
+    'Deux formules, au choix :': 'Välj mellan två sätt:', 'Nous nous en chargeons': 'Vi sköter det',
+    "Pas le temps ? Envoyez-nous ce que vous avez : votre fichier Excel de chevaux ou de poulains, vos photos, quelques lignes sur vous. Nous mettons tout en page, vous relisez, et c'est en ligne.": 'Har du inte tid? Skicka det du har: din Excel-fil med hästar eller föl, dina bilder, några rader om dig. Vi gör sidan, du läser igenom, och den är ute.',
+    'Vous la gérez vous-même': 'Du sköter den själv', 'Vous demandez votre accès, puis vous ajoutez textes, photos et annonces quand vous voulez, depuis votre téléphone.': 'Du ansöker om åtkomst och lägger sedan in texter, bilder och annonser när du vill, från din telefon.',
+    'Envoyer mes fichiers et photos': 'Skicka mina filer och bilder', 'Gérer ma page moi-même': 'Sköta min sida själv',
+    "Vos fichiers par e-mail, par Messenger ou par WhatsApp : comme cela vous arrange. Pour gérer la page vous-même, créez d'abord votre compte N-TURF (gratuit) puis faites la demande : nous vérifions que c'est bien vous. Vous pouvez aussi commencer avec nous, et reprendre la main plus tard.": 'Skicka dina filer via e-post, Messenger eller WhatsApp, som det passar dig. För att sköta sidan själv skapar du först ett N-TURF-konto (gratis) och ansöker sedan: vi kontrollerar att det verkligen är du. Du kan också börja med oss och ta över senare.',
+    "Votre page est gratuite. Vos textes et photos ne sont publiés qu'avec votre accord ; l'annuaire ne reprend que les données officielles publiques des courses. Vous pouvez faire retirer votre fiche à tout moment.": 'Din sida är gratis. Dina texter och bilder publiceras bara med ditt godkännande; registret visar bara officiella, offentliga tävlingsuppgifter. Du kan få din sida borttagen när som helst.',
+    // Pages des rubriques (exemples)
+    'Ceux qui préparent les chevaux au quotidien. Présentez votre écurie, votre effectif et vos partants.': 'De som förbereder hästarna varje dag. Presentera ditt stall, dina hästar och dina starter.',
+    'Ceux qui font naître les champions. Présentez votre élevage, vos souches et vos produits.': 'De som föder upp mästarna. Presentera din uppfödning, dina stammar och dina avkommor.',
+    "Un propriétaire seul ou un groupement d'amis qui fait courir ses chevaux sous ses couleurs, chez un ou plusieurs entraîneurs.": 'En ensam ägare eller ett kompisgäng som tävlar med sina hästar i egna färger, hos en eller flera tränare.',
+    'Ceux qui montent et qui drivent, professionnels comme amateurs : leurs montes, leurs victoires et leurs résultats, mis à jour chaque jour.': 'De som kör och rider, proffs som amatörer: deras uppsittningar, segrar och resultat, uppdaterade varje dag.',
+    'Jockey, driver, professionnel ou amateur : votre page est gratuite.': 'Jockey eller kusk, proffs eller amatör: din sida är gratis.',
+    'Exemple de présentation.': 'Exempel på presentation.',
+    "L'entraîneur et les chevaux de cette page sont inventés. Ils montrent ce que pourrait être votre page.": 'Tränaren och hästarna på den här sidan är påhittade. De visar hur din sida skulle kunna se ut.',
+    "L'écurie et les chevaux de cette page sont inventés. Ils montrent ce que pourrait être votre page.": 'Stallet och hästarna på den här sidan är påhittade. De visar hur din sida skulle kunna se ut.',
+    "L'élevage et les chevaux de cette page sont inventés. Ils montrent ce que pourrait être votre page.": 'Uppfödningen och hästarna på den här sidan är påhittade. De visar hur din sida skulle kunna se ut.',
+    "Carrière d'entraîneur": 'Tränarkarriär', 'victoires': 'segrar', 'fois dans les 3': 'gånger bland de 3 första', 'courses': 'lopp', 'chevaux': 'hästar', 'entraîneurs': 'tränare',
+    'Parcours': 'Bakgrund', "Le mot de l'entraîneur": 'Tränarens ord', "Les chevaux de l'écurie": 'Stallets hästar', 'Prochains partants': 'Kommande starter',
+    "Annonces de l'écurie": 'Stallets annonser', "L'histoire de l'écurie": 'Stallets historia', "Le bilan de l'écurie": 'Stallets statistik',
+    'Les chevaux et leurs entraîneurs': 'Hästarna och deras tränare', 'Cheval': 'Häst', 'Entraîneur': 'Tränare', "La vie de l'écurie": 'Livet i stallet',
+    "Le mot de l'éleveur": 'Uppfödarens ord', "Le champion de l'élevage": 'Uppfödningens stjärna', 'de gains': 'i insprunget', "Les autres produits de l'élevage": 'Uppfödningens andra avkommor',
+    'Gains': 'Insprunget', 'Chevaux à vendre': 'Hästar till salu', 'Annuaire': 'Register', 'Chargement…': 'Laddar…',
+    // Exemples des rubriques
+    "[ Photo de l'écurie ou d'un cheval à l'entraînement ]": '[ Bild på stallet eller en häst i träning ]', 'Entraîneur et driver · trot': 'Tränare och kusk · trav',
+    "Centre d'entraînement · hippodromes habituels": 'Träningsanläggning · vanliga banor', 'Effectif actuel : 18 chevaux': 'Antal hästar i träning: 18',
+    "Ici, l'entraîneur présente son parcours : où il a appris le métier, ses débuts, son installation, les chevaux qui l'ont marqué.": 'Här berättar tränaren om sin bakgrund: var yrket lärdes in, de första åren, etableringen, hästarna som betytt mest.',
+    "Avant une course : l'état du cheval, la ferrure, l'objectif. Des nouvelles de l'écurie, sans conseil de jeu.": 'Inför ett lopp: hästens form, skoning, målsättning. Nyheter från stallet, utan speltips.',
+    "Les partants de l'écurie s'affichent ici avec l'hippodrome et l'heure de la course.": 'Stallets starter visas här med bana och starttid.',
+    "Places à l'entraînement pour de nouveaux propriétaires, chevaux à vendre, recherche de lad ou d'apprenti.": 'Lediga träningsplatser för nya ägare, hästar till salu, hästskötare eller lärling sökes.',
+    "[ Photo de la casaque, des associés ou d'une victoire ]": '[ Bild på färgerna, delägarna eller en seger ]', 'Groupement de propriétaires · trot': 'Ägargrupp · trav',
+    'Casaque bleue, étoile or · créée en 2021': 'Blå dress, guldstjärna · bildat 2021',
+    "Ici, l'écurie raconte comment elle est née : une bande d'amis, un premier cheval acheté ensemble, la première victoire, les objectifs de la saison.": 'Här berättar stallet hur det kom till: ett kompisgäng, en första häst köpt tillsammans, den första segern, säsongens mål.',
+    "Les chevaux de l'écurie qui courent bientôt, avec l'hippodrome et l'heure.": 'Stallets hästar som snart startar, med bana och tid.',
+    "Photos de victoires, sorties à l'hippodrome, nouvelles des chevaux au repos.": 'Segerbilder, besök på banan, nyheter om hästarna som vilar.',
+    "[ Photo de l'élevage, des poulinières ou des poulains ]": '[ Bild på uppfödningen, stona eller fölen ]', 'Éleveur de trotteurs': 'Uppfödare av travhästar',
+    "Commune de l'élevage · région": 'Uppfödningens ort · region',
+    "Ici, l'éleveur raconte son élevage : son histoire, ses juments de tête, ce qu'il recherche chez un trotteur, ses meilleurs souvenirs de courses.": 'Här berättar uppfödaren om sin uppfödning: historien, de bästa stona, vad som eftersträvas hos en travare, de bästa tävlingsminnena.',
+    'Hongre bai, 6 ans · par Étalon Exemple et Jument Modèle': 'Brun valack, 6 år · e. Étalon Exemple u. Jument Modèle',
+    "Dès qu'un cheval de l'élevage est partant, il s'affiche ici avec l'hippodrome et l'heure de la course.": 'Så snart en häst från uppfödningen ska starta visas den här med bana och starttid.',
+    "Yearlings, chevaux à l'entraînement, poulinières : l'éleveur publie ses annonces ici.": 'Ettåringar, hästar i träning, ston: uppfödaren lägger ut sina annonser här.',
+    '· 4 ans': '· 4 år', '· 3 ans': '· 3 år', '· 5 ans': '· 5 år',
+    // Fiche d'un pro (pro.html)
+    'Vous êtes ce professionnel ?': 'Är det du?', 'Cette fiche reprend seulement des données officielles publiques des courses (partants, résultats).': 'Den här sidan visar bara officiella, offentliga tävlingsuppgifter (starter, resultat).',
+    'Réclamez-la gratuitement': 'Gör anspråk på den gratis', "pour la compléter vous-même (présentation, photos, annonces), ou envoyez-nous vos informations et nous nous en chargeons. Vous pouvez aussi demander qu'elle soit retirée.": 'för att komplettera den själv (presentation, bilder, annonser), eller skicka dina uppgifter så sköter vi det. Du kan också be att den tas bort.',
+    'Réclamer ma fiche': 'Gör anspråk på min sida', 'Nous écrire': 'Skriv till oss', 'Fiche introuvable.': 'Sidan hittades inte.', 'Fiche indisponible pour le moment.': 'Sidan är inte tillgänglig just nu.',
+    'Prochaines montes': 'Kommande uppsittningar', 'Derniers résultats': 'Senaste resultat', 'Les chevaux drivés': 'Körda hästar', 'Les chevaux montés': 'Ridna hästar',
+    "Les chevaux de l'élevage vus au départ": 'Uppfödningens hästar som har startat', 'Les chevaux vus au départ': 'Hästar som har startat', 'Ses entraîneurs': 'Tränare',
+    'Les entraîneurs de ses produits': 'Avkommornas tränare', 'Les entraîneurs pour qui il monte le plus': 'Tränare som kusken kör mest för', 'Écuries dont il entraîne des chevaux': 'Stall vars hästar tränaren har',
+    'non placé': 'oplacerad', 'Driver': 'Kusk', 'Jockey': 'Jockey', 'Jockey et driver': 'Jockey och kusk', 'Éleveur': 'Uppfödare', 'Écurie de propriétaires': 'Ägarstall',
+    'Annuaire des écuries': 'Register över ägarstall', 'Annuaire des jockeys et drivers': 'Register över kuskar och jockeys', 'Annuaire des éleveurs': 'Register över uppfödare', 'Annuaire des entraîneurs': 'Register över tränare',
+    // Annuaire (annuaire.js)
+    'Rechercher un nom…': 'Sök ett namn…', 'Les plus victorieux': 'Flest segrar', 'Vus récemment': 'Senast sedda', 'Par nom': 'Efter namn', 'Voir plus': 'Visa fler',
+    'Aucun nom trouvé.': 'Inget namn hittades.', "L'annuaire se remplit avec les courses du jour : revenez un peu plus tard.": 'Registret fylls på med dagens lopp: kom tillbaka lite senare.',
+    'Annuaire indisponible pour le moment.': 'Registret är inte tillgängligt just nu.',
+    'Créé automatiquement à partir des partants officiels des courses suédoises (ATG) et mis à jour chaque jour : chevaux au départ, résultats officiels.': 'Skapas automatiskt utifrån de officiella startlistorna för svenska lopp (ATG) och uppdateras varje dag: startande hästar, officiella resultat.',
+    'Les hippodromes de Suède arrivent bientôt.': 'Sveriges travbanor kommer snart.'
+  };
+  // Métier · discipline (fiches) et discipline · lieu (annuaire)
+  var MET = { 'Entraîneur': 'Tränare', 'Driver': 'Kusk', 'Jockey': 'Jockey', 'Jockey et driver': 'Jockey och kusk', 'Driver amateur': 'Amatörkusk', 'Jockey amateur': 'Amatörjockey', 'Jockey et driver amateur': 'Amatörjockey och kusk', 'Éleveur': 'Uppfödare', 'Écurie de propriétaires': 'Ägarstall' };
+  var DSC = { trot: 'trav', galop: 'galopp', plat: 'galopp', obstacle: 'hinder', 'trot plat': 'trav galopp', Trot: 'Trav', Galop: 'Galopp', Plat: 'Galopp', Obstacle: 'Hinder' };
+  // Phrases avec des nombres ou des dates
+  var R = [
+    [/^(🇸🇪 )?(Entraîneur|Driver|Jockey|Jockey et driver|Driver amateur|Jockey amateur|Jockey et driver amateur|Éleveur|Écurie de propriétaires) · (.+)$/, function(t, f, m, d){ return (f || '') + MET[m] + ' · ' + (DSC[d] || d); }],
+    [/^(Trot|Galop|Plat|Obstacle)( · .+)?$/, function(t, d, r){ return DSC[d] + (r || ''); }],
+    [/^(\d+) victoires? · (\d+) fois dans les 3 · (\d+) partants?$/, '$1 seg. · $2 gånger bland de 3 första · $3 starter'],
+    [/^Vu le (.+)$/, 'Senast sedd $1'], [/^Depuis le (.+)$/, 'Sedan $1'],
+    [/^Fiche automatique de l'annuaire · données officielles des courses depuis le (.+)$/, 'Automatisk sida i registret · officiella tävlingsuppgifter sedan $1'],
+    [/^(\d+)e$/, '$1:a'], [/^1er$/, '1:a'], [/^victoires?$/, 'segrar'], [/^partants?$/, 'starter'], [/^montes?$/, 'uppsittningar'],
+    [/^(\d+) membres? en ligne$/, '$1 medlem(mar) online'], [/^(.+) vict\.$/, '$1 seg.']
+  ];
+  function tr(s){
+    var t = s.trim(); if (!t) return null;
+    var r = Object.prototype.hasOwnProperty.call(D, t) ? D[t] : null;
+    if (r === null) for (var i = 0; i < R.length; i++) if (R[i][0].test(t)) { r = t.replace(R[i][0], R[i][1]); break; }
+    return r === null || r === t ? null : s.replace(t, r);
+  }
+  var SAUT = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1 };
+  function traduire(n){
+    if (!n) return;
+    if (n.nodeType === 3) { if (n.parentNode && SAUT[n.parentNode.tagName]) return; var r = tr(n.nodeValue); if (r !== null) n.nodeValue = r; return; }
+    if (n.nodeType !== 1 || (n.closest && n.closest('[translate="no"]'))) return;
+    if (n.tagName === 'INPUT') { if (n.placeholder) { var p = tr(n.placeholder); if (p !== null) n.placeholder = p; } return; }
+    if (SAUT[n.tagName]) return;
+    ['placeholder', 'title', 'aria-label'].forEach(function(a){ var v = n.getAttribute(a); if (v) { var x = tr(v); if (x !== null) n.setAttribute(a, x); } });
+    var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), x;
+    while ((x = w.nextNode())) {
+      if (x.nodeType === 3) { if (!x.parentNode || SAUT[x.parentNode.tagName]) continue; var r2 = tr(x.nodeValue); if (r2 !== null) x.nodeValue = r2; }
+      else if (x.tagName === 'INPUT' && x.placeholder) { var p2 = tr(x.placeholder); if (p2 !== null) x.placeholder = p2; }
+    }
+  }
+  traduire(document.body);
+  new MutationObserver(function(M){ M.forEach(function(m){
+    if (m.type === 'characterData') traduire(m.target); else m.addedNodes.forEach(traduire);
+  }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
