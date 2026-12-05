@@ -27,15 +27,18 @@
 .acc .st{margin:0 0 14px;color:#4a5a78;font-size:16px;line-height:1.45}
 /* 1. Ouverture */
 .hero{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(120% 90% at 80% 0%,#25457f 0%,#13284F 38%,#0A1730 100%);color:#fff;padding:34px 24px 28px;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 14px 40px rgba(13,30,61,.35)}
-.hero .scene{position:absolute;inset:0;width:100%;height:100%}
-.hero .in{position:relative;z-index:1;max-width:640px}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 40%}
+.hero .voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,23,48,.35) 0%,rgba(10,23,48,.6) 35%,rgba(10,23,48,.9) 100%)}
+@media(min-width:760px){.hero .voile{background:linear-gradient(90deg,rgba(10,23,48,.88) 0%,rgba(10,23,48,.55) 45%,rgba(10,23,48,0) 75%),linear-gradient(180deg,rgba(10,23,48,0) 60%,rgba(10,23,48,.5) 100%)}}
+.hero .in{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.45);max-width:640px}
 .hero .flags{position:absolute;top:18px;right:18px;z-index:1;display:flex;gap:6px}
 .hero .flags img{width:26px;height:17px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .hero .mark{font:900 64px/0.95 'Barlow Condensed',Arial,sans-serif;letter-spacing:.02em;background:linear-gradient(180deg,#ffffff 0%,#dfe5ee 45%,#9aa7ba 70%,#e9edf3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
+.hero .mark{text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
 .hero .acc1{font:800 25px/1.15 'Barlow Condensed',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 10px}
 .hero .acc1 i{font-style:normal;color:var(--or)}
 .hero p.tx{font-size:17px;line-height:1.5;color:#dbe4f2;margin:0 0 22px}
-.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero .cta{text-shadow:none;display:flex;gap:10px;flex-wrap:wrap}
 .b1,.b2{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:12px;font:800 17px 'Barlow',Arial,sans-serif;text-decoration:none;letter-spacing:.02em}
 .b1{background:#fff;color:var(--nv)}
 .b1:hover{background:#eef2f8}
@@ -97,25 +100,8 @@
 
   <!-- 1. OUVERTURE -->
   <section class="hero" aria-label="N-TURF">
-    <svg class="scene" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <radialGradient id="lum" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#cfe0ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
-        <linearGradient id="piste" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a22" stop-opacity="0"/><stop offset="1" stop-color="#2a1d17" stop-opacity=".55"/></linearGradient>
-        <linearGradient id="arg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9d2de" stop-opacity="0"/><stop offset=".5" stop-color="#e9eef5" stop-opacity=".9"/><stop offset="1" stop-color="#c9d2de" stop-opacity="0"/></linearGradient>
-      </defs>
-      <!-- projecteurs de l'hippodrome, la nuit -->
-      <g opacity=".9"><circle cx="560" cy="70" r="46" fill="url(#lum)"/><circle cx="660" cy="52" r="40" fill="url(#lum)"/><circle cx="745" cy="40" r="34" fill="url(#lum)"/><circle cx="470" cy="86" r="30" fill="url(#lum)" opacity=".7"/></g>
-      <g fill="#fff" opacity=".55"><circle cx="380" cy="128" r="1.6"/><circle cx="410" cy="124" r="1.6"/><circle cx="440" cy="120" r="1.6"/><circle cx="470" cy="116" r="1.6"/><circle cx="500" cy="112" r="1.6"/><circle cx="530" cy="108" r="1.6"/><circle cx="560" cy="104" r="1.6"/><circle cx="590" cy="100" r="1.6"/><circle cx="620" cy="96" r="1.6"/><circle cx="650" cy="92" r="1.6"/><circle cx="680" cy="88" r="1.6"/><circle cx="710" cy="84" r="1.6"/><circle cx="740" cy="80" r="1.6"/><circle cx="770" cy="76" r="1.6"/></g>
-      <!-- la tribune -->
-      <path d="M340 160 L800 110 L800 190 L340 215 Z" fill="#0b1a36" opacity=".8"/>
-      <path d="M340 160 L800 110" stroke="#8fa3c2" stroke-width="1.2" opacity=".5"/>
-      <!-- la piste en courbe, les lices argentées -->
-      <path d="M-20 470 C 180 300, 480 250, 820 245 L 820 470 Z" fill="url(#piste)"/>
-      <path d="M-20 400 C 200 290, 480 262, 820 258" stroke="url(#arg)" stroke-width="2.2" fill="none"/>
-      <path d="M-20 470 C 210 330, 500 290, 820 286" stroke="url(#arg)" stroke-width="1.4" fill="none" opacity=".6"/>
-      <!-- traînées de vitesse -->
-      <g stroke="#e9eef5" stroke-linecap="round" opacity=".35"><path d="M430 300 L 760 280" stroke-width="2"/><path d="M380 330 L 700 308" stroke-width="1.3"/><path d="M470 352 L 800 330" stroke-width="1"/></g>
-    </svg>
+    <picture><source media="(max-width:600px)" srcset="/img/accueil-coucher-720.jpg"><img class="scene" src="/img/accueil-coucher.jpg" alt="" width="1080" height="720" fetchpriority="high"></picture>
+    <div class="voile"></div>
     <div class="flags" id="hFlags"></div>
     <div class="in">
       <h1 class="mark">N-TURF</h1>
