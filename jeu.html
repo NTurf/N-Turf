@@ -30,6 +30,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261205l"></script>
+<script src="/statsp.js?v=20261205a"></script>
 <script src="/outils-course.js?v=20261204b"></script>
 <script>
 function $(i){ return document.getElementById(i); }
@@ -148,12 +149,15 @@ function dessinerCourse(){
     h += '<div class="clo">Arrivée : <span class="arrv">' + c.arrivee.slice(0, d.paris.indexOf('QN') >= 0 ? 5 : 4).map(function(n){ return mes[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</span></div>';
   } else h += '<div class="clo' + (d.ouvert ? '' : ' non') + '" id="clo"></div>';
   h += '</div><div class="autres">' + d.autres.map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + ' <small>' + hm(x.heure) + '</small></button>'; }).join('') + '</div>';
+  // Synthèse du site (course par course publié, ou Quinté+) — 05/12/2026
+  if (d.site && d.site.sel && d.site.sel.length) { var ta = {}; (c.arrivee || []).slice(0, 4).forEach(function(n){ ta[n] = 1; });
+    h += '<div class="blk"><b>' + E(d.site.nom) + '</b><div style="font-size:20px;font-weight:800;letter-spacing:.5px;margin-top:4px">' + d.site.sel.map(function(n, i){ return '<span style="' + (ta[n] ? 'color:#d8232f;' : '') + (i < 3 ? '' : 'font-weight:600;') + '">' + n + '</span>'; }).join(' - ') + '</div></div>'; }
   h += '<div class="blk" id="synm" hidden></div>';
   if (d.mesParis.length) h += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   if (d.ouvert && d.paris.length) {
     h += '<div class="blk"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
     h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
-    h += '<div class="blk" style="padding:12px 0 0"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>';
+    h += '<div class="blk" style="padding:12px 0 0" data-spurl="/api/stats-partants?jour=' + JP + '&r=' + d.r + '&c=' + d.c + '"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>';
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
     if (F !== 'unitaire' && PLC.indexOf(T) >= 0) h += '<label class="tgl"><input type="checkbox" id="libp"' + (LIBP ? ' checked' : '') + '> Bases sans place fixe (ordre et désordre)</label>';
@@ -165,7 +169,7 @@ function dessinerCourse(){
       else if (F === 'unitaire') { var k = SEL.indexOf(p.n); bt = '<button type="button" data-u="' + p.n + '" class="' + (k >= 0 ? 'on' : '') + '">' + (k >= 0 ? (TY[T].o || TY[T].k > 1 ? k + 1 : '✓') : '') + '</button>'; }
       else { bt = '<div><span class="lb">B</span><button type="button" data-b="' + p.n + '" class="' + (B.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (B.indexOf(p.n) >= 0 ? (parPlace() ? nomPlace(PL.indexOf(p.n)) : B.indexOf(p.n) + 1) : '') + '</button></div>'; if (F === 'reduit') bt += '<div><span class="lb">C</span><button type="button" data-a="' + p.n + '" class="' + (AS.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (AS.indexOf(p.n) >= 0 ? '✓' : '') + '</button></div>'; }
       var choisi = SEL.indexOf(p.n) >= 0 || B.indexOf(p.n) >= 0 || AS.indexOf(p.n) >= 0;
-      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + '"><div class="nu">' + p.n + '</div><div class="in"><b>' + E(p.nom) + '</b><small>' + [p.sexe && p.age ? p.sexe + '/' + p.age : '', p.monte, p.entr].filter(Boolean).map(E).join(' · ') + '</small><span class="mu">' + E(p.musique || '') + '</span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
+      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + '</div><div class="in"><b>' + E(p.nom) + '</b><small>' + [p.sexe && p.age ? p.sexe + '/' + p.age : '', p.monte, p.entr].filter(Boolean).map(E).join(' · ') + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
     }).join('') + '</div>';
     h += slip();
   } else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';

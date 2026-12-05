@@ -59,6 +59,7 @@ table.pj td.n{font-weight:800;width:30px;text-align:center}
 </div>
 </main>
 <script src="/site.js?v=20261205l"></script>
+<script src="/statsp.js?v=20261205a"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -122,6 +123,9 @@ table.pj td.n{font-weight:800;width:30px;text-align:center}
     var c = C.course, z = document.getElementById('crs'), h = '';
     var hd = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}) : '';
     h += '<h3 style="margin:6px 0 2px">C' + c.num + ' · ' + E(c.hippo) + (hd ? ' · ' + hd : '') + '</h3><p class="note2" style="margin:0 0 6px">' + E(c.nom) + (c.dist ? ' · ' + c.dist + ' m' : '') + (c.depart ? ' · ' + E(c.depart === 'auto' ? 'autostart' : c.depart) : '') + '</p>';
+    // Synthèse N-TURF de la course (05/12/2026)
+    if (C.site && C.site.sel && C.site.sel.length) { var ta = {}; c.partants.forEach(function(p){ if (p.place > 0 && p.place <= 4) ta[p.n] = 1; });
+      h += '<div style="margin:8px 0;padding:8px 10px;border:2px solid #F0B429;border-radius:12px;background:#FFF9E8"><b>' + E(C.site.nom) + '</b>' + (C.site.provisoire ? ' <small class="note2">(provisoire, sans les cotes)</small>' : '') + '<div style="font-size:20px;font-weight:800;letter-spacing:.5px">' + C.site.sel.map(function(n){ return ta[n] && C.rapports ? '<span style="color:#d8232f">' + n + '</span>' : n; }).join(' - ') + '</div></div>'; }
     if (C.rapports) {
       var arr = c.partants.filter(function(p){ return p.place > 0; }).sort(function(a, b){ return a.place - b.place; }).slice(0, 4).map(function(p){ return p.n; });
       h += '<p class="tot">Arrivée : <span style="color:#d8232f">' + arr.join(' - ') + '</span></p>';
@@ -136,7 +140,7 @@ table.pj td.n{font-weight:800;width:30px;text-align:center}
       h += '<div class="tys">' + C.ordre.filter(function(t){ return c.paris.indexOf(t) >= 0; }).map(function(t){ var T = C.types[t]; return '<button type="button" data-t="' + t + '"' + (t === typ ? ' class="on"' : '') + '>' + E(T.nom) + '<small>' + E(T.local[pays] || '') + '</small></button>'; }).join('') + '</div>';
       if (typ && C.types[typ].ordre) h += '<p><label><input type="checkbox" id="to"' + (toutOrdre ? ' checked' : '') + '> Tout ordre (toutes les combinaisons de tes chevaux)</label><br><small class="note2">Sans « tout ordre » : dans l\'ordre où tu touches les chevaux.</small></p>';
     }
-    h += '<table class="pj">' + c.partants.map(function(p){ var i = sel.indexOf(p.n); return '<tr data-n="' + p.n + '" class="' + (p.np ? 'np' : i >= 0 ? 'sel' : '') + '"><td class="n">' + p.n + '</td><td><b>' + E(p.cheval) + '</b>' + (p.np ? ' <small>(retiré)</small>' : '') + '<br><small>' + E(p.driver) + (p.musique ? ' · <span style="letter-spacing:.5px">' + E(p.musique) + '</span>' : '') + '</small></td><td style="text-align:right">' + (p.cote ? nf(p.cote) : '') + (i >= 0 ? ' <b style="color:#1E5BB5">✓' + (typ && C.types[typ].ordre && !toutOrdre ? (i + 1) : '') + '</b>' : '') + '</td></tr>'; }).join('') + '</table>';
+    h += '<div data-spurl="/api/stats-partants?pays=' + pays + '&rid=' + encodeURIComponent(c.rid || rid || '') + '"><div class="spzone"></div><table class="pj">' + c.partants.map(function(p){ var i = sel.indexOf(p.n); return '<tr data-n="' + p.n + '" class="' + (p.np ? 'np' : i >= 0 ? 'sel' : '') + '"><td class="n">' + p.n + '</td><td><b>' + E(p.cheval) + '</b>' + (p.np ? ' <small>(retiré)</small>' : '') + '<br><small>' + E(p.driver) + (p.musique ? ' · <span style="letter-spacing:.5px">' + E(p.musique) + '</span>' : '') + '</small><span class="spb" data-n="' + p.n + '"></span></td><td style="text-align:right">' + (p.cote ? nf(p.cote) : '') + (i >= 0 ? ' <b style="color:#1E5BB5">✓' + (typ && C.types[typ].ordre && !toutOrdre ? (i + 1) : '') + '</b>' : '') + '</td></tr>'; }).join('') + '</table></div>';
     if (C.ouvert) {
       var nb = nbCombi();
       h += '<p style="margin:10px 0 4px">Mise par combinaison : <input id="mise" type="number" min="0.25" step="0.25" value="' + (window._miseJ || 1) + '" style="width:80px"> neurone(s)</p>';

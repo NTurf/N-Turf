@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../_auth.js';
 import { preparer } from '../_pmu.js';
-import { PAYS, programmeInt, avancerInt, completerMusique } from '../_annuaire_int.js';
+import { PAYS, programmeInt, avancerInt, completerMusique, syntheseInt } from '../_annuaire_int.js';
 import { prepJeuInt, compteInt, courseInt, controlerInt, ecrireInt, reglerInt, classementInt, jourParis, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../_jeu_int.js';
 
 // La Balançoire à l'étranger (Suède, Finlande) — réservée aux membres connectés, une tirelire et un classement par pays
@@ -59,7 +59,8 @@ export async function onRequestGet({ request, env }) {
     const mes = (await db.prepare("SELECT * FROM bi_paris WHERE user_id = ? AND rid = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, rid).all()).results || [];
     // musique des chevaux (programme suédois / finlandais)
     try { const M = (await db.prepare('SELECT num, musique FROM ai_partants WHERE rid = ?').bind(rid).all()).results || []; const mu = {}; M.forEach((x) => { mu[x.num] = x.musique || ''; }); crs.partants.forEach((p) => { p.musique = mu[p.n] || ''; }); } catch (e) { /* pas de musique */ }
-    return json({ course: { ...crs, resultats: undefined }, rapports: crs.resultats, types: TYPES, ordre: ORDRE,
+    let site = null; try { const y = await syntheseInt(db, pays, rid); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'Synthèse N-TURF', provisoire: !y.cotes }; } catch (e) { site = null; }
+    return json({ site, course: { ...crs, resultats: undefined }, rapports: crs.resultats, types: TYPES, ordre: ORDRE,
       ouvert: !!crs.heure && Date.now() < crs.heure - CLOTURE && !crs.resultats && !crs.annulee, cloture: crs.heure ? crs.heure - CLOTURE : null,
       mesParis: mes.map(vue), compte: await compteInt(db, u.id, pays) });
   }

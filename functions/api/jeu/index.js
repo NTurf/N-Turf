@@ -1,9 +1,30 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { preparer, detailCourse } from '../../_pmu.js';
+import { preparer, detailCourse, trouverReunion, norm } from '../../_pmu.js';
+import { lireContenu } from '../../_auth.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
 import { synthesesOuvertes } from '../../_acces.js';
+
+// Synthèse du site sur une course de La Balançoire (05/12/2026, Bruno) : celle du course par course publié ce jour-là
+// (réunion retrouvée par son hippodrome, comme la simulation de répartition), et pour le Quinté+ la synthèse du Quinté+.
+async function syntheseSite(db, jour, reunions, R, course) {
+  const fr = jour.slice(8, 10) + '/' + jour.slice(5, 7) + '/' + jour.slice(0, 4);
+  if ((course.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) {
+    const q = (await lireContenu(db, 'quinte-' + jour)) || (await lireContenu(db, 'quinte'));
+    if (q && q.date === fr && Array.isArray(q.synthese) && q.synthese.length) return { sel: q.synthese.slice(0, 8), nom: 'Synthèse N-TURF du Quinté+' };
+  }
+  let cpc = await lireContenu(db, 'cpc-' + jour);
+  if (!(cpc && Array.isArray(cpc.reunions))) { const c = await lireContenu(db, 'cpc'); cpc = c && c.date === fr && Array.isArray(c.reunions) ? c : null; }
+  if (!cpc) return null;
+  for (const re of cpc.reunions) {
+    const pr = trouverReunion(reunions, norm(re.brut || re.hippodrome), re.nom);
+    if (!pr || pr.numOfficiel !== R) continue;
+    const c = (re.courses || []).find((x) => parseInt(String(x.course).replace(/\D/g, ''), 10) === course.numOrdre);
+    if (c && Array.isArray(c.synthese) && c.synthese.length) return { sel: c.synthese.slice(0, 8), nom: 'Synthèse N-TURF' };
+  }
+  return null;
+}
 
 // La Balançoire — jeu virtuel en neurones (réservé aux membres connectés)
 // GET ?compte=1                         : mon compte (capital, banque, dette, engagés) — renouvelé chaque jour
@@ -58,7 +79,8 @@ export async function onRequestGet({ request, env }) {
     const det = await detailCourse(db, jour.slice(8, 10) + jour.slice(5, 7) + jour.slice(0, 4), R, b.c);
     const hippo = (b.reu.hippodrome && (b.reu.hippodrome.libelleCourt || b.reu.hippodrome.libelleLong)) || 'R' + R;
     const mes = (await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, jour, R, Cn).all()).results || [];
-    return json({
+    let site = null; try { site = await syntheseSite(db, jour, (p && p.programme && p.programme.reunions) || [], R, b.c); } catch (e) { site = null; }
+    return json({ site,
       jour, r: R, c: Cn, hippo, course: { ...det, rapports: undefined }, rapports: det.rapports,
       paris: parisCourse(b.c), types: TYPES, ordre: ORDRE,
       ouvert: !!det.heure && Date.now() < det.heure - CLOTURE && !(det.arrivee || []).length, cloture: det.heure ? det.heure - CLOTURE : null,
