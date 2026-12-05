@@ -6,7 +6,7 @@
 // - un pro peut faire retirer sa fiche (colonne masque) ;
 // - programme d'un jour relu au plus toutes les 12 heures, puis quelques courses à chaque appel (quota Cloudflare).
 // Les identifiants sont ceux du pays (ex. « se-ent-9025 » = entraîneur n° 9025 chez ATG) : deux homonymes ne se mélangent pas.
-import { cache, get } from './_pmu.js';
+import { cache, get, BASE, rangDe, groupesArrivee } from './_pmu.js';
 
 export const PAYS = {
   SE: { nom: 'Suède', nomLocal: 'Sverige', drapeau: '🇸🇪', source: 'ATG', atg: 'SE' },
@@ -16,7 +16,12 @@ export const PAYS = {
   // Norvège et Danemark (05/12/2026) : les courses norvégiennes (Bjerke…) et danoises (Århus, Odense…) que publie ATG
   NO: { nom: 'Norvège', nomLocal: 'Norge', drapeau: '🇳🇴', source: 'ATG', atg: 'NO' },
   DK: { nom: 'Danemark', nomLocal: 'Danmark', drapeau: '🇩🇰', source: 'ATG', atg: 'DK' },
+  // Belgique (05/12/2026) : les réunions belges (Mons…) que publie le PMU (pays BEL). Course codée « jour_9RR_C »
+  // (ex. Mons en R5 → « 2026-12-06_905_3 ») ; pros repérés par leur nom (« be-ent-daniel-moes ») ; musique du PMU.
+  BE: { nom: 'Belgique', nomLocal: 'Belgique', drapeau: '🇧🇪', source: 'PMU', pmu: 'BEL' },
 };
+// Course belge : numéro d'hippodrome ≥ 900 dans l'identifiant de course (900 + numéro de réunion PMU)
+export const estRidPmu = (rid) => +String(rid || '').split('_')[1] >= 900;
 const ATG = 'https://www.atg.se/services/racinginfo/v1/api';
 
 let _pret = false;
@@ -56,7 +61,7 @@ export async function prepInt(db) {
 
 const sansAccent = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 // Nom de société ou d'écurie (formes suédoises, norvégiennes, danoises, finlandaises comprises)
-const SOCIETE = /\b(ab|hb|kb|aps|as|a\/s|oy|ky|ay|oyj|stall|stallet|travstall|stuteri|gard|talli|tallit|ravitalli|ecurie|haras|stud|stable|stables|racing|team|ltd|llc|gmbh|inc|sarl|scuderia|syndicat|klubb|kommanditbolag|aktiebolag|handelsbolag)\b/i;
+const SOCIETE = /\b(ab|hb|kb|aps|as|a\/s|oy|ky|ay|oyj|stall|stallet|travstall|stuteri|gard|talli|tallit|ravitalli|ecurie|haras|stud|stable|stables|racing|team|ltd|llc|gmbh|inc|sarl|scuderia|syndicat|srl|sprl|bvba|bv|nv|sa|klubb|kommanditbolag|aktiebolag|handelsbolag)\b/i;
 const estEcurie = (nom) => SOCIETE.test(sansAccent(nom));
 const cle = (nom) => sansAccent(nom).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 // identifiant d'un pro : numéro donné par la source (ATG en Suède), sinon le nom (Finlande)
@@ -80,6 +85,7 @@ async function enfiler(db, pays, iso, force) {
   const k = pays + iso;
   if (!force && Date.now() - (_enfile[k] || 0) < 12 * 3600000) return null;
   _enfile[k] = Date.now();
+  if (PAYS[pays].source === 'PMU') return enfilerPmu(db, pays, iso);
   const cal = await cache(db, 'atg-cal-' + iso, 600, () => get(`${ATG}/calendar/day/${iso}`));
   const T = ((cal && cal.tracks) || []).filter((t) => t.countryCode === PAYS[pays].atg);
   const q = [];
@@ -92,8 +98,70 @@ async function enfiler(db, pays, iso, force) {
   return { nb: q.length };
 }
 
+// ---------- Source PMU (Belgique) ----------
+const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
+const hm = (ms) => (ms ? new Date(ms).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : null);
+// « MONS (GHLIN) » → « Mons (Ghlin) »
+const joli = (s) => String(s || '').toLowerCase().replace(/(^|[\s(\-'])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
+const progPmu = (db, iso) => cache(db, 'prog-' + pmuDate(iso), 600, () => get(`${BASE}/${pmuDate(iso)}`));
+const reunionsPmu = (prog, code) => ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === code);
+const hippoPmu = (r) => joli((r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || ('R' + r.numOfficiel));
+async function enfilerPmu(db, pays, iso) {
+  const prog = await progPmu(db, iso);
+  const q = [];
+  for (const r of reunionsPmu(prog, PAYS[pays].pmu)) for (const c of r.courses || []) {
+    q.push(db.prepare('INSERT OR IGNORE INTO ai_courses (rid, pays, jour, heure, hippo, num, hdep, nom, dist) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(`${iso}_${900 + r.numOfficiel}_${c.numOrdre}`, pays, iso, c.heureDepart || null, hippoPmu(r), c.numOrdre, hm(c.heureDepart), joli(c.libelleCourt || c.libelle || '') || null, c.distance || null));
+  }
+  for (let i = 0; i < q.length; i += 50) await db.batch(q.slice(i, i + 50));
+  return { nb: q.length };
+}
+// Musique du PMU « Da1a7a(25)3m » → « Da 1a 7a (25) 3m »
+const musiquePmu = (m) => (String(m || '').match(/\(\d+\)|[0-9DATR][a-z]/g) || []).join(' ');
+const sansCiv = (s) => String(s || '').replace(/^\s*(m\.|mr\.?|mme|mlle|mad\.|mrs?\.?)\s+/i, '').trim();
+async function traiterPmu(db, x) {
+  const [, t, cs] = String(x.rid).split('_'), R = +t - 900, C = +cs, d = pmuDate(x.jour);
+  const prog = await progPmu(db, x.jour);
+  const reu = reunionsPmu(prog, PAYS[x.pays].pmu).find((r) => r.numOfficiel === R);
+  const c = reu && (reu.courses || []).find((k) => k.numOrdre === C);
+  if (!c) { await db.prepare('UPDATE ai_courses SET etat = 2 WHERE rid = ?').bind(x.rid).run(); return []; }
+  const G = groupesArrivee(c), couru = G.length > 0;
+  const disc = /ATTELE|MONTE/.test(c.discipline || '') ? 'Trot' : c.discipline ? 'Galop' : '';
+  const hippo = hippoPmu(reu), prix = joli(c.libelleCourt || c.libelle || '');
+  const parts = await cache(db, `part-${d}-R${R}C${C}`, 600, () => get(`${BASE}/${d}/R${R}/C${C}/participants`));
+  const L = ((parts && parts.participants) || []).filter((p) => p.statut !== 'NON_PARTANT');
+  if (!L.length && !couru) {
+    await db.prepare('UPDATE ai_courses SET etat = ?, essai = ? WHERE rid = ?').bind(x.jour < jourParis(0) ? 2 : 0, Date.now(), x.rid).run();
+    return [];
+  }
+  const q = [], touches = [], p = x.pays.toLowerCase();
+  const pro = (id, type, nom) => {
+    touches.push(id);
+    q.push(db.prepare(`INSERT INTO ai_pros (id, pays, type, nom, disc, premier, dernier) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET disc = CASE WHEN instr(COALESCE(ai_pros.disc, ''), excluded.disc) > 0 THEN ai_pros.disc ELSE trim(COALESCE(ai_pros.disc, '') || ' ' || excluded.disc) END,
+      premier = MIN(ai_pros.premier, excluded.premier), dernier = MAX(ai_pros.dernier, excluded.dernier)`).bind(id, x.pays, type, nom, disc, x.jour, x.jour));
+  };
+  for (const s of L) {
+    const entr = String(s.entraineur || '').trim(), prop = String(s.proprietaire || '').trim(), dr = String(s.driver || s.jockey || '').trim(), elv = sansCiv(s.eleveur);
+    const eid = entr ? idDe(p, 'ent', 0, entr) : null, did = dr ? idDe(p, 'joc', 0, dr) : null;
+    const cid = prop && estEcurie(prop) ? idDe(p, 'eco', 0, prop) : null, lid = elv ? idDe(p, 'ele', 0, elv) : null;
+    if (eid) pro(eid, 'entraineur', entr);
+    if (did) pro(did, 'jockey', dr);
+    if (cid) pro(cid, 'ecurie', prop);
+    if (lid) pro(lid, 'eleveur', elv);
+    q.push(db.prepare(`INSERT OR REPLACE INTO ai_partants (rid, num, pays, jour, hippo, course, prix, disc, cheval, entr, ecurie, monte, elev, place, musique)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(x.rid, s.numPmu, x.pays, x.jour, hippo, C, prix, disc, s.nom || '', eid, cid, did, lid, couru ? rangDe(G, s.numPmu) : null, musiquePmu(s.musique)));
+  }
+  q.push(db.prepare('UPDATE ai_courses SET etat = ?, essai = ?, hippo = ?, num = ?, nom = ?, dist = ?, hdep = COALESCE(?, hdep), heure = COALESCE(?, heure) WHERE rid = ?')
+    .bind(couru ? 2 : 1, Date.now(), hippo, C, prix || null, c.distance || null, hm(c.heureDepart), c.heureDepart || null, x.rid));
+  for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
+  return touches;
+}
+
 // Une course : partants (première lecture), puis places officielles quand les résultats sont là
 async function traiter(db, x) {
+  if (PAYS[x.pays] && PAYS[x.pays].source === 'PMU') return traiterPmu(db, x);
   const c = await cache(db, 'atg-race-' + x.rid, 600, () => get(`${ATG}/races/${x.rid}`));
   if (!c) { await db.prepare('UPDATE ai_courses SET etat = 2 WHERE rid = ?').bind(x.rid).run(); return []; }
   if (/cancel/i.test(c.status || '')) { await db.prepare('UPDATE ai_courses SET etat = 2 WHERE rid = ?').bind(x.rid).run(); return []; }
@@ -234,6 +302,7 @@ export async function completerMusique(db, pays, max = 1) {
   const C = (await db.prepare(`SELECT DISTINCT rid FROM ai_partants WHERE pays = ? AND jour >= ? AND musique IS NULL LIMIT ?`).bind(pays, auj, max).all()).results || [];
   for (const c of C) {
     const P = (await db.prepare('SELECT num FROM ai_partants WHERE rid = ? AND musique IS NULL').bind(c.rid).all()).results || [];
+    if (estRidPmu(c.rid)) { await db.prepare("UPDATE ai_partants SET musique = '' WHERE rid = ? AND musique IS NULL").bind(c.rid).run(); continue; } // musique déjà donnée par le PMU
     const q = [];
     for (const p of P) {
       let m = '';

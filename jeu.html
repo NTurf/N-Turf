@@ -16,7 +16,7 @@
 <h1 style="margin:4px 0 2px">La Balançoire</h1>
 <p id="bjPays" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px"></p>
 <script>(function(){ var z = document.getElementById('bjPays'), d = function(c){ return window.NT_DRAP ? NT_DRAP(c) + ' ' : ''; }, st = 'display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;font-weight:700;';
-  var f = function(){ z.innerHTML = '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d('FR') + 'France</span><a href="/jeu-int.html?pays=SE" style="' + st + 'background:#fff;color:#0D1E3D">' + d('SE') + 'Suède</a><a href="/jeu-int.html?pays=FI" style="' + st + 'background:#fff;color:#0D1E3D">' + d('FI') + 'Finlande</a><a href="/jeu-int.html?pays=NO" style="' + st + 'background:#fff;color:#0D1E3D">' + d('NO') + 'Norvège</a><a href="/jeu-int.html?pays=DK" style="' + st + 'background:#fff;color:#0D1E3D">' + d('DK') + 'Danemark</a>'; };
+  var f = function(){ z.innerHTML = '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d('FR') + 'France</span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Mons et les réunions belges : avec les vrais paris du PMU, dans la liste ci-dessous">' + d('BE') + 'Belgique ↓</span><a href="/jeu-int.html?pays=SE" style="' + st + 'background:#fff;color:#0D1E3D">' + d('SE') + 'Suède</a><a href="/jeu-int.html?pays=FI" style="' + st + 'background:#fff;color:#0D1E3D">' + d('FI') + 'Finlande</a><a href="/jeu-int.html?pays=NO" style="' + st + 'background:#fff;color:#0D1E3D">' + d('NO') + 'Norvège</a><a href="/jeu-int.html?pays=DK" style="' + st + 'background:#fff;color:#0D1E3D">' + d('DK') + 'Danemark</a>'; };
   if (window.NT_DRAP) f(); else document.addEventListener('DOMContentLoaded', f); })();</script>
 <p class="lead" style="margin:0 0 8px"><b>Participe au prono des membres du course par course</b> : les chevaux que tu joues ici forment la synthèse des membres sur chaque course. On joue comme un vrai turfiste, mais en neurones (aucun argent réel).</p>
 <div id="refus" class="note" hidden></div>
@@ -29,7 +29,7 @@
   <div id="vue"></div>
 </div>
 </main>
-<script src="/site.js?v=20261205i"></script>
+<script src="/site.js?v=20261205j"></script>
 <script src="/outils-course.js?v=20261204b"></script>
 <script>
 function $(i){ return document.getElementById(i); }
@@ -81,7 +81,7 @@ function dessinerProg(){
   $('reus').innerHTML = PROG.reunions.map(function(r){
     var disc = {}; r.courses.forEach(function(c){ if (c.discipline) disc[c.discipline] = 1; });
     var q = r.courses.some(function(c){ return c.quinte; });
-    var h = '<div class="reu"><div class="reuh" data-or="' + r.r + '"><div class="rn">R' + r.r + '</div><div class="hp"><b>' + E(r.hippo) + '</b><div class="chips">' + Object.keys(disc).map(function(x){ return '<span>' + E(x.charAt(0) + x.slice(1).toLowerCase().replace(/_/g, ' ')) + '</span>'; }).join('') + (q ? '<span class="q">Quinté+</span>' : '') + (r.pays && r.pays !== 'FRA' ? '<span>' + E(r.pays) + '</span>' : '') + '</div></div><div class="hr">' + hm(r.debut) + '</div><div class="fl">' + (OUV[r.r] ? '▴' : '▾') + '</div></div>';
+    var h = '<div class="reu"><div class="reuh" data-or="' + r.r + '"><div class="rn">R' + r.r + '</div><div class="hp"><b>' + E(r.hippo) + '</b><div class="chips">' + Object.keys(disc).map(function(x){ return '<span>' + E(x.charAt(0) + x.slice(1).toLowerCase().replace(/_/g, ' ')) + '</span>'; }).join('') + (q ? '<span class="q">Quinté+</span>' : '') + (r.pays === 'BEL' && window.NT_DRAP ? '<span>' + NT_DRAP('BE') + ' Belgique</span>' : r.pays && r.pays !== 'FRA' ? '<span>' + E(r.pays) + '</span>' : '') + '</div></div><div class="hr">' + hm(r.debut) + '</div><div class="fl">' + (OUV[r.r] ? '▴' : '▾') + '</div></div>';
     if (OUV[r.r]) h += '<div class="crsg">' + r.courses.map(function(c){ var n = mes[r.r + '-' + c.c]; return '<button type="button" class="tc ' + c.etat + '" data-rc="' + r.r + '-' + c.c + '">' + (c.quinte ? '<span class="bq">Q+</span>' : '') + (n ? '<span class="bm">' + n + '</span>' : '') + '<b>C' + c.c + '</b><small>' + hm(c.heure) + '</small></button>'; }).join('') + '</div>';
     return h + '</div>';
   }).join('') + '<p class="note2" style="color:#B5D4F4">Courses en clair : sélections ouvertes · en gris : sélections closes · en bleu : courues.</p>';

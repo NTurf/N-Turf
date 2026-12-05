@@ -52,6 +52,10 @@
   <p class="note2">Les courses danoises que publie ATG (Århus, Odense…).</p>
   <p id="anEtatDK" class="note2">…</p>
   <p><button type="button" class="btn" id="anGoDK">Rattraper les 30 derniers jours (Danemark)</button> <span id="anMsgDK" class="note2"></span></p>
+  <h3 style="margin-top:16px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%202%22%3E%3Crect%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23000%22%2F%3E%3Crect%20x%3D%221%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23FDDA24%22%2F%3E%3Crect%20x%3D%222%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23EF3340%22%2F%3E%3C%2Fsvg%3E" alt="BE" style="width:24px;height:16px;vertical-align:-2px"> Annuaire de Belgique</h3>
+  <p class="note2">Les réunions belges du programme PMU (Mons…).</p>
+  <p id="anEtatBE" class="note2">…</p>
+  <p><button type="button" class="btn" id="anGoBE">Rattraper les 30 derniers jours (Belgique)</button> <span id="anMsgBE" class="note2"></span></p>
 </section>
 <section class="card" id="stZone" hidden>
   <h2>Fiches tenues par N-TURF</h2>
@@ -66,7 +70,7 @@
 <p class="msg" id="msg"></p>
 </div>
 </main>
-<script src="/site.js?v=20261205i"></script>
+<script src="/site.js?v=20261205j"></script>
 <script src="/acteurs.js?v=20261129e"></script>
 <script>
 function $(i){ return document.getElementById(i); }
@@ -166,7 +170,7 @@ NTURF_MOI.then(function(m){
   }
   // Suède et Finlande (05/12/2026)
   function etatP(P){ post({action:'etat', pays:P}).then(function(d){ if (d.erreur) return; document.getElementById('anEtat' + P).textContent = d.entraineurs + ' entraîneurs · ' + d.ecuries + ' écuries · ' + d.jockeys + ' drivers et jockeys · ' + d.eleveurs + ' éleveurs · ' + d.courses + ' courses lues · ' + d.enFile + ' en attente' + (d.masques ? ' · ' + d.masques + ' fiche(s) retirée(s)' : ''); }); }
-  ['SE', 'FI', 'NO', 'DK'].forEach(function(P){
+  ['SE', 'FI', 'NO', 'DK', 'BE'].forEach(function(P){
     etatP(P);
     document.getElementById('anGo' + P).onclick = function(){
       var b = this, m = document.getElementById('anMsg' + P), jours = [];

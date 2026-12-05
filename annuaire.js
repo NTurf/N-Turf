@@ -2,13 +2,14 @@
 (function(){
   var z = document.getElementById('annuaire'); if (!z) return;
   var type = z.getAttribute('data-type') || 'entraineur', q = '', tri = 'victoires', page = 0, L = [];
-  var pays = /^(SE|FI|NO|DK)$/.test(window.NT_PAYS || '') ? window.NT_PAYS : 'FR', se = pays !== 'FR'; // 05/12/2026 : un annuaire par pays (France, Suède, Finlande)
+  var pays = /^(SE|FI|NO|DK|BE)$/.test(window.NT_PAYS || '') ? window.NT_PAYS : 'FR', se = pays !== 'FR'; // 05/12/2026 : un annuaire par pays (France, Suède, Finlande)
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
   var TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };
   if (se) TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };
   z.innerHTML = '<h2>' + (se && window.NT_DRAP ? NT_DRAP(pays) + ' ' : '') + TIT[type] + '</h2>' + (se ?
     (pays === 'NO' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses norvégiennes publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
+      : pays === 'BE' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses belges (Mons…) publiées par le PMU et mis à jour chaque jour : chevaux au départ, résultats officiels. Beaucoup de pros français y courent : ils ont ici leur fiche belge, séparée de leur fiche française.</p>'
       : pays === 'DK' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses danoises publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
       : pays === 'FI' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses finlandaises publiées par ATG (Vermo et les grandes réunions) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
       : '<p class="note2">Créé automatiquement à partir des partants officiels des courses suédoises (ATG) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>') :

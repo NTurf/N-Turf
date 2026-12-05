@@ -7,7 +7,7 @@ export const CATS = {
   vente: 'Chevaux à vendre', location: 'Chevaux à louer', saillie: 'Saillies', emploi: 'Emploi',
   materiel: 'Matériel', services: 'Services', divers: 'Divers',
 };
-export const PAYS_A = { FR: 'France', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark' };
+export const PAYS_A = { FR: 'France', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', BE: 'Belgique' };
 export const MAX_PHOTOS = 5, DUREE = 60;
 
 let _pret = false;

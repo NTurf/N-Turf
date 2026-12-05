@@ -16,7 +16,7 @@ async function base(env, request, pays) {
   const db = env.DB; await initDb(db); await preparer(db); await prepJeuInt(db);
   const u = await currentUser(db, request);
   if (!u) return { err: json({ erreur: 'Connecte-toi pour jouer à La Balançoire.' }, 401) };
-  if (!PAYS[pays]) return { err: json({ erreur: 'Pays inconnu.' }, 400) };
+  if (!PAYS[pays] || PAYS[pays].source !== 'ATG') return { err: json({ erreur: 'Pays inconnu.' }, 400) };
   return { db, u };
 }
 function vue(x) {

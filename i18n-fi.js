@@ -5,6 +5,11 @@
   var D = {
     'Norvège': 'Norja',
     'Danemark': 'Tanska',
+    'Belgique': 'Belgia',
+    ' Belgique': ' Belgia',
+    'Belgique ↓': 'Belgia ↓',
+    'Les hippodromes de Belgique arrivent bientôt.': 'Belgian radat tulossa pian.',
+    'Belgique : les réunions belges (Mons…) du programme PMU.': 'Belgia: Belgian ravit (Mons…) PMU:n ohjelmasta.',
     'Programme international': 'Kansainvälinen ohjelma',
     'La Balançoire – à l\'étranger': 'La Balançoire – ulkomailla',
     'Les courses de trot en Suède, en Finlande, en Norvège et au Danemark : réunions, partants, drivers, entraîneurs et arrivées officielles.': 'Raviurheilu Ruotsissa, Suomessa, Norjassa ja Tanskassa: ravipäivät, lähtölistat, ohjastajat, valmentajat ja viralliset tulokset.',

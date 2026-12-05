@@ -36,7 +36,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
 <section class="card">
   <h2 id="fT">Déposer une annonce</h2>
   <p class="note2">Gratuite. Elle sera en ligne après vérification par N-TURF, pour 60 jours (tu pourras la prolonger).</p>
-  <label class="champ">Pays<select id="fPays"><option value="FR">France</option><option value="SE">Suède</option><option value="FI">Finlande</option><option value="NO">Norvège</option><option value="DK">Danemark</option></select></label>
+  <label class="champ">Pays<select id="fPays"><option value="FR">France</option><option value="SE">Suède</option><option value="FI">Finlande</option><option value="NO">Norvège</option><option value="DK">Danemark</option><option value="BE">Belgique</option></select></label>
   <label class="champ">Catégorie<select id="fCat"></select></label>
   <label class="champ">Titre<input id="fTitre" maxlength="90" placeholder="Ex. Trotteuse de 4 ans à vendre"></label>
   <label class="champ">Ton annonce<textarea id="fTexte" rows="7" maxlength="3000" placeholder="Décris ce que tu proposes ou recherches : origines, âge, gains, état, conditions…"></textarea></label>
@@ -49,7 +49,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
 <section class="card" id="mes"><h2>Mes annonces</h2><div id="ml"><p class="note2">Chargement…</p></div><p class="note2" id="phMsg"></p></section>
 </div>
 </main>
-<script src="/site.js?v=20261205i"></script>
+<script src="/site.js?v=20261205j"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -107,7 +107,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
   };
   NTURF_MOI.then(function(m){
     if (!m.connecte) { $('hors').hidden = false; return; }
-    $('zone').hidden = false; $('fPays').value = /^(SE|FI|NO|DK)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'FR'; charger();
+    $('zone').hidden = false; $('fPays').value = /^(SE|FI|NO|DK|BE)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'FR'; charger();
   });
 })();
 </script>
