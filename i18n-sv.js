@@ -3,6 +3,20 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Programme du jour': 'Dagens program',
+    'Programme Suède · Finlande': 'Program Sverige · Finland',
+    'Les courses de trot en Suède et en Finlande : réunions, partants, drivers, entraîneurs et arrivées officielles.': 'Travloppen i Sverige och Finland: tävlingsdagar, startande hästar, kuskar, tränare och officiella resultat.',
+    'Aujourd\'hui': 'Idag',
+    'Demain': 'Imorgon',
+    'N°': 'Nr',
+    'Arrivée :': 'Resultat:',
+    'autostart': 'autostart',
+    'volte': 'voltstart',
+    'Les partants de cette course arrivent dans quelques minutes : revenez un peu plus tard.': 'Startlistan för loppet kommer om några minuter: kom tillbaka lite senare.',
+    'Pas de course en Suède ce jour-là, ou le programme n\'est pas encore arrivé.': 'Inga lopp i Sverige den dagen, eller så har programmet inte kommit än.',
+    'Pas de course en Finlande ce jour-là dans le programme d\'ATG, ou le programme n\'est pas encore arrivé.': 'Inga lopp i Finland den dagen i ATG:s program, eller så har programmet inte kommit än.',
+    'Programme indisponible pour le moment.': 'Programmet är inte tillgängligt just nu.',
+    'Programme public d\'ATG, mis à jour au fil de la journée. Finlande : les réunions que publie ATG (Vermo et les grandes réunions). Heures à l\'heure de Paris.': 'ATG:s offentliga program, uppdateras under dagen. Finland: de tävlingsdagar som ATG publicerar (Vermo och de stora dagarna). Tider i svensk tid.',
     // En-tête, menus, pied de page
     'Menu': 'Meny', 'Accueil': 'Hem', 'Pronostics ▾': 'Tips ▾', 'Les Acteurs des courses ▾': 'Aktörerna inom travet ▾',
     'Créateurs de contenu': 'Innehållsskapare', '● En live': '● Live nu', "S'inscrire": 'Registrera dig', 'Déconnexion': 'Logga ut',
@@ -102,6 +116,7 @@
   var DSC = { trot: 'trav', galop: 'galopp', plat: 'galopp', obstacle: 'hinder', 'trot plat': 'trav galopp', Trot: 'Trav', Galop: 'Galopp', Plat: 'Galopp', Obstacle: 'Hinder' };
   // Phrases avec des nombres ou des dates
   var R = [
+    [/^\((\d+)(?:er|e)\)$/, '($1:a)'],
     [/^((?:🇸🇪|🇫🇮) )?(Entraîneur|Driver|Jockey|Jockey et driver|Driver amateur|Jockey amateur|Jockey et driver amateur|Éleveur|Écurie de propriétaires) · (.+)$/, function(t, f, m, d){ return (f || '') + MET[m] + ' · ' + (DSC[d] || d); }],
     [/^(🇸🇪|🇫🇮) (Annuaire des .+)$/, function(t, f, a){ return f + ' ' + (D[a] || a); }],
     [/^(Trot|Galop|Plat|Obstacle)( · .+)?$/, function(t, d, r){ return (DSC[d] || d) + (r || ''); }],

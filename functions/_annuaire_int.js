@@ -35,6 +35,17 @@ export async function prepInt(db) {
       etat INTEGER NOT NULL DEFAULT 0, essai INTEGER)`),
     db.prepare('CREATE INDEX IF NOT EXISTS ai_courses_etat ON ai_courses (pays, etat, essai)'),
   ]);
+  // Programme du jour (05/12/2026) : heure, nom, distance et départ de chaque course. À la première fois, les courses
+  // d'hier, d'aujourd'hui et de demain sont relues pour remplir ces colonnes.
+  let neuf = false;
+  try { await db.prepare('ALTER TABLE ai_courses ADD COLUMN hdep TEXT').run(); neuf = true; } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ai_courses ADD COLUMN hippo TEXT').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ai_courses ADD COLUMN num INTEGER').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ai_courses ADD COLUMN nom TEXT').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ai_courses ADD COLUMN dist INTEGER').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ai_courses ADD COLUMN depart TEXT').run(); } catch (e) { /* déjà là */ }
+  await db.prepare('CREATE INDEX IF NOT EXISTS ai_courses_jour ON ai_courses (pays, jour)').run();
+  if (neuf) await db.prepare("UPDATE ai_courses SET etat = 0, essai = NULL WHERE jour >= ?").bind(jourParis(-1)).run();
   _pret = true;
 }
 
@@ -45,6 +56,13 @@ const estEcurie = (nom) => SOCIETE.test(sansAccent(nom));
 const cle = (nom) => sansAccent(nom).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 // identifiant d'un pro : numéro donné par la source (ATG en Suède), sinon le nom (Finlande)
 const idDe = (p, t, num, nom) => (num && Number(num) > 0 ? `${p}-${t}-${num}` : nom ? `${p}-${t}-${cle(nom)}` : null);
+// Heure de départ à l'heure de Paris (« 13:20 »). ATG donne l'heure avec ou sans fuseau : sans fuseau, c'est l'heure de Suède
+// (= Paris) ; avec fuseau (ex. +02:00 en Finlande), on la ramène à Paris.
+const heureParis = (st) => {
+  if (!st) return null;
+  if (/(Z|[+-]\d\d:?\d\d)$/.test(st)) { const d = new Date(st); return isNaN(d) ? null : d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }); }
+  const m = /T(\d\d:\d\d)/.exec(st); return m ? m[1] : null;
+};
 const nomP = (p) => [p && p.firstName, p && p.lastName].filter(Boolean).join(' ').trim();
 const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 // type → colonne de ai_partants
@@ -61,8 +79,9 @@ async function enfiler(db, pays, iso, force) {
   const T = ((cal && cal.tracks) || []).filter((t) => t.countryCode === PAYS[pays].atg);
   const q = [];
   for (const t of T) for (const r of t.races || []) {
-    const h = r.startTime ? Date.parse(r.startTime) - 3600000 : null; // heure locale de Suède ≈ heure de Paris
-    q.push(db.prepare('INSERT OR IGNORE INTO ai_courses (rid, pays, jour, heure) VALUES (?, ?, ?, ?)').bind(r.id, pays, iso, isNaN(h) ? null : h));
+    const h = r.startTime ? Date.parse(r.startTime) - 3600000 : null; // heure locale de Suède et de Finlande (Finlande : +1 h, l'heure affichée est celle de Paris)
+    q.push(db.prepare('INSERT OR IGNORE INTO ai_courses (rid, pays, jour, heure, hippo, num, hdep) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(r.id, pays, iso, isNaN(h) ? null : h, t.name || null, r.number || null, heureParis(r.startTime)));
   }
   for (let i = 0; i < q.length; i += 50) await db.batch(q.slice(i, i + 50));
   return { nb: q.length };
@@ -102,7 +121,8 @@ async function traiter(db, x) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(x.rid, s.number, x.pays, x.jour, hippo, num, prix, disc, h.name || '', eid, cid, did, lid, pl));
   }
-  q.push(db.prepare('UPDATE ai_courses SET etat = ?, essai = ? WHERE rid = ?').bind(couru ? 2 : 1, Date.now(), x.rid));
+  q.push(db.prepare('UPDATE ai_courses SET etat = ?, essai = ?, hippo = ?, num = ?, nom = ?, dist = ?, depart = ?, hdep = COALESCE(?, hdep) WHERE rid = ?')
+    .bind(couru ? 2 : 1, Date.now(), hippo || null, num, prix || null, c.distance || null, c.startMethod || null, heureParis(c.startTime), x.rid));
   for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
   return touches;
 }
@@ -164,3 +184,24 @@ export async function ficheInt(db, id) {
   };
 }
 export const estIdInt = (id) => /^[a-z]{2}-(ent|eco|joc|ele)-/.test(String(id || ''));
+
+// ---------- Programme du jour d'un pays (05/12/2026) ----------
+// Réunions (par hippodrome), courses (heure de Paris, nom, distance, départ), partants (numéro, cheval, driver, entraîneur)
+// et arrivée officielle (les 4 premiers) dès qu'elle est là.
+export async function programmeInt(db, pays, jour) {
+  await prepInt(db);
+  const C = (await db.prepare('SELECT rid, hippo, num, hdep, nom, dist, depart, etat FROM ai_courses WHERE pays = ? AND jour = ? ORDER BY hippo, num').bind(pays, jour).all()).results || [];
+  const P = (await db.prepare(`SELECT x.rid, x.num, x.cheval, x.place, x.entr, x.monte, e.nom AS entraineur, d.nom AS driver FROM ai_partants x
+    LEFT JOIN ai_pros e ON e.id = x.entr LEFT JOIN ai_pros d ON d.id = x.monte WHERE x.pays = ? AND x.jour = ? ORDER BY x.rid, x.num`).bind(pays, jour).all()).results || [];
+  const par = {};
+  for (const p of P) (par[p.rid] = par[p.rid] || []).push({ num: p.num, cheval: p.cheval, driver: p.driver || '', idDriver: p.monte, entraineur: p.entraineur || '', idEntr: p.entr, place: p.place });
+  const R = {};
+  for (const c of C) {
+    const h = c.hippo || '?';
+    const L = par[c.rid] || [];
+    const arr = L.filter((p) => p.place > 0).sort((a, b) => a.place - b.place).slice(0, 4).map((p) => p.num);
+    (R[h] = R[h] || []).push({ num: c.num || Number(String(c.rid).split('_')[2]) || 0, heure: c.hdep || '', nom: c.nom || '', dist: c.dist || null,
+      depart: c.depart === 'auto' ? 'autostart' : c.depart === 'volte' ? 'volte' : (c.depart || ''), couru: c.etat === 2 && arr.length > 0, arrivee: arr, partants: L });
+  }
+  return { pays, jour, reunions: Object.keys(R).map((h) => ({ hippodrome: h, courses: R[h].sort((a, b) => a.num - b.num) })) };
+}

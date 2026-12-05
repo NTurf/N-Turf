@@ -69,6 +69,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     null,
     ['/stats.html', 'Statistiques'],
     ['/arrivees', 'Arrivées et rapports'],
+    ['/programme.html', 'Programme Suède · Finlande'],
     ['/archives.html', 'Archives'],
     ['/membres.html', 'Espace membres'],
     ['/rejoindre.html', 'Rejoindre N-TURF']
@@ -81,6 +82,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/ecuries.html', 'Écuries de propriétaires'],
     ['/jockeys.html', 'Jockeys et drivers'],
     ['/hippodromes.html', 'Hippodromes'],
+    ['/programme.html', 'Programme Suède · Finlande'],
     null,
     ['/ma-fiche.html', 'Espace pro : ma fiche']
   ];
@@ -196,7 +198,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205b'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205c'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

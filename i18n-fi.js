@@ -3,6 +3,20 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Programme du jour': 'Päivän ohjelma',
+    'Programme Suède · Finlande': 'Ohjelma Ruotsi · Suomi',
+    'Les courses de trot en Suède et en Finlande : réunions, partants, drivers, entraîneurs et arrivées officielles.': 'Raviurheilu Ruotsissa ja Suomessa: ravipäivät, lähtölistat, ohjastajat, valmentajat ja viralliset tulokset.',
+    'Aujourd\'hui': 'Tänään',
+    'Demain': 'Huomenna',
+    'N°': 'Nro',
+    'Arrivée :': 'Tulos:',
+    'autostart': 'autolähtö',
+    'volte': 'tasoitusajo',
+    'Les partants de cette course arrivent dans quelques minutes : revenez un peu plus tard.': 'Lähdön lähtölista tulee muutaman minuutin kuluttua: palaa vähän myöhemmin.',
+    'Pas de course en Suède ce jour-là, ou le programme n\'est pas encore arrivé.': 'Ei lähtöjä Ruotsissa sinä päivänä, tai ohjelma ei ole vielä tullut.',
+    'Pas de course en Finlande ce jour-là dans le programme d\'ATG, ou le programme n\'est pas encore arrivé.': 'Ei lähtöjä Suomessa sinä päivänä ATG:n ohjelmassa, tai ohjelma ei ole vielä tullut.',
+    'Programme indisponible pour le moment.': 'Ohjelma ei ole juuri nyt saatavilla.',
+    'Programme public d\'ATG, mis à jour au fil de la journée. Finlande : les réunions que publie ATG (Vermo et les grandes réunions). Heures à l\'heure de Paris.': 'ATG:n julkinen ohjelma, päivittyy päivän mittaan. Suomi: ATG:n julkaisemat ravipäivät (Vermo ja suuret ravipäivät). Ajat Ranskan aikaa (Suomen aika = +1 h).',
     'Menu': 'Valikko',
     'Accueil': 'Etusivu',
     'Pronostics ▾': 'Vihjeet ▾',
@@ -197,6 +211,7 @@
   var DSC = { trot: 'ravi', galop: 'laukka', plat: 'laukka', obstacle: 'esteet', Trot: 'Ravi', Galop: 'Laukka', Plat: 'Laukka', Obstacle: 'Esteet' };
   // Phrases avec des nombres ou des dates
   var R = [
+    [/^\((\d+)(?:er|e)\)$/, '($1.)'],
     [/^((?:🇸🇪|🇫🇮) )?(Entraîneur|Driver|Jockey|Jockey et driver|Driver amateur|Jockey amateur|Jockey et driver amateur|Éleveur|Écurie de propriétaires) · (.+)$/, function(t, f, m, d){ return (f || '') + MET[m] + ' · ' + (DSC[d] || d); }],
     [/^(🇸🇪|🇫🇮) (Annuaire des .+)$/, function(t, f, a){ return f + ' ' + (D[a] || a); }],
     [/^(Trot|Galop|Plat|Obstacle)( · .+)?$/, function(t, d, r){ return (DSC[d] || d) + (r || ''); }],

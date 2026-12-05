@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Programme du jour – Suède et Finlande – N-TURF</title>
+<meta name="description" content="Le programme du jour des courses de trot en Suède et en Finlande : réunions, courses, partants, drivers, entraîneurs et arrivées.">
+<meta property="og:title" content="Programme du jour – Suède et Finlande – N-TURF">
+<meta property="og:description" content="Le programme du jour des courses de trot en Suède et en Finlande : réunions, courses, partants, drivers, entraîneurs et arrivées.">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261204i">
+<style>
+.pgbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 10px}
+.pgbar button{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;background:#fff;color:#0D1E3D;font-weight:700;cursor:pointer;font-size:15px}
+.pgbar button.on{background:#1E5BB5;color:#fff}
+.pgc{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.pgc button{min-width:42px;padding:6px 8px;border:2px solid #0D1E3D;border-radius:8px;background:#fff;color:#0D1E3D;font-weight:800;cursor:pointer}
+.pgc button.couru{background:#1E5BB5;border-color:#1E5BB5;color:#fff}
+.pgc button.on{outline:3px solid #F0B429;outline-offset:1px}
+.pgt{font-weight:800;font-size:18px;margin:6px 0 2px}
+.pgi{color:#4a5a78;font-size:14px;margin:0 0 8px}
+.pga{font-weight:800;margin:6px 0 10px}.pga b{color:#d8232f;font-size:18px}
+table.pgp{width:100%;border-collapse:collapse;font-size:14px}
+table.pgp th{text-align:left;font-size:12px;color:#4a5a78;border-bottom:2px solid #0D1E3D;padding:4px}
+table.pgp td{border-bottom:1px solid #d5deee;padding:5px 4px;vertical-align:top}
+table.pgp td.n{font-weight:800;width:28px;text-align:center}
+table.pgp a{color:#0D1E3D}
+</style>
+</head>
+<body data-page="programme">
+<main>
+<h1>Programme du jour</h1>
+<p class="lead" style="text-align:center">Les courses de trot en Suède et en Finlande : réunions, partants, drivers, entraîneurs et arrivées officielles.</p>
+<div class="pgbar" id="pays"></div>
+<div class="pgbar" id="jours"></div>
+<div class="pgbar" id="reus"></div>
+<section class="card" id="z"><p class="note2">Chargement…</p></section>
+<p class="note2" style="text-align:center">Programme public d'ATG, mis à jour au fil de la journée. Finlande : les réunions que publie ATG (Vermo et les grandes réunions). Heures à l'heure de Paris.</p>
+</main>
+<script src="/site.js?v=20261205e"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var jp = function(k){ return new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'}); };
+  var pays = window.NT_PAYS === 'FI' ? 'FI' : 'SE', jour = jp(0), reu = 0, crs = 0, D = null;
+  var NOMS = { SE: 'Suède', FI: 'Finlande' };
+  function barres(){
+    document.getElementById('pays').innerHTML = ['SE', 'FI'].map(function(p){ return '<button type="button" data-p="' + p + '"' + (p === pays ? ' class="on"' : '') + '>' + (window.NT_DRAP ? NT_DRAP(p) : '') + ' ' + NOMS[p] + '</button>'; }).join('');
+    document.getElementById('jours').innerHTML = [[jp(0), 'Aujourd\'hui'], [jp(1), 'Demain']].map(function(j){ return '<button type="button" data-j="' + j[0] + '"' + (j[0] === jour ? ' class="on"' : '') + '>' + j[1] + '</button>'; }).join('');
+    document.querySelectorAll('#pays button').forEach(function(b){ b.onclick = function(){ pays = b.getAttribute('data-p'); try { localStorage.setItem('nt_pays', pays); } catch (e) {} reu = 0; crs = 0; charger(); }; });
+    document.querySelectorAll('#jours button').forEach(function(b){ b.onclick = function(){ jour = b.getAttribute('data-j'); reu = 0; crs = 0; charger(); }; });
+  }
+  function afficher(){
+    var z = document.getElementById('z'), R = (D && D.reunions) || [];
+    document.getElementById('reus').innerHTML = R.map(function(r, i){ return '<button type="button" data-r="' + i + '"' + (i === reu ? ' class="on"' : '') + '>' + E(r.hippodrome) + '</button>'; }).join('');
+    document.querySelectorAll('#reus button').forEach(function(b){ b.onclick = function(){ reu = +b.getAttribute('data-r'); crs = 0; afficher(); }; });
+    if (!R.length) { z.innerHTML = '<p class="empty">Pas de course ' + (pays === 'FI' ? 'en Finlande' : 'en Suède') + ' ce jour-là' + (pays === 'FI' ? ' dans le programme d\'ATG' : '') + ', ou le programme n\'est pas encore arrivé.</p>'; return; }
+    var r = R[reu] || R[0], C = r.courses;
+    if (crs === 0) { var k = 0; while (k < C.length - 1 && C[k].couru) k++; crs = k + 1; } // s'ouvre sur la prochaine course à courir
+    var c = C[crs - 1] || C[0];
+    var h = '<div class="pgc">' + C.map(function(x, i){ return '<button type="button" data-c="' + (i + 1) + '" class="' + (x.couru ? 'couru' : '') + (i + 1 === crs ? ' on' : '') + '">C' + x.num + '</button>'; }).join('') + '</div>';
+    h += '<div class="pgt">C' + c.num + (c.heure ? ' · ' + E(c.heure) : '') + '</div><div class="pgi">' + E(c.nom) + (c.dist ? ' · ' + c.dist + ' m' : '') + (c.depart ? ' · ' + E(c.depart) : '') + '</div>';
+    if (c.couru) h += '<div class="pga">Arrivée : <b>' + c.arrivee.join(' - ') + '</b></div>';
+    if (!c.partants.length) h += '<p class="note2">Les partants de cette course arrivent dans quelques minutes : revenez un peu plus tard.</p>';
+    else h += '<table class="pgp"><tr><th>N°</th><th>Cheval</th><th>Driver</th><th>Entraîneur</th></tr>' + c.partants.map(function(p){
+      var lien = function(id, nom){ return id && nom ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : E(nom); };
+      return '<tr><td class="n">' + p.num + '</td><td><b>' + E(p.cheval) + '</b>' + (c.couru && p.place > 0 && p.place <= 4 ? ' <small style="color:#d8232f;font-weight:800">(' + p.place + (p.place === 1 ? 'er' : 'e') + ')</small>' : '') + '</td><td>' + lien(p.idDriver, p.driver) + '</td><td>' + lien(p.idEntr, p.entraineur) + '</td></tr>';
+    }).join('') + '</table>';
+    z.innerHTML = h;
+    z.querySelectorAll('.pgc button').forEach(function(b){ b.onclick = function(){ crs = +b.getAttribute('data-c'); afficher(); }; });
+  }
+  function charger(){
+    barres();
+    document.getElementById('z').innerHTML = '<p class="note2">Chargement…</p>';
+    fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D = d; afficher(); })
+      .catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Programme indisponible pour le moment.</p>'; });
+  }
+  charger();
+})();
+</script>
+</body>
+</html>
