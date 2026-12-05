@@ -353,7 +353,7 @@ var NT = (function(){
         // Lien vers la course dans La Balançoire (jeu virtuel)
         var ncrs = parseInt(String(c.course).replace(/\D/g,''), 10), jIso = String(d.date || '').split('/').reverse().join('-');
         if (L && L.reunion && /^\d{4}-\d{2}-\d{2}$/.test(jIso)) h += '<a class="pmlien" data-pm="'+L.reunion+'-'+ncrs+'" data-j="'+jIso+'" href="/jeu.html#course/'+jIso+'/'+L.reunion+'/'+ncrs+'">🎯 Donne ton prono sur cette course (La Balançoire)</a>';
-        h += '<a class="pmlien" href="https://www.equidia.fr" target="_blank" rel="noopener">▶ Voir les courses en direct (Equidia, gratuit)</a>';
+        h += ' <a class="eqlien" href="https://www.equidia.fr" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 10px;font-size:14px;font-weight:700;color:#0e2a5c">▶ Voir les courses en direct (Equidia, gratuit)</a>';
         if (!c.synthese.length) h += '<p class="empty">La synthèse arrive.</p>';
         // les 3 premiers en grand, les associés en cases aux 3/4 (04/12/2026) ; visiteur : cases cachées 🔒
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
@@ -428,12 +428,12 @@ var NT = (function(){
   // Remplit « 👥 X pronos de membres » au-dessus de chaque synthèse
   // Projet d'étude « 5 dernières perfs » (méthode d'un membre), en petit sous la synthèse de chaque course
   function majPerfs(el){
-    var a = el.querySelector('.pmlien'); if (!a) return;
+    var a = el.querySelector('.pmlien[data-j]'); if (!a) return;
     var j = a.getAttribute('data-j').split('-').reverse().join('/');
     fetch('/api/membres/perfs?date=' + encodeURIComponent(j), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (!d || !d.reunions) return; var M = {};
       d.reunions.forEach(function(r){ r.courses.forEach(function(c){ M[r.r + '-' + c.c] = c; }); });
-      el.querySelectorAll('.pmlien').forEach(function(l){
+      el.querySelectorAll('.pmlien[data-pm]').forEach(function(l){
         var c = M[l.getAttribute('data-pm')], z = l.parentNode.querySelector('.pfsyn[data-pm="' + l.getAttribute('data-pm') + '"]');
         if (!c) { if (z) z.remove(); return; }
         if (!z) { z = document.createElement('div'); z.className = 'pfsyn'; z.setAttribute('data-pm', l.getAttribute('data-pm')); l.parentNode.insertBefore(z, l); }
@@ -445,10 +445,10 @@ var NT = (function(){
   // Synthèse des membres sous chaque course : construite automatiquement à partir des paris de La Balançoire,
   // visible seulement par ceux qui ont joué au moins un pari ce jour-là
   function majPm(el){
-    var a = el.querySelector('.pmlien'); if (!a) return;
+    var a = el.querySelector('.pmlien[data-j]'); if (!a) return;
     fetch('/api/jeu?synthese=' + a.getAttribute('data-j'), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(t){
       if (!t) return;
-      el.querySelectorAll('.pmlien').forEach(function(l){
+      el.querySelectorAll('.pmlien[data-pm]').forEach(function(l){
         var S = t.syntheses && t.syntheses[l.getAttribute('data-pm')], z = l.nextElementSibling && l.nextElementSibling.classList.contains('pmsyn') ? l.nextElementSibling : null;
         if (!z) { z = document.createElement('div'); z.className = 'pmsyn'; l.parentNode.insertBefore(z, l.nextSibling); }
         if (t.verrou) { z.innerHTML = '<small>🔒 Synthèse des membres : réservée aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou une course à La Balançoire pour la voir.</small>'; return; }
