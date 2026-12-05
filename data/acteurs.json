@@ -86,8 +86,23 @@
    "vedetteTexte": "Entraîné par G. Demoulin. Élevé à l'E.A.R.L Haras de Digeon.\nDernières courses : 9e du Prix Olyvoyage à Mauquenchy le 22/11/2026 (driver F. Kalek), 12e du Prix d'Étretat à Lyon-Parilly le 04/09/2026 (driver G. Demoulin).",
    "chevaux": "",
    "tableau": {
-    "cols": [],
-    "rows": []
+    "cols": [
+     "Cheval",
+     "Entraîneur",
+     "Ses courses en 2026"
+    ],
+    "rows": [
+     [
+      "KANSAS DE DIGEON",
+      "G. Demoulin",
+      "2 courses · dernière : 9e à Mauquenchy le 22/11"
+     ],
+     [
+      "HEROS DE BEAUCAMP",
+      "R. Chaussier",
+      "8 courses, drivé par F. Kalek · meilleure place : 6e à Beaumont-de-Lomagne le 29/03 · dernière : 10e à Mauquenchy le 26/11"
+     ]
+    ]
    },
    "annonces": "",
    "contact": "",
