@@ -75,10 +75,13 @@ table.pgp a{color:#0D1E3D}
     z.innerHTML = h;
     z.querySelectorAll('.pgc button').forEach(function(b){ b.onclick = function(){ crs = +b.getAttribute('data-c'); afficher(); }; });
   }
+  // musique pas encore lue (05/12/2026) : la page redemande toute seule toutes les 4 secondes (12 fois au plus)
+  var essais = 0, tm = null;
+  function suite(d){ clearTimeout(tm); if (d && d.manque > 0 && essais < 12) { essais++; var p0 = pays, j0 = jour; tm = setTimeout(function(){ if (p0 !== pays || j0 !== jour) return; fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(x){ if (p0 !== pays || j0 !== jour) return; D = x; afficher(); suite(x); }).catch(function(){}); }, 4000); } }
   function charger(){
-    barres(); document.getElementById('jouer').href = pays === 'BE' ? '/jeu.html' : '/jeu-int.html?pays=' + pays;
+    essais = 0; barres(); document.getElementById('jouer').href = pays === 'BE' ? '/jeu.html' : '/jeu-int.html?pays=' + pays;
     document.getElementById('z').innerHTML = '<p class="note2">Chargement…</p>';
-    fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D = d; afficher(); })
+    fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D = d; afficher(); suite(d); })
       .catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Programme indisponible pour le moment.</p>'; });
   }
   charger();

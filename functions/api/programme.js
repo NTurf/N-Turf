@@ -14,6 +14,6 @@ export async function onRequestGet({ request, env }) {
   const jour = /^\d{4}-\d{2}-\d{2}$/.test(q.get('jour') || '') ? q.get('jour') : jourParis(0);
   // quelques courses lues à chaque visite : le programme se complète tout seul (partants, puis arrivées)
   try { await avancerInt(db, pays, 4); } catch (e) { /* ATG indisponible : on montre ce qu'on a */ }
-  try { await completerMusique(db, pays, 1); } catch (e) { /* on complétera à la prochaine visite */ }
+  try { await completerMusique(db, pays, 2, jour); } catch (e) { /* on complétera à la prochaine visite */ }
   return json(await programmeInt(db, pays, jour));
 }

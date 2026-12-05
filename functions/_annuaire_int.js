@@ -288,7 +288,8 @@ export async function programmeInt(db, pays, jour) {
     (R[h] = R[h] || []).push({ num: c.num || Number(String(c.rid).split('_')[2]) || 0, heure: c.hdep || '', nom: c.nom || '', dist: c.dist || null,
       depart: c.depart === 'auto' ? 'autostart' : c.depart === 'volte' ? 'volte' : (c.depart || ''), couru: c.etat === 2 && arr.length > 0, arrivee: arr, partants: L });
   }
-  return { pays, jour, reunions: Object.keys(R).map((h) => ({ hippodrome: h, courses: R[h].sort((a, b) => a.num - b.num) })) };
+  const manque = P.filter((p) => p.musique === null).length; // musiques pas encore lues (la page se recharge toute seule)
+  return { pays, jour, manque, reunions: Object.keys(R).map((h) => ({ hippodrome: h, courses: R[h].sort((a, b) => a.num - b.num) })) };
 }
 
 // ---------- Musique des chevaux (05/12/2026) ----------
@@ -307,25 +308,28 @@ export function musiqueDe(records, an) {
   }
   return out.join(' ');
 }
-// Une course par appel dont les partants n'ont pas encore leur musique (environ 12 appels à ATG, gardés 12 heures)
-export async function completerMusique(db, pays, max = 1) {
+// Courses dont les partants n'ont pas encore leur musique : le jour regardé passe en premier (05/12/2026 : la musique de
+// demain n'arrivait pas, une seule course était complétée par visite, au hasard). Les chevaux d'une course sont lus
+// en même temps (environ 12 appels à ATG, gardés 12 heures).
+export async function completerMusique(db, pays, max = 1, jour = null) {
   await prepInt(db);
   const auj = jourParis(0);
-  const C = (await db.prepare(`SELECT DISTINCT rid FROM ai_partants WHERE pays = ? AND jour >= ? AND musique IS NULL LIMIT ?`).bind(pays, auj, max).all()).results || [];
-  for (const c of C) {
+  const C = (await db.prepare(`SELECT rid FROM ai_partants WHERE pays = ? AND jour >= ? AND musique IS NULL GROUP BY rid
+    ORDER BY CASE WHEN jour = ? THEN 0 ELSE 1 END, jour, rid LIMIT ?`).bind(pays, auj, jour || auj, max).all()).results || [];
+  await Promise.all(C.map(async (c) => {
+    if (estRidPmu(c.rid)) { await db.prepare("UPDATE ai_partants SET musique = '' WHERE rid = ? AND musique IS NULL").bind(c.rid).run(); return; } // musique déjà donnée par le PMU
     const P = (await db.prepare('SELECT num FROM ai_partants WHERE rid = ? AND musique IS NULL').bind(c.rid).all()).results || [];
-    if (estRidPmu(c.rid)) { await db.prepare("UPDATE ai_partants SET musique = '' WHERE rid = ? AND musique IS NULL").bind(c.rid).run(); continue; } // musique déjà donnée par le PMU
-    const q = [];
-    for (const p of P) {
+    const q = await Promise.all(P.map(async (p) => {
       let m = '';
       try {
         const st = await cache(db, `atg-st-${c.rid}-${p.num}`, 12 * 3600, () => get(`${ATG}/races/${c.rid}/start/${p.num}`));
         const rec = st && st.horse && st.horse.results && st.horse.results.records;
         m = musiqueDe(rec, auj.slice(0, 4));
-      } catch (e) { m = ''; }
-      q.push(db.prepare('UPDATE ai_partants SET musique = ? WHERE rid = ? AND num = ?').bind(m, c.rid, p.num));
-    }
-    if (q.length) await db.batch(q);
-  }
+      } catch (e) { return null; } // ATG n'a pas répondu : on réessaiera à la prochaine visite
+      return db.prepare('UPDATE ai_partants SET musique = ? WHERE rid = ? AND num = ?').bind(m, c.rid, p.num);
+    }));
+    const ok = q.filter(Boolean);
+    if (ok.length) await db.batch(ok);
+  }));
   return C.length;
 }
