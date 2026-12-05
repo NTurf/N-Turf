@@ -10,7 +10,7 @@
   var DEUX = /^(FR|BE|DE)$/.test(pays), DISC = pays === 'HK' ? 'Galop' : (function(){ try { return localStorage.getItem('nt_disc') === 'Galop' && DEUX ? 'Galop' : 'Trot'; } catch (e) { return 'Trot'; } })();
   if (!DEUX && pays !== 'HK') DISC = '';
   // onglets : bleu au repos, bleu foncé une fois choisi (Bruno, 05/12/2026)
-  function ST(on){ return 'background:' + (on ? '#0D1E3D' : '#1E5BB5') + ';border-color:' + (on ? '#0D1E3D' : '#1E5BB5') + ';color:#fff;box-shadow:none'; }
+  function ST(on){ return 'background:' + (on ? '#0B3A8C' : '#1E5BB5') + ';border-color:' + (on ? '#0B3A8C' : '#1E5BB5') + ';color:#fff;box-shadow:none'; }
   z.innerHTML = '<h2>' + (se && window.NT_DRAP ? NT_DRAP(pays) + ' ' : '') + TIT[type] + '</h2>' + (se ?
     (pays === 'NO' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses norvégiennes publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
       : pays === 'BE' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses belges (Mons…) publiées par le PMU et mis à jour chaque jour : chevaux au départ, résultats officiels. Beaucoup de pros français y courent : ils ont ici leur fiche belge, séparée de leur fiche française.</p>'
