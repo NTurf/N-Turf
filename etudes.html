@@ -21,6 +21,7 @@
 </main>
 <div id="lb" hidden><img alt=""></div>
 <script src="/site.js?v=20261205w"></script>
+<script src="/statsp.js?v=20261205b"></script>
 <script>
 
 function jourFr(k){ return new Date(Date.now() + k*86400000).toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric'}); }
@@ -146,11 +147,11 @@ function etOut(el){
     if (b.joues) h += '<section class="card" style="padding:12px 14px"><b>Bilan du jour</b> : ' + b.joues + ' outsider' + (b.joues > 1 ? 's' : '') + ' joué' + (b.joues > 1 ? 's' : '') + ' · ' + b.gagnants + ' gagnant' + (b.gagnants > 1 ? 's' : '') + ' · ' + b.places + ' placé' + (b.places > 1 ? 's' : '') + '<br>Mise ' + eur(b.mise) + ' · retour ' + eur(b.retour) + ' · net <b style="color:' + (b.net >= 0 ? '#1e8e3e' : '#c62832') + '">' + (b.net > 0 ? '+' : '') + eur(b.net) + '</b></section>';
     h += d.reunions.map(function(r){
       return '<h2 style="margin:18px 0 6px">' + E2(r.h) + '</h2>' + r.courses.map(function(c){
-        return '<section class="card" style="padding:10px 14px;margin:8px 0"><h3 style="margin:0 0 4px">C' + c.c + (c.quinte ? ' · Quinté+' : '') + ' – ' + E2(c.nom) + '</h3><p class="note2" style="margin:0 0 6px">' + c.partants + ' partants' + (c.heure ? ' · ' + new Date(c.heure).toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}) : '') + '</p>' +
+        return '<section class="card" style="padding:10px 14px;margin:8px 0"' + (r.r ? ' data-spurl="/api/stats-partants?jour=' + jourFr(OJ).split('/').reverse().join('-') + '&r=' + r.r + '&c=' + c.c + '"' : '') + '><h3 style="margin:0 0 4px">C' + c.c + (c.quinte ? ' · Quinté+' : '') + ' – ' + E2(c.nom) + '</h3><p class="note2" style="margin:0 0 6px">' + c.partants + ' partants' + (c.heure ? ' · ' + new Date(c.heure).toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}) : '') + '</p>' +
           c.chevaux.map(function(x){
             var res = '';
             if (c.fini) res = x.gagne ? ' → <b style="color:#c62832">gagnant</b> (' + eur(x.gagne) + ' + ' + eur(x.place) + ')' : (x.place ? ' → <b style="color:#c62832">placé ' + x.rang + 'e</b> (' + eur(x.place) + ')' : ' → ' + (x.rang ? x.rang + 'e' : 'non placé'));
-            return '<p style="margin:3px 0"><b>' + x.n + '</b> ' + (window.lienCheval ? lienCheval(x.nom) : E2(x.nom)) + ' · cote ' + x.cote + res + '</p>';
+            return '<p style="margin:3px 0" data-n="' + x.n + '"><b>' + x.n + '</b> ' + (window.lienCheval ? lienCheval(x.nom) : E2(x.nom)) + ' · cote ' + x.cote + res + '<span class="spb" data-n="' + x.n + '"></span></p>';
           }).join('') + (c.arrivee.length ? '<div class="arrivee"><b>Arrivée</b> ' + c.arrivee.map(function(n){ return '<span class="ch' + (c.chevaux.some(function(x){ return x.n === n; }) ? ' hit' : '') + '">' + n + '</span>'; }).join('') + '</div>' : '') + '</section>';
       }).join('');
     }).join('');

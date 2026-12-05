@@ -39,6 +39,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261205w"></script>
+<script src="/statsp.js?v=20261205b"></script>
 <script>
 function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 NTURF_MOI.then(function(m){ if (m.connecte && (m.hippo || m.publier)) document.getElementById('pubH').hidden = false; });
@@ -50,12 +51,14 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
     var tete = '<div class="mast"><small>Analyse Quinté</small><b>Hippodrome</b>' + (h && h.date ? '<span>' + E(h.date) + '</span>' : '') + '</div>';
     if (h && h.type === 'journal') {
       var c = h.course || {};
-      var s = '<article class="hj">' + tete + '<h2>' + E(h.titre || 'Analyse du Quinté+') + '</h2>' +
+      // outil de statistiques des partants (05/12/2026) : comme sur toutes les pages de courses
+      var iso = String(h.date || '').split('/').reverse().join('-'), sp = c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? ' data-spurl="/api/stats-partants?jour=' + iso + '&r=' + c.r + '&c=' + c.c + '"' : '';
+      var s = '<article class="hj"' + sp + '>' + tete + '<h2>' + E(h.titre || 'Analyse du Quinté+') + '</h2>' +
         '<p class="crs">' + [c.hippo, c.libelle, c.distance && c.distance + ' m'].filter(Boolean).map(E).join(' · ') + '</p>' +
         (h.intro ? '<p class="intro">' + E(h.intro) + '</p>' : '') +
         (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
-          return '<div class="hjc' + (x.np ? ' np' : '') + '"><div class="hjt"><span class="hjn">' + x.n + '</span><span class="hjnm">' + (window.lienCheval ? lienCheval(x.nom) : E(x.nom)) + '</span>' + (x.np ? '<span class="inf">(non-partant)</span>' : '') +
-            '<span class="inf">' + [x.monte, x.entr && 'entr. ' + x.entr, x.musique].filter(Boolean).map(E).join(' · ') + '</span></div><p>' + E(x.texte) + '</p></div>';
+          return '<div class="hjc' + (x.np ? ' np' : '') + '" data-n="' + x.n + '"><div class="hjt"><span class="hjn">' + x.n + '</span><span class="hjnm">' + (window.lienCheval ? lienCheval(x.nom) : E(x.nom)) + '</span>' + (x.np ? '<span class="inf">(non-partant)</span>' : '') +
+            '<span class="inf">' + [x.monte, x.entr && 'entr. ' + x.entr, x.musique].filter(Boolean).map(E).join(' · ') + '</span></div><span class="spb" data-n="' + x.n + '"></span><p>' + E(x.texte) + '</p></div>';
         }).join('') + '<p class="sig">— Hippodrome</p></article>';
       el.innerHTML = s; return;
     }
