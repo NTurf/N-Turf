@@ -239,7 +239,7 @@
   }).catch(function(){});
   // Acteurs des courses : les dernières fiches
   fetch('/api/acteurs', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-    var L = (d.fiches || []).slice(-2).reverse();
+    var L = (d.fiches || []).filter(function(f){ return f.photo || (f.photos && f.photos.length); }).slice(-2).reverse();  // seulement les fiches avec photo
     if (L.length && window.NTACT) $('dernFiches').innerHTML = '<div class="rubs" style="margin:0 0 8px">' + L.map(NTACT.carte).join('') + '</div>';
   }).catch(function(){});
   // Journal
