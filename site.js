@@ -108,11 +108,18 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     if (x[1] === 'cpc') return location.hash === '#cpc';
     return true;
   }
+  // Choix du pays et de la langue (05/12/2026) : bouton à droite de l'en-tête, avec « Choisissez votre pays » écrit dessous
+  var TXL = { sv: { t: 'Välj ditt land', p: 'Land', l: 'Språk', FR: 'Frankrike', BE: 'Belgien', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark' },
+    fi: { t: 'Valitse maasi', p: 'Maa', l: 'Kieli', FR: 'Ranska', BE: 'Belgia', SE: 'Ruotsi', FI: 'Suomi', NO: 'Norja', DK: 'Tanska' },
+    no: { t: 'Velg ditt land', p: 'Land', l: 'Språk', FR: 'Frankrike', BE: 'Belgia', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark' },
+    da: { t: 'Vælg dit land', p: 'Land', l: 'Sprog', FR: 'Frankrig', BE: 'Belgien', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark' } }[NT_LANG]
+    || { t: 'Choisissez votre pays', p: 'Pays', l: 'Langue', FR: 'France', BE: 'Belgique', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark' };
   var h = document.createElement('header');
   h.innerHTML =
     '<div class="bar"><button type="button" class="burger" id="burger" aria-label="Menu"><span class="bico">☰</span><span class="blab">Menu</span></button><a class="logo" href="/"><img class="banniere" src="/banniere.png?v=3" alt="N-TURF – Le collectif des passionnés de courses hippiques"></a><span class="sp"></span>' +
-    '<span class="langs" translate="no"><button type="button" class="langB" id="langB" title="Langue · Language">' + NT_DRAP({ fr: 'FR', sv: 'SE', fi: 'FI', no: 'NO', da: 'DK' }[NT_LANG]) + '<i>▾</i></button><span class="langL" id="langL" hidden>' +
-      [['fr', 'FR', 'Français'], ['sv', 'SE', 'Svenska'], ['fi', 'FI', 'Suomi'], ['no', 'NO', 'Norsk'], ['da', 'DK', 'Dansk']].map(function(x){ return '<button type="button" data-l="' + x[0] + '"' + (NT_LANG === x[0] ? ' class="on"' : '') + '>' + NT_DRAP(x[1]) + ' ' + x[2] + '</button>'; }).join('') + '</span></span>' +
+    '<span class="langs" translate="no"><button type="button" class="langB" id="langB" title="' + TXL.t + '">' + NT_DRAP(NT_PAYS) + '<i>▾</i></button><span class="langT">' + TXL.t + '</span><span class="langL" id="langL" hidden>' +
+      '<b class="langH">' + TXL.p + '</b>' + ['FR', 'BE', 'SE', 'FI', 'NO', 'DK'].map(function(c){ return '<button type="button" data-p="' + c + '"' + (NT_PAYS === c ? ' class="on"' : '') + '>' + NT_DRAP(c) + ' ' + TXL[c] + '</button>'; }).join('') +
+      '<b class="langH">' + TXL.l + '</b>' + [['fr', 'FR', 'Français'], ['sv', 'SE', 'Svenska'], ['fi', 'FI', 'Suomi'], ['no', 'NO', 'Norsk'], ['da', 'DK', 'Dansk']].map(function(x){ return '<button type="button" data-l="' + x[0] + '"' + (NT_LANG === x[0] ? ' class="on"' : '') + '>' + NT_DRAP(x[1]) + ' ' + x[2] + '</button>'; }).join('') + '</span></span>' +
     '<span class="compte"><a class="btn" href="/inscription.html">S\'inscrire</a></span></div>' +
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques</b><span>Réunis par la même passion</span></a>' +
     '<nav class="compart" id="compart">' +
@@ -125,13 +132,16 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   document.body.insertBefore(h, document.body.firstChild);
   // Choix de la langue (drapeaux de l'en-tête)
   var stl = document.createElement('style');
-  stl.textContent = '.langs{position:relative;display:inline-flex;margin:0 6px}.langB{display:inline-flex;align-items:center;gap:3px;background:none;border:2px solid #F0B429;border-radius:8px;padding:3px 4px;cursor:pointer}.langB i{font-style:normal;font-size:12px;color:#0D1E3D}.langL{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid #C3D0E6;border-radius:10px;box-shadow:0 8px 20px rgba(13,30,61,.2);padding:4px;display:flex;flex-direction:column;min-width:140px}.langL[hidden]{display:none}.langL button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;font-weight:700;color:#0D1E3D;text-align:left}.langL button.on{background:#EEF3FB}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}' +
+  stl.textContent = '.langs{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin:0 6px}header .bar .langs{grid-column:3;grid-row:1;justify-self:end}.langT{font-size:10.5px;font-weight:700;color:#0D1E3D;margin-top:2px;white-space:nowrap;line-height:1.1;text-align:center}@media (max-width:420px){.langT{font-size:9.5px;white-space:normal;max-width:76px}}.langH{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6B7A99;padding:6px 8px 2px}.langB{display:inline-flex;align-items:center;gap:3px;background:none;border:2px solid #F0B429;border-radius:8px;padding:3px 4px;cursor:pointer}.langB i{font-style:normal;font-size:12px;color:#0D1E3D}.langL{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid #C3D0E6;border-radius:10px;box-shadow:0 8px 20px rgba(13,30,61,.2);padding:4px;display:flex;flex-direction:column;min-width:140px}.langL[hidden]{display:none}.langL button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;font-weight:700;color:#0D1E3D;text-align:left}.langL button.on{background:#EEF3FB}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}' +
     '.paysbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;font-weight:700}.paysbar a{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;color:#0D1E3D;background:#fff}.paysbar a.on{background:#1E5BB5;color:#fff}' +
     'body.pays-se #reels{display:none!important}';
   document.head.appendChild(stl);
   h.querySelector('#langB').onclick = function(e){ e.stopPropagation(); var l = h.querySelector('#langL'); l.hidden = !l.hidden; };
   document.addEventListener('click', function(e){ if (!e.target.closest('.langs')) { var l = h.querySelector('#langL'); if (l) l.hidden = true; } });
-  h.querySelectorAll('.langL button').forEach(function(b){ b.onclick = function(){ try { localStorage.setItem('nt_lang', b.getAttribute('data-l')); } catch (e) {} var u = new URL(location.href); u.searchParams.delete('lang'); location.href = u.toString(); }; });
+  h.querySelectorAll('.langL button').forEach(function(b){ b.onclick = function(){
+    var l = b.getAttribute('data-l'), c = b.getAttribute('data-p');
+    try { if (l) localStorage.setItem('nt_lang', l); if (c) localStorage.setItem('nt_pays', c); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.delete('lang'); u.searchParams.delete('pays'); location.href = u.toString(); }; });
   // Créateurs de contenu : quand un créateur est en live, le bouton « Créateurs de contenu » passe au rouge et clignote, sur toutes les pages, pour tous
   function majLive(){
     NTC('/api/createurs', 170).then(function(d){
