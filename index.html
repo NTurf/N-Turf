@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>N-TURF – Une passion. Des courses. L'Europe… et au-delà !</title>
+<title>N-TURF – La passion des courses, la passion des chevaux, en Europe et au-delà</title>
 <meta name="description" content="N-TURF, le rendez-vous européen des passionnés de courses hippiques : courses du jour, synthèses, statistiques, arrivées et rapports en France, Belgique, Suède, Finlande, Norvège et Danemark. Gratuit.">
 <link rel="canonical" href="https://n-turf.net/">
-<meta property="og:title" content="N-TURF – Une passion. Des courses. L'Europe… et au-delà !">
+<meta property="og:title" content="N-TURF – La passion des courses, la passion des chevaux, en Europe et au-delà">
 <meta property="og:description" content="Pronostics, synthèses, statistiques et résultats hippiques : les courses et les outils qui réunissent les passionnés au-delà des frontières.">
 <meta property="og:url" content="https://n-turf.net/">
 <meta property="og:image" content="https://n-turf.net/banniere.png">
@@ -106,7 +106,7 @@
     <div class="flags" id="hFlags"></div>
     <div class="in">
       <h1 class="mark">N-TURF</h1>
-      <p class="acc1" id="hSlo" translate="no">Une passion. Des courses. <i>L'Europe… et au-delà !</i></p>
+      <p class="acc1" id="hSlo" translate="no">La passion des courses, la passion des chevaux, <i>en Europe et au-delà.</i></p>
       <p class="tx" id="hSous" translate="no">Le rendez-vous des passionnés de courses hippiques, sans frontières.</p>
       <div class="cta"><a class="b1" id="ctaJour" href="/jeu.html">Les courses du jour</a><a class="b2" id="ctaCompte" href="/inscription.html">Créer mon compte</a></div>
     </div>
@@ -209,10 +209,10 @@
   var D = window.NT_DRAP || function(){ return ''; };
   // Le slogan dans la langue du visiteur (langue de son téléphone ou de son ordinateur à la première visite, puis celle qu'il choisit)
   var SLO = {
-    sv: ['En passion. Lopp. <i>Europa… och bortom!</i>', 'Mötesplatsen för alla som brinner för hästkapplöpningar – utan gränser.', 'Dagens lopp', 'Skapa konto', 'Mitt konto'],
-    fi: ['Yksi intohimo. Kilpailut. <i>Eurooppa… ja sen yli!</i>', 'Hevoskilpailujen ystävien kohtaamispaikka – ilman rajoja.', 'Päivän lähdöt', 'Luo tili', 'Oma tili'],
-    no: ['Én lidenskap. Løp. <i>Europa… og videre!</i>', 'Møteplassen for alle som brenner for hesteløp – uten grenser.', 'Dagens løp', 'Opprett konto', 'Min konto'],
-    da: ['Én passion. Løb. <i>Europa… og videre!</i>', 'Mødestedet for alle, der brænder for hestevæddeløb – uden grænser.', 'Dagens løb', 'Opret konto', 'Min konto']
+    sv: ['Passionen för lopp, passionen för hästar, <i>i Europa och bortom.</i>', 'Mötesplatsen för alla som brinner för hästkapplöpningar – utan gränser.', 'Dagens lopp', 'Skapa konto', 'Mitt konto'],
+    fi: ['Intohimo kilpailuihin, intohimo hevosiin, <i>Euroopassa ja sen yli.</i>', 'Hevoskilpailujen ystävien kohtaamispaikka – ilman rajoja.', 'Päivän lähdöt', 'Luo tili', 'Oma tili'],
+    no: ['Lidenskapen for løp, lidenskapen for hester, <i>i Europa og videre.</i>', 'Møteplassen for alle som brenner for hesteløp – uten grenser.', 'Dagens løp', 'Opprett konto', 'Min konto'],
+    da: ['Passionen for løb, passionen for heste, <i>i Europa og videre.</i>', 'Mødestedet for alle, der brænder for hestevæddeløb – uden grænser.', 'Dagens løb', 'Opret konto', 'Min konto']
   }[window.NT_LANG];
   if (SLO) { $('hSlo').innerHTML = SLO[0]; $('hSous').textContent = SLO[1]; $('ctaJour').textContent = SLO[2]; $('ctaCompte').textContent = SLO[3]; $('ctaJour').href = (window.NT_PAYS && NT_PAYS !== 'FR') ? '/programme.html?pays=' + NT_PAYS : '/programme.html'; $('ctaJour').setAttribute('translate', 'no'); $('ctaCompte').setAttribute('translate', 'no'); }
   // Pays : drapeaux dans l'ouverture et grandes cases (France → course par course ; ailleurs → programme du pays)
