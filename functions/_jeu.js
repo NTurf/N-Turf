@@ -105,6 +105,8 @@ function arrangements(L, k) {
   rec([], L);
   return out;
 }
+// paris où le joueur peut mettre chaque base à la place de son choix
+export const PLACES = ['TI', 'QU', 'QN', 'S4'];
 const uniq = (L) => { const o = []; for (const v of Array.isArray(L) ? L : []) { const n = +v; if (n > 0 && !o.includes(n)) o.push(n); } return o; };
 
 // Contrôle d'un jeu envoyé par la page. partants = [{n, np}]. Renvoie { jeu } (normalisé, avec nb de combinaisons) ou { erreur }
@@ -132,6 +134,20 @@ export function controler(b, dispo, partants) {
     else if (T.ordre) { jeu.toutOrdre = tout || n > T.k; nb = jeu.toutOrdre ? A(n, T.k) : 1; }
     else nb = n === T.k ? 1 : C(n, T.k);
     jeu.chevaux = chevaux;
+  } else if (PLACES.includes(b.t) && Array.isArray(b.places) && b.places.length === T.k) {
+    // Tiercé, Quarté+, Quinté+, Super 4 : chaque base à la place choisie par le joueur (ex. 5 X 15 13 X), X = ses chevaux C (réduit) ou tous les autres partants (total)
+    const spec = b.places.map((v) => (/^x$/i.test(String(v)) ? 'X' : +v));
+    const fixes = spec.filter((v) => v !== 'X');
+    if (spec.some((v) => v !== 'X' && !(v > 0))) return { erreur: 'Place mal remplie.' };
+    if (uniq(fixes).length !== fixes.length) return { erreur: 'Un même cheval ne peut pas être à deux places.' };
+    const fauxP = fixes.filter((n) => !ok.includes(n));
+    if (fauxP.length) return { erreur: `Le ${fauxP.join(', ')} ${fauxP.length > 1 ? 'ne sont pas partants' : "n'est pas partant"}.` };
+    const nX = spec.length - fixes.length;
+    if (!fixes.length || !nX) return { erreur: `${T.nom} : de 1 à ${T.k - 1} base${T.k > 2 ? 's' : ''}, et au moins une place X.` };
+    const comp = f === 'total' ? ok.filter((n) => !fixes.includes(n)) : associes.filter((n) => !fixes.includes(n));
+    if (comp.length < nX) return { erreur: `${T.nom} : pas assez de chevaux en complément (il en faut au moins ${nX}).` };
+    jeu.bases = fixes; jeu.associes = f === 'total' ? [] : comp; jeu.places = spec;
+    nb = A(comp.length, nX);
   } else {
     if (!bases.length || bases.length >= T.k) return { erreur: `${T.nom} ${f === 'reduit' ? 'réduit' : 'total'} : de 1 à ${T.k - 1} base${T.k > 2 ? 's' : ''}.` };
     const comp = f === 'total' ? ok.filter((n) => !bases.includes(n)) : associes;
@@ -148,6 +164,7 @@ export function controler(b, dispo, partants) {
 // jeu → ticket du moteur des tickets (_ntt.js)
 function ticketNtt(j, ok) {
   const T = TYPES[j.t], base = { pari: T.ntt, mise: j.mise };
+  if (j.places) return { ...base, formule: 'positions', spec: j.places, associes: j.formule === 'total' ? ok.filter((n) => !j.bases.includes(n)) : j.associes };
   if (j.formule === 'reduit') return { ...base, formule: 'reduit', bases: j.bases, associes: j.associes };
   if (j.formule === 'total') return { ...base, formule: 'reduit', bases: j.bases, associes: ok.filter((n) => !j.bases.includes(n)) };
   if (T.k > 1 && j.chevaux.length === T.k && !(T.ordre && j.toutOrdre)) return { ...base, formule: 'ligne', chevaux: j.chevaux };
@@ -157,8 +174,10 @@ function ticketNtt(j, ok) {
 export function ecrire(j) {
   const T = TYPES[j.t];
   if (j.formule === 'unitaire') return j.chevaux.join(T.ordre && !j.toutOrdre ? ' - ' : ' ');
+  const suite = j.formule === 'total' ? ' / tous' : ' / ' + j.associes.join(' ');
+  if (j.places) return j.places.join(' ') + suite;
   const x = Array(T.k - j.bases.length).fill('X');
-  return [...j.bases, ...x].join(' ') + (j.formule === 'total' ? ' / tous' : ' / ' + j.associes.join(' '));
+  return [...j.bases, ...x].join(' ') + suite + (PLACES.includes(j.t) ? ' (bases à toutes les places)' : '');
 }
 
 // Gains d'un jeu (en neurones) avec les rapports définitifs. null = rapport encore attendu pour une combinaison gagnante.

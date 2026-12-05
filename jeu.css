@@ -82,3 +82,6 @@
 .jw .mv{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #e3eaf5;font-size:13px}
 .jw .arrv{font:800 20px 'Barlow Condensed',Arial,sans-serif;color:var(--nv)}.jw .arrv .hit{color:var(--rg)}
 .jw .gr small{display:block;color:#5b6b85;font-size:11px;line-height:1.3}
+
+/* places des bases (Tiercé, Quarté+, Quinté+, Super 4) */
+.jw .plc{display:flex;gap:6px;margin:6px 0 8px}.jw .plc button{flex:1;border:2px solid #c9d6ea;border-radius:10px;background:#fff;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--nv)}.jw .plc button small{font:700 11px 'Barlow',Arial,sans-serif;color:#5b6f93}.jw .plc button b{font:800 18px 'Barlow',Arial,sans-serif}.jw .plc button.pris{background:#f6d77a;border-color:#b8860b}.jw .plc button.cur{outline:3px solid var(--rg);outline-offset:1px}

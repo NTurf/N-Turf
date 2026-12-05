@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261204i">
-<link rel="stylesheet" href="/jeu.css?v=20261130c">
+<link rel="stylesheet" href="/jeu.css?v=20261205a">
 </head>
 <body data-page="jeu">
 <main class="jw">
@@ -51,7 +51,7 @@ var FNOM = {unitaire:'Unitaire', reduit:'Réduit', total:'Total'};
 // Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
 function typesCourse(P){ var L = []; P.forEach(function(k){ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
-var CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], TOUT = false, MISE = 0.25, PAN = [], MSG = '', JP = '';
+var CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, MISE = 0.25, PAN = [], MSG = '', JP = '';
 
 function compte(c){
   CPT = c;
@@ -85,11 +85,16 @@ function dessinerProg(){
 }
 
 // ---------- Course ----------
-function ouvrir(j, r, c){ JP = j; D = {r:r, c:c, charge:true}; T = ''; F = 'unitaire'; SEL = []; B = []; AS = []; TOUT = false; MSG = ''; location.hash = 'course/' + j + '/' + r + '/' + c; aller('course'); }
+function ouvrir(j, r, c){ JP = j; D = {r:r, c:c, charge:true}; T = ''; F = 'unitaire'; SEL = []; B = []; AS = []; PL = []; PCUR = 0; TOUT = false; MSG = ''; location.hash = 'course/' + j + '/' + r + '/' + c; aller('course'); }
 function vCourse(){
   $('vue').innerHTML = '<div class="blk">Chargement de la course…</div>';
   api('course=1&jour=' + JP + '&r=' + D.r + '&c=' + D.c).then(function(d){ D = d; compte(d.compte); d.types = typesCourse(d.paris); if (!T || d.types.indexOf(T) < 0) T = d.types[0] || ''; dessinerCourse(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + ' <a href="#" id="ret">Retour au programme</a></div>'; $('ret').onclick = function(ev){ ev.preventDefault(); aller('prog'); }; });
 }
+// Tiercé, Quarté+, Quinté+, Super 4 en réduit ou total : chaque base à la place choisie (sauf « bases sans place fixe »)
+var PLC = ['TI', 'QU', 'QN', 'S4'];
+function parPlace(){ return F !== 'unitaire' && PLC.indexOf(T) >= 0 && !LIBP; }
+function prepPL(){ var k = TY[T] ? TY[T].k : 0; if (PL.length !== k) { PL = []; for (var i = 0; i < k; i++) PL.push(null); PCUR = 0; } if (parPlace()) B = PL.filter(function(v){ return v; }); }
+function nomPlace(i){ return i === 0 ? '1er' : (i + 1) + 'e'; }
 function nbComb(){ var t = TY[T]; return t ? nbBase() * (t.duo ? 2 : 1) : 0; }
 function nbBase(){
   var t = TY[T]; if (!t) return 0;
@@ -102,6 +107,11 @@ function nbBase(){
     if (t.o) return (TOUT || n > t.k) ? An(n, t.k) : 1;
     return n === t.k ? 1 : Cn(n, t.k);
   }
+  if (parPlace()) {
+    var fx = PL.filter(function(v){ return v; }), nX = t.k - fx.length; if (!fx.length || !nX) return 0;
+    var cp = F === 'total' ? D.course.partants.filter(function(p){ return !p.np && fx.indexOf(p.n) < 0; }).length : AS.filter(function(n){ return fx.indexOf(n) < 0; }).length;
+    return An(cp, nX);
+  }
   if (!B.length || B.length >= t.k) return 0;
   var comp = F === 'total' ? D.course.partants.filter(function(p){ return !p.np && B.indexOf(p.n) < 0; }).length : AS.length;
   var c = Cn(comp, t.k - B.length); return t.o ? c * An(t.k, t.k) : c;
@@ -110,6 +120,7 @@ function ecrit(){
   var t = TY[T]; if (!t) return '';
   if (F === 'unitaire') return SEL.length ? SEL.join(t.o && !TOUT && SEL.length === t.k ? ' - ' : ' ') : '';
   if (!B.length) return '';
+  if (parPlace()) return PL.map(function(v){ return v || '<i>X</i>'; }).join(' ') + ' / ' + (F === 'total' ? 'tous' : (AS.length ? AS.join(' ') : '?'));
   var x = []; for (var i = B.length; i < t.k; i++) x.push('<i>X</i>');
   return B.join(' ') + ' ' + x.join(' ') + ' / ' + (F === 'total' ? 'tous' : (AS.length ? AS.join(' ') : '?'));
 }
@@ -118,11 +129,13 @@ function aideBase(){
   var t = TY[T];
   if (T === 'MU') return 'Choisis de 4 à 7 chevaux (Multi en 4, 5, 6 ou 7) : gagnant si les 4 premiers sont dans ta sélection.';
   if (F === 'unitaire') return t.k === 1 ? 'Touche un ou plusieurs chevaux : une sélection par cheval.' : 'Touche au moins ' + t.k + ' chevaux' + (t.o ? ', dans l\'ordre d\'arrivée que tu prévois' : '') + '. Avec plus de ' + t.k + ' chevaux, toutes les combinaisons sont jouées.';
+  if (parPlace()) return 'Touche une place, puis le B du cheval que tu y mets (1 à ' + (t.k - 1) + ' bases, une place au moins reste X). ' + (F === 'reduit' ? 'C = les chevaux qui vont aux places X.' : 'Les places X reçoivent tous les autres partants.');
   if (F === 'reduit') return 'B = tes bases (1 à ' + (t.k - 1) + '), C = les chevaux qui les accompagnent.';
   return 'B = tes bases (1 à ' + (t.k - 1) + ') : elles sont associées à tous les autres partants.';
 }
 function dessinerCourse(){
   var d = D, c = d.course, t = TY[T];
+  prepPL();
   var h = '<div class="jch"><div class="jct"><a href="#" id="ret" style="font-size:22px;text-decoration:none;color:#0e2a5c">‹</a><span class="rc">R' + d.r + 'C' + d.c + '</span><span class="hp">' + E(d.hippo) + '</span><span class="hr">' + hm(c.heure) + '</span></div>' +
     '<h2>' + E(c.libelle) + '</h2><div class="chips">' + [c.discipline && c.discipline.charAt(0) + c.discipline.slice(1).toLowerCase().replace(/_/g, ' '), c.allocation && Number(c.allocation).toLocaleString('fr-FR') + ' €', c.distance && c.distance + ' m', c.partants.filter(function(p){ return !p.np; }).length + ' partants', c.corde && ('Corde à ' + (/gauche/i.test(c.corde) ? 'gauche' : /droite/i.test(c.corde) ? 'droite' : c.corde.toLowerCase()))].filter(Boolean).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div>';
   if (c.arrivee && c.arrivee.length) {
@@ -138,12 +151,14 @@ function dessinerCourse(){
     h += '<div class="blk" style="padding:12px 0 0"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>';
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
+    if (F !== 'unitaire' && PLC.indexOf(T) >= 0) h += '<label class="tgl"><input type="checkbox" id="libp"' + (LIBP ? ' checked' : '') + '> Bases sans place fixe (ordre et désordre)</label>';
+    if (parPlace()) h += '<div class="plc">' + PL.map(function(v, i){ return '<button type="button" data-pl="' + i + '" class="' + (i === PCUR ? 'cur ' : '') + (v ? 'pris' : '') + '"><small>' + nomPlace(i) + '</small><b>' + (v || 'X') + '</b></button>'; }).join('') + '</div>';
     h += '<p class="aide">' + aideFormule() + '</p></div>';
     h += c.partants.map(function(p){
       var bt;
       if (p.np) bt = '<span class="note2">NP</span>';
       else if (F === 'unitaire') { var k = SEL.indexOf(p.n); bt = '<button type="button" data-u="' + p.n + '" class="' + (k >= 0 ? 'on' : '') + '">' + (k >= 0 ? (TY[T].o || TY[T].k > 1 ? k + 1 : '✓') : '') + '</button>'; }
-      else { bt = '<div><span class="lb">B</span><button type="button" data-b="' + p.n + '" class="' + (B.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (B.indexOf(p.n) >= 0 ? B.indexOf(p.n) + 1 : '') + '</button></div>'; if (F === 'reduit') bt += '<div><span class="lb">C</span><button type="button" data-a="' + p.n + '" class="' + (AS.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (AS.indexOf(p.n) >= 0 ? '✓' : '') + '</button></div>'; }
+      else { bt = '<div><span class="lb">B</span><button type="button" data-b="' + p.n + '" class="' + (B.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (B.indexOf(p.n) >= 0 ? (parPlace() ? nomPlace(PL.indexOf(p.n)) : B.indexOf(p.n) + 1) : '') + '</button></div>'; if (F === 'reduit') bt += '<div><span class="lb">C</span><button type="button" data-a="' + p.n + '" class="' + (AS.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (AS.indexOf(p.n) >= 0 ? '✓' : '') + '</button></div>'; }
       var choisi = SEL.indexOf(p.n) >= 0 || B.indexOf(p.n) >= 0 || AS.indexOf(p.n) >= 0;
       return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + '"><div class="nu">' + p.n + '</div><div class="in"><b>' + E(p.nom) + '</b><small>' + [p.sexe && p.age ? p.sexe + '/' + p.age : '', p.monte, p.entr].filter(Boolean).map(E).join(' · ') + '</small><span class="mu">' + E(p.musique || '') + '</span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
     }).join('') + '</div>';
@@ -178,21 +193,34 @@ function slip(){
   h += '<div class="l3"><button type="button" class="pan" id="ajout" title="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '') + '</button></div><p class="msg" id="msg">' + MSG + '</p></div>';
   return h;
 }
-function jeuCourant(){ return {t:T, formule:F, chevaux:SEL.slice(), bases:B.slice(), associes:AS.slice(), toutOrdre:TOUT, mise:MISE}; }
+function jeuCourant(){ return {t:T, formule:F, chevaux:SEL.slice(), bases:B.slice(), associes:AS.slice(), toutOrdre:TOUT, places: parPlace() ? PL.map(function(v){ return v || 'X'; }) : null, mise:MISE}; }
 function brancherCourse(){
   $('ret').onclick = function(e){ e.preventDefault(); location.hash = ''; aller('prog'); };
   document.querySelectorAll('[data-ac]').forEach(function(b){ b.onclick = function(){ ouvrir(JP, D.r, +b.getAttribute('data-ac')); }; });
   document.querySelectorAll('[data-an]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); annuler(a, function(){ vCourse(); }); }; });
   if (!$('vider')) { horloge(); return; }
-  document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ T = b.getAttribute('data-t'); if (TY[T].f.indexOf(F) < 0) F = 'unitaire'; SEL = []; B = []; AS = []; TOUT = false; MSG = ''; dessinerCourse(); }; });
-  document.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){ F = b.getAttribute('data-f'); SEL = []; B = []; AS = []; MSG = ''; dessinerCourse(); }; });
+  document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ T = b.getAttribute('data-t'); if (TY[T].f.indexOf(F) < 0) F = 'unitaire'; SEL = []; B = []; AS = []; PL = []; PCUR = 0; TOUT = false; MSG = ''; dessinerCourse(); }; });
+  document.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){ F = b.getAttribute('data-f'); SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = ''; dessinerCourse(); }; });
   if ($('tout')) $('tout').onchange = function(){ TOUT = this.checked; dessinerCourse(); };
   function bascule(L, n, max){ var k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else if (!max || L.length < max) L.push(n); }
   document.querySelectorAll('[data-u]').forEach(function(b){ b.onclick = function(){ bascule(SEL, +b.getAttribute('data-u'), T === 'MU' ? 7 : 0); MSG = ''; dessinerCourse(); }; });
-  document.querySelectorAll('[data-b]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-b'); var k = AS.indexOf(n); if (k >= 0) AS.splice(k, 1); bascule(B, n, TY[T].k - 1); MSG = ''; dessinerCourse(); }; });
-  document.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-a'); var k = B.indexOf(n); if (k >= 0) B.splice(k, 1); bascule(AS, n); MSG = ''; dessinerCourse(); }; });
+  if ($('libp')) $('libp').onchange = function(){ LIBP = this.checked; B = []; PL = []; PCUR = 0; MSG = ''; dessinerCourse(); };
+  document.querySelectorAll('[data-pl]').forEach(function(b){ b.onclick = function(){ var i = +b.getAttribute('data-pl'); if (i === PCUR && PL[i]) PL[i] = null; PCUR = i; MSG = ''; dessinerCourse(); }; });
+  document.querySelectorAll('[data-b]').forEach(function(b){ b.onclick = function(){
+    var n = +b.getAttribute('data-b'); var k = AS.indexOf(n); if (k >= 0) AS.splice(k, 1); MSG = '';
+    if (parPlace()) {
+      var ici = PL.indexOf(n);
+      if (ici >= 0) { PL[ici] = null; PCUR = ici; }
+      else {
+        var pris = PL.filter(function(v){ return v; }).length;
+        if (!PL[PCUR] && pris >= PL.length - 1) MSG = '<span class="neg">Laisse au moins une place X.</span>';
+        else { PL[PCUR] = n; for (var j = 1; j <= PL.length; j++) { var q = (PCUR + j) % PL.length; if (!PL[q]) { PCUR = q; break; } } }
+      }
+    } else bascule(B, n, TY[T].k - 1);
+    dessinerCourse(); }; });
+  document.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-a'); var k = B.indexOf(n); if (k >= 0) B.splice(k, 1); var q = PL.indexOf(n); if (q >= 0) PL[q] = null; bascule(AS, n); MSG = ''; dessinerCourse(); }; });
   document.querySelectorAll('[data-pr]').forEach(function(b){ b.onclick = function(){ PAN.splice(+b.getAttribute('data-pr'), 1); dessinerCourse(); }; });
-  $('vider').onclick = function(){ SEL = []; B = []; AS = []; MSG = ''; dessinerCourse(); };
+  $('vider').onclick = function(){ SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = ''; dessinerCourse(); };
   function lireMise(){ var v = parseFloat(String($('mise').value).replace(',', '.')); MISE = isNaN(v) ? 0.25 : Math.max(0.25, Math.round(v * 100) / 100); }
   $('mise').onchange = function(){ lireMise(); dessinerCourse(); };
   $('mm').onclick = function(){ lireMise(); MISE = Math.max(0.25, Math.round((MISE - 0.25) * 100) / 100); dessinerCourse(); };
@@ -201,7 +229,7 @@ function brancherCourse(){
     lireMise(); var nb = nbComb();
     if (!nb) { MSG = '<span class="neg">Ton ticket n\'est pas complet.</span>'; dessinerCourse(); return; }
     PAN.push({jour:JP, r:D.r, c:D.c, jeu:jeuCourant(), nb:nb, total:Math.round(nb * MISE * 100) / 100, lib:'R' + D.r + 'C' + D.c + ' · ' + TY[T].n + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + ' · ' + ecrit().replace(/<[^>]+>/g, '')});
-    SEL = []; B = []; AS = []; MSG = 'Ajouté au panier. Compose une autre sélection ou touche VALIDER.'; dessinerCourse();
+    SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = 'Ajouté au panier. Compose une autre sélection ou touche VALIDER.'; dessinerCourse();
   };
   $('parier').onclick = function(){
     lireMise(); var bt = this, nb = nbComb(), L = PAN.slice();
@@ -212,7 +240,7 @@ function brancherCourse(){
     bt.disabled = true; $('msg').textContent = 'Enregistrement…';
     var cles = Object.keys(G), fait = 0;
     (function suivant(){
-      if (!cles.length) { PAN = []; SEL = []; B = []; AS = []; MSG = '<span class="pos">✅ Sélection' + (fait > 1 ? 's' : '') + ' enregistrée' + (fait > 1 ? 's' : '') + '. Bonne chance !</span>'; vCourse(); return; }
+      if (!cles.length) { PAN = []; SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = '<span class="pos">✅ Sélection' + (fait > 1 ? 's' : '') + ' enregistrée' + (fait > 1 ? 's' : '') + '. Bonne chance !</span>'; vCourse(); return; }
       var g = G[cles.shift()];
       post({action:'parier', jour:g.jour, r:g.r, c:g.c, jeux:g.jeux}).then(function(x){ fait += g.jeux.length; compte(x.compte); PAN = PAN.filter(function(p){ return !(p.jour === g.jour && p.r === g.r && p.c === g.c); }); suivant(); })
         .catch(function(e){ MSG = '<span class="neg">' + E(e.message) + '</span>'; if (fait) vCourse(); else dessinerCourse(); });
