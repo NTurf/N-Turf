@@ -73,21 +73,21 @@
     if (!N) { $('rendu').innerHTML = '<p class="empty">Aucune course comptée pour ce choix pour l\'instant' + (src === 'membres' ? ' (il faut des joueurs à La Balançoire sur les courses de ce pays)' : '') + '. Les courses s\'ajoutent au fil des arrivées.</p>'; return; }
     var jours = {}; L.forEach(function(c){ jours[c.d] = 1; });
     var h = '<p class="sub">' + N + ' courses sur ' + Object.keys(jours).length + ' jour(s) · ' + (window.NT_DRAP ? NT_DRAP(pays) + ' ' : '') + NOMS[pays] + '</p>';
-    // Ce que la synthèse (8 chevaux) contenait
-    var t = { g: 0, cp: 0, tr: 0, m4: 0, g3: 0 }, rang = [0,0,0,0,0,0,0,0], absent = 0;
+    // Ce que la synthèse contenait : 4 chevaux pour celle du site (05/12/2026), 8 pour celle des membres
+    var NBC = src === 'membres' ? 8 : 4, t = { g: 0, cp: 0, tr: 0, m4: 0, g3: 0 }, rang = [], absent = 0; for (var q0 = 0; q0 < NBC; q0++) rang.push(0);
     L.forEach(function(c){
       var a = c.a, s = c.s, in8 = function(k){ return a.slice(0,k).length === k && a.slice(0,k).every(function(n){ return s.indexOf(n) >= 0; }); };
       if (in8(1)) t.g++; if (in8(2)) t.cp++; if (a.length >= 3 && in8(3)) t.tr++; if (a.length >= 4 && in8(4)) t.m4++;
-      var r = s.indexOf(a[0]); if (r >= 0 && r < 8) rang[r]++; else absent++;
+      var r = s.indexOf(a[0]); if (r >= 0 && r < NBC) rang[r]++; else absent++;
       if (r >= 0 && r < 3) t.g3++;
     });
     h += '<section class="card"><h2>Ce que la synthèse a donné</h2><table class="st">'+
       '<tr><td>Le gagnant était dans nos 3 premiers</td><td><b>'+t.g3+'</b> sur '+N+'</td></tr>'+
-      '<tr><td>Le gagnant était dans nos 8</td><td><b>'+t.g+'</b> sur '+N+'</td></tr>'+
-      '<tr><td>Les 2 premiers dans nos 8 (couplé)</td><td><b>'+t.cp+'</b> sur '+N+'</td></tr>'+
-      '<tr><td>Les 3 premiers dans nos 8 (trio)</td><td><b>'+t.tr+'</b> sur '+N+'</td></tr>'+
-      '<tr><td>Les 4 premiers dans nos 8</td><td><b>'+t.m4+'</b> sur '+N+'</td></tr></table>';
-    h += '<h3>Le gagnant, à quel rang de notre synthèse ?</h3><table class="st">'+rang.map(function(v, i){ return '<tr><td>'+(i+1)+(i?'e':'er')+' de la synthèse</td><td><b>'+v+'</b> fois</td></tr>'; }).join('')+'<tr><td>Hors de nos 8</td><td><b>'+absent+'</b> fois</td></tr></table></section>';
+      '<tr><td>Le gagnant était dans nos ' + NBC + '</td><td><b>'+t.g+'</b> sur '+N+'</td></tr>'+
+      '<tr><td>Les 2 premiers dans nos ' + NBC + ' (couplé)</td><td><b>'+t.cp+'</b> sur '+N+'</td></tr>'+
+      '<tr><td>Les 3 premiers dans nos ' + NBC + ' (trio)</td><td><b>'+t.tr+'</b> sur '+N+'</td></tr>'+
+      '<tr><td>Les 4 premiers dans nos ' + NBC + '</td><td><b>'+t.m4+'</b> sur '+N+'</td></tr></table>';
+    h += '<h3>Le gagnant, à quel rang de notre synthèse ?</h3><table class="st">'+rang.map(function(v, i){ return '<tr><td>'+(i+1)+(i?'e':'er')+' de la synthèse</td><td><b>'+v+'</b> fois</td></tr>'; }).join('')+'<tr><td>Hors de nos ' + NBC + '</td><td><b>'+absent+'</b> fois</td></tr></table></section>';
     // À masse égale : 1 € gagnant et 1 € placé sur chacun des 3 premiers
     var G = [0,1,2].map(function(){ return { m: 0, g: 0, n: 0 }; }), P = [0,1,2].map(function(){ return { m: 0, g: 0, n: 0 }; });
     L.forEach(function(c){

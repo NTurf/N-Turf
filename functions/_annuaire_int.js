@@ -28,6 +28,8 @@ export const PAYS = {
   HK: { nom: 'Hong Kong', nomLocal: 'Hong Kong', drapeau: '🇭🇰', source: 'PMU', pmu: 'HKG' },
 };
 // Course belge : numéro d'hippodrome ≥ 900 dans l'identifiant de course (900 + numéro de réunion PMU)
+// Synthèse « par les chiffres » : 4 chevaux au plus, comme le pronostic statistique de la France (05/12/2026)
+export const NBS = 4;
 export const estRidPmu = (rid) => +String(rid || '').split('_')[1] >= 900;
 const ATG = 'https://www.atg.se/services/racinginfo/v1/api';
 
@@ -325,7 +327,7 @@ export async function programmeInt(db, pays, jour) {
   const C = (await db.prepare('SELECT rid, hippo, num, hdep, nom, dist, depart, etat FROM ai_courses WHERE pays = ? AND jour = ? ORDER BY hippo, num').bind(pays, jour).all()).results || [];
   const P = (await db.prepare(`SELECT x.rid, x.num, x.cheval, x.place, x.entr, x.monte, x.musique, x.disc, e.nom AS entraineur, d.nom AS driver FROM ai_partants x
     LEFT JOIN ai_pros e ON e.id = x.entr LEFT JOIN ai_pros d ON d.id = x.monte WHERE x.pays = ? AND x.jour = ? ORDER BY x.rid, x.num`).bind(pays, jour).all()).results || [];
-  const SY = {}; for (const y of (await db.prepare('SELECT rid, sel, cotes FROM ai_synth WHERE pays = ? AND jour = ?').bind(pays, jour).all()).results || []) SY[y.rid] = { sel: JSON.parse(y.sel), cotes: !!y.cotes };
+  const SY = {}; for (const y of (await db.prepare('SELECT rid, sel, cotes FROM ai_synth WHERE pays = ? AND jour = ?').bind(pays, jour).all()).results || []) SY[y.rid] = { sel: JSON.parse(y.sel).slice(0, NBS), cotes: !!y.cotes };
   const par = {};
   const DI = {}; for (const p of P) if (p.disc && !DI[p.rid]) DI[p.rid] = p.disc; // discipline de la course (Trot / Galop)
   for (const p of P) (par[p.rid] = par[p.rid] || []).push({ num: p.num, cheval: p.cheval, musique: p.musique || '', driver: p.driver || '', idDriver: p.monte, entraineur: p.entraineur || '', idEntr: p.entr, place: p.place });
@@ -460,7 +462,7 @@ export async function syntheseInt(db, pays, rid) {
   if (!c) return null;
   const old = await db.prepare('SELECT sel, cotes, maj FROM ai_synth WHERE rid = ?').bind(rid).first();
   const parti = c.etat === 2 || (c.heure && c.heure < Date.now());
-  if (old && (parti || Date.now() - old.maj < 5 * 60000)) return { rid, sel: JSON.parse(old.sel), cotes: !!old.cotes, figee: parti };
+  if (old && (parti || Date.now() - old.maj < 5 * 60000)) return { rid, sel: JSON.parse(old.sel).slice(0, NBS), cotes: !!old.cotes, figee: parti };
   if (parti && !old) return { rid, sel: [], cotes: false, figee: true }; // pas de synthèse faite avant le départ : on n'en invente pas après
   const R = (await db.prepare('SELECT num, cheval, musique, stats, disc, monte, entr FROM ai_partants WHERE rid = ? ORDER BY num').bind(rid).all()).results || [];
   const L = R.map((x) => ({ num: x.num, cheval: x.cheval, musique: x.musique, st: (() => { try { return JSON.parse(x.stats || '{}') || {}; } catch (e) { return {}; } })() }));
@@ -485,7 +487,7 @@ export async function syntheseInt(db, pays, rid) {
   try { co = await cotesDe(db, pays, rid); } catch (e) { /* cotes indisponibles : synthèse sans cote */ }
   const P = L.filter((x) => !co.np.has(x.num));
   const k = classer(P, co.cotes, galop);
-  const sel = k.ordre.slice(0, 8);
+  const sel = k.ordre.slice(0, NBS); // 4 chevaux au plus (05/12/2026, Bruno)
   await db.prepare('INSERT INTO ai_synth (rid, pays, jour, sel, cotes, maj) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(rid) DO UPDATE SET sel = excluded.sel, cotes = excluded.cotes, maj = excluded.maj')
     .bind(rid, pays, c.jour, JSON.stringify(sel), k.avecCote ? 1 : 0, Date.now()).run();
   return { rid, sel, cotes: k.avecCote, figee: false };

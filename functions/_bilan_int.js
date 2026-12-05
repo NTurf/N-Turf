@@ -152,7 +152,7 @@ export async function bilanInt(db, pays, src, disc) {
   const rows = disc ? tout.filter((x) => (x.disc || 'Trot') === disc) : tout;
   const courses = [], rep = [];
   for (const x of rows) {
-    const s = J(x.s, []), a = J(x.arr, []), sg = J(x.sg, {}), sp = J(x.sp, {}), cotes = J(x.cotes, {}), np = J(x.np, []);
+    const s = (src === 'membres' ? J(x.s, []) : J(x.s, []).slice(0, 4)), a = J(x.arr, []), sg = J(x.sg, {}), sp = J(x.sp, {}), cotes = J(x.cotes, {}), np = J(x.np, []);
     if (!s.length || !a.length) continue;
     // même format que les statistiques françaises : d = date, a = arrivée, s = synthèse, g = rapport gagnant, p = rapports placés (1er, 2e, 3e)
     courses.push({ d: x.jour.split('-').reverse().join('/'), jour: x.jour, hippo: x.hippo, num: x.num, joueurs: x.joueurs || 0, a, s,
