@@ -1,4 +1,4 @@
-import { json, initDb, noDb } from '../_auth.js';
+import { json, initDb, noDb, currentUser } from '../_auth.js';
 import { preparer } from '../_pmu.js';
 import { PAYS } from '../_annuaire_int.js';
 import { statsCourseFr, statsCourseInt } from '../_stats_partants.js';
@@ -8,6 +8,8 @@ import { statsCourseFr, statsCourseInt } from '../_stats_partants.js';
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   const db = env.DB; await initDb(db); await preparer(db);
+  // réservé aux inscrits (05/12/2026, Bruno) : le visiteur voit les boutons de l'outil, mais pas les chiffres
+  if (!(await currentUser(db, request))) return json({ verrou: true, chevaux: {} });
   const q = new URL(request.url).searchParams;
   const pays = String(q.get('pays') || '').toUpperCase();
   try {

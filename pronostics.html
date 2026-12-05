@@ -70,10 +70,10 @@
 <section class="card" id="sF" hidden><div id="renduF"><p class="empty">Chargement…</p></div></section>
 </div>
 </main>
-<script src="/site.js?v=20261205l"></script>
+<script src="/site.js?v=20261205m"></script>
 <script src="/vitrine.js?v=20261204a"></script>
 <script src="/repart.js?v=20261204a"></script>
-<script src="/statsp.js?v=20261205a"></script>
+<script src="/statsp.js?v=20261205b"></script>
 <script src="/quinte.js?v=20261205d"></script>
 <script>
 fetch('/api/membres/quinte', {credentials:'same-origin'})
@@ -109,7 +109,8 @@ function onglet(k){
   if (k === 'F') chargerFanny();
 }
 document.querySelectorAll('#liensQ a.on, #liensC a.on').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); }; });
-function depuisHash(){ onglet(location.hash === '#cpc' ? 'C' : location.hash === '#fanny' ? 'F' : 'Q'); }
+function depuisHash(){ if (location.hash === '#cpc') { location.replace('/jeu.html'); return; } // 05/12/2026 : le course par course a sa page, avec La Balançoire intégrée
+  onglet(location.hash === '#fanny' ? 'F' : 'Q'); }
 document.getElementById('oQ').onclick = function(e){ e.preventDefault(); location.hash = 'quinte'; };
 document.getElementById('oC').onclick = function(e){ e.preventDefault(); location.hash = 'cpc'; };
 document.getElementById('oF').onclick = function(e){ e.preventDefault(); location.hash = 'fanny'; };

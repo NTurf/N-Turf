@@ -30,7 +30,9 @@ export async function onRequestGet({ request, env }) {
   };
   for (const re of publiees) {
     const r = trouver(re.brut || re.hippodrome); if (!r) continue;
-    for (const c of r.courses || []) ajouter(r, c, re.hippodrome || (r.hippodrome && r.hippodrome.libelleCourt) || '', '/pronostics.html#cpc');
+    // 05/12/2026 : le course par course est la page de chaque course (La Balançoire intégrée)
+    const iso = String(auj).split('/').reverse().join('-');
+    for (const c of r.courses || []) ajouter(r, c, re.hippodrome || (r.hippodrome && r.hippodrome.libelleCourt) || '', `/jeu.html#course/${iso}/${r.numOfficiel}/${c.numOrdre}`);
   }
   for (const r of reunions) for (const c of r.courses || []) {
     if ((c.paris || []).some((p) => p.codePari === 'QUINTE_PLUS')) ajouter(r, c, (r.hippodrome && r.hippodrome.libelleCourt) || '', '/pronostics.html#quinte');

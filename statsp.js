@@ -3,6 +3,12 @@
 // « sur cet hippodrome » ; tri. En nombres, pas en pourcentages. Utilisé par le course par course français (quinte.js)
 // et par le Programme international. Les données viennent de /api/stats-partants (nos annuaires).
 // Une course = un bloc qui contient les lignes des chevaux (attribut data-n) et, dans chacune, une case .spb[data-n].
+// Lien vers la fiche d'un pro (même identifiant que l'annuaire) — aussi défini dans quinte.js
+if (!window.lienPro) window.lienPro = function(type, nom){
+  var id = type.slice(0, 3) + '-' + String(nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  var e = String(nom || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+  return nom ? '<a class="lpro" style="color:inherit;text-decoration:underline dotted" href="/pro.html?id=' + encodeURIComponent(id) + '">' + e + '</a>' : '';
+};
 var NTSP = (function(){
   var css = document.createElement('style');
   css.textContent = '.spbar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:12.5px}.spbar b{color:#4a5a78;margin-right:2px}' +
@@ -27,10 +33,10 @@ var NTSP = (function(){
   function dessiner(z, D){
     var bar = z.querySelector('.spbar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
-    bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" data-f="' + x[0] + '"' + (etat.f === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
-      ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" data-t="' + x[0] + '"' + (etat.t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
+    bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" data-spf="' + x[0] + '"' + (etat.f === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+      ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" data-spt="' + x[0] + '"' + (etat.t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
     bar.querySelectorAll('button').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); e.stopPropagation();
-      if (b.getAttribute('data-f')) etat.f = b.getAttribute('data-f'); if (b.getAttribute('data-t')) etat.t = b.getAttribute('data-t');
+      if (b.getAttribute('data-spf')) etat.f = b.getAttribute('data-spf'); if (b.getAttribute('data-spt')) etat.t = b.getAttribute('data-spt');
       try { localStorage.setItem('ntsp', JSON.stringify(etat)); } catch (er) {}
       document.querySelectorAll('[data-ntsp]').forEach(function(o){ if (o._ntsp) dessiner(o, o._ntsp); }); }; });
     z.querySelectorAll('.spb[data-n]').forEach(function(c){ c.innerHTML = ligne(D.chevaux[c.getAttribute('data-n')], etat.f); });
@@ -44,13 +50,22 @@ var NTSP = (function(){
       return val(D.chevaux[nb], etat.t) - val(D.chevaux[na], etat.t) || na - nb;
     }).forEach(function(r){ par.appendChild(r); });
   }
+  // visiteur non inscrit : l'outil se voit, mais il ne fonctionne pas et les chiffres restent cachés
+  function verrou(z){
+    var bar = z.querySelector('.spbar');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
+    bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
+      ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
+      '<span style="flex-basis:100%;font-weight:700;color:#0e2a5c">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les statistiques de chaque cheval (victoires, places, avec ce driver, cet entraîneur, sur cet hippodrome).</span>';
+  }
   // z : le bloc de la course ; url : l'adresse de /api/stats-partants ; chargé quand le bloc devient visible
   function brancher(z, url){
     if (!z || z._ntspUrl === url) return;
     z._ntspUrl = url; z.setAttribute('data-ntsp', '1');
-    if (MEM[url] && Date.now() - MEM[url].t < 10 * 60000) { z._ntsp = MEM[url].D; dessiner(z, MEM[url].D); return; }
+    if (MEM[url] && Date.now() - MEM[url].t < 10 * 60000) { if (MEM[url].D.verrou) verrou(z); else { z._ntsp = MEM[url].D; dessiner(z, MEM[url].D); } return; }
     var go = function(){
       fetch(url, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(D){
+        if (D && D.verrou) { MEM[url] = { t: Date.now(), D: D }; verrou(z); return; }
         if (!D || !D.chevaux || !Object.keys(D.chevaux).length) return;
         MEM[url] = { t: Date.now(), D: D }; z._ntsp = D; dessiner(z, D);
       }).catch(function(){});

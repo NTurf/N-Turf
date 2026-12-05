@@ -8,11 +8,11 @@ import { synthesesOuvertes } from '../../_acces.js';
 
 // Synthèse du site sur une course de La Balançoire (05/12/2026, Bruno) : celle du course par course publié ce jour-là
 // (réunion retrouvée par son hippodrome, comme la simulation de répartition), et pour le Quinté+ la synthèse du Quinté+.
-async function syntheseSite(db, jour, reunions, R, course) {
+async function syntheseSite(db, jour, reunions, R, course, partants) {
   const fr = jour.slice(8, 10) + '/' + jour.slice(5, 7) + '/' + jour.slice(0, 4);
   if ((course.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) {
     const q = (await lireContenu(db, 'quinte-' + jour)) || (await lireContenu(db, 'quinte'));
-    if (q && q.date === fr && Array.isArray(q.synthese) && q.synthese.length) return { sel: q.synthese.slice(0, 8), nom: 'Synthèse N-TURF du Quinté+' };
+    if (q && q.date === fr && Array.isArray(q.synthese) && q.synthese.length) return { sel: q.synthese.slice(0, 8), nom: 'Synthèse N-TURF du Quinté+', choix: [], notes: [], reperes: [], hors: [] };
   }
   let cpc = await lireContenu(db, 'cpc-' + jour);
   if (!(cpc && Array.isArray(cpc.reunions))) { const c = await lireContenu(db, 'cpc'); cpc = c && c.date === fr && Array.isArray(c.reunions) ? c : null; }
@@ -21,7 +21,15 @@ async function syntheseSite(db, jour, reunions, R, course) {
     const pr = trouverReunion(reunions, norm(re.brut || re.hippodrome), re.nom);
     if (!pr || pr.numOfficiel !== R) continue;
     const c = (re.courses || []).find((x) => parseInt(String(x.course).replace(/\D/g, ''), 10) === course.numOrdre);
-    if (c && Array.isArray(c.synthese) && c.synthese.length) return { sel: c.synthese.slice(0, 8), nom: 'Synthèse N-TURF' };
+    if (c && Array.isArray(c.synthese) && c.synthese.length) {
+      // les marques du course par course : ❤ coups de cœur et ★ notes de Bruno, ★ bleue des chevaux repérés (liste « Repérés »)
+      const cleN = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const rep = new Set((cpc.reperes || []).map(cleN));
+      const choix = (c.choix || []).map(Number), notes = (c.notes || []).map(Number), reperes = (partants || []).filter((p) => rep.has(cleN(p.nom))).map((p) => p.n);
+      const sel = c.synthese.slice(0, 8).map(Number);
+      const hors = [...new Set(choix.concat(notes, reperes))].filter((n) => !sel.includes(n));
+      return { sel, nom: 'Synthèse N-TURF', choix, notes, reperes, hors };
+    }
   }
   return null;
 }
@@ -39,11 +47,11 @@ const isoOk = (j) => /^\d{4}-\d{2}-\d{2}$/.test(j || '');
 const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 const nf = (x) => r2(x).toFixed(2).replace('.', ',');
 
-async function base(env, request) {
+async function base(env, request, visiteurOk) {
   if (!env.DB) return { err: noDb() };
   const db = env.DB; await initDb(db); await preparer(db); await prepJeu(db);
   const u = await currentUser(db, request);
-  if (!u) return { err: json({ erreur: 'Connecte-toi pour jouer à La Balançoire.' }, 401) };
+  if (!u && !visiteurOk) return { err: json({ erreur: 'Connecte-toi pour jouer à La Balançoire.' }, 401) };
   return { db, u };
 }
 function vuePari(x) {
@@ -56,8 +64,9 @@ function vuePari(x) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const { err, db, u } = await base(env, request); if (err) return err;
   const q = new URL(request.url).searchParams;
+  // Course par course (05/12/2026) : le programme et la course se consultent sans inscription (visiteur : 3 premiers de la synthèse, pas de jeu)
+  const { err, db, u } = await base(env, request, !!(q.get('programme') || q.get('course'))); if (err) return err;
   try { await regler(db); } catch (e) { /* on réessaiera */ }
 
   if (q.get('compte')) return json({ pseudo: u.pseudo, compte: await compte(db, u.id), regles: { credit: CREDIT, miseMin: MISE_MIN, cloture: CLOTURE / 60000 } });
@@ -66,8 +75,8 @@ export async function onRequestGet({ request, env }) {
     const jour = isoOk(q.get('programme')) ? q.get('programme') : jourParis();
     let p = null; try { p = await prog(db, jour); } catch (e) { return json({ erreur: 'Programme PMU indisponible pour le moment.' }, 502); }
     const reunions = programme(p);
-    const mes = (await db.prepare("SELECT reunion, course, COUNT(*) AS n FROM bj_paris WHERE user_id = ? AND jour = ? AND statut != 'annule' GROUP BY reunion, course").bind(u.id, jour).all()).results || [];
-    return json({ jour, reunions, mesParis: mes.map((x) => ({ r: x.reunion, c: x.course, n: x.n })) });
+    const mes = u ? (await db.prepare("SELECT reunion, course, COUNT(*) AS n FROM bj_paris WHERE user_id = ? AND jour = ? AND statut != 'annule' GROUP BY reunion, course").bind(u.id, jour).all()).results || [] : [];
+    return json({ visiteur: !u, jour, reunions, mesParis: mes.map((x) => ({ r: x.reunion, c: x.course, n: x.n })) });
   }
 
   if (q.get('course')) {
@@ -78,14 +87,16 @@ export async function onRequestGet({ request, env }) {
     if (!b) return json({ erreur: 'Course introuvable au programme PMU.' }, 404);
     const det = await detailCourse(db, jour.slice(8, 10) + jour.slice(5, 7) + jour.slice(0, 4), R, b.c);
     const hippo = (b.reu.hippodrome && (b.reu.hippodrome.libelleCourt || b.reu.hippodrome.libelleLong)) || 'R' + R;
-    const mes = (await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, jour, R, Cn).all()).results || [];
-    let site = null; try { site = await syntheseSite(db, jour, (p && p.programme && p.programme.reunions) || [], R, b.c); } catch (e) { site = null; }
-    return json({ site,
+    const mes = u ? (await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, jour, R, Cn).all()).results || [] : [];
+    let site = null; try { site = await syntheseSite(db, jour, (p && p.programme && p.programme.reunions) || [], R, b.c, det.partants || []); } catch (e) { site = null; }
+    // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
+    if (site && !u) site = { nom: site.nom, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };
+    return json({ visiteur: !u, site,
       jour, r: R, c: Cn, hippo, course: { ...det, rapports: undefined }, rapports: det.rapports,
       paris: parisCourse(b.c), types: TYPES, ordre: ORDRE,
       ouvert: !!det.heure && Date.now() < det.heure - CLOTURE && !(det.arrivee || []).length, cloture: det.heure ? det.heure - CLOTURE : null,
       autres: (b.reu.courses || []).map((x) => ({ c: x.numOrdre, heure: x.heureDepart || null })),
-      mesParis: mes.map(vuePari), compte: await compte(db, u.id),
+      mesParis: mes.map(vuePari), compte: u ? await compte(db, u.id) : null,
     });
   }
 
