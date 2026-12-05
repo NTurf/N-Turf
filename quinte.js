@@ -375,15 +375,15 @@ var NT = (function(){
         if (x.parts.length) {
           var trot = /ATTELE|MONTE/.test((x.lc && x.lc.discipline) || '') || /trot/i.test(re.discipline || '');
           var dist = x.lc && x.lc.distance ? ' · ' + x.lc.distance + ' m' : '';
-          h += '<details class="parts" open><summary>Partants ('+x.parts.filter(function(p){return !p.np;}).length+')'+dist+'</summary><div class="plist">'+x.parts.map(function(p){
+          h += '<details class="parts" open><summary>Partants ('+x.parts.filter(function(p){return !p.np;}).length+')'+dist+'</summary><div class="plist"'+(L && L.reunion && /^\d{4}-\d{2}-\d{2}$/.test(jIso) ? ' data-spurl="/api/stats-partants?jour='+jIso+'&r='+L.reunion+'&c='+ncrs+'"' : '')+'>'+x.parts.map(function(p){
             var inf = [];
             if (p.monte) inf.push('<b>'+lienPro('jockey', p.monte)+'</b>');
             if (trot) { inf.push(p.fer ? '<span class="fer">'+esc(p.fer)+'</span>' : 'Ferré'); if (p.recul) inf.push('<span class="rec">+'+p.recul+' m</span>'); }
             else { if (p.poids) inf.push(String(p.poids).replace('.', ',')+' kg'); if (p.corde) inf.push('corde '+p.corde); }
             if (p.oeil) inf.push(esc(p.oeil));
             if (p.entr) inf.push('entr. '+lienPro('entraineur', p.entr));
-            return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'"><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+esc(p.nom)+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
-              '<div class="l2">'+inf.join(' · ')+'</div>'+(p.musique?'<div class="l2 mus">'+esc(p.musique)+'</div>':'')+'</div>';
+            return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'" data-n="'+esc(p.n)+'"><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+esc(p.nom)+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
+              '<div class="l2">'+inf.join(' · ')+'</div>'+(p.musique?'<div class="l2 mus">'+esc(p.musique)+'</div>':'')+'<span class="spb" data-n="'+esc(p.n)+'"></span></div>';
           }).join('')+'</div></details>';
         }
         h += '</div>';

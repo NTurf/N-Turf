@@ -1,0 +1,66 @@
+// Statistiques des partants (05/12/2026, à la manière de Paris-Turf) : sous chaque cheval, ses victoires (vert) et ses
+// places (jaune, 2e et 3e) sur ses courses connues, avec une barre ; filtres « avec ce driver », « avec cet entraîneur »,
+// « sur cet hippodrome » ; tri. En nombres, pas en pourcentages. Utilisé par le course par course français (quinte.js)
+// et par le Programme international. Les données viennent de /api/stats-partants (nos annuaires).
+// Une course = un bloc qui contient les lignes des chevaux (attribut data-n) et, dans chacune, une case .spb[data-n].
+var NTSP = (function(){
+  var css = document.createElement('style');
+  css.textContent = '.spbar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:12.5px}.spbar b{color:#4a5a78;margin-right:2px}' +
+    '.spbar button{border:1.5px solid #1E5BB5;background:#fff;color:#0D1E3D;border-radius:14px;padding:2px 9px;font:inherit;font-weight:700;cursor:pointer}.spbar button.on{background:#1E5BB5;color:#fff}' +
+    '.spb{display:block;font-size:12px;margin-top:2px;line-height:1.3}.spb .v{color:#157a3a;font-weight:800}.spb .p{color:#A87C06;font-weight:800}.spb .c{color:#6B7A99}' +
+    '.spb .br{display:inline-block;width:70px;height:6px;border-radius:3px;background:#E3E8F0;vertical-align:middle;margin-left:5px;overflow:hidden;white-space:nowrap}' +
+    '.spb .br i{display:inline-block;height:6px;vertical-align:top}.spb .br i.g{background:#2E9B57}.spb .br i.j{background:#E5C15A}';
+  document.head.appendChild(css);
+  var FIL = [['tout', 'Toutes ses courses'], ['driver', 'Avec ce driver'], ['entr', 'Avec cet entraîneur'], ['hippo', 'Sur cet hippodrome']];
+  var TRI = [['n', 'N°'], ['v', 'Victoires'], ['p', 'Placés'], ['vp', 'V + P'], ['c', 'Courses']];
+  var etat = { f: 'tout', t: 'n' }, MEM = {};
+  try { var m = JSON.parse(localStorage.getItem('ntsp') || '{}'); if (m.f) etat.f = m.f; if (m.t) etat.t = m.t; } catch (e) {}
+  function ligne(s, f){
+    var x = s && s[f];
+    if (!x) return '';
+    var j = s.jours !== null && s.jours !== undefined ? ' <span class="c">· dernière course il y a ' + s.jours + ' j</span>' : '';
+    if (!x.c) return '<span class="c">' + (f === 'tout' ? 'Aucune course connue' : 'Aucune course dans ces conditions') + '</span>' + j;
+    var g = Math.round(x.v / x.c * 70), y = Math.round(x.p / x.c * 70);
+    return '<span class="v">' + x.v + ' V</span> <span class="p">' + x.p + ' P</span> <span class="c">sur ' + x.c + ' course' + (x.c > 1 ? 's' : '') + '</span><span class="br"><i class="g" style="width:' + g + 'px"></i><i class="j" style="width:' + y + 'px"></i></span>' + j;
+  }
+  function val(s, t){ var x = s && s[etat.f]; if (!x) return -1; return t === 'v' ? x.v : t === 'p' ? x.p : t === 'vp' ? x.v + x.p : x.c; }
+  function dessiner(z, D){
+    var bar = z.querySelector('.spbar');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
+    bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" data-f="' + x[0] + '"' + (etat.f === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+      ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" data-t="' + x[0] + '"' + (etat.t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
+    bar.querySelectorAll('button').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); e.stopPropagation();
+      if (b.getAttribute('data-f')) etat.f = b.getAttribute('data-f'); if (b.getAttribute('data-t')) etat.t = b.getAttribute('data-t');
+      try { localStorage.setItem('ntsp', JSON.stringify(etat)); } catch (er) {}
+      document.querySelectorAll('[data-ntsp]').forEach(function(o){ if (o._ntsp) dessiner(o, o._ntsp); }); }; });
+    z.querySelectorAll('.spb[data-n]').forEach(function(c){ c.innerHTML = ligne(D.chevaux[c.getAttribute('data-n')], etat.f); });
+    // tri des lignes (les lignes de chevaux sont des frères dans le même parent)
+    var rows = Array.prototype.slice.call(z.querySelectorAll('[data-n]:not(.spb)'));
+    if (!rows.length) return;
+    var par = rows[0].parentNode;
+    rows.sort(function(a, b){
+      var na = +a.getAttribute('data-n'), nb = +b.getAttribute('data-n');
+      if (etat.t === 'n') return na - nb;
+      return val(D.chevaux[nb], etat.t) - val(D.chevaux[na], etat.t) || na - nb;
+    }).forEach(function(r){ par.appendChild(r); });
+  }
+  // z : le bloc de la course ; url : l'adresse de /api/stats-partants ; chargé quand le bloc devient visible
+  function brancher(z, url){
+    if (!z || z._ntspUrl === url) return;
+    z._ntspUrl = url; z.setAttribute('data-ntsp', '1');
+    if (MEM[url] && Date.now() - MEM[url].t < 10 * 60000) { z._ntsp = MEM[url].D; dessiner(z, MEM[url].D); return; }
+    var go = function(){
+      fetch(url, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(D){
+        if (!D || !D.chevaux || !Object.keys(D.chevaux).length) return;
+        MEM[url] = { t: Date.now(), D: D }; z._ntsp = D; dessiner(z, D);
+      }).catch(function(){});
+    };
+    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })) { io.disconnect(); go(); } }); io.observe(z); }
+    else go();
+  }
+  // branchement automatique : tout bloc portant data-spurl (ajouté par les pages au moment de dessiner une course)
+  function scanner(){ document.querySelectorAll('[data-spurl]').forEach(function(z){ brancher(z, z.getAttribute('data-spurl')); }); }
+  if (window.MutationObserver) new MutationObserver(function(){ scanner(); }).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(scanner, 0);
+  return { brancher: brancher };
+})();

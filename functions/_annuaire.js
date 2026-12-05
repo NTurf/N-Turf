@@ -186,3 +186,11 @@ export async function ficheAnnuaire(db, id) {
     prochains: courses.filter((c) => c.place === null && c.jour >= auj).reverse(), resultats: courses.filter((c) => c.place !== null).slice(0, 30), chevaux, liens,
   };
 }
+
+// Une course précise (05/12/2026, statistiques des partants) : ses partants sont lus tout de suite s'ils ne l'ont pas encore été
+export async function lireCourseAnnuaire(db, jour, reunion, course) {
+  await prepAnnuaire(db);
+  let x = await db.prepare('SELECT jour, reunion, course, etat FROM an_courses WHERE jour = ? AND reunion = ? AND course = ?').bind(jour, reunion, course).first();
+  if (!x) { try { await enfiler(db, jour, false); } catch (e) { /* PMU indisponible */ } x = await db.prepare('SELECT jour, reunion, course, etat FROM an_courses WHERE jour = ? AND reunion = ? AND course = ?').bind(jour, reunion, course).first(); }
+  if (x && x.etat === 0) { try { await traiter(db, x); } catch (e) { /* on réessaiera */ } }
+}
