@@ -62,6 +62,15 @@ select.big{font-size:16px;padding:9px;border-radius:10px;border:1.5px solid var(
     var C = x.cat, h = '<div class="card"><h2>' + (x.robot ? '🤖 ' : '') + E(x.pseudo) + '</h2><p class="sub">' + x.courses + ' course' + (x.courses > 1 ? 's' : '') + ' jouée' + (x.courses > 1 ? 's' : '') + ', du ' + fr(x.premier) + ' au ' + fr(x.dernier) + (x.courses < S.min ? ' · moins de ' + S.min + ' courses : résultats encore peu significatifs' : '') + '</p>';
     // 5B — statistiques financières
     h += '<h3>Bilan (en fers, jeu fictif)</h3><div class="kpi"><div><small>Total des mises</small><b>' + F(x.mises) + '</b></div><div><small>Total des rapports</small><b>' + F(x.gains) + '</b></div><div><small>Bilan net (rapports − mises)</small><b>' + NET(x.net) + '</b></div><div><small>Retour sur mises</small><b>' + REND(x.gains, x.mises) + '</b></div></div>' + courbe(x.courbe) + '</div>';
+    // Historique jour par jour (05/12/2026) : son pronostic et l'arrivée officielle de chaque Quinté+ joué
+    if (x.histo && x.histo.length) {
+      h += '<div class="card"><h3>Ses pronostics, jour par jour</h3><p class="sub">En vert : ses chevaux arrivés dans les 5 premiers.</p><div class="wrap"><table class="st"><tr><th>Quinté+</th><th>Son pronostic / l\'arrivée</th><th>Bilan du jour</th></tr>' +
+        x.histo.map(function(d){
+          var top = {}; d.arrivee.forEach(function(n){ top[n] = 1; });
+          return '<tr><td><b>' + fr(d.date) + '</b><small>' + E(d.hippo) + '</small></td><td><b>' + d.prono.map(function(n){ return top[n] ? '<span class="pos">' + n + '</span>' : n; }).join(' - ') + '</b><small>Arrivée : ' + (d.arrivee.join(' - ') || '–') + '</small></td>' +
+            '<td>' + NET(d.gains - d.mise) + '<small>mise ' + F(d.mise) + ' · rapports ' + F(d.gains) + '</small>' + (d.gagnes.length ? '<small>' + E(d.gagnes.join(', ')) + '</small>' : '') + '</td></tr>';
+        }).join('') + '</table></div></div>';
+    }
     // 5A — jeux simples
     h += '<div class="card"><h3>Jeux simples (tes chevaux 1 et 2)</h3><div class="wrap"><table class="st"><tr><th>Jeu</th><th>Réussites</th><th>Mises</th><th>Rapports</th><th>Net</th></tr>' +
       ['sg', 'sp'].map(function(k){ var c = C[k]; return '<tr><td><b>' + S.noms[k] + '</b></td><td>' + c.reussites + ' ' + (k === 'sg' ? 'gagnant' : 'placé') + (c.reussites > 1 ? 's' : '') + ' sur ' + c.sel + '</td><td>' + F(c.mises) + '</td><td>' + F(c.gains) + '</td><td>' + NET(c.net) + '</td></tr>'; }).join('') + '</table></div>';

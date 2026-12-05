@@ -10,13 +10,13 @@ const NOMS = { sg: 'Simple gagnant', sp: 'Simple placé', couple: 'Couplé', tie
 const vide = () => ({ courses: 0, sel: 0, reussites: 0, ordre: 0, mises: 0, gains: 0 });
 
 export async function statsConcours(db) {
-  const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.chevaux, p.retenu, p.gains, p.detail, j.arrivee, j.partants, j.rapports
+  const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.chevaux, p.retenu, p.gains, p.detail, j.arrivee, j.partants, j.rapports, j.hippodrome
     FROM concours_pronos p JOIN concours_jours j ON j.date = p.date JOIN users u ON u.id = p.user_id
     WHERE j.statut = 'calcule' ORDER BY p.date`).all()).results || [];
   const J = new Map();
   for (const r of rows) {
     let x = J.get(r.user_id);
-    if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', courses: 0, mises: 0, gains: 0, cat: {}, chevaux: { sg: [], sp: [] }, mois: {}, courbe: [], premier: r.date, dernier: r.date }; CATS.forEach((c) => { x.cat[c] = vide(); }); J.set(r.user_id, x); }
+    if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', courses: 0, mises: 0, gains: 0, cat: {}, chevaux: { sg: [], sp: [] }, mois: {}, courbe: [], histo: [], premier: r.date, dernier: r.date }; CATS.forEach((c) => { x.cat[c] = vide(); }); J.set(r.user_id, x); }
     const M = misesDu(r.date), fmt = formatDu(r.date);
     const misesJ = { sg: 8, sp: 32, couple: M.couple, tierce: M.tierce, quarte: M.quarte, multi: M.multi, quinte: M.quinte };
     const totJ = Object.values(misesJ).reduce((s, v) => s + v, 0);
@@ -52,6 +52,10 @@ export async function statsConcours(db) {
     mo.courses++; mo.mises += totJ; mo.gains += r.gains || 0;
     x.courbe.push({ date: r.date, net: r2(x.gains - x.mises) });
     x.format8 = (x.format8 || 0) + (fmt === 8 ? 1 : 0);
+    // Historique jour par jour (05/12/2026, demande d'un membre) : son pronostic, l'arrivée officielle, mise et rapports du jour
+    const lib = (d) => { const t = String(d.type || '').replace(/\s+(du\s+\d+|\d+(-\d+)+)$/, '').trim(); return d.pari === 'Simple' ? 'Simple ' + t.toLowerCase() : !t || t === d.pari ? d.pari : d.pari + ' ' + t.toLowerCase(); };
+    const gagnes = [...new Set(det.filter((d) => d.fers > 0).map(lib))];
+    x.histo.push({ date: r.date, hippo: r.hippodrome || '', prono: liste, arrivee: arr.slice(0, 5), mise: r2(totJ), gains: r2(r.gains || 0), gagnes });
   }
   const out = [...J.values()].map((x) => {
     const cat = {};
@@ -59,7 +63,7 @@ export async function statsConcours(db) {
     const top = (L) => L.sort((a, b) => b.fers - a.fers).slice(0, 3);
     return { id: x.id, pseudo: x.pseudo, robot: x.robot, courses: x.courses, premier: x.premier, dernier: x.dernier,
       mises: r2(x.mises), gains: r2(x.gains), net: r2(x.gains - x.mises), cat, chevaux: { sg: top(x.chevaux.sg), sp: top(x.chevaux.sp) },
-      mois: Object.keys(x.mois).sort().map((k) => ({ mois: k, ...x.mois[k], mises: r2(x.mois[k].mises), gains: r2(x.mois[k].gains), net: r2(x.mois[k].gains - x.mois[k].mises) })),
+      histo: x.histo.slice().reverse(), mois: Object.keys(x.mois).sort().map((k) => ({ mois: k, ...x.mois[k], mises: r2(x.mois[k].mises), gains: r2(x.mois[k].gains), net: r2(x.mois[k].gains - x.mois[k].mises) })),
       courbe: x.courbe };
   });
   // Classements par spécialité : bilan net de la catégorie, seulement à partir de MIN_COURSES courses
