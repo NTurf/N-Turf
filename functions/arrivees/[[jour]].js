@@ -49,10 +49,11 @@ function rendreJour(jour, L) {
   L.forEach((c) => { (par[c.h] = par[c.h] || []).push(c); });
   const hippos = Object.keys(par);
   // Trot et Galop dans deux onglets (05/12/2026) quand la journée a les deux disciplines
+  const STY = (on) => `background:${on ? '#0D1E3D' : '#1E5BB5'};border-color:${on ? '#0D1E3D' : '#1E5BB5'};color:#fff;box-shadow:none`;
   const fam = (d) => (/trot/i.test(d || '') ? 'Trot' : d ? 'Galop' : 'Trot');
   const famH = {}; hippos.forEach((hp) => { famH[hp] = fam((par[hp].find((c) => c.di) || {}).di); });
   const fams = ['Trot', 'Galop'].filter((f) => hippos.some((hp) => famH[hp] === f));
-  let h = fams.length > 1 ? `<p class="jourbar" id="ongD">${fams.map((f, i) => `<button type="button" class="btn${i ? ' ghost' : ''}" data-f="${f}">${f === 'Galop' ? '🏇 Galop' : '🐎 Trot'}</button>`).join(' ')}</p>` : '';
+  let h = fams.length > 1 ? `<p class="jourbar" id="ongD">${fams.map((f, i) => `<button type="button" class="btn" style="${STY(!i)}" data-f="${f}">${f === 'Galop' ? '🏇 Galop' : '🐎 Trot'}</button>`).join(' ')}</p>` : '';
   for (const hp of hippos) {
     h += `<section class="card" data-fam="${famH[hp]}"${fams.length > 1 && famH[hp] !== fams[0] ? ' style="display:none"' : ''}><h2>${esc(hp)}</h2>`;
     par[hp].sort((a, b) => num(a.c) - num(b.c)).forEach((c) => {
@@ -69,7 +70,7 @@ function rendreJour(jour, L) {
     h += '</section>';
   }
   if (fams.length > 1) h += `<script>document.querySelectorAll('#ongD [data-f]').forEach(function(b){ b.onclick = function(){ var f = b.getAttribute('data-f');
-    document.querySelectorAll('#ongD [data-f]').forEach(function(x){ x.className = 'btn' + (x === b ? '' : ' ghost'); });
+    document.querySelectorAll('#ongD [data-f]').forEach(function(x){ x.setAttribute('style', 'background:' + (x === b ? '#0D1E3D' : '#1E5BB5') + ';border-color:' + (x === b ? '#0D1E3D' : '#1E5BB5') + ';color:#fff;box-shadow:none'); });
     document.querySelectorAll('section[data-fam]').forEach(function(x){ x.style.display = x.getAttribute('data-fam') !== f ? 'none' : ''; }); }; });</script>`;
   return { h, hippos };
 }

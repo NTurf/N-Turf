@@ -6,7 +6,7 @@
 .jw .alerte{background:#fde8eb;border:2px solid var(--rg);color:var(--rg);border-radius:10px;padding:8px 10px;font-weight:700;margin:0 0 8px;font-size:14px}
 .jw .ong{display:flex;gap:6px;margin:0 0 10px}.jw .ong button{flex:1;border:0;border-radius:10px;padding:10px 4px;font:700 14px 'Barlow',Arial,sans-serif;background:#fff;color:var(--nv);cursor:pointer}
 .jw .ong button.on{background:var(--or);color:var(--nv)}
-.jw .jrs{display:flex;gap:6px;margin:0 0 8px}.jw .jrs button{border:1.5px solid var(--li);background:#fff;color:var(--nv);border-radius:18px;padding:5px 12px;font-weight:700;cursor:pointer}.jw .jrs button.on{background:#1E5BB5;color:#fff;border-color:#1E5BB5}
+.jw .jrs{display:flex;gap:6px;margin:0 0 8px}.jw .jrs button{border:1.5px solid #1E5BB5;background:#1E5BB5;color:#fff;border-radius:18px;padding:5px 12px;font-weight:700;cursor:pointer}.jw .jrs button.on{background:#0D1E3D;color:#fff;border-color:#0D1E3D}
 /* programme */
 .jw .reu{background:#fff;border-radius:14px;margin:0 0 10px;overflow:hidden}
 .jw .reuh{display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer}

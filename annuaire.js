@@ -9,6 +9,8 @@
   if (se) TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };
   var DEUX = /^(FR|BE|DE)$/.test(pays), DISC = pays === 'HK' ? 'Galop' : (function(){ try { return localStorage.getItem('nt_disc') === 'Galop' && DEUX ? 'Galop' : 'Trot'; } catch (e) { return 'Trot'; } })();
   if (!DEUX && pays !== 'HK') DISC = '';
+  // onglets : bleu au repos, bleu foncé une fois choisi (Bruno, 05/12/2026)
+  function ST(on){ return 'background:' + (on ? '#0D1E3D' : '#1E5BB5') + ';border-color:' + (on ? '#0D1E3D' : '#1E5BB5') + ';color:#fff;box-shadow:none'; }
   z.innerHTML = '<h2>' + (se && window.NT_DRAP ? NT_DRAP(pays) + ' ' : '') + TIT[type] + '</h2>' + (se ?
     (pays === 'NO' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses norvégiennes publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
       : pays === 'BE' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses belges (Mons…) publiées par le PMU et mis à jour chaque jour : chevaux au départ, résultats officiels. Beaucoup de pros français y courent : ils ont ici leur fiche belge, séparée de leur fiche française.</p>'
@@ -20,7 +22,7 @@
     (type === 'jockey' ? ' Professionnels et amateurs (repérés dans les courses réservées aux amateurs).' : '') +
     (type === 'eleveur' ? ' L\'éleveur est celui que publient les courses pour chaque cheval ; les chiffres sont ceux des chevaux nés chez lui.' : '') + '</p>') +
     // Trot et Galop dans deux onglets (05/12/2026) : France, Belgique, Allemagne ; Hong Kong n'a que du galop, la Scandinavie et les Pays-Bas que du trot
-    (DEUX ? '<div class="anrech" id="anD">' + ['Trot', 'Galop'].map(function(x){ return '<button type="button" class="btn' + (x === DISC ? '' : ' ghost') + '" data-d="' + x + '">' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join(' ') + '</div>' : '') +
+    (DEUX ? '<div class="anrech" id="anD">' + ['Trot', 'Galop'].map(function(x){ return '<button type="button" class="btn" style="' + ST(x === DISC) + '" data-d="' + x + '">' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join(' ') + '</div>' : '') +
     '<div class="anrech"><input id="anQ" type="search" placeholder="Rechercher un nom…"><select id="anT"><option value="victoires">Les plus victorieux</option><option value="recent">Vus récemment</option><option value="nom">Par nom</option></select></div>' +
     '<div id="anL" class="anl"><p class="note2">Chargement…</p></div><p id="anPlus" hidden><button type="button" class="btn ghost">Voir plus</button></p>';
   function carte(x){
@@ -38,7 +40,7 @@
   var t = null;
   document.getElementById('anQ').oninput = function(){ var v = this.value.trim(); clearTimeout(t); t = setTimeout(function(){ q = v; charger(); }, 350); };
   document.getElementById('anT').onchange = function(){ tri = this.value; charger(); };
-  document.querySelectorAll('#anD [data-d]').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); try { localStorage.setItem('nt_disc', DISC); } catch (e) {} document.querySelectorAll('#anD [data-d]').forEach(function(x){ x.className = 'btn' + (x === b ? '' : ' ghost'); }); charger(); }; });
+  document.querySelectorAll('#anD [data-d]').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); try { localStorage.setItem('nt_disc', DISC); } catch (e) {} document.querySelectorAll('#anD [data-d]').forEach(function(x){ x.setAttribute('style', ST(x === b)); }); charger(); }; });
   document.querySelector('#anPlus button').onclick = function(){ page++; charger(true); };
   charger();
 })();
