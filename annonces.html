@@ -42,11 +42,11 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
   <p><a class="btn" href="/deposer-annonce.html">Déposer une annonce</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261205q"></script>
+<script src="/site.js?v=20261205r"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  var pays = /^(SE|FI|NO|DK|BE|DE|NL)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'FR', cat = '', q = '', CATS = null, t = null;
+  var pays = /^(SE|FI|NO|DK|BE|DE|NL|HK)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'FR', cat = '', q = '', CATS = null, t = null;
   function charger(){
     fetch('/api/annonces?pays=' + pays + (cat ? '&cat=' + cat : '') + (q ? '&q=' + encodeURIComponent(q) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
       CATS = d.cats; var nb = d.parCat || {}, tot = 0; Object.keys(nb).forEach(function(k){ tot += nb[k]; });

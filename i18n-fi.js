@@ -3,6 +3,7 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Hong Kong ↓': 'Hongkong ↓',
     'Allemagne': 'Saksa', 'Pays-Bas': 'Alankomaat', 'Allemagne ↓': 'Saksa ↓', 'Pays-Bas ↓': 'Alankomaat ↓',
     'Course par course': 'Lähtö lähdöltä',
     'À l\'étranger': 'Ulkomailla',

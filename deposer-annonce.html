@@ -49,7 +49,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
 <section class="card" id="mes"><h2>Mes annonces</h2><div id="ml"><p class="note2">Chargement…</p></div><p class="note2" id="phMsg"></p></section>
 </div>
 </main>
-<script src="/site.js?v=20261205q"></script>
+<script src="/site.js?v=20261205r"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -107,7 +107,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
   };
   NTURF_MOI.then(function(m){
     if (!m.connecte) { $('hors').hidden = false; return; }
-    $('zone').hidden = false; $('fPays').value = /^(SE|FI|NO|DK|BE|DE|NL)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'FR'; charger();
+    $('zone').hidden = false; $('fPays').value = /^(SE|FI|NO|DK|BE|DE|NL|HK)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'FR'; charger();
   });
 })();
 </script>

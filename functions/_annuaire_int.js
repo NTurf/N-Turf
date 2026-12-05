@@ -20,9 +20,11 @@ export const PAYS = {
   // (ex. Mons en R5 → « 2026-12-06_905_3 ») ; pros repérés par leur nom (« be-ent-daniel-moes ») ; musique du PMU.
   BE: { nom: 'Belgique', nomLocal: 'Belgique', drapeau: '🇧🇪', source: 'PMU', pmu: 'BEL' },
   // Allemagne et Pays-Bas (05/12/2026) : les réunions de trot que reprend le PMU (Gelsenkirchen, Berlin, Munich… ; Wolvega, Duindigt).
-  // Le galop allemand viendra avec une synthèse adaptée au galop (poids, corde, jockey).
-  DE: { nom: 'Allemagne', nomLocal: 'Deutschland', drapeau: '🇩🇪', source: 'PMU', pmu: 'DEU', trot: true },
+  // Galop allemand ajouté le 05/12/2026 avec la synthèse galop.
+  DE: { nom: 'Allemagne', nomLocal: 'Deutschland', drapeau: '🇩🇪', source: 'PMU', pmu: 'DEU' },
   NL: { nom: 'Pays-Bas', nomLocal: 'Nederland', drapeau: '🇳🇱', source: 'PMU', pmu: 'NLD', trot: true },
+  // Hong Kong (05/12/2026) : Sha Tin et Happy Valley, galop, reprises par le PMU ; synthèse adaptée au galop (poids, corde, jockey)
+  HK: { nom: 'Hong Kong', nomLocal: 'Hong Kong', drapeau: '🇭🇰', source: 'PMU', pmu: 'HKG' },
 };
 // Course belge : numéro d'hippodrome ≥ 900 dans l'identifiant de course (900 + numéro de réunion PMU)
 export const estRidPmu = (rid) => +String(rid || '').split('_')[1] >= 900;
@@ -143,7 +145,8 @@ function statsAtg(s, jour) {
 function statsPmu(s) {
   const c = +s.nombreCourses || 0;
   return { ch: c ? { c, v: +s.nombreVictoires || 0, p: +s.nombrePlaces || 0 } : null, gpc: c && s.gainsParticipant ? Math.round((+s.gainsParticipant.gainsCarriere || 0) / c) : null,
-    cote: (s.dernierRapportDirect && +s.dernierRapportDirect.rapport) || (s.dernierRapportReference && +s.dernierRapportReference.rapport) || null };
+    cote: (s.dernierRapportDirect && +s.dernierRapportDirect.rapport) || (s.dernierRapportReference && +s.dernierRapportReference.rapport) || null,
+    pd: +s.handicapPoids || +s.poidsConditionMonte || null, cd: +s.placeCorde || null }; // galop : poids porté (hg) et place à la corde
 }
 
 // ---------- Source PMU (Belgique) ----------
@@ -377,6 +380,9 @@ export async function completerMusique(db, pays, max = 1, jour = null) {
 // Sans cote (course de demain), la synthèse est provisoire et repose sur les quatre autres critères.
 // Elle est gardée et figée au départ de la course, pour pouvoir la comparer honnêtement à l'arrivée.
 const POIDS = { cote: 0.35, forme: 0.25, cheval: 0.15, driver: 0.15, entr: 0.10 };
+// Galop (05/12/2026) : le jockey remplace le driver, et deux critères propres au galop : le poids porté (plus léger = mieux,
+// surtout dans les handicaps) et la place à la corde (corde basse = mieux, surtout sur les pistes serrées comme Happy Valley).
+const POIDS_G = { cote: 0.35, forme: 0.20, cheval: 0.10, driver: 0.15, entr: 0.10, poids: 0.05, corde: 0.05 };
 const PTS = { 1: 10, 2: 8, 3: 7, 4: 6, 5: 5, 6: 3, 7: 2, 8: 1, 9: 1 };
 export function formeDe(musique) {
   const T = (String(musique || '').match(/[0-9DATR][a-z]/g) || []).slice(0, 5);
@@ -396,16 +402,18 @@ function notes(L, f, inverse) {
   V.forEach((x, i) => { out[x.n] = 1 - i / (V.length - 1); });
   return out;
 }
-export function classer(L, cotes) {
+export function classer(L, cotes, galop) {
   const avecCote = L.filter((x) => cotes[x.num] > 0).length >= Math.max(2, Math.ceil(L.length / 2));
   const N = {
+    poids: notes(L, (x) => x.st.pd || null, true),
+    corde: notes(L, (x) => x.st.cd || null, true),
     cote: avecCote ? notes(L, (x) => cotes[x.num] || null, true) : {},
     forme: notes(L, (x) => formeDe(x.musique)),
     cheval: notes(L, (x) => taux(x.st.ch, 3)),
     driver: notes(L, (x) => taux(x.st.dr, 10)),
     entr: notes(L, (x) => taux(x.st.en, 10)),
   };
-  const P = { ...POIDS }; if (!avecCote) delete P.cote;
+  const P = { ...(galop ? POIDS_G : POIDS) }; if (!avecCote) delete P.cote;
   const tot = Object.values(P).reduce((a, b) => a + b, 0);
   const sc = L.map((x) => {
     let s = 0;
@@ -443,13 +451,29 @@ export async function syntheseInt(db, pays, rid) {
   const parti = c.etat === 2 || (c.heure && c.heure < Date.now());
   if (old && (parti || Date.now() - old.maj < 5 * 60000)) return { rid, sel: JSON.parse(old.sel), cotes: !!old.cotes, figee: parti };
   if (parti && !old) return { rid, sel: [], cotes: false, figee: true }; // pas de synthèse faite avant le départ : on n'en invente pas après
-  const L = ((await db.prepare('SELECT num, cheval, musique, stats FROM ai_partants WHERE rid = ? ORDER BY num').bind(rid).all()).results || [])
-    .map((x) => ({ num: x.num, cheval: x.cheval, musique: x.musique, st: (() => { try { return JSON.parse(x.stats || '{}') || {}; } catch (e) { return {}; } })() }));
+  const R = (await db.prepare('SELECT num, cheval, musique, stats, disc, monte, entr FROM ai_partants WHERE rid = ? ORDER BY num').bind(rid).all()).results || [];
+  const L = R.map((x) => ({ num: x.num, cheval: x.cheval, musique: x.musique, st: (() => { try { return JSON.parse(x.stats || '{}') || {}; } catch (e) { return {}; } })() }));
+  const galop = R.some((x) => x.disc === 'Galop');
+  // PMU (Belgique, Allemagne, Pays-Bas, Hong Kong) : pas de chiffres de jockey/driver ni d'entraîneur dans le programme ;
+  // on les calcule sur l'année d'après les arrivées déjà enregistrées par le site (rien d'inventé : places officielles)
+  if (estRidPmu(rid)) {
+    try {
+      const debut = new Date(Date.parse(c.jour) - 365 * 86400000).toISOString().slice(0, 10);
+      const reussite = async (col) => {
+        const ids = [...new Set(R.map((x) => x[col]).filter(Boolean))]; if (!ids.length) return {};
+        const T = (await db.prepare(`SELECT ${col} AS k, COUNT(*) AS c, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS v, SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS p
+          FROM ai_partants WHERE pays = ? AND ${col} IN (${ids.map(() => '?').join(',')}) AND jour >= ? AND jour < ? AND place IS NOT NULL GROUP BY ${col}`).bind(pays, ...ids, debut, c.jour).all()).results || [];
+        const o = {}; T.forEach((t) => { o[t.k] = { c: t.c, v: t.v, p: t.p }; }); return o;
+      };
+      const DR = await reussite('monte'), EN = await reussite('entr');
+      R.forEach((x, i) => { if (!L[i].st.dr && DR[x.monte]) L[i].st.dr = DR[x.monte]; if (!L[i].st.en && EN[x.entr]) L[i].st.en = EN[x.entr]; });
+    } catch (e) { /* sans les chiffres des pros */ }
+  }
   if (L.length < 2) return { rid, sel: [], cotes: false, figee: false };
   let co = { cotes: {}, np: new Set() };
   try { co = await cotesDe(db, pays, rid); } catch (e) { /* cotes indisponibles : synthèse sans cote */ }
   const P = L.filter((x) => !co.np.has(x.num));
-  const k = classer(P, co.cotes);
+  const k = classer(P, co.cotes, galop);
   const sel = k.ordre.slice(0, 8);
   await db.prepare('INSERT INTO ai_synth (rid, pays, jour, sel, cotes, maj) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(rid) DO UPDATE SET sel = excluded.sel, cotes = excluded.cotes, maj = excluded.maj')
     .bind(rid, pays, c.jour, JSON.stringify(sel), k.avecCote ? 1 : 0, Date.now()).run();

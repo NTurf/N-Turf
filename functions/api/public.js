@@ -77,7 +77,7 @@ export async function onRequestGet({ env }) {
   try { await avancerAnnuaire(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite
   // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
   try { await menageCache(db); } catch (e) {}
-  { const P5 = ['SE', 'FI', 'NO', 'DK', 'BE', 'DE', 'NL'][Math.floor(Date.now() / 60000) % 7];
+  { const P5 = ['SE', 'FI', 'NO', 'DK', 'BE', 'DE', 'NL', 'HK'][Math.floor(Date.now() / 60000) % 8];
     try { await avancerInt(db, P5, 1); } catch (e) {}
     try { await preparerSyntheses(db, P5, 1); } catch (e) {} // synthèse N-TURF des courses à venir (05/12/2026)
     try { await avancerBilanInt(db, 1); } catch (e) {} // bilan des synthèses étrangères après l'arrivée

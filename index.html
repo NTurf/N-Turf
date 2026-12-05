@@ -47,8 +47,8 @@
 @media(max-width:759px){.hero .flags{position:relative;top:auto;right:auto;align-self:flex-end;margin-bottom:auto;padding-bottom:14px}}
 @media(min-width:760px){.hero{min-height:470px;padding:48px 48px 40px}.hero .mark{font-size:92px}.hero .acc1{font-size:30px}}
 /* 2. Pays */
-.pays{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media(min-width:760px){.pays{grid-template-columns:repeat(8,1fr)}}
+.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:760px){.pays{grid-template-columns:repeat(9,1fr)}}
 .pays a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:#fff;text-decoration:none;color:var(--nv);font:700 14.5px 'Barlow',Arial,sans-serif;text-align:center;box-shadow:0 2px 10px rgba(13,30,61,.08);border:2px solid transparent}
 .pays a:hover,.pays a.on{border-color:var(--bl)}
 .pays img{width:46px;height:31px;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -198,7 +198,7 @@
   </section>
 </main>
 
-<script src="/site.js?v=20261205q"></script>
+<script src="/site.js?v=20261205r"></script>
 <script src="/vitrine.js?v=20261204a"></script>
 <script src="/acteurs.js?v=20261205a"></script>
 <script>
@@ -215,7 +215,7 @@
   }[window.NT_LANG];
   if (SLO) { $('hSlo').innerHTML = SLO[0]; $('hSous').textContent = SLO[1]; $('ctaJour').textContent = SLO[2]; $('ctaCompte').textContent = SLO[3]; $('ctaJour').href = (window.NT_PAYS && NT_PAYS !== 'FR') ? '/programme.html?pays=' + NT_PAYS : '/programme.html'; $('ctaJour').setAttribute('translate', 'no'); $('ctaCompte').setAttribute('translate', 'no'); }
   // Pays : drapeaux dans l'ouverture et grandes cases (France → course par course ; ailleurs → programme du pays)
-  var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['DE', 'Allemagne'], ['NL', 'Pays-Bas'], ['SE', 'Suède'], ['FI', 'Finlande'], ['NO', 'Norvège'], ['DK', 'Danemark']];
+  var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['DE', 'Allemagne'], ['NL', 'Pays-Bas'], ['SE', 'Suède'], ['FI', 'Finlande'], ['NO', 'Norvège'], ['DK', 'Danemark'], ['HK', 'Hong Kong']];
   $('hFlags').innerHTML = PAYS.map(function(p){ return D(p[0]); }).join('');
   $('pays').innerHTML = PAYS.map(function(p){ return '<a href="' + (p[0] === 'FR' ? '/jeu.html' : '/programme.html?pays=' + p[0]) + '" data-p="' + p[0] + '"' + (window.NT_PAYS === p[0] ? ' class="on"' : '') + '>' + D(p[0]) + '<span>' + p[1] + '</span></a>'; }).join('');
   $('pays').querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ try { localStorage.setItem('nt_pays', a.getAttribute('data-p')); } catch (e) {} }); });
