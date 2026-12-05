@@ -46,6 +46,14 @@
     if (d.liens.length) h += '<div class="bloc"><h3>' + (ecu ? 'Ses entraîneurs' : el ? 'Les entraîneurs de ses produits' : jk ? 'Les entraîneurs pour qui il monte le plus' : 'Écuries dont il entraîne des chevaux') + '</h3><div class="puces">' + d.liens.map(function(x){ return '<a href="/pro.html?id=' + encodeURIComponent(x.id) + '"><span>' + E(x.nom) + ' (' + x.n + ')</span></a>'; }).join('') + '</div></div>';
     h += '</div>';
     z.innerHTML = h;
+    // Page N-TURF du pro (présentation, chevaux, photos) quand on l'a créée avec lui (data/acteurs.json, champ annuaire) — 05/12/2026
+    fetch('/data/acteurs.json', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+      var v = ((a && a.fiches) || []).filter(function(x){ return x.visible !== false && (x.annuaire || []).indexOf(f.id) >= 0; })[0];
+      if (!v) return;
+      var b = document.createElement('p'); b.style.cssText = 'text-align:center;margin:0 0 12px';
+      b.innerHTML = '<a class="btn" href="/fiche-acteur.html?id=' + encodeURIComponent(v.id) + '">⭐ Voir sa page N-TURF : ' + E(v.nom) + '</a>';
+      z.insertBefore(b, z.firstChild);
+    }).catch(function(){});
   }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });
 })();
 </script>

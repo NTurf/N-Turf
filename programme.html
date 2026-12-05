@@ -39,7 +39,8 @@ table.pgp a{color:#0D1E3D}
 <div class="pgbar" id="pays"></div>
 <div class="pgbar" id="jours"></div>
 <div class="pgbar" id="reus"></div>
-<p style="text-align:center;margin:0 0 10px"><a class="btn" id="jouer" href="/jeu-int.html">Jouer à La Balançoire sur ces courses</a> <a class="btn ghost" id="bilanS" href="/stats-int.html">Bilan de la synthèse</a></p>
+<p style="text-align:center;margin:0 0 10px"><a class="btn" id="jouer" href="/jeu-int.html">Jouer à La Balançoire sur ces courses</a> <a class="btn ghost" id="bilanS" href="/stats-int.html">Bilan de la synthèse</a> <a class="btn ghost" id="direct" href="https://www.atg.se" target="_blank" rel="noopener">▶ Voir en direct</a></p>
+<p class="note2" style="text-align:center" id="directN"></p>
 <section class="card" id="z"><p class="note2">Chargement…</p></section>
 <p class="note2" style="text-align:center">Programme public d'ATG, mis à jour au fil de la journée. Finlande, Norvège, Danemark : les réunions que publie ATG. Heures à l'heure de Paris.</p>
 <p class="note2" style="text-align:center">Belgique : les réunions belges (Mons…) du programme PMU.</p>
@@ -98,6 +99,13 @@ table.pgp a{color:#0D1E3D}
   function suite(d){ clearTimeout(tm); if (d && d.manque > 0 && essais < 12) { essais++; var p0 = pays, j0 = jour; tm = setTimeout(function(){ if (p0 !== pays || j0 !== jour) return; fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(x){ if (p0 !== pays || j0 !== jour) return; D = x; afficher(); suite(x); }).catch(function(){}); }, 4000); } }
   function charger(){
     essais = 0; barres(); document.getElementById('jouer').href = pays === 'BE' ? '/jeu.html' : '/jeu-int.html?pays=' + pays; document.getElementById('bilanS').href = '/stats-int.html?pays=' + pays;
+    // direct (05/12/2026) : on ne peut pas reprendre leurs images, on renvoie chez celui qui diffuse
+    var DIR = { SE: ['https://www.atg.se', 'ATG : le direct est réservé à ses clients connectés (l\'appli gratuite ATG Vision le montre avec 15 minutes de retard).'],
+      FI: ['https://www.veikkaus.fi/fi/toto', 'Veikkaus (TotoTV) : direct gratuit pour les clients connectés.'],
+      NO: ['https://www.rikstoto.no', 'Norsk Rikstoto : le direct est chez l\'opérateur des paris norvégien.'],
+      DK: ['https://www.atg.se', 'Les courses danoises sont diffusées chez ATG (clients connectés).'],
+      BE: ['https://www.equidia.fr', 'Equidia : direct gratuit, sur internet et dans l\'application.'] }[pays] || ['https://www.atg.se', ''];
+    document.getElementById('direct').href = DIR[0]; document.getElementById('directN').textContent = DIR[1];
     document.getElementById('z').innerHTML = '<p class="note2">Chargement…</p>';
     fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D = d; afficher(); suite(d); })
       .catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Programme indisponible pour le moment.</p>'; });

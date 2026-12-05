@@ -71,7 +71,10 @@
     "/data/acteurs/benoit-travert/normandy-night.jpg": "NORMANDY NIGHT à Graignes",
     "/data/acteurs/benoit-travert/panoramix.jpg": "PANORAMIX (Studio Delaroque)",
     "/data/acteurs/benoit-travert/queen-karlita.jpg": "QUEEN KARLITA"
-   }
+   },
+   "annuaire": [
+    "ele-benoit-travert"
+   ]
   },
   {
    "id": "frederic-kalek",
@@ -119,7 +122,10 @@
     "/data/acteurs/frederic-kalek/heros-de-beaucamp.jpg": "HEROS DE BEAUCAMP",
     "/data/acteurs/frederic-kalek/heros-de-beaucamp-course.jpg": "HEROS DE BEAUCAMP en course",
     "/data/acteurs/frederic-kalek/heros-de-beaucamp-amiens.jpg": "HEROS DE BEAUCAMP à Amiens"
-   }
+   },
+   "annuaire": [
+    "joc-f-kalek"
+   ]
   },
   {
    "id": "regis-le-vexier",
@@ -170,7 +176,11 @@
    "annonces": "",
    "contact": "",
    "photos": [],
-   "legendes": {}
+   "legendes": {},
+   "annuaire": [
+    "ent-r-le-vexier",
+    "joc-r-le-vexier"
+   ]
   }
  ]
 }

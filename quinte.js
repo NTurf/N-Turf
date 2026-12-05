@@ -1,3 +1,9 @@
+// Lien vers la fiche d'un pro dans Les Acteurs des courses (05/12/2026) : même identifiant que l'annuaire (functions/_annuaire.js, slug)
+function lienPro(type, nom){
+  var id = type.slice(0, 3) + '-' + String(nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  var e = String(nom || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+  return nom ? '<a class="lpro" style="color:inherit;text-decoration:underline dotted" href="/pro.html?id=' + encodeURIComponent(id) + '">' + e + '</a>' : '';
+}
 // Lecture du fichier N-Turf (.xlsm) et affichage du Quinté — utilisé par l'administration et l'espace membres
 var NT = (function(){
   function val(ws, a){ var c = ws && ws[a]; return c ? c.v : null; }
@@ -347,6 +353,7 @@ var NT = (function(){
         // Lien vers la course dans La Balançoire (jeu virtuel)
         var ncrs = parseInt(String(c.course).replace(/\D/g,''), 10), jIso = String(d.date || '').split('/').reverse().join('-');
         if (L && L.reunion && /^\d{4}-\d{2}-\d{2}$/.test(jIso)) h += '<a class="pmlien" data-pm="'+L.reunion+'-'+ncrs+'" data-j="'+jIso+'" href="/jeu.html#course/'+jIso+'/'+L.reunion+'/'+ncrs+'">🎯 Donne ton prono sur cette course (La Balançoire)</a>';
+        h += '<a class="pmlien" href="https://www.equidia.fr" target="_blank" rel="noopener">▶ Voir les courses en direct (Equidia, gratuit)</a>';
         if (!c.synthese.length) h += '<p class="empty">La synthèse arrive.</p>';
         // les 3 premiers en grand, les associés en cases aux 3/4 (04/12/2026) ; visiteur : cases cachées 🔒
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
@@ -370,11 +377,11 @@ var NT = (function(){
           var dist = x.lc && x.lc.distance ? ' · ' + x.lc.distance + ' m' : '';
           h += '<details class="parts" open><summary>Partants ('+x.parts.filter(function(p){return !p.np;}).length+')'+dist+'</summary><div class="plist">'+x.parts.map(function(p){
             var inf = [];
-            if (p.monte) inf.push('<b>'+esc(p.monte)+'</b>');
+            if (p.monte) inf.push('<b>'+lienPro('jockey', p.monte)+'</b>');
             if (trot) { inf.push(p.fer ? '<span class="fer">'+esc(p.fer)+'</span>' : 'Ferré'); if (p.recul) inf.push('<span class="rec">+'+p.recul+' m</span>'); }
             else { if (p.poids) inf.push(String(p.poids).replace('.', ',')+' kg'); if (p.corde) inf.push('corde '+p.corde); }
             if (p.oeil) inf.push(esc(p.oeil));
-            if (p.entr) inf.push('entr. '+esc(p.entr));
+            if (p.entr) inf.push('entr. '+lienPro('entraineur', p.entr));
             return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'"><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+esc(p.nom)+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
               '<div class="l2">'+inf.join(' · ')+'</div>'+(p.musique?'<div class="l2 mus">'+esc(p.musique)+'</div>':'')+'</div>';
           }).join('')+'</div></details>';
