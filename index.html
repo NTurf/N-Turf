@@ -37,7 +37,7 @@
 .hero .mark{text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
 .hero .acc1{font:800 25px/1.15 'Barlow Condensed',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 10px}
 .hero .acc1 i{font-style:normal;color:var(--or)}
-.hero p.tx{font-size:17px;line-height:1.5;color:#dbe4f2;margin:0 0 22px}
+.hero p.tx{font-size:19px;line-height:1.45;color:#eef2f8;font-weight:600;margin:0 0 22px}
 .hero .cta{text-shadow:none;display:flex;gap:10px;flex-wrap:wrap}
 .b1,.b2{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:12px;font:800 17px 'Barlow',Arial,sans-serif;text-decoration:none;letter-spacing:.02em}
 .b1{background:#fff;color:var(--nv)}
@@ -105,9 +105,9 @@
     <div class="flags" id="hFlags"></div>
     <div class="in">
       <h1 class="mark">N-TURF</h1>
-      <p class="acc1">Une passion. Des courses. <i>L'Europe.</i></p>
-      <p class="tx">Pronostics, synthèses, statistiques et résultats hippiques : retrouvez les courses et les outils qui réunissent les passionnés au-delà des frontières.</p>
-      <div class="cta"><a class="b1" href="/jeu.html">Les courses du jour</a><a class="b2" id="ctaCompte" href="/inscription.html">Créer mon compte</a></div>
+      <p class="acc1" id="hSlo" translate="no">Une passion. Des courses. <i>L'Europe.</i></p>
+      <p class="tx" id="hSous" translate="no">Le rendez-vous des passionnés de courses hippiques, sans frontières.</p>
+      <div class="cta"><a class="b1" id="ctaJour" href="/jeu.html">Les courses du jour</a><a class="b2" id="ctaCompte" href="/inscription.html">Créer mon compte</a></div>
     </div>
   </section>
 
@@ -206,13 +206,21 @@
   var $ = function(i){ return document.getElementById(i); };
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var D = window.NT_DRAP || function(){ return ''; };
+  // Le slogan dans la langue du visiteur (langue de son téléphone ou de son ordinateur à la première visite, puis celle qu'il choisit)
+  var SLO = {
+    sv: ['En passion. Lopp. <i>Europa.</i>', 'Mötesplatsen för alla som brinner för hästkapplöpningar – utan gränser.', 'Dagens lopp', 'Skapa konto', 'Mitt konto'],
+    fi: ['Yksi intohimo. Kilpailut. <i>Eurooppa.</i>', 'Hevoskilpailujen ystävien kohtaamispaikka – ilman rajoja.', 'Päivän lähdöt', 'Luo tili', 'Oma tili'],
+    no: ['Én lidenskap. Løp. <i>Europa.</i>', 'Møteplassen for alle som brenner for hesteløp – uten grenser.', 'Dagens løp', 'Opprett konto', 'Min konto'],
+    da: ['Én passion. Løb. <i>Europa.</i>', 'Mødestedet for alle, der brænder for hestevæddeløb – uden grænser.', 'Dagens løb', 'Opret konto', 'Min konto']
+  }[window.NT_LANG];
+  if (SLO) { $('hSlo').innerHTML = SLO[0]; $('hSous').textContent = SLO[1]; $('ctaJour').textContent = SLO[2]; $('ctaCompte').textContent = SLO[3]; $('ctaJour').href = (window.NT_PAYS && NT_PAYS !== 'FR') ? '/programme.html?pays=' + NT_PAYS : '/programme.html'; $('ctaJour').setAttribute('translate', 'no'); $('ctaCompte').setAttribute('translate', 'no'); }
   // Pays : drapeaux dans l'ouverture et grandes cases (France → course par course ; ailleurs → programme du pays)
   var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['SE', 'Suède'], ['FI', 'Finlande'], ['NO', 'Norvège'], ['DK', 'Danemark']];
   $('hFlags').innerHTML = PAYS.map(function(p){ return D(p[0]); }).join('');
   $('pays').innerHTML = PAYS.map(function(p){ return '<a href="' + (p[0] === 'FR' ? '/jeu.html' : '/programme.html?pays=' + p[0]) + '" data-p="' + p[0] + '"' + (window.NT_PAYS === p[0] ? ' class="on"' : '') + '>' + D(p[0]) + '<span>' + p[1] + '</span></a>'; }).join('');
   $('pays').querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ try { localStorage.setItem('nt_pays', a.getAttribute('data-p')); } catch (e) {} }); });
   // Connecté : le bouton du haut mène à l'espace membres, le grand bloc d'inscription disparaît
-  if (window.NTURF_MOI) NTURF_MOI.then(function(m){ if (m && m.connecte) { $('ctaCompte').textContent = 'Mon espace'; $('ctaCompte').href = '/membres.html'; $('join').hidden = true; } }).catch(function(){});
+  if (window.NTURF_MOI) NTURF_MOI.then(function(m){ if (m && m.connecte) { $('ctaCompte').textContent = SLO ? SLO[4] : 'Mon espace'; $('ctaCompte').href = '/membres.html'; $('join').hidden = true; } }).catch(function(){});
   // Prochains départs (courses françaises publiées et Quinté+)
   var hm = function(ms){ return new Date(ms).toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}).replace(':', 'h'); };
   fetch('/api/pmu/departs', {cache:'no-store'}).then(function(r){ if (r.status === 401) throw 'v'; return r.json(); }).then(function(d){
