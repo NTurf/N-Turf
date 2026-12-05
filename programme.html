@@ -69,7 +69,7 @@ table.pgp a{color:#0D1E3D}
     if (!c.partants.length) h += '<p class="note2">Les partants de cette course arrivent dans quelques minutes : revenez un peu plus tard.</p>';
     else h += '<table class="pgp"><tr><th>N°</th><th>Cheval</th><th>Driver</th><th>Entraîneur</th></tr>' + c.partants.map(function(p){
       var lien = function(id, nom){ return id && nom ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : E(nom); };
-      return '<tr><td class="n">' + p.num + '</td><td><b>' + E(p.cheval) + '</b>' + (c.couru && p.place > 0 && p.place <= 4 ? ' <small style="color:#d8232f;font-weight:800">(' + p.place + (p.place === 1 ? 'er' : 'e') + ')</small>' : '') + '</td><td>' + lien(p.idDriver, p.driver) + '</td><td>' + lien(p.idEntr, p.entraineur) + '</td></tr>';
+      return '<tr><td class="n">' + p.num + '</td><td><b>' + E(p.cheval) + '</b>' + (c.couru && p.place > 0 && p.place <= 4 ? ' <small style="color:#d8232f;font-weight:800">(' + p.place + (p.place === 1 ? 'er' : 'e') + ')</small>' : '') + (p.musique ? '<br><small style="color:#4a5a78;letter-spacing:.5px">' + E(p.musique) + '</small>' : '') + '</td><td>' + lien(p.idDriver, p.driver) + '</td><td>' + lien(p.idEntr, p.entraineur) + '</td></tr>';
     }).join('') + '</table>';
     z.innerHTML = h;
     z.querySelectorAll('.pgc button').forEach(function(b){ b.onclick = function(){ crs = +b.getAttribute('data-c'); afficher(); }; });

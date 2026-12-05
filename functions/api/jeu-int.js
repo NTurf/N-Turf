@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../_auth.js';
 import { preparer } from '../_pmu.js';
-import { PAYS, programmeInt, avancerInt } from '../_annuaire_int.js';
+import { PAYS, programmeInt, avancerInt, completerMusique } from '../_annuaire_int.js';
 import { prepJeuInt, compteInt, courseInt, controlerInt, ecrireInt, reglerInt, classementInt, jourParis, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../_jeu_int.js';
 
 // La Balançoire à l'étranger (Suède, Finlande) — réservée aux membres connectés, une tirelire et un classement par pays
@@ -34,6 +34,7 @@ export async function onRequestGet({ request, env }) {
   if (q.get('programme')) {
     const jour = isoOk(q.get('programme')) ? q.get('programme') : jourParis();
     try { await avancerInt(db, pays, 3); } catch (e) { /* ATG indisponible */ }
+    try { await completerMusique(db, pays, 1); } catch (e) { /* plus tard */ }
     const p = await programmeInt(db, pays, jour);
     const rids = (await db.prepare("SELECT rid, COUNT(*) AS n FROM bi_paris WHERE user_id = ? AND pays = ? AND jour = ? AND statut != 'annule' GROUP BY rid").bind(u.id, pays, jour).all()).results || [];
     const now = Date.now();
@@ -56,6 +57,8 @@ export async function onRequestGet({ request, env }) {
     let crs = null; try { crs = await courseInt(db, rid); } catch (e) { return json({ erreur: 'Programme ATG indisponible pour le moment.' }, 502); }
     if (!crs) return json({ erreur: 'Course introuvable au programme ATG.' }, 404);
     const mes = (await db.prepare("SELECT * FROM bi_paris WHERE user_id = ? AND rid = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, rid).all()).results || [];
+    // musique des chevaux (programme suédois / finlandais)
+    try { const M = (await db.prepare('SELECT num, musique FROM ai_partants WHERE rid = ?').bind(rid).all()).results || []; const mu = {}; M.forEach((x) => { mu[x.num] = x.musique || ''; }); crs.partants.forEach((p) => { p.musique = mu[p.n] || ''; }); } catch (e) { /* pas de musique */ }
     return json({ course: { ...crs, resultats: undefined }, rapports: crs.resultats, types: TYPES, ordre: ORDRE,
       ouvert: !!crs.heure && Date.now() < crs.heure - CLOTURE && !crs.resultats && !crs.annulee, cloture: crs.heure ? crs.heure - CLOTURE : null,
       mesParis: mes.map(vue), compte: await compteInt(db, u.id, pays) });

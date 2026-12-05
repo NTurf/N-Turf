@@ -45,6 +45,8 @@ export async function prepInt(db) {
   try { await db.prepare('ALTER TABLE ai_courses ADD COLUMN dist INTEGER').run(); } catch (e) { /* déjà là */ }
   try { await db.prepare('ALTER TABLE ai_courses ADD COLUMN depart TEXT').run(); } catch (e) { /* déjà là */ }
   await db.prepare('CREATE INDEX IF NOT EXISTS ai_courses_jour ON ai_courses (pays, jour)').run();
+  // musique des chevaux (05/12/2026) : calculée à partir des dernières courses publiées par ATG
+  try { await db.prepare('ALTER TABLE ai_partants ADD COLUMN musique TEXT').run(); } catch (e) { /* déjà là */ }
   if (neuf) await db.prepare("UPDATE ai_courses SET etat = 0, essai = NULL WHERE jour >= ?").bind(jourParis(-1)).run();
   _pret = true;
 }
@@ -191,10 +193,10 @@ export const estIdInt = (id) => /^[a-z]{2}-(ent|eco|joc|ele)-/.test(String(id ||
 export async function programmeInt(db, pays, jour) {
   await prepInt(db);
   const C = (await db.prepare('SELECT rid, hippo, num, hdep, nom, dist, depart, etat FROM ai_courses WHERE pays = ? AND jour = ? ORDER BY hippo, num').bind(pays, jour).all()).results || [];
-  const P = (await db.prepare(`SELECT x.rid, x.num, x.cheval, x.place, x.entr, x.monte, e.nom AS entraineur, d.nom AS driver FROM ai_partants x
+  const P = (await db.prepare(`SELECT x.rid, x.num, x.cheval, x.place, x.entr, x.monte, x.musique, e.nom AS entraineur, d.nom AS driver FROM ai_partants x
     LEFT JOIN ai_pros e ON e.id = x.entr LEFT JOIN ai_pros d ON d.id = x.monte WHERE x.pays = ? AND x.jour = ? ORDER BY x.rid, x.num`).bind(pays, jour).all()).results || [];
   const par = {};
-  for (const p of P) (par[p.rid] = par[p.rid] || []).push({ num: p.num, cheval: p.cheval, driver: p.driver || '', idDriver: p.monte, entraineur: p.entraineur || '', idEntr: p.entr, place: p.place });
+  for (const p of P) (par[p.rid] = par[p.rid] || []).push({ num: p.num, cheval: p.cheval, musique: p.musique || '', driver: p.driver || '', idDriver: p.monte, entraineur: p.entraineur || '', idEntr: p.entr, place: p.place });
   const R = {};
   for (const c of C) {
     const h = c.hippo || '?';
@@ -204,4 +206,42 @@ export async function programmeInt(db, pays, jour) {
       depart: c.depart === 'auto' ? 'autostart' : c.depart === 'volte' ? 'volte' : (c.depart || ''), couru: c.etat === 2 && arr.length > 0, arrivee: arr, partants: L });
   }
   return { pays, jour, reunions: Object.keys(R).map((h) => ({ hippodrome: h, courses: R[h].sort((a, b) => a.num - b.num) })) };
+}
+
+// ---------- Musique des chevaux (05/12/2026) ----------
+// Comme en France : les places des dernières courses, de la plus récente à la plus ancienne, « a » pour l'attelé,
+// 0 au-delà de la 9e place, D pour un disqualifié, (25) quand on passe à l'année précédente. Les forfaits ne comptent pas.
+export function musiqueDe(records, an) {
+  const L = (Array.isArray(records) ? records : []).filter((r) => r && !r.scratched && !r.withdrawn).slice(0, 6);
+  let out = [], y = an;
+  for (const r of L) {
+    const ry = String(r.date || '').slice(0, 4);
+    if (ry && ry !== y) { out.push('(' + ry.slice(2) + ')'); y = ry; }
+    const monte = r.sport === 'monte' || /mont/i.test(String(r.startMethod || '')) || r.monte;
+    if (r.disqualified || r.galloped && !(+r.place > 0)) { out.push('D' + (monte ? 'm' : 'a')); continue; }
+    const p = parseInt(r.place, 10);
+    out.push((p >= 1 && p <= 9 ? p : 0) + (monte ? 'm' : 'a'));
+  }
+  return out.join(' ');
+}
+// Une course par appel dont les partants n'ont pas encore leur musique (environ 12 appels à ATG, gardés 12 heures)
+export async function completerMusique(db, pays, max = 1) {
+  await prepInt(db);
+  const auj = jourParis(0);
+  const C = (await db.prepare(`SELECT DISTINCT rid FROM ai_partants WHERE pays = ? AND jour >= ? AND musique IS NULL LIMIT ?`).bind(pays, auj, max).all()).results || [];
+  for (const c of C) {
+    const P = (await db.prepare('SELECT num FROM ai_partants WHERE rid = ? AND musique IS NULL').bind(c.rid).all()).results || [];
+    const q = [];
+    for (const p of P) {
+      let m = '';
+      try {
+        const st = await cache(db, `atg-st-${c.rid}-${p.num}`, 12 * 3600, () => get(`${ATG}/races/${c.rid}/start/${p.num}`));
+        const rec = st && st.horse && st.horse.results && st.horse.results.records;
+        m = musiqueDe(rec, auj.slice(0, 4));
+      } catch (e) { m = ''; }
+      q.push(db.prepare('UPDATE ai_partants SET musique = ? WHERE rid = ? AND num = ?').bind(m, c.rid, p.num));
+    }
+    if (q.length) await db.batch(q);
+  }
+  return C.length;
 }
