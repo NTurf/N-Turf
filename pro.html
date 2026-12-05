@@ -19,7 +19,7 @@
   <p><a class="btn" href="/ma-fiche.html">Réclamer ma fiche</a> <a class="btn ghost" id="mail" href="mailto:n.turf.contact@gmail.com">Nous écrire</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261205b"></script>
+<script src="/site.js?v=20261205c"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -32,7 +32,7 @@
     var f = d.fiche, ecu = f.type === 'ecurie', jk = f.type === 'jockey', el = f.type === 'eleveur';
     var trot = /Trot/.test(f.disc || ''), galop = /Plat|Obstacle/.test(f.disc || ''), metier = jk ? (trot && !galop ? 'Driver' : galop && !trot ? 'Jockey' : 'Jockey et driver') + (f.amateur ? ' amateur' : '') : ecu ? 'Écurie de propriétaires' : el ? 'Éleveur' : 'Entraîneur';
     document.title = f.nom + ' – N-TURF';
-    var se = f.pays === 'SE' || f.pays === 'FI', drp = f.pays === 'SE' ? '🇸🇪 ' : f.pays === 'FI' ? '🇫🇮 ' : ''; // fiche d'un annuaire étranger (05/12/2026)
+    var se = f.pays === 'SE' || f.pays === 'FI', drp = se && window.NT_DRAP ? NT_DRAP(f.pays) + ' ' : ''; // fiche d'un annuaire étranger (05/12/2026)
     document.getElementById('retour').href = (ecu ? '/ecuries.html' : jk ? '/jockeys.html' : el ? '/eleveurs.html' : '/entraineurs.html') + '?pays=' + (se ? f.pays : 'FR');
     document.getElementById('retour').textContent = ecu ? 'Annuaire des écuries' : jk ? 'Annuaire des jockeys et drivers' : el ? 'Annuaire des éleveurs' : 'Annuaire des entraîneurs';
     document.getElementById('mail').href = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Ma fiche N-TURF : ' + f.nom);

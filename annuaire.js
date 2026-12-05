@@ -7,7 +7,7 @@
   function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
   var TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };
   if (se) TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };
-  z.innerHTML = '<h2>' + (pays === 'SE' ? '🇸🇪 ' : pays === 'FI' ? '🇫🇮 ' : '') + TIT[type] + '</h2>' + (se ?
+  z.innerHTML = '<h2>' + (se && window.NT_DRAP ? NT_DRAP(pays) + ' ' : '') + TIT[type] + '</h2>' + (se ?
     (pays === 'FI' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses finlandaises publiées par ATG (Vermo et les grandes réunions) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
       : '<p class="note2">Créé automatiquement à partir des partants officiels des courses suédoises (ATG) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>') :
     '<p class="note2">Créé automatiquement à partir des partants officiels des courses françaises (PMU) et mis à jour chaque jour : chevaux au départ, résultats officiels' + (type === 'ecurie' ? ', casaque' : '') + '.' +
