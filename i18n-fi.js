@@ -3,6 +3,7 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Cheval à vendre ou à louer, saillie, emploi, matériel, service : l\'annonce est gratuite. Elle est en ligne après vérification par N-TURF.': 'Myytävä tai vuokrattava hevonen, astutus, työpaikka, varuste, palvelu: ilmoitus on ilmainen. Se julkaistaan, kun N-TURF on tarkistanut sen.',
     'Petites annonces': 'Ilmoitukset',
     'Déposer une annonce': 'Jätä ilmoitus',
     'Mes annonces': 'Omat ilmoitukseni',
@@ -247,6 +248,8 @@
   var DSC = { trot: 'ravi', galop: 'laukka', plat: 'laukka', obstacle: 'esteet', Trot: 'Ravi', Galop: 'Laukka', Plat: 'Laukka', Obstacle: 'Esteet' };
   // Phrases avec des nombres ou des dates
   var R = [
+    [/^Toutes \((\d+)\)$/, 'Kaikki ($1)'],
+    [/^(.+) \((\d+)\)$/, function(t, a, n){ return (D[a] || a) + ' (' + n + ')'; }],
     [/^\((\d+)(?:er|e)\)$/, '($1.)'],
     [/^((?:🇸🇪|🇫🇮) )?(Entraîneur|Driver|Jockey|Jockey et driver|Driver amateur|Jockey amateur|Jockey et driver amateur|Éleveur|Écurie de propriétaires) · (.+)$/, function(t, f, m, d){ return (f || '') + MET[m] + ' · ' + (DSC[d] || d); }],
     [/^(🇸🇪|🇫🇮) (Annuaire des .+)$/, function(t, f, a){ return f + ' ' + (D[a] || a); }],

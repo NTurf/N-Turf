@@ -35,6 +35,8 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
       localStorage.setItem('nt_lang', auto);
     }
     L = /^(sv|fi)$/.test(localStorage.getItem('nt_lang') || '') ? localStorage.getItem('nt_lang') : 'fr';
+    // pays de l'annuaire : à la première visite, celui de la langue (un Suédois arrive sur l'annuaire suédois)
+    if (!localStorage.getItem('nt_pays') && L !== 'fr') localStorage.setItem('nt_pays', L === 'sv' ? 'SE' : 'FI');
     P = /^(SE|FI)$/.test(localStorage.getItem('nt_pays') || '') ? localStorage.getItem('nt_pays') : 'FR';
   } catch (e) {}
   window.NT_LANG = L; window.NT_PAYS = P;
@@ -200,7 +202,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205e'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205f'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

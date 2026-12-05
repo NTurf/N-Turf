@@ -38,7 +38,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
   <p><a class="btn" href="/deposer-annonce.html">Déposer une annonce</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261205g"></script>
+<script src="/site.js?v=20261205h"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -50,7 +50,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
     var fr = function(s){ return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; };
     var contact = String(a.contact || ''), lien = /@/.test(contact) ? '<a href="mailto:' + E(contact) + '">' + E(contact) + '</a>' : /^[+0-9 ().-]{6,}$/.test(contact) ? '<a href="tel:' + E(contact.replace(/[^+0-9]/g, '')) + '">' + E(contact) + '</a>' : E(contact);
     z.innerHTML = (a.statut !== 'publiee' ? '<p><span class="st0 ' + E(a.statut) + '">' + ({attente:'En attente de validation', refusee:'Refusée', retiree:'Retirée'}[a.statut] || a.statut) + '</span></p>' : '') +
-      '<div class="kick">' + (window.NT_DRAP ? NT_DRAP(a.pays) + ' ' : '') + E(a.catNom) + (a.region ? ' · ' + E(a.region) : '') + '</div><h2 style="margin:4px 0">' + E(a.titre) + '</h2>' +
+      '<div class="kick">' + (window.NT_DRAP ? NT_DRAP(a.pays) + ' ' : '') + '<span>' + E(a.catNom) + '</span>' + (a.region ? ' · ' + E(a.region) : '') + '</div><h2 style="margin:4px 0">' + E(a.titre) + '</h2>' +
       (a.prix ? '<p class="px" style="color:#1a8a3a;font-weight:800;font-size:19px">' + E(a.prix) + '</p>' : '') +
       (a.photos.length ? '<div class="paph">' + a.photos.map(function(p){ return '<img src="/api/annonces/photo?id=' + p + '" alt="" loading="lazy">'; }).join('') + '</div>' : '') +
       '<p style="white-space:pre-wrap">' + E(a.texte) + '</p><p><b>Contact :</b> ' + lien + '</p>' +

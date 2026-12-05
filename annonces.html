@@ -42,7 +42,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
   <p><a class="btn" href="/deposer-annonce.html">Déposer une annonce</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261205g"></script>
+<script src="/site.js?v=20261205h"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -55,7 +55,7 @@ label.champ{display:block;margin:6px 0}label.champ input,label.champ select,labe
       var L = d.annonces || [];
       document.getElementById('l').innerHTML = L.length ? L.map(function(a){
         return '<a class="pa" href="/annonce.html?id=' + a.id + '">' + (a.photos.length ? '<img src="/api/annonces/photo?id=' + a.photos[0] + '" alt="" loading="lazy">' : '<span class="ph0">🐴</span>') +
-          '<span><b>' + E(a.titre) + '</b><small>' + E(a.catNom) + (a.region ? ' · ' + E(a.region) : '') + '</small><br>' + (a.prix ? '<span class="px">' + E(a.prix) + '</span><br>' : '') + '<small>' + E(a.texte) + (a.texte.length >= 220 ? '…' : '') + '</small></span></a>';
+          '<span><b>' + E(a.titre) + '</b><small><span>' + E(a.catNom) + '</span>' + (a.region ? ' · ' + E(a.region) : '') + '</small><br>' + (a.prix ? '<span class="px">' + E(a.prix) + '</span><br>' : '') + '<small>' + E(a.texte) + (a.texte.length >= 220 ? '…' : '') + '</small></span></a>';
       }).join('') : '<p class="empty">Pas encore d\'annonce ici. Soyez le premier : déposez la vôtre, c\'est gratuit.</p>';
     }).catch(function(){ document.getElementById('l').innerHTML = '<p class="empty">Annonces indisponibles pour le moment.</p>'; });
   }
