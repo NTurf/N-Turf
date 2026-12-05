@@ -20,7 +20,7 @@
 </div>
 </main>
 <div id="lb" hidden><img alt=""></div>
-<script src="/site.js?v=20261205v"></script>
+<script src="/site.js?v=20261205w"></script>
 <script>
 
 function jourFr(k){ return new Date(Date.now() + k*86400000).toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric'}); }
@@ -129,7 +129,7 @@ function etQuinte(el){
     h += '<div style="overflow-x:auto"><table class="st" style="font-size:14px"><tr><th>N°</th><th>Cheval</th><th>Cote</th>' + d.listes.map(function(l){ return '<th>' + E2(l) + '</th>'; }).join('') + '<th>Citations</th></tr>';
     h += d.lignes.map(function(x){
       var on = arr.indexOf(x.n) >= 0, st = on ? ' style="color:#c62832;font-weight:800"' : '';
-      return '<tr><td' + st + '><b>' + x.n + '</b></td><td' + st + '>' + E2(x.nom) + (x.outsider ? ' 🎯' : '') + '</td><td>' + (x.cote || '–') + '</td>' + x.rangs.map(function(r){ return '<td style="text-align:center">' + (r && r <= 8 ? '<b>' + r + '</b>' : (r ? '<small>' + r + '</small>' : '–')) + '</td>'; }).join('') + '<td style="text-align:center"><b>' + x.cite + '</b> / ' + d.listes.length + '</td></tr>';
+      return '<tr><td' + st + '><b>' + x.n + '</b></td><td' + st + '>' + (window.lienCheval ? lienCheval(x.nom) : E2(x.nom)) + (x.outsider ? ' 🎯' : '') + '</td><td>' + (x.cote || '–') + '</td>' + x.rangs.map(function(r){ return '<td style="text-align:center">' + (r && r <= 8 ? '<b>' + r + '</b>' : (r ? '<small>' + r + '</small>' : '–')) + '</td>'; }).join('') + '<td style="text-align:center"><b>' + x.cite + '</b> / ' + d.listes.length + '</td></tr>';
     }).join('') + '</table></div>';
     el.innerHTML = h;
   }).catch(function(){ el.innerHTML = '<p class="empty">Données PMU indisponibles pour le moment.</p>'; });
@@ -150,7 +150,7 @@ function etOut(el){
           c.chevaux.map(function(x){
             var res = '';
             if (c.fini) res = x.gagne ? ' → <b style="color:#c62832">gagnant</b> (' + eur(x.gagne) + ' + ' + eur(x.place) + ')' : (x.place ? ' → <b style="color:#c62832">placé ' + x.rang + 'e</b> (' + eur(x.place) + ')' : ' → ' + (x.rang ? x.rang + 'e' : 'non placé'));
-            return '<p style="margin:3px 0"><b>' + x.n + '</b> ' + E2(x.nom) + ' · cote ' + x.cote + res + '</p>';
+            return '<p style="margin:3px 0"><b>' + x.n + '</b> ' + (window.lienCheval ? lienCheval(x.nom) : E2(x.nom)) + ' · cote ' + x.cote + res + '</p>';
           }).join('') + (c.arrivee.length ? '<div class="arrivee"><b>Arrivée</b> ' + c.arrivee.map(function(n){ return '<span class="ch' + (c.chevaux.some(function(x){ return x.n === n; }) ? ' hit' : '') + '">' + n + '</span>'; }).join('') + '</div>' : '') + '</section>';
       }).join('');
     }).join('');

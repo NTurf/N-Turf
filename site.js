@@ -45,6 +45,12 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   window.NT_DRAP = function(c){ return DRAPI[c] ? '<img class="drap" src="' + DRAPI[c] + '" alt="' + c + '">' : ''; };
 })();
 // En-tête et pied de page communs à toutes les pages
+// Nom d'un cheval : lien vers sa fiche (05/12/2026). pays : FR par défaut ; d : 'Trot' ou 'Galop' si on le sait
+window.lienCheval = function(nom, pays, d){
+  var n = String(nom == null ? '' : nom), e = n.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+  if (!n.trim()) return e;
+  return '<a class="lch" href="/cheval.html?nom=' + encodeURIComponent(n.trim()) + '&pays=' + (pays || 'FR') + (d ? '&d=' + d : '') + '" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px">' + e + '</a>';
+};
 (function(){
   var page = document.body.getAttribute('data-page') || '';
   // Barre de navigation principale

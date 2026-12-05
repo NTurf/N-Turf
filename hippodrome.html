@@ -38,7 +38,7 @@
 <p class="note2" id="pubH" hidden style="text-align:center"><a href="/admin-hippodrome.html">✍ Écrire mon analyse</a> · <a href="/admin-hippodrome.html?demain=1">Préparer demain</a></p>
 </div>
 </main>
-<script src="/site.js?v=20261205v"></script>
+<script src="/site.js?v=20261205w"></script>
 <script>
 function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 NTURF_MOI.then(function(m){ if (m.connecte && (m.hippo || m.publier)) document.getElementById('pubH').hidden = false; });
@@ -54,7 +54,7 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
         '<p class="crs">' + [c.hippo, c.libelle, c.distance && c.distance + ' m'].filter(Boolean).map(E).join(' · ') + '</p>' +
         (h.intro ? '<p class="intro">' + E(h.intro) + '</p>' : '') +
         (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
-          return '<div class="hjc' + (x.np ? ' np' : '') + '"><div class="hjt"><span class="hjn">' + x.n + '</span><span class="hjnm">' + E(x.nom) + '</span>' + (x.np ? '<span class="inf">(non-partant)</span>' : '') +
+          return '<div class="hjc' + (x.np ? ' np' : '') + '"><div class="hjt"><span class="hjn">' + x.n + '</span><span class="hjnm">' + (window.lienCheval ? lienCheval(x.nom) : E(x.nom)) + '</span>' + (x.np ? '<span class="inf">(non-partant)</span>' : '') +
             '<span class="inf">' + [x.monte, x.entr && 'entr. ' + x.entr, x.musique].filter(Boolean).map(E).join(' · ') + '</span></div><p>' + E(x.texte) + '</p></div>';
         }).join('') + '<p class="sig">— Hippodrome</p></article>';
       el.innerHTML = s; return;
