@@ -47,6 +47,7 @@ table.pgp a{color:#0D1E3D}
 </main>
 <script src="/site.js?v=20261205o"></script>
 <script src="/statsp.js?v=20261205b"></script>
+<script src="/repart.js?v=20261204a"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -76,6 +77,15 @@ table.pgp a{color:#0D1E3D}
       var top = {}; (c.arrivee || []).forEach(function(n){ top[n] = 1; });
       h += '<div class="pgs"><b>Synthèse N-TURF</b>' + (y.cotes ? '' : ' <small>(provisoire, sans les cotes)</small>') + '<div class="pgsl">' + y.sel.map(function(n){ return c.couru && top[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</div><small>Calculée par le site sur la cote, la forme (musique), la réussite du cheval, du driver et de l\'entraîneur.</small></div>';
     } else if (!c.couru && c.partants.length) h += '<div class="pgs"><b>Synthèse N-TURF</b><div class="pgsl" style="font-size:14px;font-weight:600">Calcul en cours…</div></div>';
+    // répartition simple gagnant sur les 3 premiers de la synthèse, avec les rapports officiels (comme en France)
+    var rp = c.rep;
+    if (c.couru && rp && window.NTREP && rp.sel && rp.sel.length >= 3) {
+      var parts = Object.keys(rp.cotes).map(function(n){ return {n:+n, cote:rp.cotes[n], np:(rp.np || []).indexOf(+n) >= 0}; });
+      var gag = Object.keys(rp.sg).map(Number), raps = gag.map(function(n){ return {nom:'Gagnant', comb:[n], euros:rp.sg[n]}; });
+      var rs = NTREP.calculer(rp.sel, parts, gag.length ? gag : [rp.arr[0]], raps), N2 = function(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ','); };
+      if (rs.etat === 'joue') h += '<div class="pgs"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' style="color:#157a3a;font-weight:800"' : '') + '>' + ch.n + ' (' + N2(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N2(rs.mise) + ' € · rapporté ' + N2(rs.retour) + ' € · net <b style="color:' + (rs.net >= 0 ? '#157a3a' : '#c8102e') + '">' + (rs.net >= 0 ? '+' : '−') + N2(Math.abs(rs.net)) + ' €</b> <a href="/stats-int.html?pays=' + pays + '">Bilan</a></div>';
+      else if (rs.etat === 'nonjouable') h += '<div class="pgs"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> : non jouable (' + E(rs.raison) + ')</div>';
+    }
     if (c.membres && c.membres.sel.length) { var tp = {}; (c.arrivee || []).forEach(function(n){ tp[n] = 1; });
       h += '<div class="pgs pgm"><b>Synthèse des membres</b> <small style="display:inline">(' + c.membres.joueurs + ' joueur' + (c.membres.joueurs > 1 ? 's' : '') + ' à La Balançoire)</small><div class="pgsl">' + c.membres.sel.map(function(n){ return c.couru && tp[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</div></div>'; }
     if (!c.couru && c.partants.length && c.rid) chercherSynth(c);

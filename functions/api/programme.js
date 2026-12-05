@@ -21,6 +21,11 @@ export async function onRequestGet({ request, env }) {
   try { await completerMusique(db, pays, 2, jour); } catch (e) { /* on complétera à la prochaine visite */ }
   try { await preparerSyntheses(db, pays, 1); } catch (e) { /* synthèses à venir : à la prochaine visite */ }
   const out = await programmeInt(db, pays, jour);
+  // répartition simple gagnant 20 € sur les 3 premiers de la synthèse (05/12/2026, comme la France) : données du bilan
+  try {
+    const B = {}; for (const x of (await db.prepare("SELECT rid, sel, sg, cotes, np, arr FROM ai_bilan WHERE pays = ? AND jour = ? AND etat = 'fini'").bind(pays, jour).all()).results || []) B[x.rid] = { sel: JSON.parse(x.sel), sg: JSON.parse(x.sg), cotes: JSON.parse(x.cotes), np: JSON.parse(x.np), arr: JSON.parse(x.arr) };
+    for (const r of out.reunions) for (const c of r.courses) if (B[c.rid]) c.rep = B[c.rid];
+  } catch (e) { /* pas encore de bilan */ }
   // synthèse des membres (Balançoire à l'étranger) : participants du jour, administrateur et modérateurs (même règle que la France)
   try {
     const u = await currentUser(db, request);
