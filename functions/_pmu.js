@@ -65,6 +65,19 @@ export async function cache(db, cle, ttlSec, fn) {
   return data;
 }
 
+// Ménage du cache (05/12/2026) : le cache avait grossi jusqu'à ~370 Mo (programmes complets de chaque jour gardés
+// pour toujours). Les données périmées depuis plus de 7 jours ne servent plus (elles ne sont relues qu'en secours si le
+// PMU ne répond pas, pour un jour en cours) : on les efface par petits lots, au plus une fois toutes les 10 minutes par instance.
+// Les marqueurs à très longue durée (réparations faites, recalculs…) ne sont pas touchés : leur date n'expire pas.
+let _menage = 0, _idx = false;
+export async function menageCache(db) {
+  if (Date.now() - _menage < 10 * 60000) return 0;
+  _menage = Date.now();
+  if (!_idx) { await db.prepare('CREATE INDEX IF NOT EXISTS pmu_cache_exp ON pmu_cache (expire)').run(); _idx = true; }
+  const r = await db.prepare('DELETE FROM pmu_cache WHERE cle IN (SELECT cle FROM pmu_cache INDEXED BY pmu_cache_exp WHERE expire < ? LIMIT 300)').bind(Date.now() - 7 * 86400000).run();
+  return (r && r.meta && r.meta.changes) || 0;
+}
+
 export async function get(url) {
   // 8 secondes au plus : si le PMU ne répond pas, la page n'attend pas indéfiniment (on garde la donnée en cache)
   const r = await fetch(url, { headers: { 'accept': 'application/json', 'user-agent': 'Mozilla/5.0 (N-TURF)' }, signal: AbortSignal.timeout(8000) });

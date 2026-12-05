@@ -75,6 +75,18 @@ const heureParis = (st) => {
 };
 const nomP = (p) => [p && p.firstName, p && p.lastName].filter(Boolean).join(' ').trim();
 const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+// Lecture d'une source (05/12/2026) : un jour passé (rattrapage) n'est pas gardé dans le cache de la base, seulement en
+// mémoire 10 minutes (sinon un rattrapage d'un an ajouterait des centaines de Mo à la base) ; aujourd'hui et demain : cache normal.
+const _memo = new Map();
+async function lire(db, cleC, url, iso, ttl = 600) {
+  if (iso && iso < jourParis(-1)) {
+    const m = _memo.get(cleC); if (m && Date.now() - m.t < 600000) return m.d;
+    const d = await get(url);
+    _memo.set(cleC, { t: Date.now(), d }); if (_memo.size > 60) _memo.delete(_memo.keys().next().value);
+    return d;
+  }
+  return cache(db, cleC, ttl, () => get(url));
+}
 // type → colonne de ai_partants
 const COL = { ent: 'entr', eco: 'ecurie', joc: 'monte', ele: 'elev' };
 const colDe = (id) => COL[String(id).split('-')[1]];
@@ -86,7 +98,7 @@ async function enfiler(db, pays, iso, force) {
   if (!force && Date.now() - (_enfile[k] || 0) < 12 * 3600000) return null;
   _enfile[k] = Date.now();
   if (PAYS[pays].source === 'PMU') return enfilerPmu(db, pays, iso);
-  const cal = await cache(db, 'atg-cal-' + iso, 600, () => get(`${ATG}/calendar/day/${iso}`));
+  const cal = await lire(db, 'atg-cal-' + iso, `${ATG}/calendar/day/${iso}`, iso);
   const T = ((cal && cal.tracks) || []).filter((t) => t.countryCode === PAYS[pays].atg);
   const q = [];
   for (const t of T) for (const r of t.races || []) {
@@ -103,7 +115,7 @@ const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const hm = (ms) => (ms ? new Date(ms).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : null);
 // « MONS (GHLIN) » → « Mons (Ghlin) »
 const joli = (s) => String(s || '').toLowerCase().replace(/(^|[\s(\-'])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
-const progPmu = (db, iso) => cache(db, 'prog-' + pmuDate(iso), 600, () => get(`${BASE}/${pmuDate(iso)}`));
+const progPmu = (db, iso) => lire(db, 'prog-' + pmuDate(iso), `${BASE}/${pmuDate(iso)}`, iso);
 const reunionsPmu = (prog, code) => ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === code);
 const hippoPmu = (r) => joli((r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || ('R' + r.numOfficiel));
 async function enfilerPmu(db, pays, iso) {
@@ -128,7 +140,7 @@ async function traiterPmu(db, x) {
   const G = groupesArrivee(c), couru = G.length > 0;
   const disc = /ATTELE|MONTE/.test(c.discipline || '') ? 'Trot' : c.discipline ? 'Galop' : '';
   const hippo = hippoPmu(reu), prix = joli(c.libelleCourt || c.libelle || '');
-  const parts = await cache(db, `part-${d}-R${R}C${C}`, 600, () => get(`${BASE}/${d}/R${R}/C${C}/participants`));
+  const parts = await lire(db, `part-${d}-R${R}C${C}`, `${BASE}/${d}/R${R}/C${C}/participants`, x.jour);
   const L = ((parts && parts.participants) || []).filter((p) => p.statut !== 'NON_PARTANT');
   if (!L.length && !couru) {
     await db.prepare('UPDATE ai_courses SET etat = ?, essai = ? WHERE rid = ?').bind(x.jour < jourParis(0) ? 2 : 0, Date.now(), x.rid).run();
@@ -162,7 +174,7 @@ async function traiterPmu(db, x) {
 // Une course : partants (première lecture), puis places officielles quand les résultats sont là
 async function traiter(db, x) {
   if (PAYS[x.pays] && PAYS[x.pays].source === 'PMU') return traiterPmu(db, x);
-  const c = await cache(db, 'atg-race-' + x.rid, 600, () => get(`${ATG}/races/${x.rid}`));
+  const c = await lire(db, 'atg-race-' + x.rid, `${ATG}/races/${x.rid}`, x.jour);
   if (!c) { await db.prepare('UPDATE ai_courses SET etat = 2 WHERE rid = ?').bind(x.rid).run(); return []; }
   if (/cancel/i.test(c.status || '')) { await db.prepare('UPDATE ai_courses SET etat = 2 WHERE rid = ?').bind(x.rid).run(); return []; }
   const couru = c.status === 'results';

@@ -1,5 +1,5 @@
 import { json, initDb, lireContenu, noDb } from '../_auth.js';
-import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion, detailCourse, exAequo } from '../_pmu.js';
+import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion, detailCourse, exAequo, menageCache } from '../_pmu.js';
 import { resultatsFanny } from '../_fanny.js';
 import { cpcAvecCoeurs } from '../_coeurs.js';
 import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, rapportsQuinte } from '../_touches_quinte.js';
@@ -75,6 +75,7 @@ export async function onRequestGet({ env }) {
   try { await avancerRepart(db, 1); } catch (e) {} // simulation répartition simple gagnant : au plus toutes les 5 minutes
   try { await avancerAnnuaire(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite
   // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
+  try { await menageCache(db); } catch (e) {}
   try { await avancerInt(db, ['SE', 'FI', 'NO', 'DK', 'BE'][Math.floor(Date.now() / 60000) % 5], 1); } catch (e) {}
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
