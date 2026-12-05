@@ -124,18 +124,27 @@ function vProg(){
   document.querySelectorAll('[data-j]').forEach(function(b){ b.onclick = function(){ JOUR = b.getAttribute('data-j'); PROG = null; vProg(); }; });
   api('programme=' + JOUR).then(function(d){ PROG = d; dessinerProg(); }).catch(function(e){ $('reus').innerHTML = '<div class="blk">' + E(e.message) + '</div>'; });
 }
+// Trot et Galop dans deux onglets (05/12/2026, Bruno : « qu'on ne puisse pas me dire tu fais telle discipline et pas celle-ci »)
+var DISCJ = (function(){ try { return localStorage.getItem('nt_disc') === 'Galop' ? 'Galop' : 'Trot'; } catch (e) { return 'Trot'; } })();
+function famC(d){ return /ATTELE|MONTE|TROT/i.test(d || '') ? 'Trot' : 'Galop'; }
 function dessinerProg(){
   var mes = {}; (PROG.mesParis || []).forEach(function(x){ mes[x.r + '-' + x.c] = x.n; });
   if (!PROG.reunions.length) { $('reus').innerHTML = '<div class="blk">Pas encore de programme pour ce jour-là.</div>'; return; }
-  var prem = PROG.reunions.filter(function(r){ return r.courses.some(function(c){ return c.etat === 'ouvert'; }); })[0];
+  var DS = {}; PROG.reunions.forEach(function(r){ r.courses.forEach(function(c){ DS[famC(c.discipline)] = 1; }); });
+  var discs = ['Trot', 'Galop'].filter(function(x){ return DS[x]; });
+  if (discs.indexOf(DISCJ) < 0) DISCJ = discs[0];
+  var onglets = discs.length > 1 ? '<div class="jrs" style="margin:0 0 8px">' + discs.map(function(x){ return '<button type="button" data-dj="' + x + '" class="' + (x === DISCJ ? 'on' : '') + '">' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join('') + '</div>' : '';
+  var REU = discs.length > 1 ? PROG.reunions.map(function(r){ var o = {}; for (var k in r) o[k] = r[k]; o.courses = r.courses.filter(function(c){ return famC(c.discipline) === DISCJ; }); return o; }).filter(function(r){ return r.courses.length; }) : PROG.reunions;
+  var prem = REU.filter(function(r){ return r.courses.some(function(c){ return c.etat === 'ouvert'; }); })[0];
   if (prem && !Object.keys(OUV).length) OUV[prem.r] = 1;
-  $('reus').innerHTML = PROG.reunions.map(function(r){
+  $('reus').innerHTML = onglets + REU.map(function(r){
     var disc = {}; r.courses.forEach(function(c){ if (c.discipline) disc[c.discipline] = 1; });
     var q = r.courses.some(function(c){ return c.quinte; });
     var h = '<div class="reu"><div class="reuh" data-or="' + r.r + '"><div class="rn">R' + r.r + '</div><div class="hp"><b>' + E(r.hippo) + '</b><div class="chips">' + Object.keys(disc).map(function(x){ return '<span>' + E(x.charAt(0) + x.slice(1).toLowerCase().replace(/_/g, ' ')) + '</span>'; }).join('') + (q ? '<span class="q">Quinté+</span>' : '') + (PPMU[r.pays] && window.NT_DRAP ? '<span>' + NT_DRAP(PPMU[r.pays][0]) + ' ' + PPMU[r.pays][1] + '</span>' : r.pays && r.pays !== 'FRA' ? '<span>' + E(r.pays) + '</span>' : '') + '</div></div><div class="hr">' + hm(r.debut) + '</div><div class="fl">' + (OUV[r.r] ? '▴' : '▾') + '</div></div>';
     if (OUV[r.r]) h += '<div class="crsg">' + r.courses.map(function(c){ var n = mes[r.r + '-' + c.c]; return '<button type="button" class="tc ' + c.etat + '" data-rc="' + r.r + '-' + c.c + '">' + (c.quinte ? '<span class="bq">Q+</span>' : '') + (n ? '<span class="bm">' + n + '</span>' : '') + '<b>C' + c.c + '</b><small>' + hm(c.heure) + '</small></button>'; }).join('') + '</div>';
     return h + '</div>';
   }).join('') + '<p class="note2" style="color:#B5D4F4">Courses en clair : sélections ouvertes · en gris : sélections closes · en bleu : courues.</p>';
+  document.querySelectorAll('[data-dj]').forEach(function(b){ b.onclick = function(){ DISCJ = b.getAttribute('data-dj'); try { localStorage.setItem('nt_disc', DISCJ); } catch (e) {} OUV = {}; dessinerProg(); }; });
   document.querySelectorAll('[data-or]').forEach(function(x){ x.onclick = function(){ var r = x.getAttribute('data-or'); OUV[r] = !OUV[r]; dessinerProg(); }; });
   document.querySelectorAll('[data-rc]').forEach(function(x){ x.onclick = function(){ var t = x.getAttribute('data-rc').split('-'); ouvrir(JOUR, +t[0], +t[1]); }; });
 }

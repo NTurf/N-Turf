@@ -21,8 +21,12 @@ export async function prepRepart(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS rep_jours (jour TEXT NOT NULL, hippo TEXT NOT NULL, fini INTEGER NOT NULL DEFAULT 0, essais INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY (jour, hippo))`),
   ]);
+  // Trot / Galop (05/12/2026) : discipline de chaque course, pour des bilans séparés
+  try { await db.prepare('ALTER TABLE rep_sim ADD COLUMN disc TEXT').run(); } catch (e) { /* colonne déjà là */ }
   _pret = true;
 }
+// « Trot » ou « Galop » d'après la discipline donnée par le PMU ou par le fichier (Plat, Haies, Steeple, Cross, Obstacles = galop)
+export const famille = (d) => (/ATTELE|MONTE|trot/i.test(d || '') ? 'Trot' : /PLAT|HAIE|STEEPLE|CROSS|OBSTACLE|galop/i.test(d || '') ? 'Galop' : null);
 
 // Le course par course publié d'un jour (celui du jour, ou celui gardé par date)
 async function cpcDu(db, jour) {
@@ -47,9 +51,11 @@ async function traiterReunion(db, jour, re, reunions) {
     const gagnants = ex ? ex.chevaux : [dc.arrivee[0]];
     const r = NTREP.calculer(c.synthese, dc.partants, gagnants, dc.rapports);
     if (r.etat === 'attente') { toutes = false; continue; }
-    q.push(db.prepare(`INSERT INTO rep_sim (jour, hippo, course, chevaux, mise, retour, net, etat) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(jour, hippo, course) DO UPDATE SET chevaux = excluded.chevaux, mise = excluded.mise, retour = excluded.retour, net = excluded.net, etat = excluded.etat`)
-      .bind(jour, re.hippodrome, num, JSON.stringify(r.chevaux || []), r.mise || 0, r.retour || 0, r.net || 0, r.etat));
+    const pc = (pr.courses || []).find((x) => x.numOrdre === num);
+    const disc = famille(pc && pc.discipline) || famille(re.discipline) || 'Trot';
+    q.push(db.prepare(`INSERT INTO rep_sim (jour, hippo, course, chevaux, mise, retour, net, etat, disc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(jour, hippo, course) DO UPDATE SET chevaux = excluded.chevaux, mise = excluded.mise, retour = excluded.retour, net = excluded.net, etat = excluded.etat, disc = excluded.disc`)
+      .bind(jour, re.hippodrome, num, JSON.stringify(r.chevaux || []), r.mise || 0, r.retour || 0, r.net || 0, r.etat, disc));
   }
   for (let i = 0; i < q.length; i += 40) await db.batch(q.slice(i, i + 40));
   return toutes;
@@ -104,14 +110,26 @@ function totaux(L) {
 }
 
 // Bilans : du jour, de la semaine (depuis lundi), du mois, depuis le début ; et jour par jour
-export async function bilanRepart(db) {
+// Courses déjà calculées avant le 05/12/2026 : leur discipline est retrouvée une fois dans le course par course publié
+async function completerDisc(db) {
+  const R = (await db.prepare('SELECT DISTINCT jour, hippo FROM rep_sim WHERE disc IS NULL LIMIT 60').all()).results || [];
+  for (const x of R) {
+    let d = 'Trot';
+    try { const cpc = await cpcDu(db, x.jour), re = cpc && cpc.reunions.find((r) => r.hippodrome === x.hippo); d = famille(re && re.discipline) || 'Trot'; } catch (e) { /* trot par défaut */ }
+    await db.prepare('UPDATE rep_sim SET disc = ? WHERE jour = ? AND hippo = ? AND disc IS NULL').bind(d, x.jour, x.hippo).run();
+  }
+}
+export async function bilanRepart(db, disc) {
   await prepRepart(db);
-  const L = (await db.prepare("SELECT jour, hippo, course, mise, retour, net, etat FROM rep_sim WHERE etat != 'sanscote' ORDER BY jour").all()).results || [];
+  try { await completerDisc(db); } catch (e) { /* plus tard */ }
+  const T = (await db.prepare("SELECT jour, hippo, course, mise, retour, net, etat, COALESCE(disc, 'Trot') AS disc FROM rep_sim WHERE etat != 'sanscote' ORDER BY jour").all()).results || [];
+  const discs = ['Trot', 'Galop'].filter((k) => T.some((x) => x.disc === k));
+  const L = disc ? T.filter((x) => x.disc === disc) : T;
   const auj = jourParis(0), dt = new Date(auj + 'T12:00:00Z'), lundi = new Date(dt.getTime() - ((dt.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
   const parJour = {};
   for (const x of L) (parJour[x.jour] = parJour[x.jour] || []).push(x);
   return {
-    mise: MISE, debut: DEBUT,
+    mise: MISE, debut: DEBUT, discs, disc: disc || null,
     jour: totaux(L.filter((x) => x.jour === auj)),
     semaine: totaux(L.filter((x) => x.jour >= lundi)),
     mois: totaux(L.filter((x) => x.jour.slice(0, 7) === auj.slice(0, 7))),
@@ -121,9 +139,10 @@ export async function bilanRepart(db) {
 }
 
 // Détail d'un jour, course par course
-export async function detailRepart(db, jour) {
+export async function detailRepart(db, jour, disc) {
   await prepRepart(db);
-  const L = (await db.prepare('SELECT hippo, course, chevaux, mise, retour, net, etat FROM rep_sim WHERE jour = ? ORDER BY hippo, course').bind(jour).all()).results || [];
+  const L = ((await db.prepare("SELECT hippo, course, chevaux, mise, retour, net, etat, COALESCE(disc, 'Trot') AS disc FROM rep_sim WHERE jour = ? ORDER BY hippo, course").bind(jour).all()).results || [])
+    .filter((x) => !disc || x.disc === disc);
   return L.map((x) => ({ ...x, chevaux: JSON.parse(x.chevaux || '[]') }));
 }
 

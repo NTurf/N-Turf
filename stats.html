@@ -31,13 +31,22 @@
 <script src="/site.js?v=20261205t"></script>
 <script src="/tickets.js?v=20261204a"></script>
 <script>
+// Trot et Galop dans deux onglets (05/12/2026) : les statistiques et la répartition de chaque discipline séparément
+var DISC = 'Trot';
+function fam(d){ return /trot/i.test(d || '') ? 'Trot' : d ? 'Galop' : 'Trot'; }
+function ongletsDisc(L){
+  var z = document.getElementById('fDisc'); if (!z) return;
+  z.hidden = L.length < 2;
+  z.innerHTML = L.map(function(x){ return '<button type="button" class="pill' + (x === DISC ? ' on' : '') + '" data-d="' + x + '">' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join('');
+  z.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); ongletsDisc(L); if (window.dessiner) dessiner(); if (window.TJ && TJ.length) dessinerTickets(); chargerRep(); }; });
+}
 // Simulation répartition simple gagnant (publique) : bilans du jour, de la semaine, du mois, depuis le début, et jour par jour
-(function(){
+function chargerRep(){
   function e(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }
   function n(v){ return '<b class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'−')+e(Math.abs(v))+'</b>'; }
   function fr(j){ return j.slice(8,10)+'/'+j.slice(5,7)+'/'+j.slice(0,4); }
   function bloc(t, titre){ return '<div><b>'+titre+'</b><br>'+(t.jouees ? t.jouees+' course'+(t.jouees>1?'s':'')+' jouée'+(t.jouees>1?'s':'')+(t.nonjouables?' · '+t.nonjouables+' non jouable'+(t.nonjouables>1?'s':''):'')+'<br>'+t.gagnantes+' gagnante'+(t.gagnantes>1?'s':'')+'<br>Misé '+e(t.mise)+' · rapporté '+e(t.retour)+'<br>Net '+n(t.net) : '<span class="note2">Pas encore de course jouée</span>')+'</div>'; }
-  fetch('/api/repart', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+  fetch('/api/repart?disc=' + DISC, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
     var z = document.getElementById('renduRep'); if (!z) return;
     var h = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0">'+bloc(d.jour,"Aujourd'hui")+bloc(d.semaine,'Cette semaine')+bloc(d.mois,'Ce mois-ci')+bloc(d.tout,'Depuis le 24/11/2026')+'</div>';
     if (d.jours.length) h += '<table class="st"><tr><th>Jour</th><th>Jouées</th><th>Gagnantes</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>'+d.jours.map(function(j){ return '<tr data-j="'+j.jour+'" style="cursor:pointer"><td><b>'+fr(j.jour)+'</b>'+(j.nonjouables?'<br><small class="note2">'+j.nonjouables+' non jouable'+(j.nonjouables>1?'s':'')+'</small>':'')+'</td><td>'+j.jouees+'</td><td>'+j.gagnantes+'</td><td>'+e(j.mise)+'</td><td>'+e(j.retour)+'</td><td>'+n(j.net)+'</td></tr><tr hidden id="rj'+j.jour+'"><td colspan="6"></td></tr>'; }).join('')+'</table><p class="note2">Touche un jour pour voir le détail, course par course.</p>';
@@ -46,7 +55,7 @@
     z.querySelectorAll('tr[data-j]').forEach(function(tr){ tr.onclick = function(){
       var j = tr.getAttribute('data-j'), x = document.getElementById('rj'+j); if (!x.hidden) { x.hidden = true; return; }
       x.hidden = false; x.firstChild.innerHTML = '<span class="note2">Chargement…</span>';
-      fetch('/api/repart?jour='+j, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(dd){
+      fetch('/api/repart?jour='+j+'&disc='+DISC, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(dd){
         x.firstChild.innerHTML = dd.courses.filter(function(c){ return c.etat !== 'sanscote'; }).map(function(c){
           return '<div style="padding:4px 0;border-bottom:1px dotted var(--line)"><b>'+c.hippo.replace(/[<>&]/g,'')+' C'+c.course+'</b> : '+(c.etat === 'joue'
             ? c.chevaux.map(function(ch){ return '<span'+(ch.gagne?' class="pos"':'')+'>'+ch.n+' ('+e(ch.mise)+')</span>'; }).join(' · ')+' → net '+n(c.net)
@@ -55,8 +64,9 @@
     }; });
     if (location.hash === '#repart') document.getElementById('repart').scrollIntoView();
   }).catch(function(){ var z = document.getElementById('renduRep'); if (z) z.innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; });
-})();
-var C = [], F = { disc: 'Toutes', per: 'tout' };
+}
+chargerRep();
+var C = [], F = { per: 'tout' };
 function $(i){ return document.getElementById(i); }
 function eur(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }
 function net(v){ return '<span class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'−')+eur(Math.abs(v))+'</span>'; }
@@ -65,7 +75,7 @@ function jour(d){ var m = String(d).match(/(\d{2})\/(\d{2})\/(\d{4})/); return m
 function filtrer(){
   var lim = null;
   if (F.per !== 'tout') { lim = new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate() - (F.per === '7' ? 6 : 29)); }
-  return C.filter(function(c){ return (F.disc === 'Toutes' || c.di === F.disc) && (!lim || (jour(c.d) && jour(c.d) >= lim)); });
+  return C.filter(function(c){ return fam(c.di) === DISC && (!lim || (jour(c.d) && jour(c.d) >= lim)); });
 }
 function pills(id, liste, cle){
   $(id).innerHTML = liste.map(function(x){ return '<button type="button" class="pill'+(F[cle]===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('');
@@ -176,8 +186,8 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
     C = d.archive && d.archive.courses || [];
     C.sort(function(a, b){ return (jour(a.d) || 0) - (jour(b.d) || 0); });
     if (!C.length) { $('rendu').innerHTML = '<p class="empty">Les statistiques arrivent.</p>'; return; }
-    var disc = {}; C.forEach(function(c){ disc[c.di] = 1; });
-    pills('fDisc', [['Toutes','Toutes']].concat(Object.keys(disc).sort().map(function(x){ return [x, x]; })), 'disc');
+    var dd = {}; C.forEach(function(c){ dd[fam(c.di)] = 1; });
+    ongletsDisc(['Trot', 'Galop'].filter(function(x){ return dd[x]; }));
     pills('fPer', [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']], 'per');
     $('maj').textContent = 'Historique depuis le ' + C[0].d + '.';
     dessiner();
