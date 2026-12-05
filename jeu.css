@@ -85,3 +85,42 @@
 
 /* places des bases (Tiercé, Quarté+, Quinté+, Super 4) */
 .jw .plc{display:flex;gap:6px;margin:6px 0 8px}.jw .plc button{flex:1;border:2px solid #c9d6ea;border-radius:10px;background:#fff;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--nv)}.jw .plc button small{font:700 11px 'Barlow',Arial,sans-serif;color:#5b6f93}.jw .plc button b{font:800 18px 'Barlow',Arial,sans-serif}.jw .plc button.pris{background:#f6d77a;border-color:#b8860b}.jw .plc button.cur{outline:3px solid var(--rg);outline-offset:1px}
+
+/* Course par course compact (05/12/2026, Bruno : tout visible quasiment d'un coup d'œil) */
+.jw .jch{padding:6px 10px;margin:0 0 6px}
+.jw .jct .rc{font-size:15px;padding:1px 6px;border-radius:6px}
+.jw .jct .hp{font-size:16px}
+.jw .jct .hr{font-size:17px}
+.jw .jch h2{font-size:15px;margin:3px 0 2px}
+.jw .jch .chips span{font-size:11px;padding:0 6px}
+.jw .jch .clo{font-size:12px;margin-top:3px}
+.jw .autres{margin:0 0 6px}.jw .autres button{padding:4px 8px;font-size:13px}
+.jw .blk{padding:8px 10px;margin:0 0 6px}
+.jw .syn .ch{min-width:40px;height:40px;font-size:20px;font-weight:900}
+.jw .syn .ch.asso{min-width:34px;height:34px;font-size:17px}
+.jw .et{margin:2px 0 5px;gap:6px}.jw .et span{font-size:16px;width:24px;border-radius:6px}.jw .et b{font-size:16px}
+.jw .typ{grid-template-columns:repeat(8,1fr);gap:4px}
+.jw .typ button{padding:4px 1px;font-size:12px;border-radius:7px}
+.jw .typ button.on{outline-width:2px}
+.jw .form{margin:4px 0}.jw .form button{padding:4px 2px;font-size:12px;border-radius:7px}
+.jw .oc .et{display:inline-flex;margin:0 8px 0 0;vertical-align:middle}
+.jw .oc .oc-bar{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.jw .oc .oc-bar button{padding:3px 8px;font-size:12px}
+.jw .jpt{padding:5px 6px;gap:6px}
+.jw .jpt .nu{width:28px;font-size:22px}
+.jw .jpt .in b{font-size:15px}
+.jw .jpt .in small,.jw .jpt .mu{font-size:11px}
+.jw .jpt .co{font-size:13px;min-width:36px;padding:2px 5px}
+.jw .jpt .bt button{width:30px;height:30px;font-size:13px}
+.jw .slip{padding:4px 8px 6px;margin-top:6px;border-top-width:2px}
+.jw .slip .bdg{font-size:13px;padding:2px 6px}
+.jw .slip .ec{font-size:15px}
+.jw .slip .poub{font-size:17px}
+.jw .slip .l2{margin:3px 0;font-size:12px}
+.jw .slip .mz button{width:24px;height:24px;font-size:14px;border-radius:6px}
+.jw .slip .mz input{width:48px;font-size:13px;padding:2px}
+.jw .slip .l3{gap:6px}
+.jw .slip .pan{width:40px;font-size:16px;border-radius:8px}
+.jw .slip .go{font-size:14px;padding:5px;border-radius:8px}
+.jw .slip .msg{font-size:12px;margin:3px 0 0}
+@media(max-width:480px){.jw .typ{grid-template-columns:repeat(5,1fr)}}

@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261204i">
-<link rel="stylesheet" href="/jeu.css?v=20261205a">
+<link rel="stylesheet" href="/jeu.css?v=20261205b">
 </head>
 <body data-page="jeu">
 <main class="jw">
@@ -229,7 +229,7 @@ function perfs(){
     x.reunions.forEach(function(r){ if (r.r === D.r) r.courses.forEach(function(k){ if (k.c === D.c) c = k; }); });
     if (!c || !c.classement || !c.classement.length) return;
     var arr = (c.arrivee || []).slice(0, 4);
-    $('perfs').innerHTML = '<div class="blk aide" style="margin-top:0">📐 <i>Projet d\'études · 5 dernières perfs :</i> ' + c.classement.slice(0, 8).map(function(y){ return arr.indexOf(y.n) >= 0 ? '<b style="color:#c0392b">' + y.n + '</b>' : y.n; }).join(' - ') + '</div>';
+    $('perfs').innerHTML = '<div class="blk" style="margin-top:0;font-size:15px;font-weight:700;color:#0e2a5c">📐 Projet d\'études · 5 dernières perfs : ' + c.classement.slice(0, 8).map(function(y){ return arr.indexOf(y.n) >= 0 ? '<b style="color:#c0392b">' + y.n + '</b>' : y.n; }).join(' - ') + '</div>';
   }).catch(function(){});
 }
 // Synthèse des membres de la course (paris de La Balançoire) : visible dès qu'on a joué un pari ce jour-là
@@ -243,7 +243,7 @@ function synthese(){
     if (t.verrou) { z.innerHTML = '<b>🔒 Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Réservée aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</p>'; return; }
     if (!S || !S.top.length) { z.innerHTML = '<b>Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Pas encore de joueur sur cette course.</p>'; return; }
     var L = SYNP ? S.pond : S.top;
-    z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span><div class="jrs" style="margin:6px 0 0"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></div><p class="aide" style="margin:4px 0 0">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur dans le jeu qu\'il a joué.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + L.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:40px;padding:3px 4px;border-radius:8px;border:2px solid ' + (i < 3 ? '#b8860b;background:#f6d77a' : '#9fbbe0;background:#dce8f7') + ';font-weight:800;color:' + (arr.indexOf(x.n) >= 0 ? '#c8102e' : '#0e2a5c') + '">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</div>';
+    z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span><div class="jrs" style="margin:6px 0 0"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></div><p class="aide" style="margin:4px 0 0">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur dans le jeu qu\'il a joué.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + L.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:28px;padding:1px 3px;border-radius:6px;font-size:14px;line-height:1.1;border:1.5px solid ' + (i < 3 ? '#b8860b;background:#f6d77a' : '#9fbbe0;background:#dce8f7') + ';font-weight:800;color:' + (arr.indexOf(x.n) >= 0 ? '#c8102e' : '#0e2a5c') + '">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</div>';
     z.querySelectorAll('[data-sy]').forEach(function(b){ b.onclick = function(){ SYNP = b.getAttribute('data-sy') === '1'; synthese(); }; });
   }).catch(function(){});
 }
