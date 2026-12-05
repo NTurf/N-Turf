@@ -1,7 +1,8 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer } from '../../_pmu.js';
 import { prepPm, coursePm } from '../../_pm.js';
-import { prepFiches, controler, verifierFiches, calculerCourse, bilans, statsPronostiqueur, classementVitrine, MINIMA, TYPES_F, EN_EUROS, SPECIALITES } from '../../_fiches.js';
+import { prepFiches, controler, verifierFiches, calculerCourse, bilans, statsPronostiqueur, classementVitrine, MINIMA, TYPES_F, EN_EUROS, SPECIALITES, coursePmInt, calculerCourseInt, programmeFiches, paysDeR, PAYS_CODE, JEUX_FR, JEUX_INT } from '../../_fiches.js';
+import { avancerInt } from '../../_annuaire_int.js';
 
 // Vitrine des pronostiqueurs (ex-fiches des membres) : lecture ouverte à tous, publication réservée aux membres (04/12/2026)
 // GET ?vitrine=AAAA-MM-JJ            : en-têtes des pronostiqueurs qui ont publié ce jour-là
@@ -9,6 +10,8 @@ import { prepFiches, controler, verifierFiches, calculerCourse, bilans, statsPro
 // GET ?fiche=pseudo&jour=AAAA-MM-JJ  : la fiche d'un membre ce jour-là + son historique (jours publiés)
 // GET ?course=1&jour=…&r=…&c=…       : partants d'une course et ma publication sur cette course (formulaire)
 // POST {jour, r, c, sels:[{t, ch:[…]}], analyse}  : publier / modifier (jusqu'au départ de la course)
+// GET ?programme=1&pays=SE&jour=…    : programme d'un pays étranger (ATG) pour le formulaire (05/12/2026)
+// Courses étrangères : r = pays × 1000 + numéro d'hippodrome ATG (Suède 1, Finlande 2, Norvège 3, Danemark 4)
 // POST {action:'supprimer', id}  · {action:'devise', devise} · {action:'profil', presentation, specialites:[…]}
 const isoOk = (j) => /^\d{4}-\d{2}-\d{2}$/.test(j || '');
 const jourFr = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
@@ -54,14 +57,24 @@ export async function onRequestGet({ request, env }) {
   // classement des pronostiqueurs (public) : jour, semaine, mois
   if (q.get('classement')) return json({ ...(await classementVitrine(db, jourFr())), minima: MINIMA });
 
+  if (q.get('programme')) {
+    const pays = String(q.get('pays') || '').toUpperCase(), jour = isoOk(q.get('jour')) ? q.get('jour') : jourFr();
+    if (!PAYS_CODE[pays]) return json({ erreur: 'Pays inconnu.' }, 400);
+    try { await avancerInt(db, pays, 1); } catch (e) { /* programme ATG indisponible */ }
+    return json({ pays, jour, reunions: await programmeFiches(db, pays, jour) });
+  }
+
   if (q.get('course')) {
     if (!u) return json({ erreur: 'Connecte-toi pour publier.' }, 401);
     const jour = q.get('jour'), R = +q.get('r'), C = +q.get('c');
     if (!isoOk(jour) || !R || !C) return json({ erreur: 'Course invalide.' }, 400);
-    const info = await coursePm(db, jour, R, C).catch(() => null);
-    if (!info) return json({ erreur: 'Course introuvable au programme PMU.' }, 404);
+    const etr = R >= 1000;
+    const info = await (etr ? coursePmInt(db, jour, R, C) : coursePm(db, jour, R, C)).catch(() => null);
+    if (!info) return json({ erreur: etr ? 'Course introuvable au programme ATG.' : 'Course introuvable au programme PMU.' }, 404);
+    if (etr) delete info._crs;
     const mien = await db.prepare('SELECT id, sels, analyse FROM fm_pubs WHERE jour = ? AND reunion = ? AND course = ? AND user_id = ?').bind(jour, R, C, u.id).first();
-    return json({ course: info, ouvert: !!(info.heure && Date.now() < info.heure && !(info.arrivee || []).length), mien: mien ? { id: mien.id, sels: JSON.parse(mien.sels || '[]'), analyse: mien.analyse || '' } : null, types: TYPES_F });
+    return json({ course: info, ouvert: !!(info.heure && Date.now() < info.heure && !(info.arrivee || []).length), mien: mien ? { id: mien.id, sels: JSON.parse(mien.sels || '[]'), analyse: mien.analyse || '' } : null, types: TYPES_F,
+      jeux: etr ? JEUX_INT.filter((t) => !['CG', 'CO', 'TO'].includes(t) || (info.paris || []).includes(t)) : JEUX_FR });
   }
 
   if (q.get('fiche')) {
@@ -77,14 +90,14 @@ export async function onRequestGet({ request, env }) {
     let rows = (await sel()).results || [];
     // une course courue dont le résultat n'est pas encore calculé : on le calcule tout de suite
     const aCalc = rows.filter((p) => p.statut === 'attente' && (!p.heure || p.heure < Date.now()));
-    if (aCalc.length) { for (const p of aCalc) { try { await calculerCourse(db, jour, p.reunion, p.course); } catch (e) {} } rows = (await sel()).results || []; }
+    if (aCalc.length) { for (const p of aCalc) { try { if (p.reunion >= 1000) await calculerCourseInt(db, jour, p.reunion, p.course); else await calculerCourse(db, jour, p.reunion, p.course); } catch (e) {} } rows = (await sel()).results || []; }
     const pubs = await Promise.all(rows.map(async (p) => {
-      const c = await coursePm(db, jour, p.reunion, p.course).catch(() => null) || {};
+      const c = await (p.reunion >= 1000 ? coursePmInt(db, jour, p.reunion, p.course) : coursePm(db, jour, p.reunion, p.course)).catch(() => null) || {};
       const ouvert = !!(c.heure && Date.now() < c.heure && !(c.arrivee || []).length);
       const noms = {}; (c.partants || []).forEach((h) => { noms[h.n] = h.nom; });
       let detail = null; try { detail = p.detail ? JSON.parse(p.detail) : null; } catch (e) { detail = null; }
       return {
-        id: p.id, r: p.reunion, c: p.course, hippo: c.hippo || p.hippo || ('R' + p.reunion), libelle: c.libelle || '', heure: c.heure || p.heure || null,
+        id: p.id, r: p.reunion, c: p.course, pays: p.reunion >= 1000 ? paysDeR(p.reunion) : 'FR', hippo: c.hippo || p.hippo || ('R' + p.reunion), libelle: c.libelle || '', heure: c.heure || p.heure || null,
         discipline: c.discipline || '', distance: c.distance || null, partants: (c.partants || []).filter((h) => !h.np).length,
         np: (c.partants || []).filter((h) => h.np).map((h) => h.n),
         sels: JSON.parse(p.sels || '[]'), noms, analyse: p.analyse || '', publie: p.cree, maj: p.maj,
@@ -140,10 +153,12 @@ export async function onRequestPost({ request, env }) {
   if (!isoOk(jour) || !R || !C) return json({ erreur: 'Choisis une réunion et une course.' }, 400);
   // Règle n° 1 du site : aujourd'hui et demain (l'administrateur : tout jour)
   if (!admin && jour !== jourFr(0) && jour !== jourFr(1)) return json({ erreur: 'On publie pour aujourd\'hui ou demain.' }, 400);
-  const info = await coursePm(db, jour, R, C).catch(() => null);
-  if (!info) return json({ erreur: 'Course introuvable au programme PMU.' }, 404);
+  const etr = R >= 1000;
+  if (etr && !paysDeR(R)) return json({ erreur: 'Pays inconnu.' }, 400);
+  const info = await (etr ? coursePmInt(db, jour, R, C, 60) : coursePm(db, jour, R, C)).catch(() => null);
+  if (!info) return json({ erreur: etr ? 'Course introuvable au programme ATG.' : 'Course introuvable au programme PMU.' }, 404);
   if (!admin && (!info.heure || Date.now() >= info.heure || (info.arrivee || []).length)) return json({ erreur: 'Trop tard : la course est partie.' }, 403);
-  const c = controler(b.sels, info.partants || []);
+  const c = controler(b.sels, info.partants || [], etr ? (info.paris || []) : false);
   if (c.erreur) return json({ erreur: c.erreur }, 400);
   // un seul cheval du jour par jour, toutes courses confondues
   if (c.sels.some((s) => s.t === 'CDJ')) {

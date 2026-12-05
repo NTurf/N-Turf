@@ -9,20 +9,23 @@
 import { BASE, cache, get, lireRapports } from './_pmu.js';
 import NTT from './_ntt.js';
 import { isoVersPmu, coursePm } from './_pm.js';
+import { courseInt } from './_jeu_int.js';
 
 export const TYPES_F = {
   CDJ: 'Cheval du jour', SGP: 'Simple gagnant et placé', SG: 'Simple gagnant', SP: 'Simple placé',
   CG: 'Couplé gagnant', CP: 'Couplé placé', DQ: '2 sur 4', TR: 'Trio', MU: 'Multi', TI: 'Tiercé', QU: 'Quarté+', QN: 'Quinté+', SEL: 'Sélection',
+  // courses étrangères (programme ATG, 05/12/2026) : couplé dans l'ordre (Komb) et trio dans l'ordre (Trio suédois)
+  CO: 'Couplé ordre', TO: 'Trio ordre',
 };
 // nombre de chevaux : [minimum, maximum]
-const NB = { CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], DQ: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
+const NB = { CO: [2, 2], TO: [3, 3], CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], DQ: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
 // jeux qui n'existent pas au PMU sur les courses de 7 partants ou moins (seuls les jeux en ordre y sont proposés)
 const PAS_PETITE = ['CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN'];
 // Spécialités qu'un pronostiqueur peut déclarer sur sa fiche (déclarées, à distinguer de ses statistiques réelles)
 export const SPECIALITES = ['Trot attelé', 'Trot monté', 'Plat', 'Obstacles', 'Simple', 'Couplé', '2 sur 4', 'Trio', 'Multi', 'Tiercé', 'Quarté+', 'Quinté+'];
 // Jeux comptés en euros : 1 € par pari ; Tiercé, Quarté+, Quinté+ en combiné au tarif de base PMU
 // (1 € / 1,50 € / 2 € la combinaison, vrais rapports, bonus compris) depuis le 04/12/2026
-export const EN_EUROS = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN'];
+export const EN_EUROS = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'CO', 'TO'];
 const NTT_PARI = { TI: 'Tiercé', QU: 'Quarté+', QN: 'Quinté+' };
 
 let _pret = false;
@@ -57,7 +60,14 @@ export async function prepFiches(db) {
 }
 
 // Contrôle d'une liste de sélections envoyée par la page. Renvoie { sels } ou { erreur }
-export function controler(brut, partants) {
+// Jeux proposés selon le pays : France = PMU ; étranger = paris ATG (simple gagnant/placé, couplé, couplé ordre, trio ordre)
+export const JEUX_FR = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'SEL'];
+export const JEUX_INT = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CO', 'TO', 'SEL'];
+// Courses étrangères : la réunion est codée pays × 1000 + numéro de l'hippodrome chez ATG (ex. Suède, Åby n° 6 → 1006)
+export const PAYS_CODE = { SE: 1, FI: 2, NO: 3, DK: 4 };
+export const paysDeR = (R) => Object.keys(PAYS_CODE).find((k) => PAYS_CODE[k] === Math.floor(+R / 1000)) || null;
+export const ridDe = (jour, R, C) => `${jour}_${+R % 1000}_${+C}`;
+export function controler(brut, partants, etranger) {
   const L = Array.isArray(brut) ? brut : [];
   if (!L.length) return { erreur: 'Ajoute au moins une sélection.' };
   if (L.length > 12) return { erreur: '12 sélections au maximum par course.' };
@@ -67,14 +77,16 @@ export function controler(brut, partants) {
   for (const s of L) {
     const t = s && s.t;
     if (!TYPES_F[t]) return { erreur: 'Type de jeu inconnu.' };
+    if (!(etranger ? JEUX_INT : JEUX_FR).includes(t)) return { erreur: `${TYPES_F[t]} : ce jeu n'est pas proposé sur ${etranger ? 'les courses étrangères' : 'les courses françaises'}.` };
+    if (Array.isArray(etranger) && ['CG', 'CO', 'TO'].includes(t) && !etranger.includes(t)) return { erreur: `${TYPES_F[t]} : ce pari n'est pas organisé sur cette course.` };
     const ch = [];
     for (const v of Array.isArray(s.ch) ? s.ch : []) { const n = +v; if (n && !ch.includes(n)) ch.push(n); }
     const [a, b] = NB[t];
     if (ch.length < a || ch.length > b) return { erreur: `${TYPES_F[t]} : ${a === b ? a + ' cheval' : 'de ' + a + ' à ' + b + ' chevaux'}.` };
     const faux = ch.filter((n) => !ok.has(n));
     if (faux.length) return { erreur: `Le ${faux.join(', ')} ${faux.length > 1 ? 'ne sont pas partants' : "n'est pas partant"} dans cette course.` };
-    if (petite && PAS_PETITE.includes(t)) return { erreur: `${TYPES_F[t]} : ce jeu n'existe pas sur une course de ${nb} partants (7 ou moins : seuls les jeux en ordre existent au PMU).` };
-    if (t === 'SP' && nb > 0 && nb < 4) return { erreur: 'Pas de simple placé sur une course de moins de 4 partants.' };
+    if (!etranger && petite && PAS_PETITE.includes(t)) return { erreur: `${TYPES_F[t]} : ce jeu n'existe pas sur une course de ${nb} partants (7 ou moins : seuls les jeux en ordre existent au PMU).` };
+    if (!etranger && t === 'SP' && nb > 0 && nb < 4) return { erreur: 'Pas de simple placé sur une course de moins de 4 partants.' };
     out.push({ t, ch });
   }
   if (out.filter((s) => s.t === 'CDJ').length > 1) return { erreur: 'Un seul cheval du jour.' };
@@ -189,7 +201,7 @@ export async function verifierFiches(db, max = 5) {
     AND (heure IS NULL OR heure < ?) GROUP BY jour, reunion, course HAVING e < ? ORDER BY e, jour LIMIT ?`).bind(auj, now, now - 120000, max).all();
   for (const x of r.results || []) {
     await db.prepare("UPDATE fm_pubs SET essai = ? WHERE jour = ? AND reunion = ? AND course = ? AND statut = 'attente'").bind(now, x.jour, x.reunion, x.course).run();
-    try { await calculerCourse(db, x.jour, x.reunion, x.course); } catch (e) { /* on réessaiera */ }
+    try { if (x.reunion >= 1000) await calculerCourseInt(db, x.jour, x.reunion, x.course); else await calculerCourse(db, x.jour, x.reunion, x.course); } catch (e) { /* on réessaiera */ }
   }
 }
 export async function calculerCourse(db, jour, R, C) {
@@ -224,8 +236,8 @@ export async function bilans(db, ids, mois) {
 
 // ---------- Vitrine des pronostiqueurs : statistiques par type de jeu et classement (04/12/2026) ----------
 export const FAMILLES = [
-  ['simple', 'Simple gagnant et placé', ['CDJ', 'SGP', 'SG', 'SP']], ['couple', 'Couplé', ['CG', 'CP']], ['dq', '2 sur 4', ['DQ']],
-  ['trio', 'Trio', ['TR']], ['multi', 'Multi', ['MU']], ['tierce', 'Tiercé', ['TI']], ['quarte', 'Quarté+', ['QU']], ['quinte', 'Quinté+', ['QN']],
+  ['simple', 'Simple gagnant et placé', ['CDJ', 'SGP', 'SG', 'SP']], ['couple', 'Couplé', ['CG', 'CP', 'CO']], ['dq', '2 sur 4', ['DQ']],
+  ['trio', 'Trio', ['TR', 'TO']], ['multi', 'Multi', ['MU']], ['tierce', 'Tiercé', ['TI']], ['quarte', 'Quarté+', ['QU']], ['quinte', 'Quinté+', ['QN']],
 ];
 const r2 = (x) => Math.round((x || 0) * 100) / 100;
 // Statistiques d'un pronostiqueur : par famille de jeu, nombre de courses, gagnants, mise, gains, net, période
@@ -272,4 +284,82 @@ export async function classementVitrine(db, auj) {
     return { du, au, minimum: min, classes, attente };
   };
   return { jour: await periode(dj, dj, MINIMA.jour), semaine: await periode(b.sem[0], b.sem[1], MINIMA.semaine), mois: await periode(b.mois[0], b.mois[1], MINIMA.mois) };
+}
+
+// ---------- Courses étrangères (programme ATG, 05/12/2026) ----------
+// Une course ATG présentée comme une course PMU pour les fiches : hippodrome, libellé, heure, partants, arrivée
+export async function coursePmInt(db, jour, R, C, ttl = 120) {
+  const crs = await courseInt(db, ridDe(jour, R, C), ttl);
+  if (!crs) return null;
+  const arrivee = crs.partants.filter((p) => p.place > 0).sort((a, b) => a.place - b.place).map((p) => p.n);
+  return { hippo: crs.hippo, libelle: crs.nom, heure: crs.heure, discipline: 'Trot', distance: crs.dist, pays: paysDeR(R), paris: crs.paris,
+    partants: crs.partants.map((p) => ({ n: p.n, nom: p.cheval, np: p.np, driver: p.driver })), arrivee: crs.resultats ? arrivee : [], _crs: crs };
+}
+// Évaluation aux vrais rapports ATG (pour 1, mise comprise) : 1 € par pari, non-partant non compté ;
+// une combinaison gagnante dont le rapport manque laisse la publication « en attente » (règle n° 3)
+export function evaluerPubInt(sels, crs) {
+  const R = crs.resultats || {}, np = crs.partants.filter((p) => p.np).map((p) => p.n);
+  const arrivee = crs.partants.filter((p) => p.place > 0).sort((a, b) => a.place - b.place).map((p) => p.n);
+  const ord = (a, b) => a.length === b.length && a.every((n, i) => n === b[i]);
+  const dans = (a, b) => a.length === b.length && a.every((n) => b.includes(n));
+  const odds = (t, c) => {
+    if (t === 'SG') return { o: ((R.SG && R.SG.winners) || []).find((w) => w.number === c[0]), pool: !!R.SG };
+    if (t === 'SP') { const W = (R.SP && R.SP.winners) || {}; return { o: [].concat(W.first || [], W.second || [], W.third || []).find((w) => w.number === c[0]), pool: !!R.SP }; }
+    const T = { CG: [R.CG, dans], CO: [R.CO, ord], TO: [R.TO, ord] }[t];
+    return { o: ((T[0] && T[0].winners) || []).find((w) => Array.isArray(w.combination) && T[1](w.combination, c)), pool: !!T[0] };
+  };
+  // gagnant d'après l'arrivée (pour ne jamais compter perdant un pari gagnant dont le rapport manque)
+  const gagne = (t, c) => t === 'SG' ? arrivee[0] === c[0] : t === 'SP' ? arrivee.slice(0, 3).includes(c[0]) : t === 'CG' ? dans(c, arrivee.slice(0, 2)) : t === 'CO' ? ord(c, arrivee.slice(0, 2)) : t === 'TO' ? ord(c, arrivee.slice(0, 3)) : false;
+  let mise = 0, gains = 0, attente = false;
+  const detail = sels.map((s) => {
+    if (s.t === 'SEL') return { t: s.t, ...texteResultat(s, arrivee) };
+    const P = [];
+    if (s.t === 'CDJ' || s.t === 'SGP') s.ch.forEach((n) => { P.push({ t: 'SG', c: [n] }); P.push({ t: 'SP', c: [n] }); });
+    else if (s.t === 'SG' || s.t === 'SP') s.ch.forEach((n) => P.push({ t: s.t, c: [n] }));
+    else if (s.t === 'CG') combis(s.ch, 2).forEach((c) => P.push({ t: 'CG', c }));
+    else if (s.t === 'CO') P.push({ t: 'CO', c: s.ch.slice(0, 2) });
+    else if (s.t === 'TO') P.push({ t: 'TO', c: s.ch.slice(0, 3) });
+    let m = 0, g = 0;
+    const L = P.map((p) => {
+      if (p.c.some((n) => np.includes(n))) return { t: p.t, c: p.c, r: 0, np: 1 };
+      const x = odds(p.t, p.c), r = x.o && x.o.odds ? x.o.odds / 100 : 0;
+      if (!r && gagne(p.t, p.c)) attente = true;
+      m += 1; g += r;
+      return { t: p.t, c: p.c, r: Math.round(r * 100) / 100 };
+    });
+    mise += m; gains += g;
+    return { t: s.t, mise: m, gains: Math.round(g * 100) / 100, paris: L };
+  });
+  if (attente) return null;
+  return { mise, gains: Math.round(gains * 100) / 100, detail };
+}
+export async function calculerCourseInt(db, jour, R, C) {
+  const info = await coursePmInt(db, jour, R, C, 60);
+  const L = (await db.prepare("SELECT id, sels FROM fm_pubs WHERE jour = ? AND reunion = ? AND course = ? AND statut = 'attente'").bind(jour, R, C).all()).results || [];
+  if (!L.length) return info;
+  const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+  const q = [];
+  // course annulée, ou jamais courue : publication close sans mise
+  if (!info || info._crs.annulee || (!info._crs.resultats && jour < auj)) {
+    for (const p of L) q.push(db.prepare("UPDATE fm_pubs SET statut = 'calcule', mise = 0, gains = 0, detail = ? WHERE id = ?").bind(JSON.stringify([{ t: 'SEL', ok: false, txt: 'Course annulée ou non courue : rien de compté' }]), p.id));
+  } else if (info._crs.resultats) {
+    for (const p of L) {
+      let sels = []; try { sels = JSON.parse(p.sels || '[]'); } catch (e) { sels = []; }
+      const e = evaluerPubInt(sels, info._crs);
+      if (e) q.push(db.prepare("UPDATE fm_pubs SET statut = 'calcule', mise = ?, gains = ?, detail = ? WHERE id = ?").bind(e.mise, e.gains, JSON.stringify(e.detail), p.id));
+    }
+  }
+  if (q.length) await db.batch(q);
+  return info;
+}
+// Programme d'un pays étranger pour le formulaire : réunions (hippodromes) et numéros de course
+export async function programmeFiches(db, pays, jour) {
+  const C = (await db.prepare('SELECT rid, hippo, num FROM ai_courses WHERE pays = ? AND jour = ? ORDER BY hippo, num').bind(pays, jour).all()).results || [];
+  const R = {};
+  for (const c of C) {
+    const t = +String(c.rid).split('_')[1], num = c.num || +String(c.rid).split('_')[2];
+    const k = PAYS_CODE[pays] * 1000 + t;
+    (R[k] = R[k] || { r: k, h: c.hippo || '?', courses: [] }).courses.push(num);
+  }
+  return Object.values(R).map((x) => ({ ...x, courses: x.courses.sort((a, b) => a - b) }));
 }
