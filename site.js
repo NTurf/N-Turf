@@ -27,6 +27,13 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   try {
     if (q.get('lang')) localStorage.setItem('nt_lang', /^(sv|fi)$/.test(q.get('lang')) ? q.get('lang') : 'fr');
     if (q.get('pays')) localStorage.setItem('nt_pays', /^(SE|FI)$/.test(q.get('pays').toUpperCase()) ? q.get('pays').toUpperCase() : 'FR');
+    // Première visite (aucun choix enregistré) : langue du téléphone ou de l'ordinateur — suédois → sv, finnois → fi, sinon français
+    if (!localStorage.getItem('nt_lang')) {
+      var nav = [].concat(navigator.languages || [], navigator.language || []).map(function(x){ return String(x).toLowerCase(); });
+      var auto = 'fr';
+      for (var i = 0; i < nav.length; i++) { var c = nav[i].slice(0, 2); if (c === 'fr') break; if (c === 'sv' || c === 'fi') { auto = c; break; } }
+      localStorage.setItem('nt_lang', auto);
+    }
     L = /^(sv|fi)$/.test(localStorage.getItem('nt_lang') || '') ? localStorage.getItem('nt_lang') : 'fr';
     P = /^(SE|FI)$/.test(localStorage.getItem('nt_pays') || '') ? localStorage.getItem('nt_pays') : 'FR';
   } catch (e) {}
