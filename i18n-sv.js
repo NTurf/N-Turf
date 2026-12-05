@@ -3,6 +3,8 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Course par course': 'Lopp för lopp',
+    'À l\'étranger': 'Utomlands',
     'Norvège': 'Norge',
     'Danemark': 'Danmark',
     'Analyse Quinté': 'Quinté-analys',

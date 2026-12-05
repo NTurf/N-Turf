@@ -49,16 +49,16 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   var page = document.body.getAttribute('data-page') || '';
   // Barre de navigation principale
   // Deux compartiments : les Pronostics et Les Acteurs des courses
-  var PRONOS = [ // organigramme voulu par Bruno le 04/12/2026
-    ['/journal', 'Le Journal N-TURF'],
-    null,
+  // Organigramme voulu par Bruno (04/12/2026), regroupé le 05/12/2026 : la France d'un côté, l'étranger de l'autre.
+  // Le groupe du pays choisi (drapeau en haut à droite) passe en premier : un Suédois voit d'abord l'étranger.
+  var FRANCE = [
+    ['#h', NT_DRAP('FR') + ' <span>France</span>'],
     ['/pronostics.html#quinte', 'Pronos Quinté+'],
     ['/concours.html', 'Concours Quinté+'],
     ['/etudes.html#etquinte', 'Études Quinté+'],
     null,
     ['/ticket-du-jour.html', 'Ticket de Bruno'],
     ['/jeu.html', 'Course par course'],
-    ['/jeu-int.html', 'Course par course – à l\'étranger'],
     ['/etudes.html#etout', 'Études course par course'],
     ['/analyses.html', 'Analyses'],
     null,
@@ -66,17 +66,20 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/pronostics.html#fanny', 'Repérés de Fanny'],
     ['/fiches-membres.html', 'Vitrine des pronostiqueurs'],
     null,
-    ['/chat.html', 'Tchat'],
-    ['/outils.html', 'Outils'],
-    null,
     ['/stats.html', 'Statistiques'],
-    ['/stats-int.html', 'Statistiques à l\'étranger'],
     ['/arrivees', 'Arrivées et rapports'],
-    ['/programme.html', 'Programme international'],
-    ['/archives.html', 'Archives'],
-    ['/membres.html', 'Espace membres'],
-    ['/rejoindre.html', 'Rejoindre N-TURF']
+    ['/archives.html', 'Archives']
   ];
+  var ETRANGER = [
+    ['#h', ['BE', 'SE', 'FI', 'NO', 'DK'].map(function(c){ return NT_DRAP(c); }).join('') + ' <span>À l\'étranger</span>'],
+    ['/jeu-int.html', 'Course par course'],
+    ['/programme.html', 'Programme international'],
+    ['/stats-int.html', 'Statistiques']
+  ];
+  var PRONOS = [['/journal', 'Le Journal N-TURF'], null]
+    .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
+    .concat([null, ['/chat.html', 'Tchat'], ['/outils.html', 'Outils'], null, ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
+  (function(){ var st = document.createElement('style'); st.textContent = '.navh{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:8px 14px 4px;font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1E5BB5}.navh img.drap{width:20px;height:13px;border-radius:2px}.navh span{margin-left:4px}'; document.head.appendChild(st); })();
   var ACTEURS = [
     ['/acteurs.html', 'Présentation'],
     null,
@@ -95,7 +98,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   var estCrea = /^\/lives(\.html)?$/.test(location.pathname);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
            : [['/', 'Accueil']].concat(PRONOS);
-  function liens(l){ return l.map(function(t){ return t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
+  function liens(l){ return l.map(function(t){ return t && t[0] === '#h' ? '<div class="navh">' + t[1] + '</div>' : t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
   function actif(u){
     var n = function(z){ return (z || '/').replace(/\/index(\.html)?$/, '/').replace(/\.html$/, ''); };
     var p = n(location.pathname), x = u.split('#');
@@ -216,7 +219,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205j'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205k'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
