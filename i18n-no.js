@@ -244,6 +244,8 @@
     'Finlande': 'Finland',
     'Norvège': 'Norge',
     'Danemark': 'Danmark',
+    'Analyse Quinté': 'Quinté-analyse',
+    'Analyse Quinté · Hippodrome': 'Quinté-analyse · Hippodrome',
     'Belgique': 'Belgia',
     ' Belgique': ' Belgia',
     'Belgique ↓': 'Belgia ↓',

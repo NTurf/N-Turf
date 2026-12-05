@@ -5,6 +5,8 @@
   var D = {
     'Norvège': 'Norja',
     'Danemark': 'Tanska',
+    'Analyse Quinté': 'Quinté-analyysi',
+    'Analyse Quinté · Hippodrome': 'Quinté-analyysi · Hippodrome',
     'Belgique': 'Belgia',
     ' Belgique': ' Belgia',
     'Belgique ↓': 'Belgia ↓',

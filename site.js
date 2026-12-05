@@ -62,7 +62,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/etudes.html#etout', 'Études course par course'],
     ['/analyses.html', 'Analyses'],
     null,
-    ['/hippodrome.html', 'Pronos Hippodrome'],
+    ['/hippodrome.html', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Analyse Quinté</small><span style="font-size:1.12em;font-weight:800">Hippodrome</span>'],
     ['/pronostics.html#fanny', 'Repérés de Fanny'],
     ['/fiches-membres.html', 'Vitrine des pronostiqueurs'],
     null,
@@ -216,7 +216,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205h'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205i'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

@@ -3,105 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pronos Hippodrome (administration) – N-TURF</title>
+<title>Analyse Quinté – Hippodrome (écrire) – N-TURF</title>
 <meta name="theme-color" content="#0D1E3D">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261204i">
+<style>
+.hj-ch{border-top:1px solid var(--line);padding:10px 0}
+.hj-ch .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hj-ch .n{font:900 24px 'Barlow Condensed',Arial,sans-serif;color:var(--gold);min-width:28px}
+.hj-ch .nm{font:800 18px 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase}
+.hj-ch small{color:var(--soft)}
+.hj-ch textarea,#intro{width:100%;min-height:70px;margin-top:6px;font:inherit;padding:8px;border-radius:10px}
+</style>
 </head>
 <body data-page="admin">
 <main>
-<h1>Pronos Hippodrome</h1>
-<div id="refus" class="note" hidden>Cette page est réservée à l'administrateur.</div>
+<h1>Analyse Quinté · Hippodrome</h1>
+<div id="refus" class="note" hidden>Cette page est réservée à Hippodrome et à l'administrateur.</div>
 <div id="zone" hidden>
 <div id="modeJour"></div>
 <section class="card">
-<p style="color:var(--soft)">Choisis les pages d'Hippodrome (images), dans l'ordre où tu veux les montrer. Elles sont publiées telles quelles, juste allégées pour s'afficher vite sur téléphone. Chaque publication remplace les pages précédentes de la même rubrique (Quinté+ ou Super Pick 5).</p>
-<div class="pills"><button type="button" class="pill on" data-g="quinte">Quinté+</button><button type="button" class="pill" data-g="pick5">Super Pick 5</button></div>
-<p class="note2" id="gInfo">Tu publies les pages du <b>Quinté+</b>. Les pages du Super Pick 5 ne sont pas touchées.</p>
-<label class="lab" style="flex-direction:column;align-items:stretch">Titre (facultatif)<input id="titre" placeholder="ex. Quinté+ et Super Pick 5 du 23/11" style="width:100%"></label>
-<input type="file" id="fichiers" accept="image/*" multiple style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
+<p style="color:var(--soft)">Écris ton analyse des partants du Quinté+, cheval par cheval, comme dans un journal. Pas de pronostic ni de ticket. Ce que tu écris est gardé sur ton appareil au fur et à mesure : tu peux t'arrêter et reprendre plus tard.</p>
 <p class="msg" id="msg"></p>
-<div class="hgrid" id="liste"></div>
-<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="pub">Publier aux membres</button><button type="button" class="btn ghost" id="pubAtt" disabled>Mettre en attente (je publierai plus tard)</button></p>
+<div id="course"></div>
+<label class="lab" style="flex-direction:column;align-items:stretch">Titre<input id="titre" style="width:100%"></label>
+<label class="lab" style="flex-direction:column;align-items:stretch">Introduction (facultatif) : la course, le terrain, le contexte…<textarea id="intro"></textarea></label>
+<div id="chevaux"></div>
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="pub">Publier aux membres</button><button type="button" class="btn ghost" id="pubAtt">Mettre en attente (je publierai plus tard)</button></p>
 <p class="msg" id="msg2"></p>
 </section>
 </div>
 </main>
-<script src="/site.js?v=20261205m"></script>
+<script src="/site.js?v=20261205n"></script>
 <script src="/attente.js?v=20261129v"></script>
 <script>
-var IMGS = [], G = 'quinte', NOMS = { quinte: 'Quinté+', pick5: 'Super Pick 5' };
+// Hippodrome ne fait plus de pronostics (05/12/2026) : il présente les partants du Quinté+, en texte, comme un journal.
+var C = null, P = [], CLE = 'hippo_quinte';
 function $(i){ return document.getElementById(i); }
-function alleger(file){
-  return new Promise(function(ok, ko){
-    var img = new Image(), url = URL.createObjectURL(file);
-    img.onload = function(){
-      var w = Math.min(1400, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth);
-      var c = document.createElement('canvas'); c.width = w; c.height = h;
-      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,w,h); g.drawImage(img, 0, 0, w, h);
-      var q = 0.82, d = c.toDataURL('image/jpeg', q);
-      while (d.length > 1300000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
-      URL.revokeObjectURL(url); ok(d);
-    };
-    img.onerror = function(){ ko(new Error('Image illisible : ' + file.name)); };
-    img.src = url;
-  });
-}
-function dessiner(){
-  $('liste').innerHTML = IMGS.map(function(d, i){ return '<figure><img src="'+d+'" alt=""><figcaption>'+(i+1)+' <button data-a="g" data-i="'+i+'">◀</button><button data-a="d" data-i="'+i+'">▶</button><button data-a="s" data-i="'+i+'">✕</button></figcaption></figure>'; }).join('');
-  $('liste').querySelectorAll('button').forEach(function(b){
-    b.onclick = function(){
-      var i = +b.getAttribute('data-i'), a = b.getAttribute('data-a');
-      if (a === 's') IMGS.splice(i,1);
-      if (a === 'g' && i > 0) IMGS.splice(i-1, 0, IMGS.splice(i,1)[0]);
-      if (a === 'd' && i < IMGS.length-1) IMGS.splice(i+1, 0, IMGS.splice(i,1)[0]);
-      dessiner();
-    };
-  });
-  $('pubAtt').disabled = !IMGS.length;
-}
+function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var ISO = NTA.date.split('/').reverse().join('-'), BR = 'nt_hj_' + ISO;
+function brouillon(){ try { var t = {}; P.forEach(function(p){ var z = $('tx' + p.n); if (z) t[p.n] = z.value; }); localStorage.setItem(BR, JSON.stringify({ titre: $('titre').value, intro: $('intro').value, t: t })); } catch (e) {} }
+function api(u){ return fetch(u, {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }); }
 NTURF_MOI.then(function(m){
   if (!(m.connecte && (m.publier || m.hippo))) { $('refus').hidden = false; return; }
   $('zone').hidden = false; NTA.barre($('modeJour'));
-  document.querySelectorAll('.pill[data-g]').forEach(function(b){
-    b.onclick = function(){
-      G = b.getAttribute('data-g');
-      document.querySelectorAll('.pill[data-g]').forEach(function(x){ x.classList.toggle('on', x === b); });
-      $('gInfo').innerHTML = 'Tu publies les pages du <b>' + NOMS[G] + '</b>. Les pages ' + (G === 'quinte' ? 'du Super Pick 5' : 'du Quinté+') + ' ne sont pas touchées.';
-      IMGS = []; dessiner(); $('msg').textContent = ''; $('msg2').textContent = '';
-    };
-  });
-  $('fichiers').onchange = function(){
-    var f = [].slice.call(this.files).sort(function(a, b){ return a.name.localeCompare(b.name, 'fr', {numeric:true}); });
-    $('msg').className = 'msg'; $('msg').textContent = 'Préparation des images…';
-    f.reduce(function(p, file){ return p.then(function(){ return alleger(file).then(function(d){ IMGS.push(d); }); }); }, Promise.resolve())
-      .then(function(){ $('msg').className = 'msg ok'; $('msg').textContent = IMGS.length + ' page(s) prête(s). Vérifie l\'ordre, puis publie.'; dessiner(); })
-      .catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message; dessiner(); });
-    this.value = '';
-  };
+  $('msg').textContent = 'Recherche du Quinté+ du ' + NTA.date + '…';
+  // 1. le Quinté+ du jour et ses partants (programme PMU) ; 2. ce qui est déjà publié ou en attente, pour le reprendre
+  api('/api/jeu?programme=' + ISO).then(function(d){
+    var q = null; (d.reunions || []).forEach(function(r){ (r.courses || []).forEach(function(c){ if (c.quinte) q = { r: r.r, c: c.c, hippo: r.hippo }; }); });
+    if (!q) throw new Error('Pas de Quinté+ trouvé au programme du ' + NTA.date + '.');
+    return api('/api/jeu?course=1&jour=' + ISO + '&r=' + q.r + '&c=' + q.c);
+  }).then(function(d){
+    C = { r: d.r, c: d.c, hippo: d.hippo, libelle: d.course.libelle, heure: d.course.heure, distance: d.course.distance, discipline: d.course.discipline };
+    P = d.course.partants;
+    return Promise.all([api('/api/admin/contenu?cle=' + CLE + '&attente=1').catch(function(){ return {}; }), api('/api/admin/contenu?cle=' + CLE).catch(function(){ return {}; })]);
+  }).then(function(R){
+    var deja = [R[0] && R[0].data, R[1] && R[1].data].filter(function(x){ return x && x.type === 'journal' && x.date === NTA.date; })[0] || null;
+    var loc = null; try { loc = JSON.parse(localStorage.getItem(BR) || 'null'); } catch (e) {}
+    var src = loc || (deja ? { titre: deja.titre, intro: deja.intro, t: (deja.chevaux || []).reduce(function(o, x){ o[x.n] = x.texte; return o; }, {}) } : null) || {};
+    $('msg').textContent = '';
+    $('course').innerHTML = '<p><b>' + E(C.hippo) + ' · R' + C.r + 'C' + C.c + ' · ' + E(C.libelle) + '</b><br><small>' + [C.distance && C.distance + ' m', P.filter(function(p){ return !p.np; }).length + ' partants'].filter(Boolean).join(' · ') + '</small></p>';
+    $('titre').value = src.titre || ('Analyse du Quinté+ du ' + NTA.date);
+    $('intro').value = src.intro || '';
+    $('chevaux').innerHTML = P.map(function(p){ return '<div class="hj-ch"><div class="t"><span class="n">' + p.n + '</span><span class="nm">' + E(p.nom) + '</span>' + (p.np ? '<small>(non-partant)</small>' : '') + '<small>' + [p.monte, p.entr && 'entr. ' + p.entr, p.musique].filter(Boolean).map(E).join(' · ') + '</small></div><textarea id="tx' + p.n + '" placeholder="Ton avis sur ce cheval…">' + E((src.t || {})[p.n] || '') + '</textarea></div>'; }).join('');
+    document.querySelectorAll('#zone textarea, #titre').forEach(function(z){ z.oninput = brouillon; });
+  }).catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message || 'Programme indisponible, réessaie.'; });
   $('pub').onclick = function(){ envoi(this, false); };
   $('pubAtt').onclick = function(){ envoi(this, true); };
-  function E2(x){ return String(x).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
   function envoi(b, att){
-    var Q1 = att ? '?attente=1' : '';
-    // rien de choisi : « Publier » met en ligne ce qui avait été mis en attente pour cette rubrique
-    if (!att && !IMGS.length) {
-      var m0 = $('msg2'); b.disabled = true; m0.className = 'msg'; m0.textContent = 'Publication de ce qui était en attente…';
-      fetch('/api/admin/basculer', { method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G }) }).then(function(r){ return r.json(); })
-        .then(function(d){ b.disabled = false; m0.className = 'msg ' + (d.ok ? 'ok' : 'err'); m0.innerHTML = d.ok ? 'Publié dans ' + NOMS[G] + ' : ce qui était en attente est en ligne.' : E2(d.erreur || 'Erreur.'); })
-        .catch(function(){ b.disabled = false; m0.className = 'msg err'; m0.textContent = 'Connexion impossible, réessaie.'; });
-      return;
-    } b.disabled = true; var m2 = $('msg2'); m2.className = 'msg';
-    var v = Date.now().toString(36);
-    IMGS.reduce(function(p, d, i){ return p.then(function(){
-      m2.textContent = 'Envoi de la page ' + (i+1) + ' sur ' + IMGS.length + '…';
-      return fetch('/api/admin/hippo-image' + Q1, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ g: G, i: i, data: d }) })
-        .then(function(r){ if (!r.ok) return r.json().then(function(x){ throw new Error(x.erreur || 'Erreur'); }); });
-    }); }, Promise.resolve())
-    .then(function(){ return fetch('/api/admin/contenu' + Q1, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G, data: { titre: $('titre').value.trim(), n: IMGS.length, v: v, date: NTA.date } }) }); })
-    .then(function(){ m2.className = 'msg ok'; m2.innerHTML = (att ? 'Mis en attente dans ' + NOMS[G] + ' : rien n\'est visible des membres. Appuie sur « Publier aux membres » quand tu veux. ' : 'Publié dans ' + NOMS[G] + (NTA.demain ? ' pour le ' + NTA.date : '') + ' ! ') + '<a href="/hippodrome.html#' + G + '">Voir la page des membres</a>'; b.disabled = false; })
-    .catch(function(e){ m2.className = 'msg err'; m2.textContent = e.message || 'Connexion impossible, réessaie.'; b.disabled = false; });
+    if (!C) return;
+    var data = { type: 'journal', date: NTA.date, titre: $('titre').value.trim(), intro: $('intro').value.trim(), course: C,
+      chevaux: P.map(function(p){ return { n: p.n, nom: p.nom, monte: p.monte || '', entr: p.entr || '', musique: p.musique || '', np: !!p.np, texte: ($('tx' + p.n) || {}).value ? $('tx' + p.n).value.trim() : '' }; }) };
+    if (!data.intro && !data.chevaux.some(function(x){ return x.texte; })) { $('msg2').className = 'msg err'; $('msg2').textContent = 'Écris au moins un texte avant de publier.'; return; }
+    b.disabled = true; $('msg2').className = 'msg'; $('msg2').textContent = 'Envoi…';
+    fetch('/api/admin/contenu' + (att ? '?attente=1' : ''), { method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: CLE, data: data }) })
+      .then(function(r){ return r.json(); }).then(function(d){
+        b.disabled = false;
+        if (!d.ok) throw new Error(d.erreur || 'Erreur.');
+        $('msg2').className = 'msg ok';
+        $('msg2').innerHTML = att ? 'Mis en attente : rien n\'est visible des membres. Reviens appuyer sur « Publier aux membres » quand tu veux.' : 'Publié ! <a href="/hippodrome.html">Voir ma page</a>';
+        if (!att) try { localStorage.removeItem(BR); } catch (e) {}
+      }).catch(function(e){ b.disabled = false; $('msg2').className = 'msg err'; $('msg2').textContent = e.message || 'Connexion impossible, réessaie.'; });
   }
 });
 </script>

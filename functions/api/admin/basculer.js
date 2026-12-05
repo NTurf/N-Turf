@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
     if (k === 'cpc' && d.reunions) detail += ' (' + d.reunions.map((r) => r.hippodrome).join(', ') + ')';
     if (k === 'tickets' && d.tickets) detail += ' · ' + d.tickets.length + ' ticket' + (d.tickets.length > 1 ? 's' : '');
     if ((k === 'coeurs' || k === 'fanny') && d.lignes) detail += ' · ' + d.lignes.length + ' course' + (d.lignes.length > 1 ? 's' : '');
-    if (k.startsWith('hippo_')) detail = (d.titre || '') + ' · ' + (d.n || 0) + ' image' + (d.n > 1 ? 's' : '');
+    if (k.startsWith('hippo_')) detail = (d.titre || '') + ' · ' + (d.type === 'journal' ? (d.chevaux || []).filter((x) => x.texte).length + ' cheval(aux) commenté(s)' : (d.n || 0) + ' image' + (d.n > 1 ? 's' : ''));
     out.push({ cle: k, nom: NOMS[k], detail: detail.trim() });
   }
   // compatibilité avec l'écran existant

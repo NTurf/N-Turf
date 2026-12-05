@@ -137,7 +137,7 @@
 <p class="msg" id="msg"></p>
 </div>
 </main>
-<script src="/site.js?v=20261205m"></script>
+<script src="/site.js?v=20261205n"></script>
 <script src="/tickets.js?v=20261204a"></script>
 <script>
 (function(){
@@ -167,6 +167,7 @@
   }
   function arrLigne(c){ return c && c.arrivee && c.arrivee.length ? '<div class="arrline">Arrivée : <b>' + c.arrivee.slice(0, c.quinte || c.pick5 ? 5 : 4).join(' - ') + '</b></div>' : ''; }
   var DEH = new URLSearchParams(location.search).get('de') === 'hippodrome';
+  if (DEH) { location.replace('/hippodrome.html'); return; } // 05/12/2026 : Hippodrome ne fait plus de ticket, sa page est l'Analyse Quinté
   if (DEH) { document.title = 'Ticket du jour d\'Hippodrome – N-TURF'; $('ongHippo').hidden = false; }
   var ONG = 'Choix de Bruno'; if (!DEH) { try { ONG = localStorage.getItem('tdOnglet') || ONG; } catch (e) {} }
   function brancherOnglets(){
