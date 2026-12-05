@@ -40,6 +40,10 @@
   <p class="note2">Rempli chaque jour avec les partants des courses suédoises (programme public d'ATG), à part de la France. Pour retirer une fiche suédoise, même case que ci-dessus.</p>
   <p id="anEtatSE" class="note2">…</p>
   <p><button type="button" class="btn" id="anGoSE">Rattraper les 30 derniers jours (Suède)</button> <span id="anMsgSE" class="note2"></span></p>
+  <h3 style="margin-top:16px">🇫🇮 Annuaire de la Finlande</h3>
+  <p class="note2">Les courses finlandaises que publie ATG (Vermo et les grandes réunions). ATG n'y donne pas les éleveurs.</p>
+  <p id="anEtatFI" class="note2">…</p>
+  <p><button type="button" class="btn" id="anGoFI">Rattraper les 30 derniers jours (Finlande)</button> <span id="anMsgFI" class="note2"></span></p>
 </section>
 <section class="card" id="stZone" hidden>
   <h2>Fiches tenues par N-TURF</h2>
@@ -54,7 +58,7 @@
 <p class="msg" id="msg"></p>
 </div>
 </main>
-<script src="/site.js?v=20261205a"></script>
+<script src="/site.js?v=20261205b"></script>
 <script src="/acteurs.js?v=20261129e"></script>
 <script>
 function $(i){ return document.getElementById(i); }
@@ -152,28 +156,30 @@ NTURF_MOI.then(function(m){
       }).catch(function(){ setTimeout(avance, 3000); });
     }
   }
-  // Suède (05/12/2026)
-  function etatSE(){ post({action:'etat', pays:'SE'}).then(function(d){ if (d.erreur) return; document.getElementById('anEtatSE').textContent = d.entraineurs + ' entraîneurs · ' + d.ecuries + ' écuries · ' + d.jockeys + ' drivers et jockeys · ' + d.eleveurs + ' éleveurs · ' + d.courses + ' courses lues · ' + d.enFile + ' en attente' + (d.masques ? ' · ' + d.masques + ' fiche(s) retirée(s)' : ''); }); }
-  etatSE();
-  document.getElementById('anGoSE').onclick = function(){
-    var b = this, m = document.getElementById('anMsgSE'), jours = [];
-    for (var k = 1; k <= 30; k++) jours.push(new Date(Date.now() - k * 86400000).toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'}));
-    b.disabled = true;
-    (function enfile(i){
-      if (i >= jours.length) return avance();
-      m.textContent = 'Mise en file du ' + jours[i].split('-').reverse().join('/') + '…';
-      post({action:'jour', pays:'SE', jour: jours[i]}).then(function(){ enfile(i + 1); }).catch(function(){ enfile(i + 1); });
-    })(0);
-    var tour = 0;
-    function avance(){
-      post({action:'avancer', pays:'SE'}).then(function(d){
-        m.textContent = 'Lecture des courses… encore ' + d.reste + ' à lire.'; if (++tour % 20 === 0) etatSE();
-        if (d.reste > 0 && d.traitees > 0) setTimeout(avance, 300);
-        else if (d.reste > 0) { m.textContent = 'Encore ' + d.reste + ' courses à venir ou sans résultat : nouvel essai dans une minute…'; setTimeout(avance, 60000); }
-        else { m.textContent = 'Terminé.'; b.disabled = false; etatSE(); }
-      }).catch(function(){ setTimeout(avance, 3000); });
-    }
-  };
+  // Suède et Finlande (05/12/2026)
+  function etatP(P){ post({action:'etat', pays:P}).then(function(d){ if (d.erreur) return; document.getElementById('anEtat' + P).textContent = d.entraineurs + ' entraîneurs · ' + d.ecuries + ' écuries · ' + d.jockeys + ' drivers et jockeys · ' + d.eleveurs + ' éleveurs · ' + d.courses + ' courses lues · ' + d.enFile + ' en attente' + (d.masques ? ' · ' + d.masques + ' fiche(s) retirée(s)' : ''); }); }
+  ['SE', 'FI'].forEach(function(P){
+    etatP(P);
+    document.getElementById('anGo' + P).onclick = function(){
+      var b = this, m = document.getElementById('anMsg' + P), jours = [];
+      for (var k = 1; k <= 30; k++) jours.push(new Date(Date.now() - k * 86400000).toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'}));
+      b.disabled = true;
+      (function enfile(i){
+        if (i >= jours.length) return avance();
+        m.textContent = 'Mise en file du ' + jours[i].split('-').reverse().join('/') + '…';
+        post({action:'jour', pays:P, jour: jours[i]}).then(function(){ enfile(i + 1); }).catch(function(){ enfile(i + 1); });
+      })(0);
+      var tour = 0;
+      function avance(){
+        post({action:'avancer', pays:P}).then(function(d){
+          m.textContent = 'Lecture des courses… encore ' + d.reste + ' à lire.'; if (++tour % 20 === 0) etatP(P);
+          if (d.reste > 0 && d.traitees > 0) setTimeout(avance, 300);
+          else if (d.reste > 0) { m.textContent = 'Encore ' + d.reste + ' courses à venir ou sans résultat : nouvel essai dans une minute…'; setTimeout(avance, 60000); }
+          else { m.textContent = 'Terminé.'; b.disabled = false; etatP(P); }
+        }).catch(function(){ setTimeout(avance, 3000); });
+      }
+    };
+  });
   function idDe(){ var v = document.getElementById('anId').value.trim(), x = v.match(/id=([^&]+)/); return x ? decodeURIComponent(x[1]) : v; }
   document.getElementById('anMasq').onclick = function(){ post({action:'masquer', id: idDe(), masque: 1}).then(function(){ document.getElementById('anMsg').textContent = 'Fiche retirée.'; etat(); }); };
   document.getElementById('anRemet').onclick = function(){ post({action:'masquer', id: idDe(), masque: 0}).then(function(){ document.getElementById('anMsg').textContent = 'Fiche remise.'; etat(); }); };

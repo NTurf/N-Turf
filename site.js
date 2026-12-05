@@ -20,15 +20,15 @@ window.NTC = function(url, ttl, opts, suffixe){
   });
 };
 window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:') === 0) localStorage.removeItem(k); }); } catch (e) {} };
-// Langue et pays (05/12/2026) : 🇫🇷 Français / 🇸🇪 Svenska pour tout le site ; pays de l'annuaire des Acteurs des courses (France / Suède).
+// Langue et pays (05/12/2026) : 🇫🇷 Français / 🇸🇪 Svenska / 🇫🇮 Suomi pour tout le site ; pays de l'annuaire des Acteurs des courses (France / Suède / Finlande).
 // Les deux se choisissent séparément (un Suédois peut lire l'annuaire français en suédois) et sont gardés dans le navigateur.
 (function(){
   var q = new URLSearchParams(location.search), L = 'fr', P = 'FR';
   try {
-    if (q.get('lang')) localStorage.setItem('nt_lang', q.get('lang') === 'sv' ? 'sv' : 'fr');
-    if (q.get('pays')) localStorage.setItem('nt_pays', q.get('pays').toUpperCase() === 'SE' ? 'SE' : 'FR');
-    L = localStorage.getItem('nt_lang') === 'sv' ? 'sv' : 'fr';
-    P = localStorage.getItem('nt_pays') === 'SE' ? 'SE' : 'FR';
+    if (q.get('lang')) localStorage.setItem('nt_lang', /^(sv|fi)$/.test(q.get('lang')) ? q.get('lang') : 'fr');
+    if (q.get('pays')) localStorage.setItem('nt_pays', /^(SE|FI)$/.test(q.get('pays').toUpperCase()) ? q.get('pays').toUpperCase() : 'FR');
+    L = /^(sv|fi)$/.test(localStorage.getItem('nt_lang') || '') ? localStorage.getItem('nt_lang') : 'fr';
+    P = /^(SE|FI)$/.test(localStorage.getItem('nt_pays') || '') ? localStorage.getItem('nt_pays') : 'FR';
   } catch (e) {}
   window.NT_LANG = L; window.NT_PAYS = P;
 })();
@@ -95,7 +95,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   var h = document.createElement('header');
   h.innerHTML =
     '<div class="bar"><button type="button" class="burger" id="burger" aria-label="Menu"><span class="bico">☰</span><span class="blab">Menu</span></button><a class="logo" href="/"><img class="banniere" src="/banniere.png?v=3" alt="N-TURF – Le collectif des passionnés de courses hippiques"></a><span class="sp"></span>' +
-    '<span class="langs" translate="no"><button type="button" data-l="fr" title="Français"' + (NT_LANG === 'fr' ? ' class="on"' : '') + '>🇫🇷</button><button type="button" data-l="sv" title="Svenska"' + (NT_LANG === 'sv' ? ' class="on"' : '') + '>🇸🇪</button></span>' +
+    '<span class="langs" translate="no"><button type="button" data-l="fr" title="Français"' + (NT_LANG === 'fr' ? ' class="on"' : '') + '>🇫🇷</button><button type="button" data-l="sv" title="Svenska"' + (NT_LANG === 'sv' ? ' class="on"' : '') + '>🇸🇪</button><button type="button" data-l="fi" title="Suomi"' + (NT_LANG === 'fi' ? ' class="on"' : '') + '>🇫🇮</button></span>' +
     '<span class="compte"><a class="btn" href="/inscription.html">S\'inscrire</a></span></div>' +
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques</b><span>Réunis par la même passion</span></a>' +
     '<nav class="compart" id="compart">' +
@@ -163,14 +163,15 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   // Acteurs des courses : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
   if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur)(\.html)?$/.test(location.pathname)) {
     var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
-    var lib = NT_LANG === 'sv' ? { t: 'Land:', FR: 'Frankrike', SE: 'Sverige' } : { t: 'Pays :', FR: 'France', SE: 'Suède' };
-    pb.innerHTML = '<span>' + lib.t + '</span><a href="?pays=FR" data-p="FR"' + (NT_PAYS === 'FR' ? ' class="on"' : '') + '>🇫🇷 ' + lib.FR + '</a><a href="?pays=SE" data-p="SE"' + (NT_PAYS === 'SE' ? ' class="on"' : '') + '>🇸🇪 ' + lib.SE + '</a>';
+    var lib = NT_LANG === 'sv' ? { t: 'Land:', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland' } : NT_LANG === 'fi' ? { t: 'Maa:', FR: 'Ranska', SE: 'Ruotsi', FI: 'Suomi' } : { t: 'Pays :', FR: 'France', SE: 'Suède', FI: 'Finlande' };
+    var DRP = { FR: '🇫🇷', SE: '🇸🇪', FI: '🇫🇮' };
+    pb.innerHTML = '<span>' + lib.t + '</span>' + ['FR', 'SE', 'FI'].map(function(c){ return '<a href="?pays=' + c + '" data-p="' + c + '"' + (NT_PAYS === c ? ' class="on"' : '') + '>' + DRP[c] + ' ' + lib[c] + '</a>'; }).join('');
     var h1 = main.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', pb); else main.insertBefore(pb, main.firstChild);
-    if (NT_PAYS === 'SE') {
+    if (NT_PAYS !== 'FR') {
       document.body.classList.add('pays-se');
       if (/^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(location.pathname)) {
         Array.prototype.forEach.call(main.children, function(c){ if (c !== pb && c.tagName !== 'H1') c.style.display = 'none'; });
-        var sb = document.createElement('section'); sb.className = 'card'; sb.innerHTML = '<p style="text-align:center;font-weight:700">Les hippodromes de Suède arrivent bientôt.</p>';
+        var sb = document.createElement('section'); sb.className = 'card'; sb.innerHTML = '<p style="text-align:center;font-weight:700">' + (NT_PAYS === 'FI' ? 'Les hippodromes de Finlande arrivent bientôt.' : 'Les hippodromes de Suède arrivent bientôt.') + '</p>';
         pb.insertAdjacentElement('afterend', sb);
       }
     }
@@ -186,7 +187,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG === 'sv') { var tsv = document.createElement('script'); tsv.src = '/i18n-sv.js?v=20261205a'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205b'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

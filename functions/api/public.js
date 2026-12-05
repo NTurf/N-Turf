@@ -75,6 +75,7 @@ export async function onRequestGet({ env }) {
   try { await avancerRepart(db, 1); } catch (e) {} // simulation répartition simple gagnant : au plus toutes les 5 minutes
   try { await avancerAnnuaire(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite
   try { await avancerInt(db, 'SE', 1); } catch (e) {} // annuaire suédois (05/12/2026) : une course à chaque visite
+  try { await avancerInt(db, 'FI', 1); } catch (e) {} // annuaire finlandais (05/12/2026)
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
   const arrivees = [];

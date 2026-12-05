@@ -19,7 +19,7 @@
   <p><a class="btn" href="/ma-fiche.html">Réclamer ma fiche</a> <a class="btn ghost" id="mail" href="mailto:n.turf.contact@gmail.com">Nous écrire</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261205a"></script>
+<script src="/site.js?v=20261205b"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -32,12 +32,12 @@
     var f = d.fiche, ecu = f.type === 'ecurie', jk = f.type === 'jockey', el = f.type === 'eleveur';
     var trot = /Trot/.test(f.disc || ''), galop = /Plat|Obstacle/.test(f.disc || ''), metier = jk ? (trot && !galop ? 'Driver' : galop && !trot ? 'Jockey' : 'Jockey et driver') + (f.amateur ? ' amateur' : '') : ecu ? 'Écurie de propriétaires' : el ? 'Éleveur' : 'Entraîneur';
     document.title = f.nom + ' – N-TURF';
-    var se = f.pays === 'SE'; // fiche de l'annuaire suédois (05/12/2026)
-    document.getElementById('retour').href = (ecu ? '/ecuries.html' : jk ? '/jockeys.html' : el ? '/eleveurs.html' : '/entraineurs.html') + (se ? '?pays=SE' : '?pays=FR');
+    var se = f.pays === 'SE' || f.pays === 'FI', drp = f.pays === 'SE' ? '🇸🇪 ' : f.pays === 'FI' ? '🇫🇮 ' : ''; // fiche d'un annuaire étranger (05/12/2026)
+    document.getElementById('retour').href = (ecu ? '/ecuries.html' : jk ? '/jockeys.html' : el ? '/eleveurs.html' : '/entraineurs.html') + '?pays=' + (se ? f.pays : 'FR');
     document.getElementById('retour').textContent = ecu ? 'Annuaire des écuries' : jk ? 'Annuaire des jockeys et drivers' : el ? 'Annuaire des éleveurs' : 'Annuaire des entraîneurs';
     document.getElementById('mail').href = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Ma fiche N-TURF : ' + f.nom);
     var h = '<div class="fpro"><div class="tete">' + (f.casaque ? '<img class="casq" src="' + E(f.casaque) + '" alt="Casaque">' : '') +
-      '<div class="kick">' + (se ? '🇸🇪 ' : '') + metier + (f.disc ? ' · ' + E(f.disc.toLowerCase()) : '') + '</div><div class="nom">' + E(f.nom) + '</div>' +
+      '<div class="kick">' + drp + metier + (f.disc ? ' · ' + E(f.disc.toLowerCase()) : '') + '</div><div class="nom">' + E(f.nom) + '</div>' +
       (f.lieu ? '<div class="lieu">' + E(f.lieu) + '</div>' : '') + '<div class="lieu">Fiche automatique de l\'annuaire · données officielles des courses depuis le ' + fr(f.premier) + '</div></div>' +
       '<div class="bloc vedette"><h3>Depuis le ' + fr(f.premier) + '</h3><div class="chiffres"><div><b>' + f.victoires + '</b>victoire' + (f.victoires > 1 ? 's' : '') + '</div><div><b>' + f.places + '</b>fois dans les 3</div><div><b>' + f.partants + '</b>' + (jk ? 'monte' : 'partant') + (f.partants > 1 ? 's' : '') + '</div></div></div>';
     if (d.prochains.length) h += '<div class="bloc"><h3>' + (jk ? 'Prochaines montes' : 'Prochains partants') + '</h3><table class="st">' + d.prochains.map(function(c){ return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><b>' + E(c.cheval) + '</b><small>' + E(c.hippo) + (c.reunion ? ' · R' + c.reunion + 'C' + c.course : ' · C' + c.course) + ' · ' + E(c.prix) + '</small></td></tr>'; }).join('') + '</table></div>';

@@ -94,15 +94,17 @@
     'Aucun nom trouvé.': 'Inget namn hittades.', "L'annuaire se remplit avec les courses du jour : revenez un peu plus tard.": 'Registret fylls på med dagens lopp: kom tillbaka lite senare.',
     'Annuaire indisponible pour le moment.': 'Registret är inte tillgängligt just nu.',
     'Créé automatiquement à partir des partants officiels des courses suédoises (ATG) et mis à jour chaque jour : chevaux au départ, résultats officiels.': 'Skapas automatiskt utifrån de officiella startlistorna för svenska lopp (ATG) och uppdateras varje dag: startande hästar, officiella resultat.',
-    'Les hippodromes de Suède arrivent bientôt.': 'Sveriges travbanor kommer snart.'
+    'Créé automatiquement à partir des partants officiels des courses finlandaises publiées par ATG (Vermo et les grandes réunions) et mis à jour chaque jour : chevaux au départ, résultats officiels.': 'Skapas automatiskt utifrån de officiella startlistorna för finska lopp som ATG publicerar (Vermo och de stora tävlingsdagarna) och uppdateras varje dag: startande hästar, officiella resultat.',
+    'Les hippodromes de Suède arrivent bientôt.': 'Sveriges travbanor kommer snart.', 'Les hippodromes de Finlande arrivent bientôt.': 'Finlands travbanor kommer snart.', 'Finlande': 'Finland'
   };
   // Métier · discipline (fiches) et discipline · lieu (annuaire)
   var MET = { 'Entraîneur': 'Tränare', 'Driver': 'Kusk', 'Jockey': 'Jockey', 'Jockey et driver': 'Jockey och kusk', 'Driver amateur': 'Amatörkusk', 'Jockey amateur': 'Amatörjockey', 'Jockey et driver amateur': 'Amatörjockey och kusk', 'Éleveur': 'Uppfödare', 'Écurie de propriétaires': 'Ägarstall' };
   var DSC = { trot: 'trav', galop: 'galopp', plat: 'galopp', obstacle: 'hinder', 'trot plat': 'trav galopp', Trot: 'Trav', Galop: 'Galopp', Plat: 'Galopp', Obstacle: 'Hinder' };
   // Phrases avec des nombres ou des dates
   var R = [
-    [/^(🇸🇪 )?(Entraîneur|Driver|Jockey|Jockey et driver|Driver amateur|Jockey amateur|Jockey et driver amateur|Éleveur|Écurie de propriétaires) · (.+)$/, function(t, f, m, d){ return (f || '') + MET[m] + ' · ' + (DSC[d] || d); }],
-    [/^(Trot|Galop|Plat|Obstacle)( · .+)?$/, function(t, d, r){ return DSC[d] + (r || ''); }],
+    [/^((?:🇸🇪|🇫🇮) )?(Entraîneur|Driver|Jockey|Jockey et driver|Driver amateur|Jockey amateur|Jockey et driver amateur|Éleveur|Écurie de propriétaires) · (.+)$/, function(t, f, m, d){ return (f || '') + MET[m] + ' · ' + (DSC[d] || d); }],
+    [/^(🇸🇪|🇫🇮) (Annuaire des .+)$/, function(t, f, a){ return f + ' ' + (D[a] || a); }],
+    [/^(Trot|Galop|Plat|Obstacle)( · .+)?$/, function(t, d, r){ return (DSC[d] || d) + (r || ''); }],
     [/^(\d+) victoires? · (\d+) fois dans les 3 · (\d+) partants?$/, '$1 seg. · $2 gånger bland de 3 första · $3 starter'],
     [/^Vu le (.+)$/, 'Senast sedd $1'], [/^Depuis le (.+)$/, 'Sedan $1'],
     [/^Fiche automatique de l'annuaire · données officielles des courses depuis le (.+)$/, 'Automatisk sida i registret · officiella tävlingsuppgifter sedan $1'],

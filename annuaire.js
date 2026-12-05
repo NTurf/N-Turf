@@ -2,13 +2,14 @@
 (function(){
   var z = document.getElementById('annuaire'); if (!z) return;
   var type = z.getAttribute('data-type') || 'entraineur', q = '', tri = 'victoires', page = 0, L = [];
-  var pays = window.NT_PAYS === 'SE' ? 'SE' : 'FR', se = pays === 'SE'; // 05/12/2026 : un annuaire par pays
+  var pays = /^(SE|FI)$/.test(window.NT_PAYS || '') ? window.NT_PAYS : 'FR', se = pays !== 'FR'; // 05/12/2026 : un annuaire par pays (France, Suède, Finlande)
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
   var TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };
   if (se) TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };
-  z.innerHTML = '<h2>' + (se ? '🇸🇪 ' : '') + TIT[type] + '</h2>' + (se ?
-    '<p class="note2">Créé automatiquement à partir des partants officiels des courses suédoises (ATG) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>' :
+  z.innerHTML = '<h2>' + (pays === 'SE' ? '🇸🇪 ' : pays === 'FI' ? '🇫🇮 ' : '') + TIT[type] + '</h2>' + (se ?
+    (pays === 'FI' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses finlandaises publiées par ATG (Vermo et les grandes réunions) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
+      : '<p class="note2">Créé automatiquement à partir des partants officiels des courses suédoises (ATG) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>') :
     '<p class="note2">Créé automatiquement à partir des partants officiels des courses françaises (PMU) et mis à jour chaque jour : chevaux au départ, résultats officiels' + (type === 'ecurie' ? ', casaque' : '') + '.' +
     (type === 'ecurie' ? ' Seules les écuries et sociétés y figurent ; un propriétaire qui court sous son nom peut demander sa page.' : '') +
     (type === 'jockey' ? ' Professionnels et amateurs (repérés dans les courses réservées aux amateurs).' : '') +
@@ -21,7 +22,7 @@
   }
   function charger(plus){
     if (!plus) { page = 0; L = []; }
-    fetch('/api/annuaire?type=' + type + (se ? '&pays=SE' : '') + '&tri=' + tri + '&page=' + page + (q ? '&q=' + encodeURIComponent(q) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    fetch('/api/annuaire?type=' + type + (se ? '&pays=' + pays : '') + '&tri=' + tri + '&page=' + page + (q ? '&q=' + encodeURIComponent(q) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
       L = L.concat(d.fiches || []);
       document.getElementById('anL').innerHTML = L.length ? L.map(carte).join('') : '<p class="empty">' + (q ? 'Aucun nom trouvé.' : 'L\'annuaire se remplit avec les courses du jour : revenez un peu plus tard.') + '</p>';
       document.getElementById('anPlus').hidden = L.length >= d.total;

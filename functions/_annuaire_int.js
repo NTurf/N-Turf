@@ -10,6 +10,9 @@ import { cache, get } from './_pmu.js';
 
 export const PAYS = {
   SE: { nom: 'Suède', nomLocal: 'Sverige', drapeau: '🇸🇪', source: 'ATG', atg: 'SE' },
+  // Finlande (05/12/2026) : les courses finlandaises que publie ATG (Vermo et les grandes réunions). ATG n'y donne ni
+  // numéro de pro ni éleveur : la fiche est repérée par le nom (« fi-ent-pekka-korpi »), et il n'y a pas d'éleveurs.
+  FI: { nom: 'Finlande', nomLocal: 'Suomi', drapeau: '🇫🇮', source: 'ATG', atg: 'FI' },
 };
 const ATG = 'https://www.atg.se/services/racinginfo/v1/api';
 
@@ -37,8 +40,11 @@ export async function prepInt(db) {
 
 const sansAccent = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 // Nom de société ou d'écurie (formes suédoises, norvégiennes, danoises, finlandaises comprises)
-const SOCIETE = /\b(ab|hb|kb|aps|as|a\/s|oy|ky|ay|stall|stallet|travstall|stuteri|gard|ecurie|haras|stud|stable|stables|racing|team|ltd|llc|gmbh|inc|sarl|scuderia|syndicat|klubb|kommanditbolag|aktiebolag|handelsbolag)\b/i;
+const SOCIETE = /\b(ab|hb|kb|aps|as|a\/s|oy|ky|ay|oyj|stall|stallet|travstall|stuteri|gard|talli|tallit|ravitalli|ecurie|haras|stud|stable|stables|racing|team|ltd|llc|gmbh|inc|sarl|scuderia|syndicat|klubb|kommanditbolag|aktiebolag|handelsbolag)\b/i;
 const estEcurie = (nom) => SOCIETE.test(sansAccent(nom));
+const cle = (nom) => sansAccent(nom).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+// identifiant d'un pro : numéro donné par la source (ATG en Suède), sinon le nom (Finlande)
+const idDe = (p, t, num, nom) => (num && Number(num) > 0 ? `${p}-${t}-${num}` : nom ? `${p}-${t}-${cle(nom)}` : null);
 const nomP = (p) => [p && p.firstName, p && p.lastName].filter(Boolean).join(' ').trim();
 const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 // type → colonne de ai_partants
@@ -83,10 +89,10 @@ async function traiter(db, x) {
   const p = x.pays.toLowerCase();
   for (const s of S) {
     const h = s.horse || {}, tr = h.trainer || {}, dr = s.driver || {}, ow = h.owner || {}, br = h.breeder || {};
-    const eid = tr.id && nomP(tr) ? `${p}-ent-${tr.id}` : null;
-    const did = dr.id && nomP(dr) ? `${p}-joc-${dr.id}` : null;
-    const cid = ow.id && ow.name && estEcurie(ow.name) ? `${p}-eco-${ow.id}` : null;
-    const lid = br.id && br.name ? `${p}-ele-${br.id}` : null;
+    const eid = nomP(tr) ? idDe(p, 'ent', tr.id, nomP(tr)) : null;
+    const did = nomP(dr) ? idDe(p, 'joc', dr.id, nomP(dr)) : null;
+    const cid = ow.name && estEcurie(ow.name) ? idDe(p, 'eco', ow.id, String(ow.name).trim()) : null;
+    const lid = br.name ? idDe(p, 'ele', br.id, String(br.name).trim()) : null;
     if (eid) pro(eid, 'entraineur', nomP(tr), h.homeTrack && h.homeTrack.name);
     if (did) pro(did, 'jockey', nomP(dr), null);
     if (cid) pro(cid, 'ecurie', String(ow.name).trim(), null);
