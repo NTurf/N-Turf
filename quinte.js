@@ -239,9 +239,11 @@ var NT = (function(){
     return h.toLowerCase().replace(/(^|[\s-])([a-zà-ÿ])/g, function(m,a,b){ return a + b.toUpperCase(); });
   }
   var RAP = ['Gagnant','Placé 1er','Placé 2e','Placé 3e','Couplé gagnant','Couplé placé 1-2','Couplé placé 1-3','Couplé placé 2-3','Trio','Multi 4','Multi 5','Multi 6','Multi 7','Super 4'];
-  function lireCpc(wb){
-    var ws = wb.Sheets['Saisie Journaux'];
-    if (!ws) throw new Error("La feuille « Saisie Journaux » est introuvable : est-ce bien ton fichier course par course ?");
+  // feuille : « Saisie Journaux » (la journée en cours) ou « Saisie Demain » (préparée la veille)
+  function lireCpc(wb, feuille){
+    feuille = feuille || 'Saisie Journaux';
+    var ws = wb.Sheets[feuille];
+    if (!ws) throw new Error("La feuille « " + feuille + " » est introuvable : est-ce bien ton fichier course par course ?");
     var reunions = [], date = '';
     for (var r = 1; r <= 400; r++){
       var a = val(ws, 'A'+r);
@@ -265,7 +267,7 @@ var NT = (function(){
       }
       if (h && re.courses.length) reunions.push(re);
     }
-    if (!reunions.length) throw new Error('Aucune réunion remplie dans la feuille Saisie Journaux.');
+    if (!reunions.length) throw new Error('Aucune réunion remplie dans la feuille ' + feuille + '.');
     // Historique pour les statistiques : feuille « Archive Journaux »
     var archive = [], wa = wb.Sheets['Archive Journaux'];
     if (wa && wa['!ref']) {

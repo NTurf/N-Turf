@@ -55,7 +55,7 @@
 <script src="/site.js?v=20261204k"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/repart.js?v=20261204a"></script>
-<script src="/quinte.js?v=20261204d"></script>
+<script src="/quinte.js?v=20261205a"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -92,9 +92,18 @@ document.getElementById('fichier').onchange = function(){
       var wb = XLSX.read(new Uint8Array(r.result), {type:'array', cellDates:true});
       var rendu = document.getElementById('rendu');
       if (wb.Sheets['Saisie Journaux']) {
-        typeF = 'cpc'; donnees = NT.lireCpc(wb);
-        rendu.innerHTML = NT.afficherCpc(donnees); NT.brancherOnglets(rendu);
-        msg.className = 'msg ok'; msg.textContent = 'Fichier course par course lu : ' + donnees.reunions.map(function(r){return r.hippodrome;}).join(', ') + '. Vérifie ci-dessous, puis publie.'; majBoutons();
+        typeF = 'cpc'; CPC = {};
+        try { CPC.jour = NT.lireCpc(wb, 'Saisie Journaux'); } catch (e) { CPC.jour = null; }
+        // la journée de demain préparée la veille (feuille « Saisie Demain »), si elle est remplie
+        if (wb.Sheets['Saisie Demain']) { try { CPC.demain = NT.lireCpc(wb, 'Saisie Demain'); } catch (e) { CPC.demain = null; } }
+        if (CPC.demain && !/^\d{2}\/\d{2}\/\d{4}$/.test(CPC.demain.date || '')) {
+          var dj = CPC.jour && CPC.jour.date ? CPC.jour.date.split('/').reverse().join('-') + 'T12:00:00' : null;
+          var dd = dj ? new Date(dj) : new Date(); dd.setDate(dd.getDate() + 1);
+          CPC.demain.date = ('0' + dd.getDate()).slice(-2) + '/' + ('0' + (dd.getMonth() + 1)).slice(-2) + '/' + dd.getFullYear();
+        }
+        if (!CPC.jour && !CPC.demain) throw new Error('Aucune réunion remplie dans Saisie Journaux ni dans Saisie Demain.');
+        if (CPC.demain && CPC.jour && CPC.jour.archive) CPC.demain.archive = CPC.jour.archive;
+        choisirCpc(CPC.jour ? 'jour' : 'demain');
       } else {
         typeF = 'quinte'; donnees = NT.lire(wb);
         try { ARCH = NT.lireArchive(wb); } catch (e) { ARCH = []; }
@@ -109,7 +118,22 @@ document.getElementById('fichier').onchange = function(){
   };
   r.readAsArrayBuffer(f);
 };
-var ARCH = [];
+var ARCH = [], CPC = {};
+// Fichier course par course : on publie soit la journée en cours, soit celle de demain (mise en attente)
+function choisirCpc(quoi){
+  donnees = CPC[quoi];
+  var rendu = document.getElementById('rendu'), msg = document.getElementById('msg');
+  var choix = '';
+  if (CPC.jour && CPC.demain) choix = '<div class="jrs" style="display:flex;gap:6px;margin:0 0 10px">' +
+    '<button type="button" class="btn' + (quoi === 'jour' ? '' : ' ghost') + '" data-cpc="jour">Aujourd\'hui — ' + CPC.jour.date + '</button>' +
+    '<button type="button" class="btn' + (quoi === 'demain' ? '' : ' ghost') + '" data-cpc="demain">Demain — ' + CPC.demain.date + '</button></div>';
+  rendu.innerHTML = choix + NT.afficherCpc(donnees); NT.brancherOnglets(rendu);
+  rendu.querySelectorAll('[data-cpc]').forEach(function(b){ b.onclick = function(){ choisirCpc(b.getAttribute('data-cpc')); }; });
+  msg.className = 'msg ok';
+  msg.textContent = (quoi === 'demain' ? 'Journée de DEMAIN (feuille Saisie Demain) lue : ' : 'Fichier course par course lu : ') + donnees.reunions.map(function(r){return r.hippodrome;}).join(', ') + '.' +
+    (CPC.jour && CPC.demain ? ' Ton fichier contient aussi ' + (quoi === 'demain' ? 'la journée en cours' : 'la journée de demain') + ' : choisis-la avec les boutons ci-dessous.' : '') + ' Vérifie ci-dessous, puis publie.';
+  majBoutons();
+}
 // Archives : les Quinté+ passés de la feuille « Archive » du fichier, ajoutés seulement s'ils manquent (par paquets de 60 jours)
 function envoyerArchive(){
   if (!ARCH.length) return Promise.resolve(null);
