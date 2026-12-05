@@ -313,10 +313,11 @@ export const estIdInt = (id) => /^[a-z]{2}-(ent|eco|joc|ele)-/.test(String(id ||
 export async function programmeInt(db, pays, jour) {
   await prepInt(db);
   const C = (await db.prepare('SELECT rid, hippo, num, hdep, nom, dist, depart, etat FROM ai_courses WHERE pays = ? AND jour = ? ORDER BY hippo, num').bind(pays, jour).all()).results || [];
-  const P = (await db.prepare(`SELECT x.rid, x.num, x.cheval, x.place, x.entr, x.monte, x.musique, e.nom AS entraineur, d.nom AS driver FROM ai_partants x
+  const P = (await db.prepare(`SELECT x.rid, x.num, x.cheval, x.place, x.entr, x.monte, x.musique, x.disc, e.nom AS entraineur, d.nom AS driver FROM ai_partants x
     LEFT JOIN ai_pros e ON e.id = x.entr LEFT JOIN ai_pros d ON d.id = x.monte WHERE x.pays = ? AND x.jour = ? ORDER BY x.rid, x.num`).bind(pays, jour).all()).results || [];
   const SY = {}; for (const y of (await db.prepare('SELECT rid, sel, cotes FROM ai_synth WHERE pays = ? AND jour = ?').bind(pays, jour).all()).results || []) SY[y.rid] = { sel: JSON.parse(y.sel), cotes: !!y.cotes };
   const par = {};
+  const DI = {}; for (const p of P) if (p.disc && !DI[p.rid]) DI[p.rid] = p.disc; // discipline de la course (Trot / Galop)
   for (const p of P) (par[p.rid] = par[p.rid] || []).push({ num: p.num, cheval: p.cheval, musique: p.musique || '', driver: p.driver || '', idDriver: p.monte, entraineur: p.entraineur || '', idEntr: p.entr, place: p.place });
   const R = {};
   for (const c of C) {
@@ -324,7 +325,7 @@ export async function programmeInt(db, pays, jour) {
     const L = par[c.rid] || [];
     const arr = L.filter((p) => p.place > 0).sort((a, b) => a.place - b.place).slice(0, 4).map((p) => p.num);
     (R[h] = R[h] || []).push({ num: c.num || Number(String(c.rid).split('_')[2]) || 0, heure: c.hdep || '', nom: c.nom || '', dist: c.dist || null,
-      depart: c.depart === 'auto' ? 'autostart' : c.depart === 'volte' ? 'volte' : (c.depart || ''), couru: c.etat === 2 && arr.length > 0, arrivee: arr, partants: L, rid: c.rid, synth: SY[c.rid] || null });
+      depart: c.depart === 'auto' ? 'autostart' : c.depart === 'volte' ? 'volte' : (c.depart || ''), couru: c.etat === 2 && arr.length > 0, arrivee: arr, partants: L, rid: c.rid, synth: SY[c.rid] || null, disc: DI[c.rid] || null });
   }
   const manque = P.filter((p) => p.musique === null).length; // musiques pas encore lues (la page se recharge toute seule)
   return { pays, jour, manque, reunions: Object.keys(R).map((h) => ({ hippodrome: h, courses: R[h].sort((a, b) => a.num - b.num) })) };

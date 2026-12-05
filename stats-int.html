@@ -21,6 +21,7 @@
 <div id="zone" hidden>
 <p class="lead">Course par course : tout ce que nos synthèses ont donné à l'étranger, en toute transparence, qu'on gagne ou qu'on perde. Même présentation que pour la France.</p>
 <div class="pgbar" id="fPays"></div>
+<div class="pgbar" id="fDisc" hidden></div>
 <div class="pgbar" id="fSrc"></div>
 <div class="pills" id="fPer"></div>
 <p class="note2" id="expl"></p>
@@ -43,12 +44,16 @@
   var q = new URLSearchParams(location.search);
   var NOMS = { BE: 'Belgique', DE: 'Allemagne', NL: 'Pays-Bas', HK: 'Hong Kong', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark' };
   var pays = (q.get('pays') || window.NT_PAYS || 'SE').toUpperCase(); if (!NOMS[pays]) pays = 'SE';
-  var src = q.get('src') === 'membres' ? 'membres' : 'nturf', per = 'tout', D = null;
+  var src = q.get('src') === 'membres' ? 'membres' : 'nturf', per = 'tout', D = null, DISC = q.get('disc') === 'Galop' ? 'Galop' : 'Trot', DISCS = [];
   function barres(){
     $('fPays').innerHTML = '<a href="/stats.html">' + (window.NT_DRAP ? NT_DRAP('FR') : '') + ' France</a>' + ['BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK'].map(function(p){ return '<button type="button" data-p="' + p + '"' + (p === pays ? ' class="on"' : '') + '>' + (window.NT_DRAP ? NT_DRAP(p) : '') + ' ' + NOMS[p] + '</button>'; }).join('');
     $('fSrc').innerHTML = [['nturf', 'Synthèse N-TURF'], ['membres', 'Synthèse des membres']].map(function(x){ return '<button type="button" data-s="' + x[0] + '"' + (x[0] === src ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
     $('fPer').innerHTML = [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']].map(function(x){ return '<button type="button" class="pill'+(per===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('');
-    document.querySelectorAll('#fPays button').forEach(function(b){ b.onclick = function(){ pays = b.getAttribute('data-p'); charger(); }; });
+    // Trot et Galop dans deux onglets, quand le pays a les deux (Allemagne, Belgique…)
+    $('fDisc').hidden = DISCS.length < 2;
+    $('fDisc').innerHTML = DISCS.map(function(x){ return '<button type="button" data-d="' + x + '"' + (x === DISC ? ' class="on"' : '') + '>' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join('');
+    document.querySelectorAll('#fDisc button').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); charger(); }; });
+    document.querySelectorAll('#fPays button').forEach(function(b){ b.onclick = function(){ pays = b.getAttribute('data-p'); DISC = 'Trot'; DISCS = []; charger(); }; });
     document.querySelectorAll('#fSrc button').forEach(function(b){ b.onclick = function(){ src = b.getAttribute('data-s'); charger(); }; });
     document.querySelectorAll('#fPer button').forEach(function(b){ b.onclick = function(){ per = b.getAttribute('data-v'); barres(); dessiner(); }; });
     $('expl').innerHTML = src === 'nturf'
@@ -116,9 +121,9 @@
     z.querySelectorAll('tr[data-j]').forEach(function(tr){ tr.onclick = function(){ var x = $('rj'+tr.getAttribute('data-j')); x.hidden = !x.hidden; }; });
   }
   function charger(){
-    try { history.replaceState(null, '', '?pays=' + pays + (src === 'membres' ? '&src=membres' : '')); } catch (e) {}
+    try { history.replaceState(null, '', '?pays=' + pays + (src === 'membres' ? '&src=membres' : '') + (DISC === 'Galop' ? '&disc=Galop' : '')); } catch (e) {}
     barres(); $('rendu').innerHTML = '<p class="empty">Chargement…</p>'; $('renduRep').innerHTML = '<p class="empty">Chargement…</p>';
-    fetch('/api/stats-int?pays=' + pays + '&src=' + src, {credentials:'same-origin', cache:'no-store'}).then(function(r){
+    fetch('/api/stats-int?pays=' + pays + '&src=' + src + '&disc=' + DISC, {credentials:'same-origin', cache:'no-store'}).then(function(r){
       if (r.status === 401) { $('refus').hidden = false; $('zone').hidden = true; return null; }
       return r.json();
     }).then(function(d){
@@ -126,7 +131,9 @@
       $('zone').hidden = false;
       if (d.verrou) { D = null; $('rendu').innerHTML = '<div class="note">🔒 La synthèse des membres et son bilan sont réservés aux participants du jour. Joue aujourd\'hui une course à <a href="/jeu-int.html?pays=' + pays + '">La Balançoire à l\'étranger</a>, à <a href="/jeu.html">La Balançoire</a> ou au <a href="/concours.html">concours Quinté+</a> pour les voir.</div>'; $('renduRep').innerHTML = ''; return; }
       if (d.erreur) { $('rendu').innerHTML = '<p class="empty">' + E(d.erreur) + '</p>'; return; }
-      D = d; dessiner(); repart(d);
+      DISCS = d.discs || [];
+      if (DISCS.length === 1 && DISCS[0] !== DISC) { DISC = DISCS[0]; charger(); return; } // pays d'une seule discipline (Hong Kong : galop)
+      D = d; barres(); dessiner(); repart(d);
     }).catch(function(){ $('rendu').innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; });
   }
   charger();

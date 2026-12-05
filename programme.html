@@ -38,6 +38,7 @@ table.pgp a{color:#0D1E3D}
 <p class="lead" style="text-align:center">Les courses de trot en Suède, en Finlande, en Norvège, au Danemark, en Belgique, en Allemagne et aux Pays-Bas, et le galop de Hong Kong : réunions, partants, drivers, entraîneurs et arrivées officielles.</p>
 <div class="pgbar" id="pays"></div>
 <div class="pgbar" id="jours"></div>
+<div class="pgbar" id="fDisc" hidden></div>
 <div class="pgbar" id="reus"></div>
 <p style="text-align:center;margin:0 0 10px"><a class="btn" id="jouer" href="/jeu-int.html">Jouer à La Balançoire sur ces courses</a> <a class="btn ghost" id="bilanS" href="/stats-int.html">Bilan de la synthèse</a> <a class="btn ghost" id="direct" href="https://www.atg.se" target="_blank" rel="noopener">▶ Voir en direct</a></p>
 <p class="note2" style="text-align:center" id="directN"></p>
@@ -52,7 +53,7 @@ table.pgp a{color:#0D1E3D}
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var jp = function(k){ return new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'}); };
-  var pays = /^(FI|NO|DK|BE|DE|NL|HK)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'SE', jour = jp(0), reu = 0, crs = 0, D = null;
+  var pays = /^(FI|NO|DK|BE|DE|NL|HK)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'SE', jour = jp(0), reu = 0, crs = 0, D = null, DISC = '';
   var NOMS = { SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', BE: 'Belgique', DE: 'Allemagne', NL: 'Pays-Bas', HK: 'Hong Kong' }, PMU = { BE: 1, DE: 1, NL: 1, HK: 1 };
   function barres(){
     document.getElementById('pays').innerHTML = ['SE', 'FI', 'NO', 'DK', 'BE', 'DE', 'NL', 'HK'].map(function(p){ return '<button type="button" data-p="' + p + '"' + (p === pays ? ' class="on"' : '') + '>' + (window.NT_DRAP ? NT_DRAP(p) : '') + ' ' + NOMS[p] + '</button>'; }).join('');
@@ -61,7 +62,16 @@ table.pgp a{color:#0D1E3D}
     document.querySelectorAll('#jours button').forEach(function(b){ b.onclick = function(){ jour = b.getAttribute('data-j'); reu = 0; crs = 0; charger(); }; });
   }
   function afficher(){
-    var z = document.getElementById('z'), R = (D && D.reunions) || [];
+    var z = document.getElementById('z'), R0 = (D && D.reunions) || [];
+    // Trot et Galop dans deux onglets (05/12/2026) quand le pays a les deux disciplines ce jour-là ; une course sans partants lus va dans les deux
+    var DS = {}; R0.forEach(function(r){ r.courses.forEach(function(c){ if (c.disc) DS[c.disc] = 1; }); });
+    var discs = ['Trot', 'Galop'].filter(function(x){ return DS[x]; });
+    if (discs.indexOf(DISC) < 0) DISC = discs[0] || '';
+    var fd = document.getElementById('fDisc'); fd.hidden = discs.length < 2;
+    fd.innerHTML = discs.map(function(x){ return '<button type="button" data-d="' + x + '"' + (x === DISC ? ' class="on"' : '') + '>' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join('');
+    fd.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); reu = 0; crs = 0; afficher(); }; });
+    document.getElementById('bilanS').href = '/stats-int.html?pays=' + pays + (DISC === 'Galop' ? '&disc=Galop' : '');
+    var R = discs.length < 2 ? R0 : R0.map(function(r){ return {hippodrome:r.hippodrome, courses:r.courses.filter(function(c){ return !c.disc || c.disc === DISC; })}; }).filter(function(r){ return r.courses.some(function(c){ return c.disc === DISC; }); });
     document.getElementById('reus').innerHTML = R.map(function(r, i){ return '<button type="button" data-r="' + i + '"' + (i === reu ? ' class="on"' : '') + '>' + E(r.hippodrome) + '</button>'; }).join('');
     document.querySelectorAll('#reus button').forEach(function(b){ b.onclick = function(){ reu = +b.getAttribute('data-r'); crs = 0; afficher(); }; });
     if (!R.length) { z.innerHTML = PMU[pays] ? '<p class="empty">Pas de course ' + ({BE:'en Belgique', DE:'en Allemagne', NL:'aux Pays-Bas', HK:'à Hong Kong'})[pays] + ' ce jour-là dans le programme du PMU, ou le programme n\'est pas encore arrivé.</p>' : '<p class="empty">Pas de course dans ce pays ce jour-là dans le programme d\'ATG, ou le programme n\'est pas encore arrivé.</p>'; return; }
@@ -83,7 +93,7 @@ table.pgp a{color:#0D1E3D}
       var parts = Object.keys(rp.cotes).map(function(n){ return {n:+n, cote:rp.cotes[n], np:(rp.np || []).indexOf(+n) >= 0}; });
       var gag = Object.keys(rp.sg).map(Number), raps = gag.map(function(n){ return {nom:'Gagnant', comb:[n], euros:rp.sg[n]}; });
       var rs = NTREP.calculer(rp.sel, parts, gag.length ? gag : [rp.arr[0]], raps), N2 = function(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ','); };
-      if (rs.etat === 'joue') h += '<div class="pgs"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' style="color:#157a3a;font-weight:800"' : '') + '>' + ch.n + ' (' + N2(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N2(rs.mise) + ' € · rapporté ' + N2(rs.retour) + ' € · net <b style="color:' + (rs.net >= 0 ? '#157a3a' : '#c8102e') + '">' + (rs.net >= 0 ? '+' : '−') + N2(Math.abs(rs.net)) + ' €</b> <a href="/stats-int.html?pays=' + pays + '">Bilan</a></div>';
+      if (rs.etat === 'joue') h += '<div class="pgs"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' style="color:#157a3a;font-weight:800"' : '') + '>' + ch.n + ' (' + N2(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N2(rs.mise) + ' € · rapporté ' + N2(rs.retour) + ' € · net <b style="color:' + (rs.net >= 0 ? '#157a3a' : '#c8102e') + '">' + (rs.net >= 0 ? '+' : '−') + N2(Math.abs(rs.net)) + ' €</b> <a href="/stats-int.html?pays=' + pays + (DISC === 'Galop' ? '&disc=Galop' : '') + '">Bilan</a></div>';
       else if (rs.etat === 'nonjouable') h += '<div class="pgs"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> : non jouable (' + E(rs.raison) + ')</div>';
     }
     if (c.membres && c.membres.sel.length) { var tp = {}; (c.arrivee || []).forEach(function(n){ tp[n] = 1; });
@@ -109,7 +119,7 @@ table.pgp a{color:#0D1E3D}
   var essais = 0, tm = null;
   function suite(d){ clearTimeout(tm); if (d && d.manque > 0 && essais < 12) { essais++; var p0 = pays, j0 = jour; tm = setTimeout(function(){ if (p0 !== pays || j0 !== jour) return; fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(x){ if (p0 !== pays || j0 !== jour) return; D = x; afficher(); suite(x); }).catch(function(){}); }, 4000); } }
   function charger(){
-    essais = 0; barres(); document.getElementById('jouer').href = PMU[pays] ? '/jeu.html' : '/jeu.html?pays=' + pays; document.getElementById('bilanS').href = '/stats-int.html?pays=' + pays;
+    essais = 0; barres(); document.getElementById('jouer').href = PMU[pays] ? '/jeu.html' : '/jeu.html?pays=' + pays; document.getElementById('bilanS').href = '/stats-int.html?pays=' + pays + (DISC === 'Galop' ? '&disc=Galop' : '');
     // direct (05/12/2026) : on ne peut pas reprendre leurs images, on renvoie chez celui qui diffuse
     var DIR = { SE: ['https://www.atg.se', 'ATG : le direct est réservé à ses clients connectés (l\'appli gratuite ATG Vision le montre avec 15 minutes de retard).'],
       FI: ['https://www.veikkaus.fi/fi/toto', 'Veikkaus (TotoTV) : direct gratuit pour les clients connectés.'],

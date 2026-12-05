@@ -142,10 +142,14 @@ function totaux(L) {
   t.mise = r2(t.mise); t.retour = r2(t.retour); t.net = r2(t.retour - t.mise);
   return t;
 }
-export async function bilanInt(db, pays, src) {
+export async function bilanInt(db, pays, src, disc) {
   await prepBilanInt(db);
   const col = src === 'membres' ? 'selm' : 'sel';
-  const rows = (await db.prepare(`SELECT rid, jour, hippo, num, ${col} AS s, joueurs, arr, sg, sp, cotes, np FROM ai_bilan WHERE pays = ? AND etat = 'fini' ORDER BY jour, hippo, num`).bind(pays).all()).results || [];
+  // trot et galop séparés (05/12/2026, Bruno : « dans un autre onglet ») : la discipline vient des partants de la course
+  const tout = (await db.prepare(`SELECT rid, jour, hippo, num, ${col} AS s, joueurs, arr, sg, sp, cotes, np, (SELECT disc FROM ai_partants p WHERE p.rid = ai_bilan.rid AND disc != '' LIMIT 1) AS disc
+    FROM ai_bilan WHERE pays = ? AND etat = 'fini' ORDER BY jour, hippo, num`).bind(pays).all()).results || [];
+  const discs = [...new Set(tout.map((x) => x.disc || 'Trot'))].sort().reverse(); // « Trot » puis « Galop »
+  const rows = disc ? tout.filter((x) => (x.disc || 'Trot') === disc) : tout;
   const courses = [], rep = [];
   for (const x of rows) {
     const s = J(x.s, []), a = J(x.arr, []), sg = J(x.sg, {}), sp = J(x.sp, {}), cotes = J(x.cotes, {}), np = J(x.np, []);
@@ -164,7 +168,7 @@ export async function bilanInt(db, pays, src) {
   const auj = jourParis(0), dt = new Date(auj + 'T12:00:00Z'), lundi = new Date(dt.getTime() - ((dt.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
   const parJour = {}; for (const x of rep) (parJour[x.jour] = parJour[x.jour] || []).push(x);
   return {
-    pays, nom: PAYS[pays] ? PAYS[pays].nom : pays, src: src === 'membres' ? 'membres' : 'nturf', debut: DEBUT_INT, mise: NTREP.MISE, courses,
+    pays, discs, disc: disc || null, nom: PAYS[pays] ? PAYS[pays].nom : pays, src: src === 'membres' ? 'membres' : 'nturf', debut: DEBUT_INT, mise: NTREP.MISE, courses,
     repart: { jour: totaux(rep.filter((x) => x.jour === auj)), semaine: totaux(rep.filter((x) => x.jour >= lundi)), mois: totaux(rep.filter((x) => x.jour.slice(0, 7) === auj.slice(0, 7))),
       tout: totaux(rep), jours: Object.keys(parJour).sort().reverse().map((j) => ({ jour: j, ...totaux(parJour[j]), courses: parJour[j] })) },
   };

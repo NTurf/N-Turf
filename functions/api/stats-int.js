@@ -18,5 +18,6 @@ export async function onRequestGet({ request, env }) {
   const src = q.get('src') === 'membres' ? 'membres' : 'nturf';
   if (src === 'membres' && !(await synthesesOuvertes(db, u, jourParis(1)))) return json({ verrou: true, pays, src });
   try { await avancerBilanInt(db, 3); } catch (e) { /* on avancera à la prochaine visite */ }
-  return json(await bilanInt(db, pays, src));
+  const disc = ['Trot', 'Galop'].includes(q.get('disc')) ? q.get('disc') : null;
+  return json(await bilanInt(db, pays, src, disc));
 }
