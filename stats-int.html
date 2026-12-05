@@ -21,7 +21,7 @@
 <div id="zone" hidden>
 <p class="lead">Course par course : tout ce que nos synthèses ont donné à l'étranger, en toute transparence, qu'on gagne ou qu'on perde. Même présentation que pour la France.</p>
 <div class="pgbar" id="fPays"></div>
-<div class="pgbar" id="fDisc" hidden></div>
+<div class="pgbar" id="fDisc" style="display:none"></div>
 <div class="pgbar" id="fSrc"></div>
 <div class="pills" id="fPer"></div>
 <p class="note2" id="expl"></p>
@@ -50,7 +50,7 @@
     $('fSrc').innerHTML = [['nturf', 'Synthèse N-TURF'], ['membres', 'Synthèse des membres']].map(function(x){ return '<button type="button" data-s="' + x[0] + '"' + (x[0] === src ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
     $('fPer').innerHTML = [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']].map(function(x){ return '<button type="button" class="pill'+(per===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('');
     // Trot et Galop dans deux onglets, quand le pays a les deux (Allemagne, Belgique…)
-    $('fDisc').hidden = DISCS.length < 2;
+    $('fDisc').style.display = DISCS.length < 2 ? 'none' : '';
     $('fDisc').innerHTML = DISCS.map(function(x){ return '<button type="button" data-d="' + x + '"' + (x === DISC ? ' class="on"' : '') + '>' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join('');
     document.querySelectorAll('#fDisc button').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); charger(); }; });
     document.querySelectorAll('#fPays button').forEach(function(b){ b.onclick = function(){ pays = b.getAttribute('data-p'); DISC = 'Trot'; DISCS = []; charger(); }; });

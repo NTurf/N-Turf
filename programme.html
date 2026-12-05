@@ -38,7 +38,7 @@ table.pgp a{color:#0D1E3D}
 <p class="lead" style="text-align:center">Les courses de trot en Suède, en Finlande, en Norvège, au Danemark, en Belgique, en Allemagne et aux Pays-Bas, et le galop de Hong Kong : réunions, partants, drivers, entraîneurs et arrivées officielles.</p>
 <div class="pgbar" id="pays"></div>
 <div class="pgbar" id="jours"></div>
-<div class="pgbar" id="fDisc" hidden></div>
+<div class="pgbar" id="fDisc" style="display:none"></div>
 <div class="pgbar" id="reus"></div>
 <p style="text-align:center;margin:0 0 10px"><a class="btn" id="jouer" href="/jeu-int.html">Jouer à La Balançoire sur ces courses</a> <a class="btn ghost" id="bilanS" href="/stats-int.html">Bilan de la synthèse</a> <a class="btn ghost" id="direct" href="https://www.atg.se" target="_blank" rel="noopener">▶ Voir en direct</a></p>
 <p class="note2" style="text-align:center" id="directN"></p>
@@ -67,7 +67,7 @@ table.pgp a{color:#0D1E3D}
     var DS = {}; R0.forEach(function(r){ r.courses.forEach(function(c){ if (c.disc) DS[c.disc] = 1; }); });
     var discs = ['Trot', 'Galop'].filter(function(x){ return DS[x]; });
     if (discs.indexOf(DISC) < 0) DISC = discs[0] || '';
-    var fd = document.getElementById('fDisc'); fd.hidden = discs.length < 2;
+    var fd = document.getElementById('fDisc'); fd.style.display = discs.length < 2 ? 'none' : '';
     fd.innerHTML = discs.map(function(x){ return '<button type="button" data-d="' + x + '"' + (x === DISC ? ' class="on"' : '') + '>' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join('');
     fd.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); reu = 0; crs = 0; afficher(); }; });
     document.getElementById('bilanS').href = '/stats-int.html?pays=' + pays + (DISC === 'Galop' ? '&disc=Galop' : '');

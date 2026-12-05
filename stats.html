@@ -15,7 +15,7 @@
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
 <p class="lead">Course par course : tout ce que notre synthèse a donné, en toute transparence, qu'on gagne ou qu'on perde.</p>
-<div class="pills" id="fDisc"></div>
+<div class="pills" id="fDisc" style="display:none"></div>
 <div class="pills" id="fPer"></div>
 <div id="rendu"></div>
 <p><a class="btn ghost" href="/stats-int.html">🌍 Statistiques des synthèses à l'étranger</a></p>
@@ -36,7 +36,7 @@ var DISC = 'Trot';
 function fam(d){ return /trot/i.test(d || '') ? 'Trot' : d ? 'Galop' : 'Trot'; }
 function ongletsDisc(L){
   var z = document.getElementById('fDisc'); if (!z) return;
-  z.hidden = L.length < 2;
+  z.style.display = L.length < 2 ? 'none' : '';
   z.innerHTML = L.map(function(x){ return '<button type="button" class="pill' + (x === DISC ? ' on' : '') + '" data-d="' + x + '">' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join('');
   z.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); ongletsDisc(L); if (window.dessiner) dessiner(); if (window.TJ && TJ.length) dessinerTickets(); chargerRep(); }; });
 }
