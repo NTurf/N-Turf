@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Déposer une annonce – N-TURF</title>
+<meta name="description" content="Petite annonce des Acteurs des courses sur N-TURF.">
+<meta property="og:title" content="Petite annonce – N-TURF">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261204i">
+<style>
+.pacats{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:0 0 10px}
+.pacats button{padding:5px 10px;border:2px solid #1E5BB5;border-radius:16px;background:#fff;color:#0D1E3D;font-weight:700;cursor:pointer;font-size:14px}
+.pacats button.on{background:#1E5BB5;color:#fff}
+.pal{display:grid;gap:8px}
+.pa{display:flex;gap:10px;border:1px solid #d5deee;border-radius:10px;padding:8px;background:#fff;text-decoration:none;color:#0D1E3D}
+.pa img{width:96px;height:72px;object-fit:cover;border-radius:6px;flex:none;background:#e8eef8}
+.pa .ph0{width:96px;height:72px;border-radius:6px;flex:none;background:#e8eef8;display:flex;align-items:center;justify-content:center;font-size:26px}
+.pa>span{flex:1;min-width:0;overflow-wrap:anywhere}.pa b{display:block}.pa small{color:#4a5a78;text-transform:none;letter-spacing:0;font-weight:400;font-family:inherit}.pa .px{color:#1a8a3a;font-weight:800}
+.paph{display:flex;gap:6px;flex-wrap:wrap}.paph img{width:100%;max-width:420px;border-radius:8px}
+.st0{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:800;color:#fff}
+.st0.attente{background:#c98a00}.st0.publiee{background:#1a8a3a}.st0.refusee{background:#b3261e}.st0.retiree{background:#777}
+label.champ{display:block;margin:6px 0}label.champ input,label.champ select,label.champ textarea{display:block;width:100%;box-sizing:border-box}
+</style>
+</head>
+<body data-page="deposer-annonce">
+<main>
+<h1>Les Acteurs des courses</h1>
+<p class="acteurs-sous"><a href="/annonces.html">Petites annonces</a></p>
+<div id="hors" hidden class="card"><p>Pour déposer une annonce, connecte-toi ou crée ton compte N-TURF (gratuit).</p><p><a class="btn" href="/inscription.html#connexion">Me connecter</a> <a class="btn ghost" href="/inscription.html">Créer mon compte</a></p></div>
+<div id="zone" hidden>
+<section class="card">
+  <h2 id="fT">Déposer une annonce</h2>
+  <p class="note2">Gratuite. Elle sera en ligne après vérification par N-TURF, pour 60 jours (tu pourras la prolonger).</p>
+  <label class="champ">Pays<select id="fPays"><option value="FR">France</option><option value="SE">Suède</option><option value="FI">Finlande</option></select></label>
+  <label class="champ">Catégorie<select id="fCat"></select></label>
+  <label class="champ">Titre<input id="fTitre" maxlength="90" placeholder="Ex. Trotteuse de 4 ans à vendre"></label>
+  <label class="champ">Ton annonce<textarea id="fTexte" rows="7" maxlength="3000" placeholder="Décris ce que tu proposes ou recherches : origines, âge, gains, état, conditions…"></textarea></label>
+  <label class="champ">Prix (facultatif)<input id="fPrix" maxlength="40" placeholder="Ex. 8 000 €, à débattre"></label>
+  <label class="champ">Région ou ville (facultatif)<input id="fReg" maxlength="80" placeholder="Ex. Normandie"></label>
+  <label class="champ">Comment te joindre<input id="fCont" maxlength="160" placeholder="Téléphone ou e-mail (affiché dans l'annonce)"></label>
+  <p><button type="button" class="btn" id="fOk">Envoyer mon annonce</button> <button type="button" class="btn ghost" id="fAnn" style="display:none">Annuler la modification</button> <span id="fMsg" class="note2"></span></p>
+  <p class="note2">Les photos s'ajoutent juste après, dans « Mes annonces » (5 au plus).</p>
+</section>
+<section class="card" id="mes"><h2>Mes annonces</h2><div id="ml"><p class="note2">Chargement…</p></div><p class="note2" id="phMsg"></p></section>
+</div>
+</main>
+<script src="/site.js?v=20261205g"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var $ = function(i){ return document.getElementById(i); }, edit = null, D = null;
+  var ST = { attente: 'En attente de validation', publiee: 'En ligne', refusee: 'Refusée', retiree: 'Retirée' };
+  function post(b){ return fetch('/api/annonces', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json(); }); }
+  function alleger(file){
+    return new Promise(function(ok, ko){
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function(){
+        var w = Math.min(1200, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth);
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        var q = 0.82, d = c.toDataURL('image/jpeg', q);
+        while (d.length > 900000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+        URL.revokeObjectURL(url); ok(d);
+      };
+      img.onerror = function(){ ko(new Error('Photo illisible : ' + file.name)); };
+      img.src = url;
+    });
+  }
+  function vider(){ edit = null; ['fTitre','fTexte','fPrix','fReg','fCont'].forEach(function(i){ $(i).value = ''; }); $('fT').textContent = 'Déposer une annonce'; $('fOk').textContent = 'Envoyer mon annonce'; $('fAnn').style.display = 'none'; }
+  function charger(){
+    fetch('/api/annonces?mes=1', {cache:'no-store', credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      D = d; if (!$('fCat').options.length) $('fCat').innerHTML = Object.keys(d.cats).map(function(k){ return '<option value="' + k + '">' + E(d.cats[k]) + '</option>'; }).join('');
+      var fr = function(s){ return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; };
+      $('ml').innerHTML = (d.annonces || []).length ? d.annonces.map(function(a){
+        return '<div class="mp" style="border:1px solid #d5deee;border-radius:8px;padding:8px;margin:6px 0"><span class="st0 ' + a.statut + '">' + (ST[a.statut] || a.statut) + '</span> <b>' + E(a.titre) + '</b><br><small>' + E(a.catNom) + ' · ' + E(d.pays[a.pays] || a.pays) + (a.statut === 'publiee' && a.expire ? ' · en ligne jusqu\'au ' + fr(a.expire) : '') + '</small>' +
+          (a.motif ? '<br><small style="color:#b3261e">Motif : ' + E(a.motif) + '</small>' : '') +
+          '<div class="paph" style="margin:6px 0">' + a.photos.map(function(p){ return '<span style="display:inline-block;text-align:center"><img src="/api/annonces/photo?id=' + p + '" style="width:90px;height:68px;object-fit:cover;border-radius:6px"><br><button type="button" data-a="photoSuppr" data-id="' + a.id + '" data-p="' + p + '" style="font-size:12px">Supprimer</button></span>'; }).join('') + '</div>' +
+          '<p style="margin:4px 0;display:flex;gap:6px;flex-wrap:wrap">' + (a.photos.length < d.maxPhotos ? '<label class="btn ghost" style="cursor:pointer">Ajouter des photos<input type="file" accept="image/*" multiple hidden data-ph="' + a.id + '"></label>' : '') +
+          '<button type="button" class="btn ghost" data-a="edit" data-id="' + a.id + '">Modifier</button>' + (a.statut === 'publiee' ? '<button type="button" class="btn ghost" data-a="prolonger" data-id="' + a.id + '">Prolonger de ' + d.duree + ' jours</button>' : '') +
+          (a.statut !== 'retiree' ? '<button type="button" class="btn ghost" data-a="retirer" data-id="' + a.id + '">Retirer</button>' : '') + '<a class="btn ghost" href="/annonce.html?id=' + a.id + '">Voir</a></p></div>';
+      }).join('') : '<p class="note2">Tu n\'as pas encore d\'annonce.</p>';
+      $('ml').querySelectorAll('button[data-a]').forEach(function(b){ b.onclick = function(){
+        var a = b.getAttribute('data-a'), id = +b.getAttribute('data-id');
+        if (a === 'edit') { var x = D.annonces.filter(function(y){ return y.id === id; })[0]; edit = id; $('fPays').value = x.pays; $('fCat').value = x.cat; $('fTitre').value = x.titre; $('fTexte').value = x.texte; $('fPrix').value = x.prix; $('fReg').value = x.region; $('fCont').value = x.contact; $('fT').textContent = 'Modifier mon annonce'; $('fOk').textContent = 'Enregistrer (repasse en validation)'; $('fAnn').style.display = ''; window.scrollTo(0, 0); return; }
+        post({action: a, id: id, photo: +b.getAttribute('data-p') || 0}).then(function(r){ $('phMsg').textContent = r.erreur || ''; charger(); });
+      }; });
+      $('ml').querySelectorAll('input[data-ph]').forEach(function(inp){ inp.onchange = function(){
+        var id = +inp.getAttribute('data-ph'), fs = [].slice.call(inp.files || []), i = 0;
+        (function suite(){
+          if (i >= fs.length) { $('phMsg').textContent = 'Photos envoyées.'; charger(); return; }
+          $('phMsg').textContent = 'Envoi de la photo ' + (i + 1) + ' sur ' + fs.length + '…';
+          alleger(fs[i++]).then(function(d){ return post({action:'photo', id: id, data: d}); }).then(function(r){ if (r.erreur) { $('phMsg').textContent = r.erreur; charger(); return; } suite(); }).catch(function(e){ $('phMsg').textContent = e.message; suite(); });
+        })();
+      }; });
+    });
+  }
+  $('fAnn').onclick = vider;
+  $('fOk').onclick = function(){
+    var b = { action: edit ? 'modifier' : 'deposer', id: edit, pays: $('fPays').value, cat: $('fCat').value, titre: $('fTitre').value, texte: $('fTexte').value, prix: $('fPrix').value, region: $('fReg').value, contact: $('fCont').value };
+    $('fOk').disabled = true;
+    post(b).then(function(r){ $('fOk').disabled = false; if (r.erreur) { $('fMsg').textContent = r.erreur; return; } $('fMsg').textContent = edit ? 'Modification enregistrée : elle repasse en validation.' : 'Merci ! Ton annonce est envoyée : elle sera en ligne après vérification. Ajoute tes photos ci-dessous.'; vider(); charger(); });
+  };
+  NTURF_MOI.then(function(m){
+    if (!m.connecte) { $('hors').hidden = false; return; }
+    $('zone').hidden = false; $('fPays').value = /^(SE|FI)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'FR'; charger();
+  });
+})();
+</script>
+</body>
+</html>

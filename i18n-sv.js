@@ -3,6 +3,21 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Petites annonces': 'Annonser',
+    'Déposer une annonce': 'Lägg in en annons',
+    'Mes annonces': 'Mina annonser',
+    'Une annonce à passer ?': 'Vill du annonsera?',
+    'Rechercher dans les annonces…': 'Sök i annonserna…',
+    'Chevaux à vendre ou à louer, saillies, emploi, matériel et services. Gratuites, vérifiées par N-TURF avant d\'être en ligne.': 'Hästar till salu eller uthyrning, betäckningar, jobb, utrustning och tjänster. Gratis, granskas av N-TURF innan de publiceras.',
+    'Chevaux à louer': 'Hästar att hyra',
+    'Saillies': 'Betäckningar',
+    'Emploi': 'Jobb',
+    'Matériel': 'Utrustning',
+    'Services': 'Tjänster',
+    'Divers': 'Övrigt',
+    'Contact :': 'Kontakt:',
+    'Envoyer mon annonce': 'Skicka min annons',
+    'Voir les annonces ›': 'Se annonserna ›',
     'La Balançoire – Suède · Finlande': 'La Balançoire – Sverige · Finland',
     'La Balançoire à l\'étranger': 'La Balançoire utomlands',
     'Jouer à La Balançoire sur ces courses': 'Spela La Balançoire på de här loppen',

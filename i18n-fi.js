@@ -3,6 +3,21 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Petites annonces': 'Ilmoitukset',
+    'Déposer une annonce': 'Jätä ilmoitus',
+    'Mes annonces': 'Omat ilmoitukseni',
+    'Une annonce à passer ?': 'Haluatko ilmoittaa?',
+    'Rechercher dans les annonces…': 'Hae ilmoituksista…',
+    'Chevaux à vendre ou à louer, saillies, emploi, matériel et services. Gratuites, vérifiées par N-TURF avant d\'être en ligne.': 'Myytävät ja vuokrattavat hevoset, astutukset, työpaikat, varusteet ja palvelut. Ilmaisia, N-TURF tarkistaa ne ennen julkaisua.',
+    'Chevaux à louer': 'Vuokrattavat hevoset',
+    'Saillies': 'Astutukset',
+    'Emploi': 'Työpaikat',
+    'Matériel': 'Varusteet',
+    'Services': 'Palvelut',
+    'Divers': 'Muut',
+    'Contact :': 'Yhteystiedot:',
+    'Envoyer mon annonce': 'Lähetä ilmoitukseni',
+    'Voir les annonces ›': 'Katso ilmoitukset ›',
     'La Balançoire – Suède · Finlande': 'La Balançoire – Ruotsi · Suomi',
     'La Balançoire à l\'étranger': 'La Balançoire ulkomailla',
     'Jouer à La Balançoire sur ces courses': 'Pelaa La Balançoirea näissä lähdöissä',

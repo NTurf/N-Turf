@@ -84,10 +84,11 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/jockeys.html', 'Jockeys et drivers'],
     ['/hippodromes.html', 'Hippodromes'],
     ['/programme.html', 'Programme Suède · Finlande'],
+    ['/annonces.html', 'Petites annonces'],
     null,
     ['/ma-fiche.html', 'Espace pro : ma fiche']
   ];
-  var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome)(\.html)?$/.test(location.pathname);
+  var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(location.pathname);
   var estAccueil = /^\/(index(\.html)?)?$/.test(location.pathname);
   var estCrea = /^\/lives(\.html)?$/.test(location.pathname);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
@@ -174,7 +175,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   // Emplacements réservés aux futures publicités (vides et invisibles pour l'instant)
   var main = document.querySelector('main');
   // Acteurs des courses : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
-  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur)(\.html)?$/.test(location.pathname)) {
+  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce)(\.html)?$/.test(location.pathname)) {
     var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
     var lib = NT_LANG === 'sv' ? { t: 'Land:', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland' } : NT_LANG === 'fi' ? { t: 'Maa:', FR: 'Ranska', SE: 'Ruotsi', FI: 'Suomi' } : { t: 'Pays :', FR: 'France', SE: 'Suède', FI: 'Finlande' };
     pb.innerHTML = '<span>' + lib.t + '</span>' + ['FR', 'SE', 'FI'].map(function(c){ return '<a href="?pays=' + c + '" data-p="' + c + '"' + (NT_PAYS === c ? ' class="on"' : '') + '>' + NT_DRAP(c) + ' ' + lib[c] + '</a>'; }).join('');
@@ -199,7 +200,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205d'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205e'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
@@ -262,6 +263,8 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
         if ((m.acteursDemandes || m.acteursMajs) && !/admin-acteurs/.test(location.pathname)) { var mna = document.querySelector('main'); if (mna) { var da = document.createElement('a'); da.href = '/admin-acteurs.html'; da.style.cssText = 'display:block;background:#1E5BB5;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none';
           var t = []; if (m.acteursDemandes) t.push(m.acteursDemandes + (m.acteursDemandes > 1 ? ' demandes de fiche' : ' demande de fiche')); if (m.acteursMajs) t.push(m.acteursMajs + (m.acteursMajs > 1 ? ' fiches mises à jour' : ' fiche mise à jour'));
           da.textContent = '🐴 Acteurs des courses : ' + t.join(' · ') + ' → voir'; mna.insertBefore(da, mna.firstChild); } }
+        // Administrateur : petites annonces à valider (05/12/2026)
+        if (m.annoncesAttente && !/admin-annonces/.test(location.pathname)) { var mnp = document.querySelector('main'); if (mnp) { var dp = document.createElement('a'); dp.href = '/admin-annonces.html'; dp.style.cssText = 'display:block;background:#c98a00;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dp.textContent = '📢 ' + m.annoncesAttente + (m.annoncesAttente > 1 ? ' petites annonces à valider' : ' petite annonce à valider') + ' → voir'; mnp.insertBefore(dp, mnp.firstChild); } }
         // Alertes de départ des courses, sur toutes les pages
         var al = document.createElement('script'); al.src = '/alertes.js?v=20261204a'; document.body.appendChild(al);
         var b = h.querySelector('.compte');

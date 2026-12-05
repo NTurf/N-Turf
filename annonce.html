@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petite annonce – N-TURF</title>
+<meta name="description" content="Petite annonce des Acteurs des courses sur N-TURF.">
+<meta property="og:title" content="Petite annonce – N-TURF">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261204i">
+<style>
+.pacats{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:0 0 10px}
+.pacats button{padding:5px 10px;border:2px solid #1E5BB5;border-radius:16px;background:#fff;color:#0D1E3D;font-weight:700;cursor:pointer;font-size:14px}
+.pacats button.on{background:#1E5BB5;color:#fff}
+.pal{display:grid;gap:8px}
+.pa{display:flex;gap:10px;border:1px solid #d5deee;border-radius:10px;padding:8px;background:#fff;text-decoration:none;color:#0D1E3D}
+.pa img{width:96px;height:72px;object-fit:cover;border-radius:6px;flex:none;background:#e8eef8}
+.pa .ph0{width:96px;height:72px;border-radius:6px;flex:none;background:#e8eef8;display:flex;align-items:center;justify-content:center;font-size:26px}
+.pa>span{flex:1;min-width:0;overflow-wrap:anywhere}.pa b{display:block}.pa small{color:#4a5a78;text-transform:none;letter-spacing:0;font-weight:400;font-family:inherit}.pa .px{color:#1a8a3a;font-weight:800}
+.paph{display:flex;gap:6px;flex-wrap:wrap}.paph img{width:100%;max-width:420px;border-radius:8px}
+.st0{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:800;color:#fff}
+.st0.attente{background:#c98a00}.st0.publiee{background:#1a8a3a}.st0.refusee{background:#b3261e}.st0.retiree{background:#777}
+label.champ{display:block;margin:6px 0}label.champ input,label.champ select,label.champ textarea{display:block;width:100%;box-sizing:border-box}
+</style>
+</head>
+<body data-page="annonce">
+<main>
+<h1>Les Acteurs des courses</h1>
+<p class="acteurs-sous"><a href="/annonces.html">Petites annonces</a></p>
+<section class="card" id="z"><p class="note2">Chargement…</p></section>
+<section class="card" style="border-color:var(--gold);text-align:center">
+  <h2>Une annonce à passer ?</h2>
+  <p>Cheval à vendre ou à louer, saillie, emploi, matériel, service : l'annonce est gratuite. Elle est en ligne après vérification par N-TURF.</p>
+  <p><a class="btn" href="/deposer-annonce.html">Déposer une annonce</a></p>
+</section>
+</main>
+<script src="/site.js?v=20261205g"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var id = new URLSearchParams(location.search).get('id') || '';
+  fetch('/api/annonces?id=' + encodeURIComponent(id), {cache:'no-store', credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+    var z = document.getElementById('z');
+    if (!d.annonce) { z.innerHTML = '<p class="empty">' + E(d.erreur || 'Annonce introuvable.') + '</p>'; return; }
+    var a = d.annonce; document.title = a.titre + ' – N-TURF';
+    var fr = function(s){ return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; };
+    var contact = String(a.contact || ''), lien = /@/.test(contact) ? '<a href="mailto:' + E(contact) + '">' + E(contact) + '</a>' : /^[+0-9 ().-]{6,}$/.test(contact) ? '<a href="tel:' + E(contact.replace(/[^+0-9]/g, '')) + '">' + E(contact) + '</a>' : E(contact);
+    z.innerHTML = (a.statut !== 'publiee' ? '<p><span class="st0 ' + E(a.statut) + '">' + ({attente:'En attente de validation', refusee:'Refusée', retiree:'Retirée'}[a.statut] || a.statut) + '</span></p>' : '') +
+      '<div class="kick">' + (window.NT_DRAP ? NT_DRAP(a.pays) + ' ' : '') + E(a.catNom) + (a.region ? ' · ' + E(a.region) : '') + '</div><h2 style="margin:4px 0">' + E(a.titre) + '</h2>' +
+      (a.prix ? '<p class="px" style="color:#1a8a3a;font-weight:800;font-size:19px">' + E(a.prix) + '</p>' : '') +
+      (a.photos.length ? '<div class="paph">' + a.photos.map(function(p){ return '<img src="/api/annonces/photo?id=' + p + '" alt="" loading="lazy">'; }).join('') + '</div>' : '') +
+      '<p style="white-space:pre-wrap">' + E(a.texte) + '</p><p><b>Contact :</b> ' + lien + '</p>' +
+      '<p class="note2">Annonce de ' + E(a.auteur || 'un membre') + (a.publiee ? ', en ligne depuis le ' + fr(a.publiee) : '') + '. N-TURF vérifie les annonces avant publication mais n\'intervient pas dans les échanges.</p>' +
+      (d.moi ? '<p><a class="btn ghost" href="/deposer-annonce.html#mes">Gérer mes annonces</a></p>' : '');
+  }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Annonce indisponible pour le moment.</p>'; });
+})();
+</script>
+</body>
+</html>
