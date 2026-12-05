@@ -880,3 +880,13 @@ section.card.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
 /* Simulation répartition simple gagnant (04/12/2026) */
 .repsim{margin:8px 0;padding:8px 10px;border:1px dashed var(--blue);border-radius:10px;background:#F3F7FD;font-size:14px;line-height:1.5}
 .repsim a{margin-left:6px;font-weight:700}
+
+/* Menu (05/12/2026, Bruno : « je déteste le noir ») : liens du menu en bleu, le lien de la page ouverte en bleu foncé */
+.mainnav a,.mainnav a span,.mainnav a small{color:#1E5BB5}
+.mainnav a:hover,.mainnav a:hover span,.mainnav a:hover small{color:#0B3A8C}
+.mainnav a.on,.mainnav a.on span,.mainnav a.on small{color:#0B3A8C}
+.mainnav a.on{border-left-color:#0B3A8C;background:#EAF0FA}
+.compart .cpb{color:#1E5BB5}
+.compart .cpb.on,.compart .cpb:hover{color:#0B3A8C;border-bottom-color:#0B3A8C}
+.compart .cpm a,.compart .cpm a span,.compart .cpm a small{color:#1E5BB5}
+.compart .cpm a:hover,.compart .cpm a:hover span{color:#0B3A8C}
