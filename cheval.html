@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiche du cheval – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261205d">
+<style>
+.chx .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.chx .chiffres div{background:#EEF3FA;border-radius:12px;padding:10px;text-align:center;color:#3B5078;font-size:13px}
+.chx .chiffres b{display:block;font:800 24px 'Barlow Condensed',Arial,sans-serif;color:#1E5BB5}
+.chx .id{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.chx .id span{color:#5b6b85}
+.chx .mus{font-family:monospace;font-size:16px;letter-spacing:.5px;color:#0B3A8C}
+.chx td small{display:block;color:#5b6b85}
+.chx .pl1{color:#157a3a;font-weight:800}
+</style>
+</head>
+<body data-page="pro">
+<main>
+<p class="acteurs-sous"><a href="/acteurs.html">Les Acteurs des courses</a> · <a id="retour" href="/chevaux.html">Les chevaux</a></p>
+<div id="z"><p class="note2">Chargement…</p></div>
+<p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie). Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
+</main>
+<script src="/site.js?v=20261205v"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
+  function eur(v, dv){ return Math.round(v).toLocaleString('fr-FR') + ' ' + (dv || '€'); }
+  function pl(p){ return p === 1 ? '<span class="pl1">1er</span>' : p > 1 ? p + 'e' : 'non placé'; }
+  function pro(id, nom){ return id && nom ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : E(nom || ''); }
+  var Q = new URLSearchParams(location.search), nom = Q.get('nom') || '', pays = (Q.get('pays') || 'FR').toUpperCase(), d = Q.get('d') || '';
+  document.getElementById('retour').href = '/chevaux.html?pays=' + pays + (d ? '&d=' + d : '');
+  fetch('/api/cheval?nom=' + encodeURIComponent(nom) + '&pays=' + pays + (d ? '&d=' + d : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(f){
+    var z = document.getElementById('z');
+    if (!f || f.erreur) { z.innerHTML = '<p class="empty">Ce cheval n\'est pas encore dans les courses enregistrées par N-TURF.</p>'; return; }
+    document.title = f.nom + ' – N-TURF';
+    var I = f.identite || {}, drp = window.NT_DRAP ? NT_DRAP(f.pays) + ' ' : '';
+    var age = [I.sexe, I.age ? I.age + ' ans' : '', I.race ? String(I.race).toLowerCase() : '', I.robe ? String(I.robe).toLowerCase() : ''].filter(Boolean).join(' · ');
+    var h = '<div class="fpro chx"><div class="tete"><div class="kick">' + drp + (f.fam === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</div><div class="nom">' + E(f.nom) + '</div>' + (age ? '<div class="lieu">' + E(age) + '</div>' : '') + '</div>';
+    // Palmarès de la carrière
+    if (I.courses != null) {
+      var V = I.victoires || 0, P = I.places || 0, C = I.courses || 0;
+      h += '<div class="bloc vedette"><h3>Sa carrière</h3><div class="chiffres"><div><b>' + C + '</b>course' + (C > 1 ? 's' : '') + ' courue' + (C > 1 ? 's' : '') + '</div><div><b>' + V + '</b>victoire' + (V > 1 ? 's' : '') + '</div><div><b>' + P + '</b>fois placé' + (P > 1 ? 's' : '') + '</div>' +
+        (I.gains != null ? '<div><b>' + eur(I.gains, I.devise) + '</b>de gains</div>' : '') + (I.gains_an != null ? '<div><b>' + eur(I.gains_an, I.devise) + '</b>gagnés cette année</div>' : '') +
+        (I.gains != null && C ? '<div><b>' + eur(I.gains / C, I.devise) + '</b>par course</div>' : '') + '</div></div>';
+    }
+    // Identité et entourage
+    var L = [];
+    if (I.pere || I.mere) L.push(['Origines', E(I.pere || '?') + ' et ' + E(I.mere || '?')]);
+    var ent = f.pros && f.pros.entr;
+    if (ent || I.entr) L.push(['Entraîneur', ent ? pro(ent.id, ent.nom || I.entr) : E(I.entr)]);
+    if (I.prop) L.push(['Propriétaire', f.pros && f.pros.ecurie ? pro(f.pros.ecurie.id, I.prop) : E(I.prop)]);
+    var el = f.pros && f.pros.elev;
+    if (I.elev || (el && el.nom)) L.push(['Éleveur', el ? pro(el.id, el.nom || I.elev) : E(I.elev)]);
+    if (I.musique) L.push(['Musique', '<span class="mus">' + E(I.musique) + '</span>']);
+    if (L.length) h += '<div class="bloc"><h3>Son identité</h3><div class="id">' + L.map(function(x){ return '<span>' + x[0] + '</span><b style="font-weight:600">' + x[1] + '</b>'; }).join('') + '</div></div>';
+    // Prochaine course
+    if (f.prochaines && f.prochaines.length) h += '<div class="bloc"><h3>Sa prochaine course</h3><table class="st">' + f.prochaines.map(function(c){
+      var lien = f.pays === 'FR' && c.r ? '/jeu.html#course/' + c.jour + '/' + c.r + '/' + c.c : '/programme.html?pays=' + f.pays;
+      return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><a href="' + lien + '"><b>' + E(c.hippo) + (c.r ? ' · R' + c.r : '') + 'C' + c.c + '</b></a><small>' + E(c.prix || '') + ' · n° ' + c.num + (c.jockey ? ' · ' + E(c.jockey) : '') + '</small></td></tr>'; }).join('') + '</table></div>';
+    // Ses courses
+    if (f.courses && f.courses.length) {
+      var v = f.courses.filter(function(c){ return c.place === 1; }).length, p3 = f.courses.filter(function(c){ return c.place >= 1 && c.place <= 3; }).length;
+      h += '<div class="bloc"><h3>Ses courses enregistrées par N-TURF</h3><p class="note2" style="margin:0 0 6px">' + f.courses.length + ' course' + (f.courses.length > 1 ? 's' : '') + ' · ' + v + ' victoire' + (v > 1 ? 's' : '') + ' · ' + p3 + ' fois dans les 3</p><table class="st">' +
+        f.courses.map(function(c){ return '<tr><td>' + fr(c.jour) + '</td><td><b>' + E(c.hippo) + '</b><small>' + E(c.prix || '') + (c.jockey ? ' · ' + pro(c.monte, c.jockey) : '') + '</small></td><td>' + pl(c.place) + '</td></tr>'; }).join('') + '</table></div>';
+    }
+    h += '</div>';
+    z.innerHTML = h;
+  }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });
+})();
+</script>
+</body>
+</html>

@@ -95,7 +95,7 @@ export async function onRequestGet({ request, env }) {
     if (!site && cle) { try { const y = await syntheseInt(db, cle, `${jour}_${900 + R}_${Cn}`); if (y && y.sel && y.sel.length) site = { sel: y.sel.slice(0, 8), nom: 'Synthèse N-TURF', choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* pas encore de synthèse */ } }
     // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
     if (site && !u) site = { nom: site.nom, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };
-    return json({ visiteur: !u, site,
+    return json({ visiteur: !u, site, paysR: (b.reu.pays && b.reu.pays.code) || 'FRA',
       jour, r: R, c: Cn, hippo, course: { ...det, rapports: undefined }, rapports: det.rapports,
       paris: parisCourse(b.c), types: TYPES, ordre: ORDRE,
       ouvert: !!det.heure && Date.now() < det.heure - CLOTURE && !(det.arrivee || []).length, cloture: det.heure ? det.heure - CLOTURE : null,

@@ -83,6 +83,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   var ACTEURS = [
     ['/acteurs.html', 'Présentation'],
     null,
+    ['/chevaux.html', '<span style="font-size:1.12em;font-weight:800">Les chevaux</span>'],
     ['/eleveurs.html', 'Éleveurs'],
     ['/entraineurs.html', 'Entraîneurs'],
     ['/ecuries.html', 'Écuries de propriétaires'],
@@ -93,7 +94,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     null,
     ['/ma-fiche.html', 'Espace pro : ma fiche']
   ];
-  var estActeurs = /^\/(acteurs|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(location.pathname);
+  var estActeurs = /^\/(acteurs|chevaux|cheval|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(location.pathname);
   var estAccueil = /^\/(index(\.html)?)?$/.test(location.pathname);
   var estCrea = /^\/lives(\.html)?$/.test(location.pathname);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)

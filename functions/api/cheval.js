@@ -1,0 +1,18 @@
+import { json, initDb, noDb } from '../_auth.js';
+import { preparer } from '../_pmu.js';
+import { prepAnnuaire } from '../_annuaire.js';
+import { PAYS, prepInt } from '../_annuaire_int.js';
+import { ficheCheval, listeChevaux } from '../_chevaux.js';
+
+// Les chevaux (05/12/2026) : public, sans inscription
+// GET ?nom=…&pays=FR|SE…&d=Trot|Galop → la fiche · GET ?liste=1&pays=…&q=…&d=… → l'annuaire (recherche, ou les derniers gagnants)
+export async function onRequestGet({ request, env }) {
+  if (!env.DB) return noDb();
+  const db = env.DB; await initDb(db); await preparer(db); await prepAnnuaire(db); await prepInt(db);
+  const q = new URL(request.url).searchParams;
+  const p = String(q.get('pays') || 'FR').toUpperCase(), pays = p === 'FR' || PAYS[p] ? p : 'FR';
+  const d = ['Trot', 'Galop'].includes(q.get('d')) ? q.get('d') : null;
+  if (q.get('liste')) return json(await listeChevaux(db, pays, q.get('q'), d));
+  const f = await ficheCheval(db, pays, q.get('nom'), d);
+  return f ? json(f) : json({ erreur: 'Cheval introuvable.' }, 404);
+}

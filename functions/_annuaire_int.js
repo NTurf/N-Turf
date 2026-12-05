@@ -7,6 +7,7 @@
 // - programme d'un jour relu au plus toutes les 12 heures, puis quelques courses à chaque appel (quota Cloudflare).
 // Les identifiants sont ceux du pays (ex. « se-ent-9025 » = entraîneur n° 9025 chez ATG) : deux homonymes ne se mélangent pas.
 import { cache, get, BASE, rangDe, groupesArrivee } from './_pmu.js';
+import { prepChevaux, fichePmuStmt } from './_chevaux.js';
 
 export const PAYS = {
   SE: { nom: 'Suède', nomLocal: 'Sverige', drapeau: '🇸🇪', source: 'ATG', atg: 'SE' },
@@ -186,6 +187,7 @@ async function traiterPmu(db, x) {
     await db.prepare('UPDATE ai_courses SET etat = ?, essai = ? WHERE rid = ?').bind(x.jour < jourParis(0) ? 2 : 0, Date.now(), x.rid).run();
     return [];
   }
+  await prepChevaux(db);
   const q = [], touches = [], p = x.pays.toLowerCase();
   const pro = (id, type, nom) => {
     touches.push(id);
@@ -203,6 +205,7 @@ async function traiterPmu(db, x) {
     if (lid) pro(lid, 'eleveur', elv);
     q.push(db.prepare(UPSERT).bind(x.rid, s.numPmu, x.pays, x.jour, hippo, C, prix, disc, s.nom || '', eid, cid, did, lid, couru ? rangDe(G, s.numPmu) : null, JSON.stringify(statsPmu(s))));
     q.push(db.prepare('UPDATE ai_partants SET musique = ? WHERE rid = ? AND num = ?').bind(musiquePmu(s.musique), x.rid, s.numPmu));
+    q.push(fichePmuStmt(db, x.pays, disc, s, x.jour)); // fiche du cheval (05/12/2026)
   }
   q.push(db.prepare('UPDATE ai_courses SET etat = ?, essai = ?, hippo = ?, num = ?, nom = ?, dist = ?, hdep = COALESCE(?, hdep), heure = COALESCE(?, heure) WHERE rid = ?')
     .bind(couru ? 2 : 1, Date.now(), hippo, C, prix || null, c.distance || null, hm(c.heureDepart), c.heureDepart || null, x.rid));

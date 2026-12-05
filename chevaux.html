@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les chevaux – N-TURF</title>
+<meta name="description" content="Toutes les fiches des chevaux de courses : carrière, victoires, places, gains, origines, entourage et toutes leurs courses. France, Belgique, Allemagne, Pays-Bas, Suède, Finlande, Norvège, Danemark, Hong Kong.">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261205d">
+</head>
+<body data-page="pro">
+<main>
+<h1>Les chevaux</h1>
+<section class="card" id="annuaire">
+  <h2 id="tit">Annuaire des chevaux</h2>
+  <p class="note2">La fiche de chaque cheval vu au départ : sa carrière (courses, victoires, places, gains), ses origines, son entourage et toutes ses courses. Créée automatiquement avec les partants et les résultats officiels.</p>
+  <div class="anrech" id="anD"></div>
+  <div class="anrech"><input id="anQ" type="search" placeholder="Rechercher un cheval (le début du nom)…" style="flex:1"></div>
+  <p class="note2" id="sous"></p>
+  <div id="anL" class="anl"><p class="note2">Chargement…</p></div>
+</section>
+</main>
+<script src="/site.js?v=20261205v"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
+  var pays = /^(SE|FI|NO|DK|BE|DE|NL|HK)$/.test(window.NT_PAYS || '') ? NT_PAYS : 'FR';
+  var DEUX = /^(FR|BE|DE)$/.test(pays), Q = new URLSearchParams(location.search);
+  var DISC = pays === 'HK' ? 'Galop' : !DEUX ? 'Trot' : (Q.get('d') === 'Galop' ? 'Galop' : (function(){ try { return localStorage.getItem('nt_disc') === 'Galop' ? 'Galop' : 'Trot'; } catch (e) { return 'Trot'; } })());
+  var q = '', t = null;
+  if (pays !== 'FR' && window.NT_DRAP) document.getElementById('tit').innerHTML = NT_DRAP(pays) + ' Annuaire des chevaux';
+  // onglets Trot / Galop : bleu au repos, bleu foncé une fois choisi
+  function ST(on){ return 'background:' + (on ? '#0B3A8C' : '#1E5BB5') + ';border-color:' + (on ? '#0B3A8C' : '#1E5BB5') + ';color:#fff;box-shadow:none'; }
+  function onglets(){
+    var z = document.getElementById('anD'); if (!DEUX) { z.style.display = 'none'; return; }
+    z.innerHTML = ['Trot', 'Galop'].map(function(x){ return '<button type="button" class="btn" style="' + ST(x === DISC) + '" data-d="' + x + '">' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join(' ');
+    z.querySelectorAll('[data-d]').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); try { localStorage.setItem('nt_disc', DISC); } catch (e) {} onglets(); charger(); }; });
+  }
+  function carte(x){
+    return '<a class="anc" href="/cheval.html?nom=' + encodeURIComponent(x.nom) + '&pays=' + pays + '&d=' + x.fam + '"><b>' + E(x.nom) + '</b><small>' + (x.fam === 'Galop' ? 'Galop' : 'Trot') + (x.hippo ? ' · ' + E(x.hippo) : '') + '</small>' +
+      (x.n ? '<span>' + x.n + ' course' + (x.n > 1 ? 's' : '') + ' vue' + (x.n > 1 ? 's' : '') + ' · ' + x.v + ' victoire' + (x.v > 1 ? 's' : '') + ' · ' + x.p + ' fois dans les 3</span>' : '<span>Gagnant le ' + fr(x.dernier) + (x.prix ? ' · ' + E(x.prix) : '') + '</span>') +
+      (x.n ? '<em>Vu le ' + fr(x.dernier) + '</em>' : '') + '</a>';
+  }
+  function charger(){
+    document.getElementById('sous').textContent = q ? 'Les chevaux dont le nom commence par « ' + q + ' »' : 'Les derniers gagnants (depuis avant-hier). Cherchez un cheval par son nom pour voir sa fiche.';
+    fetch('/api/cheval?liste=1&pays=' + pays + '&d=' + DISC + (q ? '&q=' + encodeURIComponent(q) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      var L = d.chevaux || [];
+      document.getElementById('anL').innerHTML = L.length ? L.map(carte).join('') : '<p class="empty">' + (q ? 'Aucun cheval trouvé.' : 'Pas encore de gagnant enregistré ces deux derniers jours.') + '</p>';
+    }).catch(function(){ document.getElementById('anL').innerHTML = '<p class="empty">Annuaire indisponible pour le moment.</p>'; });
+  }
+  document.getElementById('anQ').oninput = function(){ var v = this.value.trim(); clearTimeout(t); t = setTimeout(function(){ q = v.length >= 2 ? v : ''; charger(); }, 350); };
+  onglets(); charger();
+})();
+</script>
+</body>
+</html>

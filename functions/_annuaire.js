@@ -10,6 +10,7 @@
 // Alimentation : quelques courses à chaque appel (aujourd'hui, demain, puis les résultats), et un rattrapage
 // des jours passés lancé depuis l'administration.
 import { BASE, cache, get } from './_pmu.js';
+import { prepChevaux, fichePmuStmt } from './_chevaux.js';
 
 let _pret = false;
 export async function prepAnnuaire(db) {
@@ -78,6 +79,7 @@ async function traiter(db, x) {
   const courseAmateur = /amateur|gentlem/i.test([c.libelle, c.conditions, c.categorieParticularite, c.libelleCourt].filter(Boolean).join(' '));
   const q = [];
   if (x.etat === 0) {
+    await prepChevaux(db);
     const parts = await cache(db, `part-${d}-R${x.reunion}C${x.course}`, 600, () => get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`));
     const L = ((parts && parts.participants) || []).filter((p) => p.statut !== 'NON_PARTANT');
     if (!L.length && !couru) {
@@ -105,6 +107,7 @@ async function traiter(db, x) {
         ON CONFLICT(id) DO UPDATE SET disc = CASE WHEN instr(COALESCE(an_pros.disc, ''), excluded.disc) > 0 THEN an_pros.disc ELSE trim(COALESCE(an_pros.disc, '') || ' ' || excluded.disc) END,
         casaque = COALESCE(excluded.casaque, an_pros.casaque), premier = MIN(an_pros.premier, excluded.premier), dernier = MAX(an_pros.dernier, excluded.dernier)`)
         .bind(cid, prop, disc, p.urlCasaque || null, x.jour, x.jour));
+      q.push(fichePmuStmt(db, 'FR', disc, p, x.jour)); // fiche du cheval (identité, palmarès, gains) — 05/12/2026
       q.push(db.prepare(`INSERT OR REPLACE INTO an_partants (jour, reunion, course, num, hippo, prix, disc, cheval, entr, ecurie, monte, elev, place) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .bind(x.jour, x.reunion, x.course, p.numPmu, hippo, c.libelle || '', disc, p.nom || '', eid, cid, did, lid, couru ? (place[p.numPmu] || 0) : null));
     }
