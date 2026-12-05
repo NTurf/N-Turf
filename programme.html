@@ -38,10 +38,11 @@ table.pgp a{color:#0D1E3D}
 <div class="pgbar" id="pays"></div>
 <div class="pgbar" id="jours"></div>
 <div class="pgbar" id="reus"></div>
+<p style="text-align:center;margin:0 0 10px"><a class="btn" id="jouer" href="/jeu-int.html">Jouer à La Balançoire sur ces courses</a></p>
 <section class="card" id="z"><p class="note2">Chargement…</p></section>
 <p class="note2" style="text-align:center">Programme public d'ATG, mis à jour au fil de la journée. Finlande : les réunions que publie ATG (Vermo et les grandes réunions). Heures à l'heure de Paris.</p>
 </main>
-<script src="/site.js?v=20261205e"></script>
+<script src="/site.js?v=20261205f"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -74,7 +75,7 @@ table.pgp a{color:#0D1E3D}
     z.querySelectorAll('.pgc button').forEach(function(b){ b.onclick = function(){ crs = +b.getAttribute('data-c'); afficher(); }; });
   }
   function charger(){
-    barres();
+    barres(); document.getElementById('jouer').href = '/jeu-int.html?pays=' + pays;
     document.getElementById('z').innerHTML = '<p class="note2">Chargement…</p>';
     fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D = d; afficher(); })
       .catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Programme indisponible pour le moment.</p>'; });

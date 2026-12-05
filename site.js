@@ -57,6 +57,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/ticket-du-jour.html', 'Ticket de Bruno'],
     ['/pronostics.html#cpc', 'Pronos course par course'],
     ['/jeu.html', 'La Balançoire – le prono des membres'],
+    ['/jeu-int.html', 'La Balançoire – Suède · Finlande'],
     ['/etudes.html#etout', 'Études course par course'],
     ['/analyses.html', 'Analyses'],
     null,
@@ -198,7 +199,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205c'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205d'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
