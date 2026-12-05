@@ -24,6 +24,11 @@ export async function participations(db, uid, jour) {
     const r = await db.prepare("SELECT COUNT(DISTINCT reunion || '-' || course) AS n FROM bj_paris WHERE user_id = ? AND jour = ? AND statut != 'annule'").bind(uid, jour).first();
     balancoire = (r && r.n) || 0;
   } catch (e) { balancoire = 0; }
+  // La Balançoire à l'étranger compte aussi (05/12/2026 : même règle pour tout le monde)
+  try {
+    const r = await db.prepare("SELECT COUNT(DISTINCT rid) AS n FROM bi_paris WHERE user_id = ? AND jour = ? AND statut != 'annule'").bind(uid, jour).first();
+    balancoire += (r && r.n) || 0;
+  } catch (e) { /* table pas encore créée */ }
   return { concours, balancoire, participe: concours || balancoire > 0 };
 }
 

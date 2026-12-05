@@ -29,7 +29,7 @@ table.pgp th{text-align:left;font-size:12px;color:#4a5a78;border-bottom:2px soli
 table.pgp td{border-bottom:1px solid #d5deee;padding:5px 4px;vertical-align:top}
 table.pgp td.n{font-weight:800;width:28px;text-align:center}
 table.pgp a{color:#0D1E3D}
-.pgs{margin:10px 0;padding:10px 12px;border:2px solid #F0B429;border-radius:12px;background:#FFF9E8}.pgs small{display:block;color:#6B7A99;font-size:12px}.pgsl{font-size:20px;font-weight:800;color:#0D1E3D;letter-spacing:.5px;margin:4px 0}.pgsl .hit{color:#d8232f}
+.pgs{margin:10px 0;padding:10px 12px;border:2px solid #F0B429;border-radius:12px;background:#FFF9E8}.pgs small{display:block;color:#6B7A99;font-size:12px}.pgsl{font-size:20px;font-weight:800;color:#0D1E3D;letter-spacing:.5px;margin:4px 0}.pgsl .hit{color:#d8232f}.pgm{border-color:#1E5BB5;background:#EEF3FB}
 </style>
 </head>
 <body data-page="programme">
@@ -39,12 +39,12 @@ table.pgp a{color:#0D1E3D}
 <div class="pgbar" id="pays"></div>
 <div class="pgbar" id="jours"></div>
 <div class="pgbar" id="reus"></div>
-<p style="text-align:center;margin:0 0 10px"><a class="btn" id="jouer" href="/jeu-int.html">Jouer à La Balançoire sur ces courses</a></p>
+<p style="text-align:center;margin:0 0 10px"><a class="btn" id="jouer" href="/jeu-int.html">Jouer à La Balançoire sur ces courses</a> <a class="btn ghost" id="bilanS" href="/stats-int.html">Bilan de la synthèse</a></p>
 <section class="card" id="z"><p class="note2">Chargement…</p></section>
 <p class="note2" style="text-align:center">Programme public d'ATG, mis à jour au fil de la journée. Finlande, Norvège, Danemark : les réunions que publie ATG. Heures à l'heure de Paris.</p>
 <p class="note2" style="text-align:center">Belgique : les réunions belges (Mons…) du programme PMU.</p>
 </main>
-<script src="/site.js?v=20261205k"></script>
+<script src="/site.js?v=20261205l"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -74,6 +74,8 @@ table.pgp a{color:#0D1E3D}
       var top = {}; (c.arrivee || []).forEach(function(n){ top[n] = 1; });
       h += '<div class="pgs"><b>Synthèse N-TURF</b>' + (y.cotes ? '' : ' <small>(provisoire, sans les cotes)</small>') + '<div class="pgsl">' + y.sel.map(function(n){ return c.couru && top[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</div><small>Calculée par le site sur la cote, la forme (musique), la réussite du cheval, du driver et de l\'entraîneur.</small></div>';
     } else if (!c.couru && c.partants.length) h += '<div class="pgs"><b>Synthèse N-TURF</b><div class="pgsl" style="font-size:14px;font-weight:600">Calcul en cours…</div></div>';
+    if (c.membres && c.membres.sel.length) { var tp = {}; (c.arrivee || []).forEach(function(n){ tp[n] = 1; });
+      h += '<div class="pgs pgm"><b>Synthèse des membres</b> <small style="display:inline">(' + c.membres.joueurs + ' joueur' + (c.membres.joueurs > 1 ? 's' : '') + ' à La Balançoire)</small><div class="pgsl">' + c.membres.sel.map(function(n){ return c.couru && tp[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</div></div>'; }
     if (!c.couru && c.partants.length && c.rid) chercherSynth(c);
     if (!c.partants.length) h += '<p class="note2">Les partants de cette course arrivent dans quelques minutes : revenez un peu plus tard.</p>';
     else h += '<table class="pgp"><tr><th>N°</th><th>Cheval</th><th>Driver</th><th>Entraîneur</th></tr>' + c.partants.map(function(p){
@@ -95,7 +97,7 @@ table.pgp a{color:#0D1E3D}
   var essais = 0, tm = null;
   function suite(d){ clearTimeout(tm); if (d && d.manque > 0 && essais < 12) { essais++; var p0 = pays, j0 = jour; tm = setTimeout(function(){ if (p0 !== pays || j0 !== jour) return; fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(x){ if (p0 !== pays || j0 !== jour) return; D = x; afficher(); suite(x); }).catch(function(){}); }, 4000); } }
   function charger(){
-    essais = 0; barres(); document.getElementById('jouer').href = pays === 'BE' ? '/jeu.html' : '/jeu-int.html?pays=' + pays;
+    essais = 0; barres(); document.getElementById('jouer').href = pays === 'BE' ? '/jeu.html' : '/jeu-int.html?pays=' + pays; document.getElementById('bilanS').href = '/stats-int.html?pays=' + pays;
     document.getElementById('z').innerHTML = '<p class="note2">Chargement…</p>';
     fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D = d; afficher(); suite(d); })
       .catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Programme indisponible pour le moment.</p>'; });

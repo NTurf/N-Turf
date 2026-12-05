@@ -1,6 +1,8 @@
-import { json, initDb, noDb } from '../_auth.js';
+import { json, initDb, noDb, currentUser } from '../_auth.js';
 import { preparer } from '../_pmu.js';
-import { PAYS, programmeInt, avancerInt, completerMusique, syntheseInt } from '../_annuaire_int.js';
+import { PAYS, programmeInt, avancerInt, completerMusique, syntheseInt, preparerSyntheses } from '../_annuaire_int.js';
+import { syntheseMembresInt } from '../_bilan_int.js';
+import { synthesesOuvertes } from '../_acces.js';
 
 // Programme du jour d'un pays étranger (05/12/2026), public, sans inscription
 // GET ?pays=SE|FI&jour=AAAA-MM-JJ (par défaut aujourd'hui ; demain est toujours proposé)
@@ -17,5 +19,16 @@ export async function onRequestGet({ request, env }) {
   // quelques courses lues à chaque visite : le programme se complète tout seul (partants, puis arrivées)
   try { await avancerInt(db, pays, 4); } catch (e) { /* ATG indisponible : on montre ce qu'on a */ }
   try { await completerMusique(db, pays, 2, jour); } catch (e) { /* on complétera à la prochaine visite */ }
-  return json(await programmeInt(db, pays, jour));
+  try { await preparerSyntheses(db, pays, 1); } catch (e) { /* synthèses à venir : à la prochaine visite */ }
+  const out = await programmeInt(db, pays, jour);
+  // synthèse des membres (Balançoire à l'étranger) : participants du jour, administrateur et modérateurs (même règle que la France)
+  try {
+    const u = await currentUser(db, request);
+    if (await synthesesOuvertes(db, u, jour)) {
+      const rids = out.reunions.flatMap((r) => r.courses.map((c) => c.rid)).filter(Boolean);
+      const M = await syntheseMembresInt(db, rids);
+      for (const r of out.reunions) for (const c of r.courses) if (M[c.rid] && M[c.rid].sel.length) c.membres = M[c.rid];
+    }
+  } catch (e) { /* pas de synthèse des membres */ }
+  return json(out);
 }

@@ -6,7 +6,8 @@ import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, ra
 import { fabriquerTickets } from '../_tickets_tableau.js';
 import { reparerDeadHeat } from '../_reparation.js';
 import { avancerAnnuaire } from '../_annuaire.js';
-import { avancerInt } from '../_annuaire_int.js';
+import { avancerInt, preparerSyntheses } from '../_annuaire_int.js';
+import { avancerBilanInt } from '../_bilan_int.js';
 import { avancerRepart, lignesBandeau } from '../_repart.js';
 import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
 
@@ -76,7 +77,11 @@ export async function onRequestGet({ env }) {
   try { await avancerAnnuaire(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite
   // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
   try { await menageCache(db); } catch (e) {}
-  try { await avancerInt(db, ['SE', 'FI', 'NO', 'DK', 'BE'][Math.floor(Date.now() / 60000) % 5], 1); } catch (e) {}
+  { const P5 = ['SE', 'FI', 'NO', 'DK', 'BE'][Math.floor(Date.now() / 60000) % 5];
+    try { await avancerInt(db, P5, 1); } catch (e) {}
+    try { await preparerSyntheses(db, P5, 1); } catch (e) {} // synthèse N-TURF des courses à venir (05/12/2026)
+    try { await avancerBilanInt(db, 1); } catch (e) {} // bilan des synthèses étrangères après l'arrivée
+  }
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
   const arrivees = [];

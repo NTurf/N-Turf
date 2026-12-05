@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistiques à l'étranger – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261204i">
+<style>
+.pgbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 8px}
+.pgbar a,.pgbar button{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;background:#fff;color:#0D1E3D;font-weight:700;cursor:pointer;text-decoration:none;font:inherit;font-weight:700}
+.pgbar .on{background:#1E5BB5;color:#fff}
+</style>
+</head>
+<body data-page="membres">
+<main>
+<h1>Statistiques à l'étranger</h1>
+<div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
+<div id="zone" hidden>
+<p class="lead">Course par course : tout ce que nos synthèses ont donné à l'étranger, en toute transparence, qu'on gagne ou qu'on perde. Même présentation que pour la France.</p>
+<div class="pgbar" id="fPays"></div>
+<div class="pgbar" id="fSrc"></div>
+<div class="pills" id="fPer"></div>
+<p class="note2" id="expl"></p>
+<div id="rendu"><p class="empty">Chargement…</p></div>
+<section class="card" id="repart"><h2>Répartition simple gagnant : 20 € par course</h2>
+<p class="note2">À chaque course, 20 € répartis en simple gagnant sur les <b>3 premiers de la synthèse</b>, pour gagner la même somme quel que soit celui des trois qui gagne. Simulation faite avec les <b>cotes définitives et les rapports officiels</b> (ATG, ou le PMU pour la Belgique), depuis le 05/12/2026. Toutes les courses sont comptées, gagnantes ou perdantes. Quand les cotes sont trop basses pour qu'un gain soit possible, la course est « non jouable » : pas de mise. Jeu fictif : les rapports d'ATG (pour 1 couronne) sont appliqués tels quels à des euros fictifs.</p>
+<div id="renduRep"><p class="empty">Chargement…</p></div></section>
+<p class="note2">Une course n'est comptée qu'une fois son arrivée et ses rapports officiels connus. La synthèse N-TURF est figée au départ de chaque course.</p>
+</div>
+</main>
+<script src="/site.js?v=20261205l"></script>
+<script>
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  function eur(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }
+  function net(v){ return '<span class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'−')+eur(Math.abs(v))+'</span>'; }
+  function num(v){ return typeof v === 'number' && v > 0 ? v : null; }
+  function fr(j){ return j.slice(8,10)+'/'+j.slice(5,7)+'/'+j.slice(0,4); }
+  var q = new URLSearchParams(location.search);
+  var NOMS = { BE: 'Belgique', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark' };
+  var pays = (q.get('pays') || window.NT_PAYS || 'SE').toUpperCase(); if (!NOMS[pays]) pays = 'SE';
+  var src = q.get('src') === 'membres' ? 'membres' : 'nturf', per = 'tout', D = null;
+  function barres(){
+    $('fPays').innerHTML = '<a href="/stats.html">' + (window.NT_DRAP ? NT_DRAP('FR') : '') + ' France</a>' + ['BE', 'SE', 'FI', 'NO', 'DK'].map(function(p){ return '<button type="button" data-p="' + p + '"' + (p === pays ? ' class="on"' : '') + '>' + (window.NT_DRAP ? NT_DRAP(p) : '') + ' ' + NOMS[p] + '</button>'; }).join('');
+    $('fSrc').innerHTML = [['nturf', 'Synthèse N-TURF'], ['membres', 'Synthèse des membres']].map(function(x){ return '<button type="button" data-s="' + x[0] + '"' + (x[0] === src ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
+    $('fPer').innerHTML = [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']].map(function(x){ return '<button type="button" class="pill'+(per===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('');
+    document.querySelectorAll('#fPays button').forEach(function(b){ b.onclick = function(){ pays = b.getAttribute('data-p'); charger(); }; });
+    document.querySelectorAll('#fSrc button').forEach(function(b){ b.onclick = function(){ src = b.getAttribute('data-s'); charger(); }; });
+    document.querySelectorAll('#fPer button').forEach(function(b){ b.onclick = function(){ per = b.getAttribute('data-v'); barres(); dessiner(); }; });
+    $('expl').innerHTML = src === 'nturf'
+      ? 'Synthèse N-TURF : calculée par le site sur chaque course (cote, forme, réussite du cheval, du driver et de l\'entraîneur), figée au départ.'
+      : 'Synthèse des membres : les chevaux joués à La Balançoire à l\'étranger (un joueur = une voix), comme la synthèse des membres en France.';
+  }
+  function filtrer(){
+    if (!D) return [];
+    var lim = null;
+    if (per !== 'tout') { var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - (per === '7' ? 6 : 29)); lim = d.toLocaleDateString('fr-CA'); }
+    return D.courses.filter(function(c){ return !lim || c.jour >= lim; });
+  }
+  function dessiner(){
+    if (!D) return;
+    var L = filtrer(), N = L.length;
+    if (!N) { $('rendu').innerHTML = '<p class="empty">Aucune course comptée pour ce choix pour l\'instant' + (src === 'membres' ? ' (il faut des joueurs à La Balançoire sur les courses de ce pays)' : '') + '. Les courses s\'ajoutent au fil des arrivées.</p>'; return; }
+    var jours = {}; L.forEach(function(c){ jours[c.d] = 1; });
+    var h = '<p class="sub">' + N + ' courses sur ' + Object.keys(jours).length + ' jour(s) · ' + (window.NT_DRAP ? NT_DRAP(pays) + ' ' : '') + NOMS[pays] + '</p>';
+    // Ce que la synthèse (8 chevaux) contenait
+    var t = { g: 0, cp: 0, tr: 0, m4: 0, g3: 0 }, rang = [0,0,0,0,0,0,0,0], absent = 0;
+    L.forEach(function(c){
+      var a = c.a, s = c.s, in8 = function(k){ return a.slice(0,k).length === k && a.slice(0,k).every(function(n){ return s.indexOf(n) >= 0; }); };
+      if (in8(1)) t.g++; if (in8(2)) t.cp++; if (a.length >= 3 && in8(3)) t.tr++; if (a.length >= 4 && in8(4)) t.m4++;
+      var r = s.indexOf(a[0]); if (r >= 0 && r < 8) rang[r]++; else absent++;
+      if (r >= 0 && r < 3) t.g3++;
+    });
+    h += '<section class="card"><h2>Ce que la synthèse a donné</h2><table class="st">'+
+      '<tr><td>Le gagnant était dans nos 3 premiers</td><td><b>'+t.g3+'</b> sur '+N+'</td></tr>'+
+      '<tr><td>Le gagnant était dans nos 8</td><td><b>'+t.g+'</b> sur '+N+'</td></tr>'+
+      '<tr><td>Les 2 premiers dans nos 8 (couplé)</td><td><b>'+t.cp+'</b> sur '+N+'</td></tr>'+
+      '<tr><td>Les 3 premiers dans nos 8 (trio)</td><td><b>'+t.tr+'</b> sur '+N+'</td></tr>'+
+      '<tr><td>Les 4 premiers dans nos 8</td><td><b>'+t.m4+'</b> sur '+N+'</td></tr></table>';
+    h += '<h3>Le gagnant, à quel rang de notre synthèse ?</h3><table class="st">'+rang.map(function(v, i){ return '<tr><td>'+(i+1)+(i?'e':'er')+' de la synthèse</td><td><b>'+v+'</b> fois</td></tr>'; }).join('')+'<tr><td>Hors de nos 8</td><td><b>'+absent+'</b> fois</td></tr></table></section>';
+    // À masse égale : 1 € gagnant et 1 € placé sur chacun des 3 premiers
+    var G = [0,1,2].map(function(){ return { m: 0, g: 0, n: 0 }; }), P = [0,1,2].map(function(){ return { m: 0, g: 0, n: 0 }; });
+    L.forEach(function(c){
+      var rg = num(c.g), rp = c.p.map(num);
+      [0,1,2].forEach(function(k){
+        var cheval = c.s[k]; if (!cheval) return;
+        if (rg) { G[k].m += 1; if (c.a[0] === cheval) { G[k].g += rg; G[k].n++; } }
+        if (rp[0]) { P[k].m += 1; var pos = c.a.indexOf(cheval); if (pos >= 0 && pos < 3 && rp[pos]) { P[k].g += rp[pos]; P[k].n++; } }
+      });
+    });
+    function bloc(titre, T, mot){
+      var tot = T.reduce(function(a, x){ return { m: a.m + x.m, g: a.g + x.g, n: a.n + x.n }; }, { m: 0, g: 0, n: 0 });
+      return '<h3>'+titre+'</h3><table class="st bil"><tr><th></th><th>Misé</th><th>Gagné</th><th>Net</th></tr>'+
+        T.map(function(x, k){ return '<tr><td>'+(k+1)+(k?'e':'er')+' cité <small>('+x.n+' '+mot+')</small></td><td>'+eur(x.m)+'</td><td>'+eur(x.g)+'</td><td>'+net(x.g - x.m)+'</td></tr>'; }).join('')+
+        '<tr class="tot"><td>Les 3 ensemble <small>('+tot.n+' '+mot+')</small></td><td>'+eur(tot.m)+'</td><td>'+eur(tot.g)+'</td><td>'+net(tot.g - tot.m)+'</td></tr></table>';
+    }
+    h += '<section class="card"><h2>À masse égale : 1 € pour 1 €</h2><p class="note2">1 € sur chacun des 3 premiers de la synthèse, à chaque course, avec les rapports officiels. Seules les courses dont les rapports sont connus sont comptées.</p>'+
+      bloc('En simple gagnant', G, 'gagnants')+bloc('En simple placé', P, 'placés')+'</section>';
+    $('rendu').innerHTML = h;
+  }
+  function repart(d){
+    var z = $('renduRep'), R = d.repart;
+    function n(v){ return '<b class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'−')+eur(Math.abs(v))+'</b>'; }
+    function bloc(t, titre){ return '<div><b>'+titre+'</b><br>'+(t.jouees ? t.jouees+' course'+(t.jouees>1?'s':'')+' jouée'+(t.jouees>1?'s':'')+(t.nonjouables?' · '+t.nonjouables+' non jouable'+(t.nonjouables>1?'s':''):'')+'<br>'+t.gagnantes+' gagnante'+(t.gagnantes>1?'s':'')+'<br>Misé '+eur(t.mise)+' · rapporté '+eur(t.retour)+'<br>Net '+n(t.net) : '<span class="note2">Pas encore de course jouée</span>')+'</div>'; }
+    var h = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0">'+bloc(R.jour,"Aujourd'hui")+bloc(R.semaine,'Cette semaine')+bloc(R.mois,'Ce mois-ci')+bloc(R.tout,'Depuis le 05/12/2026')+'</div>';
+    if (R.jours.length) h += '<table class="st"><tr><th>Jour</th><th>Jouées</th><th>Gagnantes</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>'+R.jours.map(function(j){ return '<tr data-j="'+j.jour+'" style="cursor:pointer"><td><b>'+fr(j.jour)+'</b>'+(j.nonjouables?'<br><small class="note2">'+j.nonjouables+' non jouable'+(j.nonjouables>1?'s':'')+'</small>':'')+'</td><td>'+j.jouees+'</td><td>'+j.gagnantes+'</td><td>'+eur(j.mise)+'</td><td>'+eur(j.retour)+'</td><td>'+n(j.net)+'</td></tr><tr hidden id="rj'+j.jour+'"><td colspan="6">'+
+      j.courses.map(function(c){ return '<div style="padding:4px 0;border-bottom:1px dotted var(--line)"><b>'+E(c.hippo)+' C'+c.course+'</b> : '+(c.etat === 'joue'
+        ? c.chevaux.map(function(ch){ return '<span'+(ch.gagne?' class="pos"':'')+'>'+ch.n+' ('+eur(ch.mise)+')</span>'; }).join(' · ')+' → net '+n(c.net)
+        : '<span class="note2">non jouable</span>')+'</div>'; }).join('')+'</td></tr>'; }).join('')+'</table><p class="note2">Touche un jour pour voir le détail course par course.</p>';
+    else h += '<p class="empty">Pas encore de course comptée : les courses s\'ajoutent au fil des arrivées.</p>';
+    z.innerHTML = h;
+    z.querySelectorAll('tr[data-j]').forEach(function(tr){ tr.onclick = function(){ var x = $('rj'+tr.getAttribute('data-j')); x.hidden = !x.hidden; }; });
+  }
+  function charger(){
+    try { history.replaceState(null, '', '?pays=' + pays + (src === 'membres' ? '&src=membres' : '')); } catch (e) {}
+    barres(); $('rendu').innerHTML = '<p class="empty">Chargement…</p>'; $('renduRep').innerHTML = '<p class="empty">Chargement…</p>';
+    fetch('/api/stats-int?pays=' + pays + '&src=' + src, {credentials:'same-origin', cache:'no-store'}).then(function(r){
+      if (r.status === 401) { $('refus').hidden = false; $('zone').hidden = true; return null; }
+      return r.json();
+    }).then(function(d){
+      if (!d) return;
+      $('zone').hidden = false;
+      if (d.verrou) { D = null; $('rendu').innerHTML = '<div class="note">🔒 La synthèse des membres et son bilan sont réservés aux participants du jour. Joue aujourd\'hui une course à <a href="/jeu-int.html?pays=' + pays + '">La Balançoire à l\'étranger</a>, à <a href="/jeu.html">La Balançoire</a> ou au <a href="/concours.html">concours Quinté+</a> pour les voir.</div>'; $('renduRep').innerHTML = ''; return; }
+      if (d.erreur) { $('rendu').innerHTML = '<p class="empty">' + E(d.erreur) + '</p>'; return; }
+      D = d; dessiner(); repart(d);
+    }).catch(function(){ $('rendu').innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; });
+  }
+  charger();
+})();
+</script>
+</body>
+</html>

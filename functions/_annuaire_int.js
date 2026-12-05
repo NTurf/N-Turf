@@ -450,3 +450,13 @@ export async function syntheseInt(db, pays, rid) {
     .bind(rid, pays, c.jour, JSON.stringify(sel), k.avecCote ? 1 : 0, Date.now()).run();
   return { rid, sel, cotes: k.avecCote, figee: false };
 }
+// Synthèses préparées d'avance (05/12/2026) : la course la plus proche du départ (dans les 90 minutes) dont la synthèse
+// manque ou date de plus de 10 minutes est calculée, sans attendre qu'un visiteur l'ouvre — le bilan compte ainsi toutes les courses.
+export async function preparerSyntheses(db, pays, max = 1) {
+  await prepInt(db);
+  const now = Date.now();
+  const L = (await db.prepare(`SELECT c.rid FROM ai_courses c LEFT JOIN ai_synth s ON s.rid = c.rid WHERE c.pays = ? AND c.etat = 1
+    AND c.heure > ? AND c.heure < ? AND (s.maj IS NULL OR s.maj < ?) ORDER BY c.heure LIMIT ?`).bind(pays, now + 60000, now + 90 * 60000, now - 10 * 60000, max).all()).results || [];
+  for (const x of L) { try { await syntheseInt(db, pays, x.rid); } catch (e) { /* on réessaiera */ } }
+  return L.length;
+}

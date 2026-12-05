@@ -71,6 +71,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/outils.html', 'Outils'],
     null,
     ['/stats.html', 'Statistiques'],
+    ['/stats-int.html', 'Statistiques à l\'étranger'],
     ['/arrivees', 'Arrivées et rapports'],
     ['/programme.html', 'Programme international'],
     ['/archives.html', 'Archives'],
