@@ -3,6 +3,7 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Ticket': 'Kupong', 'Repérés': 'Spikar',
     'Hong Kong ↓': 'Hongkong ↓',
     'Allemagne': 'Tyskland', 'Pays-Bas': 'Nederländerna', 'Allemagne ↓': 'Tyskland ↓', 'Pays-Bas ↓': 'Nederländerna ↓',
     'Course par course': 'Lopp för lopp',

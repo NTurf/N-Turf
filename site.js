@@ -57,13 +57,13 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/concours.html', 'Concours Quinté+'],
     ['/etudes.html#etquinte', 'Études Quinté+'],
     null,
-    ['/ticket-du-jour.html', 'Ticket de Bruno'],
+    ['/ticket-du-jour.html', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Ticket</small><span style="font-size:1.12em;font-weight:800">Bruno</span>'],
     ['/jeu.html', '<span style="font-size:1.12em;font-weight:800">Course par course</span>'],
     ['/etudes.html#etout', 'Études course par course'],
     ['/analyses.html', 'Analyses'],
     null,
     ['/hippodrome.html', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Analyse Quinté</small><span style="font-size:1.12em;font-weight:800">Hippodrome</span>'],
-    ['/pronostics.html#fanny', 'Repérés de Fanny'],
+    ['/pronostics.html#fanny', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Repérés</small><span style="font-size:1.12em;font-weight:800">Fanny</span>'],
     ['/fiches-membres.html', 'Vitrine des pronostiqueurs'],
     null,
     ['/stats.html', 'Statistiques'],
@@ -219,7 +219,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205m'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205n'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
