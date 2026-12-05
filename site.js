@@ -124,7 +124,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
       '<b class="langH">' + TXL.p + '</b>' + ['FR', 'BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK'].map(function(c){ return '<button type="button" data-p="' + c + '"' + (NT_PAYS === c ? ' class="on"' : '') + '>' + NT_DRAP(c) + ' ' + TXL[c] + '</button>'; }).join('') +
       '<b class="langH">' + TXL.l + '</b>' + [['fr', 'FR', 'Français'], ['sv', 'SE', 'Svenska'], ['fi', 'FI', 'Suomi'], ['no', 'NO', 'Norsk'], ['da', 'DK', 'Dansk']].map(function(x){ return '<button type="button" data-l="' + x[0] + '"' + (NT_LANG === x[0] ? ' class="on"' : '') + '>' + NT_DRAP(x[1]) + ' ' + x[2] + '</button>'; }).join('') + '</span></span>' +
     '<span class="compte"><a class="btn" href="/inscription.html">S\'inscrire</a></span></div>' +
-    '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques</b><span>Réunis par la même passion</span></a>' +
+    '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques de tous horizons</b><span>Réunis par une même passion</span></a>' +
     '<nav class="compart" id="compart">' +
       '<a class="cpb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
       '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
@@ -219,7 +219,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205n'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205o'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

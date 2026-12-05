@@ -890,3 +890,9 @@ section.card.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
 .compart .cpb.on,.compart .cpb:hover{color:#0B3A8C;border-bottom-color:#0B3A8C}
 .compart .cpm a,.compart .cpm a span,.compart .cpm a small{color:#1E5BB5}
 .compart .cpm a:hover,.compart .cpm a:hover span{color:#0B3A8C}
+
+/* Le sigle N-TURF plus grand et la devise en bleu (05/12/2026) */
+.bar img.banniere{height:64px}
+.devise b{color:#1E5BB5}
+@media (min-width:900px){.bar img.banniere{height:76px}}
+@media (max-width:420px){.bar img.banniere{height:52px}}

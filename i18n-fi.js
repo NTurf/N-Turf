@@ -3,6 +3,7 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Le collectif des passionnés de courses hippiques de tous horizons': 'Raviurheilun ystävien yhteisö, kaikkialta', 'Réunis par une même passion': 'Yhteisen intohimon yhdistämät',
     'Ticket': 'Kuponki', 'Repérés': 'Poiminnat',
     'Hong Kong ↓': 'Hongkong ↓',
     'Allemagne': 'Saksa', 'Pays-Bas': 'Alankomaat', 'Allemagne ↓': 'Saksa ↓', 'Pays-Bas ↓': 'Alankomaat ↓',

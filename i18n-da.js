@@ -3,6 +3,7 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Le collectif des passionnés de courses hippiques de tous horizons': 'Fællesskabet for alle, der brænder for hestevæddeløb, uanset hvor de kommer fra', 'Réunis par une même passion': 'Samlet af en fælles passion',
     'Ticket': 'Kupon', 'Repérés': 'Udvalgte',
     'Hong Kong ↓': 'Hongkong ↓',
     'Allemagne': 'Tyskland', 'Pays-Bas': 'Holland', 'Allemagne ↓': 'Tyskland ↓', 'Pays-Bas ↓': 'Holland ↓',
