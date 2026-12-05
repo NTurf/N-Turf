@@ -62,8 +62,9 @@ export async function statsJeu(db, au) {
     const c = C.get(x.id) || { capital: 0, banque: 0, dette: 0 };
     return { id: x.id, pseudo: x.pseudo, tout: indicateurs(x.tout),
       familles: ORDRE_F.filter((k) => x.f[k]).map((k) => ({ k, nom: FAMILLES[k], ...indicateurs(x.f[k]) })),
-      // gestion du capital : ce que vaut le compte (disponible + banque + engagé − dette)
-      valeur: r2(c.capital + c.banque + (E.get(x.id) || 0) - c.dette), dette: r2(c.dette), joursJeu: (JJ.get(x.id) || 0) };
+      // gestion du capital : ce que vaut le compte (disponible + banque + engagé − 2 × dette).
+      // La dette compte double : celui qui rembourse Picsou monte au classement, celui qui garde sa dette est pénalisé.
+      valeur: r2(c.capital + c.banque + (E.get(x.id) || 0) - 2 * c.dette), dette: r2(c.dette), joursJeu: (JJ.get(x.id) || 0) };
   });
 }
 
