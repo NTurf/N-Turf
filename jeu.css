@@ -124,3 +124,24 @@
 .jw .slip .go{font-size:14px;padding:5px;border-radius:8px}
 .jw .slip .msg{font-size:12px;margin:3px 0 0}
 @media(max-width:480px){.jw .typ{grid-template-columns:repeat(5,1fr)}}
+/* Encore plus compact (05/12/2026, 2e passage) : partants sur une ou deux lignes, ticket du bas sur une seule ligne */
+.jw{font-size:14px}
+.jw .jpt{padding:3px 6px}
+.jw .jpt .nu{width:24px;font-size:19px}
+.jw .jpt .in{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:0}
+.jw .jpt .in b{display:inline;font-size:14px;white-space:nowrap}
+.jw .jpt .in small{display:inline;font-size:11px;white-space:normal}
+.jw .jpt .mu{display:inline;font-size:11px}
+.jw .jpt .spb{display:inline;margin:0;font-size:11px}
+.jw .jpt .bt button{width:26px;height:26px;font-size:12px}
+.jw .jpt .co{font-size:12px;min-width:32px;padding:1px 4px}
+.jw .spbar{margin:3px 0;font-size:11.5px}.jw .spbar button{padding:1px 7px}
+.jw .slip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 62px 4px 8px}
+.jw .slip .panl,.jw .slip .msg{flex-basis:100%}
+.jw .slip .l1{flex:1 1 200px;min-width:0}
+.jw .slip .l2{flex:none;margin:0}
+.jw .slip .l3{flex:none;gap:4px}
+.jw .slip .pan{width:30px;height:26px;font-size:14px;border-width:1.5px}
+.jw .slip .go{flex:none;margin:0;padding:4px 14px;font-size:13px;letter-spacing:0}
+.jw .slip .msg:empty{display:none}
+.jw .slip .ec span{font-size:13px!important}
