@@ -120,6 +120,57 @@
     "/data/acteurs/frederic-kalek/heros-de-beaucamp-course.jpg": "HEROS DE BEAUCAMP en course",
     "/data/acteurs/frederic-kalek/heros-de-beaucamp-amiens.jpg": "HEROS DE BEAUCAMP à Amiens"
    }
+  },
+  {
+   "id": "regis-le-vexier",
+   "type": "entraineur",
+   "visible": true,
+   "nom": "Régis Le Vexier",
+   "sousTitre": "Entraîneur de trotteurs",
+   "lieu": "",
+   "presentation": "",
+   "mot": "",
+   "vedette": "",
+   "vedetteTexte": "",
+   "chevaux": "",
+   "tableau": {
+    "cols": [
+     "Cheval",
+     "Cet hiver",
+     "Ses courses en 2026"
+    ],
+    "rows": [
+     [
+      "IRIS FROM",
+      "En course",
+      "9 courses · meilleure place : 3e à Amiens le 04/03 · dernière : 8e à Craon le 28/09"
+     ],
+     [
+      "JAURESS DE CANI",
+      "En course",
+      "17 courses · meilleures places : 2e à Cagnes-sur-Mer les 08/01 et 25/07 · dernière : 9e à Marseille-Borély le 21/11"
+     ],
+     [
+      "KOOL GEORGES",
+      "En course",
+      "9 courses · meilleures places : 2e à Nantes le 16/01 et à Laval le 05/07 · dernière : 7e à Marseille-Pont-de-Vivaux le 03/12"
+     ],
+     [
+      "MILADY D'AS",
+      "En course",
+      "8 courses · 1 victoire à Maure-de-Bretagne le 14/03 · dernière : 5e à Marseille-Borély le 21/11"
+     ],
+     [
+      "LOVELY LA CHENAIE",
+      "Au repos jusqu'aux fêtes",
+      "15 courses · 2 victoires : Cagnes-sur-Mer le 10/08 et Marseille-Borély le 09/09 · dernière : 5e à Marseille-Borély le 21/11"
+     ]
+    ]
+   },
+   "annonces": "",
+   "contact": "",
+   "photos": [],
+   "legendes": {}
   }
  ]
 }
