@@ -17,11 +17,11 @@ const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 export const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 
 export const TYPES = {
-  SG: { nom: 'Simple gagnant', local: { SE: 'Vinnare', FI: 'Voittaja' }, k: 1, pool: 'vinnare' },
-  SP: { nom: 'Simple placé', local: { SE: 'Plats', FI: 'Sija' }, k: 1, pool: 'plats' },
-  CG: { nom: 'Couplé (désordre)', local: { SE: 'Tvilling', FI: 'Kaksari' }, k: 2, pool: 'tvilling' },
-  CO: { nom: 'Couplé ordre', local: { SE: 'Komb', FI: 'Kaksari järjestyksessä' }, k: 2, ordre: true, pool: 'komb' },
-  TO: { nom: 'Trio ordre', local: { SE: 'Trio', FI: 'Troikka' }, k: 3, ordre: true, pool: 'trio' },
+  SG: { nom: 'Simple gagnant', local: { SE: 'Vinnare', FI: 'Voittaja', NO: 'Vinner', DK: 'Vinder' }, k: 1, pool: 'vinnare' },
+  SP: { nom: 'Simple placé', local: { SE: 'Plats', FI: 'Sija', NO: 'Plass', DK: 'Plads' }, k: 1, pool: 'plats' },
+  CG: { nom: 'Couplé (désordre)', local: { SE: 'Tvilling', FI: 'Kaksari', NO: 'Tvilling', DK: 'Tvilling' }, k: 2, pool: 'tvilling' },
+  CO: { nom: 'Couplé ordre', local: { SE: 'Komb', FI: 'Kaksari järjestyksessä', NO: 'Komb', DK: 'Komb' }, k: 2, ordre: true, pool: 'komb' },
+  TO: { nom: 'Trio ordre', local: { SE: 'Trio', FI: 'Troikka', NO: 'Trippel', DK: 'Trio' }, k: 3, ordre: true, pool: 'trio' },
 };
 export const ORDRE = ['SG', 'SP', 'CG', 'CO', 'TO'];
 

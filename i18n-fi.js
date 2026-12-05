@@ -3,6 +3,18 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Norvège': 'Norja',
+    'Danemark': 'Tanska',
+    'Programme international': 'Kansainvälinen ohjelma',
+    'La Balançoire – à l\'étranger': 'La Balançoire – ulkomailla',
+    'Les courses de trot en Suède, en Finlande, en Norvège et au Danemark : réunions, partants, drivers, entraîneurs et arrivées officielles.': 'Raviurheilu Ruotsissa, Suomessa, Norjassa ja Tanskassa: ravipäivät, lähtölistat, ohjastajat, valmentajat ja viralliset tulokset.',
+    'Programme public d\'ATG, mis à jour au fil de la journée. Finlande, Norvège, Danemark : les réunions que publie ATG. Heures à l\'heure de Paris.': 'ATG:n julkinen ohjelma, päivittyy päivän mittaan. Suomi, Norja, Tanska: ATG:n julkaisemat ravipäivät. Ajat Ranskan aikaa (Suomen aika = +1 h).',
+    'Pas de course dans ce pays ce jour-là dans le programme d\'ATG, ou le programme n\'est pas encore arrivé.': 'Ei lähtöjä tässä maassa sinä päivänä ATG:n ohjelmassa, tai ohjelma ei ole vielä tullut.',
+    'Créé automatiquement à partir des partants officiels des courses norvégiennes publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.': 'Luodaan automaattisesti ATG:n julkaisemista Norjan lähtöjen virallisista lähtölistoista ja päivitetään joka päivä: starttaavat hevoset, viralliset tulokset.',
+    'Créé automatiquement à partir des partants officiels des courses danoises publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.': 'Luodaan automaattisesti ATG:n julkaisemista Tanskan lähtöjen virallisista lähtölistoista ja päivitetään joka päivä: starttaavat hevoset, viralliset tulokset.',
+    'Les hippodromes de Norvège arrivent bientôt.': 'Norjan radat tulossa pian.',
+    'Les hippodromes du Danemark arrivent bientôt.': 'Tanskan radat tulossa pian.',
+    'Joue sur les courses de trot de Suède, de Finlande, de Norvège et du Danemark, comme un vrai turfiste, en neurones (aucun argent réel). Une tirelire et un classement par pays, à part de La Balançoire française.': 'Pelaa Ruotsin, Suomen, Norjan ja Tanskan raveissa kuin oikea pelaaja, neuroneilla (ei oikeaa rahaa). Oma säästöpossu ja tulosluettelo jokaiselle maalle, erillään ranskalaisesta La Balançoiresta.',
     'Cheval à vendre ou à louer, saillie, emploi, matériel, service : l\'annonce est gratuite. Elle est en ligne après vérification par N-TURF.': 'Myytävä tai vuokrattava hevonen, astutus, työpaikka, varuste, palvelu: ilmoitus on ilmainen. Se julkaistaan, kun N-TURF on tarkistanut sen.',
     'Petites annonces': 'Ilmoitukset',
     'Déposer une annonce': 'Jätä ilmoitus',

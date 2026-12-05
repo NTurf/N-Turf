@@ -74,8 +74,8 @@ export async function onRequestGet({ env }) {
   try { await reparerDeadHeat(db); } catch (e) {}
   try { await avancerRepart(db, 1); } catch (e) {} // simulation répartition simple gagnant : au plus toutes les 5 minutes
   try { await avancerAnnuaire(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite
-  try { await avancerInt(db, 'SE', 1); } catch (e) {} // annuaire suédois (05/12/2026) : une course à chaque visite
-  try { await avancerInt(db, 'FI', 1); } catch (e) {} // annuaire finlandais (05/12/2026)
+  // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
+  try { await avancerInt(db, ['SE', 'FI', 'NO', 'DK'][Math.floor(Date.now() / 60000) % 4], 1); } catch (e) {}
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
   const arrivees = [];

@@ -25,23 +25,23 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
 (function(){
   var q = new URLSearchParams(location.search), L = 'fr', P = 'FR';
   try {
-    if (q.get('lang')) localStorage.setItem('nt_lang', /^(sv|fi)$/.test(q.get('lang')) ? q.get('lang') : 'fr');
-    if (q.get('pays')) localStorage.setItem('nt_pays', /^(SE|FI)$/.test(q.get('pays').toUpperCase()) ? q.get('pays').toUpperCase() : 'FR');
+    if (q.get('lang')) localStorage.setItem('nt_lang', /^(sv|fi|no|da)$/.test(q.get('lang')) ? q.get('lang') : 'fr');
+    if (q.get('pays')) localStorage.setItem('nt_pays', /^(SE|FI|NO|DK)$/.test(q.get('pays').toUpperCase()) ? q.get('pays').toUpperCase() : 'FR');
     // Première visite (aucun choix enregistré) : langue du téléphone ou de l'ordinateur — suédois → sv, finnois → fi, sinon français
     if (!localStorage.getItem('nt_lang')) {
       var nav = [].concat(navigator.languages || [], navigator.language || []).map(function(x){ return String(x).toLowerCase(); });
       var auto = 'fr';
-      for (var i = 0; i < nav.length; i++) { var c = nav[i].slice(0, 2); if (c === 'fr') break; if (c === 'sv' || c === 'fi') { auto = c; break; } }
+      for (var i = 0; i < nav.length; i++) { var c = nav[i].slice(0, 2); if (c === 'nb' || c === 'nn') c = 'no'; if (c === 'fr') break; if (/^(sv|fi|no|da)$/.test(c)) { auto = c; break; } }
       localStorage.setItem('nt_lang', auto);
     }
-    L = /^(sv|fi)$/.test(localStorage.getItem('nt_lang') || '') ? localStorage.getItem('nt_lang') : 'fr';
+    L = /^(sv|fi|no|da)$/.test(localStorage.getItem('nt_lang') || '') ? localStorage.getItem('nt_lang') : 'fr';
     // pays de l'annuaire : à la première visite, celui de la langue (un Suédois arrive sur l'annuaire suédois)
-    if (!localStorage.getItem('nt_pays') && L !== 'fr') localStorage.setItem('nt_pays', L === 'sv' ? 'SE' : 'FI');
-    P = /^(SE|FI)$/.test(localStorage.getItem('nt_pays') || '') ? localStorage.getItem('nt_pays') : 'FR';
+    if (!localStorage.getItem('nt_pays') && L !== 'fr') localStorage.setItem('nt_pays', { sv: 'SE', fi: 'FI', no: 'NO', da: 'DK' }[L]);
+    P = /^(SE|FI|NO|DK)$/.test(localStorage.getItem('nt_pays') || '') ? localStorage.getItem('nt_pays') : 'FR';
   } catch (e) {}
   window.NT_LANG = L; window.NT_PAYS = P;
   // Drapeaux en image (05/12/2026) : les drapeaux emoji ne s'affichent pas sous Windows (on y voit « FR », « SE »)
-  var DRAPI = { FR: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%202%22%3E%3Crect%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%230055A4%22%2F%3E%3Crect%20x%3D%221%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%222%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23EF4135%22%2F%3E%3C%2Fsvg%3E', SE: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2010%22%3E%3Crect%20width%3D%2216%22%20height%3D%2210%22%20fill%3D%22%23006AA7%22%2F%3E%3Crect%20x%3D%225%22%20width%3D%222%22%20height%3D%2210%22%20fill%3D%22%23FECC00%22%2F%3E%3Crect%20y%3D%224%22%20width%3D%2216%22%20height%3D%222%22%20fill%3D%22%23FECC00%22%2F%3E%3C%2Fsvg%3E', FI: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2018%2011%22%3E%3Crect%20width%3D%2218%22%20height%3D%2211%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%225%22%20width%3D%223%22%20height%3D%2211%22%20fill%3D%22%23002F6C%22%2F%3E%3Crect%20y%3D%224%22%20width%3D%2218%22%20height%3D%223%22%20fill%3D%22%23002F6C%22%2F%3E%3C%2Fsvg%3E' };
+  var DRAPI = { FR: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%202%22%3E%3Crect%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%230055A4%22%2F%3E%3Crect%20x%3D%221%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%222%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23EF4135%22%2F%3E%3C%2Fsvg%3E', SE: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2010%22%3E%3Crect%20width%3D%2216%22%20height%3D%2210%22%20fill%3D%22%23006AA7%22%2F%3E%3Crect%20x%3D%225%22%20width%3D%222%22%20height%3D%2210%22%20fill%3D%22%23FECC00%22%2F%3E%3Crect%20y%3D%224%22%20width%3D%2216%22%20height%3D%222%22%20fill%3D%22%23FECC00%22%2F%3E%3C%2Fsvg%3E', FI: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2018%2011%22%3E%3Crect%20width%3D%2218%22%20height%3D%2211%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%225%22%20width%3D%223%22%20height%3D%2211%22%20fill%3D%22%23002F6C%22%2F%3E%3Crect%20y%3D%224%22%20width%3D%2218%22%20height%3D%223%22%20fill%3D%22%23002F6C%22%2F%3E%3C%2Fsvg%3E', NO: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2022%2016%22%3E%3Crect%20width%3D%2222%22%20height%3D%2216%22%20fill%3D%22%23BA0C2F%22%2F%3E%3Crect%20x%3D%226%22%20width%3D%224%22%20height%3D%2216%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20y%3D%226%22%20width%3D%2222%22%20height%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%227%22%20width%3D%222%22%20height%3D%2216%22%20fill%3D%22%2300205B%22%2F%3E%3Crect%20y%3D%227%22%20width%3D%2222%22%20height%3D%222%22%20fill%3D%22%2300205B%22%2F%3E%3C%2Fsvg%3E', DK: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2037%2028%22%3E%3Crect%20width%3D%2237%22%20height%3D%2228%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%2212%22%20width%3D%224%22%20height%3D%2228%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20y%3D%2212%22%20width%3D%2237%22%20height%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E' };
   window.NT_DRAP = function(c){ return DRAPI[c] ? '<img class="drap" src="' + DRAPI[c] + '" alt="' + c + '">' : ''; };
 })();
 // En-tête et pied de page communs à toutes les pages
@@ -59,7 +59,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/ticket-du-jour.html', 'Ticket de Bruno'],
     ['/pronostics.html#cpc', 'Pronos course par course'],
     ['/jeu.html', 'La Balançoire – le prono des membres'],
-    ['/jeu-int.html', 'La Balançoire – Suède · Finlande'],
+    ['/jeu-int.html', 'La Balançoire – à l\'étranger'],
     ['/etudes.html#etout', 'Études course par course'],
     ['/analyses.html', 'Analyses'],
     null,
@@ -72,7 +72,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     null,
     ['/stats.html', 'Statistiques'],
     ['/arrivees', 'Arrivées et rapports'],
-    ['/programme.html', 'Programme Suède · Finlande'],
+    ['/programme.html', 'Programme international'],
     ['/archives.html', 'Archives'],
     ['/membres.html', 'Espace membres'],
     ['/rejoindre.html', 'Rejoindre N-TURF']
@@ -85,7 +85,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     ['/ecuries.html', 'Écuries de propriétaires'],
     ['/jockeys.html', 'Jockeys et drivers'],
     ['/hippodromes.html', 'Hippodromes'],
-    ['/programme.html', 'Programme Suède · Finlande'],
+    ['/programme.html', 'Programme international'],
     ['/annonces.html', 'Petites annonces'],
     null,
     ['/ma-fiche.html', 'Espace pro : ma fiche']
@@ -111,7 +111,8 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   var h = document.createElement('header');
   h.innerHTML =
     '<div class="bar"><button type="button" class="burger" id="burger" aria-label="Menu"><span class="bico">☰</span><span class="blab">Menu</span></button><a class="logo" href="/"><img class="banniere" src="/banniere.png?v=3" alt="N-TURF – Le collectif des passionnés de courses hippiques"></a><span class="sp"></span>' +
-    '<span class="langs" translate="no"><button type="button" data-l="fr" title="Français"' + (NT_LANG === 'fr' ? ' class="on"' : '') + '>' + NT_DRAP('FR') + '</button><button type="button" data-l="sv" title="Svenska"' + (NT_LANG === 'sv' ? ' class="on"' : '') + '>' + NT_DRAP('SE') + '</button><button type="button" data-l="fi" title="Suomi"' + (NT_LANG === 'fi' ? ' class="on"' : '') + '>' + NT_DRAP('FI') + '</button></span>' +
+    '<span class="langs" translate="no"><button type="button" class="langB" id="langB" title="Langue · Language">' + NT_DRAP({ fr: 'FR', sv: 'SE', fi: 'FI', no: 'NO', da: 'DK' }[NT_LANG]) + '<i>▾</i></button><span class="langL" id="langL" hidden>' +
+      [['fr', 'FR', 'Français'], ['sv', 'SE', 'Svenska'], ['fi', 'FI', 'Suomi'], ['no', 'NO', 'Norsk'], ['da', 'DK', 'Dansk']].map(function(x){ return '<button type="button" data-l="' + x[0] + '"' + (NT_LANG === x[0] ? ' class="on"' : '') + '>' + NT_DRAP(x[1]) + ' ' + x[2] + '</button>'; }).join('') + '</span></span>' +
     '<span class="compte"><a class="btn" href="/inscription.html">S\'inscrire</a></span></div>' +
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques</b><span>Réunis par la même passion</span></a>' +
     '<nav class="compart" id="compart">' +
@@ -124,11 +125,13 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   document.body.insertBefore(h, document.body.firstChild);
   // Choix de la langue (drapeaux de l'en-tête)
   var stl = document.createElement('style');
-  stl.textContent = '.langs{display:inline-flex;gap:2px;margin:0 6px}.langs button{background:none;border:2px solid transparent;border-radius:8px;line-height:0;padding:3px;cursor:pointer;opacity:.55}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}.langs button.on{opacity:1;border-color:#F0B429}' +
+  stl.textContent = '.langs{position:relative;display:inline-flex;margin:0 6px}.langB{display:inline-flex;align-items:center;gap:3px;background:none;border:2px solid #F0B429;border-radius:8px;padding:3px 4px;cursor:pointer}.langB i{font-style:normal;font-size:12px;color:#0D1E3D}.langL{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid #C3D0E6;border-radius:10px;box-shadow:0 8px 20px rgba(13,30,61,.2);padding:4px;display:flex;flex-direction:column;min-width:140px}.langL[hidden]{display:none}.langL button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;font-weight:700;color:#0D1E3D;text-align:left}.langL button.on{background:#EEF3FB}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}' +
     '.paysbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;font-weight:700}.paysbar a{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;color:#0D1E3D;background:#fff}.paysbar a.on{background:#1E5BB5;color:#fff}' +
     'body.pays-se #reels{display:none!important}';
   document.head.appendChild(stl);
-  h.querySelectorAll('.langs button').forEach(function(b){ b.onclick = function(){ try { localStorage.setItem('nt_lang', b.getAttribute('data-l')); } catch (e) {} var u = new URL(location.href); u.searchParams.delete('lang'); location.href = u.toString(); }; });
+  h.querySelector('#langB').onclick = function(e){ e.stopPropagation(); var l = h.querySelector('#langL'); l.hidden = !l.hidden; };
+  document.addEventListener('click', function(e){ if (!e.target.closest('.langs')) { var l = h.querySelector('#langL'); if (l) l.hidden = true; } });
+  h.querySelectorAll('.langL button').forEach(function(b){ b.onclick = function(){ try { localStorage.setItem('nt_lang', b.getAttribute('data-l')); } catch (e) {} var u = new URL(location.href); u.searchParams.delete('lang'); location.href = u.toString(); }; });
   // Créateurs de contenu : quand un créateur est en live, le bouton « Créateurs de contenu » passe au rouge et clignote, sur toutes les pages, pour tous
   function majLive(){
     NTC('/api/createurs', 170).then(function(d){
@@ -179,14 +182,15 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
   // Acteurs des courses : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
   if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce)(\.html)?$/.test(location.pathname)) {
     var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
-    var lib = NT_LANG === 'sv' ? { t: 'Land:', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland' } : NT_LANG === 'fi' ? { t: 'Maa:', FR: 'Ranska', SE: 'Ruotsi', FI: 'Suomi' } : { t: 'Pays :', FR: 'France', SE: 'Suède', FI: 'Finlande' };
-    pb.innerHTML = '<span>' + lib.t + '</span>' + ['FR', 'SE', 'FI'].map(function(c){ return '<a href="?pays=' + c + '" data-p="' + c + '"' + (NT_PAYS === c ? ' class="on"' : '') + '>' + NT_DRAP(c) + ' ' + lib[c] + '</a>'; }).join('');
+    var lib = { sv: { t: 'Land:', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark' }, fi: { t: 'Maa:', FR: 'Ranska', SE: 'Ruotsi', FI: 'Suomi', NO: 'Norja', DK: 'Tanska' },
+      no: { t: 'Land:', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark' }, da: { t: 'Land:', FR: 'Frankrig', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark' } }[NT_LANG] || { t: 'Pays :', FR: 'France', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark' };
+    pb.innerHTML = '<span>' + lib.t + '</span>' + ['FR', 'SE', 'FI', 'NO', 'DK'].map(function(c){ return '<a href="?pays=' + c + '" data-p="' + c + '"' + (NT_PAYS === c ? ' class="on"' : '') + '>' + NT_DRAP(c) + ' ' + lib[c] + '</a>'; }).join('');
     var h1 = main.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', pb); else main.insertBefore(pb, main.firstChild);
     if (NT_PAYS !== 'FR') {
       document.body.classList.add('pays-se');
       if (/^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(location.pathname)) {
         Array.prototype.forEach.call(main.children, function(c){ if (c !== pb && c.tagName !== 'H1') c.style.display = 'none'; });
-        var sb = document.createElement('section'); sb.className = 'card'; sb.innerHTML = '<p style="text-align:center;font-weight:700">' + (NT_PAYS === 'FI' ? 'Les hippodromes de Finlande arrivent bientôt.' : 'Les hippodromes de Suède arrivent bientôt.') + '</p>';
+        var sb = document.createElement('section'); sb.className = 'card'; sb.innerHTML = '<p style="text-align:center;font-weight:700">' + ({ FI: 'Les hippodromes de Finlande arrivent bientôt.', NO: 'Les hippodromes de Norvège arrivent bientôt.', DK: 'Les hippodromes du Danemark arrivent bientôt.' }[NT_PAYS] || 'Les hippodromes de Suède arrivent bientôt.') + '</p>';
         pb.insertAdjacentElement('afterend', sb);
       }
     }
@@ -202,7 +206,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
     '<p>© N-TURF</p>';
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205f'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205g'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

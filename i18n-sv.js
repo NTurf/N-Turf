@@ -3,6 +3,18 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Norvège': 'Norge',
+    'Danemark': 'Danmark',
+    'Programme international': 'Internationellt program',
+    'La Balançoire – à l\'étranger': 'La Balançoire – utomlands',
+    'Les courses de trot en Suède, en Finlande, en Norvège et au Danemark : réunions, partants, drivers, entraîneurs et arrivées officielles.': 'Travloppen i Sverige, Finland, Norge och Danmark: tävlingsdagar, startande hästar, kuskar, tränare och officiella resultat.',
+    'Programme public d\'ATG, mis à jour au fil de la journée. Finlande, Norvège, Danemark : les réunions que publie ATG. Heures à l\'heure de Paris.': 'ATG:s offentliga program, uppdateras under dagen. Finland, Norge, Danmark: de tävlingsdagar som ATG publicerar. Tider i svensk tid.',
+    'Pas de course dans ce pays ce jour-là dans le programme d\'ATG, ou le programme n\'est pas encore arrivé.': 'Inga lopp i det här landet den dagen i ATG:s program, eller så har programmet inte kommit än.',
+    'Créé automatiquement à partir des partants officiels des courses norvégiennes publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.': 'Skapas automatiskt utifrån de officiella startlistorna för norska lopp som ATG publicerar och uppdateras varje dag: startande hästar, officiella resultat.',
+    'Créé automatiquement à partir des partants officiels des courses danoises publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.': 'Skapas automatiskt utifrån de officiella startlistorna för danska lopp som ATG publicerar och uppdateras varje dag: startande hästar, officiella resultat.',
+    'Les hippodromes de Norvège arrivent bientôt.': 'Norges travbanor kommer snart.',
+    'Les hippodromes du Danemark arrivent bientôt.': 'Danmarks travbanor kommer snart.',
+    'Joue sur les courses de trot de Suède, de Finlande, de Norvège et du Danemark, comme un vrai turfiste, en neurones (aucun argent réel). Une tirelire et un classement par pays, à part de La Balançoire française.': 'Spela på travloppen i Sverige, Finland, Norge och Danmark som en riktig travspelare, med neuroner (inga riktiga pengar). En spargris och en topplista per land, skilda från den franska La Balançoire.',
     'Cheval à vendre ou à louer, saillie, emploi, matériel, service : l\'annonce est gratuite. Elle est en ligne après vérification par N-TURF.': 'Häst till salu eller uthyrning, betäckning, jobb, utrustning, tjänst: annonsen är gratis. Den publiceras efter granskning av N-TURF.',
     'Petites annonces': 'Annonser',
     'Déposer une annonce': 'Lägg in en annons',

@@ -13,6 +13,9 @@ export const PAYS = {
   // Finlande (05/12/2026) : les courses finlandaises que publie ATG (Vermo et les grandes réunions). ATG n'y donne ni
   // numéro de pro ni éleveur : la fiche est repérée par le nom (« fi-ent-pekka-korpi »), et il n'y a pas d'éleveurs.
   FI: { nom: 'Finlande', nomLocal: 'Suomi', drapeau: '🇫🇮', source: 'ATG', atg: 'FI' },
+  // Norvège et Danemark (05/12/2026) : les courses norvégiennes (Bjerke…) et danoises (Århus, Odense…) que publie ATG
+  NO: { nom: 'Norvège', nomLocal: 'Norge', drapeau: '🇳🇴', source: 'ATG', atg: 'NO' },
+  DK: { nom: 'Danemark', nomLocal: 'Danmark', drapeau: '🇩🇰', source: 'ATG', atg: 'DK' },
 };
 const ATG = 'https://www.atg.se/services/racinginfo/v1/api';
 
