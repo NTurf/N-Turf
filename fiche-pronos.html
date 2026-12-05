@@ -94,7 +94,7 @@ function dessiner(){
     p.sels.forEach(function(s, i){
       var det = p.detail && p.detail[i];
       h += '<div class="fsel"><div class="ty">' + (s.t === 'CDJ' ? '⭐ ' : '') + E(TYPES[s.t] || s.t) + '</div><div class="fch">' + s.ch.join(' – ') + '</div>' +
-        '<div class="nm">' + s.ch.map(function(n){ return n + ' ' + E(p.noms[n] || '') + (p.np.indexOf(n) >= 0 ? ' (non partant)' : ''); }).join(' · ') + '</div>';
+        '<div class="nm">' + s.ch.map(function(n){ return n + ' ' + (window.lienCheval ? lienCheval(p.noms[n] || '') : E(p.noms[n] || '')) + (p.np.indexOf(n) >= 0 ? ' (non partant)' : ''); }).join(' · ') + '</div>';
       if (det) {
         if (det.txt != null && det.mise == null) h += '<div class="res">' + (det.ok ? '✅ ' : '') + E(det.txt) + '</div>';
         else {

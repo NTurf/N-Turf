@@ -76,7 +76,7 @@ select.big{font-size:16px;padding:9px;border-radius:10px;border:1.5px solid var(
       ['sg', 'sp'].map(function(k){ var c = C[k]; return '<tr><td><b>' + S.noms[k] + '</b></td><td>' + c.reussites + ' ' + (k === 'sg' ? 'gagnant' : 'placé') + (c.reussites > 1 ? 's' : '') + ' sur ' + c.sel + '</td><td>' + F(c.mises) + '</td><td>' + F(c.gains) + '</td><td>' + NET(c.net) + '</td></tr>'; }).join('') + '</table></div>';
     ['sg', 'sp'].forEach(function(k){
       var L = x.chevaux[k];
-      h += '<p><b>Ses 3 chevaux les plus performants au ' + S.noms[k].toLowerCase() + ' :</b></p>' + (L.length ? '<table class="st">' + L.map(function(c){ return '<tr><td><b>' + c.n + ' ' + E(c.nom) + '</b><small>Quinté+ du ' + fr(c.date) + '</small></td><td>' + F(c.fers) + ' fers rapportés</td></tr>'; }).join('') + '</table>' : '<p class="empty">Aucun pour l\'instant.</p>');
+      h += '<p><b>Ses 3 chevaux les plus performants au ' + S.noms[k].toLowerCase() + ' :</b></p>' + (L.length ? '<table class="st">' + L.map(function(c){ return '<tr><td><b>' + c.n + ' ' + (window.lienCheval ? lienCheval(c.nom) : E(c.nom)) + '</b><small>Quinté+ du ' + fr(c.date) + '</small></td><td>' + F(c.fers) + ' fers rapportés</td></tr>'; }).join('') + '</table>' : '<p class="empty">Aucun pour l\'instant.</p>');
     });
     h += '</div>';
     // 5A — jeux combinés

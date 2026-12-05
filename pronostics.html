@@ -153,7 +153,7 @@ function chargerFanny(){
           (arr.length ? '<div class="arrline">Arrivée : <b>' + arr.join(' - ') + '</b></div>' : '') + '</div>';
         h += '<div class="item">' + l.ch.map(function(n, i){
           var rg = arr.indexOf(n);
-          return '<div class="fch"><span class="ch' + (rg >= 0 ? ' hit' : '') + '">' + n + '</span><span class="fnom">' + E(noms[n] || '') + '</span>' +
+          return '<div class="fch"><span class="ch' + (rg >= 0 ? ' hit' : '') + '">' + n + '</span><span class="fnom">' + (window.lienCheval ? lienCheval(noms[n] || '') : E(noms[n] || '')) + '</span>' +
             (np.indexOf(n) >= 0 ? '<small class="fnp">non partant</small>' : rg === 0 ? '<small class="pos">1er</small>' : rg > 0 ? '<small class="frg">' + (rg + 1) + 'e</small>' : '') + '</div>';
         }).join('');
         if (l.gagnant) h += '<div class="res"><span class="pos">🏆 Le ' + l.gagnant.n + (l.gagnant.nom ? ' ' + E(l.gagnant.nom) : '') + ' gagne</span>' + (l.gagnant.euros ? ' · ' + eur(l.gagnant.euros) + ' le gagnant' : '') + '</div>';
