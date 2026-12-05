@@ -299,13 +299,14 @@ table.saisie tr.syn th{color:var(--gold-t)}
 .legende i{border:1px solid #0002}
 table.parplace b.hit{color:#b0434c}
 .neg,.msg.err{color:#c62832}
-.pill{border-color:var(--blue);color:var(--blue);background:#fff}
-.pill.on{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Onglets de tout le site (05/12/2026, Bruno) : bleu au repos, bleu foncé une fois choisi */
+.pill{border-color:#1E5BB5;color:#fff;background:#1E5BB5}
+.pill.on{background:#0B3A8C;border-color:#0B3A8C;color:#fff}
 .cbtn a{background:#fff;border:1.5px solid var(--dark);color:var(--navy)}
 .cbtn a.couru{background:var(--blue);border-color:var(--blue);color:#fff}
 .otab.on{background:var(--navy)!important;color:#fff!important}
-nav.tabs a{background:#fff;color:var(--navy);border:1.5px solid var(--dark)}
-nav.tabs a.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav.tabs a{background:#1E5BB5;color:#fff;border:1.5px solid #1E5BB5}
+nav.tabs a.on{background:#0B3A8C;color:#fff;border-color:#0B3A8C}
 .prix div{background:linear-gradient(135deg,#0D1E3D,#1E5BB5);color:#fff;border-color:#1A2F58}
 .prix div b{color:var(--gold)}
 .grille div,.clrow,.bilan,.tkt,.hgrid figure,.charte,.cm{background:var(--navy2)}
