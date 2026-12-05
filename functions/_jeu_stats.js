@@ -55,12 +55,15 @@ export async function statsJeu(db, au) {
   const C = new Map(comptes.map((c) => [c.user_id, c]));
   const eng = (await db.prepare("SELECT user_id, SUM(total) AS t FROM bj_paris WHERE statut = 'attente' GROUP BY user_id").all()).results || [];
   const E = new Map(eng.map((e) => [e.user_id, e.t || 0]));
+  // jours de jeu depuis l'arrivée (jours avec au moins une sélection), affichés à côté de la dette envers Picsou
+  const jj = (await db.prepare('SELECT user_id, COUNT(DISTINCT jour) AS n FROM bj_paris GROUP BY user_id').all()).results || [];
+  const JJ = new Map(jj.map((j) => [j.user_id, j.n || 0]));
   return [...J.values()].map((x) => {
     const c = C.get(x.id) || { capital: 0, banque: 0, dette: 0 };
     return { id: x.id, pseudo: x.pseudo, tout: indicateurs(x.tout),
       familles: ORDRE_F.filter((k) => x.f[k]).map((k) => ({ k, nom: FAMILLES[k], ...indicateurs(x.f[k]) })),
       // gestion du capital : ce que vaut le compte (disponible + banque + engagé − dette)
-      valeur: r2(c.capital + c.banque + (E.get(x.id) || 0) - c.dette) };
+      valeur: r2(c.capital + c.banque + (E.get(x.id) || 0) - c.dette), dette: r2(c.dette), joursJeu: (JJ.get(x.id) || 0) };
   });
 }
 
@@ -73,7 +76,7 @@ export function classements(S) {
   }
   const ok = S.filter((x) => x.tout.paris >= MIN_TOUT);
   out.general = ok.map((x) => ({ pseudo: x.pseudo, paris: x.tout.paris, gagnes: x.tout.gagnes, refNet: x.tout.refNet, retour100: x.tout.retour100 })).sort((a, b) => b.refNet - a.refNet).slice(0, 10);
-  out.gestion = ok.map((x) => ({ pseudo: x.pseudo, paris: x.tout.paris, valeur: x.valeur })).sort((a, b) => b.valeur - a.valeur).slice(0, 10);
+  out.gestion = ok.map((x) => ({ pseudo: x.pseudo, paris: x.tout.paris, valeur: x.valeur, dette: x.dette, joursJeu: x.joursJeu })).sort((a, b) => b.valeur - a.valeur).slice(0, 10);
   out.regularite = S.filter((x) => x.tout.jours >= MIN_JOURS).map((x) => ({ pseudo: x.pseudo, jours: x.tout.jours, joursGagnants: x.tout.joursGagnants, pireSerie: x.tout.pireSerie }))
     .sort((a, b) => (b.joursGagnants / b.jours) - (a.joursGagnants / a.jours) || b.jours - a.jours || a.pireSerie - b.pireSerie).slice(0, 10);
   return out;

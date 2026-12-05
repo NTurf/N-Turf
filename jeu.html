@@ -53,11 +53,12 @@ function typesCourse(P){ var L = []; P.forEach(function(k){ L.push(k); if (k ===
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
 var CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, MISE = 0.25, PAN = [], MSG = '', JP = '';
 
+function jj(n){ n = n || 0; return n + ' jour' + (n > 1 ? 's' : '') + ' de jeu'; }
 function compte(c){
   CPT = c;
-  $('cpt').innerHTML = '<div class="dispo">Disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b></div>';
+  $('cpt').innerHTML = '<div class="dispo">Disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>';
   $('dette').hidden = !(c.dette > 0);
-  $('dette').textContent = 'Attention, tu dois encore ' + N(c.dette) + ' neurones à Picsou !';
+  $('dette').textContent = 'Attention, tu dois encore ' + N(c.dette) + ' neurones à Picsou, en ' + jj(c.joursJeu) + ' !';
 }
 function aller(v){ VUE = v; document.querySelectorAll('#ong [data-v]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (v === 'course' ? 'prog' : v)); }); ({prog:vProg, course:vCourse, paris:vParis, compte:vCompte, stats:vStats, regles:vRegles})[v](); window.scrollTo(0, 0); }
 
@@ -284,7 +285,7 @@ function vCompte(){
   $('vue').innerHTML = '<div class="blk">Chargement…</div>';
   api('mouvements=1').then(function(d){
     compte(d.compte); var c = d.compte;
-    var h = '<div class="blk"><h2>Mon compte</h2><div class="gr"><div>Capital disponible<b>' + N(c.capital) + '</b></div><div>Engagés (sélections en attente)<b>' + N(c.engages) + '</b></div><div>Réserve à la banque<b>' + N(c.banque) + '</b></div><div>Dette envers Picsou<b class="' + (c.dette > 0 ? 'neg' : '') + '">' + N(c.dette) + '</b></div></div></div>';
+    var h = '<div class="blk"><h2>Mon compte</h2><div class="gr"><div>Capital disponible<b>' + N(c.capital) + '</b></div><div>Engagés (sélections en attente)<b>' + N(c.engages) + '</b></div><div>Réserve à la banque<b>' + N(c.banque) + '</b></div><div>Dette envers Picsou<b class="' + (c.dette > 0 ? 'neg' : '') + '">' + N(c.dette) + '</b><small>en ' + jj(c.joursJeu) + '</small></div></div></div>';
     h += '<div class="blk"><h2>🏦 La banque de Picsou</h2><p class="aide">Mets une partie de tes gains à l\'abri, reprends-les quand tu veux pour les rejouer (à tes risques et périls), et rembourse Picsou quand tu le souhaites.</p>' +
       '<div class="bk"><input id="mt" inputmode="decimal" placeholder="Montant"> neurones</div>' +
       '<div class="bk"><button type="button" class="btn" data-bk="banque">Placer à la banque</button><button type="button" class="btn ghost" data-bk="retrait" style="color:#0e2a5c;border-color:#0e2a5c">Retirer</button><button type="button" class="btn ghost" data-bk="rembourser" style="color:#c8102e;border-color:#c8102e">Rembourser Picsou</button></div><p class="msg" id="bkm"></p></div>';
@@ -324,7 +325,7 @@ function dessinerStats(){
   var C = d.classements, K = [['general','Général'],['gestion','Gestion du capital'],['regularite','Régularité']].concat(Object.keys(C.familles).filter(function(k){ return C.familles[k].length; }).map(function(k){ return [k, ({SG:'Simple gagnant',SP:'Simple placé',CO:'Couplé',TR:'Trio',DQ:'2 sur 4',MU:'Multi',S4:'Super 4',TI:'Tiercé',QU:'Quarté+',QN:'Quinté+'})[k]]; }));
   h += '<div class="blk"><h2>Classements</h2><div class="jrs" style="flex-wrap:wrap">' + K.map(function(k){ return '<button type="button" data-ck="' + k[0] + '" class="' + (k[0] === STK ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>';
   var L, ligne;
-  if (STK === 'gestion') { L = C.gestion; ligne = function(x){ return '<b>' + N(x.valeur) + '</b> neurones <small>(' + x.paris + ' sélections)</small>'; }; h += '<p class="aide">Valeur du compte : disponible + banque + sélections en cours − dette envers Picsou. ' + d.regles.minTout + ' sélections minimum.</p>'; }
+  if (STK === 'gestion') { L = C.gestion; ligne = function(x){ return '<b>' + N(x.valeur) + '</b> neurones <small>(' + x.paris + ' sélections · ' + (x.dette > 0 ? 'dette Picsou ' + N(x.dette) + ' en ' + jj(x.joursJeu) : 'aucune dette') + ')</small>'; }; h += '<p class="aide">Valeur du compte : disponible + banque + sélections en cours − dette envers Picsou. ' + d.regles.minTout + ' sélections minimum.</p>'; }
   else if (STK === 'regularite') { L = C.regularite; ligne = function(x){ return '<b>' + x.joursGagnants + ' jours gagnants sur ' + x.jours + '</b> <small>(pire série : ' + x.pireSerie + ')</small>'; }; h += '<p class="aide">Jours gagnants à masse égale. ' + d.regles.minJours + ' jours joués minimum.</p>'; }
   else { L = STK === 'general' ? C.general : C.familles[STK]; ligne = function(x){ return '<b class="' + cls(x.refNet) + '">' + sg(x.refNet) + '</b> à masse égale <small>(' + x.gagnes + ' gagnées sur ' + x.paris + ')</small>'; }; h += '<p class="aide">Net à masse égale (1 neurone par combinaison). ' + (STK === 'general' ? d.regles.minTout : d.regles.minType) + ' sélections minimum.</p>'; }
   h += (L && L.length ? L.map(function(x, i){ return '<div class="mv"><span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + E(x.pseudo) + '</b></span><span>' + ligne(x) + '</span></div>'; }).join('') : '<p class="aide">Personne n\'a encore assez joué pour ce classement.</p>') + '</div>';

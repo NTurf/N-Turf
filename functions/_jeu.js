@@ -70,7 +70,9 @@ export async function compte(db, uid) {
   }
   const c = await db.prepare('SELECT * FROM bj_comptes WHERE user_id = ?').bind(uid).first();
   const e = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t FROM bj_paris WHERE user_id = ? AND statut = 'attente'").bind(uid).first();
-  return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), engages: r2(e.t), enAttente: e.n, depuis: c.cree };
+  // jours de jeu depuis l'arrivée dans le jeu (jours où le joueur a fait au moins une sélection) : affichés avec la dette
+  const jj = await db.prepare('SELECT COUNT(DISTINCT jour) AS n FROM bj_paris WHERE user_id = ?').bind(uid).first();
+  return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), joursJeu: (jj && jj.n) || 0, engages: r2(e.t), enAttente: e.n, depuis: c.cree };
 }
 
 // ---------- Programme et course ----------
