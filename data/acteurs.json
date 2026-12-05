@@ -107,18 +107,18 @@
    "annonces": "",
    "contact": "",
    "photos": [
-    "/data/acteurs/frederic-kalek/kansas-de-digeon-course.jpg",
     "/data/acteurs/frederic-kalek/kansas-de-digeon-box.jpg",
     "/data/acteurs/frederic-kalek/kansas-de-digeon-portrait.jpg",
     "/data/acteurs/frederic-kalek/heros-de-beaucamp.jpg",
-    "/data/acteurs/frederic-kalek/heros-de-beaucamp-course.jpg"
+    "/data/acteurs/frederic-kalek/heros-de-beaucamp-course.jpg",
+    "/data/acteurs/frederic-kalek/heros-de-beaucamp-amiens.jpg"
    ],
    "legendes": {
-    "/data/acteurs/frederic-kalek/kansas-de-digeon-course.jpg": "KANSAS DE DIGEON en course",
     "/data/acteurs/frederic-kalek/kansas-de-digeon-box.jpg": "KANSAS DE DIGEON au box",
     "/data/acteurs/frederic-kalek/kansas-de-digeon-portrait.jpg": "KANSAS DE DIGEON",
     "/data/acteurs/frederic-kalek/heros-de-beaucamp.jpg": "HEROS DE BEAUCAMP",
-    "/data/acteurs/frederic-kalek/heros-de-beaucamp-course.jpg": "HEROS DE BEAUCAMP en course"
+    "/data/acteurs/frederic-kalek/heros-de-beaucamp-course.jpg": "HEROS DE BEAUCAMP en course",
+    "/data/acteurs/frederic-kalek/heros-de-beaucamp-amiens.jpg": "HEROS DE BEAUCAMP à Amiens"
    }
   }
  ]
