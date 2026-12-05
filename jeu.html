@@ -271,7 +271,7 @@ function dessinerCourse(){
 }
 // Nom du cheval : lien vers sa fiche (05/12/2026)
 function nomC(nom){ var pp = PAYS || ((PPMU[D && D.paysR] || [])[0]) || 'FR'; return '<a href="/cheval.html?nom=' + encodeURIComponent(nom) + '&pays=' + pp + '&d=' + (/ATTELE|MONTE|TROT/i.test((D && D.course && D.course.discipline) || '') ? 'Trot' : 'Galop') + '" style="color:inherit;text-decoration:none">' + E(nom) + '</a>'; }
-function spUrl(){ return PAYS ? '/api/stats-partants?pays=' + PAYS + '&rid=' + encodeURIComponent(D.rid || '') : '/api/stats-partants?jour=' + JP + '&r=' + D.r + '&c=' + D.c; }
+function spUrl(){ var pp = PPMU[D && D.paysR]; if (!PAYS && pp) return '/api/stats-partants?pays=' + pp[0] + '&rid=' + encodeURIComponent(JP + '_' + (900 + D.r) + '_' + D.c); return PAYS ? '/api/stats-partants?pays=' + PAYS + '&rid=' + encodeURIComponent(D.rid || '') : '/api/stats-partants?jour=' + JP + '&r=' + D.r + '&c=' + D.c; }
 function lienP(type, nom, id){ return id ? '<a class="lpro" style="color:inherit;text-decoration:underline dotted" href="/pro.html?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : window.lienPro && !PAYS ? lienPro(type, nom) : E(nom); }
 // Détail d'un partant : sexe/âge, driver et entraîneur (liens vers leur fiche), ferrure, recul, poids, corde, œillères
 function infoP(p){

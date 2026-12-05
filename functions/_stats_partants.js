@@ -5,6 +5,7 @@
 // En nombres, pas en pourcentages (Bruno). Les homonymes sont écartés en ne gardant que la même discipline.
 import { lireCourseAnnuaire } from './_annuaire.js';
 import { prepInt } from './_annuaire_int.js';
+import { lireCourseInt } from './_annuaire_int.js';
 
 let _idx = false;
 async function index(db) {
@@ -56,6 +57,7 @@ export async function statsCourseFr(db, jour, r, c) {
 // Étranger : une course par son identifiant (rid)
 export async function statsCourseInt(db, pays, rid) {
   await index(db);
+  await lireCourseInt(db, pays, rid);
   const P = (await db.prepare('SELECT num, cheval, disc, entr, monte, hippo, jour FROM ai_partants WHERE rid = ? AND pays = ?').bind(rid, pays).all()).results || [];
   if (!P.length) return { attente: true, chevaux: {} };
   const H = await histo(db, 'ai_partants', [pays], [...new Set(P.map((x) => x.cheval))], 'pays = ?');

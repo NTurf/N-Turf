@@ -214,6 +214,13 @@ async function traiterPmu(db, x) {
 }
 
 // Une course : partants (première lecture), puis places officielles quand les résultats sont là
+// Une course précise (statistiques des partants, 05/12/2026) : ses partants sont lus tout de suite s'ils ne l'ont pas encore été
+export async function lireCourseInt(db, pays, rid) {
+  await prepInt(db);
+  let x = await db.prepare('SELECT rid, pays, jour, etat FROM ai_courses WHERE rid = ?').bind(rid).first();
+  if (!x) { try { await enfiler(db, pays, String(rid).slice(0, 10), true); } catch (e) { /* source indisponible */ } x = await db.prepare('SELECT rid, pays, jour, etat FROM ai_courses WHERE rid = ?').bind(rid).first(); }
+  if (x && x.etat === 0) { try { await traiter(db, x); } catch (e) { /* on réessaiera */ } }
+}
 async function traiter(db, x) {
   if (PAYS[x.pays] && PAYS[x.pays].source === 'PMU') return traiterPmu(db, x);
   const c = await lire(db, 'atg-race-' + x.rid, `${ATG}/races/${x.rid}`, x.jour);
