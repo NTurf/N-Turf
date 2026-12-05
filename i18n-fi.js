@@ -13,7 +13,7 @@
     'Les hippodromes de Belgique arrivent bientôt.': 'Belgian radat tulossa pian.',
     'Belgique : les réunions belges (Mons…) du programme PMU.': 'Belgia: Belgian ravit (Mons…) PMU:n ohjelmasta.',
     'Programme international': 'Kansainvälinen ohjelma',
-    'La Balançoire – à l\'étranger': 'La Balançoire – ulkomailla',
+    'Course par course – à l\'étranger': 'Lähtö lähdöltä – ulkomailla',
     'Les courses de trot en Suède, en Finlande, en Norvège et au Danemark : réunions, partants, drivers, entraîneurs et arrivées officielles.': 'Raviurheilu Ruotsissa, Suomessa, Norjassa ja Tanskassa: ravipäivät, lähtölistat, ohjastajat, valmentajat ja viralliset tulokset.',
     'Programme public d\'ATG, mis à jour au fil de la journée. Finlande, Norvège, Danemark : les réunions que publie ATG. Heures à l\'heure de Paris.': 'ATG:n julkinen ohjelma, päivittyy päivän mittaan. Suomi, Norja, Tanska: ATG:n julkaisemat ravipäivät. Ajat Ranskan aikaa (Suomen aika = +1 h).',
     'Pas de course dans ce pays ce jour-là dans le programme d\'ATG, ou le programme n\'est pas encore arrivé.': 'Ei lähtöjä tässä maassa sinä päivänä ATG:n ohjelmassa, tai ohjelma ei ole vielä tullut.',

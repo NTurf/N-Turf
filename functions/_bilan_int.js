@@ -57,6 +57,8 @@ export async function syntheseMembresInt(db, rids) {
   for (const [rid, c] of C) {
     out[rid] = { joueurs: c.joueurs.size, sel: [...c.ch].map(([n, h]) => ({ n: +n, v: h.voix.size, b: h.bases.size }))
       .sort((a, b) => b.v - a.v || b.b - a.b || a.n - b.n).slice(0, 8).map((x) => x.n) };
+    // le détail (voix par cheval) pour la page Course par course, comme en France
+    out[rid].top = [...c.ch].map(([n, h]) => ({ n: +n, voix: h.voix.size, b: h.bases.size })).sort((a, b) => b.voix - a.voix || b.b - a.b || a.n - b.n).slice(0, 8);
   }
   return out;
 }

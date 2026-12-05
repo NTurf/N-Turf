@@ -252,7 +252,7 @@
     'Les hippodromes de Belgique arrivent bientôt.': 'Belgiens travbaner kommer snart.',
     'Belgique : les réunions belges (Mons…) du programme PMU.': 'Belgien: de belgiske løb (Mons…) i PMU\'s program.',
     'Programme international': 'Internationalt program',
-    'La Balançoire – à l\'étranger': 'La Balançoire – i udlandet',
+    'Course par course – à l\'étranger': 'Løb for løb – i udlandet',
     'Les courses de trot en Suède, en Finlande, en Norvège et au Danemark : réunions, partants, drivers, entraîneurs et arrivées officielles.': 'Travløbene i Sverige, Finland, Norge og Danmark: løbsdage, startlister, kuske, trænere og officielle resultater.',
     'Programme public d\'ATG, mis à jour au fil de la journée. Finlande, Norvège, Danemark : les réunions que publie ATG. Heures à l\'heure de Paris.': 'ATG\'s offentlige program, opdateres i løbet af dagen. Finland, Norge, Danmark: de løbsdage ATG offentliggør. Tider i dansk tid.',
     'Pas de course dans ce pays ce jour-là dans le programme d\'ATG, ou le programme n\'est pas encore arrivé.': 'Ingen løb i dette land den dag i ATG\'s program, eller programmet er ikke kommet endnu.',

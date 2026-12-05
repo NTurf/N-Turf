@@ -1,6 +1,8 @@
 import { json, initDb, currentUser, noDb } from '../_auth.js';
 import { preparer } from '../_pmu.js';
 import { PAYS, programmeInt, avancerInt, completerMusique, syntheseInt } from '../_annuaire_int.js';
+import { syntheseMembresInt } from '../_bilan_int.js';
+import { synthesesOuvertes } from '../_acces.js';
 import { prepJeuInt, compteInt, courseInt, controlerInt, ecrireInt, reglerInt, classementInt, jourParis, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../_jeu_int.js';
 
 // La Balançoire à l'étranger (Suède, Finlande) — réservée aux membres connectés, une tirelire et un classement par pays
@@ -11,11 +13,11 @@ const nf = (x) => r2(x).toFixed(2).replace('.', ',');
 const isoOk = (j) => /^\d{4}-\d{2}-\d{2}$/.test(j || '');
 const ridOk = (r) => /^\d{4}-\d{2}-\d{2}_\d+_\d+$/.test(r || '');
 
-async function base(env, request, pays) {
+async function base(env, request, pays, visiteurOk) {
   if (!env.DB) return { err: noDb() };
   const db = env.DB; await initDb(db); await preparer(db); await prepJeuInt(db);
   const u = await currentUser(db, request);
-  if (!u) return { err: json({ erreur: 'Connecte-toi pour jouer à La Balançoire.' }, 401) };
+  if (!u && !visiteurOk) return { err: json({ erreur: 'Connecte-toi pour jouer à La Balançoire.' }, 401) };
   if (!PAYS[pays] || PAYS[pays].source !== 'ATG') return { err: json({ erreur: 'Pays inconnu.' }, 400) };
   return { db, u };
 }
@@ -23,12 +25,13 @@ function vue(x) {
   let j = {}; try { j = JSON.parse(x.jeu); } catch (e) { j = { chevaux: [] }; }
   let d = []; try { d = x.detail ? JSON.parse(x.detail) : []; } catch (e) { d = []; }
   return { id: x.id, jour: x.jour, rid: x.rid, hippo: x.hippo, c: x.course, heure: x.heure, t: x.t, nom: (TYPES[x.t] || {}).nom || x.t, ecrit: j.chevaux ? ecrireInt(j) : '',
-    nb: x.nb, mise: x.mise, total: x.total, statut: x.statut, gains: x.gains, detail: d, annulable: x.statut === 'attente' && !!x.heure && Date.now() < x.heure - CLOTURE };
+    formule: 'unitaire', nb: x.nb, mise: x.mise, total: x.total, statut: x.statut, gains: x.gains, detail: d, annulable: x.statut === 'attente' && !!x.heure && Date.now() < x.heure - CLOTURE };
 }
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams, pays = String(q.get('pays') || '').toUpperCase();
-  const { err, db, u } = await base(env, request, pays); if (err) return err;
+  // 05/12/2026 : même page que la France (jeu.html?pays=…) ; le programme et la course se consultent sans inscription
+  const { err, db, u } = await base(env, request, pays, !!(q.get('programme') || q.get('course'))); if (err) return err;
   try { await reglerInt(db); } catch (e) { /* on réessaiera */ }
   if (q.get('compte')) return json({ pseudo: u.pseudo, compte: await compteInt(db, u.id, pays), regles: { credit: CREDIT, miseMin: MISE_MIN, cloture: CLOTURE / 60000 } });
   if (q.get('programme')) {
@@ -36,7 +39,7 @@ export async function onRequestGet({ request, env }) {
     try { await avancerInt(db, pays, 3); } catch (e) { /* ATG indisponible */ }
     try { await completerMusique(db, pays, 1); } catch (e) { /* plus tard */ }
     const p = await programmeInt(db, pays, jour);
-    const rids = (await db.prepare("SELECT rid, COUNT(*) AS n FROM bi_paris WHERE user_id = ? AND pays = ? AND jour = ? AND statut != 'annule' GROUP BY rid").bind(u.id, pays, jour).all()).results || [];
+    const rids = u ? (await db.prepare("SELECT rid, COUNT(*) AS n FROM bi_paris WHERE user_id = ? AND pays = ? AND jour = ? AND statut != 'annule' GROUP BY rid").bind(u.id, pays, jour).all()).results || [] : [];
     const now = Date.now();
     // identifiant ATG de chaque course (pour l'ouvrir) et état : ouvert / fermé / couru
     const C = (await db.prepare('SELECT rid, hippo, num, hdep, etat FROM ai_courses WHERE pays = ? AND jour = ?').bind(pays, jour).all()).results || [];
@@ -48,24 +51,55 @@ export async function onRequestGet({ request, env }) {
       c.rid = x.rid || null;
       const h = msParis(jour, x.hdep);
       c.etat = c.couru ? 'couru' : h && now < h - CLOTURE ? 'ouvert' : 'ferme';
+      c.ms = h || null;
       c.partants = undefined;
     }
-    return json({ ...p, mesParis: rids, compte: await compteInt(db, u.id, pays) });
+    return json({ ...p, visiteur: !u, mesParis: rids, compte: u ? await compteInt(db, u.id, pays) : null });
   }
   if (q.get('course')) {
     const rid = q.get('course'); if (!ridOk(rid)) return json({ erreur: 'Course invalide.' }, 400);
     let crs = null; try { crs = await courseInt(db, rid); } catch (e) { return json({ erreur: 'Programme ATG indisponible pour le moment.' }, 502); }
     if (!crs) return json({ erreur: 'Course introuvable au programme ATG.' }, 404);
-    const mes = (await db.prepare("SELECT * FROM bi_paris WHERE user_id = ? AND rid = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, rid).all()).results || [];
-    // musique des chevaux (programme suédois / finlandais)
-    try { const M = (await db.prepare('SELECT num, musique FROM ai_partants WHERE rid = ?').bind(rid).all()).results || []; const mu = {}; M.forEach((x) => { mu[x.num] = x.musique || ''; }); crs.partants.forEach((p) => { p.musique = mu[p.n] || ''; }); } catch (e) { /* pas de musique */ }
+    const mes = u ? (await db.prepare("SELECT * FROM bi_paris WHERE user_id = ? AND rid = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, rid).all()).results || [] : [];
+    // musique, driver et entraîneur (avec leur fiche de l'annuaire) des chevaux
+    try {
+      const M = (await db.prepare('SELECT x.num, x.musique, x.entr, x.monte, e.nom AS entraineur, d.nom AS driver FROM ai_partants x LEFT JOIN ai_pros e ON e.id = x.entr LEFT JOIN ai_pros d ON d.id = x.monte WHERE x.rid = ?').bind(rid).all()).results || [];
+      const mu = {}; M.forEach((x) => { mu[x.num] = x; });
+      crs.partants.forEach((p) => { const x = mu[p.n] || {}; p.musique = x.musique || ''; p.entraineur = x.entraineur || ''; p.idEntr = x.entr || null; p.idDriver = x.monte || null; if (!p.driver) p.driver = x.driver || ''; });
+    } catch (e) { /* pas de musique */ }
     let site = null; try { const y = await syntheseInt(db, pays, rid); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'Synthèse N-TURF', provisoire: !y.cotes }; } catch (e) { site = null; }
-    return json({ site, course: { ...crs, resultats: undefined }, rapports: crs.resultats, types: TYPES, ordre: ORDRE,
-      ouvert: !!crs.heure && Date.now() < crs.heure - CLOTURE && !crs.resultats && !crs.annulee, cloture: crs.heure ? crs.heure - CLOTURE : null,
-      mesParis: mes.map(vue), compte: await compteInt(db, u.id, pays) });
+    // visiteur : les 3 premiers seulement (même règle que la France)
+    if (site && !u) site = { nom: site.nom, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3) };
+    // arrivée et rapports officiels lisibles (pour 1 couronne, ou 1 euro en Finlande)
+    const R = crs.resultats, rap = [];
+    if (R) {
+      const nom = { SG: 'Gagnant', SP: 'Placé', CG: 'Couplé gagnant', CO: 'Couplé ordre', TO: 'Trio ordre' };
+      for (const t of ORDRE) {
+        const W = R[t] && R[t].winners; if (!W) continue;
+        if (t === 'SG') W.forEach((w) => { if (w.odds > 0) rap.push({ nom: nom[t], comb: [w.number], euros: w.odds / 100 }); });
+        else if (t === 'SP') [].concat(W.first || [], W.second || [], W.third || []).forEach((w) => { if (w.odds > 0) rap.push({ nom: nom[t], comb: [w.number], euros: w.odds / 100 }); });
+        else W.forEach((w) => { if (w.odds > 0 && Array.isArray(w.combination)) rap.push({ nom: nom[t], comb: w.combination, euros: w.odds / 100 }); });
+      }
+    }
+    const arrivee = crs.partants.filter((p) => p.place > 0).sort((a, b) => a.place - b.place).map((p) => p.n);
+    // les autres courses de la même réunion (boutons C1, C2…)
+    let autres = [];
+    try { autres = ((await db.prepare('SELECT rid, num, hdep FROM ai_courses WHERE pays = ? AND jour = ? AND hippo = (SELECT hippo FROM ai_courses WHERE rid = ?) ORDER BY num').bind(pays, rid.slice(0, 10), rid).all()).results || []).map((x) => ({ c: x.num, rid: x.rid })); } catch (e) { autres = []; }
+    return json({ visiteur: !u, site, course: { ...crs, resultats: undefined, arrivee: R ? arrivee : [] }, rapports: crs.resultats, rap, types: TYPES, ordre: ORDRE,
+      ouvert: !!crs.heure && Date.now() < crs.heure - CLOTURE && !crs.resultats && !crs.annulee, cloture: crs.heure ? crs.heure - CLOTURE : null, autres,
+      mesParis: mes.map(vue), compte: u ? await compteInt(db, u.id, pays) : null });
+  }
+  // synthèse des membres d'une course : même règle que la France (participants du jour, administrateur, modérateurs)
+  if (q.get('synthese')) {
+    const rid = q.get('synthese'); if (!ridOk(rid)) return json({ erreur: 'Course invalide.' }, 400);
+    if (!(await synthesesOuvertes(db, u, rid.slice(0, 10)))) return json({ verrou: true });
+    const M = await syntheseMembresInt(db, [rid]);
+    return json({ synthese: M[rid] || null });
   }
   if (q.get('paris')) {
-    const rows = (await db.prepare("SELECT * FROM bi_paris WHERE user_id = ? AND pays = ? AND statut != 'annule' ORDER BY jour DESC, heure DESC, id DESC LIMIT 100").bind(u.id, pays).all()).results || [];
+    const jp = isoOk(q.get('jour')) ? q.get('jour') : null;
+    const rows = (jp ? await db.prepare("SELECT * FROM bi_paris WHERE user_id = ? AND pays = ? AND jour = ? AND statut != 'annule' ORDER BY heure, id").bind(u.id, pays, jp).all()
+      : await db.prepare("SELECT * FROM bi_paris WHERE user_id = ? AND pays = ? AND statut != 'annule' ORDER BY jour DESC, heure DESC, id DESC LIMIT 100").bind(u.id, pays).all()).results || [];
     return json({ paris: rows.map(vue), compte: await compteInt(db, u.id, pays) });
   }
   if (q.get('mouvements')) {

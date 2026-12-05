@@ -45,7 +45,7 @@ table.pgp a{color:#0D1E3D}
 <p class="note2" style="text-align:center">Programme public d'ATG, mis à jour au fil de la journée. Finlande, Norvège, Danemark : les réunions que publie ATG. Heures à l'heure de Paris.</p>
 <p class="note2" style="text-align:center">Belgique : les réunions belges (Mons…) du programme PMU.</p>
 </main>
-<script src="/site.js?v=20261205n"></script>
+<script src="/site.js?v=20261205o"></script>
 <script src="/statsp.js?v=20261205b"></script>
 <script>
 (function(){
@@ -99,7 +99,7 @@ table.pgp a{color:#0D1E3D}
   var essais = 0, tm = null;
   function suite(d){ clearTimeout(tm); if (d && d.manque > 0 && essais < 12) { essais++; var p0 = pays, j0 = jour; tm = setTimeout(function(){ if (p0 !== pays || j0 !== jour) return; fetch('/api/programme?pays=' + pays + '&jour=' + jour, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(x){ if (p0 !== pays || j0 !== jour) return; D = x; afficher(); suite(x); }).catch(function(){}); }, 4000); } }
   function charger(){
-    essais = 0; barres(); document.getElementById('jouer').href = pays === 'BE' ? '/jeu.html' : '/jeu-int.html?pays=' + pays; document.getElementById('bilanS').href = '/stats-int.html?pays=' + pays;
+    essais = 0; barres(); document.getElementById('jouer').href = pays === 'BE' ? '/jeu.html' : '/jeu.html?pays=' + pays; document.getElementById('bilanS').href = '/stats-int.html?pays=' + pays;
     // direct (05/12/2026) : on ne peut pas reprendre leurs images, on renvoie chez celui qui diffuse
     var DIR = { SE: ['https://www.atg.se', 'ATG : le direct est réservé à ses clients connectés (l\'appli gratuite ATG Vision le montre avec 15 minutes de retard).'],
       FI: ['https://www.veikkaus.fi/fi/toto', 'Veikkaus (TotoTV) : direct gratuit pour les clients connectés.'],

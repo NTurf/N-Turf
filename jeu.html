@@ -15,8 +15,8 @@
 <main class="jw">
 <h1 style="margin:4px 0 2px">Course par course</h1>
 <p id="bjPays" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px"></p>
-<script>(function(){ var z = document.getElementById('bjPays'), d = function(c){ return window.NT_DRAP ? NT_DRAP(c) + ' ' : ''; }, st = 'display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;font-weight:700;';
-  var f = function(){ z.innerHTML = '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d('FR') + 'France</span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Mons et les réunions belges : avec les vrais paris du PMU, dans la liste ci-dessous">' + d('BE') + 'Belgique ↓</span><a href="/jeu-int.html?pays=SE" style="' + st + 'background:#fff;color:#0D1E3D">' + d('SE') + 'Suède</a><a href="/jeu-int.html?pays=FI" style="' + st + 'background:#fff;color:#0D1E3D">' + d('FI') + 'Finlande</a><a href="/jeu-int.html?pays=NO" style="' + st + 'background:#fff;color:#0D1E3D">' + d('NO') + 'Norvège</a><a href="/jeu-int.html?pays=DK" style="' + st + 'background:#fff;color:#0D1E3D">' + d('DK') + 'Danemark</a>'; };
+<script>(function(){ var ici = (location.search.match(/[?&]pays=(SE|FI|NO|DK)\b/i) || [])[1]; ici = ici ? ici.toUpperCase() : ''; var z = document.getElementById('bjPays'), d = function(c){ return window.NT_DRAP ? NT_DRAP(c) + ' ' : ''; }, st = 'display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;font-weight:700;';
+  var f = function(){ z.innerHTML = (ici ? '<a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('FR') + 'France</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('BE') + 'Belgique</a>' : '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d('FR') + 'France</span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Mons et les réunions belges : avec les vrais paris du PMU, dans la liste ci-dessous">' + d('BE') + 'Belgique ↓</span>') + [['SE','Suède'],['FI','Finlande'],['NO','Norvège'],['DK','Danemark']].map(function(x){ return x[0] === ici ? '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d(x[0]) + x[1] + '</span>' : '<a href="/jeu.html?pays=' + x[0] + '" style="' + st + 'background:#fff;color:#0D1E3D">' + d(x[0]) + x[1] + '</a>'; }).join(''); };
   if (window.NT_DRAP) f(); else document.addEventListener('DOMContentLoaded', f); })();</script>
 <p class="lead" style="margin:0 0 8px">Chaque course sur une seule page : la synthèse N-TURF, celle des membres, les partants et leurs statistiques, l'arrivée et les rapports. Et <b>La Balançoire</b> : on y joue directement, comme un vrai turfiste, mais en neurones (aucun argent réel). Les chevaux joués forment la synthèse des membres.</p>
 <div id="refus" class="note" hidden></div>
@@ -29,7 +29,7 @@
   <div id="vue"></div>
 </div>
 </main>
-<script src="/site.js?v=20261205n"></script>
+<script src="/site.js?v=20261205o"></script>
 <script src="/statsp.js?v=20261205b"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/outils-course.js?v=20261204b"></script>
@@ -40,8 +40,55 @@ function iso(k){ return new Date(Date.now() + k*86400000).toLocaleDateString('fr
 function N(x){ return (Math.round((x || 0) * 100) / 100).toFixed(2).replace('.', ','); }
 function hm(ms){ return ms ? new Date(ms).toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}).replace(':', 'h') : ''; }
 function jfr(j){ return j.slice(8,10) + '/' + j.slice(5,7); }
-function api(q){ return fetch('/api/jeu?' + q, {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ if (!r.ok) { var e = new Error(d.erreur || 'Erreur'); e.code = r.status; throw e; } return d; }); }); }
-function post(b){ return fetch('/api/jeu', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'Erreur'); return x; }); }); }
+// ---------- Pays étrangers (05/12/2026, Bruno : « tout identique à la France, quel que soit le pays ») ----------
+// La même page sert la Suède, la Finlande, la Norvège et le Danemark : les données d'ATG sont mises au format de la France.
+var PAYS = ((location.search.match(/[?&]pays=(SE|FI|NO|DK)\b/i) || [])[1] || '').toUpperCase();
+var UNITE = {SE:'kr', NO:'kr', DK:'kr', FI:'€'}[PAYS] || '€';
+var PRI = {}; // rid de chaque course étrangère : PRI['jour|r|c']
+function brut(q, opt){ return fetch('/api/jeu-int?pays=' + PAYS + '&' + q, opt || {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ if (!r.ok) { var e = new Error(d.erreur || 'Erreur'); e.code = r.status; throw e; } return d; }); }); }
+function progInt(j){
+  return brut('programme=' + j).then(function(d){
+    var mes = {}; (d.mesParis || []).forEach(function(x){ mes[x.rid] = x.n; });
+    var reunions = d.reunions.map(function(re, i){
+      var cs = re.courses.map(function(c){ PRI[j + '|' + (i + 1) + '|' + c.num] = c.rid; return {c:c.num, heure:c.ms, discipline:'TROT', libelle:c.nom, quinte:false, etat:c.etat, rid:c.rid}; });
+      var deb = cs.map(function(c){ return c.heure; }).filter(Boolean).sort()[0] || null;
+      return {r:i + 1, hippo:re.hippodrome, courses:cs, debut:deb};
+    });
+    var mp = []; reunions.forEach(function(re){ re.courses.forEach(function(c){ if (mes[c.rid]) mp.push({r:re.r, c:c.c, n:mes[c.rid]}); }); });
+    return {visiteur:d.visiteur, jour:j, reunions:reunions, mesParis:mp};
+  });
+}
+function courseInt(j, r, c){
+  var k = j + '|' + r + '|' + c;
+  return (PRI[k] ? Promise.resolve() : progInt(j)).then(function(){
+    var rid = PRI[k]; if (!rid) throw new Error('Course introuvable au programme.');
+    return brut('course=' + encodeURIComponent(rid)).then(function(d){
+      var x = d.course, hr = {};
+      (d.autres || []).forEach(function(a){ PRI[j + '|' + r + '|' + a.c] = a.rid; });
+      return {visiteur:d.visiteur, site:d.site ? {nom:d.site.nom, sel:d.site.sel, masques:d.site.masques || 0, choix:[], notes:[], reperes:[], hors:[]} : null,
+        jour:j, r:r, c:c, hippo:x.hippo, rid:rid,
+        course:{libelle:x.nom, heure:x.heure, discipline:'TROT', distance:x.dist, depart:x.depart === 'auto' ? 'autostart' : x.depart, arrivee:x.arrivee || [], definitive:!!(x.arrivee && x.arrivee.length), exaequo:[],
+          partants:x.partants.map(function(p){ return {n:p.n, nom:p.cheval, np:p.np, musique:p.musique || '', monte:p.driver, idM:p.idDriver, entr:p.entraineur, idE:p.idEntr, cote:p.cote}; })},
+        rapports:d.rap || [], paris:d.course.paris, ouvert:d.ouvert, cloture:d.cloture,
+        autres:(d.autres || []).map(function(a){ return {c:a.c, heure:null}; }), mesParis:d.mesParis || [], compte:d.compte};
+    });
+  });
+}
+function apiInt(q){
+  var P = {}; q.split('&').forEach(function(x){ var t = x.split('='); P[t[0]] = decodeURIComponent(t[1] || ''); });
+  if (P.compte) return brut('compte=1');
+  if (P.programme) return progInt(P.programme);
+  if (P.course) return courseInt(P.jour, +P.r, +P.c);
+  if (P.synthese) return D && D.rid ? brut('synthese=' + encodeURIComponent(D.rid)).then(function(x){ var o = {verrou:x.verrou, syntheses:{}}; if (x.synthese) o.syntheses[D.r + '-' + D.c] = {joueurs:x.synthese.joueurs, top:x.synthese.top || []}; return o; }) : Promise.resolve({syntheses:{}});
+  if (P.paris) return brut('paris=1' + (P.jour ? '&jour=' + P.jour : '')).then(function(d){ d.paris.forEach(function(p){ p.r = null; }); return d; });
+  if (P.mouvements) return brut('mouvements=1');
+  return Promise.reject(new Error('Demande inconnue.'));
+}
+function api(q){ if (PAYS) return apiInt(q); return fetch('/api/jeu?' + q, {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ if (!r.ok) { var e = new Error(d.erreur || 'Erreur'); e.code = r.status; throw e; } return d; }); }); }
+function post(b){
+  if (PAYS) { var x = {}; for (var k in b) x[k] = b[k]; x.pays = PAYS; if (b.action === 'parier') { x.rid = PRI[b.jour + '|' + b.r + '|' + b.c]; x.jeux = b.jeux.map(function(j){ return {t:j.t, chevaux:j.chevaux, toutOrdre:j.toutOrdre, mise:j.mise}; }); }
+    return fetch('/api/jeu-int', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(x)}).then(function(r){ return r.json().then(function(y){ if (!r.ok) throw new Error(y.erreur || 'Erreur'); return y; }); }); }
+  return fetch('/api/jeu', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'Erreur'); return x; }); }); }
 
 var TY = {
   SG:{n:'Simple gagnant',c:'SG',k:1,f:['unitaire'],cl:'k1'}, SP:{n:'Simple placé',c:'SP',k:1,f:['unitaire'],cl:'k1'},
@@ -54,6 +101,7 @@ var TY = {
   TI:{n:'Tiercé',c:'Tiercé',k:3,f:['unitaire','reduit','total'],cl:'k5'}, QU:{n:'Quarté+',c:'Quarté+',k:4,f:['unitaire','reduit','total'],cl:'k5'}, QN:{n:'Quinté+',c:'Quinté+',k:5,f:['unitaire','reduit','total'],cl:'k5'}
 };
 var FNOM = {unitaire:'Unitaire', reduit:'Réduit', total:'Total'};
+if (PAYS) { ['SG','SP','SGP','CG','CO','TO'].forEach(function(k){ TY[k].f = ['unitaire']; }); TY.CG.n = 'Couplé gagnant (désordre)'; }
 // Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
 function typesCourse(P){ var L = []; P.forEach(function(k){ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
@@ -62,9 +110,9 @@ var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {},
 function jj(n){ n = n || 0; return n + ' jour' + (n > 1 ? 's' : '') + ' de jeu'; }
 function compte(c){
   CPT = c;
-  $('cpt').innerHTML = '<div class="dispo">Disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>';
+  $('cpt').innerHTML = '<div class="dispo">Disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 && c.joursJeu ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>';
   $('dette').hidden = !(c.dette > 0);
-  $('dette').textContent = 'Attention, tu dois encore ' + N(c.dette) + ' neurones à Picsou, en ' + jj(c.joursJeu) + ' !';
+  $('dette').textContent = 'Attention, tu dois encore ' + N(c.dette) + ' neurones à Picsou' + (c.joursJeu ? ', en ' + jj(c.joursJeu) : '') + ' !';
 }
 function aller(v){ VUE = v; document.querySelectorAll('#ong [data-v]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (v === 'course' ? 'prog' : v)); }); ({prog:vProg, course:vCourse, paris:vParis, compte:vCompte, stats:vStats, regles:vRegles})[v](); window.scrollTo(0, 0); }
 
@@ -145,7 +193,7 @@ function dessinerCourse(){
   prepPL();
   var arr4 = (c.arrivee || []).slice(0, 4), top = {}; arr4.forEach(function(n){ top[n] = 1; });
   var h = '<div class="jch"><div class="jct"><a href="#" id="ret" style="font-size:22px;text-decoration:none;color:#0e2a5c">‹</a><span class="rc">R' + d.r + 'C' + d.c + '</span><span class="hp">' + E(d.hippo) + '</span><span class="hr">' + hm(c.heure) + '</span></div>' +
-    '<h2>' + E(c.libelle) + '</h2><div class="chips">' + [c.discipline && c.discipline.charAt(0) + c.discipline.slice(1).toLowerCase().replace(/_/g, ' '), c.allocation && Number(c.allocation).toLocaleString('fr-FR') + ' €', c.distance && c.distance + ' m', c.partants.filter(function(p){ return !p.np; }).length + ' partants', {CORDE_GAUCHE:'corde à gauche', CORDE_DROITE:'corde à droite'}[c.corde]].filter(Boolean).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div>';
+    '<h2>' + E(c.libelle) + '</h2><div class="chips">' + [c.discipline && c.discipline.charAt(0) + c.discipline.slice(1).toLowerCase().replace(/_/g, ' '), c.allocation && Number(c.allocation).toLocaleString('fr-FR') + ' €', c.distance && c.distance + ' m', c.depart, c.partants.filter(function(p){ return !p.np; }).length + ' partants', {CORDE_GAUCHE:'corde à gauche', CORDE_DROITE:'corde à droite'}[c.corde]].filter(Boolean).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div>';
   if (c.arrivee && c.arrivee.length) {
     var mes = {}; d.mesParis.forEach(function(p){ String(p.ecrit).split(/[^0-9]+/).forEach(function(n){ if (n) mes[+n] = 1; }); });
     var cites = {}; ((d.site && d.site.sel) || []).concat((d.site && d.site.hors) || []).forEach(function(n){ cites[n] = 1; });
@@ -165,11 +213,11 @@ function dessinerCourse(){
   h += '<div class="blk" id="synm" hidden></div><div id="perfs"></div>';
   // 3. Après la course : rapports officiels et répartition 20 € sur les 3 premiers de la synthèse
   if (c.arrivee && c.arrivee.length && d.rapports && d.rapports.length) {
-    h += '<div class="blk"><b>Rapports officiels</b><table class="rap" style="width:100%">' + d.rapports.map(function(r, i, T2){ var nm = r.comb && r.comb.length && T2.filter(function(y){ return y.nom === r.nom; }).length > 1 ? r.nom + ' ' + r.comb.join('-') : r.nom; return '<tr><td>' + E(nm) + '</td><td style="text-align:right">' + N(r.euros) + ' €</td></tr>'; }).join('') + '</table>';
+    h += '<div class="blk"><b>Rapports officiels</b>' + (PAYS ? ' <span class="aide">(pour 1 ' + UNITE + ')</span>' : '') + '<table class="rap" style="width:100%">' + d.rapports.map(function(r, i, T2){ var nm = r.comb && r.comb.length && T2.filter(function(y){ return y.nom === r.nom; }).length > 1 ? r.nom + ' ' + r.comb.join('-') : r.nom; return '<tr><td>' + E(nm) + '</td><td style="text-align:right">' + N(r.euros) + ' ' + UNITE + '</td></tr>'; }).join('') + '</table>';
     if (window.NTREP && c.definitive && S && S.sel && S.sel.length >= 3 && !S.masques) {
       var ex1 = (c.exaequo || []).filter(function(e){ return e.rang === 1; })[0];
       var rs = NTREP.calculer(S.sel, c.partants, ex1 ? ex1.chevaux : [c.arrivee[0]], d.rapports);
-      if (rs.etat === 'joue') h += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' class="pos"' : '') + '>' + ch.n + ' (' + N(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N(rs.mise) + ' € · rapporté ' + N(rs.retour) + ' € · net <b class="' + (rs.net >= 0 ? 'pos' : 'neg') + '">' + (rs.net >= 0 ? '+' : '−') + N(Math.abs(rs.net)) + ' €</b> <a href="/stats.html#repart">Bilan</a></p>';
+      if (rs.etat === 'joue') h += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' class="pos"' : '') + '>' + ch.n + ' (' + N(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N(rs.mise) + ' € · rapporté ' + N(rs.retour) + ' € · net <b class="' + (rs.net >= 0 ? 'pos' : 'neg') + '">' + (rs.net >= 0 ? '+' : '−') + N(Math.abs(rs.net)) + ' €</b> <a href="' + (PAYS ? '/stats-int.html?pays=' + PAYS : '/stats.html#repart') + '">Bilan</a></p>';
       else if (rs.etat === 'nonjouable') h += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> : non jouable (' + E(rs.raison) + ')</p>';
     }
     h += '</div>';
@@ -179,7 +227,7 @@ function dessinerCourse(){
   if (!VIS && d.ouvert && d.paris.length) {
     h += '<div class="blk"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
     h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
-    h += '<div class="blk" style="padding:12px 0 0" data-spurl="/api/stats-partants?jour=' + JP + '&r=' + d.r + '&c=' + d.c + '"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>';
+    h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>';
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
     if (F !== 'unitaire' && PLC.indexOf(T) >= 0) h += '<label class="tgl"><input type="checkbox" id="libp"' + (LIBP ? ' checked' : '') + '> Bases sans place fixe (ordre et désordre)</label>';
@@ -199,31 +247,34 @@ function dessinerCourse(){
   if (VIS || !(d.ouvert && d.paris.length)) {
     if (VIS && d.ouvert && d.paris.length) h += '<div class="blk">🎯 <b>La Balançoire</b> : joue sur cette course comme un vrai turfiste, en neurones (aucun argent réel). <a href="/inscription.html">Inscris-toi gratuitement</a> ou <a href="/inscription.html#connexion">connecte-toi</a> pour jouer.</div>';
     else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';
-    h += '<div class="blk" style="padding:12px 0 0" data-spurl="/api/stats-partants?jour=' + JP + '&r=' + d.r + '&c=' + d.c + '"><div style="padding:0 12px"><b>Partants</b></div>' + c.partants.map(function(p){
+    h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><b>Partants</b></div>' + c.partants.map(function(p){
       var pl = c.arrivee ? c.arrivee.indexOf(p.n) : -1;
       return '<div class="jpt' + (p.np ? ' np' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + '</div><div class="in"><b>' + E(p.nom) + '</b>' + (pl >= 0 && pl < 5 ? ' <small style="color:#d8232f;font-weight:800;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
-  h += '<p style="text-align:center;margin:10px 0"><a href="https://www.equidia.fr" target="_blank" rel="noopener" style="font-weight:700">▶ Voir les courses en direct (Equidia, gratuit)</a></p>';
+  var DIR = PAYS ? ({SE:['https://www.atg.se', 'ATG (clients connectés)'], FI:['https://www.veikkaus.fi/fi/toto', 'Veikkaus TotoTV (clients connectés)'], NO:['https://www.rikstoto.no', 'Norsk Rikstoto'], DK:['https://www.atg.se', 'ATG (clients connectés)']})[PAYS] : ['https://www.equidia.fr', 'Equidia, gratuit'];
+  h += '<p style="text-align:center;margin:10px 0"><a href="' + DIR[0] + '" target="_blank" rel="noopener" style="font-weight:700">▶ Voir les courses en direct (' + DIR[1] + ')</a></p>';
   $('vue').innerHTML = h;
   brancherCourse();
   if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS));
   synthese(); perfs();
 }
+function spUrl(){ return PAYS ? '/api/stats-partants?pays=' + PAYS + '&rid=' + encodeURIComponent(D.rid || '') : '/api/stats-partants?jour=' + JP + '&r=' + D.r + '&c=' + D.c; }
+function lienP(type, nom, id){ return id ? '<a class="lpro" style="color:inherit;text-decoration:underline dotted" href="/pro.html?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : window.lienPro && !PAYS ? lienPro(type, nom) : E(nom); }
 // Détail d'un partant : sexe/âge, driver et entraîneur (liens vers leur fiche), ferrure, recul, poids, corde, œillères
 function infoP(p){
   var L = [];
   if (p.sexe && p.age) L.push(E(p.sexe + '/' + p.age));
-  if (p.monte) L.push('<span style="font-weight:700">' + (window.lienPro ? lienPro('jockey', p.monte) : E(p.monte)) + '</span>');
+  if (p.monte) L.push('<span style="font-weight:700">' + lienP('jockey', p.monte, p.idM) + '</span>');
   if (/ATTELE|MONTE/.test((D.course && D.course.discipline) || '')) { L.push(p.fer ? '<span class="fer">' + E(p.fer) + '</span>' : 'Ferré'); if (p.recul) L.push('<span class="rec">+' + p.recul + ' m</span>'); }
   else { if (p.poids) L.push(String(p.poids).replace('.', ',') + ' kg'); if (p.corde) L.push('corde ' + p.corde); }
   if (p.oeil) L.push(E(p.oeil));
-  if (p.entr) L.push('entr. ' + (window.lienPro ? lienPro('entraineur', p.entr) : E(p.entr)));
+  if (p.entr) L.push('entr. ' + lienP('entraineur', p.entr, p.idE));
   return L.join(' · ');
 }
 // Étude « 5 dernières perfs » (membres)
 function perfs(){
-  var z = $('perfs'); if (!z || VIS) return;
+  var z = $('perfs'); if (!z || VIS || PAYS) return;
   fetch('/api/membres/perfs?date=' + JP.split('-').reverse().join('/'), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(x){
     if (!x || !x.reunions || !$('perfs')) return; var c = null;
     x.reunions.forEach(function(r){ if (r.r === D.r) r.courses.forEach(function(k){ if (k.c === D.c) c = k; }); });
@@ -242,8 +293,9 @@ function synthese(){
     z.hidden = false;
     if (t.verrou) { z.innerHTML = '<b>🔒 Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Réservée aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</p>'; return; }
     if (!S || !S.top.length) { z.innerHTML = '<b>Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Pas encore de joueur sur cette course.</p>'; return; }
+    if (!S.pond) SYNP = false;
     var L = SYNP ? S.pond : S.top;
-    z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span><div class="jrs" style="margin:6px 0 0"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></div><p class="aide" style="margin:4px 0 0">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur dans le jeu qu\'il a joué.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + L.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:28px;padding:1px 3px;border-radius:6px;font-size:14px;line-height:1.1;border:1.5px solid ' + (i < 3 ? '#b8860b;background:#f6d77a' : '#9fbbe0;background:#dce8f7') + ';font-weight:800;color:' + (arr.indexOf(x.n) >= 0 ? '#c8102e' : '#0e2a5c') + '">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</div>';
+    z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span>' + (S.pond ? '<div class="jrs" style="margin:6px 0 0"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></div>' : '') + '<p class="aide" style="margin:4px 0 0">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur dans le jeu qu\'il a joué.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + L.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:28px;padding:1px 3px;border-radius:6px;font-size:14px;line-height:1.1;border:1.5px solid ' + (i < 3 ? '#b8860b;background:#f6d77a' : '#9fbbe0;background:#dce8f7') + ';font-weight:800;color:' + (arr.indexOf(x.n) >= 0 ? '#c8102e' : '#0e2a5c') + '">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</div>';
     z.querySelectorAll('[data-sy]').forEach(function(b){ b.onclick = function(){ SYNP = b.getAttribute('data-sy') === '1'; synthese(); }; });
   }).catch(function(){});
 }
@@ -324,7 +376,7 @@ var JPARIS = '';
 function carte(p){
   var st = {attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut;
   var res = p.statut === 'attente' ? '<b>' + st + '</b>' : p.statut === 'perdu' ? '<b class="neg">Perdu · −' + N(p.total) + '</b>' : '<b class="pos">' + st + ' · retour ' + N(p.gains) + ' · net ' + (p.gains - p.total >= 0 ? '+' : '−') + N(Math.abs(p.gains - p.total)) + '</b>';
-  return '<div class="bet ' + p.statut + '"><div class="h"><span>' + jfr(p.jour) + ' · ' + E(p.hippo || '') + ' R' + p.r + 'C' + p.c + (p.heure ? ' · ' + hm(p.heure) : '') + '</span><span>' + E(p.nom) + (p.formule !== 'unitaire' ? ' ' + FNOM[p.formule].toLowerCase() : '') + '</span></div>' +
+  return '<div class="bet ' + p.statut + '"><div class="h"><span>' + jfr(p.jour) + ' · ' + E(p.hippo || '') + (p.r ? ' R' + p.r : ' ') + 'C' + p.c + (p.heure ? ' · ' + hm(p.heure) : '') + '</span><span>' + E(p.nom) + (p.formule !== 'unitaire' ? ' ' + FNOM[p.formule].toLowerCase() : '') + '</span></div>' +
     '<div class="j">' + E(p.ecrit) + '</div><div class="r">' + p.nb + ' comb. × ' + N(p.mise) + ' = <b>' + N(p.total) + ' neurones</b> · ' + res + '</div>' +
     (p.detail && p.detail.length && p.statut !== 'perdu' ? '<div class="d">' + p.detail.map(E).join(' · ') + '</div>' : '') +
     (p.annulable ? '<div class="d"><a href="#" data-an="' + p.id + '">Annuler cette sélection</a> (possible jusqu\'à 5 min avant le départ)</div>' : '') + '</div>';
@@ -348,7 +400,7 @@ function vCompte(){
   $('vue').innerHTML = '<div class="blk">Chargement…</div>';
   api('mouvements=1').then(function(d){
     compte(d.compte); var c = d.compte;
-    var h = '<div class="blk"><h2>Mon compte</h2><div class="gr"><div>Capital disponible<b>' + N(c.capital) + '</b></div><div>Engagés (sélections en attente)<b>' + N(c.engages) + '</b></div><div>Réserve à la banque<b>' + N(c.banque) + '</b></div><div>Dette envers Picsou<b class="' + (c.dette > 0 ? 'neg' : '') + '">' + N(c.dette) + '</b><small>en ' + jj(c.joursJeu) + '</small></div></div></div>';
+    var h = '<div class="blk"><h2>Mon compte</h2><div class="gr"><div>Capital disponible<b>' + N(c.capital) + '</b></div><div>Engagés (sélections en attente)<b>' + N(c.engages) + '</b></div><div>Réserve à la banque<b>' + N(c.banque) + '</b></div><div>Dette envers Picsou<b class="' + (c.dette > 0 ? 'neg' : '') + '">' + N(c.dette) + '</b>' + (c.joursJeu ? '<small>en ' + jj(c.joursJeu) + '</small>' : '') + '</div></div></div>';
     h += '<div class="blk"><h2>🏦 La banque de Picsou</h2><p class="aide">Mets une partie de tes gains à l\'abri, reprends-les quand tu veux pour les rejouer (à tes risques et périls), et rembourse Picsou quand tu le souhaites.</p>' +
       '<div class="bk"><input id="mt" inputmode="decimal" placeholder="Montant"> neurones</div>' +
       '<div class="bk"><button type="button" class="btn" data-bk="banque">Placer à la banque</button><button type="button" class="btn ghost" data-bk="retrait" style="color:#0e2a5c;border-color:#0e2a5c">Retirer</button><button type="button" class="btn ghost" data-bk="rembourser" style="color:#c8102e;border-color:#c8102e">Rembourser Picsou</button></div><p class="msg" id="bkm"></p></div>';
@@ -361,6 +413,7 @@ function vCompte(){
 var STK = 'general', STD = null;
 function vStats(){
   $('vue').innerHTML = '<div class="blk">Chargement…</div>';
+  if (PAYS) { brut('classement=1').then(function(d){ $('vue').innerHTML = '<div class="blk"><h2>Classement du mois</h2>' + (d.classement.length ? d.classement.map(function(x, i){ return '<div class="mv"><span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + E(x.pseudo) + '</b></span><span>' + x.paris + ' sélections · <b class="' + cls(x.net) + '">' + sg(x.net) + '</b></span></div>'; }).join('') : '<p class="aide">Personne n\'a encore joué ce mois-ci.</p>') + '</div><p style="text-align:center"><a class="btn ghost" href="/stats-int.html?pays=' + PAYS + '">Bilan de la synthèse N-TURF</a></p>'; }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + '</div>'; }); return; }
   api('stats=1').then(function(d){ STD = d; dessinerStats(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + '</div>'; });
 }
 function sg(x){ return (x > 0 ? '+' : x < 0 ? '−' : '') + N(Math.abs(x)); }
