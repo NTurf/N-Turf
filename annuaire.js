@@ -2,7 +2,7 @@
 (function(){
   var z = document.getElementById('annuaire'); if (!z) return;
   var type = z.getAttribute('data-type') || 'entraineur', q = '', tri = 'victoires', page = 0, L = [];
-  var pays = /^(SE|FI|NO|DK|BE)$/.test(window.NT_PAYS || '') ? window.NT_PAYS : 'FR', se = pays !== 'FR'; // 05/12/2026 : un annuaire par pays (France, Suède, Finlande)
+  var pays = /^(SE|FI|NO|DK|BE|DE|NL)$/.test(window.NT_PAYS || '') ? window.NT_PAYS : 'FR', se = pays !== 'FR'; // 05/12/2026 : un annuaire par pays (France, Suède, Finlande)
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
   var TIT = { ecurie: 'Annuaire des écuries', jockey: 'Annuaire des jockeys et drivers', eleveur: 'Annuaire des éleveurs', entraineur: 'Annuaire des entraîneurs' };

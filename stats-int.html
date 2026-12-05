@@ -31,7 +31,7 @@
 <p class="note2">Une course n'est comptée qu'une fois son arrivée et ses rapports officiels connus. La synthèse N-TURF est figée au départ de chaque course.</p>
 </div>
 </main>
-<script src="/site.js?v=20261205p"></script>
+<script src="/site.js?v=20261205q"></script>
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); };
@@ -41,11 +41,11 @@
   function num(v){ return typeof v === 'number' && v > 0 ? v : null; }
   function fr(j){ return j.slice(8,10)+'/'+j.slice(5,7)+'/'+j.slice(0,4); }
   var q = new URLSearchParams(location.search);
-  var NOMS = { BE: 'Belgique', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark' };
+  var NOMS = { BE: 'Belgique', DE: 'Allemagne', NL: 'Pays-Bas', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark' };
   var pays = (q.get('pays') || window.NT_PAYS || 'SE').toUpperCase(); if (!NOMS[pays]) pays = 'SE';
   var src = q.get('src') === 'membres' ? 'membres' : 'nturf', per = 'tout', D = null;
   function barres(){
-    $('fPays').innerHTML = '<a href="/stats.html">' + (window.NT_DRAP ? NT_DRAP('FR') : '') + ' France</a>' + ['BE', 'SE', 'FI', 'NO', 'DK'].map(function(p){ return '<button type="button" data-p="' + p + '"' + (p === pays ? ' class="on"' : '') + '>' + (window.NT_DRAP ? NT_DRAP(p) : '') + ' ' + NOMS[p] + '</button>'; }).join('');
+    $('fPays').innerHTML = '<a href="/stats.html">' + (window.NT_DRAP ? NT_DRAP('FR') : '') + ' France</a>' + ['BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK'].map(function(p){ return '<button type="button" data-p="' + p + '"' + (p === pays ? ' class="on"' : '') + '>' + (window.NT_DRAP ? NT_DRAP(p) : '') + ' ' + NOMS[p] + '</button>'; }).join('');
     $('fSrc').innerHTML = [['nturf', 'Synthèse N-TURF'], ['membres', 'Synthèse des membres']].map(function(x){ return '<button type="button" data-s="' + x[0] + '"' + (x[0] === src ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
     $('fPer').innerHTML = [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']].map(function(x){ return '<button type="button" class="pill'+(per===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('');
     document.querySelectorAll('#fPays button').forEach(function(b){ b.onclick = function(){ pays = b.getAttribute('data-p'); charger(); }; });

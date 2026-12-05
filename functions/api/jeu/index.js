@@ -5,6 +5,7 @@ import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } fr
 import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
 import { synthesesOuvertes } from '../../_acces.js';
+import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 
 // Synthèse du site sur une course de La Balançoire (05/12/2026, Bruno) : celle du course par course publié ce jour-là
 // (réunion retrouvée par son hippodrome, comme la simulation de répartition), et pour le Quinté+ la synthèse du Quinté+.
@@ -89,6 +90,9 @@ export async function onRequestGet({ request, env }) {
     const hippo = (b.reu.hippodrome && (b.reu.hippodrome.libelleCourt || b.reu.hippodrome.libelleLong)) || 'R' + R;
     const mes = u ? (await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, jour, R, Cn).all()).results || [] : [];
     let site = null; try { site = await syntheseSite(db, jour, (p && p.programme && p.programme.reunions) || [], R, b.c, det.partants || []); } catch (e) { site = null; }
+    // réunion étrangère du PMU (Belgique, Allemagne, Pays-Bas) : la synthèse N-TURF par les chiffres, la même qu'au Programme international
+    const pc = b.reu.pays && b.reu.pays.code, cle = Object.keys(PINT).find((k) => PINT[k].pmu && PINT[k].pmu === pc);
+    if (!site && cle) { try { const y = await syntheseInt(db, cle, `${jour}_${900 + R}_${Cn}`); if (y && y.sel && y.sel.length) site = { sel: y.sel.slice(0, 8), nom: 'Synthèse N-TURF', choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* pas encore de synthèse */ } }
     // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
     if (site && !u) site = { nom: site.nom, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };
     return json({ visiteur: !u, site,

@@ -16,7 +16,7 @@
 <h1 style="margin:4px 0 2px">Course par course</h1>
 <p id="bjPays" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px"></p>
 <script>(function(){ var ici = (location.search.match(/[?&]pays=(SE|FI|NO|DK)\b/i) || [])[1]; ici = ici ? ici.toUpperCase() : ''; var z = document.getElementById('bjPays'), d = function(c){ return window.NT_DRAP ? NT_DRAP(c) + ' ' : ''; }, st = 'display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;font-weight:700;';
-  var f = function(){ z.innerHTML = (ici ? '<a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('FR') + 'France</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('BE') + 'Belgique</a>' : '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d('FR') + 'France</span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Mons et les réunions belges : avec les vrais paris du PMU, dans la liste ci-dessous">' + d('BE') + 'Belgique ↓</span>') + [['SE','Suède'],['FI','Finlande'],['NO','Norvège'],['DK','Danemark']].map(function(x){ return x[0] === ici ? '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d(x[0]) + x[1] + '</span>' : '<a href="/jeu.html?pays=' + x[0] + '" style="' + st + 'background:#fff;color:#0D1E3D">' + d(x[0]) + x[1] + '</a>'; }).join(''); };
+  var f = function(){ z.innerHTML = (ici ? '<a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('FR') + 'France</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('BE') + 'Belgique</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('DE') + 'Allemagne</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('NL') + 'Pays-Bas</a>' : '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d('FR') + 'France</span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Mons et les réunions belges : avec les vrais paris du PMU, dans la liste ci-dessous">' + d('BE') + 'Belgique ↓</span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Les réunions de trot allemandes reprises par le PMU, dans la liste ci-dessous">' + d('DE') + 'Allemagne ↓</span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Wolvega, Duindigt : reprises par le PMU, dans la liste ci-dessous">' + d('NL') + 'Pays-Bas ↓</span>') + [['SE','Suède'],['FI','Finlande'],['NO','Norvège'],['DK','Danemark']].map(function(x){ return x[0] === ici ? '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d(x[0]) + x[1] + '</span>' : '<a href="/jeu.html?pays=' + x[0] + '" style="' + st + 'background:#fff;color:#0D1E3D">' + d(x[0]) + x[1] + '</a>'; }).join(''); };
   if (window.NT_DRAP) f(); else document.addEventListener('DOMContentLoaded', f); })();</script>
 <p class="lead" style="margin:0 0 8px">Chaque course sur une seule page : la synthèse N-TURF, celle des membres, les partants et leurs statistiques, l'arrivée et les rapports. Et <b>La Balançoire</b> : on y joue directement, comme un vrai turfiste, mais en neurones (aucun argent réel). Les chevaux joués forment la synthèse des membres.</p>
 <div id="refus" class="note" hidden></div>
@@ -29,7 +29,7 @@
   <div id="vue"></div>
 </div>
 </main>
-<script src="/site.js?v=20261205p"></script>
+<script src="/site.js?v=20261205q"></script>
 <script src="/statsp.js?v=20261205b"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/outils-course.js?v=20261204b"></script>
@@ -43,6 +43,7 @@ function jfr(j){ return j.slice(8,10) + '/' + j.slice(5,7); }
 // ---------- Pays étrangers (05/12/2026, Bruno : « tout identique à la France, quel que soit le pays ») ----------
 // La même page sert la Suède, la Finlande, la Norvège et le Danemark : les données d'ATG sont mises au format de la France.
 var PAYS = ((location.search.match(/[?&]pays=(SE|FI|NO|DK)\b/i) || [])[1] || '').toUpperCase();
+var PPMU = {BEL:['BE','Belgique'], DEU:['DE','Allemagne'], NLD:['NL','Pays-Bas']};
 var UNITE = {SE:'kr', NO:'kr', DK:'kr', FI:'€'}[PAYS] || '€';
 var PRI = {}; // rid de chaque course étrangère : PRI['jour|r|c']
 function brut(q, opt){ return fetch('/api/jeu-int?pays=' + PAYS + '&' + q, opt || {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ if (!r.ok) { var e = new Error(d.erreur || 'Erreur'); e.code = r.status; throw e; } return d; }); }); }
@@ -131,7 +132,7 @@ function dessinerProg(){
   $('reus').innerHTML = PROG.reunions.map(function(r){
     var disc = {}; r.courses.forEach(function(c){ if (c.discipline) disc[c.discipline] = 1; });
     var q = r.courses.some(function(c){ return c.quinte; });
-    var h = '<div class="reu"><div class="reuh" data-or="' + r.r + '"><div class="rn">R' + r.r + '</div><div class="hp"><b>' + E(r.hippo) + '</b><div class="chips">' + Object.keys(disc).map(function(x){ return '<span>' + E(x.charAt(0) + x.slice(1).toLowerCase().replace(/_/g, ' ')) + '</span>'; }).join('') + (q ? '<span class="q">Quinté+</span>' : '') + (r.pays === 'BEL' && window.NT_DRAP ? '<span>' + NT_DRAP('BE') + ' Belgique</span>' : r.pays && r.pays !== 'FRA' ? '<span>' + E(r.pays) + '</span>' : '') + '</div></div><div class="hr">' + hm(r.debut) + '</div><div class="fl">' + (OUV[r.r] ? '▴' : '▾') + '</div></div>';
+    var h = '<div class="reu"><div class="reuh" data-or="' + r.r + '"><div class="rn">R' + r.r + '</div><div class="hp"><b>' + E(r.hippo) + '</b><div class="chips">' + Object.keys(disc).map(function(x){ return '<span>' + E(x.charAt(0) + x.slice(1).toLowerCase().replace(/_/g, ' ')) + '</span>'; }).join('') + (q ? '<span class="q">Quinté+</span>' : '') + (PPMU[r.pays] && window.NT_DRAP ? '<span>' + NT_DRAP(PPMU[r.pays][0]) + ' ' + PPMU[r.pays][1] + '</span>' : r.pays && r.pays !== 'FRA' ? '<span>' + E(r.pays) + '</span>' : '') + '</div></div><div class="hr">' + hm(r.debut) + '</div><div class="fl">' + (OUV[r.r] ? '▴' : '▾') + '</div></div>';
     if (OUV[r.r]) h += '<div class="crsg">' + r.courses.map(function(c){ var n = mes[r.r + '-' + c.c]; return '<button type="button" class="tc ' + c.etat + '" data-rc="' + r.r + '-' + c.c + '">' + (c.quinte ? '<span class="bq">Q+</span>' : '') + (n ? '<span class="bm">' + n + '</span>' : '') + '<b>C' + c.c + '</b><small>' + hm(c.heure) + '</small></button>'; }).join('') + '</div>';
     return h + '</div>';
   }).join('') + '<p class="note2" style="color:#B5D4F4">Courses en clair : sélections ouvertes · en gris : sélections closes · en bleu : courues.</p>';

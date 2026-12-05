@@ -19,6 +19,10 @@ export const PAYS = {
   // Belgique (05/12/2026) : les réunions belges (Mons…) que publie le PMU (pays BEL). Course codée « jour_9RR_C »
   // (ex. Mons en R5 → « 2026-12-06_905_3 ») ; pros repérés par leur nom (« be-ent-daniel-moes ») ; musique du PMU.
   BE: { nom: 'Belgique', nomLocal: 'Belgique', drapeau: '🇧🇪', source: 'PMU', pmu: 'BEL' },
+  // Allemagne et Pays-Bas (05/12/2026) : les réunions de trot que reprend le PMU (Gelsenkirchen, Berlin, Munich… ; Wolvega, Duindigt).
+  // Le galop allemand viendra avec une synthèse adaptée au galop (poids, corde, jockey).
+  DE: { nom: 'Allemagne', nomLocal: 'Deutschland', drapeau: '🇩🇪', source: 'PMU', pmu: 'DEU', trot: true },
+  NL: { nom: 'Pays-Bas', nomLocal: 'Nederland', drapeau: '🇳🇱', source: 'PMU', pmu: 'NLD', trot: true },
 };
 // Course belge : numéro d'hippodrome ≥ 900 dans l'identifiant de course (900 + numéro de réunion PMU)
 export const estRidPmu = (rid) => +String(rid || '').split('_')[1] >= 900;
@@ -148,7 +152,8 @@ const hm = (ms) => (ms ? new Date(ms).toLocaleTimeString('fr-FR', { timeZone: 'E
 // « MONS (GHLIN) » → « Mons (Ghlin) »
 const joli = (s) => String(s || '').toLowerCase().replace(/(^|[\s(\-'])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
 const progPmu = (db, iso) => lire(db, 'prog-' + pmuDate(iso), `${BASE}/${pmuDate(iso)}`, iso);
-const reunionsPmu = (prog, code) => ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === code);
+const reunionsPmu = (prog, code) => ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === code
+  && (!Object.values(PAYS).some((x) => x.pmu === code && x.trot) || (r.disciplinesMere || []).includes('TROT')));
 const hippoPmu = (r) => joli((r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || ('R' + r.numOfficiel));
 async function enfilerPmu(db, pays, iso) {
   const prog = await progPmu(db, iso);

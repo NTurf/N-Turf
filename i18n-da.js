@@ -3,6 +3,7 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    'Allemagne': 'Tyskland', 'Pays-Bas': 'Holland', 'Allemagne ↓': 'Tyskland ↓', 'Pays-Bas ↓': 'Holland ↓',
     'Course par course': 'Løb for løb',
     'À l\'étranger': 'Udlandet',
     'Cheval à vendre ou à louer, saillie, emploi, matériel, service : l\'annonce est gratuite. Elle est en ligne après vérification par N-TURF.': 'Hest til salg eller udlejning, bedækning, job, udstyr, service: annoncen er gratis. Den offentliggøres efter kontrol af N-TURF.',
