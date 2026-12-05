@@ -29,6 +29,7 @@ table.pgp th{text-align:left;font-size:12px;color:#4a5a78;border-bottom:2px soli
 table.pgp td{border-bottom:1px solid #d5deee;padding:5px 4px;vertical-align:top}
 table.pgp td.n{font-weight:800;width:28px;text-align:center}
 table.pgp a{color:#0D1E3D}
+.pgs{margin:10px 0;padding:10px 12px;border:2px solid #F0B429;border-radius:12px;background:#FFF9E8}.pgs small{display:block;color:#6B7A99;font-size:12px}.pgsl{font-size:20px;font-weight:800;color:#0D1E3D;letter-spacing:.5px;margin:4px 0}.pgsl .hit{color:#d8232f}
 </style>
 </head>
 <body data-page="programme">
@@ -67,13 +68,28 @@ table.pgp a{color:#0D1E3D}
     var h = '<div class="pgc">' + C.map(function(x, i){ return '<button type="button" data-c="' + (i + 1) + '" class="' + (x.couru ? 'couru' : '') + (i + 1 === crs ? ' on' : '') + '">C' + x.num + '</button>'; }).join('') + '</div>';
     h += '<div class="pgt">C' + c.num + (c.heure ? ' · ' + E(c.heure) : '') + '</div><div class="pgi">' + E(c.nom) + (c.dist ? ' · ' + c.dist + ' m' : '') + (c.depart ? ' · ' + E(c.depart) : '') + '</div>';
     if (c.couru) h += '<div class="pga">Arrivée : <b>' + c.arrivee.join(' - ') + '</b></div>';
+    // Synthèse N-TURF par les chiffres (05/12/2026)
+    var y = c.synth;
+    if (y && y.sel && y.sel.length) {
+      var top = {}; (c.arrivee || []).forEach(function(n){ top[n] = 1; });
+      h += '<div class="pgs"><b>Synthèse N-TURF</b>' + (y.cotes ? '' : ' <small>(provisoire, sans les cotes)</small>') + '<div class="pgsl">' + y.sel.map(function(n){ return c.couru && top[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</div><small>Calculée par le site sur la cote, la forme (musique), la réussite du cheval, du driver et de l\'entraîneur.</small></div>';
+    } else if (!c.couru && c.partants.length) h += '<div class="pgs"><b>Synthèse N-TURF</b><div class="pgsl" style="font-size:14px;font-weight:600">Calcul en cours…</div></div>';
+    if (!c.couru && c.partants.length && c.rid) chercherSynth(c);
     if (!c.partants.length) h += '<p class="note2">Les partants de cette course arrivent dans quelques minutes : revenez un peu plus tard.</p>';
     else h += '<table class="pgp"><tr><th>N°</th><th>Cheval</th><th>Driver</th><th>Entraîneur</th></tr>' + c.partants.map(function(p){
       var lien = function(id, nom){ return id && nom ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : E(nom); };
-      return '<tr><td class="n">' + p.num + '</td><td><b>' + E(p.cheval) + '</b>' + (c.couru && p.place > 0 && p.place <= 4 ? ' <small style="color:#d8232f;font-weight:800">(' + p.place + (p.place === 1 ? 'er' : 'e') + ')</small>' : '') + (p.musique ? '<br><small style="color:#4a5a78;letter-spacing:.5px">' + E(p.musique) + '</small>' : '') + (p.musique ? '<br><small style="color:#4a5a78;letter-spacing:.5px">' + E(p.musique) + '</small>' : '') + '</td><td>' + lien(p.idDriver, p.driver) + '</td><td>' + lien(p.idEntr, p.entraineur) + '</td></tr>';
+      return '<tr><td class="n">' + p.num + '</td><td><b>' + E(p.cheval) + '</b>' + (c.couru && p.place > 0 && p.place <= 4 ? ' <small style="color:#d8232f;font-weight:800">(' + p.place + (p.place === 1 ? 'er' : 'e') + ')</small>' : '') + (p.musique ? '<br><small style="color:#4a5a78;letter-spacing:.5px">' + E(p.musique) + '</small>' : '') + '</td><td>' + lien(p.idDriver, p.driver) + '</td><td>' + lien(p.idEntr, p.entraineur) + '</td></tr>';
     }).join('') + '</table>';
     z.innerHTML = h;
     z.querySelectorAll('.pgc button').forEach(function(b){ b.onclick = function(){ crs = +b.getAttribute('data-c'); afficher(); }; });
+  }
+  // synthèse d'une course : demandée quand on l'ouvre, redemandée au plus toutes les 5 minutes (les cotes bougent)
+  var SYF = {};
+  function chercherSynth(c){
+    var k = pays + c.rid; if (SYF[k] && Date.now() - SYF[k] < 5 * 60000) return; SYF[k] = Date.now();
+    fetch('/api/programme?pays=' + pays + '&synthese=' + encodeURIComponent(c.rid), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(y){
+      if (!y || y.erreur) return; c.synth = { sel: y.sel || [], cotes: !!y.cotes }; afficher();
+    }).catch(function(){});
   }
   // musique pas encore lue (05/12/2026) : la page redemande toute seule toutes les 4 secondes (12 fois au plus)
   var essais = 0, tm = null;
