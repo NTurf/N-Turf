@@ -214,7 +214,7 @@ function dessinerCourse(){
   var S = d.site;
   if (S && S.sel && S.sel.length) {
     var mq = function(n){ return (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
-    h += '<div class="blk syn"><b>' + E(S.nom) + '</b><div class="sel">' + S.sel.map(function(n, k){ return '<span class="ch ' + (k < 3 ? 'piv' : 'asso') + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') +
+    h += '<div class="blk syn"><b>' + E(S.nom) + '</b>' + (S.stat ? '<p class="aide" style="margin:2px 0 0">Calculé automatiquement, sans intervention humaine : cote, forme, réussite du cheval, du ' + (/ATTELE|MONTE/.test(c.discipline || '') ? 'driver' : 'jockey') + ' et de l\'entraîneur' + (/ATTELE|MONTE/.test(c.discipline || '') ? '' : ', poids et corde') + '. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>' : '') + '<div class="sel">' + S.sel.map(function(n, k){ return '<span class="ch ' + (k < 3 ? 'piv' : 'asso') + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') +
       (S.masques ? new Array(S.masques + 1).join('<span class="ch asso cad">🔒</span>') : '') + '</div>' +
       (S.hors && S.hors.length ? '<p class="aide" style="margin:6px 0 0">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>' : '') +
       (S.masques ? '<p class="aide" style="margin:6px 0 0">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir toute la synthèse, les coups de cœur et les chevaux repérés.</p>' : '') + '</div>';
@@ -224,7 +224,7 @@ function dessinerCourse(){
   // 3. Après la course : rapports officiels et répartition 20 € sur les 3 premiers de la synthèse
   if (c.arrivee && c.arrivee.length && d.rapports && d.rapports.length) {
     h += '<div class="blk"><b>Rapports officiels</b>' + (PAYS ? ' <span class="aide">(pour 1 ' + UNITE + ')</span>' : '') + '<table class="rap" style="width:100%">' + d.rapports.map(function(r, i, T2){ var nm = r.comb && r.comb.length && T2.filter(function(y){ return y.nom === r.nom; }).length > 1 ? r.nom + ' ' + r.comb.join('-') : r.nom; return '<tr><td>' + E(nm) + '</td><td style="text-align:right">' + N(r.euros) + ' ' + UNITE + '</td></tr>'; }).join('') + '</table>';
-    if (window.NTREP && c.definitive && S && S.sel && S.sel.length >= 3 && !S.masques) {
+    if (window.NTREP && c.definitive && S && S.sel && S.sel.length >= 3 && !S.masques && !S.stat) {
       var ex1 = (c.exaequo || []).filter(function(e){ return e.rang === 1; })[0];
       var rs = NTREP.calculer(S.sel, c.partants, ex1 ? ex1.chevaux : [c.arrivee[0]], d.rapports);
       if (rs.etat === 'joue') h += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' class="pos"' : '') + '>' + ch.n + ' (' + N(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N(rs.mise) + ' € · rapporté ' + N(rs.retour) + ' € · net <b class="' + (rs.net >= 0 ? 'pos' : 'neg') + '">' + (rs.net >= 0 ? '+' : '−') + N(Math.abs(rs.net)) + ' €</b> <a href="' + (PAYS ? '/stats-int.html?pays=' + PAYS : '/stats.html#repart') + '">Bilan</a></p>';

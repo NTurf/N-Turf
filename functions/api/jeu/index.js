@@ -6,6 +6,7 @@ import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
 import { synthesesOuvertes } from '../../_acces.js';
 import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
+import { statFr, bilanStatFr } from '../../_stat_fr.js';
 
 // Synthèse du site sur une course de La Balançoire (05/12/2026, Bruno) : celle du course par course publié ce jour-là
 // (réunion retrouvée par son hippodrome, comme la simulation de répartition), et pour le Quinté+ la synthèse du Quinté+.
@@ -67,10 +68,13 @@ function vuePari(x) {
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams;
   // Course par course (05/12/2026) : le programme et la course se consultent sans inscription (visiteur : 3 premiers de la synthèse, pas de jeu)
-  const { err, db, u } = await base(env, request, !!(q.get('programme') || q.get('course'))); if (err) return err;
+  const { err, db, u } = await base(env, request, !!(q.get('programme') || q.get('course') || q.get('statfr'))); if (err) return err;
   try { await regler(db); } catch (e) { /* on réessaiera */ }
 
   if (q.get('compte')) return json({ pseudo: u.pseudo, compte: await compte(db, u.id), regles: { credit: CREDIT, miseMin: MISE_MIN, cloture: CLOTURE / 60000 } });
+
+  // bilan du pronostic établi par les statistiques (public)
+  if (q.get('statfr')) return json(await bilanStatFr(db, ['Trot', 'Galop'].includes(q.get('disc')) ? q.get('disc') : null));
 
   if (q.get('programme')) {
     const jour = isoOk(q.get('programme')) ? q.get('programme') : jourParis();
@@ -92,9 +96,11 @@ export async function onRequestGet({ request, env }) {
     let site = null; try { site = await syntheseSite(db, jour, (p && p.programme && p.programme.reunions) || [], R, b.c, det.partants || []); } catch (e) { site = null; }
     // réunion étrangère du PMU (Belgique, Allemagne, Pays-Bas) : la synthèse N-TURF par les chiffres, la même qu'au Programme international
     const pc = b.reu.pays && b.reu.pays.code, cle = Object.keys(PINT).find((k) => PINT[k].pmu && PINT[k].pmu === pc);
+    // course française sans synthèse publiée : le pronostic établi par les statistiques (4 chevaux au plus)
+    if (!site && pc === 'FRA') { try { const y = await statFr(db, jour, b.reu, b.c); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'Pronostic N-TURF établi par les statistiques', stat: true, provisoire: !y.cotes, choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* plus tard */ } }
     if (!site && cle) { try { const y = await syntheseInt(db, cle, `${jour}_${900 + R}_${Cn}`); if (y && y.sel && y.sel.length) site = { sel: y.sel.slice(0, 8), nom: 'Synthèse N-TURF', choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* pas encore de synthèse */ } }
     // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
-    if (site && !u) site = { nom: site.nom, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };
+    if (site && !u) site = { nom: site.nom, stat: site.stat, provisoire: site.provisoire, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };
     return json({ visiteur: !u, site, paysR: (b.reu.pays && b.reu.pays.code) || 'FRA',
       jour, r: R, c: Cn, hippo, course: { ...det, rapports: undefined }, rapports: det.rapports,
       paris: parisCourse(b.c), types: TYPES, ordre: ORDRE,

@@ -10,6 +10,7 @@ import { avancerInt, preparerSyntheses } from '../_annuaire_int.js';
 import { avancerBilanInt } from '../_bilan_int.js';
 import { avancerRepart, lignesBandeau } from '../_repart.js';
 import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
+import { preparerStatFr, avancerStatFr } from '../_stat_fr.js';
 
 const eur = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
 const rang = (r) => (r + 1) + (r ? 'e' : 'er');
@@ -81,6 +82,8 @@ export async function onRequestGet({ env }) {
     try { await avancerInt(db, P5, 1); } catch (e) {}
     try { await preparerSyntheses(db, P5, 1); } catch (e) {} // synthèse N-TURF des courses à venir (05/12/2026)
     try { await avancerBilanInt(db, 1); } catch (e) {} // bilan des synthèses étrangères après l'arrivée
+    try { await preparerStatFr(db, 1); } catch (e) {} // pronostic statistique des courses françaises (05/12/2026)
+    try { await avancerStatFr(db, 1); } catch (e) {} // et son bilan après l'arrivée
   }
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');

@@ -24,6 +24,9 @@
 <section class="card" id="repart"><h2>Répartition simple gagnant : 20 € par course</h2>
 <p class="note2">À chaque course du course par course, 20 € répartis en simple gagnant sur les <b>3 premiers de notre synthèse</b>, pour gagner la même somme quel que soit celui des trois qui gagne. Simulation faite avec les <b>cotes définitives et les rapports officiels du PMU</b>, depuis l'ouverture de n-turf.net (24/11/2026). Toutes les courses sont comptées, gagnantes ou perdantes. Quand les cotes sont trop basses pour qu'un gain soit possible, la course est « non jouable » : pas de mise.</p>
 <div id="renduRep"><p class="empty">Chargement…</p></div></section>
+<section class="card" id="statfr"><h2>Pronostic N-TURF établi par les statistiques</h2>
+<p class="note2">Sur chaque course française où aucune synthèse n'est publiée, le site donne <b>4 chevaux au plus</b>, calculés automatiquement (cote, forme, réussite du cheval, du jockey ou driver et de l'entraîneur ; au galop aussi le poids et la corde), figés au départ. Son bilan est séparé de celui de notre synthèse. Mise de référence : <b>1 € gagnant + 1 € placé sur le 1er</b>.</p>
+<div id="renduStat"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="cTk"><h2>Bilan cumulé des tickets du Quinté+</h2><div id="renduTk"><p class="empty">Chargement…</p></div></section>
 <p class="note2" id="maj"></p>
 <p class="note2">Pour revoir ce qui a été donné un jour précis : <a href="/archives.html">Archives</a>.</p>
@@ -42,7 +45,24 @@ function ongletsDisc(L){
   z.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ DISC = b.getAttribute('data-d'); ongletsDisc(L); if (window.dessiner) dessiner(); if (window.TJ && TJ.length) dessinerTickets(); chargerRep(); }; });
 }
 // Simulation répartition simple gagnant (publique) : bilans du jour, de la semaine, du mois, depuis le début, et jour par jour
+// Bilan du pronostic établi par les statistiques (même onglet Trot / Galop)
+function chargerStat(){
+  var z = document.getElementById('renduStat'); if (!z) return;
+  function e(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }
+  function n(v){ return '<b class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'−')+e(Math.abs(v))+'</b>'; }
+  fetch('/api/jeu?statfr=1&disc=' + DISC, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    function bloc(t, titre){
+      if (!t.courses) return '<div><b>' + titre + '</b><br><span class="note2">Pas encore de course</span></div>';
+      return '<div><b>' + titre + '</b><br>' + t.courses + ' course' + (t.courses > 1 ? 's' : '') + '<br>1er gagnant : ' + t.g1 + ' · placé : ' + t.p1 +
+        '<br>Gagnant dans les 4 : ' + t.gIn4 + '<br>Couplé dans les 4 : ' + t.couple + ' · tiercé : ' + t.tierce +
+        '<br><small>Gagnant : misé ' + e(t.miseG) + ', rapporté ' + e(t.retourG) + ', net ' + n(t.netG) + '<br>Placé : misé ' + e(t.miseP) + ', rapporté ' + e(t.retourP) + ', net ' + n(t.netP) + '</small></div>';
+    }
+    z.innerHTML = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0">' + bloc(d.j7, '7 derniers jours') + bloc(d.j30, '30 derniers jours') + bloc(d.tout, 'Depuis le début') + '</div>' +
+      (d.debut ? '' : '<p class="note2">Les premiers pronostics statistiques sont faits sur les courses à venir : le bilan se remplit après les arrivées.</p>');
+  }).catch(function(){ z.innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; });
+}
 function chargerRep(){
+  chargerStat();
   function e(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }
   function n(v){ return '<b class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'−')+e(Math.abs(v))+'</b>'; }
   function fr(j){ return j.slice(8,10)+'/'+j.slice(5,7)+'/'+j.slice(0,4); }
