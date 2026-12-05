@@ -161,9 +161,10 @@ export async function enfilerJour(db, iso) { await prepAnnuaire(db); return enfi
 
 // ---------- Lecture (pages publiques) ----------
 const sansMasque = 'masque = 0';
-export async function listeAnnuaire(db, type, q, tri, page) {
+export async function listeAnnuaire(db, type, q, tri, page, disc) {
   await prepAnnuaire(db);
-  const f = q ? ' AND nom LIKE ?' : '', args = [type].concat(q ? ['%' + q.replace(/[%_]/g, '') + '%'] : []);
+  // Trot / Galop (05/12/2026) : un onglet par discipline
+  const f = (q ? ' AND nom LIKE ?' : '') + (disc === 'Trot' ? " AND disc LIKE '%Trot%'" : disc === 'Galop' ? " AND (disc LIKE '%Plat%' OR disc LIKE '%Obstacle%' OR disc LIKE '%Galop%')" : ''), args = [type].concat(q ? ['%' + q.replace(/[%_]/g, '') + '%'] : []);
   const n = (await db.prepare(`SELECT COUNT(*) AS n FROM an_pros WHERE type = ? AND ${sansMasque}${f}`).bind(...args).first()).n;
   const ord = tri === 'nom' ? 'nom COLLATE NOCASE' : tri === 'recent' ? 'dernier DESC, victoires DESC' : 'victoires DESC, places DESC, partants DESC';
   const L = (await db.prepare(`SELECT id, nom, disc, casaque, amateur, partants, victoires, places, premier, dernier FROM an_pros WHERE type = ? AND ${sansMasque}${f}

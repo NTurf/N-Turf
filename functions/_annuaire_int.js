@@ -283,9 +283,9 @@ export async function avancerInt(db, pays, max = 1, jours = null, compter = fals
 export async function enfilerJourInt(db, pays, iso) { await prepInt(db); return enfiler(db, pays, iso, true); }
 
 // ---------- Lecture (pages publiques) ----------
-export async function listeInt(db, pays, type, q, tri, page) {
+export async function listeInt(db, pays, type, q, tri, page, disc) {
   await prepInt(db);
-  const f = q ? ' AND nom LIKE ?' : '', args = [pays, type].concat(q ? ['%' + q.replace(/[%_]/g, '') + '%'] : []);
+  const f = (q ? ' AND nom LIKE ?' : '') + (disc === 'Trot' ? " AND disc LIKE '%Trot%'" : disc === 'Galop' ? " AND (disc LIKE '%Plat%' OR disc LIKE '%Obstacle%' OR disc LIKE '%Galop%')" : ''), args = [pays, type].concat(q ? ['%' + q.replace(/[%_]/g, '') + '%'] : []);
   const n = (await db.prepare(`SELECT COUNT(*) AS n FROM ai_pros WHERE pays = ? AND type = ? AND masque = 0${f}`).bind(...args).first()).n;
   const ord = tri === 'nom' ? 'nom COLLATE NOCASE' : tri === 'recent' ? 'dernier DESC, victoires DESC' : 'victoires DESC, places DESC, partants DESC';
   const L = (await db.prepare(`SELECT id, nom, disc, lieu, partants, victoires, places, premier, dernier FROM ai_pros WHERE pays = ? AND type = ? AND masque = 0${f}
