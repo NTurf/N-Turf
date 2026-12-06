@@ -18,6 +18,7 @@
   <a href="#" class="otab on" data-p="pRep">Répartition</a>
   <a href="#" class="otab" data-p="pCl">Champ libre</a>
   <a href="#" class="otab" data-p="pRd">Réducteur de chevaux</a>
+  <a href="#" class="otab" data-p="pRp">Estimateur de report</a>
   <a href="#" class="otab" data-p="pTuto">Comment et pourquoi</a>
 </nav>
 
@@ -70,6 +71,28 @@
 <p class="note2">Outil de calcul, sans garantie de gain. On l'obtient ou on ne l'obtient pas : nous offrons la sélection, à toi de bâtir ton ticket et de choisir ton risque.</p>
 </section>
 
+<section class="card opanel" id="pRp" hidden>
+<h2>Estimateur de report</h2>
+<p class="lead">Ce que peut rapporter ton report, de 1 à 4 courses de la même réunion.</p>
+<div class="pills"><button type="button" class="pill on" id="epJ0">Aujourd'hui</button><button type="button" class="pill" id="epJ1">Demain</button></div>
+<p class="sub"><b>1. La réunion</b></p>
+<div class="pills" id="epReus"></div>
+<p class="note2" id="epMsg"></p>
+<div id="epReg" hidden>
+<p class="sub"><b>2. Tes chevaux, dans l'ordre des courses</b> — pour chacun, gagnant, placé ou les deux.</p>
+<div id="epJambes"></div>
+<p><button type="button" class="btn ghost" id="epMaj">↻ Actualiser les cotes et les arrivées PMU</button></p>
+<p class="sub"><b>3. Ta mise et ton report</b></p>
+<label class="lab"><span>Mise par combinaison (€)</span><input id="epMise" inputmode="numeric" value="1"></label>
+<p class="sub">Après chaque course gagnée, je reporte :</p>
+<div class="pills"><button type="button" class="pill on" data-part="1">Tout</button><button type="button" class="pill" data-part="0.5">La moitié</button><button type="button" class="pill" data-part="0.25">Le quart</button></div>
+<p class="note2">Le reste va en banque : il est acquis, même si la suite perd.</p>
+<p class="sub"><b>4. Tes combinaisons et ton retour</b></p>
+<div id="epOut"></div>
+</div>
+<p class="note2">Outil de calcul, sans garantie de gain. Avant la course, ce n'est qu'une estimation : les cotes bougent jusqu'au départ.</p>
+</section>
+
 <section class="card opanel" id="pTuto" hidden>
 <h2>Comment utiliser nos outils et pourquoi</h2>
 <h3>Réducteur de chevaux</h3>
@@ -78,6 +101,8 @@
 <h3>Champ libre</h3>
 <p>Tu pars d'une liste du jour, tu places chaque cheval où tu le vois arriver, et tu vois le prix tout de suite. Si c'est trop cher, retire un cheval des places où tu n'y crois pas : le prix baisse.</p>
 <video controls preload="none" playsinline src="/videos/tuto_champ_libre.mp4"></video>
+<h3>Estimateur de report</h3>
+<p>Tu choisis la réunion, puis 1 à 4 chevaux dans l'ordre des courses, chacun en gagnant, en placé ou les deux. L'outil fabrique toutes les combinaisons (gagnant puis placé, placé puis gagnant…) : décoche celles que tu ne joues pas. Tu choisis ta mise et ce que tu reportes après chaque course gagnée (tout, la moitié ou le quart), le reste allant en banque. Avant la course, le calcul se fait avec les cotes PMU du moment, que tu peux changer ; dès qu'une course est courue, le vrai rapport prend sa place.</p>
 <h3>Répartition simple gagnant</h3>
 <p>Pourquoi ? Quand plusieurs chevaux se valent, on ne prend pas le risque de tout miser sur un seul. On répartit les mises de façon à équilibrer les gains : tu gagnes un peu moins, mais tu gagnes quel que soit celui qui l'emporte.</p>
 <video controls preload="none" playsinline src="/videos/tuto_repartition.mp4"></video>
@@ -87,6 +112,7 @@
 </main>
 <script src="/site.js?v=20261206c"></script>
 <script src="/outils.js?v=20261125a"></script>
+<script src="/report.js?v=20261206a"></script>
 <script>
 Promise.all([
   fetch('/api/membres/quinte',{credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(d){ return d.visiteur ? Promise.reject() : d; }), // outils : membres seulement
@@ -94,6 +120,7 @@ Promise.all([
 ]).then(function(x){
   document.getElementById('zone').hidden = false;
   NTOutils.demarrer(x[0].quinte, x[1].cpc);
+  NTReport.demarrer();
   if (location.hash === '#tuto') document.querySelector('[data-p=pTuto]').click();
 }).catch(function(){ document.getElementById('refus').hidden = false; });
 document.querySelectorAll('.otab').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); }); });
