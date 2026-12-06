@@ -363,8 +363,9 @@ window.lienCheval = function(nom, pays, d){
       var enl = document.createElement('div'); enl.className = 'enligne'; enl.hidden = true;
       enl.innerHTML = '<button type="button" id="enlB"><i></i><span></span></button><div id="enlL" hidden></div>';
       h.appendChild(enl);
+      // 06/12/2026 (Bruno : « ça fait site totalement vide ») : le compteur « X membres en ligne » n'est plus affiché ;
+      // l'appel reste (il signale la présence du membre, utile au Tchat)
       var majEnl = function(){ NTC('/api/social/enligne', 170, {credentials:'same-origin'}, m.connecte ? '#' + m.pseudo : '#v').then(function(d){
-        enl.hidden = false;
         enl.querySelector('span').textContent = d.n + ' membre' + (d.n > 1 ? 's' : '') + ' en ligne';
         var e = function(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
         document.getElementById('enlL').innerHTML = m.connecte
