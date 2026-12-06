@@ -12,6 +12,7 @@ if (!window.lienPro) window.lienPro = function(type, nom){
 var NTSP = (function(){
   var css = document.createElement('style');
   css.textContent = '.spbar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:12.5px}.spbar b{color:#4a5a78;margin-right:2px}' +
+    '.spbar select{border:1.5px solid #1E5BB5;background:#fff;color:#0D1E3D;border-radius:10px;padding:2px 4px;font:inherit;font-weight:700;max-width:58vw}.spbar label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}' +
     '.spbar button{border:1.5px solid #1E5BB5;background:#fff;color:#0D1E3D;border-radius:14px;padding:2px 9px;font:inherit;font-weight:700;cursor:pointer}.spbar button.on{background:#1E5BB5;color:#fff}' +
     '.spb{display:block;font-size:12px;margin-top:2px;line-height:1.3}.spb .v{color:#157a3a;font-weight:800}.spb .p{color:#A87C06;font-weight:800}.spb .c{color:#6B7A99}' +
     '.spb .br{display:inline-block;width:70px;height:6px;border-radius:3px;background:#E3E8F0;vertical-align:middle;margin-left:5px;overflow:hidden;white-space:nowrap}' +
@@ -40,11 +41,12 @@ var NTSP = (function(){
     var bar = z.querySelector('.spbar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
     var fil = filtres(D), f0 = fil.some(function(x){ return x[0] === etat.f; }) ? etat.f : 'tout', best = meilleur(D, f0);
-    bar.innerHTML = '<b>Stats</b>' + fil.map(function(x){ return '<button type="button" data-spf="' + x[0] + '"' + (f0 === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
-      ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" data-spt="' + x[0] + '"' + (etat.t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
-      (best ? '<span class="aide">⏱ = meilleure réduction kilométrique connue' + (D.spec ? ' (' + String(D.spec).toLowerCase() + ')' : '') + ' ; en foncé, la plus rapide de la course.</span>' : '');
-    bar.querySelectorAll('button').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); e.stopPropagation();
-      if (b.getAttribute('data-spf')) etat.f = b.getAttribute('data-spf'); if (b.getAttribute('data-spt')) etat.t = b.getAttribute('data-spt');
+    // 06/12/2026 (Bruno : sur téléphone, les rangées de boutons mangeaient la place) : deux listes déroulantes sur une ligne
+    bar.innerHTML = '<label><b>📊 Stats</b><select data-sp="f">' + fil.map(function(x){ return '<option value="' + x[0] + '"' + (f0 === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label><b>Trier</b><select data-sp="t">' + TRI.map(function(x){ return '<option value="' + x[0] + '"' + (etat.t === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+      (best && etat.t === 'rk' ? '<span class="aide">⏱ = meilleure réduction kilométrique connue' + (D.spec ? ' (' + String(D.spec).toLowerCase() + ')' : '') + ' ; en foncé, la plus rapide de la course.</span>' : '');
+    bar.querySelectorAll('select').forEach(function(sel){ sel.onclick = function(e){ e.stopPropagation(); }; sel.onchange = function(){
+      if (sel.getAttribute('data-sp') === 'f') etat.f = sel.value; else etat.t = sel.value;
       try { localStorage.setItem('ntsp', JSON.stringify(etat)); } catch (er) {}
       document.querySelectorAll('[data-ntsp]').forEach(function(o){ if (o._ntsp) dessiner(o, o._ntsp); }); }; });
     z.querySelectorAll('.spb[data-n]').forEach(function(c){ c.innerHTML = ligne(D.chevaux[c.getAttribute('data-n')], f0, best); });
@@ -62,8 +64,8 @@ var NTSP = (function(){
   function verrou(z){
     var bar = z.querySelector('.spbar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
-    bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
-      ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
+    bar.innerHTML = '<label><b>📊 Stats</b><select disabled style="opacity:.55">' + FIL.map(function(x){ return '<option>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label><b>Trier</b><select disabled style="opacity:.55">' + TRI.map(function(x){ return '<option>' + x[1] + '</option>'; }).join('') + '</select></label>' +
       '<span style="flex-basis:100%;font-weight:700;color:#0e2a5c">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les statistiques de chaque cheval (victoires, places, avec ce driver, cet entraîneur, sur cet hippodrome).</span>';
   }
   // z : le bloc de la course ; url : l'adresse de /api/stats-partants ; chargé quand le bloc devient visible
