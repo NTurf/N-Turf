@@ -355,3 +355,22 @@ window.lienCheval = function(nom, pays, d){
   new MutationObserver(function(){ if (attente) return; attente = true; requestAnimationFrame(function(){ attente = false; poser(); }); }).observe(document.body, { childList: true, subtree: true });
   NTC('/api/medailles', 900).then(function(d){ M = { q: table(d.quinte), p: table(d.pronos) }; poser(); }).catch(function(){});
 })();
+
+/* Publicités Google AdSense : seulement sur les pages listées dans data/pubs.json (jamais sur l'administration) */
+(function(){
+  if (document.body.getAttribute('data-page') === 'admin' || /admin/.test(location.pathname)) return;
+  NTC('/data/pubs.json', 600).then(function(c){
+    if (!c || !c.adsense || !c.client) return;
+    var p = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+    var ok = (c.pages || []).some(function(x){ return String(x).replace(/\/index\.html$/, '/').replace(/\.html$/, '') === p; });
+    if (!ok) return;
+    if ((c.pays || []).length && c.pays.indexOf(window.NT_PAYS) < 0) return;
+    return (c.membres === false && window.NTURF_MOI ? window.NTURF_MOI : Promise.resolve({})).then(function(m){
+    if (m && m.connecte) return;
+    if (document.querySelector('script[src*="adsbygoogle"]')) return;
+    var s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + c.client;
+    document.head.appendChild(s);
+    });
+  }).catch(function(){});
+})();
