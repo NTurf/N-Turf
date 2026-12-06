@@ -41,7 +41,17 @@ var NTSP = (function(){
     var bar = z.querySelector('.spbar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
     var fil = filtres(D), f0 = fil.some(function(x){ return x[0] === etat.f; }) ? etat.f : 'tout', best = meilleur(D, f0);
-    // 06/12/2026 (Bruno : sur téléphone, les rangées de boutons mangeaient la place) : deux listes déroulantes sur une ligne
+    // 06/12/2026 (Bruno : « sur ordi impec, mais sur tel ça bouffe beaucoup de place ») : boutons sur ordinateur,
+    // deux listes déroulantes sur une ligne sur téléphone (écran de moins de 700 px)
+    if (window.innerWidth >= 700) {
+      bar.innerHTML = '<b>Stats</b>' + fil.map(function(x){ return '<button type="button" data-spf="' + x[0] + '"' + (f0 === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+        ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" data-spt="' + x[0] + '"' + (etat.t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+        (best ? '<span class="aide">⏱ = meilleure réduction kilométrique connue' + (D.spec ? ' (' + String(D.spec).toLowerCase() + ')' : '') + ' ; en foncé, la plus rapide de la course.</span>' : '');
+      bar.querySelectorAll('button').forEach(function(bt){ bt.onclick = function(e){ e.preventDefault(); e.stopPropagation();
+        if (bt.getAttribute('data-spf')) etat.f = bt.getAttribute('data-spf'); if (bt.getAttribute('data-spt')) etat.t = bt.getAttribute('data-spt');
+        try { localStorage.setItem('ntsp', JSON.stringify(etat)); } catch (er) {}
+        document.querySelectorAll('[data-ntsp]').forEach(function(o){ if (o._ntsp) dessiner(o, o._ntsp); }); }; });
+    } else {
     bar.innerHTML = '<label><b>📊 Stats</b><select data-sp="f">' + fil.map(function(x){ return '<option value="' + x[0] + '"' + (f0 === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
       '<label><b>Trier</b><select data-sp="t">' + TRI.map(function(x){ return '<option value="' + x[0] + '"' + (etat.t === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
       (best && etat.t === 'rk' ? '<span class="aide">⏱ = meilleure réduction kilométrique connue' + (D.spec ? ' (' + String(D.spec).toLowerCase() + ')' : '') + ' ; en foncé, la plus rapide de la course.</span>' : '');
@@ -49,6 +59,7 @@ var NTSP = (function(){
       if (sel.getAttribute('data-sp') === 'f') etat.f = sel.value; else etat.t = sel.value;
       try { localStorage.setItem('ntsp', JSON.stringify(etat)); } catch (er) {}
       document.querySelectorAll('[data-ntsp]').forEach(function(o){ if (o._ntsp) dessiner(o, o._ntsp); }); }; });
+    }
     z.querySelectorAll('.spb[data-n]').forEach(function(c){ c.innerHTML = ligne(D.chevaux[c.getAttribute('data-n')], f0, best); });
     // tri des lignes (les lignes de chevaux sont des frères dans le même parent)
     var rows = Array.prototype.slice.call(z.querySelectorAll('[data-n]:not(.spb)'));
@@ -64,7 +75,10 @@ var NTSP = (function(){
   function verrou(z){
     var bar = z.querySelector('.spbar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
-    bar.innerHTML = '<label><b>📊 Stats</b><select disabled style="opacity:.55">' + FIL.map(function(x){ return '<option>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+    if (window.innerWidth >= 700) bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
+      ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
+      '<span style="flex-basis:100%;font-weight:700;color:#0e2a5c">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les statistiques de chaque cheval (victoires, places, avec ce driver, cet entraîneur, sur cet hippodrome).</span>';
+    else bar.innerHTML = '<label><b>📊 Stats</b><select disabled style="opacity:.55">' + FIL.map(function(x){ return '<option>' + x[1] + '</option>'; }).join('') + '</select></label>' +
       '<label><b>Trier</b><select disabled style="opacity:.55">' + TRI.map(function(x){ return '<option>' + x[1] + '</option>'; }).join('') + '</select></label>' +
       '<span style="flex-basis:100%;font-weight:700;color:#0e2a5c">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les statistiques de chaque cheval (victoires, places, avec ce driver, cet entraîneur, sur cet hippodrome).</span>';
   }
