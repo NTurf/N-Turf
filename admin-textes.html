@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes textes à envoyer – Administration N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261205d">
+<style>
+.lgs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.lgs button{border:1.5px solid var(--line);background:var(--navy2);color:var(--txt);border-radius:20px;padding:6px 12px;font-size:14px;cursor:pointer}
+.lgs button.on{border-color:var(--gold);background:var(--gold);color:var(--navy);font-weight:700}
+.tx{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.tx h3{margin:0 0 6px;font-size:17px}
+.tx .corps{white-space:pre-wrap;font-size:15px;line-height:1.45;max-height:260px;overflow:auto;background:var(--navy2);border-radius:8px;padding:10px}
+.tx .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.frmT label{display:block;margin:8px 0 4px;font-weight:700}
+.frmT input,.frmT select,.frmT textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--navy2);color:var(--txt);font-size:16px;font-family:inherit}
+.frmT textarea{min-height:260px}
+</style>
+</head>
+<body data-page="membres">
+<main>
+<h1>Mes textes à envoyer ✉️</h1>
+<p><a href="/admin.html">← Retour à l'Administration</a></p>
+<div id="refus" class="note" hidden>🔒 Réservé à l'administration.</div>
+<div id="zone" hidden>
+<section class="card">
+  <p class="sub">Tes messages prêts à envoyer (entraîneurs, éleveurs, partenaires…), dans chaque langue. Appuie sur « Copier », puis colle dans ton e-mail, Messenger ou WhatsApp.</p>
+  <div class="lgs" id="lgs"></div>
+  <div id="liste"></div>
+  <p><button class="btn ghost" id="nouveau" type="button">+ Ajouter un texte</button></p>
+  <p class="msg" id="msg"></p>
+</section>
+<section class="card" id="edition" hidden>
+  <h2 id="edTitre">Nouveau texte</h2>
+  <div class="frmT">
+    <label>Titre<input id="fTitre" placeholder="Ex. : Message aux entraîneurs"></label>
+    <label>Langue<select id="fLangue"></select></label>
+    <label>Texte<textarea id="fTexte"></textarea></label>
+  </div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="valider" id="enregistrer" type="button">Enregistrer</button><button class="btn ghost" id="annuler" type="button">Annuler</button></p>
+</section>
+</div>
+</main>
+<script src="/site.js?v=20261206e"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var LG = { fr: '🇫🇷 Français', sv: '🇸🇪 Svenska', fi: '🇫🇮 Suomi', no: '🇳🇴 Norsk', da: '🇩🇰 Dansk' };
+  var T = 'Message aux entraîneurs';
+  // Textes de départ (06/12/2026), modifiables ensuite depuis cette page
+  var DEPART = [
+    { titre: T, langue: 'fr', texte:
+"Bonjour,\n\nJe suis Bruno, de N-TURF (n-turf.net), le collectif des passionnés de courses hippiques.\n\nSur le site, nous avons créé un espace réservé aux professionnels, « Les Acteurs des courses ». On n'y parle pas de pronostics, et c'est entièrement gratuit.\n\nVotre fiche d'entraîneur existe peut-être déjà dans notre annuaire. Elle est créée automatiquement à partir des données officielles des courses et mise à jour chaque jour : vos partants, vos victoires, vos résultats et vos chevaux.\n\nVous pouvez aller plus loin avec une vraie page, pour présenter votre écurie, vos chevaux, vos photos et vos annonces (chevaux à vendre, places à l'entraînement, recherche de personnel). Deux façons de faire :\n- Pas le temps ? Envoyez-moi vos photos et quelques lignes, par e-mail, Messenger ou WhatsApp. Je m'occupe de tout, vous relisez, et c'est en ligne.\n- Vous préférez la gérer vous-même ? Vous créez votre compte gratuit et vous réclamez votre fiche.\n\nRien n'est publié sans votre accord, et vous pouvez faire retirer votre fiche à tout moment.\n\nPour découvrir l'espace : n-turf.net/acteurs.html\nPour me contacter : n.turf.contact@gmail.com\n\nAu plaisir de vous y accueillir,\nBruno – N-TURF" },
+    { titre: T, langue: 'sv', texte:
+"Hej,\n\nJag heter Bruno och driver N-TURF (n-turf.net), kollektivet för alla som älskar hästsport.\n\nPå webbplatsen har vi skapat en del enbart för proffsen: ”Aktörerna inom travet”. Där handlar det inte om spel eller tips, och allt är helt gratis.\n\nDin tränarsida finns kanske redan i vårt register. Den skapas automatiskt utifrån de officiella tävlingsuppgifterna och uppdateras varje dag: dina starter, segrar, resultat och hästar.\n\nDu kan gå längre med en egen sida där du presenterar ditt stall, dina hästar, dina bilder och dina annonser (hästar till salu, lediga träningsplatser, personal sökes). Två sätt:\n- Har du inte tid? Skicka dina bilder och några rader till mig via e-post, Messenger eller WhatsApp. Jag ordnar allt, du läser igenom, och sedan är sidan ute.\n- Vill du hellre sköta den själv? Skapa ett gratis konto och ta över din sida.\n\nIngenting publiceras utan ditt godkännande, och du kan när som helst få din sida borttagen.\n\nUpptäck sidan: n-turf.net/sv/acteurs.html\nKontakt: n.turf.contact@gmail.com\n\nVälkommen!\nBruno – N-TURF" },
+    { titre: T, langue: 'fi', texte:
+"Hei,\n\nOlen Bruno, N-TURFin (n-turf.net) perustaja. N-TURF on raviurheilun ystävien yhteisö.\n\nSivustollamme on oma osio ammattilaisille: ”Raviurheilun toimijat”. Siellä ei puhuta vedonlyönnistä eikä vihjeistä, ja kaikki on täysin ilmaista.\n\nValmentajasivusi voi jo löytyä hakemistostamme. Se luodaan automaattisesti virallisista kilpailutiedoista ja päivitetään joka päivä: starttisi, voittosi, tuloksesi ja hevosesi.\n\nVoit myös saada oman sivun, jolla esittelet tallisi, hevosesi, kuvasi ja ilmoituksesi (myytävät hevoset, vapaat valmennuspaikat, työntekijähaku). Kaksi tapaa:\n- Eikö ole aikaa? Lähetä minulle kuvasi ja muutama rivi sähköpostilla, Messengerillä tai WhatsAppilla. Hoidan kaiken, sinä tarkistat, ja sivu on verkossa.\n- Haluatko hoitaa sivun itse? Luo ilmainen tili ja ota sivusi haltuun.\n\nMitään ei julkaista ilman lupaasi, ja voit pyytää sivusi poistamista milloin tahansa.\n\nTutustu: n-turf.net/fi/acteurs.html\nYhteystiedot: n.turf.contact@gmail.com\n\nTervetuloa!\nBruno – N-TURF" },
+    { titre: T, langue: 'no', texte:
+"Hei,\n\nJeg heter Bruno og driver N-TURF (n-turf.net), fellesskapet for alle som brenner for hesteløp.\n\nPå nettstedet har vi laget en egen del for de profesjonelle: «Aktørene i travsporten». Der handler det ikke om spill eller tips, og alt er helt gratis.\n\nTrenersiden din finnes kanskje allerede i registeret vårt. Den lages automatisk ut fra de offisielle løpsdataene og oppdateres hver dag: startene dine, seirene, resultatene og hestene dine.\n\nDu kan gå videre med en egen side der du presenterer stallen din, hestene, bildene og annonsene dine (hester til salgs, ledige treningsplasser, personell søkes). To måter:\n- Har du ikke tid? Send meg bildene dine og noen linjer på e-post, Messenger eller WhatsApp. Jeg ordner alt, du leser gjennom, og så er siden ute.\n- Vil du heller styre den selv? Opprett en gratis konto og ta over siden din.\n\nIngenting publiseres uten ditt samtykke, og du kan når som helst få siden din fjernet.\n\nSe mer: n-turf.net/no/acteurs.html\nKontakt: n.turf.contact@gmail.com\n\nVelkommen!\nBruno – N-TURF" },
+    { titre: T, langue: 'da', texte:
+"Hej,\n\nJeg hedder Bruno og driver N-TURF (n-turf.net), fællesskabet for alle, der brænder for hestevæddeløb.\n\nPå siden har vi lavet en afdeling kun for de professionelle: »Aktørerne i travsporten«. Der handler det ikke om spil eller tips, og det hele er helt gratis.\n\nDin trænerside findes måske allerede i vores register. Den laves automatisk ud fra de officielle løbsdata og opdateres hver dag: dine starter, sejre, resultater og heste.\n\nDu kan gå videre med din egen side, hvor du præsenterer din stald, dine heste, dine billeder og dine annoncer (heste til salg, ledige træningspladser, personale søges). To muligheder:\n- Ingen tid? Send mig dine billeder og et par linjer på e-mail, Messenger eller WhatsApp. Jeg klarer det hele, du læser korrektur, og så er siden online.\n- Vil du hellere styre den selv? Opret en gratis konto og overtag din side.\n\nIntet offentliggøres uden din tilladelse, og du kan til enhver tid få din side fjernet.\n\nSe mere: n-turf.net/da/acteurs.html\nKontakt: n.turf.contact@gmail.com\n\nVelkommen!\nBruno – N-TURF" }
+  ];
+  var L = [], filtre = 'tout', edite = -1;
+  var msg = document.getElementById('msg');
+
+  function dire(t, ok){ msg.className = 'msg ' + (ok ? 'ok' : 'err'); msg.textContent = t; }
+  function sauver(apres){
+    fetch('/api/admin/contenu', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'textes', data: { textes: L } })})
+      .then(function(r){ return r.json(); }).then(function(d){ if (d.ok) { if (apres) apres(); } else dire(d.erreur || 'Erreur à l\'enregistrement.'); })
+      .catch(function(){ dire('Pas de connexion, rien n\'a été enregistré.'); });
+  }
+  function copier(t, b){
+    var fin = function(){ var o = b.textContent; b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = o; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fin, function(){ secours(t); fin(); });
+    else { secours(t); fin(); }
+  }
+  function secours(t){ var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
+
+  function dessiner(){
+    var langues = ['tout'].concat(Object.keys(LG).filter(function(k){ return L.some(function(x){ return x.langue === k; }); }));
+    document.getElementById('lgs').innerHTML = langues.map(function(k){ return '<button type="button" data-lg="' + k + '" class="' + (k === filtre ? 'on' : '') + '">' + (k === 'tout' ? 'Toutes' : LG[k]) + '</button>'; }).join('');
+    var h = '';
+    L.forEach(function(x, i){
+      if (filtre !== 'tout' && x.langue !== filtre) return;
+      h += '<div class="tx"><h3>' + E(x.titre) + ' · ' + (LG[x.langue] || '') + '</h3><div class="corps">' + E(x.texte) + '</div>' +
+        '<div class="act"><button class="btn" type="button" data-c="' + i + '">📋 Copier</button><button class="btn ghost" type="button" data-m="' + i + '">Modifier</button><button class="btn ghost" type="button" data-s="' + i + '">Supprimer</button></div></div>';
+    });
+    document.getElementById('liste').innerHTML = h || '<p class="note2">Aucun texte dans cette langue.</p>';
+  }
+  function ouvrir(i){
+    edite = i; var x = i >= 0 ? L[i] : { titre: '', langue: filtre !== 'tout' ? filtre : 'fr', texte: '' };
+    document.getElementById('edTitre').textContent = i >= 0 ? 'Modifier le texte' : 'Nouveau texte';
+    document.getElementById('fTitre').value = x.titre; document.getElementById('fLangue').value = x.langue; document.getElementById('fTexte').value = x.texte;
+    document.getElementById('edition').hidden = false; document.getElementById('edition').scrollIntoView({behavior:'smooth'});
+  }
+  document.getElementById('fLangue').innerHTML = Object.keys(LG).map(function(k){ return '<option value="' + k + '">' + LG[k] + '</option>'; }).join('');
+  document.getElementById('lgs').onclick = function(e){ var k = e.target.getAttribute('data-lg'); if (k) { filtre = k; dessiner(); } };
+  document.getElementById('liste').onclick = function(e){
+    var b = e.target, c = b.getAttribute('data-c'), m = b.getAttribute('data-m'), s = b.getAttribute('data-s');
+    if (c != null) copier(L[+c].texte, b);
+    if (m != null) ouvrir(+m);
+    if (s != null && confirm('Supprimer « ' + L[+s].titre + ' » (' + (LG[L[+s].langue] || '') + ') ?')) { L.splice(+s, 1); sauver(function(){ dessiner(); dire('✓ Texte supprimé.', true); }); }
+  };
+  document.getElementById('nouveau').onclick = function(){ ouvrir(-1); };
+  document.getElementById('annuler').onclick = function(){ document.getElementById('edition').hidden = true; };
+  document.getElementById('enregistrer').onclick = function(){
+    var x = { titre: document.getElementById('fTitre').value.trim(), langue: document.getElementById('fLangue').value, texte: document.getElementById('fTexte').value.trim() };
+    if (!x.titre || !x.texte) { dire('Il faut un titre et un texte.'); return; }
+    if (edite >= 0) L[edite] = x; else L.push(x);
+    sauver(function(){ document.getElementById('edition').hidden = true; dessiner(); dire('✓ Texte enregistré.', true); });
+  };
+
+  fetch('/api/admin/contenu?cle=textes', {credentials:'same-origin', cache:'no-store'}).then(function(r){
+    if (!r.ok) { document.getElementById('refus').hidden = false; return null; }
+    return r.json();
+  }).then(function(d){
+    if (!d) return;
+    document.getElementById('zone').hidden = false;
+    if (d.data && d.data.textes) { L = d.data.textes; dessiner(); }
+    else { L = DEPART.slice(); dessiner(); sauver(); }
+  });
+})();
+</script>
+</body>
+</html>
