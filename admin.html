@@ -47,6 +47,20 @@
 <section class="card"><h2>Le Journal N-TURF</h2><p style="color:var(--soft)">Écris tes billets et valide ceux des rédacteurs (droit « Rédacteur » à donner dans Membres).</p><p><a class="btn" href="/ecrire-billet.html">Ouvrir le Journal</a></p></section>
 <section class="card"><h2>Analyses</h2><p style="color:var(--soft)">Colle les analyses des pronostiqueurs (L'Oeil du Trot, Turfiste.com, Fanny) et donne-leur le droit d'écrire eux-mêmes.</p><p><a class="btn" href="/ecrire-analyse.html">Écrire / gérer les analyses</a></p></section>
 <section class="card"><h2>Études</h2><p style="color:var(--soft)">Publie les images d'étude (Quinté+, Réunion 1, outsiders, trotteurs) pour les membres.</p><p><a class="btn" href="/admin-etudes.html">Études du jour</a> <a class="btn ghost" href="/admin-etudes.html?demain=1">Préparer demain</a></p></section>
+<section class="card" style="border-color:var(--gold)"><h2>⏱ Chronos et détail des courses</h2><p style="color:var(--soft)">Complète les courses déjà enregistrées (depuis janvier) : chronos, ferrures, distance, corde, piste. Utile pour la fiche des chevaux et le chrono de l'outil de stats. Laisse la page ouverte jusqu'à « Terminé ».</p><p><button type="button" class="btn" id="detGo">Compléter le détail des courses</button></p><p class="msg" id="detMsg"></p></section>
+<script>
+document.getElementById('detGo').onclick = function(){
+  var b = this, m = document.getElementById('detMsg'); b.disabled = true; m.textContent = 'Démarrage…';
+  (function tour(){
+    fetch('/api/admin/annuaire', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({action:'details'})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if (d.erreur) { m.textContent = d.erreur; b.disabled = false; return; }
+        if (d.reste > 0) { m.textContent = 'Encore ' + d.reste + ' courses à compléter… (laisse la page ouverte)'; setTimeout(tour, 300); }
+        else { m.className = 'msg ok'; m.textContent = '✓ Terminé : toutes les courses ont leur détail.'; b.disabled = false; }
+      }).catch(function(){ setTimeout(tour, 3000); });
+  })();
+};
+</script>
 <section class="card"><h2>✉️ Mes textes à envoyer</h2><p style="color:var(--soft)">Tes messages prêts à copier (entraîneurs, éleveurs, partenaires…), en français, suédois, finnois, norvégien et danois.</p><p><a class="btn" href="/admin-textes.html">Mes textes</a></p></section>
 <section class="card" style="border-color:var(--blue)"><h2>🐴 Les Acteurs des courses</h2><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Acteurs des courses</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
 <section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
