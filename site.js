@@ -171,7 +171,7 @@ window.lienCheval = function(nom, pays, d){
     'body.pays-se #reels{display:none!important}';
   document.head.appendChild(stl);
   // Téléphone (06/12/2026, Bruno : « sur tel, quasi 1/3 de la visibilité est prise par N-TURF etc. ») :
-  // l'en-tête se range quand on descend dans la page et revient dès qu'on remonte ; tout en haut, il est toujours là.
+  // l'en-tête se range quand on descend dans la page et ne revient que tout en haut de la page.
   (function(){
     var st2 = document.createElement('style');
     st2.textContent = '@media (max-width:700px){body>header{transition:transform .25s ease}body>header.nt-range{transform:translateY(-100%);box-shadow:none}}';
@@ -182,9 +182,9 @@ window.lienCheval = function(nom, pays, d){
       requestAnimationFrame(function(){
         tic = false;
         var y = window.pageYOffset || 0;
+        // 06/12/2026 (Bruno) : il ne revient qu'une fois remonté tout en haut (sur téléphone, on fait souvent glisser de haut en bas)
         if (window.innerWidth > 700 || y < 140) h.classList.remove('nt-range');
         else if (y > der + 8) { if (!h.querySelector('.langL:not([hidden]), .cpm.open, #enlL:not([hidden])')) h.classList.add('nt-range'); }
-        else if (y < der - 8) h.classList.remove('nt-range');
         der = y;
       });
     }, { passive: true });
