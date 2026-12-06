@@ -5,7 +5,7 @@ import { cpcAvecCoeurs } from '../_coeurs.js';
 import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, rapportsQuinte } from '../_touches_quinte.js';
 import { fabriquerTickets } from '../_tickets_tableau.js';
 import { reparerDeadHeat } from '../_reparation.js';
-import { avancerAnnuaire } from '../_annuaire.js';
+import { avancerAnnuaire, avancerDetails } from '../_annuaire.js';
 import { avancerInt, preparerSyntheses } from '../_annuaire_int.js';
 import { avancerBilanInt } from '../_bilan_int.js';
 import { avancerRepart, lignesBandeau } from '../_repart.js';
@@ -75,7 +75,7 @@ export async function onRequestGet({ env }) {
   try { await initConcours(db); await rattraper(db, parisJour()); } catch (e) {}
   try { await reparerDeadHeat(db); } catch (e) {}
   try { await avancerRepart(db, 1); } catch (e) {} // simulation répartition simple gagnant : au plus toutes les 5 minutes
-  try { await avancerAnnuaire(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite
+  try { const a = await avancerAnnuaire(db, 1); if (!a.traitees) await avancerDetails(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite, sinon le détail d'une course passée (chronos, ferrures)
   // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
   try { await menageCache(db); } catch (e) {}
   { const P5 = ['SE', 'FI', 'NO', 'DK', 'BE', 'DE', 'NL', 'HK'][Math.floor(Date.now() / 60000) % 8];

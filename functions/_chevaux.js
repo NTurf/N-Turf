@@ -39,13 +39,86 @@ export function fichePmuStmt(db, pays, disc, p, jour) {
       g.gainsCarriere != null ? Math.round(+g.gainsCarriere) / 100 : null, g.gainsAnneeEnCours != null ? Math.round(+g.gainsAnneeEnCours) / 100 : null, jour);
 }
 
+// ---------- Détail des courses (06/12/2026, Bruno : « comme ZEturf ») ----------
+// Pour chaque course enregistrée : attelé/monté/plat…, distance, corde, piste, ferrure, recul et réduction kilométrique
+// (chrono), lus dans le programme et les partants officiels du PMU. Rien d'inventé : une case vide = le PMU ne l'a pas donnée.
+const SPEC = { ATTELE: 'Attelé', MONTE: 'Monté', PLAT: 'Plat', HAIE: 'Haies', STEEPLECHASE: 'Steeple', CROSS: 'Cross' };
+const PISTE = { HERBE: 'Herbe', SABLE: 'Sable', CENDREE: 'Cendrée', PSF: 'PSF', FIBRE: 'Fibre', MACHEFER: 'Mâchefer', POUZZOLANE: 'Pouzzolane', GAZON: 'Herbe' };
+export const FER = { DEFERRE_ANTERIEURS_POSTERIEURS: 'D4', DEFERRE_ANTERIEURS: 'DA', DEFERRE_POSTERIEURS: 'DP', PROTEGE_ANTERIEURS_POSTERIEURS: 'P4', PROTEGE_ANTERIEURS: 'PA',
+  PROTEGE_POSTERIEURS: 'PP', PROTEGE_ANTERIEURS_DEFERRE_POSTERIEURS: 'PA DP', DEFERRE_ANTERIEURS_PROTEGE_POSTERIEURS: 'DA PP' };
+const cap = (x) => { x = String(x || '').replace(/_/g, ' ').toLowerCase(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : ''; };
+export function infosCourse(c) {
+  const pen = c.penetrometre && c.penetrometre.intitule ? String(c.penetrometre.intitule) : '';
+  return { dist: +c.distance || null, spec: SPEC[c.discipline] || cap(c.discipline) || null,
+    corde: c.corde === 'CORDE_GAUCHE' ? 'G' : c.corde === 'CORDE_DROITE' ? 'D' : null,
+    piste: [c.typePiste ? PISTE[c.typePiste] || cap(c.typePiste) : '', pen].filter(Boolean).join(' · ') || null };
+}
+export function infosPartant(p, dist) {
+  return { fer: p.deferre ? FER[p.deferre] || null : null, rk: +p.reductionKilometrique || null, tps: +p.tempsObtenu || null,
+    recul: p.handicapDistance && dist && +p.handicapDistance > dist ? +p.handicapDistance - dist : 0 };
+}
+// Programme d'un jour passé : gardé en mémoire (le rattrapage va jour par jour), sinon le cache même expiré, sinon le PMU
+// (sans le garder : 300 programmes de 400 Ko n'ont rien à faire dans la base)
+const _prog = { d: null, p: null };
+export async function programmeJour(db, d) {
+  if (_prog.d === d) return _prog.p;
+  let p = null;
+  const r = await db.prepare('SELECT data FROM pmu_cache WHERE cle = ?').bind('prog-' + d).first();
+  if (r) p = J(r.data, null);
+  if (!p) p = await get(`${BASE}/${d}`);
+  _prog.d = d; _prog.p = p;
+  return p;
+}
+// Lit le détail d'une course déjà courue et le range dans an_partants (det = 1 dans an_courses)
+export async function detailsCourse(db, jour, reunion, course) {
+  const d = pmuDate(jour);
+  const prog = await programmeJour(db, d);
+  const reu = ((prog && prog.programme && prog.programme.reunions) || []).find((r) => r.numOfficiel === reunion);
+  const c = reu && (reu.courses || []).find((k) => k.numOrdre === course);
+  const q = [];
+  if (c) {
+    const ic = infosCourse(c);
+    const parts = await get(`${BASE}/${d}/R${reunion}/C${course}/participants`);
+    for (const p of (parts && parts.participants) || []) {
+      const ip = infosPartant(p, ic.dist);
+      q.push(db.prepare('UPDATE an_partants SET dist = ?, spec = ?, corde = ?, piste = ?, fer = ?, rk = ?, tps = ?, recul = ? WHERE jour = ? AND reunion = ? AND course = ? AND num = ?')
+        .bind(ic.dist, ic.spec, ic.corde, ic.piste, ip.fer, ip.rk, ip.tps, ip.recul, jour, reunion, course, p.numPmu));
+    }
+  }
+  q.push(db.prepare('UPDATE an_courses SET det = 1 WHERE jour = ? AND reunion = ? AND course = ?').bind(jour, reunion, course));
+  for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
+}
+
+// Les 5 dernières courses que donne le PMU (performances détaillées), même d'avant 2026
+const parisISO = (ms) => new Date(ms).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+async function perfsPmu(db, x, nom) {
+  const d = pmuDate(x.jour);
+  const P = await cache(db, `perf-${d}-R${x.reunion}C${x.course}`, x.jour < jourParis(0) ? 7 * 86400 : 3 * 3600,
+    () => get(`https://online.turfinfo.api.pmu.fr/rest/client/61/programme/${d}/R${x.reunion}/C${x.course}/performances-detaillees/pretty`));
+  const me = ((P && P.participants) || []).find((y) => String(y.nomCheval || '').trim() === nom);
+  return ((me && me.coursesCourues) || []).map((k) => {
+    const m = (k.participants || []).find((y) => y.itsHim) || {}, pl = m.place || {};
+    const hip = typeof k.hippodrome === 'string' ? k.hippodrome : (k.hippodrome && (k.hippodrome.libelleCourt || k.hippodrome.libelleLong)) || '';
+    return { jour: k.date ? parisISO(+k.date) : null, hippo: hip, prix: k.nomPrix || '', spec: SPEC[k.discipline] || cap(k.discipline) || null,
+      dist: +m.distanceParcourue || +k.distance || null, corde: m.corde || null, partants: +k.nbParticipants || null,
+      place: pl.place != null ? +pl.place : 0, statut: pl.place != null ? '' : (pl.rawValue || ''), jockey: m.nomJockey || '', rk: +m.reductionKilometrique || null, pmu: true };
+  }).filter((k) => k.jour);
+}
+
 // Fiche d'un cheval français : historique + identité (lue au PMU si on ne l'a pas encore)
 async function ficheFR(db, nom, fam) {
-  const H = ((await db.prepare(`SELECT x.jour, x.reunion, x.course, x.num, x.hippo, x.prix, x.disc, x.place, x.entr, x.monte, x.elev, x.ecurie,
+  const lire = async () => ((await db.prepare(`SELECT x.jour, x.reunion, x.course, x.num, x.hippo, x.prix, x.disc, x.place, x.entr, x.monte, x.elev, x.ecurie,
+      x.dist, x.spec, x.corde, x.piste, x.fer, x.rk, x.tps, x.recul,
       e.nom AS entraineur, m.nom AS jockey FROM an_partants x LEFT JOIN an_pros e ON e.id = x.entr LEFT JOIN an_pros m ON m.id = x.monte
       WHERE x.cheval = ? ORDER BY x.jour DESC, x.reunion, x.course LIMIT 200`).bind(nom).all()).results || [])
     .filter((x) => !fam || famille(x.disc) === fam);
+  let H = await lire();
   if (!H.length) return null;
+  // détail pas encore lu (courses d'avant le 06/12/2026) : on le lit tout de suite pour ses 8 dernières courses
+  const manque = H.filter((x) => x.place !== null && x.dist == null).slice(0, 8);
+  if (manque.length) {
+    try { await Promise.all(manque.map((x) => detailsCourse(db, x.jour, x.reunion, x.course))); H = await lire(); } catch (e) { /* à la prochaine visite */ }
+  }
   const f = fam || famille(H[0].disc);
   let id = await db.prepare("SELECT * FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND nom = ?").bind(f, nom).first();
   // identité absente ou ancienne : relue dans les partants de sa dernière course (gardés en cache)
@@ -58,12 +131,25 @@ async function ficheFR(db, nom, fam) {
     } catch (e) { /* identité à la prochaine visite */ }
   }
   const auj = jourParis(0);
+  // les 5 dernières courses du PMU : celles qu'on n'a pas (avant 2026), et le chrono quand le nôtre manque
+  let pmu = [];
+  try { pmu = await perfsPmu(db, H[0], nom); } catch (e) { /* PMU indisponible */ }
+  const nos = H.filter((x) => x.place !== null);
+  const avant = pmu.filter((k) => !nos.some((x) => x.jour === k.jour));
+  pmu.forEach((k) => { const x = nos.find((y) => y.jour === k.jour); if (x && !x.rk && k.rk) x.rk = k.rk; });
+  const courses = nos.map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, r: x.reunion, c: x.course, num: x.num, place: x.place, disc: x.disc, jockey: x.jockey, monte: x.monte, entraineur: x.entraineur, entr: x.entr,
+    spec: x.spec, dist: x.dist, corde: x.corde, piste: x.piste, fer: x.fer, rk: x.rk, recul: x.recul }))
+    .concat(avant.map((k) => ({ jour: k.jour, hippo: k.hippo, prix: k.prix, place: k.place, statut: k.statut, jockey: k.jockey, spec: k.spec, dist: k.dist, corde: k.corde, rk: k.rk, partants: k.partants, pmu: true })))
+    .sort((a, b) => (a.jour < b.jour ? 1 : a.jour > b.jour ? -1 : 0));
+  // meilleure réduction kilométrique connue (trot), par attelé et par monté
+  const record = {};
+  courses.forEach((x) => { if (x.rk && x.spec && (!record[x.spec] || x.rk < record[x.spec].rk)) record[x.spec] = { rk: x.rk, jour: x.jour, hippo: x.hippo, dist: x.dist }; });
   return {
-    pays: 'FR', nom, fam: f, identite: id || null,
+    pays: 'FR', nom, fam: f, identite: id || null, record,
     pros: { entr: H.find((x) => x.entr) ? { id: H.find((x) => x.entr).entr, nom: H.find((x) => x.entr).entraineur } : null,
       elev: H.find((x) => x.elev) ? { id: H.find((x) => x.elev).elev } : null, ecurie: H.find((x) => x.ecurie) ? { id: H.find((x) => x.ecurie).ecurie } : null },
     prochaines: H.filter((x) => x.place === null && x.jour >= auj).reverse().map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, r: x.reunion, c: x.course, num: x.num, jockey: x.jockey, monte: x.monte })),
-    courses: H.filter((x) => x.place !== null).map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, r: x.reunion, c: x.course, num: x.num, place: x.place, disc: x.disc, jockey: x.jockey, monte: x.monte, entraineur: x.entraineur, entr: x.entr })),
+    courses,
   };
 }
 

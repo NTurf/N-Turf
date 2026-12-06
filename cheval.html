@@ -17,6 +17,13 @@
 .chx .mus{font-family:monospace;font-size:16px;font-weight:800;letter-spacing:.5px;color:#0B3A8C}
 .chx td small{display:block;color:#5b6b85}
 .chx .pl1{color:#157a3a;font-weight:800}
+.chx .det{display:block;margin-top:3px;color:#3B5078!important;font-size:12.5px}
+.chx .det b{color:#0D1E3D}
+.chx .fer{display:inline-block;background:#0D1E3D;color:#fff;border-radius:5px;padding:0 5px;font-weight:800;font-size:11.5px}
+.chx .rec{margin:10px 0 0;font-size:14px;color:#0D1E3D!important;background:#EEF3FA;border-radius:12px;padding:10px}
+.chx .rec small{color:#3B5078!important}
+.chx .rec b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:18px}
+.chx .srcpmu{color:#8a96ab;font-size:11px}
 </style>
 </head>
 <body data-page="pro">
@@ -32,6 +39,21 @@
   function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
   function eur(v, dv){ return Math.round(v).toLocaleString('fr-FR') + ' ' + (dv || '€'); }
   function pl(p){ return p === 1 ? '<span class="pl1">1er</span>' : p > 1 ? p + 'e' : 'non placé'; }
+  function rk(ms){ if (!ms) return ''; var m = Math.floor(ms / 60000), sec = Math.floor((ms % 60000) / 1000), di = Math.round((ms % 1000) / 100); if (di === 10) { di = 0; sec++; } return m + "'" + (sec < 10 ? '0' : '') + sec + '"' + di; }
+  function mil(n){ return Number(n).toLocaleString('fr-FR'); }
+  function statut(t){ t = String(t || '').toUpperCase(); return /^D/.test(t) ? 'disq.' : /^T/.test(t) ? 'tombé' : /^A/.test(t) ? 'arrêté' : t ? E(t.toLowerCase()) : 'non placé'; }
+  // détail d'une course : attelé/monté, distance (recul), corde, piste, ferrure, réduction kilométrique
+  function det(c){
+    var L = [];
+    if (c.spec) L.push(E(c.spec));
+    if (c.dist) L.push(mil(c.dist) + ' m' + (c.recul ? ' (+' + c.recul + ')' : ''));
+    if (c.partants) L.push(c.partants + ' partants');
+    if (c.corde) L.push('corde ' + (c.corde === 'G' ? 'à gauche' : c.corde === 'D' ? 'à droite' : E(c.corde)));
+    if (c.piste) L.push(E(c.piste));
+    if (c.fer) L.push('<span class="fer" title="Ferrure">' + E(c.fer) + '</span>');
+    if (c.rk) L.push('<b>' + rk(c.rk) + '</b>');
+    return L.length ? '<small class="det">' + L.join(' · ') + '</small>' : '';
+  }
   function pro(id, nom){ return id && nom ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : E(nom || ''); }
   var Q = new URLSearchParams(location.search), nom = Q.get('nom') || '', pays = (Q.get('pays') || 'FR').toUpperCase(), d = Q.get('d') || '';
   document.getElementById('retour').href = '/chevaux.html?pays=' + pays + (d ? '&d=' + d : '');
@@ -47,8 +69,15 @@
       var V = I.victoires || 0, P = I.places || 0, C = I.courses || 0;
       h += '<div class="bloc vedette"><h3>Sa carrière</h3><div class="chiffres"><div><b>' + C + '</b>course' + (C > 1 ? 's' : '') + ' courue' + (C > 1 ? 's' : '') + '</div><div><b>' + V + '</b>victoire' + (V > 1 ? 's' : '') + '</div><div><b>' + P + '</b>fois placé' + (P > 1 ? 's' : '') + '</div>' +
         (I.gains != null ? '<div><b>' + eur(I.gains, I.devise) + '</b>de gains</div>' : '') + (I.gains_an != null ? '<div><b>' + eur(I.gains_an, I.devise) + '</b>gagnés cette année</div>' : '') +
-        (I.gains != null && C ? '<div><b>' + eur(I.gains / C, I.devise) + '</b>par course</div>' : '') + '</div></div>';
+        (I.gains != null && C ? '<div><b>' + eur(I.gains / C, I.devise) + '</b>par course</div>' : '') + '</div>' + recTxt() + '</div>';
     }
+    function recTxt(){
+      var R = f.record || {}, K = Object.keys(R);
+      if (!K.length) return '';
+      return '<p class="rec">⏱ Meilleur chrono connu : ' + K.map(function(k){ var r = R[k]; return k.toLowerCase() + ' <b>' + rk(r.rk) + '</b> <small>(' + E(r.hippo) + ', ' + fr(r.jour) + (r.dist ? ', ' + mil(r.dist) + ' m' : '') + ')</small>'; }).join(' · ') +
+        '<br><small class="note2">Réduction kilométrique, parmi les courses ci-dessous.</small></p>';
+    }
+    if (I.courses == null && f.record && Object.keys(f.record).length) h += '<div class="bloc vedette"><h3>Sa carrière</h3>' + recTxt() + '</div>';
     // Identité et entourage
     var L = [];
     if (I.pere || I.mere) L.push(['Origines', E(I.pere || '?') + ' et ' + E(I.mere || '?')]);
@@ -65,9 +94,11 @@
       return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><a href="' + lien + '"><b>' + E(c.hippo) + (c.r ? ' · R' + c.r : '') + 'C' + c.c + '</b></a><small>' + E(c.prix || '') + ' · n° ' + c.num + (c.jockey ? ' · ' + E(c.jockey) : '') + '</small></td></tr>'; }).join('') + '</table></div>';
     // Ses courses
     if (f.courses && f.courses.length) {
-      var v = f.courses.filter(function(c){ return c.place === 1; }).length, p3 = f.courses.filter(function(c){ return c.place >= 1 && c.place <= 3; }).length;
-      h += '<div class="bloc"><h3>Ses courses enregistrées par N-TURF</h3><p class="note2" style="margin:0 0 6px">' + f.courses.length + ' course' + (f.courses.length > 1 ? 's' : '') + ' · ' + v + ' victoire' + (v > 1 ? 's' : '') + ' · ' + p3 + ' fois dans les 3</p><table class="st">' +
-        f.courses.map(function(c){ return '<tr><td>' + fr(c.jour) + '</td><td><b>' + E(c.hippo) + '</b><small>' + E(c.prix || '') + (c.jockey ? ' · ' + pro(c.monte, c.jockey) : '') + '</small></td><td>' + pl(c.place) + '</td></tr>'; }).join('') + '</table></div>';
+      var nos = f.courses.filter(function(c){ return !c.pmu; }), avant = f.courses.length - nos.length;
+      var v = nos.filter(function(c){ return c.place === 1; }).length, p3 = nos.filter(function(c){ return c.place >= 1 && c.place <= 3; }).length;
+      h += '<div class="bloc"><h3>Ses courses</h3><p class="note2" style="margin:0 0 6px">Enregistrées par N-TURF : ' + nos.length + ' course' + (nos.length > 1 ? 's' : '') + ' · ' + v + ' victoire' + (v > 1 ? 's' : '') + ' · ' + p3 + ' fois dans les 3' +
+        (avant ? '<br>+ ' + avant + ' course' + (avant > 1 ? 's' : '') + ' plus ancienne' + (avant > 1 ? 's' : '') + ' données par le PMU (ses 5 dernières courses connues)' : '') + '</p><table class="st">' +
+        f.courses.map(function(c){ return '<tr><td>' + fr(c.jour) + (c.pmu ? '<br><span class="srcpmu">PMU</span>' : '') + '</td><td><b>' + E(c.hippo) + '</b><small>' + E(c.prix || '') + (c.jockey ? ' · ' + (c.monte ? pro(c.monte, c.jockey) : E(c.jockey)) : '') + '</small>' + det(c) + '</td><td>' + (c.place ? pl(c.place) : c.statut ? statut(c.statut) : pl(c.place)) + '</td></tr>'; }).join('') + '</table></div>';
     }
     h += '</div>';
     z.innerHTML = h;

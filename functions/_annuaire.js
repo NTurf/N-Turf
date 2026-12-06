@@ -10,7 +10,7 @@
 // Alimentation : quelques courses à chaque appel (aujourd'hui, demain, puis les résultats), et un rattrapage
 // des jours passés lancé depuis l'administration.
 import { BASE, cache, get } from './_pmu.js';
-import { prepChevaux, fichePmuStmt } from './_chevaux.js';
+import { prepChevaux, fichePmuStmt, infosCourse, infosPartant, detailsCourse } from './_chevaux.js';
 
 let _pret = false;
 export async function prepAnnuaire(db) {
@@ -38,6 +38,13 @@ export async function prepAnnuaire(db) {
   // les courses à lire se trouvent par l'index (sans relire toute la file à chaque visite)
   await db.prepare('CREATE INDEX IF NOT EXISTS an_courses_etat ON an_courses (etat, essai)').run();
   if (neuf) await db.prepare('UPDATE an_courses SET etat = 0, essai = NULL').run();
+  // détail des courses (06/12/2026) : attelé/monté, distance, corde, piste, ferrure, recul, réduction kilométrique, temps.
+  // Pas de relecture générale : les courses déjà lues (det = 0) sont complétées peu à peu par avancerDetails.
+  for (const [c, t] of [['dist', 'INTEGER'], ['spec', 'TEXT'], ['corde', 'TEXT'], ['piste', 'TEXT'], ['fer', 'TEXT'], ['rk', 'INTEGER'], ['tps', 'INTEGER'], ['recul', 'INTEGER']]) {
+    try { await db.prepare(`ALTER TABLE an_partants ADD COLUMN ${c} ${t}`).run(); } catch (e) { /* déjà là */ }
+  }
+  try { await db.prepare('ALTER TABLE an_courses ADD COLUMN det INTEGER NOT NULL DEFAULT 0').run(); } catch (e) { /* déjà là */ }
+  await db.prepare('CREATE INDEX IF NOT EXISTS an_courses_det ON an_courses (det, etat, jour)').run();
   _pret = true;
 }
 
@@ -76,6 +83,7 @@ async function traiter(db, x) {
   const G = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((g) => (Array.isArray(g) ? g : [g]).map(Number)) : [];
   const place = {}; let rang = 1; for (const g of G) { for (const n of g) place[n] = rang; rang += g.length; }
   const couru = G.length > 0;
+  const ic = infosCourse(c);
   const courseAmateur = /amateur|gentlem/i.test([c.libelle, c.conditions, c.categorieParticularite, c.libelleCourt].filter(Boolean).join(' '));
   const q = [];
   if (x.etat === 0) {
@@ -108,14 +116,19 @@ async function traiter(db, x) {
         casaque = COALESCE(excluded.casaque, an_pros.casaque), premier = MIN(an_pros.premier, excluded.premier), dernier = MAX(an_pros.dernier, excluded.dernier)`)
         .bind(cid, prop, disc, p.urlCasaque || null, x.jour, x.jour));
       q.push(fichePmuStmt(db, 'FR', disc, p, x.jour)); // fiche du cheval (identité, palmarès, gains) — 05/12/2026
-      q.push(db.prepare(`INSERT OR REPLACE INTO an_partants (jour, reunion, course, num, hippo, prix, disc, cheval, entr, ecurie, monte, elev, place) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(x.jour, x.reunion, x.course, p.numPmu, hippo, c.libelle || '', disc, p.nom || '', eid, cid, did, lid, couru ? (place[p.numPmu] || 0) : null));
+      const ip = infosPartant(p, ic.dist);
+      q.push(db.prepare(`INSERT OR REPLACE INTO an_partants (jour, reunion, course, num, hippo, prix, disc, cheval, entr, ecurie, monte, elev, place, dist, spec, corde, piste, fer, rk, tps, recul)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(x.jour, x.reunion, x.course, p.numPmu, hippo, c.libelle || '', disc, p.nom || '', eid, cid, did, lid, couru ? (place[p.numPmu] || 0) : null,
+          ic.dist, ic.spec, ic.corde, ic.piste, ip.fer, ip.rk, ip.tps, ip.recul));
     }
   } else if (couru) {
     const rows = (await db.prepare('SELECT num FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).all()).results || [];
     for (const r of rows) q.push(db.prepare('UPDATE an_partants SET place = ? WHERE jour = ? AND reunion = ? AND course = ? AND num = ?').bind(place[r.num] || 0, x.jour, x.reunion, x.course, r.num));
   }
   q.push(db.prepare('UPDATE an_courses SET etat = ?, essai = ? WHERE jour = ? AND reunion = ? AND course = ?').bind(couru ? 2 : 1, Date.now(), x.jour, x.reunion, x.course));
+  // course courue : chronos et ferrures définitives relus dans les partants (une fois)
+  if (couru) q.push(db.prepare('UPDATE an_courses SET det = 0 WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course));
   for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
 }
 
@@ -157,6 +170,18 @@ export async function avancerAnnuaire(db, max = 3, jours = null, compter = false
   // le nombre restant n'est compté que pour l'administration (le compter à chaque visite relisait toute la file)
   const reste = compter ? (await db.prepare('SELECT COUNT(*) AS n FROM an_courses WHERE etat = 0 OR (etat = 1 AND (heure IS NULL OR heure < ?))').bind(now).first()).n : null;
   return { traitees: L.length, reste };
+}
+
+// Détail des courses déjà courues (06/12/2026) : quelques courses à chaque appel, des plus récentes aux plus anciennes.
+// Une course qui échoue est marquée det = 3 (on ne la relit plus, pour ne pas bloquer la file).
+export async function avancerDetails(db, max = 2) {
+  await prepAnnuaire(db);
+  const L = (await db.prepare('SELECT jour, reunion, course FROM an_courses INDEXED BY an_courses_det WHERE det = 0 AND etat = 2 ORDER BY jour DESC, reunion, course LIMIT ?').bind(max).all()).results || [];
+  for (const x of L) {
+    try { await detailsCourse(db, x.jour, x.reunion, x.course); }
+    catch (e) { await db.prepare('UPDATE an_courses SET det = 3 WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).run(); }
+  }
+  return L.length;
 }
 
 // Rattrapage des jours passés (administration) : met en file un jour donné
