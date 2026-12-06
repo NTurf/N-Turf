@@ -128,6 +128,27 @@
     <p class="mini">Les courses d'un pays et la langue du site se choisissent séparément : un Français peut suivre les courses suédoises, et inversement. La langue se change en haut à droite.</p>
   </section>
 
+  <!-- 2 bis. ORDRE VOULU PAR BRUNO (06/12/2026) : sous les pays, le Journal N-TURF, puis les Acteurs des courses, puis le Quinté+ du jour -->
+  <section aria-label="Le Journal N-TURF">
+    <div class="srv" style="grid-template-columns:1fr">
+      <div class="sv" id="billetCard"><h3>N-TURF Journalen</h3><div id="billet"><ul><li><a href="/journal">Lire le journal</a></li></ul></div></div>
+    </div>
+  </section>
+  <section aria-label="Les Acteurs des courses">
+    <div class="srv" style="grid-template-columns:1fr">
+      <div class="sv"><h3>Aktørene i travsporten</h3><p>Éleveurs, entraîneurs, drivers et écuries de chaque pays, avec leurs résultats et leurs chevaux.</p>
+        <div id="dernFiches"></div>
+        <ul><li><a href="/no/acteurs">Découvrir</a></li><li><a href="/annonces.html">Annonser</a></li><li><a href="/ma-fiche.html">Jobber du i travsporten?</a></li></ul></div>
+    </div>
+  </section>
+  <section aria-label="Le Quinté+ du jour">
+    <div class="cj" style="grid-template-columns:1fr">
+      <div class="pan"><h3>Le Quinté+ du jour</h3><p class="note2" id="qCourse" style="margin:0"></p><p class="note2" style="margin:4px 0 0">Les 3 premiers de la synthèse N-TURF</p>
+        <div class="qt" id="top3"></div><p id="qEmpty" class="note2">La synthèse du jour arrive.</p>
+        <a class="lk" href="/pronostics.html#quinte">Toute l'étude du Quinté+ →</a><br><a class="lk" href="/no/concours">Jouer au concours Quinté+ gratuit →</a></div>
+    </div>
+  </section>
+
   <!-- 3. COURSES DU JOUR -->
   <section aria-labelledby="tCj">
     <h2 class="t" id="tCj">Les courses du jour</h2>
@@ -135,9 +156,6 @@
     <div class="cj">
       <div class="pan"><h3>Les prochains départs</h3><div id="departs"><p class="note2">Laster…</p></div>
         <a class="lk" href="/jeu.html">Toutes les courses en France →</a><br><a class="lk" href="/programme.html">Le programme des autres pays →</a></div>
-      <div class="pan"><h3>Le Quinté+ du jour</h3><p class="note2" id="qCourse" style="margin:0"></p><p class="note2" style="margin:4px 0 0">Les 3 premiers de la synthèse N-TURF</p>
-        <div class="qt" id="top3"></div><p id="qEmpty" class="note2">La synthèse du jour arrive.</p>
-        <a class="lk" href="/pronostics.html#quinte">Toute l'étude du Quinté+ →</a><br><a class="lk" href="/no/concours">Jouer au concours Quinté+ gratuit →</a></div>
     </div>
   </section>
 
@@ -185,10 +203,6 @@
       <a class="sv or" href="/no/concours"><h3>🏆 Concours Quinté+</h3><p id="cAcc">Gratuit, en fers à cheval, avec le Globe de Cristal du mois.</p><p style="margin:0;font-weight:800;color:#1E5BB5"><span id="cRest">–</span> jours restants pour le Globe →</p></a>
       <div class="sv"><h3>Entre membres</h3><p>Espace membres, pronostics des membres, statistiques individuelles et échanges.</p>
         <ul><li><a href="/membres.html">Medlemssider</a></li><li><a href="/fiches-membres.html">Pronostics des membres</a></li><li><a href="/chat.html">Chat</a></li><li><a href="/lives.html">Innholdsskapere</a></li></ul></div>
-      <div class="sv"><h3>Aktørene i travsporten</h3><p>Éleveurs, entraîneurs, drivers et écuries de chaque pays, avec leurs résultats et leurs chevaux.</p>
-        <div id="dernFiches"></div>
-        <ul><li><a href="/no/acteurs">Découvrir</a></li><li><a href="/annonces.html">Annonser</a></li><li><a href="/ma-fiche.html">Jobber du i travsporten?</a></li></ul></div>
-      <div class="sv" id="billetCard" hidden=""><h3>N-TURF Journalen</h3><div id="billet"></div></div>
     </div>
   </section>
 
@@ -255,7 +269,7 @@
   // Journal
   fetch('/api/journal/dernier').then(function(r){ return r.json(); }).then(function(d){
     var b = d && d.billet; if (!b) return;
-    $('billet').innerHTML = '<p style="margin:0 0 4px"><a href="' + esc(b.lien) + '" style="font-weight:800;color:#0D1E3D">' + esc(b.titre) + '</a></p><p style="margin:0 0 8px;color:#4a5a78">' + esc(b.extrait) + '</p><ul><li><a href="' + esc(b.lien) + '">Lire la suite</a></li><li><a href="/journal">Tous les billets</a></li></ul>';
+    $('billet').innerHTML = '<p style="margin:0 0 4px"><a href="' + esc(b.lien) + '" style="font-weight:800;color:#1E5BB5">' + esc(b.titre) + '</a></p><p style="margin:0 0 8px;color:#4a5a78">' + esc(b.extrait) + '</p><ul><li><a href="' + esc(b.lien) + '">Lire la suite</a></li><li><a href="/journal">Tous les billets</a></li></ul>';
     $('billetCard').hidden = false;
   }).catch(function(){});
   // Quinté+ du jour et arrivées en direct
