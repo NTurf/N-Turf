@@ -14,7 +14,7 @@
 <h1 id="h1e">Études</h1>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
-<nav class="tabs" style="padding:0 0 10px;flex-wrap:wrap"><a href="#etquinte" data-g="etquinte" class="on">Étude Quinté+</a><a href="#ettickets" data-g="ettickets">Études tickets</a><a href="#etout" data-g="etout">Outsiders</a><a href="#ettrot" data-g="ettrot">Trotteurs</a><a href="#etperfs" data-g="etperfs">5 dernières perfs</a></nav>
+<nav class="tabs" style="padding:0 0 10px;flex-wrap:wrap"><a href="#etquinte" data-g="etquinte" class="on">Étude Quinté+</a><a href="#ettickets" data-g="ettickets">Études tickets</a><a href="#etpcif" data-g="etpcif">Presse · Coef · Indice</a><a href="#etout" data-g="etout">Outsiders</a><a href="#ettrot" data-g="ettrot">Trotteurs</a><a href="#etperfs" data-g="etperfs">5 dernières perfs</a></nav>
 <p class="lead" id="titre"></p>
 <div id="pages"></div>
 </div>
@@ -158,6 +158,48 @@ function etOut(el){
     z.innerHTML = h;
   }).catch(function(){ document.getElementById('outZone').innerHTML = '<p class="empty">Données PMU indisponibles pour le moment.</p>'; });
 }
+// PRESSE · COEF · INDICE (06/12/2026) : six classements du Quinté+ gardés avant le départ, comparés à l'arrivée
+var PCJ = null;
+function etPcif(el){
+  el.innerHTML = '<p class="note2"><b>Étude automatique, rien à envoyer.</b> Chaque jour, six classements de 8 chevaux du Quinté+ sont gardés avant le départ puis comparés à l\'arrivée : '
+    + '<b>Presse</b> (journaux relevés sur Stats-Quinté, 10 points au 1er cité, puis 8-6-4-3-2-1-1), <b>Paris-Turf</b> (le pronostic du journal), '
+    + '<b>Coef de réussite</b> (5 dernières courses dans la spécialité du jour, les plus récentes comptent plus), <b>Indice de forme</b> (place moyenne des courses des 3 derniers mois), '
+    + '<b>Coef + Indice</b> (les deux réunis) et notre <b>Synthèse N-TURF</b>. Coef et Indice sont calculés par N-TURF avec la méthode de Paris-Turf : de petites différences avec le journal sont possibles.</p><div id="pcZone"><p class="note2">Chargement…</p></div>';
+  fetch('/api/membres/etude-pcif', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+    var z = document.getElementById('pcZone');
+    if (d.erreur) { z.innerHTML = '<p class="empty">' + d.erreur + '</p>'; return; }
+    var J = (d.jours || []).filter(function(x){ return x.cr || x.presse; });
+    if (!J.length) { z.innerHTML = '<p class="empty">La première étude arrive avec le prochain Quinté+.</p>'; return; }
+    if (!PCJ || !J.some(function(x){ return x.jour === PCJ; })) PCJ = J[0].jour;
+    var fr = function(iso){ return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); };
+    var Fe = function(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
+    var net = function(v){ return '<b style="color:' + (v > 0 ? '#1a8a2e' : (v < 0 ? '#b3261e' : 'inherit')) + '">' + (v > 0 ? '+' : '') + Fe(v) + '</b>'; };
+    var X = J.filter(function(x){ return x.jour === PCJ; })[0], A = (X.arrivee || []).slice(0, 5);
+    var h = '<div class="pills" style="margin:6px 0 10px;flex-wrap:wrap">' + J.slice(0, 10).map(function(x){ return '<button type="button" class="pill' + (x.jour === PCJ ? ' on' : '') + '" data-pc="' + x.jour + '">' + fr(x.jour).slice(0, 5) + '</button>'; }).join('') + '</div>';
+    h += '<section class="card" style="padding:10px 12px;margin:6px 0 12px"><h3 style="margin:0 0 4px">' + E2(X.hippo) + ' – ' + E2(X.prix || '') + ' – ' + fr(X.jour) + '</h3><p class="note2" style="margin:0 0 6px">' + (X.nb || '') + ' partants' + (X.journaux ? ' · ' + X.journaux + ' journaux relevés' : '') + '</p>'
+      + '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px;width:100%"><tbody>' + d.noms.map(function(k){
+        var L = X[k[0]];
+        return '<tr><td style="padding:3px 6px;white-space:nowrap;font-weight:600">' + k[1] + '</td>' + (Array.isArray(L) && L.length ? L.slice(0, 8).map(function(n){
+          var on = A.indexOf(n) >= 0;
+          return '<td style="padding:3px 4px;text-align:center;border:1px solid #c9d6ea;min-width:26px' + (on ? ';color:#c0161b;font-weight:700' : '') + '" title="' + E2((X.noms || {})[n] || '') + '">' + n + '</td>';
+        }).join('') : '<td colspan="8" class="note2" style="padding:3px 6px">pas encore disponible</td>') + '</tr>';
+      }).join('') + '</tbody></table></div>'
+      + (A.length ? '<p style="margin:8px 0 0">Arrivée : <b style="color:#c0161b">' + A.join(' - ') + '</b></p>' : '<p class="note2" style="margin:8px 0 0">Arrivée après la course.</p>') + '</section>';
+    var B = d.bilan, nb = 0; d.noms.forEach(function(k){ nb = Math.max(nb, B[k[0]].courses); });
+    if (nb) {
+      h += '<section class="card" style="padding:10px 12px;margin:6px 0 12px"><h3 style="margin:0 0 6px">Bilan depuis le début</h3><p class="note2" style="margin:0 0 6px">Le 1er de chaque classement joué 1 € gagnant et 1 € placé à chaque Quinté+ ; puis combien de fois ses 8 chevaux contiennent le Tiercé, le Quarté+ et le Quinté+ (désordre).</p><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr>'
+        + ['Classement', 'Courses', 'Gagnant', 'Placé', 'Tiercé', 'Quarté+', 'Quinté+'].map(function(t){ return '<th style="padding:3px 6px;text-align:left;border-bottom:1px solid #c9d6ea">' + t + '</th>'; }).join('') + '</tr></thead><tbody>'
+        + d.noms.map(function(k){ var b = B[k[0]]; if (!b.courses) return '';
+          return '<tr><td style="padding:3px 6px;font-weight:600;white-space:nowrap">' + k[1] + '</td><td style="padding:3px 6px">' + b.courses + '</td>'
+            + '<td style="padding:3px 6px">' + b.g + ' fois<br><span class="note2">mise ' + Fe(b.courses) + '</span> ' + net(b.netG) + '</td>'
+            + '<td style="padding:3px 6px">' + b.p + ' fois<br><span class="note2">mise ' + Fe(b.courses) + '</span> ' + net(b.netP) + '</td>'
+            + '<td style="padding:3px 6px">' + b.t + '</td><td style="padding:3px 6px">' + b.q + '</td><td style="padding:3px 6px">' + b.qp + '</td></tr>';
+        }).join('') + '</tbody></table></div></section>';
+    }
+    z.innerHTML = h;
+    z.querySelectorAll('[data-pc]').forEach(function(b){ b.onclick = function(){ PCJ = b.getAttribute('data-pc'); etPcif(el); }; });
+  }).catch(function(){ document.getElementById('pcZone').innerHTML = '<p class="empty">Étude indisponible pour le moment.</p>'; });
+}
 var vv = function(h){ return h && h.v ? parseInt(h.v, 36) || 0 : 0; };
 fetch('/api/membres/etudes', {credentials:'same-origin'})
   .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
@@ -179,7 +221,7 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
     document.getElementById('zone').hidden = false;
     var el = document.getElementById('pages'), lb = document.getElementById('lb');
     // deux familles dans le menu (04/12/2026) : Études Quinté+ et Études course par course ; seuls les onglets de la famille s'affichent
-    var FQ = ['etquinte', 'ettickets'], fam = function(g){ return FQ.indexOf(g) >= 0 ? 'q' : 'c'; };
+    var FQ = ['etquinte', 'ettickets', 'etpcif'], fam = function(g){ return FQ.indexOf(g) >= 0 ? 'q' : 'c'; };
     function montrer(g){
       var f = fam(g);
       document.getElementById('h1e').textContent = f === 'q' ? 'Études Quinté+' : 'Études course par course';
@@ -191,6 +233,7 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
       if (g === 'etquinte') { document.getElementById('titre').textContent = ''; etQuinte(el); return; }
       if (g === 'etout') { document.getElementById('titre').textContent = ''; etOut(el); return; }
       if (g === 'etperfs') { document.getElementById('titre').textContent = ''; perfs(el); return; }
+      if (g === 'etpcif') { document.getElementById('titre').textContent = ''; etPcif(el); return; }
       if (g === 'ettickets') { document.getElementById('titre').textContent = ''; etTickets(el); return; }
       if (!h || !h.n) { el.innerHTML = '<p class="empty">L\'étude du jour arrive.</p>'; return; }
       var t = ''; for (var i = 0; i < h.n; i++) t += '<img class="hpage" loading="lazy" src="'+(h.depot ? '/etudes-img/'+g+'-'+(i+1)+'.jpg?v='+encodeURIComponent(h.v) : '/api/membres/hippo-image?g='+g+'&i='+i+'&v='+encodeURIComponent(h.v||''))+'" alt="Étude '+(i+1)+'">';
@@ -199,7 +242,7 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
     }
     lb.onclick = function(){ lb.hidden = true; };
     document.querySelectorAll('nav.tabs a[data-g]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); montrer(a.getAttribute('data-g')); history.replaceState(null, '', '#' + a.getAttribute('data-g')); }; });
-    function depart(){ var hh = location.hash.slice(1); montrer(['etout','ettrot','etperfs','ettickets'].indexOf(hh) >= 0 ? hh : 'etquinte'); }
+    function depart(){ var hh = location.hash.slice(1); montrer(['etout','ettrot','etperfs','ettickets','etpcif'].indexOf(hh) >= 0 ? hh : 'etquinte'); }
     depart(); window.addEventListener('hashchange', depart);
   }).catch(function(){ document.getElementById('refus').hidden = false; });
 </script>
