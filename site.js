@@ -170,6 +170,25 @@ window.lienCheval = function(nom, pays, d){
     '.paysbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;font-weight:700}.paysbar a{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;color:#0D1E3D;background:#fff}.paysbar a.on{background:#1E5BB5;color:#fff}' +
     'body.pays-se #reels{display:none!important}';
   document.head.appendChild(stl);
+  // Téléphone (06/12/2026, Bruno : « sur tel, quasi 1/3 de la visibilité est prise par N-TURF etc. ») :
+  // l'en-tête se range quand on descend dans la page et revient dès qu'on remonte ; tout en haut, il est toujours là.
+  (function(){
+    var st2 = document.createElement('style');
+    st2.textContent = '@media (max-width:700px){body>header{transition:transform .25s ease}body>header.nt-range{transform:translateY(-100%);box-shadow:none}}';
+    document.head.appendChild(st2);
+    var der = window.pageYOffset || 0, tic = false;
+    window.addEventListener('scroll', function(){
+      if (tic) return; tic = true;
+      requestAnimationFrame(function(){
+        tic = false;
+        var y = window.pageYOffset || 0;
+        if (window.innerWidth > 700 || y < 140) h.classList.remove('nt-range');
+        else if (y > der + 8) { if (!h.querySelector('.langL:not([hidden]), .cpm.open, #enlL:not([hidden])')) h.classList.add('nt-range'); }
+        else if (y < der - 8) h.classList.remove('nt-range');
+        der = y;
+      });
+    }, { passive: true });
+  })();
   h.querySelector('#langB').onclick = function(e){ e.stopPropagation(); var l = h.querySelector('#langL'); l.hidden = !l.hidden; };
   document.addEventListener('click', function(e){ if (!e.target.closest('.langs')) { var l = h.querySelector('#langL'); if (l) l.hidden = true; } });
   h.querySelectorAll('.langL button').forEach(function(b){ b.onclick = function(){
