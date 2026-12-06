@@ -27,6 +27,11 @@
 .hj .hjc p{margin:4px 0 0 40px;font-size:15.5px;line-height:1.5;white-space:pre-line}
 .hj .hjc.np{opacity:.5}
 .hj .sig{text-align:right;font:italic 14px Georgia,serif;margin:10px 0 0}
+.hj .prono{margin:0 0 12px;text-align:center;border:2px solid #1b1b1b;border-radius:10px;padding:8px 6px 10px;background:#fff}
+.hj .prono small{display:block;font:700 12px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7a5c12;margin-bottom:6px}
+.hj .prono .ps{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.hj .prono .pc{min-width:36px;height:36px;padding:0 2px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#0B3A8C;color:#fff;font:900 22px 'Barlow Condensed',Arial,sans-serif}
+.hj .prono .pc.a{min-width:30px;height:30px;font-size:17px;background:#1E5BB5}
 .hpage{width:100%;border-radius:10px;margin:0 0 10px}
 </style>
 </head>
@@ -55,6 +60,8 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
       var iso = String(h.date || '').split('/').reverse().join('-'), sp = c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? ' data-spurl="/api/stats-partants?jour=' + iso + '&r=' + c.r + '&c=' + c.c + '"' : '';
       var s = '<article class="hj"' + sp + '>' + tete + '<h2>' + E(h.titre || 'Analyse du Quinté+') + '</h2>' +
         '<p class="crs">' + [c.hippo, c.libelle, c.distance && c.distance + ' m'].filter(Boolean).map(E).join(' · ') + '</p>' +
+        // son pronostic en 8 chevaux, en tête de page (06/12/2026)
+        ((h.prono || []).length ? '<div class="prono"><small>Le pronostic d\'Hippodrome</small><div class="ps">' + h.prono.map(function(n, i){ return '<span class="pc' + (i >= 3 ? ' a' : '') + '">' + E(n) + '</span>'; }).join('') + '</div></div>' : '') +
         (h.intro ? '<p class="intro">' + E(h.intro) + '</p>' : '') +
         (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
           return '<div class="hjc' + (x.np ? ' np' : '') + '" data-n="' + x.n + '"><div class="hjt"><span class="hjn">' + x.n + '</span><span class="hjnm">' + (window.lienCheval ? lienCheval(x.nom) : E(x.nom)) + '</span>' + (x.np ? '<span class="inf">(non-partant)</span>' : '') +

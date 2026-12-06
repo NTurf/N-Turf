@@ -24,9 +24,11 @@
 <div id="zone" hidden>
 <div id="modeJour"></div>
 <section class="card">
-<p style="color:var(--soft)">Écris ton analyse des partants du Quinté+, cheval par cheval, comme dans un journal. Pas de pronostic ni de ticket. Ce que tu écris est gardé sur ton appareil au fur et à mesure : tu peux t'arrêter et reprendre plus tard.</p>
+<p style="color:var(--soft)">Écris ton analyse des partants du Quinté+, cheval par cheval, comme dans un journal, et donne si tu veux ton pronostic en 8 chevaux (il s'affiche en tête de ta page). Ce que tu écris est gardé sur ton appareil au fur et à mesure : tu peux t'arrêter et reprendre plus tard.</p>
 <p class="msg" id="msg"></p>
 <div id="course"></div>
+<label class="lab" style="flex-direction:column;align-items:stretch">Mon pronostic : 8 chevaux, dans l'ordre (facultatif)<input id="prono" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ex. 9 12 13 6 2 3 14 1" style="width:100%;font-size:18px;font-weight:800"></label>
+<p class="note2" id="pronoInfo"></p>
 <label class="lab" style="flex-direction:column;align-items:stretch">Titre<input id="titre" style="width:100%"></label>
 <label class="lab" style="flex-direction:column;align-items:stretch">Introduction (facultatif) : la course, le terrain, le contexte…<textarea id="intro"></textarea></label>
 <div id="chevaux"></div>
@@ -38,12 +40,27 @@
 <script src="/site.js?v=20261206c"></script>
 <script src="/attente.js?v=20261129v"></script>
 <script>
-// Hippodrome ne fait plus de pronostics (05/12/2026) : il présente les partants du Quinté+, en texte, comme un journal.
+// Analyse Quinté d'Hippodrome (05/12/2026) : les partants du Quinté+ en texte, comme un journal.
+// 06/12/2026 : il peut aussi donner son pronostic en 8 chevaux, affiché en tête de sa page.
 var C = null, P = [], CLE = 'hippo_quinte';
 function $(i){ return document.getElementById(i); }
 function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var ISO = NTA.date.split('/').reverse().join('-'), BR = 'nt_hj_' + ISO;
-function brouillon(){ try { var t = {}; P.forEach(function(p){ var z = $('tx' + p.n); if (z) t[p.n] = z.value; }); localStorage.setItem(BR, JSON.stringify({ titre: $('titre').value, intro: $('intro').value, t: t })); } catch (e) {} }
+function brouillon(){ try { var t = {}; P.forEach(function(p){ var z = $('tx' + p.n); if (z) t[p.n] = z.value; }); localStorage.setItem(BR, JSON.stringify({ titre: $('titre').value, intro: $('intro').value, prono: $('prono').value, t: t })); } catch (e) {} }
+// pronostic : numéros tapés → contrôle (8 au maximum, partants du Quinté+, sans doublon)
+function pronoLu(){
+  var t = $('prono') ? $('prono').value : '', n = [], err = '';
+  String(t).split(/[^0-9]+/).forEach(function(x){ var v = parseInt(x, 10); if (v > 0) n.push(v); });
+  var vus = {}; n.forEach(function(v){ if (vus[v]) err = 'Le ' + v + ' est donné deux fois.'; vus[v] = 1; });
+  if (n.length > 8) err = '8 chevaux au maximum (' + n.length + ' donnés).';
+  n.forEach(function(v){ var p = P.filter(function(x){ return x.n === v; })[0]; if (P.length && !p) err = 'Le ' + v + ' ne court pas dans ce Quinté+.'; else if (p && p.np) err = 'Le ' + v + ' est non-partant.'; });
+  return { n: n, err: err };
+}
+function pronoInfo(){
+  var r = pronoLu(), z = $('pronoInfo');
+  if (r.err) { z.style.color = '#c62832'; z.textContent = r.err; return; }
+  z.style.color = ''; z.textContent = r.n.length ? r.n.length + ' cheval' + (r.n.length > 1 ? 'x' : '') + ' : ' + r.n.map(function(v){ var p = P.filter(function(x){ return x.n === v; })[0]; return v + (p ? ' ' + p.nom : ''); }).join(' · ') : '';
+}
 function api(u){ return fetch(u, {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }); }
 NTURF_MOI.then(function(m){
   if (!(m.connecte && (m.publier || m.hippo))) { $('refus').hidden = false; return; }
@@ -61,11 +78,13 @@ NTURF_MOI.then(function(m){
   }).then(function(R){
     var deja = [R[0] && R[0].data, R[1] && R[1].data].filter(function(x){ return x && x.type === 'journal' && x.date === NTA.date; })[0] || null;
     var loc = null; try { loc = JSON.parse(localStorage.getItem(BR) || 'null'); } catch (e) {}
-    var src = loc || (deja ? { titre: deja.titre, intro: deja.intro, t: (deja.chevaux || []).reduce(function(o, x){ o[x.n] = x.texte; return o; }, {}) } : null) || {};
+    var src = loc || (deja ? { titre: deja.titre, intro: deja.intro, prono: (deja.prono || []).join(' '), t: (deja.chevaux || []).reduce(function(o, x){ o[x.n] = x.texte; return o; }, {}) } : null) || {};
     $('msg').textContent = '';
     $('course').innerHTML = '<p><b>' + E(C.hippo) + ' · R' + C.r + 'C' + C.c + ' · ' + E(C.libelle) + '</b><br><small>' + [C.distance && C.distance + ' m', P.filter(function(p){ return !p.np; }).length + ' partants'].filter(Boolean).join(' · ') + '</small></p>';
     $('titre').value = src.titre || ('Analyse du Quinté+ du ' + NTA.date);
     $('intro').value = src.intro || '';
+    $('prono').value = src.prono || '';
+    $('prono').oninput = function(){ pronoInfo(); brouillon(); }; pronoInfo();
     $('chevaux').innerHTML = P.map(function(p){ return '<div class="hj-ch"><div class="t"><span class="n">' + p.n + '</span><span class="nm">' + E(p.nom) + '</span>' + (p.np ? '<small>(non-partant)</small>' : '') + '<small>' + [p.monte, p.entr && 'entr. ' + p.entr, p.musique].filter(Boolean).map(E).join(' · ') + '</small></div><textarea id="tx' + p.n + '" placeholder="Ton avis sur ce cheval…">' + E((src.t || {})[p.n] || '') + '</textarea></div>'; }).join('');
     document.querySelectorAll('#zone textarea, #titre').forEach(function(z){ z.oninput = brouillon; });
   }).catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message || 'Programme indisponible, réessaie.'; });
@@ -73,9 +92,10 @@ NTURF_MOI.then(function(m){
   $('pubAtt').onclick = function(){ envoi(this, true); };
   function envoi(b, att){
     if (!C) return;
+    var pr = pronoLu(); if (pr.err) { $('msg2').className = 'msg err'; $('msg2').textContent = pr.err; return; }
     var data = { type: 'journal', date: NTA.date, titre: $('titre').value.trim(), intro: $('intro').value.trim(), course: C,
-      chevaux: P.map(function(p){ return { n: p.n, nom: p.nom, monte: p.monte || '', entr: p.entr || '', musique: p.musique || '', np: !!p.np, texte: ($('tx' + p.n) || {}).value ? $('tx' + p.n).value.trim() : '' }; }) };
-    if (!data.intro && !data.chevaux.some(function(x){ return x.texte; })) { $('msg2').className = 'msg err'; $('msg2').textContent = 'Écris au moins un texte avant de publier.'; return; }
+      prono: pr.n, chevaux: P.map(function(p){ return { n: p.n, nom: p.nom, monte: p.monte || '', entr: p.entr || '', musique: p.musique || '', np: !!p.np, texte: ($('tx' + p.n) || {}).value ? $('tx' + p.n).value.trim() : '' }; }) };
+    if (!data.intro && !data.prono.length && !data.chevaux.some(function(x){ return x.texte; })) { $('msg2').className = 'msg err'; $('msg2').textContent = 'Écris au moins un texte ou ton pronostic avant de publier.'; return; }
     b.disabled = true; $('msg2').className = 'msg'; $('msg2').textContent = 'Envoi…';
     fetch('/api/admin/contenu' + (att ? '?attente=1' : ''), { method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: CLE, data: data }) })
       .then(function(r){ return r.json(); }).then(function(d){
