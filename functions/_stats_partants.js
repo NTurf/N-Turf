@@ -7,6 +7,11 @@ import { lireCourseAnnuaire } from './_annuaire.js';
 import { prepInt } from './_annuaire_int.js';
 import { lireCourseInt } from './_annuaire_int.js';
 import { cache, get, BASE } from './_pmu.js';
+import { infosCourse } from './_chevaux.js';
+// Chrono (06/12/2026, Bruno : « qui a le meilleur chrono sur cette distance-là ») : meilleure réduction kilométrique
+// de chaque cheval dans chaque filtre, seulement en attelé pour une course attelée (en monté pour une course montée).
+// « Sur cette distance » : ses courses à 100 m près de la distance du jour (France ; le détail vient de an_partants).
+const PROCHE = 100;
 
 let _idx = false;
 async function index(db) {
@@ -21,15 +26,18 @@ function compter(jour, P, H) {
   const out = {};
   for (const x of P) {
     const s = { tout: vide(), driver: vide(), entr: vide(), hippo: vide(), jours: null };
+    if (x.dist) s.dist = vide();
     let der = null;
     for (const h of H) {
       if (h.cheval !== x.cheval || h.jour >= jour || h.place === null || h.place === undefined) continue;
       if (x.disc && h.disc && h.disc !== x.disc) continue;
-      const add = (k) => { s[k].c++; if (h.place === 1) s[k].v++; else if (h.place === 2 || h.place === 3) s[k].p++; };
+      const chr = h.rk && x.spec && h.spec === x.spec;
+      const add = (k) => { s[k].c++; if (h.place === 1) s[k].v++; else if (h.place === 2 || h.place === 3) s[k].p++; if (chr && (!s[k].rk || h.rk < s[k].rk)) s[k].rk = h.rk; };
       add('tout');
       if (x.monte && h.monte === x.monte) add('driver');
       if (x.entr && h.entr === x.entr) add('entr');
       if (x.hippo && h.hippo === x.hippo) add('hippo');
+      if (s.dist && h.dist && Math.abs(h.dist - x.dist) <= PROCHE && (!x.spec || !h.spec || h.spec === x.spec)) add('dist');
       if (!der || h.jour > der) der = h.jour;
     }
     if (der) s.jours = Math.round((Date.parse(jour + 'T12:00:00Z') - Date.parse(der + 'T12:00:00Z')) / 86400000);
@@ -37,11 +45,11 @@ function compter(jour, P, H) {
   }
   return out;
 }
-async function histo(db, table, cle, noms, extra) {
+async function histo(db, table, cle, noms, extra, det) {
   const H = [];
   for (let i = 0; i < noms.length; i += 40) {
     const lot = noms.slice(i, i + 40);
-    H.push(...((await db.prepare(`SELECT cheval, jour, disc, entr, monte, hippo, place FROM ${table} WHERE ${extra ? extra + ' AND ' : ''}cheval IN (${lot.map(() => '?').join(',')})`)
+    H.push(...((await db.prepare(`SELECT cheval, jour, disc, entr, monte, hippo, place${det ? ', dist, spec, rk' : ''} FROM ${table} WHERE ${extra ? extra + ' AND ' : ''}cheval IN (${lot.map(() => '?').join(',')})`)
       .bind(...cle, ...lot).all()).results || []));
   }
   return H;
@@ -50,10 +58,22 @@ async function histo(db, table, cle, noms, extra) {
 export async function statsCourseFr(db, jour, r, c) {
   await index(db);
   await lireCourseAnnuaire(db, jour, r, c);
-  const P = (await db.prepare('SELECT num, cheval, disc, entr, monte, hippo FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(jour, r, c).all()).results || [];
+  const P = (await db.prepare('SELECT num, cheval, disc, entr, monte, hippo, dist, spec FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(jour, r, c).all()).results || [];
   if (!P.length) return carrierePmu(db, jour, r, c);
-  const H = await histo(db, 'an_partants', [], [...new Set(P.map((x) => x.cheval))], '');
-  return { debut: (await db.prepare('SELECT MIN(jour) AS d FROM an_partants').first()).d, chevaux: compter(jour, P, H) };
+  // distance et spécialité du jour : lues au programme si la course a été enregistrée avant le 06/12/2026
+  let dist = (P.find((x) => x.dist) || {}).dist || null, spec = (P.find((x) => x.spec) || {}).spec || null;
+  if (!dist || !spec) {
+    try {
+      const d = jour.slice(8, 10) + jour.slice(5, 7) + jour.slice(0, 4);
+      const prog = await cache(db, 'prog-' + d, 600, () => get(`${BASE}/${d}`));
+      const reu = ((prog && prog.programme && prog.programme.reunions) || []).find((k) => k.numOfficiel === r);
+      const co = reu && (reu.courses || []).find((k) => k.numOrdre === c);
+      if (co) { const ic = infosCourse(co); dist = dist || ic.dist; spec = spec || ic.spec; }
+    } catch (e) { /* sans distance : pas de filtre « sur cette distance » */ }
+  }
+  P.forEach((x) => { x.dist = dist; x.spec = spec; });
+  const H = await histo(db, 'an_partants', [], [...new Set(P.map((x) => x.cheval))], '', true);
+  return { debut: (await db.prepare('SELECT MIN(jour) AS d FROM an_partants').first()).d, dist, spec, chevaux: compter(jour, P, H) };
 }
 // Réunion étrangère du PMU hors de nos annuaires (Argentine, Uruguay, Afrique du Sud…) : la carrière de chaque cheval
 // donnée par le PMU (courses, victoires, places). Pas de détail driver / entraîneur / hippodrome (partiel).
