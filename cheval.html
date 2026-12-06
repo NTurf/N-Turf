@@ -11,10 +11,10 @@
 <style>
 .chx .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .chx .chiffres div{background:#EEF3FA;border-radius:12px;padding:10px;text-align:center;color:#3B5078;font-size:13px}
-.chx .chiffres b{display:block;font:800 24px 'Barlow Condensed',Arial,sans-serif;color:#1E5BB5}
+.chx .chiffres b{display:block;font:800 24px 'Barlow Condensed',Arial,sans-serif;color:#0D1E3D}
 .chx .id{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
 .chx .id span{color:#5b6b85}
-.chx .mus{font-family:monospace;font-size:16px;letter-spacing:.5px;color:#0B3A8C}
+.chx .mus{font-family:monospace;font-size:16px;font-weight:800;letter-spacing:.5px;color:#0B3A8C}
 .chx td small{display:block;color:#5b6b85}
 .chx .pl1{color:#157a3a;font-weight:800}
 </style>
@@ -25,7 +25,7 @@
 <div id="z"><p class="note2">Chargement…</p></div>
 <p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie). Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
 </main>
-<script src="/site.js?v=20261206e"></script>
+<script src="/site.js?v=20261206f"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }

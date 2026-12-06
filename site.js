@@ -409,13 +409,13 @@ window.lienCheval = function(nom, pays, d){
   if (NT_POPUP) {
     // dans la fenêtre : seulement la fiche, sans en-tête, menu, bandeau ni pied de page
     var st = document.createElement('style');
-    st.textContent = 'body>header,body>aside,body>footer,.ticker,.paysbar,.burger,#chatflot,.chatflot{display:none!important}body{padding-top:0!important;margin-left:0!important;background:#fff}main{margin:0 auto!important;padding:10px 12px 30px!important;max-width:none!important}';
+    st.textContent = 'body>header,body>aside,body>footer,.ticker,.paysbar,.burger,#chatflot,.chatflot{display:none!important}body{padding-top:0!important;padding-left:0!important;margin-left:0!important;background:#fff}main{margin:0 auto!important;padding:10px 12px 30px!important;max-width:none!important}';
     document.head.appendChild(st);
     return;
   }
   var css = document.createElement('style');
   css.textContent = '.ntpop{position:fixed;inset:0;z-index:9999;background:rgba(13,30,61,.55);display:flex;align-items:center;justify-content:center;padding:12px}' +
-    '.ntpop .box{position:relative;width:min(900px,100%);height:min(92vh,100%);background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}' +
+    '.ntpop .box{position:relative;width:min(780px,100%);height:min(85vh,100%);background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}' +
     '.ntpop .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;background:#0B3A8C;color:#fff;font-weight:800}' +
     '.ntpop .top a{color:#cfe0ff;font-size:13px;font-weight:700}' +
     '.ntpop .x{background:#fff;color:#0B3A8C;border:0;border-radius:50%;width:36px;height:36px;font-size:20px;font-weight:900;cursor:pointer;line-height:36px}' +
