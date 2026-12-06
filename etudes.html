@@ -14,7 +14,7 @@
 <h1 id="h1e">Études</h1>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
-<nav class="tabs" style="padding:0 0 10px;flex-wrap:wrap"><a href="#etquinte" data-g="etquinte" class="on">Étude Quinté+</a><a href="#ettickets" data-g="ettickets">Études tickets</a><a href="#etpcif" data-g="etpcif">Presse · Coef · Indice</a><a href="#etout" data-g="etout">Outsiders</a><a href="#ettrot" data-g="ettrot">Trotteurs</a><a href="#etperfs" data-g="etperfs">5 dernières perfs</a></nav>
+<nav class="tabs" style="padding:0 0 10px;flex-wrap:wrap"><a href="#etquinte" data-g="etquinte" class="on">Étude Quinté+</a><a href="#ettickets" data-g="ettickets">Études tickets</a><a href="#etpcif" data-g="etpcif">Coef · Indice</a><a href="#etout" data-g="etout">Outsiders</a><a href="#ettrot" data-g="ettrot">Trotteurs</a><a href="#etperfs" data-g="etperfs">5 dernières perfs</a></nav>
 <p class="lead" id="titre"></p>
 <div id="pages"></div>
 </div>
@@ -161,13 +161,14 @@ function etOut(el){
 // PRESSE · COEF · INDICE (06/12/2026) : six classements du Quinté+ gardés avant le départ, comparés à l'arrivée
 var PCJ = null;
 function etPcif(el){
-  el.innerHTML = '<p class="note2"><b>Étude automatique, rien à envoyer.</b> Chaque jour, six classements de 8 chevaux du Quinté+ sont gardés avant le départ puis comparés à l\'arrivée : '
-    + '<b>Presse</b> (journaux relevés sur Stats-Quinté, 10 points au 1er cité, puis 8-6-4-3-2-1-1), <b>Paris-Turf</b> (le pronostic du journal), '
+  el.innerHTML = '<p class="note2"><b>Étude automatique, rien à envoyer.</b> Chaque jour, quatre classements de 8 chevaux du Quinté+ sont gardés avant le départ puis comparés à l\'arrivée : '
     + '<b>Coef de réussite</b> (5 dernières courses dans la spécialité du jour, les plus récentes comptent plus), <b>Indice de forme</b> (place moyenne des courses des 3 derniers mois), '
     + '<b>Coef + Indice</b> (les deux réunis) et notre <b>Synthèse N-TURF</b>. Coef et Indice sont calculés par N-TURF avec la méthode de Paris-Turf : de petites différences avec le journal sont possibles.</p><div id="pcZone"><p class="note2">Chargement…</p></div>';
   fetch('/api/membres/etude-pcif', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
     var z = document.getElementById('pcZone');
     if (d.erreur) { z.innerHTML = '<p class="empty">' + d.erreur + '</p>'; return; }
+    // Presse et Paris-Turf : relevés mais pas affichés (Bruno, 06/12/2026 : « il n'y a pas besoin »)
+    d.noms = (d.noms || []).filter(function(k){ return k[0] !== 'presse' && k[0] !== 'pturf'; });
     var J = (d.jours || []).filter(function(x){ return x.cr || x.presse; });
     if (!J.length) { z.innerHTML = '<p class="empty">La première étude arrive avec le prochain Quinté+.</p>'; return; }
     if (!PCJ || !J.some(function(x){ return x.jour === PCJ; })) PCJ = J[0].jour;
@@ -176,7 +177,7 @@ function etPcif(el){
     var net = function(v){ return '<b style="color:' + (v > 0 ? '#1a8a2e' : (v < 0 ? '#b3261e' : 'inherit')) + '">' + (v > 0 ? '+' : '') + Fe(v) + '</b>'; };
     var X = J.filter(function(x){ return x.jour === PCJ; })[0], A = (X.arrivee || []).slice(0, 5);
     var h = '<div class="pills" style="margin:6px 0 10px;flex-wrap:wrap">' + J.slice(0, 10).map(function(x){ return '<button type="button" class="pill' + (x.jour === PCJ ? ' on' : '') + '" data-pc="' + x.jour + '">' + fr(x.jour).slice(0, 5) + '</button>'; }).join('') + '</div>';
-    h += '<section class="card" style="padding:10px 12px;margin:6px 0 12px"><h3 style="margin:0 0 4px">' + E2(X.hippo) + ' – ' + E2(X.prix || '') + ' – ' + fr(X.jour) + '</h3><p class="note2" style="margin:0 0 6px">' + (X.nb || '') + ' partants' + (X.journaux ? ' · ' + X.journaux + ' journaux relevés' : '') + '</p>'
+    h += '<section class="card" style="padding:10px 12px;margin:6px 0 12px"><h3 style="margin:0 0 4px">' + E2(X.hippo) + ' – ' + E2(X.prix || '') + ' – ' + fr(X.jour) + '</h3><p class="note2" style="margin:0 0 6px">' + (X.nb || '') + ' partants' + '</p>'
       + '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px;width:100%"><tbody>' + d.noms.map(function(k){
         var L = X[k[0]];
         return '<tr><td style="padding:3px 6px;white-space:nowrap;font-weight:600">' + k[1] + '</td>' + (Array.isArray(L) && L.length ? L.slice(0, 8).map(function(n){
