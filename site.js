@@ -20,11 +20,33 @@ window.NTC = function(url, ttl, opts, suffixe){
   });
 };
 window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:') === 0) localStorage.removeItem(k); }); } catch (e) {} };
+// Pages qui existent dans chaque langue (adresses /sv/ /fi/ /no/ /da/), à garder identique à tools/langues.py
+window.NT_PAGES_LANGUES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours', 'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite'];
+// Adresse d'une page dans une langue (null si la page n'a pas de version par langue)
+window.NT_ADRESSE_LANGUE = function(l, chemin){
+  var st = String(chemin || '/').replace(/^\//, '').replace(/\.html$/, '').replace(/^index$/, '');
+  if (NT_PAGES_LANGUES.indexOf(st) < 0) return null;
+  return (l && l !== 'fr' ? '/' + l : '') + '/' + st;
+};
+// Sur une page /fi/… : les liens vers les pages traduites restent dans la même langue
+window.NT_RELIER = function(racine){
+  if (!racine || !window.NT_LANG_URL) return;
+  racine.querySelectorAll('a[href^="/"]').forEach(function(a){
+    var h = a.getAttribute('href'); if (/^\/(sv|fi|no|da)(\/|$)/.test(h) || /^\/\//.test(h)) return;
+    var m = h.match(/^([^?#]*)(.*)$/), c = NT_ADRESSE_LANGUE(NT_LANG_URL, m[1]);
+    if (c) a.setAttribute('href', c + m[2]);
+  });
+};
 // Langue et pays (05/12/2026) : 🇫🇷 Français / 🇸🇪 Svenska / 🇫🇮 Suomi pour tout le site ; pays de l'annuaire des Acteurs des courses (France / Suède / Finlande).
 // Les deux se choisissent séparément (un Suédois peut lire l'annuaire français en suédois) et sont gardés dans le navigateur.
 (function(){
   var q = new URLSearchParams(location.search), L = 'fr', P = 'FR';
+  // Adresses par langue (06/12/2026, référencement Google) : n-turf.net/fi/, /sv/, /no/, /da/ = même page, langue imposée
+  var PFX = (location.pathname.match(/^\/(sv|fi|no|da)(?=\/|$)/) || [])[1] || '';
+  window.NT_LANG_URL = PFX;
+  window.NT_CHEMIN = location.pathname.replace(/^\/(sv|fi|no|da)(?=\/|$)/, '') || '/';
   try {
+    if (PFX) localStorage.setItem('nt_lang', PFX);
     if (q.get('lang')) localStorage.setItem('nt_lang', /^(sv|fi|no|da)$/.test(q.get('lang')) ? q.get('lang') : 'fr');
     if (q.get('pays')) localStorage.setItem('nt_pays', /^(SE|FI|NO|DK|BE|DE|NL|HK)$/.test(q.get('pays').toUpperCase()) ? q.get('pays').toUpperCase() : 'FR');
     // Première visite (aucun choix enregistré) : langue du téléphone ou de l'ordinateur — suédois → sv, finnois → fi, sinon français
@@ -100,15 +122,15 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['/ma-fiche.html', 'Espace pro : ma fiche']
   ];
-  var estActeurs = /^\/(acteurs|chevaux|cheval|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(location.pathname);
-  var estAccueil = /^\/(index(\.html)?)?$/.test(location.pathname);
-  var estCrea = /^\/lives(\.html)?$/.test(location.pathname);
+  var estActeurs = /^\/(acteurs|chevaux|cheval|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
+  var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
+  var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
            : [['/', 'Accueil']].concat(PRONOS);
   function liens(l){ return l.map(function(t){ return t && t[0] === '#h' ? '<div class="navh">' + t[1] + '</div>' : t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
   function actif(u){
     var n = function(z){ return (z || '/').replace(/\/index(\.html)?$/, '/').replace(/\.html$/, ''); };
-    var p = n(location.pathname), x = u.split('#');
+    var p = n(NT_CHEMIN), x = u.split('#');
     if (p === '/ticket-du-jour' && /[?&]de=hippodrome/.test(location.search)) p = '/hippodrome'; // ticket d'Hippodrome = sa page
     if (n(x[0]) !== p) return false;
     // Études : deux familles (Quinté+ et course par course) dans la même page
@@ -151,7 +173,10 @@ window.lienCheval = function(nom, pays, d){
   h.querySelectorAll('.langL button').forEach(function(b){ b.onclick = function(){
     var l = b.getAttribute('data-l'), c = b.getAttribute('data-p');
     try { if (l) localStorage.setItem('nt_lang', l); if (c) localStorage.setItem('nt_pays', c); } catch (e) {}
-    var u = new URL(location.href); u.searchParams.delete('lang'); u.searchParams.delete('pays'); location.href = u.toString(); }; });
+    var u = new URL(location.href); u.searchParams.delete('lang'); u.searchParams.delete('pays');
+    if (l) { var cible = NT_ADRESSE_LANGUE(l, NT_CHEMIN); if (cible) u.pathname = cible; }
+    location.href = u.toString(); }; });
+  if (NT_LANG_URL) { NT_RELIER(h); window.addEventListener('load', function(){ NT_RELIER(document); }); }
   // Créateurs de contenu : quand un créateur est en live, le bouton « Créateurs de contenu » passe au rouge et clignote, sur toutes les pages, pour tous
   function majLive(){
     NTC('/api/createurs', 170).then(function(d){
@@ -200,7 +225,7 @@ window.lienCheval = function(nom, pays, d){
   // Emplacements réservés aux futures publicités (vides et invisibles pour l'instant)
   var main = document.querySelector('main');
   // Acteurs des courses : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
-  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce)(\.html)?$/.test(location.pathname)) {
+  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN)) {
     var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
     var lib = { sv: { t: 'Land:', DE: 'Tyskland', NL: 'Nederländerna', HK: 'Hongkong', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgien' }, fi: { t: 'Maa:', DE: 'Saksa', NL: 'Alankomaat', HK: 'Hongkong', FR: 'Ranska', SE: 'Ruotsi', FI: 'Suomi', NO: 'Norja', DK: 'Tanska', BE: 'Belgia' },
       no: { t: 'Land:', DE: 'Tyskland', NL: 'Nederland', HK: 'Hongkong', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgia' }, da: { t: 'Land:', DE: 'Tyskland', NL: 'Holland', HK: 'Hongkong', FR: 'Frankrig', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgien' } }[NT_LANG] || { t: 'Pays :', DE: 'Allemagne', NL: 'Pays-Bas', HK: 'Hong Kong', FR: 'France', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', BE: 'Belgique' };
@@ -208,7 +233,7 @@ window.lienCheval = function(nom, pays, d){
     var h1 = main.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', pb); else main.insertBefore(pb, main.firstChild);
     if (NT_PAYS !== 'FR') {
       document.body.classList.add('pays-se');
-      if (/^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(location.pathname)) {
+      if (/^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(NT_CHEMIN)) {
         Array.prototype.forEach.call(main.children, function(c){ if (c !== pb && c.tagName !== 'H1') c.style.display = 'none'; });
         var sb = document.createElement('section'); sb.className = 'card'; sb.innerHTML = '<p style="text-align:center;font-weight:700">' + ({ FI: 'Les hippodromes de Finlande arrivent bientôt.', NO: 'Les hippodromes de Norvège arrivent bientôt.', DK: 'Les hippodromes du Danemark arrivent bientôt.', BE: 'Les hippodromes de Belgique arrivent bientôt.' }[NT_PAYS] || 'Les hippodromes de Suède arrivent bientôt.') + '</p>';
         pb.insertAdjacentElement('afterend', sb);
@@ -361,7 +386,7 @@ window.lienCheval = function(nom, pays, d){
   if (document.body.getAttribute('data-page') === 'admin' || /admin/.test(location.pathname)) return;
   NTC('/data/pubs.json', 600).then(function(c){
     if (!c || !c.adsense || !c.client) return;
-    var p = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+    var p = NT_CHEMIN.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
     var ok = (c.pages || []).some(function(x){ x = String(x); if (x.slice(-1) === '*') return p.indexOf(x.slice(0, -1)) === 0; return x.replace(/\/index\.html$/, '/').replace(/\.html$/, '') === p; });
     if (!ok) return;
     if ((c.pays || []).length && c.pays.indexOf(window.NT_PAYS) < 0) return;

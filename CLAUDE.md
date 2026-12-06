@@ -44,3 +44,12 @@ Quand Bruno donne les informations d'un pro (avec son accord), Claude crée la f
 `/api/acteurs` mélange ces fiches avec celles de la base (gérées par les pros eux-mêmes). Ne jamais inventer
 de présentation ni de « mot » : seulement ce que le pro a fourni. Si le pro veut reprendre la main plus tard,
 Bruno crée sa fiche dans l'administration et on retire l'entrée du fichier.
+
+## Versions par langue (/sv/ /fi/ /no/ /da/) — référencement Google
+
+Depuis le 06/12/2026, les pages publiques de la liste `PAGES` de `tools/langues.py` (même liste que
+`NT_PAGES_LANGUES` dans `site.js`) existent aussi en copies traduites dans `sv/`, `fi/`, `no/`, `da/`
+(le français reste à la racine ; `/fr/…` renvoie vers la racine). Ces copies portent canonical + hreflang,
+et `sitemap.xml` liste toutes les versions. **Ne jamais modifier les copies à la main** :
+après toute modification d'une page de la liste, d'un `i18n-xx.js` ou d'un `?v=` qu'elles chargent,
+relancer `python3 tools/langues.py` (il refait les copies, les balises des pages françaises et le sitemap).

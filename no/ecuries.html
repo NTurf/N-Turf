@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Écuries de propriétaires – N-TURF Les Acteurs des courses</title>
+<meta name="description" content="La rubrique Écuries de propriétaires de N-TURF : une page gratuite pour un propriétaire ou un groupement de propriétaires.">
+<meta property="og:title" content="Écuries de propriétaires – N-TURF Les Acteurs des courses">
+<meta property="og:description" content="La rubrique Écuries de propriétaires de N-TURF : une page gratuite pour un propriétaire ou un groupement de propriétaires.">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261205d">
+<!--seo-langues-->
+<link rel="canonical" href="https://n-turf.net/no/ecuries">
+<link rel="alternate" hreflang="fr" href="https://n-turf.net/ecuries">
+<link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/ecuries">
+<link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/ecuries">
+<link rel="alternate" hreflang="no" href="https://n-turf.net/no/ecuries">
+<link rel="alternate" hreflang="da" href="https://n-turf.net/da/ecuries">
+<link rel="alternate" hreflang="x-default" href="https://n-turf.net/ecuries">
+<!--/seo-langues-->
+</head>
+<body data-page="ecuries">
+<main>
+<h1>Aktørene i travsporten</h1>
+<p class="acteurs-sous">Oppdrettere · Trenere · Eierstaller · Kusker og jockeyer</p>
+<h2 style="margin-top:14px">Eierstaller</h2>
+<p class="lead">En enkelt eier eller en vennegjeng som starter hestene sine i egne farger, hos én eller flere trenere.</p>
+<section class="card" id="reels" hidden=""><div class="rubs" id="liste"></div></section>
+<div id="exemple">
+<div class="exemple"><b>Eksempel på presentasjon.</b> Stallen og hestene på denne siden er oppdiktet. De viser hvordan siden din kunne se ut.</div>
+<div class="fpro">
+  <div class="photo">[ Bilde av fargene, medeierne eller en seier ]</div>
+  <div class="tete">
+    <div class="kick">Eiergruppe · trav</div>
+    <div class="nom">Écurie des Amis du Modèle</div>
+    <div class="lieu">Blå drakt, gullstjerne · startet 2021</div>
+  </div>
+  <div class="bloc"><h3>Stallens historie</h3><p>Her forteller stallen hvordan den ble til: en vennegjeng, en første hest kjøpt sammen, den første seieren, sesongens mål.</p></div>
+  <div class="bloc vedette">
+    <h3>Stallens statistikk</h3>
+    <div class="chiffres"><div><b>6</b>hester</div><div><b>11</b>seire</div><div><b>3</b>trenere</div></div>
+  </div>
+  <div class="bloc"><h3>Hestene og trenerne deres</h3>
+    <table class="lignes"><tbody><tr><th>Hest</th><th>Trener</th></tr>
+    <tr><td><b>EXEMPLE ROYAL</b></td><td>Écurie Exemple</td></tr>
+    <tr><td><b>PRINCE EXEMPLE</b></td><td>Écurie Exemple</td></tr>
+    <tr><td><b>JOLIE MODÈLE</b></td><td>Entraîneur du Sud</td></tr></tbody></table></div>
+  <div class="bloc"><h3>Kommende starter</h3><p>Stallens hester som snart starter, med bane og tid.</p></div>
+  <div class="bloc"><h3>Livet i stallen</h3><p>Seiersbilder, besøk på banen, nytt om hestene som hviler.</p></div>
+</div>
+</div>
+<section class="card" id="annuaire" data-type="ecurie"></section>
+<section class="card" style="border-color:var(--gold);text-align:center">
+  <h2>Jobber du i travsporten?</h2>
+  <p>Oppdretter, trener, eier eller eiergruppe: siden din er gratis. <b>Velg mellom to måter:</b></p>
+  <div class="formules">
+    <div><b>Vi ordner det</b><span>Har du ikke tid? Send det du har: Excel-filen din med hester eller føll, bildene dine, noen linjer om deg. Vi lager siden, du leser gjennom, og den er ute.</span></div>
+    <div><b>Du styrer den selv</b><span>Du søker om tilgang og legger så inn tekster, bilder og annonser når du vil, fra telefonen din.</span></div>
+  </div>
+  <p class="adr" style="font-size:19px;font-weight:800;color:var(--blue)">n.turf.contact@gmail.com</p>
+  <p><a class="btn" href="mailto:n.turf.contact@gmail.com?subject=Ma%20page%20N-TURF%20%3A%20vous%20vous%20en%20chargez">Send filene og bildene mine</a> <a class="btn ghost" href="/ma-fiche.html">Styre siden min selv</a></p>
+  <p class="note2">Send filene dine på e-post, Messenger eller WhatsApp, som det passer deg. For å styre siden selv oppretter du først en N-TURF-konto (gratis) og søker så: vi sjekker at det virkelig er deg. Du kan også begynne med oss og ta over senere.</p>
+  <p class="note2">Siden din er gratis. Tekstene og bildene dine publiseres bare med ditt samtykke; registeret viser bare offisielle, offentlige løpsdata. Du kan få siden din fjernet når som helst.</p>
+</section>
+</main>
+<script src="/site.js?v=20261206d"></script>
+<script src="/acteurs.js?v=20261205a"></script>
+<script src="/annuaire.js?v=20261205j"></script>
+<script>
+fetch('/api/acteurs?type=ecurie', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  if (!d.fiches || !d.fiches.length) return;
+  document.getElementById('liste').innerHTML = d.fiches.map(NTACT.carte).join('');
+  document.getElementById('reels').hidden = false;
+  document.getElementById('exemple').hidden = true;
+}).catch(function(){});
+</script>
+
+
+</body>
+</html>

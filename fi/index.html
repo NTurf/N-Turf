@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N-TURF – La passion des courses, la passion des chevaux, en Europe et au-delà</title>
+<meta name="description" content="N-TURF, le rendez-vous européen des passionnés de courses hippiques : courses du jour, synthèses, statistiques, arrivées et rapports en France, Belgique, Suède, Finlande, Norvège et Danemark. Gratuit.">
+<meta property="og:title" content="N-TURF – La passion des courses, la passion des chevaux, en Europe et au-delà">
+<meta property="og:description" content="Pronostics, synthèses, statistiques et résultats hippiques : les courses et les outils qui réunissent les passionnés au-delà des frontières.">
+<meta property="og:url" content="https://n-turf.net/">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261205d">
+<link rel="stylesheet" href="/fiches.css?v=20261205a">
+<style>
+/* Page d'accueil — refonte du 05/12/2026 (cahier des charges de Bruno) : un portail hippique européen, sobre et lisible.
+   Bleu profond, argent, blanc, quelques touches d'or. Pas de fenêtre qui surgit, pas de petits textes. */
+.acc [hidden]{display:none!important}
+.acc{--nv:#0D1E3D;--nv2:#13284F;--bl:#1E5BB5;--ag:#C9D2DE;--or:#E3B341;color:#0D1E3D}
+.acc section{margin:0 0 28px}
+.acc h2.t{font:800 26px/1.15 'Barlow Condensed',Arial,sans-serif;letter-spacing:.01em;margin:0 0 4px;color:var(--nv);text-transform:none}
+.acc .st{margin:0 0 14px;color:#4a5a78;font-size:16px;line-height:1.45}
+/* 1. Ouverture */
+.hero{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(120% 90% at 80% 0%,#25457f 0%,#13284F 38%,#0A1730 100%);color:#fff;padding:34px 24px 28px;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 14px 40px rgba(13,30,61,.35)}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 40%}
+.hero .voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,23,48,.55) 0%,rgba(10,23,48,.72) 35%,rgba(10,23,48,.92) 100%)}
+@media(min-width:760px){.hero .voile{background:linear-gradient(90deg,rgba(10,23,48,.88) 0%,rgba(10,23,48,.55) 45%,rgba(10,23,48,0) 75%),linear-gradient(180deg,rgba(10,23,48,0) 60%,rgba(10,23,48,.5) 100%)}}
+.hero .in{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.45);max-width:640px}
+.hero .flags{position:absolute;top:18px;right:18px;z-index:1;display:flex;gap:6px}
+.hero .flags img{width:26px;height:17px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.hero .mark{display:inline-block;font:italic 900 64px/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.05em;transform:skewX(-10deg);background:linear-gradient(180deg,#f4f7fb 0%,#c3ccd9 38%,#6f7d93 52%,#aeb9c9 70%,#e6ebf2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.8px #3B6FD0;margin:0 0 0 6px;padding:0 6px}
+.hero .mark{text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
+.hero .acc1{font:800 25px/1.15 'Barlow Condensed',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 10px}
+.hero .acc1{text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)}
+.hero .acc1 i{font-style:normal;color:#FFC93C}
+.hero p.tx{font-size:19px;line-height:1.45;color:#eef2f8;font-weight:600;margin:0 0 22px}
+.hero .cta{text-shadow:none;display:flex;gap:10px;flex-wrap:wrap}
+.b1,.b2{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:12px;font:800 17px 'Barlow',Arial,sans-serif;text-decoration:none;letter-spacing:.02em}
+.b1{background:#fff;color:var(--nv)}
+.b1:hover{background:#eef2f8}
+.b2{border:2px solid rgba(255,255,255,.7);color:#fff}
+.b2:hover{background:rgba(255,255,255,.1)}
+@media(max-width:759px){.hero .flags{position:relative;top:auto;right:auto;align-self:flex-end;margin-bottom:auto;padding-bottom:14px}}
+@media(min-width:760px){.hero{min-height:470px;padding:48px 48px 40px}.hero .mark{font-size:92px}.hero .acc1{font-size:30px}}
+/* 2. Pays */
+.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:760px){.pays{grid-template-columns:repeat(9,1fr)}}
+.pays a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:#fff;text-decoration:none;color:var(--nv);font:700 14.5px 'Barlow',Arial,sans-serif;text-align:center;box-shadow:0 2px 10px rgba(13,30,61,.08);border:2px solid transparent}
+.pays a:hover,.pays a.on{border-color:var(--bl)}
+.pays img{width:46px;height:31px;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.acc .mini{font-size:14px;color:#4a5a78;margin:10px 2px 0}
+/* 3. Courses du jour */
+.cj{display:grid;gap:12px}
+@media(min-width:760px){.cj{grid-template-columns:1.3fr 1fr}}
+.pan{background:#fff;border-radius:18px;padding:16px 16px 12px;box-shadow:0 2px 12px rgba(13,30,61,.08)}
+.pan h3{font:800 19px 'Barlow Condensed',Arial,sans-serif;margin:0 0 10px;color:var(--nv)}
+.dep{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e6ecf5;text-decoration:none;color:var(--nv)}
+.dep:first-of-type{border-top:0}
+.dep .h{font:800 20px 'Barlow Condensed',Arial,sans-serif;color:var(--bl);min-width:54px}
+.dep .x{flex:1;min-width:0}
+.dep .x b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dep .x small{color:#5b6b85;font-size:14px}
+.dep .q{background:var(--or);color:var(--nv);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800;margin-left:6px}
+.dep .go{color:var(--bl);font-weight:800}
+.qt{display:flex;gap:8px;margin:6px 0 10px}
+.qt div{width:48px;height:48px;border-radius:12px;background:var(--nv);color:#fff;display:flex;align-items:center;justify-content:center;font:900 24px 'Barlow Condensed',Arial,sans-serif}
+.qt div.hit{background:#c8102e}
+.lk{display:inline-block;margin-top:8px;font-weight:800;color:var(--bl);text-decoration:none}
+/* 4. Services (synthèses, outils, résultats, communauté) */
+.srv{display:grid;gap:12px}
+@media(min-width:760px){.srv{grid-template-columns:1fr 1fr}}
+.sv{display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 12px rgba(13,30,61,.08);text-decoration:none;color:var(--nv);border-top:4px solid var(--nv)}
+.sv.or{border-top-color:var(--or)}
+.sv h3{font:800 21px/1.15 'Barlow Condensed',Arial,sans-serif;margin:0 0 6px}
+.sv p{margin:0 0 10px;color:#4a5a78;font-size:15.5px;line-height:1.45}
+.sv ul{list-style:none;padding:0;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px}
+.sv li a{display:inline-block;padding:6px 12px;border-radius:20px;background:#EEF3FA;color:var(--nv);font-weight:700;font-size:14.5px;text-decoration:none}
+.sv li a:hover{background:#dfe8f6}
+.arr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e6ecf5;font-size:15px}
+.arr:first-child{border-top:0}
+.arr .n{font-weight:800;white-space:nowrap}
+.arr .cite{color:#c8102e}
+.arr .prov{color:#8a6d1c;font-size:12px}
+/* 5. Rejoindre */
+.join{border-radius:22px;background:linear-gradient(135deg,#13284F 0%,#0A1730 100%);color:#fff;padding:30px 24px;text-align:center}
+.join h2{font:900 32px/1.1 'Barlow Condensed',Arial,sans-serif;margin:0 0 10px;color:#fff}
+.join p{color:#dbe4f2;font-size:17px;line-height:1.5;margin:0 auto 20px;max-width:560px}
+.join .b1{min-width:240px}
+.join small{display:block;margin-top:12px;color:#9fb0c9;font-size:13px}
+.pied{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:15px}
+.pied a{color:var(--bl);font-weight:700}
+</style>
+<!--seo-langues-->
+<link rel="canonical" href="https://n-turf.net/fi/">
+<link rel="alternate" hreflang="fr" href="https://n-turf.net/">
+<link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/">
+<link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/">
+<link rel="alternate" hreflang="no" href="https://n-turf.net/no/">
+<link rel="alternate" hreflang="da" href="https://n-turf.net/da/">
+<link rel="alternate" hreflang="x-default" href="https://n-turf.net/">
+<!--/seo-langues-->
+</head>
+<body data-page="accueil">
+<main class="acc">
+
+  <!-- 1. OUVERTURE -->
+  <section class="hero" aria-label="N-TURF">
+    <picture><source media="(max-width:600px)" srcset="/img/accueil-coucher-720.jpg"><img class="scene" src="/img/accueil-coucher.jpg" alt="" width="1080" height="720" fetchpriority="high"></picture>
+    <div class="voile"></div>
+    <div class="flags" id="hFlags"></div>
+    <div class="in">
+      <h1 class="mark">N-TURF</h1>
+      <p class="acc1" id="hSlo" translate="no">La passion des courses, la passion des chevaux, <i>en Europe et au-delà.</i></p>
+      <p class="tx" id="hSous" translate="no">Le rendez-vous des passionnés de courses hippiques, sans frontières.</p>
+      <div class="cta"><a class="b1" id="ctaJour" href="/jeu.html">Les courses du jour</a><a class="b2" id="ctaCompte" href="/fi/inscription">Créer mon compte</a></div>
+    </div>
+  </section>
+
+  <!-- 2. PAYS -->
+  <section aria-labelledby="tPays">
+    <h2 class="t" id="tPays">Choisissez votre univers hippique</h2>
+    <div class="pays" id="pays"></div>
+    <p class="mini">Les courses d'un pays et la langue du site se choisissent séparément : un Français peut suivre les courses suédoises, et inversement. La langue se change en haut à droite.</p>
+  </section>
+
+  <!-- 3. COURSES DU JOUR -->
+  <section aria-labelledby="tCj">
+    <h2 class="t" id="tCj">Les courses du jour</h2>
+    <p class="st">Chaque course sur une seule page : partants, statistiques, synthèse, arrivée et rapports.</p>
+    <div class="cj">
+      <div class="pan"><h3>Les prochains départs</h3><div id="departs"><p class="note2">Ladataan…</p></div>
+        <a class="lk" href="/jeu.html">Toutes les courses en France →</a><br><a class="lk" href="/programme.html">Le programme des autres pays →</a></div>
+      <div class="pan"><h3>Le Quinté+ du jour</h3><p class="note2" id="qCourse" style="margin:0"></p><p class="note2" style="margin:4px 0 0">Les 3 premiers de la synthèse N-TURF</p>
+        <div class="qt" id="top3"></div><p id="qEmpty" class="note2">La synthèse du jour arrive.</p>
+        <a class="lk" href="/pronostics.html#quinte">Toute l'étude du Quinté+ →</a><br><a class="lk" href="/fi/concours">Jouer au concours Quinté+ gratuit →</a></div>
+    </div>
+  </section>
+
+  <!-- 4. PRONOSTICS ET SYNTHÈSES -->
+  <section aria-labelledby="tPr">
+    <h2 class="t" id="tPr">Les pronostics et les synthèses</h2>
+    <p class="st">Deux regards complémentaires sur chaque course.</p>
+    <div class="srv">
+      <div class="sv"><h3>La synthèse N-TURF</h3>
+        <p>Pour chaque course, les chevaux classés à partir des données : cote, forme, réussite du cheval, du driver et de l'entraîneur. C'est une <b>synthèse statistique, pas un pronostic humain</b>, précieuse dans les pays où les pronostics sont rares.</p>
+        <ul><li><a href="/jeu.html">En France</a></li><li><a href="/programme.html">Ulkomailla</a></li><li><a href="/stats.html">Ses résultats</a></li><li><a href="/stats-int.html">Ses résultats à l'étranger</a></li></ul></div>
+      <div class="sv or"><h3>Les pronostiqueurs</h3>
+        <p>Des passionnés indépendants publient leurs sélections, avec leurs résultats en toute transparence, qu'ils gagnent ou qu'ils perdent.</p>
+        <ul><li><a href="/fiches-membres.html">Vihjeiden antajien näyteikkuna</a></li><li><a href="/fi/ticket-du-jour">Brunon kuponki</a></li><li><a href="/hippodrome.html">Quinté-analyysi · Hippodrome</a></li><li><a href="/pronostics.html#fanny">Fannyn poiminnat</a></li></ul></div>
+    </div>
+  </section>
+
+  <!-- 5. OUTILS -->
+  <section aria-labelledby="tOu">
+    <h2 class="t" id="tOu">Les outils pour analyser, construire et suivre ses jeux</h2>
+    <p class="st">Des outils simples, expliqués pas à pas, pour les débutants comme pour les joueurs aguerris.</p>
+    <div class="srv">
+      <div class="sv"><h3>Construire ses jeux</h3>
+        <p>Simple gagnant et placé, couplés, trio, tiercé, quarté, quinté : préparez vos combinaisons et calculez vos mises avant de jouer.</p>
+        <ul><li><a href="/outils.html#pRep">Répartition simple gagnant</a></li><li><a href="/outils.html#pCl">Champ libre</a></li><li><a href="/outils.html#pRd">Réducteur de chevaux</a></li><li><a href="/tickets.html">Tickets</a></li></ul></div>
+      <div class="sv"><h3>Suivre ses résultats</h3>
+        <p>Vos statistiques personnelles et l'analyse des performances : ce que vous avez misé, ce que vous avez gagné, course après course.</p>
+        <ul><li><a href="/stats.html">Tilastot</a></li><li><a href="/jeu.html">La Balançoire</a></li><li><a href="/etudes.html">Études</a></li><li><a href="/outils.html#pTuto">Bien utiliser les outils</a></li></ul></div>
+    </div>
+  </section>
+
+  <!-- 6. RÉSULTATS -->
+  <section aria-labelledby="tRe">
+    <h2 class="t" id="tRe">Les arrivées et les rapports</h2>
+    <p class="st">Les résultats officiels, mis à jour au fil de la journée.</p>
+    <div class="pan"><div id="arrivees"><p class="note2">Les arrivées apparaîtront ici après chaque course.</p></div>
+      <a class="lk" href="/arrivees">Toutes les arrivées et rapports, jour par jour →</a></div>
+  </section>
+
+  <!-- 7. COMMUNAUTÉ -->
+  <section aria-labelledby="tCo">
+    <h2 class="t" id="tCo">La communauté N-TURF</h2>
+    <p class="st">Un lieu de partage entre passionnés : on joue, on compare, on discute.</p>
+    <div class="srv">
+      <a class="sv or" href="/fi/concours"><h3>🏆 Concours Quinté+</h3><p id="cAcc">Gratuit, en fers à cheval, avec le Globe de Cristal du mois.</p><p style="margin:0;font-weight:800;color:#1E5BB5"><span id="cRest">–</span> jours restants pour le Globe →</p></a>
+      <div class="sv"><h3>Entre membres</h3><p>Espace membres, pronostics des membres, statistiques individuelles et échanges.</p>
+        <ul><li><a href="/membres.html">Jäsensivut</a></li><li><a href="/fiches-membres.html">Pronostics des membres</a></li><li><a href="/chat.html">Chat</a></li><li><a href="/lives.html">Sisällöntuottajat</a></li></ul></div>
+      <div class="sv"><h3>Raviurheilun toimijat</h3><p>Éleveurs, entraîneurs, drivers et écuries de chaque pays, avec leurs résultats et leurs chevaux.</p>
+        <div id="dernFiches"></div>
+        <ul><li><a href="/fi/acteurs">Découvrir</a></li><li><a href="/annonces.html">Ilmoitukset</a></li><li><a href="/ma-fiche.html">Työskenteletkö raviurheilussa?</a></li></ul></div>
+      <div class="sv" id="billetCard" hidden=""><h3>N-TURF-lehti</h3><div id="billet"></div></div>
+    </div>
+  </section>
+
+  <section class="card" id="vitrineMembres"></section>
+
+  <!-- 8. REJOINDRE -->
+  <section class="join" id="join">
+    <h2>Rejoignez le collectif N-TURF.</h2>
+    <p>Des passionnés de courses hippiques, des outils, des analyses et des échanges. Une même passion, sans frontières.</p>
+    <a class="b1" href="/fi/inscription">CRÉER MON COMPTE</a>
+    <small>Gratuit · Réservé aux 18 ans et plus · Jeu virtuel, aucun argent réel</small>
+  </section>
+
+  <section>
+    <p class="pied"><a href="/fi/rejoindre">Pronostiqueur, éleveur, entraîneur : rejoindre l'équipe</a> · <a href="/fi/installer">Asenna sovellus</a> · <a href="/presentation-nturf.mp4">Le site en 2 minutes (vidéo)</a></p>
+    <p class="note2" style="text-align:center;margin-top:8px">N-TURF a réuni une grande communauté de turfistes jusqu'en 2012. Il revient avec les mêmes principes : le sérieux, le partage et une transparence totale, qu'on gagne ou qu'on perde.</p>
+  </section>
+</main>
+
+<script src="/site.js?v=20261206d"></script>
+<script src="/vitrine.js?v=20261204a"></script>
+<script src="/acteurs.js?v=20261205a"></script>
+<script>
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var D = window.NT_DRAP || function(){ return ''; };
+  // Le slogan dans la langue du visiteur (langue de son téléphone ou de son ordinateur à la première visite, puis celle qu'il choisit)
+  var SLO = {
+    sv: ['Passionen för lopp, passionen för hästar, <i>i Europa och bortom.</i>', 'Mötesplatsen för alla som brinner för hästkapplöpningar – utan gränser.', 'Dagens lopp', 'Skapa konto', 'Mitt konto'],
+    fi: ['Intohimo kilpailuihin, intohimo hevosiin, <i>Euroopassa ja sen yli.</i>', 'Hevoskilpailujen ystävien kohtaamispaikka – ilman rajoja.', 'Päivän lähdöt', 'Luo tili', 'Oma tili'],
+    no: ['Lidenskapen for løp, lidenskapen for hester, <i>i Europa og videre.</i>', 'Møteplassen for alle som brenner for hesteløp – uten grenser.', 'Dagens løp', 'Opprett konto', 'Min konto'],
+    da: ['Passionen for løb, passionen for heste, <i>i Europa og videre.</i>', 'Mødestedet for alle, der brænder for hestevæddeløb – uden grænser.', 'Dagens løb', 'Opret konto', 'Min konto']
+  }[window.NT_LANG];
+  if (SLO) { $('hSlo').innerHTML = SLO[0]; $('hSous').textContent = SLO[1]; $('ctaJour').textContent = SLO[2]; $('ctaCompte').textContent = SLO[3]; $('ctaJour').href = (window.NT_PAYS && NT_PAYS !== 'FR') ? '/programme.html?pays=' + NT_PAYS : '/programme.html'; $('ctaJour').setAttribute('translate', 'no'); $('ctaCompte').setAttribute('translate', 'no'); }
+  // Pays : drapeaux dans l'ouverture et grandes cases (France → course par course ; ailleurs → programme du pays)
+  var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['DE', 'Allemagne'], ['NL', 'Pays-Bas'], ['SE', 'Suède'], ['FI', 'Finlande'], ['NO', 'Norvège'], ['DK', 'Danemark'], ['HK', 'Hong Kong']];
+  $('hFlags').innerHTML = PAYS.map(function(p){ return D(p[0]); }).join('');
+  $('pays').innerHTML = PAYS.map(function(p){ return '<a href="' + (p[0] === 'FR' ? '/jeu.html' : '/programme.html?pays=' + p[0]) + '" data-p="' + p[0] + '"' + (window.NT_PAYS === p[0] ? ' class="on"' : '') + '>' + D(p[0]) + '<span>' + p[1] + '</span></a>'; }).join('');
+  $('pays').querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ try { localStorage.setItem('nt_pays', a.getAttribute('data-p')); } catch (e) {} }); });
+  // Connecté : le bouton du haut mène à l'espace membres, le grand bloc d'inscription disparaît
+  if (window.NTURF_MOI) NTURF_MOI.then(function(m){ if (m && m.connecte) { $('ctaCompte').textContent = SLO ? SLO[4] : 'Mon espace'; $('ctaCompte').href = '/membres.html'; $('join').hidden = true; } }).catch(function(){});
+  // Prochains départs (courses françaises publiées et Quinté+)
+  var hm = function(ms){ return new Date(ms).toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}).replace(':', 'h'); };
+  fetch('/api/pmu/departs', {cache:'no-store'}).then(function(r){ if (r.status === 401) throw 'v'; return r.json(); }).then(function(d){
+    var L = (d.courses || []).slice(0, 6);
+    $('departs').innerHTML = L.length ? L.map(function(c){ return '<a class="dep" href="' + esc(c.lien) + '"><span class="h">' + hm(c.heure) + '</span><span class="x"><b>' + esc(c.hippodrome) + ' · R' + c.reunion + 'C' + c.course + (c.quinte ? '<span class="q">Quinté+</span>' : '') + '</b><small>' + esc(c.libelle) + '</small></span><span class="go">›</span></a>'; }).join('')
+      : '<p class="note2">Plus de départ aujourd\'hui. Le programme de demain est déjà dans les courses du jour.</p>';
+  }).catch(function(e){ $('departs').innerHTML = e === 'v' ? '<p class="note2">Les heures de départ en direct sont réservées aux membres. <a href="/fi/inscription" style="font-weight:800;color:#1E5BB5">Inscription gratuite</a></p>' : '<p class="note2">Programme momentanément indisponible.</p>'; });
+  // Concours
+  fetch('/api/concours/classements?accueil=1', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    var F = function(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',').replace(',00', ''); };
+    $('cRest').textContent = d.globe.restants;
+    var t = [];
+    if (d.globe.liste[0]) t.push('En tête du Globe : ' + d.globe.liste[0].pseudo + ' (' + (d.globe.liste[0].net >= 0 ? '+' : '') + F(d.globe.liste[0].net) + ' fers)');
+    if (d.jour.liste[0]) t.push('Podium du ' + d.jour.dateFr + ' : ' + d.jour.liste.slice(0, 3).map(function(x){ return x.pseudo; }).join(', '));
+    if (t.length) $('cAcc').textContent = t.join(' · ');
+  }).catch(function(){});
+  // Acteurs des courses : les dernières fiches
+  fetch('/api/acteurs', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    var L = (d.fiches || []).filter(function(f){ return f.photo || (f.photos && f.photos.length); }).slice(-2).reverse();  // seulement les fiches avec photo
+    if (L.length && window.NTACT) $('dernFiches').innerHTML = '<div class="rubs" style="margin:0 0 8px">' + L.map(NTACT.carte).join('') + '</div>';
+  }).catch(function(){});
+  // Journal
+  fetch('/api/journal/dernier').then(function(r){ return r.json(); }).then(function(d){
+    var b = d && d.billet; if (!b) return;
+    $('billet').innerHTML = '<p style="margin:0 0 4px"><a href="' + esc(b.lien) + '" style="font-weight:800;color:#0D1E3D">' + esc(b.titre) + '</a></p><p style="margin:0 0 8px;color:#4a5a78">' + esc(b.extrait) + '</p><ul><li><a href="' + esc(b.lien) + '">Lire la suite</a></li><li><a href="/journal">Tous les billets</a></li></ul>';
+    $('billetCard').hidden = false;
+  }).catch(function(){});
+  // Quinté+ du jour et arrivées en direct
+  fetch('/api/public', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    var q = d.quinte;
+    if (q && q.top3 && q.top3.length) {
+      $('qEmpty').hidden = true;
+      $('qCourse').textContent = 'Quinté+ du ' + q.date + (q.discipline ? ' · ' + q.discipline : '');
+      $('top3').innerHTML = q.top3.map(function(n){ return '<div' + (q.arrivee.indexOf(n) >= 0 ? ' class="hit"' : '') + '>' + esc(n) + '</div>'; }).join('');
+    }
+    var h = '';
+    if (q && q.arrivee && q.arrivee.length) h += '<div class="arr"><span>Quinté+ du ' + esc(q.date) + '</span><span class="n">' + q.arrivee.map(esc).join(' - ') + '</span></div>';
+    var vues = {};
+    (d.arrivees || []).forEach(function(a){ vues[a.hippodrome + '|' + a.course] = a; });
+    function montrer(){
+      var t = h;
+      Object.keys(vues).forEach(function(k){ var a = vues[k]; t += '<div class="arr"><span>' + esc(a.hippodrome) + ' · ' + esc(a.course) + (a.prov ? ' <span class="prov">(provisoire)</span>' : '') + '</span><span class="n">' + a.arrivee.map(function(n){ var ci = (d.cites || {})[k] || []; return ci.indexOf(+n) >= 0 ? '<span class="cite">' + esc(n) + '</span>' : esc(n); }).join(' - ') + '</span></div>'; });
+      if (t) $('arrivees').innerHTML = t + (Object.keys(d.cites || {}).some(function(k){ return (d.cites[k] || []).length; }) ? '<p class="note2" style="margin-top:8px"><span class="cite" style="color:#c8102e;font-weight:800">5</span> = cheval donné dans notre synthèse</p>' : '');
+    }
+    montrer();
+    function direct(){
+      (d.reunionsJour || []).forEach(function(re){
+        fetch('/api/pmu/reunion?date=' + encodeURIComponent(d.dateCpc) + '&hippo=' + encodeURIComponent(re.brut) + '&r=' + encodeURIComponent(String(re.nom || '').replace(/\D/g, ''))).then(function(r){ return r.json(); }).then(function(x){
+          if (!x.trouve) return;
+          x.courses.forEach(function(c){ if (c.arrivee.length) vues[re.hippodrome + '|C' + c.num] = { hippodrome: re.hippodrome, course: 'C' + c.num, arrivee: c.arrivee.slice(0, 4), prov: !c.definitive }; });
+          montrer();
+        }).catch(function(){});
+      });
+    }
+    function directQ(){
+      if (!q || !q.date || (q.arrivee && q.arrivee.length)) return;
+      fetch('/api/pmu/quinte?date=' + encodeURIComponent(q.date)).then(function(r){ return r.json(); }).then(function(x){
+        if (!x.trouve || !x.arrivee.length) return;
+        h = '<div class="arr"><span>Quinté+ du ' + esc(q.date) + (x.definitive ? '' : ' <span class="prov">(provisoire)</span>') + '</span><span class="n">' + x.arrivee.slice(0, 5).map(esc).join(' - ') + '</span></div>';
+        $('top3').innerHTML = q.top3.map(function(n){ return '<div' + (x.arrivee.slice(0, 5).indexOf(n) >= 0 ? ' class="hit"' : '') + '>' + esc(n) + '</div>'; }).join('');
+        montrer();
+      }).catch(function(){});
+    }
+    direct(); directQ(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) { direct(); directQ(); } }, 120000);
+  }).catch(function(){});
+})();
+</script>
+
+
+</body>
+</html>

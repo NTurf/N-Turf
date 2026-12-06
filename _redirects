@@ -1,2 +1,4 @@
 /balancoire /jeu.html 302
 /balancoire/* /jeu.html 302
+/fr / 301
+/fr/* /:splat 301

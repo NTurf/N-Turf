@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concours Quinté+ – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261205d">
+<!--seo-langues-->
+<link rel="canonical" href="https://n-turf.net/da/concours">
+<link rel="alternate" hreflang="fr" href="https://n-turf.net/concours">
+<link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/concours">
+<link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/concours">
+<link rel="alternate" hreflang="no" href="https://n-turf.net/no/concours">
+<link rel="alternate" hreflang="da" href="https://n-turf.net/da/concours">
+<link rel="alternate" hreflang="x-default" href="https://n-turf.net/concours">
+<!--/seo-langues-->
+</head>
+<body data-page="membres">
+<main>
+<h1>Quinté+ konkurrence</h1>
+<p class="lead">Gratuit, en fers à cheval. Classe 8 chevaux, le site calcule tout seul avec les vrais rapports du PMU.</p>
+<p><a class="btn ghost" href="#reglement" id="lienRegl">📜 Lire le règlement du concours</a> <a class="btn ghost" href="/stats-concours.html">📊 Statistiques des participants</a></p>
+
+<div class="cd" id="cd" hidden=""><span>⏱️</span><div class="cdt" id="cdt"></div><div class="cdn" id="cdn"></div></div>
+
+<div id="refus" class="note" hidden="">🔒 Pour jouer, il faut être membre (gratuit). <a href="/da/inscription">Opret dig</a> ou <a href="/da/inscription#connexion">se connecter</a>. Les podiums ci-dessous sont visibles de tous.</div>
+
+<section id="zJeu" hidden="">
+  <div class="sectit"><span>📚 Archives : choisis un jour</span></div>
+  <div class="jourbar"><button type="button" class="btn ghost" id="jPrec" aria-label="Jour précédent">◀</button><select id="jSel"></select><button type="button" class="btn ghost" id="jSuiv" aria-label="Jour suivant">▶</button></div>
+  <div class="sectit"><span id="titPr">Mon pronostic</span></div>
+  <section class="card" id="cSaisie">
+    <p class="sub" id="aide">Touche les chevaux dans l'ordre de ton classement : 1er, 2e… jusqu'au 8e. Touche une case pour la vider.</p>
+    <div class="pgrid" id="pgrid"></div>
+    <div class="partants" id="partants"></div>
+    <div class="sectit petit"><span>Mes jeux</span></div>
+    <div class="pal" id="pal"></div>
+    <div class="misebar"><span>💰</span><div><small>Mise du jour</small><b id="miseJ">370 fers</b></div><div class="cap"><small>Capital du mois</small><b id="cap">—</b></div></div>
+    <button class="valider" id="valider" type="button">✓ Valider mon pronostic</button>
+    <p class="msg" id="msg"></p>
+  </section>
+  <section class="card" id="cResultat" hidden=""></section>
+  <section class="card" id="cSynth" hidden=""></section>
+  <section class="card" id="cTous" hidden=""></section>
+  <section class="card" id="cGrilles" hidden=""><h2>🧪 Analyse des grilles</h2><p class="sub">Les grilles de 5 à 8 chevaux comparées sur tous les Quinté+ du concours : ce qu'elles coûtent, ce qu'elles rapportent, le net, la couverture des arrivées, les rangs qui arrivent ensemble, et le contrôle sur des courses non utilisées. Méthode par méthode (TCR, ALGO, joueurs…).</p><p><a class="btn" href="/analyse-grilles.html">Ouvrir l'analyse des grilles</a></p><p class="note2">Réservée aux joueurs qui ont validé leur pronostic du jour.</p></section>
+</section>
+
+<div class="sectit"><span>Classements</span></div>
+<div class="globe" id="globe"><div class="gi">🔮</div><div><div class="gt">Globe de Cristal</div><div class="gs">Classement du mois, gains moins mises</div></div><div class="gd"><b id="gRest">–</b><small>jours restants</small></div></div>
+<nav class="tabs inner" id="ongCl"><a href="#" data-k="jour" class="on">Podium du jour</a><a href="#" data-k="semaine">Podium de la semaine</a><a href="#" data-k="globe">Globe de Cristal</a></nav>
+<section class="clsc" id="cl"><p class="empty">Indlæser…</p></section>
+
+<section class="card" id="reglement">
+<details id="dRegl"><summary><b>📜 Le règlement du concours</b></summary>
+<ul class="regl">
+<li>Concours gratuit, réservé aux membres inscrits (un seul compte par personne, majeurs uniquement). Monnaie du jeu : les fers à cheval.</li>
+<li>Chaque jour, tu classes 8 chevaux du Quinté+, du 1er au 8e. Les 8 jouent. Les pronostics ferment 5 minutes avant le départ.</li>
+<li><b>Pronostic verrouillé</b> : une fois validé, ton pronostic ne peut plus être modifié. La date et l'heure de validation sont enregistrées et affichées. Seul l'administrateur peut, en cas exceptionnel, corriger un pronostic : la correction est enregistrée et signalée à côté du pronostic.</li>
+<li><b>Chacun s'engage avant de voir les autres</b> : dès que tu as validé ton pronostic, tu vois ceux des autres joueurs et la synthèse collective (brute et pondérée). Tant que tu n'as pas validé, tu ne vois rien. Une fois l'arrivée validée, tout le monde voit les pronostics, les gains et le classement.</li>
+<li><b>Non-partant</b> : il est simplement retiré de ton classement (il n'y a pas de cheval de complément). Les chevaux suivants remontent d'un rang.</li>
+<li><b>Tes jeux</b>, à chaque course (370 fers) :
+  <ul>
+  <li>Simple gagnant-placé sur tes chevaux 1 et 2 : 4 fers gagnant + 16 fers placé chacun (40 fers).</li>
+  <li>Couplé sur tes chevaux 1 à 3 (3 paires) : 2 fers gagnant + 2 fers placé par paire (12 fers).</li>
+  <li>Tiercé combiné sur tes 8 chevaux : 56 combinaisons à 1 fer (56 fers).</li>
+  <li>Quarté+ combiné sur tes 8 chevaux : 70 combinaisons à 1,50 fer (105 fers), avec le bonus 3.</li>
+  <li>Multi en 4 sur tes chevaux 1 à 6 : 15 combinaisons à 3 fers (45 fers).</li>
+  <li>Quinté+ combiné sur tes 8 chevaux : 56 combinaisons à 2 fers (112 fers), avec les bonus 4, 4 sur 5 et 3.</li>
+  </ul></li>
+<li><b>Indtjening</b> : exactement les rapports officiels du PMU pour 1 €, multipliés par la mise d'une combinaison. Exemple : Quarté+ désordre à 80 pour 1 € = 80 × 1,50 = 120 fers.</li>
+<li><b>Ordre ou désordre</b> : c'est l'ordre si les chevaux arrivés sont dans le même ordre que dans ton classement, même avec des chevaux sautés entre eux (tu classes 4-11-7-2-9, arrivée 4-7-9 : Tiercé ordre). Sinon c'est le désordre. Jamais les deux.</li>
+<li><b>Mises</b> : à partir de ton premier pronostic, la mise du jour (370 fers) est retirée pour chaque jour de Quinté+, que tu joues ou non. Celui qui joue tous les jours n'est donc jamais pénalisé.</li>
+<li><b>Ancien format</b> : jusqu'au 27 novembre 2026, le concours se jouait sur 7 chevaux plus un complément (Tiercé sur 5 chevaux, Quarté+ et Multi sur 6, Quinté+ sur 7, mise du jour 171,50 fers). Ces journées gardent leurs règles, leurs gains et leurs mises d'origine : rien n'est recalculé ni mélangé.</li>
+<li><b>Les pronostics du site jouent aussi</b> : TCR, ALGO, PERSO, Études Quinté et Formule du membre (les jours de Quinté au trot) jouent chaque jour avec les mêmes règles et la même mise. Ils sont affichés en tête des classements pour que chacun sache s'il fait mieux qu'eux, mais ils ne montent jamais sur le podium : seuls les membres sont récompensés.</li>
+<li><b>Trois podiums</b> : celui du jour, celui de la semaine (du lundi au dimanche) et le Globe de Cristal du mois. Tous se classent en gains moins mises.</li>
+<li>Tout est calculé automatiquement dès que le PMU publie les rapports définitifs.</li>
+</ul>
+</details>
+</section>
+</main>
+<script src="/site.js?v=20261206d"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var F = function(x){ var v = Math.round(x * 100) / 100; return (v % 1 ? v.toFixed(2).replace('.', ',') : String(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+  var PL8 = ['1er','2e','3e','4e','5e','6e','7e','8e'], PL7 = ['1er','2e','3e','4e','5e','6e','7e','Compl.'], PL = PL8;
+  var F7 = function(){ return D && D.format === 7; };
+  var D = null, choix = [], ecart = 0, globeMoi = null;
+
+  var DATE = '';
+  function frD(iso){ return iso.split('-').reverse().join('/'); }
+  function changerJour(iso){ DATE = iso === (D && D.jourCourant) ? '' : iso; choix = []; document.getElementById('msg').textContent = ''; chargerJour(); }
+  function chargerJour(){
+    return fetch('/api/concours/jour' + (DATE ? '?date=' + DATE : ''), {credentials:'same-origin', cache:'no-store'}).then(function(r){
+      if (r.status === 401) { document.getElementById('refus').hidden = false; return null; }
+      return r.json();
+    }).then(function(d){
+      if (!d) return;
+      D = d; ecart = d.maintenant - Date.now(); PL = d.format === 7 ? PL7 : PL8;
+      document.getElementById('miseJ').textContent = F(d.miseJour) + ' fers';
+      document.getElementById('zJeu').hidden = false;
+      if (d.moi && !choix.length) choix = d.moi.chevaux.slice();
+      // archives : tous les jours du concours ; un jour passé montre mon ticket, l'arrivée, les gains et les pronostics de tous
+      var J = d.jours || [d.date];
+      document.getElementById('jSel').innerHTML = J.map(function(j){ return '<option value="' + j + '"' + (j === d.date ? ' selected' : '') + '>' + frD(j) + (j === d.jourCourant ? ' (en cours)' : '') + '</option>'; }).join('');
+      document.getElementById('titPr').textContent = d.date === d.jourCourant ? 'Mon pronostic' : 'Mon ticket du ' + d.dateFr;
+      dessinerJeu();
+    });
+  }
+  function ouvert(){ return D && D.course && !D.course.calcule && D.course.cloture && (Date.now() + ecart) < D.course.cloture; }
+  // Un pronostic validé est verrouillé : on ne peut plus le modifier
+  function modifiable(){ return ouvert() && !D.moi; }
+  function quand(s){ var d = new Date(String(s).replace(' ', 'T') + 'Z'); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit'}) + ' à ' + d.toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}).replace(':', ' h '); }
+
+  function dessinerJeu(){
+    var c = D.course, s = document.getElementById('cSaisie');
+    if (!c) { s.innerHTML = '<p class="empty">' + (D.erreurPmu ? 'Le programme du PMU ne répond pas pour le moment, réessaie dans un instant.' : 'Pas de Quinté+ trouvé pour le ' + D.dateFr + '.') + '</p>'; return; }
+    var np = {}; c.partants.forEach(function(p){ if (p.np) np[p.n] = 1; });
+    var ok = modifiable();
+    document.getElementById('pgrid').innerHTML = PL.map(function(l, i){
+      var n = choix[i];
+      return '<div class="pc' + (i === 7 && F7() ? ' comp' : '') + (n ? ' sel' : '') + (n && np[n] ? ' np' : '') + '" data-i="' + i + '"><small>' + l + '</small><b>' + (n || '–') + '</b></div>';
+    }).join('');
+    document.getElementById('partants').innerHTML = ok ? c.partants.map(function(p){
+      var pris = choix.indexOf(p.n) >= 0;
+      return '<button type="button" class="pa' + (pris ? ' pris' : '') + (p.np ? ' np' : '') + '" data-n="' + p.n + '"' + (p.np ? ' disabled' : '') + '><b>' + p.n + '</b><small>' + E(p.nom) + '</small></button>';
+    }).join('') : '';
+    document.getElementById('aide').hidden = !ok;
+    document.getElementById('valider').hidden = !ok;
+    var L = choix.filter(Boolean);
+    var pal = [['Simple', 'chevaux 1-2', D.mises.sgp], ['Couplé', 'chevaux 1 à 3', D.mises.couple], ['Tiercé', F7() ? 'chevaux 1 à 5' : 'les 8 chevaux', D.mises.tierce], ['Quarté+', F7() ? 'chevaux 1 à 6' : 'les 8 chevaux', D.mises.quarte], ['Multi en 4', 'chevaux 1 à 6', D.mises.multi], ['Quinté+', F7() ? 'chevaux 1 à 7' : 'les 8 chevaux', D.mises.quinte]];
+    document.getElementById('pal').innerHTML = pal.map(function(p){ return '<div><small>' + p[1] + '</small><b>' + p[0] + ' <i>' + F(p[2]) + '</i></b></div>'; }).join('');
+    if (!ok) {
+      var m = document.getElementById('msg');
+      m.className = 'msg' + (D.moi && !c.calcule ? ' ok' : '');
+      m.textContent = c.calcule ? '' : (D.moi ? '🔒 Pronostic validé' + (D.moi.saisi ? ' le ' + quand(D.moi.saisi) : '') + ' : il est verrouillé. Résultat dès l\'arrivée validée.' : 'Pronostics fermés pour le Quinté+ du ' + D.dateFr + '.');
+      if (!D.moi && !c.calcule) document.getElementById('pgrid').innerHTML = '';
+    }
+    dessinerResultat();
+  }
+
+  function dessinerResultat(){
+    var c = D.course, z = document.getElementById('cResultat'), t = document.getElementById('cTous');
+    dessinerSynthese();
+    document.getElementById('cGrilles').hidden = !(D.grilles || D.moi);
+    if (c && !c.calcule) {
+      z.hidden = true;
+      if (D.tous && D.tous.length) {
+        t.innerHTML = '<h2>Les pronostics validés (' + D.tous.length + ')</h2>' + D.tous.map(function(p){
+          return '<div class="ptous"><div class="summ"><b>' + (p.robot ? '🤖 ' : '') + E(p.pseudo) + '</b> <span class="lst">' + p.chevaux.slice(0, F7() ? 7 : 8).map(function(n){ return '<i>' + n + '</i>'; }).join('') + '</span>' + (F7() ? ' <small>compl. ' + p.chevaux[7] + '</small>' : '') + (p.saisi ? '<br><small class="note2">validé le ' + quand(p.saisi) + '</small>' : '') + (p.corrige ? ' <small class="note2">· ✎ corrigé par l\'administrateur</small>' : '') + '</div></div>';
+        }).join('') + '<p class="note2">Tu les vois parce que tu participes aujourd\'hui. Les gains apparaîtront dès l\'arrivée validée.</p>';
+        t.hidden = false;
+      } else verrouTous(t);
+      return;
+    }
+    if (!c || !c.calcule) { z.hidden = true; verrouTous(t); return; }
+    var arr = '<div class="arrivee"><b>Arrivée</b> ' + c.arrivee.slice(0, 5).map(function(n){ return '<span class="ch">' + n + '</span>'; }).join('') + '</div>' + exq(c);
+    var h = '<h2>Résultat du ' + E(D.dateFr) + '</h2>' + arr;
+    if (D.moi) {
+      var net = (D.moi.gains || 0) - D.miseJour;
+      h += '<p class="sub">Pronostic retenu : ' + (D.moi.retenu || D.moi.chevaux).map(function(n){ return '<span class="ch' + (c.arrivee.slice(0,5).indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; }).join('') + '</p>';
+      h += lignes(D.moi.detail) + '<div class="bilan"><div><span>Mise</span><b>' + F(D.miseJour) + ' fers</b></div><div><span>Gains</span><b>' + F(D.moi.gains || 0) + ' fers</b></div><div class="tot"><span>Net</span><b class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + F(net) + ' fers</b></div></div>';
+    } else h += '<p class="empty">Tu n\'as pas joué ce jour-là.</p>';
+    z.innerHTML = h; z.hidden = false;
+    if (D.tous && D.tous.length) {
+      t.innerHTML = '<h2>Les pronostics de tous (' + D.tous.length + ')</h2>' + D.tous.map(function(p, i){
+        return '<details class="ptous"><summary><span class="rg">' + (i + 1) + '</span><b>' + (p.robot ? '🤖 ' : '') + E(p.pseudo) + '</b><span class="lst">' + (p.retenu || p.chevaux).slice(0, F7() ? 7 : 8).map(function(n){ return '<i' + (c.arrivee.slice(0,5).indexOf(n) >= 0 ? ' class="hit"' : '') + '>' + n + '</i>'; }).join('') + '</span><span class="' + (p.net >= 0 ? 'pos' : 'neg') + '">' + F(p.gains) + '</span></summary>' + (p.corrige ? '<p class="note2">✎ Pronostic corrigé par l\'administrateur.</p>' : '') + lignes(p.detail) + '</details>';
+      }).join('') + '<p class="note2">Montants en fers gagnés (mise de ' + F(D.miseJour) + ' fers chacun). Touche un joueur pour voir le détail.</p>';
+      t.hidden = false;
+    } else verrouTous(t);
+  }
+  // Niveaux d'accès (04/12/2026) : pronostics des autres, classement et synthèse réservés aux participants du jour
+  function verrouTous(t){
+    if (!D.verrou) { t.hidden = true; return; }
+    t.innerHTML = '<h2>🔒 Pronostics des autres, classement et synthèse</h2><p>Réservés aux participants du jour. Valide ton pronostic du concours Quinté+ ci-dessus, ou joue au moins une course à <a href="/jeu.html">La Balançoire</a>, pour tout débloquer aujourd\'hui.</p>';
+    t.hidden = false;
+  }
+  // Dead-heat : chevaux à égalité (ex. 02/12/2026 : le 3 et le 14 à égalité pour la 4e place)
+  function exq(c){
+    return (c && c.exaequo || []).map(function(x){ return '<p class="note2">⚖️ Dead-heat : ' + x.chevaux.map(function(n){ return 'le ' + n; }).join(' et ') + ' à égalité pour la ' + (x.rang === 1 ? '1re' : x.rang + 'e') + ' place (photo-finish sans départage). Les jeux sont payés selon les deux ordres, au rapport officiel de chaque combinaison.</p>'; }).join('');
+  }
+  // Synthèse collective : brute (nombre de joueurs qui citent chaque cheval) et pondérée (selon les résultats passés de chaque joueur)
+  var ongS = 'brute';
+  function dessinerSynthese(){
+    var z = document.getElementById('cSynth'), S = D.synthese, c = D.course;
+    if (!S || !S.participants) { z.hidden = true; return; }
+    var arr = c && c.calcule ? c.arrivee.slice(0, 5) : [];
+    var ch = function(n){ return '<span class="ch' + (arr.indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; };
+    var N = S.participants;
+    var h = '<h2>Synthèse des joueurs</h2><p class="sub">' + N + (N > 1 ? ' membres ont validé leur pronostic.' : ' membre a validé son pronostic.') + ' Les pronostics du site (TCR, ALGO…) ne comptent pas dans cette synthèse.</p>';
+    h += '<nav class="tabs inner" id="ongS"><a href="#" data-k="brute"' + (ongS === 'brute' ? ' class="on"' : '') + '>Synthèse brute</a><a href="#" data-k="ponderee"' + (ongS === 'ponderee' ? ' class="on"' : '') + '>Synthèse pondérée</a></nav>';
+    if (ongS === 'brute') {
+      h += '<div class="sel">' + S.brute.slice(0, 8).map(function(x){ return ch(x.n); }).join('') + '</div>';
+      h += '<table class="st"><tr><th>Cheval</th><th>Cité par</th><th>Rang moyen</th></tr>' + S.brute.map(function(x){ return '<tr><td>' + ch(x.n) + '</td><td>' + x.nb + ' joueur' + (x.nb > 1 ? 's' : '') + ' sur ' + N + '</td><td>' + String(x.rangMoyen).replace('.', ',') + '</td></tr>'; }).join('') + '</table>';
+      if (N >= 2) h += '<p><b>Font consensus</b> (cités par au moins la moitié des joueurs) : ' + (S.consensus.length ? S.consensus.map(ch).join('') : '<span class="empty">aucun</span>') + '</p>' +
+        '<p><b>Divergences</b> (cités par un seul joueur) : ' + (S.divergences.length ? S.divergences.map(ch).join('') : '<span class="empty">aucun</span>') + '</p>';
+    } else {
+      h += '<div class="sel">' + S.ponderee.slice(0, 8).map(function(x){ return ch(x.n); }).join('') + '</div>';
+      h += '<table class="st"><tr><th>Cheval</th><th>Points</th><th>Cité par</th></tr>' + S.ponderee.map(function(x){ return '<tr><td>' + ch(x.n) + '</td><td><b>' + String(x.points).replace('.', ',') + '</b></td><td>' + x.nb + ' sur ' + N + '</td></tr>'; }).join('') + '</table>';
+      h += '<p class="note2">Chaque joueur qui cite un cheval lui donne son « poids ». Le poids vient de ses courses passées du concours : combien de ses 8 chevaux ont fini dans les 5 premiers. Un nouveau joueur pèse 1, comme tout le monde. Son poids ne bouge que petit à petit, car on lui compte ' + S.k + ' courses moyennes en plus des siennes : il faut beaucoup de courses pour peser lourd. Le poids reste entre 0,5 et 2.</p>';
+      h += '<table class="st"><tr><th>Joueur</th><th>Courses jouées</th><th>Chevaux dans les 5</th><th>Poids</th></tr>' + S.joueurs.map(function(j){ return '<tr><td><b>' + E(j.pseudo) + '</b></td><td>' + j.courses + '</td><td>' + j.touches + '</td><td><b>' + String(j.poids).replace('.', ',') + '</b></td></tr>'; }).join('') + '</table>';
+      if (S.coursesHistorique) h += '<p class="note2">En moyenne, un joueur met ' + String(S.moyenne).replace('.', ',') + ' de ses 8 chevaux dans les 5 premiers (sur ' + S.coursesHistorique + ' pronostics déjà joués).</p>';
+    }
+    z.innerHTML = h; z.hidden = false;
+    z.querySelectorAll('#ongS a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); ongS = a.getAttribute('data-k'); dessinerSynthese(); }; });
+  }
+  function lignes(d){
+    if (!d || !d.length) return '<p class="empty">Aucun jeu gagnant.</p>';
+    return '<table class="st">' + d.map(function(x){ return '<tr><td>' + E(x.pari) + (x.type !== x.pari ? ' – ' + E(x.type) : '') + (x.nb > 1 ? ' (×' + x.nb + ')' : '') + '</td><td>' + F(x.fers) + ' fers</td></tr>'; }).join('') + '</table>';
+  }
+
+  document.addEventListener('click', function(e){
+    var pa = e.target.closest('.pa'), pc = e.target.closest('.pc');
+    if (pa && modifiable()) {
+      var n = parseInt(pa.getAttribute('data-n'), 10), k = choix.indexOf(n);
+      if (k >= 0) choix[k] = undefined;
+      else { var libre = -1; for (var i = 0; i < 8; i++) if (!choix[i]) { libre = i; break; } if (libre < 0) return; choix[libre] = n; }
+      dessinerJeu();
+    } else if (pc && modifiable()) { choix[parseInt(pc.getAttribute('data-i'), 10)] = undefined; dessinerJeu(); }
+  });
+  document.getElementById('valider').onclick = function(){
+    var m = document.getElementById('msg'), L = [];
+    for (var i = 0; i < 8; i++) L.push(choix[i]);
+    if (L.some(function(x){ return !x; })) { m.className = 'msg err'; m.textContent = 'Il faut remplir les 8 cases.'; return; }
+    if (!confirm('Valider ce pronostic : ' + (F7() ? L.slice(0, 7).join(' - ') + ' (complément ' + L[7] + ')' : L.join(' - ')) + ' ?\n\nUne fois validé, il ne pourra plus être modifié. En échange, tu verras les pronostics des autres et la synthèse.')) return;
+    m.className = 'msg'; m.textContent = 'Enregistrement…';
+    fetch('/api/concours/prono', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({chevaux: L})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if (d.ok) { D.moi = {chevaux: d.chevaux, saisi: d.saisi}; chargerJour().then(chargerCl); } // le prono débloque aussitôt synthèse et classements
+        else { m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
+      }).catch(function(){ m.className = 'msg err'; m.textContent = 'Connexion impossible, réessaie.'; });
+  };
+
+  // Compte à rebours jusqu'à la clôture
+  function tic(){
+    var cd = document.getElementById('cd');
+    if (!D || !D.course || !D.course.heure) { cd.hidden = true; return; }
+    var c = D.course, now = Date.now() + ecart;
+    cd.hidden = false;
+    var titre = 'Quinté+ — ' + E(c.hippodrome) + ' R' + c.reunion + ' C' + c.course;
+    if (c.calcule) { document.getElementById('cdt').innerHTML = titre + '<br><small>Arrivée validée, gains calculés</small>'; document.getElementById('cdn').textContent = '🏁'; return; }
+    var reste = c.cloture - now;
+    if (reste > 0) {
+      var h = Math.floor(reste / 3600000), mn = Math.floor(reste % 3600000 / 60000), s = Math.floor(reste % 60000 / 1000);
+      document.getElementById('cdt').innerHTML = titre + '<br><small>Clôture des pronostics dans</small>';
+      document.getElementById('cdn').textContent = (h ? h + 'h' + String(mn).padStart(2, '0') : mn) + ':' + String(s).padStart(2, '0');
+    } else {
+      document.getElementById('cdt').innerHTML = titre + '<br><small>Pronostics fermés, en attente de l\'arrivée</small>';
+      document.getElementById('cdn').textContent = '🔒';
+      if (ouvertAvant) { ouvertAvant = false; dessinerJeu(); }
+    }
+    if (reste > 0) ouvertAvant = true;
+  }
+  var ouvertAvant = false;
+  setInterval(tic, 1000);
+
+  // Podiums
+  var CL = null, ong = 'jour';
+  function chargerCl(){
+    return fetch('/api/concours/classements', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      CL = d;
+      if (d.verrou) { document.getElementById('cl').innerHTML = '<div class="note">🔒 Les podiums et classements (jour, semaine, Globe de Cristal) sont réservés aux participants du jour. Valide ton pronostic du concours Quinté+, ou joue au moins une course à <a href="/jeu.html">La Balançoire</a>, pour les voir.</div>'; return; }
+      document.getElementById('gRest').textContent = d.globe.restants;
+      if (d.globe.moi) document.getElementById('cap').textContent = F(d.globe.moi.net) + ' fers net';
+      dessinerCl();
+    });
+  }
+  function dessinerCl(){
+    if (!CL || CL.verrou) return;
+    var b = CL[ong], z = document.getElementById('cl');
+    var titre = ong === 'jour' ? (b.dateFr ? 'Quinté+ du ' + b.dateFr : 'Pas encore de course calculée') : ong === 'semaine' ? 'Semaine du ' + b.du + ' au ' + b.au : 'Mois en cours, du ' + b.du + ' au ' + b.au + ' (' + b.restants + ' jours restants)';
+    var TOUT = b.liste || [];
+    // Les joueurs du site (TCR, ALGO, Études, Formule) : affichés en tête, mais jamais sur le podium
+    var ROB = TOUT.filter(function(x){ return x.robot; }), L = TOUT.filter(function(x){ return !x.robot; });
+    var pod = function(x, r){ if (!x) return '<div class="pod r' + r + '"><div class="pav">–</div><div class="pblk">' + r + '</div></div>';
+      return '<div class="pod r' + r + '">' + (r === 1 ? '<div class="pstar">⭐</div>' : '') + '<div class="pav">' + E(x.pseudo.charAt(0).toUpperCase()) + '</div><div class="pnm">' + E(x.pseudo) + '</div><div class="pam ' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + '</div><div class="pblk">' + r + '</div></div>'; };
+    var h = '<div class="clh2"><b>' + (ong === 'globe' ? '🔮 Globe de Cristal' : '🏆 ' + (ong === 'jour' ? 'Podium du jour' : 'Podium de la semaine')) + '</b><span>' + E(titre) + '</span></div>';
+    if (ROB.length) h += '<div class="note" style="margin:8px 0"><b>🤖 À battre : les pronostics du site</b><br>' + ROB.map(function(x){ return E(x.pseudo) + ' <b class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + '</b>'; }).join(' · ') + '<br><small>Ils jouent tous les jours comme vous, mais ne montent pas sur le podium. Faites mieux qu\'eux !</small></div>';
+    h += '<div class="podium">' + pod(L[1], 2) + pod(L[0], 1) + pod(L[2], 3) + '</div>';
+    if (L.length) h += '<table class="st bil cl"><tr><th>#</th><th>Joueur</th><th>Mises</th><th>Gains</th><th>Net</th></tr>' + L.map(function(x, i){
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + E(x.pseudo) + '</b><small>' + x.joues + ' joué' + (x.joues > 1 ? 's' : '') + ' sur ' + x.jours + ' j.</small></td><td>' + F(x.mises) + '</td><td>' + F(x.gains) + '</td><td class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + '</td></tr>';
+    }).join('') + '</table><p class="note2">En fers à cheval. Les mises comptent la mise du jour (370 fers, 171,50 avant le 28/11) pour chaque jour depuis le premier pronostic du joueur, qu\'il ait joué ou non.</p>';
+    else h += '<p class="empty">Aucun joueur classé pour l\'instant.</p>';
+    z.innerHTML = h;
+  }
+  document.getElementById('ongCl').addEventListener('click', function(e){
+    var a = e.target.closest('a'); if (!a) return; e.preventDefault();
+    ong = a.getAttribute('data-k');
+    [].forEach.call(this.querySelectorAll('a'), function(x){ x.classList.toggle('on', x === a); });
+    if (CL) dessinerCl();
+  });
+
+  document.getElementById('lienRegl').onclick = function(e){ e.preventDefault(); var d = document.getElementById('dRegl'); d.open = true; document.getElementById('reglement').scrollIntoView({behavior:'smooth'}); };
+  if (location.hash === '#reglement') document.getElementById('dRegl').open = true;
+  document.getElementById('jSel').onchange = function(){ changerJour(this.value); };
+  document.getElementById('jPrec').onclick = function(){ var J = D && D.jours || [], i = J.indexOf(D.date); if (i >= 0 && i < J.length - 1) changerJour(J[i + 1]); };
+  document.getElementById('jSuiv').onclick = function(){ var J = D && D.jours || [], i = J.indexOf(D.date); if (i > 0) changerJour(J[i - 1]); };
+  chargerJour().then(chargerCl).then(tic);
+  // Rafraîchit toutes les minutes : dès que l'arrivée est validée, les résultats apparaissent
+  setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden) && D && D.course && !D.course.calcule && (Date.now() + ecart) > D.course.cloture) chargerJour().then(chargerCl); }, 60000);
+})();
+</script>
+
+
+</body>
+</html>

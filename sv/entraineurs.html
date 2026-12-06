@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entraîneurs – N-TURF Les Acteurs des courses</title>
+<meta name="description" content="La rubrique Entraîneurs de N-TURF : une page gratuite pour présenter votre écurie d'entraînement, votre effectif et vos partants.">
+<meta property="og:title" content="Entraîneurs – N-TURF Les Acteurs des courses">
+<meta property="og:description" content="La rubrique Entraîneurs de N-TURF : une page gratuite pour présenter votre écurie d'entraînement, votre effectif et vos partants.">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261205d">
+<!--seo-langues-->
+<link rel="canonical" href="https://n-turf.net/sv/entraineurs">
+<link rel="alternate" hreflang="fr" href="https://n-turf.net/entraineurs">
+<link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/entraineurs">
+<link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/entraineurs">
+<link rel="alternate" hreflang="no" href="https://n-turf.net/no/entraineurs">
+<link rel="alternate" hreflang="da" href="https://n-turf.net/da/entraineurs">
+<link rel="alternate" hreflang="x-default" href="https://n-turf.net/entraineurs">
+<!--/seo-langues-->
+</head>
+<body data-page="entraineurs">
+<main>
+<h1>Aktörerna inom travet</h1>
+<p class="acteurs-sous">Uppfödare · Tränare · Ägarstall · Kuskar och jockeys</p>
+<h2 style="margin-top:14px">Tränare</h2>
+<p class="lead">De som förbereder hästarna varje dag. Presentera ditt stall, dina hästar och dina starter.</p>
+<section class="card" id="reels" hidden=""><div class="rubs" id="liste"></div></section>
+<div id="exemple">
+<div class="exemple"><b>Exempel på presentation.</b> Tränaren och hästarna på den här sidan är påhittade. De visar hur din sida skulle kunna se ut.</div>
+<div class="fpro">
+  <div class="photo">[ Bild på stallet eller en häst i träning ]</div>
+  <div class="tete">
+    <div class="kick">Tränare och kusk · trav</div>
+    <div class="nom">Écurie Exemple</div>
+    <div class="lieu">Träningsanläggning · vanliga banor</div>
+  </div>
+  <div class="bloc vedette">
+    <h3>Tränarkarriär</h3>
+    <div class="chiffres"><div><b>214</b>segrar</div><div><b>702</b>gånger bland de 3 första</div><div><b>3 150</b>lopp</div></div>
+    <p>Antal hästar i träning: 18</p>
+  </div>
+  <div class="bloc"><h3>Bakgrund</h3><p>Här berättar tränaren om sin bakgrund: var yrket lärdes in, de första åren, etableringen, hästarna som betytt mest.</p></div>
+  <div class="bloc"><h3>Tränarens ord</h3><p>Inför ett lopp: hästens form, skoning, målsättning. Nyheter från stallet, utan speltips.</p></div>
+  <div class="bloc"><h3>Stallets hästar</h3>
+    <div class="puces"><span>MODÈLE D'AVRIL</span><span>EXEMPLE ROYAL</span><span>NUIT DU MODÈLE</span><span>PRINCE EXEMPLE</span></div></div>
+  <div class="bloc"><h3>Kommande starter</h3><p>Stallets starter visas här med bana och starttid.</p></div>
+  <div class="bloc"><h3>Stallets annonser</h3><p>Lediga träningsplatser för nya ägare, hästar till salu, hästskötare eller lärling sökes.</p></div>
+</div>
+</div>
+<section class="card" id="annuaire" data-type="entraineur"></section>
+<section class="card" style="border-color:var(--gold);text-align:center">
+  <h2>Arbetar du med travet?</h2>
+  <p>Uppfödare, tränare, ägare eller ägargrupp: din sida är gratis. <b>Välj mellan två sätt:</b></p>
+  <div class="formules">
+    <div><b>Vi sköter det</b><span>Har du inte tid? Skicka det du har: din Excel-fil med hästar eller föl, dina bilder, några rader om dig. Vi gör sidan, du läser igenom, och den är ute.</span></div>
+    <div><b>Du sköter den själv</b><span>Du ansöker om åtkomst och lägger sedan in texter, bilder och annonser när du vill, från din telefon.</span></div>
+  </div>
+  <p class="adr" style="font-size:19px;font-weight:800;color:var(--blue)">n.turf.contact@gmail.com</p>
+  <p><a class="btn" href="mailto:n.turf.contact@gmail.com?subject=Ma%20page%20N-TURF%20%3A%20vous%20vous%20en%20chargez">Skicka mina filer och bilder</a> <a class="btn ghost" href="/ma-fiche.html">Sköta min sida själv</a></p>
+  <p class="note2">Skicka dina filer via e-post, Messenger eller WhatsApp, som det passar dig. För att sköta sidan själv skapar du först ett N-TURF-konto (gratis) och ansöker sedan: vi kontrollerar att det verkligen är du. Du kan också börja med oss och ta över senare.</p>
+  <p class="note2">Din sida är gratis. Dina texter och bilder publiceras bara med ditt godkännande; registret visar bara officiella, offentliga tävlingsuppgifter. Du kan få din sida borttagen när som helst.</p>
+</section>
+</main>
+<script src="/site.js?v=20261206d"></script>
+<script src="/acteurs.js?v=20261205a"></script>
+<script src="/annuaire.js?v=20261205j"></script>
+<script>
+fetch('/api/acteurs?type=entraineur', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  if (!d.fiches || !d.fiches.length) return;
+  document.getElementById('liste').innerHTML = d.fiches.map(NTACT.carte).join('');
+  document.getElementById('reels').hidden = false;
+  document.getElementById('exemple').hidden = true;
+}).catch(function(){});
+</script>
+
+
+</body>
+</html>
