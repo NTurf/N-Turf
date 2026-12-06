@@ -151,10 +151,10 @@ function chargerFanny(){
         var arr = l.arrivee || [], np = l.np || [], noms = l.noms || {};
         h += '<div class="crs">C' + l.c + (l.heure ? ' · ' + hm(l.heure) : '') + (l.libelle ? ' — ' + E(l.libelle) : '') +
           (arr.length ? '<div class="arrline">Arrivée : <b>' + arr.join(' - ') + '</b></div>' : '') + '</div>';
-        h += '<div class="item"' + (l.r && l.c ? ' data-spurl="/api/stats-partants?jour=' + f.date.split('/').reverse().join('-') + '&r=' + l.r + '&c=' + l.c + '"' : '') + '>' + l.ch.map(function(n, i){
+        h += '<div class="item">' + l.ch.map(function(n, i){
           var rg = arr.indexOf(n);
           return '<div class="fch" data-n="' + n + '"><span class="ch' + (rg >= 0 ? ' hit' : '') + '">' + n + '</span><span class="fnom">' + (window.lienCheval ? lienCheval(noms[n] || '') : E(noms[n] || '')) + '</span>' +
-            (np.indexOf(n) >= 0 ? '<small class="fnp">non partant</small>' : rg === 0 ? '<small class="pos">1er</small>' : rg > 0 ? '<small class="frg">' + (rg + 1) + 'e</small>' : '') + '<span class="spb" data-n="' + n + '"></span></div>';
+            (np.indexOf(n) >= 0 ? '<small class="fnp">non partant</small>' : rg === 0 ? '<small class="pos">1er</small>' : rg > 0 ? '<small class="frg">' + (rg + 1) + 'e</small>' : '') + '</div>';
         }).join('');
         if (l.gagnant) h += '<div class="res"><span class="pos">🏆 Le ' + l.gagnant.n + (l.gagnant.nom ? ' ' + E(l.gagnant.nom) : '') + ' gagne</span>' + (l.gagnant.euros ? ' · ' + eur(l.gagnant.euros) + ' le gagnant' : '') + '</div>';
         if (l.cg) h += '<div class="res"><span class="pos">✓ Couplé gagnant</span>' + (l.cg.euros ? ' · ' + eur(l.cg.euros) : '') + '</div>';
