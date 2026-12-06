@@ -96,8 +96,8 @@ export async function onRequestGet({ request, env }) {
     let site = null; try { site = await syntheseSite(db, jour, (p && p.programme && p.programme.reunions) || [], R, b.c, det.partants || []); } catch (e) { site = null; }
     // réunion étrangère du PMU (Belgique, Allemagne, Pays-Bas) : la synthèse N-TURF par les chiffres, la même qu'au Programme international
     const pc = b.reu.pays && b.reu.pays.code, cle = Object.keys(PINT).find((k) => PINT[k].pmu && PINT[k].pmu === pc);
-    // course française sans synthèse publiée : le pronostic établi par les statistiques (4 chevaux au plus)
-    if (!site && pc === 'FRA') { try { const y = await statFr(db, jour, b.reu, b.c); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'Pronostic N-TURF établi par les statistiques', stat: true, provisoire: !y.cotes, choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* plus tard */ } }
+    // course française sans synthèse publiée, ou réunion étrangère du PMU hors de nos pays (Argentine…) : le pronostic établi par les statistiques (4 chevaux au plus)
+    if (!site && (pc === 'FRA' || !cle)) { try { const y = await statFr(db, jour, b.reu, b.c); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'Pronostic N-TURF établi par les statistiques', stat: true, provisoire: !y.cotes, choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* plus tard */ } }
     if (!site && cle) { try { const y = await syntheseInt(db, cle, `${jour}_${900 + R}_${Cn}`); if (y && y.sel && y.sel.length) site = { sel: y.sel.slice(0, 4), stat: true, nom: 'Pronostic N-TURF établi par les statistiques', choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* pas encore de synthèse */ } }
     // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
     if (site && !u) site = { nom: site.nom, stat: site.stat, provisoire: site.provisoire, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };

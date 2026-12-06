@@ -22,6 +22,9 @@ export async function prepStatFr(db) {
       PRIMARY KEY (jour, r, c))`),
     db.prepare('CREATE INDEX IF NOT EXISTS fr_stat_etat ON fr_stat (etat, heure)'),
   ]);
+  // pays de la réunion (06/12/2026) : les réunions étrangères du PMU hors de nos pays (Argentine…) ont aussi leur pronostic,
+  // mais leur bilan reste à part de celui des courses françaises
+  try { await db.prepare('ALTER TABLE fr_stat ADD COLUMN pays TEXT').run(); } catch (e) { /* déjà là */ }
   _pret = true;
 }
 
@@ -56,9 +59,10 @@ export async function statFr(db, jour, reu, c) {
   const k = classer(L, cotes, famille(c.discipline) === 'Galop');
   const sel = k.ordre.slice(0, NB);
   const hippo = (reu.hippodrome && (reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong)) || '';
-  await db.prepare(`INSERT INTO fr_stat (jour, r, c, hippo, disc, heure, sel, cotes, maj) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(jour, r, c) DO UPDATE SET sel = excluded.sel, cotes = excluded.cotes, maj = excluded.maj, heure = excluded.heure`)
-    .bind(jour, R, C, hippo, famille(c.discipline), heure, JSON.stringify(sel), k.avecCote ? 1 : 0, now).run();
+  const pays = (reu.pays && reu.pays.code) || 'FRA';
+  await db.prepare(`INSERT INTO fr_stat (jour, r, c, hippo, disc, heure, sel, cotes, maj, pays) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(jour, r, c) DO UPDATE SET sel = excluded.sel, cotes = excluded.cotes, maj = excluded.maj, heure = excluded.heure, pays = excluded.pays`)
+    .bind(jour, R, C, hippo, famille(c.discipline), heure, JSON.stringify(sel), k.avecCote ? 1 : 0, now, pays).run();
   return { sel, cotes: k.avecCote, figee: false };
 }
 
@@ -121,7 +125,7 @@ export async function avancerStatFr(db, max = 2) {
 // Bilan (en nombres et en euros) : depuis le début, 30 et 7 derniers jours, par discipline
 export async function bilanStatFr(db, disc) {
   await prepStatFr(db);
-  const T = (await db.prepare("SELECT jour, r, c, hippo, disc, sel, arr, rg, rp FROM fr_stat WHERE etat = 'fini' ORDER BY jour").all()).results || [];
+  const T = (await db.prepare("SELECT jour, r, c, hippo, disc, sel, arr, rg, rp FROM fr_stat WHERE etat = 'fini' AND (pays IS NULL OR pays = 'FRA') ORDER BY jour").all()).results || [];
   const discs = ['Trot', 'Galop'].filter((k) => T.some((x) => x.disc === k));
   const L = disc ? T.filter((x) => x.disc === disc) : T;
   const tot = (rows) => {

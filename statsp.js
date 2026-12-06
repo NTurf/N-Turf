@@ -29,17 +29,18 @@ var NTSP = (function(){
     var g = Math.round(x.v / x.c * 70), y = Math.round(x.p / x.c * 70);
     return '<span class="v">' + x.v + ' V</span> <span class="p">' + x.p + ' P</span> <span class="c">sur ' + x.c + ' course' + (x.c > 1 ? 's' : '') + '</span><span class="br"><i class="g" style="width:' + g + 'px"></i><i class="j" style="width:' + y + 'px"></i></span>' + j;
   }
-  function val(s, t){ var x = s && s[etat.f]; if (!x) return -1; return t === 'v' ? x.v : t === 'p' ? x.p : t === 'vp' ? x.v + x.p : x.c; }
+  function val(s, t, f){ var x = s && s[f || etat.f]; if (!x) return -1; return t === 'v' ? x.v : t === 'p' ? x.p : t === 'vp' ? x.v + x.p : x.c; }
   function dessiner(z, D){
     var bar = z.querySelector('.spbar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
-    bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" data-spf="' + x[0] + '"' + (etat.f === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+    var fil = D.partiel ? FIL.slice(0, 1) : FIL, f0 = D.partiel ? 'tout' : etat.f;
+    bar.innerHTML = '<b>Stats</b>' + fil.map(function(x){ return '<button type="button" data-spf="' + x[0] + '"' + (f0 === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
       ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" data-spt="' + x[0] + '"' + (etat.t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
     bar.querySelectorAll('button').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); e.stopPropagation();
       if (b.getAttribute('data-spf')) etat.f = b.getAttribute('data-spf'); if (b.getAttribute('data-spt')) etat.t = b.getAttribute('data-spt');
       try { localStorage.setItem('ntsp', JSON.stringify(etat)); } catch (er) {}
       document.querySelectorAll('[data-ntsp]').forEach(function(o){ if (o._ntsp) dessiner(o, o._ntsp); }); }; });
-    z.querySelectorAll('.spb[data-n]').forEach(function(c){ c.innerHTML = ligne(D.chevaux[c.getAttribute('data-n')], etat.f); });
+    z.querySelectorAll('.spb[data-n]').forEach(function(c){ c.innerHTML = ligne(D.chevaux[c.getAttribute('data-n')], f0); });
     // tri des lignes (les lignes de chevaux sont des frères dans le même parent)
     var rows = Array.prototype.slice.call(z.querySelectorAll('[data-n]:not(.spb)'));
     if (!rows.length) return;
@@ -47,7 +48,7 @@ var NTSP = (function(){
     rows.sort(function(a, b){
       var na = +a.getAttribute('data-n'), nb = +b.getAttribute('data-n');
       if (etat.t === 'n') return na - nb;
-      return val(D.chevaux[nb], etat.t) - val(D.chevaux[na], etat.t) || na - nb;
+      return val(D.chevaux[nb], etat.t, f0) - val(D.chevaux[na], etat.t, f0) || na - nb;
     }).forEach(function(r){ par.appendChild(r); });
   }
   // visiteur non inscrit : l'outil se voit, mais il ne fonctionne pas et les chiffres restent cachés
