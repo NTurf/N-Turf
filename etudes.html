@@ -187,14 +187,13 @@ function etPcif(el){
       + (A.length ? '<p style="margin:8px 0 0">Arrivée : <b style="color:#c0161b">' + A.join(' - ') + '</b></p>' : '<p class="note2" style="margin:8px 0 0">Arrivée après la course.</p>') + '</section>';
     var B = d.bilan, nb = 0; d.noms.forEach(function(k){ nb = Math.max(nb, B[k[0]].courses); });
     if (nb) {
-      h += '<section class="card" style="padding:10px 12px;margin:6px 0 12px"><h3 style="margin:0 0 6px">Bilan depuis le début</h3><p class="note2" style="margin:0 0 6px">Le 1er de chaque classement joué 1 € gagnant et 1 € placé à chaque Quinté+ ; puis combien de fois ses 8 chevaux contiennent le Tiercé, le Quarté+ et le Quinté+ (désordre).</p><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr>'
-        + ['Classement', 'Courses', 'Gagnant', 'Placé', 'Tiercé', 'Quarté+', 'Quinté+'].map(function(t){ return '<th style="padding:3px 6px;text-align:left;border-bottom:1px solid #c9d6ea">' + t + '</th>'; }).join('') + '</tr></thead><tbody>'
+      h += '<section class="card" style="padding:10px 12px;margin:6px 0 12px"><h3 style="margin:0 0 6px">Bilan depuis le début</h3><p class="note2" style="margin:0 0 6px">Le 1er de chaque classement joué 1 € gagnant et 1 € placé à chaque Quinté+ ; puis combien de fois ses 8 chevaux contiennent le Tiercé, le Quarté+ et le Quinté+ (désordre).</p>'
         + d.noms.map(function(k){ var b = B[k[0]]; if (!b.courses) return '';
-          return '<tr><td style="padding:3px 6px;font-weight:600;white-space:nowrap">' + k[1] + '</td><td style="padding:3px 6px">' + b.courses + '</td>'
-            + '<td style="padding:3px 6px">' + b.g + ' fois<br><span class="note2">mise ' + Fe(b.courses) + '</span> ' + net(b.netG) + '</td>'
-            + '<td style="padding:3px 6px">' + b.p + ' fois<br><span class="note2">mise ' + Fe(b.courses) + '</span> ' + net(b.netP) + '</td>'
-            + '<td style="padding:3px 6px">' + b.t + '</td><td style="padding:3px 6px">' + b.q + '</td><td style="padding:3px 6px">' + b.qp + '</td></tr>';
-        }).join('') + '</tbody></table></div></section>';
+          return '<div style="border-top:1px solid #c9d6ea;padding:6px 0"><b>' + k[1] + '</b> <span class="note2">· ' + b.courses + ' course' + (b.courses > 1 ? 's' : '') + '</span><br>'
+            + 'Gagnant : ' + b.g + ' fois · mise ' + Fe(b.courses) + ' · net ' + net(b.netG) + '<br>'
+            + 'Placé : ' + b.p + ' fois · mise ' + Fe(b.courses) + ' · net ' + net(b.netP) + '<br>'
+            + 'Dans les 8 : Tiercé ' + b.t + ' · Quarté+ ' + b.q + ' · Quinté+ ' + b.qp + '</div>';
+        }).join('') + '</section>';
     }
     z.innerHTML = h;
     z.querySelectorAll('[data-pc]').forEach(function(b){ b.onclick = function(){ PCJ = b.getAttribute('data-pc'); etPcif(el); }; });
