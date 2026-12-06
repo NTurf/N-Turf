@@ -20,6 +20,8 @@ window.NTC = function(url, ttl, opts, suffixe){
   });
 };
 window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:') === 0) localStorage.removeItem(k); }); } catch (e) {} };
+// Fiche d'un cheval / d'un pro ouverte dans une fenêtre par-dessus la page (06/12/2026) : la page elle-même est alors « encadrée »
+window.NT_POPUP = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
 // Pages qui existent dans chaque langue (adresses /sv/ /fi/ /no/ /da/), à garder identique à tools/langues.py
 window.NT_PAGES_LANGUES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours', 'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite'];
 // Adresse d'une page dans une langue (null si la page n'a pas de version par langue)
@@ -305,7 +307,7 @@ window.lienCheval = function(nom, pays, d){
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
-        if (!/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261204a'; document.body.appendChild(cs); }
+        if (!NT_POPUP && !/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261204a'; document.body.appendChild(cs); }
         // Administration : lien direct pour ceux qui ont le droit de publier
         if (m.publier && !estActeurs) { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; la.style.fontWeight = '800'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
@@ -317,7 +319,7 @@ window.lienCheval = function(nom, pays, d){
         // Administrateur : petites annonces à valider (05/12/2026)
         if (m.annoncesAttente && !/admin-annonces/.test(location.pathname)) { var mnp = document.querySelector('main'); if (mnp) { var dp = document.createElement('a'); dp.href = '/admin-annonces.html'; dp.style.cssText = 'display:block;background:#c98a00;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dp.textContent = '📢 ' + m.annoncesAttente + (m.annoncesAttente > 1 ? ' petites annonces à valider' : ' petite annonce à valider') + ' → voir'; mnp.insertBefore(dp, mnp.firstChild); } }
         // Alertes de départ des courses, sur toutes les pages
-        var al = document.createElement('script'); al.src = '/alertes.js?v=20261204a'; document.body.appendChild(al);
+        if (!NT_POPUP) { var al = document.createElement('script'); al.src = '/alertes.js?v=20261204a'; document.body.appendChild(al); }
         var b = h.querySelector('.compte');
         var w = document.createElement('span');
         w.className = 'who';
@@ -383,7 +385,7 @@ window.lienCheval = function(nom, pays, d){
 
 /* Publicités Google AdSense : seulement sur les pages listées dans data/pubs.json (jamais sur l'administration) */
 (function(){
-  if (document.body.getAttribute('data-page') === 'admin' || /admin/.test(location.pathname)) return;
+  if (NT_POPUP || document.body.getAttribute('data-page') === 'admin' || /admin/.test(location.pathname)) return;
   NTC('/data/pubs.json', 600).then(function(c){
     if (!c || !c.adsense || !c.client) return;
     var p = NT_CHEMIN.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
@@ -398,4 +400,56 @@ window.lienCheval = function(nom, pays, d){
     document.head.appendChild(s);
     });
   }).catch(function(){});
+})();
+
+/* Fiches des chevaux et des pros (06/12/2026) : un clic ouvre la fiche dans une fenêtre par-dessus la page,
+   le joueur ne perd pas ce qu'il était en train de faire. ✕, la touche Échap ou le bouton « retour » du téléphone la ferment. */
+(function(){
+  var FICHE = /^\/((sv|fi|no|da)\/)?(cheval|pro)(\.html)?(\?|$)/;
+  if (NT_POPUP) {
+    // dans la fenêtre : seulement la fiche, sans en-tête, menu, bandeau ni pied de page
+    var st = document.createElement('style');
+    st.textContent = 'body>header,body>aside,body>footer,.ticker,.paysbar,.burger,#chatflot,.chatflot{display:none!important}body{padding-top:0!important;margin-left:0!important;background:#fff}main{margin:0 auto!important;padding:10px 12px 30px!important;max-width:none!important}';
+    document.head.appendChild(st);
+    return;
+  }
+  var css = document.createElement('style');
+  css.textContent = '.ntpop{position:fixed;inset:0;z-index:9999;background:rgba(13,30,61,.55);display:flex;align-items:center;justify-content:center;padding:12px}' +
+    '.ntpop .box{position:relative;width:min(900px,100%);height:min(92vh,100%);background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}' +
+    '.ntpop .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;background:#0B3A8C;color:#fff;font-weight:800}' +
+    '.ntpop .top a{color:#cfe0ff;font-size:13px;font-weight:700}' +
+    '.ntpop .x{background:#fff;color:#0B3A8C;border:0;border-radius:50%;width:36px;height:36px;font-size:20px;font-weight:900;cursor:pointer;line-height:36px}' +
+    '.ntpop iframe{flex:1;border:0;width:100%}';
+  document.head.appendChild(css);
+  var pop = null;
+  function fermer(depuisRetour){
+    if (!pop) return;
+    pop.remove(); pop = null; document.documentElement.style.overflow = '';
+    if (!depuisRetour && history.state && history.state.ntpop) history.back();
+  }
+  function ouvrir(href){
+    fermer(true);
+    pop = document.createElement('div'); pop.className = 'ntpop';
+    pop.innerHTML = '<div class="box"><div class="top"><span>Fiche</span><span><a href="' + href.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Ouvrir en grand ↗</a> <button type="button" class="x" aria-label="Fermer">✕</button></span></div><iframe></iframe></div>';
+    pop.querySelector('iframe').src = href;
+    pop.querySelector('.x').onclick = function(){ fermer(false); };
+    pop.onclick = function(e){ if (e.target === pop) fermer(false); };
+    document.body.appendChild(pop);
+    document.documentElement.style.overflow = 'hidden';
+    try { history.pushState({ ntpop: 1 }, ''); } catch (e) {}
+  }
+  window.NT_OUVRIR_FICHE = ouvrir;
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fermer(false); });
+  window.addEventListener('popstate', function(){ fermer(true); });
+  document.addEventListener('click', function(e){
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank') return;
+    var h = a.getAttribute('href');
+    if (!FICHE.test(h)) return;
+    // on est déjà sur une fiche (page ouverte en grand) : navigation normale
+    if (FICHE.test(location.pathname)) return;
+    e.preventDefault();
+    ouvrir(h);
+  });
 })();
