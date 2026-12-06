@@ -362,7 +362,7 @@ window.lienCheval = function(nom, pays, d){
   NTC('/data/pubs.json', 600).then(function(c){
     if (!c || !c.adsense || !c.client) return;
     var p = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-    var ok = (c.pages || []).some(function(x){ return String(x).replace(/\/index\.html$/, '/').replace(/\.html$/, '') === p; });
+    var ok = (c.pages || []).some(function(x){ x = String(x); if (x.slice(-1) === '*') return p.indexOf(x.slice(0, -1)) === 0; return x.replace(/\/index\.html$/, '/').replace(/\.html$/, '') === p; });
     if (!ok) return;
     if ((c.pays || []).length && c.pays.indexOf(window.NT_PAYS) < 0) return;
     return (c.membres === false && window.NTURF_MOI ? window.NTURF_MOI : Promise.resolve({})).then(function(m){
