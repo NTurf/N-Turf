@@ -210,8 +210,19 @@ export async function ficheAnnuaire(db, id) {
   const courses = (await db.prepare(`SELECT jour, reunion, course, num, hippo, prix, disc, cheval, place FROM an_partants WHERE ${col} = ? ORDER BY jour DESC, reunion, course LIMIT 60`).bind(id).all()).results || [];
   const liens = (await db.prepare(`SELECT a.id, a.nom, COUNT(*) AS n FROM an_partants x JOIN an_pros a ON a.id = x.${autre} WHERE x.${col} = ? AND a.masque = 0 GROUP BY a.id ORDER BY n DESC LIMIT 12`).bind(id).all()).results || [];
   const chevaux = (await db.prepare(`SELECT cheval, COUNT(*) AS n, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS v, MAX(jour) AS dernier FROM an_partants WHERE ${col} = ? GROUP BY cheval ORDER BY dernier DESC, n DESC LIMIT 40`).bind(id).all()).results || [];
+  // 07/12/2026 (Bruno : « en cliquant sur M. Clin entraîneur, sa casaque n'apparaît pas ») : un entraîneur n'a pas de casaque
+  // à son nom dans le programme ; on prend celle de sa propre écurie (une écurie de ses chevaux qui porte son nom de famille).
+  let casaque = p.casaque || null;
+  if (!casaque && p.type === 'entraineur') {
+    const mots = String(p.nom || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^A-Z]+/).filter((m) => m.length >= 3 && !['STE', 'ENT', 'ECURIE', 'SARL', 'EARL', 'SCEA'].includes(m));
+    const cle = mots[mots.length - 1];
+    if (cle) {
+      const ec = liens.find((l) => String(l.nom || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^A-Z]+/).includes(cle));
+      if (ec) { try { const r = await db.prepare('SELECT casaque FROM an_pros WHERE id = ?').bind(ec.id).first(); casaque = r && r.casaque || null; } catch (e) { /* */ } }
+    }
+  }
   return {
-    fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque: p.casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier },
+    fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier },
     prochains: courses.filter((c) => c.place === null && c.jour >= auj).reverse(), resultats: courses.filter((c) => c.place !== null).slice(0, 30), chevaux, liens,
   };
 }
