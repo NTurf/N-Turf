@@ -171,6 +171,7 @@ window.lienCheval = function(nom, pays, d){
       '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
       '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" id="cpbCrea" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +
+    '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
   // Choix de la langue (drapeaux de l'en-tête)
@@ -482,4 +483,68 @@ window.lienCheval = function(nom, pays, d){
     e.preventDefault();
     ouvrir(h);
   });
+})();
+
+
+/* Moteur de recherche (07/12/2026) : une case sous le menu, sur toutes les pages.
+   La liste des noms (chevaux et pros) est chargée une seule fois, au premier clic dans la case ; la recherche se fait ensuite
+   dans la page, sur n'importe quelle partie du nom (« JALMA » trouve OHLALA JALMA). Un clic ouvre la fiche. */
+(function(){
+  var q = document.getElementById('ntQ'), R = document.getElementById('ntR');
+  if (!q || !R) return;
+  var st = document.createElement('style');
+  st.textContent = '.ntrech{position:relative;max-width:760px;margin:0 auto;padding:4px 10px 6px}' +
+    '.ntrech input{width:100%;border:1.5px solid #C3D0E6;border-radius:20px;padding:7px 14px;font-size:15px;background:#fff;color:#0D1E3D}' +
+    '.ntrl{position:absolute;left:10px;right:10px;top:100%;z-index:70;background:#fff;border:1px solid #C3D0E6;border-radius:12px;box-shadow:0 10px 24px rgba(13,30,61,.25);max-height:70vh;overflow:auto;padding:4px 0}' +
+    '.ntrl[hidden]{display:none}.ntrl b.h{display:block;padding:8px 14px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#1E5BB5}' +
+    '.ntrl a{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;color:#0D1E3D;text-decoration:none;font-weight:700;font-size:15px}.ntrl a:hover,.ntrl a.on{background:#EEF3FB}' +
+    '.ntrl a small{color:#5b6b85;font-weight:600;font-size:12px;white-space:nowrap}.ntrl p{margin:0;padding:10px 14px;color:#5b6b85;font-size:14px}' +
+    '@media (max-width:700px){.ntrech{padding:2px 6px 4px}.ntrech input{padding:5px 12px;font-size:14px}}';
+  document.head.appendChild(st);
+  var D = null, enCours = null;
+  function sans(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function charger(){
+    if (D || enCours) return enCours;
+    enCours = fetch('/api/recherche').then(function(r){ return r.json(); }).then(function(d){
+      D = { c: (d.c || []).map(function(x){ return [x[0], x[1], sans(x[0])]; }), p: (d.p || []).map(function(x){ return [x[0], x[1], x[2], sans(x[1])]; }) };
+      return D;
+    }).catch(function(){ enCours = null; });
+    return enCours;
+  }
+  var TYPE = { e: 'Entraîneur', j: 'Jockey · driver', l: 'Éleveur', c: 'Écurie · propriétaire' };
+  // classement : le nom qui commence par le texte, puis un mot qui commence par le texte, puis le texte n'importe où
+  function rang(n, t){ return n.indexOf(t) === 0 ? 0 : (' ' + n).indexOf(' ' + t) >= 0 ? 1 : 2; }
+  function chercher(){
+    var t = sans(q.value);
+    if (t.length < 2) { R.hidden = true; R.innerHTML = ''; return; }
+    if (!D) { R.hidden = false; R.innerHTML = '<p>Recherche…</p>'; var p = charger(); if (p) p.then(chercher); return; }
+    var C = [], P = [];
+    for (var i = 0; i < D.c.length && C.length < 400; i++) if (D.c[i][2].indexOf(t) >= 0) C.push(D.c[i]);
+    for (var k = 0; k < D.p.length && P.length < 400; k++) if (D.p[k][3].indexOf(t) >= 0) P.push(D.p[k]);
+    C.sort(function(a, b){ return rang(a[2], t) - rang(b[2], t) || a[2].length - b[2].length; });
+    P.sort(function(a, b){ return rang(a[3], t) - rang(b[3], t); });
+    var h = '';
+    if (C.length) h += '<b class="h">Chevaux</b>' + C.slice(0, 8).map(function(x){
+      return '<a href="/cheval.html?nom=' + encodeURIComponent(x[0]) + '&pays=FR&d=' + (x[1] === 'T' ? 'Trot' : 'Galop') + '">' + E(x[0]) + '<small>' + (x[1] === 'T' ? 'Trot' : 'Galop') + '</small></a>'; }).join('');
+    if (P.length) h += '<b class="h">Les acteurs des courses</b>' + P.slice(0, 6).map(function(x){
+      return '<a href="/pro.html?id=' + encodeURIComponent(x[0]) + '">' + E(x[1]) + '<small>' + TYPE[x[2]] + '</small></a>'; }).join('');
+    R.innerHTML = h || '<p>Aucun cheval ni acteur des courses trouvé. Les chevaux connus sont ceux qui ont couru en France depuis que N-TURF enregistre les courses.</p>';
+    R.hidden = false;
+  }
+  var tm;
+  q.addEventListener('focus', function(){ charger(); if (q.value) chercher(); });
+  q.addEventListener('input', function(){ clearTimeout(tm); tm = setTimeout(chercher, 150); });
+  q.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { R.hidden = true; q.blur(); }
+    if (e.key === 'Enter') { var a = R.querySelector('a'); if (a) { e.preventDefault(); a.click(); } }
+  });
+  R.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    e.preventDefault(); R.hidden = true;
+    if (window.NT_OUVRIR_FICHE && !/^\/((sv|fi|no|da)\/)?(cheval|pro)(\.html)?$/.test(location.pathname)) window.NT_OUVRIR_FICHE(a.getAttribute('href'));
+    else location.href = a.getAttribute('href');
+  });
+  document.addEventListener('click', function(e){ if (!e.target.closest || !e.target.closest('.ntrech')) R.hidden = true; });
 })();
