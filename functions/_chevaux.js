@@ -48,6 +48,8 @@ export function fichePmuStmt(db, pays, disc, p, jour) {
 // ATG donne l'âge, le sexe, la robe, le père, la mère et le père de la mère, le propriétaire, l'éleveur et la carrière
 // (gains en öre : /100 = couronnes suédoises). Places = 2e et 3e (comme le PMU, sans les victoires). Pas d'image de casaque chez ATG.
 const SEXE_ATG = { mare: 'Femelle', stallion: 'Mâle', gelding: 'Hongre' };
+// robes en suédois / norvégien / danois → français (sinon le mot d'origine)
+const ROBE_ATG = { svart: 'noir', sort: 'noir', brun: 'bai', 'mörkbrun': 'bai brun', 'mørkbrun': 'bai brun', fux: 'alezan', rød: 'alezan', 'mörk fux': 'alezan brûlé', skimmel: 'gris', 'grå': 'gris', gulbrun: 'isabelle' };
 export function ficheAtgStmt(db, pays, disc, st, jour) {
   const h = st.horse || {}, L = (h.statistics && h.statistics.life) || {}, pl = L.placement || {}, an = String(jour).slice(0, 4);
   const Y = (h.statistics && h.statistics.years && h.statistics.years[an]) || null, pd = h.pedigree || {}, tr = h.trainer || {};
@@ -57,7 +59,7 @@ export function ficheAtgStmt(db, pays, disc, st, jour) {
     sexe = excluded.sexe, age = excluded.age, robe = excluded.robe, pere = excluded.pere, mere = excluded.mere, prop = excluded.prop, entr = excluded.entr,
     elev = excluded.elev, courses = excluded.courses, victoires = excluded.victoires, places = excluded.places, gains = excluded.gains, gains_an = excluded.gains_an,
     devise = excluded.devise, jour = excluded.jour, pmere = COALESCE(excluded.pmere, ch_fiches.pmere) WHERE excluded.jour >= COALESCE(ch_fiches.jour, '')`)
-    .bind(pays, famille(disc), String(h.name || '').trim(), SEXE_ATG[h.sex] || h.sex || null, +h.age || null, h.color || null,
+    .bind(pays, famille(disc), String(h.name || '').trim(), SEXE_ATG[h.sex] || h.sex || null, +h.age || null, h.color ? ROBE_ATG[String(h.color).toLowerCase()] || h.color : null,
       (pd.father && pd.father.name) || null, (pd.mother && pd.mother.name) || null, (h.owner && h.owner.name) || null, nomTr, (h.breeder && h.breeder.name) || null,
       L.starts != null ? +L.starts : null, +pl['1'] || 0, (+pl['2'] || 0) + (+pl['3'] || 0),
       L.earnings != null ? Math.round(+L.earnings) / 100 : null, Y && Y.earnings != null ? Math.round(+Y.earnings) / 100 : null, jour,
