@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La famille du cheval – N-TURF</title>
+<meta name="description" content="Propriétaire, éleveur ou entraîneur : la fiche publique de votre cheval sur N-TURF, et son carnet privé offert pour rester en contact entre vous.">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261207c">
+<style>
+/* La famille du cheval (07/12/2026) : l'organigramme montré aux propriétaires, éleveurs et entraîneurs */
+.fam .org{background:#fff;border:1px solid #C3D0E6;border-radius:16px;padding:18px 14px;margin:14px 0}
+.fam .trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fam .deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fam .carte{border:2px solid #1E5BB5;background:#EEF3FB;border-radius:12px;padding:12px;text-align:center;color:#0D1E3D;font-size:14px;line-height:1.35}
+.fam .carte b{display:block;font:700 18px 'Playfair Display',Georgia,serif;color:#1E5BB5;margin-bottom:4px}
+.fam .fm-b1{height:2px;background:#1E5BB5;margin:0 16.6%}
+.fam .fm-fil{width:2px;height:22px;background:#1E5BB5;margin:0 auto}
+.fam .fm-fl{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #1E5BB5;margin:0 auto}
+.fam .cheval{background:#0D1E3D;color:#fff;border-radius:14px;padding:14px;text-align:center;max-width:360px;margin:0 auto}
+.fam .cheval b{display:block;font:700 28px 'Playfair Display',Georgia,serif;line-height:1.15}
+.fam .cheval span{color:#CFE0F3;font-size:14px}
+.fam .fm-b2{height:2px;background:#1E5BB5;margin:0 25%}
+.fam .pub{background:#fff}
+.fam .offert{display:inline-block;background:#F0B429;color:#0D1E3D;font-weight:800;font-size:12px;letter-spacing:.08em;border-radius:20px;padding:2px 10px;margin-bottom:6px}
+.fam ul.av{margin:8px 0 0;padding-left:20px}.fam ul.av li{margin:6px 0}
+.fam ol.et{margin:8px 0 0;padding-left:22px}.fam ol.et li{margin:8px 0}
+.fam .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.fam .actions a{flex:1 1 220px;text-align:center}
+@media (max-width:560px){
+  .fam .trois,.fam .deux{grid-template-columns:1fr}
+  .fam .fm-b1,.fam .fm-b2{display:none}
+}
+</style>
+</head>
+<body data-page="acteurs">
+<main class="fam">
+<p class="acteurs-sous"><a href="/acteurs.html">Les Acteurs des courses</a> · <a href="/chevaux.html">Les chevaux</a></p>
+<h1>La famille du cheval</h1>
+<p class="lead" id="intro">Propriétaire, éleveur ou entraîneur : votre cheval a déjà sa fiche sur N-TURF. Autour de lui, une petite famille se crée. Nous vous offrons de quoi rester en contact.</p>
+
+<div class="org" aria-label="Organigramme de la famille du cheval">
+  <div class="trois">
+    <div class="carte"><b>L'éleveur</b>Suit tous ses produits, chez tous leurs entraîneurs, toute leur vie</div>
+    <div class="carte"><b>Les propriétaires</b>Reçoivent les nouvelles, les photos, le mot avant et après chaque course</div>
+    <div class="carte"><b>L'entraîneur</b>Raconte son travail, montre son sérieux, attire de nouveaux clients</div>
+  </div>
+  <div class="fm-fil" style="height:14px"></div>
+  <div class="fm-b1"></div>
+  <div class="fm-fil"></div><div class="fm-fl"></div>
+  <div class="cheval"><b id="nomCheval">Le cheval</b><span>au centre de tout</span></div>
+  <div class="fm-fil"></div>
+  <div class="fm-b2"></div>
+  <div class="fm-fil" style="height:14px"></div><div class="fm-fl"></div>
+  <div class="deux" style="margin-top:6px">
+    <div class="carte pub"><b>Sa fiche publique</b>Pour tout le monde : casaque, origines, carrière, courses, et les photos et vidéos publiées par sa famille</div>
+    <div class="carte"><span class="offert">OFFERT</span><b>Son carnet privé</b>Pour sa famille seulement : nouvelles, forme, mot avant et après course, discussion entre vous</div>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Ce que le carnet privé vous apporte</h2>
+  <ul class="av">
+    <li><b>Toute la famille au même endroit</b> : propriétaires, éleveur et entraîneur suivent le cheval ensemble, sans groupe à créer.</li>
+    <li><b>Le mot de l'entraîneur avant et après chaque course</b>, écrit en une minute depuis son téléphone.</li>
+    <li><b>Les photos</b>, qui embellissent aussi la fiche publique, et <b>les vidéos</b> par simple lien (YouTube, Facebook, TikTok).</li>
+    <li><b>Une discussion privée</b> : les conversations et les nouvelles de santé ou de forme restent entre vous, jamais en public.</li>
+    <li><b>Rien à remplir</b> : courses, résultats, gains et engagements se mettent à jour tout seuls.</li>
+    <li><b>Toute l'histoire du cheval conservée</b>, de ses débuts à la fin de sa carrière, même s'il change d'écurie.</li>
+  </ul>
+  <p style="margin-top:10px"><b>Le carnet privé est offert</b> par N-TURF.</p>
+</section>
+
+<section class="card">
+  <h2>Comment ça se passe</h2>
+  <ol class="et">
+    <li>Vous créez votre compte N-TURF (gratuit).</li>
+    <li>Vous nous dites de quel cheval vous êtes le propriétaire, l'éleveur ou l'entraîneur.</li>
+    <li>Nous vérifions, puis nous ouvrons son carnet. Vous y invitez ensuite le reste de sa famille.</li>
+  </ol>
+  <p class="note2" style="margin-top:8px">Le carnet privé est en cours de préparation : faites-vous connaître dès maintenant, vous serez parmi les premiers à l'avoir.</p>
+  <div class="actions">
+    <a class="btn" id="ecrire" href="mailto:n.turf.contact@gmail.com?subject=La%20famille%20du%20cheval">Je fais partie de sa famille</a>
+    <a class="btn ghost" href="/inscription.html">Créer mon compte</a>
+  </div>
+  <p id="retourFiche" style="margin-top:12px" hidden></p>
+</section>
+</main>
+<script src="/site.js?v=20261207b"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var Q = new URLSearchParams(location.search), nom = (Q.get('nom') || '').trim().slice(0, 60);
+  if (!nom) return;
+  document.title = 'La famille de ' + nom + ' – N-TURF';
+  document.getElementById('nomCheval').textContent = nom;
+  document.getElementById('intro').innerHTML = 'Propriétaire, éleveur ou entraîneur de <b>' + E(nom) + '</b> : il a déjà sa fiche sur N-TURF. Autour de lui, une petite famille se crée. Nous vous offrons de quoi rester en contact.';
+  var sujet = 'La famille de ' + nom, corps = 'Bonjour,\n\nJe suis (propriétaire / éleveur / entraîneur) de ' + nom + '.\nMon pseudo N-TURF : \n\n';
+  document.getElementById('ecrire').href = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
+  var r = document.getElementById('retourFiche');
+  r.innerHTML = '<a href="/cheval.html?nom=' + encodeURIComponent(nom) + '&pays=' + encodeURIComponent(Q.get('pays') || 'FR') + (Q.get('d') ? '&d=' + encodeURIComponent(Q.get('d')) : '') + '">← Revenir à la fiche de ' + E(nom) + '</a>';
+  r.hidden = false;
+})();
+</script>
+</body>
+</html>

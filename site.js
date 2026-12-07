@@ -133,7 +133,7 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['/ma-fiche.html', 'Espace pro : ma fiche']
   ];
-  var estActeurs = /^\/(acteurs|chevaux|cheval|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
+  var estActeurs = /^\/(acteurs|chevaux|cheval|famille|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
@@ -257,7 +257,7 @@ window.lienCheval = function(nom, pays, d){
   // Emplacements réservés aux futures publicités (vides et invisibles pour l'instant)
   var main = document.querySelector('main');
   // Acteurs des courses : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
-  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN)) {
+  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce|famille)(\.html)?$/.test(NT_CHEMIN)) {
     var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
     var lib = { sv: { t: 'Land:', DE: 'Tyskland', NL: 'Nederländerna', HK: 'Hongkong', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgien' }, fi: { t: 'Maa:', DE: 'Saksa', NL: 'Alankomaat', HK: 'Hongkong', FR: 'Ranska', SE: 'Ruotsi', FI: 'Suomi', NO: 'Norja', DK: 'Tanska', BE: 'Belgia' },
       no: { t: 'Land:', DE: 'Tyskland', NL: 'Nederland', HK: 'Hongkong', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgia' }, da: { t: 'Land:', DE: 'Tyskland', NL: 'Holland', HK: 'Hongkong', FR: 'Frankrig', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgien' } }[NT_LANG] || { t: 'Pays :', DE: 'Allemagne', NL: 'Pays-Bas', HK: 'Hong Kong', FR: 'France', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', BE: 'Belgique' };

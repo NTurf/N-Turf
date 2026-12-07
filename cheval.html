@@ -51,7 +51,7 @@
 <div id="z"><p class="note2">Chargement…</p></div>
 <p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie). Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
 </main>
-<script src="/site.js?v=20261207a"></script>
+<script src="/site.js?v=20261207b"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -138,7 +138,7 @@
       var t = [x.pere ? 'par ' + E(x.pere) : '', x.courses != null ? x.courses + ' course' + (x.courses > 1 ? 's' : '') : '', x.victoires ? x.victoires + ' victoire' + (x.victoires > 1 ? 's' : '') : '', x.gains ? eur(x.gains) : ''].filter(Boolean).join(' · ');
       return '<a href="/cheval.html?nom=' + encodeURIComponent(x.nom) + '&pays=' + f.pays + '&d=' + (x.fam || '') + '"><span><b>' + E(x.nom) + '</b><small>' + t + '</small></span><span class="fl">›</span></a>'; }).join('') + '</div></div>';
     // Sa famille peut nourrir sa fiche
-    h += '<div class="fc-cta"><h3>Vous faites partie de sa famille ?</h3><p>Propriétaire, éleveur ou entraîneur de ' + E(f.nom) + ' : bientôt, vous pourrez publier ici ses photos et ses vidéos, et ouvrir son carnet privé pour rester en contact entre vous.</p><a class="b" href="/contact.html">Faites-vous connaître</a></div>';
+    h += '<div class="fc-cta"><h3>Vous faites partie de sa famille ?</h3><p>Propriétaire, éleveur ou entraîneur de ' + E(f.nom) + ' : publiez ici ses photos et ses vidéos, et retrouvez-vous dans son carnet privé, offert par N-TURF.</p><a class="b" href="/famille.html?nom=' + encodeURIComponent(f.nom) + '&pays=' + f.pays + '&d=' + (f.fam || '') + '">Je suis son propriétaire, son éleveur ou son entraîneur</a></div>';
     h += '</div>';
     z.innerHTML = h;
   }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });
