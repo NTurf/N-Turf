@@ -8,6 +8,7 @@
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:900;font-display:swap;src:url(/fonts/barlow-condensed-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/playfair-display-latin-700-normal.woff2) format('woff2')}
 
 :root{--navy:#0D1E3D;--navy2:#F3F6FC;--gold:#F0B429;--gold-t:#A87C06;--blue:#1E5BB5;--blue2:#2470D4;--dark:#1A2F58;--bg:#EEF3FB;--txt:#0D1E3D;--soft:#3B5078;--mute:#7586A3;--card:#FFFFFF;--line:#C3D0E6;--green:#1E8A4C}
 *{box-sizing:border-box}
@@ -667,7 +668,8 @@ main > h1:not(.nlogo), main h1#titre{display:inline-block;font-family:'Barlow Co
 .fpro .photo{height:150px;background:#c3d7ee;border-bottom:2px dashed #7b9cc4;display:flex;align-items:center;justify-content:center;color:#3c5f8a;font-weight:700;font-size:14px;text-align:center;padding:0 12px}
 .fpro .tete{padding:16px}
 .fpro .kick{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
-.fpro .nom{margin:4px 0 2px;font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;line-height:1.05;color:var(--navy)}
+/* noms en tête des fiches : style journal (07/12/2026, Bruno n'aimait pas la police étroite) */
+.fpro .nom{margin:4px 0 2px;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-size:32px;font-weight:700;line-height:1.12;color:var(--navy);letter-spacing:0}
 .fpro .lieu{font-size:14px;color:var(--soft)}
 .fpro .bloc{border-top:1px solid var(--line);padding:14px 16px}
 .fpro .bloc h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
