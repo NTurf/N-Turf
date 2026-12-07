@@ -278,7 +278,7 @@ window.lienCheval = function(nom, pays, d){
   }
   var f = document.createElement('footer');
   // Retrouvez-nous sur les réseaux (07/12/2026) : ajouter une ligne ici pour un nouveau réseau
-  var RESEAUX = [['TikTok', 'https://www.tiktok.com/@zenico2a', '#0D1E3D']];
+  var RESEAUX = [['Facebook', 'https://www.facebook.com/share/1EupX2bB8X/', '#1E5BB5'], ['TikTok', 'https://www.tiktok.com/@zenico2a', '#0D1E3D']];
   f.innerHTML =
     '<p class="reseaux"><b>Retrouvez-nous</b>' + RESEAUX.map(function(r){ return '<a href="' + r[1] + '" target="_blank" rel="noopener" style="background:' + r[2] + '">' + r[0] + '</a>'; }).join('') + '</p>' +
     '<p>Jeu responsable · Interdit aux mineurs<br>Joueurs Info Service : 09 74 75 13 13</p>' +
