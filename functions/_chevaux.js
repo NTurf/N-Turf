@@ -18,6 +18,9 @@ export async function prepChevaux(db) {
       pere TEXT, mere TEXT, prop TEXT, entr TEXT, elev TEXT, musique TEXT, courses INTEGER, victoires INTEGER, places INTEGER,
       gains REAL, gains_an REAL, devise TEXT, jour TEXT, PRIMARY KEY (pays, fam, nom))`),
   ]);
+  // 07/12/2026 (fiche du cheval refaite) : père de la mère et casaque portée en course (urlCasaque du PMU)
+  for (const c of ['pmere TEXT', 'casaque TEXT']) { try { await db.prepare('ALTER TABLE ch_fiches ADD COLUMN ' + c).run(); } catch (e) { /* déjà là */ } }
+  try { await db.prepare('CREATE INDEX IF NOT EXISTS ch_fiches_mere ON ch_fiches (pays, mere)').run(); } catch (e) { /* */ }
   // recherche par nom : un index sur le nom du cheval (France et étranger)
   try { await db.prepare('CREATE INDEX IF NOT EXISTS an_part_cheval ON an_partants (cheval)').run(); } catch (e) { /* table pas encore créée */ }
   try { await db.prepare('CREATE INDEX IF NOT EXISTS ai_part_cheval ON ai_partants (pays, cheval)').run(); } catch (e) { /* table pas encore créée */ }
@@ -28,15 +31,17 @@ export async function prepChevaux(db) {
 const SEXE = { MALES: 'Mâle', FEMELLES: 'Femelle', HONGRES: 'Hongre' };
 export function fichePmuStmt(db, pays, disc, p, jour) {
   const g = p.gainsParticipant || {};
-  return db.prepare(`INSERT INTO ch_fiches (pays, fam, nom, sexe, age, race, robe, pere, mere, prop, entr, elev, musique, courses, victoires, places, gains, gains_an, devise, jour)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '€', ?) ON CONFLICT(pays, fam, nom) DO UPDATE SET
+  return db.prepare(`INSERT INTO ch_fiches (pays, fam, nom, sexe, age, race, robe, pere, mere, prop, entr, elev, musique, courses, victoires, places, gains, gains_an, devise, jour, pmere, casaque)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '€', ?, ?, ?) ON CONFLICT(pays, fam, nom) DO UPDATE SET
     sexe = excluded.sexe, age = excluded.age, race = excluded.race, robe = excluded.robe, pere = excluded.pere, mere = excluded.mere, prop = excluded.prop,
     entr = excluded.entr, elev = excluded.elev, musique = excluded.musique, courses = excluded.courses, victoires = excluded.victoires, places = excluded.places,
-    gains = excluded.gains, gains_an = excluded.gains_an, jour = excluded.jour WHERE excluded.jour >= COALESCE(ch_fiches.jour, '')`)
+    gains = excluded.gains, gains_an = excluded.gains_an, jour = excluded.jour,
+    pmere = COALESCE(excluded.pmere, ch_fiches.pmere), casaque = COALESCE(excluded.casaque, ch_fiches.casaque) WHERE excluded.jour >= COALESCE(ch_fiches.jour, '')`)
     .bind(pays, famille(disc), String(p.nom || '').trim(), SEXE[p.sexe] || p.sexe || null, +p.age || null, p.race || null, (p.robe && p.robe.libelleLong) || null,
       p.nomPere || null, p.nomMere || null, p.proprietaire || null, p.entraineur || null, p.eleveur || null, p.musique || null,
       +p.nombreCourses || 0, +p.nombreVictoires || 0, +p.nombrePlaces || 0,
-      g.gainsCarriere != null ? Math.round(+g.gainsCarriere) / 100 : null, g.gainsAnneeEnCours != null ? Math.round(+g.gainsAnneeEnCours) / 100 : null, jour);
+      g.gainsCarriere != null ? Math.round(+g.gainsCarriere) / 100 : null, g.gainsAnneeEnCours != null ? Math.round(+g.gainsAnneeEnCours) / 100 : null, jour,
+      p.nomPereMere || null, p.urlCasaque || null);
 }
 
 // ---------- Détail des courses (06/12/2026, Bruno : « comme ZEturf ») ----------
@@ -122,7 +127,7 @@ async function ficheFR(db, nom, fam) {
   const f = fam || famille(H[0].disc);
   let id = await db.prepare("SELECT * FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND nom = ?").bind(f, nom).first();
   // identité absente ou ancienne : relue dans les partants de sa dernière course (gardés en cache)
-  if (!id || (id.jour || '') < H[0].jour) {
+  if (!id || (id.jour || '') < H[0].jour || (!id.casaque && !id.pmere)) {
     try {
       const x = H[0], d = pmuDate(x.jour);
       const parts = await cache(db, `part-${d}-R${x.reunion}C${x.course}`, x.jour < jourParis(0) ? 86400 : 600, () => get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`));
@@ -144,8 +149,21 @@ async function ficheFR(db, nom, fam) {
   // meilleure réduction kilométrique connue (trot), par attelé et par monté
   const record = {};
   courses.forEach((x) => { if (x.rk && x.spec && (!record[x.spec] || x.rk < record[x.spec].rk)) record[x.spec] = { rk: x.rk, jour: x.jour, hippo: x.hippo, dist: x.dist }; });
+  // casaque : celle portée à sa dernière course (PMU) ; sinon celle de son écurie dans l'annuaire
+  let casaque = id && id.casaque || null;
+  const ec = H.find((x) => x.ecurie);
+  if (!casaque && ec) { try { const r = await db.prepare('SELECT casaque FROM an_pros WHERE id = ?').bind(ec.ecurie).first(); casaque = r && r.casaque || null; } catch (e) { /* */ } }
+  // driver / jockey habituel : le plus souvent en selle sur ses 10 dernières courses
+  const nb = new Map();
+  H.slice(0, 10).forEach((x) => { if (x.monte && x.jockey) { const o = nb.get(x.monte) || { id: x.monte, nom: x.jockey, n: 0 }; o.n++; nb.set(x.monte, o); } });
+  const habituel = [...nb.values()].sort((a, b) => b.n - a.n)[0] || null;
+  // frères et sœurs : les chevaux de la même mère que le site connaît
+  let fratrie = [];
+  if (id && id.mere) {
+    try { fratrie = (await db.prepare(`SELECT nom, fam, sexe, age, pere, courses, victoires, gains FROM ch_fiches WHERE pays = 'FR' AND mere = ? AND nom != ? ORDER BY gains DESC LIMIT 12`).bind(id.mere, nom).all()).results || []; } catch (e) { /* */ }
+  }
   return {
-    pays: 'FR', nom, fam: f, identite: id || null, record,
+    pays: 'FR', nom, fam: f, identite: id || null, record, casaque, habituel, fratrie,
     pros: { entr: H.find((x) => x.entr) ? { id: H.find((x) => x.entr).entr, nom: H.find((x) => x.entr).entraineur } : null,
       elev: H.find((x) => x.elev) ? { id: H.find((x) => x.elev).elev } : null, ecurie: H.find((x) => x.ecurie) ? { id: H.find((x) => x.ecurie).ecurie } : null },
     prochaines: H.filter((x) => x.place === null && x.jour >= auj).reverse().map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, r: x.reunion, c: x.course, num: x.num, jockey: x.jockey, monte: x.monte })),

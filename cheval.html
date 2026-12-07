@@ -24,6 +24,25 @@
 .chx .rec small{color:#3B5078!important}
 .chx .rec b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:18px}
 .chx .srcpmu{color:#8a96ab;font-size:11px}
+/* Fiche du cheval refaite le 07/12/2026 : sobre, bleu et blanc, le cheval au centre */
+.chx .fc-band{height:64px;background:linear-gradient(135deg,#1E5BB5 0 20%,#fff 20% 22%,#1E5BB5 22% 26%,#EEF3FA 26%);display:flex;align-items:center;justify-content:flex-end;padding:0 16px}
+.chx .fc-band span{font:800 15px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.14em;color:#1E5BB5}
+.chx .fc-tete{display:flex;align-items:center;gap:14px;padding:14px 16px 16px}
+.chx .fc-tete .t{flex:1;min-width:0}
+.chx .fc-tete .nom{font-size:40px;letter-spacing:.5px;text-transform:uppercase;overflow-wrap:anywhere}
+.chx .fc-casq{flex:none;text-align:center;font-size:11px;color:#5b6b85}
+.chx .fc-casq img{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 2px}
+.chx .fc-tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.chx .fc-tuiles div{background:#1E5BB5;color:#DCE7F7;border-radius:12px;padding:10px 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.chx .fc-tuiles b{display:block;font:800 28px 'Barlow Condensed',Arial,sans-serif;color:#fff;letter-spacing:0;text-transform:none}
+.chx h3.fc-h{font:800 21px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1E5BB5;border-bottom:2px solid #1E5BB5;padding-bottom:3px;margin:0 0 10px}
+.chx .fc-fam a,.chx .fc-fam div.l{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid #DCE5F3;text-decoration:none;color:#0D1E3D}
+.chx .fc-fam small{display:block;color:#5b6b85;font-size:12px}
+.chx .fc-fam .fl{color:#1E5BB5;font-size:20px;font-weight:800}
+.chx .fc-cta{background:#0D1E3D;color:#fff;border-radius:14px;margin:16px;padding:18px}
+.chx .fc-cta h3{font:800 25px 'Barlow Condensed',Arial,sans-serif;color:#fff;margin:0 0 6px;line-height:1.1;letter-spacing:.03em}
+.chx .fc-cta p{color:#CFE0F3!important;font-size:14.5px}
+.chx .fc-cta a.b{display:block;text-align:center;margin-top:12px;background:#fff;color:#0D1E3D;border-radius:10px;padding:12px;font-weight:800;text-decoration:none}
 </style>
 </head>
 <body data-page="pro">
@@ -63,12 +82,13 @@
     document.title = f.nom + ' – N-TURF';
     var I = f.identite || {}, drp = window.NT_DRAP ? NT_DRAP(f.pays) + ' ' : '';
     var age = [I.sexe, I.age ? I.age + ' ans' : '', I.race ? String(I.race).toLowerCase() : '', I.robe ? String(I.robe).toLowerCase() : ''].filter(Boolean).join(' · ');
-    var h = '<div class="fpro chx"><div class="tete"><div class="kick">' + drp + (f.fam === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</div><div class="nom">' + E(f.nom) + '</div>' + (age ? '<div class="lieu">' + E(age) + '</div>' : '') + '</div>';
+    var h = '<div class="fpro chx"><div class="fc-band"><span>N-TURF · LES CHEVAUX</span></div><div class="fc-tete"><div class="t"><div class="kick">' + drp + 'Fiche du cheval · ' + (f.fam === 'Galop' ? 'Galop' : 'Trot') + '</div><div class="nom">' + E(f.nom) + '</div>' + (age ? '<div class="lieu">' + E(age) + '</div>' : '') + '</div>' +
+      (f.casaque ? '<div class="fc-casq"><img src="' + E(f.casaque) + '" alt="Casaque portée en course" loading="lazy">casaque</div>' : '') + '</div>';
     // Palmarès de la carrière
     if (I.courses != null) {
       var V = I.victoires || 0, P = I.places || 0, C = I.courses || 0;
-      h += '<div class="bloc vedette"><h3>Sa carrière</h3><div class="chiffres"><div><b>' + C + '</b>course' + (C > 1 ? 's' : '') + ' courue' + (C > 1 ? 's' : '') + '</div><div><b>' + V + '</b>victoire' + (V > 1 ? 's' : '') + '</div><div><b>' + P + '</b>fois placé' + (P > 1 ? 's' : '') + '</div>' +
-        (I.gains != null ? '<div><b>' + eur(I.gains, I.devise) + '</b>de gains</div>' : '') + (I.gains_an != null ? '<div><b>' + eur(I.gains_an, I.devise) + '</b>gagnés cette année</div>' : '') +
+      h += '<div class="bloc"><h3 class="fc-h">Sa carrière</h3><div class="fc-tuiles"><div><b>' + C + '</b>course' + (C > 1 ? 's' : '') + '</div><div><b>' + V + '</b>victoire' + (V > 1 ? 's' : '') + '</div><div><b>' + P + '</b>place' + (P > 1 ? 's' : '') + '</div>' +
+        (I.gains != null ? '<div><b>' + eur(I.gains, I.devise) + '</b>gains</div>' : '') + (I.gains_an != null ? '<div><b>' + eur(I.gains_an, I.devise) + '</b>cette année</div>' : '') +
         (I.gains != null && C ? '<div><b>' + eur(I.gains / C, I.devise) + '</b>par course</div>' : '') + '</div>' + recTxt() + '</div>';
     }
     function recTxt(){
@@ -77,29 +97,43 @@
       return '<p class="rec">⏱ Meilleur chrono connu : ' + K.map(function(k){ var r = R[k]; return k.toLowerCase() + ' <b>' + rk(r.rk) + '</b> <small>(' + E(r.hippo) + ', ' + fr(r.jour) + (r.dist ? ', ' + mil(r.dist) + ' m' : '') + ')</small>'; }).join(' · ') +
         '<br><small class="note2">Réduction kilométrique, parmi les courses ci-dessous.</small></p>';
     }
-    if (I.courses == null && f.record && Object.keys(f.record).length) h += '<div class="bloc vedette"><h3>Sa carrière</h3>' + recTxt() + '</div>';
-    // Identité et entourage
-    var L = [];
-    if (I.pere || I.mere) L.push(['Origines', E(I.pere || '?') + ' et ' + E(I.mere || '?')]);
-    var ent = f.pros && f.pros.entr;
-    if (ent || I.entr) L.push(['Entraîneur', ent ? pro(ent.id, ent.nom || I.entr) : E(I.entr)]);
-    if (I.prop) L.push(['Propriétaire', f.pros && f.pros.ecurie ? pro(f.pros.ecurie.id, I.prop) : E(I.prop)]);
-    var el = f.pros && f.pros.elev;
-    if (I.elev || (el && el.nom)) L.push(['Éleveur', el ? pro(el.id, el.nom || I.elev) : E(I.elev)]);
-    if (I.musique) L.push(['Musique', '<span class="mus">' + E(I.musique) + '</span>']);
-    if (L.length) h += '<div class="bloc"><h3>Son identité</h3><div class="id">' + L.map(function(x){ return '<span>' + x[0] + '</span><b style="font-weight:600">' + x[1] + '</b>'; }).join('') + '</div></div>';
+    if (I.courses == null && f.record && Object.keys(f.record).length) h += '<div class="bloc"><h3 class="fc-h">Sa carrière</h3>' + recTxt() + '</div>';
+    // Ses origines
+    var O = [];
+    if (I.pere) O.push(['Père', E(I.pere)]);
+    if (I.mere) O.push(['Mère', E(I.mere)]);
+    if (I.pmere) O.push(['Père de la mère', E(I.pmere)]);
+    if (I.age) O.push(['Né en', String(new Date().getFullYear() - I.age)]);
+    if (I.musique) O.push(['Musique', '<span class="mus">' + E(I.musique) + '</span>']);
+    if (O.length) h += '<div class="bloc"><h3 class="fc-h">Ses origines</h3><div class="id">' + O.map(function(x){ return '<span>' + x[0] + '</span><b style="font-weight:600">' + x[1] + '</b>'; }).join('') + '</div></div>';
+    // Sa famille : les hommes autour du cheval, chacun mène à sa fiche
+    function ligne(role, id, nom){
+      if (!nom) return '';
+      var t = '<span><small>' + role + '</small><b>' + E(nom) + '</b></span>';
+      return id ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '">' + t + '<span class="fl">›</span></a>' : '<div class="l">' + t + '</div>';
+    }
+    var P2 = f.pros || {}, ent = P2.entr, el = P2.elev, hab = f.habituel;
+    var F = ligne('Éleveur', el && el.id, (el && el.nom) || I.elev) + ligne('Propriétaire', P2.ecurie && P2.ecurie.id, I.prop) +
+      ligne('Entraîneur', ent && ent.id, (ent && ent.nom) || I.entr) + (hab ? ligne(f.fam === 'Galop' ? 'Jockey habituel' : 'Driver habituel', hab.id, hab.nom) : '');
+    if (F) h += '<div class="bloc"><h3 class="fc-h">Sa famille</h3><div class="fc-fam">' + F + '</div></div>';
     // Prochaine course
-    if (f.prochaines && f.prochaines.length) h += '<div class="bloc"><h3>Sa prochaine course</h3><table class="st">' + f.prochaines.map(function(c){
+    if (f.prochaines && f.prochaines.length) h += '<div class="bloc"><h3 class="fc-h">Sa prochaine course</h3><table class="st">' + f.prochaines.map(function(c){
       var lien = f.pays === 'FR' && c.r ? '/jeu.html#course/' + c.jour + '/' + c.r + '/' + c.c : '/programme.html?pays=' + f.pays;
       return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><a href="' + lien + '"><b>' + E(c.hippo) + (c.r ? ' · R' + c.r : '') + 'C' + c.c + '</b></a><small>' + E(c.prix || '') + ' · n° ' + c.num + (c.jockey ? ' · ' + E(c.jockey) : '') + '</small></td></tr>'; }).join('') + '</table></div>';
     // Ses courses
     if (f.courses && f.courses.length) {
       var nos = f.courses.filter(function(c){ return !c.pmu; }), avant = f.courses.length - nos.length;
       var v = nos.filter(function(c){ return c.place === 1; }).length, p3 = nos.filter(function(c){ return c.place >= 1 && c.place <= 3; }).length;
-      h += '<div class="bloc"><h3>Ses courses</h3><p class="note2" style="margin:0 0 6px">Enregistrées par N-TURF : ' + nos.length + ' course' + (nos.length > 1 ? 's' : '') + ' · ' + v + ' victoire' + (v > 1 ? 's' : '') + ' · ' + p3 + ' fois dans les 3' +
+      h += '<div class="bloc"><h3 class="fc-h">Ses courses</h3><p class="note2" style="margin:0 0 6px">Enregistrées par N-TURF : ' + nos.length + ' course' + (nos.length > 1 ? 's' : '') + ' · ' + v + ' victoire' + (v > 1 ? 's' : '') + ' · ' + p3 + ' fois dans les 3' +
         (avant ? '<br>+ ' + avant + ' course' + (avant > 1 ? 's' : '') + ' plus ancienne' + (avant > 1 ? 's' : '') + ' données par le PMU (ses 5 dernières courses connues)' : '') + '</p><table class="st">' +
         f.courses.map(function(c){ return '<tr><td>' + fr(c.jour) + (c.pmu ? '<br><span class="srcpmu">PMU</span>' : '') + '</td><td><b>' + E(c.hippo) + '</b><small>' + E(c.prix || '') + (c.jockey ? ' · ' + (c.monte ? pro(c.monte, c.jockey) : E(c.jockey)) : '') + '</small>' + det(c) + '</td><td>' + (c.place ? pl(c.place) : c.statut ? statut(c.statut) : pl(c.place)) + '</td></tr>'; }).join('') + '</table></div>';
     }
+    // Ses frères et sœurs (même mère) que le site connaît
+    if (f.fratrie && f.fratrie.length) h += '<div class="bloc"><h3 class="fc-h">Ses frères et sœurs</h3><div class="fc-fam">' + f.fratrie.map(function(x){
+      var t = [x.pere ? 'par ' + E(x.pere) : '', x.courses != null ? x.courses + ' course' + (x.courses > 1 ? 's' : '') : '', x.victoires ? x.victoires + ' victoire' + (x.victoires > 1 ? 's' : '') : '', x.gains ? eur(x.gains) : ''].filter(Boolean).join(' · ');
+      return '<a href="/cheval.html?nom=' + encodeURIComponent(x.nom) + '&pays=' + f.pays + '&d=' + (x.fam || '') + '"><span><b>' + E(x.nom) + '</b><small>' + t + '</small></span><span class="fl">›</span></a>'; }).join('') + '</div></div>';
+    // Sa famille peut nourrir sa fiche
+    h += '<div class="fc-cta"><h3>Vous faites partie de sa famille ?</h3><p>Propriétaire, éleveur ou entraîneur de ' + E(f.nom) + ' : bientôt, vous pourrez publier ici ses photos et ses vidéos, et ouvrir son carnet privé pour rester en contact entre vous.</p><a class="b" href="/contact.html">Faites-vous connaître</a></div>';
     h += '</div>';
     z.innerHTML = h;
   }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });
