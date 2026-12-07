@@ -277,10 +277,16 @@ window.lienCheval = function(nom, pays, d){
     var p2 = document.createElement('div'); p2.className = 'pub'; p2.setAttribute('data-pub', 'bas'); p2.hidden = true; main.appendChild(p2);
   }
   var f = document.createElement('footer');
+  // Retrouvez-nous sur les réseaux (07/12/2026) : ajouter une ligne ici pour un nouveau réseau
+  var RESEAUX = [['TikTok', 'https://www.tiktok.com/@zenico2a', '#0D1E3D']];
   f.innerHTML =
+    '<p class="reseaux"><b>Retrouvez-nous</b>' + RESEAUX.map(function(r){ return '<a href="' + r[1] + '" target="_blank" rel="noopener" style="background:' + r[2] + '">' + r[0] + '</a>'; }).join('') + '</p>' +
     '<p>Jeu responsable · Interdit aux mineurs<br>Joueurs Info Service : 09 74 75 13 13</p>' +
     '<p><a href="/installer.html">Installer l\'application</a>·<a href="/contact.html">Contactez-nous</a>·<a href="/plan.html">Plan du site</a>·<a href="/mentions-legales.html">Mentions légales</a>·<a href="/confidentialite.html">Confidentialité</a></p>' +
     '<p>© N-TURF</p>';
+  var stR = document.createElement('style');
+  stR.textContent = 'footer .reseaux{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}footer .reseaux b{width:100%;text-align:center;font-family:\'Playfair Display\',Georgia,serif;font-size:17px;color:inherit}footer .reseaux a{color:#fff!important;text-decoration:none!important;font-weight:800;border-radius:20px;padding:7px 18px;margin:0!important;border:2px solid #F0B429}';
+  document.head.appendChild(stR);
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
   if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261205o'; document.body.appendChild(tsv); }
