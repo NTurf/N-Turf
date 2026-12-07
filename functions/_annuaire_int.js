@@ -7,7 +7,7 @@
 // - programme d'un jour relu au plus toutes les 12 heures, puis quelques courses à chaque appel (quota Cloudflare).
 // Les identifiants sont ceux du pays (ex. « se-ent-9025 » = entraîneur n° 9025 chez ATG) : deux homonymes ne se mélangent pas.
 import { cache, get, BASE, rangDe, groupesArrivee } from './_pmu.js';
-import { prepChevaux, fichePmuStmt } from './_chevaux.js';
+import { prepChevaux, fichePmuStmt, ficheAtgStmt } from './_chevaux.js';
 
 export const PAYS = {
   SE: { nom: 'Suède', nomLocal: 'Sverige', drapeau: '🇸🇪', source: 'ATG', atg: 'SE' },
@@ -232,6 +232,7 @@ async function traiter(db, x) {
   const disc = c.sport === 'trot' ? 'Trot' : c.sport === 'gallop' ? 'Galop' : '';
   const hippo = (c.track && c.track.name) || '', prix = c.name || '', num = c.number || Number(String(x.rid).split('_')[2]) || null;
   const S = (c.starts || []).filter((s) => !s.scratched);
+  await prepChevaux(db);
   const q = [], touches = [];
   const pro = (id, type, nom, lieu) => {
     touches.push(id);
@@ -254,6 +255,7 @@ async function traiter(db, x) {
     if (lid) pro(lid, 'eleveur', String(br.name).trim(), br.location || null);
     const pl = couru ? ((s.result && s.result.place) || 0) : null;
     q.push(db.prepare(UPSERT).bind(x.rid, s.number, x.pays, x.jour, hippo, num, prix, disc, h.name || '', eid, cid, did, lid, pl, JSON.stringify(statsAtg(s, x.jour))));
+    if (h.name) q.push(ficheAtgStmt(db, x.pays, disc, s, x.jour)); // fiche du cheval (07/12/2026)
   }
   q.push(db.prepare('UPDATE ai_courses SET etat = ?, essai = ?, hippo = ?, num = ?, nom = ?, dist = ?, depart = ?, hdep = COALESCE(?, hdep) WHERE rid = ?')
     .bind(couru ? 2 : 1, Date.now(), hippo || null, num, prix || null, c.distance || null, c.startMethod || null, heureParis(c.startTime), x.rid));

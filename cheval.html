@@ -135,7 +135,7 @@
     }
     // Ses frères et sœurs (même mère) que le site connaît
     if (f.fratrie && f.fratrie.length) h += '<div class="bloc"><h3 class="fc-h">Ses frères et sœurs</h3><div class="fc-fam">' + f.fratrie.map(function(x){
-      var t = [x.pere ? 'par ' + E(x.pere) : '', x.courses != null ? x.courses + ' course' + (x.courses > 1 ? 's' : '') : '', x.victoires ? x.victoires + ' victoire' + (x.victoires > 1 ? 's' : '') : '', x.gains ? eur(x.gains) : ''].filter(Boolean).join(' · ');
+      var t = [x.pere ? 'par ' + E(x.pere) : '', x.courses != null ? x.courses + ' course' + (x.courses > 1 ? 's' : '') : '', x.victoires ? x.victoires + ' victoire' + (x.victoires > 1 ? 's' : '') : '', x.gains ? eur(x.gains, x.devise) : ''].filter(Boolean).join(' · ');
       return '<a href="/cheval.html?nom=' + encodeURIComponent(x.nom) + '&pays=' + f.pays + '&d=' + (x.fam || '') + '"><span><b>' + E(x.nom) + '</b><small>' + t + '</small></span><span class="fl">›</span></a>'; }).join('') + '</div></div>';
     // Sa famille peut nourrir sa fiche
     h += '<div class="fc-cta"><h3>Vous faites partie de sa famille ?</h3><p>Propriétaire, éleveur ou entraîneur de ' + E(f.nom) + ' : publiez ici ses photos et ses vidéos, et retrouvez-vous dans son carnet privé, offert par N-TURF.</p><a class="b" href="/famille.html?nom=' + encodeURIComponent(f.nom) + '&pays=' + f.pays + '&d=' + (f.fam || '') + '">Je suis son propriétaire, son éleveur ou son entraîneur</a></div>';

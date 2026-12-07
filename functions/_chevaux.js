@@ -44,6 +44,26 @@ export function fichePmuStmt(db, pays, disc, p, jour) {
       p.nomPereMere || null, p.urlCasaque || null);
 }
 
+// Identité et palmarès d'un partant ATG (Suède, Finlande, Norvège, Danemark) — 07/12/2026.
+// ATG donne l'âge, le sexe, la robe, le père, la mère et le père de la mère, le propriétaire, l'éleveur et la carrière
+// (gains en öre : /100 = couronnes suédoises). Places = 2e et 3e (comme le PMU, sans les victoires). Pas d'image de casaque chez ATG.
+const SEXE_ATG = { mare: 'Femelle', stallion: 'Mâle', gelding: 'Hongre' };
+export function ficheAtgStmt(db, pays, disc, st, jour) {
+  const h = st.horse || {}, L = (h.statistics && h.statistics.life) || {}, pl = L.placement || {}, an = String(jour).slice(0, 4);
+  const Y = (h.statistics && h.statistics.years && h.statistics.years[an]) || null, pd = h.pedigree || {}, tr = h.trainer || {};
+  const nomTr = [tr.firstName, tr.lastName].filter(Boolean).join(' ') || null;
+  return db.prepare(`INSERT INTO ch_fiches (pays, fam, nom, sexe, age, race, robe, pere, mere, prop, entr, elev, musique, courses, victoires, places, gains, gains_an, devise, jour, pmere, casaque)
+    VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, 'SEK', ?, ?, NULL) ON CONFLICT(pays, fam, nom) DO UPDATE SET
+    sexe = excluded.sexe, age = excluded.age, robe = excluded.robe, pere = excluded.pere, mere = excluded.mere, prop = excluded.prop, entr = excluded.entr,
+    elev = excluded.elev, courses = excluded.courses, victoires = excluded.victoires, places = excluded.places, gains = excluded.gains, gains_an = excluded.gains_an,
+    devise = excluded.devise, jour = excluded.jour, pmere = COALESCE(excluded.pmere, ch_fiches.pmere) WHERE excluded.jour >= COALESCE(ch_fiches.jour, '')`)
+    .bind(pays, famille(disc), String(h.name || '').trim(), SEXE_ATG[h.sex] || h.sex || null, +h.age || null, h.color || null,
+      (pd.father && pd.father.name) || null, (pd.mother && pd.mother.name) || null, (h.owner && h.owner.name) || null, nomTr, (h.breeder && h.breeder.name) || null,
+      L.starts != null ? +L.starts : null, +pl['1'] || 0, (+pl['2'] || 0) + (+pl['3'] || 0),
+      L.earnings != null ? Math.round(+L.earnings) / 100 : null, Y && Y.earnings != null ? Math.round(+Y.earnings) / 100 : null, jour,
+      (pd.grandfather && pd.grandfather.name) || null);
+}
+
 // ---------- Détail des courses (06/12/2026, Bruno : « comme ZEturf ») ----------
 // Pour chaque course enregistrée : attelé/monté/plat…, distance, corde, piste, ferrure, recul et réduction kilométrique
 // (chrono), lus dans le programme et les partants officiels du PMU. Rien d'inventé : une case vide = le PMU ne l'a pas donnée.
@@ -213,9 +233,16 @@ async function ficheInt(db, pays, nom, fam) {
       gains: null, gains_an: null, gpc: st.gpc || null, entr: H[0].entraineur || null, elev: H[0].eleveur || null };
   }
   const auj = jourParis(0);
+  // 07/12/2026 : comme en France — driver/jockey habituel et frères et sœurs (même mère, même pays)
+  const nb = new Map();
+  H.slice(0, 10).forEach((x) => { if (x.monte && x.jockey) { const o = nb.get(x.monte) || { id: x.monte, nom: x.jockey, n: 0 }; o.n++; nb.set(x.monte, o); } });
+  const habituel = [...nb.values()].sort((a, b) => b.n - a.n)[0] || null;
+  let fratrie = [];
+  if (id && id.mere) { try { fratrie = (await db.prepare('SELECT nom, fam, sexe, age, pere, courses, victoires, gains, devise FROM ch_fiches WHERE pays = ? AND mere = ? AND nom != ? ORDER BY gains DESC LIMIT 12').bind(pays, id.mere, nom).all()).results || []; } catch (e) { /* */ } }
   return {
-    pays, nom, fam: f, identite: id,
-    pros: { entr: H.find((x) => x.entr) ? { id: H.find((x) => x.entr).entr, nom: H.find((x) => x.entr).entraineur } : null, elev: H.find((x) => x.elev) ? { id: H.find((x) => x.elev).elev, nom: H.find((x) => x.elev).eleveur } : null },
+    pays, nom, fam: f, identite: id, casaque: (id && id.casaque) || null, habituel, fratrie,
+    pros: { entr: H.find((x) => x.entr) ? { id: H.find((x) => x.entr).entr, nom: H.find((x) => x.entr).entraineur } : null, elev: H.find((x) => x.elev) ? { id: H.find((x) => x.elev).elev, nom: H.find((x) => x.elev).eleveur } : null,
+      ecurie: H.find((x) => x.ecurie) ? { id: H.find((x) => x.ecurie).ecurie } : null },
     prochaines: H.filter((x) => (x.place === null) && x.jour >= auj).reverse().map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, c: x.course, num: x.num, rid: x.rid, jockey: x.jockey, monte: x.monte })),
     courses: H.filter((x) => x.place !== null).map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, c: x.course, num: x.num, place: x.place, disc: x.disc, rid: x.rid, jockey: x.jockey, monte: x.monte, entraineur: x.entraineur, entr: x.entr })),
   };
