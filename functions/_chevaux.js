@@ -135,6 +135,32 @@ async function ficheFR(db, nom, fam) {
       if (p) { await fichePmuStmt(db, 'FR', x.disc, p, x.jour).run(); id = await db.prepare("SELECT * FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND nom = ?").bind(f, nom).first(); }
     } catch (e) { /* identité à la prochaine visite */ }
   }
+  // 07/12/2026 (Bruno : « sa dernière course n'est pas encore à jour concernant les gains ») : le palmarès du PMU est celui
+  // d'AVANT la course où on l'a lu. On y ajoute les courses courues depuis, avec les allocations officielles du programme
+  // (montantOffert1er … 5eme ; au trot 6e et 7e = 2 % et 1 % de l'allocation, barème officiel). Places au trot : 2e à 7e (comme le PMU).
+  if (id) {
+    const apres = H.filter((x) => x.place !== null && x.jour >= (id.jour || '')).reverse();
+    if (apres.length) {
+      id = { ...id, ajout: [] };
+      for (const x of apres) {
+        let g = null;
+        try {
+          const prog = await programmeJour(db, pmuDate(x.jour));
+          const reu = ((prog && prog.programme && prog.programme.reunions) || []).find((r) => r.numOfficiel === x.reunion);
+          const c = reu && (reu.courses || []).find((k) => k.numOrdre === x.course);
+          const p = +x.place;
+          if (c && p >= 1 && p <= 5) g = +c['montantOffert' + (p === 1 ? '1er' : p + 'eme')] || 0;
+          else if (c && famille(x.disc) === 'Trot' && (p === 6 || p === 7)) g = Math.round((+c.montantTotalOffert || +c.montantPrix || 0) * (p === 6 ? 0.02 : 0.01));
+          else if (c) g = 0;
+        } catch (e) { /* programme indisponible : gains de cette course à la prochaine visite */ }
+        id.courses = (id.courses || 0) + 1;
+        if (+x.place === 1) id.victoires = (id.victoires || 0) + 1;
+        else if (famille(x.disc) === 'Trot' && x.place >= 2 && x.place <= 7) id.places = (id.places || 0) + 1;
+        if (g) { id.gains = (id.gains || 0) + g; if (x.jour.slice(0, 4) === jourParis(0).slice(0, 4)) id.gains_an = (id.gains_an || 0) + g; }
+        id.ajout.push({ jour: x.jour, hippo: x.hippo, place: x.place, gains: g });
+      }
+    }
+  }
   const auj = jourParis(0);
   // les 5 dernières courses du PMU : celles qu'on n'a pas (avant 2026), et le chrono quand le nôtre manque
   let pmu = [];

@@ -89,7 +89,12 @@
       var V = I.victoires || 0, P = I.places || 0, C = I.courses || 0;
       h += '<div class="bloc"><h3 class="fc-h">Sa carrière</h3><div class="fc-tuiles"><div><b>' + C + '</b>course' + (C > 1 ? 's' : '') + '</div><div><b>' + V + '</b>victoire' + (V > 1 ? 's' : '') + '</div><div><b>' + P + '</b>place' + (P > 1 ? 's' : '') + '</div>' +
         (I.gains != null ? '<div><b>' + eur(I.gains, I.devise) + '</b>gains</div>' : '') + (I.gains_an != null ? '<div><b>' + eur(I.gains_an, I.devise) + '</b>cette année</div>' : '') +
-        (I.gains != null && C ? '<div><b>' + eur(I.gains / C, I.devise) + '</b>par course</div>' : '') + '</div>' + recTxt() + '</div>';
+        (I.gains != null && C ? '<div><b>' + eur(I.gains / C, I.devise) + '</b>par course</div>' : '') + '</div>' + ajTxt() + recTxt() + '</div>';
+    }
+    // courses courues depuis le dernier palmarès du PMU, ajoutées d'après l'allocation officielle
+    function ajTxt(){
+      if (!I.ajout || !I.ajout.length) return '';
+      return '<p class="note2" style="margin:8px 0 0">À jour de ' + (I.ajout.length > 1 ? 'ses courses' : 'sa course') + ' du ' + I.ajout.map(function(a){ return fr(a.jour).slice(0, 5) + ' à ' + E(a.hippo) + ' (' + (a.place === 1 ? '1er' : a.place > 1 ? a.place + 'e' : 'non placé') + (a.gains ? ', +' + eur(a.gains) : '') + ')'; }).join(', ') + ', d\'après l\'allocation officielle de la course.</p>';
     }
     function recTxt(){
       var R = f.record || {}, K = Object.keys(R);
