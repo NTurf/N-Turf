@@ -40,6 +40,8 @@ var S = { salon: 'general', dernier: 0, moi: null, msgs: {}, ordre: [], rep: nul
 try { S.salon = localStorage.getItem('nt_salon') || 'general'; } catch(e) {}
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+// liens cliquables : seulement dans les messages de l'administrateur (07/12/2026)
+function liens(h){ return h.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|n-turf\.net[^\s<]*)/gi, function(u){ var t = u.replace(/[.,;:!?)]+$/, ''), r = u.slice(t.length), href = /^https?:/i.test(t) ? t : 'https://' + t; return '<a href="' + href + '" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">' + t + '</a>' + r; }); }
 function heure(t){ var d = new Date(t), j = new Date(); var h = d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); return d.toDateString() === j.toDateString() ? h : d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}) + ' ' + h; }
 function enBas(){ var f = $('fil'); return f.scrollHeight - f.scrollTop - f.clientHeight < 60; }
 // Sur ordinateur : présentation façon forum (comme ZEturf) — une ligne par message, les plus récents en haut,
@@ -53,8 +55,6 @@ function brancherSmi(zone, ta){ zone.querySelectorAll('.smi').forEach(function(b
 function dh(t){ var d = new Date(t); return d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}).replace(':', 'h'); }
 function dessinerForum(){
   var f = $('fil'), vis = S.ordre.filter(function(id){ return !S.msgs[id].supprime; });
-  // liens cliquables : seulement dans les messages de l'administrateur (07/12/2026)
-function liens(h){ return h.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|n-turf\.net[^\s<]*)/gi, function(u){ var t = u.replace(/[.,;:!?)]+$/, ''), r = u.slice(t.length), href = /^https?:/i.test(t) ? t : 'https://' + t; return '<a href="' + href + '" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">' + t + '</a>' + r; }); }
 var racine = function(id){ var m = S.msgs[id], n = 0; while (m && m.rep && S.msgs[m.rep.id] && !S.msgs[m.rep.id].supprime && n++ < 50) { id = m.rep.id; m = S.msgs[id]; } return id; };
   var fils = {}, tetes = [];
   vis.forEach(function(id){ var r = racine(id); if (r === id) tetes.push(id); else (fils[r] = fils[r] || []).push(id); });
