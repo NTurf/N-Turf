@@ -433,10 +433,25 @@ window.lienCheval = function(nom, pays, d){
   }).catch(function(){});
 })();
 
+/* Partager une fiche (07/12/2026) : menu de partage du téléphone (WhatsApp, Messenger, SMS…), sinon le lien est copié */
+window.NT_PARTAGER = function(url, titre, bouton){
+  function fait(txt){ if (!bouton) return; var o = bouton.textContent; bouton.textContent = txt; setTimeout(function(){ bouton.textContent = o; }, 2000); }
+  if (navigator.share) { navigator.share({ title: titre, url: url }).catch(function(){}); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function(){ fait('Lien copié ✓'); }, function(){ window.prompt('Copiez le lien :', url); }); return; }
+  window.prompt('Copiez le lien :', url);
+};
+
 /* Fiches des chevaux et des pros (06/12/2026) : un clic ouvre la fiche dans une fenêtre par-dessus la page,
    le joueur ne perd pas ce qu'il était en train de faire. ✕, la touche Échap ou le bouton « retour » du téléphone la ferment. */
 (function(){
   var FICHE = /^\/((sv|fi|no|da)\/)?(cheval|pro)(\.html)?(\?|$)/;
+  // fiche ouverte en grand : un bouton « Partager » toujours visible, en bas à gauche
+  if (!NT_POPUP && /^\/((sv|fi|no|da)\/)?(cheval|pro|famille)(\.html)?$/.test(location.pathname)) {
+    var bp = document.createElement('button'); bp.type = 'button'; bp.textContent = 'Partager cette fiche';
+    bp.style.cssText = 'position:fixed;left:12px;bottom:14px;z-index:60;background:#F0B429;color:#0D1E3D;border:0;border-radius:22px;padding:10px 16px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(13,30,61,.3);cursor:pointer';
+    bp.onclick = function(){ NT_PARTAGER(location.href, document.title, bp); };
+    document.body.appendChild(bp);
+  }
   if (NT_POPUP) {
     // dans la fenêtre : seulement la fiche, sans en-tête, menu, bandeau ni pied de page
     var st = document.createElement('style');
@@ -449,6 +464,7 @@ window.lienCheval = function(nom, pays, d){
     '.ntpop .box{position:relative;width:min(780px,100%);height:min(85vh,100%);background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}' +
     '.ntpop .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;background:#0B3A8C;color:#fff;font-weight:800}' +
     '.ntpop .top a{color:#cfe0ff;font-size:13px;font-weight:700}' +
+    '.ntpop .pt{background:#F0B429;color:#0D1E3D;border:0;border-radius:16px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer;margin-right:6px}' +
     '.ntpop .x{background:#fff;color:#0B3A8C;border:0;border-radius:50%;width:36px;height:36px;font-size:20px;font-weight:900;cursor:pointer;line-height:36px}' +
     '.ntpop iframe{flex:1;border:0;width:100%}';
   document.head.appendChild(css);
@@ -461,9 +477,13 @@ window.lienCheval = function(nom, pays, d){
   function ouvrir(href){
     fermer(true);
     pop = document.createElement('div'); pop.className = 'ntpop';
-    pop.innerHTML = '<div class="box"><div class="top"><span>Fiche</span><span><a href="' + href.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Ouvrir en grand ↗</a> <button type="button" class="x" aria-label="Fermer">✕</button></span></div><iframe></iframe></div>';
+    pop.innerHTML = '<div class="box"><div class="top"><span>Fiche</span><span><button type="button" class="pt">Partager</button> <a href="' + href.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Ouvrir en grand ↗</a> <button type="button" class="x" aria-label="Fermer">✕</button></span></div><iframe></iframe></div>';
     pop.querySelector('iframe').src = href;
     pop.querySelector('.x').onclick = function(){ fermer(false); };
+    pop.querySelector('.pt').onclick = function(){
+      var t = ''; try { t = pop.querySelector('iframe').contentDocument.title; } catch (e) {}
+      NT_PARTAGER(new URL(href, location.origin).href, t || 'Fiche N-TURF', this);
+    };
     pop.onclick = function(e){ if (e.target === pop) fermer(false); };
     document.body.appendChild(pop);
     document.documentElement.style.overflow = 'hidden';
