@@ -30,7 +30,7 @@
     fil.innerHTML = vis.length ? vis.map(function (id) {
       var m = S.msgs[id];
       var cit = m.rep ? '<span class="cq" data-vers="' + m.rep.id + '">↩ ' + (m.rep.sup ? '<i>message retiré</i>' : '<b>' + esc(m.rep.pseudo) + '</b> ' + esc(m.rep.texte)) + '</span>' : '';
-      return '<div class="cm' + (S.moi && m.uid === S.moi.id ? ' moi' : '') + '" id="cf' + id + '" data-id="' + id + '"><div class="ct"><a class="pslink" href="/fiche.html?p=' + encodeURIComponent(m.pseudo) + '" onclick="event.stopPropagation()"><b class="' + (m.modo ? 'modo' : '') + '">' + esc(m.pseudo) + '</b></a> <small>' + heure(m.cree) + '</small><button type="button" class="crep" data-r="' + id + '">↩ Répondre</button></div>' + cit + '<div>' + esc(m.texte) + '</div></div>';
+      return '<div class="cm' + (S.moi && m.uid === S.moi.id ? ' moi' : '') + '" id="cf' + id + '" data-id="' + id + '"><div class="ct"><a class="pslink" href="/fiche.html?p=' + encodeURIComponent(m.pseudo) + '" onclick="event.stopPropagation()"><b class="' + (m.modo ? 'modo' : '') + '">' + esc(m.pseudo) + '</b></a> <small>' + heure(m.cree) + '</small><button type="button" class="crep" data-r="' + id + '">↩ Répondre</button></div>' + cit + '<div>' + (m.admin ? liens(esc(m.texte)) : esc(m.texte)) + '</div></div>';
     }).join('') : '<p class="empty">Pas encore de message dans ce salon.</p>';
     if (garder) fil.scrollTop = fil.scrollHeight;
   }
@@ -59,6 +59,8 @@
   fen.querySelector('.cf-red').onclick = function () { ouvrir(false); };
   sel.onchange = function () { finRep(); S.salon = sel.value; LS.set('nt_salon', S.salon); S.dernier = 0; S.msgs = {}; S.ordre = []; fil.innerHTML = '<p class="empty">Chargement…</p>'; charger(true); };
   txt.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(min-width:700px)').matches) { e.preventDefault(); fen.querySelector('form').requestSubmit(); } });
+  // liens cliquables : seulement dans les messages de l'administrateur (07/12/2026)
+  function liens(h){ return h.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|n-turf\.net[^\s<]*)/gi, function(u){ var t = u.replace(/[.,;:!?)]+$/, ''), r = u.slice(t.length), href = /^https?:/i.test(t) ? t : 'https://' + t; return '<a href="' + href + '" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">' + t + '</a>' + r; }); }
   function repondre(id) { var m = S.msgs[id]; if (!m || m.supprime) return; S.rep = id; rb.querySelector('span').innerHTML = '↩ Réponse à <b>' + esc(m.pseudo) + '</b> : ' + esc(m.texte.slice(0, 60)); rb.hidden = false; txt.focus(); }
   function finRep() { S.rep = null; rb.hidden = true; }
   rb.querySelector('button').onclick = finRep;

@@ -34,7 +34,7 @@
 <!-- emplacement réservé aux futures bannières publicitaires (colonne de droite sur ordinateur) -->
 <aside id="pubChat" class="pubslot" aria-label="Publicité"></aside>
 </main>
-<script src="/site.js?v=20261207c"></script>
+<script src="/site.js?v=20261207d"></script>
 <script>
 var S = { salon: 'general', dernier: 0, moi: null, msgs: {}, ordre: [], rep: null, page: 0 }, PARPAGE = 30;
 try { S.salon = localStorage.getItem('nt_salon') || 'general'; } catch(e) {}
@@ -53,14 +53,16 @@ function brancherSmi(zone, ta){ zone.querySelectorAll('.smi').forEach(function(b
 function dh(t){ var d = new Date(t); return d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}).replace(':', 'h'); }
 function dessinerForum(){
   var f = $('fil'), vis = S.ordre.filter(function(id){ return !S.msgs[id].supprime; });
-  var racine = function(id){ var m = S.msgs[id], n = 0; while (m && m.rep && S.msgs[m.rep.id] && !S.msgs[m.rep.id].supprime && n++ < 50) { id = m.rep.id; m = S.msgs[id]; } return id; };
+  // liens cliquables : seulement dans les messages de l'administrateur (07/12/2026)
+function liens(h){ return h.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|n-turf\.net[^\s<]*)/gi, function(u){ var t = u.replace(/[.,;:!?)]+$/, ''), r = u.slice(t.length), href = /^https?:/i.test(t) ? t : 'https://' + t; return '<a href="' + href + '" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">' + t + '</a>' + r; }); }
+var racine = function(id){ var m = S.msgs[id], n = 0; while (m && m.rep && S.msgs[m.rep.id] && !S.msgs[m.rep.id].supprime && n++ < 50) { id = m.rep.id; m = S.msgs[id]; } return id; };
   var fils = {}, tetes = [];
   vis.forEach(function(id){ var r = racine(id); if (r === id) tetes.push(id); else (fils[r] = fils[r] || []).push(id); });
   // le fil le plus récemment animé en haut
   var dernier = function(id){ var L = fils[id] || []; return L.length ? Math.max(id, L[L.length - 1]) : id; };
   tetes.sort(function(a, b){ return dernier(b) - dernier(a); });
   var ligne = function(id, rep){ var m = S.msgs[id], moi = S.moi && m.uid === S.moi.id;
-    return '<div class="fr'+(rep?' frep':'')+(moi?' moi':'')+'" id="m'+id+'" data-id="'+id+'"><div class="ftx">'+(rep?'<span class="fsub">↳</span> ':'')+esc(m.texte)+'</div>' +
+    return '<div class="fr'+(rep?' frep':'')+(moi?' moi':'')+'" id="m'+id+'" data-id="'+id+'"><div class="ftx">'+(rep?'<span class="fsub">↳</span> ':'')+(m.admin?liens(esc(m.texte)):esc(m.texte))+'</div>' +
       '<button type="button" class="fplus crep" data-r="'+id+'" title="Répondre" aria-label="Répondre">+</button>' +
       '<a class="fps'+(m.modo?' modo':'')+'" href="/fiche.html?p='+encodeURIComponent(m.pseudo)+'" onclick="event.stopPropagation()">'+esc(m.pseudo)+'</a><span class="fdt">'+dh(m.cree)+'</span></div>'; };
   // pages de 30 messages environ (comme sur ZEturf) : une conversation n'est jamais coupée en deux
@@ -115,7 +117,7 @@ function dessiner(garderBas){
   f.innerHTML = vis.length ? vis.map(function(id){
     var m = S.msgs[id], moi = S.moi && m.uid === S.moi.id;
     var cit = m.rep ? '<span class="cq" data-vers="'+m.rep.id+'">↩ '+(m.rep.sup ? '<i>message retiré</i>' : '<b>'+esc(m.rep.pseudo)+'</b> '+esc(m.rep.texte))+'</span>' : '';
-    return '<div class="cm'+(moi?' moi':'')+'" id="m'+id+'" data-id="'+id+'"><div class="ct"><a class="pslink" href="/fiche.html?p='+encodeURIComponent(m.pseudo)+'" onclick="event.stopPropagation()"><b class="'+(m.modo?'modo':'')+'">'+esc(m.pseudo)+'</b></a><small>'+heure(m.cree)+'</small><button type="button" class="crep" data-r="'+id+'">↩ Répondre</button></div>'+cit+'<div class="cx">'+esc(m.texte).replace(/\n/g,'<br>')+'</div></div>';
+    return '<div class="cm'+(moi?' moi':'')+'" id="m'+id+'" data-id="'+id+'"><div class="ct"><a class="pslink" href="/fiche.html?p='+encodeURIComponent(m.pseudo)+'" onclick="event.stopPropagation()"><b class="'+(m.modo?'modo':'')+'">'+esc(m.pseudo)+'</b></a><small>'+heure(m.cree)+'</small><button type="button" class="crep" data-r="'+id+'">↩ Répondre</button></div>'+cit+'<div class="cx">'+(m.admin?liens(esc(m.texte)):esc(m.texte)).replace(/\n/g,'<br>')+'</div></div>';
   }).join('') : '<p class="empty">Aucun message pour l\'instant. Lance la discussion !</p>';
   f.querySelectorAll('.cm').forEach(function(el){ el.onclick = function(){ menu(+el.getAttribute('data-id'), el); }; });
   f.querySelectorAll('.crep').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); repondre(+b.getAttribute('data-r')); }; });

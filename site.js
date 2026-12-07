@@ -337,7 +337,7 @@ window.lienCheval = function(nom, pays, d){
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
-        if (!NT_POPUP && !/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261204a'; document.body.appendChild(cs); }
+        if (!NT_POPUP && !/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261207a'; document.body.appendChild(cs); }
         // Administration : lien direct pour ceux qui ont le droit de publier
         if (m.publier && !estActeurs) { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; la.style.fontWeight = '800'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages

@@ -2,8 +2,9 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { initChat, salonsDe } from './_chat.js';
 
 const COLS = `m.id, m.user_id, m.pseudo, m.modo, m.texte, m.cree, m.supprime, m.reponse_a,
-  p.pseudo AS r_pseudo, p.texte AS r_texte, p.supprime AS r_sup`;
-const FROM = 'FROM chat_messages m LEFT JOIN chat_messages p ON p.id = m.reponse_a';
+  p.pseudo AS r_pseudo, p.texte AS r_texte, p.supprime AS r_sup, a.role AS a_role`;
+// 07/12/2026 : les liens ne sont cliquables que dans les messages de l'administrateur (Bruno), jamais dans ceux des membres
+const FROM = 'FROM chat_messages m LEFT JOIN chat_messages p ON p.id = m.reponse_a LEFT JOIN users a ON a.id = m.user_id';
 
 // Lire les messages d'un salon : /api/chat/messages?salon=general&apres=123
 export async function onRequestGet({ request, env }) {
@@ -22,7 +23,7 @@ export async function onRequestGet({ request, env }) {
   // messages supprimés depuis la dernière lecture (pour les retirer de l'écran)
   const sup = apres ? (await env.DB.prepare('SELECT id FROM chat_messages WHERE salon = ? AND supprime = 1 AND id <= ? ORDER BY id DESC LIMIT 200').bind(salon, apres).all()).results.map((x) => x.id) : [];
   const msgs = (r.results || []).map((m) => m.supprime ? { id: m.id, supprime: 1, cree: m.cree } : {
-    id: m.id, uid: m.user_id, pseudo: m.pseudo, modo: !!m.modo, texte: m.texte, cree: m.cree,
+    id: m.id, uid: m.user_id, pseudo: m.pseudo, modo: !!m.modo, admin: m.a_role === 'admin', texte: m.texte, cree: m.cree,
     // le message cité, en petit au-dessus de la réponse
     rep: m.reponse_a ? { id: m.reponse_a, pseudo: m.r_pseudo || '', texte: m.r_sup ? '' : String(m.r_texte || '').slice(0, 140), sup: !!m.r_sup || !m.r_pseudo } : null,
   });
