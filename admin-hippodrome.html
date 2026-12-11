@@ -15,12 +15,13 @@
 .hj-ch .nm{font:800 18px 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase}
 .hj-ch small{color:var(--soft)}
 .hj-ch textarea,#intro{width:100%;min-height:70px;margin-top:6px;font:inherit;padding:8px;border-radius:10px}
+#intro{min-height:260px;font-size:16px;line-height:1.5;resize:vertical}
+#titre{font-size:16px;padding:8px}
 </style>
 </head>
 <body data-page="admin">
 <main>
 <h1>Analyse Quinté · Hippodrome</h1>
-<p class="note"><a href="/fiche-cheval.html?qui=td:hippodrome">✍ Fiches chevaux</a> : statut, commentaire, Pour et Contre de chaque cheval, présentés sur le site avec le même modèle pour tous.</p>
 <div id="refus" class="note" hidden>Cette page est réservée à Hippodrome et à l'administrateur.</div>
 <div id="zone" hidden>
 <div id="modeJour"></div>
@@ -32,7 +33,9 @@
 <p class="note2" id="pronoInfo"></p>
 <label class="lab" style="flex-direction:column;align-items:stretch">Titre<input id="titre" style="width:100%"></label>
 <label class="lab" style="flex-direction:column;align-items:stretch">Introduction (facultatif) : le contexte, tes clés de lecture…<textarea id="intro"></textarea></label>
-<p class="note2" style="margin:0 0 8px">Inutile de recopier le nom du prix, l'hippodrome, la date, l'heure ou les conditions : le site les affiche tout seul en haut de la page. De même, pour chaque cheval, le numéro, le nom, le driver et le record sont déjà sur sa fiche : écris seulement ton avis.</p>
+<p class="note2" style="margin:0 0 8px">Inutile de recopier le nom du prix, l'hippodrome, la date, l'heure ou les conditions : le site les affiche tout seul en haut de la page. </p>
+<h2 style="margin:18px 0 4px">Mes fiches chevaux du Quinté+</h2>
+<p class="note2" style="margin:0 0 10px">Comme pour tout le monde sur le site : choisis le cheval, son statut, puis ton commentaire, le Pour et le Contre, et « Enregistrer ». Le numéro, le nom, le driver, l'entraîneur, la musique et le record sont mis tout seuls sur sa fiche. Chaque fiche enregistrée est visible tout de suite sur ta page.</p>
 <div id="chevaux"></div>
 <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="pub">Publier aux membres</button><button type="button" class="btn ghost" id="pubAtt">Mettre en attente (je publierai plus tard)</button></p>
 <p class="msg" id="msg2"></p>
@@ -41,14 +44,18 @@
 </main>
 <script src="/site.js?v=20261207f"></script>
 <script src="/attente.js?v=20261129v"></script>
+<script src="/fc.js?v=20261211b"></script>
+<script src="/fcedit.js?v=20261211a"></script>
 <script>
 // Analyse Quinté d'Hippodrome (05/12/2026) : les partants du Quinté+ en texte, comme un journal.
 // 06/12/2026 : il peut aussi donner son pronostic en 8 chevaux, affiché en tête de sa page.
-var C = null, P = [], CLE = 'hippo_quinte';
+var C = null, P = [], CLE = 'hippo_quinte', ANC = {};
+// ses anciens textes « 5 — Mighty Boy (…) : avis » : on garde l'avis seulement
+function textePropre(t){ return String(t || '').replace(/[\u200b\u200c\u200d\ufeff]/g, '').trim().replace(/^\d{1,2}\s*[—–\-.)]\s*[^:(]{1,40}(\([^)]*\))?\s*:\s*/, ''); }
 function $(i){ return document.getElementById(i); }
 function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var ISO = NTA.date.split('/').reverse().join('-'), BR = 'nt_hj_' + ISO;
-function brouillon(){ try { var t = {}; P.forEach(function(p){ var z = $('tx' + p.n); if (z) t[p.n] = z.value; }); localStorage.setItem(BR, JSON.stringify({ titre: $('titre').value, intro: $('intro').value, prono: $('prono').value, t: t })); } catch (e) {} }
+function brouillon(){ try { var t = ANC; localStorage.setItem(BR, JSON.stringify({ titre: $('titre').value, intro: $('intro').value, prono: $('prono').value, t: t })); } catch (e) {} }
 // pronostic : numéros tapés → contrôle (8 au maximum, partants du Quinté+, sans doublon)
 function pronoLu(){
   var t = $('prono') ? $('prono').value : '', n = [], err = '';
@@ -87,7 +94,10 @@ NTURF_MOI.then(function(m){
     $('intro').value = src.intro || '';
     $('prono').value = src.prono || '';
     $('prono').oninput = function(){ pronoInfo(); brouillon(); }; pronoInfo();
-    $('chevaux').innerHTML = P.map(function(p){ return '<div class="hj-ch"><div class="t"><span class="n">' + p.n + '</span><span class="nm">' + E(p.nom) + '</span>' + (p.np ? '<small>(non-partant)</small>' : '') + '<small>' + [p.monte, p.entr && 'entr. ' + p.entr, p.musique].filter(Boolean).map(E).join(' · ') + '</small></div><textarea id="tx' + p.n + '" placeholder="Ton avis sur ce cheval…">' + E((src.t || {})[p.n] || '') + '</textarea></div>'; }).join('');
+    // 11/12/2026 : le même outil que « Mes fiches chevaux », sur le Quinté+ du jour ; ses anciens textes servent de point de départ
+    ANC = {}; ((deja && deja.chevaux) || []).forEach(function(x){ if (x.texte) ANC[x.n] = x.texte; }); Object.keys(src.t || {}).forEach(function(n){ if (src.t[n]) ANC[n] = src.t[n]; });
+    var anc2 = {}; Object.keys(ANC).forEach(function(n){ anc2[n] = textePropre(ANC[n]); });
+    FCE.monter($('chevaux'), { qui: 'td:hippodrome', jour: ISO, r: C.r, c: C.c, anciens: anc2 });
     document.querySelectorAll('#zone textarea, #titre').forEach(function(z){ z.oninput = brouillon; });
   }).catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message || 'Programme indisponible, réessaie.'; });
   $('pub').onclick = function(){ envoi(this, false); };
@@ -96,8 +106,7 @@ NTURF_MOI.then(function(m){
     if (!C) return;
     var pr = pronoLu(); if (pr.err) { $('msg2').className = 'msg err'; $('msg2').textContent = pr.err; return; }
     var data = { type: 'journal', date: NTA.date, titre: $('titre').value.trim(), intro: $('intro').value.trim(), course: C,
-      prono: pr.n, chevaux: P.map(function(p){ return { n: p.n, nom: p.nom, monte: p.monte || '', entr: p.entr || '', musique: p.musique || '', np: !!p.np, texte: ($('tx' + p.n) || {}).value ? $('tx' + p.n).value.trim() : '' }; }) };
-    if (!data.intro && !data.prono.length && !data.chevaux.some(function(x){ return x.texte; })) { $('msg2').className = 'msg err'; $('msg2').textContent = 'Écris au moins un texte ou ton pronostic avant de publier.'; return; }
+      prono: pr.n, chevaux: P.map(function(p){ return { n: p.n, nom: p.nom, monte: p.monte || '', entr: p.entr || '', musique: p.musique || '', np: !!p.np, texte: ANC[p.n] || '' }; }) };
     b.disabled = true; $('msg2').className = 'msg'; $('msg2').textContent = 'Envoi…';
     fetch('/api/admin/contenu' + (att ? '?attente=1' : ''), { method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: CLE, data: data }) })
       .then(function(r){ return r.json(); }).then(function(d){

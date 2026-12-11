@@ -86,7 +86,7 @@ function textePropre(t){ return String(t || '').replace(/[\u200b\u200c\u200d\ufe
 // son texte devient le commentaire de la fiche ; s'il a aussi écrit une fiche cheval, elle passe devant
 function carteH(x, i, f, galop){
   i = i || { nom: x.nom, monte: x.monte, entr: x.entr, mus: x.musique, nonp: x.np };
-  var g = { statut: f && f.statut, com: (f && f.com) || ('<p style="margin:0;white-space:pre-line">' + E(textePropre(x.texte)) + '</p>'), pour: f && f.pour, contre: f && f.contre };
+  var g = { statut: f && f.statut, com: (f && f.com) || (x.texte ? '<p style="margin:0;white-space:pre-line">' + E(textePropre(x.texte)) + '</p>' : ''), pour: f && f.pour, contre: f && f.contre };
   return FC.carte(x.n, i, g, galop);
 }
 fetch('/api/membres/hippo', {credentials:'same-origin'})
@@ -105,7 +105,7 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
         ((h.prono || []).length ? '<div class="prono"><small>Le pronostic d\'Hippodrome</small><div class="ps">' + h.prono.map(function(n, i){ return '<span class="pc' + (i >= 3 ? ' a' : '') + '">' + E(n) + '</span>'; }).join('') + '</div></div>' : '') +
         introPropre(h.intro, c) +
         // 11/12/2026 : chaque partant commenté sur la fiche cheval commune (même modèle que tout le site)
-        '<div class="fxg hjg">' + (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
+        '<div class="fxg hjg" id="hjGrille">' + (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
           return '<div class="hjx" data-n="' + x.n + '">' + carteH(x, null, null) + '<span class="spb" data-n="' + x.n + '"></span></div>';
         }).join('') + '</div><p class="sig">— Hippodrome</p></article>';
       el.innerHTML = s;
@@ -114,7 +114,12 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
         var I = (D.infos || {})[c.r + '-' + c.c] || {}, F = {};
         if (I.hippo) document.getElementById('hjBan').innerHTML = banniere(c, I, h.date);
         (D.fiches || []).forEach(function(f){ if (f.r === c.r && f.c === c.c) F[f.n] = f; });
-        (h.chevaux || []).forEach(function(x){ var w = el.querySelector('.hjx[data-n="' + x.n + '"]'); if (!w || !x.texte) return; var sp = w.querySelector('.spb'); w.innerHTML = carteH(x, (I.partants || {})[x.n], F[x.n], I.galop); w.appendChild(sp); });
+        // tous les chevaux qui ont un texte ou une fiche cheval, dans l'ordre des numéros
+        var X = {}; (h.chevaux || []).forEach(function(x){ X[x.n] = x; });
+        var N = Object.keys(X).filter(function(n){ return X[n].texte; }).map(Number).concat(Object.keys(F).map(Number)).filter(function(n, k, a){ return a.indexOf(n) === k; }).sort(function(a, b){ return a - b; });
+        var g = document.getElementById('hjGrille'), art = el.querySelector('article.hj'); if (!g) return;
+        if (art) art._ntspUrl = null; // l'outil de statistiques se rebranche sur la nouvelle grille
+        g.innerHTML = N.map(function(n){ var x = X[n] || { n: n, nom: (F[n] || {}).nom || '' }; return '<div class="hjx" data-n="' + n + '">' + carteH(x, (I.partants || {})[n], F[n], I.galop) + '<span class="spb" data-n="' + n + '"></span></div>'; }).join('');
       }).catch(function(){});
       return;
     }
