@@ -47,7 +47,7 @@ const rec = (ms) => { if (!ms) return ''; const t = Math.round(ms / 100) / 10, m
 export async function infosCourse(db, jour, R, C) {
   if (!(R > 0 && R < 1000 && C > 0)) return null;
   const d = pmuJour(jour);
-  return cache(db, `fc-${d}-R${R}C${C}`, 1800, async () => {
+  return cache(db, `fc2-${d}-R${R}C${C}`, 1800, async () => {
     const prog = await cache(db, 'prog-' + d, 600, () => get(`${BASE}/${d}`));
     const reu = ((prog && prog.programme && prog.programme.reunions) || []).find((r) => r.numOfficiel === R);
     const c = reu && (reu.courses || []).find((x) => x.numOrdre === C);
@@ -63,7 +63,7 @@ export async function infosCourse(db, jour, R, C) {
       };
     });
     return { hippo: (reu.hippodrome && (reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong)) || 'R' + R, libelle: c.libelle || '', heure: c.heureDepart || null,
-      discipline: c.discipline || '', distance: c.distance || null, galop: !/ATTELE|MONTE|TROT/i.test(c.discipline || ''), partants: P };
+      discipline: c.discipline || '', specialite: c.specialite || '', distance: c.distance || null, allocation: c.montantPrix || null, corde: c.corde || '', partantsN: Object.values(P).filter((x) => !x.nonp).length, conditions: String(c.conditions || '').slice(0, 600), galop: !/ATTELE|MONTE|TROT/i.test(c.discipline || ''), partants: P };
   });
 }
 

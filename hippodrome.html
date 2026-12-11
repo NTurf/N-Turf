@@ -20,6 +20,12 @@
 .hj .intro{font-size:16px;line-height:1.55;margin:0 0 12px;white-space:pre-line}
 .hj .intro::first-letter{font:900 40px/1 Georgia,serif;float:left;margin:2px 6px 0 0;color:#7a5c12}
 .hj .hjc{border-top:1px solid #d9cfb8;padding:10px 0}
+.hj .ban{text-align:center;background:#fff;border:1.5px solid #1E5BB5;border-radius:14px;padding:12px 10px;margin:0 0 12px;color:#0D1E3D;font-family:Barlow,Arial,sans-serif}
+.hj .ban .b1{font:700 12px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1E5BB5}
+.hj .ban h2{font:800 24px/1.15 Barlow,Arial,sans-serif;margin:4px 0;color:#0D1E3D;text-transform:uppercase}
+.hj .ban .b2{font-weight:700;font-size:16px}.hj .ban .b3{font-size:14px;color:#3B5078;margin-top:2px}
+.hj .ban .b4{font-size:13px;color:#3B5078;margin-top:6px;text-align:left}.hj .ban .b4 summary{cursor:pointer;text-align:center;color:#1E5BB5;font-weight:700}
+.hj .intro2{font-size:16px;line-height:1.5;margin:0 0 12px}.hj .intro2 p{margin:0 0 6px}.hj .intro2 h3{font:800 16px Barlow,Arial,sans-serif;color:#1E5BB5;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
 .hj .hjg{margin:10px 0}.hj .hjx .spb{padding:4px 12px 0}
 .hj .hjc .hjt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .hj .hjc .hjn{font:900 26px 'Barlow Condensed',Arial,sans-serif;color:#7a5c12;min-width:30px}
@@ -51,10 +57,36 @@
 <script>
 function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 NTURF_MOI.then(function(m){ if (m.connecte && (m.hippo || m.publier)) document.getElementById('pubH').hidden = false; });
+// ---- En-tête de la course mis par le site (plus de copier-coller des conditions) ----
+var DISC = { ATTELE: 'Attelé', MONTE: 'Monté', PLAT: 'Plat', HAIE: 'Haies', STEEPLECHASE: 'Steeple-chase', CROSS: 'Cross' };
+function maj1(t){ t = String(t || '').toLowerCase(); return t.replace(/(^|[\s'’\-])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); }); }
+function banniere(c, I, date){
+  I = I || {}; c = c || {};
+  var hip = maj1(I.hippo || c.hippo), prix = maj1(I.libelle || c.libelle), heure = I.heure || c.heure, dist = I.distance || c.distance, disc = DISC[I.discipline || c.discipline] || maj1(I.discipline || c.discipline);
+  var jr = /^\d{2}\/\d{2}\/\d{4}$/.test(date || '') ? new Date(date.split('/').reverse().join('-') + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) : '';
+  var hm = heure ? new Date(heure).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris'}).replace(':', 'h') : '';
+  var l2 = [disc, dist && Number(dist).toLocaleString('fr-FR') + ' m', I.corde && (/DROITE/.test(I.corde) ? 'corde à droite' : /GAUCHE/.test(I.corde) ? 'corde à gauche' : ''), I.partantsN && I.partantsN + ' partants', I.allocation && Number(I.allocation).toLocaleString('fr-FR') + ' €'].filter(Boolean);
+  return '<div class="ban"><div class="b1">Quinté+ · ' + E(jr) + '</div><h2>' + E(prix || 'Analyse du Quinté+') + '</h2>' +
+    '<div class="b2">' + [hip, c.r && c.c ? 'R' + c.r + 'C' + c.c : '', hm].filter(Boolean).map(E).join(' · ') + '</div>' +
+    (l2.length ? '<div class="b3">' + l2.map(E).join(' · ') + '</div>' : '') + (I.conditions ? '<details class="b4"><summary>Conditions de la course</summary>' + E(I.conditions) + '</details>' : '') + '</div>';
+}
+// son introduction, sans l'en-tête recopié (« Flash Quinté — Deauville • … • R1C8 • 20h15 (Page 6/6) ») ;
+// les lignes courtes sans point final deviennent des intertitres
+function introPropre(t, c){
+  var L = String(t || '').replace(/[\u200b\u200c\u200d\ufeff]/g, '').split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+  L = L.filter(function(x){ return !/flash\s*quint|page\s*\d+\s*\/\s*\d+|\bR\d+\s*C\d+\b/i.test(x); });
+  if (!L.length) return '';
+  return '<div class="intro2">' + L.map(function(x){
+    var tit = x.length < 70 && !/[.!?:;]$/.test(x) && !/^(bases?|coup de c|pool|secondes|élargis|écartés)\b/i.test(x);
+    return tit ? '<h3>' + E(x.replace(/\s*\([^)]*\)\s*$/, '')) + '</h3>' : '<p>' + E(x) + '</p>';
+  }).join('') + '</div>';
+}
+// texte d'un cheval sans « 5 — Mighty Boy (jockey / entraîneur — Rec. …) : » au début : la fiche l'affiche déjà
+function textePropre(t){ return String(t || '').replace(/[\u200b\u200c\u200d\ufeff]/g, '').trim().replace(/^\d{1,2}\s*[—–\-.)]\s*[^:(]{1,40}(\([^)]*\))?\s*:\s*/, ''); }
 // son texte devient le commentaire de la fiche ; s'il a aussi écrit une fiche cheval, elle passe devant
 function carteH(x, i, f, galop){
   i = i || { nom: x.nom, monte: x.monte, entr: x.entr, mus: x.musique, nonp: x.np };
-  var g = { statut: f && f.statut, com: (f && f.com) || ('<p style="margin:0;white-space:pre-line">' + E(x.texte) + '</p>'), pour: f && f.pour, contre: f && f.contre };
+  var g = { statut: f && f.statut, com: (f && f.com) || ('<p style="margin:0;white-space:pre-line">' + E(textePropre(x.texte)) + '</p>'), pour: f && f.pour, contre: f && f.contre };
   return FC.carte(x.n, i, g, galop);
 }
 fetch('/api/membres/hippo', {credentials:'same-origin'})
@@ -67,11 +99,11 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
       var c = h.course || {};
       // outil de statistiques des partants (05/12/2026) : comme sur toutes les pages de courses
       var iso = String(h.date || '').split('/').reverse().join('-'), sp = c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? ' data-spurl="/api/stats-partants?jour=' + iso + '&r=' + c.r + '&c=' + c.c + '"' : '';
-      var s = '<article class="hj"' + sp + '>' + tete + '<h2>' + E(h.titre || 'Analyse du Quinté+') + '</h2>' +
-        '<p class="crs">' + [c.hippo, c.libelle, c.distance && c.distance + ' m'].filter(Boolean).map(E).join(' · ') + '</p>' +
+      // 11/12/2026 (Bruno) : l'en-tête de la course (prix, hippodrome, heure, distance, conditions) est mis d'office par le site
+      var s = '<article class="hj"' + sp + '>' + tete + '<div id="hjBan">' + banniere(c, null, h.date) + '</div>' +
         // son pronostic en 8 chevaux, en tête de page (06/12/2026)
         ((h.prono || []).length ? '<div class="prono"><small>Le pronostic d\'Hippodrome</small><div class="ps">' + h.prono.map(function(n, i){ return '<span class="pc' + (i >= 3 ? ' a' : '') + '">' + E(n) + '</span>'; }).join('') + '</div></div>' : '') +
-        (h.intro ? '<p class="intro">' + E(h.intro) + '</p>' : '') +
+        introPropre(h.intro, c) +
         // 11/12/2026 : chaque partant commenté sur la fiche cheval commune (même modèle que tout le site)
         '<div class="fxg hjg">' + (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
           return '<div class="hjx" data-n="' + x.n + '">' + carteH(x, null, null) + '<span class="spb" data-n="' + x.n + '"></span></div>';
@@ -80,6 +112,7 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
       // infos PMU (entraîneur, propriétaire, gains…) et ses fiches cheval (statut, Pour, Contre) : la fiche se complète
       if (c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso)) fetch('/api/fc?qui=td:hippodrome&jour=' + iso + '&courses=' + c.r + '-' + c.c, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(D){
         var I = (D.infos || {})[c.r + '-' + c.c] || {}, F = {};
+        if (I.hippo) document.getElementById('hjBan').innerHTML = banniere(c, I, h.date);
         (D.fiches || []).forEach(function(f){ if (f.r === c.r && f.c === c.c) F[f.n] = f; });
         (h.chevaux || []).forEach(function(x){ var w = el.querySelector('.hjx[data-n="' + x.n + '"]'); if (!w || !x.texte) return; var sp = w.querySelector('.spb'); w.innerHTML = carteH(x, (I.partants || {})[x.n], F[x.n], I.galop); w.appendChild(sp); });
       }).catch(function(){});
