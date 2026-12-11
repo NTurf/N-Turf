@@ -32,8 +32,10 @@ async function syntheseSite(db, jour, reunions, R, course, partants) {
       const rep = new Set((cpc.reperes || []).map(cleN));
       const choix = (c.choix || []).map(Number), notes = (c.notes || []).map(Number), reperes = (partants || []).filter((p) => rep.has(cleN(p.nom))).map((p) => p.n);
       const sel = c.synthese.slice(0, 8).map(Number);
-      const hors = [...new Set(choix.concat(notes, reperes))].filter((n) => !sel.includes(n));
-      return { sel, nom: 'Synthèse N-TURF', choix, notes, reperes, hors };
+      // ⚡ alerte N-TURF (11/12/2026) : orphelin seul ou cheval cité 4e par les 2 journaux (calculé à la lecture du fichier)
+      const alerte = (c.alerte || []).map((x) => ({ n: Number(x.n), t: x.t === 'o' ? 'o' : '4' })).filter((x) => x.n);
+      const hors = [...new Set(choix.concat(notes, reperes, alerte.map((x) => x.n)))].filter((n) => !sel.includes(n));
+      return { sel, nom: 'Synthèse N-TURF', choix, notes, reperes, alerte, hors };
     }
   }
   return null;

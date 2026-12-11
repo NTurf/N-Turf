@@ -257,6 +257,10 @@ var NT = (function(){
       var h = hippo(val(ws, 'G'+r));
       if (!date) date = dateFr(val(ws, 'C'+r));
       var re = { nom: String(a).replace(/^RÉUNION/i,'Réunion'), hippodrome: h, brut: String(val(ws, 'G'+r)||'').trim(), discipline: val(ws,'I'+r) || '', courses: [] };
+      // Alerte ⚡ (11/12/2026) : synthèse faite sur 2 journaux seulement → l'orphelin seul (cité par un seul des 2 journaux,
+      // et seul dans ce cas dans la course) et le cheval cité 4e par les 2 journaux
+      var JRN = { 'Paris Turf': 0, 'Zeturf': 1, 'Geny': 2 }, choixJ = String(val(ws, 'C'+(r+1)) || '');
+      var jSel = Object.keys(JRN).filter(function(j){ return choixJ.indexOf(j) >= 0; });
       for (var k = 0; k < 10; k++){
         var b = r + 2 + k*8;
         var lab = val(ws, 'A'+b); if (!lab) continue;
@@ -268,6 +272,15 @@ var NT = (function(){
           arrivee: rangee(ws, b+5, 'C', 'G'),
           rapports: {}
         };
+        c.alerte = [];
+        if (jSel.length === 2) {
+          var la = rangee(ws, b + JRN[jSel[0]], 'C', 'J'), lb = rangee(ws, b + JRN[jSel[1]], 'C', 'J');
+          if (la.length && lb.length) {
+            var orph = la.filter(function(n){ return lb.indexOf(n) < 0; }).concat(lb.filter(function(n){ return la.indexOf(n) < 0; }));
+            if (orph.length === 1) c.alerte.push({ n: orph[0], t: 'o' });
+            if (la.length >= 4 && lb.length >= 4 && la[3] === lb[3]) c.alerte.push({ n: la[3], t: '4' });
+          }
+        }
         RAP.forEach(function(nom, i){ var v = rapport(ws, COLS[2+i] + (b+7)); if (v !== null) c.rapports[nom] = v; });
         if (c.synthese.length || c.arrivee.length) re.courses.push(c);
       }
@@ -309,6 +322,7 @@ var NT = (function(){
       '<li><span class="ch">5<i class="cc">❤</i></span> coup de cœur de Bruno</li>'+
       '<li><span class="ch">5<i class="st">★</i></span> étoile rouge : cheval noté par Bruno</li>'+
       '<li><span class="ch">5<i class="rb">★</i></span> étoile bleue : cheval repéré (suivi des courses)</li>'+
+      '<li><span class="ch">5<i class="al">⚡</i></span> alerte N-TURF : cheval cité par un seul des 2 journaux (seul dans ce cas), ou cité 4e par les 2 journaux</li>'+
       '<li><span class="ch bleu">5</span> « Hors synthèse » : coups de cœur, notes et repérés qui ne sont pas dans la synthèse</li>'+
       '<li><span class="ch hit">5</span> en rouge : cheval de notre pronostic arrivé dans les 4 premiers</li>'+
       '<li class="sans"><span class="btnex couru">3</span> course déjà courue · <span class="btnex on">4</span> course affichée</li>'+
@@ -338,7 +352,8 @@ var NT = (function(){
       h += '<div class="cbtn">'+infos.map(function(x, j){ return '<a href="#" data-r="'+i+'" data-c="'+j+'" class="'+(x.arr.length?'couru':'')+(j===sel?' on':'')+'">'+esc(x.c.course.replace('C',''))+'</a>'; }).join('')+'</div>';
       infos.forEach(function(x, j){
         var c = x.c, top = x.arr;
-        function marques(n){ return (c.choix.indexOf(n)>=0?'<i class="cc">❤</i>':'') + (c.notes.indexOf(n)>=0?'<i class="st">★</i>':'') + (x.repNums.indexOf(n)>=0?'<i class="rb">★</i>':''); }
+        var AL = {}; (c.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF : cité par un seul des 2 journaux' : 'Alerte N-TURF : cité 4e par les 2 journaux'; });
+        function marques(n){ return (AL[n]?'<i class="al" title="'+esc(AL[n])+'">⚡</i>':'') + (c.choix.indexOf(n)>=0?'<i class="cc">❤</i>':'') + (c.notes.indexOf(n)>=0?'<i class="st">★</i>':'') + (x.repNums.indexOf(n)>=0?'<i class="rb">★</i>':''); }
         var heure = x.lc && x.lc.heure ? new Date(x.lc.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}) : '';
         var DISC = {ATTELE:'Trot attelé', MONTE:'Trot monté', PLAT:'Plat', HAIE:'Haies', STEEPLECHASE:'Steeple-chase', CROSS:'Cross'};
         var disc = x.lc && DISC[x.lc.discipline] ? DISC[x.lc.discipline] : re.discipline;
@@ -359,7 +374,7 @@ var NT = (function(){
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
           return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>';
         }).join('')+cadenas(c.masques)+'</div>'+(c.masques ? invite() : '');
-        var hors = c.choix.concat(c.notes).concat(x.repNums).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
+        var hors = c.choix.concat(c.notes).concat(x.repNums).concat(Object.keys(AL).map(Number)).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
         if (hors.length) h += '<p class="sub">Hors synthèse : '+hors.map(function(n){ return '<span class="ch bleu'+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>'; }).join('')+'</p>';
         if (top.length) h += '<div class="arrivee"><b>Arrivée'+(x.etat?' <span class="prov">(provisoire)</span>':'')+'</b> '+top.map(function(n){ return '<span class="ch'+(c.synthese.indexOf(n)>=0||hors.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
         // Simulation répartition simple gagnant (20 € sur les 3 premiers de la synthèse), dès les rapports officiels
