@@ -1,6 +1,7 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer, detailCourse, trouverReunion, norm } from '../../_pmu.js';
 import { lireContenu } from '../../_auth.js';
+import { fusionCoeurs } from '../../_coeurs.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
@@ -19,6 +20,8 @@ async function syntheseSite(db, jour, reunions, R, course, partants) {
   let cpc = await lireContenu(db, 'cpc-' + jour);
   if (!(cpc && Array.isArray(cpc.reunions))) { const c = await lireContenu(db, 'cpc'); cpc = c && c.date === fr && Array.isArray(c.reunions) ? c : null; }
   if (!cpc) return null;
+  // coups de cœur saisis dans l'Administration (11/12/2026 : oubliés depuis le passage du course par course sur cette page)
+  cpc = fusionCoeurs(cpc, (await lireContenu(db, 'coeurs-' + jour)) || (await lireContenu(db, 'coeurs')));
   for (const re of cpc.reunions) {
     const pr = trouverReunion(reunions, norm(re.brut || re.hippodrome), re.nom);
     if (!pr || pr.numOfficiel !== R) continue;
