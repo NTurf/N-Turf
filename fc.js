@@ -30,7 +30,8 @@
   var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
-  var STATUT = { base: ['BASE', '#1E5BB5'], chance: ['CHANCE', '#2470D4'], outsider: ['OUTSIDER', '#B4530A'], ecarte: ['ÉCARTÉ', '#7586A3'] };
+  // couleur du statut : encadré, bandeau du haut, rond du numéro et étiquette (11/12/2026 : repérable d'un coup d'œil)
+  var STATUT = { base: ['BASE', '#1E5BB5', '#E3ECFA'], chance: ['CHANCE', '#1E8A4C', '#E6F4EC'], outsider: ['OUTSIDER', '#C2620F', '#FCEBDD'], ecarte: ['ÉCARTÉ', '#7586A3', '#EEF0F4'] };
   var eur = function(v){ return v == null ? '' : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €'; };
   function musique(m){
     var s = String(m || '').replace(/\(\d+\)/g, ''), out = [], re = /(\d+|[DATR])([a-z])/gi, x;
@@ -65,7 +66,7 @@
     if (i.prop) inf.push('Propriétaire : <b>' + E(i.prop) + '</b>');
     if (i.gains != null) inf.push('Gains : <b>' + eur(i.gains) + '</b>');
     if (i.rec || i.nc) inf.push((i.rec ? 'Record : <b>' + E(i.rec) + '</b>' + (i.nc ? ' · ' : '') : '') + (i.nc ? '<b>' + i.nc + '</b> c. (' + i.nv + ' v · ' + i.np2 + ' pl)' : ''));
-    var h = '<div class="fxc' + (i.nonp ? ' np' : '') + '"><div class="fxh"><div class="fxn" style="border-color:' + (S ? S[1] : COUL) + ';color:' + (S ? S[1] : COUL) + '">' + n + '</div>' +
+    var h = '<div class="fxc' + (i.nonp ? ' np' : '') + (S ? ' st-' + f.statut : '') + '"' + (S ? ' style="border:2.5px solid ' + S[1] + '"' : '') + '><div class="fxh"' + (S ? ' style="background:' + S[2] + ';border-bottom-color:' + S[1] + '"' : '') + '><div class="fxn" style="border-color:' + (S ? S[1] : COUL) + ';color:' + (S ? S[1] : COUL) + '">' + n + '</div>' +
       (i.casaque ? '<img class="fxcas" src="' + E(i.casaque) + '" alt="" loading="lazy">' : '') +
       '<div class="fxm"><div class="fxnom">' + (window.lienCheval && i.nom ? lienCheval(i.nom) : E(nom)) + '</div>' + (sous ? '<div class="fxs">' + E(sous) + '</div>' : '') + '</div>' +
       (i.nonp ? '<span class="fxb" style="background:#7586A3">NON PARTANT</span>' : S ? '<span class="fxb" style="background:' + S[1] + '">' + S[0] + '</span>' : '') + '</div><div class="fxd">' +
