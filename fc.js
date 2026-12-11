@@ -92,5 +92,5 @@
       R.innerHTML = h;
     }).catch(function(){});
   }
-  window.FC = { carte: carte, remplir: remplir, STATUT: STATUT, grille: grille };
+  window.NTFC = { carte: carte, remplir: remplir, STATUT: STATUT, grille: grille };
 })();

@@ -151,7 +151,8 @@
 </main>
 <script src="/site.js?v=20261207f"></script>
 <script src="/tickets.js?v=20261206n"></script>
-<script src="/fc.js?v=20261211b"></script>
+<script src="/fc.js?v=20261211c"></script>
+<script src="/fcedit.js?v=20261211b"></script>
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); };
@@ -299,9 +300,9 @@
       EN.sort(function(a, b){ return (a.r || 99) - (b.r || 99) || (a.heure || 0) - (b.heure || 0) || (a.rep ? 1 : 0) - (b.rep ? 1 : 0); }).forEach(function(e){ if (!parH[e.hip]) { parH[e.hip] = []; ordreH.push(e.hip); } parH[e.hip].push(e); });
       ordreH.forEach(function(hip){ h += '<div class="rub">' + E(hip) + '</div><section class="case">' + parH[hip].map(function(e){ return e.html; }).join('') + '</section>'; });
     });
-    // fiches cheval (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course ; les fiches écrites sur une autre course à la suite
+    // fiches pronostic (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course ; les fiches écrites sur une autre course à la suite
     $('rendu').innerHTML = h + '<div class="fc-reste"></div></div>';
-    if (window.FC) FC.remplir($('rendu'), { qui: 'td:' + slugFc(nomCourt(ONG)), jour: d.date });
+    if (window.NTFC) NTFC.remplir($('rendu'), { qui: 'td:' + slugFc(nomCourt(ONG)), jour: d.date });
     brancherOnglets();
     $('rendu').querySelectorAll('.act').forEach(function(b){ b.onclick = function(){
       var adm = D.moi.admin, motif = adm ? prompt('Retirer cette publication ? Motif (facultatif, gardé pour toi) :', '') : (confirm('Retirer ta publication ?') ? '' : null);
@@ -367,7 +368,7 @@
     var ouvert = C && (D.publiable || [D.aujourdhui]).indexOf(D.date) >= 0;
     $('cPub').hidden = !ouvert;
     if (!ouvert) return;
-    $('maSig').innerHTML = E('— tu publies sous le nom « ' + C.signature + ' »') + ' · <a href="/fiche-cheval.html?qui=td:' + slugFc(C.signature.replace(/^choix\s+(de\s+|d[\'\u2019])?/i, '')) + '&jour=' + D.date + '">✍ Mes fiches chevaux</a>';
+    $('maSig').innerHTML = E('— tu publies sous le nom « ' + C.signature + ' »') + ' · <a href="/fiche-cheval.html?qui=td:' + slugFc(C.signature.replace(/^choix\s+(de\s+|d[\'\u2019])?/i, '')) + '&jour=' + D.date + '">✍ Fiches pronostic</a>';
     if (!C.accepte) {
       z.innerHTML = '<div class="charte"><p><b>Règle de la rubrique</b></p><p>' + E(D.charte) + '</p><p>Une publication supprimée ne compte pas dans les statistiques.</p><button type="button" class="btn" id="bAcc">J\'ai lu et j\'accepte</button></div>';
       $('bAcc').onclick = function(){ post('/api/td/publier', { accepter: true }).then(function(x){ if (x.ok) { C.accepte = true; formulaire(); } else msg(x.erreur || 'Erreur.'); }); };
@@ -383,7 +384,8 @@
       '<fieldset class="bloc"><legend>1. La course</legend><label>Réunion<select id="pR">' + R.map(function(r){ return '<option value="' + r.r + '">R' + r.r + ' ' + E(r.h) + '</option>'; }).join('') + '</select></label><label>Course<select id="pC"></select></label></fieldset>' +
       '<fieldset class="bloc"><legend>2. Ce que je publie</legend><div class="choixT">' + T.map(function(t){ return '<button type="button" class="tbt" data-t="' + t[0] + '"><span>' + t[1] + '</span>' + E(t[2]) + '</button>'; }).join('') + '</div><div id="pZ"></div></fieldset>' +
       '<fieldset class="bloc"><legend>3. Mon commentaire</legend><textarea id="pCom" rows="4" maxlength="500" placeholder="Ton analyse, ton avis sur la course, pourquoi ce cheval… (facultatif)"></textarea></fieldset>' +
-      '<p class="recap" id="pCout"></p><button type="button" class="btn" id="pGo" style="width:100%;font-size:17px">Publier dans le Ticket du jour</button><p class="msg err" id="pErr" style="font-weight:700"></p></div>';
+      '<p class="recap" id="pCout"></p><button type="button" class="btn" id="pGo" style="width:100%;font-size:17px">Publier dans le Ticket du jour</button><p class="msg err" id="pErr" style="font-weight:700"></p>' +
+      '<fieldset class="bloc"><legend>4. Mes fiches pronostic sur cette course</legend><p class="note2" style="margin:0 0 8px">Facultatif, enregistrées à part de tes jeux : pour chaque cheval, ton statut, ton commentaire, le Pour et le Contre. Elles s\'affichent au-dessus de tes jeux, avec le même modèle pour tout le monde.</p><div id="pFc"></div></fieldset></div>';
     function course(){ var r = D.reunions.find(function(x){ return x.r === +$('pR').value; }); return r && r.courses.find(function(c){ return c.c === +$('pC').value; }); }
     function remplirC(){ var r = D.reunions.find(function(x){ return x.r === +$('pR').value; }); $('pC').innerHTML = r.courses.filter(function(c){ return c.heure > now(); }).map(function(c){ return '<option value="' + c.c + '">C' + c.c + ' · ' + hm(c.heure) + ' · ' + E(c.libelle) + (c.quinte ? ' (Quinté+)' : '') + '</option>'; }).join(''); zone(); }
     var coche = function(id, lib, on){ return '<label class="cc"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '> ' + lib + '</label>'; };
@@ -435,9 +437,11 @@
       else if (TYPE === 'simple' || TYPE === 'couple') { var j = jeu(); if (j.nb) out = j.nb + ' pari' + (j.nb > 1 ? 's' : '') + ' × ' + EUR(j.mise) + ' = <b>' + EUR(j.nb * j.mise) + '</b>'; }
       $('pCout').innerHTML = out;
     }
-    $('pR').onchange = remplirC; $('pC').onchange = zone;
+    // fiches pronostic de la course choisie (11/12/2026) : le même outil que pour Hippodrome, Fanny et la Vitrine
+    function fiches(){ if (!window.FCE || !$('pFc')) return; FCE.monter($('pFc'), { qui: 'td:' + slugFc(C.signature.replace(/^choix\s+(de\s+|d['\u2019])?/i, '')), jour: D.date, r: +$('pR').value, c: +$('pC').value }); }
+    $('pR').onchange = function(){ remplirC(); fiches(); }; $('pC').onchange = function(){ zone(); fiches(); };
     z.querySelectorAll('.tbt').forEach(function(b){ b.onclick = function(){ TYPE = b.getAttribute('data-t'); zone(); }; });
-    remplirC();
+    remplirC(); fiches();
     // les numéros écrits : vides, collés (« 912 ») ou hors des partants → message clair avant l'envoi
     function verifNums(id, quoi){
       var el = $(id); if (!el) return '';

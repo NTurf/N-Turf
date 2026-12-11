@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mes fiches chevaux – N-TURF</title>
+<title>Mes fiches pronostic – N-TURF</title>
 <meta name="theme-color" content="#0D1E3D">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -29,7 +29,7 @@
 </head>
 <body data-page="membres">
 <main>
-<h1>Mes fiches chevaux</h1>
+<h1>Mes fiches pronostic</h1>
 <p class="lead">Une fiche par cheval : le site remplit le numéro, la musique, l'entraîneur, le propriétaire… Tu écris ce que tu en penses. Tes jeux se publient comme avant.</p>
 <div id="refus" class="note" hidden></div>
 <div id="zone" hidden>
@@ -64,7 +64,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261207f"></script>
-<script src="/fc.js?v=20261211b"></script>
+<script src="/fc.js?v=20261211c"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -123,7 +123,7 @@
       // aperçu exactement comme sur le site (infos PMU comprises)
       return fetch('/api/fc?qui=' + encodeURIComponent(QUI) + '&jour=' + JOUR, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(D){
         $('mes').innerHTML = MES.map(function(f){ var I = (D.infos || {})[f.r + '-' + f.c] || {};
-          return '<div class="fc-t">' + E(I.hippo || 'R' + f.r) + ' · C' + f.c + '</div>' + FC.carte(f.n, (I.partants || {})[f.n], f, I.galop) +
+          return '<div class="fc-t">' + E(I.hippo || 'R' + f.r) + ' · C' + f.c + '</div>' + NTFC.carte(f.n, (I.partants || {})[f.n], f, I.galop) +
             '<div class="act"><a href="#" data-m="' + f.r + '-' + f.c + '-' + f.n + '">Modifier</a><a href="#" data-s="' + f.r + '-' + f.c + '-' + f.n + '" style="color:#b3121f">Supprimer</a></div>'; }).join('');
         if (CRS) course();
       });

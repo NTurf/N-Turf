@@ -18,12 +18,13 @@
 
 <section class="card" id="publier" hidden>
   <h2>Publier dans ma fiche</h2>
-  <p class="note2" style="margin:0 0 8px">Tes jeux se publient ici. Pour écrire ce que tu penses de chaque cheval (statut, commentaire, Pour et Contre) : <a href="/fiche-cheval.html">✍ Mes fiches chevaux</a></p>
+  <p class="note2" style="margin:0 0 8px">Tes jeux se publient ici. Sous la course choisie, tu peux aussi écrire tes fiches pronostic : statut, commentaire, Pour et Contre de chaque cheval.</p>
   <div class="pills" id="fPays"></div>
   <div class="pills" id="fJours" style="margin-top:6px"></div>
   <div class="pills" id="fReus" style="margin-top:6px"></div>
   <div class="pills" id="fCrs" style="margin-top:6px"></div>
   <div id="fCourse"></div>
+  <div id="fFcW" hidden><h3 style="color:#1E5BB5;margin:14px 0 4px">Mes fiches pronostic sur cette course</h3><p class="note2" style="margin:0 0 8px">Facultatif, enregistrées à part de tes jeux : pour chaque cheval, ton statut, ton commentaire, le Pour et le Contre. Même modèle pour tout le monde.</p><div id="fFc"></div></div>
 </section>
 
 <section class="card" id="hist" hidden>
@@ -35,7 +36,8 @@
 <p><a href="/fiches-membres.html">← Toute la Vitrine des pronostiqueurs</a></p>
 </main>
 <script src="/site.js?v=20261207f"></script>
-<script src="/fc.js?v=20261211b"></script>
+<script src="/fc.js?v=20261211c"></script>
+<script src="/fcedit.js?v=20261211b"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -118,7 +120,7 @@ function dessiner(){
   h += '<div class="fc-reste" style="padding:0 14px"></div></div>';
   $('fiche').innerHTML = h;
   // fiches cheval (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course
-  if (window.FC) FC.remplir($('fiche'), { pseudo: d.pseudo, jour: d.jour, classeRub: 'frub' });
+  if (window.NTFC) NTFC.remplir($('fiche'), { pseudo: d.pseudo, jour: d.jour, classeRub: 'frub' });
   document.querySelectorAll('[data-jr]').forEach(function(b){ b.onclick = function(){ JOUR = b.getAttribute('data-jr'); charger(); }; });
   document.querySelectorAll('[data-sup]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); if (!confirmer(a)) return; post({action:'supprimer', id:+a.getAttribute('data-sup')}).then(charger).catch(function(er){ a.textContent = er.message; }); }; });
   document.querySelectorAll('[data-mod]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); var t = a.getAttribute('data-mod').split('-'); FJ = D.jour; FR = +t[0]; FC = +t[1]; FP = FR >= 1000 ? paysDeR(FR) : 'FR'; fJours(); $('publier').scrollIntoView(); }; });
@@ -169,7 +171,16 @@ function fReus(){
   document.querySelectorAll('[data-fc]').forEach(function(b){ b.onclick = function(){ FC = +b.getAttribute('data-fc'); fReus(); }; });
   if (FC) fCourse(); else $('fCourse').innerHTML = '<p class="note2">Choisis une course.</p>';
 }
+// fiches pronostic de la course choisie (11/12/2026), comme dans le Ticket du jour, chez Hippodrome et Fanny (courses françaises)
+var QUI_V = null;
+function fFiches(){
+  var w = $('fFcW'); if (!w || !window.FCE) return;
+  if (!(FR > 0 && FR < 1000 && FC > 0)) { w.hidden = true; return; }
+  var go = function(){ if (!QUI_V) return; w.hidden = false; FCE.monter($('fFc'), { qui: QUI_V, jour: FJ, r: FR, c: FC }); };
+  if (QUI_V) go(); else fetch('/api/fc?espaces=1', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ var e = (d.espaces || []).filter(function(x){ return /^v:/.test(x.qui); })[0]; QUI_V = e && e.qui; go(); });
+}
 function fCourse(){
+  fFiches();
   $('fCourse').innerHTML = '<p class="note2">Chargement…</p>';
   fetch('/api/fiches?course=1&jour=' + FJ + '&r=' + FR + '&c=' + FC, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
     if (d.erreur) { $('fCourse').innerHTML = '<p class="msg">' + E(d.erreur) + '</p>'; return; }

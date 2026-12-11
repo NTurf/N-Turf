@@ -13,7 +13,6 @@
 <body data-page="membres">
 <main>
 <h1>Repérés de Fanny</h1>
-<p class="note"><a href="/fiche-cheval.html?qui=fanny">✍ Fiches chevaux</a> : statut, commentaire, Pour et Contre de chaque cheval, présentés sur le site avec le même modèle pour tous.</p>
 <p><a href="/admin.html">← Retour à l'Administration</a></p>
 <div id="refus" class="note" hidden>🔒 Réservé à l'administration.</div>
 <div id="zone" hidden>
@@ -38,6 +37,10 @@
   <div id="liste"></div>
 </section>
 <section class="card">
+  <p class="sub">Ses fiches pronostic sur la course choisie ci-dessus (facultatif) : statut, commentaire, Pour et Contre de chaque cheval, avec le même modèle que tout le site. Enregistrées à part, visibles tout de suite.</p>
+  <div id="fcF"></div>
+</section>
+<section class="card">
   <p class="sub">3. Publie : ses chevaux apparaissent dans l'onglet Fanny, et le site trouve tout seul ses gagnants et ses couplés gagnants.</p>
   <button class="valider" id="publier" type="button">Publier les repérés de Fanny</button>
   <button class="btn ghost" id="attente" type="button" style="margin-top:8px">Mettre en attente (je publierai plus tard)</button>
@@ -47,6 +50,8 @@
 </main>
 <script src="/site.js?v=20261207f"></script>
 <script src="/attente.js?v=20261129v"></script>
+<script src="/fc.js?v=20261211c"></script>
+<script src="/fcedit.js?v=20261211b"></script>
 <script>
 (function(){
   var auj = NTA.date; NTA.barre(document.getElementById('modeJour'));
@@ -69,7 +74,10 @@
     }).join('') : '<p class="empty">Aucune course ajoutée.</p>';
   }
   document.getElementById('liste').addEventListener('click', function(e){ var b = e.target.closest('button[data-i]'); if (b) { L.splice(parseInt(b.getAttribute('data-i'), 10), 1); dessiner(); } });
-  document.getElementById('hip').onchange = remplirCourses;
+  // fiches pronostic de Fanny sur la course choisie (11/12/2026)
+  function fichesF(){ var r = parseInt(document.getElementById('hip').value, 10), c = parseInt(document.getElementById('crs').value, 10); if (r && c && window.FCE) FCE.monter(document.getElementById('fcF'), { qui: 'fanny', jour: auj.split('/').reverse().join('-'), r: r, c: c }); }
+  document.getElementById('hip').onchange = function(){ remplirCourses(); fichesF(); };
+  document.getElementById('crs').addEventListener('change', fichesF);
   document.getElementById('ajouter').onclick = function(){
     var m = document.getElementById('msgA');
     var r = parseInt(document.getElementById('hip').value, 10), c = parseInt(document.getElementById('crs').value, 10);
@@ -110,7 +118,7 @@
       R = p.reunions || [];
       document.getElementById('hip').innerHTML = R.map(function(x){ return '<option value="' + x.r + '">' + E(x.h) + '</option>'; }).join('');
       if (!R.length) document.getElementById('msgA').textContent = 'Le programme du PMU ne répond pas, recharge la page dans un instant.';
-      remplirCourses();
+      remplirCourses(); fichesF();
     });
   });
 })();

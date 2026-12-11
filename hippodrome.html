@@ -53,7 +53,7 @@
 </main>
 <script src="/site.js?v=20261207f"></script>
 <script src="/statsp.js?v=20261206t"></script>
-<script src="/fc.js?v=20261211b"></script>
+<script src="/fc.js?v=20261211c"></script>
 <script>
 function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 NTURF_MOI.then(function(m){ if (m.connecte && (m.hippo || m.publier)) document.getElementById('pubH').hidden = false; });
@@ -87,7 +87,7 @@ function textePropre(t){ return String(t || '').replace(/[\u200b\u200c\u200d\ufe
 function carteH(x, i, f, galop){
   i = i || { nom: x.nom, monte: x.monte, entr: x.entr, mus: x.musique, nonp: x.np };
   var g = { statut: f && f.statut, com: (f && f.com) || (x.texte ? '<p style="margin:0;white-space:pre-line">' + E(textePropre(x.texte)) + '</p>' : ''), pour: f && f.pour, contre: f && f.contre };
-  return FC.carte(x.n, i, g, galop);
+  return NTFC.carte(x.n, i, g, galop);
 }
 fetch('/api/membres/hippo', {credentials:'same-origin'})
   .then(function(r){ return r.ok ? r.json() : Promise.reject(); })

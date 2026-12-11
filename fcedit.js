@@ -49,7 +49,7 @@
         var I = (D.infos || {})[o.r + '-' + o.c]; if (I) CRS = I;
         if (!CRS) { $('n').innerHTML = '<option value="">Partants indisponibles</option>'; return; }
         options(); if (!garder) cheval();
-        $('mes').innerHTML = MES.length ? MES.map(function(f){ return FC.carte(f.n, CRS.partants[f.n], f, CRS.galop) + '<div class="act"><a href="#" data-m="' + f.n + '">Modifier</a><a href="#" data-s="' + f.n + '" style="color:#b3121f">Supprimer</a></div>'; }).join('') : '<p class="empty">Aucune fiche pour l\'instant.</p>';
+        $('mes').innerHTML = MES.length ? MES.map(function(f){ return NTFC.carte(f.n, CRS.partants[f.n], f, CRS.galop) + '<div class="act"><a href="#" data-m="' + f.n + '">Modifier</a><a href="#" data-s="' + f.n + '" style="color:#b3121f">Supprimer</a></div>'; }).join('') : '<p class="empty">Aucune fiche pour l\'instant.</p>';
       });
     }
     $('mes').onclick = function(e){
