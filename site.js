@@ -574,3 +574,20 @@ window.NT_PARTAGER = function(url, titre, bouton){
   });
   document.addEventListener('click', function(e){ if (!e.target.closest || !e.target.closest('.ntrech')) R.hidden = true; });
 })();
+
+/* Liens « en direct » (Equidia, ATG, Veikkaus, Rikstoto) — 11/12/2026 : sur ordinateur, ils s'ouvrent dans une petite
+   fenêtre à part, posée en haut à droite, pour garder N-TURF ouvert à côté. Sur téléphone, rien ne change. */
+(function(){
+  var DIRECTS = /(^|\.)(equidia\.fr|atg\.se|veikkaus\.fi|rikstoto\.no)$/i;
+  function surOrdi(){ try { return window.matchMedia('(pointer: fine) and (min-width: 900px)').matches; } catch (e) { return false; } }
+  document.addEventListener('click', function(e){
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || !surOrdi()) return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (!DIRECTS.test(u.hostname)) return;
+    var L = 640, H = 420, sw = (screen.availWidth || 1280), sl = (screen.availLeft || 0), st = (screen.availTop || 0);
+    var f = window.open(u.href, 'nturf_direct', 'popup=yes,width=' + L + ',height=' + H + ',left=' + Math.max(sl, sl + sw - L - 20) + ',top=' + (st + 60));
+    if (f) { e.preventDefault(); try { f.focus(); } catch (x) {} }
+  }, true);
+})();
