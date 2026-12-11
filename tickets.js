@@ -433,8 +433,11 @@ var NTT = (function(){
   function renduAutres(X){
     return ((X && X.autres) || []).map(function(t0){
       var t = norm(t0), r = t.resultat, arr = t.arrivee || [], P = PARIS[t.pari] || {};
-      var h = '<div class="tkt'+(r && r.gagne > 0 ? ' gagnant' : '')+'"><div class="tkh"><b>🎟️ '+esc(t.pari)+'</b><span>'+esc(FORMULES[t.formule] || '')+'</span></div>' +
+      // un simple n'a pas de formule (« Combiné » n'y a pas de sens) ; la fiche pronostic des chevaux joués se place sous la course (11/12/2026)
+      var simple = /^simple/i.test(t.pari || ''), fcN = vue(t).filter(function(n){ return n !== 'X'; }).concat(t.formule !== 'champ' ? (t.associes || []) : []).map(Number).filter(function(n, i, a){ return n > 0 && a.indexOf(n) === i; });
+      var h = '<div class="tkt'+(r && r.gagne > 0 ? ' gagnant' : '')+'"><div class="tkh"><b>🎟️ '+esc(t.pari)+'</b><span>'+(simple ? '' : esc(FORMULES[t.formule] || ''))+'</span></div>' +
         '<p class="assoc crsl">R'+t.r+'C'+t.c+(t.heure ? ' · '+hm(t.heure) : '')+(t.hippodrome ? ' · '+esc(t.hippodrome) : '')+(t.libelle ? ' — '+esc(t.libelle) : '')+'</p>' +
+        (t.r && t.c ? '<div class="fc-zone" data-k="'+t.r+'-'+t.c+'" data-n="'+fcN.join(',')+'"></div>' : '') +
         '<div class="sel">'+vue(t).map(function(n){ return '<span class="ch'+((t.formule==='champ' || t.formule==='reduit') && n !== 'X' ? ' piv' : '')+(n === 'X' ? ' xx' : '')+(arr.slice(0, Math.max(3, P.k || 3)).indexOf(n) >= 0 ? ' hit' : '')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
       h += basesNoms(t);
       if (t.formule === 'champ') h += '<p class="assoc">X = tous les autres partants</p>';

@@ -150,7 +150,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261207f"></script>
-<script src="/tickets.js?v=20261206n"></script>
+<script src="/tickets.js?v=20261211a"></script>
 <script src="/fc.js?v=20261211g"></script>
 <script src="/fcedit.js?v=20261211b"></script>
 <script>
@@ -278,6 +278,7 @@
         if (X && X.reports && X.reports.length) X.reports.forEach(function(p){
           var r = p.resultat, J = p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant', ok = function(rg){ return rg && (p.pari !== 'G' ? rg <= 3 : rg === 1); };
           EN.push({ rep: 1, hip: hipDe(p.r, p.hippodrome), r: p.r, heure: hDe(p.r, p.c1), html: '<div class="item"><div class="ou"><b>🔁 Report ' + J + '</b> · courses ' + p.c1 + ' et ' + p.c2 + '</div>' +
+            '<div class="fc-zone" data-k="' + p.r + '-' + p.c1 + '" data-n="' + p.n1 + '"></div><div class="fc-zone" data-k="' + p.r + '-' + p.c2 + '" data-n="' + p.n2 + '"></div>' +
             '<div class="sel"><span class="crsn">Course ' + p.c1 + '</span> <span class="ch piv' + (ok(p.rang1) ? ' hit' : '') + '">' + p.n1 + '</span> ' + (p.nom1 && window.lienCheval ? lienCheval(p.nom1) : E(p.nom1 || '')) + ' → <span class="crsn">Course ' + p.c2 + '</span> <span class="ch piv' + (ok(p.rang2) ? ' hit' : '') + '">' + p.n2 + '</span> ' + (p.nom2 && window.lienCheval ? lienCheval(p.nom2) : E(p.nom2 || '')) + '</div>' +
             '<div class="res">' + EUR(p.mise) + ' sur le ' + p.n1 + ', tout ce qu\'il rapporte rejoué sur le ' + p.n2 + '</div>' + (p.commentaire ? '<p class="com">« ' + E(p.commentaire) + ' »</p>' : '') +
             (r ? '<div class="res">' + (r.np ? 'Un cheval non partant : se reporter au règlement du PMU.' : r.attente ? 'Le ' + p.n1 + ' rapporte <b class="pos">' + EUR(r.reporte) + '</b>, reportés sur le ' + p.n2 + '.' : 'Rapporté <b>' + EUR(r.gagne) + '</b> pour ' + EUR(r.mise) + ' · net ' + netH(r.gagne - r.mise)) + '</div>' : '') + '</div>' });
