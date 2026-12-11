@@ -19,7 +19,7 @@
     '.fxc .fxpc div{border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.45}.fxc .fxp{background:#EAF6EF}.fxc .fxo{background:#FDF0E6}' +
     '.fxc .fxpc b.l{display:block;font-size:12px;letter-spacing:.05em}.fxc .fxp b.l{color:#1E8A4C}.fxc .fxo b.l{color:#B4530A}' +
     '.fxc{display:flex;flex-direction:column}.fxc .fxd{flex:1}.fxg{align-items:stretch}' +
-    '.fxc .fxt.cut{max-height:190px;overflow:hidden;position:relative}.fxc .fxt.cut:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(rgba(255,255,255,0),#fff)}' +
+    '.fxc .fxt{display:flex;flex-direction:column;gap:8px}.fxc .fxt.cut{max-height:200px;overflow:hidden;position:relative}.fxc .fxt.cut:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(rgba(255,255,255,0),#fff)}' +
     '.fxc.ouv .fxt.cut{max-height:none}.fxc.ouv .fxt.cut:after{display:none}' +
     '#fxLoupe{position:fixed;inset:0;z-index:9999;background:rgba(13,30,61,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;overflow:auto}' +
     '#fxLoupe .fxbox{position:relative;width:100%;max-width:720px;padding-top:52px}#fxLoupe .fxc{font-size:17px}#fxLoupe .fxc .fxcom{font-size:18px;line-height:1.55}#fxLoupe .fxc .fxpc div,#fxLoupe .fxc .fxi{font-size:15px}#fxLoupe .fxc .fxnom{font-size:24px}' +
@@ -42,7 +42,7 @@
   }
   // i : infos PMU du cheval (peut manquer) · f : fiche écrite (peut manquer) · galop : jockey au lieu de driver
   // texte assez long pour dépasser la hauteur commune des fiches
-  function long(f){ return String(f.com || '').replace(/<[^>]+>/g, '').length > 260; }
+  function long(f){ return String((f.com || '') + (f.pour || '') + (f.contre || '')).replace(/<[^>]+>/g, '').length > 200; }
   // la loupe : la fiche s'ouvre en grand par-dessus la page (fermer : la croix, à côté, ou Échap)
   function fermer(){ var v = document.getElementById('fxLoupe'); if (v) v.remove(); document.body.style.overflow = ''; }
   document.addEventListener('click', function(e){
@@ -71,8 +71,8 @@
       (i.nonp ? '<span class="fxb" style="background:#7586A3">NON PARTANT</span>' : S ? '<span class="fxb" style="background:' + S[1] + '">' + S[0] + '</span>' : '') + '</div><div class="fxd">' +
       (inf.length ? '<div class="fxi">' + inf.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>' : '') + musique(i.mus) +
       // toutes les fiches de la même taille : le texte est coupé à la même hauteur, « Lire la suite » l'agrandit
-      (f.com || f.pour || f.contre ? (f.com ? '<div class="fxt' + (long(f) ? ' cut' : '') + '"><div class="fxcom">' + f.com + '</div></div>' : '') +
-        (f.pour || f.contre ? '<div class="fxpc"><div class="fxp"><b class="l">POUR</b>' + (f.pour || '–') + '</div><div class="fxo"><b class="l">CONTRE</b>' + (f.contre || '–') + '</div></div>' : '') +
+      (f.com || f.pour || f.contre ? '<div class="fxt' + (long(f) ? ' cut' : '') + '">' + (f.com ? '<div class="fxcom">' + f.com + '</div>' : '') +
+        (f.pour || f.contre ? '<div class="fxpc"><div class="fxp"><b class="l">POUR</b>' + (f.pour || '–') + '</div><div class="fxo"><b class="l">CONTRE</b>' + (f.contre || '–') + '</div></div>' : '') + '</div>' +
         (true ? '<button type="button" class="fxlire" aria-label="Agrandir la fiche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg> Agrandir</button>' : '') : '') +
       '</div></div>';
     return h;
