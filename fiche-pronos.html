@@ -18,6 +18,7 @@
 
 <section class="card" id="publier" hidden>
   <h2>Publier dans ma fiche</h2>
+  <p class="note2" style="margin:0 0 8px">Tes jeux se publient ici. Pour écrire ce que tu penses de chaque cheval (statut, commentaire, Pour et Contre) : <a href="/fiche-cheval.html">✍ Mes fiches chevaux</a></p>
   <div class="pills" id="fPays"></div>
   <div class="pills" id="fJours" style="margin-top:6px"></div>
   <div class="pills" id="fReus" style="margin-top:6px"></div>
@@ -34,6 +35,7 @@
 <p><a href="/fiches-membres.html">← Toute la Vitrine des pronostiqueurs</a></p>
 </main>
 <script src="/site.js?v=20261207f"></script>
+<script src="/fc.js?v=20261211a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -90,7 +92,7 @@ function dessiner(){
     if (p.hippo !== hipPrec) { hipPrec = p.hippo; h += '<div class="frub">' + (p.pays && p.pays !== 'FR' && window.NT_DRAP ? NT_DRAP(p.pays) + ' ' : '') + E(p.hippo || '') + '</div>'; }
     var cites = {}; p.sels.forEach(function(s){ s.ch.forEach(function(n){ cites[n] = 1; }); });
     var quinte = p.sels.some(function(s){ return s.t === 'QN'; });
-    h += '<div class="fpub"><div class="fcrs">C' + p.c + (p.heure ? ' · ' + hm(p.heure) : '') + ' <span>' + E(p.libelle) + (p.partants ? ' · ' + p.partants + ' partants' : '') + '</span></div>';
+    h += '<div class="fpub"><div class="fcrs">C' + p.c + (p.heure ? ' · ' + hm(p.heure) : '') + ' <span>' + E(p.libelle) + (p.partants ? ' · ' + p.partants + ' partants' : '') + '</span></div>' + (p.r < 1000 ? '<div class="fc-zone" data-k="' + p.r + '-' + p.c + '" data-n="' + Object.keys(cites).join(',') + '"></div>' : '');
     p.sels.forEach(function(s, i){
       var det = p.detail && p.detail[i];
       h += '<div class="fsel"><div class="ty">' + (s.t === 'CDJ' ? '⭐ ' : '') + E(TYPES[s.t] || s.t) + '</div><div class="fch">' + s.ch.join(' – ') + '</div>' +
@@ -113,8 +115,10 @@ function dessiner(){
     else if (d.modo) h += ' · <a href="#" data-sup="' + p.id + '" style="color:#b3121f">Retirer (modération)</a>';
     h += '</div></div>';
   });
-  h += '</div>';
+  h += '<div class="fc-reste" style="padding:0 14px"></div></div>';
   $('fiche').innerHTML = h;
+  // fiches cheval (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course
+  if (window.FC) FC.remplir($('fiche'), { pseudo: d.pseudo, jour: d.jour, classeRub: 'frub' });
   document.querySelectorAll('[data-jr]').forEach(function(b){ b.onclick = function(){ JOUR = b.getAttribute('data-jr'); charger(); }; });
   document.querySelectorAll('[data-sup]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); if (!confirmer(a)) return; post({action:'supprimer', id:+a.getAttribute('data-sup')}).then(charger).catch(function(er){ a.textContent = er.message; }); }; });
   document.querySelectorAll('[data-mod]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); var t = a.getAttribute('data-mod').split('-'); FJ = D.jour; FR = +t[0]; FC = +t[1]; FP = FR >= 1000 ? paysDeR(FR) : 'FR'; fJours(); $('publier').scrollIntoView(); }; });

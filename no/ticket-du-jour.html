@@ -148,6 +148,7 @@
 </main>
 <script src="/site.js?v=20261207f"></script>
 <script src="/tickets.js?v=20261206n"></script>
+<script src="/fc.js?v=20261211a"></script>
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); };
@@ -193,6 +194,14 @@
       bloc('Ce mois-ci (' + mois + ')', 'mois') + bloc('Depuis le début' + (b.depuis ? ' (' + fr(b.depuis) + ')' : ''), 'tout') + '</table>' +
       '<p class="note2" style="margin:6px 0 0">Cheval du jour : 1 € gagnant + 1 € placé (2 € par jour). Rapports officiels du PMU. Les tickets du Quinté+ ont leur bilan dans l\'onglet Statistiques.' + (b.enCours ? ' Calcul des journées précédentes en cours…' : '') + '</p></div>';
   }
+  // numéros cités dans une publication (pour afficher leur fiche cheval)
+  function numsDe(p){
+    var L = (p.chevaux || []).slice(), t = p.ticket || {};
+    if (p.type === 'ticket' || t.formule) { try { NTT.vue(t).forEach(function(n){ if (n !== 'X') L.push(+n); }); } catch (e) {} if (t.formule !== 'champ') (t.associes || []).forEach(function(n){ L.push(+n); }); }
+    if (t.bases) L = L.concat(t.bases, t.associes || []);
+    return L.map(Number).filter(function(n, i, a){ return n > 0 && a.indexOf(n) === i; });
+  }
+  function slugFc(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function dessiner(){
     var d = D, P0 = d.pubs.filter(function(p){ return !p.supprime; }); // les publications supprimées ne s'affichent plus, même pour l'administrateur (elles restent listées dans Administration > Ticket du jour)
     // un Ticket du jour par pronostiqueur : Bruno, Hippodrome… (un onglet chacun, on passe de l'un à l'autre)
@@ -261,7 +270,7 @@
       var EN = []; // entrées : { hip, r, heure, html }
       if (sig === 'Choix de Bruno') {
         if (X && X.texte && X.texte.trim()) h += '<section class="case"><div class="edito"><h3>' + E(X.titre || 'Le mot du jour') + '</h3>' + NTT.paragraphes(X.texte) + '</div></section>';
-        if (TQ && cq) EN.push({ hip: rq.h, r: rq.r, heure: cq.heure || 0, html: '<div class="crs">' + crsTxt(rq.r, cq.c, cq.heure, cq.libelle) + ' · <b>Quinté+</b>' + arrLigne(cq) + '</div><div class="tq">' + NTT.rendu(sansNom(TQ), ctxQ(cq)) + '</div>' });
+        if (TQ && cq) EN.push({ hip: rq.h, r: rq.r, heure: cq.heure || 0, html: '<div class="crs">' + crsTxt(rq.r, cq.c, cq.heure, cq.libelle) + ' · <b>Quinté+</b>' + arrLigne(cq) + '</div><div class="fc-zone" data-k="' + rq.r + '-' + cq.c + '" data-n=""></div><div class="tq">' + NTT.rendu(sansNom(TQ), ctxQ(cq)) + '</div>' });
         if (X && X.reports && X.reports.length) X.reports.forEach(function(p){
           var r = p.resultat, J = p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant', ok = function(rg){ return rg && (p.pari !== 'G' ? rg <= 3 : rg === 1); };
           EN.push({ rep: 1, hip: hipDe(p.r, p.hippodrome), r: p.r, heure: hDe(p.r, p.c1), html: '<div class="item"><div class="ou"><b>🔁 Report ' + J + '</b> · courses ' + p.c1 + ' et ' + p.c2 + '</div>' +
@@ -277,15 +286,19 @@
       var vu = {};
       (par[sig] || []).forEach(function(p){
         var i = infoCourse(p), k = p.r + '-' + p.c, e = vu[k];
-        if (!e) { e = vu[k] = { hip: hipDe(p.r, p.hippodrome), r: p.r, heure: i.c.heure || 0, html: '<div class="crs">' + crsTxt(p.r, p.c, i.c.heure, i.c.libelle || p.course) + (i.c.quinte ? ' · <b>Quinté+</b>' : '') + (i.c.pick5 ? ' · Super Pick 5' : '') + arrLigne(i.c) + '</div>' }; EN.push(e); }
+        if (!e) { e = vu[k] = { hip: hipDe(p.r, p.hippodrome), r: p.r, heure: i.c.heure || 0, nums: [], html: '<div class="crs">' + crsTxt(p.r, p.c, i.c.heure, i.c.libelle || p.course) + (i.c.quinte ? ' · <b>Quinté+</b>' : '') + (i.c.pick5 ? ' · Super Pick 5' : '') + arrLigne(i.c) + '</div><div class="fc-zone" data-k="' + k + '" data-n="@@N@@"></div>' }; EN.push(e); }
+        numsDe(p).forEach(function(n){ if (e.nums.indexOf(n) < 0) e.nums.push(n); });
         e.html += '<div class="item">' + corps(p, i.c) + '</div>';
       });
+      EN.forEach(function(e){ if (e.nums) e.html = e.html.replace('@@N@@', e.nums.join(',')); });
       // une rubrique par hippodrome, dans l'ordre des réunions, et dedans l'ordre des départs
       var parH = {}, ordreH = [];
       EN.sort(function(a, b){ return (a.r || 99) - (b.r || 99) || (a.heure || 0) - (b.heure || 0) || (a.rep ? 1 : 0) - (b.rep ? 1 : 0); }).forEach(function(e){ if (!parH[e.hip]) { parH[e.hip] = []; ordreH.push(e.hip); } parH[e.hip].push(e); });
       ordreH.forEach(function(hip){ h += '<div class="rub">' + E(hip) + '</div><section class="case">' + parH[hip].map(function(e){ return e.html; }).join('') + '</section>'; });
     });
-    $('rendu').innerHTML = h + '</div>';
+    // fiches cheval (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course ; les fiches écrites sur une autre course à la suite
+    $('rendu').innerHTML = h + '<div class="fc-reste"></div></div>';
+    if (window.FC) FC.remplir($('rendu'), { qui: 'td:' + slugFc(nomCourt(ONG)), jour: d.date });
     brancherOnglets();
     $('rendu').querySelectorAll('.act').forEach(function(b){ b.onclick = function(){
       var adm = D.moi.admin, motif = adm ? prompt('Retirer cette publication ? Motif (facultatif, gardé pour toi) :', '') : (confirm('Retirer ta publication ?') ? '' : null);
@@ -351,7 +364,7 @@
     var ouvert = C && (D.publiable || [D.aujourdhui]).indexOf(D.date) >= 0;
     $('cPub').hidden = !ouvert;
     if (!ouvert) return;
-    $('maSig').textContent = '— tu publies sous le nom « ' + C.signature + ' »';
+    $('maSig').innerHTML = E('— tu publies sous le nom « ' + C.signature + ' »') + ' · <a href="/fiche-cheval.html?qui=td:' + slugFc(C.signature.replace(/^choix\s+(de\s+|d[\'\u2019])?/i, '')) + '&jour=' + D.date + '">✍ Mes fiches chevaux</a>';
     if (!C.accepte) {
       z.innerHTML = '<div class="charte"><p><b>Règle de la rubrique</b></p><p>' + E(D.charte) + '</p><p>Une publication supprimée ne compte pas dans les statistiques.</p><button type="button" class="btn" id="bAcc">J\'ai lu et j\'accepte</button></div>';
       $('bAcc').onclick = function(){ post('/api/td/publier', { accepter: true }).then(function(x){ if (x.ok) { C.accepte = true; formulaire(); } else msg(x.erreur || 'Erreur.'); }); };

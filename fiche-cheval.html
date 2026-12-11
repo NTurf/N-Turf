@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes fiches chevaux – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261207c">
+<style>
+.fcf{background:#fff;border:1px solid #C3D0E6;border-radius:14px;padding:14px;margin:12px 0;color:#0D1E3D}
+.fcf h2{color:#1E5BB5;font-size:19px;margin:0 0 8px}
+.fcf label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;margin:0 0 10px}
+.fcf select{height:44px;border:1.5px solid #C3D0E6;border-radius:10px;padding:0 10px;font-size:15px;color:#0D1E3D;background:#fff}
+.pls{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pls button{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid #1E5BB5;background:#fff;color:#1E5BB5;font-weight:700;cursor:pointer}
+.pls button.on{background:#1E5BB5;color:#fff}
+.tbx{display:flex;gap:4px;padding:5px;background:#F3F6FC;border:1.5px solid #C3D0E6;border-bottom:0;border-radius:10px 10px 0 0}
+.tbx button{width:44px;height:34px;border:1px solid #C3D0E6;background:#fff;border-radius:8px;color:#0D1E3D;font-weight:800;cursor:pointer}
+.edx{min-height:70px;border:1.5px solid #C3D0E6;border-radius:0 0 10px 10px;padding:9px 11px;font-size:15px;line-height:1.45;color:#0D1E3D;background:#fff;outline:none;margin:0 0 10px}
+.edx:focus{border-color:#1E5BB5}.edx:empty:before{content:attr(data-ph);color:#7586A3}
+.pc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:520px){.pc2{grid-template-columns:1fr}}
+.lb{font-weight:700;font-size:14px;display:block;margin:0 0 3px}
+.btnB{width:100%;height:48px;border:0;border-radius:12px;background:#1E5BB5;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.mesf .act{display:flex;gap:12px;font-size:14px;margin:-4px 0 8px}
+</style>
+</head>
+<body data-page="membres">
+<main>
+<h1>Mes fiches chevaux</h1>
+<p class="lead">Une fiche par cheval : le site remplit le numéro, la musique, l'entraîneur, le propriétaire… Tu écris ce que tu en penses. Tes jeux se publient comme avant.</p>
+<div id="refus" class="note" hidden></div>
+<div id="zone" hidden>
+<section class="fcf">
+  <div id="rubW"><span class="lb">Rubrique</span><div class="pls" id="rub"></div></div>
+  <span class="lb">Jour</span><div class="pls" id="jrs"></div>
+  <label>Réunion<select id="sR"></select></label>
+  <label>Course<select id="sC"></select></label>
+  <label>Cheval<select id="sN"></select></label>
+</section>
+<section class="fcf">
+  <h2>Ma fiche</h2>
+  <span class="lb">Statut</span><div class="pls" id="sts"></div>
+  <span class="lb">Mon commentaire</span>
+  <div class="tbx" data-for="eCom"><button type="button" data-c="bold" aria-label="Gras">G</button><button type="button" data-c="italic" aria-label="Italique"><i>I</i></button><button type="button" data-c="insertUnorderedList" aria-label="Liste à puces">•</button></div>
+  <div class="edx" id="eCom" contenteditable="true" data-ph="Pourquoi ce cheval, ce que tu en penses… (facultatif)"></div>
+  <div class="pc2">
+    <div><span class="lb" style="color:#1E8A4C">Pour</span>
+      <div class="tbx" data-for="ePour"><button type="button" data-c="bold" aria-label="Gras">G</button><button type="button" data-c="insertUnorderedList" aria-label="Liste à puces">•</button></div>
+      <div class="edx" id="ePour" contenteditable="true" data-ph="Ses atouts (facultatif)"></div></div>
+    <div><span class="lb" style="color:#B4530A">Contre</span>
+      <div class="tbx" data-for="eContre"><button type="button" data-c="bold" aria-label="Gras">G</button><button type="button" data-c="insertUnorderedList" aria-label="Liste à puces">•</button></div>
+      <div class="edx" id="eContre" contenteditable="true" data-ph="Ses points faibles (facultatif)"></div></div>
+  </div>
+  <button type="button" class="btnB" id="enr">Enregistrer la fiche</button>
+  <p class="msg" id="msg"></p>
+</section>
+<section class="fcf">
+  <h2>Aperçu de mes fiches du jour</h2>
+  <div id="mes" class="mesf"><p class="empty">Aucune fiche ce jour-là.</p></div>
+</section>
+</div>
+</main>
+<script src="/site.js?v=20261207f"></script>
+<script src="/fc.js?v=20261211a"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var Q = new URLSearchParams(location.search);
+  var iso = function(k){ return new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'}); };
+  var fr = function(j){ return j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4); };
+  var ESP = [], QUI = null, JOUR = /^\d{4}-\d{2}-\d{2}$/.test(Q.get('jour') || '') ? Q.get('jour') : iso(Q.get('demain') ? 1 : 0), PROG = [], CRS = null, MES = [], STT = '';
+  function msg(t, ok){ var m = $('msg'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t || ''; }
+  function pills(el, L, cur, cb){ el.innerHTML = L.map(function(x){ return '<button type="button" data-v="' + E(x[0]) + '"' + (x[0] === cur ? ' class="on"' : '') + '>' + E(x[1]) + '</button>'; }).join(''); el.onclick = function(e){ var b = e.target.closest('button[data-v]'); if (b) cb(b.getAttribute('data-v')); }; }
+  // barre gras / italique / liste
+  document.querySelectorAll('.tbx').forEach(function(t){ t.addEventListener('mousedown', function(e){ e.preventDefault(); }); t.onclick = function(e){ var b = e.target.closest('button[data-c]'); if (!b) return; $(t.getAttribute('data-for')).focus(); document.execCommand(b.getAttribute('data-c'), false, null); }; });
+  // collage : texte brut seulement (pas la mise en forme de Word)
+  document.querySelectorAll('.edx').forEach(function(ed){ ed.addEventListener('paste', function(e){ e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); }); });
+
+  function statuts(){ pills($('sts'), [['', 'Aucun'], ['base', 'Base'], ['chance', 'Chance'], ['outsider', 'Outsider'], ['ecarte', 'Écarté']], STT, function(v){ STT = v; statuts(); }); }
+  function jours(){ pills($('jrs'), [[iso(0), 'Aujourd\'hui'], [iso(1), 'Demain']], JOUR, function(v){ JOUR = v; jours(); programme(); mes(); }); }
+  function rubriques(){ $('rubW').hidden = ESP.length < 2; pills($('rub'), ESP.map(function(e){ return [e.qui, e.nom]; }), QUI, function(v){ QUI = v; rubriques(); mes(); }); }
+
+  function programme(){
+    $('sR').innerHTML = '<option>Chargement…</option>'; $('sC').innerHTML = ''; $('sN').innerHTML = '';
+    fetch('/api/pmu/programme?date=' + fr(JOUR)).then(function(r){ return r.json(); }).then(function(p){
+      PROG = p.reunions || [];
+      if (!PROG.length) { $('sR').innerHTML = '<option value="">Pas encore de programme</option>'; return; }
+      $('sR').innerHTML = PROG.map(function(r){ return '<option value="' + r.r + '">' + E(r.h) + ' (R' + r.r + ')</option>'; }).join('');
+      if (Q.get('r') && PROG.some(function(r){ return r.r === +Q.get('r'); })) $('sR').value = Q.get('r');
+      courses();
+    }).catch(function(){ $('sR').innerHTML = '<option value="">Programme PMU indisponible</option>'; });
+  }
+  function courses(){
+    var R = PROG.find(function(r){ return r.r === +$('sR').value; });
+    $('sC').innerHTML = (R ? R.courses : []).map(function(c){ return '<option value="' + c + '">C' + c + '</option>'; }).join('');
+    if (Q.get('c')) { $('sC').value = Q.get('c'); Q.delete('c'); Q.delete('r'); }
+    course();
+  }
+  function course(){
+    $('sN').innerHTML = '<option>Chargement…</option>'; CRS = null;
+    fetch('/api/fc?course=1&jour=' + JOUR + '&r=' + $('sR').value + '&c=' + $('sC').value, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      if (!d.course) { $('sN').innerHTML = '<option value="">' + E(d.erreur || 'Course introuvable') + '</option>'; return; }
+      CRS = d.course;
+      var P = Object.keys(CRS.partants).map(Number).sort(function(a, b){ return a - b; });
+      $('sN').innerHTML = P.map(function(n){ var p = CRS.partants[n]; return '<option value="' + n + '">' + n + ' · ' + E(p.nom) + (p.nonp ? ' (non partant)' : '') + (aFiche(n) ? ' ✓' : '') + '</option>'; }).join('');
+      if (Q.get('n')) { $('sN').value = Q.get('n'); Q.delete('n'); }
+      cheval();
+    });
+  }
+  function aFiche(n){ return MES.find(function(f){ return f.r === +$('sR').value && f.c === +$('sC').value && f.n === +n; }); }
+  function cheval(){ var f = aFiche($('sN').value) || {}; STT = f.statut || ''; statuts(); $('eCom').innerHTML = f.com || ''; $('ePour').innerHTML = f.pour || ''; $('eContre').innerHTML = f.contre || ''; msg(''); }
+  $('sR').onchange = courses; $('sC').onchange = course; $('sN').onchange = cheval;
+
+  function mes(){
+    if (!QUI) return;
+    fetch('/api/fc?mes=1&qui=' + encodeURIComponent(QUI) + '&jour=' + JOUR, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      MES = d.fiches || [];
+      if (!MES.length) { $('mes').innerHTML = '<p class="empty">Aucune fiche ce jour-là.</p>'; if (CRS) cheval(); return; }
+      // aperçu exactement comme sur le site (infos PMU comprises)
+      return fetch('/api/fc?qui=' + encodeURIComponent(QUI) + '&jour=' + JOUR, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(D){
+        $('mes').innerHTML = MES.map(function(f){ var I = (D.infos || {})[f.r + '-' + f.c] || {};
+          return '<div class="fc-t">' + E(I.hippo || 'R' + f.r) + ' · C' + f.c + '</div>' + FC.carte(f.n, (I.partants || {})[f.n], f, I.galop) +
+            '<div class="act"><a href="#" data-m="' + f.r + '-' + f.c + '-' + f.n + '">Modifier</a><a href="#" data-s="' + f.r + '-' + f.c + '-' + f.n + '" style="color:#b3121f">Supprimer</a></div>'; }).join('');
+        if (CRS) course();
+      });
+    });
+  }
+  $('mes').onclick = function(e){
+    var a = e.target.closest('a[data-m],a[data-s]'); if (!a) return; e.preventDefault();
+    var k = (a.getAttribute('data-m') || a.getAttribute('data-s')).split('-');
+    if (a.hasAttribute('data-s')) {
+      if (!confirm('Supprimer cette fiche ?')) return;
+      fetch('/api/fc', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ action:'supprimer', qui: QUI, jour: JOUR, r: +k[0], c: +k[1], n: +k[2] })}).then(function(r){ return r.json(); }).then(function(x){ if (x.ok) mes(); else alert(x.erreur || 'Erreur.'); });
+      return;
+    }
+    Q.set('c', k[1]); Q.set('n', k[2]); $('sR').value = k[0]; courses(); window.scrollTo(0, 0);
+  };
+  $('enr').onclick = function(){
+    if (!CRS || !$('sN').value) { msg('Choisis la course et le cheval.'); return; }
+    msg('Enregistrement…', true);
+    fetch('/api/fc', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ qui: QUI, jour: JOUR, r: +$('sR').value, c: +$('sC').value, n: +$('sN').value, statut: STT, com: $('eCom').innerHTML, pour: $('ePour').innerHTML, contre: $('eContre').innerHTML })})
+      .then(function(r){ return r.json(); }).then(function(x){ if (x.ok) { msg('✓ Fiche enregistrée, visible tout de suite sur le site.', true); mes(); } else msg(x.erreur || 'Erreur.'); })
+      .catch(function(){ msg('Connexion impossible, réessaie.'); });
+  };
+
+  fetch('/api/fc?espaces=1', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+    if (!d.connecte) { $('refus').hidden = false; $('refus').innerHTML = 'Connecte-toi pour écrire tes fiches. <a href="/inscription.html#connexion">Se connecter</a> · <a href="/inscription.html">S\'inscrire gratuitement</a>'; return; }
+    ESP = d.espaces || []; QUI = ESP.some(function(e){ return e.qui === Q.get('qui'); }) ? Q.get('qui') : ESP[0].qui;
+    $('zone').hidden = false; rubriques(); jours(); statuts(); programme(); mes();
+  }).catch(function(){ $('refus').hidden = false; $('refus').textContent = 'Page indisponible pour le moment.'; });
+})();
+</script>
+</body>
+</html>

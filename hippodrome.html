@@ -20,6 +20,7 @@
 .hj .intro{font-size:16px;line-height:1.55;margin:0 0 12px;white-space:pre-line}
 .hj .intro::first-letter{font:900 40px/1 Georgia,serif;float:left;margin:2px 6px 0 0;color:#7a5c12}
 .hj .hjc{border-top:1px solid #d9cfb8;padding:10px 0}
+.hj .hjg{margin:10px 0}.hj .hjx .spb{padding:4px 12px 0}
 .hj .hjc .hjt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .hj .hjc .hjn{font:900 26px 'Barlow Condensed',Arial,sans-serif;color:#7a5c12;min-width:30px}
 .hj .hjc .hjnm{font:800 19px 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
@@ -46,9 +47,16 @@
 </main>
 <script src="/site.js?v=20261207f"></script>
 <script src="/statsp.js?v=20261206t"></script>
+<script src="/fc.js?v=20261211a"></script>
 <script>
 function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 NTURF_MOI.then(function(m){ if (m.connecte && (m.hippo || m.publier)) document.getElementById('pubH').hidden = false; });
+// son texte devient le commentaire de la fiche ; s'il a aussi écrit une fiche cheval, elle passe devant
+function carteH(x, i, f, galop){
+  i = i || { nom: x.nom, monte: x.monte, entr: x.entr, mus: x.musique, nonp: x.np };
+  var g = { statut: f && f.statut, com: (f && f.com) || ('<p style="margin:0;white-space:pre-line">' + E(x.texte) + '</p>'), pour: f && f.pour, contre: f && f.contre };
+  return FC.carte(x.n, i, g, galop);
+}
 fetch('/api/membres/hippo', {credentials:'same-origin'})
   .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
   .then(function(d){
@@ -64,11 +72,18 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
         // son pronostic en 8 chevaux, en tête de page (06/12/2026)
         ((h.prono || []).length ? '<div class="prono"><small>Le pronostic d\'Hippodrome</small><div class="ps">' + h.prono.map(function(n, i){ return '<span class="pc' + (i >= 3 ? ' a' : '') + '">' + E(n) + '</span>'; }).join('') + '</div></div>' : '') +
         (h.intro ? '<p class="intro">' + E(h.intro) + '</p>' : '') +
-        (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
-          return '<div class="hjc' + (x.np ? ' np' : '') + '" data-n="' + x.n + '"><div class="hjt"><span class="hjn">' + x.n + '</span><span class="hjnm">' + (window.lienCheval ? lienCheval(x.nom) : E(x.nom)) + '</span>' + (x.np ? '<span class="inf">(non-partant)</span>' : '') +
-            '<span class="inf">' + [x.monte, x.entr && 'entr. ' + x.entr, x.musique].filter(Boolean).map(E).join(' · ') + '</span></div><span class="spb" data-n="' + x.n + '"></span><p>' + E(x.texte) + '</p></div>';
-        }).join('') + '<p class="sig">— Hippodrome</p></article>';
-      el.innerHTML = s; return;
+        // 11/12/2026 : chaque partant commenté sur la fiche cheval commune (même modèle que tout le site)
+        '<div class="fxg hjg">' + (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
+          return '<div class="hjx" data-n="' + x.n + '">' + carteH(x, null, null) + '<span class="spb" data-n="' + x.n + '"></span></div>';
+        }).join('') + '</div><p class="sig">— Hippodrome</p></article>';
+      el.innerHTML = s;
+      // infos PMU (entraîneur, propriétaire, gains…) et ses fiches cheval (statut, Pour, Contre) : la fiche se complète
+      if (c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso)) fetch('/api/fc?qui=td:hippodrome&jour=' + iso + '&courses=' + c.r + '-' + c.c, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(D){
+        var I = (D.infos || {})[c.r + '-' + c.c] || {}, F = {};
+        (D.fiches || []).forEach(function(f){ if (f.r === c.r && f.c === c.c) F[f.n] = f; });
+        (h.chevaux || []).forEach(function(x){ var w = el.querySelector('.hjx[data-n="' + x.n + '"]'); if (!w || !x.texte) return; var sp = w.querySelector('.spb'); w.innerHTML = carteH(x, (I.partants || {})[x.n], F[x.n], I.galop); w.appendChild(sp); });
+      }).catch(function(){});
+      return;
     }
     el.innerHTML = '<article class="hj">' + tete + '<p class="crs">L\'analyse du jour arrive.</p></article>';
   }).catch(function(){ document.getElementById('refus').hidden = false; });

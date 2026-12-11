@@ -75,6 +75,7 @@
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261206t"></script>
 <script src="/quinte.js?v=20261205e"></script>
+<script src="/fc.js?v=20261211a"></script>
 <script>
 fetch('/api/membres/quinte', {credentials:'same-origin'})
   .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
@@ -150,7 +151,8 @@ function chargerFanny(){
       parH[hip].forEach(function(l){
         var arr = l.arrivee || [], np = l.np || [], noms = l.noms || {};
         h += '<div class="crs">C' + l.c + (l.heure ? ' · ' + hm(l.heure) : '') + (l.libelle ? ' — ' + E(l.libelle) : '') +
-          (arr.length ? '<div class="arrline">Arrivée : <b>' + arr.join(' - ') + '</b></div>' : '') + '</div>';
+          (arr.length ? '<div class="arrline">Arrivée : <b>' + arr.join(' - ') + '</b></div>' : '') + '</div>' +
+          '<div class="fc-zone" data-k="' + l.r + '-' + l.c + '" data-n="' + l.ch.join(',') + '"></div>';
         h += '<div class="item">' + l.ch.map(function(n, i){
           var rg = arr.indexOf(n);
           return '<div class="fch" data-n="' + n + '"><span class="ch' + (rg >= 0 ? ' hit' : '') + '">' + n + '</span><span class="fnom">' + (window.lienCheval ? lienCheval(noms[n] || '') : E(noms[n] || '')) + '</span>' +
@@ -179,7 +181,9 @@ function chargerFanny(){
       var hb = bloc(tj, 'Bilan du jour') + bloc(B.total, 'Depuis le ' + B.depuis + (B.total.jours > 1 ? ' (' + B.total.jours + ' jours)' : ''));
       if (hb) h += '<div class="rub">Le bilan de Fanny</div><div class="fbil">' + hb + '<p class="fnote">Masse égale : chaque cheval 1 € gagnant + 1 € placé, et le couplé gagnant en combiné sur ses chevaux de la course. Non-partant remboursé. Rapports officiels du PMU.</p></div>';
     }
-    el.innerHTML = h + '</div>';
+    el.innerHTML = h + '<div class="fc-reste"></div></div>';
+    // fiches cheval (11/12/2026) : le modèle commun, au-dessus de ses chevaux de chaque course
+    if (window.FC && /^\d{2}\/\d{2}\/\d{4}$/.test(f.date || '')) FC.remplir(el, { qui: 'fanny', jour: f.date.split('/').reverse().join('-') });
   }).catch(function(){ el.innerHTML = '<p class="empty">Connexion impossible, réessaie.</p>'; });
   if (!fannyMinuteur) fannyMinuteur = setInterval(function(){ if (location.hash === '#fanny' && (window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) chargerFanny(); }, 60000);
 }
