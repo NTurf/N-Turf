@@ -575,19 +575,56 @@ window.NT_PARTAGER = function(url, titre, bouton){
   document.addEventListener('click', function(e){ if (!e.target.closest || !e.target.closest('.ntrech')) R.hidden = true; });
 })();
 
-/* Liens « en direct » (Equidia, ATG, Veikkaus, Rikstoto) — 11/12/2026 : sur ordinateur, ils s'ouvrent dans une petite
-   fenêtre à part, posée en haut à droite, pour garder N-TURF ouvert à côté. Sur téléphone, rien ne change. */
+/* Liens « en direct » (Equidia, ATG, Veikkaus, Rikstoto) — 11/12/2026 : sur ordinateur, ils s'ouvrent dans une fenêtre
+   à part, en haut à droite, pour garder N-TURF ouvert à côté. Trois tailles au choix (Petite / Moyenne / Grande),
+   posées à côté du lien et retenues pour la fois suivante ; changer de taille rouvre la fenêtre à la nouvelle taille.
+   Sur téléphone, rien ne change. */
 (function(){
   var DIRECTS = /(^|\.)(equidia\.fr|atg\.se|veikkaus\.fi|rikstoto\.no)$/i;
+  var TAILLES = { P: [480, 320], M: [720, 470], G: [1000, 650] };
+  var fen = null, derniere = null;
   function surOrdi(){ try { return window.matchMedia('(pointer: fine) and (min-width: 900px)').matches; } catch (e) { return false; } }
+  function taille(){ var t = 'M'; try { t = localStorage.getItem('nt_direct_taille') || 'M'; } catch (e) {} return TAILLES[t] ? t : 'M'; }
+  function hote(a){ try { return new URL(a.href, location.href).hostname; } catch (x) { return ''; } }
+  function ouvrir(url){
+    var d = TAILLES[taille()], L = Math.min(d[0], (screen.availWidth || 1280) - 40), H = Math.min(d[1], (screen.availHeight || 800) - 100);
+    var sw = (screen.availWidth || 1280), sl = (screen.availLeft || 0), st = (screen.availTop || 0);
+    try { if (fen && !fen.closed) fen.close(); } catch (x) {}
+    fen = window.open(url, 'nturf_direct', 'popup=yes,resizable=yes,width=' + L + ',height=' + H + ',left=' + Math.max(sl, sl + sw - L - 20) + ',top=' + (st + 60));
+    if (fen) { derniere = url; try { fen.focus(); } catch (x) {} }
+    return !!fen;
+  }
+  function marquer(){
+    document.querySelectorAll('.nt-tailles').forEach(function(z){
+      z.querySelectorAll('button').forEach(function(b){ var on = b.getAttribute('data-t') === taille(); b.style.background = on ? '#1f5fbf' : '#dbe6f7'; b.style.color = on ? '#fff' : '#0e2a5c'; });
+    });
+  }
+  function poser(){
+    if (!surOrdi()) return;
+    document.querySelectorAll('a[href]').forEach(function(a){
+      if (a.getAttribute('data-nt-direct') || !DIRECTS.test(hote(a))) return;
+      a.setAttribute('data-nt-direct', '1');
+      var z = document.createElement('span'); z.className = 'nt-tailles';
+      z.style.cssText = 'display:inline-flex;gap:4px;align-items:center;margin-left:8px;font-size:12px;color:#4a6290;vertical-align:middle';
+      z.innerHTML = 'Fenêtre :' + ['P', 'M', 'G'].map(function(t){ return '<button type="button" data-t="' + t + '" title="' + ({P:'Petite',M:'Moyenne',G:'Grande'})[t] + ' fenêtre" style="border:0;border-radius:6px;padding:2px 8px;font:inherit;font-weight:700;cursor:pointer">' + ({P:'Petite',M:'Moyenne',G:'Grande'})[t] + '</button>'; }).join('');
+      z.addEventListener('click', function(e){
+        var b = e.target.closest('button[data-t]'); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        try { localStorage.setItem('nt_direct_taille', b.getAttribute('data-t')); } catch (x) {}
+        marquer();
+        if (fen && !fen.closed) ouvrir(derniere || a.href);
+      });
+      a.insertAdjacentElement('afterend', z);
+    });
+    marquer();
+  }
+  var attente = false;
+  new MutationObserver(function(){ if (attente) return; attente = true; requestAnimationFrame(function(){ attente = false; poser(); }); }).observe(document.body, { childList: true, subtree: true });
+  poser();
   document.addEventListener('click', function(e){
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a || !surOrdi()) return;
-    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
-    if (!DIRECTS.test(u.hostname)) return;
-    var L = 640, H = 420, sw = (screen.availWidth || 1280), sl = (screen.availLeft || 0), st = (screen.availTop || 0);
-    var f = window.open(u.href, 'nturf_direct', 'popup=yes,width=' + L + ',height=' + H + ',left=' + Math.max(sl, sl + sw - L - 20) + ',top=' + (st + 60));
-    if (f) { e.preventDefault(); try { f.focus(); } catch (x) {} }
+    if (!a || !surOrdi() || !DIRECTS.test(hote(a))) return;
+    if (ouvrir(new URL(a.href, location.href).href)) e.preventDefault();
   }, true);
 })();
