@@ -26,6 +26,7 @@
 .hj .ban .b2{font-weight:700;font-size:16px}.hj .ban .b3{font-size:14px;color:#3B5078;margin-top:2px}
 .hj .ban .b4{font-size:13px;color:#3B5078;margin-top:6px;text-align:left}.hj .ban .b4 summary{cursor:pointer;text-align:center;color:#1E5BB5;font-weight:700}
 .hj .intro2{font-size:16px;line-height:1.5;margin:0 0 12px}.hj .intro2 p{margin:0 0 6px}.hj .intro2 h3{font:800 16px Barlow,Arial,sans-serif;color:#1E5BB5;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+.hj .spzone .spbar{justify-content:center;margin:12px 0 4px}
 .hj .hjg{margin:10px 0}.hj .hjx .spb{padding:4px 12px 0}
 .hj .hjc .hjt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .hj .hjc .hjn{font:900 26px 'Barlow Condensed',Arial,sans-serif;color:#7a5c12;min-width:30px}
@@ -105,7 +106,7 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
         ((h.prono || []).length ? '<div class="prono"><small>Le pronostic d\'Hippodrome</small><div class="ps">' + h.prono.map(function(n, i){ return '<span class="pc' + (i >= 3 ? ' a' : '') + '">' + E(n) + '</span>'; }).join('') + '</div></div>' : '') +
         introPropre(h.intro, c) +
         // 11/12/2026 : chaque partant commenté sur la fiche cheval commune (même modèle que tout le site)
-        '<div class="fxg hjg" id="hjGrille">' + (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
+        '<div class="spzone"></div><div class="fxg hjg" id="hjGrille">' + (h.chevaux || []).filter(function(x){ return x.texte; }).map(function(x){
           return '<div class="hjx" data-n="' + x.n + '">' + carteH(x, null, null) + '<span class="spb" data-n="' + x.n + '"></span></div>';
         }).join('') + '</div><p class="sig">— Hippodrome</p></article>';
       el.innerHTML = s;
