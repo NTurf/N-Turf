@@ -1,6 +1,6 @@
 {
   "_aide": "Publicités Google AdSense. adsense:true = actif. pages = pages où Google peut afficher des pubs (vide = aucune). pays = pays des visiteurs concernés (vide = tous). membres:false = pas de pub pour les membres connectés. Une page qui finit par * couvre toutes ses sous-pages (ex. /arrivees*).",
-  "adsense": false,
+  "adsense": true,
   "client": "ca-pub-4848326247118929",
   "pages": [
     "/",
