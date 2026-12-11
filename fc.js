@@ -5,7 +5,7 @@
     '.fxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin:8px 0 10px}' +
     '.fxc{background:#fff;border:1.5px solid #C3D0E6;border-radius:14px;overflow:hidden;color:#0D1E3D;font-family:Barlow,Arial,sans-serif;text-align:left}' +
     '.fxc .fxh{background:#F3F6FC;border-bottom:1px solid #C3D0E6;padding:9px 12px;display:flex;gap:10px;align-items:center}' +
-    '.fxc .fxn{width:44px;height:44px;flex:none;border-radius:50%;background:#1E5BB5;color:#fff;font:800 22px/44px Barlow,Arial,sans-serif;text-align:center}' +
+    '.fxc .fxn{width:44px;height:44px;flex:none;box-sizing:border-box;border-radius:50%;background:#fff;border:1.5px solid #1E5BB5;color:#1E5BB5;font:800 22px/41px Barlow,Arial,sans-serif;text-align:center}' +
     '.fxc .fxm{flex:1;min-width:0}.fxc .fxnom{font:800 18px/1.15 Barlow,Arial,sans-serif;text-transform:uppercase}.fxc .fxnom a{color:#0D1E3D}' +
     '.fxc .fxs{font-size:13px;color:#3B5078;line-height:1.3}' +
     '.fxc .fxb{flex:none;color:#fff;border-radius:14px;padding:3px 9px;font:800 12px Barlow,Arial,sans-serif;letter-spacing:.03em}' +
@@ -34,8 +34,10 @@
     return out.length ? '<div class="fxmu">' + out.join('') + '</div>' : '';
   }
   // i : infos PMU du cheval (peut manquer) · f : fiche écrite (peut manquer) · galop : jockey au lieu de driver
-  function carte(n, i, f, galop){
-    i = i || {}; f = f || {};
+  var COUL = '#1E5BB5';
+  function carte(n, i, f, galop, coul){
+    i = i || {}; f = f || {}; var COUL0 = COUL; if (coul) COUL = coul;
+    try {
     var S = STATUT[f.statut], nom = i.nom || f.nom || ('N° ' + n);
     var sous = [i.sexe && (i.sexe + (i.age ? ' ' + i.age + ' ans' : '')), i.monte && ((galop ? 'Jockey' : 'Driver') + ' : ' + i.monte)].filter(Boolean).join(' · ');
     var inf = [];
@@ -43,7 +45,7 @@
     if (i.prop) inf.push('Propriétaire : <b>' + E(i.prop) + '</b>');
     if (i.gains != null) inf.push('Gains : <b>' + eur(i.gains) + '</b>');
     if (i.rec || i.nc) inf.push((i.rec ? 'Record : <b>' + E(i.rec) + '</b>' + (i.nc ? ' · ' : '') : '') + (i.nc ? '<b>' + i.nc + '</b> c. (' + i.nv + ' v · ' + i.np2 + ' pl)' : ''));
-    var h = '<div class="fxc' + (i.nonp ? ' np' : '') + '"><div class="fxh"><div class="fxn" style="background:' + (S ? S[1] : '#1E5BB5') + '">' + n + '</div>' +
+    var h = '<div class="fxc' + (i.nonp ? ' np' : '') + '"><div class="fxh"><div class="fxn" style="border-color:' + (S ? S[1] : COUL) + ';color:' + (S ? S[1] : COUL) + '">' + n + '</div>' +
       (i.casaque ? '<img class="fxcas" src="' + E(i.casaque) + '" alt="" loading="lazy">' : '') +
       '<div class="fxm"><div class="fxnom">' + (window.lienCheval && i.nom ? lienCheval(i.nom) : E(nom)) + '</div>' + (sous ? '<div class="fxs">' + E(sous) + '</div>' : '') + '</div>' +
       (i.nonp ? '<span class="fxb" style="background:#7586A3">NON PARTANT</span>' : S ? '<span class="fxb" style="background:' + S[1] + '">' + S[0] + '</span>' : '') + '</div><div class="fxd">' +
@@ -52,13 +54,14 @@
       (f.pour || f.contre ? '<div class="fxpc"><div class="fxp"><b class="l">POUR</b>' + (f.pour || '–') + '</div><div class="fxo"><b class="l">CONTRE</b>' + (f.contre || '–') + '</div></div>' : '') +
       '</div></div>';
     return h;
+    } finally { COUL = COUL0; }
   }
-  function grille(k, nums, D){
+  function grille(k, nums, D, coul){
     var I = (D.infos || {})[k] || {}, P = I.partants || {}, F = {};
     (D.fiches || []).forEach(function(f){ if (f.r + '-' + f.c === k) F[f.n] = f; });
     var L = []; nums.concat(Object.keys(F).map(Number)).forEach(function(n){ if (n > 0 && L.indexOf(n) < 0) L.push(n); });
     if (!L.length) return '';
-    return '<div class="fxg">' + L.map(function(n){ return carte(n, P[n], F[n], I.galop); }).join('') + '</div>';
+    return '<div class="fxg">' + L.map(function(n){ return carte(n, P[n], F[n], I.galop, coul); }).join('') + '</div>';
   }
   var hm = function(t){ if (!t) return ''; var d = new Date(t); return d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris'}).replace(':', 'h'); };
   // Remplit les zones <div class="fc-zone" data-k="R-C" data-n="1,5,8"> d'une page ; les fiches écrites sur une course
@@ -73,7 +76,7 @@
       if (!D || !D.fiches) return;
       Z.forEach(function(z){
         var nums = String(z.getAttribute('data-n') || '').split(',').map(Number).filter(function(n){ return n > 0; });
-        z.innerHTML = grille(z.getAttribute('data-k'), nums, D);
+        z.innerHTML = grille(z.getAttribute('data-k'), nums, D, o.couleur);
       });
       var R = root.querySelector('.fc-reste'); if (!R) return;
       var reste = {}, ordre = [];
@@ -84,7 +87,7 @@
       ordre.forEach(function(x){
         var I = D.infos[x.k] || {}, H = I.hippo || ('R' + x.r);
         if (H !== hip) { hip = H; h += '<div class="' + (o.classeRub || 'rub') + '">' + E(H) + '</div>'; }
-        h += '<div class="fc-t">C' + x.c + (I.heure ? ' · ' + hm(I.heure) : '') + (I.libelle ? ' — ' + E(I.libelle) : '') + '</div>' + grille(x.k, [], D);
+        h += '<div class="fc-t">C' + x.c + (I.heure ? ' · ' + hm(I.heure) : '') + (I.libelle ? ' — ' + E(I.libelle) : '') + '</div>' + grille(x.k, [], D, o.couleur);
       });
       R.innerHTML = h;
     }).catch(function(){});

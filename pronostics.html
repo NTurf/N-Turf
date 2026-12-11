@@ -35,7 +35,8 @@
 .fj .item{border-bottom:1px dotted #e3a9c0;padding:4px 0 6px}
 .fj .item:last-child{border-bottom:0}
 .fj .fch{display:flex;align-items:center;gap:8px;padding:2px 0}
-.fj .ch{min-width:28px;height:28px;font-size:14px;margin:0;border-radius:4px;flex:none}
+.fj .ch{min-width:28px;height:28px;font-size:14px;margin:0;border-radius:4px;flex:none;background:#fff;border:1.5px solid #c2557f;color:#c2557f}
+.fj .ch.hit{background:#f9dadd;color:#8e1f28;border-color:#e6a1a8}
 .fj .fnom{font:700 15px Georgia,serif;text-transform:uppercase;letter-spacing:.5px}
 .fj .fch small{font:700 12px Arial,sans-serif;margin-left:auto}
 .fj .frg{color:#8e1f28}.fj .fnp{color:#777;font-style:italic}
@@ -75,7 +76,7 @@
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261206t"></script>
 <script src="/quinte.js?v=20261205e"></script>
-<script src="/fc.js?v=20261211a"></script>
+<script src="/fc.js?v=20261211b"></script>
 <script>
 fetch('/api/membres/quinte', {credentials:'same-origin'})
   .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
@@ -183,7 +184,7 @@ function chargerFanny(){
     }
     el.innerHTML = h + '<div class="fc-reste"></div></div>';
     // fiches cheval (11/12/2026) : le modèle commun, au-dessus de ses chevaux de chaque course
-    if (window.FC && /^\d{2}\/\d{2}\/\d{4}$/.test(f.date || '')) FC.remplir(el, { qui: 'fanny', jour: f.date.split('/').reverse().join('-') });
+    if (window.FC && /^\d{2}\/\d{2}\/\d{4}$/.test(f.date || '')) FC.remplir(el, { qui: 'fanny', couleur: '#c2557f', jour: f.date.split('/').reverse().join('-') });
   }).catch(function(){ el.innerHTML = '<p class="empty">Connexion impossible, réessaie.</p>'; });
   if (!fannyMinuteur) fannyMinuteur = setInterval(function(){ if (location.hash === '#fanny' && (window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) chargerFanny(); }, 60000);
 }
