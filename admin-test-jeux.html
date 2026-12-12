@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banc d'essai des jeux conseillés – Administration N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+.tj-c{border:1px solid #b9cde6;border-radius:10px;padding:10px;margin:8px 0;background:#fff}
+.tj-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tj-h b{font-size:1.05em}
+.tj-et{font-size:.85em;padding:2px 8px;border-radius:10px;background:#e3eefb;color:#1c3d6e}
+.tj-et.fige{background:#fde7c4;color:#7a4b00}
+.tj-et.fait{background:#d9f2df;color:#1a6b34}
+.tj-ch{display:inline-block;min-width:30px;text-align:center;margin:2px 3px 2px 0;padding:3px 5px;border-radius:7px;background:#eef3fa;border:1px solid #c9d8ec;font-weight:bold;line-height:1.1}
+.tj-ch small{display:block;font-weight:normal;font-size:.7em;color:#4a5f80}
+.tj-ch.mq{border-color:#d33;box-shadow:inset 0 0 0 1px #d33}
+.tj-ch.on{background:#f0be3c;border-color:#c99512;color:#1a1a1a}
+.tj-ch.arr{background:#d9312b;border-color:#a51d18;color:#fff}.tj-ch.arr small{color:#fde}
+.tj-j{margin:6px 0 0;padding:6px 8px;border-left:4px solid #f0be3c;background:#fffaf0;border-radius:4px}
+.tj-p{margin:6px 0 0;padding:6px 8px;border-left:4px solid #9fb3cc;background:#f3f6fa;color:#4a5f80;border-radius:4px}
+.tj-pos{color:#1a7f37;font-weight:bold}.tj-neg{color:#b42318;font-weight:bold}
+table.tj-b{width:100%;border-collapse:collapse;font-size:.92em}
+table.tj-b td,table.tj-b th{padding:5px 4px;border-bottom:1px solid #dbe5f1;text-align:right}
+table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
+.tj-dates{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body data-page="membres">
+<main>
+<h1>Banc d'essai · jeux conseillés</h1>
+<p><a href="/admin.html">← Retour à l'Administration</a></p>
+<div id="refus" class="note" hidden>🔒 Réservé à l'administration.</div>
+<div id="zone" hidden>
+<section class="card">
+  <p class="sub" style="margin-top:0">Visible par toi seul, rien n'est joué. Pour chaque course, le jeu conseillé est calculé <b>avant le départ</b> avec les cotes du moment, puis <b>figé au départ</b> : on ne le retouche plus. Après l'arrivée, chaque jeu est compté à 1 € la combinaison avec les vrais rapports.</p>
+  <p class="sub">Règles de départ : tes chevaux ★ et ❤ cotés 15/1 ou moins. Simple gagnant + placé si coté de 6/1 à 15/1 · Trio : 4 premiers de la synthèse + ton cheval · 2 sur 4 : 3 premiers + ton cheval · sinon « Passer ».</p>
+  <div class="tj-dates"><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bHier">Hier</button><input type="date" id="dDate"></div>
+</section>
+<section class="card"><h2 id="tBil">Bilan</h2><div id="bilan"></div></section>
+<div id="courses"></div>
+</div>
+</main>
+<script src="/site.js?v=20261211b"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var eur = function(v){ return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
+  var net = function(v){ return '<span class="' + (v > 0 ? 'tj-pos' : v < 0 ? 'tj-neg' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + eur(Math.abs(v)) + '</span>'; };
+  var hm = function(t){ return t ? new Date(t).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : ''; };
+  var fr = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; };
+  var cote = function(c){ return c ? String(c).replace('.', ',') + '/1' : '–'; };
+  var jour = '', minuterie = null;
+  function tableBilan(B, passees, titre){
+    var K = Object.keys(B);
+    if (!K.length) return '<p class="sub"><b>' + titre + '</b> : aucun jeu réglé pour l\'instant' + (passees ? ' (' + passees + ' course' + (passees > 1 ? 's' : '') + ' passée' + (passees > 1 ? 's' : '') + ')' : '') + '.</p>';
+    var t = { joues: 0, touches: 0, mise: 0, gain: 0 };
+    var h = '<p class="sub" style="margin:8px 0 4px"><b>' + titre + '</b>' + (passees ? ' · ' + passees + ' course' + (passees > 1 ? 's' : '') + ' passée' + (passees > 1 ? 's' : '') : '') + '</p><table class="tj-b"><tr><th>Jeu</th><th>Joués</th><th>Touchés</th><th>Mise</th><th>Gain</th><th>Net</th></tr>';
+    K.forEach(function(k){ var b = B[k]; t.joues += b.joues; t.touches += b.touches; t.mise += b.mise; t.gain += b.gain;
+      h += '<tr><td>' + E(k) + '</td><td>' + b.joues + '</td><td>' + b.touches + '</td><td>' + eur(b.mise) + '</td><td>' + eur(b.gain) + '</td><td>' + net(b.gain - b.mise) + '</td></tr>'; });
+    h += '<tr><td><b>Total</b></td><td>' + t.joues + '</td><td>' + t.touches + '</td><td><b>' + eur(t.mise) + '</b></td><td><b>' + eur(t.gain) + '</b></td><td>' + net(t.gain - t.mise) + '</td></tr></table>';
+    return h;
+  }
+  function puce(n, x, on){
+    var c = x.cotes[n], cl = 'tj-ch' + (x.marques.indexOf(n) >= 0 ? ' mq' : '') + (on ? ' on' : '') + (x.arrivee.indexOf(n) >= 0 && x.arrivee.indexOf(n) < 4 ? ' arr' : '');
+    return '<span class="' + cl + '">' + n + (x.marques.indexOf(n) >= 0 ? '★' : '') + '<small>' + cote(c) + '</small></span>';
+  }
+  function course(x, now){
+    var et = x.etat === 'fait' ? '<span class="tj-et fait">Arrivée · réglé</span>' : x.fige ? '<span class="tj-et fige">🔒 Figé au départ' + (x.maj ? ' (cotes de ' + hm(x.maj) + ')' : '') + '</span>' : '<span class="tj-et">Avant la course · cotes de ' + hm(x.maj) + '</span>';
+    var on = {}; (x.conseil && x.conseil.jeux || []).forEach(function(j){ j.chevaux.forEach(function(n){ on[n] = 1; }); });
+    var h = '<div class="tj-c"><div class="tj-h"><b>C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + '</b>' + et + '</div>';
+    if (x.tardif) h += '<p class="tj-p">⚠ Conseil calculé après le départ (site pas consulté à temps) : montré pour information, <b>hors bilan</b>.</p>';
+    h += '<div style="margin-top:6px"><small class="sub">Synthèse</small><br>' + x.syn.map(function(n){ return puce(n, x, on[n]); }).join('') + '</div>';
+    var hors = x.marques.filter(function(n, i, a){ return x.syn.indexOf(n) < 0 && a.indexOf(n) === i; });
+    if (hors.length) h += '<div><small class="sub">Tes chevaux hors synthèse</small><br>' + hors.map(function(n){ return puce(n, x, on[n]); }).join('') + '</div>';
+    if (!x.conseil || x.conseil.passer) h += '<p class="tj-p"><b>Passer</b>' + (x.conseil && x.conseil.raison ? ' — ' + E(x.conseil.raison) : '') + '</p>';
+    else (x.conseil.jeux || []).forEach(function(j, i){
+      var r = x.res && x.res.jeux && x.res.jeux[i];
+      h += '<div class="tj-j"><b>' + E(j.jeu) + '</b> : ' + j.chevaux.join(' - ') + ' · mise ' + eur(j.mise) + (r ? ' → gain ' + eur(r.gain) + ' · net ' + net(r.gain - r.mise) : '') + '</div>';
+    });
+    if (x.arrivee.length) h += '<p class="sub" style="margin:6px 0 0">Arrivée : <b>' + x.arrivee.join(' - ') + '</b></p>';
+    return h + '</div>';
+  }
+  function charger(){
+    var u = '/api/admin/test-jeux' + (jour ? '?date=' + jour : '');
+    fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); }).then(function(o){
+      if (!o.ok) { document.getElementById('refus').hidden = false; document.getElementById('zone').hidden = true; return; }
+      var d = o.d; document.getElementById('refus').hidden = true; document.getElementById('zone').hidden = false;
+      jour = d.jour; document.getElementById('dDate').value = d.jour;
+      document.getElementById('tBil').textContent = 'Bilan du ' + fr(d.jour);
+      document.getElementById('bilan').innerHTML = tableBilan(d.bilanJour, d.passeesJour, 'Ce jour-là') + tableBilan(d.bilanTout, d.passeesTout, 'Depuis le ' + fr(d.debut) + ' (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ')');
+      var G = {}; d.courses.forEach(function(x){ (G[x.hippo] = G[x.hippo] || []).push(x); });
+      var K = Object.keys(G);
+      document.getElementById('courses').innerHTML = K.length ? K.map(function(h){ return '<section class="card"><h2>' + E(h) + '</h2>' + G[h].map(function(x){ return course(x, d.maintenant); }).join('') + '</section>'; }).join('')
+        : '<section class="card"><p class="sub">Aucune course enregistrée pour ce jour : le course par course de ce jour n\'est pas publié, ou le test n\'avait pas commencé (début le ' + fr(d.debut) + ').</p></section>';
+    }).catch(function(){});
+  }
+  document.getElementById('bAuj').onclick = function(){ jour = ''; charger(); };
+  document.getElementById('bHier').onclick = function(){ var t = new Date(Date.now() - 86400000); jour = t.toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); charger(); };
+  document.getElementById('dDate').onchange = function(){ if (this.value) { jour = this.value; charger(); } };
+  charger();
+  // la page se met à jour seule toutes les 2 minutes (cotes et conseils jusqu'au départ, puis résultats)
+  minuterie = setInterval(charger, 120000);
+})();
+</script>
+</body>
+</html>
