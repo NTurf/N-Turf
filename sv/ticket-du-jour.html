@@ -156,7 +156,6 @@
       });
       h += '</div>';
     }
-    if (BR) h += bilanBr(d.bilanBruno);
     // ---- Une seule case par pronostiqueur, « Choix de Bruno » en premier ; dedans, ses propositions à la suite ----
     var Q = P.filter(function(p){ return p.type !== 'coeur'; });
     var cq = null, rq = null; (d.reunions || []).forEach(function(R){ (R.courses || []).forEach(function(c){ if (c.quinte) { cq = c; rq = R; } }); });
@@ -223,7 +222,8 @@
       ordreH.forEach(function(hip){ h += '<div class="rub">' + E(hip) + '</div><section class="case">' + parH[hip].map(function(e){ return e.html; }).join('') + '</section>'; });
     });
     // fiches pronostic (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course ; les fiches écrites sur une autre course à la suite
-    $('rendu').innerHTML = h + '<div class="fc-reste"></div></div>';
+    // 12/12/2026 : le bilan financier du Ticket de Bruno en bas de page
+    $('rendu').innerHTML = h + '<div class="fc-reste"></div>' + (BR ? bilanBr(d.bilanBruno) : '') + '</div>';
     var pf = window.NTFC ? NTFC.remplir($('rendu'), { qui: 'td:' + slugFc(nomCourt(ONG)), jour: d.date, seul: true }) : null;
     brancherOnglets();
     if (APX) { outils(); hauteur(); if (pf && pf.then) pf.then(function(){ setTimeout(hauteur, 50); }); setTimeout(hauteur, 800); }
