@@ -25,8 +25,8 @@ async function preparer(db) {
   _pret = true;
 }
 
-export async function avancerCotes(db) {
-  if (_fini || Date.now() - _dernier < 15000) return 0;
+export async function avancerCotes(db, n = 3, force = false) {
+  if (!force && (_fini || Date.now() - _dernier < 15000)) return 0;
   _dernier = Date.now();
   await preparer(db);
   // 1) un jour pas encore mis en file : on lit son programme et on note ses courses françaises
@@ -44,10 +44,10 @@ export async function avancerCotes(db) {
     await db.batch(st);
     return 1;
   }
-  // 2) les cotes de 3 courses (cote directe = la dernière avant le départ, et cote de référence du matin)
-  const L = (await db.prepare('SELECT jour, r, c FROM etude_cotes WHERE etat = 0 ORDER BY jour, r, c LIMIT 3').all()).results || [];
+  // 2) les cotes de n courses (cote directe = la dernière avant le départ, et cote de référence du matin)
+  const L = (await db.prepare('SELECT jour, r, c FROM etude_cotes WHERE etat = 0 ORDER BY jour, r, c LIMIT ?').bind(n).all()).results || [];
   if (!L.length) { _fini = true; return 0; }
-  for (const x of L) {
+  await Promise.all(L.map(async (x) => {
     try {
       const D = await get(`${BASE}/${pmuDate(x.jour)}/R${x.r}/C${x.c}/participants`);
       const P = (D && D.participants) || [];
@@ -64,6 +64,13 @@ export async function avancerCotes(db) {
       await db.prepare('UPDATE etude_cotes SET essais = essais + 1, etat = CASE WHEN essais >= 2 THEN 3 ELSE 0 END WHERE jour = ? AND r = ? AND c = ?')
         .bind(x.jour, x.r, x.c).run();
     }
-  }
+  }));
   return L.length;
+}
+
+// Avancement (page d'administration)
+export async function etatCotes(db) {
+  await preparer(db);
+  const a = await db.prepare('SELECT (SELECT COUNT(*) FROM etude_cotes_jours) AS jt, (SELECT COUNT(*) FROM etude_cotes_jours WHERE fait = 1) AS jf, (SELECT COUNT(*) FROM etude_cotes) AS ct, (SELECT COUNT(*) FROM etude_cotes WHERE etat > 0) AS cf').first();
+  return a;
 }
