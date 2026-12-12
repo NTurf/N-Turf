@@ -9,6 +9,8 @@
 //  - Trio (10 combinaisons) : les 4 premiers de la synthèse + le cheval marqué le mieux coté, s'il n'y est pas déjà ;
 //  - 2 sur 4 (6 combinaisons) : les 3 premiers de la synthèse + ce cheval (s'il est dans les 3 : les 4 premiers) ;
 //  - Passer : aucun cheval marqué coté 15/1 ou moins.
+//  - 12/12/2026 (soir) : ⚡ alertes N-TURF (orphelin seul / cité 4e par les 2 journaux) : 1 € gagnant + 1 € placé sur chaque ⚡,
+//    quelle que soit sa cote, en jeu à part (« Éclair ⚡ gagnant + placé ») pour mesurer ce qu'elles valent.
 import { BASE, norm, cache, get, trouverReunion, detailReunion } from './_pmu.js';
 import { cpcAvecCoeurs } from './_coeurs.js';
 
@@ -38,11 +40,13 @@ async function cpcDu(db, jour) {
 }
 
 // Le conseil d'une course, d'après la synthèse, les chevaux marqués et les cotes du moment
-export function conseiller(syn, marques, cotes, paris) {
+export function conseiller(syn, marques, cotes, paris, alertes = []) {
   const part = (n) => cotes[n] !== undefined; // partant (non-partants absents)
   const S = syn.filter(part), Mq = [...new Set(marques)].filter(part);
   const valides = Mq.filter((n) => cotes[n] && cotes[n] <= 15).sort((a, b) => cotes[a] - cotes[b]);
-  if (!valides.length) return { passer: true, raison: Mq.length ? 'Tes chevaux marqués sont cotés au-dessus de 15/1' : 'Aucun cheval marqué', jeux: [] };
+  const eclairs = [...new Set(alertes)].filter(part);
+  const jeuxE = eclairs.map((n) => ({ jeu: 'Éclair ⚡ gagnant + placé', chevaux: [n], mise: 2 }));
+  if (!valides.length) return jeuxE.length ? { passer: false, eclairs, jeux: jeuxE } : { passer: true, eclairs, raison: Mq.length ? 'Tes chevaux marqués sont cotés au-dessus de 15/1' : 'Aucun cheval marqué', jeux: [] };
   const jeux = [];
   for (const n of valides) if (cotes[n] >= 6) jeux.push({ jeu: 'Simple gagnant + placé', chevaux: [n], mise: 2 });
   const M = valides[0];
@@ -51,8 +55,9 @@ export function conseiller(syn, marques, cotes, paris) {
     const ch = S.slice(0, 3).includes(M) ? S.slice(0, 4) : S.slice(0, 3).concat(M);
     if (ch.length === 4) jeux.push({ jeu: '2 sur 4', chevaux: ch, mise: 6 });
   }
-  if (!jeux.length) return { passer: true, raison: 'Ton cheval marqué est sous 6/1 et déjà dans la synthèse', jeux: [] };
-  return { passer: false, jeux };
+  jeux.push(...jeuxE);
+  if (!jeux.length) return { passer: true, eclairs, raison: 'Ton cheval marqué est sous 6/1 et déjà dans la synthèse', jeux: [] };
+  return { passer: false, eclairs, jeux };
 }
 
 // Résultat d'un conseil, avec les rapports lus par lireRapports (euros pour 1 €). null = rapports pas encore complets.
@@ -62,7 +67,7 @@ export function resultat(conseil, arrivee, raps) {
   const top4 = arrivee.slice(0, 4);
   for (const j of conseil.jeux) {
     let g = 0;
-    if (j.jeu === 'Simple gagnant + placé') {
+    if (j.jeu === 'Simple gagnant + placé' || j.jeu === 'Éclair ⚡ gagnant + placé') {
       const n = j.chevaux[0];
       const G = raps.find((r) => r.nom === 'Gagnant' && (r.comb || []).includes(n)); if (G) g += G.euros;
       const P = raps.find((r) => r.nom === 'Placé ' + n); if (P) g += P.euros;
@@ -119,6 +124,7 @@ export async function avancerTest(db, jour = jourParis(0), force = false) {
       const heure = dc.heure || pc.heureDepart || null;
       const syn = (c.synthese || []).map(Number).filter(Boolean);
       const marques = [...(c.notes || []), ...(c.choix || [])].map(Number).filter(Boolean);
+      const alertes = (c.alerte || []).map((x) => Number(x && x.n)).filter(Boolean);
       const parti = heure && now >= heure;
       if (!parti && !dc.arrivee.length) {
         // avant le départ : conseil recalculé (cotes fraîches dans les 45 dernières minutes, au plus toutes les 5 minutes)
@@ -127,7 +133,7 @@ export async function avancerTest(db, jour = jourParis(0), force = false) {
           try { const P = await get(`${BASE}/${d}/R${pr.numOfficiel}/C${num}/participants`); if (P && P.participants) partants = P.participants.map((p) => ({ n: p.numPmu, np: p.statut === 'NON_PARTANT', cote: (p.dernierRapportDirect && p.dernierRapportDirect.rapport) || (p.dernierRapportReference && p.dernierRapportReference.rapport) || null })); } catch (e) { /* cotes du cache */ }
         }
         const cotes = {}; partants.forEach((p) => { if (!p.np) cotes[p.n] = p.cote || null; });
-        const cs = conseiller(syn, marques, cotes, paris);
+        const cs = conseiller(syn, marques, cotes, paris, alertes);
         q.push(db.prepare(`INSERT INTO tj_courses (jour, hippo, c, r, heure, syn, marques, cotes, conseil, maj, fige, tardif, etat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 'attente')
           ON CONFLICT(jour, hippo, c) DO UPDATE SET r = excluded.r, heure = excluded.heure, syn = excluded.syn, marques = excluded.marques, cotes = excluded.cotes, conseil = excluded.conseil, maj = excluded.maj
           WHERE tj_courses.fige = 0`)
@@ -137,7 +143,7 @@ export async function avancerTest(db, jour = jourParis(0), force = false) {
       // parti : on fige. Pas de conseil enregistré avant le départ → calculé maintenant mais « tardif » (hors bilan)
       if (!old) {
         const cotes = {}; dc.partants.forEach((p) => { if (!p.np) cotes[p.n] = p.cote || null; });
-        const cs = conseiller(syn, marques, cotes, paris);
+        const cs = conseiller(syn, marques, cotes, paris, alertes);
         q.push(db.prepare(`INSERT OR IGNORE INTO tj_courses (jour, hippo, c, r, heure, syn, marques, cotes, conseil, maj, fige, tardif, etat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 'attente')`)
           .bind(jour, re.hippodrome, num, pr.numOfficiel, heure, JSON.stringify(syn), JSON.stringify(marques), JSON.stringify(cotes), JSON.stringify(cs), now));
       } else if (!old.fige) q.push(db.prepare('UPDATE tj_courses SET fige = 1 WHERE jour = ? AND hippo = ? AND c = ?').bind(jour, re.hippodrome, num));

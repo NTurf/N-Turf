@@ -38,7 +38,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 <div id="zone" hidden>
 <section class="card">
   <p class="sub" style="margin-top:0">Visible par toi seul, rien n'est joué. Pour chaque course, le jeu conseillé est calculé <b>avant le départ</b> avec les cotes du moment, puis <b>figé au départ</b> : on ne le retouche plus. Après l'arrivée, chaque jeu est compté à 1 € la combinaison avec les vrais rapports.</p>
-  <p class="sub">Règles de départ : tes chevaux ★ et ❤ cotés 15/1 ou moins. Simple gagnant + placé si coté de 6/1 à 15/1 · Trio : 4 premiers de la synthèse + ton cheval · 2 sur 4 : 3 premiers + ton cheval · sinon « Passer ».</p>
+  <p class="sub">Règles de départ : tes chevaux ★ et ❤ cotés 15/1 ou moins. Simple gagnant + placé si coté de 6/1 à 15/1 · Trio : 4 premiers de la synthèse + ton cheval · 2 sur 4 : 3 premiers + ton cheval · ⚡ alertes : 1 € gagnant + 1 € placé sur chacune, quelle que soit la cote · sinon « Passer ».</p>
   <div class="tj-dates"><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bHier">Hier</button><input type="date" id="dDate"></div>
 </section>
 <section class="card"><h2 id="tBil">Bilan</h2><div id="bilan"></div></section>
@@ -66,8 +66,9 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
     return h;
   }
   function puce(n, x, on){
+    var ecl = x.conseil && x.conseil.eclairs && x.conseil.eclairs.indexOf(n) >= 0;
     var c = x.cotes[n], cl = 'tj-ch' + (x.marques.indexOf(n) >= 0 ? ' mq' : '') + (on ? ' on' : '') + (x.arrivee.indexOf(n) >= 0 && x.arrivee.indexOf(n) < 4 ? ' arr' : '');
-    return '<span class="' + cl + '">' + n + (x.marques.indexOf(n) >= 0 ? '★' : '') + '<small>' + cote(c) + '</small></span>';
+    return '<span class="' + cl + '">' + n + (x.marques.indexOf(n) >= 0 ? '★' : '') + (ecl ? '⚡' : '') + '<small>' + cote(c) + '</small></span>';
   }
   function course(x, now){
     var et = x.etat === 'fait' ? '<span class="tj-et fait">Arrivée · réglé</span>' : x.fige ? '<span class="tj-et fige">🔒 Figé au départ' + (x.maj ? ' (cotes de ' + hm(x.maj) + ')' : '') + '</span>' : '<span class="tj-et">Avant la course · cotes de ' + hm(x.maj) + '</span>';
@@ -75,7 +76,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
     var h = '<div class="tj-c"><div class="tj-h"><b>C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + '</b>' + et + '</div>';
     if (x.tardif) h += '<p class="tj-p">⚠ Conseil calculé après le départ (site pas consulté à temps) : montré pour information, <b>hors bilan</b>.</p>';
     h += '<div style="margin-top:6px"><small class="sub">Synthèse</small><br>' + x.syn.map(function(n){ return puce(n, x, on[n]); }).join('') + '</div>';
-    var hors = x.marques.filter(function(n, i, a){ return x.syn.indexOf(n) < 0 && a.indexOf(n) === i; });
+    var hors = x.marques.concat((x.conseil && x.conseil.eclairs) || []).filter(function(n, i, a){ return x.syn.indexOf(n) < 0 && a.indexOf(n) === i; });
     if (hors.length) h += '<div><small class="sub">Tes chevaux hors synthèse</small><br>' + hors.map(function(n){ return puce(n, x, on[n]); }).join('') + '</div>';
     if (!x.conseil || x.conseil.passer) h += '<p class="tj-p"><b>Passer</b>' + (x.conseil && x.conseil.raison ? ' — ' + E(x.conseil.raison) : '') + '</p>';
     else (x.conseil.jeux || []).forEach(function(j, i){
