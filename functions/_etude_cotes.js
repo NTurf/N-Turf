@@ -1,14 +1,15 @@
-// Étude « Jouer / Passer » du Multi en 6 (12/12/2026) : récupération unique des cotes PMU des courses françaises
-// du 01/11/2026 au 11/12/2026 (archive du fichier course par course), pour tester des réglages sur les vraies cotes.
-// Très léger : au plus toutes les 15 secondes par instance, soit un programme du jour, soit 3 courses.
-// Une fois la file vide, plus aucun appel au PMU (la fonction s'arrête dès la première lecture).
+// Cotes et rapports de toutes les courses françaises (12/12/2026) : depuis le 01/11/2026, puis chaque jour la veille
+// (cote au départ, cote du matin, place de chaque partant, rapports définitifs). Sert à la fiche cheval (« parti à 40/1 »),
+// aux études (Jouer / Passer, simples par tranche de cote) et aux stats. Très léger : au plus toutes les 15 secondes
+// par instance, soit un programme du jour, soit 3 courses ; quand tout est lu, une nouvelle vérification par demi-heure.
 import { BASE, get, lireRapports } from './_pmu.js';
 
-const DEBUT = '2026-11-01', FIN = '2026-12-11';
-let _pret = false, _dernier = 0, _fini = false;
+const DEBUT = '2026-11-01';
+const hier = () => { const d = new Date(Date.now() - 86400000); return d.toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
+let _pret = false, _dernier = 0, _fini = 0, _jours = 0;
 
 function jours() {
-  const L = []; const d = new Date(DEBUT + 'T12:00:00Z'); const f = new Date(FIN + 'T12:00:00Z');
+  const L = []; const d = new Date(DEBUT + 'T12:00:00Z'); const f = new Date(hier() + 'T12:00:00Z');
   while (d <= f) { L.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
   return L;
 }
@@ -21,7 +22,6 @@ async function preparer(db) {
       nb INTEGER, cotes TEXT, etat INTEGER NOT NULL DEFAULT 0, essais INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (jour, r, c))`),
     db.prepare('CREATE TABLE IF NOT EXISTS etude_cotes_jours (jour TEXT PRIMARY KEY, fait INTEGER NOT NULL DEFAULT 0)'),
   ]);
-  await db.batch(jours().map((j) => db.prepare('INSERT OR IGNORE INTO etude_cotes_jours (jour) VALUES (?)').bind(j)));
   // 12/12/2026 (v2) : on garde aussi la place de chaque partant et les rapports définitifs (2 sur 4, couplés, trio, multi…)
   for (const q of ['ALTER TABLE etude_cotes ADD COLUMN rap TEXT', 'ALTER TABLE etude_cotes ADD COLUMN v INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare(q).run(); } catch (e) { /* colonne déjà là */ }
@@ -30,9 +30,14 @@ async function preparer(db) {
 }
 
 export async function avancerCotes(db, n = 3, force = false) {
-  if (!force && (_fini || Date.now() - _dernier < 15000)) return 0;
+  if (!force && (Date.now() - _fini < 30 * 60000 || Date.now() - _dernier < 15000)) return 0;
   _dernier = Date.now();
   await preparer(db);
+  // la liste des jours (jusqu'à hier) est complétée au plus une fois par heure
+  if (Date.now() - _jours > 3600000) {
+    _jours = Date.now();
+    await db.batch(jours().map((j) => db.prepare('INSERT OR IGNORE INTO etude_cotes_jours (jour) VALUES (?)').bind(j)));
+  }
   // 1) un jour pas encore mis en file : on lit son programme et on note ses courses françaises
   const j = await db.prepare('SELECT jour FROM etude_cotes_jours WHERE fait = 0 ORDER BY jour LIMIT 1').first();
   if (j) {
@@ -50,7 +55,7 @@ export async function avancerCotes(db, n = 3, force = false) {
   }
   // 2) les cotes de n courses (cote directe = la dernière avant le départ, et cote de référence du matin)
   const L = (await db.prepare('SELECT jour, r, c FROM etude_cotes WHERE v < 2 AND essais < 3 ORDER BY jour, r, c LIMIT ?').bind(n).all()).results || [];
-  if (!L.length) { _fini = true; return 0; }
+  if (!L.length) { _fini = Date.now(); return 0; }
   await Promise.all(L.map(async (x) => {
     try {
       const [D, B] = await Promise.all([get(`${BASE}/${pmuDate(x.jour)}/R${x.r}/C${x.c}/participants`),

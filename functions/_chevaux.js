@@ -194,6 +194,20 @@ async function ficheFR(db, nom, fam) {
     spec: x.spec, dist: x.dist, corde: x.corde, piste: x.piste, fer: x.fer, rk: x.rk, recul: x.recul }))
     .concat(avant.map((k) => ({ jour: k.jour, hippo: k.hippo, prix: k.prix, place: k.place, statut: k.statut, jockey: k.jockey, spec: k.spec, dist: k.dist, corde: k.corde, rk: k.rk, partants: k.partants, pmu: true })))
     .sort((a, b) => (a.jour < b.jour ? 1 : a.jour > b.jour ? -1 : 0));
+  // 12/12/2026 (Bruno) : la cote au départ de chaque course, gardée par le site depuis le 01/11/2026 (table etude_cotes)
+  try {
+    const avecRC = courses.filter((x) => x.r && x.c && x.num && x.jour >= '2026-11-01').slice(0, 60);
+    if (avecRC.length) {
+      const jours = [...new Set(avecRC.map((x) => x.jour))];
+      const C = (await db.prepare(`SELECT jour, r, c, cotes FROM etude_cotes WHERE jour IN (${jours.map(() => '?').join(',')})`).bind(...jours).all()).results || [];
+      const M = new Map(C.map((k) => [k.jour + '|' + k.r + '|' + k.c, k.cotes]));
+      for (const x of avecRC) {
+        const t = M.get(x.jour + '|' + x.r + '|' + x.c); if (!t) continue;
+        const v = (JSON.parse(t) || {})[x.num]; const cote = v && (v[0] != null ? v[0] : v[1]);
+        if (cote) x.cote = cote;
+      }
+    }
+  } catch (e) { /* cotes pas encore enregistrées */ }
   // meilleure réduction kilométrique connue (trot), par attelé et par monté
   const record = {};
   courses.forEach((x) => { if (x.rk && x.spec && (!record[x.spec] || x.rk < record[x.spec].rk)) record[x.spec] = { rk: x.rk, jour: x.jour, hippo: x.hippo, dist: x.dist }; });
