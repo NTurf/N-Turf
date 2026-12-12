@@ -9,10 +9,10 @@ var NTT = (function(){
     '2 sur 4':  { k: 2, mise: 3 },
     'Trio':     { k: 3, mise: 1 },
     'Super 4':  { k: 4, mise: 3, ordre: true },
-    'Couplé gagnant': { k: 2, mise: 1.5 },
-    'Couplé placé':   { k: 2, mise: 1.5 },
+    'Couplé gagnant': { k: 2, mise: 2 },
+    'Couplé placé':   { k: 2, mise: 2 },
     // sur une autre course : un cheval seul, et le gagnant + placé (deux paris par combinaison, même mise sur chacun)
-    'Couplé gagnant-placé': { k: 2, mise: 1.5, gp: ['Couplé gagnant', 'Couplé placé'] },
+    'Couplé gagnant-placé': { k: 2, mise: 2, gp: ['Couplé gagnant', 'Couplé placé'] },
     'Simple gagnant': { k: 1, mise: 1 },
     'Simple placé':   { k: 1, mise: 1 },
     'Simple gagnant-placé': { k: 1, mise: 1, gp: ['Simple gagnant', 'Simple placé'] }
