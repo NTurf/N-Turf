@@ -12,6 +12,7 @@ import { avancerBilanInt } from '../_bilan_int.js';
 import { avancerRepart, lignesBandeau } from '../_repart.js';
 import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
 import { preparerStatFr, avancerStatFr } from '../_stat_fr.js';
+import { avancerCotes } from '../_etude_cotes.js';
 
 const eur = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
 const rang = (r) => (r + 1) + (r ? 'e' : 'er');
@@ -79,6 +80,7 @@ export async function onRequestGet({ env }) {
   try { const a = await avancerAnnuaire(db, 1); if (!a.traitees) await avancerDetails(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite, sinon le détail d'une course passée (chronos, ferrures)
   // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
   try { await menageCache(db); } catch (e) {}
+  try { await avancerCotes(db); } catch (e) {} // étude Jouer/Passer du Multi (12/12/2026) : cotes PMU du 01/11 au 11/12, une seule fois, au plus toutes les 15 s
   try { await avancerPcif(db); } catch (e) {} // étude Presse · Coef · Indice du Quinté+ : au plus toutes les 10 minutes (06/12/2026)
   { const P5 = ['SE', 'FI', 'NO', 'DK', 'BE', 'DE', 'NL', 'HK'][Math.floor(Date.now() / 60000) % 8];
     try { await avancerInt(db, P5, 1); } catch (e) {}
