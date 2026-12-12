@@ -583,7 +583,7 @@ NTURF_MOI.then(function(m){
     var jt = (Q && Q.date) || NTA.date;
     $('etat').textContent = 'Quinté+ du ' + jt + ' · recherche du programme PMU…';
     majCout(); initExtras(); dessiner();
-    $('apx').src = '/ticket-du-jour?apercu=1';
+    $('apx').src = '/ticket-du-jour?apercu=1&t=' + Date.now();
     fetch('/api/pmu/quinte?date=' + encodeURIComponent(jt)).then(function(r){ return r.json(); }).then(function(l){
       if (l && l.trouve) { LIVE = l; if (!B.date) B.date = jt; }
       var n = partants();

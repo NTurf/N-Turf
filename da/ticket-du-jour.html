@@ -60,11 +60,11 @@
   // fiches écrites sur une course sans jeu dans le brouillon : de quoi refaire le jeu
   function resteOutils(){
     $('rendu').querySelectorAll('.fc-reste .fc-t[data-k]').forEach(function(t){
-      if (t.querySelector('.apb')) return;
-      var k = t.getAttribute('data-k').split('-'), b = document.createElement('button');
-      b.type = 'button'; b.className = 'apb'; b.style.marginLeft = '10px'; b.textContent = '✏ Faire le jeu de ces chevaux';
+      if (t.previousElementSibling && t.previousElementSibling.classList.contains("apbar")) return;
+      var k = t.getAttribute('data-k').split('-'), d = document.createElement('div'), b = document.createElement('button');
+      d.className = 'apbar'; b.type = 'button'; b.className = 'apb'; b.textContent = '✏ Corriger : faire le jeu de ces chevaux';
       b.onclick = function(){ window.parent.jouerFiches(+k[0], +k[1]); };
-      t.appendChild(b);
+      d.appendChild(b); t.parentNode.insertBefore(d, t);
     });
   }
   function outils(){
