@@ -173,7 +173,7 @@
 </main>
 <script src="/site.js?v=20261211b"></script>
 <script src="/tickets.js?v=20261212a"></script>
-<script src="/fc.js?v=20261212a"></script>
+<script src="/fc.js?v=20261212b"></script>
 <script src="/fcedit.js?v=20261211b"></script>
 <script>
 (function(){
@@ -326,7 +326,7 @@
     });
     // fiches pronostic (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course ; les fiches écrites sur une autre course à la suite
     $('rendu').innerHTML = h + '<div class="fc-reste"></div></div>';
-    if (window.NTFC) NTFC.remplir($('rendu'), { qui: 'td:' + slugFc(nomCourt(ONG)), jour: d.date });
+    if (window.NTFC) NTFC.remplir($('rendu'), { qui: 'td:' + slugFc(nomCourt(ONG)), jour: d.date, seul: true });
     brancherOnglets();
     $('rendu').querySelectorAll('.act').forEach(function(b){ b.onclick = function(){
       var adm = D.moi.admin, motif = adm ? prompt('Retirer cette publication ? Motif (facultatif, gardé pour toi) :', '') : (confirm('Retirer ta publication ?') ? '' : null);
