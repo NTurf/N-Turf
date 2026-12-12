@@ -134,6 +134,7 @@
 /* 12/12/2026 : toutes les fiches centrées, comme le cheval du jour */
 .journal .fc-zone .fxg{grid-template-columns:repeat(auto-fit,minmax(280px,420px));justify-content:center}
 /* Quinté+ du jour : encadré bleu et doré, distinct */
+.txr ul{margin:4px 0 4px 18px}.txr{line-height:1.55}
 .encadre.eq{border:3px solid #1E5BB5;background:#fff}.encadre.eq .lab{color:#1E5BB5}.encadre.eq .eqt{text-align:left;margin:8px auto;max-width:720px}.encadre.eq .tq{text-align:left}
 /* report : deux fiches côte à côte, le report entre les deux */
 .rep2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:start}
@@ -182,8 +183,8 @@
 </div>
 </main>
 <script src="/site.js?v=20261211b"></script>
-<script src="/tickets.js?v=20261212b"></script>
-<script src="/fc.js?v=20261212b"></script>
+<script src="/tickets.js?v=20261212c"></script>
+<script src="/fc.js?v=20261212c"></script>
 <script src="/fcedit.js?v=20261211b"></script>
 <script>
 (function(){
@@ -254,7 +255,7 @@
     var P = P0.filter(function(p){ return sigDe(p) === ONG; });
     var TQ = BR ? TQ0 : null, X = BR ? X0 : null;
     var jour = new Date(d.date + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-    var nPub = P.length + (TQ ? TQ.tickets.length : 0) + (X ? (X.cheval ? 1 : 0) + (X.reports || []).length + (X.autres || []).length + (X.texte && X.texte.trim() ? 1 : 0) : 0);
+    var nPub = P.length + (TQ ? TQ.tickets.length : 0) + (X ? (X.cheval ? 1 : 0) + (X.reports || []).length + (X.autres || []).length + (X.texte && X.texte.trim() ? 1 : 0) + (X.quinte && String(X.quinte).trim() ? 1 : 0) : 0);
     var h = (SIGS.length < 2 ? '<div class="onglets" hidden>' : '<div class="onglets">') + SIGS.map(function(sig){ return '<button type="button" class="ong' + (sig === ONG ? ' on' : '') + (sig === 'Choix de Bruno' ? ' ob' : ' oh') + '" data-sig="' + E(sig) + '">Ticket ' + E(deNom(sig)) + '</button>'; }).join('') + '</div>' +
       '<div class="journal ' + (BR ? 'jb' : 'jh') + '"><div class="mast"><img src="/banniere.png?v=3" alt="N-TURF"><div class="titre">Le Ticket du Jour</div><div class="titre2">' + E(deNom(ONG)) + '</div><div class="devise">Le collectif des passionnés de courses hippiques</div></div>' +
       '<div class="dateline"><span>Édition du ' + E(jour) + '</span><span>' + nPub + ' publication' + (nPub > 1 ? 's' : '') + '</span></div>';
@@ -285,7 +286,7 @@
     var txtQ = cq ? 'R' + rq.r + 'C' + cq.c + (cq.heure ? ' · ' + hm(cq.heure) : '') + ' · ' + E(rq.h) + (cq.libelle ? ' — ' + E(cq.libelle) : '') : '';
     var par = {}, ordre = [];
     Q.sort(function(a, b){ return (infoCourse(a).c.heure || 0) - (infoCourse(b).c.heure || 0); }).forEach(function(p){ var k = /bruno/i.test(p.signature) ? 'Choix de Bruno' : p.signature; if (!par[k]) { par[k] = []; ordre.push(k); } par[k].push(p); });
-    var aBruno = (X && ((X.texte && X.texte.trim()) || (X.reports && X.reports.length) || (X.autres && X.autres.length))) || TQ || par['Choix de Bruno'];
+    var aBruno = (X && ((X.texte && X.texte.trim()) || (X.quinte && String(X.quinte).trim()) || (X.reports && X.reports.length) || (X.autres && X.autres.length))) || TQ || par['Choix de Bruno'];
     if (BR && aBruno && ordre.indexOf('Choix de Bruno') < 0) ordre.push('Choix de Bruno');
     ordre.sort(function(a, b){ return (b === 'Choix de Bruno' ? 1 : 0) - (a === 'Choix de Bruno' ? 1 : 0); });
     // les publications d'un pronostiqueur, regroupées par course (la course écrite une seule fois)
@@ -307,9 +308,14 @@
     ordre.forEach(function(sig){
       var EN = []; // entrées : { hip, r, heure, html }
       if (sig === 'Choix de Bruno') {
-        if (X && X.texte && X.texte.trim()) h += '<section class="case"><div class="edito"><h3>' + E(X.titre || 'Le mot du jour') + '</h3>' + NTT.paragraphes(X.texte) + '</div></section>';
+        // textes de l'éditeur (déjà nettoyés par le serveur) ; un ancien texte brut est mis en paragraphes
+        var TX = function(v){ v = String(v || ''); return /<[a-z][^>]*>/i.test(v) ? '<div class="txr">' + v + '</div>' : NTT.paragraphes(v); };
+        var motJour = X && X.texte && X.texte.trim() ? '<section class="case"><div class="edito"><h3>' + E(X.titre || 'Le mot du jour') + '</h3>' + TX(X.texte) + '</div></section>' : '';
+        if (motJour && !X.texteR) h += motJour;
+        // mot du jour sur une réunion : en tête de sa rubrique
+        if (motJour && X.texteR) EN.push({ hip: hipDe(X.texteR), r: X.texteR, heure: -1, html: '<div class="edito">' + '<h3>' + E(X.titre || 'Le mot du jour') + '</h3>' + TX(X.texte) + '</div>' });
         if (TQ && cq) EN.push({ hip: rq.h, r: rq.r, heure: cq.heure || 0, html: '<div class="encadre eq"><div class="lab">🏆 Le Quinté+ du jour</div><div class="ccrs">R' + rq.r + crsTxt(rq.r, cq.c, cq.heure, cq.libelle) + ' · ' + E(rq.h || '') + '</div>' + arrLigne(cq) +
-          (X && X.quinte && String(X.quinte).trim() ? '<div class="edito eqt">' + NTT.paragraphes(X.quinte) + '</div>' : '') + '<div class="tq">' + NTT.rendu(sansNom(TQ), ctxQ(cq)) + '</div></div>' });
+          (X && X.quinte && String(X.quinte).trim() ? '<div class="edito eqt">' + TX(X.quinte) + '</div>' : '') + '<div class="fc-zone" data-k="' + rq.r + '-' + cq.c + '" data-n=""></div><div class="tq">' + NTT.rendu(sansNom(TQ), ctxQ(cq)) + '</div></div>' });
         if (X && X.reports && X.reports.length) X.reports.forEach(function(p){
           var r = p.resultat, J = p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant', ok = function(rg){ return rg && (p.pari !== 'G' ? rg <= 3 : rg === 1); };
           var JJ = p.pari === 'GP' ? 'GP sur GP' : p.pari === 'P' ? 'Placé sur placé' : 'Gagnant sur gagnant', k1 = cDe(p.r, p.c1), k2 = cDe(p.r, p.c2);

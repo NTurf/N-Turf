@@ -426,7 +426,7 @@ var NTT = (function(){
       h += '</div>';
     });
     h += renduAutres(X);
-    if (X.texte && String(X.texte).trim()) h += '<div class="tkt"><div class="tkh"><b>📝 '+esc(X.titre || 'Le mot du jour')+'</b></div><div style="text-align:left;line-height:1.5">'+paragraphes(X.texte)+'</div></div>';
+    if (X.texte && String(X.texte).trim()) h += '<div class="tkt"><div class="tkh"><b>📝 '+esc(X.titre || 'Le mot du jour')+'</b></div><div style="text-align:left;line-height:1.5">'+(/<[a-z][^>]*>/i.test(X.texte) ? String(X.texte) : paragraphes(X.texte))+'</div></div>';
     return h;
   }
 

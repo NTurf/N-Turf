@@ -107,7 +107,7 @@
         var com = z.getAttribute('data-com'), defs = {};
         if (com && nums.length === 1) defs[nums[0]] = { com: E(com).replace(/\n/g, '<br>') };
         z.innerHTML = grille(z.getAttribute('data-k'), nums, D, o.couleur, defs, o.seul && nums.length > 0);
-        if (o.seul) nums.forEach(function(n){ VU[z.getAttribute('data-k') + '-' + n] = 1; });
+        if (o.seul) (nums.length ? nums : D.fiches.filter(function(f){ return f.r + '-' + f.c === z.getAttribute('data-k'); }).map(function(f){ return f.n; })).forEach(function(n){ VU[z.getAttribute('data-k') + '-' + n] = 1; });
       });
       var R = root.querySelector('.fc-reste'); if (!R) return;
       var reste = {}, ordre = [];

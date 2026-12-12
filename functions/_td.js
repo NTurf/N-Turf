@@ -6,6 +6,7 @@ import { BASE, cache, get, preparer, lotCache, lireRapports, groupesArrivee, var
 import NTT from './_ntt.js';
 import { evaluer } from './_pm.js';
 import { lireContenu, ecrireContenu } from './_auth.js';
+import { nettoyer } from './_fc.js';
 
 export const PARIS = Object.keys(NTT.PARIS); // Tiercé, Quarté+, Quinté+, Multi, 2 sur 4, Trio, Super 4
 // Codes PMU de chaque pari, pour ne proposer que ce qui existe sur la course
@@ -226,10 +227,12 @@ export function aDesExtras(X) {
 export async function extrasResultats(db, iso, X) {
   if (!aDesExtras(X)) return null;
   const N = (v) => { const n = parseInt(v, 10); return n > 0 && n < 100 ? n : 0; };
+  const txt = (v, max) => { v = String(v || ''); if (!/<[a-z][^>]*>/i.test(v)) return v.slice(0, max); return nettoyer(v, max) || ''; };
   const out = { cheval: X.cheval && N(X.cheval.n) ? { r: N(X.cheval.r), c: N(X.cheval.c), n: N(X.cheval.n), commentaire: String(X.cheval.commentaire || '').slice(0, 200) } : null,
     reports: (X.reports || []).filter((p) => N(p.n1) && N(p.n2)).map((p) => ({ r: N(p.r), c1: N(p.c1), n1: N(p.n1), c2: N(p.c2), n2: N(p.n2), pari: p.pari === 'P' || p.pari === 'GP' ? p.pari : 'G', mise: Math.round((Number(p.mise) || 1) * 100) / 100, commentaire: String(p.commentaire || '').slice(0, 200) })),
-    titre: String(X.titre || '').slice(0, 80), texte: String(X.texte || '').slice(0, 5000),
-    quinte: String(X.quinte || '').slice(0, 3000), // son mot sur le Quinté+ (12/12/2026)
+    // textes de l'éditeur (gras, italique, souligné, listes) — nettoyés comme les fiches ; un ancien texte brut reste du texte
+    titre: String(X.titre || '').slice(0, 80), texte: txt(X.texte, 5000), texteR: N(X.texteR),
+    quinte: txt(X.quinte, 3000), // son mot sur le Quinté+ (12/12/2026)
     // tickets sur d'autres courses (couplé, trio, tiercé… en combiné, champ réduit ou champ total)
     autres: (X.autres || []).filter((t) => t && NTT.PARIS[t.pari] && NTT.FORMULES[t.formule] && N(t.r) && N(t.c)).map((t) => {
       const L = (a) => [...new Set((Array.isArray(a) ? a : []).map(N).filter(Boolean))];
