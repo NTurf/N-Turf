@@ -13,6 +13,7 @@
 .pv{padding:10px 12px 12px;margin:0 0 10px}.pv .frm{text-align:left;font-family:Arial,sans-serif;margin:8px 0}.pv .note2,.pv .msg{text-align:left;font-family:Arial,sans-serif}.pv details{font-family:Arial,sans-serif;text-align:left;margin:8px 0 0}
 .pv .encadre{margin:0}.pv .case{margin:0}.pv .rub{margin:0 0 8px}.pvx{margin:8px 0}.pvx .vide3{font-style:italic;color:#4a6290;text-align:center;font-family:Arial,sans-serif;font-size:14px;margin:6px 0}
 .pv .txbloc{border:1.5px dashed #9DB5DD;background:#fff;text-align:left;margin:8px 0 4px}.pv .txbloc .edx{font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.55;min-height:90px}
+.pts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;justify-content:center}.pts:empty{display:none}.pts button{min-width:48px;padding:5px 7px;border:1.5px solid #9DB5DD;border-radius:8px;background:#fff;color:#0e2a5c;font:800 17px Arial,sans-serif;cursor:pointer}.pts button small{display:block;font-weight:400;font-size:10px;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pts button.on{background:#1E5BB5;color:#fff;border-color:#1E5BB5}.pts button[disabled]{opacity:.35;cursor:default}.pts .ptl{width:100%;text-align:center;font:600 13px Arial,sans-serif;color:#4a6290}
 .h3in{display:block;width:100%;box-sizing:border-box;font:900 18px Georgia,serif;color:#0e2a5c;border:0;border-bottom:1.5px dashed #9DB5DD;background:transparent;padding:4px 2px;margin:4px 0 6px}
 .fbloc .fvide{color:#4a6290;font-style:italic;margin:0 0 8px}.fbloc.off .edx,.fbloc.off .pls[data-k="st"]{opacity:.45;pointer-events:none}</style>
 </head>
@@ -41,6 +42,7 @@
 <label>Associés (facultatif)<input id="fAss" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ex. 3 7 11"></label>
 </div>
 <label id="lGm" hidden>Gagné saisi à la main (vide = calcul automatique)<input id="fGm" inputmode="decimal"></label>
+<div class="pts" id="ptsQ"></div>
 <p class="note2" id="fCout"></p>
 <div class="pvx" id="pvQ"></div>
 <div class="txslot" data-m="q"></div>
@@ -94,6 +96,7 @@
 <label>Mise par combinaison (€)<input id="aMi" inputmode="decimal"></label>
 </div>
 <p class="note2" id="aCout"></p>
+<div class="pts" id="ptsA"></div>
 <div class="pvx tq" id="pvA"></div>
 <div class="txslot" data-m="a"></div>
 </section>
@@ -504,8 +507,23 @@ function initExtras(){
     // l'encadré de la rubrique montre le jeu comme il sera publié, au fur et à mesure de la saisie
     var vide = function(t){ return '<p class="vide3">' + t + '</p>'; };
     var hippoC = function(r, c){ var R = reu(r), k = course(r, c); return 'R' + r + 'C' + c + (k && k.heure ? ' · ' + hmx(k.heure) : '') + (R ? ' · ' + NTT.esc(R.h) : '') + (k && k.libelle ? ' — ' + NTT.esc(k.libelle) : ''); };
+    // les partants de la course choisie, à toucher dans l'ordre (12/12/2026, comme avant) : ils s'ajoutent dans la case Chevaux
+    var tirets = function(id){ return String($(id).value || ''); };
+    function boutons(box, P, id){
+      if (!P || !P.length) { box.innerHTML = ''; return; }
+      var deja = (tirets(id).match(/\d+/g) || []).map(Number);
+      box.innerHTML = '<div class="ptl">Touche tes chevaux dans ton ordre (tu peux aussi taper X ou / dans la case)</div>' + P.map(function(p){ return '<button type="button" data-n="' + p.n + '"' + (p.np ? ' disabled' : '') + (deja.indexOf(p.n) >= 0 ? ' class="on"' : '') + '>' + p.n + '<small>' + NTT.esc(p.nom || '') + (p.np ? ' (NP)' : '') + '</small></button>'; }).join('');
+      box.onclick = function(e){
+        var b = e.target.closest('button[data-n]'); if (!b || b.disabled) return;
+        var n = b.getAttribute('data-n'), v = tirets(id), re = new RegExp('(^|[^\\d])' + n + '(?!\\d)');
+        v = re.test(v) ? v.replace(re, '$1').replace(/\s{2,}/g, ' ').trim() : (v.trim() ? v.trim() + ' ' : '') + n;
+        $(id).value = v; $(id).dispatchEvent(new Event('input', { bubbles: true }));
+      };
+    }
     window.pvMaj = function(){
       try {
+        if (MODE === 'q') boutons($('ptsQ'), LIVE && LIVE.partants, 'fCh');
+        if (MODE === 'a') { var ka = course($('aR').value, $('aC').value); boutons($('ptsA'), ka && ka.partants, 'aCh'); }
         if (MODE === 'q') {
           $('pvQc').textContent = LIVE && LIVE.reunion ? 'R' + LIVE.reunion + 'C' + LIVE.num + (LIVE.heure ? ' · ' + hmx(LIVE.heure) : '') + (LIVE.hippodrome ? ' · ' + LIVE.hippodrome : '') + (LIVE.libelle ? ' — ' + LIVE.libelle : '') : '';
           var t = lireForm();
