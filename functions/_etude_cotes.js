@@ -4,7 +4,8 @@
 // par instance, soit un programme du jour, soit 3 courses ; quand tout est lu, une nouvelle vérification par demi-heure.
 import { BASE, get, lireRapports } from './_pmu.js';
 
-const DEBUT = '2026-11-01';
+const DEBUT = '2026-03-01'; // 12/12/2026 : avant le 01/11, seulement la course du Quinté+ (contrôle de l'archive du fichier N-Turf)
+const DEBUT_TOUT = '2026-11-01';
 const hier = () => { const d = new Date(Date.now() - 86400000); return d.toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
 let _pret = false, _dernier = 0, _fini = 0, _jours = 0;
 
@@ -39,20 +40,23 @@ export async function avancerCotes(db, n = 3, force = false) {
     await db.batch(jours().map((j) => db.prepare('INSERT OR IGNORE INTO etude_cotes_jours (jour) VALUES (?)').bind(j)));
   }
   // 1) un jour pas encore mis en file : on lit son programme et on note ses courses françaises
-  const j = await db.prepare('SELECT jour FROM etude_cotes_jours WHERE fait = 0 ORDER BY jour LIMIT 1').first();
-  if (j) {
+  // (depuis la page d'administration : jusqu'à 6 programmes par passage)
+  const JJ = (await db.prepare('SELECT jour FROM etude_cotes_jours WHERE fait = 0 ORDER BY jour LIMIT ?').bind(force ? 6 : 1).all()).results || [];
+  if (JJ.length) { for (const j of JJ) {
     const P = await get(`${BASE}/${pmuDate(j.jour)}`);
     const R = (P && P.programme && P.programme.reunions) || [];
     const st = [];
     for (const re of R) {
       if (!re.pays || re.pays.code !== 'FRA') continue;
       const h = (re.hippodrome && re.hippodrome.libelleCourt) || '';
-      for (const c of re.courses || []) st.push(db.prepare('INSERT OR IGNORE INTO etude_cotes (jour, r, c, hippo) VALUES (?, ?, ?, ?)').bind(j.jour, re.numOfficiel, c.numOrdre, h));
+      for (const c of re.courses || []) {
+        if (j.jour < DEBUT_TOUT && !(c.paris || []).some((p) => p.codePari === 'QUINTE_PLUS' || p.codePari === 'E_QUINTE_PLUS')) continue;
+        st.push(db.prepare('INSERT OR IGNORE INTO etude_cotes (jour, r, c, hippo) VALUES (?, ?, ?, ?)').bind(j.jour, re.numOfficiel, c.numOrdre, h));
+      }
     }
     st.push(db.prepare('UPDATE etude_cotes_jours SET fait = 1 WHERE jour = ?').bind(j.jour));
     await db.batch(st);
-    return 1;
-  }
+  } return JJ.length; }
   // 2) les cotes de n courses (cote directe = la dernière avant le départ, et cote de référence du matin)
   const L = (await db.prepare('SELECT jour, r, c FROM etude_cotes WHERE v < 2 AND essais < 3 ORDER BY jour, r, c LIMIT ?').bind(n).all()).results || [];
   if (!L.length) { _fini = Date.now(); return 0; }
