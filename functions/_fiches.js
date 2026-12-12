@@ -10,22 +10,25 @@ import { BASE, cache, get, lireRapports } from './_pmu.js';
 import NTT from './_ntt.js';
 import { isoVersPmu, coursePm } from './_pm.js';
 import { courseInt } from './_jeu_int.js';
+import { nettoyer } from './_fc.js';
 
 export const TYPES_F = {
   CDJ: 'Cheval du jour', SGP: 'Simple gagnant et placé', SG: 'Simple gagnant', SP: 'Simple placé',
   CG: 'Couplé gagnant', CP: 'Couplé placé', DQ: '2 sur 4', TR: 'Trio', MU: 'Multi', TI: 'Tiercé', QU: 'Quarté+', QN: 'Quinté+', SEL: 'Sélection',
   // courses étrangères (programme ATG, 05/12/2026) : couplé dans l'ordre (Komb) et trio dans l'ordre (Trio suédois)
   CO: 'Couplé ordre', TO: 'Trio ordre',
+  // 12/12/2026 : report GP sur GP (cheval de la course 1, gains reportés sur un cheval d'une course suivante de la même réunion), 4 € pour 1 €
+  RGP: 'Report GP sur GP',
 };
 // nombre de chevaux : [minimum, maximum]
-const NB = { CO: [2, 2], TO: [3, 3], CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], DQ: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
+const NB = { RGP: [1, 1], CO: [2, 2], TO: [3, 3], CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], DQ: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
 // jeux qui n'existent pas au PMU sur les courses de 7 partants ou moins (seuls les jeux en ordre y sont proposés)
 const PAS_PETITE = ['CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN'];
 // Spécialités qu'un pronostiqueur peut déclarer sur sa fiche (déclarées, à distinguer de ses statistiques réelles)
 export const SPECIALITES = ['Trot attelé', 'Trot monté', 'Plat', 'Obstacles', 'Simple', 'Couplé', '2 sur 4', 'Trio', 'Multi', 'Tiercé', 'Quarté+', 'Quinté+'];
 // Jeux comptés en euros : 1 € par pari ; Tiercé, Quarté+, Quinté+ en combiné au tarif de base PMU
 // (1 € / 1,50 € / 2 € la combinaison, vrais rapports, bonus compris) depuis le 04/12/2026
-export const EN_EUROS = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'CO', 'TO'];
+export const EN_EUROS = ['RGP', 'CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'CO', 'TO'];
 const NTT_PARI = { TI: 'Tiercé', QU: 'Quarté+', QN: 'Quinté+' };
 
 let _pret = false;
@@ -42,7 +45,11 @@ export async function prepFiches(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS fm_user ON fm_pubs (user_id, jour)'),
     db.prepare('CREATE INDEX IF NOT EXISTS fm_statut ON fm_pubs (statut, jour)'),
     db.prepare('CREATE TABLE IF NOT EXISTS fm_profil (user_id INTEGER PRIMARY KEY, devise TEXT, maj TEXT)'),
+    // 12/12/2026 : le mot du jour du pronostiqueur (une réunion ou toute la journée)
+    db.prepare('CREATE TABLE IF NOT EXISTS fm_mots (user_id INTEGER NOT NULL, jour TEXT NOT NULL, reunion INTEGER, hippo TEXT, titre TEXT, texte TEXT, maj TEXT, PRIMARY KEY (user_id, jour))'),
   ]);
+  // 12/12/2026 : thème de la fiche (couleur, encadrement, fond)
+  try { await db.prepare('ALTER TABLE fm_profil ADD COLUMN theme TEXT').run(); } catch (e) { /* déjà là */ }
   // Vitrine des pronostiqueurs (04/12/2026) : spécialités déclarées par le pronostiqueur (la « devise » devient sa présentation)
   try { await db.prepare('ALTER TABLE fm_profil ADD COLUMN specialites TEXT').run(); } catch (e) { /* déjà là */ }
   // 04/12/2026 : Tiercé, Quarté+, Quinté+ (et 2 sur 4) comptés en euros : les publications déjà calculées qui en contiennent
@@ -61,7 +68,7 @@ export async function prepFiches(db) {
 
 // Contrôle d'une liste de sélections envoyée par la page. Renvoie { sels } ou { erreur }
 // Jeux proposés selon le pays : France = PMU ; étranger = paris ATG (simple gagnant/placé, couplé, couplé ordre, trio ordre)
-export const JEUX_FR = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'SEL'];
+export const JEUX_FR = ['RGP', 'CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'SEL'];
 export const JEUX_INT = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CO', 'TO', 'SEL'];
 // Courses étrangères : la réunion est codée pays × 1000 + numéro de l'hippodrome chez ATG (ex. Suède, Åby n° 6 → 1006)
 export const PAYS_CODE = { SE: 1, FI: 2, NO: 3, DK: 4 };
@@ -87,7 +94,12 @@ export function controler(brut, partants, etranger) {
     if (faux.length) return { erreur: `Le ${faux.join(', ')} ${faux.length > 1 ? 'ne sont pas partants' : "n'est pas partant"} dans cette course.` };
     if (!etranger && petite && PAS_PETITE.includes(t)) return { erreur: `${TYPES_F[t]} : ce jeu n'existe pas sur une course de ${nb} partants (7 ou moins : seuls les jeux en ordre existent au PMU).` };
     if (!etranger && t === 'SP' && nb > 0 && nb < 4) return { erreur: 'Pas de simple placé sur une course de moins de 4 partants.' };
-    out.push({ t, ch });
+    const o = { t, ch };
+    // texte du pronostiqueur sur ce jeu (12/12/2026) : gras, italique, souligné, listes
+    const tx = String((s && s.txt) || '');
+    if (tx.replace(/<[^>]*>|&nbsp;|\s/g, '')) o.txt = /<[a-z]/i.test(tx) ? nettoyer(tx, 3000) : tx.replace(/[<>]/g, '').slice(0, 3000);
+    if (t === 'RGP') { o.c2 = +s.c2 || 0; o.n2 = +s.n2 || 0; if (!o.c2 || !o.n2) return { erreur: 'Report : choisis la 2e course et son cheval.' }; }
+    out.push(o);
   }
   if (out.filter((s) => s.t === 'CDJ').length > 1) return { erreur: 'Un seul cheval du jour.' };
   return { sels: out };
@@ -153,13 +165,38 @@ function texteResultat(s, a) {
 }
 
 // Évalue toutes les sélections d'une publication. Renvoie null tant qu'un rapport manque pour un pari gagnant.
-export function evaluerPub(sels, raw, np, arrivee, nb, variantes) {
+// gagnant et placé pour 1 € d'un cheval, d'après les rapports définitifs ; null si un rapport manque alors qu'il est à l'arrivée
+function gpDe(raw, n, arrivee, nb) {
+  let g = 0, p = 0;
+  for (const x of lireRapports(raw)) {
+    if (x.nom === 'Gagnant' && (x.comb ? x.comb.includes(n) : arrivee[0] === n)) g = x.euros;
+    const m = String(x.nom).match(/^Placé\s+(\d+)$/); if (m && +m[1] === n) p = x.euros;
+  }
+  const rang = arrivee.indexOf(n) + 1, places = nb >= 8 ? 3 : 2;
+  if ((rang === 1 && !g) || (rang > 0 && rang <= places && !p && nb >= 4)) return null;
+  return { g, p };
+}
+// Report GP sur GP : 4 combinaisons à 1 € (G→G, G→P, P→G, P→P). Le 2e cheval non partant : ce qui est reporté est rendu.
+function evaluerReport(s, raw, np, arrivee, nb, X) {
+  const n1 = s.ch[0];
+  if (np.includes(n1)) return { t: 'RGP', mise: 0, gains: 0, txt: 'Non partant : remboursé' };
+  const a = gpDe(raw, n1, arrivee, nb); if (!a) return null;
+  if (!a.g && !a.p) return { t: 'RGP', mise: 4, gains: 0, txt: `Le ${n1} n'est pas placé : rien à reporter` };
+  const reporte = Math.round(2 * (a.g + a.p) * 100) / 100, b2 = X && X[s.c2];
+  if (!b2 || !b2.raw) return null;
+  if (b2.np.includes(s.n2)) return { t: 'RGP', mise: 4, gains: reporte, ok: true, txt: `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} non partant : rendus` };
+  const b = gpDe(b2.raw, s.n2, b2.arrivee, b2.nb); if (!b) return null;
+  const g = Math.round((a.g + a.p) * (b.g + b.p) * 100) / 100;
+  return { t: 'RGP', mise: 4, gains: g, ok: g > 0, txt: g > 0 ? `Report réussi : ${reporte.toFixed(2).replace('.', ',')} € reportés sur le ${s.n2}` : `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} n'est pas placé` };
+}
+export function evaluerPub(sels, raw, np, arrivee, nb, variantes, X) {
   const B = {
     SG: blocs(raw, /^SIMPLE_GAGNANT$/), SP: blocs(raw, /^SIMPLE_PLACE$/), CG: blocs(raw, /^COUPLE_GAGNANT$/),
     CP: blocs(raw, /^COUPLE_PLACE$/), DQ: blocs(raw, /^DEUX_SUR_QUATRE$/), TR: blocs(raw, /^TRIO$/), MU: blocs(raw, /^MULTI$|^E_MULTI$/),
   };
   let mise = 0, gains = 0, attente = false, raps = null;
   const detail = sels.map((s) => {
+    if (s.t === 'RGP') { const e = evaluerReport(s, raw, np, arrivee, nb, X); if (!e) { attente = true; return { t: s.t }; } mise += e.mise; gains += e.gains; return e; }
     if (!EN_EUROS.includes(s.t)) return { t: s.t, ...texteResultat(s, arrivee) };
     // Tiercé, Quarté+, Quinté+ : le moteur des tickets du site (combiné, non-partants, bonus, dead-heat)
     if (NTT_PARI[s.t]) {
@@ -213,10 +250,23 @@ export async function calculerCourse(db, jour, R, C) {
   if (!Array.isArray(raw) || !raw.length) return info;
   const np = info.partants.filter((p) => p.np).map((p) => p.n), nb = info.partants.length - np.length;
   const L = (await db.prepare("SELECT id, sels FROM fm_pubs WHERE jour = ? AND reunion = ? AND course = ? AND statut = 'attente'").bind(jour, R, C).all()).results || [];
-  const q = [];
+  const q = [], X = {};
   for (const p of L) {
     let sels = []; try { sels = JSON.parse(p.sels || '[]'); } catch (e) { sels = []; }
-    const e = evaluerPub(sels, raw, np, info.arrivee, nb, info.variantes);
+    // reports : la 2e course (partants, arrivée, rapports définitifs), une fois courue
+    for (const s of sels) {
+      if (s.t !== 'RGP' || !s.c2 || X[s.c2] !== undefined) continue;
+      X[s.c2] = null;
+      try {
+        const i2 = await coursePm(db, jour, R, s.c2);
+        if (i2 && (i2.arrivee || []).length) {
+          const raw2 = await cache(db, `rapraw-${d}-R${R}C${s.c2}`, 120, () => get(`${BASE}/${d}/R${R}/C${s.c2}/rapports-definitifs`));
+          const np2 = i2.partants.filter((x) => x.np).map((x) => x.n);
+          if (Array.isArray(raw2) && raw2.length) X[s.c2] = { raw: raw2, np: np2, arrivee: i2.arrivee, nb: i2.partants.length - np2.length };
+        }
+      } catch (e) { X[s.c2] = null; }
+    }
+    const e = evaluerPub(sels, raw, np, info.arrivee, nb, info.variantes, X);
     if (e) q.push(db.prepare("UPDATE fm_pubs SET statut = 'calcule', mise = ?, gains = ?, detail = ? WHERE id = ?").bind(e.mise, e.gains, JSON.stringify(e.detail), p.id));
   }
   if (q.length) await db.batch(q);
@@ -236,7 +286,7 @@ export async function bilans(db, ids, mois) {
 
 // ---------- Vitrine des pronostiqueurs : statistiques par type de jeu et classement (04/12/2026) ----------
 export const FAMILLES = [
-  ['simple', 'Simple gagnant et placé', ['CDJ', 'SGP', 'SG', 'SP']], ['couple', 'Couplé', ['CG', 'CP', 'CO']], ['dq', '2 sur 4', ['DQ']],
+  ['simple', 'Simple gagnant et placé', ['CDJ', 'SGP', 'SG', 'SP']], ['report', 'Report GP sur GP', ['RGP']], ['couple', 'Couplé', ['CG', 'CP', 'CO']], ['dq', '2 sur 4', ['DQ']],
   ['trio', 'Trio', ['TR', 'TO']], ['multi', 'Multi', ['MU']], ['tierce', 'Tiercé', ['TI']], ['quarte', 'Quarté+', ['QU']], ['quinte', 'Quinté+', ['QN']],
 ];
 const r2 = (x) => Math.round((x || 0) * 100) / 100;

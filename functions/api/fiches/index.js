@@ -3,6 +3,7 @@ import { preparer } from '../../_pmu.js';
 import { prepPm, coursePm } from '../../_pm.js';
 import { prepFiches, controler, verifierFiches, calculerCourse, bilans, statsPronostiqueur, classementVitrine, MINIMA, TYPES_F, EN_EUROS, SPECIALITES, coursePmInt, calculerCourseInt, programmeFiches, paysDeR, PAYS_CODE, JEUX_FR, JEUX_INT } from '../../_fiches.js';
 import { avancerInt } from '../../_annuaire_int.js';
+import { nettoyer } from '../../_fc.js';
 
 // Vitrine des pronostiqueurs (ex-fiches des membres) : lecture ouverte à tous, publication réservée aux membres (04/12/2026)
 // GET ?vitrine=AAAA-MM-JJ            : en-têtes des pronostiqueurs qui ont publié ce jour-là
@@ -22,18 +23,23 @@ async function base(env, request) {
   const u = await currentUser(db, request);
   return { db, u };
 }
+// thème de la fiche (12/12/2026) : couleur, encadrement, fond — choisis dans une liste (fiches toujours lisibles)
+const THEMES = ['bleu', 'vert', 'bordeaux', 'noir', 'violet', 'turquoise', 'brique', 'ardoise'], CADRES = ['simple', 'arrondi', 'dore'], FONDS = ['blanc', 'teinte'];
+const lireTheme = (s) => { let t = {}; try { t = JSON.parse(s || '{}') || {}; } catch (e) { t = {}; } return { c: THEMES.includes(t.c) ? t.c : 'bleu', e: CADRES.includes(t.e) ? t.e : 'simple', f: FONDS.includes(t.f) ? t.f : 'blanc' }; };
+// texte enrichi (gras, italique, souligné, listes) ou texte simple
+const texteRiche = (x, max) => { const t = String(x || ''); if (!t.replace(/<[^>]*>|&nbsp;|\s/g, '')) return ''; return /<[a-z]/i.test(t) ? nettoyer(t, max) : t.replace(/\r/g, '').replace(/[<>]/g, '').trim().slice(0, max); };
 const lireSpe = (s) => { try { const L = JSON.parse(s || '[]'); return Array.isArray(L) ? L.filter((x) => SPECIALITES.includes(x)) : []; } catch (e) { return []; } };
 // présentation (ancienne « devise ») et spécialités déclarées
 async function profils(db, ids) {
   if (!ids.length) return {};
-  const r = await db.prepare(`SELECT user_id, devise, specialites FROM fm_profil WHERE user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
-  const o = {}; (r.results || []).forEach((x) => { o[x.user_id] = { devise: x.devise || '', specialites: lireSpe(x.specialites) }; }); return o;
+  const r = await db.prepare(`SELECT user_id, devise, specialites, theme FROM fm_profil WHERE user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
+  const o = {}; (r.results || []).forEach((x) => { o[x.user_id] = { devise: x.devise || '', specialites: lireSpe(x.specialites), theme: lireTheme(x.theme) }; }); return o;
 }
 // en-têtes (pseudo, devise, bilan du mois et depuis le début) d'une liste de membres
 async function entetes(db, rows, mois) {
   const ids = rows.map((x) => x.user_id);
   const [pf, bm, bt] = await Promise.all([profils(db, ids), bilans(db, ids, mois), bilans(db, ids, null)]);
-  return rows.map((x) => ({ pseudo: x.pseudo, devise: (pf[x.user_id] || {}).devise || '', specialites: (pf[x.user_id] || {}).specialites || [], n: x.n, dernier: x.dernier || null, mois: bm[x.user_id] || null, tout: bt[x.user_id] || null }));
+  return rows.map((x) => ({ pseudo: x.pseudo, devise: (pf[x.user_id] || {}).devise || '', specialites: (pf[x.user_id] || {}).specialites || [], theme: (pf[x.user_id] || {}).theme || lireTheme(''), n: x.n, dernier: x.dernier || null, mois: bm[x.user_id] || null, tout: bt[x.user_id] || null }));
 }
 
 export async function onRequestGet({ request, env }) {
@@ -95,21 +101,31 @@ export async function onRequestGet({ request, env }) {
       const c = await (p.reunion >= 1000 ? coursePmInt(db, jour, p.reunion, p.course) : coursePm(db, jour, p.reunion, p.course)).catch(() => null) || {};
       const ouvert = !!(c.heure && Date.now() < c.heure && !(c.arrivee || []).length);
       const noms = {}; (c.partants || []).forEach((h) => { noms[h.n] = h.nom; });
+      const sels = JSON.parse(p.sels || '[]');
+      // report : la 2e course (nom du cheval, heure, arrivée)
+      for (const s of sels) {
+        if (s.t !== 'RGP' || !s.c2) continue;
+        const c2 = await coursePm(db, jour, p.reunion, s.c2).catch(() => null) || {};
+        const h2 = (c2.partants || []).find((h) => h.n === s.n2);
+        Object.assign(s, { nom2: h2 ? h2.nom : '', np2: !!(h2 && h2.np), heure2: c2.heure || null, libelle2: c2.libelle || '', arrivee2: (c2.arrivee || []).slice(0, 4) });
+      }
       let detail = null; try { detail = p.detail ? JSON.parse(p.detail) : null; } catch (e) { detail = null; }
       return {
         id: p.id, r: p.reunion, c: p.course, pays: p.reunion >= 1000 ? paysDeR(p.reunion) : 'FR', hippo: c.hippo || p.hippo || ('R' + p.reunion), libelle: c.libelle || '', heure: c.heure || p.heure || null,
         discipline: c.discipline || '', distance: c.distance || null, partants: (c.partants || []).filter((h) => !h.np).length,
         np: (c.partants || []).filter((h) => h.np).map((h) => h.n),
-        sels: JSON.parse(p.sels || '[]'), noms, analyse: p.analyse || '', publie: p.cree, maj: p.maj,
+        sels, noms, analyse: p.analyse || '', publie: p.cree, maj: p.maj,
         arrivee: (c.arrivee || []).slice(0, 5), ouvert, statut: p.statut, mise: p.mise, gains: p.gains, detail,
       };
     }));
     const [pf, bm, bt] = await Promise.all([profils(db, [m.id]), bilans(db, [m.id], jour.slice(0, 7)), bilans(db, [m.id], null)]);
-    const prof = pf[m.id] || { devise: '', specialites: [] };
+    const prof = pf[m.id] || { devise: '', specialites: [], theme: lireTheme('') };
+    const mt = await db.prepare('SELECT reunion, hippo, titre, texte FROM fm_mots WHERE user_id = ? AND jour = ?').bind(m.id, jour).first();
     const stats = await statsPronostiqueur(db, m.id);
     const R2 = (x) => Math.round((x || 0) * 100) / 100;
     return json({
-      pseudo: m.pseudo, moi: soi, modo: !!u && (u.role === 'admin' || !!u.moderateur), devise: prof.devise, specialites: prof.specialites, listeSpe: SPECIALITES, inscrit: m.created_at, jour, connecte: !!u,
+      pseudo: m.pseudo, moi: soi, modo: !!u && (u.role === 'admin' || !!u.moderateur), devise: prof.devise, specialites: prof.specialites, listeSpe: SPECIALITES, theme: prof.theme || lireTheme(''), themes: { couleurs: THEMES, cadres: CADRES, fonds: FONDS },
+      mot: mt && mt.texte ? { reunion: mt.reunion || null, hippo: mt.hippo || '', titre: mt.titre || '', texte: mt.texte } : null, inscrit: m.created_at, jour, connecte: !!u,
       mois: bm[m.id] || null, tout: bt[m.id] || null, stats, pubs, types: TYPES_F, enEuros: EN_EUROS,
       historique: hist.map((h) => ({ jour: h.jour, n: h.n, mise: R2(h.mise), net: R2((h.gains || 0) - (h.mise || 0)), attente: h.att })),
       moiPseudo: u ? u.pseudo : null,
@@ -131,6 +147,23 @@ export async function onRequestPost({ request, env }) {
     await db.prepare("INSERT INTO fm_profil (user_id, devise, specialites, maj) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(user_id) DO UPDATE SET devise = excluded.devise, specialites = excluded.specialites, maj = excluded.maj")
       .bind(u.id, d, JSON.stringify(sp)).run();
     return json({ ok: true, devise: d, specialites: sp });
+  }
+  if (b.action === 'theme') {
+    const t = lireTheme(JSON.stringify({ c: b.c, e: b.e, f: b.f }));
+    await db.prepare("INSERT INTO fm_profil (user_id, theme, maj) VALUES (?, ?, datetime('now')) ON CONFLICT(user_id) DO UPDATE SET theme = excluded.theme, maj = excluded.maj").bind(u.id, JSON.stringify(t)).run();
+    return json({ ok: true, theme: t });
+  }
+  // mot du jour (12/12/2026) : un par jour, sur une réunion ou toute la journée ; texte vide = retiré
+  if (b.action === 'mot') {
+    const jour = b.jour;
+    if (!isoOk(jour)) return json({ erreur: 'Jour invalide.' }, 400);
+    if (!admin && jour !== jourFr(0) && jour !== jourFr(1)) return json({ erreur: 'On publie pour aujourd\'hui ou demain.' }, 400);
+    const texte = texteRiche(b.texte, 5000);
+    if (!texte) { await db.prepare('DELETE FROM fm_mots WHERE user_id = ? AND jour = ?').bind(u.id, jour).run(); return json({ ok: true, retire: true }); }
+    const R = +b.reunion || null, hip = R ? String(b.hippo || '').slice(0, 60) : null, titre = String(b.titre || '').replace(/[<>]/g, '').trim().slice(0, 80);
+    await db.prepare(`INSERT INTO fm_mots (user_id, jour, reunion, hippo, titre, texte, maj) VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+      ON CONFLICT(user_id, jour) DO UPDATE SET reunion = excluded.reunion, hippo = excluded.hippo, titre = excluded.titre, texte = excluded.texte, maj = excluded.maj`).bind(u.id, jour, R, hip, titre || null, texte).run();
+    return json({ ok: true });
   }
   if (b.action === 'devise') {
     const d = String(b.devise || '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -160,13 +193,22 @@ export async function onRequestPost({ request, env }) {
   if (!admin && (!info.heure || Date.now() >= info.heure || (info.arrivee || []).length)) return json({ erreur: 'Trop tard : la course est partie.' }, 403);
   const c = controler(b.sels, info.partants || [], etr ? (info.paris || []) : false);
   if (c.erreur) return json({ erreur: c.erreur }, 400);
+  // report GP sur GP : la 2e course est une course suivante de la même réunion, pas encore partie, et le cheval y est partant
+  for (const s of c.sels.filter((x) => x.t === 'RGP')) {
+    if (etr) return json({ erreur: 'Le report se joue sur les courses françaises.' }, 400);
+    const i2 = await coursePm(db, jour, R, s.c2).catch(() => null);
+    if (!i2) return json({ erreur: `Report : la course C${s.c2} est introuvable dans cette réunion.` }, 400);
+    if (s.c2 === C || !(i2.heure > (info.heure || 0))) return json({ erreur: 'Report : la 2e course doit partir après la 1re.' }, 400);
+    const h2 = (i2.partants || []).find((h) => h.n === s.n2);
+    if (!h2 || h2.np) return json({ erreur: `Report : le ${s.n2} n'est pas partant dans la C${s.c2}.` }, 400);
+  }
   // un seul cheval du jour par jour, toutes courses confondues
   if (c.sels.some((s) => s.t === 'CDJ')) {
     const autres = (await db.prepare('SELECT reunion, course, sels FROM fm_pubs WHERE user_id = ? AND jour = ?').bind(u.id, jour).all()).results || [];
     const deja = autres.find((x) => !(x.reunion === R && x.course === C) && /"t":"CDJ"/.test(x.sels || ''));
     if (deja) return json({ erreur: `Tu as déjà un cheval du jour (R${deja.reunion} C${deja.course}). Retire-le d'abord de cette course-là.` }, 400);
   }
-  const analyse = String(b.analyse || '').replace(/\r/g, '').trim().slice(0, 3000);
+  const analyse = texteRiche(b.analyse, 3000);
   await db.prepare(`INSERT INTO fm_pubs (jour, reunion, course, hippo, heure, user_id, sels, analyse) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(jour, reunion, course, user_id) DO UPDATE SET sels = excluded.sels, analyse = excluded.analyse, hippo = excluded.hippo, heure = excluded.heure,
     statut = 'attente', mise = NULL, gains = NULL, detail = NULL, essai = NULL, maj = datetime('now')`)
