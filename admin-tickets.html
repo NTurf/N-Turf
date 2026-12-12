@@ -437,7 +437,8 @@ function initExtras(){
     setMode('q');
     FB.charger().then(function(){ KB.maj(); });
     ['kR','kC','kN'].forEach(function(id){ $(id).addEventListener('change', function(){ setTimeout(KB.maj, 0); }); });
-    ['fPari','fForm','fCh','fAss'].forEach(function(id){ ['change','input'].forEach(function(ev){ $(id).addEventListener(ev, function(){ setTimeout(KB.maj, 0); }); }); });
+    // la fiche suit les chevaux saisis dans tous les jeux (Quinté+, report, ticket sur une course)
+    ['fPari','fForm','fCh','fAss','aR','aC','aP','aF','aCh','aAs','rR','rC1','rN1','rC2','rN2'].forEach(function(id){ ['change','input'].forEach(function(ev){ $(id).addEventListener(ev, function(){ setTimeout(KB.maj, 0); }); }); });
     ['rR','rC1','rC2','rN1','rN2'].forEach(function(id){ $(id).addEventListener('change', function(){ setTimeout(RB.maj, 0); }); });
     ['aR','aC','aP','aF','aCh','aAs'].forEach(function(id){ ['change','input'].forEach(function(ev){ $(id).addEventListener(ev, function(){ setTimeout(AB.maj, 0); }); }); });
     // la fiche du cheval du jour part avec la publication (ou le brouillon)
