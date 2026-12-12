@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
-<link rel="stylesheet" href="/journal.css?v=20261212a">
+<link rel="stylesheet" href="/journal.css?v=20261212b">
 <!--seo-langues-->
 <link rel="canonical" href="https://n-turf.net/fi/ticket-du-jour">
 <link rel="alternate" hreflang="fr" href="https://n-turf.net/ticket-du-jour">
@@ -143,7 +143,7 @@
       h += '<div class="rub">À la une</div><div class="une' + ((K ? 1 : 0) + C.length > 1 ? ' g2' : '') + '">';
       if (K) {
         var rk = K.resultat;
-        h += '<div class="encadre" data-ed="k-0"><div class="lab">❤ Le cheval du jour</div>' + (K.r && K.c ? '' : '<div class="cnum">' + K.n + '</div><div class="cnom">' + (K.nom && window.lienCheval ? lienCheval(K.nom) : E(K.nom || 'N° ' + K.n)) + '</div>') + '<div class="ccrs">R' + K.r + 'C' + K.c + (K.heure ? ' · ' + hm(K.heure) : '') + (K.hippodrome ? ' · ' + E(K.hippodrome) : '') + (K.libelle ? ' — ' + E(K.libelle) : '') + '</div>' + (TXG(K.texte) ? '<div class="edito eqt" style="text-align:left">' + TXG(K.texte) + '</div>' : '') +
+        h += '<div class="encadre" data-ed="k-0"><div class="lab">❤ Le cheval du jour</div><div class="pari">Simple gagnant-placé · 1 € gagnant + 1 € placé</div>' + (K.r && K.c ? '' : '<div class="cnum">' + K.n + '</div><div class="cnom">' + (K.nom && window.lienCheval ? lienCheval(K.nom) : E(K.nom || 'N° ' + K.n)) + '</div>') + '<div class="ccrs">R' + K.r + 'C' + K.c + (K.heure ? ' · ' + hm(K.heure) : '') + (K.hippodrome ? ' · ' + E(K.hippodrome) : '') + (K.libelle ? ' — ' + E(K.libelle) : '') + '</div>' + (TXG(K.texte) ? '<div class="edito eqt" style="text-align:left">' + TXG(K.texte) + '</div>' : '') +
           // fiche pronostic du cheval du jour faite d'office (12/12/2026) : son commentaire en devient le texte
           (K.r && K.c ? '<div class="fc-zone" data-k="' + K.r + '-' + K.c + '" data-n="' + K.n + '"' + (K.commentaire ? ' data-com="' + E(K.commentaire) + '"' : '') + ' style="margin-top:8px;text-align:left"></div>' : (K.commentaire ? '<p class="com" style="font-style:italic;margin:6px 0 0">« ' + E(K.commentaire) + ' »</p>' : '')) +
           (rk ? '<div class="res" style="margin-top:6px;font-family:Arial,sans-serif">' + (rk.np ? 'Non partant : remboursé' : (rk.rang === 1 ? '<span class="pos">GAGNANT !</span>' : rk.place ? '<span class="pos">Placé ' + rk.rang + 'e</span>' : (rk.rang ? rk.rang + 'e' : 'Non placé')) + ' · 1 € gagnant + 1 € placé : rapporte <b>' + EUR(rk.gagne + rk.place) + '</b> pour 2,00 € · net ' + netH(rk.gagne + rk.place - 2)) + '</div>'
@@ -196,7 +196,7 @@
           var r = p.resultat, J = p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant', ok = function(rg){ return rg && (p.pari !== 'G' ? rg <= 3 : rg === 1); };
           var JJ = p.pari === 'GP' ? 'GP sur GP' : p.pari === 'P' ? 'Placé sur placé' : 'Gagnant sur gagnant', k1 = cDe(p.r, p.c1), k2 = cDe(p.r, p.c2);
           var tete = function(c, k){ return '<div class="rph">Course ' + c + (k.heure ? ' · ' + hm(k.heure) : '') + (k.libelle ? '<small>' + E(k.libelle) + '</small>' : '') + '</div>'; };
-          EN.push({ rep: 1, hip: hipDe(p.r, p.hippodrome), r: p.r, heure: hDe(p.r, p.c1), html: '<div class="item rpi" data-ed="r-' + ri + '">' +
+          EN.push({ rep: 1, hip: hipDe(p.r, p.hippodrome), r: p.r, heure: hDe(p.r, p.c1), html: '<div class="item rpi" data-ed="r-' + ri + '"><div class="rpl">🔁 Le report</div><div class="pari">' + JJ + ' · ' + (p.pari === 'GP' ? '4 combinaisons · ' + EUR(4 * p.mise) : EUR(p.mise)) + '</div>' +
             '<div class="rep2"><div class="rp">' + tete(p.c1, k1) + '<div class="fc-zone" data-k="' + p.r + '-' + p.c1 + '" data-n="' + p.n1 + '"></div></div>' +
             '<div class="rpm"><span>🔁</span><b>Report</b><b>' + JJ + '</b><span class="fl">→</span></div>' +
             '<div class="rp">' + tete(p.c2, k2) + '<div class="fc-zone" data-k="' + p.r + '-' + p.c2 + '" data-n="' + p.n2 + '"></div></div></div>' +

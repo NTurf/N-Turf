@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
-<link rel="stylesheet" href="/journal.css?v=20261212a">
+<link rel="stylesheet" href="/journal.css?v=20261212b">
 <style>.fbloc{margin:6px 0 12px;padding:8px 12px;border:1.5px solid #C3D0E6;border-radius:12px;background:#fff}.fbloc summary{cursor:pointer;color:#1E5BB5;margin-bottom:8px}.fbloc summary small{color:#4a6290;font-weight:400}.fbloc .pls button{min-height:36px}.jeux{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.jx{flex:1;min-width:150px;min-height:46px;border:2px solid #1E5BB5;background:#fff;color:#1E5BB5;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}.jx.on{background:#1E5BB5;color:#fff}.jx{min-width:130px}.txbloc{margin:6px 0 12px;padding:8px 12px;border:1.5px solid #C3D0E6;border-radius:12px;background:#fff}.txbloc .edx{min-height:110px}.trow .mod{margin-right:4px}
 .pv{padding:10px 12px 12px;margin:0 0 10px}.pv .frm{text-align:left;font-family:Arial,sans-serif;margin:8px 0}.pv .note2,.pv .msg{text-align:left;font-family:Arial,sans-serif}.pv details{font-family:Arial,sans-serif;text-align:left;margin:8px 0 0}
 .pv .encadre{margin:0}.pv .case{margin:0}.pv .rub{margin:0 0 8px}.pvx{margin:8px 0}.pvx .vide3{font-style:italic;color:#4a6290;text-align:center;font-family:Arial,sans-serif;font-size:14px;margin:6px 0}
@@ -531,12 +531,13 @@ function initExtras(){
           else $('pvQ').innerHTML = vide('Ton ticket s\'affiche ici dès que tu tapes tes chevaux.');
         } else if (MODE === 'k') {
           var n = +$('kN').value, r = $('kR').value, c = $('kC').value;
-          $('pvK').innerHTML = n ? '<div class="cnum">' + n + '</div><div class="cnom">' + NTT.esc(nomDe(r, c, n) || 'N° ' + n) + '</div><div class="ccrs">' + hippoC(r, c) + '</div>' : vide('Choisis la course et le cheval : il s\'affiche ici.');
+          $('pvK').innerHTML = n ? '<div class="pari">Simple gagnant-placé · 1 € gagnant + 1 € placé</div><div class="cnum">' + n + '</div><div class="cnom">' + NTT.esc(nomDe(r, c, n) || 'N° ' + n) + '</div><div class="ccrs">' + hippoC(r, c) + '</div>' : vide('Choisis la course et le cheval : il s\'affiche ici.');
         } else if (MODE === 'r') {
           var rr = $('rR').value, c1 = $('rC1').value, c2 = $('rC2').value, n1 = +$('rN1').value, n2 = +$('rN2').value, JJ = $('rP').value === 'GP' ? 'GP sur GP' : $('rP').value === 'P' ? 'Placé sur placé' : 'Gagnant sur gagnant';
           var tete = function(cc){ var k = course(rr, cc); return '<div class="rph">Course ' + cc + (k && k.heure ? ' · ' + hmx(k.heure) : '') + (k && k.libelle ? '<small>' + NTT.esc(k.libelle) + '</small>' : '') + '</div>'; };
           var chv = function(cc, nn){ return nn ? '<div class="encadre" style="margin:4px 0"><div class="cnum">' + nn + '</div><div class="cnom">' + NTT.esc(nomDe(rr, cc, nn)) + '</div></div>' : vide('Choisis le cheval'); };
-          $('pvR').innerHTML = '<div class="rep2"><div class="rp">' + tete(c1) + chv(c1, n1) + '</div><div class="rpm"><span>🔁</span><b>Report</b><b>' + JJ + '</b><span class="fl">→</span></div><div class="rp">' + (c2 ? tete(c2) : '') + chv(c2, n2) + '</div></div>';
+          var mr = parseFloat(String($('rMi').value).replace(',', '.')) || 0;
+          $('pvR').innerHTML = '<div class="rpl">🔁 Le report</div><div class="pari">' + JJ + ' · ' + ($('rP').value === 'GP' ? '4 combinaisons · ' + NTT.eur(4 * mr) : NTT.eur(mr)) + '</div><div class="rep2"><div class="rp">' + tete(c1) + chv(c1, n1) + '</div><div class="rpm"><span>🔁</span><b>Report</b><b>' + JJ + '</b><span class="fl">→</span></div><div class="rp">' + (c2 ? tete(c2) : '') + chv(c2, n2) + '</div></div>';
         } else if (MODE === 'a') {
           var ta = prepAutre(lireAutre());
           $('pvA').innerHTML = $('aCh').value.trim() && ta.nb ? NTT.renduAutres({ autres: [ta] }) : vide('Ton ticket s\'affiche ici dès que tu tapes tes chevaux.');

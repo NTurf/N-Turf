@@ -153,3 +153,11 @@ html.apx #invite,html.apx #refus,html.apx .jourbar,html.apx #ong,html.apx #cPub,
 .apbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:0 0 6px;font-family:Arial,sans-serif;text-align:right}
 .apb{border:1.5px solid #1E5BB5;background:#fff;color:#1E5BB5;border-radius:8px;padding:5px 11px;font-weight:800;font-size:13px;cursor:pointer;font-family:Arial,sans-serif}
 .apb.x{border-color:#c62832;color:#c62832}
+/* 12/12/2026 : titres centrés, en gras, et le pari joué bien visible sur chaque jeu */
+.journal .encadre .lab,.journal .encadre.eq .lab{display:block;text-align:center;font:900 16px Georgia,serif;letter-spacing:3px}
+.journal .tq .tkt .tkh{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;background:#eef4fd;border:1.5px solid #1E5BB5;border-radius:8px;padding:5px 8px;margin:0 0 6px}
+.journal .tq .tkt .tkh b{font:900 18px Georgia,serif;color:#0e2a5c}
+.journal .tq .tkt .tkh b:empty{display:none}
+.journal .tq .tkt .tkh span{font:800 15px Arial,sans-serif;color:#1E5BB5;font-variant:normal;text-align:center}
+.pari{display:table;margin:6px auto 4px;text-align:center;font:800 15px Arial,sans-serif;color:#0e2a5c;background:#eef4fd;border:1.5px solid #1E5BB5;border-radius:8px;padding:5px 12px}
+.rpl{display:block;text-align:center;font:900 16px Georgia,serif;letter-spacing:3px;text-transform:uppercase;color:#b8860b;margin:0 0 4px}
