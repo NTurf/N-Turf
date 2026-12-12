@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
-<style>.fbloc{margin:6px 0 12px;padding:8px 12px;border:1.5px solid #C3D0E6;border-radius:12px;background:#fff}.fbloc summary{cursor:pointer;color:#1E5BB5;margin-bottom:8px}.fbloc summary small{color:#4a6290;font-weight:400}.fbloc .pls button{min-height:36px}</style>
+<style>.fbloc{margin:6px 0 12px;padding:8px 12px;border:1.5px solid #C3D0E6;border-radius:12px;background:#fff}.fbloc summary{cursor:pointer;color:#1E5BB5;margin-bottom:8px}.fbloc summary small{color:#4a6290;font-weight:400}.fbloc .pls button{min-height:36px}.jeux{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.jx{flex:1;min-width:150px;min-height:46px;border:2px solid #1E5BB5;background:#fff;color:#1E5BB5;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}.jx.on{background:#1E5BB5;color:#fff}</style>
 </head>
 <body data-page="admin">
 <main>
@@ -41,16 +41,19 @@
 <section class="card" id="xZone">
 <h2>En plus du Quinté+</h2>
 <p class="note2">Ton cheval du jour, tes reports et ton texte partent avec tes tickets quand tu appuies sur « Publier aux membres » (même sans ticket Quinté+). Ils s'affichent dans le Ticket du jour et sur la page Tickets, avec leur résultat après l'arrivée.</p>
-<h3>❤ Cheval du jour</h3>
+<h3>✍ Publier un jeu</h3>
+<p class="note2">Un seul éditeur : choisis le jeu, la course et le(s) cheval(aux), écris ta fiche dessous si tu veux, puis ajoute.</p>
+<div class="jeux" id="jeux"><button type="button" class="jx on" data-m="k">❤ Cheval du jour</button><button type="button" class="jx" data-m="r">🔁 Report</button><button type="button" class="jx" data-m="a">🎟️ Ticket sur une course</button></div>
+<div class="mode" data-m="k">
 <div class="frm">
 <label>Réunion<select id="kR"></select></label>
 <label>Course<select id="kC"></select></label>
 <label>Cheval<select id="kN"></select></label>
-<label>Commentaire (facultatif)<input id="kCom" maxlength="200" placeholder="ex. sa course"></label>
+<label>Commentaire court (facultatif)<input id="kCom" maxlength="200" placeholder="ex. sa course"></label>
 </div>
 <p class="note2">Joué 1 € gagnant + 1 € placé pour le bilan. <button type="button" class="btn ghost" id="kDel">Enlever le cheval du jour</button></p>
-<div class="fbloc" id="fbK"></div>
-<h3>🔁 Report</h3>
+</div>
+<div class="mode" data-m="r" hidden>
 <div class="frm">
 <label>Réunion<select id="rR"></select></label>
 <label>Jeu<select id="rP"><option value="G">Gagnant sur gagnant</option><option value="P">Placé sur placé</option><option value="GP">Gagnant-placé sur gagnant-placé</option></select></label>
@@ -59,12 +62,10 @@
 <label>2e course (plus tard)<select id="rC2"></select></label>
 <label>2e cheval<select id="rN2"></select></label>
 <label>Mise (€, en GP : sur chacun)<input id="rMi" inputmode="decimal" value="1"></label>
-<label>Commentaire (facultatif)<input id="rCom" maxlength="200"></label>
+<label>Commentaire court (facultatif)<input id="rCom" maxlength="200"></label>
 </div>
-<div class="fbloc" id="fbR"></div>
-<p><button type="button" class="btn ghost" id="rAdd">Ajouter ce report</button></p>
-<div id="rListe"></div>
-<h3>🎟️ Ticket sur une autre course</h3>
+</div>
+<div class="mode" data-m="a" hidden>
 <p class="note2">Un cheval seul (simple gagnant, placé ou gagnant-placé), couplé (gagnant, placé ou gagnant-placé), trio, 2 sur 4, multi, super 4, sur n'importe quelle course du jour.</p>
 <div class="frm">
 <label>Réunion<select id="aR"></select></label>
@@ -74,11 +75,13 @@
 <label id="aLch">Chevaux<input id="aCh" inputmode="text" autocomplete="off" placeholder="ex. 9 12 3"></label>
 <label id="aLas">Associés<input id="aAs" inputmode="text" autocomplete="off" placeholder="ex. 3 7 11 14"></label>
 <label>Mise par combinaison (€)<input id="aMi" inputmode="decimal"></label>
-<label>Commentaire (facultatif)<input id="aCom" maxlength="200"></label>
+<label>Commentaire court (facultatif)<input id="aCom" maxlength="200"></label>
 </div>
-<div class="fbloc" id="fbA"></div>
 <p class="note2" id="aCout"></p>
-<p><button type="button" class="btn ghost" id="aAdd">Ajouter ce ticket</button></p>
+</div>
+<div class="fbloc" id="fb"></div>
+<p><button type="button" class="btn" id="jAdd">Valider le cheval du jour</button><button type="button" id="rAdd" hidden></button><button type="button" id="aAdd" hidden></button></p>
+<div id="rListe"></div>
 <div id="aListe"></div>
 <h3>📝 Texte</h3>
 <div class="frm" style="grid-template-columns:1fr"><label>Titre (facultatif)<input id="xTit" maxlength="80" placeholder="Le mot du jour"></label></div>
@@ -352,20 +355,33 @@ function initExtras(){
     };
     // fiches pronostic intégrées (12/12/2026)
     var lib = function(r, c, n, pre){ return (pre || '') + 'n° ' + n + ' ' + nomDe(r, c, n); };
-    window.KB = FB.monter('fbK', { chevaux: function(){ var n = +$('kN').value; return n ? [{ r: +$('kR').value, c: +$('kC').value, n: n, lib: lib($('kR').value, $('kC').value, n) }] : []; } });
-    window.RB = FB.monter('fbR', { chevaux: function(){ var L = [], r = +$('rR').value, n1 = +$('rN1').value, n2 = +$('rN2').value;
+    var chK = function(){ var n = +$('kN').value; return n ? [{ r: +$('kR').value, c: +$('kC').value, n: n, lib: lib($('kR').value, $('kC').value, n) }] : []; };
+    var chR = function(){ var L = [], r = +$('rR').value, n1 = +$('rN1').value, n2 = +$('rN2').value;
       if (n1) L.push({ r: r, c: +$('rC1').value, n: n1, lib: lib(r, $('rC1').value, n1, 'C' + $('rC1').value + ' · ') });
-      if (n2) L.push({ r: r, c: +$('rC2').value, n: n2, lib: lib(r, $('rC2').value, n2, 'C' + $('rC2').value + ' · ') }); return L; } });
-    window.AB = FB.monter('fbA', { chevaux: function(){ var t; try { t = lireAutre(); } catch (e) { return []; }
+      if (n2) L.push({ r: r, c: +$('rC2').value, n: n2, lib: lib(r, $('rC2').value, n2, 'C' + $('rC2').value + ' · ') }); return L; };
+    var chA = function(){ var t; try { t = lireAutre(); } catch (e) { return []; }
       var N = []; try { NTT.vue(t).forEach(function(n){ if (n !== 'X') N.push(+n); }); } catch (e) {}
       if (t.formule !== 'champ') (t.associes || []).forEach(function(n){ N.push(+n); });
-      return N.filter(function(n, i){ return n > 0 && N.indexOf(n) === i; }).map(function(n){ return { r: t.r, c: t.c, n: n, lib: lib(t.r, t.c, n) }; }); } });
-    FB.charger().then(function(){ KB.maj(); RB.maj(); AB.maj(); });
+      return N.filter(function(n, i){ return n > 0 && N.indexOf(n) === i; }).map(function(n){ return { r: t.r, c: t.c, n: n, lib: lib(t.r, t.c, n) }; }); };
+    // un seul éditeur (12/12/2026) : le choix du jeu commande les champs affichés, la fiche et le bouton
+    var MODE = 'k', LAB = { k: 'Valider le cheval du jour', r: 'Ajouter ce report', a: 'Ajouter ce ticket' };
+    window.KB = window.RB = window.AB = FB.monter('fb', { chevaux: function(){ return MODE === 'r' ? chR() : MODE === 'a' ? chA() : chK(); } });
+    $('jeux').onclick = function(e){ var b = e.target.closest('button[data-m]'); if (!b) return; MODE = b.getAttribute('data-m');
+      document.querySelectorAll('#jeux .jx').forEach(function(x){ x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.mode').forEach(function(x){ x.hidden = x.getAttribute('data-m') !== MODE; });
+      $('jAdd').textContent = LAB[MODE]; KB.maj(); };
+    $('jAdd').onclick = function(){
+      if (MODE === 'r') return $('rAdd').click();
+      if (MODE === 'a') return $('aAdd').click();
+      if (!+$('kN').value) { $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Choisis le cheval du jour.'; return; }
+      majCheval(); KB.enregistrer().then(function(e){ $('xMsg').className = 'msg ' + (e ? 'err' : 'ok'); $('xMsg').textContent = e ? 'Fiche : ' + e : '✓ Cheval du jour et sa fiche enregistrés. Ils partent avec « Publier aux membres ».'; });
+    };
+    FB.charger().then(function(){ KB.maj(); });
     ['kR','kC','kN'].forEach(function(id){ $(id).addEventListener('change', function(){ setTimeout(KB.maj, 0); }); });
     ['rR','rC1','rC2','rN1','rN2'].forEach(function(id){ $(id).addEventListener('change', function(){ setTimeout(RB.maj, 0); }); });
     ['aR','aC','aP','aF','aCh','aAs'].forEach(function(id){ ['change','input'].forEach(function(ev){ $(id).addEventListener(ev, function(){ setTimeout(AB.maj, 0); }); }); });
     // la fiche du cheval du jour part avec la publication (ou le brouillon)
-    ['bSave','bPub','bAtt'].forEach(function(id){ $(id).addEventListener('click', function(){ KB.enregistrer().then(function(e){ if (e) { $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Fiche du cheval du jour : ' + e; } }); }, true); });
+    ['bSave','bPub','bAtt'].forEach(function(id){ $(id).addEventListener('click', function(){ if (MODE !== 'k') return; KB.enregistrer().then(function(e){ if (e) { $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Fiche du cheval du jour : ' + e; } }); }, true); });
   }).catch(function(){ $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Programme du PMU indisponible pour le moment, recharge la page dans un instant.'; });
 }
 NTURF_MOI.then(function(m){
