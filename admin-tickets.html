@@ -467,12 +467,12 @@ function initExtras(){
       if (t === 'a') PEND.a = (x.autres[i] && x.autres[i].texte) || '';
       $('eMod').hidden = false; $('jAnn').hidden = false; $('eMod').textContent = '✏ Modification en cours : corrige puis appuie sur « Enregistrer la modification ».';
       if (t === 'q') { var T = B.tickets[i]; setMode('q'); $('fAut').value = T.auteur; $('fPari').value = T.pari; $('fForm').value = T.formule; $('fCh').value = saisieDe(T); $('fMise').value = String(T.mise).replace('.', ','); $('fAss').value = (T.associes || []).join(' '); $('lGm').hidden = false; $('fGm').value = T.gainManuel == null ? '' : String(T.gainManuel).replace('.', ','); majCout(); KB.maj(); pvMaj(); }
-      else if (t === 'k') { setMode('k'); }
+      else if (t === 'k') { setMode('k'); pvMaj(); }
       else if (t === 'm') { setMode('m'); }
       else if (t === 'r') { var p = x.reports[i]; setMode('r'); $('rR').value = p.r;
-        detail(p.r).then(function(){ optsCourse($('rC1'), p.r, p.c1); optsCourse($('rC2'), p.r, p.c2, p.c1); optsCheval($('rN1'), p.r, p.c1, p.n1); optsCheval($('rN2'), p.r, p.c2, p.n2); $('rP').value = p.pari; $('rMi').value = String(p.mise).replace('.', ','); KB.maj(); }); }
+        detail(p.r).then(function(){ optsCourse($('rC1'), p.r, p.c1); optsCourse($('rC2'), p.r, p.c2, p.c1); optsCheval($('rN1'), p.r, p.c1, p.n1); optsCheval($('rN2'), p.r, p.c2, p.n2); $('rP').value = p.pari; $('rMi').value = String(p.mise).replace('.', ','); KB.maj(); pvMaj(); }); }
       else if (t === 'a') { var a = x.autres[i]; setMode('a'); $('aR').value = a.r;
-        detail(a.r).then(function(){ optsCourse($('aC'), a.r, a.c); $('aP').value = a.pari; $('aF').value = a.formule; $('aCh').value = saisieDe(a); $('aAs').value = (a.associes || []).join(' '); $('aMi').value = String(a.mise).replace('.', ','); majAutre(); KB.maj(); }); }
+        detail(a.r).then(function(){ optsCourse($('aC'), a.r, a.c); $('aP').value = a.pari; $('aF').value = a.formule; $('aCh').value = saisieDe(a); $('aAs').value = (a.associes || []).join(' '); $('aMi').value = String(a.mise).replace('.', ','); majAutre(); KB.maj(); pvMaj(); }); }
       $('pave').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     $('jAdd').onclick = function(){
