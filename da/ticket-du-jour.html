@@ -150,8 +150,8 @@
 </div>
 </main>
 <script src="/site.js?v=20261211b"></script>
-<script src="/tickets.js?v=20261211a"></script>
-<script src="/fc.js?v=20261211g"></script>
+<script src="/tickets.js?v=20261212a"></script>
+<script src="/fc.js?v=20261212a"></script>
 <script src="/fcedit.js?v=20261211b"></script>
 <script>
 (function(){
@@ -234,7 +234,8 @@
       if (K) {
         var rk = K.resultat;
         h += '<div class="encadre"><div class="lab">❤ Le cheval du jour</div><div class="cnum">' + K.n + '</div><div class="cnom">' + (K.nom && window.lienCheval ? lienCheval(K.nom) : E(K.nom || 'N° ' + K.n)) + '</div><div class="ccrs">R' + K.r + 'C' + K.c + (K.heure ? ' · ' + hm(K.heure) : '') + (K.hippodrome ? ' · ' + E(K.hippodrome) : '') + (K.libelle ? ' — ' + E(K.libelle) : '') + '</div>' +
-          (K.commentaire ? '<p class="com" style="font-style:italic;margin:6px 0 0">« ' + E(K.commentaire) + ' »</p>' : '') +
+          // fiche pronostic du cheval du jour faite d'office (12/12/2026) : son commentaire en devient le texte
+          (K.r && K.c ? '<div class="fc-zone" data-k="' + K.r + '-' + K.c + '" data-n="' + K.n + '"' + (K.commentaire ? ' data-com="' + E(K.commentaire) + '"' : '') + ' style="margin-top:8px;text-align:left"></div>' : (K.commentaire ? '<p class="com" style="font-style:italic;margin:6px 0 0">« ' + E(K.commentaire) + ' »</p>' : '')) +
           (rk ? '<div class="res" style="margin-top:6px;font-family:Arial,sans-serif">' + (rk.np ? 'Non partant : remboursé' : (rk.rang === 1 ? '<span class="pos">GAGNANT !</span>' : rk.place ? '<span class="pos">Placé ' + rk.rang + 'e</span>' : (rk.rang ? rk.rang + 'e' : 'Non placé')) + ' · 1 € gagnant + 1 € placé : rapporte <b>' + EUR(rk.gagne + rk.place) + '</b> pour 2,00 € · net ' + netH(rk.gagne + rk.place - 2)) + '</div>'
             : (K.arrivee && K.arrivee.length ? '<div class="arrline">Arrivée : <b>' + K.arrivee.slice(0, 4).join(' - ') + '</b></div>' : '')) + '</div>';
       }
