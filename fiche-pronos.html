@@ -284,9 +284,11 @@ function cadre(){
   }
   if (CRS && CRS.erreur && MODE !== 'm') h += '<p class="msg err">' + E(CRS.erreur) + '</p>';
   else if (c && !ouvert && MODE !== 'm') h += '<p class="msg err">Cette course est partie : on ne peut plus y publier.</p>';
+  // l'éditeur de texte est mis de côté le temps de redessiner l'encadré, puis remis à sa place
+  if (VTX.parentNode) VTX.parentNode.removeChild(VTX);
   $('vCadre').innerHTML = h;
-  var slot = $('vCadre').querySelector('.vslot'); if (slot) slot.appendChild($('vTx'));
-  $('vTxLab').textContent = LABT[MODE];
+  var slot = $('vCadre').querySelector('.vslot'); (slot || $('vCadre')).appendChild(VTX);
+  VTX.querySelector('#vTxLab').textContent = LABT[MODE];
   if ($('vTit')) { $('vTit').value = TIT || ''; $('vTit').oninput = function(){ TIT = this.value; }; }
   if ($('vType')) $('vType').onchange = function(){ CT = this.value; cadre(); };
   $('vCadre').querySelectorAll('[data-pn]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-pn'), k = CUR.indexOf(n);
@@ -296,7 +298,7 @@ function cadre(){
   $('vPub').textContent = EDIT ? 'Enregistrer la modification' : MODE === 'm' ? 'Publier mon mot du jour' : 'Publier dans ma fiche';
   fiches();
 }
-var TIT = '';
+var TIT = '', VTX = document.getElementById('vTx');
 // le modèle de fiche des chevaux joués, toujours affiché sous l'encadré (courses françaises)
 function chevauxJeu(){
   if (FP !== 'FR' || MODE === 'm') return [];
