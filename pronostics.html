@@ -107,6 +107,8 @@ function onglet(k){
   // (display et non hidden : la classe .tabs force l'affichage)
   document.getElementById('liensQ').style.display = k === 'Q' ? '' : 'none';
   document.getElementById('liensC').style.display = k === 'C' ? '' : 'none';
+  // 12/12/2026 (Bruno) : la page des Repérés de Fanny est la sienne seule, sans l'encart de la Vitrine au-dessus
+  var vm = document.getElementById('vitrineMembres'); if (vm) vm.style.display = k === 'F' ? 'none' : '';
   document.querySelector('main h1').textContent = k === 'C' ? 'Pronos course par course' : k === 'F' ? 'Repérés de Fanny' : 'Pronos Quinté+';
   if (k === 'F') chargerFanny();
 }
