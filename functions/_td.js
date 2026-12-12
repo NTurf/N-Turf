@@ -228,8 +228,8 @@ export async function extrasResultats(db, iso, X) {
   if (!aDesExtras(X)) return null;
   const N = (v) => { const n = parseInt(v, 10); return n > 0 && n < 100 ? n : 0; };
   const txt = (v, max) => { v = String(v || ''); if (!/<[a-z][^>]*>/i.test(v)) return v.slice(0, max); return nettoyer(v, max) || ''; };
-  const out = { cheval: X.cheval && N(X.cheval.n) ? { r: N(X.cheval.r), c: N(X.cheval.c), n: N(X.cheval.n), commentaire: String(X.cheval.commentaire || '').slice(0, 200) } : null,
-    reports: (X.reports || []).filter((p) => N(p.n1) && N(p.n2)).map((p) => ({ r: N(p.r), c1: N(p.c1), n1: N(p.n1), c2: N(p.c2), n2: N(p.n2), pari: p.pari === 'P' || p.pari === 'GP' ? p.pari : 'G', mise: Math.round((Number(p.mise) || 1) * 100) / 100, commentaire: String(p.commentaire || '').slice(0, 200) })),
+  const out = { cheval: X.cheval && N(X.cheval.n) ? { r: N(X.cheval.r), c: N(X.cheval.c), n: N(X.cheval.n), commentaire: String(X.cheval.commentaire || '').slice(0, 200), texte: txt(X.cheval.texte, 3000) } : null,
+    reports: (X.reports || []).filter((p) => N(p.n1) && N(p.n2)).map((p) => ({ r: N(p.r), c1: N(p.c1), n1: N(p.n1), c2: N(p.c2), n2: N(p.n2), pari: p.pari === 'P' || p.pari === 'GP' ? p.pari : 'G', mise: Math.round((Number(p.mise) || 1) * 100) / 100, commentaire: String(p.commentaire || '').slice(0, 200), texte: txt(p.texte, 3000) })),
     // textes de l'éditeur (gras, italique, souligné, listes) — nettoyés comme les fiches ; un ancien texte brut reste du texte
     titre: String(X.titre || '').slice(0, 80), texte: txt(X.texte, 5000), texteR: N(X.texteR),
     quinte: txt(X.quinte, 3000), // son mot sur le Quinté+ (12/12/2026)
@@ -240,7 +240,7 @@ export async function extrasResultats(db, iso, X) {
       const spec = Array.isArray(t.spec) ? t.spec.map((v) => (v === 'X' ? 'X' : N(v))).filter(Boolean).slice(0, 8) : undefined;
       const places = Array.isArray(t.places) ? t.places.map((p) => (p === 'X' ? 'X' : L(p))).filter((p) => p === 'X' || p.length).slice(0, 8) : undefined;
       return { r: N(t.r), c: N(t.c), pari: t.pari, formule: t.formule, chevaux: L(t.chevaux), bases: L(t.bases), associes: L(t.associes), spec, places,
-        mise: Math.round((Number(t.mise) || NTT.PARIS[t.pari].mise) * 100) / 100, commentaire: String(t.commentaire || '').slice(0, 200) };
+        mise: Math.round((Number(t.mise) || NTT.PARIS[t.pari].mise) * 100) / 100, commentaire: String(t.commentaire || '').slice(0, 200), texte: txt(t.texte, 3000) };
     }) };
   const besoins = new Set();
   if (out.cheval) besoins.add(`${out.cheval.r}-${out.cheval.c}`);

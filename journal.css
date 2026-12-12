@@ -1,0 +1,155 @@
+/* Mise en page du Ticket du jour (journal) — partagée avec la page d'administration des tickets (12/12/2026) */
+/* Mise en page « quotidien papier » */
+.journal{background:#fffdf6;border:1px solid #d8ccb0;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px 16px 18px;margin:8px 0;color:#1b1b1b;font-family:Georgia,'Times New Roman',serif}
+.mast{text-align:center;border-bottom:3px solid #111;padding-bottom:6px}
+.mast img{max-width:220px;width:55%;display:block;margin:0 auto 4px}
+.mast .titre{font:900 34px/1.05 Georgia,'Times New Roman',serif;letter-spacing:3px;text-transform:uppercase;margin:2px 0}
+.mast .devise{font-style:italic;font-size:14px;color:#555}
+.dateline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;border-bottom:1px solid #111;padding:4px 0;font-size:13px;font-variant:small-caps;letter-spacing:.5px;margin-bottom:12px}
+.rub{font:800 15px Georgia,serif;letter-spacing:3px;text-transform:uppercase;border-top:2px solid #111;border-bottom:1px solid #111;padding:3px 0;margin:16px 0 10px;text-align:center}
+.encadre{border:4px double #b8860b;background:#fff7dd;padding:12px 14px;margin:10px 0;text-align:center}
+.encadre .lab{font:800 13px Georgia,serif;letter-spacing:3px;text-transform:uppercase;color:#8a6100}
+.encadre .cnum{display:inline-block;width:60px;height:60px;line-height:60px;border-radius:50%;background:#b8860b;color:#fff;font:900 32px Georgia,serif;margin:8px 0 4px}
+.encadre .cnom{font:900 26px/1.15 Georgia,serif;text-transform:uppercase;letter-spacing:1px}
+.encadre .ccrs{font-size:18px;font-weight:800;color:#222;margin:6px 0}
+.journal .assoc.crsl{font-size:17px;font-weight:800;color:#222}
+.encadre .csig{font-style:italic;font-size:14px;margin-top:4px}
+.encadre.quinte{border-color:#1E5BB5;background:#eef4fd;text-align:left}
+.encadre.quinte .lab{color:#1E5BB5;text-align:center}
+.cols{columns:2 300px;column-gap:24px;column-rule:1px solid #cfc4a8}
+.art{break-inside:avoid;margin:0 0 14px}
+.art h3{font:900 20px Georgia,serif;margin:0 0 4px;border-bottom:2px solid #111;padding-bottom:2px}
+.art h3.bruno{color:#8a6100}
+.item{padding:6px 0;border-bottom:1px dotted #bbb}
+.item:last-child{border-bottom:0}
+.journal .item .ou,.item .ou{font:700 20px Georgia,serif;color:#111;font-variant:normal;letter-spacing:.3px}
+.journal .item .sel{font-weight:800;font-size:17px}
+.journal .assoc.noms{font-size:15px;font-weight:800;color:#222}
+.item .sel{margin:4px 0}
+.item .com{font-style:italic;font-size:15px;margin:3px 0}
+.item .res{font-size:13px;margin-top:3px;font-family:Arial,sans-serif}
+.encadre .act,.item .act{float:right;border:0;background:none;color:#c62832;font-weight:700;cursor:pointer;font-size:12px;font-family:Arial,sans-serif}
+.item.sup{opacity:.45}
+.arrline{font-size:13px;font-family:Arial,sans-serif}
+.arrline b{color:#111}
+.pos{color:#157a3a;font-weight:800}.neg{color:#c62832;font-weight:800}
+.fictif{font-size:12px;color:#8a6d00}
+.vide2{text-align:center;font-style:italic;color:#666;padding:20px 0}
+.frm2 label{display:block;margin:6px 0;font-size:13px;color:var(--mute)}
+.frm2 select,.frm2 input,.frm2 textarea{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:8px;border:1.5px solid var(--line);margin-top:3px}
+.bloc{border:2px solid var(--dark,#0D1E3D);border-radius:12px;padding:8px 12px 10px;margin:10px 0;background:#fff}
+.bloc legend{font-weight:800;padding:0 6px;color:var(--navy,#0D1E3D)}
+.choixT{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:4px 0 8px}
+.tbt{border:1.5px solid var(--line);background:#f4f7fc;border-radius:10px;padding:8px 6px;font-weight:700;cursor:pointer;font-size:14px;color:var(--navy,#0D1E3D)}
+.tbt span{display:block;font-size:20px}
+.tbt.on{background:var(--navy,#0D1E3D);color:#fff;border-color:var(--navy,#0D1E3D)}
+.lig{display:flex;gap:16px;flex-wrap:wrap}
+.frm2 label.cc{display:flex;align-items:center;gap:6px;color:var(--txt,#111);font-size:15px}
+.frm2 label.cc input{width:auto;display:inline;margin:0}
+.frm2 textarea{font-family:inherit}
+.recap{font-size:16px;text-align:center;margin:6px 0}
+.tq{margin-top:8px;font-family:Arial,sans-serif;text-align:left}
+.tq .lead{font:800 16px Georgia,serif;text-align:center}
+.edito{font-size:16px;line-height:1.55;text-align:justify}
+.edito p:first-child::first-letter{float:left;font:900 44px/0.9 Georgia,serif;margin:4px 6px 0 0;color:#8a6100}
+.pubq{background:#fff;border:2px solid #1E5BB5;border-radius:12px;padding:10px 12px;margin:10px 0;text-align:left}
+.pubq .tkh b{font:900 19px Georgia,serif}
+.noms{font-size:14px;margin:4px 0;line-height:1.5}.noms b{color:#1E5BB5}
+/* Mise en page journal : blocs côte à côte (2 colonnes, même sur téléphone), filets noirs, papier */
+.journal .g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;align-items:start}
+.journal .g2>.lead,.journal .g2>.bilan,.journal .g2>p,.journal .g2>.empty{grid-column:1/-1}
+.journal .une.g2 .encadre{margin:0}
+.journal .une.g2 .cnum{width:46px;height:46px;line-height:46px;font-size:24px}
+.journal .une.g2 .cnom{font-size:18px}
+.journal .tkt,.journal .pubq{background:#fff;border:1px solid #111;border-radius:0;box-shadow:none;margin:0;padding:8px 9px;color:#1b1b1b;font-family:Georgia,'Times New Roman',serif}
+.journal .tkt.gagnant{border:2px solid #157a3a;background:#f2fbf4}
+.journal .tkh{display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #111;padding-bottom:3px;margin-bottom:5px}
+.journal .tkh b{font:900 16px Georgia,serif;color:#111}
+.journal .tkh span{font-size:12px;font-variant:small-caps;color:#555}
+.journal .tkb{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font:12px Arial,sans-serif;padding:2px 0;border-top:1px dotted #bbb}
+.journal .tkb b{white-space:nowrap}
+.journal .ch{min-width:30px;height:30px;font-size:17px;font-weight:800;margin:2px;border-radius:5px;background:#fff;border:1.5px solid #1E5BB5;color:#1E5BB5}
+.journal .ch.piv{background:#fff;border:1.5px solid #1E5BB5;color:#1E5BB5}
+.journal .ch.xx{background:#fff;border:1.5px dashed #1E5BB5;color:#1E5BB5}
+.journal .ch.hit{background:#f9dadd;color:#8e1f28;border-color:#e6a1a8}
+.journal .crsn{color:#1E5BB5}
+.journal .assoc,.journal .noms,.journal .ou,.journal .res{font-size:12.5px}
+.journal .tq .lead{font:900 17px Georgia,serif;border-bottom:2px solid #111;margin:6px 0 2px;text-align:left}
+.journal .tq .bilan{background:#fff;border:2px solid #111;border-radius:0}
+.journal .encadre.quinte{padding:6px 5px}
+.journal .cols.g2>.art:only-child{grid-column:1/-1}
+.journal .itemsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:0 12px}
+.journal .itemsg .item{border-bottom:1px dotted #bbb}
+.journal .cols.g2{columns:auto}
+.journal .art{margin:0;border-top:3px solid #111;padding-top:4px}
+.journal .art h3{font-size:17px;border-bottom:1px solid #111}
+.journal .edito{column-width:260px;column-gap:22px;column-rule:1px solid #cfc4a8}
+/* Une case par pronostiqueur ; dedans, des lignes séparées par des pointillés (pas une case par proposition) */
+.journal .case{border:2px solid #111;background:#fff;padding:8px 10px 10px;margin:0 0 14px}
+.journal .case h2.sig{font:900 24px Georgia,serif;margin:0 0 6px;padding-bottom:4px;border-bottom:3px double #111;text-align:center}
+.journal .case h2.sig.bruno{color:#8a6100}
+.journal .case .edito h3{font:900 18px Georgia,serif;margin:4px 0}
+.journal .case .crs{font:800 17px Arial,sans-serif;background:#f1ede2;border-left:4px solid #111;padding:4px 7px;margin:10px 0 4px}
+.journal .case .crs .arrline{font-weight:400}
+.journal .case .tq .tkt,.journal .case .tkt{border:0;border-bottom:1px dotted #999;border-radius:0;background:transparent;padding:6px 0;margin:0;box-shadow:none}
+.journal .case .tq .tkt.gagnant{background:#f2fbf4}
+.journal .case .tkh{flex-direction:row;justify-content:space-between;border:0;margin:0}
+.journal .case .tkh span{font:700 20px Georgia,serif;font-variant:normal;color:#111;text-align:left}
+.journal .case .tkh{justify-content:flex-start;gap:10px}
+.journal .case .tq .lead{display:none}
+.journal .case .tq .bilan{border:0;border-top:2px solid #111;border-radius:0;background:transparent;padding:4px 0;margin:4px 0 0}
+.journal .case .item{border-bottom:1px dotted #999;padding:6px 0}
+/* Les onglets : un Ticket du jour par pronostiqueur, chacun sa couleur */
+.onglets{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.ong{flex:1;min-width:140px;padding:11px 8px;border:2px solid #8a6100;background:#fff;color:#8a6100;font:800 15px Arial,sans-serif;border-radius:10px;cursor:pointer}
+.ong.oh{border-color:#1E5BB5;color:#1E5BB5}
+.ong.on.ob{background:#8a6100;color:#fff}
+.ong.on.oh{background:#1E5BB5;color:#fff}
+.journal .titre2{font:italic 900 30px Georgia,serif;margin:-4px 0 4px}
+.journal.jb{border-top:8px solid #8a6100}.journal.jb .titre2{color:#8a6100}
+.journal.jh{border-top:8px solid #1E5BB5;background:#f6f9ff}.journal.jh .titre2{color:#1E5BB5}
+.journal.jh .rub{color:#1E5BB5;border-color:#1E5BB5}
+.journal.jh .encadre{border-color:#1E5BB5;background:#eef4fd}.journal.jh .encadre .lab{color:#1E5BB5}.journal.jh .encadre .cnum{background:#1E5BB5}
+.charte{background:#FFF6DC;border:1px solid #f0be3c;border-radius:10px;padding:8px 10px}
+/* 12/12/2026 : le Ticket aux couleurs du site — fond blanc, bleu, touches de doré (remplace le papier crème et les traits noirs) */
+.journal{background:#fff;border:1.5px solid #1E5BB5;border-radius:12px;color:#0e2a5c;box-shadow:0 2px 12px rgba(14,42,92,.10)}
+.journal.jb{border-top:8px solid #d4a017}.journal.jb .titre2,.journal .case h2.sig.bruno,.art h3.bruno{color:#b8860b}
+.mast{border-bottom:3px solid #1E5BB5}.mast .devise{color:#4a6290}
+.dateline{border-bottom:1px solid #1E5BB5;color:#1E5BB5}
+.rub{color:#1E5BB5;border-top:2px solid #1E5BB5;border-bottom:1px solid #d4a017}
+.encadre{border:3px solid #d4a017;background:#fff}
+.onglets[hidden]{display:none!important}
+/* fiche du cheval du jour : une seule carte, centrée, à la place du grand numéro (plus de doublon) */
+.encadre .fc-zone .fxg{grid-template-columns:minmax(0,560px);justify-content:center}
+/* 12/12/2026 : toutes les fiches centrées, comme le cheval du jour */
+.journal .fc-zone .fxg{grid-template-columns:repeat(auto-fit,minmax(280px,420px));justify-content:center}
+/* Quinté+ du jour : encadré bleu et doré, distinct */
+.txr ul{margin:4px 0 4px 18px}.txr{line-height:1.55}
+.encadre.eq{border:3px solid #1E5BB5;background:#fff}.encadre.eq .lab{color:#1E5BB5}.encadre.eq .eqt{text-align:left;margin:8px auto;max-width:720px}.encadre.eq .tq{text-align:left}
+/* report : deux fiches côte à côte, le report entre les deux */
+.rep2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:start}
+.rep2 .rp .fc-zone .fxg{grid-template-columns:minmax(0,1fr)}
+.rph{text-align:center;font:800 17px Arial,sans-serif;color:#0e2a5c;margin:4px 0 2px}.rph small{display:block;font-weight:600;font-size:13px;color:#4a6290}
+.rpm{align-self:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border:2px solid #d4a017;border-radius:12px;color:#b8860b;font:800 13px Arial,sans-serif;text-align:center;min-width:92px}.rpm span{font-size:20px}.rpm .fl{font-size:24px;color:#1E5BB5}
+@media (max-width:700px){.rep2{grid-template-columns:minmax(0,1fr)}.rpm{flex-direction:row;justify-content:center}.rpm .fl{transform:rotate(90deg)}}.encadre .lab{color:#b8860b}.encadre .cnum{background:#d4a017}
+.encadre .ccrs,.journal .assoc.crsl,.journal .assoc.noms{color:#0e2a5c}
+.cols,.journal .edito{column-rule-color:#c3d0e6}
+.art h3,.journal .art h3{border-bottom-color:#1E5BB5;color:#0e2a5c}.journal .art{border-top-color:#1E5BB5}
+.item,.journal .itemsg .item,.journal .case .item,.journal .case .tq .tkt,.journal .case .tkt{border-bottom-color:#c3d0e6}
+.journal .item .ou,.item .ou,.journal .tkh b,.journal .case .tkh span,.arrline b{color:#0e2a5c}
+.journal .tkt,.journal .pubq{border-color:#1E5BB5;color:#0e2a5c}.journal .tkh{border-bottom-color:#1E5BB5}.journal .tkb{border-top-color:#c3d0e6}
+.journal .tq .lead{border-bottom-color:#1E5BB5;color:#0e2a5c}.journal .tq .bilan,.journal .case .tq .bilan{border-color:#1E5BB5}
+.journal .case{border:2px solid #1E5BB5;border-radius:10px}
+.journal .case h2.sig{border-bottom:3px double #d4a017}
+.journal .case .crs{background:#eef4fd;border-left:4px solid #d4a017;color:#0e2a5c}
+.edito p:first-child::first-letter{color:#b8860b}
+.ong{border-color:#d4a017;color:#b8860b}.ong.on.ob{background:#d4a017;color:#fff}
+
+/* 12/12/2026 : aperçu du brouillon dans l'administration (page affichée dans un cadre, sans le menu du site) */
+html.apx body>*:not(main){display:none!important}
+html.apx body,html.apx body.avec-side{padding:0!important;margin:0!important;background:transparent}
+html.apx main{max-width:none;margin:0;padding:0 2px}
+html.apx #invite,html.apx #refus,html.apx .jourbar,html.apx #ong,html.apx #cPub,html.apx #s-journal>.note2,html.apx #msg,html.apx #ongHippo,html.apx .onglets{display:none!important}
+.apbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:0 0 6px;font-family:Arial,sans-serif;text-align:right}
+.apb{border:1.5px solid #1E5BB5;background:#fff;color:#1E5BB5;border-radius:8px;padding:5px 11px;font-weight:800;font-size:13px;cursor:pointer;font-family:Arial,sans-serif}
+.apb.x{border-color:#c62832;color:#c62832}
