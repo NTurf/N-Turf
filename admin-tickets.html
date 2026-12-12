@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>.fbloc{margin:6px 0 12px;padding:8px 12px;border:1.5px solid #C3D0E6;border-radius:12px;background:#fff}.fbloc summary{cursor:pointer;color:#1E5BB5;margin-bottom:8px}.fbloc summary small{color:#4a6290;font-weight:400}.fbloc .pls button{min-height:36px}</style>
 </head>
 <body data-page="admin">
 <main>
@@ -48,6 +49,7 @@
 <label>Commentaire (facultatif)<input id="kCom" maxlength="200" placeholder="ex. sa course"></label>
 </div>
 <p class="note2">Joué 1 € gagnant + 1 € placé pour le bilan. <button type="button" class="btn ghost" id="kDel">Enlever le cheval du jour</button></p>
+<div class="fbloc" id="fbK"></div>
 <h3>🔁 Report</h3>
 <div class="frm">
 <label>Réunion<select id="rR"></select></label>
@@ -59,6 +61,7 @@
 <label>Mise (€, en GP : sur chacun)<input id="rMi" inputmode="decimal" value="1"></label>
 <label>Commentaire (facultatif)<input id="rCom" maxlength="200"></label>
 </div>
+<div class="fbloc" id="fbR"></div>
 <p><button type="button" class="btn ghost" id="rAdd">Ajouter ce report</button></p>
 <div id="rListe"></div>
 <h3>🎟️ Ticket sur une autre course</h3>
@@ -73,6 +76,7 @@
 <label>Mise par combinaison (€)<input id="aMi" inputmode="decimal"></label>
 <label>Commentaire (facultatif)<input id="aCom" maxlength="200"></label>
 </div>
+<div class="fbloc" id="fbA"></div>
 <p class="note2" id="aCout"></p>
 <p><button type="button" class="btn ghost" id="aAdd">Ajouter ce ticket</button></p>
 <div id="aListe"></div>
@@ -99,6 +103,69 @@
 <script src="/site.js?v=20261211b"></script>
 <script src="/attente.js?v=20261129v"></script>
 <script src="/tickets.js?v=20261212a"></script>
+<script src="/fcedit.js?v=20261211b"></script>
+<script>
+/* 12/12/2026 — Fiches pronostic intégrées à la publication (le même outil que les autres : statut, commentaire, Pour, Contre,
+   avec éditeur gras / italique / liste). Rien ne change dans les jeux : la fiche part avec le jeu, sans page à part. */
+var FB = (function(){
+  var ST = [['', 'Aucun'], ['base', 'Base'], ['chance', 'Chance'], ['outsider', 'Outsider'], ['ecarte', 'Écarté']];
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var DEJA = {}; // fiches déjà écrites ce jour-là : 'R-C-N' → fiche
+  function iso(){ var j = String(jourTravail() || ''); var m = j.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : j; }
+  function charger(){ return fetch('/api/fc?mes=1&qui=td:bruno&jour=' + iso(), {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ DEJA = {}; (d.fiches || []).forEach(function(f){ DEJA[f.r + '-' + f.c + '-' + f.n] = f; }); }).catch(function(){}); }
+  var TB = function(k, it){ return '<div class="tbx" data-for="' + k + '"><button type="button" data-c="bold" aria-label="Gras">G</button>' + (it ? '<button type="button" data-c="italic" aria-label="Italique"><i>I</i></button>' : '') + '<button type="button" data-c="insertUnorderedList" aria-label="Liste à puces">•</button></div>'; };
+  // o.chevaux() → [{r, c, n, lib}] les chevaux du jeu en cours de saisie
+  function monter(id, o){
+    var el = document.getElementById(id); if (!el) return null;
+    el.className = 'fbloc fce';
+    el.innerHTML = '<details open><summary><b>✍ Fiche pronostic</b> <small>(facultatif : statut, commentaire, Pour et Contre — elle s\'affiche avec ton jeu)</small></summary>' +
+      '<div class="pls" data-k="ch"></div><span class="lb">Statut</span><div class="pls" data-k="st"></div>' +
+      '<span class="lb">Mon commentaire</span>' + TB('com', true) + '<div class="edx" data-k="com" contenteditable="true" data-ph="Ton avis sur ce cheval…"></div>' +
+      '<div class="pc2"><div><span class="lb" style="color:#1E8A4C">Pour</span>' + TB('pour') + '<div class="edx pc" data-k="pour" contenteditable="true" data-ph="Ses atouts (facultatif)"></div></div>' +
+      '<div><span class="lb" style="color:#B4530A">Contre</span>' + TB('contre') + '<div class="edx pc" data-k="contre" contenteditable="true" data-ph="Ses points faibles (facultatif)"></div></div></div></details>';
+    var $k = function(k){ return el.querySelector('[data-k="' + k + '"]'); };
+    var M = {}, CUR = null; // brouillons par cheval
+    el.querySelectorAll('.tbx').forEach(function(t){ t.addEventListener('mousedown', function(e){ e.preventDefault(); }); t.onclick = function(e){ var b = e.target.closest('button[data-c]'); if (!b) return; $k(t.getAttribute('data-for')).focus(); document.execCommand(b.getAttribute('data-c'), false, null); }; });
+    el.querySelectorAll('.edx').forEach(function(ed){ ed.addEventListener('paste', function(e){ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); }); ed.addEventListener('input', garder); });
+    function cle(x){ return x.r + '-' + x.c + '-' + x.n; }
+    function garder(){ if (!CUR) return; var f = M[CUR] || (M[CUR] = {}); f.com = $k('com').innerHTML; f.pour = $k('pour').innerHTML; f.contre = $k('contre').innerHTML; }
+    function statuts(){ var f = (CUR && M[CUR]) || {}; $k('st').innerHTML = ST.map(function(x){ return '<button type="button" data-v="' + x[0] + '"' + (x[0] === (f.statut || '') ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join(''); }
+    $k('st').onclick = function(e){ var b = e.target.closest('button[data-v]'); if (!b || !CUR) return; (M[CUR] || (M[CUR] = {})).statut = b.getAttribute('data-v'); statuts(); };
+    function choisir(k){
+      garder(); CUR = k;
+      if (k && !M[k]) { var d = DEJA[k]; M[k] = d ? { statut: d.statut || '', com: d.com || '', pour: d.pour || '', contre: d.contre || '' } : {}; }
+      var f = (k && M[k]) || {};
+      $k('com').innerHTML = f.com || ''; $k('pour').innerHTML = f.pour || ''; $k('contre').innerHTML = f.contre || '';
+      el.querySelectorAll('[data-k="ch"] button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-c') === k); });
+      statuts();
+    }
+    $k('ch').onclick = function(e){ var b = e.target.closest('button[data-c]'); if (b) choisir(b.getAttribute('data-c')); };
+    function maj(){
+      var L = o.chevaux().filter(function(x){ return x.r && x.c && x.n; });
+      $k('ch').innerHTML = L.length > 1 ? L.map(function(x){ return '<button type="button" data-c="' + cle(x) + '">' + E(x.lib || ('N° ' + x.n)) + '</button>'; }).join('') : '';
+      el.hidden = !L.length;
+      var k = L.some(function(x){ return cle(x) === CUR; }) ? CUR : (L[0] ? cle(L[0]) : null);
+      if (k !== CUR || !L.length) choisir(k); else el.querySelectorAll('[data-k="ch"] button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-c') === k); });
+    }
+    // enregistre les fiches remplies des chevaux du jeu (au moment où le jeu est ajouté ou publié)
+    function enregistrer(){
+      garder();
+      var L = o.chevaux().filter(function(x){ return x.r && x.c && x.n; }), P = [];
+      L.forEach(function(x){
+        var k = cle(x), f = M[k]; if (!f) return;
+        var vide = !f.statut && !String(f.com || '').replace(/<[^>]*>|&nbsp;|\s/g, '') && !String(f.pour || '').replace(/<[^>]*>|&nbsp;|\s/g, '') && !String(f.contre || '').replace(/<[^>]*>|&nbsp;|\s/g, '');
+        if (vide && !DEJA[k]) return;
+        P.push(fetch('/api/fc', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(vide ? { action:'supprimer', qui:'td:bruno', jour: iso(), r: x.r, c: x.c, n: x.n } : { qui:'td:bruno', jour: iso(), r: x.r, c: x.c, n: x.n, statut: f.statut || '', com: f.com || '', pour: f.pour || '', contre: f.contre || '' })})
+          .then(function(r){ return r.json(); }).then(function(rep){ if (rep.ok) { if (vide) delete DEJA[k]; else DEJA[k] = { statut: f.statut, com: f.com, pour: f.pour, contre: f.contre }; } return rep; }));
+      });
+      return Promise.all(P).then(function(R){ var e = R.filter(function(x){ return x && !x.ok; })[0]; return e ? (e.erreur || 'Fiche non enregistrée.') : ''; });
+    }
+    function vider(){ M = {}; CUR = null; maj(); }
+    return { maj: maj, enregistrer: enregistrer, vider: vider };
+  }
+  return { monter: monter, charger: charger };
+})();
+</script>
 <script>
 var B = { date: '', tickets: [] }, Q = null, LIVE = null;
 function $(i){ return document.getElementById(i); }
@@ -246,9 +313,10 @@ function initAutres(){
     var t = lireAutre(), n = nbPartants(t.r, t.c);
     if (!(t.mise > 0)) { $('aCout').textContent = 'Indique la mise par combinaison.'; return; }
     if (!NTT.combinaisons(t, n)) { $('aCout').textContent = 'Ce ticket ne fait aucune combinaison : vérifie les chevaux et la formule.'; return; }
+    if (window.AB) AB.enregistrer().then(function(e){ if (e) { $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Ticket ajouté, mais fiche : ' + e; } });
     X().autres.push(t); $('aCh').value = ''; $('aAs').value = ''; $('aCom').value = '';
     $('xMsg').className = 'msg ok'; $('xMsg').textContent = 'Ticket ajouté au brouillon.';
-    majAutre(); dessinerAutres(); dessiner();
+    majAutre(); dessinerAutres(); dessiner(); if (window.AB) AB.maj();
   };
 }
 function initExtras(){
@@ -277,10 +345,27 @@ function initExtras(){
       var n1 = parseInt($('rN1').value, 10), n2 = parseInt($('rN2').value, 10), m = parseFloat(String($('rMi').value).replace(',', '.')) || 0;
       if (!n1 || !n2 || !$('rC2').value) { $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Report : choisis les deux courses et les deux chevaux.'; return; }
       if (!(m > 0)) { $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Report : indique la mise.'; return; }
+      if (window.RB) RB.enregistrer().then(function(e){ if (e) { $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Report ajouté, mais fiche : ' + e; } });
       X().reports.push({ r: +$('rR').value, c1: +$('rC1').value, n1: n1, c2: +$('rC2').value, n2: n2, pari: $('rP').value, mise: Math.round(m * 100) / 100, commentaire: $('rCom').value.trim() });
       $('rN1').value = ''; $('rN2').value = ''; $('rCom').value = ''; $('xMsg').className = 'msg ok'; $('xMsg').textContent = 'Report ajouté au brouillon.';
-      dessinerReports(); dessiner();
+      dessinerReports(); dessiner(); if (window.RB) RB.maj();
     };
+    // fiches pronostic intégrées (12/12/2026)
+    var lib = function(r, c, n, pre){ return (pre || '') + 'n° ' + n + ' ' + nomDe(r, c, n); };
+    window.KB = FB.monter('fbK', { chevaux: function(){ var n = +$('kN').value; return n ? [{ r: +$('kR').value, c: +$('kC').value, n: n, lib: lib($('kR').value, $('kC').value, n) }] : []; } });
+    window.RB = FB.monter('fbR', { chevaux: function(){ var L = [], r = +$('rR').value, n1 = +$('rN1').value, n2 = +$('rN2').value;
+      if (n1) L.push({ r: r, c: +$('rC1').value, n: n1, lib: lib(r, $('rC1').value, n1, 'C' + $('rC1').value + ' · ') });
+      if (n2) L.push({ r: r, c: +$('rC2').value, n: n2, lib: lib(r, $('rC2').value, n2, 'C' + $('rC2').value + ' · ') }); return L; } });
+    window.AB = FB.monter('fbA', { chevaux: function(){ var t; try { t = lireAutre(); } catch (e) { return []; }
+      var N = []; try { NTT.vue(t).forEach(function(n){ if (n !== 'X') N.push(+n); }); } catch (e) {}
+      if (t.formule !== 'champ') (t.associes || []).forEach(function(n){ N.push(+n); });
+      return N.filter(function(n, i){ return n > 0 && N.indexOf(n) === i; }).map(function(n){ return { r: t.r, c: t.c, n: n, lib: lib(t.r, t.c, n) }; }); } });
+    FB.charger().then(function(){ KB.maj(); RB.maj(); AB.maj(); });
+    ['kR','kC','kN'].forEach(function(id){ $(id).addEventListener('change', function(){ setTimeout(KB.maj, 0); }); });
+    ['rR','rC1','rC2','rN1','rN2'].forEach(function(id){ $(id).addEventListener('change', function(){ setTimeout(RB.maj, 0); }); });
+    ['aR','aC','aP','aF','aCh','aAs'].forEach(function(id){ ['change','input'].forEach(function(ev){ $(id).addEventListener(ev, function(){ setTimeout(AB.maj, 0); }); }); });
+    // la fiche du cheval du jour part avec la publication (ou le brouillon)
+    ['bSave','bPub','bAtt'].forEach(function(id){ $(id).addEventListener('click', function(){ KB.enregistrer().then(function(e){ if (e) { $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Fiche du cheval du jour : ' + e; } }); }, true); });
   }).catch(function(){ $('xMsg').className = 'msg err'; $('xMsg').textContent = 'Programme du PMU indisponible pour le moment, recharge la page dans un instant.'; });
 }
 NTURF_MOI.then(function(m){

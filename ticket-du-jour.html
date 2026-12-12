@@ -128,7 +128,9 @@
 .dateline{border-bottom:1px solid #1E5BB5;color:#1E5BB5}
 .rub{color:#1E5BB5;border-top:2px solid #1E5BB5;border-bottom:1px solid #d4a017}
 .encadre{border:3px solid #d4a017;background:#fff}
-.onglets[hidden]{display:none!important}.encadre .lab{color:#b8860b}.encadre .cnum{background:#d4a017}
+.onglets[hidden]{display:none!important}
+/* fiche du cheval du jour : une seule carte, centrée, à la place du grand numéro (plus de doublon) */
+.encadre .fc-zone .fxg{grid-template-columns:minmax(0,560px);justify-content:center}.encadre .lab{color:#b8860b}.encadre .cnum{background:#d4a017}
 .encadre .ccrs,.journal .assoc.crsl,.journal .assoc.noms{color:#0e2a5c}
 .cols,.journal .edito{column-rule-color:#c3d0e6}
 .art h3,.journal .art h3{border-bottom-color:#1E5BB5;color:#0e2a5c}.journal .art{border-top-color:#1E5BB5}
@@ -253,7 +255,7 @@
       h += '<div class="rub">À la une</div><div class="une' + ((K ? 1 : 0) + C.length > 1 ? ' g2' : '') + '">';
       if (K) {
         var rk = K.resultat;
-        h += '<div class="encadre"><div class="lab">❤ Le cheval du jour</div><div class="cnum">' + K.n + '</div><div class="cnom">' + (K.nom && window.lienCheval ? lienCheval(K.nom) : E(K.nom || 'N° ' + K.n)) + '</div><div class="ccrs">R' + K.r + 'C' + K.c + (K.heure ? ' · ' + hm(K.heure) : '') + (K.hippodrome ? ' · ' + E(K.hippodrome) : '') + (K.libelle ? ' — ' + E(K.libelle) : '') + '</div>' +
+        h += '<div class="encadre"><div class="lab">❤ Le cheval du jour</div>' + (K.r && K.c ? '' : '<div class="cnum">' + K.n + '</div><div class="cnom">' + (K.nom && window.lienCheval ? lienCheval(K.nom) : E(K.nom || 'N° ' + K.n)) + '</div>') + '<div class="ccrs">R' + K.r + 'C' + K.c + (K.heure ? ' · ' + hm(K.heure) : '') + (K.hippodrome ? ' · ' + E(K.hippodrome) : '') + (K.libelle ? ' — ' + E(K.libelle) : '') + '</div>' +
           // fiche pronostic du cheval du jour faite d'office (12/12/2026) : son commentaire en devient le texte
           (K.r && K.c ? '<div class="fc-zone" data-k="' + K.r + '-' + K.c + '" data-n="' + K.n + '"' + (K.commentaire ? ' data-com="' + E(K.commentaire) + '"' : '') + ' style="margin-top:8px;text-align:left"></div>' : (K.commentaire ? '<p class="com" style="font-style:italic;margin:6px 0 0">« ' + E(K.commentaire) + ' »</p>' : '')) +
           (rk ? '<div class="res" style="margin-top:6px;font-family:Arial,sans-serif">' + (rk.np ? 'Non partant : remboursé' : (rk.rang === 1 ? '<span class="pos">GAGNANT !</span>' : rk.place ? '<span class="pos">Placé ' + rk.rang + 'e</span>' : (rk.rang ? rk.rang + 'e' : 'Non placé')) + ' · 1 € gagnant + 1 € placé : rapporte <b>' + EUR(rk.gagne + rk.place) + '</b> pour 2,00 € · net ' + netH(rk.gagne + rk.place - 2)) + '</div>'
