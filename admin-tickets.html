@@ -509,7 +509,7 @@ function initExtras(){
     // une fiche écrite sans jeu (jeu non ajouté) : on recharge la course et ses chevaux dans « Ticket sur une course »
     window.jouerFiches = function(r, c){
       if (EDIT) finEdit(); setMode('a'); $('aR').value = r;
-      detail(r).then(function(){ optsCourse($('aC'), r, c); $('aCh').value = FB.nums(r, c).join(' '); majAutre(); KB.maj(); pvMaj(); $('pave').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      detail(r).then(function(){ optsCourse($('aC'), r, c); $('aCh').value = KB.nums(r, c).join(' '); majAutre(); KB.maj(); pvMaj(); $('pave').scrollIntoView({ behavior: 'smooth', block: 'start' });
         $('xMsg').className = 'msg ok'; $('xMsg').textContent = 'Les chevaux de tes fiches sont rechargés : choisis le pari, vérifie, puis « Ajouter ce ticket ».'; });
     };
     // chaque jeu ajouté, corrigé ou retiré est enregistré tout seul dans le brouillon (rien n'est montré aux membres)
