@@ -305,8 +305,8 @@ function initAutres(){
   $('aMi').value = String(NTT.PARIS[$('aP').value].mise).replace('.', ',');
   optsReu($('aR'));
   function chargerA(){ return detail($('aR').value).then(function(){ optsCourse($('aC'), $('aR').value); majAutre(); }); }
-  chargerA().then(function(){ dessinerAutres(); dessiner(); });
-  $('aR').onchange = chargerA; $('aC').onchange = majAutre;
+  chargerA().then(function(){ dessinerAutres(); dessiner(); if (window.AB) AB.maj(); });
+  $('aR').onchange = function(){ chargerA().then(function(){ if (window.AB) AB.maj(); }); }; $('aC').onchange = majAutre;
   $('aP').onchange = function(){ $('aMi').value = String(NTT.PARIS[this.value].mise).replace('.', ','); majAutre(); };
   ['aF', 'aCh', 'aAs', 'aMi'].forEach(function(id){ $(id).addEventListener('input', majAutre); $(id).addEventListener('change', majAutre); });
   $('aAdd').onclick = function(){
@@ -331,14 +331,14 @@ function initExtras(){
     optsReu($('kR'), k && k.r); optsReu($('rR'));
     function chargerK(garder){ return detail($('kR').value).then(function(){ optsCourse($('kC'), $('kR').value, garder && k && k.c); optsCheval($('kN'), $('kR').value, $('kC').value, garder && k && k.n); }); }
     function chargerR(){ return detail($('rR').value).then(function(){ optsCourse($('rC1'), $('rR').value); optsCourse($('rC2'), $('rR').value, null, +$('rC1').value); optsCheval($('rN1'), $('rR').value, $('rC1').value); optsCheval($('rN2'), $('rR').value, $('rC2').value); }); }
-    chargerK(true).then(function(){ if (k && k.commentaire) $('kCom').value = k.commentaire; dessiner(); });
-    chargerR().then(function(){ dessinerReports(); dessiner(); });
+    chargerK(true).then(function(){ if (k && k.commentaire) $('kCom').value = k.commentaire; dessiner(); if (window.KB) KB.maj(); });
+    chargerR().then(function(){ dessinerReports(); dessiner(); if (window.RB) RB.maj(); });
     initAutres();
-    $('kR').onchange = function(){ chargerK(false).then(majCheval); };
+    $('kR').onchange = function(){ chargerK(false).then(function(){ majCheval(); if (window.KB) KB.maj(); }); };
     $('kC').onchange = function(){ optsCheval($('kN'), $('kR').value, $('kC').value); majCheval(); };
     $('kN').onchange = majCheval; $('kCom').oninput = majCheval;
     $('kDel').onclick = function(){ $('kN').value = ''; $('kCom').value = ''; majCheval(); };
-    $('rR').onchange = chargerR;
+    $('rR').onchange = function(){ chargerR().then(function(){ if (window.RB) RB.maj(); }); };
     $('rC1').onchange = function(){ optsCheval($('rN1'), $('rR').value, $('rC1').value); optsCourse($('rC2'), $('rR').value, null, +$('rC1').value); optsCheval($('rN2'), $('rR').value, $('rC2').value); };
     $('rC2').onchange = function(){ optsCheval($('rN2'), $('rR').value, $('rC2').value); };
     $('rAdd').onclick = function(){
