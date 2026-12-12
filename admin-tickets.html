@@ -124,7 +124,7 @@
 <section class="card">
 <h2>Mon brouillon</h2>
 <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="bSave">Enregistrer le brouillon</button><button type="button" class="btn" id="bPub">Publier aux membres</button><button type="button" class="btn ghost" id="bAtt">Mettre en attente</button><button type="button" class="btn ghost" id="bVide">Tout effacer</button></p>
-<p class="note2">« Enregistrer le brouillon » garde ton travail sans rien montrer aux membres. « Publier aux membres » met tout en ligne tout de suite, même pour demain. Après publication, ✏ Corriger puis « Publier aux membres » remplace l'ancienne version.</p>
+<p class="note2">Chaque jeu ajouté, corrigé ou retiré s'enregistre tout seul dans ton brouillon. « Enregistrer le brouillon » garde ton travail sans rien montrer aux membres. « Publier aux membres » met tout en ligne tout de suite, même pour demain. Après publication, ✏ Corriger puis « Publier aux membres » remplace l'ancienne version.</p>
 <p class="msg" id="bMsg"></p>
 </section>
 
@@ -199,7 +199,9 @@ var FB = (function(){
       return Promise.all(P).then(function(R){ var e = R.filter(function(x){ return x && !x.ok; })[0]; return e ? (e.erreur || 'Fiche non enregistrée.') : ''; });
     }
     function vider(){ M = {}; CUR = null; maj(); }
-    return { maj: maj, enregistrer: enregistrer, vider: vider };
+    // les chevaux d'une course qui ont déjà une fiche (pour refaire le jeu d'une fiche restée sans jeu)
+    function nums(r, c){ return Object.keys(DEJA).filter(function(k){ return k.indexOf(r + '-' + c + '-') === 0; }).map(function(k){ return +k.split('-')[2]; }).sort(function(a, b){ return a - b; }); }
+    return { maj: maj, enregistrer: enregistrer, vider: vider, nums: nums };
   }
   return { monter: monter, charger: charger };
 })();
@@ -501,9 +503,19 @@ function initExtras(){
       if (EDIT && EDIT.t === t) finEdit();
       if (MODE === t || (t === 't' && MODE === 'q')) chargerTexte();
       dessinerReports(); dessinerAutres(); dessiner(); KB.maj();
-      $('bMsg').className = 'msg ok'; $('bMsg').textContent = 'Retiré du brouillon. Pense à « Enregistrer le brouillon » (ou « Publier aux membres »).';
+      sauverAuto();
     };
-    window.deplacer = function(i, d){ var T = B.tickets, j = i + d; if (j < 0 || j >= T.length) return; var y = T[i]; T[i] = T[j]; T[j] = y; dessiner(); };
+    window.deplacer = function(i, d){ var T = B.tickets, j = i + d; if (j < 0 || j >= T.length) return; var y = T[i]; T[i] = T[j]; T[j] = y; dessiner(); sauverAuto(); };
+    // une fiche écrite sans jeu (jeu non ajouté) : on recharge la course et ses chevaux dans « Ticket sur une course »
+    window.jouerFiches = function(r, c){
+      if (EDIT) finEdit(); setMode('a'); $('aR').value = r;
+      detail(r).then(function(){ optsCourse($('aC'), r, c); $('aCh').value = FB.nums(r, c).join(' '); majAutre(); KB.maj(); pvMaj(); $('pave').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('xMsg').className = 'msg ok'; $('xMsg').textContent = 'Les chevaux de tes fiches sont rechargés : choisis le pari, vérifie, puis « Ajouter ce ticket ».'; });
+    };
+    // chaque jeu ajouté, corrigé ou retiré est enregistré tout seul dans le brouillon (rien n'est montré aux membres)
+    var SVT = null;
+    function sauverAuto(){ clearTimeout(SVT); SVT = setTimeout(function(){ envoyer('tickets_brouillon', '✓ Enregistré dans ton brouillon (rien n\'est encore visible des membres).'); }, 600); }
+    $('jAdd').addEventListener('click', function(){ setTimeout(sauverAuto, 400); });
     // l'encadré de la rubrique montre le jeu comme il sera publié, au fur et à mesure de la saisie
     var vide = function(t){ return '<p class="vide3">' + t + '</p>'; };
     var hippoC = function(r, c){ var R = reu(r), k = course(r, c); return 'R' + r + 'C' + c + (k && k.heure ? ' · ' + hmx(k.heure) : '') + (R ? ' · ' + NTT.esc(R.h) : '') + (k && k.libelle ? ' — ' + NTT.esc(k.libelle) : ''); };

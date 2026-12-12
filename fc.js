@@ -120,7 +120,7 @@
       ordre.forEach(function(x){
         var I = D.infos[x.k] || {}, H = I.hippo || ('R' + x.r);
         if (H !== hip) { hip = H; h += '<div class="' + (o.classeRub || 'rub') + '">' + E(H) + '</div>'; }
-        h += '<div class="fc-t">C' + x.c + (I.heure ? ' · ' + hm(I.heure) : '') + (I.libelle ? ' — ' + E(I.libelle) : '') + '</div>' + (o.seul ? grille(x.k, D.fiches.filter(function(f){ return f.r + '-' + f.c === x.k && horsZone(f); }).map(function(f){ return f.n; }), D, o.couleur, null, true) : grille(x.k, [], D, o.couleur));
+        h += '<div class="fc-t" data-k="' + x.k + '">C' + x.c + (I.heure ? ' · ' + hm(I.heure) : '') + (I.libelle ? ' — ' + E(I.libelle) : '') + '</div>' + (o.seul ? grille(x.k, D.fiches.filter(function(f){ return f.r + '-' + f.c === x.k && horsZone(f); }).map(function(f){ return f.n; }), D, o.couleur, null, true) : grille(x.k, [], D, o.couleur));
       });
       R.innerHTML = h;
     }).catch(function(){});
