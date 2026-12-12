@@ -221,7 +221,7 @@ export { NTT };
 // On complète avec le nom des chevaux, l'heure, l'arrivée, et le résultat calculé aux rapports définitifs du PMU.
 // Cheval du jour : 1 € gagnant + 1 € placé. Report : la mise sur le 1er cheval, tout ce qu'il rapporte est rejoué sur le 2e.
 export function aDesExtras(X) {
-  return !!(X && (X.cheval || (X.reports && X.reports.length) || (X.autres && X.autres.length) || (X.texte && String(X.texte).trim())));
+  return !!(X && (X.cheval || (X.reports && X.reports.length) || (X.autres && X.autres.length) || (X.texte && String(X.texte).trim()) || (X.quinte && String(X.quinte).trim())));
 }
 export async function extrasResultats(db, iso, X) {
   if (!aDesExtras(X)) return null;
@@ -229,6 +229,7 @@ export async function extrasResultats(db, iso, X) {
   const out = { cheval: X.cheval && N(X.cheval.n) ? { r: N(X.cheval.r), c: N(X.cheval.c), n: N(X.cheval.n), commentaire: String(X.cheval.commentaire || '').slice(0, 200) } : null,
     reports: (X.reports || []).filter((p) => N(p.n1) && N(p.n2)).map((p) => ({ r: N(p.r), c1: N(p.c1), n1: N(p.n1), c2: N(p.c2), n2: N(p.n2), pari: p.pari === 'P' || p.pari === 'GP' ? p.pari : 'G', mise: Math.round((Number(p.mise) || 1) * 100) / 100, commentaire: String(p.commentaire || '').slice(0, 200) })),
     titre: String(X.titre || '').slice(0, 80), texte: String(X.texte || '').slice(0, 5000),
+    quinte: String(X.quinte || '').slice(0, 3000), // son mot sur le Quinté+ (12/12/2026)
     // tickets sur d'autres courses (couplé, trio, tiercé… en combiné, champ réduit ou champ total)
     autres: (X.autres || []).filter((t) => t && NTT.PARIS[t.pari] && NTT.FORMULES[t.formule] && N(t.r) && N(t.c)).map((t) => {
       const L = (a) => [...new Set((Array.isArray(a) ? a : []).map(N).filter(Boolean))];

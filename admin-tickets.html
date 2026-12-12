@@ -83,6 +83,8 @@
 <p><button type="button" class="btn" id="jAdd">Valider le cheval du jour</button><button type="button" id="rAdd" hidden></button><button type="button" id="aAdd" hidden></button></p>
 <div id="rListe"></div>
 <div id="aListe"></div>
+<h3>🏆 Mon mot sur le Quinté+</h3>
+<p><textarea id="xQui" rows="5" maxlength="3000" placeholder="Ton avis sur la course du Quinté+ : il s'affiche dans l'encadré du Quinté+ de ton Ticket (une ligne vide = nouveau paragraphe)" style="width:100%;box-sizing:border-box;background:var(--navy2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px;font-family:inherit"></textarea></p>
 <h3>📝 Texte</h3>
 <div class="frm" style="grid-template-columns:1fr"><label>Titre (facultatif)<input id="xTit" maxlength="80" placeholder="Le mot du jour"></label></div>
 <p><textarea id="xTxt" rows="8" maxlength="5000" placeholder="Ton texte : ton avis sur la journée, une info, un conseil… (une ligne vide = nouveau paragraphe)" style="width:100%;box-sizing:border-box;background:var(--navy2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px;font-family:inherit"></textarea></p>
@@ -237,7 +239,7 @@ function envoyer(cle, msg, direct){
 // ---------- En plus du Quinté+ : cheval du jour, reports, texte (B.extras) ----------
 var PROG = [], DET = {};
 function X(){ if (!B.extras) B.extras = { cheval: null, reports: [], autres: [], titre: '', texte: '' }; if (!B.extras.reports) B.extras.reports = []; if (!B.extras.autres) B.extras.autres = []; return B.extras; }
-function aExtras(){ var x = B.extras; return !!(x && (x.cheval || (x.reports && x.reports.length) || (x.autres && x.autres.length) || (x.texte && x.texte.trim()))); }
+function aExtras(){ var x = B.extras; return !!(x && (x.cheval || (x.reports && x.reports.length) || (x.autres && x.autres.length) || (x.texte && x.texte.trim()) || (x.quinte && x.quinte.trim()))); }
 function jourTravail(){ return (Q && Q.date) || B.date || NTA.date; }
 function hmx(t){ return t ? new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris'}).replace(':', ' h ') : ''; }
 function reu(r){ return PROG.find(function(x){ return x.r === +r; }); }
@@ -325,6 +327,7 @@ function initAutres(){
 function initExtras(){
   var x = X();
   $('xTit').value = x.titre || ''; $('xTxt').value = x.texte || '';
+  $('xQui').value = x.quinte || ''; $('xQui').oninput = function(){ X().quinte = this.value; dessiner(); };
   $('xTit').oninput = function(){ X().titre = this.value; dessiner(); };
   $('xTxt').oninput = function(){ X().texte = this.value; dessiner(); };
   fetch('/api/pmu/programme?date=' + encodeURIComponent(jourTravail())).then(function(r){ return r.json(); }).then(function(d){
