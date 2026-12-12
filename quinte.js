@@ -322,7 +322,7 @@ var NT = (function(){
       '<li><span class="ch">5<i class="cc">❤</i></span> coup de cœur de Bruno</li>'+
       '<li><span class="ch">5<i class="st">★</i></span> étoile rouge : cheval noté par Bruno</li>'+
       '<li><span class="ch">5<i class="rb">★</i></span> étoile bleue : cheval repéré (suivi des courses)</li>'+
-      '<li><span class="ch">5<i class="al">⚡</i></span> alerte N-TURF : cheval cité par un seul des 2 journaux (seul dans ce cas), ou cité 4e par les 2 journaux</li>'+
+      '<li><span class="ch">5<i class="eclair">⚡</i></span> alerte N-TURF : cheval cité par un seul des 2 journaux (seul dans ce cas), ou cité 4e par les 2 journaux</li>'+
       '<li><span class="ch bleu">5</span> « Hors synthèse » : coups de cœur, notes et repérés qui ne sont pas dans la synthèse</li>'+
       '<li><span class="ch hit">5</span> en rouge : cheval de notre pronostic arrivé dans les 4 premiers</li>'+
       '<li class="sans"><span class="btnex couru">3</span> course déjà courue · <span class="btnex on">4</span> course affichée</li>'+
@@ -353,7 +353,7 @@ var NT = (function(){
       infos.forEach(function(x, j){
         var c = x.c, top = x.arr;
         var AL = {}; (c.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF : cité par un seul des 2 journaux' : 'Alerte N-TURF : cité 4e par les 2 journaux'; });
-        function marques(n){ return (AL[n]?'<i class="al" title="'+esc(AL[n])+'">⚡</i>':'') + (c.choix.indexOf(n)>=0?'<i class="cc">❤</i>':'') + (c.notes.indexOf(n)>=0?'<i class="st">★</i>':'') + (x.repNums.indexOf(n)>=0?'<i class="rb">★</i>':''); }
+        function marques(n){ return (AL[n]?'<i class="eclair" title="'+esc(AL[n])+'">⚡</i>':'') + (c.choix.indexOf(n)>=0?'<i class="cc">❤</i>':'') + (c.notes.indexOf(n)>=0?'<i class="st">★</i>':'') + (x.repNums.indexOf(n)>=0?'<i class="rb">★</i>':''); }
         var heure = x.lc && x.lc.heure ? new Date(x.lc.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}) : '';
         var DISC = {ATTELE:'Trot attelé', MONTE:'Trot monté', PLAT:'Plat', HAIE:'Haies', STEEPLECHASE:'Steeple-chase', CROSS:'Cross'};
         var disc = x.lc && DISC[x.lc.discipline] ? DISC[x.lc.discipline] : re.discipline;

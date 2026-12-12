@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261211a">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
 <link rel="stylesheet" href="/jeu.css?v=20261205f">
 <style>/* téléphone : drapeaux alignés en grille de 3 (Bruno, 06/12/2026) */@media (max-width:700px){#bjPays{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important}#bjPays>*{justify-content:center;padding:4px 2px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;border-radius:10px!important;border-width:1.5px!important;white-space:nowrap;overflow:hidden;line-height:1.2}#bjPays img.drap,#bjPays svg{width:17px!important;height:auto!important;border-radius:2px}#bjPays .fl{display:none}}</style>
 </head>
@@ -215,7 +215,7 @@ function dessinerCourse(){
   var S = d.site;
   if (S && S.sel && S.sel.length) {
     var AL = {}; (S.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF : cité par un seul des 2 journaux' : 'Alerte N-TURF : cité 4e par les 2 journaux'; });
-    var mq = function(n){ return (AL[n] ? '<i class="al" title="' + AL[n] + '">⚡</i>' : '') + (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
+    var mq = function(n){ return (AL[n] ? '<i class="eclair" title="' + AL[n] + '">⚡</i>' : '') + (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
     h += '<div class="blk syn"><b>' + E(S.nom) + '</b>' + (S.stat ? '<p class="aide" style="margin:2px 0 0">Calculé automatiquement, sans intervention humaine : cote, forme, réussite du cheval, du ' + (/ATTELE|MONTE/.test(c.discipline || '') ? 'driver' : 'jockey') + ' et de l\'entraîneur' + (/ATTELE|MONTE/.test(c.discipline || '') ? '' : ', poids et corde') + '. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>' : '') + '<div class="sel">' + S.sel.map(function(n, k){ return '<span class="ch ' + (k < 3 ? 'piv' : 'asso') + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') +
       (S.masques ? new Array(S.masques + 1).join('<span class="ch asso cad">🔒</span>') : '') + '</div>' +
       (S.hors && S.hors.length ? '<p class="aide" style="margin:6px 0 0">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>' : '') +

@@ -903,4 +903,4 @@ section.card.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
 .fpro .vedette h3{color:#DCE8FA}
 .fpro .vedette p{color:#EAF1FB}
 /* Alerte ⚡ N-TURF (11/12/2026) : en bas à droite de la case */
-.ch i.al{color:#f0a500;top:auto;bottom:-10px;right:-8px}
+.ch i.eclair{color:#f0a500;top:auto;bottom:-10px;right:-8px}
