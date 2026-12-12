@@ -161,3 +161,8 @@ html.apx #invite,html.apx #refus,html.apx .jourbar,html.apx #ong,html.apx #cPub,
 .journal .tq .tkt .tkh span{font:800 15px Arial,sans-serif;color:#1E5BB5;font-variant:normal;text-align:center}
 .pari{display:table;margin:6px auto 4px;text-align:center;font:800 15px Arial,sans-serif;color:#0e2a5c;background:#eef4fd;border:1.5px solid #1E5BB5;border-radius:8px;padding:5px 12px}
 .rpl{display:block;text-align:center;font:900 16px Georgia,serif;letter-spacing:3px;text-transform:uppercase;color:#b8860b;margin:0 0 4px}
+/* 12/12/2026 : fiches côte à côte et centrées (jusqu'à 3 par ligne), jeux centrés */
+.journal .fc-zone .fxg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.journal .fc-zone .fxg>*{flex:1 1 290px;max-width:400px;min-width:0}
+.journal .encadre .fc-zone .fxg>*{max-width:560px}
+.journal .tq .tkt .crsl,.journal .tq .tkt .sel,.journal .tq .tkt .noms,.journal .tq .tkt>.assoc,.journal .tq .tkt>.note2{text-align:center}
