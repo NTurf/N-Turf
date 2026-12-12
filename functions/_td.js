@@ -272,16 +272,17 @@ export async function extrasResultats(db, iso, X) {
   }
   for (const p of out.reports) {
     const a = info(p.r, p.c1, p.n1), b = info(p.r, p.c2, p.n2), m1 = Number(p.mise) || 1, cle = p.pari === 'P' ? 'p' : 'g';
-    // GP sur GP : un report gagnant sur gagnant et un report placé sur placé, chacun à la mise indiquée
-    const mise = p.pari === 'GP' ? 2 * m1 : m1;
+    // GP sur GP (12/12/2026, règle PMU confirmée par Bruno) : 4 combinaisons — gagnant→gagnant, gagnant→placé, placé→gagnant,
+    // placé→placé — chacune à la mise indiquée : 4 € pour 1 €
+    const mise = p.pari === 'GP' ? 4 * m1 : m1;
     Object.assign(p, { nom1: a.nom, nom2: b.nom, np1: a.np, np2: b.np, heure1: a.heure, heure2: b.heure, hippodrome: a.hippodrome || b.hippodrome, arrivee1: a.arrivee, arrivee2: b.arrivee, rang1: a.rang, rang2: b.rang });
     if (a.np || b.np) { p.resultat = { np: true, mise, attente: !(a.fini || a.np) || !(b.fini || b.np) }; continue; } // non-partant : on n'invente pas de calcul
     if (!a.fini) continue;
-    const cles = p.pari === 'GP' ? ['g', 'p'] : [cle];
-    const g1 = r2(cles.reduce((s, k) => s + m1 * a[k], 0));
+    const cles = p.pari === 'GP' ? ['g', 'p'] : [cle], mult = p.pari === 'GP' ? 2 : 1; // en GP, chaque rapport du 1er cheval part sur 2 jeux
+    const g1 = r2(mult * cles.reduce((s, k) => s + m1 * a[k], 0));
     if (!g1) { p.resultat = { mise, reporte: 0, gagne: 0 }; continue; }
     if (!b.fini) { p.resultat = { mise, reporte: g1, attente: true }; continue; }
-    p.resultat = { mise, reporte: g1, gagne: r2(cles.reduce((s, k) => s + m1 * a[k] * b[k], 0)) };
+    p.resultat = { mise, reporte: g1, gagne: r2(p.pari === 'GP' ? m1 * (a.g + a.p) * (b.g + b.p) : cles.reduce((s, k) => s + m1 * a[k] * b[k], 0)) };
   }
   for (const t of out.autres) {
     const i = info(t.r, t.c, 0);

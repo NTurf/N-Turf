@@ -413,9 +413,10 @@ var NTT = (function(){
       h += '<div class="tkt'+(r && r.gagne > 0 ? ' gagnant' : '')+'"><div class="tkh"><b>🔁 Report '+P+'</b><span>R'+p.r+(p.hippodrome ? ' · '+esc(p.hippodrome) : '')+'</span></div>' +
         '<div class="sel"><b style="color:#1E5BB5">Course '+p.c1+'</b> <span class="ch piv'+(p.rang1 && (p.pari !== 'G' ? p.rang1 <= 3 : p.rang1 === 1) ? ' hit' : '')+'">'+p.n1+'</span> '+esc(p.nom1 || '')+
         ' <b>→</b> <b style="color:#1E5BB5">Course '+p.c2+'</b> <span class="ch piv'+(p.rang2 && (p.pari !== 'G' ? p.rang2 <= 3 : p.rang2 === 1) ? ' hit' : '')+'">'+p.n2+'</span> '+esc(p.nom2 || '')+'</div>' +
-        '<p class="assoc">'+eur(p.mise)+' sur le '+p.n1+' en simple '+P+' ; tout ce qu\'il rapporte est rejoué sur le '+p.n2+'.</p>' +
+        // GP sur GP = 4 combinaisons (gagnant→gagnant, gagnant→placé, placé→gagnant, placé→placé) : 4 € pour 1 € (12/12/2026)
+        (p.pari === 'GP' ? '<p class="assoc">'+eur(p.mise)+' gagnant-placé sur le '+p.n1+' : ce qu\'il rapporte (gagnant et placé) est rejoué gagnant-placé sur le '+p.n2+' — 4 combinaisons.</p>' : '<p class="assoc">'+eur(p.mise)+' sur le '+p.n1+' en simple '+P+' ; tout ce qu\'il rapporte est rejoué sur le '+p.n2+'.</p>') +
         (p.commentaire ? '<p class="assoc" style="font-style:italic">« '+esc(p.commentaire)+' »</p>' : '') +
-        '<div class="tkb"><span>Mise</span><b>'+eur(p.mise)+'</b></div>';
+        '<div class="tkb"><span>Mise</span><b>'+eur(p.pari === 'GP' ? 4 * p.mise : p.mise)+'</b></div>';
       if (r && r.np) h += '<p class="assoc" style="color:#b06000;font-weight:700">Un cheval du report est non partant : se reporter au règlement du PMU.</p>';
       else if (r && r.attente) h += '<div class="tkb"><span>Le '+p.n1+' rapporte, reporté sur le '+p.n2+'</span><b class="pos">'+eur(r.reporte)+'</b></div><p class="note2">Résultat final après la course '+p.c2+'.</p>';
       else if (r) h += (r.reporte ? '<div class="tkb"><span>Le '+p.n1+' rapporte, reporté sur le '+p.n2+'</span><b>'+eur(r.reporte)+'</b></div>' : '<div class="tkb"><span>Le '+p.n1+' n\'est pas '+(p.pari === 'G' ? 'gagnant' : 'placé')+'</span><b>report perdu</b></div>') +

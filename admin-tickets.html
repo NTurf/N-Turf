@@ -61,7 +61,7 @@
 <label>1er cheval<select id="rN1"></select></label>
 <label>2e course (plus tard)<select id="rC2"></select></label>
 <label>2e cheval<select id="rN2"></select></label>
-<label>Mise (€, en GP : sur chacun)<input id="rMi" inputmode="decimal" value="1"></label>
+<label>Mise (€ par combinaison ; GP sur GP = 4 combinaisons)<input id="rMi" inputmode="decimal" value="1"></label>
 <label>Commentaire court (facultatif)<input id="rCom" maxlength="200"></label>
 </div>
 </div>
@@ -105,7 +105,7 @@
 </main>
 <script src="/site.js?v=20261211b"></script>
 <script src="/attente.js?v=20261129v"></script>
-<script src="/tickets.js?v=20261212a"></script>
+<script src="/tickets.js?v=20261212b"></script>
 <script src="/fcedit.js?v=20261211b"></script>
 <script>
 /* 12/12/2026 — Fiches pronostic intégrées à la publication (le même outil que les autres : statut, commentaire, Pour, Contre,
@@ -278,7 +278,7 @@ function majCheval(){
 function dessinerReports(){
   var L = X().reports;
   $('rListe').innerHTML = L.length ? L.map(function(p, i){ var R = reu(p.r);
-    return '<div class="trow"><div><b>Report ' + (p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant') + '</b> · R' + p.r + (R ? ' ' + NTT.esc(R.h) : '') + '<br><span class="mono">C' + p.c1 + ' n° ' + p.n1 + ' ' + NTT.esc(nomDe(p.r, p.c1, p.n1)) + ' → C' + p.c2 + ' n° ' + p.n2 + ' ' + NTT.esc(nomDe(p.r, p.c2, p.n2)) + '</span> — ' + NTT.eur(p.pari === 'GP' ? 2 * p.mise : p.mise) + '</div><div class="tact"><button data-i="' + i + '">✕</button></div></div>'; }).join('') : '';
+    return '<div class="trow"><div><b>Report ' + (p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant') + '</b> · R' + p.r + (R ? ' ' + NTT.esc(R.h) : '') + '<br><span class="mono">C' + p.c1 + ' n° ' + p.n1 + ' ' + NTT.esc(nomDe(p.r, p.c1, p.n1)) + ' → C' + p.c2 + ' n° ' + p.n2 + ' ' + NTT.esc(nomDe(p.r, p.c2, p.n2)) + '</span> — ' + NTT.eur(p.pari === 'GP' ? 4 * p.mise : p.mise) + '</div><div class="tact"><button data-i="' + i + '">✕</button></div></div>'; }).join('') : '';
   $('rListe').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ X().reports.splice(+b.getAttribute('data-i'), 1); dessinerReports(); dessiner(); }; });
 }
 
