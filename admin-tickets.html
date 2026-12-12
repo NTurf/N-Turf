@@ -16,6 +16,7 @@
 .pts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;justify-content:center}.pts:empty{display:none}.pts button{min-width:48px;padding:5px 7px;border:1.5px solid #9DB5DD;border-radius:8px;background:#fff;color:#0e2a5c;font:800 17px Arial,sans-serif;cursor:pointer}.pts button small{display:block;font-weight:400;font-size:10px;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pts button.on{background:#1E5BB5;color:#fff;border-color:#1E5BB5}.pts button[disabled]{opacity:.35;cursor:default}.pts .ptl{width:100%;text-align:center;font:600 13px Arial,sans-serif;color:#4a6290}
 .h3in{display:block;width:100%;box-sizing:border-box;font:900 18px Georgia,serif;color:#0e2a5c;border:0;border-bottom:1.5px dashed #9DB5DD;background:transparent;padding:4px 2px;margin:4px 0 6px}
 .fbloc .fvide{color:#4a6290;font-style:italic;margin:0 0 8px}.fbloc.off .edx,.fbloc.off .pls[data-k="st"]{opacity:.45;pointer-events:none}</style>
+<style>.exf{margin:.3rem 0 .6rem;padding:.45rem .65rem;background:#eef4fb;border-left:3px solid #2f6db5;border-radius:4px;font-size:.9rem;line-height:1.4}</style>
 </head>
 <body data-page="admin">
 <main>
@@ -41,6 +42,7 @@
 <label>Mise par combinaison (€)<input id="fMise" inputmode="decimal"></label>
 <label>Associés (facultatif)<input id="fAss" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ex. 3 7 11"></label>
 </div>
+<p class="exf" id="fEx"></p>
 <label id="lGm" hidden>Gagné saisi à la main (vide = calcul automatique)<input id="fGm" inputmode="decimal"></label>
 <div class="pts" id="ptsQ"></div>
 <p class="note2" id="fCout"></p>
@@ -95,6 +97,7 @@
 <label id="aLas">Associés<input id="aAs" inputmode="text" autocomplete="off" placeholder="ex. 3 7 11 14"></label>
 <label>Mise par combinaison (€)<input id="aMi" inputmode="decimal"></label>
 </div>
+<p class="exf" id="aEx"></p>
 <p class="note2" id="aCout"></p>
 <div class="pts" id="ptsA"></div>
 <div class="pvx tq" id="pvA"></div>
@@ -246,8 +249,16 @@ function associesDuJour(){
   Object.keys(Q.approches).forEach(function(k){ (Q.approches[k].selection || []).forEach(function(n){ if (U.indexOf(n) < 0) U.push(n); }); });
   return U.sort(function(a, b){ return a - b; });
 }
+// Exemple toujours visible sous la case des chevaux, selon la formule choisie
+function exempleFormule(f){
+  if (f === 'libre') return '<b>Champ libre</b> : les chevaux de chaque place séparés par des / (1er / 2e / 3e…). Ex. Tiercé : <b>18 14 / 18 14 10 7 / 18 14 10 7 1 15</b> — X = tous les partants à cette place.';
+  if (f === 'champ') return '<b>Champ total</b> : tes bases, puis un X par place libre (X = tous les partants). Ex. <b>9 X 12</b> ou <b>11 6 X X X</b>.';
+  if (f === 'positions') return '<b>Champ réduit</b> : une case par place, le X reste où tu l\'écris et vaut les associés. Ex. <b>5 X 15 13 X</b> avec Associés <b>3 7 11</b>.';
+  return '<b>Combiné</b> : tous les chevaux à la suite, sans ordre. Ex. <b>9 12 13 14 6 1</b>.';
+}
 function majCout(){
   var t = lireForm(), nb = NTT.combinaisons(t, partants());
+  $('fEx').innerHTML = exempleFormule(t.formule);
   $('lCh').firstChild.textContent = t.formule === 'champ' ? 'Bases, et un X par place libre = tous les partants (ex. 9 X 12, ou 11 6 X X X)' : t.formule === 'positions' ? 'Une case par place, le X reste où tu l\'écris = associés (ex. 5 X 15 13 X)' : t.formule === 'libre' ? 'Les chevaux de chaque place séparés par / (ex. 5 6 / 15 13 / 8 9 11 / X), X = tous les partants' : t.formule === 'reduit' ? 'Base(s) (les associés dans la case Associés)' : 'Chevaux';
   if (!nb && t.formule === 'champ' && t.spec) { var P = NTT.PARIS[t.pari]; $('fCout').textContent = 'Avec le X placé, écris une case par place : ' + P.k + ' pour le ' + t.pari + ' (ex. ' + ['9','X','12','13','14'].slice(0, P.k).join(' ') + ').'; return; }
   $('fCout').textContent = nb + ' combinaison' + (nb>1?'s':'') + ' × ' + NTT.eur(t.mise) + ' = ' + NTT.eur(nb * t.mise) + (t.formule === 'champ' ? ' (' + partants() + ' partants)' : '');
@@ -351,6 +362,7 @@ function lireAutre(){
 }
 function majAutre(){
   var f = $('aF').value;
+  $('aEx').innerHTML = exempleFormule(f);
   $('aLch').firstChild.textContent = f === 'combine' ? (/^Simple/.test($('aP').value) ? 'Cheval (ou plusieurs : un pari par cheval)' : 'Chevaux') : f === 'champ' ? 'Base(s), X = tous les partants (ex. 9 X 12)' : f === 'positions' ? 'Une case par place, le X reste où tu l\'écris (ex. 5 X 15)' : 'Chevaux de chaque place séparés par / (ex. 5 6 / 15 / X)';
   $('aLas').style.display = f === 'positions' ? '' : 'none';
   var t = lireAutre(), n = nbPartants(t.r, t.c), nb = NTT.combinaisons(t, n);
