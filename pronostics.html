@@ -59,7 +59,7 @@
 <body data-page="membres">
 <main>
 <h1>Pronostics</h1>
-<section class="card" id="vitrineMembres"></section>
+<!-- 12/12/2026 (Bruno) : plus d'encart Vitrine sur les pages Pronos Quinté+ et Repérés de Fanny (il reste sur l'accueil et la page Vitrine) -->
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="inviteV" class="note" hidden>👋 Tu visites N-TURF sans compte : tu vois les 3 premiers chevaux de chaque synthèse. <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les sélections complètes, le tableau du Quinté+, les études et participer au concours et à La Balançoire. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
@@ -107,8 +107,6 @@ function onglet(k){
   // (display et non hidden : la classe .tabs force l'affichage)
   document.getElementById('liensQ').style.display = k === 'Q' ? '' : 'none';
   document.getElementById('liensC').style.display = k === 'C' ? '' : 'none';
-  // 12/12/2026 (Bruno) : la page des Repérés de Fanny est la sienne seule, sans l'encart de la Vitrine au-dessus
-  var vm = document.getElementById('vitrineMembres'); if (vm) vm.style.display = k === 'F' ? 'none' : '';
   document.querySelector('main h1').textContent = k === 'C' ? 'Pronos course par course' : k === 'F' ? 'Repérés de Fanny' : 'Pronos Quinté+';
   if (k === 'F') chargerFanny();
 }
