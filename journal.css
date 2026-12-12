@@ -164,5 +164,5 @@ html.apx #invite,html.apx #refus,html.apx .jourbar,html.apx #ong,html.apx #cPub,
 /* 12/12/2026 : fiches côte à côte et centrées (jusqu'à 3 par ligne), jeux centrés */
 .journal .fc-zone .fxg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 /* une seule taille de fiche partout (cheval du jour, report, tickets, Quinté+) : toutes identiques, centrées */
-.journal .fc-zone .fxg>*,.journal .encadre .fc-zone .fxg>*,.rep2 .rp .fc-zone .fxg>*{flex:0 0 330px;width:330px;max-width:100%;min-width:0;box-sizing:border-box}
+.journal .fc-zone .fxg>*,.journal .encadre .fc-zone .fxg>*,.rep2 .rp .fc-zone .fxg>*{flex:0 0 300px;width:300px;max-width:100%;min-width:0;box-sizing:border-box}
 .journal .tq .tkt .crsl,.journal .tq .tkt .sel,.journal .tq .tkt .noms,.journal .tq .tkt>.assoc,.journal .tq .tkt>.note2{text-align:center}
