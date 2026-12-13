@@ -66,7 +66,7 @@ export async function onRequestGet({ request, env }) {
   // tous les course par course publiés, en une seule lecture (limite de requêtes par appel)
   const CPC = {};
   for (const x of ((await db.prepare("SELECT cle, data FROM contenu WHERE cle LIKE 'cpc-2026-%'").all()).results || [])) { try { CPC[x.cle.slice(4)] = JSON.parse(x.data); } catch (e) { /* */ } }
-  const jours = [], B = { courses: 0, c5: { 5: 0, 6: 0, 7: 0, 8: 0 }, c4: { 5: 0, 6: 0, 7: 0, 8: 0 } };
+  const jours = [], B = { courses: 0, c5: { 5: 0, 6: 0, 7: 0, 8: 0 }, c4: { 5: 0, 6: 0, 7: 0, 8: 0 }, mise8: 0, gain8: 0, attente: 0 };
   for (const j of Object.keys(J).sort().reverse()) {
     const P = J[j]; if (P.aucune) continue;
     const sel = synthese(CPC[j], CPC_HISTO[j], P);
@@ -75,6 +75,12 @@ export async function onRequestGet({ request, env }) {
     if (P.arr.length >= 5) {
       o.dans = {}; for (const n of [5, 6, 7, 8]) o.dans[n] = P.arr.filter((h) => sel.slice(0, n).includes(h)).length;
       B.courses++; for (const n of [5, 6, 7, 8]) { if (o.dans[n] === 5) B.c5[n]++; if (o.dans[n] >= 4) B.c4[n]++; }
+      // ticket : la synthèse en 8 chevaux jouée en combiné (56 lignes à 2 € = 112 €), rapport Pick 5 pour 1 € × 2
+      if (sel.length >= 8) {
+        B.mise8 += 112;
+        if (o.dans[8] === 5) { const e = (P.raps[0] || {}).euros; if (e > 0) { o.gain8 = Math.round(e * 2 * 100) / 100; B.gain8 += o.gain8; } else { o.attente = true; B.attente++; } }
+        else o.gain8 = 0;
+      }
     }
     jours.push(o);
   }

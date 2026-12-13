@@ -160,6 +160,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 (function(){
   var z = document.getElementById('p5Rendu'); if (!z) return;
   function frd(j){ return j.slice(8,10) + '/' + j.slice(5,7) + '/' + j.slice(0,4); }
+  function e2(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
   function charger(){
     fetch('/api/admin/pick5-journaux', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
       if (d.erreur) { z.innerHTML = '<p class="sub">' + d.erreur + '</p>'; return; }
@@ -168,10 +169,13 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
         '<table style="width:100%;border-collapse:collapse;margin:4px 0"><tr><th style="text-align:left">Sur ' + B.courses + ' courses Pick 5</th><th>en 5</th><th>en 6</th><th>en 7</th><th>en 8</th></tr>' +
         '<tr><td><b>Les 5 premiers</b></td>' + [5,6,7,8].map(function(n){ return '<td style="text-align:center">' + B.c5[n] + '</td>'; }).join('') + '</tr>' +
         '<tr><td><b>4 des 5 premiers</b></td>' + [5,6,7,8].map(function(n){ return '<td style="text-align:center">' + B.c4[n] + '</td>'; }).join('') + '</tr></table>';
+      if (B.mise8 != null) { var nt = B.gain8 - B.mise8; h += '<p style="margin:4px 0"><b>Synthèse en 8 jouée chaque jour</b> (56 lignes à 2 € = 112 €) : mise ' + e2(B.mise8) + ' · revenu ' + e2(B.gain8) + ' · net <b style="color:' + (nt >= 0 ? '#157a3a' : '#c62832') + '">' + (nt >= 0 ? '+' : '') + e2(nt) + '</b>' + (B.attente ? ' · ' + B.attente + ' rapport(s) en attente' : '') + '</p>'; }
       h += d.jours.map(function(j){
         var A = j.arr || [];
         var syn = '<div style="display:flex;flex-wrap:nowrap;gap:3px;margin:3px 0">' + j.sel.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;min-width:0;text-align:center;padding:3px 0;border-radius:5px;font-weight:800;' + (p >= 0 && p < 5 ? 'background:#6A1B9A;color:#fff' : 'background:#eef2f8;color:#0D1E3D') + '">' + n + '</span>'; }).join('') + '</div>';
         var res = j.dans ? '<div style="font-size:14px">Dans les 8 : <b>' + j.dans[8] + ' sur 5</b> · dans les 6 : ' + j.dans[6] + ' · dans les 5 : ' + j.dans[5] + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>';
+        if (j.dans && j.gain8 != null) res += '<div style="font-size:14px">Ticket 8 chevaux (112 €) → ' + (j.gain8 > 0 ? '<b style="color:#157a3a">' + e2(j.gain8) + '</b>' : '<b style="color:#c62832">0 €</b>') + '</div>';
+        else if (j.attente) res += '<div style="font-size:14px">Ticket 8 chevaux (112 €) → <b>gagnant</b>, rapport en attente</div>';
         var rp = (j.raps || []).length ? '<div style="font-size:13px;color:#555">Rapports Pick 5 : ' + j.raps.map(function(r){ return r.lib + ' ' + r.euros.toLocaleString('fr-FR') + ' €'; }).join(' · ') + '</div>' : '';
         return '<div style="border-top:1px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '<div class="trisC" data-t="pick5" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
       }).join('');

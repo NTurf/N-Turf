@@ -1,5 +1,5 @@
 import { json, initDb, lireContenu, noDb } from '../_auth.js';
-import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion, detailCourse, exAequo, menageCache } from '../_pmu.js';
+import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion, detailCourse, exAequo, menageCache, rapportPick5, pick5Synthese } from '../_pmu.js';
 import { resultatsFanny } from '../_fanny.js';
 import { cpcAvecCoeurs } from '../_coeurs.js';
 import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, rapportsQuinte } from '../_touches_quinte.js';
@@ -39,14 +39,21 @@ async function touchesDuJour(db, cpc) {
       const s = c.synthese || [], w = arr[0], r = s.indexOf(w);
       const multi = arr.length >= 4 && arr.slice(0, 4).every((n) => s.includes(n));
       const coeur = (c.choix || []).includes(w);
-      if (!(r >= 0 && r < 3) && !multi && !coeur) continue;
-      let raps = [];
-      if (appels < 8) { appels++; raps = lireRapports(await cache(db, `rap-${d}-R${pr.numOfficiel}C${num}`, 120, () => get(`${BASE}/${d}/R${pr.numOfficiel}/C${num}/rapports-definitifs`))); }
+      // Super Pick 5 : les 5 premiers dans les 8 de notre synthèse
+      const estPick = (pc.paris || []).some((x) => /PICK/.test(String(x.codePari || '')));
+      let pk = estPick ? pick5Synthese(s.slice(0, 8), arr, 0) : null;
+      if (!(r >= 0 && r < 3) && !multi && !coeur && !pk) continue;
+      let raps = [], brut = null;
+      if (appels < 8 || pk) { appels++; brut = await cache(db, `rap-${d}-R${pr.numOfficiel}C${num}`, 120, () => get(`${BASE}/${d}/R${pr.numOfficiel}/C${num}/rapports-definitifs`)); raps = lireRapports(brut); }
       const sg = raps.find((x) => x.nom === 'Gagnant'), m4 = raps.find((x) => /multi en 4/i.test(x.nom));
       const lieu = `${re.hippodrome} ${c.course}`;
       if (coeur) out.push(`❤ ${lieu} : le ${w}, coup de cœur de Bruno, gagne${sg ? ' (' + eur(sg.euros) + ' le gagnant)' : ''} !`);
       else if (r >= 0 && r < 3) out.push(`${lieu} : le ${w}, ${rang(r)} de notre synthèse, gagne${sg ? ' (' + eur(sg.euros) + ' le gagnant)' : ''}`);
       if (multi) out.push(`${lieu} : les 4 premiers sont dans notre synthèse, Multi en 4${m4 ? ' à ' + eur(m4.euros) : ''}`);
+      if (pk) {
+        const rp = rapportPick5(brut); pk = pick5Synthese(s.slice(0, 8), arr, rp ? rp.euros : 0);
+        out.push(`${lieu} : Super Pick 5, les 5 premiers sont dans les ${pk.n} premiers de notre synthèse${rp ? ', rapport ' + eur(rp.euros) + ' pour 1 € : joué en ' + pk.n + ' chevaux (' + pk.lignes + ' ligne' + (pk.lignes > 1 ? 's' : '') + ', ' + eur(pk.mise) + '), il rapporte ' + eur(pk.gain) : ' (rapport en attente)'}`);
+      }
     }
   }
   return out;

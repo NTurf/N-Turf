@@ -206,6 +206,16 @@ function estQuinteCourse(r, c){
 function estPick5Course(r, c){
   try { return !!(PROG && PROG.reunions.some(function(x){ return String(x.r) === String(r) && x.courses.some(function(y){ return String(y.c) === String(c) && y.pick5; }); })); } catch (e) { return false; }
 }
+// Super Pick 5 (13/12/2026) : les 5 premiers dans les 8 de la synthèse, avec le résultat chiffré (2 € la ligne, rapport pour 1 €)
+function pick5Texte(S, c, d){
+  if (!estPick5Course(d.r, d.c) || S.masques || S.stat || !c.arrivee || c.arrivee.length < 5) return '';
+  var A = c.arrivee.slice(0, 5).map(Number), L = S.sel.map(Number), n = 0;
+  for (var k = 5; k <= Math.min(8, L.length); k++) if (A.every(function(x){ return L.slice(0, k).indexOf(x) >= 0; })) { n = k; break; }
+  if (!n) return '';
+  var lignes = n * (n - 1) * (n - 2) * (n - 3) * (n - 4) / 120, rp = (d.rapports || []).filter(function(r){ return r.nom === 'Super Pick 5'; })[0];
+  return '<p style="margin:8px 0 0;padding:6px 8px;border-radius:8px;background:#f3e8fb;border:1.5px solid #6A1B9A;color:#3d0f5c;font-weight:700">Super Pick 5 : les 5 premiers sont dans les ' + n + ' premiers de notre synthèse' +
+    (rp ? '. Rapport ' + N(rp.euros) + ' € pour 1 € : joué en ' + n + ' chevaux (' + lignes + ' ligne' + (lignes > 1 ? 's' : '') + ' à 2 €, ' + N(lignes * 2) + ' €), il rapporte <b>' + N(rp.euros * 2) + ' €</b>.' : ' (rapport en attente).') + '</p>';
+}
 function dessinerCourse(){
   var d = D, c = d.course, t = TY[T];
   prepPL();
@@ -215,7 +225,7 @@ function dessinerCourse(){
   if (c.arrivee && c.arrivee.length) {
     var mes = {}; d.mesParis.forEach(function(p){ String(p.ecrit).split(/[^0-9]+/).forEach(function(n){ if (n) mes[+n] = 1; }); });
     var cites = {}; ((d.site && d.site.sel) || []).concat((d.site && d.site.hors) || []).forEach(function(n){ cites[n] = 1; });
-    h += '<div class="clo">Arrivée' + (c.definitive ? '' : ' <small>(provisoire)</small>') + ' : <span class="arrv">' + c.arrivee.slice(0, d.paris.indexOf('QN') >= 0 ? 5 : 4).map(function(n){ return mes[n] || cites[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</span></div>';
+    h += '<div class="clo">Arrivée' + (c.definitive ? '' : ' <small>(provisoire)</small>') + ' : <span class="arrv">' + c.arrivee.slice(0, d.paris.indexOf('QN') >= 0 || estPick5Course(d.r, d.c) ? 5 : 4).map(function(n){ return mes[n] || cites[n] ? '<span class="hit">' + n + '</span>' : n; }).join(' - ') + '</span></div>';
   } else h += '<div class="clo' + (d.ouvert ? '' : ' non') + '" id="clo"></div>';
   h += '</div><div class="autres">' + d.autres.map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + ' <small>' + hm(x.heure) + '</small></button>'; }).join('') + '</div>';
   // 1. Synthèse N-TURF (course par course publié, ou Quinté+), avec les marques de Bruno ; visiteur : les 3 premiers
@@ -226,7 +236,7 @@ function dessinerCourse(){
     h += '<div class="blk syn"><b>' + E(S.nom) + '</b>' + (S.stat ? '<p class="aide" style="margin:2px 0 0">Calculé automatiquement, sans intervention humaine : cote, forme, réussite du cheval, du ' + (/ATTELE|MONTE/.test(c.discipline || '') ? 'driver' : 'jockey') + ' et de l\'entraîneur' + (/ATTELE|MONTE/.test(c.discipline || '') ? '' : ', poids et corde') + '. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>' : '') + '<div class="sel">' + S.sel.map(function(n, k){ return '<span class="ch ' + (k < 3 ? 'piv' : 'asso') + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') +
       (S.masques ? new Array(S.masques + 1).join('<span class="ch asso cad">🔒</span>') : '') + '</div>' +
       (S.hors && S.hors.length ? '<p class="aide" style="margin:6px 0 0">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>' : '') +
-      (S.masques ? '<p class="aide" style="margin:6px 0 0">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir toute la synthèse, les coups de cœur et les chevaux repérés.</p>' : '') + '</div>';
+      (S.masques ? '<p class="aide" style="margin:6px 0 0">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir toute la synthèse, les coups de cœur et les chevaux repérés.</p>' : '') + pick5Texte(S, c, d) + '</div>';
   } else h += '<div class="blk syn"><b>Synthèse N-TURF</b><p class="aide" style="margin:4px 0 0">' + (VIS ? 'Pas de synthèse publiée sur cette course.' : 'La synthèse arrive.') + '</p></div>';
   // 2. Synthèse des membres et étude « 5 dernières perfs »
   h += '<div class="blk" id="synm" hidden></div><div id="perfs"></div>';
