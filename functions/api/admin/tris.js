@@ -77,8 +77,10 @@ export async function onRequestGet({ request, env }) {
     let arr = [], R = { trio: null, tierceD: null };
     if (e) {
       let rap = [], co = {}; try { rap = JSON.parse(e.rap || '[]'); co = JSON.parse(e.cotes || '{}'); } catch (er) { /* */ }
-      const q = rap.find((p) => /^(Tiercé ordre|Quinté\+ ordre)$/.test(p.nom || '') && Array.isArray(p.comb));
-      arr = q ? q.comb : Object.keys(co).map((n) => [+n, +(co[n] || [])[2] || 0]).filter((v) => v[1] > 0).sort((a, b) => a[1] - b[1]).map((v) => v[0]);
+      // arrivée la plus complète : ordre d'arrivée des cotes, ou la plus longue combinaison « ordre » des rapports
+      const oa = Object.keys(co).map((n) => [+n, +(co[n] || [])[2] || 0]).filter((v) => v[1] > 0).sort((a, b) => a[1] - b[1]).map((v) => v[0]);
+      const cb = rap.filter((p) => /ordre$/i.test(p.nom || '') && Array.isArray(p.comb)).map((p) => p.comb).sort((x, y) => y.length - x.length)[0] || [];
+      arr = cb.length > oa.length ? cb : oa;
       R = rapportsUtiles(rap);
     } else if (TJ.has(k)) { try { arr = JSON.parse(TJ.get(k).arrivee || '[]'); } catch (er) { arr = []; } }
     const res = {};
