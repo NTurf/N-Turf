@@ -150,7 +150,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
     h += d.jours.map(function(j){
       var A = j.arr || [];
       return '<div style="border-top:2px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>') +
-        ligne('📰 Journaux', j.journaux, A) + ligne('🔀 Croisée', j.croisee, A) + '<div class="trisC" data-t="quinte" data-k="' + j.jour + '"></div></div>';
+        ligne('📰 Journaux', j.journaux, A) + ligne('🔀 Croisée', j.croisee, A) + '<div class="trisC" data-t="quinte" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
     }).join('');
     z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
   }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
@@ -173,7 +173,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
         var syn = '<div style="display:flex;flex-wrap:nowrap;gap:3px;margin:3px 0">' + j.sel.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;min-width:0;text-align:center;padding:3px 0;border-radius:5px;font-weight:800;' + (p >= 0 && p < 5 ? 'background:#6A1B9A;color:#fff' : 'background:#eef2f8;color:#0D1E3D') + '">' + n + '</span>'; }).join('') + '</div>';
         var res = j.dans ? '<div style="font-size:14px">Dans les 8 : <b>' + j.dans[8] + ' sur 5</b> · dans les 6 : ' + j.dans[6] + ' · dans les 5 : ' + j.dans[5] + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>';
         var rp = (j.raps || []).length ? '<div style="font-size:13px;color:#555">Rapports Pick 5 : ' + j.raps.map(function(r){ return r.lib + ' ' + r.euros.toLocaleString('fr-FR') + ' €'; }).join(' · ') + '</div>' : '';
-        return '<div style="border-top:1px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '<div class="trisC" data-t="pick5" data-k="' + j.jour + '"></div></div>';
+        return '<div style="border-top:1px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '<div class="trisC" data-t="pick5" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
       }).join('');
       z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
       if (d.reste) setTimeout(charger, 4000);
@@ -218,7 +218,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
       d.courses.forEach(function(y){ if ((y.jour + '|' + y.r + '|' + y.c) === k || y.jour === k) x = x || y; });
       if (!x) { z.innerHTML = ''; return; }
       // arrivés encadrés en rouge : les 4 premiers au course par course, les 5 premiers au Quinté+ et au Super Pick 5
-      var A = x.arr || [], nA = z.getAttribute('data-t') === 'cpc' ? 4 : 5;
+      var A = x.arr || [], Ac = (z.getAttribute('data-a') || '').split(',').filter(Boolean).map(Number); if (Ac.length > A.length) A = Ac; var nA = z.getAttribute('data-t') === 'cpc' ? 4 : 5;
       z.innerHTML = '<div style="margin-top:6px;padding-top:4px;border-top:1px dashed #c9d3e6"><small style="font-weight:800;color:#0B3A8C">📊 Stats des partants</small>' + d.tris.map(function(t){ var L = x.tris[t[0]] || [], r = x.res[t[0]];
         var sy = t[0] === 'syn';
         return '<div style="display:flex;align-items:center;gap:4px;font-size:13px;margin-top:2px' + (sy ? ';background:#fff7d6;border-radius:6px;padding:2px 3px;margin-bottom:4px' : '') + '"><span style="width:72px;flex:none' + (sy ? ';font-weight:900' : '') + '">' + (sy ? '🧮 Synthèse' : t[1]) + '</span>' + L.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;text-align:center;padding:2px 0;border-radius:4px;font-weight:800;' + (p >= 0 && p < nA ? 'background:#C8102E;color:#fff' : 'background:#eef2f8') + '">' + n + '</span>'; }).join('') +
