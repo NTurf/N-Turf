@@ -238,13 +238,13 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
       h += '<h3 style="margin:14px 0 4px">La page Score</h3><p class="note2">Pour chaque place de l\'arrivée : combien de fois chaque case du tableau (lignes A à D, cases 1 à 8) a donné le cheval de cette place.</p>';
       h += pills(D.score.map(function(_, i){ return [String(i), (i + 1) + (i ? 'e' : 'er')]; }), String(PLACE), 'data-sqp');
       var S = D.score[PLACE] || {};
-      // dégradé franc sur tout le tableau de la place : du plus faible (jaune pâle) au plus fort (rouge foncé), les 3 meilleures cases en gras
+      // dégradé franc sur tout le tableau de la place : du blanc (le plus faible) au bleu marine (le plus fort), les 3 meilleures cases encadrées
       var tous = []; ['A','B','C','D'].forEach(function(Lg){ (S[Lg] || []).forEach(function(x){ tous.push(+x || 0); }); });
       var mn = Math.min.apply(null, tous.concat([Infinity])), mx2 = Math.max.apply(null, tous.concat([0])), top3 = tous.slice().sort(function(a, b){ return b - a; })[2];
-      var GR = [[255,247,214],[255,224,140],[253,174,97],[240,110,60],[200,40,40],[130,10,25]];
+      var GR = [[255,255,255],[13,30,61]]; // du blanc (le moins souvent) au bleu marine du site (le plus souvent)
       var coul = function(x){ var t = mx2 > mn ? (x - mn) / (mx2 - mn) : 0, f = t * (GR.length - 1), i = Math.min(GR.length - 2, Math.floor(f)), r = f - i, a = GR[i], b = GR[i + 1];
-        return 'rgb(' + [0,1,2].map(function(j){ return Math.round(a[j] + (b[j] - a[j]) * r); }).join(',') + ')' + (t > 0.55 ? ';color:#fff' : ';color:#222'); };
-      h += '<div style="overflow-x:auto"><table class="tb"><tr><th></th>' + [1,2,3,4,5,6,7,8].map(function(k){ return '<th>' + k + '</th>'; }).join('') + '</tr>' + ['A','B','C','D'].map(function(Lg){ var v = S[Lg] || []; return '<tr><td><b>' + Lg + '</b></td>' + [0,1,2,3,4,5,6,7].map(function(k){ var x = +v[k] || 0; return '<td style="background:' + coul(x) + (x >= top3 && x > 0 ? ';font-weight:900;outline:2px solid #111;outline-offset:-2px' : '') + '">' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div><p class="note2">Du jaune pâle (le moins souvent) au rouge foncé (le plus souvent) ; les 3 meilleures cases sont encadrées.</p>';
+        return 'rgb(' + [0,1,2].map(function(j){ return Math.round(a[j] + (b[j] - a[j]) * r); }).join(',') + ')' + (t > 0.45 ? ';color:#fff' : ';color:#0D1E3D'); };
+      h += '<div style="overflow-x:auto"><table class="tb"><tr><th></th>' + [1,2,3,4,5,6,7,8].map(function(k){ return '<th>' + k + '</th>'; }).join('') + '</tr>' + ['A','B','C','D'].map(function(Lg){ var v = S[Lg] || []; return '<tr><td><b>' + Lg + '</b></td>' + [0,1,2,3,4,5,6,7].map(function(k){ var x = +v[k] || 0; return '<td style="background:' + coul(x) + (x >= top3 && x > 0 ? ';font-weight:900;outline:3px solid #E8B400;outline-offset:-3px' : '') + '">' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div><p class="note2">Du blanc (le moins souvent) au bleu marine (le plus souvent) ; les 3 meilleures cases sont encadrées en or.</p>';
     }
     z.innerHTML = h;
     z.querySelectorAll('[data-sql]').forEach(function(b){ b.onclick = function(){ LISTE = b.getAttribute('data-sql'); dessinerSQ(); }; });
