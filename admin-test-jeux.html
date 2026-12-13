@@ -44,6 +44,9 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 <section class="card" id="qj"><h2>📰 Quinté+ — journaux et sélection croisée, en 8 chevaux</h2>
   <p class="sub" style="margin-top:0">La synthèse du course par course de la course Quinté+, jouée en 8 chevaux en combiné : Tiercé 56 € + Quarté+ 105 € + Quinté+ 112 € = <b>273 € par jour</b> (tarif officiel). Rien n'est joué. Pour chaque jour : combien de chevaux de la synthèse il fallait (5, 6, 7 ou 8) pour avoir le tiercé, le quarté, le quinté.</p>
   <div id="qjRendu"><p class="sub">Chargement…</p></div></section>
+<section class="card" id="p5"><h2>🟣 Super Pick 5 — synthèse des journaux</h2>
+  <p class="sub" style="margin-top:0">Chaque jour, la course Super Pick 5 : combien des 5 premiers de l'arrivée étaient dans les 5, 6, 7 ou 8 premiers chevaux de la synthèse des journaux. Les rapports Super Pick 5 du PMU sont affichés tels quels. Rien n'est joué.</p>
+  <div id="p5Rendu"><p class="sub">Chargement…</p></div></section>
 <section class="card"><h2 id="tBil">Bilan</h2><div id="bilan"></div></section>
 <div id="courses"></div>
 </div>
@@ -140,6 +143,32 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
     }).join('');
     z.innerHTML = h;
   }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
+})();
+
+// 13/12/2026 : suivi privé Super Pick 5 (synthèse des journaux)
+(function(){
+  var z = document.getElementById('p5Rendu'); if (!z) return;
+  function frd(j){ return j.slice(8,10) + '/' + j.slice(5,7) + '/' + j.slice(0,4); }
+  function charger(){
+    fetch('/api/admin/pick5-journaux', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      if (d.erreur) { z.innerHTML = '<p class="sub">' + d.erreur + '</p>'; return; }
+      var B = d.bilan;
+      var h = (d.reste ? '<p class="sub">⏳ Lecture de l\'historique au PMU : encore ' + d.reste + ' jour(s), la page se complète toute seule…</p>' : '') +
+        '<table style="width:100%;border-collapse:collapse;margin:4px 0"><tr><th style="text-align:left">Sur ' + B.courses + ' courses Pick 5</th><th>en 5</th><th>en 6</th><th>en 7</th><th>en 8</th></tr>' +
+        '<tr><td><b>Les 5 premiers</b></td>' + [5,6,7,8].map(function(n){ return '<td style="text-align:center">' + B.c5[n] + '</td>'; }).join('') + '</tr>' +
+        '<tr><td><b>4 des 5 premiers</b></td>' + [5,6,7,8].map(function(n){ return '<td style="text-align:center">' + B.c4[n] + '</td>'; }).join('') + '</tr></table>';
+      h += d.jours.map(function(j){
+        var A = j.arr || [];
+        var syn = '<div style="display:flex;flex-wrap:nowrap;gap:3px;margin:3px 0">' + j.sel.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;min-width:0;text-align:center;padding:3px 0;border-radius:5px;font-weight:800;' + (p >= 0 && p < 5 ? 'background:#6A1B9A;color:#fff' : 'background:#eef2f8;color:#0D1E3D') + '">' + n + '</span>'; }).join('') + '</div>';
+        var res = j.dans ? '<div style="font-size:14px">Dans les 8 : <b>' + j.dans[8] + ' sur 5</b> · dans les 6 : ' + j.dans[6] + ' · dans les 5 : ' + j.dans[5] + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>';
+        var rp = (j.raps || []).length ? '<div style="font-size:13px;color:#555">Rapports Pick 5 : ' + j.raps.map(function(r){ return r.lib + ' ' + r.euros.toLocaleString('fr-FR') + ' €'; }).join(' · ') + '</div>' : '';
+        return '<div style="border-top:1px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '</div>';
+      }).join('');
+      z.innerHTML = h;
+      if (d.reste) setTimeout(charger, 4000);
+    }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
+  }
+  charger();
 })();
 </script>
 </body>
