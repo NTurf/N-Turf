@@ -123,12 +123,14 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
     var h = '<table class="tjb" style="width:100%;border-collapse:collapse;margin:6px 0"><tr><th style="text-align:left">Sur ' + B.courses + ' Quinté+</th><th>en 5</th><th>en 6</th><th>en 7</th><th>en 8</th></tr>' +
       [['Tiercé', B.T], ['Quarté', B.Qa], ['Quinté', B.Qi]].map(function(l){ return '<tr><td><b>' + l[0] + '</b></td>' + [5,6,7,8].map(function(n){ return '<td style="text-align:center">' + l[1][n] + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
     h += '<p style="margin:6px 0"><b>Ticket 8 chevaux</b> : mise ' + e2(B.mise) + ' · revenu ' + e2(B.gain) + ' · net <b style="color:' + (net >= 0 ? '#157a3a' : '#c62832') + '">' + (net >= 0 ? '+' : '') + e2(net) + '</b>' + (B.attente ? ' · ' + B.attente + ' jour(s) avec un rapport en attente' : '') + '</p>';
-    h += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th style="text-align:left">Jour</th><th style="text-align:left">Synthèse (8)</th><th>Tiercé</th><th>Quarté</th><th>Quinté</th><th>Ticket 273 €</th></tr>' + d.jours.map(function(j){
+    // une carte par jour (lisible sur téléphone : pas de colonnes étroites)
+    h += d.jours.map(function(j){
       var A = j.arr || [];
-      var syn = j.sel.map(function(n){ var p = A.indexOf(n); return '<span style="display:inline-block;min-width:22px;text-align:center;margin:1px;padding:1px 3px;border-radius:5px;' + (p >= 0 && p < 5 ? 'background:#C8102E;color:#fff;font-weight:800' : 'background:#eef2f8') + '">' + n + '</span>'; }).join('');
-      var tk = j.ticket ? (j.ticket.gain > 0 ? '<b style="color:#157a3a">' + e2(j.ticket.gain) + '</b><br><small>' + j.ticket.detail.join(', ') + '</small>' : '<span style="color:#c62832">0 €</span>') + (j.ticket.attente ? ' <small>(en attente)</small>' : '') : '<small>à courir</small>';
-      return '<tr style="border-top:1px solid #dde3ee"><td>' + frd(j.jour) + '<br><small>' + j.hippo + ' C' + j.c + '</small></td><td>' + syn + (A.length ? '<br><small>Arrivée ' + A.join(' - ') + '</small>' : '') + '</td><td style="text-align:center">' + marque(j.tierce) + '</td><td style="text-align:center">' + marque(j.quarte) + '</td><td style="text-align:center">' + marque(j.quinte) + '</td><td style="text-align:center">' + tk + '</td></tr>';
-    }).join('') + '</table></div>';
+      var syn = '<div style="display:flex;flex-wrap:nowrap;gap:3px;margin:4px 0">' + j.sel.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;min-width:0;text-align:center;padding:3px 0;border-radius:5px;font-weight:800;' + (p >= 0 && p < 5 ? 'background:#C8102E;color:#fff' : 'background:#eef2f8;color:#0D1E3D') + '">' + n + '</span>'; }).join('') + '</div>';
+      var res = A.length ? '<div style="font-size:14px">Tiercé ' + marque(j.tierce) + ' · Quarté ' + marque(j.quarte) + ' · Quinté ' + marque(j.quinte) + '</div>' : '';
+      var tk = j.ticket ? '<div style="font-size:14px;margin-top:2px">Ticket 273 € → ' + (j.ticket.gain > 0 ? '<b style="color:#157a3a">' + e2(j.ticket.gain) + '</b> <small style="color:#555">(' + j.ticket.detail.join(', ') + ')</small>' : '<b style="color:#c62832">0 €</b>') + (j.ticket.attente ? ' <small>(rapport en attente)</small>' : '') + '</div>' : '<div style="font-size:14px;color:#555">À courir</div>';
+      return '<div style="border-top:1px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + tk + '</div>';
+    }).join('');
     z.innerHTML = h;
   }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
 })();
