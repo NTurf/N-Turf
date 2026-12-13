@@ -8,7 +8,8 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
-<style>#fDisc .pill{background:#1E5BB5!important;color:#fff!important;border-color:#1E5BB5!important}#fDisc .pill.on{background:#0B3A8C!important;border-color:#0B3A8C!important}</style>
+<style>#fDisc .pill{background:#1E5BB5!important;color:#fff!important;border-color:#1E5BB5!important}#fDisc .pill.on{background:#0B3A8C!important;border-color:#0B3A8C!important}.tb{border-collapse:collapse;width:100%;font-size:14px}.tb th,.tb td{padding:5px 7px;text-align:center;border-bottom:1px solid rgba(127,127,127,.25)}
+</style>
 </head>
 <body data-page="membres">
 <main>
@@ -27,6 +28,9 @@
 <section class="card" id="statfr"><h2>Pronostic N-TURF établi par les statistiques</h2>
 <p class="note2">Sur chaque course française où aucune synthèse n'est publiée, le site donne <b>4 chevaux au plus</b>, calculés automatiquement (cote, forme, réussite du cheval, du jockey ou driver et de l'entraîneur ; au galop aussi le poids et la corde), figés au départ. Son bilan est séparé de celui de notre synthèse. Mise de référence : <b>1 € gagnant + 1 € placé sur le 1er</b>.</p>
 <div id="renduStat"><p class="empty">Chargement…</p></div></section>
+<section class="card" id="quinte"><h2>📊 Stats Quinté+</h2>
+<p class="note2" id="sqHist"><b>Scores</b> : depuis plus d'un an · <b>TCR</b> et <b>PERSO</b> : depuis le 21/03/2026 · <b>ALGO</b> : depuis le 19/07/2026. Arrivées et rapports officiels du PMU.</p>
+<div id="sqRendu"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="cTk"><h2>Bilan cumulé des tickets du Quinté+</h2><div id="renduTk"><p class="empty">Chargement…</p></div></section>
 <p class="note2" id="maj"></p>
 <p class="note2">Pour revoir ce qui a été donné un jour précis : <a href="/archives.html">Archives</a>.</p>
@@ -213,6 +217,39 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
     $('maj').textContent = 'Historique depuis le ' + C[0].d + '.';
     dessiner();
   }).catch(function(){ $('refus').hidden = false; });
+
+// Stats Quinté+ (13/12/2026) : résultats seulement, en pourcentages — jamais la recette
+(function(){
+  var z = document.getElementById('sqRendu'); if (!z) return;
+  var D = null, LISTE = 'TCR', PLACE = 0;
+  function p(v){ return v === null || v === undefined ? '–' : String(v).replace('.', ',') + ' %'; }
+  function pills(L, cur, attr){ return '<div class="pills">' + L.map(function(x){ return '<button type="button" class="pill' + (x[0] === cur ? ' on' : '') + '" ' + attr + '="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
+  function dessinerSQ(){
+    var h = '<h3 style="margin:10px 0 4px">TCR, ALGO et PERSO, rang par rang</h3>' + pills([['TCR','TCR'],['ALGO','ALGO'],['PERSO','PERSO']], LISTE, 'data-sql');
+    var L = D.listes[LISTE];
+    if (!L || !L.courses) h += '<p class="empty">Pas encore de course.</p>';
+    else {
+      h += '<p class="note2">' + L.courses + ' Quinté+ depuis le ' + D.depuis[LISTE].split('-').reverse().join('/') + '. Pour chaque rang de la liste : combien de fois, sur 100 courses, ce cheval a fini 1er, dans les 3 premiers, dans les 5 premiers.</p>';
+      h += '<div style="overflow-x:auto"><table class="tb"><tr><th>Rang</th><th>1er</th><th>Dans les 3</th><th>Dans les 5</th></tr>' + L.rangs.map(function(r){ return '<tr><td><b>' + r.rang + '</b></td><td>' + p(r.gagnant) + '</td><td>' + p(r.dans3) + '</td><td>' + p(r.dans5) + '</td></tr>'; }).join('') + '</table></div>';
+    }
+    h += '<h3 style="margin:14px 0 4px">Le 1er de chaque liste, à mise égale</h3><p class="note2">La même mise en simple gagnant et en simple placé sur le 1er de la liste, à chaque Quinté+. 100 % = la mise est récupérée ; au-dessus, c\'est gagnant.</p>';
+    h += '<div style="overflow-x:auto"><table class="tb"><tr><th></th><th>Gagnant</th><th>Placé</th><th>Les deux</th></tr>' + ['TCR','ALGO','PERSO'].map(function(k){ var b = D.listes[k] && D.listes[k].premier; if (!b) return ''; var c = function(v){ return '<td><b class="' + (v >= 100 ? 'pos' : 'neg') + '">' + p(v) + '</b></td>'; }; return '<tr><td><b>' + k + '</b></td>' + c(b.gagnant) + c(b.place) + c(b.ensemble) + '</tr>'; }).join('') + '</table></div>';
+    if (D.score && D.score.length) {
+      h += '<h3 style="margin:14px 0 4px">La page Score</h3><p class="note2">Pour chaque place de l\'arrivée : combien de fois chaque case du tableau (lignes A à D, cases 1 à 8) a donné le cheval de cette place.</p>';
+      h += pills(D.score.map(function(_, i){ return [String(i), (i + 1) + (i ? 'e' : 'er')]; }), String(PLACE), 'data-sqp');
+      var S = D.score[PLACE] || {};
+      h += '<div style="overflow-x:auto"><table class="tb"><tr><th></th>' + [1,2,3,4,5,6,7,8].map(function(k){ return '<th>' + k + '</th>'; }).join('') + '</tr>' + ['A','B','C','D'].map(function(Lg){ var v = S[Lg] || [], mx = Math.max.apply(null, [1].concat(v)); return '<tr><td><b>' + Lg + '</b></td>' + [0,1,2,3,4,5,6,7].map(function(k){ var x = v[k] || 0; return '<td style="background:rgba(47,111,214,' + (0.08 + 0.5 * x / mx).toFixed(2) + ')">' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+    }
+    z.innerHTML = h;
+    z.querySelectorAll('[data-sql]').forEach(function(b){ b.onclick = function(){ LISTE = b.getAttribute('data-sql'); dessinerSQ(); }; });
+    z.querySelectorAll('[data-sqp]').forEach(function(b){ b.onclick = function(){ PLACE = +b.getAttribute('data-sqp'); dessinerSQ(); }; });
+  }
+  fetch('/api/membres/stats-quinte', {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); }).then(function(x){
+    if (!x.ok) { z.innerHTML = '<p class="note">🔒 ' + (x.d && x.d.erreur || 'Réservé aux membres.') + ' <a href="/inscription.html#connexion">Se connecter</a></p>'; return; }
+    D = x.d; dessinerSQ();
+    if (location.hash === '#quinte') setTimeout(function(){ var s = document.getElementById('quinte'); if (s) s.scrollIntoView(); }, 300);
+  }).catch(function(){ z.innerHTML = '<p class="empty">Statistiques indisponibles pour le moment.</p>'; });
+})();
 </script>
 </body>
 </html>
