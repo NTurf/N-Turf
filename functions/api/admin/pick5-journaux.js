@@ -81,7 +81,8 @@ export async function onRequestGet({ request, env }) {
         B.mise8 += 112;
         if (o.dans[8] === 5) {
           // rapports lus à nouveau si le jour a été gardé sans le détail (ordre / désordre / super désordre)
-          const R = P.p5 || (P.raps || []).map((x) => ({ type: /super/i.test(x.lib) ? 'super désordre' : /d[ée]sordre/i.test(x.lib) || /^pick5$/i.test(x.lib) ? 'désordre' : /tirelire/i.test(x.lib) ? 'tirelire' : 'ordre', euros: x.euros, comb: String(x.comb).split(/[^0-9]+/).filter(Boolean).map(Number) })).filter((x) => x.type !== 'tirelire');
+          const R = P.p5 || (P.raps || []).map((x) => { const l = String(x.lib || '').toLowerCase().replace(/^\s*(super\s*)?pick\s*5\s*/, '');
+            return { type: /tirelire|np/.test(l) || String(x.comb).includes('NP') ? 'x' : /super/.test(l) ? 'super désordre' : /ordre/.test(l) && !/d[ée]sordre/.test(l) ? 'ordre' : 'désordre', euros: x.euros, comb: String(x.comb).split(/[^0-9]+/).filter(Boolean).map(Number) }; }).filter((x) => x.type !== 'x');
           const r8 = R.find((x) => x.type !== 'désordre' && (x.comb || []).join('-') === sel.slice(0, 8).filter((h) => P.arr.includes(h)).join('-')) || R.find((x) => x.type === 'désordre');
           if (r8) { o.gain8 = Math.round(r8.euros * 2 * 100) / 100; o.type8 = r8.type; o.rap8 = r8.euros; B.gain8 += o.gain8; } else { o.attente = true; B.attente++; }
                   }

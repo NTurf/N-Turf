@@ -259,8 +259,9 @@ export function rapportsPick5(blocs) {
   for (const b of Array.isArray(blocs) ? blocs : []) {
     if (!b || b.rembourse || !/PICK/.test(String(b.typePari || ''))) continue;
     for (const r of b.rapports || []) {
-      const e = Number(r.dividendePourUnEuro), lib = String(r.libelle || '').toLowerCase();
-      if (!(e > 0) || /tirelire/.test(lib)) continue;
+      // libellés PMU : « Super Pick5 Ordre », « Super Pick5 Désordre », « Super Pick5 Super Désordre », « … Tirelire », « … 1NP »
+      const e = Number(r.dividendePourUnEuro), lib = String(r.libelle || '').toLowerCase().replace(/^\s*(super\s*)?pick\s*5\s*/, '');
+      if (!(e > 0) || /tirelire|np/.test(lib) || String(r.combinaison || '').includes('NP')) continue;
       const type = /super/.test(lib) && /d[ée]sordre/.test(lib) ? 'super désordre' : /d[ée]sordre/.test(lib) ? 'désordre' : /ordre/.test(lib) ? 'ordre' : 'désordre';
       out.push({ type, euros: e / 100, comb: numsComb(r.combinaison) });
     }
