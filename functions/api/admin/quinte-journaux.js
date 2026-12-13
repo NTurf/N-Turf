@@ -71,7 +71,8 @@ export async function calculer(db, auj) {
     pmu[x.jour] = { r: x.r, c: x.c, hippo: x.hippo, arr, rap };
   }
   // aujourd'hui (et demain) : la course Quinté+ d'après le programme, avant l'arrivée
-  for (const j of [auj]) {
+  const demain = new Date(Date.parse(auj + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+  for (const j of [auj, demain]) {
     if (pmu[j]) continue;
     try {
       const p = await prog(db, j);

@@ -62,7 +62,9 @@ export async function onRequestGet({ request, env }) {
   let reste = 0;
   for (let d = new Date(DEBUT + 'T12:00:00Z'); ; d.setUTCDate(d.getUTCDate() + 1)) { const j = d.toISOString().slice(0, 10); if (j >= auj) break; if (!J[j]) reste++; }
   // aujourd'hui : la course d'après le programme, avant l'arrivée
-  try { const o = await lireJour(db, auj); if (!o.aucune) J[auj] = o; } catch (e) { /* */ }
+  // aujourd'hui et demain (la veille au soir, le course par course de demain est déjà publié)
+  const demain = new Date(Date.parse(auj + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+  for (const j of [auj, demain]) { try { const o = await lireJour(db, j); if (!o.aucune) J[j] = o; } catch (e) { /* */ } }
 
   // tous les course par course publiés, en une seule lecture (limite de requêtes par appel)
   const CPC = {};

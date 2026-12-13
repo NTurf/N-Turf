@@ -24,16 +24,19 @@ async function univers(db, type, auj) {
     for (const x of R) L.push({ jour: x.jour, r: x.r, c: x.c, hippo: x.hippo });
   }
   // aujourd'hui (Quinté+ / Pick 5) : d'après le programme, avant l'arrivée
-  if (type !== 'cpc' && !L.some((x) => x.jour === auj)) {
+  // aujourd'hui et demain (Quinté+ / Pick 5) : d'après le programme
+  const demain = new Date(Date.parse(auj + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+  for (const jj of type === 'cpc' ? [] : [auj, demain]) {
+    if (L.some((x) => x.jour === jj)) continue;
     try {
-      const p = await prog(db, auj);
+      const p = await prog(db, jj);
       for (const r of (p && p.programme && p.programme.reunions) || []) for (const c of r.courses || []) {
         const codes = (c.paris || []).map((x) => String(x.codePari || ''));
         if ((type === 'quinte' && codes.includes('QUINTE_PLUS')) || (type === 'pick5' && codes.some((k) => /PICK/.test(k))))
-          { const x = { jour: auj, r: r.numOfficiel, c: c.numOrdre, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '' };
+          { const x = { jour: jj, r: r.numOfficiel, c: c.numOrdre, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '' };
             // course déjà courue : arrivée et rapports lus en direct au PMU (la table des cotes n'est remplie qu'ensuite)
             x.arr = (Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flat() : []).map(Number);
-            if (x.arr.length) try { const d = await detailCourse(db, auj, r.numOfficiel, c); x.rap = (d && d.rapports) || []; } catch (e) { /* rapports pas encore publiés */ }
+            if (x.arr.length) try { const d = await detailCourse(db, jj, r.numOfficiel, c); x.rap = (d && d.rapports) || []; } catch (e) { /* rapports pas encore publiés */ }
             L.push(x); }
       }
     } catch (e) { /* programme indisponible */ }
@@ -64,7 +67,8 @@ export async function onRequestGet({ request, env }) {
     let tris = null;
     try { tris = await calculerTris(db, x.jour, x.r, x.c, np); } catch (er) { tris = null; }
     if (tris && x.seuls && x.seuls.length) for (const t of Object.keys(tris)) tris[t] = tris[t].filter((n) => x.seuls.includes(n));
-    await db.prepare('INSERT OR REPLACE INTO tri_courses (jour, r, c, hippo, type, tris) VALUES (?, ?, ?, ?, ?, ?)').bind(x.jour, x.r, x.c, x.hippo, type, JSON.stringify(tris)).run();
+    // demain : calculé à chaque affichage, gardé seulement le jour même (les courses de ce soir comptent encore dans les stats)
+    if (x.jour <= auj) await db.prepare('INSERT OR REPLACE INTO tri_courses (jour, r, c, hippo, type, tris) VALUES (?, ?, ?, ?, ?, ?)').bind(x.jour, x.r, x.c, x.hippo, type, JSON.stringify(tris)).run();
     deja.set(k, { tris: JSON.stringify(tris) });
     faits++;
   }
