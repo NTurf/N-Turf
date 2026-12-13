@@ -1,6 +1,6 @@
 import { peutBanc } from '../../_banc.js';
 import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
-import { preparer, memeHippo, cache } from '../../_pmu.js';
+import { preparer, memeHippo, cache, detailCourse } from '../../_pmu.js';
 import { prog } from '../../_jeu.js';
 
 // Suivi PRIVÉ (Bruno) du 13/12/2026 : la synthèse du course par course (journaux) de la course du Quinté+,
@@ -76,7 +76,11 @@ export async function calculer(db, auj) {
     try {
       const p = await prog(db, j);
       for (const r of (p && p.programme && p.programme.reunions) || []) for (const c of r.courses || []) {
-        if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) pmu[j] = { r: r.numOfficiel, c: c.numOrdre, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '', arr: [], rap: [] };
+        if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) {
+          pmu[j] = { r: r.numOfficiel, c: c.numOrdre, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '', arr: [], rap: [] };
+          // course déjà courue : arrivée (et rapports s'ils sont publiés) lus en direct au PMU
+          try { const d = await detailCourse(db, j, r.numOfficiel, c); if (d && d.arrivee && d.arrivee.length) { pmu[j].arr = d.arrivee.map(Number).slice(0, 5); pmu[j].rap = d.rapports || []; } } catch (e) { /* pas encore d'arrivée */ }
+        }
       }
     } catch (e) { /* programme indisponible */ }
   }
@@ -130,6 +134,6 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(env.DB, request);
   if (!(await peutBanc(env.DB, u))) return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
   const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
-  try { return json(await cache(env.DB, 'quinte-journaux-v2-' + auj, 900, () => calculer(env.DB, auj))); }
+  try { return json(await cache(env.DB, 'quinte-journaux-v3-' + auj, 120, () => calculer(env.DB, auj))); }
   catch (e) { return json({ erreur: 'Suivi indisponible pour le moment.' }, 502); }
 }

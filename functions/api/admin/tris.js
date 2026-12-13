@@ -1,6 +1,6 @@
 import { peutBanc } from '../../_banc.js';
 import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
-import { preparer } from '../../_pmu.js';
+import { preparer, detailCourse } from '../../_pmu.js';
 import { prog } from '../../_jeu.js';
 import { TRIS as TRIS5, prepTris, calculerTris, rapportsUtiles, resultatTri, syntheseStats } from '../../_tris.js';
 // la mini synthèse des stats en tête, puis les 5 tris
@@ -30,7 +30,10 @@ async function univers(db, type, auj) {
       for (const r of (p && p.programme && p.programme.reunions) || []) for (const c of r.courses || []) {
         const codes = (c.paris || []).map((x) => String(x.codePari || ''));
         if ((type === 'quinte' && codes.includes('QUINTE_PLUS')) || (type === 'pick5' && codes.some((k) => /PICK/.test(k))))
-          L.push({ jour: auj, r: r.numOfficiel, c: c.numOrdre, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '' });
+          { const x = { jour: auj, r: r.numOfficiel, c: c.numOrdre, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '' };
+            // course déjà courue : arrivée et rapports lus en direct au PMU (la table des cotes n'est remplie qu'ensuite)
+            try { const d = await detailCourse(db, auj, r.numOfficiel, c); if (d && d.arrivee && d.arrivee.length) { x.arr = d.arrivee.map(Number); x.rap = d.rapports || []; } } catch (e) { /* pas encore d'arrivée */ }
+            L.push(x); }
       }
     } catch (e) { /* programme indisponible */ }
   }
@@ -82,6 +85,7 @@ export async function onRequestGet({ request, env }) {
       const cb = rap.filter((p) => /ordre$/i.test(p.nom || '') && Array.isArray(p.comb)).map((p) => p.comb).sort((x, y) => y.length - x.length)[0] || [];
       arr = cb.length > oa.length ? cb : oa;
       R = rapportsUtiles(rap);
+    } else if (x.arr && x.arr.length) { arr = x.arr; R = rapportsUtiles(x.rap || []);
     } else if (TJ.has(k)) { try { arr = JSON.parse(TJ.get(k).arrivee || '[]'); } catch (er) { arr = []; } }
     const res = {};
     if (arr.length >= 3) for (const [t] of TRIS) {
