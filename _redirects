@@ -2,3 +2,4 @@
 /balancoire/* /jeu.html 302
 /fr / 301
 /fr/* /:splat 301
+/admin-test-jeux.html /banc.html 301

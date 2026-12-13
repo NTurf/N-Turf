@@ -33,7 +33,6 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 <body data-page="membres">
 <main>
 <h1>Banc d'essai · jeux conseillés</h1>
-<p><a href="/admin.html">← Retour à l'Administration</a></p>
 <div id="refus" class="note" hidden>🔒 Réservé à l'administration.</div>
 <div id="zone" hidden>
 <nav class="tabs" id="ongB" style="padding:0 0 10px;flex-wrap:wrap"><a href="#" data-o="q">🏇 Quinté+</a><a href="#" data-o="p">🟣 Super Pick 5</a><a href="#" data-o="c">🎯 Course par course</a></nav>
@@ -51,13 +50,13 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 <section class="card" data-ong="c"><h2 id="tBil">Bilan</h2><div id="bilan"></div></section>
 <div id="courses" data-ong="c"></div>
 <section class="card" id="acc" hidden><h2>🔑 Qui peut voir le Banc d'essai</h2>
-  <p class="sub" style="margin-top:0">En plus de toi, seulement les membres de cette liste, en lecture seule (ils ne voient rien d'autre de l'Administration). Lien à leur envoyer : <b>n-turf.net/admin-test-jeux.html</b></p>
+  <p class="sub" style="margin-top:0">En plus de toi, seulement les membres de cette liste, en lecture seule (ils ne voient rien de l'Administration). Ils le trouvent dans le menu de gauche, sous « Études course par course » (lien « 🧪 Banc d'essai »)</p>
   <div id="accListe"></div>
   <div style="display:flex;gap:6px;margin-top:8px"><input id="accPseudo" placeholder="Pseudo du membre" style="flex:1"><button class="btn" type="button" id="accAjout">Donner l'accès</button></div>
   <p class="sub" id="accMsg"></p></section>
 </div>
 </main>
-<script src="/site.js?v=20261211b"></script>
+<script src="/site.js?v=20261213a"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };

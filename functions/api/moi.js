@@ -1,3 +1,4 @@
+import { peutBanc } from '../_banc.js';
 import { json, initDb, currentUser, noDb } from '../_auth.js';
 import { nbOuvertes } from '../_mdp.js';
 import { compteurs } from '../_acteurs.js';
@@ -26,6 +27,8 @@ export async function onRequestGet({ request, env }) {
   // Administrateur : petites annonces à valider (05/12/2026)
   const annonces = u.role === 'admin' ? await nbAttente(env.DB) : 0;
   // Statut du jour (niveaux d'accès du 04/12/2026) : participant du jour = synthèses collectives ouvertes
+  // Banc d'essai (13/12/2026) : lien dans le menu de gauche pour l'administrateur et les membres qu'il a choisis
+  let banc = false; try { banc = await peutBanc(env.DB, u); } catch (e) { banc = false; }
   let statut = null; try { statut = await statutDuJour(env.DB, u); } catch (e) { statut = null; }
-  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, annoncesAttente: annonces, statut });
+  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, annoncesAttente: annonces, statut, banc });
 }
