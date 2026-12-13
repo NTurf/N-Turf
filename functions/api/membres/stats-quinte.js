@@ -37,7 +37,7 @@ export async function calculer(db) {
     const listes = { TCR: ap.TCR && ap.TCR.selection, ALGO: ap.ALGO && ap.ALGO.selection, PERSO: q.perso };
     for (const k of Object.keys(L)) {
       const s = (listes[k] || []).map(Number).filter((n) => n > 0);
-      if (s.length >= 3 && jour >= DEPUIS[k]) L[k].push({ jour, s: s.slice(0, RANGS[k]), P });
+      if (s.length >= 3 && jour >= DEPUIS[k]) L[k].push({ jour, s: s.slice(0, RANGS[k]), tout: s, P });
     }
   }
   const pc = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
@@ -56,7 +56,14 @@ export async function calculer(db) {
     // 1er de la liste, à mise égale : 1 € gagnant + 1 € placé à chaque course
     let n = 0, rg = 0, rp = 0;
     for (const x of L[k]) { const h = x.s[0]; n++; if (x.P.arr[0] === h) rg += x.P.sg; rp += x.P.sp[h] || 0; }
-    out.listes[k] = { courses: L[k].length, rangs, premier: { gagnant: pc(rg, n), place: pc(rp, n), ensemble: pc(rg + rp, 2 * n) } };
+    // résultat « à plat » : la liste entière (quel que soit son nombre de chevaux) contenait-elle les 3, 4, 5 premiers ?
+    let t3 = 0, q4 = 0, q5 = 0, tailles = 0;
+    for (const x of L[k]) { const A = x.P.arr, S = x.tout; tailles += S.length;
+      if (A.slice(0, 3).every((h) => S.includes(h))) t3++;
+      if (A.length >= 4 && A.slice(0, 4).every((h) => S.includes(h))) q4++;
+      if (A.length >= 5 && A.slice(0, 5).every((h) => S.includes(h))) q5++; }
+    const aplat = { tierce: t3, quarte: q4, quinte: q5, taille: L[k].length ? Math.round((tailles / L[k].length) * 10) / 10 : 0 };
+    out.listes[k] = { courses: L[k].length, rangs, aplat, premier: { gagnant: pc(rg, n), place: pc(rp, n), ensemble: pc(rg + rp, 2 * n) } };
   }
   return out;
 }
@@ -67,6 +74,6 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(db, request);
   if (!u) return json({ erreur: 'Réservé aux membres.' }, 401);
   // recalculé au plus toutes les 3 heures (une seule lecture pour tous les membres)
-  try { return json(await cache(db, 'stats-quinte-v3', 3 * 3600, () => calculer(db))); }
+  try { return json(await cache(db, 'stats-quinte-v4', 3 * 3600, () => calculer(db))); }
   catch (e) { return json({ erreur: 'Statistiques indisponibles pour le moment.' }, 502); }
 }
