@@ -8,9 +8,9 @@ import { evaluer } from './_pm.js';
 import { lireContenu, ecrireContenu } from './_auth.js';
 import { nettoyer } from './_fc.js';
 
-export const PARIS = Object.keys(NTT.PARIS); // Tiercé, Quarté+, Quinté+, Multi, 2 sur 4, Trio, Super 4
+export const PARIS = Object.keys(NTT.PARIS).filter((p) => !NTT.PARIS[p].ancien); // Tiercé, Quarté+, Quinté+, Multi en 4 à 7, 2 sur 4, Trio, Super 4
 // Codes PMU de chaque pari, pour ne proposer que ce qui existe sur la course
-const CODES = { 'Tiercé': ['TIERCE'], 'Quarté+': ['QUARTE_PLUS'], 'Quinté+': ['QUINTE_PLUS'], 'Multi': ['MULTI', 'MINI_MULTI'], '2 sur 4': ['DEUX_SUR_QUATRE'], 'Trio': ['TRIO'], 'Super 4': ['SUPER_QUATRE'], 'Couplé gagnant': ['COUPLE_GAGNANT'], 'Couplé placé': ['COUPLE_PLACE'],
+const CODES = { 'Tiercé': ['TIERCE'], 'Quarté+': ['QUARTE_PLUS'], 'Quinté+': ['QUINTE_PLUS'], 'Multi': ['MULTI', 'MINI_MULTI'], 'Multi en 4': ['MULTI', 'MINI_MULTI'], 'Multi en 5': ['MULTI', 'MINI_MULTI'], 'Multi en 6': ['MULTI', 'MINI_MULTI'], 'Multi en 7': ['MULTI', 'MINI_MULTI'], '2 sur 4': ['DEUX_SUR_QUATRE'], 'Trio': ['TRIO'], 'Super 4': ['SUPER_QUATRE'], 'Couplé gagnant': ['COUPLE_GAGNANT'], 'Couplé placé': ['COUPLE_PLACE'],
   'Couplé gagnant-placé': ['COUPLE_GAGNANT'], 'Simple gagnant': ['SIMPLE_GAGNANT', 'E_SIMPLE_GAGNANT'], 'Simple placé': ['SIMPLE_PLACE', 'E_SIMPLE_PLACE'], 'Simple gagnant-placé': ['SIMPLE_GAGNANT', 'E_SIMPLE_GAGNANT'] };
 export const CHARTE = "La rubrique Ticket du jour fonctionne sur le principe de la publication libre par les contributeurs autorisés, avec modération a posteriori. L'administrateur conserve le droit de supprimer toute publication qu'il estime inadaptée ou ne correspondant pas à l'esprit de la rubrique.";
 export const auj = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
@@ -36,6 +36,12 @@ export async function initTd(db) {
   pret = true;
 }
 
+// 13/12/2026 : le droit « Multi » d'avant vaut pour Multi en 4, 5, 6 et 7
+export function lireDroits(s) {
+  const dr = JSON.parse(s || '{}');
+  if (Array.isArray(dr.paris) && dr.paris.includes('Multi')) dr.paris = [...new Set(dr.paris.filter((p) => p !== 'Multi').concat(['Multi en 4', 'Multi en 5', 'Multi en 6', 'Multi en 7']))];
+  return dr;
+}
 // Le contributeur (ou null). L'administrateur est toujours contributeur : « Choix de Bruno », tous les droits.
 export async function contributeur(db, u) {
   if (!u) return null;
@@ -46,7 +52,7 @@ export async function contributeur(db, u) {
     c = await db.prepare('SELECT * FROM td_contributeurs WHERE user_id = ?').bind(u.id).first();
   }
   if (!c || !c.actif) return null;
-  return { ...c, droits: JSON.parse(c.droits || '{}') };
+  return { ...c, droits: lireDroits(c.droits) };
 }
 
 // Programme d'un jour : réunions, courses (numéro, nom, heure, paris proposés, partants, arrivée)

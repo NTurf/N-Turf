@@ -4,7 +4,12 @@ var NTT = (function(){
     'Tiercé':   { k: 3, mise: 1 },
     'Quarté+':  { k: 4, mise: 1.5 },
     'Quinté+':  { k: 5, mise: 2 },
-    'Multi':    { k: 4, mise: 3 },
+    'Multi':    { k: 4, mise: 3, ancien: true }, // anciens tickets « Multi » = Multi en 4
+    // 13/12/2026 : Multi en 4, 5, 6 ou 7 — 3 € la combinaison (tarif officiel), gagnant si les 4 premiers sont dans la combinaison
+    'Multi en 4': { k: 4, mise: 3 },
+    'Multi en 5': { k: 5, mise: 3 },
+    'Multi en 6': { k: 6, mise: 3 },
+    'Multi en 7': { k: 7, mise: 3 },
     '2 sur 4':  { k: 2, mise: 3 },
     'Trio':     { k: 3, mise: 1 },
     'Super 4':  { k: 4, mise: 3, ordre: true },
@@ -17,7 +22,7 @@ var NTT = (function(){
     'Simple gagnant-placé': { k: 1, mise: 1, gp: ['Simple gagnant', 'Simple placé'] }
   };
   // les paris d'une autre course que le Quinté+ (jamais de Tiercé, Quarté+ ou Quinté+ sur une autre course)
-  var PARIS_AUTRES = ['Simple gagnant', 'Simple placé', 'Simple gagnant-placé', 'Couplé gagnant', 'Couplé placé', 'Couplé gagnant-placé', 'Trio', '2 sur 4', 'Multi', 'Super 4'];
+  var PARIS_AUTRES = ['Simple gagnant', 'Simple placé', 'Simple gagnant-placé', 'Couplé gagnant', 'Couplé placé', 'Couplé gagnant-placé', 'Trio', '2 sur 4', 'Multi en 4', 'Multi en 5', 'Multi en 6', 'Multi en 7', 'Super 4'];
   function sousPari(t, nom){ var o = {}; for (var k in t) o[k] = t[k]; o.pari = nom; return o; }
   // Quatre formules au choix (MENU). « reduit » et « ligne » restent lisibles pour les anciens tickets.
   var FORMULES = { combine: 'Combiné', champ: 'Champ total', positions: 'Champ réduit', libre: 'Champ libre', reduit: 'Champ réduit', ligne: 'Ligne' };
@@ -30,7 +35,7 @@ var NTT = (function(){
 
   // Paris sans ordre (2 sur 4, Trio, Multi, Couplés) saisis « par place » avec plus de cases que de chevaux du pari
   // (ex. 2 sur 4 : 7 10 1) : ce sont des chevaux joués en combiné, pas des places (7-10, 7-1, 10-1)
-  var SANS_ORDRE = ['2 sur 4', 'Trio', 'Multi', 'Couplé gagnant', 'Couplé placé', 'Couplé gagnant-placé', 'Simple gagnant', 'Simple placé', 'Simple gagnant-placé'];
+  var SANS_ORDRE = ['2 sur 4', 'Trio', 'Multi', 'Multi en 4', 'Multi en 5', 'Multi en 6', 'Multi en 7', 'Couplé gagnant', 'Couplé placé', 'Couplé gagnant-placé', 'Simple gagnant', 'Simple placé', 'Simple gagnant-placé'];
   function norm(t){
     var P = PARIS[t && t.pari];
     t = completer(t, P);
@@ -141,7 +146,7 @@ var NTT = (function(){
     'Quarté ordre': ['quarteordre'], 'Quarté désordre': ['quartedesordre'], 'Quarté bonus 3': ['quartebonus3', 'quartebonus'],
     'Quinté ordre': ['quinteordre'], 'Quinté désordre': ['quintedesordre'], 'Quinté bonus 4': ['quintebonus4', 'quintebonus4sur5'],
     'Quinté bonus 4 sur 5': ['quintebonus4sur5'], 'Quinté bonus 3': ['quintebonus3'],
-    'Multi en 4': ['multien4', 'multi'], '2 sur 4': ['2sur4', 'deuxsurquatre'], 'Trio': ['trio'], 'Super 4': ['super4'],
+    'Multi en 4': ['multien4', 'minimultien4', 'multi'], 'Multi en 5': ['multien5', 'minimultien5'], 'Multi en 6': ['multien6', 'minimultien6'], 'Multi en 7': ['multien7', 'minimultien7'], '2 sur 4': ['2sur4', 'deuxsurquatre'], 'Trio': ['trio'], 'Super 4': ['super4'],
     'Couplé gagnant': ['couplegagnant'], 'Gagnant': ['gagnant']
   };
   function rapport(nom, raps){
@@ -251,6 +256,7 @@ var NTT = (function(){
           else if (contient(S, T3)) ajoute('Quinté bonus 3');
           break;
         case 'Multi': if (contient(S, T4)) ajoute('Multi en 4'); break;
+        case 'Multi en 4': case 'Multi en 5': case 'Multi en 6': case 'Multi en 7': if (contient(S, T4)) ajoute(t.pari); break;
         case '2 sur 4': if (contient(T4, S)) ajoute('2 sur 4'); break;
         case 'Trio': if (contient(S, T3)) ajoute('Trio'); break;
         case 'Super 4': if (ordreExact === true) ajoute('Super 4'); break;

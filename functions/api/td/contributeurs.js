@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initTd, PARIS } from '../../_td.js';
+import { initTd, PARIS, lireDroits } from '../../_td.js';
 
 // Les contributeurs du Ticket du jour et leurs droits (réservé à l'administrateur).
 // Les droits ne sont pas figés : pronostics oui/non, et la liste des paris permis, modifiables à tout moment.
@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env }) {
   const L = (await db.prepare('SELECT c.*, u.pseudo FROM td_contributeurs c JOIN users u ON u.id = c.user_id ORDER BY c.cree').all()).results || [];
   const pseudos = ((await db.prepare("SELECT id, pseudo FROM users WHERE role != 'robot' AND banni = 0 ORDER BY pseudo_lc").all()).results || []);
   const sup = (await db.prepare(`SELECT p.date, p.r, p.c, p.hippodrome, p.signature, p.type, p.motif, p.supprime_quand, x.pseudo AS par FROM td_pubs p LEFT JOIN users x ON x.id = p.supprime_par WHERE p.supprime = 1 ORDER BY p.supprime_quand DESC LIMIT 30`).all()).results || [];
-  return json({ paris: PARIS, contributeurs: L.map((c) => ({ ...c, droits: JSON.parse(c.droits || '{}') })), pseudos, supprimees: sup });
+  return json({ paris: PARIS, contributeurs: L.map((c) => ({ ...c, droits: lireDroits(c.droits) })), pseudos, supprimees: sup });
 }
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return noDb();
