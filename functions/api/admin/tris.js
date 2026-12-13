@@ -2,7 +2,9 @@ import { peutBanc } from '../../_banc.js';
 import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
 import { preparer } from '../../_pmu.js';
 import { prog } from '../../_jeu.js';
-import { TRIS, prepTris, calculerTris, rapportsUtiles, resultatTri } from '../../_tris.js';
+import { TRIS as TRIS5, prepTris, calculerTris, rapportsUtiles, resultatTri, syntheseStats } from '../../_tris.js';
+// la mini synthèse des stats en tête, puis les 5 tris
+const TRIS = [['syn', '🧮 Synthèse stats']].concat(TRIS5);
 
 // Banc d'essai (13/12/2026) : les tris de l'outil « Stats des partants » sur la course Quinté+, la course Super Pick 5
 // et les courses du course par course. GET ?type=quinte|pick5|cpc
@@ -70,6 +72,7 @@ export async function onRequestGet({ request, env }) {
     const k = x.jour + '|' + x.r + '|' + x.c, d = deja.get(k);
     let tris = null; try { tris = JSON.parse((d && d.tris) || 'null'); } catch (er) { tris = null; }
     if (!tris) continue;
+    tris.syn = syntheseStats(tris);
     const e = E.get(k);
     let arr = [], R = { trio: null, tierceD: null };
     if (e) {

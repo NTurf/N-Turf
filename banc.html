@@ -99,6 +99,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
       h += '<div class="tj-j"><b>' + E(j.jeu) + '</b> : ' + j.chevaux.join(' - ') + ' · mise ' + eur(j.mise) + (r ? ' → gain ' + eur(r.gain) + ' · net ' + net(r.gain - r.mise) : '') + '</div>';
     });
     if (x.arrivee.length) h += '<p class="sub" style="margin:6px 0 0">Arrivée : <b>' + x.arrivee.join(' - ') + '</b></p>';
+    h += '<div class="trisC" data-t="cpc" data-k="' + jour + '|' + x.r + '|' + x.c + '"></div>';
     return h + '</div>';
   }
   function charger(){
@@ -111,6 +112,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
       document.getElementById('bilan').innerHTML = tableBilan(d.bilanJour, d.passeesJour, 'Ce jour-là') + tableBilan(d.bilanTout, d.passeesTout, 'Depuis le ' + fr(d.debut) + ' (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ')');
       var G = {}; d.courses.forEach(function(x){ (G[x.hippo] = G[x.hippo] || []).push(x); });
       var K = Object.keys(G);
+      setTimeout(function(){ if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR(); }, 0);
       document.getElementById('courses').innerHTML = K.length ? K.map(function(h){ return '<section class="card"><h2>' + E(h) + '</h2>' + G[h].map(function(x){ return course(x, d.maintenant); }).join('') + '</section>'; }).join('')
         : '<section class="card"><p class="sub">Aucune course enregistrée pour ce jour : le course par course de ce jour n\'est pas publié, ou le test n\'avait pas commencé (début le ' + fr(d.debut) + ').</p></section>';
     }).catch(function(){});
@@ -148,9 +150,9 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
     h += d.jours.map(function(j){
       var A = j.arr || [];
       return '<div style="border-top:2px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>') +
-        ligne('📰 Journaux', j.journaux, A) + ligne('🔀 Croisée', j.croisee, A) + '</div>';
+        ligne('📰 Journaux', j.journaux, A) + ligne('🔀 Croisée', j.croisee, A) + '<div class="trisC" data-t="quinte" data-k="' + j.jour + '"></div></div>';
     }).join('');
-    z.innerHTML = h;
+    z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
   }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
 })();
 
@@ -171,9 +173,9 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
         var syn = '<div style="display:flex;flex-wrap:nowrap;gap:3px;margin:3px 0">' + j.sel.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;min-width:0;text-align:center;padding:3px 0;border-radius:5px;font-weight:800;' + (p >= 0 && p < 5 ? 'background:#6A1B9A;color:#fff' : 'background:#eef2f8;color:#0D1E3D') + '">' + n + '</span>'; }).join('') + '</div>';
         var res = j.dans ? '<div style="font-size:14px">Dans les 8 : <b>' + j.dans[8] + ' sur 5</b> · dans les 6 : ' + j.dans[6] + ' · dans les 5 : ' + j.dans[5] + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>';
         var rp = (j.raps || []).length ? '<div style="font-size:13px;color:#555">Rapports Pick 5 : ' + j.raps.map(function(r){ return r.lib + ' ' + r.euros.toLocaleString('fr-FR') + ' €'; }).join(' · ') + '</div>' : '';
-        return '<div style="border-top:1px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '</div>';
+        return '<div style="border-top:1px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '<div class="trisC" data-t="pick5" data-k="' + j.jour + '"></div></div>';
       }).join('');
-      z.innerHTML = h;
+      z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
       if (d.reste) setTimeout(charger, 4000);
     }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
   }
@@ -208,6 +210,20 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 
 // 13/12/2026 : tris de l'outil « Stats des partants » (Quinté+, Pick 5, course par course)
 (function(){
+  // remplit, dans la carte de chaque course, la sélection des 5 tris (Victoires, Placés, V + P, Courses, Chrono)
+  window.NT_TRIS_REMPLIR = function(){
+    document.querySelectorAll('.trisC').forEach(function(z){
+      var d = window.NT_TRIS && NT_TRIS[z.getAttribute('data-t')]; if (!d) return;
+      var k = z.getAttribute('data-k'), x = null;
+      d.courses.forEach(function(y){ if ((y.jour + '|' + y.r + '|' + y.c) === k || y.jour === k) x = x || y; });
+      if (!x) { z.innerHTML = ''; return; }
+      var A = x.arr || [];
+      z.innerHTML = '<div style="margin-top:6px;padding-top:4px;border-top:1px dashed #c9d3e6"><small style="font-weight:800;color:#0B3A8C">📊 Stats des partants</small>' + d.tris.map(function(t){ var L = x.tris[t[0]] || [], r = x.res[t[0]];
+        var sy = t[0] === 'syn';
+        return '<div style="display:flex;align-items:center;gap:4px;font-size:13px;margin-top:2px' + (sy ? ';background:#fff7d6;border-radius:6px;padding:2px 3px;margin-bottom:4px' : '') + '"><span style="width:72px;flex:none' + (sy ? ';font-weight:900' : '') + '">' + (sy ? '🧮 Synthèse' : t[1]) + '</span>' + L.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;text-align:center;padding:2px 0;border-radius:4px;font-weight:800;' + (p >= 0 && p < 3 ? 'background:#C8102E;color:#fff' : 'background:#eef2f8') + '">' + n + '</span>'; }).join('') +
+          '<span style="width:50px;flex:none;text-align:right">' + (r ? (r.en4 ? '<b style="color:#157a3a">en 4</b>' : r.en5 ? '<b style="color:#157a3a">en 5</b>' : '<span style="color:#c62832">non</span>') : '') + '</span></div>'; }).join('') + '</div>';
+    });
+  };
   function e2(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
   function frd(j){ return j.slice(8,10) + '/' + j.slice(5,7); }
   document.querySelectorAll('.trisRendu').forEach(function(z){
@@ -222,19 +238,10 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
           return '<tr style="border-top:1px solid #dde3ee"><td><b>' + t[1] + '</b></td><td style="text-align:center">' + B.courses + '</td><td style="text-align:center">' + B.en4 + '</td><td style="text-align:center">' + c(n4) + '<br><small>mise ' + e2(B.mise4) + '</small></td><td style="text-align:center">' + B.en5 + '</td><td style="text-align:center">' + c(n5) + '<br><small>mise ' + e2(B.mise5) + '</small></td></tr>';
         }).join('') + '</table></div>';
         var a = d.bilan[d.tris[0][0]].attente; if (a) h += '<p class="sub">' + a + ' course(s) arrivée(s) en attente des rapports officiels (comptées le lendemain).</p>';
-        // la sélection du jour (ou de la dernière journée) est affichée en clair ; les jours d'avant sont repliés
-        var dj = d.courses.length ? d.courses[0].jour : '';
-        function carte(x){
-          var A = x.arr || [];
-          return '<div style="border-top:1px solid #dde3ee;padding:6px 0"><div style="display:flex;justify-content:space-between"><b>' + frd(x.jour) + ' · ' + x.hippo + ' C' + x.c + '</b><small>' + (A.length ? 'Arrivée ' + A.slice(0,3).join('-') : 'à courir') + '</small></div>' +
-            d.tris.map(function(t){ var L = x.tris[t[0]] || [], r = x.res[t[0]];
-              return '<div style="display:flex;align-items:center;gap:4px;font-size:13px;margin-top:2px"><span style="width:72px;flex:none">' + t[1] + '</span>' + L.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;text-align:center;padding:2px 0;border-radius:4px;font-weight:800;' + (p >= 0 && p < 3 ? 'background:#C8102E;color:#fff' : 'background:#eef2f8') + '">' + n + '</span>'; }).join('') +
-                '<span style="width:58px;flex:none;text-align:right">' + (r ? (r.en4 ? '<b style="color:#157a3a">en 4</b>' : r.en5 ? '<b style="color:#157a3a">en 5</b>' : '<span style="color:#c62832">non</span>') : '') + '</span></div>'; }).join('') + '</div>';
-        }
-        var duJour = d.courses.filter(function(x){ return x.jour === dj; }), avant = d.courses.filter(function(x){ return x.jour !== dj; });
-        h = '<h3 style="margin:6px 0 2px">🐎 La sélection des stats — ' + (dj ? dj.slice(8,10) + '/' + dj.slice(5,7) : '') + '</h3>' + duJour.map(carte).join('') + '<h3 style="margin:12px 0 2px">Bilan depuis le début</h3>' + h;
-        if (avant.length) h += '<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:800">Voir les jours d\'avant (' + avant.length + ' courses)</summary>' + avant.map(carte).join('') + '</details>';
-        z.innerHTML = h;
+        // la sélection des stats est rangée dans la carte de chaque course (avec la synthèse, le conseil…) : ici, seulement le bilan
+        h = '<h3 style="margin:6px 0 2px">Bilan depuis le début</h3>' + h;
+        window.NT_TRIS = window.NT_TRIS || {}; NT_TRIS[type] = d;
+        z.innerHTML = h; NT_TRIS_REMPLIR();
         if (d.reste) setTimeout(charger, 3500);
       }).catch(function(){ z.innerHTML = '<p class="sub">Indisponible pour le moment.</p>'; });
     }

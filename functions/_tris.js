@@ -45,3 +45,11 @@ export function resultatTri(L, arr, R) {
   const rap = R.trio !== null && R.trio !== undefined ? R.trio : R.tierceD;
   return { en4: en(4), en5: en(5), rap, jeu: R.trio !== null && R.trio !== undefined ? 'Trio' : 'Tiercé désordre' };
 }
+
+// Mini synthèse des stats (13/12/2026) : chaque tri donne 5 points à son 1er, 4 au 2e… 1 au 5e ; on additionne les 5 tris
+// (Victoires, Placés, V + P, Courses, Chrono) et on garde les 5 meilleurs (à égalité : cité par plus de tris, puis n° le plus petit)
+export function syntheseStats(tris) {
+  const pts = new Map(), nb = new Map();
+  for (const [t] of TRIS) (tris[t] || []).forEach((n, i) => { pts.set(n, (pts.get(n) || 0) + 5 - i); nb.set(n, (nb.get(n) || 0) + 1); });
+  return [...pts.keys()].sort((a, b) => pts.get(b) - pts.get(a) || nb.get(b) - nb.get(a) || a - b).slice(0, 5);
+}
