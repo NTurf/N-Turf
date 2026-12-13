@@ -40,7 +40,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 <section class="card" data-ong="c">
   <p class="sub" style="margin-top:0">Visible par toi seul, rien n'est joué. Pour chaque course, le jeu conseillé est calculé <b>avant le départ</b> avec les cotes du moment, puis <b>figé au départ</b> : on ne le retouche plus. Après l'arrivée, chaque jeu est compté à 1 € la combinaison avec les vrais rapports.</p>
   <p class="sub">Règles de départ : tes chevaux ★ et ❤ cotés 15/1 ou moins. Simple gagnant + placé si coté de 6/1 à 15/1 · Trio : 4 premiers de la synthèse + ton cheval · 2 sur 4 : 3 premiers + ton cheval · ⚡ alertes : 1 € gagnant + 1 € placé sur chacune, quelle que soit la cote · sinon « Passer ».</p>
-  <div class="tj-dates"><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bHier">Hier</button><input type="date" id="dDate"></div>
+  <div class="tj-dates"><button class="btn ghost" type="button" id="bHier">Hier</button><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bDem">Demain</button><input type="date" id="dDate"></div>
 </section>
 <section class="card" data-ong="q"><h2>📊 Tris des stats des partants</h2><p class="sub" style="margin-top:0">Les 5 premiers de chaque tri de l'outil « Stats des partants » (Toutes ses courses), non-partants écartés. Les stats ne comptent que les courses d'avant le jour : rejouer le passé est honnête. Trio combiné en 4 chevaux = 4 € (4 combinaisons), en 5 = 10 € ; courses sans trio (Quinté+, Pick 5) : tiercé désordre.</p><div class="trisRendu" data-type="quinte"><p class="sub">Chargement…</p></div></section>
 <section class="card" id="qj" data-ong="q"><h2>📰 Quinté+ — journaux et sélection croisée, en 8 chevaux</h2>
@@ -119,6 +119,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
   }
   document.getElementById('bAuj').onclick = function(){ jour = ''; charger(); };
   document.getElementById('bHier').onclick = function(){ var t = new Date(Date.now() - 86400000); jour = t.toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); charger(); };
+  document.getElementById('bDem').onclick = function(){ var t = new Date(Date.now() + 86400000); jour = t.toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); charger(); };
   document.getElementById('dDate').onchange = function(){ if (this.value) { jour = this.value; charger(); } };
   charger();
   // la page se met à jour seule toutes les 2 minutes (cotes et conseils jusqu'au départ, puis résultats)
