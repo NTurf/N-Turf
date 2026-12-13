@@ -1,3 +1,4 @@
+import { peutBanc } from '../../_banc.js';
 import { json, initDb, currentUser, noDb, lireContenu, ecrireContenu } from '../../_auth.js';
 import { preparer, memeHippo, cache, get, BASE } from '../../_pmu.js';
 import { prog } from '../../_jeu.js';
@@ -44,7 +45,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   const db = env.DB; await initDb(db); await preparer(db);
   const u = await currentUser(db, request);
-  if (!u || u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+  if (!(await peutBanc(db, u))) return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
   const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
   const garde = (await lireContenu(db, 'pick5-jours')) || {};
   const J = garde.jours || {};

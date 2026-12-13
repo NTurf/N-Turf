@@ -1,3 +1,4 @@
+import { peutBanc } from '../../_banc.js';
 import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
 import { preparer, memeHippo, cache } from '../../_pmu.js';
 import { prog } from '../../_jeu.js';
@@ -127,7 +128,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB); await preparer(env.DB);
   const u = await currentUser(env.DB, request);
-  if (!u || u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+  if (!(await peutBanc(env.DB, u))) return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
   const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
   try { return json(await cache(env.DB, 'quinte-journaux-v2-' + auj, 900, () => calculer(env.DB, auj))); }
   catch (e) { return json({ erreur: 'Suivi indisponible pour le moment.' }, 502); }
