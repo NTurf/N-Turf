@@ -67,7 +67,7 @@ export async function onRequestGet({ request, env }) {
   // tous les course par course publiés, en une seule lecture (limite de requêtes par appel)
   const CPC = {};
   for (const x of ((await db.prepare("SELECT cle, data FROM contenu WHERE cle LIKE 'cpc-2026-%'").all()).results || [])) { try { CPC[x.cle.slice(4)] = JSON.parse(x.data); } catch (e) { /* */ } }
-  const jours = [], B = { courses: 0, c5: { 5: 0, 6: 0, 7: 0, 8: 0 }, c4: { 5: 0, 6: 0, 7: 0, 8: 0 }, mise8: 0, gain8: 0, attente: 0 };
+  const jours = [], B = { courses: 0, c5: { 5: 0, 6: 0, 7: 0, 8: 0 }, c4: { 5: 0, 6: 0, 7: 0, 8: 0 }, mise8: 0, gain8: 0, attente: 0, miseB: 0, gainB: 0 };
   for (const j of Object.keys(J).sort().reverse()) {
     const P = J[j]; if (P.aucune) continue;
     const sel = synthese(CPC[j], CPC_HISTO[j], P);
@@ -78,15 +78,17 @@ export async function onRequestGet({ request, env }) {
       B.courses++; for (const n of [5, 6, 7, 8]) { if (o.dans[n] === 5) B.c5[n]++; if (o.dans[n] >= 4) B.c4[n]++; }
       // ticket : la synthèse en 8 chevaux jouée en combiné (56 lignes à 2 € = 112 €), rapport Pick 5 pour 1 € × 2
       if (sel.length >= 8) {
-        B.mise8 += 112;
+        B.mise8 += 112; B.miseB += 80;
         if (o.dans[8] === 5) {
           // rapports lus à nouveau si le jour a été gardé sans le détail (ordre / désordre / super désordre)
           const R = P.p5 || (P.raps || []).map((x) => { const l = String(x.lib || '').toLowerCase().replace(/^\s*(super\s*)?pick\s*5\s*/, '');
             return { type: /tirelire|np/.test(l) || String(x.comb).includes('NP') ? 'x' : /super/.test(l) ? 'super désordre' : /ordre/.test(l) && !/d[ée]sordre/.test(l) ? 'ordre' : 'désordre', euros: x.euros, comb: String(x.comb).split(/[^0-9]+/).filter(Boolean).map(Number) }; }).filter((x) => x.type !== 'x');
           const r8 = R.find((x) => x.type !== 'désordre' && (x.comb || []).join('-') === sel.slice(0, 8).filter((h) => P.arr.includes(h)).join('-')) || R.find((x) => x.type === 'désordre');
           if (r8) { o.gain8 = Math.round(r8.euros * 2 * 100) / 100; o.type8 = r8.type; o.rap8 = r8.euros; B.gain8 += o.gain8; } else { o.attente = true; B.attente++; }
+          // ticket « 2 des 3 premiers en base » : les lignes des 8 qui portent au moins 2 des 3 premiers (40 lignes = 80 €)
+          if (sel.slice(0, 3).filter((h) => P.arr.includes(h)).length >= 2) { o.gainB = r8 ? o.gain8 : 0; B.gainB += o.gainB; } else o.gainB = 0;
                   }
-        else o.gain8 = 0;
+        else { o.gain8 = 0; o.gainB = 0; }
       }
     }
     jours.push(o);
