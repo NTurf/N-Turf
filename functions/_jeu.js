@@ -238,10 +238,14 @@ export async function reglerCourse(db, jour, R, Cn) {
   else {
     if (!b || !arriveeDe(b.c).length) return;
     const det = await detailCourse(db, pmuDate(jour), R, b.c);
-    if (!det.rapports || !det.rapports.length) return;
+    if ((!det.rapports || !det.rapports.length) && jour >= jourParis()) return;
+    det.rapports = det.rapports || [];
     for (const x of paris) {
       const j = JSON.parse(x.jeu);
-      const e = evaluer(j, det);
+      let e = evaluer(j, det);
+      // combinaison gagnante dont le PMU n'a jamais publié le rapport (paris internet des courses étrangères) :
+      // jamais comptée perdante ; le lendemain, remboursée
+      if (!e && jour < jourParis()) e = { gains: x.total, detail: ['Rapport jamais publié par le PMU : remboursé'] };
       if (!e) continue;
       const st = e.gains > 0 ? (e.gains === x.total && e.detail.every((d) => /rembours/i.test(d)) ? 'rembourse' : 'gagne') : 'perdu';
       q.push(...credit(db, x, e.gains, st, e.gains > 0 ? `${TYPES[x.t].nom} ${x.hippo || 'R' + R} C${Cn} : ${st === 'rembourse' ? 'remboursé' : 'gagné'}` : '', e.detail));

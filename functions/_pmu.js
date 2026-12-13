@@ -88,7 +88,8 @@ export async function get(url) {
 
 // Courses étrangères (ex. Mons) : le PMU n'y propose que des « e-paris » (E_SIMPLE_GAGNANT, E_COUPLE_PLACE, E_TRIO…).
 // On lit leur type sans le « E_ » : ce sont les mêmes rapports pour 1 €. Si un pari existe en version normale ET « e- », la version normale passe devant.
-export const typeDe = (b) => String((b && b.typePari) || '').replace(/^E_/, '');
+// « E_ » = pari du PMU sur internet ; « _INTERNATIONAL » = simples des courses étrangères (13/12/2026)
+export const typeDe = (b) => String((b && b.typePari) || '').replace(/^E_/, '').replace(/_INTERNATIONAL$/, '');
 export const prefere = (cur, b) => !cur || (cur.audience !== 'NATIONAL' && b.audience === 'NATIONAL') || (/^E_/.test(cur.typePari || '') && !/^E_/.test(b.typePari || '') && (cur.audience === b.audience || b.audience === 'NATIONAL'));
 const LIB = {
   TIERCE: 'Tiercé', QUARTE_PLUS: 'Quarté+', QUINTE_PLUS: 'Quinté+',
@@ -240,7 +241,13 @@ export async function detailCourse(db, d, R, c) {
   if (arriveeDe(c).length) {
     const cle = `rap2-${d}-R${R}C${C}`; // (nouvelle clé : l'ancienne a pu garder des rapports incomplets)
     try {
-      const rap = await cache(db, cle, 60, () => get(`${BASE}/${d}/R${R}/C${C}/rapports-definitifs`));
+      let rap = await cache(db, cle, 60, () => get(`${BASE}/${d}/R${R}/C${C}/rapports-definitifs`));
+      // courses étrangères : les paris « E_ » (couplés, trio… joués sur internet) ne sont publiés que dans les rapports « internet »
+      const vus = new Set((Array.isArray(rap) ? rap : []).map(typeDe));
+      const manque = (c.paris || []).some((x) => /^E_/.test(String(x.codePari || '')) && !vus.has(String(x.codePari).replace(/^E_/, '')));
+      if (manque) {
+        try { const web = await cache(db, `rapw-${d}-R${R}C${C}`, 60, () => get(`${BASE}/${d}/R${R}/C${C}/rapports-definitifs?specialisation=INTERNET`)); if (Array.isArray(web)) rap = (Array.isArray(rap) ? rap : []).concat(web.filter((b) => !vus.has(typeDe(b)))); } catch (e) { /* pas encore publiés */ }
+      }
       rapports = lireRapports(rap);
     } catch (e) { rapports = []; } // rapports pas encore publiés : on garde l'arrivée
     if (complets(c, rapports)) await db.prepare('UPDATE pmu_cache SET expire = ? WHERE cle = ?').bind(Date.now() + 86400000, cle).run();
