@@ -8,10 +8,6 @@ import { cache, preparer } from '../../_pmu.js';
 // Arrivées et rapports : officiels PMU (table etude_cotes), pas ceux recopiés à la main.
 const DEPUIS = { TCR: '2026-03-21', PERSO: '2026-03-21', ALGO: '2026-07-19' };
 const RANGS = { TCR: 12, ALGO: 8, PERSO: 8 };
-// lignes de l'Archive datées un jour trop tard (audit du 12/12/2026) : la course est celle de la veille
-const DECALEES = ['2026-03-22', '2026-04-08', '2026-04-10', '2026-05-22', '2026-07-05'];
-
-function veille(iso) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
 
 export async function calculer(db) {
   // arrivées et rapports officiels du Quinté+ de chaque jour
@@ -34,8 +30,7 @@ export async function calculer(db) {
   let score = null, scoreJour = '';
   for (const c of C) {
     let q; try { q = JSON.parse(c.data); } catch { continue; }
-    let jour = c.cle.slice(7);
-    if (q.source === 'archive' && DECALEES.includes(jour)) jour = veille(jour);
+    const jour = c.cle.slice(7); // les 5 jours décalés de l'Archive ont été remis à leur vraie date le 13/12/2026
     if (q.score && jour > scoreJour) { score = q.score; scoreJour = jour; }
     const P = pmu[jour]; if (!P) continue;
     const ap = q.approches || {};
@@ -72,6 +67,6 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(db, request);
   if (!u) return json({ erreur: 'Réservé aux membres.' }, 401);
   // recalculé au plus toutes les 3 heures (une seule lecture pour tous les membres)
-  try { return json(await cache(db, 'stats-quinte-v1', 3 * 3600, () => calculer(db))); }
+  try { return json(await cache(db, 'stats-quinte-v2', 3 * 3600, () => calculer(db))); }
   catch (e) { return json({ erreur: 'Statistiques indisponibles pour le moment.' }, 502); }
 }
