@@ -10,7 +10,7 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
 <style>
-.tj-c{border:1px solid #b9cde6;border-radius:10px;padding:10px;margin:8px 0;background:#fff}
+.tj-c{border:3px solid #0B3A8C;border-radius:10px;padding:10px;margin:14px 0;background:#fff}
 .tj-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
 .tj-h b{font-size:1.05em}
 .tj-et{font-size:.85em;padding:2px 8px;border-radius:10px;background:#e3eefb;color:#1c3d6e}
@@ -149,7 +149,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
     }
     h += d.jours.map(function(j){
       var A = j.arr || [];
-      return '<div style="border-top:2px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>') +
+      return '<div style="border-top:5px solid #0B3A8C;margin-top:10px;padding:10px 0 8px"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>') +
         ligne('📰 Journaux', j.journaux, A) + ligne('🔀 Croisée', j.croisee, A) + '<div class="trisC" data-t="quinte" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
     }).join('');
     z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
@@ -179,7 +179,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
         if (j.dans && j.gainB != null) { var n3 = j.sel.slice(0, 3).filter(function(h){ return A.indexOf(h) >= 0; }).length; res += '<div style="font-size:14px">2 des 3 en base (80 €) : ' + n3 + ' des 3 premiers à l\'arrivée → ' + (j.gainB > 0 ? '<b style="color:#157a3a">' + e2(j.gainB) + '</b>' : '<b style="color:#c62832">0 €</b>') + '</div>'; }
         else if (j.attente) res += '<div style="font-size:14px">Ticket 8 chevaux (112 €) → <b>gagnant</b>, rapport en attente</div>';
         var vu = {}, rp = (j.raps || []).length ? '<div style="font-size:13px;color:#555">Rapports Pick 5 (pour 1 €) : ' + j.raps.filter(function(r){ var k = r.lib + r.euros; if (vu[k]) return false; vu[k] = 1; return true; }).map(function(r){ return r.lib + ' ' + r.euros.toLocaleString('fr-FR') + ' €'; }).join(' · ') + '</div>' : '';
-        return '<div style="border-top:1px solid #dde3ee;padding:8px 0"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '<div class="trisC" data-t="pick5" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
+        return '<div style="border-top:5px solid #0B3A8C;margin-top:10px;padding:10px 0 8px"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '<div class="trisC" data-t="pick5" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
       }).join('');
       z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
       if (d.reste) setTimeout(charger, 4000);
