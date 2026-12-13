@@ -241,9 +241,9 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
       // dégradé franc sur tout le tableau de la place : du blanc (le plus faible) au bleu marine (le plus fort), les 3 meilleures cases encadrées
       var tous = []; ['A','B','C','D'].forEach(function(Lg){ (S[Lg] || []).forEach(function(x){ tous.push(+x || 0); }); });
       var mn = Math.min.apply(null, tous.concat([Infinity])), mx2 = Math.max.apply(null, tous.concat([0])), top3 = tous.slice().sort(function(a, b){ return b - a; })[2];
-      var GR = [[255,255,255],[13,30,61]]; // du blanc (le moins souvent) au bleu marine du site (le plus souvent)
+      var GR = [[255,255,255],[198,219,255],[110,160,240],[30,91,181],[11,43,110],[8,22,58]]; // du blanc au bleu marine en passant par des bleus francs (pas de gris)
       var coul = function(x){ var t = mx2 > mn ? (x - mn) / (mx2 - mn) : 0, f = t * (GR.length - 1), i = Math.min(GR.length - 2, Math.floor(f)), r = f - i, a = GR[i], b = GR[i + 1];
-        return 'rgb(' + [0,1,2].map(function(j){ return Math.round(a[j] + (b[j] - a[j]) * r); }).join(',') + ')' + (t > 0.45 ? ';color:#fff' : ';color:#0D1E3D'); };
+        return 'rgb(' + [0,1,2].map(function(j){ return Math.round(a[j] + (b[j] - a[j]) * r); }).join(',') + ')' + (t > 0.5 ? ';color:#fff' : ';color:#0D1E3D'); };
       h += '<div style="overflow-x:auto"><table class="tb"><tr><th></th>' + [1,2,3,4,5,6,7,8].map(function(k){ return '<th>' + k + '</th>'; }).join('') + '</tr>' + ['A','B','C','D'].map(function(Lg){ var v = S[Lg] || []; return '<tr><td><b>' + Lg + '</b></td>' + [0,1,2,3,4,5,6,7].map(function(k){ var x = +v[k] || 0; return '<td style="background:' + coul(x) + (x >= top3 && x > 0 ? ';font-weight:900;outline:3px solid #E8B400;outline-offset:-3px' : '') + '">' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div><p class="note2">Du blanc (le moins souvent) au bleu marine (le plus souvent) ; les 3 meilleures cases sont encadrées en or.</p>';
     }
     z.innerHTML = h;
