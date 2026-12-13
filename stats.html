@@ -229,13 +229,13 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
     var L = D.listes[LISTE];
     if (!L || !L.courses) h += '<p class="empty">Pas encore de course.</p>';
     else {
-      h += '<p class="note2">' + L.courses + ' Quinté+ depuis le ' + D.depuis[LISTE].split('-').reverse().join('/') + '. Pour chaque rang de la liste : combien de fois, sur 100 courses, ce cheval a fini 1er, dans les 3 premiers, dans les 5 premiers.</p>';
+      h += '<p class="note2"><b>' + L.courses + ' Quinté+ comptés</b> depuis le ' + D.depuis[LISTE].split('-').reverse().join('/') + '. Pour chaque rang de la liste : combien de fois, sur 100 courses, ce cheval a fini 1er, dans les 3 premiers, dans les 5 premiers.</p>';
       h += '<div style="overflow-x:auto"><table class="tb"><tr><th>Rang</th><th>1er</th><th>Dans les 3</th><th>Dans les 5</th></tr>' + L.rangs.map(function(r){ return '<tr><td><b>' + r.rang + '</b></td><td>' + p(r.gagnant) + '</td><td>' + p(r.dans3) + '</td><td>' + p(r.dans5) + '</td></tr>'; }).join('') + '</table></div>';
     }
     h += '<h3 style="margin:14px 0 4px">Le 1er de chaque liste, à mise égale</h3><p class="note2">La même mise en simple gagnant et en simple placé sur le 1er de la liste, à chaque Quinté+. 100 % = la mise est récupérée ; au-dessus, c\'est gagnant.</p>';
     h += '<div style="overflow-x:auto"><table class="tb"><tr><th></th><th>Gagnant</th><th>Placé</th><th>Les deux</th></tr>' + ['TCR','ALGO','PERSO'].map(function(k){ var b = D.listes[k] && D.listes[k].premier; if (!b) return ''; var c = function(v){ return '<td><b class="' + (v >= 100 ? 'pos' : 'neg') + '">' + p(v) + '</b></td>'; }; return '<tr><td><b>' + k + '</b></td>' + c(b.gagnant) + c(b.place) + c(b.ensemble) + '</tr>'; }).join('') + '</table></div>';
     if (D.score && D.score.length) {
-      h += '<h3 style="margin:14px 0 4px">La page Score</h3><p class="note2">Pour chaque place de l\'arrivée : combien de fois chaque case du tableau (lignes A à D, cases 1 à 8) a donné le cheval de cette place.</p>';
+      h += '<h3 style="margin:14px 0 4px">La page Score</h3>' + (D.scoreCourses ? '<p><b>' + D.scoreCourses + ' Quinté+ comptés</b></p>' : '') + '<p class="note2">Pour chaque place de l\'arrivée : combien de fois chaque case du tableau (lignes A à D, cases 1 à 8) a donné le cheval de cette place.</p>';
       h += pills(D.score.map(function(_, i){ return [String(i), (i + 1) + (i ? 'e' : 'er')]; }), String(PLACE), 'data-sqp');
       var S = D.score[PLACE] || {};
       // dégradé franc sur tout le tableau de la place : du blanc (le plus faible) au bleu marine (le plus fort), les 3 meilleures cases encadrées

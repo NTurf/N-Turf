@@ -27,11 +27,11 @@ export async function calculer(db) {
   // les listes publiées (fichier du jour ou Archive du fichier)
   const C = (await db.prepare("SELECT cle, data FROM contenu WHERE cle LIKE 'quinte-2026-%'").all()).results || [];
   const L = { TCR: [], ALGO: [], PERSO: [] };
-  let score = null, scoreJour = '';
+  let score = null, scoreJour = '', scoreCourses = null;
   for (const c of C) {
     let q; try { q = JSON.parse(c.data); } catch { continue; }
     const jour = c.cle.slice(7); // les 5 jours décalés de l'Archive ont été remis à leur vraie date le 13/12/2026
-    if (q.score && jour > scoreJour) { score = q.score; scoreJour = jour; }
+    if (q.score && jour > scoreJour) { score = q.score; scoreJour = jour; scoreCourses = q.scoreCourses || null; }
     const P = pmu[jour]; if (!P) continue;
     const ap = q.approches || {};
     const listes = { TCR: ap.TCR && ap.TCR.selection, ALGO: ap.ALGO && ap.ALGO.selection, PERSO: q.perso };
@@ -41,7 +41,7 @@ export async function calculer(db) {
     }
   }
   const pc = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
-  const out = { depuis: DEPUIS, listes: {}, score, scoreJour };
+  const out = { depuis: DEPUIS, listes: {}, score, scoreJour, scoreCourses };
   for (const k of Object.keys(L)) {
     const rangs = [];
     for (let i = 0; i < RANGS[k]; i++) {
@@ -67,6 +67,6 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(db, request);
   if (!u) return json({ erreur: 'Réservé aux membres.' }, 401);
   // recalculé au plus toutes les 3 heures (une seule lecture pour tous les membres)
-  try { return json(await cache(db, 'stats-quinte-v2', 3 * 3600, () => calculer(db))); }
+  try { return json(await cache(db, 'stats-quinte-v3', 3 * 3600, () => calculer(db))); }
   catch (e) { return json({ erreur: 'Statistiques indisponibles pour le moment.' }, 502); }
 }

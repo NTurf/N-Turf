@@ -65,6 +65,8 @@ var NT = (function(){
         ['A','B','C','D'].forEach(function(L, li){ var r = 2 + 5*p + li, a = []; for (var k = 0; k < 8; k++){ var v = val(sc, COLS[1+k] + r); a.push(typeof v === 'number' ? v : 0); } pl[L] = a; });
         d.score.push(pl);
       }
+      // nombre de courses comptées dans la page Score = lignes de l'Archive avec une arrivée (colonne BH)
+      try { var ar = wb.Sheets['Archive']; if (ar && typeof XLSX !== 'undefined') { var TA = XLSX.utils.sheet_to_json(ar, { header: 1, raw: true, defval: null }), nc = 0; for (var ia = 1; ia < TA.length; ia++){ var va = (TA[ia] || [])[59]; if (va !== null && va !== '') nc++; } if (nc) d.scoreCourses = nc; } } catch (e) {}
     }
     function txts(ligne, de, a){ var out = []; for (var i = COLS.indexOf(de); i <= COLS.indexOf(a); i++){ var v = val(s, COLS[i]+ligne); if (v !== null && v !== '') out.push(String(v).trim()); } return out; }
     d.citations = {
