@@ -87,7 +87,7 @@ export function programme(p) {
     pays: (r.pays && r.pays.code) || '', debut: Math.min(...(r.courses || []).map((c) => c.heureDepart || Infinity)),
     courses: (r.courses || []).map((c) => ({
       c: c.numOrdre, heure: c.heureDepart || null, discipline: c.discipline || '', libelle: c.libelle || '',
-      quinte: (c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS'), paris: parisCourse(c).length,
+      quinte: (c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS'), pick5: (c.paris || []).some((x) => /PICK/.test(String(x.codePari || ''))), paris: parisCourse(c).length,
       etat: arriveeDe(c).length ? 'couru' : (c.heureDepart && now < c.heureDepart - CLOTURE ? 'ouvert' : 'ferme'),
     })),
   }));
