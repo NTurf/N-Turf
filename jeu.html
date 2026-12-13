@@ -142,7 +142,7 @@ function dessinerProg(){
     var disc = {}; r.courses.forEach(function(c){ if (c.discipline) disc[c.discipline] = 1; });
     var q = r.courses.some(function(c){ return c.quinte; });
     var h = '<div class="reu"><div class="reuh" data-or="' + r.r + '"><div class="rn">R' + r.r + '</div><div class="hp"><b>' + E(r.hippo) + '</b><div class="chips">' + Object.keys(disc).map(function(x){ return '<span>' + E(x.charAt(0) + x.slice(1).toLowerCase().replace(/_/g, ' ')) + '</span>'; }).join('') + (q ? '<span class="q">Quinté+</span>' : '') + (PPMU[r.pays] && window.NT_DRAP ? '<span>' + NT_DRAP(PPMU[r.pays][0]) + ' ' + PPMU[r.pays][1] + '</span>' : r.pays && r.pays !== 'FRA' ? '<span>' + E(r.pays) + '</span>' : '') + '</div></div><div class="hr">' + hm(r.debut) + '</div><div class="fl">' + (OUV[r.r] ? '▴' : '▾') + '</div></div>';
-    if (OUV[r.r]) h += '<div class="crsg">' + r.courses.map(function(c){ var n = mes[r.r + '-' + c.c]; return '<button type="button" class="tc ' + c.etat + '" data-rc="' + r.r + '-' + c.c + '">' + (c.quinte ? '<span class="bq">Q+</span>' : '') + (n ? '<span class="bm">' + n + '</span>' : '') + '<b>C' + c.c + '</b><small>' + hm(c.heure) + '</small></button>'; }).join('') + '</div>';
+    if (OUV[r.r]) h += '<div class="crsg">' + r.courses.map(function(c){ var n = mes[r.r + '-' + c.c]; return '<button type="button" class="tc ' + c.etat + '" data-rc="' + r.r + '-' + c.c + '">' + (c.quinte ? '<span class="bq" style="background:#C8102E;color:#fff">Quinté+</span>' : '') + (n ? '<span class="bm">' + n + '</span>' : '') + '<b>C' + c.c + '</b><small>' + hm(c.heure) + '</small></button>'; }).join('') + '</div>';
     return h + '</div>';
   }).join('') + '<p class="note2" style="color:#B5D4F4">Courses en clair : sélections ouvertes · en gris : sélections closes · en bleu : courues.</p>';
   document.querySelectorAll('[data-dj]').forEach(function(b){ b.onclick = function(){ DISCJ = b.getAttribute('data-dj'); try { localStorage.setItem('nt_disc', DISCJ); } catch (e) {} OUV = {}; dessinerProg(); }; });
@@ -199,11 +199,15 @@ function aideBase(){
   if (F === 'reduit') return 'B = tes bases (1 à ' + (t.k - 1) + '), C = les chevaux qui les accompagnent.';
   return 'B = tes bases (1 à ' + (t.k - 1) + ') : elles sont associées à tous les autres partants.';
 }
+// 13/12/2026 : la course Quinté+ est signalée aussi en haut de sa fiche
+function estQuinteCourse(r, c){
+  try { return !!(PROG && PROG.reunions.some(function(x){ return String(x.r) === String(r) && x.courses.some(function(y){ return String(y.c) === String(c) && y.quinte; }); })); } catch (e) { return false; }
+}
 function dessinerCourse(){
   var d = D, c = d.course, t = TY[T];
   prepPL();
   var arr4 = (c.arrivee || []).slice(0, 4), top = {}; arr4.forEach(function(n){ top[n] = 1; });
-  var h = '<div class="jch"><div class="jct"><a href="#" id="ret" style="font-size:22px;text-decoration:none;color:#0e2a5c">‹</a><span class="rc">R' + d.r + 'C' + d.c + '</span><span class="hp">' + E(d.hippo) + '</span><span class="hr">' + hm(c.heure) + '</span></div>' +
+  var h = '<div class="jch"><div class="jct"><a href="#" id="ret" style="font-size:22px;text-decoration:none;color:#0e2a5c">‹</a><span class="rc">R' + d.r + 'C' + d.c + '</span><span class="hp">' + E(d.hippo) + '</span><span class="hr">' + hm(c.heure) + '</span>' + (estQuinteCourse(d.r, d.c) ? '<span style="background:#C8102E;color:#fff;border-radius:6px;padding:2px 8px;font-weight:900;margin-left:6px">Quinté+</span>' : '') + '</div>' +
     '<h2>' + E(c.libelle) + '</h2><div class="chips">' + [c.discipline && c.discipline.charAt(0) + c.discipline.slice(1).toLowerCase().replace(/_/g, ' '), c.allocation && Number(c.allocation).toLocaleString('fr-FR') + ' €', c.distance && c.distance + ' m', c.depart, c.partants.filter(function(p){ return !p.np; }).length + ' partants', {CORDE_GAUCHE:'corde à gauche', CORDE_DROITE:'corde à droite'}[c.corde]].filter(Boolean).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div>';
   if (c.arrivee && c.arrivee.length) {
     var mes = {}; d.mesParis.forEach(function(p){ String(p.ecrit).split(/[^0-9]+/).forEach(function(n){ if (n) mes[+n] = 1; }); });

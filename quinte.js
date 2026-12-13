@@ -201,6 +201,7 @@ var NT = (function(){
       h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n){ return '<td'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</td>'; }).join('')+'</tr>';
     });
     h += '</table>';
+    h += cpcQuinte(q.date, arr);
     if (TCL.length && !etat) h += '<div style="border:2px solid #c8102e;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff5f5"><b style="color:#c8102e">🎯 Ce qu\'ont touché nos classements</b>'+TCL.map(function(t){ return '<div style="margin-top:4px"><b>'+esc(t.titre)+'</b> : '+t.touches.map(function(x){ return x.jeu+' '+(x.ordre ? 'dans l\'ordre' : 'dans le désordre')+(x.euros ? ' <b>'+euros(x.euros)+'</b> pour 1 €' : ''); }).join(' · ')+'</div>'; }).join('')+'</div>';
     if (mc.parPlace.length){
       h += '<p class="note2">Les cases en couleur sont les 3 qui donnent le plus souvent chaque place (la plus foncée = la meilleure) :</p><p class="legende">'+
@@ -512,3 +513,21 @@ var NT = (function(){
   }
   return { lire: lire, lireArchive: lireArchive, afficher: afficher, chargerQuinte: chargerQuinte, lireCpc: lireCpc, afficherCpc: afficherCpc, brancherOnglets: brancherOnglets, chargerLive: chargerLive, majPm: majPm, majPerfs: majPerfs };
 })();
+
+// 13/12/2026 : à côté de notre synthèse, la synthèse du course par course (journaux) de cette même course Quinté+, pour comparer
+var CPCQ = {};
+function cpcQuinte(dfr, arr){
+  var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dfr || ''); if (!m) return '';
+  var iso = m[3] + '-' + m[2] + '-' + m[1];
+  function rendre(d){
+    if (!d || !d.synthese || !d.synthese.length) return '<div id="cpcQ"></div>';
+    return '<div id="cpcQ" style="border:2px solid #1E5BB5;border-radius:10px;padding:8px 10px;margin:8px 0;background:#f3f7ff"><b style="color:#0B3A8C">📰 Synthèse du course par course (journaux) — même course</b><div class="sel" style="margin-top:6px">' +
+      d.synthese.map(function(n){ return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; }).join('') + '</div><p class="note2" style="margin:4px 0 0">À comparer avec notre Synthèse ci-dessus.</p></div>';
+  }
+  if (CPCQ[iso] !== undefined) return rendre(CPCQ[iso]);
+  CPCQ[iso] = null;
+  fetch('/api/membres/cpc-quinte?jour=' + iso, {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    CPCQ[iso] = d; var z = document.getElementById('cpcQ'); if (z && d && d.synthese && d.synthese.length) z.outerHTML = rendre(d);
+  }).catch(function(){});
+  return '<div id="cpcQ"></div>';
+}
