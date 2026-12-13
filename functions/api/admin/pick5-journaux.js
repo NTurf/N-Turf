@@ -1,6 +1,6 @@
 import { peutBanc } from '../../_banc.js';
 import { json, initDb, currentUser, noDb, lireContenu, ecrireContenu } from '../../_auth.js';
-import { preparer, memeHippo, cache, get, BASE } from '../../_pmu.js';
+import { preparer, memeHippo, cache, get, BASE, rapportsPick5 } from '../../_pmu.js';
 import { prog } from '../../_jeu.js';
 import { CPC_HISTO } from '../../_cpc_histo.js';
 
@@ -19,7 +19,8 @@ async function lireJour(db, jour) {
     const o = { r: r.numOfficiel, c: c.numOrdre, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '', arr, raps: [] };
     if (arr.length >= 5) {
       try {
-        const blocs = await cache(db, `pick5-${pmuDate(jour)}-R${o.r}C${o.c}`, 86400, () => get(`${BASE}/${pmuDate(jour)}/R${o.r}/C${o.c}/rapports-definitifs`));
+        const blocs = await cache(db, `pick5-${pmuDate(jour)}-R${o.r}C${o.c}`, jour === new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }) ? 120 : 86400, () => get(`${BASE}/${pmuDate(jour)}/R${o.r}/C${o.c}/rapports-definitifs`));
+        o.p5 = rapportsPick5(blocs);
         for (const b of blocs || []) {
           if (!/PICK/.test(String(b.typePari || ''))) continue;
           for (const x of b.rapports || []) { const e = Number(x.dividendePourUnEuro); if (e > 0) o.raps.push({ lib: String(x.libelle || b.typePari), comb: String(x.combinaison || ''), euros: e / 100 }); }
@@ -78,7 +79,12 @@ export async function onRequestGet({ request, env }) {
       // ticket : la synthèse en 8 chevaux jouée en combiné (56 lignes à 2 € = 112 €), rapport Pick 5 pour 1 € × 2
       if (sel.length >= 8) {
         B.mise8 += 112;
-        if (o.dans[8] === 5) { const e = (P.raps[0] || {}).euros; if (e > 0) { o.gain8 = Math.round(e * 2 * 100) / 100; B.gain8 += o.gain8; } else { o.attente = true; B.attente++; } }
+        if (o.dans[8] === 5) {
+          // rapports lus à nouveau si le jour a été gardé sans le détail (ordre / désordre / super désordre)
+          const R = P.p5 || (P.raps || []).map((x) => ({ type: /super/i.test(x.lib) ? 'super désordre' : /d[ée]sordre/i.test(x.lib) || /^pick5$/i.test(x.lib) ? 'désordre' : /tirelire/i.test(x.lib) ? 'tirelire' : 'ordre', euros: x.euros, comb: String(x.comb).split(/[^0-9]+/).filter(Boolean).map(Number) })).filter((x) => x.type !== 'tirelire');
+          const r8 = R.find((x) => x.type !== 'désordre' && (x.comb || []).join('-') === sel.slice(0, 8).filter((h) => P.arr.includes(h)).join('-')) || R.find((x) => x.type === 'désordre');
+          if (r8) { o.gain8 = Math.round(r8.euros * 2 * 100) / 100; o.type8 = r8.type; o.rap8 = r8.euros; B.gain8 += o.gain8; } else { o.attente = true; B.attente++; }
+                  }
         else o.gain8 = 0;
       }
     }

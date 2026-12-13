@@ -245,31 +245,42 @@ export async function detailCourse(db, d, R, c) {
     } catch (e) { rapports = []; } // rapports pas encore publiés : on garde l'arrivée
     if (complets(c, rapports)) await db.prepare('UPDATE pmu_cache SET expire = ? WHERE cle = ?').bind(Date.now() + 86400000, cle).run();
   }
-  // Super Pick 5 (13/12/2026) : son rapport (pour 1 €) s'ajoute aux rapports officiels de la course
+  // Super Pick 5 (13/12/2026) : ses rapports (ordre, désordre, super désordre ; pour 1 €) s'ajoutent aux rapports officiels
   if (rapports.length && (c.paris || []).some((x) => /PICK/.test(String(x.codePari || '')))) {
-    try { const pk = rapportPick5(await cache(db, `rap2-${d}-R${R}C${C}`, 60, () => get(`${BASE}/${d}/R${R}/C${C}/rapports-definitifs`))); if (pk) rapports.push(pk); } catch (e) { /* */ }
+    try { rapports.push(...rapportsPick5(await cache(db, `rap2-${d}-R${R}C${C}`, 60, () => get(`${BASE}/${d}/R${R}/C${C}/rapports-definitifs`))).map((r) => ({ nom: 'Super Pick 5 ' + r.type, euros: r.euros, comb: r.comb }))); } catch (e) { /* */ }
   }
   return construire(c, parts, rapports);
 }
 
-// Rapport Super Pick 5 des rapports définitifs du PMU : { nom: 'Super Pick 5', euros (pour 1 €), comb } ou null
-export function rapportPick5(blocs) {
+// Rapports Super Pick 5 des rapports définitifs du PMU, pour 1 € : [{ type: 'ordre' | 'désordre' | 'super désordre', euros, comb }]
+// (la « tirelire » est écartée ; super désordre = deux chevaux inversés, un rapport par combinaison)
+export function rapportsPick5(blocs) {
+  const out = [];
   for (const b of Array.isArray(blocs) ? blocs : []) {
     if (!b || b.rembourse || !/PICK/.test(String(b.typePari || ''))) continue;
-    for (const r of b.rapports || []) { const e = Number(r.dividendePourUnEuro); if (e > 0) return { nom: 'Super Pick 5', euros: e / 100, comb: numsComb(r.combinaison) }; }
+    for (const r of b.rapports || []) {
+      const e = Number(r.dividendePourUnEuro), lib = String(r.libelle || '').toLowerCase();
+      if (!(e > 0) || /tirelire/.test(lib)) continue;
+      const type = /super/.test(lib) && /d[ée]sordre/.test(lib) ? 'super désordre' : /d[ée]sordre/.test(lib) ? 'désordre' : /ordre/.test(lib) ? 'ordre' : 'désordre';
+      out.push({ type, euros: e / 100, comb: numsComb(r.combinaison) });
+    }
   }
-  return null;
+  return out;
 }
 
-// Super Pick 5 joué en combiné sur les N premiers de la synthèse (2 € la ligne de 5 chevaux, rapport pour 1 €) :
-// le plus petit N (5 à 8) qui contient les 5 premiers de l'arrivée, le nombre de lignes, la mise et le gain.
-export function pick5Synthese(sel, arr, euros) {
+// Super Pick 5 joué en combiné sur les N premiers de la synthèse (2 € la ligne de 5 chevaux, rapports pour 1 €) :
+// le plus petit N (5 à 8) qui contient les 5 premiers ; la ligne gagnante garde l'ordre de la synthèse, elle est payée
+// en ordre ou en super désordre si sa combinaison est publiée telle quelle, sinon en désordre.
+// raps : [{ type, euros, comb }] (rapportsPick5)
+export function pick5Synthese(sel, arr, raps) {
   const A = (arr || []).slice(0, 5).map(Number), S = (sel || []).map(Number);
   if (A.length < 5) return null;
   const cnk = (n) => (n * (n - 1) * (n - 2) * (n - 3) * (n - 4)) / 120;
   for (let n = 5; n <= Math.min(8, S.length); n++) if (A.every((h) => S.slice(0, n).includes(h))) {
-    const lignes = cnk(n);
-    return { n, lignes, mise: lignes * 2, gain: euros > 0 ? Math.round(euros * 2 * 100) / 100 : null };
+    const lignes = cnk(n), ligne = S.slice(0, n).filter((h) => A.includes(h)).join('-');
+    const R = raps || [];
+    const r = R.find((x) => x.type !== 'désordre' && (x.comb || []).join('-') === ligne) || R.find((x) => x.type === 'désordre');
+    return { n, lignes, mise: lignes * 2, ligne, type: r ? r.type : null, euros: r ? r.euros : null, gain: r ? Math.round(r.euros * 2 * 100) / 100 : null };
   }
   return null;
 }

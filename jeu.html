@@ -212,9 +212,12 @@ function pick5Texte(S, c, d){
   var A = c.arrivee.slice(0, 5).map(Number), L = S.sel.map(Number), n = 0;
   for (var k = 5; k <= Math.min(8, L.length); k++) if (A.every(function(x){ return L.slice(0, k).indexOf(x) >= 0; })) { n = k; break; }
   if (!n) return '';
-  var lignes = n * (n - 1) * (n - 2) * (n - 3) * (n - 4) / 120, rp = (d.rapports || []).filter(function(r){ return r.nom === 'Super Pick 5'; })[0];
+  var lignes = n * (n - 1) * (n - 2) * (n - 3) * (n - 4) / 120, ligne = L.slice(0, n).filter(function(x){ return A.indexOf(x) >= 0; }).join('-');
+  var R = (d.rapports || []).filter(function(r){ return /^Super Pick 5 /.test(r.nom); });
+  // la ligne gagnante garde l'ordre de la synthèse : ordre ou super désordre si sa combinaison est publiée, sinon désordre
+  var rp = R.filter(function(r){ return r.nom !== 'Super Pick 5 désordre' && (r.comb || []).join('-') === ligne; })[0] || R.filter(function(r){ return r.nom === 'Super Pick 5 désordre'; })[0];
   return '<p style="margin:8px 0 0;padding:6px 8px;border-radius:8px;background:#f3e8fb;border:1.5px solid #6A1B9A;color:#3d0f5c;font-weight:700">Super Pick 5 : les 5 premiers sont dans les ' + n + ' premiers de notre synthèse' +
-    (rp ? '. Rapport ' + N(rp.euros) + ' € pour 1 € : joué en ' + n + ' chevaux (' + lignes + ' ligne' + (lignes > 1 ? 's' : '') + ' à 2 €, ' + N(lignes * 2) + ' €), il rapporte <b>' + N(rp.euros * 2) + ' €</b>.' : ' (rapport en attente).') + '</p>';
+    (rp ? '. Joué en ' + n + ' chevaux (' + lignes + ' ligne' + (lignes > 1 ? 's' : '') + ' à 2 €, ' + N(lignes * 2) + ' €), il rapporte <b>' + N(rp.euros * 2) + ' €</b> (' + E(rp.nom.replace('Super Pick 5 ', '')) + ' ' + N(rp.euros) + ' € pour 1 €).' : ' (rapport en attente).') + '</p>';
 }
 function dessinerCourse(){
   var d = D, c = d.course, t = TY[T];
