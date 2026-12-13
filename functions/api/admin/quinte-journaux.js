@@ -35,6 +35,29 @@ export function ticket8(sel, arr, raps) {
   return { mise, gain: Math.round(gain * 100) / 100, attente, detail: Object.keys(resume).map((k) => (resume[k] > 1 ? resume[k] + ' × ' : '') + k) };
 }
 
+// classement commun du fichier N-Turf (TCR 8 + ALGO 8 + PERSO 8 + tableau LA-LD) : plus de sources d'abord, puis meilleur rang moyen
+export function classementFichier(q) {
+  const pos = new Map();
+  const ajoute = (h, r) => { h = +h; if (!(h > 0)) return; if (!pos.has(h)) pos.set(h, []); pos.get(h).push(r); };
+  const ap = q.approches || {};
+  for (const L of [(ap.TCR && ap.TCR.selection) || [], (ap.ALGO && ap.ALGO.selection) || [], q.perso || []]) {
+    const vu = new Set(); let r = 0;
+    for (const h of L) { if (r >= 8) break; if (vu.has(+h) || !(+h > 0)) continue; vu.add(+h); r++; ajoute(h, r); }
+  }
+  const tab = new Map();
+  for (const k of ['A', 'B', 'C', 'D']) { const vu = []; for (const h of (q.lignes && q.lignes[k]) || []) { if (+h > 0 && !vu.includes(+h)) vu.push(+h); } vu.forEach((h, i) => { if (!tab.has(h) || i + 1 < tab.get(h)) tab.set(h, i + 1); }); }
+  for (const [h, r] of tab) ajoute(h, r);
+  return [...pos.keys()].map((h, i) => ({ h, i, n: pos.get(h).length, m: pos.get(h).reduce((s, x) => s + x, 0) / pos.get(h).length }))
+    .sort((a, b) => b.n - a.n || a.m - b.m || a.i - b.i).map((x) => x.h);
+}
+// sélection croisée : points selon le rang dans les journaux (8 → 1) + dans le fichier (8 → 1), les 8 meilleurs
+export function croiser(journaux, fichier) {
+  const sc = new Map(), ordre = [];
+  const pts = (L) => L.slice(0, 8).forEach((h, i) => { if (!sc.has(h)) { sc.set(h, 0); ordre.push(h); } sc.set(h, sc.get(h) + 8 - i); });
+  pts(journaux); pts(fichier);
+  return ordre.map((h, i) => ({ h, i })).sort((a, b) => sc.get(b.h) - sc.get(a.h) || a.i - b.i).slice(0, 8).map((x) => x.h);
+}
+
 export async function calculer(db, auj) {
   const R = (await db.prepare("SELECT jour, r, c, hippo, cotes, rap FROM etude_cotes WHERE jour >= ? AND v = 2 AND rap LIKE '%Quinté+%'").bind(DEBUT).all()).results || [];
   const pmu = {};
@@ -56,37 +79,48 @@ export async function calculer(db, auj) {
       }
     } catch (e) { /* programme indisponible */ }
   }
+  // synthèses des journaux d'avant le 23/11/2026 (le course par course n'était pas encore publié sur le site) : reprises de l'Archive Journaux
+  const histo = ((await lireContenu(db, 'quinte-journaux-histo')) || {}).synth || {};
+  const evaluer = (sel, P) => {
+    const o = { sel };
+    if (P.arr.length >= 3) {
+      const besoin = (k) => { const A = P.arr.slice(0, k); if (A.length < k) return null; for (let n = 5; n <= 8; n++) if (A.every((h) => sel.slice(0, n).includes(h))) return n; return 0; };
+      o.tierce = besoin(3); o.quarte = besoin(4); o.quinte = besoin(5);
+      o.ticket = ticket8(sel, P.arr, P.rap);
+    }
+    return o;
+  };
   const jours = [];
   for (const j of Object.keys(pmu).sort()) {
     const P = pmu[j];
-    const cpc = await lireContenu(db, 'cpc-' + j);
-    if (!(cpc && Array.isArray(cpc.reunions))) continue;
     let sel = null;
-    for (const re of cpc.reunions) {
+    const cpc = await lireContenu(db, 'cpc-' + j);
+    if (cpc && Array.isArray(cpc.reunions)) for (const re of cpc.reunions) {
       if (!memeHippo(re.brut || re.hippodrome || '', P.hippo)) continue;
       const c = (re.courses || []).find((x) => parseInt(String(x.course).replace(/\D/g, ''), 10) === +P.c);
       if (c && Array.isArray(c.synthese) && c.synthese.length) { sel = c.synthese.slice(0, 8).map(Number); break; }
     }
+    if (!sel && Array.isArray(histo[j])) sel = histo[j].slice(0, 8).map(Number);
     if (!sel) continue;
-    const jr = { jour: j, hippo: P.hippo, r: P.r, c: P.c, sel, arr: P.arr };
-    if (P.arr.length >= 3) {
-      // combien de chevaux de la synthèse fallait-il ? (5, 6, 7, 8 ou « non »)
-      const besoin = (k) => { const A = P.arr.slice(0, k); if (A.length < k) return null; for (let n = 5; n <= 8; n++) if (A.every((h) => sel.slice(0, n).includes(h))) return n; return 0; };
-      jr.tierce = besoin(3); jr.quarte = besoin(4); jr.quinte = besoin(5);
-      jr.ticket = ticket8(sel, P.arr, P.rap);
-    }
+    const q = await lireContenu(db, 'quinte-' + j);
+    const fich = q ? classementFichier(q) : [];
+    const jr = { jour: j, hippo: P.hippo, r: P.r, c: P.c, arr: P.arr, journaux: evaluer(sel, P) };
+    if (fich.length >= 5) jr.croisee = evaluer(croiser(sel, fich), P);
     jours.push(jr);
   }
-  // bilan
-  const B = { courses: 0, mise: 0, gain: 0, attente: 0, T: {}, Qa: {}, Qi: {} };
-  for (const n of [5, 6, 7, 8]) { B.T[n] = 0; B.Qa[n] = 0; B.Qi[n] = 0; }
-  for (const j of jours) {
-    if (!j.ticket) continue;
-    B.courses++; B.mise += j.ticket.mise; B.gain += j.ticket.gain; if (j.ticket.attente) B.attente++;
-    for (const n of [5, 6, 7, 8]) { if (j.tierce && j.tierce <= n) B.T[n]++; if (j.quarte && j.quarte <= n) B.Qa[n]++; if (j.quinte && j.quinte <= n) B.Qi[n]++; }
-  }
-  B.gain = Math.round(B.gain * 100) / 100;
-  return { jours: jours.reverse(), bilan: B };
+  // bilans : journaux seuls et sélection croisée
+  const bilan = (cle) => {
+    const B = { courses: 0, mise: 0, gain: 0, attente: 0, T: {}, Qa: {}, Qi: {} };
+    for (const n of [5, 6, 7, 8]) { B.T[n] = 0; B.Qa[n] = 0; B.Qi[n] = 0; }
+    for (const jj of jours) {
+      const j = jj[cle]; if (!j || !j.ticket) continue;
+      B.courses++; B.mise += j.ticket.mise; B.gain += j.ticket.gain; if (j.ticket.attente) B.attente++;
+      for (const n of [5, 6, 7, 8]) { if (j.tierce && j.tierce <= n) B.T[n]++; if (j.quarte && j.quarte <= n) B.Qa[n]++; if (j.quinte && j.quinte <= n) B.Qi[n]++; }
+    }
+    B.gain = Math.round(B.gain * 100) / 100;
+    return B;
+  };
+  return { jours: jours.reverse(), bilans: { journaux: bilan('journaux'), croisee: bilan('croisee') } };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -95,6 +129,6 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(env.DB, request);
   if (!u || u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
   const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
-  try { return json(await cache(env.DB, 'quinte-journaux-' + auj, 900, () => calculer(env.DB, auj))); }
+  try { return json(await cache(env.DB, 'quinte-journaux-v2-' + auj, 900, () => calculer(env.DB, auj))); }
   catch (e) { return json({ erreur: 'Suivi indisponible pour le moment.' }, 502); }
 }
