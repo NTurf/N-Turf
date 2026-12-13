@@ -32,7 +32,8 @@ async function univers(db, type, auj) {
         if ((type === 'quinte' && codes.includes('QUINTE_PLUS')) || (type === 'pick5' && codes.some((k) => /PICK/.test(k))))
           { const x = { jour: auj, r: r.numOfficiel, c: c.numOrdre, hippo: (r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '' };
             // course déjà courue : arrivée et rapports lus en direct au PMU (la table des cotes n'est remplie qu'ensuite)
-            try { const d = await detailCourse(db, auj, r.numOfficiel, c); if (d && d.arrivee && d.arrivee.length) { x.arr = d.arrivee.map(Number); x.rap = d.rapports || []; } } catch (e) { /* pas encore d'arrivée */ }
+            x.arr = (Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flat() : []).map(Number);
+            if (x.arr.length) try { const d = await detailCourse(db, auj, r.numOfficiel, c); x.rap = (d && d.rapports) || []; } catch (e) { /* rapports pas encore publiés */ }
             L.push(x); }
       }
     } catch (e) { /* programme indisponible */ }
