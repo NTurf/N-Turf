@@ -102,7 +102,7 @@ export async function onRequestGet({ request, env }) {
   if (type !== 'cpc') for (const x of ((await db.prepare("SELECT cle, data FROM contenu WHERE cle >= ? AND cle LIKE 'cpc-2%'").bind('cpc-' + DEBUT[type]).all()).results || [])) { try { CPC[x.cle.slice(4)] = JSON.parse(x.data); } catch (er) { /* */ } }
   const reste = U.filter((x) => !deja.has(x.jour + '|' + x.r + '|' + x.c) || (x.jour <= auj && !deja.get(x.jour + '|' + x.r + '|' + x.c).disc)).length;
   // résultats
-  const nouveau = () => ({ courses: 0, en4: 0, en5: 0, mise4: 0, gain4: 0, mise5: 0, gain5: 0, attente: 0, multi: 0, miseM: 0, gainM: 0, attM: 0, sc: 0, sg: 0, sp: 0, miseS: 0, gainS: 0, attS: 0 });
+  const nouveau = () => ({ courses: 0, en4: 0, en5: 0, mise4: 0, gain4: 0, mise5: 0, gain5: 0, attente: 0, multi: 0, miseM: 0, gainM: 0, attM: 0, sc: 0, sg: 0, sp: 0, miseS: 0, gainS: 0, attS: 0, cplC: 0, cg3: 0, gcg3: 0, acg3: 0, cp3: 0, pp3: 0, gcp3: 0, acp3: 0, cg4: 0, gcg4: 0, acg4: 0, cp4: 0, pp4: 0, gcp4: 0, acp4: 0, cg5: 0, gcg5: 0, acg5: 0, cp5: 0, pp5: 0, gcp5: 0, acp5: 0 });
   // bilans par type de course : tous, trot, plat, obstacle
   const bilans = {}; for (const g of GROUPES) { bilans[g] = {}; for (const [t] of TRIS) bilans[g][t] = nouveau(); }
   const bilan = bilans.tous;
@@ -138,6 +138,7 @@ export async function onRequestGet({ request, env }) {
         if (plus.multi && plus.multi.ok) o.m = plus.multi.gain === null ? -1 : plus.multi.gain;
         if (plus.simple && plus.simple.g) o.g = 1; if (plus.simple && plus.simple.p) o.p = 1;
         if (plus.simple && (plus.simple.g || plus.simple.p)) o.s = plus.simple.gain === null ? -1 : plus.simple.gain;
+        if (plus.cpl && plus.cpl[5]) for (const n of [3, 4, 5]) { const q = plus.cpl[n]; if (q.gok) o['g' + n] = q.g === null ? -1 : q.g; if (q.pn) o['p' + n] = q.p === null ? -1 : q.p; }
         if (Object.keys(o).length) tc.t[t] = o;
       }
       for (const g of ['tous', disc].filter((v) => GROUPES.includes(v))) {
@@ -146,12 +147,18 @@ export async function onRequestGet({ request, env }) {
         B.courses++; B.mise4 += 4; B.mise5 += 10;
         if (r.en4) { B.en4++; B.gain4 += r.rap || 0; } if (r.en5) { B.en5++; B.gain5 += (r.rap || 0); }
         if (plus.multi) { B.miseM += 3; if (plus.multi.ok) { B.multi++; if (plus.multi.gain === null) B.attM++; else B.gainM += plus.multi.gain; } }
+        if (plus.cpl && plus.cpl[5]) {
+          B.cplC++;
+          for (const n of [3, 4, 5]) { const q = plus.cpl[n];
+            if (q.gok) { B['cg' + n]++; if (q.g === null) B['acg' + n]++; else B['gcg' + n] += q.g; }
+            if (q.pn) { B['cp' + n]++; B['pp' + n] += q.pn; if (q.p === null) B['acp' + n]++; else B['gcp' + n] += q.p; } }
+        }
         if (plus.simple) { B.sc++; B.miseS += 2; if (plus.simple.g) B.sg++; if (plus.simple.p) B.sp++; if (plus.simple.gain === null) B.attS++; else B.gainS += plus.simple.gain; }
       }
     }
     if (e && arr.length >= 3) touches.push(tc);
     courses.push({ jour: x.jour, hippo: x.hippo, r: x.r, c: x.c, disc, tris, arr: arr.slice(0, 5), res, rapports: !!e });
   }
-  for (const g of GROUPES) for (const t of Object.keys(bilans[g])) { const B = bilans[g][t]; for (const f of ['gain4', 'gain5', 'gainM', 'gainS']) B[f] = Math.round(B[f] * 100) / 100; }
+  for (const g of GROUPES) for (const t of Object.keys(bilans[g])) { const B = bilans[g][t]; for (const f of ['gain4', 'gain5', 'gainM', 'gainS', 'gcg3', 'gcp3', 'gcg4', 'gcp4', 'gcg5', 'gcp5']) B[f] = Math.round(B[f] * 100) / 100; }
   return json({ type, tris: TRIS, bilan, bilans, touches, courses: courses.slice(0, type === 'cpc' ? 60 : 60), reste });
 }

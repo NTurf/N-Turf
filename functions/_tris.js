@@ -91,5 +91,24 @@ export function resultatsPlus(L, arr, raps, nb) {
     const gg = g ? (rg ? rg.euros : null) : 0, gp = p ? (rp ? rp.euros : null) : 0;
     out.simple = { g, p, gain: gg === null || gp === null ? null : Math.round((gg + gp) * 100) / 100 };
   }
+  // 14/12/2026 : couplés gagnant et placé en 3, 4 et 5 chevaux (premiers de la ligne joués en combiné, 2 € la paire,
+  // rapports pour 1 €) ; courses de 7 partants ou moins (couplé ordre seulement au PMU) : pas comptées
+  const sansCP = (nb && nb < 8) || (R.some((x) => /^Couplé ordre/i.test(x.nom || '')) && !R.some((x) => /^Couplé gagnant/i.test(x.nom || '')));
+  if (A.length >= 3 && !sansCP) {
+    out.cpl = {};
+    const CG = R.filter((x) => /^Couplé gagnant/i.test(x.nom || '') && Array.isArray(x.comb) && x.comb.length >= 2);
+    const CP = R.filter((x) => /^Couplé placé/i.test(x.nom || '')).map((x) => ({ e: x.euros, c: ((x.nom || '').match(/(\d+)\D+(\d+)\s*$/) || []).slice(1).map(Number) })).filter((x) => x.c.length === 2);
+    for (const n of [3, 4, 5]) {
+      const T = L.slice(0, n).map(Number); if (T.length < n) continue;
+      const dans = (a, b) => T.includes(+a) && T.includes(+b);
+      let g = 0;
+      if (CG.length) { for (const x of CG) if (dans(x.comb[0], x.comb[1])) g += x.euros * 2; }
+      else if (dans(A[0], A[1])) g = null;
+      let p = 0, pn = 0;
+      if (CP.length) { for (const x of CP) if (dans(x.c[0], x.c[1])) { pn++; p += x.e * 2; } }
+      else { const t3 = A.slice(0, 3); for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (dans(t3[i], t3[j])) pn++; if (pn) p = null; }
+      out.cpl[n] = { g: g === null ? null : Math.round(g * 100) / 100, gok: g === null || g > 0, p: p === null ? null : Math.round(p * 100) / 100, pn };
+    }
+  }
   return out;
 }

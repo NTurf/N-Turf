@@ -226,10 +226,10 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
     if (!n0) h += '<p class="sub">Aucune course de ce type comptée pour le moment.</p>';
     // 14/12/2026 : courses touchées par jeu (dépliables) + comparaison de deux lignes
     var TC = (d.touches || []).filter(function(x){ return GR === 'tous' || x.d === GR; });
-    var JX = [['f', 'Trio en 5'], ['q', 'Trio en 4'], ['m', 'Multi en 5'], ['g', '1er gagnant'], ['p', '1er placé']];
+    var JX = [['f', 'Trio en 5'], ['q', 'Trio en 4'], ['m', 'Multi en 5'], ['g', '1er gagnant'], ['p', '1er placé'], ['g3', 'Couplé gagnant en 3'], ['g4', 'Couplé gagnant en 4'], ['g5', 'Couplé gagnant en 5'], ['p3', 'Couplé placé en 3'], ['p4', 'Couplé placé en 4'], ['p5', 'Couplé placé en 5']];
     var cle = function(x){ return x.j + '|' + x.h + '|' + x.c; };
-    var touche = function(x, t, j){ var o = x.t[t]; return !!(o && (j === 'm' ? o.m !== undefined : o[j])); };
-    var gainDe = function(o, j){ if (!o) return ''; var v = j === 'f' || j === 'q' ? o.r : j === 'm' ? o.m : o.s; return v === -1 ? 'rapport en attente' : v ? e2(v) : ''; };
+    var touche = function(x, t, j){ var o = x.t[t]; return !!(o && (j === 'm' || j.length === 2 ? o[j] !== undefined : o[j])); };
+    var gainDe = function(o, j){ if (!o) return ''; var v = j.length === 2 ? o[j] : j === 'f' || j === 'q' ? o.r : j === 'm' ? o.m : o.s; return v === -1 ? 'rapport en attente' : v ? e2(v) : ''; };
     var ligneC = function(x, t, j){ var dt = x.j.slice(8, 10) + '/' + x.j.slice(5, 7); var g = t ? gainDe(x.t[t], j) : ''; return '<li style="margin:2px 0">' + dt + ' · ' + x.h + ' C' + x.c + ' · arrivée ' + x.a.join('-') + (g ? ' · <b>' + g + '</b>' : '') + '</li>'; };
     var liste = function(t, j){ var L = TC.filter(function(x){ return touche(x, t, j); }); return L.length ? '<ul style="margin:4px 0 6px 16px;padding:0;font-size:13px">' + L.map(function(x){ return ligneC(x, t, j); }).join('') + '</ul>' : '<p class="sub" style="margin:4px 0">Aucune course.</p>'; };
     var NOMS = {}; d.tris.forEach(function(t){ NOMS[t[0]] = t[1]; });
@@ -254,6 +254,9 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
         dep('<b>Multi en 5</b> : ' + B.multi + ' fois · ' + net(B.gainM, B.miseM) + (B.attM ? ' <small>· ' + B.attM + ' en attente</small>' : ''), 'm') +
         dep('<b>1er en simple</b> (' + B.sc + ' courses) : gagnant ' + B.sg + ' fois', 'g') +
         dep('placé ' + B.sp + ' fois · ' + net(B.gainS, B.miseS) + (B.attS ? ' <small>· ' + B.attS + ' en attente</small>' : ''), 'p') +
+        (B.cplC ? '<div style="margin-top:6px;padding-top:4px;border-top:1px dashed #b9cde6"><b style="color:#0B3A8C">Couplés</b> <small>(' + B.cplC + ' courses de 8 partants et plus · 2 € la paire)</small></div>' +
+          [3, 4, 5].map(function(n){ var m = B.cplC * (n === 3 ? 6 : n === 4 ? 12 : 20); return dep('<b>Gagnant en ' + n + '</b> : ' + B['cg' + n] + ' fois · ' + net(B['gcg' + n], m) + (B['acg' + n] ? ' <small>· ' + B['acg' + n] + ' en attente</small>' : ''), 'g' + n); }).join('') +
+          [3, 4, 5].map(function(n){ var m = B.cplC * (n === 3 ? 6 : n === 4 ? 12 : 20); return dep('<b>Placé en ' + n + '</b> : ' + B['cp' + n] + ' fois (' + B['pp' + n] + ' paire' + (B['pp' + n] > 1 ? 's' : '') + ' payée' + (B['pp' + n] > 1 ? 's' : '') + ') · ' + net(B['gcp' + n], m) + (B['acp' + n] ? ' <small>· ' + B['acp' + n] + ' en attente</small>' : ''), 'p' + n); }).join('') : '') +
         '</div></div>';
     }).join('');
     var a = (Bs[d.tris[0][0]] || {}).attente; if (a) h += '<p class="sub">' + a + ' course(s) arrivée(s) en attente des rapports officiels (comptées le lendemain).</p>';
