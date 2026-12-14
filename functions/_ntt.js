@@ -410,17 +410,17 @@ var NTT = (function(){
         '<div class="sel"><span class="ch piv'+(r && r.rang && r.rang <= 3 ? ' hit' : '')+'" style="font-size:20px;min-width:40px;height:40px">'+k.n+'</span> <b style="font-size:18px">'+esc(k.nom || '')+'</b></div>' +
         (k.commentaire ? '<p class="assoc" style="font-style:italic">« '+esc(k.commentaire)+' »</p>' : '');
       if (r && r.np) h += '<div class="tkb"><span>Non partant</span><b>remboursé</b></div>';
-      else if (r) h += '<div class="tkb"><span>'+(r.rang === 1 ? 'Gagnant' : r.place ? 'Placé '+r.rang+'e' : (r.rang ? r.rang+'e' : 'Non placé'))+' · 1 € gagnant + 1 € placé</span><b class="'+(r.gagne + r.place > 0 ? 'pos' : '')+'">'+eur(r.gagne + r.place)+'</b></div><div class="tkb"><span>Net pour '+eur(r.mise)+' misés</span>'+net(r.gagne + r.place, r.mise)+'</div>';
-      else h += '<p class="note2">Mise : 1 € gagnant + 1 € placé (2,00 €). Le résultat s\'affichera après l\'arrivée.</p>';
+      else if (r) h += '<div class="tkb"><span>'+(r.rang === 1 ? 'Gagnant' : r.place ? 'Placé '+r.rang+'e' : (r.rang ? r.rang+'e' : 'Non placé'))+' · '+({ G: '1 € gagnant', P: '1 € placé' }[k.pari] || '1 € gagnant + 1 € placé')+'</span><b class="'+(r.gagne + r.place > 0 ? 'pos' : '')+'">'+eur(r.gagne + r.place)+'</b></div><div class="tkb"><span>Net pour '+eur(r.mise)+' misés</span>'+net(r.gagne + r.place, r.mise)+'</div>';
+      else h += '<p class="note2">Mise : '+({ G: '1 € gagnant (1,00 €)', P: '1 € placé (1,00 €)' }[k.pari] || '1 € gagnant + 1 € placé (2,00 €)')+'. Le résultat s\'affichera après l\'arrivée.</p>';
       h += '</div>';
     }
     (X.reports || []).forEach(function(p){
-      var r = p.resultat, P = p.pari === 'GP' ? 'gagnant + placé' : p.pari === 'P' ? 'placé' : 'gagnant';
+      var r = p.resultat, P = { G: 'gagnant', P: 'placé', GP: 'gagnant + placé', PsG: 'placé sur gagnant', GsP: 'gagnant sur placé' }[p.pari] || 'gagnant', ok1 = function(rg){ return rg && (p.pari === 'G' || p.pari === 'GsP' ? rg === 1 : rg <= 3); }, ok2 = function(rg){ return rg && (p.pari === 'G' || p.pari === 'PsG' ? rg === 1 : rg <= 3); };
       h += '<div class="tkt'+(r && r.gagne > 0 ? ' gagnant' : '')+'"><div class="tkh"><b>🔁 Report '+P+'</b><span>R'+p.r+(p.hippodrome ? ' · '+esc(p.hippodrome) : '')+'</span></div>' +
-        '<div class="sel"><b style="color:#1E5BB5">Course '+p.c1+'</b> <span class="ch piv'+(p.rang1 && (p.pari !== 'G' ? p.rang1 <= 3 : p.rang1 === 1) ? ' hit' : '')+'">'+p.n1+'</span> '+esc(p.nom1 || '')+
-        ' <b>→</b> <b style="color:#1E5BB5">Course '+p.c2+'</b> <span class="ch piv'+(p.rang2 && (p.pari !== 'G' ? p.rang2 <= 3 : p.rang2 === 1) ? ' hit' : '')+'">'+p.n2+'</span> '+esc(p.nom2 || '')+'</div>' +
+        '<div class="sel"><b style="color:#1E5BB5">Course '+p.c1+'</b> <span class="ch piv'+(ok1(p.rang1) ? ' hit' : '')+'">'+p.n1+'</span> '+esc(p.nom1 || '')+
+        ' <b>→</b> <b style="color:#1E5BB5">Course '+p.c2+'</b> <span class="ch piv'+(ok2(p.rang2) ? ' hit' : '')+'">'+p.n2+'</span> '+esc(p.nom2 || '')+'</div>' +
         // GP sur GP = 4 combinaisons (gagnant→gagnant, gagnant→placé, placé→gagnant, placé→placé) : 4 € pour 1 € (12/12/2026)
-        (p.pari === 'GP' ? '<p class="assoc">'+eur(p.mise)+' gagnant-placé sur le '+p.n1+' : ce qu\'il rapporte (gagnant et placé) est rejoué gagnant-placé sur le '+p.n2+' — 4 combinaisons.</p>' : '<p class="assoc">'+eur(p.mise)+' sur le '+p.n1+' en simple '+P+' ; tout ce qu\'il rapporte est rejoué sur le '+p.n2+'.</p>') +
+        (p.pari === 'GP' ? '<p class="assoc">'+eur(p.mise)+' gagnant-placé sur le '+p.n1+' : ce qu\'il rapporte (gagnant et placé) est rejoué gagnant-placé sur le '+p.n2+' — 4 combinaisons.</p>' : '<p class="assoc">'+eur(p.mise)+' sur le '+p.n1+' en simple '+(p.pari === 'GsP' ? 'gagnant' : p.pari === 'PsG' ? 'placé' : P)+' ; tout ce qu\'il rapporte est rejoué '+(p.pari === 'GsP' ? 'placé ' : p.pari === 'PsG' ? 'gagnant ' : '')+'sur le '+p.n2+'.</p>') +
         (p.commentaire ? '<p class="assoc" style="font-style:italic">« '+esc(p.commentaire)+' »</p>' : '') +
         '<div class="tkb"><span>Mise</span><b>'+eur(p.pari === 'GP' ? 4 * p.mise : p.mise)+'</b></div>';
       if (r && r.np) h += '<p class="assoc" style="color:#b06000;font-weight:700">Un cheval du report est non partant : se reporter au règlement du PMU.</p>';

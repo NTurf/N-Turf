@@ -234,8 +234,8 @@ export async function extrasResultats(db, iso, X) {
   if (!aDesExtras(X)) return null;
   const N = (v) => { const n = parseInt(v, 10); return n > 0 && n < 100 ? n : 0; };
   const txt = (v, max) => { v = String(v || ''); if (!/<[a-z][^>]*>/i.test(v)) return v.slice(0, max); return nettoyer(v, max) || ''; };
-  const out = { cheval: X.cheval && N(X.cheval.n) ? { r: N(X.cheval.r), c: N(X.cheval.c), n: N(X.cheval.n), commentaire: String(X.cheval.commentaire || '').slice(0, 200), texte: txt(X.cheval.texte, 3000) } : null,
-    reports: (X.reports || []).filter((p) => N(p.n1) && N(p.n2)).map((p) => ({ r: N(p.r), c1: N(p.c1), n1: N(p.n1), c2: N(p.c2), n2: N(p.n2), pari: p.pari === 'P' || p.pari === 'GP' ? p.pari : 'G', mise: Math.round((Number(p.mise) || 1) * 100) / 100, commentaire: String(p.commentaire || '').slice(0, 200), texte: txt(p.texte, 3000) })),
+  const out = { cheval: X.cheval && N(X.cheval.n) ? { r: N(X.cheval.r), c: N(X.cheval.c), n: N(X.cheval.n), pari: ['G', 'P'].includes(X.cheval.pari) ? X.cheval.pari : 'GP', commentaire: String(X.cheval.commentaire || '').slice(0, 200), texte: txt(X.cheval.texte, 3000) } : null,
+    reports: (X.reports || []).filter((p) => N(p.n1) && N(p.n2)).map((p) => ({ r: N(p.r), c1: N(p.c1), n1: N(p.n1), c2: N(p.c2), n2: N(p.n2), pari: ['P', 'GP', 'PsG', 'GsP'].includes(p.pari) ? p.pari : 'G', mise: Math.round((Number(p.mise) || 1) * 100) / 100, commentaire: String(p.commentaire || '').slice(0, 200), texte: txt(p.texte, 3000) })),
     // textes de l'éditeur (gras, italique, souligné, listes) — nettoyés comme les fiches ; un ancien texte brut reste du texte
     titre: String(X.titre || '').slice(0, 80), texte: txt(X.texte, 5000), texteR: N(X.texteR),
     quinte: txt(X.quinte, 3000), // son mot sur le Quinté+ (12/12/2026)
@@ -277,11 +277,15 @@ export async function extrasResultats(db, iso, X) {
   if (out.cheval) {
     const k = out.cheval, i = info(k.r, k.c, k.n);
     Object.assign(k, { nom: i.nom, np: i.np, heure: i.heure, hippodrome: i.hippodrome, libelle: i.libelle, arrivee: i.arrivee });
-    if (i.np) k.resultat = { np: true, mise: 2, gagne: 2 };
-    else if (i.fini) k.resultat = { rang: i.rang, gagne: i.g, place: i.p, mise: 2 };
+    // 14/12/2026 : gagnant-placé (2 €), gagnant seul ou placé seul (1 €)
+    const mk = k.pari === 'GP' ? 2 : 1;
+    if (i.np) k.resultat = { np: true, mise: mk, gagne: mk };
+    else if (i.fini) k.resultat = { rang: i.rang, gagne: k.pari === 'P' ? 0 : i.g, place: k.pari === 'G' ? 0 : i.p, mise: mk };
   }
   for (const p of out.reports) {
-    const a = info(p.r, p.c1, p.n1), b = info(p.r, p.c2, p.n2), m1 = Number(p.mise) || 1, cle = p.pari === 'P' ? 'p' : 'g';
+    const a = info(p.r, p.c1, p.n1), b = info(p.r, p.c2, p.n2), m1 = Number(p.mise) || 1, cle = p.pari === 'P' || p.pari === 'PsG' ? 'p' : 'g';
+    // 14/12/2026 : placé sur gagnant (PsG) et gagnant sur placé (GsP) : le jeu de la 2e course peut différer de la 1re
+    const cle2 = p.pari === 'P' || p.pari === 'GsP' ? 'p' : 'g';
     // GP sur GP (12/12/2026, règle PMU confirmée par Bruno) : 4 combinaisons — gagnant→gagnant, gagnant→placé, placé→gagnant,
     // placé→placé — chacune à la mise indiquée : 4 € pour 1 €
     const mise = p.pari === 'GP' ? 4 * m1 : m1;
@@ -292,7 +296,7 @@ export async function extrasResultats(db, iso, X) {
     const g1 = r2(mult * cles.reduce((s, k) => s + m1 * a[k], 0));
     if (!g1) { p.resultat = { mise, reporte: 0, gagne: 0 }; continue; }
     if (!b.fini) { p.resultat = { mise, reporte: g1, attente: true }; continue; }
-    p.resultat = { mise, reporte: g1, gagne: r2(p.pari === 'GP' ? m1 * (a.g + a.p) * (b.g + b.p) : cles.reduce((s, k) => s + m1 * a[k] * b[k], 0)) };
+    p.resultat = { mise, reporte: g1, gagne: r2(p.pari === 'GP' ? m1 * (a.g + a.p) * (b.g + b.p) : m1 * a[cle] * b[cle2]) };
   }
   for (const t of out.autres) {
     const i = info(t.r, t.c, 0);
@@ -327,7 +331,7 @@ export async function bilanExtrasBruno(db) {
       nouveaux++;
       let R = null; try { R = await extrasResultats(db, iso, X); } catch (e) { R = null; }
       J = { cheval: null, reports: [], autres: [] }; let fini = !!R;
-      if (R && R.cheval) { const r = R.cheval.resultat; if (r && !r.np) J.cheval = { mise: 2, gains: r2((r.gagne || 0) + (r.place || 0)), g: r.rang === 1, p: (r.place || 0) > 0 }; else if (!r) fini = false; }
+      if (R && R.cheval) { const r = R.cheval.resultat; if (r && !r.np) J.cheval = { mise: r.mise || 2, gains: r2((r.gagne || 0) + (r.place || 0)), g: r.rang === 1, p: (r.place || 0) > 0 }; else if (!r) fini = false; }
       for (const p of (R && R.reports) || []) { const r = p.resultat; if (r && !r.np && !r.attente) J.reports.push({ mise: r.mise, gains: r.gagne || 0 }); else if (!r || r.attente) fini = false; }
       for (const t of (R && R.autres) || []) { const r = t.resultat; if (r && !r.attente) J.autres.push({ mise: r.mise, gains: r.gagne || 0 }); else fini = false; }
       await db.prepare('INSERT INTO pmu_cache (cle, data, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET data = excluded.data, expire = excluded.expire')

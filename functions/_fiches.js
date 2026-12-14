@@ -19,6 +19,8 @@ export const TYPES_F = {
   CO: 'Couplé ordre', TO: 'Trio ordre',
   // 12/12/2026 : report GP sur GP (cheval de la course 1, gains reportés sur un cheval d'une course suivante de la même réunion), 4 € pour 1 €
   RGP: 'Report GP sur GP',
+  // 14/12/2026 : ticket comme dans l'éditeur de Bruno (pari, formule, chevaux, associés, mise)
+  TK: 'Ticket',
 };
 // nombre de chevaux : [minimum, maximum]
 const NB = { RGP: [1, 1], CO: [2, 2], TO: [3, 3], CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], DQ: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
@@ -28,7 +30,7 @@ const PAS_PETITE = ['CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN'];
 export const SPECIALITES = ['Trot attelé', 'Trot monté', 'Plat', 'Obstacles', 'Simple', 'Couplé', '2 sur 4', 'Trio', 'Multi', 'Tiercé', 'Quarté+', 'Quinté+'];
 // Jeux comptés en euros : 1 € par pari ; Tiercé, Quarté+, Quinté+ en combiné au tarif de base PMU
 // (1 € / 1,50 € / 2 € la combinaison, vrais rapports, bonus compris) depuis le 04/12/2026
-export const EN_EUROS = ['RGP', 'CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'CO', 'TO'];
+export const EN_EUROS = ['TK', 'RGP', 'CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'CO', 'TO'];
 const NTT_PARI = { TI: 'Tiercé', QU: 'Quarté+', QN: 'Quinté+' };
 
 let _pret = false;
@@ -68,7 +70,7 @@ export async function prepFiches(db) {
 
 // Contrôle d'une liste de sélections envoyée par la page. Renvoie { sels } ou { erreur }
 // Jeux proposés selon le pays : France = PMU ; étranger = paris ATG (simple gagnant/placé, couplé, couplé ordre, trio ordre)
-export const JEUX_FR = ['RGP', 'CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'SEL'];
+export const JEUX_FR = ['TK', 'RGP', 'CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'SEL'];
 export const JEUX_INT = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CO', 'TO', 'SEL'];
 // Courses étrangères : la réunion est codée pays × 1000 + numéro de l'hippodrome chez ATG (ex. Suède, Åby n° 6 → 1006)
 export const PAYS_CODE = { SE: 1, FI: 2, NO: 3, DK: 4 };
@@ -84,6 +86,24 @@ export function controler(brut, partants, etranger) {
   for (const s of L) {
     const t = s && s.t;
     if (!TYPES_F[t]) return { erreur: 'Type de jeu inconnu.' };
+    if (t === 'TK' && !etranger) {
+      const k = s.tk || {}, N = (v) => { const n = parseInt(v, 10); return n > 0 && n < 100 ? n : 0; }, Lh = (a) => [...new Set((Array.isArray(a) ? a : []).map(N).filter(Boolean))];
+      if (!NTT.PARIS[k.pari] || NTT.PARIS[k.pari].ancien || !NTT.FORMULES[k.formule]) return { erreur: 'Ticket : pari ou formule inconnu.' };
+      const tk = { pari: k.pari, formule: k.formule, chevaux: Lh(k.chevaux), bases: Lh(k.bases), associes: Lh(k.associes),
+        spec: Array.isArray(k.spec) ? k.spec.map((v) => (v === 'X' ? 'X' : N(v))).filter(Boolean).slice(0, 8) : undefined,
+        places: Array.isArray(k.places) ? k.places.map((x) => (x === 'X' ? 'X' : Lh(x))).filter((x) => x === 'X' || x.length).slice(0, 8) : undefined,
+        mise: Math.round(Math.max(0.1, Math.min(1000, Number(k.mise) || NTT.PARIS[k.pari].mise)) * 100) / 100 };
+      const tous = [...tk.chevaux, ...tk.bases, ...tk.associes, ...(tk.spec || []).filter((v) => v !== 'X'), ...(tk.places || []).flatMap((x) => (x === 'X' ? [] : x))];
+      const faux = [...new Set(tous)].filter((n) => !ok.has(n));
+      if (faux.length) return { erreur: `Le ${faux.join(', ')} ${faux.length > 1 ? 'ne sont pas partants' : "n'est pas partant"} dans cette course.` };
+      const nbc = NTT.combinaisons(tk, nb);
+      if (!nbc) return { erreur: 'Ticket : aucune combinaison, vérifie les chevaux et la formule.' };
+      if (nbc * tk.mise > 5000) return { erreur: 'Ticket : plus de 5 000 €, réduis-le.' };
+      const o = { t, ch: [...new Set(tous)], tk };
+      const tx = String((s && s.txt) || '');
+      if (tx.replace(/<[^>]*>|&nbsp;|\s/g, '')) o.txt = /<[a-z]/i.test(tx) ? nettoyer(tx, 3000) : tx.replace(/[<>]/g, '').slice(0, 3000);
+      out.push(o); continue;
+    }
     if (!(etranger ? JEUX_INT : JEUX_FR).includes(t)) return { erreur: `${TYPES_F[t]} : ce jeu n'est pas proposé sur ${etranger ? 'les courses étrangères' : 'les courses françaises'}.` };
     if (Array.isArray(etranger) && ['CG', 'CO', 'TO'].includes(t) && !etranger.includes(t)) return { erreur: `${TYPES_F[t]} : ce pari n'est pas organisé sur cette course.` };
     const ch = [];
@@ -205,6 +225,13 @@ export function evaluerPub(sels, raw, np, arrivee, nb, variantes, X) {
   let mise = 0, gains = 0, attente = false, raps = null;
   const detail = sels.map((s) => {
     if (s.t === 'RGP') { const e = evaluerReport(s, raw, np, arrivee, nb, X); if (!e) { attente = true; return { t: s.t }; } mise += e.mise; gains += e.gains; return e; }
+    if (s.t === 'TK') {
+      if (!raps) raps = lireRapports(raw);
+      const m = Math.round(NTT.cout(s.tk, nb) * 100) / 100, g = NTT.gains(s.tk, arrivee, raps, nb, np, variantes);
+      if (!g || g.attente) { attente = true; return { t: s.t }; }
+      mise += m; gains += g.gagne;
+      return { t: s.t, mise: m, gains: Math.round(g.gagne * 100) / 100, ok: g.gagne > 0, lignes: g.detail || [] };
+    }
     if (!EN_EUROS.includes(s.t)) return { t: s.t, ...texteResultat(s, arrivee) };
     // Tiercé, Quarté+, Quinté+ : le moteur des tickets du site (combiné, non-partants, bonus, dead-heat)
     if (NTT_PARI[s.t]) {
@@ -294,8 +321,9 @@ export async function bilans(db, ids, mois) {
 
 // ---------- Vitrine des pronostiqueurs : statistiques par type de jeu et classement (04/12/2026) ----------
 export const FAMILLES = [
-  ['simple', 'Simple gagnant et placé', ['CDJ', 'SGP', 'SG', 'SP']], ['report', 'Report GP sur GP', ['RGP']], ['couple', 'Couplé', ['CG', 'CP', 'CO']], ['dq', '2 sur 4', ['DQ']],
+  ['simple', 'Simple gagnant et placé', ['CDJ', 'SGP', 'SG', 'SP']], ['report', 'Report', ['RGP']], ['couple', 'Couplé', ['CG', 'CP', 'CO']], ['dq', '2 sur 4', ['DQ']],
   ['trio', 'Trio', ['TR', 'TO']], ['multi', 'Multi', ['MU']], ['tierce', 'Tiercé', ['TI']], ['quarte', 'Quarté+', ['QU']], ['quinte', 'Quinté+', ['QN']],
+  ['ticket', 'Tickets', ['TK']],
 ];
 const r2 = (x) => Math.round((x || 0) * 100) / 100;
 // Statistiques d'un pronostiqueur : par famille de jeu, nombre de courses, gagnants, mise, gains, net, période

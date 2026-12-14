@@ -61,6 +61,7 @@
 <div class="frm">
 <label>Réunion<select id="kR"></select></label>
 <label>Course<select id="kC"></select></label>
+<label>Jeu<select id="kP"><option value="GP">Gagnant et placé (1 € + 1 €)</option><option value="G">Gagnant seul (1 €)</option><option value="P">Placé seul (1 €)</option></select></label>
 <label>Cheval<select id="kN"></select></label>
 </div>
 <div class="pvx" id="pvK"></div>
@@ -73,7 +74,7 @@
 <section class="case">
 <div class="frm">
 <label>Réunion<select id="rR"></select></label>
-<label>Jeu<select id="rP"><option value="G">Gagnant sur gagnant</option><option value="P">Placé sur placé</option><option value="GP">Gagnant-placé sur gagnant-placé</option></select></label>
+<label>Jeu<select id="rP"><option value="G">Gagnant sur gagnant</option><option value="P">Placé sur placé</option><option value="GP">Gagnant-placé sur gagnant-placé</option><option value="PsG">Placé sur gagnant</option><option value="GsP">Gagnant sur placé</option></select></label>
 <label>1re course<select id="rC1"></select></label>
 <label>1er cheval<select id="rN1"></select></label>
 <label>2e course (plus tard)<select id="rC2"></select></label>
@@ -141,7 +142,7 @@
 </main>
 <script src="/site.js?v=20261214b"></script>
 <script src="/attente.js?v=20261129v"></script>
-<script src="/tickets.js?v=20261213a"></script>
+<script src="/tickets.js?v=20261214a"></script>
 <script src="/fcedit.js?v=20261211b"></script>
 <script>
 /* 12/12/2026 — Fiches pronostic intégrées à la publication (le même outil que les autres : statut, commentaire, Pour, Contre,
@@ -343,13 +344,13 @@ function extrasApercu(){
 function prepAutre(t){ var R = reu(t.r), k = course(t.r, t.c), n = nbPartants(t.r, t.c); t.hippodrome = R ? R.h : ''; t.heure = k && k.heure; t.libelle = k && k.libelle; t.nb = NTT.combinaisons(t, n); t.cout = NTT.cout(t, n); t.noms = {}; (t.bases || []).forEach(function(b){ t.noms[b] = nomDe(t.r, t.c, b); }); return t; }
 function majCheval(){
   var n = parseInt($('kN').value, 10), x = X(), old = x.cheval;
-  x.cheval = n ? { r: +$('kR').value, c: +$('kC').value, n: n, commentaire: $('kCom').value.trim(), texte: (old && old.texte) || PEND.k || '' } : null;
+  x.cheval = n ? { r: +$('kR').value, c: +$('kC').value, n: n, pari: $('kP').value, commentaire: $('kCom').value.trim(), texte: (old && old.texte) || PEND.k || '' } : null;
   dessiner();
 }
 function dessinerReports(){
   var L = X().reports;
   $('rListe').innerHTML = L.length ? L.map(function(p, i){ var R = reu(p.r);
-    return '<div class="trow"><div><b>Report ' + (p.pari === 'GP' ? 'gagnant-placé' : p.pari === 'P' ? 'placé' : 'gagnant') + '</b> · R' + p.r + (R ? ' ' + NTT.esc(R.h) : '') + '<br><span class="mono">C' + p.c1 + ' n° ' + p.n1 + ' ' + NTT.esc(nomDe(p.r, p.c1, p.n1)) + ' → C' + p.c2 + ' n° ' + p.n2 + ' ' + NTT.esc(nomDe(p.r, p.c2, p.n2)) + '</span> — ' + NTT.eur(p.pari === 'GP' ? 4 * p.mise : p.mise) + '</div><div class="tact"><button data-e="' + i + '" title="Modifier">✏</button><button data-i="' + i + '">✕</button></div></div>'; }).join('') : '';
+    return '<div class="trow"><div><b>Report ' + ({ GP: 'gagnant-placé', P: 'placé', G: 'gagnant', PsG: 'placé sur gagnant', GsP: 'gagnant sur placé' }[p.pari] || 'gagnant') + '</b> · R' + p.r + (R ? ' ' + NTT.esc(R.h) : '') + '<br><span class="mono">C' + p.c1 + ' n° ' + p.n1 + ' ' + NTT.esc(nomDe(p.r, p.c1, p.n1)) + ' → C' + p.c2 + ' n° ' + p.n2 + ' ' + NTT.esc(nomDe(p.r, p.c2, p.n2)) + '</span> — ' + NTT.eur(p.pari === 'GP' ? 4 * p.mise : p.mise) + '</div><div class="tact"><button data-e="' + i + '" title="Modifier">✏</button><button data-i="' + i + '">✕</button></div></div>'; }).join('') : '';
   $('rListe').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ if (b.hasAttribute('data-e')) { if (window.modifier) modifier('r', +b.getAttribute('data-e')); return; } X().reports.splice(+b.getAttribute('data-i'), 1); dessinerReports(); dessiner(); }; });
 }
 
@@ -409,12 +410,13 @@ function initExtras(){
     optsReu($('kR'), k && k.r); optsReu($('rR'));
     function chargerK(garder){ return detail($('kR').value).then(function(){ optsCourse($('kC'), $('kR').value, garder && k && k.c); optsCheval($('kN'), $('kR').value, $('kC').value, garder && k && k.n); }); }
     function chargerR(){ return detail($('rR').value).then(function(){ optsCourse($('rC1'), $('rR').value); optsCourse($('rC2'), $('rR').value, null, +$('rC1').value); optsCheval($('rN1'), $('rR').value, $('rC1').value); optsCheval($('rN2'), $('rR').value, $('rC2').value); }); }
+    $('kP').value = (k && k.pari) || 'GP';
     chargerK(true).then(function(){ if (k && k.commentaire) $('kCom').value = k.commentaire; dessiner(); if (window.KB) KB.maj(); });
     chargerR().then(function(){ dessinerReports(); dessiner(); if (window.RB) RB.maj(); });
     initAutres();
     $('kR').onchange = function(){ chargerK(false).then(function(){ majCheval(); if (window.KB) KB.maj(); }); };
     $('kC').onchange = function(){ optsCheval($('kN'), $('kR').value, $('kC').value); majCheval(); };
-    $('kN').onchange = majCheval; $('kCom').oninput = majCheval;
+    $('kN').onchange = majCheval; $('kP').onchange = majCheval; $('kCom').oninput = majCheval;
     $('kDel').onclick = function(){ $('kN').value = ''; $('kCom').value = ''; majCheval(); };
     $('rR').onchange = function(){ chargerR().then(function(){ if (window.RB) RB.maj(); }); };
     $('rC1').onchange = function(){ optsCheval($('rN1'), $('rR').value, $('rC1').value); optsCourse($('rC2'), $('rR').value, null, +$('rC1').value); optsCheval($('rN2'), $('rR').value, $('rC2').value); };
@@ -555,9 +557,9 @@ function initExtras(){
           else $('pvQ').innerHTML = vide('Ton ticket s\'affiche ici dès que tu tapes tes chevaux.');
         } else if (MODE === 'k') {
           var n = +$('kN').value, r = $('kR').value, c = $('kC').value;
-          $('pvK').innerHTML = n ? '<div class="pari">Simple gagnant-placé · 1 € gagnant + 1 € placé</div><div class="cnum">' + n + '</div><div class="cnom">' + NTT.esc(nomDe(r, c, n) || 'N° ' + n) + '</div><div class="ccrs">' + hippoC(r, c) + '</div>' : vide('Choisis la course et le cheval : il s\'affiche ici.');
+          $('pvK').innerHTML = n ? '<div class="pari">' + ({ G: 'Simple gagnant · 1 €', P: 'Simple placé · 1 €' }[$('kP').value] || 'Simple gagnant-placé · 1 € gagnant + 1 € placé') + '</div><div class="cnum">' + n + '</div><div class="cnom">' + NTT.esc(nomDe(r, c, n) || 'N° ' + n) + '</div><div class="ccrs">' + hippoC(r, c) + '</div>' : vide('Choisis la course et le cheval : il s\'affiche ici.');
         } else if (MODE === 'r') {
-          var rr = $('rR').value, c1 = $('rC1').value, c2 = $('rC2').value, n1 = +$('rN1').value, n2 = +$('rN2').value, JJ = $('rP').value === 'GP' ? 'GP sur GP' : $('rP').value === 'P' ? 'Placé sur placé' : 'Gagnant sur gagnant';
+          var rr = $('rR').value, c1 = $('rC1').value, c2 = $('rC2').value, n1 = +$('rN1').value, n2 = +$('rN2').value, JJ = { GP: 'GP sur GP', P: 'Placé sur placé', G: 'Gagnant sur gagnant', PsG: 'Placé sur gagnant', GsP: 'Gagnant sur placé' }[$('rP').value];
           var tete = function(cc){ var k = course(rr, cc); return '<div class="rph">Course ' + cc + (k && k.heure ? ' · ' + hmx(k.heure) : '') + (k && k.libelle ? '<small>' + NTT.esc(k.libelle) + '</small>' : '') + '</div>'; };
           var chv = function(cc, nn){ return nn ? '<div class="encadre" style="margin:4px 0"><div class="cnum">' + nn + '</div><div class="cnom">' + NTT.esc(nomDe(rr, cc, nn)) + '</div></div>' : vide('Choisis le cheval'); };
           var mr = parseFloat(String($('rMi').value).replace(',', '.')) || 0;
