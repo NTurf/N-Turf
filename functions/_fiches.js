@@ -98,6 +98,8 @@ export function controler(brut, partants, etranger) {
     // texte du pronostiqueur sur ce jeu (12/12/2026) : gras, italique, souligné, listes
     const tx = String((s && s.txt) || '');
     if (tx.replace(/<[^>]*>|&nbsp;|\s/g, '')) o.txt = /<[a-z]/i.test(tx) ? nettoyer(tx, 3000) : tx.replace(/[<>]/g, '').slice(0, 3000);
+    // 14/12/2026 : cheval du jour et report au choix gagnant, placé ou gagnant-placé (j = 'G' | 'P' | 'GP')
+    if (t === 'CDJ' || t === 'RGP') o.j = ['G', 'P', 'GP'].includes(s.j) ? s.j : 'GP';
     if (t === 'RGP') { o.c2 = +s.c2 || 0; o.n2 = +s.n2 || 0; if (!o.c2 || !o.n2) return { erreur: 'Report : choisis la 2e course et son cheval.' }; }
     out.push(o);
   }
@@ -128,7 +130,7 @@ function combis(nums, k) {
 // paris à 1 € d'une sélection (jeux à rapport simple)
 function parisDe(s) {
   const P = [];
-  if (s.t === 'CDJ' || s.t === 'SGP') s.ch.forEach((n) => { P.push({ t: 'SG', c: [n] }); P.push({ t: 'SP', c: [n] }); });
+  if (s.t === 'CDJ' || s.t === 'SGP') s.ch.forEach((n) => { if (s.j !== 'P') P.push({ t: 'SG', c: [n] }); if (s.j !== 'G') P.push({ t: 'SP', c: [n] }); });
   if (s.t === 'SG' || s.t === 'SP') s.ch.forEach((n) => P.push({ t: s.t, c: [n] }));
   if (s.t === 'CG' || s.t === 'CP') combis(s.ch, 2).forEach((c) => P.push({ t: s.t, c }));
   if (s.t === 'DQ') combis(s.ch, 2).forEach((c) => P.push({ t: 'DQ', c }));
@@ -176,18 +178,21 @@ function gpDe(raw, n, arrivee, nb) {
   if ((rang === 1 && !g) || (rang > 0 && rang <= places && !p && nb >= 4)) return null;
   return { g, p };
 }
-// Report GP sur GP : 4 combinaisons à 1 € (G→G, G→P, P→G, P→P). Le 2e cheval non partant : ce qui est reporté est rendu.
+// Report : GP sur GP = 4 combinaisons à 1 € (G→G, G→P, P→G, P→P) ; gagnant sur gagnant ou placé sur placé = 1 combinaison à 1 €.
+// Le 2e cheval non partant : ce qui est reporté est rendu.
 function evaluerReport(s, raw, np, arrivee, nb, X) {
-  const n1 = s.ch[0];
+  const n1 = s.ch[0], j = s.j || 'GP', mise = j === 'GP' ? 4 : 1;
+  const val = (x) => j === 'G' ? x.g : j === 'P' ? x.p : x.g + x.p;
+  const lib = j === 'G' ? 'gagnant' : 'placé';
   if (np.includes(n1)) return { t: 'RGP', mise: 0, gains: 0, txt: 'Non partant : remboursé' };
   const a = gpDe(raw, n1, arrivee, nb); if (!a) return null;
-  if (!a.g && !a.p) return { t: 'RGP', mise: 4, gains: 0, txt: `Le ${n1} n'est pas placé : rien à reporter` };
-  const reporte = Math.round(2 * (a.g + a.p) * 100) / 100, b2 = X && X[s.c2];
+  if (!val(a)) return { t: 'RGP', mise, gains: 0, txt: `Le ${n1} n'est pas ${lib} : rien à reporter` };
+  const reporte = Math.round((j === 'GP' ? 2 : 1) * val(a) * 100) / 100, b2 = X && X[s.c2];
   if (!b2 || !b2.raw) return null;
-  if (b2.np.includes(s.n2)) return { t: 'RGP', mise: 4, gains: reporte, ok: true, txt: `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} non partant : rendus` };
+  if (b2.np.includes(s.n2)) return { t: 'RGP', mise, gains: reporte, ok: true, txt: `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} non partant : rendus` };
   const b = gpDe(b2.raw, s.n2, b2.arrivee, b2.nb); if (!b) return null;
-  const g = Math.round((a.g + a.p) * (b.g + b.p) * 100) / 100;
-  return { t: 'RGP', mise: 4, gains: g, ok: g > 0, txt: g > 0 ? `Report réussi : ${reporte.toFixed(2).replace('.', ',')} € reportés sur le ${s.n2}` : `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} n'est pas placé` };
+  const g = Math.round(val(a) * val(b) * 100) / 100;
+  return { t: 'RGP', mise, gains: g, ok: g > 0, txt: g > 0 ? `Report réussi : ${reporte.toFixed(2).replace('.', ',')} € reportés sur le ${s.n2}` : `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} n'est pas ${lib}` };
 }
 export function evaluerPub(sels, raw, np, arrivee, nb, variantes, X) {
   const B = {
@@ -364,7 +369,7 @@ export function evaluerPubInt(sels, crs) {
   const detail = sels.map((s) => {
     if (s.t === 'SEL') return { t: s.t, ...texteResultat(s, arrivee) };
     const P = [];
-    if (s.t === 'CDJ' || s.t === 'SGP') s.ch.forEach((n) => { P.push({ t: 'SG', c: [n] }); P.push({ t: 'SP', c: [n] }); });
+    if (s.t === 'CDJ' || s.t === 'SGP') s.ch.forEach((n) => { if (s.j !== 'P') P.push({ t: 'SG', c: [n] }); if (s.j !== 'G') P.push({ t: 'SP', c: [n] }); });
     else if (s.t === 'SG' || s.t === 'SP') s.ch.forEach((n) => P.push({ t: s.t, c: [n] }));
     else if (s.t === 'CG') combis(s.ch, 2).forEach((c) => P.push({ t: 'CG', c }));
     else if (s.t === 'CO') P.push({ t: 'CO', c: s.ch.slice(0, 2) });
