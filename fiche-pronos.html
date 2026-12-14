@@ -9,6 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>#publier [hidden]{display:none!important}#vCadre .frm{text-align:left;font-family:Arial,sans-serif;margin:8px 0}</style>
 <link rel="stylesheet" href="/fiches.css?v=20261205a">
 <link rel="stylesheet" href="/journal.css?v=20261212e">
 <style>
@@ -224,14 +225,15 @@ function fJours(){
   fetch(url, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(t){ PROG = t.reunions || []; fReus(); }).catch(function(){ $('fReus').innerHTML = '<span class="note2">Programme ' + (FP === 'FR' ? 'PMU' : 'ATG') + ' indisponible pour le moment.</span>'; });
 }
 function fReus(){
-  $('fReus').hidden = MODE === 'q'; $('fCrs').hidden = MODE === 'q' || MODE === 'm';
+  // 14/12/2026 : réunion, course et cheval se choisissent dans le cadre, avec des listes nommées, comme dans l'éditeur de Bruno
+  $('fReus').hidden = true; $('fCrs').hidden = true;
   if (!PROG.length) { $('fReus').hidden = false; $('fReus').innerHTML = '<span class="note2">Pas encore de programme ce jour-là.</span>'; $('fCrs').innerHTML = ''; cadre(); return; }
   if (MODE === 'q') { var rq = PROG.filter(function(r){ return r.quinte; })[0]; if (rq) { FR = rq.r; FC = rq.quinte; } else { FR = 0; FC = 0; } return charge(); }
   $('fReus').innerHTML = (MODE === 'm' ? '<button type="button" class="pill' + (!FR ? ' on' : '') + '" data-fr="0">Toute la journée</button>' : '') + PROG.map(function(r){ return '<button type="button" class="pill' + (r.r === FR ? ' on' : '') + '" data-fr="' + r.r + '">' + E(r.h) + '</button>'; }).join('');
   document.querySelectorAll('[data-fr]').forEach(function(b){ b.onclick = function(){ FR = +b.getAttribute('data-fr'); FC = 0; FC2 = 0; N2 = 0; fReus(); }; });
   if (MODE === 'm') return cadre();
   var re = PROG.filter(function(r){ return r.r === FR; })[0];
-  if (!re) { $('fCrs').innerHTML = '<span class="note2">Choisis une réunion.</span>'; CRS = null; return cadre(); }
+  if (!re) { CRS = null; return cadre(); }
   $('fCrs').innerHTML = (MODE === 'r' ? '<span class="note2">1re course : </span>' : '') + re.courses.map(function(c){ return '<button type="button" class="pill' + (c === FC ? ' on' : '') + '" data-fc="' + c + '">C' + c + '</button>'; }).join('');
   document.querySelectorAll('[data-fc]').forEach(function(b){ b.onclick = function(){ FC = +b.getAttribute('data-fc'); if (!EDIT) CUR = []; FC2 = 0; N2 = 0; fReus(); }; });
   if (!FC) { CRS = null; return cadre(); }
@@ -250,35 +252,51 @@ function boutons(c, sel, cle){
   var P = ((c && c.partants) || []);
   return '<div class="ptl">Touche ' + (cle === 'n2' || MODE === 'k' || MODE === 'r' ? 'ton cheval' : 'tes chevaux dans ton ordre') + ' :</div><div class="pts">' + P.map(function(p){ return '<button type="button" data-' + cle + '="' + p.n + '"' + (p.np ? ' disabled style="opacity:.35"' : '') + (sel.indexOf(p.n) >= 0 ? ' class="on"' : '') + '>' + p.n + '<small>' + E(p.nom) + (p.np ? ' (NP)' : '') + '</small></button>'; }).join('') + '</div>';
 }
+function selects(){
+  if (MODE === 'q' || !PROG.length) return '';
+  var opt = function(v, lib, on, dis){ return '<option value="' + v + '"' + (on ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + lib + '</option>'; };
+  var re = PROG.filter(function(r){ return r.r === FR; })[0], c = CRS && CRS.course;
+  var h = '<div class="frm"><label>Réunion<select id="vR">' + (MODE === 'm' ? opt(0, 'Toute la journée', !FR) : opt(0, '— choisir —', !FR)) + PROG.map(function(r){ return opt(r.r, (r.r < 1000 ? 'R' + r.r + ' ' : '') + E(r.h), r.r === FR); }).join('') + '</select></label>';
+  if (MODE !== 'm') {
+    h += '<label>' + (MODE === 'r' ? '1re course' : 'Course') + '<select id="vC">' + opt(0, re ? '— choisir —' : '—', !FC) + (re ? re.courses.map(function(x){ return opt(x, 'C' + x, x === FC); }).join('') : '') + '</select></label>';
+    var chv = function(cc, n, id, lib){ var P = (cc && cc.partants) || []; return '<label>' + lib + '<select id="' + id + '">' + opt(0, cc ? '— choisir —' : '—', !n) + P.map(function(p){ return opt(p.n, p.n + ' ' + E(p.nom) + (p.np ? ' (NP)' : ''), p.n === n, p.np); }).join('') + '</select></label>'; };
+    if (MODE === 'k') h += chv(c, CUR[0], 'vN', 'Cheval');
+    if (MODE === 'r') {
+      var apres = re && FC ? re.courses.filter(function(x){ return x > FC; }) : [];
+      h += chv(c, CUR[0], 'vN', '1er cheval') + '<label>2e course (plus tard)<select id="vC2">' + opt(0, apres.length ? '— choisir —' : '—', !FC2) + apres.map(function(x){ return opt(x, 'C' + x, x === FC2); }).join('') + '</select></label>' + chv(CRS2 && CRS2.course, N2, 'vN2', '2e cheval');
+    }
+  }
+  return h + '</div>';
+}
 function ligneC(c, cc){ return c ? '<div class="ccrs" style="text-align:center">' + E(c.hippo || '') + ' · C' + cc + (c.heure ? ' · ' + hm(c.heure) : '') + (c.libelle ? ' — ' + E(c.libelle) : '') + '</div>' : ''; }
 // l'encadré de la rubrique, comme il paraîtra dans la fiche
 function cadre(){
   var h = '', c = CRS && CRS.course, ouvert = CRS && CRS.ouvert;
   var types = function(L){ return '<label>Pari<select id="vType">' + L.map(function(t){ return '<option value="' + t + '"' + (t === CT ? ' selected' : '') + '>' + TYPES[t] + '</option>'; }).join('') + '</select></label>'; };
   if (MODE === 'm') {
-    h = '<section class="case"><div class="edito"><input id="vTit" class="h3in" maxlength="80" placeholder="Le mot du jour (tu peux changer ce titre)"><div class="vslot"></div></div>' + (FR ? '<p class="note2">Il s\'affichera en tête de ta rubrique ' + E((PROG.filter(function(r){ return r.r === FR; })[0] || {}).h || '') + '.</p>' : '<p class="note2">Il s\'affichera en tête de ta fiche du jour.</p>') + '</section>';
+    h = '<section class="case">' + selects() + '<div class="edito"><input id="vTit" class="h3in" maxlength="80" placeholder="Le mot du jour (tu peux changer ce titre)"><div class="vslot"></div></div>' + (FR ? '<p class="note2">Il s\'affichera en tête de ta rubrique ' + E((PROG.filter(function(r){ return r.r === FR; })[0] || {}).h || '') + '.</p>' : '<p class="note2">Il s\'affichera en tête de ta fiche du jour.</p>') + '</section>';
   } else if (MODE === 'q') {
     h = '<div class="encadre eq"><div class="lab">🏆 Le Quinté+ du jour</div>' + (c ? ligneC(c, FC) : (FR ? '' : vide('Pas de Quinté+ au programme ce jour-là.')));
-    if (c) { if (!CT || JEUX_Q.indexOf(CT) < 0) CT = 'QN'; h += types(JEUX_Q) + boutons(c, CUR, 'pn') + '<div class="pari">' + TYPES[CT] + '</div><div class="ordre">' + (CUR.length ? CUR.join(' – ') : '') + '</div>'; }
+    if (c) { if (!CT || JEUX_Q.indexOf(CT) < 0) CT = 'QN'; h += '<div class="frm">' + types(JEUX_Q) + '</div>' + boutons(c, CUR, 'pn') + '<div class="pari">' + TYPES[CT] + '</div><div class="ordre">' + (CUR.length ? CUR.join(' – ') : '') + '</div>'; }
     h += '<div class="vslot"></div></div>';
   } else if (MODE === 'k') {
     CT = 'CDJ';
-    h = '<div class="encadre"><div class="lab">❤ Le cheval du jour</div><div class="pari">Simple gagnant-placé · 1 € gagnant + 1 € placé</div>' + (c ? ligneC(c, FC) + boutons(c, CUR, 'pn') + (CUR[0] ? '<div class="cnum">' + CUR[0] + '</div><div class="cnom">' + E(nomP(c, CUR[0])) + '</div>' : '') : vide('Choisis la réunion et la course.')) + '<div class="vslot"></div></div>';
+    h = '<div class="encadre"><div class="lab">❤ Le cheval du jour</div><div class="pari">Simple gagnant-placé · 1 € gagnant + 1 € placé</div>' + selects() + (c ? ligneC(c, FC) + (CUR[0] ? '<div class="cnum">' + CUR[0] + '</div><div class="cnom">' + E(nomP(c, CUR[0])) + '</div>' : '') : vide('Choisis la réunion et la course.')) + '<div class="vslot"></div></div>';
   } else if (MODE === 'r') {
     CT = 'RGP';
     var re = PROG.filter(function(r){ return r.r === FR; })[0], apres = re && FC ? re.courses.filter(function(x){ return x > FC; }) : [], c2 = CRS2 && CRS2.course;
-    h = '<div class="rub">🔁 Le report</div><section class="case"><div class="pari">GP sur GP · 4 combinaisons · 4,00 €</div>';
+    h = '<div class="rub">🔁 Le report</div><section class="case"><div class="pari">GP sur GP · 4 combinaisons · 4,00 €</div>' + (FP === 'FR' ? selects() : '');
     if (FP !== 'FR') h += vide('Le report se joue sur les courses françaises.');
     else if (!c) h += vide('Choisis la réunion et la 1re course.');
     else {
-      h += '<div class="rep2"><div class="rp"><div class="rph">1re course · C' + FC + (c.heure ? ' · ' + hm(c.heure) : '') + '<small>' + E(c.libelle || '') + '</small></div>' + boutons(c, CUR.slice(0, 1), 'pn') + (CUR[0] ? '<div class="cnom" style="text-align:center">' + CUR[0] + ' ' + E(nomP(c, CUR[0])) + '</div>' : '') + '</div>' +
+      h += '<div class="rep2"><div class="rp"><div class="rph">1re course · C' + FC + (c.heure ? ' · ' + hm(c.heure) : '') + '<small>' + E(c.libelle || '') + '</small></div>' + (CUR[0] ? '<div class="cnom" style="text-align:center">' + CUR[0] + ' ' + E(nomP(c, CUR[0])) + '</div>' : '') + '</div>' +
         '<div class="rpm"><span>🔁</span><b>Report</b><b>GP sur GP</b><span class="fl">→</span></div>' +
-        '<div class="rp"><div class="rph">2e course</div><div class="pts">' + apres.map(function(x){ return '<button type="button" data-c2="' + x + '"' + (x === FC2 ? ' class="on"' : '') + '>C' + x + '</button>'; }).join('') + '</div>' + (c2 ? boutons(c2, N2 ? [N2] : [], 'n2') + (N2 ? '<div class="cnom" style="text-align:center">' + N2 + ' ' + E(nomP(c2, N2)) + '</div>' : '') : vide('Choisis la 2e course.')) + '</div></div>';
+        '<div class="rp"><div class="rph">2e course' + (FC2 ? ' · C' + FC2 + (c2 && c2.heure ? ' · ' + hm(c2.heure) : '') : '') + '</div>' + (c2 ? (N2 ? '<div class="cnom" style="text-align:center">' + N2 + ' ' + E(nomP(c2, N2)) + '</div>' : '') : vide('Choisis la 2e course.')) + '</div></div>';
     }
     h += '<div class="vslot"></div></section>';
   } else {
-    h = '<div class="rub">🎟️ Ticket sur une course</div><section class="case">';
-    if (c) { var L = (CRS.jeux || []).filter(function(t){ return t !== 'CDJ' && t !== 'RGP'; }); if (L.indexOf(CT) < 0) CT = L[0]; h += ligneC(c, FC) + types(L) + boutons(c, CUR, 'pn') + '<div class="pari">' + TYPES[CT] + '</div><div class="fch" style="text-align:center">' + CUR.join(' – ') + '</div><div class="nm" style="text-align:center">' + CUR.map(function(n){ return n + ' ' + E(nomP(c, n)); }).join(' · ') + '</div>'; }
+    h = '<div class="rub">🎟️ Ticket sur une course</div><section class="case">' + selects();
+    if (c) { var L = (CRS.jeux || []).filter(function(t){ return t !== 'CDJ' && t !== 'RGP'; }); if (L.indexOf(CT) < 0) CT = L[0]; h += ligneC(c, FC) + '<div class="frm">' + types(L) + '</div>' + boutons(c, CUR, 'pn') + '<div class="pari">' + TYPES[CT] + '</div><div class="fch" style="text-align:center">' + CUR.join(' – ') + '</div><div class="nm" style="text-align:center">' + CUR.map(function(n){ return n + ' ' + E(nomP(c, n)); }).join(' · ') + '</div>'; }
     else h += vide('Choisis la réunion et la course.');
     h += '<div class="vslot"></div></section>';
   }
@@ -291,6 +309,11 @@ function cadre(){
   VTX.querySelector('#vTxLab').textContent = LABT[MODE];
   if ($('vTit')) { $('vTit').value = TIT || ''; $('vTit').oninput = function(){ TIT = this.value; }; }
   if ($('vType')) $('vType').onchange = function(){ CT = this.value; cadre(); };
+  if ($('vR')) $('vR').onchange = function(){ FR = +this.value; FC = 0; FC2 = 0; N2 = 0; if (!EDIT) CUR = []; CRS = null; CRS2 = null; fReus(); };
+  if ($('vC')) $('vC').onchange = function(){ FC = +this.value; FC2 = 0; N2 = 0; if (!EDIT) CUR = []; CRS2 = null; fReus(); };
+  if ($('vN')) $('vN').onchange = function(){ var n = +this.value; CUR = n ? [n] : []; cadre(); };
+  if ($('vC2')) $('vC2').onchange = function(){ FC2 = +this.value; N2 = 0; charge(); };
+  if ($('vN2')) $('vN2').onchange = function(){ N2 = +this.value; cadre(); };
   $('vCadre').querySelectorAll('[data-pn]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-pn'), k = CUR.indexOf(n);
     if (MODE === 'k' || MODE === 'r') CUR = k >= 0 ? [] : [n]; else if (k >= 0) CUR.splice(k, 1); else CUR.push(n); cadre(); }; });
   $('vCadre').querySelectorAll('[data-c2]').forEach(function(b){ b.onclick = function(){ FC2 = +b.getAttribute('data-c2'); N2 = 0; charge(); }; });
