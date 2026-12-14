@@ -422,6 +422,26 @@ window.lienCheval = function(nom, pays, d){
   NTC('/api/medailles', 900).then(function(d){ M = { q: table(d.quinte), p: table(d.pronos) }; poser(); }).catch(function(){});
 })();
 
+/* Vitrine des pronostiqueurs (14/12/2026) : pastille rouge du nombre de pronostics publiés depuis la dernière visite de la vitrine,
+   et point rouge sur le bouton Menu ; la visite de la vitrine remet le compteur à zéro */
+(function(){
+  if (document.body.getAttribute('data-page') === 'admin') return;
+  var CLE = 'nt_vitrine_vu', maintenant = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  function lire(){ try { return localStorage.getItem(CLE) || ''; } catch (e) { return ''; } }
+  if (/^\/fiches-membres\.html/.test(location.pathname)) { try { localStorage.setItem(CLE, maintenant); } catch (e) {} return; }
+  var st = document.createElement('style');
+  st.textContent = '.vit-n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#d61f2c;color:#fff;font:700 11px/18px Arial,sans-serif;text-align:center;vertical-align:middle}#burger.vit-new{position:relative}#burger.vit-new::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#d61f2c;border:2px solid #fff}';
+  document.head.appendChild(st);
+  function poser(n){
+    document.querySelectorAll('a[href="/fiches-membres.html"]').forEach(function(a){ var s = a.querySelector('.vit-n'); if (!n) { if (s) s.remove(); return; } if (!s) { s = document.createElement('span'); s.className = 'vit-n'; a.appendChild(s); } s.textContent = n > 99 ? '99+' : n; s.title = n + ' nouveau' + (n > 1 ? 'x' : '') + ' pronostic' + (n > 1 ? 's' : ''); });
+    var b = document.getElementById('burger'); if (b) b.classList.toggle('vit-new', n > 0);
+  }
+  fetch('/api/fiches?nouveaux=' + encodeURIComponent(lire()), { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+    var n = (d && d.n) || 0; poser(n);
+    if (n) { var att = false; new MutationObserver(function(){ if (att) return; att = true; requestAnimationFrame(function(){ att = false; if (document.querySelector('a[href="/fiches-membres.html"]:not(:has(.vit-n))')) poser(n); }); }).observe(document.body, { childList: true, subtree: true }); }
+  }).catch(function(){});
+})();
+
 /* Publicités Google AdSense : seulement sur les pages listées dans data/pubs.json (jamais sur l'administration) */
 (function(){
   if (NT_POPUP || document.body.getAttribute('data-page') === 'admin' || /admin/.test(location.pathname)) return;

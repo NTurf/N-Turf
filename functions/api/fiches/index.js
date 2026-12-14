@@ -60,6 +60,14 @@ export async function onRequestGet({ request, env }) {
     return json({ connecte: !!u, moiPseudo: u ? u.pseudo : null, membres: await entetes(db, rows, jourFr().slice(0, 7)) });
   }
 
+  // 14/12/2026 : nouveaux pronostics depuis la dernière visite de la vitrine (pastille du menu) ; depuis = 'AAAA-MM-JJ HH:MM:SS' (UTC)
+  if (q.get('nouveaux') !== null) {
+    const d = String(q.get('nouveaux') || '');
+    const depuis = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(d) ? d : new Date(Date.now() - 86400000).toISOString().slice(0, 19).replace('T', ' ');
+    const r = await db.prepare('SELECT (SELECT COUNT(*) FROM fm_pubs WHERE cree > ?1 AND user_id <> ?2) + (SELECT COUNT(*) FROM fm_mots WHERE maj > ?1 AND user_id <> ?2) n').bind(depuis, u ? u.id : 0).first();
+    return json({ n: (r && r.n) || 0 });
+  }
+
   // classement des pronostiqueurs (public) : jour, semaine, mois
   if (q.get('classement')) return json({ ...(await classementVitrine(db, jourFr())), minima: MINIMA });
 
