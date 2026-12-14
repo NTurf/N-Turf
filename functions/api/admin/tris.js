@@ -1,10 +1,23 @@
 import { peutBanc } from '../../_banc.js';
 import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
-import { preparer, detailCourse } from '../../_pmu.js';
+import { preparer, detailCourse, memeHippo } from '../../_pmu.js';
+import { CPC_HISTO } from '../../_cpc_histo.js';
 import { prog } from '../../_jeu.js';
-import { TRIS as TRIS5, prepTris, calculerTris, rapportsUtiles, resultatTri, syntheseStats } from '../../_tris.js';
+import { TRIS as TRIS5, prepTris, calculerTris, rapportsUtiles, resultatTri, syntheseStats, syntheseGlobale, resultatsPlus, groupeDisc } from '../../_tris.js';
 // la mini synthèse des stats en tête, puis les 5 tris
-const TRIS = [['syn', '🧮 Synthèse stats']].concat(TRIS5);
+// 14/12/2026 : synthèse du site (journaux), synthèse des stats, synthèse globale des deux, puis les 5 tris
+const TRIS = [['site', '📰 Synthèse du site'], ['syn', '🧮 Synthèse des stats'], ['glob', '⭐ Synthèse globale']].concat(TRIS5);
+const GROUPES = ['tous', 'trot', 'plat', 'obstacle'];
+// la synthèse du site pour une course (fichier course par course publié, sinon l'historique d'avant le 23/11)
+function syntheseSite(cpc, histo, hippo, c) {
+  if (cpc && Array.isArray(cpc.reunions)) for (const re of cpc.reunions) {
+    if (!memeHippo(re.brut || re.hippodrome || '', hippo)) continue;
+    const k = (re.courses || []).find((x) => parseInt(String(x.course).replace(/\D/g, ''), 10) === +c);
+    if (k && Array.isArray(k.synthese) && k.synthese.length) return k.synthese.slice(0, 8).map(Number);
+  }
+  for (const x of histo || []) if (+x.c === +c && memeHippo(x.h, hippo)) return x.s.slice(0, 8).map(Number);
+  return [];
+}
 
 // Banc d'essai (13/12/2026) : les tris de l'outil « Stats des partants » sur la course Quinté+, la course Super Pick 5
 // et les courses du course par course. GET ?type=quinte|pick5|cpc
@@ -52,10 +65,10 @@ export async function onRequestGet({ request, env }) {
   const type = ['quinte', 'pick5', 'cpc'].includes(new URL(request.url).searchParams.get('type')) ? new URL(request.url).searchParams.get('type') : 'quinte';
   const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
   const U = await univers(db, type, auj);
-  const deja = new Map((((await db.prepare('SELECT jour, r, c, tris FROM tri_courses WHERE jour >= ?').bind(DEBUT[type]).all()).results) || []).map((x) => [x.jour + '|' + x.r + '|' + x.c, x]));
+  const deja = new Map((((await db.prepare('SELECT jour, r, c, tris, disc FROM tri_courses WHERE jour >= ?').bind(DEBUT[type]).all()).results) || []).map((x) => [x.jour + '|' + x.r + '|' + x.c, x]));
   // arrivées et rapports officiels (table etude_cotes) ; non-partants = chevaux sans aucune cote
   const E = new Map((((await db.prepare('SELECT jour, r, c, cotes, rap FROM etude_cotes WHERE jour >= ? AND v = 2').bind(DEBUT[type]).all()).results) || []).map((x) => [x.jour + '|' + x.r + '|' + x.c, x]));
-  const TJ = type === 'cpc' ? new Map((((await db.prepare('SELECT jour, r, c, cotes, arrivee FROM tj_courses WHERE jour >= ?').bind(DEBUT.cpc).all()).results) || []).map((x) => [x.jour + '|' + x.r + '|' + x.c, x])) : new Map();
+  const TJ = type === 'cpc' ? new Map((((await db.prepare('SELECT jour, r, c, cotes, arrivee, syn FROM tj_courses WHERE jour >= ?').bind(DEBUT.cpc).all()).results) || []).map((x) => [x.jour + '|' + x.r + '|' + x.c, x])) : new Map();
   let faits = 0;
   for (const x of U.sort((a, b) => (a.jour < b.jour ? 1 : -1))) {
     const k = x.jour + '|' + x.r + '|' + x.c;
@@ -72,19 +85,41 @@ export async function onRequestGet({ request, env }) {
     deja.set(k, { tris: JSON.stringify(tris) });
     faits++;
   }
-  const reste = U.filter((x) => !deja.has(x.jour + '|' + x.r + '|' + x.c)).length;
+  // discipline des courses (trot, plat, obstacle) : lue au programme PMU, au plus 3 journées par appel, puis gardée
+  const sansDisc = [...new Set(U.filter((x) => x.jour <= auj && deja.has(x.jour + '|' + x.r + '|' + x.c) && !deja.get(x.jour + '|' + x.r + '|' + x.c).disc).map((x) => x.jour))].slice(0, 3);
+  for (const j of sansDisc) {
+    let p = null; try { p = await prog(db, j); } catch (er) { continue; }
+    const q = [];
+    for (const r of (p && p.programme && p.programme.reunions) || []) for (const c of r.courses || []) {
+      const k = j + '|' + r.numOfficiel + '|' + c.numOrdre, d = deja.get(k); if (!d || d.disc) continue;
+      d.disc = groupeDisc(c.discipline) || '?';
+      q.push(db.prepare('UPDATE tri_courses SET disc = ? WHERE jour = ? AND r = ? AND c = ?').bind(d.disc, j, r.numOfficiel, c.numOrdre));
+    }
+    if (q.length) await db.batch(q);
+  }
+  // synthèses du site : fichiers course par course publiés (une seule lecture)
+  const CPC = {};
+  if (type !== 'cpc') for (const x of ((await db.prepare("SELECT cle, data FROM contenu WHERE cle >= ? AND cle LIKE 'cpc-2%'").bind('cpc-' + DEBUT[type]).all()).results || [])) { try { CPC[x.cle.slice(4)] = JSON.parse(x.data); } catch (er) { /* */ } }
+  const reste = U.filter((x) => !deja.has(x.jour + '|' + x.r + '|' + x.c) || (x.jour <= auj && !deja.get(x.jour + '|' + x.r + '|' + x.c).disc)).length;
   // résultats
-  const bilan = {}; for (const [t] of TRIS) bilan[t] = { courses: 0, en4: 0, en5: 0, mise4: 0, gain4: 0, mise5: 0, gain5: 0, attente: 0 };
+  const nouveau = () => ({ courses: 0, en4: 0, en5: 0, mise4: 0, gain4: 0, mise5: 0, gain5: 0, attente: 0, multi: 0, miseM: 0, gainM: 0, attM: 0, sc: 0, sg: 0, sp: 0, miseS: 0, gainS: 0, attS: 0 });
+  // bilans par type de course : tous, trot, plat, obstacle
+  const bilans = {}; for (const g of GROUPES) { bilans[g] = {}; for (const [t] of TRIS) bilans[g][t] = nouveau(); }
+  const bilan = bilans.tous;
   const courses = [];
   for (const x of U.sort((a, b) => (a.jour < b.jour ? 1 : a.jour > b.jour ? -1 : a.r - b.r || a.c - b.c))) {
     const k = x.jour + '|' + x.r + '|' + x.c, d = deja.get(k);
     let tris = null; try { tris = JSON.parse((d && d.tris) || 'null'); } catch (er) { tris = null; }
     if (!tris) continue;
     tris.syn = syntheseStats(tris);
-    const e = E.get(k);
+    tris.site = type === 'cpc' ? (() => { try { return JSON.parse((TJ.get(k) || {}).syn || '[]').map(Number).slice(0, 8); } catch (er) { return []; } })() : syntheseSite(CPC[x.jour], CPC_HISTO[x.jour], x.hippo, x.c);
+    tris.glob = syntheseGlobale(tris.site, tris.syn);
+    const e = E.get(k), disc = (d && d.disc) || '';
+    let rapsE = [];
     let arr = [], R = { trio: null, tierceD: null };
     if (e) {
       let rap = [], co = {}; try { rap = JSON.parse(e.rap || '[]'); co = JSON.parse(e.cotes || '{}'); } catch (er) { /* */ }
+      rapsE = rap;
       // arrivée la plus complète : ordre d'arrivée des cotes, ou la plus longue combinaison « ordre » des rapports
       const oa = Object.keys(co).map((n) => [+n, +(co[n] || [])[2] || 0]).filter((v) => v[1] > 0).sort((a, b) => a[1] - b[1]).map((v) => v[0]);
       const cb = rap.filter((p) => /ordre$/i.test(p.nom || '') && Array.isArray(p.comb)).map((p) => p.comb).sort((x, y) => y.length - x.length)[0] || [];
@@ -92,15 +127,21 @@ export async function onRequestGet({ request, env }) {
       R = rapportsUtiles(rap);
     } else if (x.arr && x.arr.length) { arr = x.arr; R = rapportsUtiles(x.rap || []);
     } else if (TJ.has(k)) { try { arr = JSON.parse(TJ.get(k).arrivee || '[]'); } catch (er) { arr = []; } }
-    const res = {};
+    const res = {}, nb = (() => { try { return Object.keys(JSON.parse((e && e.cotes) || '{}')).length; } catch (er) { return 0; } })();
     if (arr.length >= 3) for (const [t] of TRIS) {
-      const r = resultatTri(tris[t] || [], arr, R); res[t] = r; const B = bilan[t];
-      if (!e) { B.attente++; continue; }   // rapports officiels pas encore relevés : pas compté
-      B.courses++; B.mise4 += 4; B.mise5 += 10;
-      if (r.en4) { B.en4++; B.gain4 += r.rap || 0; } if (r.en5) { B.en5++; B.gain5 += (r.rap || 0); }
+      const L = tris[t] || []; if (!L.length) continue;
+      const r = resultatTri(L, arr, R), plus = resultatsPlus(L, arr, rapsE, nb); res[t] = Object.assign({}, r, plus);
+      for (const g of ['tous', disc].filter((v) => GROUPES.includes(v))) {
+        const B = bilans[g][t];
+        if (!e) { B.attente++; continue; }   // rapports officiels pas encore relevés : pas compté
+        B.courses++; B.mise4 += 4; B.mise5 += 10;
+        if (r.en4) { B.en4++; B.gain4 += r.rap || 0; } if (r.en5) { B.en5++; B.gain5 += (r.rap || 0); }
+        if (plus.multi) { B.miseM += 3; if (plus.multi.ok) { B.multi++; if (plus.multi.gain === null) B.attM++; else B.gainM += plus.multi.gain; } }
+        if (plus.simple) { B.sc++; B.miseS += 2; if (plus.simple.g) B.sg++; if (plus.simple.p) B.sp++; if (plus.simple.gain === null) B.attS++; else B.gainS += plus.simple.gain; }
+      }
     }
-    courses.push({ jour: x.jour, hippo: x.hippo, r: x.r, c: x.c, tris, arr: arr.slice(0, 5), res, rapports: !!e });
+    courses.push({ jour: x.jour, hippo: x.hippo, r: x.r, c: x.c, disc, tris, arr: arr.slice(0, 5), res, rapports: !!e });
   }
-  for (const t of Object.keys(bilan)) { bilan[t].gain4 = Math.round(bilan[t].gain4 * 100) / 100; bilan[t].gain5 = Math.round(bilan[t].gain5 * 100) / 100; }
-  return json({ type, tris: TRIS, bilan, courses: courses.slice(0, type === 'cpc' ? 60 : 60), reste });
+  for (const g of GROUPES) for (const t of Object.keys(bilans[g])) { const B = bilans[g][t]; for (const f of ['gain4', 'gain5', 'gainM', 'gainS']) B[f] = Math.round(B[f] * 100) / 100; }
+  return json({ type, tris: TRIS, bilan, bilans, courses: courses.slice(0, type === 'cpc' ? 60 : 60), reste });
 }

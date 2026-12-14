@@ -11,6 +11,8 @@ export async function prepTris(db) {
   if (_pret) return;
   await db.prepare(`CREATE TABLE IF NOT EXISTS tri_courses (jour TEXT NOT NULL, r INTEGER NOT NULL, c INTEGER NOT NULL, hippo TEXT, type TEXT,
     tris TEXT, arrivee TEXT, raps TEXT, PRIMARY KEY (jour, r, c))`).run();
+  // 14/12/2026 : discipline de la course (trot, plat, obstacle) pour les bilans par type de course
+  try { await db.prepare('ALTER TABLE tri_courses ADD COLUMN disc TEXT').run(); } catch (e) { /* déjà là */ }
   _pret = true;
 }
 
@@ -52,4 +54,42 @@ export function syntheseStats(tris) {
   const pts = new Map(), nb = new Map();
   for (const [t] of TRIS) (tris[t] || []).forEach((n, i) => { pts.set(n, (pts.get(n) || 0) + 5 - i); nb.set(n, (nb.get(n) || 0) + 1); });
   return [...pts.keys()].sort((a, b) => pts.get(b) - pts.get(a) || nb.get(b) - nb.get(a) || a - b).slice(0, 5);
+}
+
+// 14/12/2026 : type de course d'après la discipline du PMU
+export function groupeDisc(d) {
+  d = String(d || '').toUpperCase();
+  if (/ATTELE|MONTE/.test(d)) return 'trot';
+  if (/PLAT/.test(d)) return 'plat';
+  if (/HAIE|STEEPLE|CROSS/.test(d)) return 'obstacle';
+  return '';
+}
+// Synthèse globale (14/12/2026) : synthèse du site et synthèse des stats ; dans chacune le 1er a 8 points, le 2e 7… ;
+// on additionne et on garde les 8 meilleurs (à égalité : rang dans la synthèse du site, puis dans celle des stats)
+export function syntheseGlobale(site, stats) {
+  const pts = new Map(), rs = new Map(), rt = new Map();
+  (site || []).slice(0, 8).forEach((n, i) => { pts.set(n, (pts.get(n) || 0) + 8 - i); rs.set(n, i); });
+  (stats || []).slice(0, 8).forEach((n, i) => { pts.set(n, (pts.get(n) || 0) + 8 - i); rt.set(n, i); });
+  const r = (m, n) => (m.has(n) ? m.get(n) : 99);
+  return [...pts.keys()].sort((a, b) => pts.get(b) - pts.get(a) || r(rs, a) - r(rs, b) || r(rt, a) - r(rt, b)).slice(0, 8);
+}
+// Multi en 5 (les 4 premiers dans les 5 premiers de la liste, 3 €) et le 1er de la liste en simple (1 € gagnant + 1 € placé)
+// raps = rapports pour 1 € ({ nom, euros, comb }) ; un jeu gagnant dont le rapport manque est « en attente », jamais perdu
+export function resultatsPlus(L, arr, raps, nb) {
+  const R = Array.isArray(raps) ? raps : [], A = (arr || []).map(Number);
+  const out = {};
+  if (A.length >= 4) {
+    const ok = A.slice(0, 4).every((h) => L.slice(0, 5).includes(h));
+    const m = R.find((x) => x.nom === 'Multi en 5') || R.find((x) => x.nom === 'Mini Multi en 5');
+    out.multi = { ok, gain: ok ? (m ? Math.round(m.euros * 3 * 100) / 100 : null) : 0 };
+  }
+  const h = L[0];
+  if (h && A.length >= 2) {
+    const places = nb && nb < 8 ? 2 : 3, rang = A.indexOf(h) + 1;
+    const g = rang === 1, p = rang > 0 && rang <= places;
+    const rg = R.find((x) => x.nom === 'Gagnant'), rp = R.find((x) => x.nom === 'Placé ' + h);
+    const gg = g ? (rg ? rg.euros : null) : 0, gp = p ? (rp ? rp.euros : null) : 0;
+    out.simple = { g, p, gain: gg === null || gp === null ? null : Math.round((gg + gp) * 100) / 100 };
+  }
+  return out;
 }
