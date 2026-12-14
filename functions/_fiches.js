@@ -99,7 +99,8 @@ export function controler(brut, partants, etranger) {
     const tx = String((s && s.txt) || '');
     if (tx.replace(/<[^>]*>|&nbsp;|\s/g, '')) o.txt = /<[a-z]/i.test(tx) ? nettoyer(tx, 3000) : tx.replace(/[<>]/g, '').slice(0, 3000);
     // 14/12/2026 : cheval du jour et report au choix gagnant, placé ou gagnant-placé (j = 'G' | 'P' | 'GP')
-    if (t === 'CDJ' || t === 'RGP') o.j = ['G', 'P', 'GP'].includes(s.j) ? s.j : 'GP';
+    // report : aussi placé sur gagnant (PsG) et gagnant sur placé (GsP)
+    if (t === 'CDJ' || t === 'RGP') o.j = (t === 'RGP' ? ['G', 'P', 'GP', 'PsG', 'GsP'] : ['G', 'P', 'GP']).includes(s.j) ? s.j : 'GP';
     if (t === 'RGP') { o.c2 = +s.c2 || 0; o.n2 = +s.n2 || 0; if (!o.c2 || !o.n2) return { erreur: 'Report : choisis la 2e course et son cheval.' }; }
     out.push(o);
   }
@@ -182,17 +183,19 @@ function gpDe(raw, n, arrivee, nb) {
 // Le 2e cheval non partant : ce qui est reporté est rendu.
 function evaluerReport(s, raw, np, arrivee, nb, X) {
   const n1 = s.ch[0], j = s.j || 'GP', mise = j === 'GP' ? 4 : 1;
-  const val = (x) => j === 'G' ? x.g : j === 'P' ? x.p : x.g + x.p;
-  const lib = j === 'G' ? 'gagnant' : 'placé';
+  // 1re course : gagnant (G, GsP), placé (P, PsG) ou les deux (GP) ; 2e course : gagnant (G, PsG), placé (P, GsP) ou les deux
+  const v1 = (x) => j === 'G' || j === 'GsP' ? x.g : j === 'P' || j === 'PsG' ? x.p : x.g + x.p;
+  const v2 = (x) => j === 'G' || j === 'PsG' ? x.g : j === 'P' || j === 'GsP' ? x.p : x.g + x.p;
+  const lib1 = j === 'G' || j === 'GsP' ? 'gagnant' : 'placé', lib2 = j === 'G' || j === 'PsG' ? 'gagnant' : 'placé';
   if (np.includes(n1)) return { t: 'RGP', mise: 0, gains: 0, txt: 'Non partant : remboursé' };
   const a = gpDe(raw, n1, arrivee, nb); if (!a) return null;
-  if (!val(a)) return { t: 'RGP', mise, gains: 0, txt: `Le ${n1} n'est pas ${lib} : rien à reporter` };
-  const reporte = Math.round((j === 'GP' ? 2 : 1) * val(a) * 100) / 100, b2 = X && X[s.c2];
+  if (!v1(a)) return { t: 'RGP', mise, gains: 0, txt: `Le ${n1} n'est pas ${lib1} : rien à reporter` };
+  const reporte = Math.round((j === 'GP' ? 2 : 1) * v1(a) * 100) / 100, b2 = X && X[s.c2];
   if (!b2 || !b2.raw) return null;
   if (b2.np.includes(s.n2)) return { t: 'RGP', mise, gains: reporte, ok: true, txt: `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} non partant : rendus` };
   const b = gpDe(b2.raw, s.n2, b2.arrivee, b2.nb); if (!b) return null;
-  const g = Math.round(val(a) * val(b) * 100) / 100;
-  return { t: 'RGP', mise, gains: g, ok: g > 0, txt: g > 0 ? `Report réussi : ${reporte.toFixed(2).replace('.', ',')} € reportés sur le ${s.n2}` : `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} n'est pas ${lib}` };
+  const g = Math.round(v1(a) * v2(b) * 100) / 100;
+  return { t: 'RGP', mise, gains: g, ok: g > 0, txt: g > 0 ? `Report réussi : ${reporte.toFixed(2).replace('.', ',')} € reportés sur le ${s.n2}` : `${reporte.toFixed(2).replace('.', ',')} € reportés, le ${s.n2} n'est pas ${lib2}` };
 }
 export function evaluerPub(sels, raw, np, arrivee, nb, variantes, X) {
   const B = {

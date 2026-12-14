@@ -135,7 +135,7 @@ function dessiner(){
       if (s.t === 'RGP') {
         h += '<div class="rpl">🔁 Le report</div><div class="pari">' + JLIB.r[s.j || 'GP'] + '</div>' +
           '<div class="rep2"><div class="rp"><div class="rph">Course ' + p.c + (p.heure ? ' · ' + hm(p.heure) : '') + '</div><div class="fch" style="text-align:center">' + nomH(s.ch[0], p.noms[s.ch[0]]) + '</div><div class="fc-zone" data-k="' + p.r + '-' + p.c + '" data-n="' + s.ch[0] + '"></div></div>' +
-          '<div class="rpm"><span>🔁</span><b>Report</b><b>' + ({ GP: 'GP sur GP', G: 'G sur G', P: 'P sur P' })[s.j || 'GP'] + '</b><span class="fl">→</span></div>' +
+          '<div class="rpm"><span>🔁</span><b>Report</b><b>' + JCRT[s.j || 'GP'] + '</b><span class="fl">→</span></div>' +
           '<div class="rp"><div class="rph">Course ' + s.c2 + (s.heure2 ? ' · ' + hm(s.heure2) : '') + (s.libelle2 ? '<small>' + E(s.libelle2) + '</small>' : '') + '</div><div class="fch" style="text-align:center">' + nomH(s.n2, s.nom2) + (s.np2 ? ' (non partant)' : '') + '</div><div class="fc-zone" data-k="' + p.r + '-' + s.c2 + '" data-n="' + s.n2 + '"></div></div></div>';
       } else {
         h += '<div class="pari">' + (s.t === 'CDJ' ? '⭐ Cheval du jour · ' + JLIB.k[s.j || 'GP'] : E(TYPES[s.t] || s.t)) + '</div><div class="fch" style="text-align:center">' + s.ch.join(' – ') + '</div>' +
@@ -204,7 +204,8 @@ function confirmer(a){ if (a.getAttribute('data-ok')) return true; a.setAttribut
 var FP = 'FR', PCODE = {SE:1, FI:2, NO:3, DK:4}, PNOM = {FR:'France', SE:'Suède', FI:'Finlande', NO:'Norvège', DK:'Danemark'};
 function paysDeR(r){ var k = Math.floor(r / 1000); for (var p in PCODE) if (PCODE[p] === k) return p; return 'FR'; }
 var KJ = 'GP', RJ = 'GP';
-var JLIB = { k: { GP: 'Simple gagnant-placé · 1 € gagnant + 1 € placé', G: 'Simple gagnant · 1 €', P: 'Simple placé · 1 €' }, r: { GP: 'GP sur GP · 4 combinaisons · 4,00 €', G: 'Gagnant sur gagnant · 1 combinaison · 1,00 €', P: 'Placé sur placé · 1 combinaison · 1,00 €' } };
+var JLIB = { k: { GP: 'Simple gagnant-placé · 1 € gagnant + 1 € placé', G: 'Simple gagnant · 1 €', P: 'Simple placé · 1 €' }, r: { GP: 'GP sur GP · 4 combinaisons · 4,00 €', G: 'Gagnant sur gagnant · 1 combinaison · 1,00 €', P: 'Placé sur placé · 1 combinaison · 1,00 €', PsG: 'Placé sur gagnant · 1 combinaison · 1,00 €', GsP: 'Gagnant sur placé · 1 combinaison · 1,00 €' } };
+var JCRT = { GP: 'GP sur GP', G: 'G sur G', P: 'P sur P', PsG: 'P sur G', GsP: 'G sur P' };
 var FORM_PRET = false, FJ = '', FR = 0, FC = 0, FC2 = 0, PROG = [], CRS = null, CRS2 = null, CUR = [], N2 = 0, CT = '', MODE = 'q', EDIT = null, QUI_V = null, FBX = null;
 var JEUX_Q = ['QN','QU','TI','MU','TR','DQ','CG','CP','SGP','SG','SP','SEL'];
 var LABT = { q: 'Ton mot sur le Quinté+ (facultatif)', k: 'Ton texte sur ton cheval du jour (facultatif)', r: 'Ton texte sur ce report (facultatif)', a: 'Ton texte sur ce ticket (facultatif)', m: 'Ton mot du jour' };
@@ -264,7 +265,7 @@ function selects(){
     var chv = function(cc, n, id, lib){ var P = (cc && cc.partants) || []; return '<label>' + lib + '<select id="' + id + '">' + opt(0, cc ? '— choisir —' : '—', !n) + P.map(function(p){ return opt(p.n, p.n + ' ' + E(p.nom) + (p.np ? ' (NP)' : ''), p.n === n, p.np); }).join('') + '</select></label>'; };
     var jeu = function(v, L){ return '<label>Jeu<select id="vJ">' + L.map(function(x){ return opt(x[0], x[1], x[0] === v); }).join('') + '</select></label>'; };
     if (MODE === 'k') h += jeu(KJ, [['GP', 'Gagnant et placé (1 € + 1 €)'], ['G', 'Gagnant seul (1 €)'], ['P', 'Placé seul (1 €)']]) + chv(c, CUR[0], 'vN', 'Cheval');
-    if (MODE === 'r') h += jeu(RJ, [['GP', 'Gagnant-placé sur gagnant-placé (4 €)'], ['G', 'Gagnant sur gagnant (1 €)'], ['P', 'Placé sur placé (1 €)']]);
+    if (MODE === 'r') h += jeu(RJ, [['GP', 'Gagnant-placé sur gagnant-placé (4 €)'], ['G', 'Gagnant sur gagnant (1 €)'], ['P', 'Placé sur placé (1 €)'], ['PsG', 'Placé sur gagnant (1 €)'], ['GsP', 'Gagnant sur placé (1 €)']]);
     if (MODE === 'r') {
       var apres = re && FC ? re.courses.filter(function(x){ return x > FC; }) : [];
       h += chv(c, CUR[0], 'vN', '1er cheval') + '<label>2e course (plus tard)<select id="vC2">' + opt(0, apres.length ? '— choisir —' : '—', !FC2) + apres.map(function(x){ return opt(x, 'C' + x, x === FC2); }).join('') + '</select></label>' + chv(CRS2 && CRS2.course, N2, 'vN2', '2e cheval');
@@ -294,7 +295,7 @@ function cadre(){
     else if (!c) h += vide('Choisis la réunion et la 1re course.');
     else {
       h += '<div class="rep2"><div class="rp"><div class="rph">1re course · C' + FC + (c.heure ? ' · ' + hm(c.heure) : '') + '<small>' + E(c.libelle || '') + '</small></div>' + (CUR[0] ? '<div class="cnom" style="text-align:center">' + CUR[0] + ' ' + E(nomP(c, CUR[0])) + '</div>' : '') + '</div>' +
-        '<div class="rpm"><span>🔁</span><b>Report</b><b>' + ({ GP: 'GP sur GP', G: 'G sur G', P: 'P sur P' })[RJ] + '</b><span class="fl">→</span></div>' +
+        '<div class="rpm"><span>🔁</span><b>Report</b><b>' + JCRT[RJ] + '</b><span class="fl">→</span></div>' +
         '<div class="rp"><div class="rph">2e course' + (FC2 ? ' · C' + FC2 + (c2 && c2.heure ? ' · ' + hm(c2.heure) : '') : '') + '</div>' + (c2 ? (N2 ? '<div class="cnom" style="text-align:center">' + N2 + ' ' + E(nomP(c2, N2)) + '</div>' : '') : vide('Choisis la 2e course.')) + '</div></div>';
     }
     h += '<div class="vslot"></div></section>';
