@@ -88,7 +88,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
   function course(x, now){
     var et = x.etat === 'fait' ? '<span class="tj-et fait">Arrivée · réglé</span>' : x.fige ? '<span class="tj-et fige">🔒 Figé au départ' + (x.maj ? ' (cotes de ' + hm(x.maj) + ')' : '') + '</span>' : '<span class="tj-et">Avant la course · cotes de ' + hm(x.maj) + '</span>';
     var on = {}; (x.conseil && x.conseil.jeux || []).forEach(function(j){ j.chevaux.forEach(function(n){ on[n] = 1; }); });
-    var h = '<div class="tj-c"><div class="tj-h"><b>C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + '</b>' + et + '</div>';
+    var h = '<div class="tj-c" id="tjc-' + x.c + '"><div class="tj-h"><b>C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + '</b>' + et + '</div>';
     if (x.tardif) h += '<p class="tj-p">⚠ Conseil calculé après le départ (site pas consulté à temps) : montré pour information, <b>hors bilan</b>.</p>';
     h += '<div style="margin-top:6px"><small class="sub">Synthèse</small><br>' + x.syn.map(function(n){ return puce(n, x, on[n]); }).join('') + '</div>';
     var hors = x.marques.concat((x.conseil && x.conseil.eclairs) || []).filter(function(n, i, a){ return x.syn.indexOf(n) < 0 && a.indexOf(n) === i; });
@@ -112,8 +112,18 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
       document.getElementById('bilan').innerHTML = tableBilan(d.bilanJour, d.passeesJour, 'Ce jour-là') + tableBilan(d.bilanTout, d.passeesTout, 'Depuis le ' + fr(d.debut) + ' (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ')');
       var G = {}; d.courses.forEach(function(x){ (G[x.hippo] = G[x.hippo] || []).push(x); });
       var K = Object.keys(G);
-      setTimeout(function(){ if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR(); }, 0);
-      document.getElementById('courses').innerHTML = K.length ? K.map(function(h){ return '<section class="card"><h2>' + E(h) + '</h2>' + G[h].map(function(x){ return course(x, d.maintenant); }).join('') + '</section>'; }).join('')
+      setTimeout(function(){
+        if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
+        document.querySelectorAll('[data-reu]').forEach(function(b){ b.onclick = function(){ try { localStorage.setItem('nt_banc_reu', b.getAttribute('data-reu')); } catch (e) {} charger(); }; });
+        document.querySelectorAll('[data-crs]').forEach(function(b){ b.onclick = function(){ var el = document.getElementById('tjc-' + b.getAttribute('data-crs')); if (el) { var y = el.getBoundingClientRect().top + window.pageYOffset - 110; window.scrollTo({ top: y, behavior: 'smooth' }); } }; });
+      }, 0);
+      // 14/12/2026 : une réunion à la fois, choisie par les boutons du haut (la dernière choisie est gardée), et les courses en raccourcis
+      var REU = ''; try { REU = localStorage.getItem('nt_banc_reu') || ''; } catch (e) {}
+      if (K.indexOf(REU) < 0) REU = K[0];
+      var nav = K.length ? '<div class="tj-nav" style="position:sticky;top:0;z-index:5;background:#fff;padding:6px 0;border-bottom:2px solid #0B3A8C">' +
+        '<div class="pills">' + K.map(function(h){ return '<button type="button" class="pill' + (h === REU ? ' on' : '') + '" data-reu="' + E(h) + '">' + E(h) + '</button>'; }).join('') + '</div>' +
+        '<div class="pills" style="margin-top:4px">' + G[REU].map(function(x){ return '<button type="button" class="pill" data-crs="' + x.c + '"' + (x.etat === 'fait' ? ' style="background:#dbe6fb"' : '') + '>C' + x.c + '</button>'; }).join('') + '</div></div>' : '';
+      document.getElementById('courses').innerHTML = K.length ? nav + '<section class="card"><h2>' + E(REU) + '</h2>' + G[REU].map(function(x){ return course(x, d.maintenant); }).join('') + '</section>'
         : '<section class="card"><p class="sub">Aucune course enregistrée pour ce jour : le course par course de ce jour n\'est pas publié, ou le test n\'avait pas commencé (début le ' + fr(d.debut) + ').</p></section>';
     }).catch(function(){});
   }
