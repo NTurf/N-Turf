@@ -212,13 +212,16 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
   function net(g, m){ var n = g - m; return '<b style="color:' + (n >= 0 ? '#157a3a' : '#c62832') + '">' + (n >= 0 ? '+' : '') + e2(n) + '</b> <small>(mise ' + e2(m) + ')</small>'; }
   window.NT_STATS_MAJ = function(){
     var zt = document.getElementById('stT'), zg = document.getElementById('stG'), z = document.getElementById('stRendu'); if (!z) return;
-    zt.innerHTML = LT.map(function(x){ return '<button type="button" class="pill' + (x[0] === TY ? ' on' : '') + '" data-stt="' + x[0] + '">' + x[1] + '</button>'; }).join('');
-    zg.innerHTML = LG.map(function(x){ return '<button type="button" class="pill' + (x[0] === GR ? ' on' : '') + '" data-stg="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+    // 14/12/2026 : bouton choisi bien visible (plein bleu marine, coche) ; les autres en blanc
+    var st = function(on){ return ' style="' + (on ? 'background:#0B3A8C;color:#fff;border:2px solid #0B3A8C;font-weight:900' : 'background:#fff;color:#0B3A8C;border:2px solid #b9cde6;font-weight:600') + '"'; };
+    zt.innerHTML = LT.map(function(x){ return '<button type="button" class="pill" data-stt="' + x[0] + '"' + st(x[0] === TY) + '>' + (x[0] === TY ? '✓ ' : '') + x[1] + '</button>'; }).join('');
+    zg.innerHTML = LG.map(function(x){ return '<button type="button" class="pill" data-stg="' + x[0] + '"' + st(x[0] === GR) + '>' + (x[0] === GR ? '✓ ' : '') + x[1] + '</button>'; }).join('');
     zt.querySelectorAll('[data-stt]').forEach(function(b){ b.onclick = function(){ TY = b.getAttribute('data-stt'); try { localStorage.setItem('nt_banc_st_t', TY); } catch (e) {} NT_STATS_MAJ(); }; });
     zg.querySelectorAll('[data-stg]').forEach(function(b){ b.onclick = function(){ GR = b.getAttribute('data-stg'); try { localStorage.setItem('nt_banc_st_g', GR); } catch (e) {} NT_STATS_MAJ(); }; });
     var d = window.NT_TRIS && NT_TRIS[TY];
     if (!d || !d.bilans) { z.innerHTML = '<p class="sub">Chargement…</p>'; return; }
-    var Bs = d.bilans[GR] || {}, h = d.reste ? '<p class="sub">⏳ Calcul en cours : encore ' + d.reste + ' course(s), la page se complète toute seule…</p>' : '';
+    var lt = LT.filter(function(x){ return x[0] === TY; })[0][1], lg = LG.filter(function(x){ return x[0] === GR; })[0][1];
+    var Bs = d.bilans[GR] || {}, h = '<p style="margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#0B3A8C;color:#fff;font-weight:800">Vous regardez : ' + lt + ' · ' + (GR === 'tous' ? 'toutes les courses' : lg) + '</p>' + (d.reste ? '<p class="sub">⏳ Calcul en cours : encore ' + d.reste + ' course(s), la page se complète toute seule…</p>' : '');
     var n0 = (Bs[d.tris[0][0]] || {}).courses || 0;
     if (!n0) h += '<p class="sub">Aucune course de ce type comptée pour le moment.</p>';
     h += d.tris.map(function(t){
