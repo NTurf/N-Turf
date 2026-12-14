@@ -7,7 +7,7 @@ export async function onRequestGet({ request, env }) {
   await initDb(env.DB); await initActeurs(env.DB);
   const u = await currentUser(env.DB, request);
   if (!u || u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
-  const dem = await env.DB.prepare(`SELECT d.id, d.quand, d.type, d.nom, d.verif, d.message, d.hippo, d.user_id, us.pseudo, us.email
+  const dem = await env.DB.prepare(`SELECT d.id, d.quand, d.type, d.nom, d.verif, d.message, d.hippo, d.user_id, d.fiche_id, us.pseudo, us.email
     FROM acteurs_demandes d LEFT JOIN users us ON us.id = d.user_id WHERE d.statut = 'attente' ORDER BY d.id`).all();
   const fr = await env.DB.prepare(`SELECT f.id, f.type, f.data, f.visible, f.masque, f.maj, f.maj_vue, f.user_id, us.pseudo
     FROM acteurs_fiches f LEFT JOIN users us ON us.id = f.user_id ORDER BY f.maj_vue, f.maj DESC, f.id`).all();
@@ -45,10 +45,24 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, id: r.meta && r.meta.last_row_id });
   }
 
+  // Espace pro (14/12/2026) : lien d'invitation personnel — pour une page déjà préparée (fiche) ou pour un pro à venir (type + nom)
+  if (b.action === 'inviter') {
+    const jeton = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(36).padStart(2, '0')).join('').slice(0, 24);
+    const fid = parseInt(b.fiche, 10) || null;
+    if (fid) { const f = await env.DB.prepare('SELECT id, user_id FROM acteurs_fiches WHERE id = ?').bind(fid).first(); if (!f) return json({ erreur: 'Fiche introuvable.' }, 404); if (f.user_id) return json({ erreur: 'Cette page a déjà son pro.' }, 400); }
+    else if (!['eleveur', 'entraineur', 'jockey', 'ecurie'].includes(b.type) || String(b.nom || '').trim().length < 2) return json({ erreur: 'Choisis le métier et écris le nom du pro.' }, 400);
+    await env.DB.prepare('INSERT INTO acteurs_invitations (jeton, fiche_id, type, nom) VALUES (?, ?, ?, ?)').bind(jeton, fid, fid ? null : b.type, fid ? null : String(b.nom).trim().slice(0, 120)).run();
+    return json({ ok: true, lien: new URL('/espace-pro.html?inv=' + jeton, request.url).href });
+  }
+
   if (b.action === 'accepter' || b.action === 'refuser') {
     const d = await env.DB.prepare("SELECT * FROM acteurs_demandes WHERE id = ? AND statut = 'attente'").bind(id).first();
     if (!d) return json({ erreur: 'Demande introuvable ou déjà traitée.' }, 404);
-    if (b.action === 'accepter') {
+    if (d.fiche_id) {
+      // Espace pro (14/12/2026) : la page existe déjà ; accepter = la publier, refuser = la laisser cachée
+      const f = await env.DB.prepare('SELECT id, data FROM acteurs_fiches WHERE id = ?').bind(d.fiche_id).first();
+      if (f && b.action === 'accepter') { const x = JSON.parse(f.data); delete x.attenteVerif; await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, masque = 0 WHERE id = ?').bind(JSON.stringify(x), f.id).run(); }
+    } else if (b.action === 'accepter') {
       const deja = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE user_id = ?').bind(d.user_id).first();
       if (!deja) {
         const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses' }[d.type] || '';

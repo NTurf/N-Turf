@@ -16,9 +16,9 @@
 <p class="acteurs-sous">Espace pro · Les Acteurs des courses</p>
 
 <section class="card" id="pasco" hidden>
-  <h2>Connecte-toi d'abord</h2>
-  <p>Pour demander ta fiche, crée ton compte N-TURF (c'est gratuit) ou connecte-toi.</p>
-  <p><a class="btn" href="/inscription.html">Créer mon compte</a> <a class="btn ghost" href="/inscription.html#connexion">Me connecter</a></p>
+  <h2>Votre page de professionnel</h2>
+  <p>Éleveur, entraîneur, jockey, driver ou écurie : créez votre page gratuite en deux minutes, sans passer par les pronostics ni le jeu.</p>
+  <p><a class="btn" href="/espace-pro.html">Créer ma page</a> <a class="btn ghost" href="/inscription.html#connexion">J'ai déjà un accès</a></p>
 </section>
 
 <section class="card" id="formDem" hidden>
@@ -72,7 +72,7 @@
   </section>
 </div>
 </main>
-<script src="/site.js?v=20261214b"></script>
+<script src="/site.js?v=20261214c"></script>
 <script src="/acteurs.js?v=20261205a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
@@ -105,6 +105,8 @@ function charger(){
     if (d.erreur) { $('attTxt').textContent = d.erreur; $('attente').hidden = false; return; }
     if (d.fiche) { F = d.fiche; remplir(); $('edit').hidden = false; return; }
     if (d.demande && d.demande.statut === 'attente') { $('attTxt').textContent = 'Ta demande pour « ' + d.demande.nom + ' » est en cours de vérification. Ta fiche sera ouverte dès qu\'elle sera acceptée : reviens sur cette page.'; $('attente').hidden = false; return; }
+    // 14/12/2026 : la demande passe désormais par l'Espace pro (la page est créée tout de suite)
+    if (!d.demande && !FICHE) { location.href = '/espace-pro.html'; return; }
     if (d.demande && d.demande.statut === 'refusee') $('dMsgRet').textContent = 'Ta précédente demande n\'a pas été acceptée. Tu peux en refaire une, ou nous écrire à n.turf.contact@gmail.com.';
     $('formDem').hidden = false;
   });
@@ -121,6 +123,7 @@ function remplir(){
   ['f_vedette', 'f_vedetteTexte', 'f_chevaux'].forEach(function(k){ $(k).closest('label').hidden = hip; });
   $('tabZone').hidden = hip;
   $('f_annonces').closest('label').firstChild.nodeValue = hip ? 'Événements, restauration, infos pratiques' : 'Annonces';
+  if (F.attenteVerif) { $('etat').innerHTML = '<b style="color:#A87C06">⏳ Votre page est en attente de vérification par N-TURF.</b> Vous pouvez tout préparer dès maintenant (présentation, photos, chevaux, annonces) : elle paraîtra sur le site dès que nous aurons vérifié que c\'est bien vous.'; } else
   $('etat').textContent = F.masque ? 'Ta fiche a été mise en pause par N-TURF : écris-nous pour en savoir plus.' : (F.visible ? 'Ta fiche est en ligne.' : 'Ta fiche est cachée : coche la case ci-dessous pour la mettre en ligne.');
   $('fVoir').href = F.type === 'hippodrome' && F.hippo ? '/fiche-hippodrome.html?id=' + F.hippo : '/fiche-acteur.html?id=' + F.id; $('fVoir').hidden = !(F.visible && !F.masque);
   $('phList').innerHTML = (F.photos || []).map(function(id, i){

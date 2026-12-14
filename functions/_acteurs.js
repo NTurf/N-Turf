@@ -1,7 +1,7 @@
 // Les Acteurs des courses : fiches des éleveurs, entraîneurs et écuries de propriétaires.
 // Un membre fait une demande, l'administrateur l'accepte, le pro gère ensuite lui-même sa fiche.
 // L'administrateur ne valide pas chaque modification, mais il est averti de chaque mise à jour.
-export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome (société des courses)' };
+export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome (société des courses)' };
 export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300, hippo: 40 };
 // Photos : 12 pour une fiche tenue par le pro ; 40 quand N-TURF met la fiche en forme à partir de ce que le pro envoie
 export const MAX_PHOTOS = 12;
@@ -17,6 +17,10 @@ export async function initActeurs(db) {
       visible INTEGER NOT NULL DEFAULT 0, masque INTEGER NOT NULL DEFAULT 0, cree TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT, maj_vue INTEGER NOT NULL DEFAULT 1)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS acteurs_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, fiche_id INTEGER NOT NULL, data TEXT NOT NULL, ordre INTEGER NOT NULL DEFAULT 0)`),
   ]);
+  // 14/12/2026 : Espace pro — invitations personnelles envoyées par l'administrateur
+  await db.prepare(`CREATE TABLE IF NOT EXISTS acteurs_invitations (jeton TEXT PRIMARY KEY, fiche_id INTEGER, type TEXT, nom TEXT,
+    cree TEXT NOT NULL DEFAULT (datetime('now')), utilise TEXT)`).run();
+  try { await db.prepare('ALTER TABLE acteurs_demandes ADD COLUMN fiche_id INTEGER').run(); } catch (e) { /* déjà là */ }
   // l'hippodrome visé par une demande de société des courses
   try { await db.prepare('ALTER TABLE acteurs_demandes ADD COLUMN hippo TEXT').run(); } catch (e) { /* déjà là */ }
   pret = true;

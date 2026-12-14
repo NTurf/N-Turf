@@ -131,9 +131,9 @@ window.lienCheval = function(nom, pays, d){
     ['/programme.html', 'Programme international'],
     ['/annonces.html', 'Petites annonces'],
     null,
-    ['/ma-fiche.html', 'Espace pro : ma fiche']
+    ['/espace-pro.html', 'Espace pro : ma page']
   ];
-  var estActeurs = /^\/(acteurs|chevaux|cheval|famille|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
+  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)

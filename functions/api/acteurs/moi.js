@@ -57,6 +57,8 @@ export async function onRequestPost({ request, env }) {
     if (avant.par) d.par = avant.par;
     if (avant.source) d.source = avant.source;
     if (avant.photosFixes) d.photosFixes = avant.photosFixes;
+    if (avant.attenteVerif) d.attenteVerif = 1; // en attente de vérification : seul N-TURF lève l'attente
+    if (avant.annuaire) d.annuaire = avant.annuaire;
     if (d.nom.length < 2) return json({ erreur: 'Le nom de la fiche est obligatoire.' }, 400);
     await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, visible = ? WHERE id = ?').bind(JSON.stringify(d), b.visible ? 1 : 0, f.id).run();
     await signaler();

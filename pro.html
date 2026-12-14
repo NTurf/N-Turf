@@ -16,10 +16,10 @@
 <section class="card" style="border-color:var(--gold)">
   <h2>Vous êtes ce professionnel ?</h2>
   <p>Cette fiche reprend seulement des données officielles publiques des courses (partants, résultats). <b>Réclamez-la gratuitement</b> pour la compléter vous-même (présentation, photos, annonces), ou envoyez-nous vos informations et nous nous en chargeons. Vous pouvez aussi demander qu'elle soit retirée.</p>
-  <p><a class="btn" href="/ma-fiche.html">Réclamer ma fiche</a> <a class="btn ghost" id="mail" href="mailto:n.turf.contact@gmail.com">Nous écrire</a></p>
+  <p><a class="btn" id="reclamer" href="/espace-pro.html">Réclamer ma fiche</a> <a class="btn ghost" id="mail" href="mailto:n.turf.contact@gmail.com">Nous écrire</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261214b"></script>
+<script src="/site.js?v=20261214c"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -35,6 +35,7 @@
     var se = !!f.pays && f.pays !== 'FR', drp = se && window.NT_DRAP ? NT_DRAP(f.pays) + ' ' : ''; // fiche d'un annuaire étranger (05/12/2026)
     document.getElementById('retour').href = (ecu ? '/ecuries.html' : jk ? '/jockeys.html' : el ? '/eleveurs.html' : '/entraineurs.html') + '?pays=' + (se ? f.pays : 'FR');
     document.getElementById('retour').textContent = ecu ? 'Annuaire des écuries' : jk ? 'Annuaire des jockeys et drivers' : el ? 'Annuaire des éleveurs' : 'Annuaire des entraîneurs';
+    document.getElementById('reclamer').href = '/espace-pro.html?type=' + (ecu ? 'ecurie' : jk ? 'jockey' : el ? 'eleveur' : 'entraineur') + '&annuaire=' + encodeURIComponent(id) + '&nom=' + encodeURIComponent(f.nom);
     document.getElementById('mail').href = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Ma fiche N-TURF : ' + f.nom);
     var h = '<div class="fpro"><div class="tete">' + (f.casaque ? '<img class="casq" src="' + E(f.casaque) + '" alt="Casaque">' : '') +
       '<div class="kick">' + drp + metier + (f.disc ? ' · ' + E(f.disc.toLowerCase()) : '') + '</div><div class="nom">' + E(f.nom) + '</div>' +

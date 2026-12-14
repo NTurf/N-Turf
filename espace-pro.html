@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace pro – Les Acteurs des courses – N-TURF</title>
+<meta name="description" content="Éleveurs, entraîneurs, jockeys, drivers et écuries : votre page gratuite sur N-TURF, créée en deux minutes depuis votre téléphone.">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+.ep-metiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+.ep-metiers button{min-height:54px;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);font:800 15px 'Barlow',Arial,sans-serif;cursor:pointer}
+.ep-metiers button.on{background:var(--blue);color:#fff}
+.ep-res{margin:4px 0 0;max-height:240px;overflow:auto}
+.ep-res button{display:block;width:100%;text-align:left;padding:8px 10px;margin:3px 0;border-radius:8px;border:1px solid #c9d3e6;background:#fff;font:600 15px Arial,sans-serif;cursor:pointer}
+.ep-res button.on{border:2px solid var(--blue);background:#eef3fc}
+.ep-res small{color:#666;font-weight:400}
+.ep-etape{font:800 13px Arial,sans-serif;color:#A87C06;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}
+.ep-plus li{margin:4px 0}
+</style>
+</head>
+<body data-page="acteurs">
+<main>
+<h1>Espace pro</h1>
+<p class="acteurs-sous">Les Acteurs des courses · éleveurs, entraîneurs, jockeys et drivers, écuries</p>
+
+<section class="card" id="deja" hidden>
+  <h2>Vous avez déjà votre page</h2>
+  <p><a class="btn" href="/ma-fiche.html">Ouvrir ma page</a></p>
+</section>
+
+<section class="card" id="form" hidden style="border-color:var(--gold)">
+  <h2 id="titre">Votre page, gratuite, en deux minutes</h2>
+  <ul class="ep-plus note2" id="plus">
+    <li>Présentez votre travail, vos chevaux, vos photos et vos annonces aux passionnés de courses.</li>
+    <li>Ici, pas de pronostics ni de jeu : c'est votre espace de professionnel.</li>
+    <li>Vous gardez la main : vous modifiez votre page quand vous voulez, depuis votre téléphone, et vous pouvez la faire retirer à tout moment.</li>
+  </ul>
+
+  <div id="zMetier">
+    <div class="ep-etape">1. Votre métier</div>
+    <div class="ep-metiers" id="metiers">
+      <button type="button" data-t="eleveur">Éleveur</button><button type="button" data-t="entraineur">Entraîneur</button>
+      <button type="button" data-t="jockey">Jockey / driver</button><button type="button" data-t="ecurie">Écurie de propriétaires</button>
+    </div>
+    <div class="ep-etape">2. Votre nom</div>
+    <label class="champ"><span>Votre nom, celui de votre élevage ou de votre écurie</span><input id="nom" maxlength="120" autocomplete="off" placeholder="Tapez quelques lettres…"></label>
+    <div class="ep-res" id="res"></div>
+    <p class="note2" id="resNote"></p>
+    <div class="ep-etape">3. Comment vérifier que c'est bien vous ?</div>
+    <label class="champ"><span>Votre fiche LeTrot ou France Galop, votre téléphone, votre page Facebook… (facultatif, mais cela accélère la mise en ligne)</span><input id="verif" maxlength="300"></label>
+  </div>
+
+  <div id="zAcces">
+    <div class="ep-etape" id="etAcces">4. Votre accès</div>
+    <label class="champ"><span>Votre adresse e-mail</span><input id="email" type="email" autocomplete="email" maxlength="120"></label>
+    <label class="champ"><span>Choisissez un mot de passe (8 caractères au moins)</span><input id="mdp" type="password" autocomplete="new-password" maxlength="200"></label>
+    <label class="champ"><span><input type="checkbox" id="pro" style="width:auto"> Je suis un professionnel des courses, ou je représente l'élevage ou l'écurie</span></label>
+    <p class="note2">Déjà un accès N-TURF ? <a href="/inscription.html#connexion">Connectez-vous</a>, puis revenez sur cette page.</p>
+  </div>
+
+  <p><button type="button" class="btn" id="ok">Créer ma page</button></p>
+  <p class="msg" id="msg"></p>
+  <p class="note2" id="apres">Vous arrivez tout de suite sur votre page pour la remplir (présentation, photos, chevaux, annonces). Elle paraîtra sur le site dès que nous aurons vérifié que c'est bien vous.</p>
+</section>
+
+<section class="card">
+  <h2>Pas le temps de la remplir ?</h2>
+  <p>Envoyez-nous ce que vous avez (votre fichier Excel de chevaux ou de poulains, vos photos, quelques lignes sur vous) par e-mail, Messenger ou WhatsApp : nous mettons tout en page, vous relisez, et c'est en ligne.</p>
+  <p class="adr" style="font-size:18px;font-weight:800;color:var(--blue)">n.turf.contact@gmail.com</p>
+  <p><a class="btn ghost" href="mailto:n.turf.contact@gmail.com?subject=Ma%20page%20N-TURF%20%3A%20vous%20vous%20en%20chargez">Envoyer mes fichiers et photos</a></p>
+</section>
+</main>
+<script src="/site.js?v=20261214c"></script>
+<script>
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var Q = new URLSearchParams(location.search), INV = Q.get('inv') || '', TYPE = ['eleveur','entraineur','jockey','ecurie'].indexOf(Q.get('type')) >= 0 ? Q.get('type') : '', ANN = Q.get('annuaire') || '', CO = false;
+  if (Q.get('nom')) $('nom').value = Q.get('nom');
+  function metiers(){ document.querySelectorAll('#metiers button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === TYPE); }); }
+  document.querySelectorAll('#metiers button').forEach(function(b){ b.onclick = function(){ TYPE = b.getAttribute('data-t'); ANN = ''; metiers(); chercher(); }; });
+  // recherche dans l'annuaire officiel (France) : il se retrouve et touche « c'est moi »
+  var minu = null;
+  function chercher(){
+    clearTimeout(minu);
+    var q = $('nom').value.trim();
+    if (!TYPE || q.length < 3) { $('res').innerHTML = ''; $('resNote').textContent = ''; return; }
+    minu = setTimeout(function(){
+      fetch('/api/annuaire?type=' + TYPE + '&pays=' + encodeURIComponent(Q.get('pays') || 'FR') + '&q=' + encodeURIComponent(q), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+        var L = (d && d.fiches) || [];
+        $('res').innerHTML = L.slice(0, 8).map(function(f){ return '<button type="button" data-id="' + E(f.id) + '" data-nom="' + E(f.nom) + '"' + (String(f.id) === ANN ? ' class="on"' : '') + '>' + E(f.nom) + ' <small>' + E(f.disc || '') + (f.partants ? ' · ' + f.partants + ' partants' : '') + '</small></button>'; }).join('');
+        $('resNote').textContent = L.length ? 'C\'est vous ? Touchez votre nom. Sinon, continuez : votre page sera créée avec le nom que vous avez écrit.' : '';
+        $('res').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ ANN = b.getAttribute('data-id'); $('nom').value = b.getAttribute('data-nom'); chercher(); }; });
+      }).catch(function(){});
+    }, 350);
+  }
+  $('nom').addEventListener('input', function(){ ANN = ''; chercher(); });
+
+  fetch('/api/acteurs/espace' + (INV ? '?inv=' + encodeURIComponent(INV) : ''), { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    CO = !!d.connecte;
+    if (d.aUneFiche) { $('deja').hidden = false; return; }
+    $('form').hidden = false;
+    $('zAcces').hidden = CO;
+    metiers();
+    if (INV) {
+      if (d.invitation && !d.invitation.invalide) {
+        $('titre').textContent = 'Bienvenue, ' + d.invitation.nom;
+        $('zMetier').hidden = true; $('etAcces').textContent = 'Votre accès';
+        $('apres').textContent = 'Votre page est déjà à votre nom : après ce dernier pas, vous arrivez dessus pour la compléter. Elle est publiée tout de suite.';
+        $('ok').textContent = 'Ouvrir ma page';
+      } else { $('msg').className = 'msg err'; $('msg').textContent = 'Ce lien d\'invitation n\'est plus valable. Vous pouvez créer votre page ci-dessous, ou nous écrire.'; INV = ''; }
+    }
+    if ($('nom').value) chercher();
+  }).catch(function(){ $('form').hidden = false; });
+
+  $('ok').onclick = function(){
+    var b = { inv: INV || undefined, type: TYPE, nom: $('nom').value, annuaire: ANN, verif: $('verif').value };
+    if (!INV && !TYPE) { $('msg').className = 'msg err'; $('msg').textContent = 'Touchez d\'abord votre métier.'; return; }
+    if (!CO) {
+      if (!$('pro').checked) { $('msg').className = 'msg err'; $('msg').textContent = 'Cochez la case « Je suis un professionnel des courses ».'; return; }
+      b.email = $('email').value; b.password = $('mdp').value;
+    }
+    var bt = this; bt.disabled = true; $('msg').className = 'msg ok'; $('msg').textContent = 'Création de votre page…';
+    fetch('/api/acteurs/espace', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }).then(function(r){
+      bt.disabled = false;
+      if (r.erreur) { $('msg').className = 'msg err'; $('msg').textContent = r.erreur; if (r.deja) location.href = '/ma-fiche.html'; return; }
+      location.href = '/ma-fiche.html';
+    }).catch(function(){ bt.disabled = false; $('msg').className = 'msg err'; $('msg').textContent = 'Connexion impossible pour le moment, réessayez.'; });
+  };
+})();
+</script>
+</body>
+</html>

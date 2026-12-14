@@ -21,10 +21,18 @@
   <p class="note2">Vérifie que c'est bien la personne (coup de fil, Messenger, fiche officielle) avant d'accepter. En acceptant, sa fiche est créée, cachée : c'est lui qui la remplit et la met en ligne.</p>
   <div id="dem"></div>
 </section>
+<section class="card" style="border-color:var(--gold)">
+  <h2>🔗 Inviter un pro</h2>
+  <p class="note2">Le pro reçoit un lien personnel : il choisit son mot de passe et arrive directement sur sa page, à son nom, sans passer par les pronostics ni le jeu. Sa page est publiée sans attendre ta vérification, puisque c'est toi qui l'invites. Pour une page que tu as déjà préparée, utilise plutôt « 🔗 Lien d'invitation » sur sa fiche, plus bas.</p>
+  <label class="champ">Métier<select id="iType"><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="jockey">Jockey / driver</option><option value="ecurie">Écurie de propriétaires</option></select></label>
+  <label class="champ">Nom du pro, de l'élevage ou de l'écurie<input id="iNom" maxlength="120"></label>
+  <p><button type="button" class="btn" id="iOk">Créer le lien d'invitation</button></p>
+  <div id="invLien"></div>
+</section>
 <section class="card dirigeant">
   <h2>Créer une fiche à la place d'un pro</h2>
   <p class="note2">Formule « nous nous en chargeons » : le pro t'envoie son fichier Excel, ses photos, ses textes. Tu crées sa fiche ici (cachée au départ), tu la remplis avec « Modifier », tu lui fais relire, puis tu la mets en ligne. Plus tard, tu pourras la lui confier pour qu'il la gère lui-même.</p>
-  <label class="champ">Type<select id="cType"><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="ecurie">Écurie de propriétaires</option><option value="hippodrome">Hippodrome (société des courses)</option></select></label>
+  <label class="champ">Type<select id="cType"><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="jockey">Jockey / driver</option><option value="ecurie">Écurie de propriétaires</option><option value="hippodrome">Hippodrome (société des courses)</option></select></label>
   <label class="champ" id="cHipL" hidden>Hippodrome<select id="cHip"></select></label>
   <label class="champ">Nom de la fiche<input id="cNom" maxlength="120" placeholder="Ex. Haras Trussardi"></label>
   <p><button type="button" class="btn" id="cOk">Créer et remplir la fiche</button></p>
@@ -84,11 +92,20 @@
 <p class="msg" id="msg"></p>
 </div>
 </main>
-<script src="/site.js?v=20261214b"></script>
+<script src="/site.js?v=20261214c"></script>
 <script src="/acteurs.js?v=20261205a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
-var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome' }, D = null;
+var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome' }, D = null;
+// Espace pro (14/12/2026) : le lien d'invitation à envoyer au pro (WhatsApp, Messenger, e-mail)
+function montrerLien(r){
+  var z = document.getElementById('invLien'); if (!z) return;
+  if (r.erreur) { z.innerHTML = '<p class="msg err">' + E(r.erreur) + '</p>'; z.scrollIntoView({ block: 'center' }); return; }
+  z.innerHTML = '<p class="note2" style="margin:6px 0">Envoie ce lien au pro : en l\'ouvrant, il crée son mot de passe et sa page est à lui, publiée tout de suite.</p><input readonly value="' + E(r.lien) + '" style="width:100%" onclick="this.select()"> <p><button type="button" class="btn" id="invCopier">Copier le lien</button></p>';
+  document.getElementById('invCopier').onclick = function(){ try { navigator.clipboard.writeText(r.lien); this.textContent = '✓ Copié'; } catch (e) {} };
+  z.scrollIntoView({ block: 'center' });
+}
+document.addEventListener('DOMContentLoaded', function(){ var b = document.getElementById('iOk'); if (b) b.onclick = function(){ poster({ action: 'inviter', type: document.getElementById('iType').value, nom: document.getElementById('iNom').value }).then(montrerLien); }; });
 function poster(b){ return fetch('/api/admin/acteurs', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
 function quand(s){ return s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; }
 function charger(){
@@ -97,7 +114,8 @@ function charger(){
     $('dem').innerHTML = d.demandes.length ? d.demandes.map(function(x){
       return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + (x.hippo ? ' (' + E(x.hippo) + ')' : '') + '<br><span class="note2">Membre : ' + E(x.pseudo) + ' (' + E(x.email) + ') · ' + quand(x.quand) + '</span>' +
         '<p style="margin:6px 0"><b>Vérification :</b> ' + E(x.verif) + (x.message ? '<br><b>Message :</b> ' + E(x.message) : '') + '</p>' +
-        '<button type="button" class="btn" data-a="accepter" data-id="' + x.id + '">Accepter</button> <button type="button" class="btn ghost" data-a="refuser" data-id="' + x.id + '">Refuser</button></div>';
+        (x.fiche_id ? '<p class="note2" style="margin:4px 0">Arrivé par l\'Espace pro : sa page est déjà créée et il la remplit. <b>Accepter = la publier.</b> <a href="/ma-fiche.html?fiche=' + x.fiche_id + '">Voir sa page</a></p>' : '') +
+        '<button type="button" class="btn" data-a="accepter" data-id="' + x.id + '">' + (x.fiche_id ? 'Accepter et publier' : 'Accepter') + '</button> <button type="button" class="btn ghost" data-a="refuser" data-id="' + x.id + '">Refuser</button></div>';
     }).join('') : '<p class="note2">Aucune demande en attente.</p>';
     $('fic').innerHTML = d.fiches.length ? d.fiches.map(function(f){
       var etat = f.masque ? 'en pause (par toi)' : (f.visible ? 'en ligne' : 'cachée');
@@ -105,7 +123,7 @@ function charger(){
         '<br><span class="note2">' + E(TY[f.type] || f.type) + ' · ' + (f.user_id ? 'gérée par ' + E(f.pseudo || '?') : 'gérée par N-TURF') + ' · ' + etat + ' · modifiée le ' + quand(f.maj) + '</span><br>' +
         '<button type="button" class="btn" data-a="voir" data-id="' + f.id + '">Voir</button> ' +
         '<a class="btn ghost" href="/ma-fiche.html?fiche=' + f.id + '">Modifier</a> ' +
-        (f.user_id ? '<button type="button" class="btn ghost" data-a="retirer" data-id="' + f.id + '">Reprendre la main</button> ' : '<button type="button" class="btn ghost" data-a="confier" data-id="' + f.id + '">Confier au pro</button> ') +
+        (f.user_id ? '<button type="button" class="btn ghost" data-a="retirer" data-id="' + f.id + '">Reprendre la main</button> ' : '<button type="button" class="btn ghost" data-a="confier" data-id="' + f.id + '">Confier au pro</button> <button type="button" class="btn ghost" data-a="invFiche" data-id="' + f.id + '">🔗 Lien d\'invitation</button> ') +
         '<button type="button" class="btn ghost" data-a="masquer" data-m="' + (f.masque ? 0 : 1) + '" data-id="' + f.id + '">' + (f.masque ? 'Remettre en ligne' : 'Mettre en pause') + '</button> ' +
         '<button type="button" class="btn ghost" data-a="supprimer" data-id="' + f.id + '">Supprimer</button><div id="ap' + f.id + '"></div></div>';
     }).join('') : '<p class="note2">Aucune fiche pour l\'instant.</p>';
@@ -129,6 +147,10 @@ function action(b){
     var qui = b.getAttribute('data-pro') || prompt('Pseudo ou e-mail du compte N-TURF du pro :');
     if (!qui || !confirm('Confier « ' + b.parentNode.querySelector('b').textContent + ' » à ' + qui + ' ? Il pourra la modifier depuis « Ma fiche ».')) return;
     poster({ action: 'confierStatique', sid: b.getAttribute('data-sid'), membre: qui }).then(function(r){ $('msg').textContent = r.erreur || ('Fiche confiée à ' + r.pseudo + ' : il la retrouve dans « Ma fiche » (menu Acteurs des courses → Espace pro).'); charger(); });
+    return;
+  }
+  if (a === 'invFiche') {
+    poster({ action: 'inviter', fiche: id }).then(function(r){ montrerLien(r); });
     return;
   }
   if (a === 'confier') {
