@@ -430,7 +430,7 @@ window.lienCheval = function(nom, pays, d){
   function lire(){ try { return localStorage.getItem(CLE) || ''; } catch (e) { return ''; } }
   if (/^\/fiches-membres\.html/.test(location.pathname)) { try { localStorage.setItem(CLE, maintenant); } catch (e) {} return; }
   var st = document.createElement('style');
-  st.textContent = '.vit-n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#d61f2c;color:#fff;font:700 11px/18px Arial,sans-serif;text-align:center;vertical-align:middle}#burger.vit-new{position:relative}#burger.vit-new::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#d61f2c;border:2px solid #fff}';
+  st.textContent = '.vit-n{display:inline-block!important;min-width:22px!important;height:22px!important;padding:0 6px!important;margin:0 0 0 6px!important;border-radius:11px!important;background:#d61f2c!important;color:#fff!important;font:700 13px/22px Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;text-align:center;vertical-align:middle;box-sizing:border-box}#burger.vit-new{position:relative}#burger.vit-new::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#d61f2c;border:2px solid #fff}';
   document.head.appendChild(st);
   function poser(n){
     document.querySelectorAll('a[href="/fiches-membres.html"]').forEach(function(a){ var s = a.querySelector('.vit-n'); if (!n) { if (s) s.remove(); return; } if (!s) { s = document.createElement('span'); s.className = 'vit-n'; a.appendChild(s); } s.textContent = n > 99 ? '99+' : n; s.title = n + ' nouveau' + (n > 1 ? 'x' : '') + ' pronostic' + (n > 1 ? 's' : ''); });
