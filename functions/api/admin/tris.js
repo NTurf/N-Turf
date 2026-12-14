@@ -106,7 +106,7 @@ export async function onRequestGet({ request, env }) {
   // bilans par type de course : tous, trot, plat, obstacle
   const bilans = {}; for (const g of GROUPES) { bilans[g] = {}; for (const [t] of TRIS) bilans[g][t] = nouveau(); }
   const bilan = bilans.tous;
-  const courses = [];
+  const courses = [], touches = [];  // 14/12/2026 : courses touchées, ligne par ligne (liste et comparaison de l'onglet Stats)
   for (const x of U.sort((a, b) => (a.jour < b.jour ? 1 : a.jour > b.jour ? -1 : a.r - b.r || a.c - b.c))) {
     const k = x.jour + '|' + x.r + '|' + x.c, d = deja.get(k);
     let tris = null; try { tris = JSON.parse((d && d.tris) || 'null'); } catch (er) { tris = null; }
@@ -127,10 +127,19 @@ export async function onRequestGet({ request, env }) {
       R = rapportsUtiles(rap);
     } else if (x.arr && x.arr.length) { arr = x.arr; R = rapportsUtiles(x.rap || []);
     } else if (TJ.has(k)) { try { arr = JSON.parse(TJ.get(k).arrivee || '[]'); } catch (er) { arr = []; } }
+    const tc = { j: x.jour, h: x.hippo, c: x.c, d: disc, a: arr.slice(0, 5), t: {} };
     const res = {}, nb = (() => { try { return Object.keys(JSON.parse((e && e.cotes) || '{}')).length; } catch (er) { return 0; } })();
     if (arr.length >= 3) for (const [t] of TRIS) {
       const L = tris[t] || []; if (!L.length) continue;
       const r = resultatTri(L, arr, R), plus = resultatsPlus(L, arr, rapsE, nb); res[t] = Object.assign({}, r, plus);
+      if (e) {
+        const o = {};
+        if (r.en4) o.q = 1; if (r.en5) o.f = 1; if ((r.en4 || r.en5) && r.rap) o.r = r.rap;
+        if (plus.multi && plus.multi.ok) o.m = plus.multi.gain === null ? -1 : plus.multi.gain;
+        if (plus.simple && plus.simple.g) o.g = 1; if (plus.simple && plus.simple.p) o.p = 1;
+        if (plus.simple && (plus.simple.g || plus.simple.p)) o.s = plus.simple.gain === null ? -1 : plus.simple.gain;
+        if (Object.keys(o).length) tc.t[t] = o;
+      }
       for (const g of ['tous', disc].filter((v) => GROUPES.includes(v))) {
         const B = bilans[g][t];
         if (!e) { B.attente++; continue; }   // rapports officiels pas encore relevés : pas compté
@@ -140,8 +149,9 @@ export async function onRequestGet({ request, env }) {
         if (plus.simple) { B.sc++; B.miseS += 2; if (plus.simple.g) B.sg++; if (plus.simple.p) B.sp++; if (plus.simple.gain === null) B.attS++; else B.gainS += plus.simple.gain; }
       }
     }
+    if (e && arr.length >= 3) touches.push(tc);
     courses.push({ jour: x.jour, hippo: x.hippo, r: x.r, c: x.c, disc, tris, arr: arr.slice(0, 5), res, rapports: !!e });
   }
   for (const g of GROUPES) for (const t of Object.keys(bilans[g])) { const B = bilans[g][t]; for (const f of ['gain4', 'gain5', 'gainM', 'gainS']) B[f] = Math.round(B[f] * 100) / 100; }
-  return json({ type, tris: TRIS, bilan, bilans, courses: courses.slice(0, type === 'cpc' ? 60 : 60), reste });
+  return json({ type, tris: TRIS, bilan, bilans, touches, courses: courses.slice(0, type === 'cpc' ? 60 : 60), reste });
 }

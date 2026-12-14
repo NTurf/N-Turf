@@ -224,19 +224,41 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
     var Bs = d.bilans[GR] || {}, h = '<p style="margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#0B3A8C;color:#fff;font-weight:800">Vous regardez : ' + lt + ' · ' + (GR === 'tous' ? 'toutes les courses' : lg) + '</p>' + (d.reste ? '<p class="sub">⏳ Calcul en cours : encore ' + d.reste + ' course(s), la page se complète toute seule…</p>' : '');
     var n0 = (Bs[d.tris[0][0]] || {}).courses || 0;
     if (!n0) h += '<p class="sub">Aucune course de ce type comptée pour le moment.</p>';
+    // 14/12/2026 : courses touchées par jeu (dépliables) + comparaison de deux lignes
+    var TC = (d.touches || []).filter(function(x){ return GR === 'tous' || x.d === GR; });
+    var JX = [['f', 'Trio en 5'], ['q', 'Trio en 4'], ['m', 'Multi en 5'], ['g', '1er gagnant'], ['p', '1er placé']];
+    var cle = function(x){ return x.j + '|' + x.h + '|' + x.c; };
+    var touche = function(x, t, j){ var o = x.t[t]; return !!(o && (j === 'm' ? o.m !== undefined : o[j])); };
+    var gainDe = function(o, j){ if (!o) return ''; var v = j === 'f' || j === 'q' ? o.r : j === 'm' ? o.m : o.s; return v === -1 ? 'rapport en attente' : v ? e2(v) : ''; };
+    var ligneC = function(x, t, j){ var dt = x.j.slice(8, 10) + '/' + x.j.slice(5, 7); var g = t ? gainDe(x.t[t], j) : ''; return '<li style="margin:2px 0">' + dt + ' · ' + x.h + ' C' + x.c + ' · arrivée ' + x.a.join('-') + (g ? ' · <b>' + g + '</b>' : '') + '</li>'; };
+    var liste = function(t, j){ var L = TC.filter(function(x){ return touche(x, t, j); }); return L.length ? '<ul style="margin:4px 0 6px 16px;padding:0;font-size:13px">' + L.map(function(x){ return ligneC(x, t, j); }).join('') + '</ul>' : '<p class="sub" style="margin:4px 0">Aucune course.</p>'; };
+    var NOMS = {}; d.tris.forEach(function(t){ NOMS[t[0]] = t[1]; });
+    var CA = window.NT_CMP_A || (d.tris[0] || [])[0], CB = window.NT_CMP_B || (d.tris[1] || [])[0], CJ = window.NT_CMP_J || 'f';
+    if (!NOMS[CA]) CA = d.tris[0][0]; if (!NOMS[CB]) CB = (d.tris[1] || d.tris[0])[0];
+    var sel = function(id, v, L){ return '<select id="' + id + '" style="width:100%;margin:3px 0;padding:7px;border-radius:8px;border:2px solid #b9cde6;font-weight:700">' + L.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; };
+    if (n0) {
+      var deux = TC.filter(function(x){ return touche(x, CA, CJ) && touche(x, CB, CJ); }), sA = TC.filter(function(x){ return touche(x, CA, CJ) && !touche(x, CB, CJ); }), sB = TC.filter(function(x){ return !touche(x, CA, CJ) && touche(x, CB, CJ); });
+      var bloc = function(tit, L, t, coul){ return '<div style="margin-top:6px"><b style="color:' + coul + '">' + tit + ' : ' + L.length + ' course' + (L.length > 1 ? 's' : '') + '</b>' + (L.length ? '<ul style="margin:3px 0 0 16px;padding:0;font-size:13px">' + L.map(function(x){ return ligneC(x, t, CJ); }).join('') + '</ul>' : '') + '</div>'; };
+      h += '<div style="border:2px solid #7a3fb0;border-radius:10px;padding:8px 10px;margin:8px 0;background:#f7f0fd"><div style="font-weight:900;color:#5a2590">🔀 Comparer deux lignes : mêmes courses ou pas ?</div>' +
+        '<label class="sub">Ligne A</label>' + sel('cmpA', CA, d.tris) + '<label class="sub">Ligne B</label>' + sel('cmpB', CB, d.tris) + '<label class="sub">Jeu</label>' + sel('cmpJ', CJ, JX) +
+        (CA === CB ? '<p class="sub">Choisissez deux lignes différentes.</p>' : bloc('✅ Touchées par les deux', deux, CA, '#157a3a') + bloc('🅰️ Seulement ' + NOMS[CA], sA, CA, '#0B3A8C') + bloc('🅱️ Seulement ' + NOMS[CB], sB, CB, '#c25e00')) + '</div>';
+    }
     h += d.tris.map(function(t){
       var B = Bs[t[0]]; if (!B || !B.courses) return '';
       var fond = t[0] === 'glob' ? '#fff3cc' : t[0] === 'site' ? '#eef3fc' : t[0] === 'syn' ? '#fffbe8' : '#fff';
+      var dep = function(titre, j){ return '<details style="margin:2px 0"><summary style="cursor:pointer">' + titre + ' <small style="color:#0B3A8C;text-decoration:underline">voir les courses</small></summary>' + liste(t[0], j) + '</details>'; };
       return '<div style="border:2px solid #0B3A8C;border-radius:10px;padding:8px 10px;margin:8px 0;background:' + fond + '"><div style="font-weight:900;color:#0B3A8C;margin-bottom:4px">' + t[1] + ' <small style="font-weight:600;color:#555">· ' + B.courses + ' courses</small></div>' +
         '<div style="font-size:14px;line-height:1.55">' +
-        '<b>Trio en 4</b> : ' + B.en4 + ' fois · ' + net(B.gain4, B.mise4) + '<br>' +
-        '<b>Trio en 5</b> : ' + B.en5 + ' fois · ' + net(B.gain5, B.mise5) + '<br>' +
-        '<b>Multi en 5</b> : ' + B.multi + ' fois · ' + net(B.gainM, B.miseM) + (B.attM ? ' <small>· ' + B.attM + ' en attente</small>' : '') + '<br>' +
-        '<b>1er en simple</b> (' + B.sc + ' courses) : gagnant ' + B.sg + ' fois · placé ' + B.sp + ' fois · ' + net(B.gainS, B.miseS) + (B.attS ? ' <small>· ' + B.attS + ' en attente</small>' : '') +
+        dep('<b>Trio en 4</b> : ' + B.en4 + ' fois · ' + net(B.gain4, B.mise4), 'q') +
+        dep('<b>Trio en 5</b> : ' + B.en5 + ' fois · ' + net(B.gain5, B.mise5), 'f') +
+        dep('<b>Multi en 5</b> : ' + B.multi + ' fois · ' + net(B.gainM, B.miseM) + (B.attM ? ' <small>· ' + B.attM + ' en attente</small>' : ''), 'm') +
+        dep('<b>1er en simple</b> (' + B.sc + ' courses) : gagnant ' + B.sg + ' fois', 'g') +
+        dep('placé ' + B.sp + ' fois · ' + net(B.gainS, B.miseS) + (B.attS ? ' <small>· ' + B.attS + ' en attente</small>' : ''), 'p') +
         '</div></div>';
     }).join('');
     var a = (Bs[d.tris[0][0]] || {}).attente; if (a) h += '<p class="sub">' + a + ' course(s) arrivée(s) en attente des rapports officiels (comptées le lendemain).</p>';
     z.innerHTML = h;
+    [['cmpA', 'NT_CMP_A'], ['cmpB', 'NT_CMP_B'], ['cmpJ', 'NT_CMP_J']].forEach(function(p){ var el = document.getElementById(p[0]); if (el) el.onchange = function(){ window[p[1]] = el.value; NT_STATS_MAJ(); }; });
   };
 })();
 
