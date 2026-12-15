@@ -23,7 +23,7 @@ var NTSP = (function(){
   var TRI = [['n', 'N°'], ['v', 'Victoires'], ['p', 'Placés'], ['vp', 'V + P'], ['c', 'Courses'], ['rk', '⏱ Chrono']];
   // chrono (06/12/2026) : meilleure réduction kilométrique connue, 73800 → 1'13"8
   function rkTxt(ms){ var m = Math.floor(ms / 60000), sec = Math.floor((ms % 60000) / 1000), di = Math.round((ms % 1000) / 100); if (di === 10) { di = 0; sec++; } return m + "'" + (sec < 10 ? '0' : '') + sec + '"' + di; }
-  function filtres(D){ return D.partiel ? FIL.slice(0, 1) : D.dist ? FIL.concat([['dist', 'Sur cette distance (' + Number(D.dist).toLocaleString('fr-FR') + ' m)']]) : FIL; }
+  function filtres(D){ return D.musique ? [['tout', 'Ses dernières courses (musique)']] : D.partiel ? FIL.slice(0, 1) : D.dist ? FIL.concat([['dist', 'Sur cette distance (' + Number(D.dist).toLocaleString('fr-FR') + ' m)']]) : FIL; }
   function meilleur(D, f){ var b = 0; Object.keys(D.chevaux || {}).forEach(function(n){ var x = D.chevaux[n] && D.chevaux[n][f]; if (x && x.rk && (!b || x.rk < b)) b = x.rk; }); return b; }
   var etat = { f: 'tout', t: 'n' }, MEM = {};
   try { var m = JSON.parse(localStorage.getItem('ntsp') || '{}'); if (m.f) etat.f = m.f; if (m.t) etat.t = m.t; } catch (e) {}

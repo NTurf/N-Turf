@@ -84,8 +84,15 @@ async function carrierePmu(db, jour, r, c) {
   const L = (parts && parts.participants) || [];
   if (!L.length) return { attente: true, chevaux: {} };
   const chevaux = {};
-  for (const p of L) chevaux[p.numPmu] = { tout: { c: +p.nombreCourses || 0, v: +p.nombreVictoires || 0, p: +p.nombrePlaces || 0 }, driver: null, entr: null, hippo: null, jours: null };
-  return { partiel: true, chevaux };
+  // 15/12/2026 : le PMU ne donne pas la carrière de certains pays (Espagne : Son Pardo… tout à 0) : on compte alors
+  // sur la musique (dernières courses connues) — 1 = victoire, 2 et 3 = places
+  const sansCarriere = L.every((p) => !(+p.nombreCourses));
+  const parMusique = (m) => {
+    const T = String(m || '').replace(/\(\d+\)/g, '').match(/(\d+|[A-Z])[a-z]/g) || [];
+    const o = { c: T.length, v: 0, p: 0 }; T.forEach((t) => { const r = parseInt(t, 10); if (r === 1) o.v++; else if (r === 2 || r === 3) o.p++; }); return o;
+  };
+  for (const p of L) chevaux[p.numPmu] = { tout: sansCarriere ? parMusique(p.musique) : { c: +p.nombreCourses || 0, v: +p.nombreVictoires || 0, p: +p.nombrePlaces || 0 }, driver: null, entr: null, hippo: null, jours: null };
+  return { partiel: true, musique: sansCarriere, chevaux };
 }
 // Étranger : une course par son identifiant (rid)
 export async function statsCourseInt(db, pays, rid) {
