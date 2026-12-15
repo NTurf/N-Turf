@@ -72,7 +72,7 @@ export async function onRequestGet({ request, env }) {
   let faits = 0;
   for (const x of U.sort((a, b) => (a.jour < b.jour ? 1 : -1))) {
     const k = x.jour + '|' + x.r + '|' + x.c;
-    if (deja.has(k) || faits >= 3) continue;
+    if (deja.has(k) || faits >= 2) continue;
     let np = [];
     const e = E.get(k);
     if (e) { try { const co = JSON.parse(e.cotes || '{}'); np = Object.keys(co).filter((n) => !(co[n] && (co[n][0] || co[n][1]))).map(Number); } catch (er) { /* */ } }
@@ -85,6 +85,9 @@ export async function onRequestGet({ request, env }) {
     deja.set(k, { tris: JSON.stringify(tris) });
     faits++;
   }
+  // 15/12/2026 : un appel qui vient de calculer des courses s'arrête là (temps de calcul limité chez Cloudflare :
+  // calculs + bilans de tout l'historique dans le même appel faisaient tomber la page) ; la page rappelle tout de suite
+  if (faits) return json({ type, calcul: true, reste: U.filter((x) => !deja.has(x.jour + '|' + x.r + '|' + x.c)).length || 1 });
   // discipline des courses (trot, plat, obstacle) : lue au programme PMU, au plus 3 journées par appel, puis gardée
   const sansDisc = [...new Set(U.filter((x) => x.jour <= auj && deja.has(x.jour + '|' + x.r + '|' + x.c) && !deja.get(x.jour + '|' + x.r + '|' + x.c).disc).map((x) => x.jour))].slice(0, 3);
   for (const j of sansDisc) {

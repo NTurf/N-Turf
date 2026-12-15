@@ -316,7 +316,10 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
       fetch('/api/admin/tris?type=' + type, {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
         if (d.erreur) { z.innerHTML = '<p class="sub">' + d.erreur + '</p>'; return; }
         var h = '';
-        window.NT_TRIS = window.NT_TRIS || {}; NT_TRIS[type] = d;
+        window.NT_TRIS = window.NT_TRIS || {};
+        // 15/12/2026 : appel de calcul (courses du jour pas encore étudiées) : on garde l'affichage et on rappelle
+        if (d.calcul) { if (NT_TRIS[type]) NT_TRIS[type].reste = d.reste; else z.innerHTML = ''; if (window.NT_STATS_MAJ) NT_STATS_MAJ(); setTimeout(charger, 1500); return; }
+        NT_TRIS[type] = d;
         z.innerHTML = h; NT_TRIS_REMPLIR(); if (window.NT_STATS_MAJ) NT_STATS_MAJ();
         if (d.reste) setTimeout(charger, 3500);
       }).catch(function(){ z.innerHTML = '<p class="sub">Indisponible pour le moment.</p>'; });
