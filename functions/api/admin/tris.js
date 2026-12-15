@@ -69,7 +69,7 @@ export async function onRequestGet({ request, env }) {
   // arrivées et rapports officiels (table etude_cotes) ; non-partants = chevaux sans aucune cote
   const E = new Map((((await db.prepare('SELECT jour, r, c, cotes, rap FROM etude_cotes WHERE jour >= ? AND v = 2').bind(DEBUT[type]).all()).results) || []).map((x) => [x.jour + '|' + x.r + '|' + x.c, x]));
   const TJ = type === 'cpc' ? new Map((((await db.prepare('SELECT jour, r, c, cotes, arrivee, syn FROM tj_courses WHERE jour >= ?').bind(DEBUT.cpc).all()).results) || []).map((x) => [x.jour + '|' + x.r + '|' + x.c, x])) : new Map();
-  let faits = 0;
+  let faits = 0, stockes = 0;
   for (const x of U.sort((a, b) => (a.jour < b.jour ? 1 : -1))) {
     const k = x.jour + '|' + x.r + '|' + x.c;
     if (deja.has(k) || faits >= 2) continue;
@@ -81,13 +81,14 @@ export async function onRequestGet({ request, env }) {
     try { tris = await calculerTris(db, x.jour, x.r, x.c, np); } catch (er) { tris = null; }
     if (tris && x.seuls && x.seuls.length) for (const t of Object.keys(tris)) tris[t] = tris[t].filter((n) => x.seuls.includes(n));
     // demain : calculé à chaque affichage, gardé seulement le jour même (les courses de ce soir comptent encore dans les stats)
-    if (x.jour <= auj) await db.prepare('INSERT OR REPLACE INTO tri_courses (jour, r, c, hippo, type, tris) VALUES (?, ?, ?, ?, ?, ?)').bind(x.jour, x.r, x.c, x.hippo, type, JSON.stringify(tris)).run();
+    if (x.jour <= auj) { await db.prepare('INSERT OR REPLACE INTO tri_courses (jour, r, c, hippo, type, tris) VALUES (?, ?, ?, ?, ?, ?)').bind(x.jour, x.r, x.c, x.hippo, type, JSON.stringify(tris)).run(); stockes++; }
     deja.set(k, { tris: JSON.stringify(tris) });
     faits++;
   }
   // 15/12/2026 : un appel qui vient de calculer des courses s'arrête là (temps de calcul limité chez Cloudflare :
   // calculs + bilans de tout l'historique dans le même appel faisaient tomber la page) ; la page rappelle tout de suite
-  if (faits) return json({ type, calcul: true, reste: U.filter((x) => !deja.has(x.jour + '|' + x.r + '|' + x.c)).length || 1 });
+  // (la course de demain, jamais gardée, ne compte pas : sinon la page tournait sans fin au Quinté+ et au Pick 5)
+  if (stockes) return json({ type, calcul: true, reste: U.filter((x) => !deja.has(x.jour + '|' + x.r + '|' + x.c)).length || 1 });
   // discipline des courses (trot, plat, obstacle) : lue au programme PMU, au plus 3 journées par appel, puis gardée
   const sansDisc = [...new Set(U.filter((x) => x.jour <= auj && deja.has(x.jour + '|' + x.r + '|' + x.c) && !deja.get(x.jour + '|' + x.r + '|' + x.c).disc).map((x) => x.jour))].slice(0, 3);
   for (const j of sansDisc) {
