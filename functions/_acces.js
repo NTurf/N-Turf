@@ -2,6 +2,8 @@
 //  1. Visiteur sans inscription : tous les tickets, le course par course et le Quinté+ limités aux 3 premiers
 //     de la synthèse, les résultats, et les archives limitées (bilans, arrivées, rapports, 3 premiers).
 //  2. Membre inscrit : tout, sauf les synthèses collectives.
+//     15/12/2026 (Bruno) : un membre qui n'a pas joué ce jour-là ne voit, comme un visiteur, que les 3 premiers
+//     de chaque synthèse ; tout s'ouvre dès qu'il a joué le concours Quinté+ ou une course à La Balançoire.
 //  3. Participant du jour : a joué ce jour-là le concours Quinté+ OU au moins une course à La Balançoire.
 //     Il voit en plus les synthèses du concours et de La Balançoire, les classements, l'analyse des grilles
 //     et les statistiques de La Balançoire. Contrôle automatique, qui repart à zéro chaque jour.
@@ -41,6 +43,15 @@ export async function synthesesOuvertes(db, u, jourVise) {
   return false;
 }
 
+// 15/12/2026 : sélections limitées aux 3 premiers ? visiteur, ou membre qui n'a pas joué ce jour-là (aujourd'hui ou le jour consulté)
+// renvoie false (tout voir), 'visiteur' ou 'jouer'
+export async function limitation(db, u, jourVise) {
+  if (!u) return 'visiteur';
+  return (await synthesesOuvertes(db, u, jourVise)) ? false : 'jouer';
+}
+const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
+export const jourDe = isoDe;
+
 // Statut du jour affiché au membre
 export async function statutDuJour(db, u) {
   if (!u) return null;
@@ -51,18 +62,18 @@ export async function statutDuJour(db, u) {
 
 // ---------- Ce que voit un visiteur non inscrit ----------
 // Quinté+ : date, course, arrivée, rapports, cotes, et les 3 premiers de la synthèse seulement
-export function quinteVisiteur(q) {
+export function quinteVisiteur(q, jouer) {
   if (!q) return q;
   const syn = Array.isArray(q.synthese) ? q.synthese : [];
-  const out = { limite: true, synthese: syn.slice(0, 3), masques: Math.max(0, syn.length - 3), lignes: {}, approches: {} };
+  const out = { limite: true, jouer: !!jouer, synthese: syn.slice(0, 3), masques: Math.max(0, syn.length - 3), lignes: {}, approches: {} };
   for (const k of ['date', 'partants', 'arrivee', 'rapports', 'cotes', 'hippodrome', 'libelle', 'heure', 'reunion', 'course', 'maj']) if (q[k] !== undefined) out[k] = q[k];
   return out;
 }
 // Course par course : les 3 premiers de chaque synthèse, sans coups de cœur, notes ni repérés
-export function cpcVisiteur(d) {
+export function cpcVisiteur(d, jouer) {
   if (!d || !Array.isArray(d.reunions)) return d;
   return {
-    date: d.date, limite: true, reperes: [],
+    date: d.date, limite: true, jouer: !!jouer, reperes: [],
     reunions: d.reunions.map((re) => ({
       nom: re.nom, hippodrome: re.hippodrome, brut: re.brut, discipline: re.discipline,
       courses: (re.courses || []).map((c) => ({

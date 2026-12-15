@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
 import { cpcAvecCoeurs } from '../../_coeurs.js';
 import { extrasResultats } from '../../_td.js';
-import { quinteVisiteur, cpcVisiteur, coursesVisiteur } from '../../_acces.js';
+import { quinteVisiteur, cpcVisiteur, coursesVisiteur, limitation } from '../../_acces.js';
 
 // Archives : la liste des jours, ou tout ce qui a été donné un jour précis (?jour=2026-11-22)
 export async function onRequestGet({ request, env }) {
@@ -23,12 +23,14 @@ export async function onRequestGet({ request, env }) {
   const tickets = await lireContenu(env.DB, 'tickets-' + jour);
   let extras = null; try { extras = tickets ? await extrasResultats(env.DB, jour, tickets.extras) : null; } catch (e) { extras = null; }
   const quinte = await lireContenu(env.DB, 'quinte-' + jour), cpc = await cpcAvecCoeurs(env.DB, 'cpc-' + jour, 'coeurs-' + jour), crs = courses.filter((c) => iso(c.d) === jour);
+  // 15/12/2026 : membre qui n'a joué ni aujourd'hui ni ce jour-là = 3 premiers, comme un visiteur
+  const lim = await limitation(env.DB, u, jour), J = lim === 'jouer';
   return json({
-    jour, visiteur: V,
-    quinte: V ? quinteVisiteur(quinte) : quinte,
+    jour, visiteur: V, jouer: J,
+    quinte: lim ? quinteVisiteur(quinte, J) : quinte,
     tickets,
     extras,
-    cpc: V ? cpcVisiteur(cpc) : cpc,
-    courses: V ? coursesVisiteur(crs) : crs,
+    cpc: lim ? cpcVisiteur(cpc, J) : cpc,
+    courses: lim ? coursesVisiteur(crs) : crs,
   });
 }

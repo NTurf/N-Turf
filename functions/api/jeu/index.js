@@ -5,7 +5,7 @@ import { fusionCoeurs } from '../../_coeurs.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
-import { synthesesOuvertes } from '../../_acces.js';
+import { synthesesOuvertes, limitation } from '../../_acces.js';
 import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 import { statFr, bilanStatFr } from '../../_stat_fr.js';
 
@@ -105,8 +105,10 @@ export async function onRequestGet({ request, env }) {
     if (!site && (pc === 'FRA' || !cle)) { try { const y = await statFr(db, jour, b.reu, b.c); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'Pronostic N-TURF établi par les statistiques', stat: true, provisoire: !y.cotes, choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* plus tard */ } }
     if (!site && cle) { try { const y = await syntheseInt(db, cle, `${jour}_${900 + R}_${Cn}`); if (y && y.sel && y.sel.length) site = { sel: y.sel.slice(0, 4), stat: true, nom: 'Pronostic N-TURF établi par les statistiques', choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* pas encore de synthèse */ } }
     // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
-    if (site && !u) site = { nom: site.nom, stat: site.stat, provisoire: site.provisoire, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };
-    return json({ visiteur: !u, site, paysR: (b.reu.pays && b.reu.pays.code) || 'FRA',
+    // 15/12/2026 : membre qui n'a pas encore joué ce jour-là : 3 premiers aussi (une course jouée ici ouvre tout)
+    const lim = site ? await limitation(db, u, jour) : false;
+    if (site && lim) site = { nom: site.nom, stat: site.stat, provisoire: site.provisoire, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };
+    return json({ visiteur: !u, jouer: lim === 'jouer', site, paysR: (b.reu.pays && b.reu.pays.code) || 'FRA',
       jour, r: R, c: Cn, hippo, course: { ...det, rapports: undefined }, rapports: det.rapports,
       paris: parisCourse(b.c), types: TYPES, ordre: ORDRE,
       ouvert: !!det.heure && Date.now() < det.heure - CLOTURE && !(det.arrivee || []).length, cloture: det.heure ? det.heure - CLOTURE : null,

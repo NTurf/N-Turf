@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../_auth.js';
 import { preparer } from '../_pmu.js';
 import { PAYS, programmeInt, avancerInt, completerMusique, syntheseInt } from '../_annuaire_int.js';
 import { syntheseMembresInt } from '../_bilan_int.js';
-import { synthesesOuvertes } from '../_acces.js';
+import { synthesesOuvertes, limitation } from '../_acces.js';
 import { prepJeuInt, compteInt, courseInt, controlerInt, ecrireInt, reglerInt, classementInt, jourParis, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../_jeu_int.js';
 
 // La Balançoire à l'étranger (Suède, Finlande) — réservée aux membres connectés, une tirelire et un classement par pays
@@ -69,7 +69,8 @@ export async function onRequestGet({ request, env }) {
     } catch (e) { /* pas de musique */ }
     let site = null; try { const y = await syntheseInt(db, pays, rid); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'Synthèse N-TURF', provisoire: !y.cotes }; } catch (e) { site = null; }
     // visiteur : les 3 premiers seulement (même règle que la France)
-    if (site && !u) site = { nom: site.nom, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3) };
+    const lim = site ? await limitation(db, u) : false; // 15/12/2026 : membre qui n'a pas encore joué aujourd'hui = 3 premiers
+    if (site && lim) site = { nom: site.nom, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3) };
     // arrivée et rapports officiels lisibles (pour 1 couronne, ou 1 euro en Finlande)
     const R = crs.resultats, rap = [];
     if (R) {
@@ -85,7 +86,7 @@ export async function onRequestGet({ request, env }) {
     // les autres courses de la même réunion (boutons C1, C2…)
     let autres = [];
     try { autres = ((await db.prepare('SELECT rid, num, hdep FROM ai_courses WHERE pays = ? AND jour = ? AND hippo = (SELECT hippo FROM ai_courses WHERE rid = ?) ORDER BY num').bind(pays, rid.slice(0, 10), rid).all()).results || []).map((x) => ({ c: x.num, rid: x.rid })); } catch (e) { autres = []; }
-    return json({ visiteur: !u, site, course: { ...crs, resultats: undefined, arrivee: R ? arrivee : [] }, rapports: crs.resultats, rap, types: TYPES, ordre: ORDRE,
+    return json({ visiteur: !u, jouer: lim === 'jouer', site, course: { ...crs, resultats: undefined, arrivee: R ? arrivee : [] }, rapports: crs.resultats, rap, types: TYPES, ordre: ORDRE,
       ouvert: !!crs.heure && Date.now() < crs.heure - CLOTURE && !crs.resultats && !crs.annulee, cloture: crs.heure ? crs.heure - CLOTURE : null, autres,
       mesParis: mes.map(vue), compte: u ? await compteInt(db, u.id, pays) : null });
   }

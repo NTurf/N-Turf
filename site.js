@@ -338,8 +338,10 @@ window.lienCheval = function(nom, pays, d){
           var st = m.statut, bj = st.balancoire || 0, sj = document.createElement('div');
           sj.className = 'statutj ' + (st.ouvert ? 'ok' : 'non');
           sj.innerHTML = st.ouvert
-            ? '✅ <b>Tu participes aujourd\'hui</b>' + (st.concours ? ' · concours Quinté+ ✓' : '') + (bj ? ' · La Balançoire : ' + bj + ' course' + (bj > 1 ? 's' : '') : '') + ' — synthèses, classements et statistiques des membres ouverts.'
-            : '🔒 <b>Synthèses des membres fermées aujourd\'hui.</b> Joue le <a href="/concours.html">concours Quinté+</a> ou au moins une course à <a href="/jeu.html">La Balançoire</a> pour les débloquer.';
+            ? '✅ <b>Tu participes aujourd\'hui</b>' + (st.concours ? ' · concours Quinté+ ✓' : '') + (bj ? ' · La Balançoire : ' + bj + ' course' + (bj > 1 ? 's' : '') : '') + ' — sélections complètes, synthèses, classements et statistiques des membres ouverts.'
+            // 15/12/2026 : sans participation, 3 premiers seulement de chaque sélection (comme un visiteur)
+            : '🔒 <b>Aujourd\'hui, tu ne vois que les 3 premiers de chaque sélection.</b> Joue ton Quinté+ au concours (30 secondes) ou une course à La Balançoire : sélections complètes, synthèses des membres et classements s\'ouvrent aussitôt.<br><a class="btn" href="/concours.html" style="display:inline-block;margin-top:7px">🏆 Jouer mon Quinté+</a> <a href="/jeu.html" style="font-weight:700;margin-left:6px">🎯 La Balançoire</a>';
+          if (!st.ouvert) sj.style.cssText = 'background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15px';
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même

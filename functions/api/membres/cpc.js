@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { cpcAvecCoeurs } from '../../_coeurs.js';
-import { cpcVisiteur } from '../../_acces.js';
+import { cpcVisiteur, limitation, jourDe } from '../../_acces.js';
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
@@ -8,5 +8,7 @@ export async function onRequestGet({ request, env }) {
   // visiteur (04/12/2026) : les 3 premiers de chaque synthèse, sans coups de cœur ni notes
   const u = await currentUser(env.DB, request);
   const cpc = await cpcAvecCoeurs(env.DB, 'cpc', 'coeurs');
-  return json({ cpc: u ? cpc : cpcVisiteur(cpc), visiteur: !u });
+  // 15/12/2026 : membre qui n'a pas joué ce jour-là = 3 premiers aussi
+  const lim = await limitation(env.DB, u, jourDe(cpc && cpc.date));
+  return json({ cpc: lim ? cpcVisiteur(cpc, lim === 'jouer') : cpc, visiteur: !u, jouer: lim === 'jouer' });
 }

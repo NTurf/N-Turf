@@ -159,8 +159,11 @@ var NT = (function(){
 
   // partie : rien = tout (page Pronos) ; 'saisie' = tableau de saisie seul ; 'quinte' = le reste (approches, cotes, rapports)
   // Visiteur non inscrit : cases cachées et invitation à l'inscription gratuite (niveaux d'accès du 04/12/2026)
-  function cadenas(n){ var h = ''; for (var i = 0; i < (n || 0); i++) h += '<span class="ch asso lock" title="Réservé aux membres">🔒</span>'; return h; }
-  function invite(){ return '<p class="note2">🔒 La sélection complète est réservée aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>'; }
+  // 15/12/2026 : membre inscrit qui n'a pas encore joué ce jour-là : 3 premiers aussi, invitation à jouer (JOUER)
+  var JOUER = false;
+  function msgJouer(){ return '<div class="nt-jouer" style="background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:9px 11px;margin:6px 0 10px"><b>🔒 Tu vois les 3 premiers.</b> Pour voir toute la sélection aujourd\'hui, joue ton Quinté+ au concours (30 secondes) ou une course à La Balançoire. Tout s\'ouvre aussitôt.<br><a class="btn" href="/concours.html" style="display:inline-block;margin-top:7px">🏆 Jouer mon Quinté+</a> <a href="/jeu.html" style="font-weight:700;margin-left:6px">🎯 La Balançoire</a></div>'; }
+  function cadenas(n){ var h = ''; for (var i = 0; i < (n || 0); i++) h += '<span class="ch asso lock" title="' + (JOUER ? 'Joue ton Quinté+ pour le voir' : 'Réservé aux membres') + '">🔒</span>'; return h; }
+  function invite(){ return JOUER ? msgJouer() : '<p class="note2">🔒 La sélection complète est réservée aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>'; }
   function afficher(q, live, partie){
     if (!q) return '<p class="empty">Le Quinté du jour arrive.</p>';
     live = live && live.trouve ? live : null;
@@ -178,10 +181,11 @@ var NT = (function(){
       }).join('')+'</div>'+noteEx(ex);
     }
     if (q.limite) {
-      if (partie === 'saisie') return '<p class="note2">🔒 Le tableau de saisie est réservé aux membres. <a href="/inscription.html">Inscription gratuite</a></p>';
+      JOUER = !!q.jouer;
+      if (partie === 'saisie') return JOUER ? msgJouer() : '<p class="note2">🔒 Le tableau de saisie est réservé aux membres. <a href="/inscription.html">Inscription gratuite</a></p>';
       // visiteur : les 3 premiers de la synthèse N-TURF, le reste caché
       h += '<h3>Synthèse N-TURF</h3>' + (q.synthese && q.synthese.length ? '<div class="sel">'+q.synthese.map(function(n){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+cadenas(q.masques)+'</div>' : '<p class="empty">La synthèse arrive.</p>');
-      h += '<p class="note2">🔒 Le tableau de saisie, les classements, les approches (TCR, ALGO…), les études et la sélection complète sont réservés aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>';
+      h += JOUER ? msgJouer() : '<p class="note2">🔒 Le tableau de saisie, les classements, les approches (TCR, ALGO…), les études et la sélection complète sont réservés aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>';
       if (raps.length) h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
       return h;
     }
@@ -316,6 +320,7 @@ var NT = (function(){
   function cle(n){ return String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
   var SEL = {}, LEG = false;
   function afficherCpc(d, onglet, live){
+    if (d && d.limite) JOUER = !!d.jouer;
     if (!d || !d.reunions || !d.reunions.length) return '<p class="empty">La synthèse arrive.</p>';
     live = live || {};
     var rep = {}; (d.reperes || []).forEach(function(n){ rep[cle(n)] = 1; });
