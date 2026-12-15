@@ -341,7 +341,25 @@ window.lienCheval = function(nom, pays, d){
             ? '✅ <b>Tu participes aujourd\'hui</b>' + (st.concours ? ' · concours Quinté+ ✓' : '') + (bj ? ' · La Balançoire : ' + bj + ' course' + (bj > 1 ? 's' : '') : '') + ' — sélections complètes, synthèses, classements et statistiques des membres ouverts.'
             // 15/12/2026 : sans participation, 3 premiers seulement de chaque sélection (comme un visiteur)
             : '🔒 <b>Aujourd\'hui, tu ne vois que les 3 premiers de chaque sélection.</b> Joue ton Quinté+ au concours (30 secondes) ou une course à La Balançoire : sélections complètes, synthèses des membres et classements s\'ouvrent aussitôt.<br><a class="btn" href="/concours.html" style="display:inline-block;margin-top:7px">🏆 Jouer mon Quinté+</a> <a href="/jeu.html" style="font-weight:700;margin-left:6px">🎯 La Balançoire</a>';
-          if (!st.ouvert) sj.style.cssText = 'background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15px';
+          if (!st.ouvert) {
+            sj.style.cssText = 'background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15px';
+            // 15/12/2026 : tant que le membre n'a pas joué, tout ce qui mène au jeu s'allume (menu, cadre, liens des courses)
+            sj.className += ' nt-pulse';
+            sj.innerHTML = '<b>🔒 Aujourd\'hui, tu ne vois que les 3 premiers de chaque sélection.</b>' +
+              '<div style="margin-top:6px">🏆 <b>Concours Quinté+</b> : joue ton Quinté+ (30 secondes) et <b>toutes les sélections du site s\'ouvrent</b> pour la journée.</div>' +
+              '<div style="margin-top:4px">🎯 <b>La Balançoire</b> : chaque cheval que tu joues compte dans <b>la synthèse des membres</b>, visible seulement par ceux qui jouent. Une course jouée ouvre aussi tout.</div>' +
+              '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/concours.html">🏆 Jouer mon Quinté+</a><a class="btn" href="/jeu.html" style="background:#0e2a5c;color:#fff">🎯 La Balançoire</a></div>';
+            if (!document.getElementById('ntPulseCss')) { var cssP = document.createElement('style'); cssP.id = 'ntPulseCss';
+              cssP.textContent = '@keyframes ntPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,138,0,.65)}50%{box-shadow:0 0 0 8px rgba(201,138,0,0)}}' +
+                '.nt-pulse{animation:ntPulse 1.8s ease-in-out infinite}' +
+                '.nt-allume{background:#ffe7a3!important;color:#0e2a5c!important;font-weight:800!important;border-radius:8px;animation:ntPulse 1.8s ease-in-out infinite}' +
+                '.nt-allume::after{content:"!";display:inline-block;margin-left:6px;background:#c62832;color:#fff;border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center;font-size:12px;font-weight:900;vertical-align:middle}' +
+                '.nt-ajouer .pmlien{background:#ffd23f!important;color:#0e2a5c!important;border-color:#c98a00!important;animation:ntPulse 1.8s ease-in-out infinite}';
+              document.head.appendChild(cssP); }
+            document.body.classList.add('nt-ajouer');
+            var bgr = document.getElementById('burger'); if (bgr) bgr.classList.add('nt-pulse'); // téléphone : le menu replié s'allume aussi
+            document.querySelectorAll('a[href="/concours.html"], a[href="/jeu.html"]').forEach(function(a){ if (a.closest('.mainnav') || a.closest('nav')) a.classList.add('nt-allume'); });
+          }
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
