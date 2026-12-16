@@ -38,10 +38,10 @@
 <body data-page="fiches">
 <main>
 <div id="refus" class="note" hidden></div>
-<div id="fiche"></div>
+<div id="fiche"><p class="note2" style="text-align:center;padding:40px 0">Chargement de la fiche…</p></div>
 
 <section class="card" id="publier" hidden>
-  <h2>Publier dans ma fiche</h2>
+  <h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Publier dans ma fiche <button type="button" class="btn ghost" id="vFerme" style="padding:4px 12px;font-size:14px">✕ Fermer</button></h2>
   <p class="note2" style="margin:0 0 8px">Clique sur ce que tu publies : son encadré s'affiche comme dans ta fiche. Choisis la course, touche tes chevaux, écris ton texte dans l'encadré, remplis la fiche de chaque cheval juste en dessous, puis publie. Tout reste modifiable jusqu'au départ (✏ Corriger dans ta fiche).</p>
   <div class="jeux" id="vJeux"><button type="button" class="jx on" data-m="q">🏆 Quinté+</button><button type="button" class="jx" data-m="k">❤ Cheval du jour</button><button type="button" class="jx" data-m="r">🔁 Report</button><button type="button" class="jx" data-m="a">🎟️ Ticket sur une course</button><button type="button" class="jx" data-m="m">📝 Mot du jour</button></div>
   <p class="msg ok" id="vEdit" hidden></p>
@@ -93,9 +93,18 @@ function charger(){
     D = x.d; JOUR = D.jour; document.title = 'La fiche de ' + D.pseudo + ' – N-TURF';
     history.replaceState(null, '', '/fiche-pronos.html?p=' + encodeURIComponent(D.pseudo) + '&jour=' + JOUR + location.hash);
     dessiner();
-    if (D.moi && !FORM_PRET) { FORM_PRET = true; $('publier').hidden = false; $('fiche').parentNode.insertBefore($('publier'), $('fiche')); fJours(); if (location.hash === '#publier') setTimeout(function(){ $('publier').scrollIntoView(); }, 300); }
+    if (D.moi && location.hash === '#publier' && !FORM_PRET) ouvrirPub();
   }).catch(function(){ $('refus').hidden = false; $('refus').textContent = 'Fiche indisponible pour le moment.'; });
 }
+// 16/12/2026 : le pronostiqueur voit d'abord sa fiche telle que les autres la voient ; l'éditeur s'ouvre par le bouton « Publier / modifier »
+function ouvrirPub(){
+  $('publier').hidden = false; $('fiche').parentNode.insertBefore($('publier'), $('fiche'));
+  if (!FORM_PRET) { FORM_PRET = true; fJours(); }
+  setTimeout(function(){ $('publier').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+}
+function fermerPub(){ $('publier').hidden = true; if (location.hash === '#publier') history.replaceState(null, '', location.pathname + location.search); $('fiche').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+// texte simple : les espaces insécables de l'éditeur ne doivent pas s'écrire « &nbsp; »
+function txtSimple(t){ return E(t).replace(/&amp;nbsp;/g, ' ').replace(/\n/g, '<br>'); }
 // Statistiques réelles par type de jeu (calculées aux vrais rapports PMU), à distinguer des spécialités déclarées
 function frj(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
 function statsJeux(s){
@@ -114,13 +123,14 @@ function dessiner(){
     '<div id="dvz"><div class="dv">' + E(d.devise || (d.moi ? 'Présente-toi en quelques mots (facultatif)' : '')) + '</div>' +
     (sp.length ? '<div class="spe2">Spécialités déclarées : ' + sp.map(E).join(' · ') + '</div>' : (d.moi ? '<div class="spe2">Spécialités : aucune déclarée</div>' : '')) +
     (d.moi ? '<a href="#" id="dvEd" style="color:#F0B429;font-size:13px">✎ Modifier ma présentation, mes spécialités et les couleurs de ma fiche</a>' : '') + '</div>' +
-    '<div class="dv" style="font-style:normal;color:#fff">' + longue(d.jour) + '</div></div>' +
+    '<div class="dv" style="font-style:normal;color:#fff">' + longue(d.jour) + '</div>' +
+    (d.moi ? '<button type="button" class="btn" id="opPub" style="margin-top:8px;background:#F0B429;color:#0D1E3D;border-color:#F0B429">✏ Publier / modifier dans ma fiche</button>' : '') + '</div>' +
     '<div class="fbil"><span>Mois : ' + bil(d.mois) + '</span><span>Depuis le début : ' + bil(d.tout) + '</span><a href="#hist">Historique ›</a></div>' + statsJeux(d.stats);
   var J = [[-1,'Hier'],[0,'Aujourd\'hui'],[1,'Demain']];
   h += '<div class="pills" style="padding:8px 14px 0">' + J.map(function(x){ var j = iso(x[0]); return '<button type="button" class="pill' + (j === d.jour ? ' on' : '') + '" data-jr="' + j + '">' + x[1] + '</button>'; }).join('') + '</div>';
   if (!d.pubs.length && !d.mot) h += '<div class="fpub"><p class="empty" style="margin:0">' + (d.moi ? 'Tu n\'as rien publié ce jour-là.' : 'Pas de publication ce jour-là.') + '</p></div>';
   // 05/12/2026 : comme les Repérés de Fanny et le Ticket de Bruno — une rubrique par hippodrome, courses dans l'ordre des départs
-  var hipPrec = null, MOT = d.mot, motH = MOT ? '<div class="fmot">' + (d.moi && d.jour >= iso(0) ? '<div class="apbar"><button type="button" class="apb" data-motm="1">✏ Corriger</button><button type="button" class="apb x" data-motx="1">✕ Retirer</button></div>' : '') + '<h3>' + E(MOT.titre || 'Le mot du jour') + '</h3>' + (/<[a-z]/i.test(MOT.texte) ? '<div class="txr">' + MOT.texte + '</div>' : '<div class="txr">' + E(MOT.texte).replace(/\n/g, '<br>') + '</div>') + '</div>' : '';
+  var hipPrec = null, MOT = d.mot, motH = MOT ? '<div class="fmot">' + (d.moi && d.jour >= iso(0) ? '<div class="apbar"><button type="button" class="apb" data-motm="1">✏ Corriger</button><button type="button" class="apb x" data-motx="1">✕ Retirer</button></div>' : '') + '<h3>' + E(MOT.titre || 'Le mot du jour') + '</h3>' + (/<[a-z]/i.test(MOT.texte) ? '<div class="txr">' + MOT.texte + '</div>' : '<div class="txr">' + txtSimple(MOT.texte) + '</div>') + '</div>' : '';
   var motPlace = MOT && MOT.reunion && d.pubs.some(function(p){ return p.r === MOT.reunion; });
   if (motH && !motPlace) h += motH;
   d.pubs.slice().sort(function(a, b){ return (a.r || 99) - (b.r || 99) || (a.heure || 0) - (b.heure || 0) || a.c - b.c; }).forEach(function(p){
@@ -150,7 +160,7 @@ function dessiner(){
         if (p.r < 1000) h += '<div class="fc-zone" data-k="' + p.r + '-' + p.c + '" data-n="' + s.ch.join(',') + '"></div>';
         }
       }
-      if (s.txt) h += /<[a-z]/i.test(s.txt) ? '<div class="txr">' + s.txt + '</div>' : '<div class="tx2">' + E(s.txt).replace(/\n/g, '<br>') + '</div>';
+      if (s.txt) h += /<[a-z]/i.test(s.txt) ? '<div class="txr">' + s.txt + '</div>' : '<div class="tx2">' + txtSimple(s.txt) + '</div>';
       if (det) {
         if (det.txt != null && det.mise == null) h += '<div class="res">' + (det.ok ? '✅ ' : '') + E(det.txt) + '</div>';
         else {
@@ -158,7 +168,7 @@ function dessiner(){
       }
       h += '</div>';
     });
-    if (p.analyse) h += /<[a-z]/i.test(p.analyse) ? '<div class="ana txr" style="white-space:normal">' + p.analyse + '</div>' : '<div class="ana">' + E(p.analyse) + '</div>';
+    if (p.analyse) h += /<[a-z]/i.test(p.analyse) ? '<div class="ana txr" style="white-space:normal">' + p.analyse + '</div>' : '<div class="ana">' + txtSimple(p.analyse) + '</div>';
     if (p.arrivee.length) {
       var A = p.arrivee.slice(0, quinte ? 5 : 4);
       h += '<p class="farr">Arrivée : ' + A.map(function(n){ return cites[n] ? '<b class="hit">' + n + '</b>' : n; }).join(' - ') + (p.statut === 'attente' ? ' <span class="note2">· résultat en attente des rapports définitifs ' + (p.pays && p.pays !== 'FR' ? 'ATG' : 'PMU') + '</span>' : '') + '</p>';
@@ -170,6 +180,7 @@ function dessiner(){
   });
   h += '<div class="fc-reste" style="padding:0 14px"></div></div>';
   $('fiche').innerHTML = h;
+  if ($('opPub')) $('opPub').onclick = ouvrirPub;
   // fiches cheval (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course
   if (window.NTFC) NTFC.remplir($('fiche'), { pseudo: d.pseudo, jour: d.jour, classeRub: 'frub', seul: true });
   document.querySelectorAll('[data-ed]').forEach(function(b){ b.onclick = function(){ var t = b.getAttribute('data-ed').split('-'); corriger(+t[0], +t[1], +t[2]); }; });
@@ -247,7 +258,7 @@ var JEUX_Q = ['QN','QU','TI','MU','TR','DQ','CG','CP','SGP','SG','SP','SEL'];
 var LABT = { q: 'Ton mot sur le Quinté+ (facultatif)', k: 'Ton texte sur ton cheval du jour (facultatif)', r: 'Ton texte sur ce report (facultatif)', a: 'Ton texte sur ce ticket (facultatif)', m: 'Ton mot du jour' };
 var vide = function(t){ return '<p class="note2" style="text-align:center;font-style:italic">' + t + '</p>'; };
 function vMsg(t, ok){ $('vMsg').className = 'msg ' + (ok ? 'ok' : 'err'); $('vMsg').textContent = t || ''; }
-function txtVal(){ var h = $('vTxt').innerHTML; return h.replace(/<[^>]*>|&nbsp;|\s/g, '') ? h : ''; }
+function txtVal(){ var h = $('vTxt').innerHTML.replace(/&nbsp;/g, ' '); return h.replace(/<[^>]*>|&nbsp;|\s/g, '') ? h : ''; }
 function nomP(c, n){ var P = (c && c.partants) || []; for (var i = 0; i < P.length; i++) if (P[i].n === n) return P[i].nom; return ''; }
 function fJours(){
   if (!FJ) FJ = iso(0);
@@ -386,6 +397,7 @@ $('vTb').addEventListener('mousedown', function(e){ e.preventDefault(); });
 $('vTb').onclick = function(e){ var b = e.target.closest('button[data-c]'); if (!b) return; $('vTxt').focus(); document.execCommand(b.getAttribute('data-c'), false, null); };
 $('vTxt').addEventListener('paste', function(e){ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
 function finEdit(){ EDIT = null; $('vEdit').hidden = true; $('vAnn').hidden = true; }
+$('vFerme').onclick = function(){ finEdit(); fermerPub(); };
 $('vAnn').onclick = function(){ finEdit(); setMode(MODE); vMsg('Modification annulée.', true); };
 // ✏ Corriger un jeu de ma fiche : il revient dans le pavé
 function rubriqueDe(s, R){ if (s.t === 'CDJ') return 'k'; if (s.t === 'RGP') return 'r'; var q = (PROG.filter(function(x){ return x.r === R; })[0] || {}).quinte; return 'a'; }
@@ -396,10 +408,10 @@ function corriger(R, C, i){
   EDIT = { r: R, c: C, i: i }; $('vEdit').hidden = false; $('vAnn').hidden = false; $('vEdit').textContent = '✏ Correction en cours : modifie puis « Enregistrer la modification ».';
   $('vTxt').innerHTML = s.txt ? (/<[a-z]/i.test(s.txt) ? s.txt : E(s.txt).replace(/\n/g, '<br>')) : '';
   // le pavé passe en tête pour corriger
-  fJoursGarde(); $('publier').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  ouvrirPub(); fJoursGarde();
 }
 function fJoursGarde(){ var m = MODE, r = FR, c = FC, cur = CUR.slice(), ct = CT, c2 = FC2, n2 = N2, txt = $('vTxt').innerHTML; fJours(); MODE = m; FR = r; FC = c; CUR = cur; CT = ct; FC2 = c2; N2 = n2; $('vTxt').innerHTML = txt; }
-function corrigerMot(){ var M = D.mot; if (!M) return; finEdit(); MODE = 'm'; FJ = D.jour; FR = M.reunion || 0; CUR = []; TIT = M.titre || ''; $('vTxt').innerHTML = /<[a-z]/i.test(M.texte) ? M.texte : E(M.texte).replace(/\n/g, '<br>'); fJoursGarde(); $('publier').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function corrigerMot(){ var M = D.mot; if (!M) return; finEdit(); MODE = 'm'; FJ = D.jour; FR = M.reunion || 0; CUR = []; TIT = M.titre || ''; $('vTxt').innerHTML = /<[a-z]/i.test(M.texte) ? M.texte : E(M.texte).replace(/\n/g, '<br>'); ouvrirPub(); fJoursGarde(); }
 // enlever un jeu d'une course (la publication disparaît quand il n'en reste plus)
 function retirerSel(id, i){
   var p = D.pubs.filter(function(x){ return x.id === id; })[0]; if (!p) return;
