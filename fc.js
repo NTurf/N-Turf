@@ -84,7 +84,8 @@
   function grille(k, nums, D, coul, defs, seul){
     var I = (D.infos || {})[k] || {}, P = I.partants || {}, F = {};
     (D.fiches || []).forEach(function(f){ if (f.r + '-' + f.c === k) F[f.n] = f; });
-    for (var dn in (defs || {})) if (!F[dn]) F[dn] = defs[dn];
+    // fiche écrite sans commentaire (statut, Pour / Contre) : le commentaire publié avec le jeu la complète
+    for (var dn in (defs || {})) { if (!F[dn]) F[dn] = defs[dn]; else if (!F[dn].com) { var cp = {}; for (var kk in F[dn]) cp[kk] = F[dn][kk]; cp.com = defs[dn].com; F[dn] = cp; } }
     var L = []; nums.concat(seul ? [] : Object.keys(F).map(Number)).forEach(function(n){ if (n > 0 && L.indexOf(n) < 0) L.push(n); });
     if (!L.length) return '';
     return '<div class="fxg">' + L.map(function(n){ return carte(n, P[n], F[n], I.galop, coul); }).join('') + '</div>';
@@ -105,7 +106,8 @@
         var nums = String(z.getAttribute('data-n') || '').split(',').map(Number).filter(function(n){ return n > 0; });
         // le commentaire publié avec le jeu devient le texte de la fiche du cheval (un seul cheval joué)
         var com = z.getAttribute('data-com'), defs = {};
-        if (com && nums.length === 1) defs[nums[0]] = { com: E(com).replace(/\n/g, '<br>') };
+        // data-comh : texte déjà prêt (HTML nettoyé par le serveur) — Vitrine, 16/12/2026
+        if (com && nums.length === 1) defs[nums[0]] = { com: z.getAttribute('data-comh') ? com : E(com).replace(/\n/g, '<br>') };
         z.innerHTML = grille(z.getAttribute('data-k'), nums, D, o.couleur, defs, o.seul && nums.length > 0);
         if (o.seul) (nums.length ? nums : D.fiches.filter(function(f){ return f.r + '-' + f.c === z.getAttribute('data-k'); }).map(function(f){ return f.n; })).forEach(function(n){ VU[z.getAttribute('data-k') + '-' + n] = 1; });
       });

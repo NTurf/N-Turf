@@ -52,15 +52,24 @@ export function trouverReunion(reunions, nom, num) {
   return null;
 }
 
+// 16/12/2026 : petite mémoire de 30 s dans l'isolat — une fiche de la Vitrine relisait le programme complet du jour
+// dans la base une fois par course publiée (5 à 8 s d'attente). On garde le texte (chaque appel reçoit sa propre copie).
+const MEM = new Map(), MEM_MS = 30000;
+function memLire(cle, now) { const m = MEM.get(cle); return m && m.t > now && m.expire > now ? m : null; }
+function memPoser(cle, data, expire, now) { if (MEM.size > 60) MEM.clear(); MEM.set(cle, { data, expire, t: now + MEM_MS }); }
 export async function cache(db, cle, ttlSec, fn) {
   const now = Date.now();
+  const m = memLire(cle, now); if (m) return JSON.parse(m.data);
   const r = await db.prepare('SELECT data, expire FROM pmu_cache WHERE cle = ?').bind(cle).first();
+  if (r && r.expire > now) memPoser(cle, r.data, r.expire, now);
   if (r && r.expire > now) return JSON.parse(r.data);
   let data;
   try { data = await fn(); } catch (e) { if (r) return JSON.parse(r.data); throw e; }
   if (data !== undefined && data !== null) {
+    const txt = JSON.stringify(data);
     await db.prepare('INSERT INTO pmu_cache (cle, data, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET data = excluded.data, expire = excluded.expire')
-      .bind(cle, JSON.stringify(data), now + ttlSec * 1000).run();
+      .bind(cle, txt, now + ttlSec * 1000).run();
+    memPoser(cle, txt, now + ttlSec * 1000, now);
   }
   return data;
 }

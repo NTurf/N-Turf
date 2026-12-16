@@ -9,15 +9,23 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
-<link rel="stylesheet" href="/fiches.css?v=20261205a">
+<link rel="stylesheet" href="/fiches.css?v=20261216a">
+<link rel="stylesheet" href="/journal.css?v=20261212e">
 </head>
 <body data-page="fiches">
 <main>
 <h1>Vitrine des pronostiqueurs</h1>
 <p class="lead"><b>Des passionnés indépendants publient ici leurs pronostics</b>, course par course : leurs chevaux, leurs jeux et, s'ils le veulent, leur analyse. Leur historique et leurs résultats sont gardés et visibles de tous. À chacun de choisir les pronostiqueurs qu'il veut suivre.</p>
-<p style="text-align:center;margin:10px 0 14px"><video src="/videos/vitrine-pronostiqueurs.mp4" poster="/videos/vitrine-pronostiqueurs.jpg" controls playsinline preload="none" style="width:100%;max-width:300px;border-radius:14px;background:#0D1E3D;box-shadow:0 6px 18px rgba(13,30,61,.25)"></video><br><small class="note2">La Vitrine en 30 secondes</small></p>
+<p style="margin:4px 0 10px"><a href="#" id="vidL" style="font-weight:700">▶ La Vitrine en 30 secondes</a></p>
+<p id="vidZ" hidden style="text-align:center;margin:0 0 14px"><video id="vidV" src="/videos/vitrine-pronostiqueurs.mp4" poster="/videos/vitrine-pronostiqueurs.jpg" controls playsinline preload="none" style="width:100%;max-width:300px;border-radius:14px;background:#0D1E3D"></video></p>
 <p class="note2 indep">ℹ️ Les pronostiqueurs de la Vitrine sont indépendants : ils ne font pas partie de l'équipe N-TURF. N-TURF leur fournit la plateforme de publication et d'archivage ; leurs résultats ne sont pas garantis par N-TURF. Les statistiques sont calculées automatiquement à partir des vrais rapports PMU.</p>
-<section class="card" id="vitrineMembres" data-titre="oui"><p class="note2">Chargement…</p></section>
+<!-- 16/12/2026 : les pronos du jour en grand, un onglet par pronostiqueur -->
+<section id="vjour">
+  <div class="pills" id="vjJours"></div>
+  <nav class="tabs inner" id="vjOng" style="margin-top:8px"></nav>
+  <div id="vjFiche"><p class="note2" style="text-align:center;padding:30px 0">Chargement des pronos…</p></div>
+  <p id="vjPub" style="text-align:center;margin:6px 0 14px"></p>
+</section>
 <section class="card" id="clas">
   <h2>🏆 Le classement des pronostiqueurs</h2>
   <p class="note2" style="margin:0 0 6px">Classés selon ce que rapporte chaque euro misé (aux vrais rapports PMU), pour ne pas avantager celui qui joue très peu. Pour être classé : au moins 3 fiches dans la journée, 10 dans la semaine, 20 dans le mois.</p>
@@ -38,6 +46,50 @@
 </main>
 <script src="/site.js?v=20261215b"></script>
 <script src="/vitrine.js?v=20261204a"></script>
+<script src="/fc.js?v=20261216a"></script>
+<script src="/tickets.js?v=20261214a"></script>
+<script src="/vitfiche.js?v=20261216a"></script>
+<script>
+// La vidéo : un simple lien qui l'ouvre
+document.getElementById('vidL').onclick = function(e){ e.preventDefault(); var z = document.getElementById('vidZ'); z.hidden = !z.hidden; if (!z.hidden) { try { document.getElementById('vidV').play(); } catch (er) {} } };
+// Les pronos du jour (Hier | Aujourd'hui | Demain), un onglet par pronostiqueur, la fiche en grand
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function iso(k){ return new Date(Date.now() + k*86400000).toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'}); }
+  var JOUR = null, LISTE = [], QUI = null, CACHE = {};
+  function jours(){
+    $('vjJours').innerHTML = [[-1,'Hier'],[0,'Aujourd\'hui'],[1,'Demain']].map(function(x){ var j = iso(x[0]); return '<button type="button" class="pill' + (j === JOUR ? ' on' : '') + '" data-j="' + j + '">' + x[1] + '</button>'; }).join('');
+  }
+  $('vjJours').onclick = function(e){ var b = e.target.closest('[data-j]'); if (!b) return; JOUR = b.getAttribute('data-j'); QUI = null; charger(); };
+  $('vjOng').onclick = function(e){ var a = e.target.closest('[data-p]'); if (!a) return; e.preventDefault(); QUI = a.getAttribute('data-p'); onglets(); fiche(); };
+  function onglets(){
+    $('vjOng').hidden = !LISTE.length;
+    $('vjOng').innerHTML = LISTE.map(function(m){ return '<a href="#" data-p="' + E(m.pseudo) + '"' + (m.pseudo === QUI ? ' class="on"' : '') + '>' + E(m.pseudo) + ' <small>(' + m.n + ')</small></a>'; }).join('');
+  }
+  function fiche(){
+    if (!QUI) { $('vjFiche').innerHTML = '<p class="empty" style="text-align:center;padding:20px 0">' + (JOUR === iso(-1) ? 'Pas de pronostic publié hier.' : JOUR === iso(1) ? 'Pas encore de pronostic publié pour demain.' : 'Pas encore de pronostic publié aujourd\'hui. Sois le premier !') + '</p>'; return; }
+    var k = QUI + '|' + JOUR, montrer = function(d){ if (QUI + '|' + JOUR !== k) return; $('vjFiche').innerHTML = NTVF.html(d, { lecture: true }); NTVF.apres($('vjFiche'), d); };
+    if (CACHE[k]) return montrer(CACHE[k]);
+    $('vjFiche').innerHTML = '<p class="note2" style="text-align:center;padding:30px 0">Chargement des pronos de ' + E(QUI) + '…</p>';
+    fetch('/api/fiches?fiche=' + encodeURIComponent(QUI) + '&jour=' + JOUR, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ if (d.erreur) throw 0; CACHE[k] = d; montrer(d); })
+      .catch(function(){ if (QUI + '|' + JOUR === k) $('vjFiche').innerHTML = '<p class="empty" style="text-align:center">Fiche indisponible pour le moment.</p>'; });
+  }
+  function charger(){
+    jours(); $('vjOng').innerHTML = '';
+    $('vjFiche').innerHTML = '<p class="note2" style="text-align:center;padding:30px 0">Chargement des pronos…</p>';
+    return fetch('/api/fiches?vitrine=' + JOUR, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      LISTE = d.membres || [];
+      if (!QUI || !LISTE.some(function(m){ return m.pseudo === QUI; })) QUI = LISTE.length ? LISTE[0].pseudo : null;
+      $('vjPub').innerHTML = d.connecte ? '<a class="btn" href="/fiche-pronos.html?p=' + encodeURIComponent(d.moiPseudo) + '#publier">+ Ajouter un prono</a>' : '<a class="btn" href="/inscription.html">Inscris-toi pour publier tes pronos</a>';
+      onglets(); fiche(); return LISTE.length;
+    }).catch(function(){ $('vjFiche').innerHTML = '<p class="empty" style="text-align:center">Vitrine indisponible pour le moment.</p>'; return 0; });
+  }
+  // Règle n° 1 : aujourd'hui ; s'il n'y a rien aujourd'hui mais déjà des pronos pour demain, on ouvre demain
+  JOUR = iso(0);
+  charger().then(function(n){ if (n) return; return fetch('/api/fiches?vitrine=' + iso(1), {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ if ((d.membres || []).length && JOUR === iso(0)) { JOUR = iso(1); charger(); } }); }).catch(function(){});
+})();
+</script>
 <script>
 // Classement : jour, semaine, mois (chacun repart de zéro), visible de tous
 (function(){

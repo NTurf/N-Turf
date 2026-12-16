@@ -12,9 +12,10 @@ window.FCP = (function(){
   function monter(id, o){
     var el = document.getElementById(id); if (!el) return null; O = o;
     el.className = 'fbloc fce';
-    el.innerHTML = '<details open><summary><b>✍ Fiche pronostic</b> <small>(facultatif : statut, commentaire, Pour et Contre — elle s\'affiche avec ton jeu)</small></summary>' +
+    // o.sansCom (Vitrine, 16/12/2026) : une seule case d'écriture, celle du jeu ; ici seulement le statut et Pour / Contre
+    el.innerHTML = '<details open><summary><b>' + (o.sansCom ? 'Statut, Pour et Contre' : '✍ Fiche pronostic') + '</b> <small>(facultatif' + (o.sansCom ? '' : ' : statut, commentaire, Pour et Contre — elle s\'affiche avec ton jeu') + ')</small></summary>' +
       '<div class="pls" data-k="ch"></div><span class="lb">Statut</span><div class="pls" data-k="st"></div>' +
-      '<span class="lb">Mon commentaire</span>' + TB('com', true) + '<div class="edx" data-k="com" contenteditable="true" spellcheck="true" lang="fr" data-ph="Ton avis sur ce cheval…"></div>' +
+      '<div' + (o.sansCom ? ' hidden' : '') + '><span class="lb">Mon commentaire</span>' + TB('com', true) + '<div class="edx" data-k="com" contenteditable="true" spellcheck="true" lang="fr" data-ph="Ton avis sur ce cheval…"></div></div>' +
       '<div class="pc2"><div><span class="lb" style="color:#1E8A4C">Pour</span>' + TB('pour') + '<div class="edx pc" data-k="pour" contenteditable="true" spellcheck="true" lang="fr" data-ph="Ses atouts (facultatif)"></div></div>' +
       '<div><span class="lb" style="color:#B4530A">Contre</span>' + TB('contre') + '<div class="edx pc" data-k="contre" contenteditable="true" spellcheck="true" lang="fr" data-ph="Ses points faibles (facultatif)"></div></div></div></details>';
     var $k = function(k){ return el.querySelector('[data-k="' + k + '"]'); };

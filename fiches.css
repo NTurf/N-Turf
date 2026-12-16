@@ -52,3 +52,15 @@
 .fstats>small{display:block;color:#5a6a85;margin:2px 0 6px}
 .fstats table td small,#clasL td small{display:block;color:#6b7a93;font-size:11px}
 .frub{font:800 15px Georgia,serif;letter-spacing:3px;text-transform:uppercase;background:#E6EEFA;color:#0D1E3D;border:1px solid #9DB5DD;border-radius:999px;padding:3px 0;margin:14px 14px 6px;text-align:center}
+
+/* 16/12/2026 : dessin d'une fiche du jour (fiche du pronostiqueur et page Vitrine, vitfiche.js) */
+.fsel .txr,.fsel .tx2{font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.55;background:#f4f7fc;border-left:3px solid var(--fc,#0e2a5c);padding:6px 10px;margin:6px 0}.txr ul{margin:4px 0 4px 18px}
+.fsel .pari{margin:4px auto}.fsel .fc-zone .fxg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.fsel .fc-zone .fxg>*{flex:0 0 300px;width:300px;max-width:100%;min-width:0;box-sizing:border-box}
+.fmot{padding:10px 14px;border-top:3px double var(--fc,#0e2a5c)}.fmot h3{font:900 19px Georgia,serif;margin:0 0 4px;color:var(--fc,#0e2a5c)}
+.fsel .apbar{margin:0 0 4px}
+/* thèmes de la fiche (choisis par le pronostiqueur) */
+.fe{--fc:#0e2a5c;--fl:#B5D4F4;--ft:#f2f6fc}
+.fe.th-vert{--fc:#14532d;--fl:#bfe3c9;--ft:#f1f8f3}.fe.th-bordeaux{--fc:#6b1029;--fl:#f1c6d0;--ft:#fbf2f4}.fe.th-noir{--fc:#1a1a1a;--fl:#f3e2a9;--ft:#faf7ee}
+.fe.th-violet{--fc:#4c1d95;--fl:#ddd0f7;--ft:#f6f2fd}.fe.th-turquoise{--fc:#0f5e66;--fl:#bde6ea;--ft:#f0f9fa}.fe.th-brique{--fc:#7c2d12;--fl:#fbd5bd;--ft:#fdf5ef}.fe.th-ardoise{--fc:#334155;--fl:#d6dde7;--ft:#f4f6f9}
+.fe{border-color:var(--fc)}.fe .feh{background:var(--fc)}.fe .fbil{background:var(--fl)}.fe .fbil a{color:var(--fc)}.fe .fpub{border-top-color:var(--fc)}.fe .fpub .fcrs{color:var(--fc)}.fe .frub{background:var(--ft);color:var(--fc);border-color:var(--fl)}
+.fe.cad-simple{border-radius:4px}.fe.cad-arrondi{border-radius:22px}.fe.cad-dore{border:3px solid #d4a017;box-shadow:0 0 0 3px #fff inset}.fe.fond-teinte{background:var(--ft)}
