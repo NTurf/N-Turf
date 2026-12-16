@@ -36,7 +36,7 @@
   <div class="ptl" style="text-align:left">1. Le jour</div>
   <div class="pills" id="fJours"></div>
   <div class="ptl" style="text-align:left;margin-top:10px">2. Ce que tu publies</div>
-  <div class="jeux" id="vJeux"><button type="button" class="jx on" data-m="q">🏆 Quinté+</button><button type="button" class="jx" data-m="k">❤ Cheval du jour</button><button type="button" class="jx" data-m="r">🔁 Report</button><button type="button" class="jx" data-m="a">🎟️ Ticket sur une course</button><button type="button" class="jx" data-m="m">📝 Mot du jour</button></div>
+  <div class="jeux" id="vJeux"><button type="button" class="jx on" data-m="q">🏆 Quinté+</button><button type="button" class="jx" data-m="p">🎯 Super Pick 5</button><button type="button" class="jx" data-m="k">❤ Cheval du jour</button><button type="button" class="jx" data-m="r">🔁 Report</button><button type="button" class="jx" data-m="a">🎟️ Ticket sur une course</button><button type="button" class="jx" data-m="m">📝 Mot du jour</button></div>
   <p class="msg ok" id="vEdit" hidden></p>
   <div class="ptl" style="text-align:left">3. La course, le jeu et ton cheval</div>
   <div class="pills" id="fPays" style="margin-top:6px"></div>
@@ -60,7 +60,7 @@
 <script src="/site.js?v=20261215b"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/fcedit.js?v=20261211b"></script>
-<script src="/tickets.js?v=20261214a"></script>
+<script src="/tickets.js?v=20261216a"></script>
 <script src="/fcpave.js?v=20261216a"></script>
 <script src="/vitfiche.js?v=20261216b"></script>
 <script>
@@ -150,7 +150,7 @@ function paysDeR(r){ var k = Math.floor(r / 1000); for (var p in PCODE) if (PCOD
 var KJ = 'GP', RJ = 'GP';
 // 14/12/2026 : ticket comme dans l'éditeur de Bruno (pari, formule, chevaux, associés, mise)
 var TK = { pari: '', formule: 'combine', ch: '', as: '', mise: '' };
-function parisTk(){ return MODE === 'q' ? Object.keys(NTT.PARIS).filter(function(k){ return !NTT.PARIS[k].gp && !NTT.PARIS[k].ancien && !/^Simple/.test(k); }) : NTT.PARIS_AUTRES.concat(['Tiercé', 'Quarté+', 'Quinté+']).filter(function(k){ return NTT.PARIS[k] && !NTT.PARIS[k].ancien; }); }
+function parisTk(){ if (MODE === 'p') return ['Super Pick 5']; return MODE === 'q' ? Object.keys(NTT.PARIS).filter(function(k){ return !NTT.PARIS[k].gp && !NTT.PARIS[k].ancien && !NTT.PARIS[k].pick5 && !/^Simple/.test(k); }) : NTT.PARIS_AUTRES.concat(['Tiercé', 'Quarté+', 'Quinté+']).filter(function(k){ return NTT.PARIS[k] && !NTT.PARIS[k].ancien; }); }
 function exempleF(f){
   if (f === 'libre') return '<b>Champ libre</b> : les chevaux de chaque place séparés par des / (1er / 2e / 3e…). Ex. Tiercé : <b>18 14 / 18 14 10 7 / 18 14 10 7 1 15</b> — X = tous les partants à cette place.';
   if (f === 'champ') return '<b>Champ total</b> : tes bases, puis un X par place libre (X = tous les partants). Ex. <b>9 X 12</b> ou <b>11 6 X X X</b>.';
@@ -163,7 +163,7 @@ function coutTk(){ var o = lireTk(), n = nbPart(), nb = NTT.combinaisons(o, n); 
 function saisieTk(t){ if (t.formule === 'libre' && t.places) return t.places.map(function(p){ return p === 'X' ? 'X' : p.join(' '); }).join(' / ');
   if (t.spec && t.spec.length) return t.spec.join(' '); if (t.formule === 'reduit') return (t.bases || []).join(' '); return (t.chevaux && t.chevaux.length ? t.chevaux : NTT.vue(t)).join(' '); }
 function formTk(c){
-  var L = parisTk(); if (L.indexOf(TK.pari) < 0) { TK.pari = MODE === 'q' ? 'Quinté+' : L[0]; TK.mise = String(NTT.PARIS[TK.pari].mise).replace('.', ','); }
+  var L = parisTk(); if (L.indexOf(TK.pari) < 0) { TK.pari = MODE === 'q' ? 'Quinté+' : MODE === 'p' ? 'Super Pick 5' : L[0]; TK.mise = String(NTT.PARIS[TK.pari].mise).replace('.', ','); }
   if (!TK.mise) TK.mise = String(NTT.PARIS[TK.pari].mise).replace('.', ',');
   var f = TK.formule, lch = f === 'combine' ? (/^Simple/.test(TK.pari) ? 'Cheval (ou plusieurs : un pari par cheval)' : 'Chevaux') : f === 'champ' ? 'Base(s), X = tous les partants (ex. 9 X 12)' : f === 'positions' ? 'Une case par place, le X reste où tu l\'écris (ex. 5 X 15)' : 'Chevaux de chaque place séparés par / (ex. 5 6 / 15 / X)';
   var sel = NTT.nums(TK.ch), P = (c && c.partants) || [];
@@ -180,7 +180,7 @@ var JLIB = NTVF.JLIB;
 var JCRT = NTVF.JCRT;
 var FORM_PRET = false, FJ = '', FR = 0, FC = 0, FC2 = 0, PROG = [], CRS = null, CRS2 = null, CUR = [], N2 = 0, CT = '', MODE = 'q', EDIT = null, QUI_V = null, FBX = null;
 var JEUX_Q = ['QN','QU','TI','MU','TR','DQ','CG','CP','SGP','SG','SP','SEL'];
-var LABT = { q: '4. Ton avis sur le Quinté+ (facultatif)', k: '4. Ton avis sur ton cheval du jour (facultatif) — il s\'affiche dans sa fiche', r: '4. Ton avis sur ce report (facultatif)', a: '4. Ton avis (facultatif) — un seul cheval joué : il s\'affiche dans sa fiche', m: 'Ton mot du jour' };
+var LABT = { p: '4. Ton avis sur le Super Pick 5 (facultatif)', q: '4. Ton avis sur le Quinté+ (facultatif)', k: '4. Ton avis sur ton cheval du jour (facultatif) — il s\'affiche dans sa fiche', r: '4. Ton avis sur ce report (facultatif)', a: '4. Ton avis (facultatif) — un seul cheval joué : il s\'affiche dans sa fiche', m: 'Ton mot du jour' };
 var vide = function(t){ return '<p class="note2" style="text-align:center;font-style:italic">' + t + '</p>'; };
 function vMsg(t, ok){ $('vMsg').className = 'msg ' + (ok ? 'ok' : 'err'); $('vMsg').textContent = t || ''; }
 function txtVal(){ var h = $('vTxt').innerHTML.replace(/&nbsp;/g, ' '); return h.replace(/<[^>]*>|&nbsp;|\s/g, '') ? h : ''; }
@@ -204,6 +204,8 @@ function fReus(){
   $('fReus').hidden = true; $('fCrs').hidden = true;
   if (!PROG.length) { $('fReus').hidden = false; $('fReus').innerHTML = '<span class="note2">Pas encore de programme ce jour-là.</span>'; $('fCrs').innerHTML = ''; cadre(); return; }
   if (MODE === 'q') { var rq = PROG.filter(function(r){ return r.quinte; })[0]; if (rq) { FR = rq.r; FC = rq.quinte; } else { FR = 0; FC = 0; } return charge(); }
+  // 16/12/2026 : Super Pick 5, la course est trouvée d'office comme pour le Quinté+
+  if (MODE === 'p') { var rp = PROG.filter(function(r){ return r.pick5; })[0]; if (rp) { FR = rp.r; FC = rp.pick5; } else { FR = 0; FC = 0; } return charge(); }
   $('fReus').innerHTML = (MODE === 'm' ? '<button type="button" class="pill' + (!FR ? ' on' : '') + '" data-fr="0">Toute la journée</button>' : '') + PROG.map(function(r){ return '<button type="button" class="pill' + (r.r === FR ? ' on' : '') + '" data-fr="' + r.r + '">' + E(r.h) + '</button>'; }).join('');
   document.querySelectorAll('[data-fr]').forEach(function(b){ b.onclick = function(){ FR = +b.getAttribute('data-fr'); FC = 0; FC2 = 0; N2 = 0; fReus(); }; });
   if (MODE === 'm') return cadre();
@@ -228,7 +230,7 @@ function boutons(c, sel, cle){
   return '<div class="ptl">Touche ' + (cle === 'n2' || MODE === 'k' || MODE === 'r' ? 'ton cheval' : 'tes chevaux dans ton ordre') + ' :</div><div class="pts">' + P.map(function(p){ return '<button type="button" data-' + cle + '="' + p.n + '"' + (p.np ? ' disabled style="opacity:.35"' : '') + (sel.indexOf(p.n) >= 0 ? ' class="on"' : '') + '>' + p.n + '<small>' + E(p.nom) + (p.np ? ' (NP)' : '') + '</small></button>'; }).join('') + '</div>';
 }
 function selects(){
-  if (MODE === 'q' || !PROG.length) return '';
+  if (MODE === 'q' || MODE === 'p' || !PROG.length) return '';
   var opt = function(v, lib, on, dis){ return '<option value="' + v + '"' + (on ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + lib + '</option>'; };
   var re = PROG.filter(function(r){ return r.r === FR; })[0], c = CRS && CRS.course;
   var h = '<div class="frm"><label>Réunion<select id="vR">' + (MODE === 'm' ? opt(0, 'Toute la journée', !FR) : opt(0, '— choisir —', !FR)) + PROG.map(function(r){ return opt(r.r, (r.r < 1000 ? 'R' + r.r + ' ' : '') + E(r.h), r.r === FR); }).join('') + '</select></label>';
@@ -252,8 +254,9 @@ function cadre(){
   var types = function(L){ return '<label>Pari<select id="vType">' + L.map(function(t){ return '<option value="' + t + '"' + (t === CT ? ' selected' : '') + '>' + TYPES[t] + '</option>'; }).join('') + '</select></label>'; };
   if (MODE === 'm') {
     h = '<section class="case">' + selects() + '<div class="edito"><input id="vTit" class="h3in" maxlength="80" placeholder="Le mot du jour (tu peux changer ce titre)"><div class="vslot"></div></div>' + (FR ? '<p class="note2">Il s\'affichera en tête de ta rubrique ' + E((PROG.filter(function(r){ return r.r === FR; })[0] || {}).h || '') + '.</p>' : '<p class="note2">Il s\'affichera en tête de ta fiche du jour.</p>') + '</section>';
-  } else if (MODE === 'q') {
-    h = '<div class="encadre eq"><div class="lab">🏆 Le Quinté+ du jour</div>' + (c ? ligneC(c, FC) + formTk(c) : (FR ? '' : vide('Pas de Quinté+ au programme ce jour-là.')));
+  } else if (MODE === 'q' || MODE === 'p') {
+    var qp = MODE === 'p' ? ['🎯 Le Super Pick 5 du jour', 'Pas de Super Pick 5 au programme ce jour-là.'] : ['🏆 Le Quinté+ du jour', 'Pas de Quinté+ au programme ce jour-là.'];
+    h = '<div class="encadre eq"><div class="lab">' + qp[0] + '</div>' + (c ? ligneC(c, FC) + formTk(c) + (MODE === 'p' ? '<p class="note2" style="text-align:left">2 € la ligne de 5 chevaux. Payé si les 5 premiers sont dans ta ligne (ordre, désordre ou super désordre) ; 4 sur 5 ne rapporte rien.</p>' : '') : (FR ? '' : vide(qp[1])));
     h += '<div class="vslot"></div></div>';
   } else if (MODE === 'k') {
     CT = 'CDJ';
@@ -308,7 +311,7 @@ function chevauxJeu(){
   if (FP !== 'FR' || MODE === 'm') return [];
   var L = [], c = CRS && CRS.course;
   if (MODE === 'r') { if (CUR[0]) L.push({ r: FR, c: FC, n: CUR[0], lib: 'C' + FC + ' · n° ' + CUR[0] + ' ' + nomP(c, CUR[0]) }); if (N2 && FC2) L.push({ r: FR, c: FC2, n: N2, lib: 'C' + FC2 + ' · n° ' + N2 + ' ' + nomP(CRS2 && CRS2.course, N2) }); return L; }
-  var L2 = (MODE === 'a' || MODE === 'q') ? (function(){ var o = lireTk(), s = [].concat(o.chevaux || [], o.bases || [], o.associes || [], (o.spec || []).filter(function(v){ return v !== 'X'; }), [].concat.apply([], (o.places || []).filter(function(x){ return x !== 'X'; }))); return s.filter(function(v, i){ return s.indexOf(v) === i; }); })() : CUR;
+  var L2 = (MODE === 'a' || MODE === 'q' || MODE === 'p') ? (function(){ var o = lireTk(), s = [].concat(o.chevaux || [], o.bases || [], o.associes || [], (o.spec || []).filter(function(v){ return v !== 'X'; }), [].concat.apply([], (o.places || []).filter(function(x){ return x !== 'X'; }))); return s.filter(function(v, i){ return s.indexOf(v) === i; }); })() : CUR;
   return L2.map(function(n){ return { r: FR, c: FC, n: n, lib: 'n° ' + n + ' ' + nomP(c, n) }; });
 }
 function fiches(){
@@ -316,7 +319,7 @@ function fiches(){
   var go = function(){ if (!FBX) { FBX = FCP.monter('vFb', { sansCom: true, qui: function(){ return QUI_V; }, jour: function(){ return FJ; }, cache: function(){ return MODE === 'm' || FP !== 'FR'; }, chevaux: chevauxJeu }); FCP.charger().then(function(){ FBX.maj(); }); } else FBX.maj(); };
   if (QUI_V) go(); else fetch('/api/fc?espaces=1', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ var e = (d.espaces || []).filter(function(x){ return /^v:/.test(x.qui); })[0]; QUI_V = e && e.qui; if (QUI_V) go(); else $('vFb').hidden = true; });
 }
-function setMode(m){ MODE = m; KJ = 'GP'; RJ = 'GP'; TK = { pari: '', formule: 'combine', ch: '', as: '', mise: '' }; CUR = []; N2 = 0; FC2 = 0; if (m !== 'q') { FR = 0; FC = 0; } CT = ''; $('vTxt').innerHTML = ''; TIT = ''; fJours(); }
+function setMode(m){ MODE = m; KJ = 'GP'; RJ = 'GP'; TK = { pari: '', formule: 'combine', ch: '', as: '', mise: '' }; CUR = []; N2 = 0; FC2 = 0; if (m !== 'q' && m !== 'p') { FR = 0; FC = 0; } CT = ''; $('vTxt').innerHTML = ''; TIT = ''; fJours(); }
 $('vJeux').onclick = function(e){ var b = e.target.closest('button[data-m]'); if (!b) return; finEdit(); setMode(b.getAttribute('data-m')); };
 $('vTb').addEventListener('mousedown', function(e){ e.preventDefault(); });
 $('vTb').onclick = function(e){ var b = e.target.closest('button[data-c]'); if (!b) return; $('vTxt').focus(); document.execCommand(b.getAttribute('data-c'), false, null); };
@@ -328,7 +331,7 @@ $('vAnn').onclick = function(){ finEdit(); setMode(MODE); vMsg('Modification ann
 function rubriqueDe(s, R){ if (s.t === 'CDJ') return 'k'; if (s.t === 'RGP') return 'r'; var q = (PROG.filter(function(x){ return x.r === R; })[0] || {}).quinte; return 'a'; }
 function corriger(R, C, i){
   var p = D.pubs.filter(function(x){ return x.r === R && x.c === C; })[0]; if (!p) return; var s = p.sels[i];
-  MODE = s.t === 'CDJ' ? 'k' : s.t === 'RGP' ? 'r' : s.t === 'TK' && (PROG.filter(function(x){ return x.r === R; })[0] || {}).quinte === C && ['Quinté+', 'Quarté+', 'Tiercé'].indexOf(s.tk.pari) >= 0 ? 'q' : 'a';
+  MODE = s.t === 'CDJ' ? 'k' : s.t === 'RGP' ? 'r' : s.t === 'TK' && s.tk.pari === 'Super Pick 5' ? 'p' : s.t === 'TK' && (PROG.filter(function(x){ return x.r === R; })[0] || {}).quinte === C && ['Quinté+', 'Quarté+', 'Tiercé'].indexOf(s.tk.pari) >= 0 ? 'q' : 'a';
   if (s.t === 'TK') TK = { pari: s.tk.pari, formule: s.tk.formule, ch: saisieTk(s.tk), as: (s.tk.associes || []).join(' '), mise: String(s.tk.mise).replace('.', ',') }; FJ = D.jour; FP = R >= 1000 ? paysDeR(R) : 'FR'; FR = R; FC = C; CUR = s.ch.slice(); CT = s.t; FC2 = s.c2 || 0; N2 = s.n2 || 0; if (s.t === 'CDJ') KJ = s.j || 'GP'; if (s.t === 'RGP') RJ = s.j || 'GP';
   EDIT = { r: R, c: C, i: i }; $('vEdit').hidden = false; $('vAnn').hidden = false; $('vEdit').textContent = '✏ Correction en cours : modifie puis « Enregistrer la modification ».';
   $('vTxt').innerHTML = s.txt ? (/<[a-z]/i.test(s.txt) ? s.txt : E(s.txt).replace(/\n/g, '<br>')) : '';
@@ -352,7 +355,7 @@ $('vPub').onclick = function(){
     return post({ action: 'mot', jour: FJ, reunion: FR || null, hippo: R.h || '', titre: TIT || '', texte: txt }).then(function(){ bt.disabled = false; finEdit(); vMsg(''); $('vTxt').innerHTML = ''; JOUR = FJ; charger(); fermerPub(); okMsg('✓ Mot du jour publié dans ta fiche.'); }).catch(function(e){ bt.disabled = false; vMsg(e.message); });
   }
   if (!CRS || !CRS.course) return vMsg('Choisis la course.');
-  if (MODE === 'a' || MODE === 'q') {
+  if (MODE === 'a' || MODE === 'q' || MODE === 'p') {
     var tk = lireTk(); if (!(tk.mise > 0)) return vMsg('Indique la mise par combinaison.');
     if (!NTT.combinaisons(tk, nbPart())) return vMsg('Ce ticket ne fait aucune combinaison : vérifie les chevaux et la formule.');
     CT = 'TK'; CUR = [].concat(tk.chevaux || [], tk.bases || []);

@@ -20,7 +20,10 @@ var NTT = (function(){
     'Couplé gagnant-placé': { k: 2, mise: 2, gp: ['Couplé gagnant', 'Couplé placé'] },
     'Simple gagnant': { k: 1, mise: 1 },
     'Simple placé':   { k: 1, mise: 1 },
-    'Simple gagnant-placé': { k: 1, mise: 1, gp: ['Simple gagnant', 'Simple placé'] }
+    'Simple gagnant-placé': { k: 1, mise: 1, gp: ['Simple gagnant', 'Simple placé'] },
+    // 16/12/2026 : Super Pick 5, sur la course Super Pick 5 seulement — 2 € la ligne de 5 chevaux, rapports pour 1 €,
+    // payé si les 5 premiers sont dans la ligne (ordre, super désordre = sa combinaison publiée, sinon désordre) ; 4 sur 5 ne paie rien
+    'Super Pick 5': { k: 5, mise: 2, pick5: true }
   };
   // les paris d'une autre course que le Quinté+ (jamais de Tiercé, Quarté+ ou Quinté+ sur une autre course)
   var PARIS_AUTRES = ['Simple gagnant', 'Simple placé', 'Simple gagnant-placé', 'Couplé gagnant', 'Couplé placé', 'Couplé gagnant-placé', 'Trio', '2 sur 4', 'Multi en 4', 'Multi en 5', 'Multi en 6', 'Multi en 7', 'Super 4'];
@@ -169,6 +172,9 @@ var NTT = (function(){
       }
       return undefined;
     }
+    // super désordre du Super Pick 5 : un rapport par combinaison (« Super Pick 5 super désordre 3-5-1-2-4 »)
+    var msd = String(nom).match(/^Super Pick 5 super désordre ([\d-]+)$/);
+    if (msd) { for (var q2 = 0; q2 < raps.length; q2++) if (cle(raps[q2].nom) === 'superpick5superdesordre' && (raps[q2].comb || []).join('-') === msd[1]) return raps[q2].euros; return undefined; }
     var v = chercher(raps, CLES[nom] || [cle(nom)]);
     if (typeof v === 'string') { v = parseFloat(v.replace(',', '.')); if (isNaN(v)) v = 0; }
     return v;
@@ -261,6 +267,12 @@ var NTT = (function(){
         case '2 sur 4': if (contient(T4, S)) ajoute('2 sur 4'); break;
         case 'Trio': if (contient(S, T3)) ajoute('Trio'); break;
         case 'Super 4': if (ordreExact === true) ajoute('Super 4'); break;
+        case 'Super Pick 5':
+          if (T5.length === 5 && contient(S, T5)) {
+            var sd = ordreExact !== false && (rapsV || []).some(function(r){ return cle(r.nom) === 'superpick5superdesordre' && (r.comb || []).join('-') === S.slice(0, 5).join('-'); });
+            ajoute(ordreExact === true ? 'Super Pick 5 ordre' : sd ? 'Super Pick 5 super désordre ' + S.slice(0, 5).join('-') : 'Super Pick 5 désordre');
+          }
+          break;
         case 'Simple gagnant': if (S[0] === A[0]) ajoute('Gagnant'); break;
         case 'Simple placé': if (A.slice(0, nPlaces).indexOf(S[0]) >= 0) ajoute('Placé ' + S[0]); break;
         case 'Couplé gagnant': if (A.length >= 2 && contient(S, A.slice(0,2))) ajoute('Couplé gagnant'); break;

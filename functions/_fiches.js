@@ -6,7 +6,7 @@
 // Bilan : 1 € par pari aux vrais rapports définitifs PMU, pour les jeux qui ont un rapport simple
 // (cheval du jour = 1 € gagnant + 1 € placé). Tiercé, Quarté+, Quinté+ et sélections libres : résultat indiqué, sans mise.
 // Règle n° 3 du site : une combinaison gagnante sans rapport n'est jamais comptée perdante (reste « en attente »).
-import { BASE, cache, get, lireRapports } from './_pmu.js';
+import { BASE, cache, get, lireRapports, rapportsPick5 } from './_pmu.js';
 import NTT from './_ntt.js';
 import { isoVersPmu, coursePm } from './_pm.js';
 import { courseInt } from './_jeu_int.js';
@@ -226,7 +226,7 @@ export function evaluerPub(sels, raw, np, arrivee, nb, variantes, X) {
   const detail = sels.map((s) => {
     if (s.t === 'RGP') { const e = evaluerReport(s, raw, np, arrivee, nb, X); if (!e) { attente = true; return { t: s.t }; } mise += e.mise; gains += e.gains; return e; }
     if (s.t === 'TK') {
-      if (!raps) raps = lireRapports(raw);
+      if (!raps) raps = lireRapports(raw).concat(rapportsPick5(raw).map((r) => ({ nom: 'Super Pick 5 ' + r.type, euros: r.euros, comb: r.comb })));
       const m = Math.round(NTT.cout(s.tk, nb) * 100) / 100, g = NTT.gains(s.tk, arrivee, raps, nb, np, variantes);
       if (!g || g.attente) { attente = true; return { t: s.t }; }
       mise += m; gains += g.gagne;
