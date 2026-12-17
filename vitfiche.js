@@ -70,7 +70,7 @@ function html(d, o){
       } else {
         if (s.t === 'TK') { var tk = s.tk, nbT = NTT.combinaisons(tk, p.partants || 0);
           h += '<div class="pari">' + E(tk.pari) + ' · ' + E(NTT.FORMULES[tk.formule] || '') + '</div><div class="fch" style="text-align:center">' + E(NTT.vue(tk).join(tk.formule === 'libre' ? ' / ' : ' - ')) + '</div>' +
-            ((tk.formule === 'reduit' || tk.formule === 'positions') && (tk.associes || []).length ? '<div class="fch xas" style="text-align:center">X = ' + E(tk.associes.join(' - ')) + '</div>' : '') +
+            ((tk.formule === 'reduit' || tk.formule === 'positions') && (tk.associes || []).length ? '<div class="fch xas" style="text-align:center">Associés : ' + E(tk.associes.join(' - ')) + '</div>' : '') +
             '<div class="nm" style="text-align:center">' + (nbT ? nbT + ' combinaison' + (nbT > 1 ? 's' : '') + ' × ' + Fe(tk.mise) + ' = ' + Fe(nbT * tk.mise) : '') + '</div>' +
             '<div class="nm" style="text-align:center">' + s.ch.map(function(n){ return nomH(n, p.noms[n]) + (p.np.indexOf(n) >= 0 ? ' (non partant)' : ''); }).join(' · ') + '</div>';
           if (p.r < 1000) h += zone(p, s); 
