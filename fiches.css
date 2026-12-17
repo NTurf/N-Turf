@@ -20,7 +20,7 @@
 .fpub .fcrs{font:400 15px/1.45 Arial,sans-serif;color:#1E5BB5;text-align:center}
 .fpub .fcrs b{font-weight:800}
 .fpub .fcrs span{font-weight:400;color:#5b6b85}
-.fsel .fch.xas{font-size:17px;color:#0e2a5c}
+.fsel .fch.xas{font-size:16px;font-weight:600;color:#1E5BB5;margin-top:2px}
 .fsel{padding:6px 0;border-bottom:1px dotted #b9c6dc}
 .fsel:last-child{border-bottom:0}
 .fsel .ty{font-size:12px;color:#1E5BB5;text-transform:none}
