@@ -39,7 +39,7 @@ export function bareme(L, partants) {
     .sort((a, b) => pts.get(b) - pts.get(a) || r(L.papier, a) - r(L.papier, b) || r(L.fichier, a) - r(L.fichier, b) || a - b);
   // alerte « oublié ? » : non cité au papier, mais dans les 4 premiers du fichier et les 5 premiers des stats
   // ou des 5 dernières perfs
-  const oublies = partants.filter((h) => !(L.papier || []).includes(h) && r(L.fichier, h) < 4 && (r(L.stats, h) < 5 || r(L.perfs, h) < 5));
+  const oublies = !(L.papier || []).length ? [] : partants.filter((h) => !(L.papier || []).includes(h) && r(L.fichier, h) < 4 && (r(L.stats, h) < 5 || r(L.perfs, h) < 5));
   return { ordre, points: Object.fromEntries([...pts].map(([h, p]) => [h, Math.round(p * 100) / 100])), oublies };
 }
 

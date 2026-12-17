@@ -44,9 +44,16 @@ export async function onRequestGet({ request, env }) {
   const memo = {}, courses = [], d = isoVersPmu(jour);
   let SM = {}; try { SM = await syntheseJour(db, jour, null); } catch (e) { SM = {}; }
   let calculs = 0, calcul = false;
-  for (const p of pubs) {
+  // 17/12/2026 : toutes les courses du course par course du jour, avec ou sans papier (Bruno n'a pas toujours le temps
+  // de faire son papier) ; une course avec papier mais hors course par course est gardée aussi
+  const LISTE = new Map();
+  for (const t of (((await db.prepare('SELECT r, c, hippo, heure FROM tj_courses WHERE jour = ? AND r IS NOT NULL').bind(jour).all().catch(() => ({ results: [] }))).results) || []))
+    LISTE.set(t.r + '|' + t.c, { reunion: t.r, course: t.c, hippo: t.hippo, heure: t.heure, sels: '[]' });
+  for (const p of pubs) LISTE.set(p.reunion + '|' + p.course, p);
+  const aFaire = [...LISTE.values()].sort((a, b) => a.reunion - b.reunion || a.course - b.course);
+  for (const p of aFaire) {
     let sels = []; try { sels = JSON.parse(p.sels || '[]'); } catch (e) { sels = []; }
-    const s = sels.find((x) => x.t === 'BAR'); if (!s) continue;
+    const s = sels.find((x) => x.t === 'BAR') || { ch: [] };
     const info = await coursePm(db, jour, p.reunion, p.course).catch(() => null);
     if (!info) continue;
     const partants = (info.partants || []).filter((h) => !h.np).map((h) => h.n);

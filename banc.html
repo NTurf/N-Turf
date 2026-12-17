@@ -304,7 +304,7 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
       if (ob) mk = 'oublié ?'; else if (p >= 0 && p !== i) mk = p > i ? '▲' + (p - i) : '▼' + (i - p);
       G[role(i)].push('<span class="b3 ' + (ob ? 'b3n' : ROLE[role(i)][1]) + (a >= 0 && a < 4 ? ' b3r' : '') + '" title="' + E(x.noms[n] || '') + '">' + n + '<small>' + mk + '</small>' + (a >= 0 && a < 4 ? '<i>' + (a + 1) + '</i>' : '') + '</span>');
     });
-    var h = '<div class="b3z"><small class="sub"><b>⚖ Synthèse croisée</b> (ton papier 5 pts, ton fichier 4, 5 dernières perfs 2, stats 1, membres 1)</small><div class="b3g">' +
+    var h = '<div class="b3z"><small class="sub"><b>⚖ Synthèse croisée</b> (' + (x.papier.length ? 'ton papier 5 pts, ton fichier 4' : 'sans ton papier : ton fichier 4 pts') + ', 5 dernières perfs 2, stats 1, membres 1)</small><div class="b3g">' +
       G.map(function(g, k){ return g.length ? '<div class="b3k"><span class="b3l">' + ROLE[k][0] + '</span><div>' + g.join('') + '</div></div>' : ''; }).join('') + '</div>';
     if (x.bareme.oublies.length) h += '<div class="b3w">Oublié ? ' + x.bareme.oublies.map(function(n){ return n + ' ' + E(x.noms[n] || ''); }).join(', ') + ' : ton fichier le met devant, avec les stats ou les 5 dernières perfs.</div>';
     ['papier', 'fichier', 'perfs', 'stats'].forEach(function(k){ h += '<div class="b3s"><span>' + NOMS[k] + '</span>' + ((x[k] || []).join(' - ') || '—') + '</div>'; });
