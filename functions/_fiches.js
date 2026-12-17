@@ -21,9 +21,11 @@ export const TYPES_F = {
   RGP: 'Report GP sur GP',
   // 14/12/2026 : ticket comme dans l'éditeur de Bruno (pari, formule, chevaux, associés, mise)
   TK: 'Ticket',
+  // 17/12/2026 : barème de la course (le papier du pronostiqueur, ses chevaux dans son ordre, du vert au rouge), sans mise
+  BAR: 'Barème de la course',
 };
 // nombre de chevaux : [minimum, maximum]
-const NB = { RGP: [1, 1], CO: [2, 2], TO: [3, 3], CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], DQ: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8] };
+const NB = { RGP: [1, 1], CO: [2, 2], TO: [3, 3], CDJ: [1, 1], SGP: [1, 4], SG: [1, 4], SP: [1, 4], CG: [2, 4], CP: [2, 4], DQ: [2, 4], TR: [3, 5], MU: [4, 7], TI: [3, 8], QU: [4, 8], QN: [5, 8], SEL: [1, 8], BAR: [3, 20] };
 // jeux qui n'existent pas au PMU sur les courses de 7 partants ou moins (seuls les jeux en ordre y sont proposés)
 const PAS_PETITE = ['CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN'];
 // Spécialités qu'un pronostiqueur peut déclarer sur sa fiche (déclarées, à distinguer de ses statistiques réelles)
@@ -70,7 +72,7 @@ export async function prepFiches(db) {
 
 // Contrôle d'une liste de sélections envoyée par la page. Renvoie { sels } ou { erreur }
 // Jeux proposés selon le pays : France = PMU ; étranger = paris ATG (simple gagnant/placé, couplé, couplé ordre, trio ordre)
-export const JEUX_FR = ['TK', 'RGP', 'CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'SEL'];
+export const JEUX_FR = ['TK', 'RGP', 'CDJ', 'SGP', 'SG', 'SP', 'CG', 'CP', 'DQ', 'TR', 'MU', 'TI', 'QU', 'QN', 'SEL', 'BAR'];
 export const JEUX_INT = ['CDJ', 'SGP', 'SG', 'SP', 'CG', 'CO', 'TO', 'SEL'];
 // Courses étrangères : la réunion est codée pays × 1000 + numéro de l'hippodrome chez ATG (ex. Suède, Åby n° 6 → 1006)
 export const PAYS_CODE = { SE: 1, FI: 2, NO: 3, DK: 4 };
@@ -175,6 +177,12 @@ function gagneArrivee(p, a, nb) {
 }
 // Tiercé / Quarté+ / Quinté+ / sélection : le résultat en clair, sans mise
 function texteResultat(s, a) {
+  // barème de la course : la place de chacun des 4 premiers dans le papier
+  if (s.t === 'BAR') {
+    if (a.length < 3) return { ok: false, txt: '' };
+    const rang = (n) => { const i = s.ch.indexOf(n); return i < 0 ? 'non cité' : i === 0 ? 'ton 1er choix' : `ton ${i + 1}e choix`; };
+    return { ok: s.ch.slice(0, 2).includes(a[0]), txt: a.slice(0, 4).map((n, i) => `${i + 1}${i ? 'e' : 'er'} : n° ${n} (${rang(n)})`).join(' · ') };
+  }
   const k = { TI: 3, QU: 4, QN: 5 }[s.t];
   if (k) {
     const top = a.slice(0, k);
@@ -400,7 +408,7 @@ export function evaluerPubInt(sels, crs) {
   const gagne = (t, c) => t === 'SG' ? arrivee[0] === c[0] : t === 'SP' ? arrivee.slice(0, 3).includes(c[0]) : t === 'CG' ? dans(c, arrivee.slice(0, 2)) : t === 'CO' ? ord(c, arrivee.slice(0, 2)) : t === 'TO' ? ord(c, arrivee.slice(0, 3)) : false;
   let mise = 0, gains = 0, attente = false;
   const detail = sels.map((s) => {
-    if (s.t === 'SEL') return { t: s.t, ...texteResultat(s, arrivee) };
+    if (s.t === 'SEL' || s.t === 'BAR') return { t: s.t, ...texteResultat(s, arrivee) };
     const P = [];
     if (s.t === 'CDJ' || s.t === 'SGP') s.ch.forEach((n) => { if (s.j !== 'P') P.push({ t: 'SG', c: [n] }); if (s.j !== 'G') P.push({ t: 'SP', c: [n] }); });
     else if (s.t === 'SG' || s.t === 'SP') s.ch.forEach((n) => P.push({ t: s.t, c: [n] }));

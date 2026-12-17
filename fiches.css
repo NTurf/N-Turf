@@ -73,3 +73,14 @@
 #vConf .cfb{display:flex;gap:8px;margin-top:4px}
 #vConf .cfb button{flex:1;max-width:64px;height:44px;border-radius:10px;border:3px solid var(--cf);background:#fff;color:var(--cf);font:800 20px Arial,sans-serif;cursor:pointer}
 #vConf .cfb button.on{background:var(--cf);color:#fff}
+
+/* 17/12/2026 : barème de la course (papier coloré) */
+.bar{margin:8px 0 4px;text-align:left}
+.barg{margin:4px 0}
+.barl{font:800 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.4px;margin:6px 0 3px}
+.barc{display:flex;flex-wrap:wrap;gap:5px}
+.barh{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--bc);border-radius:20px;padding:2px 10px 2px 2px;font:600 13px Arial,sans-serif;color:#0D1E3D;background:#fff}
+.barh b{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;background:var(--bc);color:var(--bt);font-size:14px}
+.barh.non{opacity:.8}
+.barh.arr{box-shadow:0 0 0 2px #0D1E3D}
+.barh i{font-style:normal;font-weight:800;color:#b42318}

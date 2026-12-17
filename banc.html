@@ -36,7 +36,7 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 <div id="refus" class="note" hidden>🔒 Réservé à l'administration.</div>
 <div id="zone" hidden>
 <div style="background:#fff4e5;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#7a4b00">🔒 Vous seul avez accès à cette page. Merci de ne pas la divulguer.</div>
-<nav class="tabs" id="ongB" style="padding:0 0 10px;flex-wrap:wrap"><a href="#" data-o="q">🏇 Quinté+</a><a href="#" data-o="p">🟣 Super Pick 5</a><a href="#" data-o="c">🎯 Course par course</a><a href="#" data-o="s">📊 Stats</a></nav>
+<nav class="tabs" id="ongB" style="padding:0 0 10px;flex-wrap:wrap"><a href="#" data-o="q">🏇 Quinté+</a><a href="#" data-o="p">🟣 Super Pick 5</a><a href="#" data-o="c">🎯 Course par course</a><a href="#" data-o="s">📊 Stats</a><a href="#" data-o="b">🎨 Barème</a></nav>
 <section class="card" data-ong="c">
   <p class="sub" style="margin-top:0">Visible par toi seul, rien n'est joué. Pour chaque course, le jeu conseillé est calculé <b>avant le départ</b> avec les cotes du moment, puis <b>figé au départ</b> : on ne le retouche plus. Après l'arrivée, chaque jeu est compté à 1 € la combinaison avec les vrais rapports.</p>
   <p class="sub">Règles de départ : tes chevaux ★ et ❤ cotés 15/1 ou moins. Simple gagnant + placé si coté de 6/1 à 15/1 · Trio : 4 premiers de la synthèse + ton cheval · 2 sur 4 : 3 premiers + ton cheval · ⚡ alertes : 1 € gagnant + 1 € placé sur chacune, quelle que soit la cote · sinon « Passer ».</p>
@@ -57,6 +57,11 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 <p class="sub" style="margin-top:0">Pour chaque ligne : <b>📰 Synthèse du site</b> (celle des journaux, publiée dans le course par course), <b>🧮 Synthèse des stats</b> (les 5 tris réunis), <b>⭐ Synthèse globale</b> (les deux classées ensemble : 8 points au 1er de chacune, 7 au 2e…, les 8 meilleurs), puis les 5 tris de l'outil « Stats des partants ». Les stats ne comptent que les courses d'avant le jour : rejouer le passé est honnête.<br>
 Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé désordre) · Multi en 5 = les 4 premiers dans les 5 premiers de la ligne, 3 € · 1er en simple = 1 € gagnant + 1 € placé. Un jeu gagnant dont le rapport manque est compté « en attente », jamais perdu.</p>
 <div class="pills" id="stT"></div><div class="pills" id="stG" style="margin-top:6px"></div><div id="stRendu" style="margin-top:8px"><p class="sub">Chargement…</p></div></section>
+<section class="card" data-ong="b"><h2>🎨 Barème de la course — essai</h2>
+  <p class="sub" style="margin-top:0">Ton papier, publié dans la Vitrine avec le bouton « 🎨 Barème de la course », croisé avec ton fichier N-Turf (synthèse du course par course) et les stats du site (synthèse des 5 tris) : <b>5 points</b> à ton papier, <b>4</b> à ton fichier, <b>1</b> aux stats. ⚠ « Oublié ? » : un cheval que tu ne cites pas, mais dans les 4 premiers de ton fichier et les 5 premiers des stats. Après l'arrivée, chaque liste est comptée aux vrais rapports PMU : 1er de la liste en simple (1 € gagnant + 1 € placé) et Multi en 5 (3 €), plus le nombre de fois où le gagnant était dans les 2 premiers et les 3 premiers de l'arrivée dans les 6 premiers. Rien n'est joué.</p>
+  <div class="tj-dates"><button class="btn ghost" type="button" data-bj="-1">Hier</button><button class="btn" type="button" data-bj="0">Aujourd'hui</button><button class="btn ghost" type="button" data-bj="1">Demain</button></div>
+  <div id="barBil" style="margin-top:10px"></div>
+  <div id="barRendu"><p class="sub">Chargement…</p></div></section>
 <section class="card" id="acc" hidden><h2>🔑 Qui peut voir le Banc d'essai</h2>
   <p class="sub" style="margin-top:0">En plus de toi, seulement les membres de cette liste, en lecture seule (ils ne voient rien de l'Administration). Ils le trouvent dans le menu de gauche, sous « Études course par course » (lien « 🧪 Banc d'essai »)</p>
   <div id="accListe"></div>
@@ -263,6 +268,56 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
     z.innerHTML = h;
     [['cmpA', 'NT_CMP_A'], ['cmpB', 'NT_CMP_B'], ['cmpJ', 'NT_CMP_J']].forEach(function(p){ var el = document.getElementById(p[0]); if (el) el.onchange = function(){ window[p[1]] = el.value; NT_STATS_MAJ(); }; });
   };
+})();
+
+// 17/12/2026 : barème de la course (essai)
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var eur = function(v){ return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
+  var net = function(v){ return '<span class="' + (v > 0 ? 'tj-pos' : v < 0 ? 'tj-neg' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + eur(Math.abs(v)) + '</span>'; };
+  var hm = function(t){ return t ? new Date(t).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : ''; };
+  var iso = function(k){ return new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
+  var NOMS = { papier: '📝 Ton papier', fichier: '📰 Ton fichier N-Turf', stats: '🧮 Stats du site', bareme: '🎨 Barème' };
+  var J = iso(0), essais = 0;
+  function role(i){ return i < 0 ? 4 : i < 2 ? 0 : i < 4 ? 1 : i < 6 ? 2 : 3; }
+  function puces(L, x, R, coulPapier){
+    if (!L.length) return '<span class="sub">—</span>';
+    return L.map(function(n, i){ var r = R[role(coulPapier ? x.papier.indexOf(n) : i)], a = x.arrivee.indexOf(n);
+      return '<span class="tj-ch" style="background:' + r.coul + ';border-color:' + r.coul + ';color:' + r.txt + (a >= 0 && a < 4 ? ';box-shadow:0 0 0 2px #0D1E3D' : '') + '">' + n + (a >= 0 && a < 4 ? '<small style="color:inherit">' + (a + 1) + (a ? 'e' : 'er') + '</small>' : '') + '</span>'; }).join('');
+  }
+  function ligneRes(r){
+    if (!r) return '<td colspan="4" class="sub">—</td>';
+    var s = r.simple, m = r.multi;
+    return '<td>' + (r.g2 ? '✅' : '·') + '</td><td>' + (r.t6 ? '✅' : '·') + '</td><td>' + (s ? (s.g ? 'G' : s.p ? 'P' : '·') + (s.gain === null ? ' (attente)' : s.gain ? ' ' + eur(s.gain) : '') : '—') + '</td><td>' + (m ? (m.ok ? (m.gain === null ? '✅ (attente)' : '✅ ' + eur(m.gain)) : '·') : '—') + '</td>';
+  }
+  function carte(x, R){
+    var h = '<div class="tj-c"><div class="tj-h"><b>' + E(x.hippo) + ' · C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + '</b><span class="tj-et' + (x.res ? ' fait' : '') + '">' + (x.res ? 'Arrivée · comptée' : x.arrivee.length ? 'Arrivée · rapports attendus' : 'Avant la course') + '</span></div>';
+    h += '<p class="sub" style="margin:2px 0 6px">' + E(x.libelle || '') + '</p>';
+    h += '<div><small class="sub"><b>' + NOMS.bareme + '</b> (couleur d\'après le barème)</small><br>' + puces(x.bareme.ordre, x, R, false) + '</div>';
+    if (x.bareme.oublies.length) h += '<p class="tj-j" style="border-left-color:#d7263d;background:#fdecee">⚠ Oublié ? ' + x.bareme.oublies.map(function(n){ return '<b>' + n + ' ' + E(x.noms[n] || '') + '</b>'; }).join(', ') + ' — ton fichier et les stats le mettent devant.</p>';
+    [['papier', true], ['fichier', false], ['stats', false]].forEach(function(k){ h += '<div style="margin-top:4px"><small class="sub"><b>' + NOMS[k[0]] + '</b></small><br>' + puces(x[k[0]], x, R, false) + '</div>'; });
+    if (x.arrivee.length) h += '<p class="sub" style="margin:6px 0 0">Arrivée : <b>' + x.arrivee.join(' - ') + '</b></p>';
+    if (x.res) { h += '<table class="tj-b" style="margin-top:6px"><tr><th>Liste</th><th>Gagnant dans les 2</th><th>3 premiers dans les 6</th><th>1er en simple</th><th>Multi en 5</th></tr>';
+      ['bareme', 'papier', 'fichier', 'stats'].forEach(function(k){ h += '<tr><td>' + NOMS[k] + '</td>' + ligneRes(x.res[k]) + '</tr>'; }); h += '</table>'; }
+    return h + '</div>';
+  }
+  function bilan(B, titre){
+    var h = '<p class="sub" style="margin:8px 0 4px"><b>' + titre + '</b></p><table class="tj-b"><tr><th>Liste</th><th>Courses</th><th>Gagnant dans les 2</th><th>3 dans les 6</th><th>Simple : mise · net</th><th>Multi en 5 : touchés · net</th></tr>';
+    ['bareme', 'papier', 'fichier', 'stats'].forEach(function(k){ var b = B[k];
+      h += '<tr><td>' + NOMS[k] + '</td><td>' + b.courses + '</td><td>' + b.g2 + '</td><td>' + b.t6 + '</td><td>' + eur(b.sMise) + ' · ' + net(b.sGain - b.sMise) + ' <small class="sub">(' + b.sG + ' G, ' + b.sP + ' P)</small></td><td>' + b.mOk + '/' + b.mJ + ' · ' + net(b.mGain - b.mMise) + '</td></tr>'; });
+    return h + '</table>' + (Object.keys(B).some(function(k){ return B[k].attente; }) ? '<p class="sub">Des jeux gagnants attendent leur rapport : comptés dès qu\'il paraît, jamais perdus.</p>' : '');
+  }
+  function charger(){
+    document.querySelectorAll('[data-bj]').forEach(function(b){ b.className = 'btn' + (iso(+b.getAttribute('data-bj')) === J ? '' : ' ghost'); });
+    fetch('/api/admin/bareme?date=' + J, { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      if (d.erreur) { document.getElementById('barRendu').innerHTML = '<p class="sub">' + E(d.erreur) + '</p>'; return; }
+      document.getElementById('barBil').innerHTML = bilan(d.bilanJour, 'Ce jour-là') + bilan(d.bilanTout, 'Depuis le début (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ' avec arrivée)');
+      document.getElementById('barRendu').innerHTML = d.courses.length ? d.courses.map(function(x){ return carte(x, d.roles); }).join('') : '<p class="sub">Pas de barème publié ce jour-là. Publie-le dans ta fiche de la Vitrine avec le bouton « 🎨 Barème de la course ».</p>';
+      if (d.calcul && essais++ < 8) setTimeout(charger, 1500);
+    }).catch(function(){ document.getElementById('barRendu').innerHTML = '<p class="sub">Indisponible pour le moment.</p>'; });
+  }
+  document.querySelectorAll('[data-bj]').forEach(function(b){ b.onclick = function(){ J = iso(+b.getAttribute('data-bj')); essais = 0; charger(); }; });
+  charger();
 })();
 
 // 13/12/2026 : onglets du Banc d'essai (le dernier choisi est gardé) + accès donnés par l'administrateur
