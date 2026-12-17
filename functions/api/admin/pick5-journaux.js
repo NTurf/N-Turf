@@ -74,7 +74,7 @@ export async function onRequestGet({ request, env }) {
     const P = J[j]; if (P.aucune) continue;
     const sel = synthese(CPC[j], CPC_HISTO[j], P);
     if (!sel) continue;
-    const o = { jour: j, hippo: P.hippo, c: P.c, sel, arr: P.arr, raps: P.raps };
+    const o = { jour: j, hippo: P.hippo, r: P.r, c: P.c, sel, arr: P.arr, raps: P.raps };
     if (P.arr.length >= 5) {
       o.dans = {}; for (const n of [5, 6, 7, 8]) o.dans[n] = P.arr.filter((h) => sel.slice(0, n).includes(h)).length;
       B.courses++; for (const n of [5, 6, 7, 8]) { if (o.dans[n] === 5) B.c5[n]++; if (o.dans[n] >= 4) B.c4[n]++; }

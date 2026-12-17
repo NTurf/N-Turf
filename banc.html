@@ -187,9 +187,10 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
     h += d.jours.map(function(j){
       var A = j.arr || [];
       return '<div style="border-top:5px solid #0B3A8C;margin-top:10px;padding:10px 0 8px"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>') +
-        ligne('📰 Journaux', j.journaux, A) + ligne('🔀 Croisée', j.croisee, A) + '<div class="trisC" data-t="quinte" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
+        ligne('📰 Journaux', j.journaux, A) + ligne('🔀 Croisée', j.croisee, A) + (j.r ? '<div class="barC" data-k="' + j.jour + '|' + j.r + '|' + j.c + '"></div>' : '') + '<div class="trisC" data-t="quinte" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
     }).join('');
     z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
+    if (window.NT_BAR_JOURS) NT_BAR_JOURS(d.jours.map(function(j){ return j.jour; }));
   }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
 })();
 
@@ -216,9 +217,10 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
         if (j.dans && j.gainB != null) { var n3 = j.sel.slice(0, 3).filter(function(h){ return A.indexOf(h) >= 0; }).length; res += '<div style="font-size:14px">2 des 3 en base (80 €) : ' + n3 + ' des 3 premiers à l\'arrivée → ' + (j.gainB > 0 ? '<b style="color:#157a3a">' + e2(j.gainB) + '</b>' : '<b style="color:#c62832">0 €</b>') + '</div>'; }
         else if (j.attente) res += '<div style="font-size:14px">Ticket 8 chevaux (112 €) → <b>gagnant</b>, rapport en attente</div>';
         var vu = {}, rp = (j.raps || []).length ? '<div style="font-size:13px;color:#555">Rapports Pick 5 (pour 1 €) : ' + j.raps.filter(function(r){ var k = r.lib + r.euros; if (vu[k]) return false; vu[k] = 1; return true; }).map(function(r){ return r.lib + ' ' + r.euros.toLocaleString('fr-FR') + ' €'; }).join(' · ') + '</div>' : '';
-        return '<div style="border-top:5px solid #0B3A8C;margin-top:10px;padding:10px 0 8px"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + '<div class="trisC" data-t="pick5" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
+        return '<div style="border-top:5px solid #0B3A8C;margin-top:10px;padding:10px 0 8px"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + (j.r ? '<div class="barC" data-k="' + j.jour + '|' + j.r + '|' + j.c + '"></div>' : '') + '<div class="trisC" data-t="pick5" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
       }).join('');
       z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
+      if (window.NT_BAR_JOURS) NT_BAR_JOURS((d.jours || []).map(function(j){ return j.jour; }));
       if (d.reste) setTimeout(charger, 4000);
     }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
   }
@@ -329,17 +331,34 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
     if (!vu) return '<p class="sub" style="margin:6px 0 2px"><b>' + titre + '</b> : pas encore de course comptée.</p>';
     return h + '</table>' + (Object.keys(B).some(function(k){ return B[k].attente; }) ? '<p class="sub">Des jeux gagnants attendent leur rapport : comptés dès qu\'il paraît, jamais perdus.</p>' : '');
   }
+  var DEMANDES = {};
+  function lire(J){
+    var m = DEMANDES[J];
+    if (m && Date.now() - m.t < 60000) return m.p;
+    var p = fetch('/api/admin/bareme?date=' + J, { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); });
+    DEMANDES[J] = { t: Date.now(), p: p }; return p;
+  }
+  function remplir(J, d){
+    var M = {}; (d.courses || []).forEach(function(x){ M[J + '|' + x.r + '|' + x.c] = x; });
+    document.querySelectorAll('.barC').forEach(function(z){ var k = z.getAttribute('data-k') || ''; if (k.indexOf(J + '|') !== 0) return; var x = M[k]; z.innerHTML = x ? bloc(x) : ''; });
+  }
+  // onglet Course par course (un jour, avec le bilan)
   window.NT_BAR_REMPLIR = function(J){
     if (!J) return; enCours = J;
-    fetch('/api/admin/bareme?date=' + J, { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    lire(J).then(function(d){
       if (d.erreur || enCours !== J) return;
-      var M = {}; (d.courses || []).forEach(function(x){ M[J + '|' + x.r + '|' + x.c] = x; });
-      document.querySelectorAll('.barC').forEach(function(z){ var x = M[z.getAttribute('data-k')]; z.innerHTML = x ? bloc(x) : ''; });
+      remplir(J, d);
       var bb = document.getElementById('barBil');
       if (bb) bb.innerHTML = (d.courses || []).length || d.jours ? '<details class="pli" data-k="bil-bar" style="margin-top:10px"><summary><b>⚖ Bilan de la synthèse croisée</b></summary>' + bilan(d.bilanJour, 'Ce jour-là') + bilan(d.bilanTout, 'Depuis le début (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ' avec arrivée)') + '</details>' : '';
       if (window.NT_PLIS) NT_PLIS();
-      if (d.calcul && essais++ < 8) setTimeout(function(){ NT_BAR_REMPLIR(J); }, 1500); else if (!d.calcul) essais = 0;
+      if (d.calcul && essais++ < 8) { delete DEMANDES[J]; setTimeout(function(){ NT_BAR_REMPLIR(J); }, 1500); } else if (!d.calcul) essais = 0;
     }).catch(function(){});
+  };
+  // onglets Quinté+ et Super Pick 5 : la synthèse croisée de la course du jour, depuis le début de l'essai (17/12/2026)
+  window.NT_BAR_JOURS = function(L){
+    var vus = {};
+    (L || []).forEach(function(J){ if (!J || J < '2026-12-17' || vus[J]) return; vus[J] = 1;
+      lire(J).then(function(d){ if (!d.erreur) { remplir(J, d); if (window.NT_PLIS) NT_PLIS(); } }).catch(function(){}); });
   };
 })();
 
