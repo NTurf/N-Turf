@@ -47,9 +47,9 @@ export async function onRequestGet({ request, env }) {
   // 17/12/2026 : toutes les courses du course par course du jour, avec ou sans papier (Bruno n'a pas toujours le temps
   // de faire son papier) ; une course avec papier mais hors course par course est gardée aussi
   const LISTE = new Map();
-  for (const t of (((await db.prepare('SELECT r, c, hippo, heure FROM tj_courses WHERE jour = ? AND r IS NOT NULL').bind(jour).all().catch(() => ({ results: [] }))).results) || []))
-    LISTE.set(t.r + '|' + t.c, { reunion: t.r, course: t.c, hippo: t.hippo, heure: t.heure, sels: '[]' });
-  for (const p of pubs) LISTE.set(p.reunion + '|' + p.course, p);
+  for (const t of (((await db.prepare('SELECT r, c, hippo, heure, cotes FROM tj_courses WHERE jour = ? AND r IS NOT NULL').bind(jour).all().catch(() => ({ results: [] }))).results) || []))
+    LISTE.set(t.r + '|' + t.c, { reunion: t.r, course: t.c, hippo: t.hippo, heure: t.heure, sels: '[]', cotes: t.cotes });
+  for (const p of pubs) { const k = p.reunion + '|' + p.course, t = LISTE.get(k); LISTE.set(k, { ...p, cotes: t ? t.cotes : null }); }
   const aFaire = [...LISTE.values()].sort((a, b) => a.reunion - b.reunion || a.course - b.course);
   for (const p of aFaire) {
     let sels = []; try { sels = JSON.parse(p.sels || '[]'); } catch (e) { sels = []; }
@@ -74,10 +74,13 @@ export async function onRequestGet({ request, env }) {
     const perfs = classerPerfs(info.partants || []).slice(0, 8).map((h) => h.n);
     const sm = SM[p.reunion + '-' + p.course], nbM = sm ? sm.joueurs : 0;
     const membres = sm && nbM >= MIN_MEMBRES ? sm.top.map((h) => h.n).filter((n) => partants.includes(n)) : [];
-    const LST = { papier, fichier, perfs, stats, membres };
+    // cote du moment (relevée par le Banc jusqu'au départ, puis figée) : du favori au plus gros outsider, 8 premiers
+    let CT = {}; try { CT = JSON.parse(p.cotes || '{}') || {}; } catch (e) { CT = {}; }
+    const cote = partants.filter((n) => CT[n] > 0).sort((a, b) => CT[a] - CT[b] || a - b).slice(0, 8);
+    const LST = { papier, fichier, perfs, cote, stats, membres };
     const B = bareme(LST, partants);
     const x = { r: p.reunion, c: p.course, hippo: info.hippo || p.hippo, libelle: info.libelle, heure: info.heure,
-      noms: Object.fromEntries((info.partants || []).map((h) => [h.n, h.nom])), partants, np, papier, fichier, perfs, stats, membres, nbMembres: nbM, bareme: B, arrivee: (info.arrivee || []).slice(0, 5), res: null };
+      noms: Object.fromEntries((info.partants || []).map((h) => [h.n, h.nom])), partants, np, papier, fichier, perfs, cote, cotes: CT, stats, membres, nbMembres: nbM, bareme: B, arrivee: (info.arrivee || []).slice(0, 5), res: null };
     // résultat : une fois les rapports définitifs publiés, gardé en base
     const f = faits.get(p.reunion + '|' + p.course);
     if (f && f.res) { try { x.res = JSON.parse(f.res); } catch (e) { x.res = null; } }

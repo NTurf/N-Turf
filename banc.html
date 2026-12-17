@@ -288,7 +288,7 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var eur = function(v){ return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
   var net = function(v){ return '<span class="' + (v > 0 ? 'tj-pos' : v < 0 ? 'tj-neg' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + eur(Math.abs(v)) + '</span>'; };
-  var NOMS = { bareme: 'Synthèse croisée', papier: 'Ton papier', fichier: 'Ton fichier', perfs: '5 dernières perfs', stats: 'Stats', membres: 'Membres' }, LIGNES = ['bareme', 'papier', 'fichier', 'perfs', 'stats', 'membres'];
+  var NOMS = { bareme: 'Synthèse croisée', papier: 'Ton papier', fichier: 'Ton fichier', perfs: '5 dernières perfs', cote: 'Cote du moment', stats: 'Stats', membres: 'Membres' }, LIGNES = ['bareme', 'papier', 'fichier', 'perfs', 'cote', 'stats', 'membres'];
   var ROLE = [['Bases', 'b3b'], ['Chances', 'b3c'], ['Associés', 'b3a'], ['Outsiders', 'b3o']];
   var essais = 0, enCours = null;
   function role(i){ return i < 2 ? 0 : i < 4 ? 1 : i < 6 ? 2 : 3; }
@@ -305,10 +305,12 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
       if (ob) mk = 'oublié ?'; else if (p >= 0 && p !== i) mk = p > i ? '▲' + (p - i) : '▼' + (i - p);
       G[role(i)].push('<span class="b3 ' + (ob ? 'b3n' : ROLE[role(i)][1]) + (a >= 0 && a < 4 ? ' b3r' : '') + '" title="' + E(x.noms[n] || '') + '">' + n + '<small>' + mk + '</small>' + (a >= 0 && a < 4 ? '<i>' + (a + 1) + '</i>' : '') + '</span>');
     });
-    var h = '<div class="b3z"><small class="sub"><b>⚖ Synthèse croisée</b> (' + (x.papier.length ? 'ton papier 5 pts, ton fichier 4' : 'sans ton papier : ton fichier 4 pts') + ', 5 dernières perfs 2, stats 1, membres 1 · flèches par rapport à ' + (x.papier.length ? 'ton papier' : 'ton fichier') + ')</small><div class="b3g">' +
+    var h = '<div class="b3z"><small class="sub"><b>⚖ Synthèse croisée</b> (' + (x.papier.length ? 'ton papier 5 pts, ton fichier 4' : 'sans ton papier : ton fichier 4 pts') + ', 5 dernières perfs 2, cote 2, stats 1, membres 1 · flèches par rapport à ' + (x.papier.length ? 'ton papier' : 'ton fichier') + ')</small><div class="b3g">' +
       G.map(function(g, k){ return g.length ? '<div class="b3k"><span class="b3l">' + ROLE[k][0] + '</span><div>' + g.join('') + '</div></div>' : ''; }).join('') + '</div>';
+    if ((x.bareme.bienCote || []).length) h += '<div class="b3w">⚠ Bien coté, mal classé : ' + x.bareme.bienCote.map(function(n){ return n + ' ' + E(x.noms[n] || '') + ' (coté ' + String(x.cotes[n]).replace('.', ',') + '/1, classé ' + (x.bareme.ordre.indexOf(n) + 1) + 'e)'; }).join(', ') + '</div>';
     if (x.bareme.oublies.length) h += '<div class="b3w">Oublié ? ' + x.bareme.oublies.map(function(n){ return n + ' ' + E(x.noms[n] || ''); }).join(', ') + ' : ton fichier le met devant, avec les stats ou les 5 dernières perfs.</div>';
-    ['papier', 'fichier', 'perfs', 'stats'].forEach(function(k){ h += '<div class="b3s"><span>' + NOMS[k] + '</span>' + ((x[k] || []).join(' - ') || '—') + '</div>'; });
+    var fc = function(v){ return String(v).replace('.', ',') + '/1'; };
+    ['papier', 'fichier', 'perfs', 'cote', 'stats'].forEach(function(k){ h += '<div class="b3s"><span>' + NOMS[k] + '</span>' + ((x[k] || []).map(function(n){ return k === 'cote' && x.cotes && x.cotes[n] ? n + ' <small>(' + fc(x.cotes[n]) + ')</small>' : n; }).join(' - ') || '—') + '</div>'; });
     h += '<div class="b3s"><span>Membres</span>' + ((x.membres || []).length ? x.membres.join(' - ') + ' (' + x.nbMembres + ' joueurs)' : (x.nbMembres ? x.nbMembres + ' joueur' + (x.nbMembres > 1 ? 's' : '') + ', pas compté (5 minimum)' : 'pas de joueur')) + '</div>';
     if (x.res) { h += '<table class="tj-b" style="margin-top:6px"><tr><th></th><th>Gagnant dans les 2</th><th>3 premiers dans les 6</th><th>1er en simple</th><th>Multi en 5</th></tr>';
       LIGNES.forEach(function(k){ if (x.res[k] !== undefined) h += '<tr><td>' + NOMS[k] + '</td>' + ligneRes(x.res[k]) + '</tr>'; }); h += '</table>'; }

@@ -9,8 +9,9 @@
 
 // 17/12/2026 (suite) : ajout du « Projet d'études · 5 dernières perfs » (2 points) et de la synthèse des membres
 // (1 point, seulement quand au moins 5 membres ont joué la course)
-export const POIDS = { papier: 5, fichier: 4, perfs: 2, stats: 1, membres: 1 };
-export const SOURCES = ['papier', 'fichier', 'perfs', 'stats', 'membres'];
+// 17/12/2026 (suite) : cote du moment (2 points), relevée par le Banc jusqu'au départ
+export const POIDS = { papier: 5, fichier: 4, perfs: 2, cote: 2, stats: 1, membres: 1 };
+export const SOURCES = ['papier', 'fichier', 'perfs', 'cote', 'stats', 'membres'];
 export const MIN_MEMBRES = 5;
 export const ROLES = [
   { k: 'base', lib: 'Bases', coul: '#1b8a3a', txt: '#fff' },
@@ -40,7 +41,9 @@ export function bareme(L, partants) {
   // alerte « oublié ? » : non cité au papier, mais dans les 4 premiers du fichier et les 5 premiers des stats
   // ou des 5 dernières perfs
   const oublies = !(L.papier || []).length ? [] : partants.filter((h) => !(L.papier || []).includes(h) && r(L.fichier, h) < 4 && (r(L.stats, h) < 5 || r(L.perfs, h) < 5));
-  return { ordre, points: Object.fromEntries([...pts].map(([h, p]) => [h, Math.round(p * 100) / 100])), oublies };
+  // alerte « bien coté, mal classé » : dans les 4 premiers de la cote, mais 6e ou plus loin dans la synthèse
+  const bienCote = (L.cote || []).slice(0, 4).filter((h) => r(ordre, h) >= 5);
+  return { bienCote, ordre, points: Object.fromEntries([...pts].map(([h, p]) => [h, Math.round(p * 100) / 100])), oublies };
 }
 
 // résultat d'une liste à l'arrivée ; raps = rapports PMU pour 1 € (lireRapports) ; nb = partants
