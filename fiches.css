@@ -17,8 +17,10 @@
 .fe .fbil{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;background:#B5D4F4;padding:6px 14px;font-size:13px}
 .fe .fbil a{color:#0e2a5c;font-weight:700}
 .fpub{padding:10px 14px;border-top:3px double #0e2a5c}
-.fpub .fcrs{font:700 14px Arial,sans-serif;color:#1E5BB5}
+.fpub .fcrs{font:400 15px/1.45 Arial,sans-serif;color:#1E5BB5;text-align:center}
+.fpub .fcrs b{font-weight:800}
 .fpub .fcrs span{font-weight:400;color:#5b6b85}
+.fsel .fch.xas{font-size:17px;color:#0e2a5c}
 .fsel{padding:6px 0;border-bottom:1px dotted #b9c6dc}
 .fsel:last-child{border-bottom:0}
 .fsel .ty{font-size:12px;color:#1E5BB5;text-transform:none}

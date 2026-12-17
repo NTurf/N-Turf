@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
-<link rel="stylesheet" href="/journal.css?v=20261212e">
+<link rel="stylesheet" href="/journal.css?v=20261217a">
 <!--seo-langues-->
 <link rel="canonical" href="https://n-turf.net/no/ticket-du-jour">
 <link rel="alternate" hreflang="fr" href="https://n-turf.net/ticket-du-jour">
@@ -37,7 +37,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261215b"></script>
-<script src="/tickets.js?v=20261216a"></script>
+<script src="/tickets.js?v=20261217a"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/fcedit.js?v=20261211b"></script>
 <script>
@@ -277,7 +277,7 @@
       var t = p.ticket;
       h += '<div class="ou">Ticket ' + E(t.pari) + ' · ' + E(NTT.FORMULES[t.formule] || '') + '</div><div class="sel">' + NTT.vue(t).map(function(n){ return '<span class="ch' + (n === 'X' ? ' xx' : '') + (arr.indexOf(n) >= 0 ? ' hit' : '') + '">' + E(n) + '</span>'; }).join('') + '</div>';
       h += nomsLigne(p, NTT.vue(t).concat(t.formule === 'reduit' || t.formule === 'positions' ? (t.associes || []) : []).filter(function(n, i, a){ return a.indexOf(n) === i; }));
-      if (t.associes && t.associes.length && t.formule !== 'champ') h += '<p class="assoc">X = associés : ' + t.associes.join(' - ') + '</p>';
+      if (t.associes && t.associes.length && t.formule !== 'champ') h += '<p class="assoc xas">X = associés : ' + t.associes.join(' - ') + '</p>';
       h += '<div class="res">Mise : <b>' + EUR(p.cout) + '</b> (' + EUR(t.mise) + ' la combinaison)' + (p.joue ? ' · <b>joué réellement</b>' : ' · <span class="fictif">non joué : gains en simulation</span>') + '</div>';
     }
     if (p.commentaire) h += '<p class="com">« ' + E(p.commentaire) + ' »</p>';

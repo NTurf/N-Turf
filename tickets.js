@@ -364,7 +364,7 @@ var NTT = (function(){
       h += basesNoms(t, ctx.noms);
       if (t.formule === 'champ' && t.spec) h += '<p class="assoc">X = tous les autres partants, à la place indiquée</p>';
       else if (t.formule === 'libre') h += '<p class="assoc">Une case par place (1er, 2e, 3e…)' + (ch.indexOf('X') >= 0 ? ' · X = tous les partants' : '') + '</p>';
-      else if (t.associes && t.associes.length) h += '<p class="assoc">X = associés : '+t.associes.map(esc).join(' - ')+'</p>';
+      else if (t.associes && t.associes.length) h += '<p class="assoc xas">X = associés : '+t.associes.map(esc).join(' - ')+'</p>';
       h += '<div class="tkb"><span>'+nb+' combinaison'+(nb>1?'s':'')+' × '+eur(t.mise || 0)+'</span><b>'+eur(c)+'</b></div>';
       if (gagne !== null) {
         h += '<div class="tkb"><span>Gagné'+(t.gainManuel!==undefined && t.gainManuel!==null && t.gainManuel!=='' ? ' (saisi)' : '')+'</span><b class="'+(gagne>0?'pos':'')+'">'+eur(gagne)+'</b></div>';
@@ -461,7 +461,7 @@ var NTT = (function(){
         '<div class="sel">'+vue(t).map(function(n){ return '<span class="ch'+((t.formule==='champ' || t.formule==='reduit') && n !== 'X' ? ' piv' : '')+(n === 'X' ? ' xx' : '')+(arr.slice(0, Math.max(3, P.k || 3)).indexOf(n) >= 0 ? ' hit' : '')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
       h += basesNoms(t);
       if (t.formule === 'champ') h += '<p class="assoc">X = tous les autres partants</p>';
-      else if ((t.formule === 'reduit' || t.formule === 'positions') && t.associes && t.associes.length) h += '<p class="assoc">X = associés : '+t.associes.map(esc).join(' - ')+'</p>';
+      else if ((t.formule === 'reduit' || t.formule === 'positions') && t.associes && t.associes.length) h += '<p class="assoc xas">X = associés : '+t.associes.map(esc).join(' - ')+'</p>';
       else if (t.formule === 'libre') h += '<p class="assoc">Une case par place (1er, 2e, 3e…)</p>';
       if (t.commentaire && !(fcN.length === 1 && t.r && t.c)) h += '<p class="assoc" style="font-style:italic">« '+esc(t.commentaire)+' »</p>';
       if (t.nb) h += '<div class="tkb"><span>'+t.nb+' combinaison'+(t.nb > 1 ? 's' : '')+' × '+eur(t.mise || 0)+'</span><b>'+eur(t.cout || 0)+'</b></div>';

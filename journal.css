@@ -74,6 +74,7 @@
 .journal .ch.hit{background:#f9dadd;color:#8e1f28;border-color:#e6a1a8}
 .journal .crsn{color:#1E5BB5}
 .journal .assoc,.journal .noms,.journal .ou,.journal .res{font-size:12.5px}
+.journal .assoc.xas{font-size:16px;font-weight:800;color:#0e2a5c}
 .journal .tq .lead{font:900 17px Georgia,serif;border-bottom:2px solid #111;margin:6px 0 2px;text-align:left}
 .journal .tq .bilan{background:#fff;border:2px solid #111;border-radius:0}
 .journal .encadre.quinte{padding:6px 5px}

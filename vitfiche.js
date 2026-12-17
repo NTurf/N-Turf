@@ -11,6 +11,9 @@ function longue(j){ return new Date(j + 'T12:00:00Z').toLocaleDateString('fr-FR'
 function quand(sq){ if (!sq) return ''; var d = new Date(sq.replace(' ', 'T') + 'Z'); return d.toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit'}) + ' à ' + d.toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}).replace(':', 'h'); }
 function frj(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
 // texte simple : les espaces insécables de l'éditeur ne doivent pas s'écrire « &nbsp; »
+var DISC = { ATTELE: 'Attelé', MONTE: 'Monté', PLAT: 'Plat', HAIE: 'Haies', HAIES: 'Haies', STEEPLECHASE: 'Steeple-chase', STEEPLE_CHASE: 'Steeple-chase', CROSS: 'Cross', CROSS_COUNTRY: 'Cross' };
+// nom d'hippodrome lisible : « VINCENNES » → « Paris-Vincennes », sinon chaque mot avec une capitale
+function hipNom(h){ h = String(h || ''); if (/^VINCENNES$/i.test(h)) return 'Paris-Vincennes'; return h.toLowerCase().replace(/(^|[\s\-\/'])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); }); }
 function txtSimple(t){ return E(t).replace(/&amp;nbsp;/g, ' ').replace(/\n/g, '<br>'); }
 var TYPES = {TK:'Ticket', CDJ:'Cheval du jour', SGP:'Simple gagnant et placé', SG:'Simple gagnant', SP:'Simple placé', CG:'Couplé gagnant', CP:'Couplé placé', DQ:'2 sur 4', TR:'Trio', MU:'Multi', TI:'Tiercé', QU:'Quarté+', QN:'Quinté+', SEL:'Sélection', CO:'Couplé ordre', TO:'Trio ordre', RGP:'Report GP sur GP'};
 var JLIB = { k: { GP: 'Simple gagnant-placé · 1 € gagnant + 1 € placé', G: 'Simple gagnant · 1 €', P: 'Simple placé · 1 €' }, r: { GP: 'GP sur GP · 4 combinaisons · 4,00 €', G: 'Gagnant sur gagnant · 1 combinaison · 1,00 €', P: 'Placé sur placé · 1 combinaison · 1,00 €', PsG: 'Placé sur gagnant · 1 combinaison · 1,00 €', GsP: 'Gagnant sur placé · 1 combinaison · 1,00 €' } };
@@ -51,7 +54,10 @@ function html(d, o){
     if (p.hippo !== hipPrec) { hipPrec = p.hippo; h += '<div class="frub">' + (p.pays && p.pays !== 'FR' && window.NT_DRAP ? NT_DRAP(p.pays) + ' ' : '') + E(p.hippo || '') + '</div>'; if (motPlace && MOT.reunion === p.r) { h += motH; motPlace = false; } }
     var cites = {}; p.sels.forEach(function(s){ s.ch.forEach(function(n){ cites[n] = 1; }); });
     var quinte = p.sels.some(function(s){ return s.t === 'QN'; });
-    h += '<div class="fpub"><div class="fcrs">C' + p.c + (p.heure ? ' · ' + hm(p.heure) : '') + ' <span>' + E(p.libelle) + (p.partants ? ' · ' + p.partants + ' partants' : '') + '</span></div>';
+    // 17/12/2026 : en-tête de course au centre — réunion, course, prix et discipline en gras
+    h += '<div class="fpub"><div class="fcrs"><b>' + E(hipNom(p.hippo)) + ' · C' + p.c + '</b>' + (p.heure ? ' · ' + hm(p.heure) : '') + (p.libelle ? ' · <b>' + E(p.libelle) + '</b>' : '') +
+      (p.discipline ? ' · <b>' + E(DISC[p.discipline] || p.discipline) + '</b>' + (p.distance ? ' ' + E(String(p.distance).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) + ' m' : '') : '') +
+      (p.partants ? ' · <span>' + p.partants + ' partants</span>' : '') + '</div>';
     p.sels.forEach(function(s, i){
       var det = p.detail && p.detail[i], nomH = function(n, nm){ return n + ' ' + (window.lienCheval ? lienCheval(nm || '') : E(nm || '')); };
       h += '<div class="fsel">';
@@ -63,8 +69,8 @@ function html(d, o){
           '<div class="rp"><div class="rph">Course ' + s.c2 + (s.heure2 ? ' · ' + hm(s.heure2) : '') + (s.libelle2 ? '<small>' + E(s.libelle2) + '</small>' : '') + '</div><div class="fch" style="text-align:center">' + nomH(s.n2, s.nom2) + (s.np2 ? ' (non partant)' : '') + '</div><div class="fc-zone" data-k="' + p.r + '-' + s.c2 + '" data-n="' + s.n2 + '"></div></div></div>';
       } else {
         if (s.t === 'TK') { var tk = s.tk, nbT = NTT.combinaisons(tk, p.partants || 0);
-          h += '<div class="pari">' + E(tk.pari) + ' · ' + E(NTT.FORMULES[tk.formule] || '') + '</div><div class="fch" style="text-align:center">' + E(NTT.vue(tk).join(' ')) + '</div>' +
-            ((tk.formule === 'reduit' || tk.formule === 'positions') && (tk.associes || []).length ? '<div class="nm" style="text-align:center">X = ' + E(tk.associes.join(' ')) + '</div>' : '') +
+          h += '<div class="pari">' + E(tk.pari) + ' · ' + E(NTT.FORMULES[tk.formule] || '') + '</div><div class="fch" style="text-align:center">' + E(NTT.vue(tk).join(tk.formule === 'libre' ? ' / ' : ' - ')) + '</div>' +
+            ((tk.formule === 'reduit' || tk.formule === 'positions') && (tk.associes || []).length ? '<div class="fch xas" style="text-align:center">X = ' + E(tk.associes.join(' - ')) + '</div>' : '') +
             '<div class="nm" style="text-align:center">' + (nbT ? nbT + ' combinaison' + (nbT > 1 ? 's' : '') + ' × ' + Fe(tk.mise) + ' = ' + Fe(nbT * tk.mise) : '') + '</div>' +
             '<div class="nm" style="text-align:center">' + s.ch.map(function(n){ return nomH(n, p.noms[n]) + (p.np.indexOf(n) >= 0 ? ' (non partant)' : ''); }).join(' · ') + '</div>';
           if (p.r < 1000) h += zone(p, s); 
