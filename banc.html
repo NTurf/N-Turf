@@ -16,6 +16,9 @@
 .tj-et{font-size:.85em;padding:2px 8px;border-radius:10px;background:#e3eefb;color:#1c3d6e}
 .tj-et.fige{background:#fde7c4;color:#7a4b00}
 .tj-et.fait{background:#d9f2df;color:#1a6b34}
+.pli>summary{cursor:pointer;list-style:none;padding:3px 0}.pli>summary::-webkit-details-marker{display:none}.pli>summary::after{content:" ▾";color:#1E5BB5}.pli[open]>summary::after{content:" ▴"}
+.b3t{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}.b3t th{font-size:11px;font-weight:bold;color:#4a5f80;text-align:center;padding:2px 3px;line-height:1.15}.b3t td{text-align:center;padding:3px;border-top:1px solid #e3e9f3;white-space:nowrap}.b3t td:first-child{text-align:left;white-space:normal;font-weight:bold;color:#0e2a5c}.b3t small{display:block;font-size:10px;color:#6b7a93}
+@media(max-width:600px){.b3s{font-size:11.5px}.b3s span{flex-basis:100px}#zone table.tj-b{font-size:11.5px}#zone table.tj-b td,#zone table.tj-b th{padding:3px 2px}#zone table.tj-b td{white-space:nowrap}}
 .b3z{margin-top:6px;padding:6px 0 2px;border-top:1px dashed #c9d8ec}
 .b3g{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 10px;margin:3px 0}
 .b3k{display:flex;flex-direction:column}.b3k>div{display:flex;gap:4px;padding-top:5px}
@@ -53,8 +56,10 @@ table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
 <div style="background:#fff4e5;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#7a4b00">🔒 Vous seul avez accès à cette page. Merci de ne pas la divulguer.</div>
 <nav class="tabs" id="ongB" style="padding:0 0 10px;flex-wrap:wrap"><a href="#" data-o="q">🏇 Quinté+</a><a href="#" data-o="p">🟣 Super Pick 5</a><a href="#" data-o="c">🎯 Course par course</a><a href="#" data-o="s">📊 Stats</a></nav>
 <section class="card" data-ong="c">
+  <details class="pli" data-k="expl-c"><summary>ℹ Comment lire cette page</summary>
   <p class="sub" style="margin-top:0">Visible par toi seul, rien n'est joué. Pour chaque course, le jeu conseillé est calculé <b>avant le départ</b> avec les cotes du moment, puis <b>figé au départ</b> : on ne le retouche plus. Après l'arrivée, chaque jeu est compté à 1 € la combinaison avec les vrais rapports.</p>
   <p class="sub">Règles de départ : tes chevaux ★ et ❤ cotés 15/1 ou moins. Simple gagnant + placé si coté de 6/1 à 15/1 · Trio : 4 premiers de la synthèse + ton cheval · 2 sur 4 : 3 premiers + ton cheval · ⚡ alertes : 1 € gagnant + 1 € placé sur chacune, quelle que soit la cote · sinon « Passer ».</p>
+  <p class="sub"><b>⚖ Synthèse croisée</b> : ton papier 5 points au 1er, ton fichier 4, 5 dernières perfs 2, cote du moment 2, stats 1, membres 1 (à partir de 5 joueurs). Les flèches montrent l'écart avec ton papier, ou avec ton fichier s'il n'y a pas de papier.</p></details>
   <div class="tj-dates"><button class="btn ghost" type="button" id="bHier">Hier</button><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bDem">Demain</button><input type="date" id="dDate"></div>
 </section>
 <div class="trisRendu" data-type="quinte" hidden></div>
@@ -305,21 +310,23 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
       if (ob) mk = 'oublié ?'; else if (p >= 0 && p !== i) mk = p > i ? '▲' + (p - i) : '▼' + (i - p);
       G[role(i)].push('<span class="b3 ' + (ob ? 'b3n' : ROLE[role(i)][1]) + (a >= 0 && a < 4 ? ' b3r' : '') + '" title="' + E(x.noms[n] || '') + '">' + n + '<small>' + mk + '</small>' + (a >= 0 && a < 4 ? '<i>' + (a + 1) + '</i>' : '') + '</span>');
     });
-    var h = '<div class="b3z"><small class="sub"><b>⚖ Synthèse croisée</b> (' + (x.papier.length ? 'ton papier 5 pts, ton fichier 4' : 'sans ton papier : ton fichier 4 pts') + ', 5 dernières perfs 2, cote 2, stats 1, membres 1 · flèches par rapport à ' + (x.papier.length ? 'ton papier' : 'ton fichier') + ')</small><div class="b3g">' +
+    var h = '<div class="b3z"><small class="sub"><b>⚖ Synthèse croisée</b> · flèches / ' + (x.papier.length ? 'ton papier' : 'ton fichier (pas de papier)') + '</small><div class="b3g">' +
       G.map(function(g, k){ return g.length ? '<div class="b3k"><span class="b3l">' + ROLE[k][0] + '</span><div>' + g.join('') + '</div></div>' : ''; }).join('') + '</div>';
     if ((x.bareme.bienCote || []).length) h += '<div class="b3w">⚠ Bien coté, mal classé : ' + x.bareme.bienCote.map(function(n){ return n + ' ' + E(x.noms[n] || '') + ' (coté ' + String(x.cotes[n]).replace('.', ',') + '/1, classé ' + (x.bareme.ordre.indexOf(n) + 1) + 'e)'; }).join(', ') + '</div>';
     if (x.bareme.oublies.length) h += '<div class="b3w">Oublié ? ' + x.bareme.oublies.map(function(n){ return n + ' ' + E(x.noms[n] || ''); }).join(', ') + ' : ton fichier le met devant, avec les stats ou les 5 dernières perfs.</div>';
     var fc = function(v){ return String(v).replace('.', ',') + '/1'; };
+    h += '<details class="pli" data-k="src-' + x.r + '-' + x.c + '"><summary><small class="sub">Les sources</small></summary>';
     ['papier', 'fichier', 'perfs', 'cote', 'stats'].forEach(function(k){ h += '<div class="b3s"><span>' + NOMS[k] + '</span>' + ((x[k] || []).map(function(n){ return k === 'cote' && x.cotes && x.cotes[n] ? n + ' <small>(' + fc(x.cotes[n]) + ')</small>' : n; }).join(' - ') || '—') + '</div>'; });
-    h += '<div class="b3s"><span>Membres</span>' + ((x.membres || []).length ? x.membres.join(' - ') + ' (' + x.nbMembres + ' joueurs)' : (x.nbMembres ? x.nbMembres + ' joueur' + (x.nbMembres > 1 ? 's' : '') + ', pas compté (5 minimum)' : 'pas de joueur')) + '</div>';
-    if (x.res) { h += '<table class="tj-b" style="margin-top:6px"><tr><th></th><th>Gagnant dans les 2</th><th>3 premiers dans les 6</th><th>1er en simple</th><th>Multi en 5</th></tr>';
-      LIGNES.forEach(function(k){ if (x.res[k] !== undefined) h += '<tr><td>' + NOMS[k] + '</td>' + ligneRes(x.res[k]) + '</tr>'; }); h += '</table>'; }
+    h += '<div class="b3s"><span>Membres</span>' + ((x.membres || []).length ? x.membres.join(' - ') + ' (' + x.nbMembres + ' joueurs)' : (x.nbMembres ? x.nbMembres + ' joueur' + (x.nbMembres > 1 ? 's' : '') + ', pas compté (5 minimum)' : 'pas de joueur')) + '</div></details>';
+    if (x.res) { h += '<table class="b3t"><tr><th></th><th>Gagn. dans 2</th><th>3 dans 6</th><th>1er simple</th><th>Multi 5</th></tr>';
+      LIGNES.forEach(function(k){ if (x.res[k]) h += '<tr><td>' + NOMS[k] + '</td>' + ligneRes(x.res[k]) + '</tr>'; }); h += '</table>'; }
     return h + '</div>';
   }
   function bilan(B, titre){
-    var h = '<p class="sub" style="margin:8px 0 4px"><b>' + titre + '</b></p><table class="tj-b"><tr><th></th><th>Courses</th><th>Gagnant dans les 2</th><th>3 dans les 6</th><th>Simple : mise · net</th><th>Multi en 5 : touchés · net</th></tr>';
-    LIGNES.forEach(function(k){ var b = B[k]; if (!b) return;
-      h += '<tr><td>' + NOMS[k] + '</td><td>' + b.courses + '</td><td>' + b.g2 + '</td><td>' + b.t6 + '</td><td>' + eur(b.sMise) + ' · ' + net(b.sGain - b.sMise) + ' <small class="sub">(' + b.sG + ' G, ' + b.sP + ' P)</small></td><td>' + b.mOk + '/' + b.mJ + ' · ' + net(b.mGain - b.mMise) + '</td></tr>'; });
+    var h = '<p class="sub" style="margin:6px 0 2px"><b>' + titre + '</b></p><table class="b3t"><tr><th></th><th>Courses</th><th>Gagn. dans 2</th><th>3 dans 6</th><th>Simple</th><th>Multi 5</th></tr>', vu = 0;
+    LIGNES.forEach(function(k){ var b = B[k]; if (!b || !b.courses) return; vu++;
+      h += '<tr><td>' + NOMS[k] + '</td><td>' + b.courses + '</td><td>' + b.g2 + '</td><td>' + b.t6 + '</td><td>' + net(b.sGain - b.sMise) + '<small>mise ' + eur(b.sMise) + '</small></td><td>' + (b.mJ ? net(b.mGain - b.mMise) + '<small>' + b.mOk + '/' + b.mJ + ' · mise ' + eur(b.mMise) + '</small>' : '—') + '</td></tr>'; });
+    if (!vu) return '<p class="sub" style="margin:6px 0 2px"><b>' + titre + '</b> : pas encore de course comptée.</p>';
     return h + '</table>' + (Object.keys(B).some(function(k){ return B[k].attente; }) ? '<p class="sub">Des jeux gagnants attendent leur rapport : comptés dès qu\'il paraît, jamais perdus.</p>' : '');
   }
   window.NT_BAR_REMPLIR = function(J){
@@ -329,10 +336,19 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
       var M = {}; (d.courses || []).forEach(function(x){ M[J + '|' + x.r + '|' + x.c] = x; });
       document.querySelectorAll('.barC').forEach(function(z){ var x = M[z.getAttribute('data-k')]; z.innerHTML = x ? bloc(x) : ''; });
       var bb = document.getElementById('barBil');
-      if (bb) bb.innerHTML = (d.courses || []).length || d.jours ? '<h3 style="margin:14px 0 0">⚖ Synthèse croisée</h3>' + bilan(d.bilanJour, 'Ce jour-là') + bilan(d.bilanTout, 'Depuis le début (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ' avec arrivée)') : '';
+      if (bb) bb.innerHTML = (d.courses || []).length || d.jours ? '<details class="pli" data-k="bil-bar" style="margin-top:10px"><summary><b>⚖ Bilan de la synthèse croisée</b></summary>' + bilan(d.bilanJour, 'Ce jour-là') + bilan(d.bilanTout, 'Depuis le début (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ' avec arrivée)') + '</details>' : '';
+      if (window.NT_PLIS) NT_PLIS();
       if (d.calcul && essais++ < 8) setTimeout(function(){ NT_BAR_REMPLIR(J); }, 1500); else if (!d.calcul) essais = 0;
     }).catch(function(){});
   };
+})();
+
+// 17/12/2026 : parties repliables (details.pli) : celles que tu as ouvertes restent ouvertes après la mise à jour automatique
+(function(){
+  var O = {}; try { O = JSON.parse(sessionStorage.getItem('nt_banc_plis') || '{}'); } catch (e) {}
+  window.NT_PLIS = function(){ document.querySelectorAll('details.pli[data-k]').forEach(function(d){ if (O[d.getAttribute('data-k')]) d.open = true; }); };
+  document.addEventListener('toggle', function(e){ var d = e.target; if (!d.matches || !d.matches('details.pli[data-k]')) return; if (d.open) O[d.getAttribute('data-k')] = 1; else delete O[d.getAttribute('data-k')]; try { sessionStorage.setItem('nt_banc_plis', JSON.stringify(O)); } catch (e2) {} }, true);
+  NT_PLIS();
 })();
 
 // 13/12/2026 : onglets du Banc d'essai (le dernier choisi est gardé) + accès donnés par l'administrateur
@@ -373,11 +389,12 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
       if (!x) { z.innerHTML = ''; return; }
       // arrivés encadrés en rouge : les 4 premiers au course par course, les 5 premiers au Quinté+ et au Super Pick 5
       var A = x.arr || [], Ac = (z.getAttribute('data-a') || '').split(',').filter(Boolean).map(Number); if (Ac.length > A.length) A = Ac; var nA = z.getAttribute('data-t') === 'cpc' ? 4 : 5;
-      z.innerHTML = '<div style="margin-top:6px;padding-top:4px;border-top:1px dashed #c9d3e6"><small style="font-weight:800;color:#0B3A8C">📊 Stats des partants</small>' + d.tris.filter(function(t){ return t[0] !== 'site'; }).map(function(t){ var L = x.tris[t[0]] || [], r = x.res[t[0]];
+      z.innerHTML = '<details class="pli" data-k="tris-' + k + '" style="margin-top:6px;padding-top:4px;border-top:1px dashed #c9d3e6"><summary><small style="font-weight:800;color:#0B3A8C">📊 Stats des partants</small></summary>' + d.tris.filter(function(t){ return t[0] !== 'site'; }).map(function(t){ var L = x.tris[t[0]] || [], r = x.res[t[0]];
         var sy = t[0] === 'syn' || t[0] === 'glob' || t[0] === 'site';
         return '<div style="display:flex;align-items:center;gap:4px;font-size:13px;margin-top:2px' + (sy ? ';background:' + (t[0] === 'glob' ? '#ffe7a3' : t[0] === 'site' ? '#e3ecfb' : '#fff7d6') + ';border-radius:6px;padding:2px 3px;margin-bottom:4px' : '') + '"><span style="width:72px;flex:none' + (sy ? ';font-weight:900' : '') + '">' + (t[0] === 'syn' ? '🧮 Synth. stats' : t[0] === 'glob' ? '⭐ Globale' : t[0] === 'site' ? '📰 Site' : t[1]) + '</span>' + L.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;text-align:center;padding:2px 0;border-radius:4px;font-weight:800;' + (p >= 0 && p < nA ? 'background:#C8102E;color:#fff' : 'background:#eef2f8') + '">' + n + '</span>'; }).join('') +
-          '<span style="width:50px;flex:none;text-align:right">' + (r ? (r.en4 ? '<b style="color:#157a3a">en 4</b>' : r.en5 ? '<b style="color:#157a3a">en 5</b>' : '<span style="color:#c62832">non</span>') : '') + '</span></div>'; }).join('') + '</div>';
+          '<span style="width:50px;flex:none;text-align:right">' + (r ? (r.en4 ? '<b style="color:#157a3a">en 4</b>' : r.en5 ? '<b style="color:#157a3a">en 5</b>' : '<span style="color:#c62832">non</span>') : '') + '</span></div>'; }).join('') + '</details>';
     });
+    if (window.NT_PLIS) NT_PLIS();
   };
   function e2(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
   function frd(j){ return j.slice(8,10) + '/' + j.slice(5,7); }
