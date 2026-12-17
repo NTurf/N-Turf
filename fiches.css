@@ -68,8 +68,8 @@
 .fe.cad-simple{border-radius:4px}.fe.cad-arrondi{border-radius:22px}.fe.cad-dore{border:3px solid #d4a017;box-shadow:0 0 0 3px #fff inset}.fe.fond-teinte{background:var(--ft)}
 
 /* 17/12/2026 : indice de confiance 1 (rouge) à 5 (vert) */
-.cfx{text-align:center;margin:6px 0 2px}
-.cfp{display:inline-block;background:var(--cf);color:#fff;font:800 14px Arial,sans-serif;border-radius:20px;padding:4px 14px;letter-spacing:.3px}
+.cfx{text-align:center;margin:4px 0 1px}
+.cfp{display:inline-block;background:var(--cf);color:#fff;font:700 11px Arial,sans-serif;border-radius:10px;padding:1px 8px;letter-spacing:.2px;opacity:.95}
 #vConf .cfb{display:flex;gap:8px;margin-top:4px}
 #vConf .cfb button{flex:1;max-width:64px;height:44px;border-radius:10px;border:3px solid var(--cf);background:#fff;color:var(--cf);font:800 20px Arial,sans-serif;cursor:pointer}
 #vConf .cfb button.on{background:var(--cf);color:#fff}
