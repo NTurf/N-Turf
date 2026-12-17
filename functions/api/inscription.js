@@ -1,5 +1,7 @@
 import { json, initDb, hashPassword, createSession, noDb } from '../_auth.js';
 import { initMail, envoyerVerification, mailPret } from '../_mail.js';
+import { prepSocial } from '../_social.js';
+import { envoyerBienvenue } from '../_bienvenue.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return noDb();
@@ -37,6 +39,8 @@ export async function onRequestPost({ request, env }) {
   }
   // vérification de l'adresse : un lien est envoyé (le compte fonctionne tout de suite, la confirmation se fait quand il veut)
   if (mailPret(env)) { try { await initMail(db); await envoyerVerification(env, db, { id: res.meta.last_row_id, pseudo, email }); } catch (e) {} }
+  // 17/12/2026 : message privé de bienvenue de N-Turf (remplace l'e-mail)
+  try { await prepSocial(db); await envoyerBienvenue(db, res.meta.last_row_id, pseudo); } catch (e) {}
   const cookie = await createSession(db, res.meta.last_row_id);
   return json({ ok: true, pseudo, role }, 200, { 'set-cookie': cookie });
 }

@@ -74,7 +74,10 @@ function send(url,body,msgId,btn){
   fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
   .then(function(r){return r.json().then(function(d){return {ok:r.ok,st:r.status,d:d}})})
   .then(function(x){
-    if(x.ok){ m.className='msg ok'; m.textContent='Bienvenue '+x.d.pseudo+' !'; setTimeout(function(){location.href='/membres.html'},700); }
+    if(x.ok){ m.className='msg ok'; m.textContent='Bienvenue '+x.d.pseudo+' !';
+      // 17/12/2026 : un nouvel inscrit passe par la page de bienvenue ; une connexion va à l'Espace membres
+      if (url === '/api/inscription') { try { sessionStorage.setItem('nt_bienvenue', JSON.stringify({ pseudo: x.d.pseudo, email: body.email })); } catch (e) {} }
+      setTimeout(function(){location.href = url === '/api/inscription' ? '/bienvenue.html' : '/membres.html'},700); }
     else { m.className='msg err'; m.textContent=x.d.erreur||'Une erreur est survenue.'; btn.disabled=false;
       if (msgId==='mConn' && x.st===401) m.innerHTML += '<br><small style="font-weight:normal">Ton téléphone a peut-être gardé ton mot de passe sous l\'ancienne adresse <b>n-turf.pages.dev</b> : regarde dans tes mots de passe enregistrés. <a href="/oubli.html">Comment faire ?</a></small>'; }
   }).catch(function(){ m.className='msg err'; m.textContent='Connexion impossible, réessayez.'; btn.disabled=false; });

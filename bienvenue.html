@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bienvenue – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+.bv h1{margin-bottom:4px}
+.id{background:#f2f6fc;border-left:3px solid #1E5BB5;padding:8px 12px;margin:10px 0}
+.id b{color:#0e2a5c}
+.et{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #dfe6f1}
+.et .n{flex:0 0 30px;height:30px;border-radius:50%;background:#1E5BB5;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.et p{margin:2px 0 0}
+</style>
+</head>
+<body data-page="membres">
+<main class="bv">
+<h1>Bienvenue sur N-TURF<span id="ps"></span> !</h1>
+<p>Ton compte est créé. Tu es maintenant membre du collectif des passionnés de courses hippiques.</p>
+<div class="id" id="id" hidden>
+  <div>Ton pseudo : <b id="iP"></b></div>
+  <div>Ton adresse e-mail : <b id="iE"></b></div>
+  <small>Pour te reconnecter : ton pseudo (ou ton adresse e-mail) et ton mot de passe. Mot de passe oublié ? Page <a href="/oubli.html">« Mot de passe ou pseudo oublié ? »</a> : ton pseudo, ton adresse e-mail et un nouveau mot de passe, tout seul.</small>
+</div>
+<section class="card">
+<h2 style="margin-top:0">Pour bien commencer</h2>
+<div class="et"><span class="n">1</span><div><b>Joue le Concours Quinté+ ou une course à La Balançoire</b><p>C'est gratuit. Ça te débloque les synthèses du jour : synthèse des membres, synthèse du concours… À refaire chaque jour.</p><p><a class="btn" href="/concours.html">Concours Quinté+</a> <a class="btn ghost" href="/jeu.html">Course par course et La Balançoire</a></p></div></div>
+<div class="et"><span class="n">2</span><div><b>Publie tes pronos dans la Vitrine des pronostiqueurs</b><p>Ta fiche, ton historique et tes résultats, comptés aux vrais rapports PMU.</p><p><a class="btn ghost" href="/fiches-membres.html">La Vitrine</a></p></div></div>
+<div class="et"><span class="n">3</span><div><b>Viens discuter sur le Tchat</b><p>Avec les autres passionnés.</p><p><a class="btn ghost" href="/chat.html">Le Tchat</a></p></div></div>
+<div class="et"><span class="n">4</span><div><b>Installe N-TURF sur ton téléphone</b><p>Comme une application, sans passer par un magasin d'applications.</p><p><a class="btn ghost" href="/installer.html">Installer l'application</a></p></div></div>
+</section>
+<p>Tu as aussi reçu ce message dans <a href="/messages.html">tes messages privés</a> : tu peux y répondre pour toute question.</p>
+<p><a class="btn" href="/membres.html">Aller à l'Espace membres</a></p>
+</main>
+<script src="/site.js?v=20261215b"></script>
+<script>
+(function(){
+  var d = null; try { d = JSON.parse(sessionStorage.getItem('nt_bienvenue') || 'null'); } catch (e) {}
+  if (!d) return;
+  document.getElementById('ps').textContent = ', ' + d.pseudo;
+  document.getElementById('iP').textContent = d.pseudo;
+  document.getElementById('iE').textContent = d.email || '';
+  document.getElementById('id').hidden = false;
+})();
+</script>
+</body>
+</html>
