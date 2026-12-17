@@ -7,7 +7,11 @@
 // stats seules, barème) est comptée aux vrais rapports PMU : 1er de la liste en simple 1 € gagnant + 1 € placé,
 // Multi en 5 (3 €), et en nombre de fois : gagnant dans les 2 premiers, 3 premiers de l'arrivée dans les 6 premiers.
 
-export const POIDS = { papier: 5, fichier: 4, stats: 1 };
+// 17/12/2026 (suite) : ajout du « Projet d'études · 5 dernières perfs » (2 points) et de la synthèse des membres
+// (1 point, seulement quand au moins 5 membres ont joué la course)
+export const POIDS = { papier: 5, fichier: 4, perfs: 2, stats: 1, membres: 1 };
+export const SOURCES = ['papier', 'fichier', 'perfs', 'stats', 'membres'];
+export const MIN_MEMBRES = 5;
 export const ROLES = [
   { k: 'base', lib: 'Bases', coul: '#1b8a3a', txt: '#fff' },
   { k: 'chance', lib: 'Chances', coul: '#7cc142', txt: '#173404' },
@@ -26,14 +30,16 @@ export async function prepBareme(db) {
 }
 
 // le barème : chaque liste donne au cheval de rang i (sur n) une part (n - i) / n de ses points
-export function bareme(papier, fichier, stats, partants) {
-  const pts = new Map(), part = (L, poids) => { const n = L.length; L.forEach((h, i) => pts.set(h, (pts.get(h) || 0) + poids * (n - i) / n)); };
-  part(papier, POIDS.papier); part(fichier, POIDS.fichier); part(stats, POIDS.stats);
-  const r = (L, h) => { const i = L.indexOf(h); return i < 0 ? 99 : i; };
+// L = { papier, fichier, perfs, stats, membres } (listes ordonnées ; une liste vide ne compte pas)
+export function bareme(L, partants) {
+  const pts = new Map(), part = (X, poids) => { const n = X.length; X.forEach((h, i) => pts.set(h, (pts.get(h) || 0) + poids * (n - i) / n)); };
+  for (const k of SOURCES) part(L[k] || [], POIDS[k]);
+  const r = (X, h) => { const i = (X || []).indexOf(h); return i < 0 ? 99 : i; };
   const ordre = [...pts.keys()].filter((h) => !partants.length || partants.includes(h))
-    .sort((a, b) => pts.get(b) - pts.get(a) || r(papier, a) - r(papier, b) || r(fichier, a) - r(fichier, b) || a - b);
+    .sort((a, b) => pts.get(b) - pts.get(a) || r(L.papier, a) - r(L.papier, b) || r(L.fichier, a) - r(L.fichier, b) || a - b);
   // alerte « oublié ? » : non cité au papier, mais dans les 4 premiers du fichier et les 5 premiers des stats
-  const oublies = partants.filter((h) => !papier.includes(h) && r(fichier, h) < 4 && r(stats, h) < 5);
+  // ou des 5 dernières perfs
+  const oublies = partants.filter((h) => !(L.papier || []).includes(h) && r(L.fichier, h) < 4 && (r(L.stats, h) < 5 || r(L.perfs, h) < 5));
   return { ordre, points: Object.fromEntries([...pts].map(([h, p]) => [h, Math.round(p * 100) / 100])), oublies };
 }
 
@@ -60,7 +66,7 @@ export function resultatListe(L, arr, raps, nb) {
 // bilans : pour chaque liste, nombre de courses, gagnant dans les 2 premiers, 3 premiers dans les 6, simple et Multi en euros
 export function bilanBareme(rows) {
   const B = {};
-  for (const k of ['papier', 'fichier', 'stats', 'bareme']) B[k] = { courses: 0, g2: 0, t6: 0, sMise: 0, sGain: 0, sG: 0, sP: 0, mJ: 0, mOk: 0, mMise: 0, mGain: 0, attente: 0 };
+  for (const k of [...SOURCES, 'bareme']) B[k] = { courses: 0, g2: 0, t6: 0, sMise: 0, sGain: 0, sG: 0, sP: 0, mJ: 0, mOk: 0, mMise: 0, mGain: 0, attente: 0 };
   for (const res of rows) for (const k of Object.keys(B)) {
     const x = res && res[k]; if (!x) continue;
     const b = B[k]; b.courses++; if (x.g2) b.g2++; if (x.t6) b.t6++;

@@ -3,7 +3,9 @@ import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
 import { preparer, BASE, cache, get, lireRapports, memeHippo } from '../../_pmu.js';
 import { prepPm, coursePm, isoVersPmu } from '../../_pm.js';
 import { prepTris, calculerTris, syntheseStats } from '../../_tris.js';
-import { prepBareme, bareme, resultatListe, bilanBareme, ROLES, POIDS } from '../../_bareme.js';
+import { prepBareme, bareme, resultatListe, bilanBareme, ROLES, POIDS, SOURCES, MIN_MEMBRES } from '../../_bareme.js';
+import { classerPerfs } from '../../_etudes_auto.js';
+import { syntheseJour } from '../../_jeu.js';
 
 // Banc d'essai · Barème de la course (17/12/2026). GET ?date=AAAA-MM-JJ
 // Les papiers « Barème de la course » publiés par l'administrateur dans la Vitrine, croisés avec son fichier N-Turf
@@ -40,6 +42,7 @@ export async function onRequestGet({ request, env }) {
   const pubs = ((await db.prepare("SELECT reunion, course, hippo, sels FROM fm_pubs WHERE user_id = ? AND jour = ? AND sels LIKE '%\"BAR\"%' ORDER BY heure").bind(adm.id, jour).all()).results) || [];
   const faits = new Map((((await db.prepare('SELECT r, c, res FROM bar_res WHERE jour = ?').bind(jour).all()).results) || []).map((x) => [x.r + '|' + x.c, x]));
   const memo = {}, courses = [], d = isoVersPmu(jour);
+  let SM = {}; try { SM = await syntheseJour(db, jour, null); } catch (e) { SM = {}; }
   let calculs = 0, calcul = false;
   for (const p of pubs) {
     let sels = []; try { sels = JSON.parse(p.sels || '[]'); } catch (e) { sels = []; }
@@ -60,9 +63,14 @@ export async function onRequestGet({ request, env }) {
       if (tris && jour <= auj) await db.prepare('INSERT OR REPLACE INTO tri_courses (jour, r, c, hippo, type, tris) VALUES (?, ?, ?, ?, ?, ?)').bind(jour, p.reunion, p.course, info.hippo || p.hippo, 'bareme', JSON.stringify(tris)).run();
     } else if (!tris) calcul = true;
     if (tris) stats = syntheseStats(tris).filter((n) => partants.includes(n));
-    const B = bareme(papier, fichier, stats, partants);
+    // Projet d'études · 5 dernières perfs (les 8 premiers) ; synthèse des membres (seulement à partir de 5 joueurs)
+    const perfs = classerPerfs(info.partants || []).slice(0, 8).map((h) => h.n);
+    const sm = SM[p.reunion + '-' + p.course], nbM = sm ? sm.joueurs : 0;
+    const membres = sm && nbM >= MIN_MEMBRES ? sm.top.map((h) => h.n).filter((n) => partants.includes(n)) : [];
+    const LST = { papier, fichier, perfs, stats, membres };
+    const B = bareme(LST, partants);
     const x = { r: p.reunion, c: p.course, hippo: info.hippo || p.hippo, libelle: info.libelle, heure: info.heure,
-      noms: Object.fromEntries((info.partants || []).map((h) => [h.n, h.nom])), partants, np, papier, fichier, stats, bareme: B, arrivee: (info.arrivee || []).slice(0, 5), res: null };
+      noms: Object.fromEntries((info.partants || []).map((h) => [h.n, h.nom])), partants, np, papier, fichier, perfs, stats, membres, nbMembres: nbM, bareme: B, arrivee: (info.arrivee || []).slice(0, 5), res: null };
     // résultat : une fois les rapports définitifs publiés, gardé en base
     const f = faits.get(p.reunion + '|' + p.course);
     if (f && f.res) { try { x.res = JSON.parse(f.res); } catch (e) { x.res = null; } }
@@ -70,9 +78,10 @@ export async function onRequestGet({ request, env }) {
       let raw = null; try { raw = await cache(db, `rapraw-${d}-R${p.reunion}C${p.course}`, 120, () => get(`${BASE}/${d}/R${p.reunion}/C${p.course}/rapports-definitifs`)); } catch (e) { raw = null; }
       if (Array.isArray(raw) && raw.length) {
         const raps = lireRapports(raw), nb = partants.length;
-        x.res = { papier: resultatListe(papier, info.arrivee, raps, nb), fichier: resultatListe(fichier, info.arrivee, raps, nb), stats: resultatListe(stats, info.arrivee, raps, nb), bareme: resultatListe(B.ordre, info.arrivee, raps, nb) };
+        x.res = { bareme: resultatListe(B.ordre, info.arrivee, raps, nb) };
+        for (const k of SOURCES) x.res[k] = resultatListe(LST[k], info.arrivee, raps, nb);
         await db.prepare('INSERT OR REPLACE INTO bar_res (jour, r, c, hippo, listes, arrivee, res) VALUES (?, ?, ?, ?, ?, ?, ?)')
-          .bind(jour, p.reunion, p.course, x.hippo, JSON.stringify({ papier, fichier, stats, bareme: B.ordre }), JSON.stringify(info.arrivee.slice(0, 5)), JSON.stringify(x.res)).run();
+          .bind(jour, p.reunion, p.course, x.hippo, JSON.stringify({ ...LST, bareme: B.ordre }), JSON.stringify(info.arrivee.slice(0, 5)), JSON.stringify(x.res)).run();
       }
     }
     courses.push(x);
