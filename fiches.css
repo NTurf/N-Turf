@@ -66,3 +66,10 @@
 .fe.th-violet{--fc:#4c1d95;--fl:#ddd0f7;--ft:#f6f2fd}.fe.th-turquoise{--fc:#0f5e66;--fl:#bde6ea;--ft:#f0f9fa}.fe.th-brique{--fc:#7c2d12;--fl:#fbd5bd;--ft:#fdf5ef}.fe.th-ardoise{--fc:#334155;--fl:#d6dde7;--ft:#f4f6f9}
 .fe{border-color:var(--fc)}.fe .feh{background:var(--fc)}.fe .fbil{background:var(--fl)}.fe .fbil a{color:var(--fc)}.fe .fpub{border-top-color:var(--fc)}.fe .fpub .fcrs{color:var(--fc)}.fe .frub{background:var(--ft);color:var(--fc);border-color:var(--fl)}
 .fe.cad-simple{border-radius:4px}.fe.cad-arrondi{border-radius:22px}.fe.cad-dore{border:3px solid #d4a017;box-shadow:0 0 0 3px #fff inset}.fe.fond-teinte{background:var(--ft)}
+
+/* 17/12/2026 : indice de confiance 1 (rouge) à 5 (vert) */
+.cfx{text-align:center;margin:6px 0 2px}
+.cfp{display:inline-block;background:var(--cf);color:#fff;font:800 14px Arial,sans-serif;border-radius:20px;padding:4px 14px;letter-spacing:.3px}
+#vConf .cfb{display:flex;gap:8px;margin-top:4px}
+#vConf .cfb button{flex:1;max-width:64px;height:44px;border-radius:10px;border:3px solid var(--cf);background:#fff;color:var(--cf);font:800 20px Arial,sans-serif;cursor:pointer}
+#vConf .cfb button.on{background:var(--cf);color:#fff}

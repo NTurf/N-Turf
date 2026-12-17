@@ -11,6 +11,7 @@ function longue(j){ return new Date(j + 'T12:00:00Z').toLocaleDateString('fr-FR'
 function quand(sq){ if (!sq) return ''; var d = new Date(sq.replace(' ', 'T') + 'Z'); return d.toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit'}) + ' à ' + d.toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'}).replace(':', 'h'); }
 function frj(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
 // texte simple : les espaces insécables de l'éditeur ne doivent pas s'écrire « &nbsp; »
+var CF = [0, '#d7263d', '#f08a24', '#e0b800', '#7cc142', '#1b8a3a'];
 var DISC = { ATTELE: 'Attelé', MONTE: 'Monté', PLAT: 'Plat', HAIE: 'Haies', HAIES: 'Haies', STEEPLECHASE: 'Steeple-chase', STEEPLE_CHASE: 'Steeple-chase', CROSS: 'Cross', CROSS_COUNTRY: 'Cross' };
 // nom d'hippodrome lisible : « VINCENNES » → « Paris-Vincennes », sinon chaque mot avec une capitale
 function hipNom(h){ h = String(h || ''); if (/^VINCENNES$/i.test(h)) return 'Paris-Vincennes'; return h.toLowerCase().replace(/(^|[\s\-\/'])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); }); }
@@ -80,6 +81,7 @@ function html(d, o){
         if (p.r < 1000) h += zone(p, s);
         }
       }
+      if (s.conf) h += '<div class="cfx"><span class="cfp" style="--cf:' + CF[s.conf] + '">Confiance ' + s.conf + '/5</span></div>';
       if (s.txt && !(p.r < 1000 && s.t !== 'RGP' && s.ch.length === 1)) h += /<[a-z]/i.test(s.txt) ? '<div class="txr">' + s.txt + '</div>' : '<div class="tx2">' + txtSimple(s.txt) + '</div>';
       if (det) {
         if (det.txt != null && det.mise == null) h += '<div class="res">' + (det.ok ? '✅ ' : '') + E(det.txt) + '</div>';

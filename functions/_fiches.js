@@ -102,6 +102,7 @@ export function controler(brut, partants, etranger) {
       const o = { t, ch: [...new Set(tous)], tk };
       const tx = String((s && s.txt) || '');
       if (tx.replace(/<[^>]*>|&nbsp;|\s/g, '')) o.txt = /<[a-z]/i.test(tx) ? nettoyer(tx, 3000) : tx.replace(/[<>]/g, '').slice(0, 3000);
+      if (s && [1, 2, 3, 4, 5].includes(+s.conf)) o.conf = +s.conf; // 17/12/2026 : indice de confiance 1 à 5
       out.push(o); continue;
     }
     if (!(etranger ? JEUX_INT : JEUX_FR).includes(t)) return { erreur: `${TYPES_F[t]} : ce jeu n'est pas proposé sur ${etranger ? 'les courses étrangères' : 'les courses françaises'}.` };
@@ -118,6 +119,7 @@ export function controler(brut, partants, etranger) {
     // texte du pronostiqueur sur ce jeu (12/12/2026) : gras, italique, souligné, listes
     const tx = String((s && s.txt) || '');
     if (tx.replace(/<[^>]*>|&nbsp;|\s/g, '')) o.txt = /<[a-z]/i.test(tx) ? nettoyer(tx, 3000) : tx.replace(/[<>]/g, '').slice(0, 3000);
+    if (s && [1, 2, 3, 4, 5].includes(+s.conf)) o.conf = +s.conf; // 17/12/2026 : indice de confiance 1 à 5
     // 14/12/2026 : cheval du jour et report au choix gagnant, placé ou gagnant-placé (j = 'G' | 'P' | 'GP')
     // report : aussi placé sur gagnant (PsG) et gagnant sur placé (GsP)
     if (t === 'CDJ' || t === 'RGP') o.j = (t === 'RGP' ? ['G', 'P', 'GP', 'PsG', 'GsP'] : ['G', 'P', 'GP']).includes(s.j) ? s.j : 'GP';
