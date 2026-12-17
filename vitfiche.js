@@ -28,10 +28,11 @@ function barHtml(ch, noms, np, arr){
   var G = [[], [], [], [], []];
   ch.forEach(function(n, i){ G[roleDe(i)].push(n); });
   Object.keys(noms).map(Number).sort(function(a, b){ return a - b; }).forEach(function(n){ if (ch.indexOf(n) < 0 && np.indexOf(n) < 0) G[4].push(n); });
+  var COURT = ['Bases', 'Chances', 'Associés', 'Outsiders', 'Non cités'];
   var h = '<div class="bar">';
   G.forEach(function(L, g){ if (!L.length) return;
-    h += '<div class="barg"><div class="barl" style="color:' + ROLES[g][1] + '">' + ROLES[g][0] + '</div><div class="barc">' + L.map(function(n){ var a = arr.indexOf(n);
-      return '<span class="barh' + (g === 4 ? ' non' : '') + (a >= 0 && a < 4 ? ' arr' : '') + '" style="--bc:' + ROLES[g][1] + ';--bt:' + ROLES[g][2] + '"><b>' + n + '</b>' + E(noms[n] || '') + (a >= 0 && a < 4 ? '<i>' + (a + 1) + (a ? 'e' : 'er') + '</i>' : '') + '</span>'; }).join('') + '</div></div>'; });
+    h += '<span class="barg"><span class="barl" style="color:' + ROLES[g][1] + '">' + COURT[g] + '</span>' + L.map(function(n){ var a = arr.indexOf(n), pl = a >= 0 && a < 4;
+      return '<b class="barh' + (g === 4 ? ' non' : '') + (pl ? ' arr' : '') + '" title="' + E(noms[n] || '') + '" style="--bc:' + ROLES[g][1] + ';--bt:' + ROLES[g][2] + '">' + n + (pl ? '<i>' + (a + 1) + '</i>' : '') + '</b>'; }).join('') + '</span>'; });
   return h + '</div>';
 }
 function zone(p, s){

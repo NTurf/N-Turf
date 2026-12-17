@@ -68,19 +68,11 @@
 .fe.cad-simple{border-radius:4px}.fe.cad-arrondi{border-radius:22px}.fe.cad-dore{border:3px solid #d4a017;box-shadow:0 0 0 3px #fff inset}.fe.fond-teinte{background:var(--ft)}
 
 /* 17/12/2026 : indice de confiance 1 (rouge) à 5 (vert) */
-.cfx{text-align:center;margin:4px 0 1px}
-.cfp{display:inline-block;background:var(--cf);color:#fff;font:700 11px Arial,sans-serif;border-radius:10px;padding:1px 8px;letter-spacing:.2px;opacity:.95}
+.cfx{text-align:center;margin:6px 0 2px}
+.cfp{display:inline-block;background:var(--cf);color:#fff;font:800 14px Arial,sans-serif;border-radius:20px;padding:4px 14px;letter-spacing:.3px}
 #vConf .cfb{display:flex;gap:8px;margin-top:4px}
 #vConf .cfb button{flex:1;max-width:64px;height:44px;border-radius:10px;border:3px solid var(--cf);background:#fff;color:var(--cf);font:800 20px Arial,sans-serif;cursor:pointer}
 #vConf .cfb button.on{background:var(--cf);color:#fff}
 
 /* 17/12/2026 : barème de la course (papier coloré) */
-.bar{margin:8px 0 4px;text-align:left}
-.barg{margin:4px 0}
-.barl{font:800 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.4px;margin:6px 0 3px}
-.barc{display:flex;flex-wrap:wrap;gap:5px}
-.barh{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--bc);border-radius:20px;padding:2px 10px 2px 2px;font:600 13px Arial,sans-serif;color:#0D1E3D;background:#fff}
-.barh b{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;background:var(--bc);color:var(--bt);font-size:14px}
-.barh.non{opacity:.8}
-.barh.arr{box-shadow:0 0 0 2px #0D1E3D}
-.barh i{font-style:normal;font-weight:800;color:#b42318}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;margin:6px 0 2px} .barg{display:inline-flex;align-items:center;gap:3px;white-space:nowrap} .barl{font:800 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.3px;margin-right:2px} .barh{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 3px;box-sizing:border-box;border-radius:11px;background:var(--bc);color:var(--bt);font:800 12px Arial,sans-serif;cursor:default} .barh.non{opacity:.75} .barh.arr{box-shadow:0 0 0 2px #fff,0 0 0 4px #0D1E3D} .barh i{position:absolute;top:-7px;right:-6px;font:800 9px Arial,sans-serif;font-style:normal;background:#0D1E3D;color:#fff;border-radius:7px;padding:0 3px;line-height:13px}
