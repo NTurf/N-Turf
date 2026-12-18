@@ -124,6 +124,7 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['/chevaux.html', '<span style="font-size:1.12em;font-weight:800">Les chevaux</span>'],
     ['/eleveurs.html', 'Éleveurs'],
+    ['/etalons.html', 'Étalons'],
     ['/entraineurs.html', 'Entraîneurs'],
     ['/ecuries.html', 'Écuries de propriétaires'],
     ['/jockeys.html', 'Jockeys et drivers'],
@@ -133,7 +134,7 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['/espace-pro.html', 'Espace pro : ma page']
   ];
-  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
+  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)

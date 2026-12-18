@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Étalon – N-TURF Les Acteurs des courses</title>
+<meta name="description" content="La fiche d'un étalon : origines, ses produits sur les courses, où ils réussissent, ses meilleurs produits.">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&amp;display=swap">
+<style>
+/* fiche « pressbook » d'un étalon (maquette validée par Bruno le 18/12/2026) */
+.pb{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 14px rgba(11,58,140,.14);color:#0e2a5c;margin-top:10px}
+.pb .bd{background:linear-gradient(135deg,#0B3A8C,#1E5BB5);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:'Barlow Condensed',Arial,sans-serif}
+.pb .bd b{font-size:20px;font-weight:900;letter-spacing:2px}.pb .bd span{font-size:16px;font-weight:700;letter-spacing:2px;color:#FFD15C}.pb .bd a{margin-left:auto;color:#fff;font-weight:700}
+.pb .hd{display:flex;gap:20px;padding:18px;flex-wrap:wrap}
+.pb .ph{flex:1 1 300px;min-height:220px;border-radius:14px;background:linear-gradient(160deg,#dbe6fb,#b9cdee);display:flex;align-items:center;justify-content:center;color:#3B5078;font-weight:600;text-align:center;padding:10px;overflow:hidden}
+.pb .ph img{width:100%;height:100%;object-fit:cover}
+.pb .id{flex:1 1 300px;display:flex;flex-direction:column;gap:8px}
+.pb .tag{align-self:flex-start;background:#F0B429;color:#0e2a5c;border-radius:999px;padding:2px 12px;font:800 14px 'Barlow Condensed',Arial,sans-serif;letter-spacing:1px}
+.pb h1{margin:0;font:900 40px/1.05 'Playfair Display',Georgia,serif;color:#0B3A8C}
+.pb .sub{color:#3B5078;font-size:15px}
+.pb .pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pb .pv div{background:#EAF0FA;border-radius:12px;padding:8px 10px;font-size:12.5px;color:#3B5078}
+.pb .pv b{display:block;font:900 23px 'Barlow Condensed',Arial,sans-serif;color:#0e2a5c}
+.pb .pv .or{background:#FFF3D1;color:#7a5a00}
+.pb .sec{padding:4px 18px 16px}
+.pb h3{font:800 19px 'Barlow Condensed',Arial,sans-serif;letter-spacing:1px;border-bottom:3px solid #F0B429;padding-bottom:3px;margin:8px 0 10px;text-transform:uppercase}
+.pb .og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pb .og .p{background:#0B3A8C;color:#fff;border-radius:10px;padding:10px 12px}.pb .og .m{background:#1E5BB5;color:#fff;border-radius:10px;padding:10px 12px}
+.pb .og .a{border:1.5px solid #9fbbe0;border-radius:10px;padding:6px 10px}.pb .og .pm{border-color:#F0B429;background:#FFF8E1}
+.pb .og small{display:block;font-size:12px;opacity:.8}.pb .og b{font:800 18px 'Barlow Condensed',Arial,sans-serif}
+.pb .ch5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pb .ch5 div{background:linear-gradient(135deg,#0B3A8C,#1E5BB5);color:#dce8fb;border-radius:12px;padding:10px 4px;text-align:center;font-size:12px}
+.pb .ch5 b{display:block;font:900 24px 'Barlow Condensed',Arial,sans-serif;color:#fff}.pb .ch5 .or b{color:#FFD15C}
+@media(max-width:560px){.pb .ch5{grid-template-columns:repeat(4,minmax(0,1fr))}.pb .ch5 .gg{grid-column:1/-1}.pb h1{font-size:32px}}
+.pb .dx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+.pb .bx{border:1.5px solid #d5e0f2;border-radius:12px;padding:10px 12px}
+.pb .bx h4{margin:0 0 6px;font:800 17px 'Barlow Condensed',Arial,sans-serif}
+.pb .br{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:4px 0}
+.pb .br span:first-child{width:110px}.pb .br .bg{flex:1;height:10px;border-radius:5px;background:#e3ebf7;overflow:hidden}.pb .br .bg i{display:block;height:10px;background:#1E5BB5;border-radius:5px}
+.pb .br b{width:96px;text-align:right;font:800 14px 'Barlow Condensed',Arial,sans-serif}
+.pb .tp{width:100%;border-collapse:collapse;font-size:14px}.pb .tp td{padding:4px 2px;border-bottom:1px solid #eef2f9}.pb .tp td.r{text-align:right;font:800 15px 'Barlow Condensed',Arial,sans-serif}
+.pb .ft{display:flex;gap:10px;flex-wrap:wrap;padding:6px 18px 18px}
+.pb .ft > *{flex:1 1 260px;border-radius:14px;padding:12px 14px;text-decoration:none}
+.pb .cv{background:linear-gradient(180deg,#FFD15C,#F0B429);color:#0e2a5c;box-shadow:0 3px 0 #C9960C}.pb .cv b{display:block;font:900 20px 'Barlow Condensed',Arial,sans-serif}
+.pb .ct{display:block;border:2px solid #0B3A8C;color:#0e2a5c}.pb .ct b{display:block;font:800 18px 'Barlow Condensed',Arial,sans-serif}
+.pb .src{background:#EAF0FA;color:#3B5078;font-size:12px;padding:8px 18px}
+</style>
+</head>
+<body data-page="pro">
+<main>
+<p style="margin:4px 0"><a href="/etalons.html" id="retour">‹ Tous les étalons</a></p>
+<div id="fiche"><p class="empty">Chargement…</p></div>
+</main>
+<script src="/site.js?v=20261218a"></script>
+<script>
+(function(){
+  var P = new URLSearchParams(location.search), NOM = P.get('nom') || '', D = P.get('d') === 'Galop' ? 'Galop' : 'Trot';
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function eur(x){ return Math.round(x || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €'; }
+  function nb(x){ return String(x || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function joli(n){ return String(n || '').toLowerCase().replace(/(^|[\s\-'’])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); }); }
+  function lien(n){ return n ? '<a href="/cheval.html?nom=' + encodeURIComponent(n) + '&d=' + D + '">' + E(joli(n)) + '</a>' : ''; }
+  document.getElementById('retour').href = '/etalons.html?d=' + D;
+  document.title = joli(NOM) + ' – étalon – N-TURF';
+  fetch('/api/etalons?d=' + D + '&nom=' + encodeURIComponent(NOM)).then(function(r){ return r.json(); }).then(function(d){
+    if (d.erreur) { document.getElementById('fiche').innerHTML = '<p class="empty">' + E(d.erreur) + '</p>'; return; }
+    var t = d.total, L = d.lui || {}, id = L.identite || L.id || L, a = new Date().getFullYear();
+    var orig = function(lab, v, cls){ return '<div class="a' + (cls || '') + '"><small>' + lab + '</small><b>' + (v ? E(v) : '<span style="opacity:.55">à compléter</span>') + '</b></div>'; };
+    var barres = function(T){ var mx = Math.max.apply(null, T.map(function(x){ return x.courses; }).concat([1])); return T.map(function(x){ return '<div class="br"><span>' + E(x.nom) + '</span><span class="bg"><i style="width:' + Math.round(100 * x.courses / mx) + '%"></i></span><b>' + x.victoires + ' v. / ' + x.courses + ' c.</b></div>'; }).join(''); };
+    var h = '<div class="pb"><div class="bd"><b>N-TURF</b><span>LES ÉTALONS · ' + (D === 'Trot' ? 'TROT' : 'GALOP') + '</span><a href="/etalons.html?d=' + D + '">Tous les étalons ›</a></div>' +
+      '<div class="hd"><div class="ph">Photo fournie par le haras</div><div class="id"><span class="tag">ÉTALON</span><h1>' + E(joli(d.nom)) + '</h1>' +
+      '<div class="sub">' + (D === 'Trot' ? 'Trotteur' : 'Galopeur') + (id.robe ? ' · ' + E(String(id.robe).toLowerCase()) : '') + (id.age ? ' · né en ' + (a - id.age) : '') + '</div>' +
+      '<div class="pv"><div>Produits vus sur nos courses<b>' + t.produits + '</b></div><div>Victoires de ses produits<b>' + nb(t.victoires) + '</b></div><div>Gains de ses produits<b>' + eur(t.gains) + '</b></div><div class="or">Prix de saillie<b>Par le haras</b></div></div></div></div>' +
+      '<div class="sec"><h3>Origines</h3><div class="og"><div class="p"><small>Père</small><b>' + (id.pere ? E(id.pere) : 'à compléter') + '</b></div>' + orig('Père de mère', id.pmere, ' pm') + '<div class="m"><small>Mère</small><b>' + (id.mere ? E(id.mere) : 'à compléter') + '</b></div>' + orig('Éleveur', id.elev) + '</div></div>' +
+      '<div class="sec"><h3>Ses produits sur nos courses</h3><div class="ch5"><div>Produits<b>' + t.produits + '</b></div><div>Courses<b>' + nb(t.courses) + '</b></div><div class="or">Victoires<b>' + nb(t.victoires) + '</b></div><div>Places<b>' + nb(t.places) + '</b></div><div class="or gg">Gains<b>' + eur(t.gains) + '</b></div></div>' +
+      '<div class="dx">' +
+        (d.disc && d.disc.length ? '<div class="bx"><h4>Où ils réussissent</h4>' + barres(d.disc) + (d.dist && d.dist.length ? '<div style="height:6px"></div>' + barres(d.dist) : '') + '<p class="note2" style="margin:4px 0 0">Courses suivies par le site.</p></div>' : '') +
+        '<div class="bx"><h4>Ses meilleurs produits</h4><table class="tp">' + (d.meilleurs || []).map(function(x){ return '<tr><td>' + lien(x.nom) + '<br><small style="color:#3B5078">' + (x.sexe ? E(x.sexe) + ' · ' : '') + (x.age ? x.age + ' ans · ' : '') + 'mère ' + E(joli(x.mere || '?')) + (x.pmere ? ' (par ' + E(joli(x.pmere)) + ')' : '') + '</small></td><td class="r">' + eur(x.gains) + '<br><small style="font-weight:600;color:#3B5078">' + (x.victoires || 0) + ' v. / ' + (x.courses || 0) + ' c.</small></td></tr>'; }).join('') + '</table></div>' +
+        (d.affinites && d.affinites.length ? '<div class="bx"><h4>Ses meilleures affinités</h4><p class="note2" style="margin:0 0 6px">Pères de mère des juments qui lui ont donné les meilleurs produits.</p><table class="tp">' + d.affinites.map(function(x){ return '<tr><td><b>' + E(joli(x.nom)) + '</b><br><small style="color:#3B5078">' + x.produits + ' produits · ' + (x.victoires || 0) + ' victoires</small></td><td class="r">' + eur(x.gains) + '</td></tr>'; }).join('') + '</table></div>' : '') +
+      '</div></div>' +
+      '<div class="ft"><div class="cv"><b>Croisement virtuel</b>Votre jument × ' + E(joli(d.nom)) + ' : pedigree du poulain et consanguinité. <i>Bientôt.</i></div>' +
+      '<a class="ct" href="mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Fiche étalon ' + joli(d.nom)) + '"><b>Vous êtes son haras ?</b>Envoyez-nous photos, prix de saillie et présentation : nous complétons sa fiche gratuitement.</a></div>' +
+      '<div class="src">Statistiques calculées par N-TURF sur les produits vus sur les courses suivies par le site. Origines : données officielles des courses.</div></div>';
+    document.getElementById('fiche').innerHTML = h;
+  }).catch(function(){ document.getElementById('fiche').innerHTML = '<p class="empty">La fiche ne répond pas pour le moment.</p>'; });
+})();
+</script>
+</body>
+</html>
