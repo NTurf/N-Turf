@@ -237,8 +237,10 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
         document.getElementById('titre').textContent = '';
         var ph = '';
         if (h && h.n) { ph = (h.titre ? '<h2 style="margin:4px 0 8px">' + E2(h.titre) + '</h2>' : ''); for (var k = 0; k < h.n; k++) ph += '<img class="hpage" loading="lazy" src="'+(h.depot ? '/etudes-img/'+g+'-'+(k+1)+'.jpg?v='+encodeURIComponent(h.v) : '/api/membres/hippo-image?g='+g+'&i='+k+'&v='+encodeURIComponent(h.v||''))+'" alt="Étude '+(k+1)+'">'; }
-        el.innerHTML = '<div id="phE">' + ph + '</div><div id="autoE"></div>';
+        // un onglet pour chacun (Bruno, 18/12/2026) : « Étude du site » d'abord, « Photos » à côté quand il y en a
+        el.innerHTML = (ph ? '<div class="pills" style="margin:4px 0 10px"><button type="button" class="pill on" data-vu="auto">Étude du site</button><button type="button" class="pill" data-vu="ph">Photos (' + h.n + ')</button></div>' : '') + '<div id="autoE"></div><div id="phE" hidden>' + ph + '</div>';
         el.querySelectorAll('#phE img').forEach(function(im){ im.onclick = function(){ lb.querySelector('img').src = im.src; lb.hidden = false; }; });
+        el.querySelectorAll('[data-vu]').forEach(function(bt){ bt.onclick = function(){ var v = bt.getAttribute('data-vu'); el.querySelectorAll('[data-vu]').forEach(function(x){ x.classList.toggle('on', x === bt); }); document.getElementById('autoE').hidden = v !== 'auto'; document.getElementById('phE').hidden = v !== 'ph'; }; });
         (g === 'etquinte' ? etQuinte : etOut)(document.getElementById('autoE'));
         return;
       }
