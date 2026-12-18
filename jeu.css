@@ -210,3 +210,7 @@
 .jw .slip .go{flex:1;margin:0;padding:12px;border-radius:14px;background:linear-gradient(180deg,#FFD15C,#F0B429);color:#0e2a5c;font-size:20px;letter-spacing:.3px;white-space:nowrap;box-shadow:0 3px 0 #C9960C}
 .jw .slip .go:disabled{background:#f3e3b4;color:#8a7a4a;box-shadow:none}
 @media(min-width:700px){.jw .slip .l3{margin-right:0}}
+
+/* une ligne sur deux en bleu pastel pour bien séparer les chevaux (Bruno, 18/12/2026) ; doré = base, bleu = cheval C */
+.jw .jpt.z{background:#EEF3FB}
+.jw .jpt.sel,.jw .jpt.sc{background:#DCE8FA}.jw .jpt.sb{background:#FFF1C9}
