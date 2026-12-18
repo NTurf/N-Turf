@@ -1,5 +1,10 @@
 [
- { "groupe": "createurs", "nom": "N-Turf", "tiktok": "zenico2a", "texte": "Pronostic gratuit, site et application en 1 clic, partagez vos idées" },
+ {
+  "groupe": "createurs",
+  "nom": "N-Turf",
+  "tiktok": "zenico2a",
+  "texte": "Pronostic gratuit, site et application en 1 clic, partagez vos idées"
+ },
  {
   "groupe": "createurs",
   "nom": "L'Oeil du Trot",
@@ -17,6 +22,30 @@
   "nom": "Passion Cheval trot",
   "tiktok": "king919005",
   "texte": "Plaisir de partager la passion des trotteurs"
+ },
+ {
+  "groupe": "createurs",
+  "nom": "Fou du turf",
+  "tiktok": "fouduturf",
+  "texte": "Soyez fous, vivez turf avec moi. Viens jouer aux courses ensemble"
+ },
+ {
+  "groupe": "createurs",
+  "nom": "LeTrotByJag",
+  "tiktok": "jag2205",
+  "texte": "Passionné de courses hippiques, consultant chez Equidia"
+ },
+ {
+  "groupe": "createurs",
+  "nom": "keiba.fr",
+  "tiktok": "keiba.fr",
+  "texte": "Entre courses hippiques et gaming : lives turf, jeux de simulation et coulisses de Keiba.fr"
+ },
+ {
+  "groupe": "createurs",
+  "nom": "Flambeau Turf",
+  "tiktok": "flambeau.turf",
+  "texte": "Lives turf et Quinté+"
  },
  {
   "groupe": "courses",
