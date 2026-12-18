@@ -56,8 +56,14 @@ export async function onRequestGet({ request, env }) {
     affinites = (await db.prepare(`SELECT pmere AS nom, COUNT(*) AS produits, SUM(victoires) AS victoires, SUM(gains) AS gains FROM ch_fiches
       WHERE pays = 'FR' AND fam = ? AND pere = ? AND pmere IS NOT NULL AND pmere != '' GROUP BY pmere HAVING COUNT(*) >= 2 ORDER BY gains DESC LIMIT 6`).bind(fam, nom).all()).results || [];
   } catch (e) { /* */ }
+  // ses meilleures juments (18/12/2026) : les poulinières qui lui ont donné les meilleurs produits (trot et galop)
+  let juments = [];
+  try {
+    juments = (await db.prepare(`SELECT mere AS nom, MAX(pmere) AS pmere, COUNT(*) AS produits, SUM(victoires) AS victoires, SUM(gains) AS gains FROM ch_fiches
+      WHERE pays = 'FR' AND fam = ? AND pere = ? AND mere IS NOT NULL AND mere != '' GROUP BY mere ORDER BY gains DESC LIMIT 8`).bind(fam, nom).all()).results || [];
+  } catch (e) { /* */ }
   // l'étalon lui-même : ses origines et sa carrière, s'il est connu du site
   let lui = null;
   try { const f = await ficheCheval(db, 'FR', nom, fam); if (f && !f.erreur) lui = f; } catch (e) { /* */ }
-  return json({ fam, nom, total: tot, meilleurs, disc, dist, affinites, lui }, 200, { 'cache-control': 'public, max-age=1800' });
+  return json({ fam, nom, total: tot, meilleurs, disc, dist, affinites, juments, lui }, 200, { 'cache-control': 'public, max-age=1800' });
 }
