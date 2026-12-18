@@ -363,7 +363,7 @@ window.lienCheval = function(nom, pays, d){
           v.addEventListener('click', function(e){ if (e.target === v) fermer(); });
         })();
         // Statut du jour (04/12/2026) : synthèses collectives ouvertes ou non, et comment les débloquer
-        if (m.statut && m.role !== 'admin' && !estActeurs) {
+        if (m.statut && m.role !== 'admin' && NT_MONDE === 'p') {
           var st = m.statut, bj = st.balancoire || 0, sj = document.createElement('div');
           sj.className = 'statutj ' + (st.ouvert ? 'ok' : 'non');
           sj.innerHTML = st.ouvert
@@ -394,9 +394,9 @@ window.lienCheval = function(nom, pays, d){
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
         if (!NT_POPUP && !/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261207a'; document.body.appendChild(cs); }
         // Banc d'essai (13/12/2026) : visible seulement pour l'administrateur et les membres choisis, sous « Études course par course »
-        if (m.banc && !estActeurs) { var nav3 = side.querySelector('.mainnav'); if (nav3 && !nav3.querySelector('a[href="/banc.html"]')) { var ref = nav3.querySelector('a[href="/etudes.html#etout"]'); var lb = document.createElement('a'); lb.href = '/banc.html'; lb.innerHTML = '🧪 Banc d\'essai'; if (/^\/banc(\.html)?$/.test(location.pathname)) lb.className = 'on'; if (ref && ref.parentNode) ref.parentNode.insertBefore(lb, ref.nextSibling); else nav3.appendChild(lb); } }
+        if (m.banc && NT_MONDE === 'p') { var nav3 = side.querySelector('.mainnav'); if (nav3 && !nav3.querySelector('a[href="/banc.html"]')) { var ref = nav3.querySelector('a[href="/etudes.html#etout"]'); var lb = document.createElement('a'); lb.href = '/banc.html'; lb.innerHTML = '🧪 Banc d\'essai'; if (/^\/banc(\.html)?$/.test(location.pathname)) lb.className = 'on'; if (ref && ref.parentNode) ref.parentNode.insertBefore(lb, ref.nextSibling); else nav3.appendChild(lb); } }
         // Administration : lien direct pour ceux qui ont le droit de publier
-        if (m.publier && !estActeurs) { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; la.style.fontWeight = '800'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
+        if (m.publier && NT_MONDE === 'p') { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; la.style.fontWeight = '800'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
         if (m.demandesMdp && !/admin-membres/.test(location.pathname)) { var mn = document.querySelector('main'); if (mn) { var dm = document.createElement('a'); dm.href = '/admin-membres.html#demandes'; dm.style.cssText = 'display:block;background:#c62832;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dm.textContent = '🔑 ' + m.demandesMdp + ' demande' + (m.demandesMdp > 1 ? 's' : '') + ' de mot de passe oublié — toucher pour répondre'; mn.insertBefore(dm, mn.firstChild); } }
         // Administrateur : Acteurs des courses, nouvelles demandes de fiche ou fiches mises à jour
