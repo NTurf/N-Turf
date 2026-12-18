@@ -97,8 +97,8 @@ var TY = {
   SGP:{n:'Simple gagnant-placé',c:'SGP',k:1,f:['unitaire'],cl:'k1',duo:['SG','SP']},
   CG:{n:'Couplé gagnant',c:'CG',k:2,f:['unitaire','reduit','total'],cl:'k2'}, CP:{n:'Couplé placé',c:'CP',k:2,f:['unitaire','reduit','total'],cl:'k2'},
   CGP:{n:'Couplé gagnant-placé',c:'CGP',k:2,f:['unitaire','reduit','total'],cl:'k2',duo:['CG','CP']},
-  CO:{n:'Couplé ordre',c:'CO',k:2,o:1,f:['unitaire'],cl:'k2'}, TR:{n:'Trio',c:'Trio',k:3,f:['unitaire','reduit','total'],cl:'k3'},
-  TO:{n:'Trio ordre',c:'TO',k:3,o:1,f:['unitaire'],cl:'k3'}, DQ:{n:'2 sur 4',c:'2/4',k:2,f:['unitaire','reduit','total'],cl:'k4'},
+  CO:{n:'Couplé ordre',c:'CO',k:2,o:1,f:['unitaire','reduit','total'],cl:'k2'}, TR:{n:'Trio',c:'Trio',k:3,f:['unitaire','reduit','total'],cl:'k3'},
+  TO:{n:'Trio ordre',c:'TO',k:3,o:1,f:['unitaire','reduit','total'],cl:'k3'}, DQ:{n:'2 sur 4',c:'2/4',k:2,f:['unitaire','reduit','total'],cl:'k4'},
   MU:{n:'Multi',c:'Multi',k:4,max:7,f:['unitaire','reduit','total'],cl:'k4'}, S4:{n:'Super 4',c:'S4',k:4,o:1,f:['unitaire','reduit','total'],cl:'k4'},
   TI:{n:'Tiercé',c:'Tiercé',k:3,f:['unitaire','reduit','total'],cl:'k5'}, QU:{n:'Quarté+',c:'Quarté+',k:4,f:['unitaire','reduit','total'],cl:'k5'}, QN:{n:'Quinté+',c:'Quinté+',k:5,f:['unitaire','reduit','total'],cl:'k5'}
 };
@@ -157,7 +157,7 @@ function vCourse(){
   api('course=1&jour=' + JP + '&r=' + D.r + '&c=' + D.c).then(function(d){ D = d; if (d.compte) compte(d.compte); d.types = typesCourse(d.paris); if (!T || d.types.indexOf(T) < 0) T = d.types[0] || ''; dessinerCourse(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + ' <a href="#" id="ret">Retour au programme</a></div>'; $('ret').onclick = function(ev){ ev.preventDefault(); aller('prog'); }; });
 }
 // Tiercé, Quarté+, Quinté+, Super 4 en réduit ou total : chaque base à la place choisie (sauf « bases sans place fixe »)
-var PLC = ['TI', 'QU', 'QN', 'S4'];
+var PLC = ['TI', 'QU', 'QN', 'S4', 'CO', 'TO'];
 function parPlace(){ return F !== 'unitaire' && PLC.indexOf(T) >= 0 && !LIBP; }
 function prepPL(){ var k = TY[T] ? TY[T].k : 0; if (PL.length !== k) { PL = []; for (var i = 0; i < k; i++) PL.push(null); PCUR = 0; } if (parPlace()) B = PL.filter(function(v){ return v; }); }
 function nomPlace(i){ return i === 0 ? '1er' : (i + 1) + 'e'; }

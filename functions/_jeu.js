@@ -41,9 +41,9 @@ export const TYPES = {
   SP: { nom: 'Simple placé', court: 'SP', code: 'SIMPLE_PLACE', k: 1, ntt: 'Simple placé', f: ['unitaire'] },
   CG: { nom: 'Couplé gagnant', court: 'CG', code: 'COUPLE_GAGNANT', k: 2, ntt: 'Couplé gagnant', f: ['unitaire', 'reduit', 'total'] },
   CP: { nom: 'Couplé placé', court: 'CP', code: 'COUPLE_PLACE', k: 2, ntt: 'Couplé placé', f: ['unitaire', 'reduit', 'total'] },
-  CO: { nom: 'Couplé ordre', court: 'CO', code: 'COUPLE_ORDRE', k: 2, ordre: true, f: ['unitaire'] },
+  CO: { nom: 'Couplé ordre', court: 'CO', code: 'COUPLE_ORDRE', k: 2, ordre: true, f: ['unitaire', 'reduit', 'total'] },
   TR: { nom: 'Trio', court: 'Trio', code: 'TRIO', k: 3, ntt: 'Trio', f: ['unitaire', 'reduit', 'total'] },
-  TO: { nom: 'Trio ordre', court: 'TO', code: 'TRIO_ORDRE', k: 3, ordre: true, f: ['unitaire'] },
+  TO: { nom: 'Trio ordre', court: 'TO', code: 'TRIO_ORDRE', k: 3, ordre: true, f: ['unitaire', 'reduit', 'total'] },
   DQ: { nom: '2 sur 4', court: '2/4', code: 'DEUX_SUR_QUATRE', k: 2, ntt: '2 sur 4', f: ['unitaire', 'reduit', 'total'] },
   MU: { nom: 'Multi', court: 'Multi', code: 'MULTI', k: 4, max: 7, f: ['unitaire', 'reduit', 'total'] }, // réduit / total : chaque combinaison = un Multi en 4 (18/12/2026)
   S4: { nom: 'Super 4', court: 'S4', code: 'SUPER_QUATRE', k: 4, ordre: true, ntt: 'Super 4', f: ['unitaire', 'reduit', 'total'] },
@@ -128,7 +128,7 @@ function arrangements(L, k) {
   return out;
 }
 // paris où le joueur peut mettre chaque base à la place de son choix
-export const PLACES = ['TI', 'QU', 'QN', 'S4'];
+export const PLACES = ['TI', 'QU', 'QN', 'S4', 'CO', 'TO'];
 const uniq = (L) => { const o = []; for (const v of Array.isArray(L) ? L : []) { const n = +v; if (n > 0 && !o.includes(n)) o.push(n); } return o; };
 
 // Contrôle d'un jeu envoyé par la page. partants = [{n, np}]. Renvoie { jeu } (normalisé, avec nb de combinaisons) ou { erreur }
@@ -227,6 +227,20 @@ export function evaluer(j, det) {
     const comp = j.formule === 'total' ? det.partants.map((p) => p.n).filter((n) => !j.bases.includes(n) && ok.includes(n)) : j.associes;
     const grp = (L, k) => { const o = []; const rec = (i, acc) => { if (acc.length === k) { o.push(acc.slice()); return; } for (let x = i; x < L.length; x++) rec(x + 1, [...acc, L[x]]); }; rec(0, []); return o; };
     combos = grp(comp, 4 - j.bases.length).map((g) => [...j.bases, ...g]);
+  }
+  if ((j.t === 'CO' || j.t === 'TO') && j.formule !== 'unitaire') {
+    // Couplé / Trio ordre en champ réduit ou total (18/12/2026) : bases à leur place (ou à toutes les places), les autres places
+    // reçoivent les chevaux C (ou tous les autres partants) ; chaque combinaison doit sortir dans l'ordre exact
+    const tousP = det.partants.map((p) => p.n).filter((n) => ok.includes(n));
+    if (j.places) {
+      const fixes = j.places.filter((v) => v !== 'X'), comp = j.formule === 'total' ? tousP.filter((n) => !fixes.includes(n)) : j.associes;
+      const nX = j.places.length - fixes.length;
+      combos = arrangements(comp, nX).map((a) => { let i = 0; return j.places.map((v) => (v === 'X' ? a[i++] : v)); });
+    } else {
+      const comp = j.formule === 'total' ? tousP.filter((n) => !j.bases.includes(n)) : j.associes;
+      const grp = (L, k) => { const o = []; const rec = (i, acc) => { if (acc.length === k) { o.push(acc.slice()); return; } for (let x = i; x < L.length; x++) rec(x + 1, [...acc, L[x]]); }; rec(0, []); return o; };
+      combos = grp(comp, T.k - j.bases.length).flatMap((g) => arrangements([...j.bases, ...g], T.k));
+    }
   }
   let gains = 0; const detail = [];
   // dead-heat : les ordres d'arrivée possibles ; chaque combinaison est payée une fois, au rapport de sa combinaison
