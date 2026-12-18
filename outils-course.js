@@ -67,8 +67,11 @@
     var ch = nums(s.rd.txt).filter(function(n){ return P.some(function(p){ return p.n === n && !p.np; }); }).slice(0, 11);
     s.rd.bases = s.rd.bases.filter(function(n){ return ch.indexOf(n) >= 0; });
     var ok = ch.length >= 8 && ch.length <= 11;
-    var h = '<p class="note2">Tape ta liste de 8 à 11 chevaux (ex. 4 7 1 12 9 3 15 8), puis touche 0 à 3 bases si tu veux.</p>' +
-      '<input class="oc-rdl" inputmode="numeric" value="' + E(s.rd.txt) + '" placeholder="n° des chevaux" style="width:100%;box-sizing:border-box">' +
+    // 18/12/2026 : le clavier chiffres du téléphone n'a pas d'espace → on touche les numéros, ou on tape avec le clavier normal
+    var h = '<p class="note2">Touche de 8 à 11 chevaux (ou tape-les : 4 7 1 12… avec espaces, virgules ou tirets), puis touche 0 à 3 bases si tu veux.</p>' +
+      '<div class="oc-ch oc-pick">' + P.filter(function(p){ return !p.np; }).map(function(p){ return '<button type="button" data-rp="' + p.n + '" class="' + (ch.indexOf(p.n) >= 0 ? 'on' : '') + '">' + p.n + '</button>'; }).join('') + '</div>' +
+      '<input class="oc-rdl" inputmode="text" autocomplete="off" value="' + E(s.rd.txt) + '" placeholder="n° des chevaux" style="width:100%;box-sizing:border-box">' +
+      '<p class="note2" style="margin:6px 0 2px"><b>Bases</b> (touche un cheval de ta liste) :</p>' +
       '<div class="oc-ch">' + ch.map(function(n){ return '<button type="button" data-rb="' + n + '" class="' + (s.rd.bases.indexOf(n) >= 0 ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
       '<p class="note2">' + (ch.length ? ch.length + ' chevaux' + (ok ? '' : ' (il en faut de 8 à 11)') + (s.rd.bases.length ? ' · base' + (s.rd.bases.length > 1 ? 's' : '') + ' : ' + s.rd.bases.join(', ') : ' · sans base') : '') + '</p>';
     if (ok) {
@@ -80,6 +83,7 @@
     z.querySelector('.oc-p').innerHTML = h;
     var inp = z.querySelector('.oc-rdl');
     inp.onchange = function(){ s.rd.txt = this.value; rdRendu(z, s, P); };
+    z.querySelectorAll('[data-rp]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rp'), L = nums(s.rd.txt), k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else if (L.length < 11) L.push(n); s.rd.txt = L.join(' '); rdRendu(z, s, P); }; });
     z.querySelectorAll('[data-rb]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rb'), k = s.rd.bases.indexOf(n); if (k >= 0) s.rd.bases.splice(k, 1); else if (s.rd.bases.length < 3) s.rd.bases.push(n); rdRendu(z, s, P); }; });
     z.querySelectorAll('[name=ocr]').forEach(function(r){ r.onchange = function(){ s.rd.mode = r.value; rdRendu(z, s, P); }; });
   }
