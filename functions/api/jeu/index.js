@@ -4,7 +4,7 @@ import { lireContenu } from '../../_auth.js';
 import { fusionCoeurs } from '../../_coeurs.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
-import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../../_jeu.js';
+import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
 import { synthesesOuvertes, limitation } from '../../_acces.js';
 import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 import { statFr, bilanStatFr } from '../../_stat_fr.js';
@@ -56,7 +56,7 @@ const nf = (x) => r2(x).toFixed(2).replace('.', ',');
 
 async function base(env, request, visiteurOk) {
   if (!env.DB) return { err: noDb() };
-  const db = env.DB; await initDb(db); await preparer(db); await prepJeu(db);
+  const db = env.DB; await initDb(db); await preparer(db); await prepJeu(db); await razSiBesoin(db);
   const u = await currentUser(db, request);
   if (!u && !visiteurOk) return { err: json({ erreur: 'Connecte-toi pour jouer à La Balançoire.' }, 401) };
   return { db, u };
@@ -202,6 +202,7 @@ export async function onRequestPost({ request, env }) {
     if (!isoOk(jour) || !R || !Cn) return json({ erreur: 'Choisis une course.' }, 400);
     // Règle n° 1 du site : aujourd'hui et demain
     if (jour !== jourParis(0) && jour !== jourParis(1)) return json({ erreur: 'On joue sur les courses d\'aujourd\'hui ou de demain.' }, 400);
+    if (jour >= RAZ_JOUR && jourParis() < RAZ_JOUR) return json({ erreur: 'La Balançoire repart à zéro cette nuit à minuit, aux tarifs réels du PMU : les sélections de demain ouvrent à minuit.' }, 403);
     let p = null; try { p = await prog(db, jour); } catch (e) { return json({ erreur: 'Programme PMU indisponible pour le moment.' }, 502); }
     const br = courseBrute(p, R, Cn);
     if (!br) return json({ erreur: 'Course introuvable au programme PMU.' }, 404);
@@ -221,7 +222,7 @@ export async function onRequestPost({ request, env }) {
     for (const j of jeux) {
       q.push(db.prepare('INSERT INTO bj_paris (user_id, jour, reunion, course, hippo, heure, t, formule, jeu, nb, mise, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(u.id, jour, R, Cn, hippo, heure, j.t, j.formule, JSON.stringify(j), j.nb, j.mise, j.total));
-      q.push(mouv('mise', -j.total, `${TYPES[j.t].nom} ${hippo} C${Cn} : ${ecrire(j)} (${j.nb} × ${nf(j.mise)})`));
+      q.push(mouv('mise', -j.total, `${TYPES[j.t].nom} ${hippo} C${Cn} : ${ecrire(j)} (${j.nb} × ${nf(j.mise)}${j.flexi ? ', Flexi ' + j.flexi * 100 + ' %' : ''})`));
     }
     try { await db.batch(q); } catch (e) {
       await db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(total, u.id).run();

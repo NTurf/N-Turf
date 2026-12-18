@@ -106,7 +106,13 @@ export async function avancerTest(db, jour = jourParis(0), force = false) {
   const ex = new Map((((await db.prepare('SELECT hippo, c, fige, maj, etat FROM tj_courses WHERE jour = ?').bind(jour).all()).results) || []).map((x) => [x.hippo + '|' + x.c, x]));
   const q = [];
   // en tâche de fond : une seule réunion par passage, à tour de rôle (quota d'appels Cloudflare) ; depuis la page : toutes
-  const R = force ? cpc.reunions : [cpc.reunions[Math.floor(now / 120000) % Math.max(1, cpc.reunions.length)]].filter(Boolean);
+  // 18/12/2026 : un passage sur deux, la réunion dont la prochaine course part le plus tôt (dans les 45 minutes) passe en
+  // premier, pour que cotes et alertes soient à jour au moins 15 minutes avant le départ ; l'autre passage, à tour de rôle (résultats)
+  const tour = Math.floor(now / 120000);
+  const prochaine = (re) => { const pr = trouverReunion(reunions, norm(re.brut || re.hippodrome), re.nom); const h = ((pr && pr.courses) || []).map((x) => x.heureDepart || 0).filter((h) => h > now); return h.length ? Math.min(...h) : Infinity; };
+  let urgente = null;
+  if (!force && tour % 2 === 0) { const L = cpc.reunions.map((re) => [re, prochaine(re)]).filter((x) => x[1] - now < 45 * 60000).sort((a, b) => a[1] - b[1]); urgente = L.length ? L[0][0] : null; }
+  const R = force ? cpc.reunions : [urgente || cpc.reunions[tour % Math.max(1, cpc.reunions.length)]].filter(Boolean);
   for (const re of R) {
     const pr = trouverReunion(reunions, norm(re.brut || re.hippodrome), re.nom); if (!pr) continue;
     // réunion entièrement réglée : rien à relire

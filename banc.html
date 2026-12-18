@@ -351,7 +351,7 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
       var bb = document.getElementById('barBil');
       if (bb) bb.innerHTML = (d.courses || []).length || d.jours ? '<details class="pli" data-k="bil-bar" style="margin-top:10px"><summary><b>⚖ Bilan de la synthèse croisée</b></summary>' + bilan(d.bilanJour, 'Ce jour-là') + bilan(d.bilanTout, 'Depuis le début (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ' avec arrivée)') + '</details>' : '';
       if (window.NT_PLIS) NT_PLIS();
-      if (d.calcul && essais++ < 8) { delete DEMANDES[J]; setTimeout(function(){ NT_BAR_REMPLIR(J); }, 1500); } else if (!d.calcul) essais = 0;
+      if (d.calcul && essais++ < 80) { delete DEMANDES[J]; setTimeout(function(){ NT_BAR_REMPLIR(J); }, 1500); } else if (!d.calcul) essais = 0;
     }).catch(function(){});
   };
   // onglets Quinté+ et Super Pick 5 : la synthèse croisée de la course du jour, depuis le début de l'essai (17/12/2026)

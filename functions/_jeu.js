@@ -10,7 +10,27 @@
 import { BASE, cache, get, detailCourse, rapportsVariante } from './_pmu.js';
 import NTT from './_ntt.js';
 
-export const CREDIT = 20, MISE_MIN = 0.25, CLOTURE = 5 * 60000;
+export const CREDIT = 20, MISE_MIN = 1, CLOTURE = 5 * 60000;
+// Tarifs réels PMU (Bruno, 18/12/2026) : prix d'une combinaison en neurones. On peut jouer 1, 2, 3… fois ce prix.
+// Flexi comme au PMU : 50 % sur un ticket de plusieurs combinaisons (sauf simples), et aussi 25 % au Quinté+.
+// Le gain reste « rapport officiel pour 1 × mise engagée » : en Flexi, il est donc réduit d'autant.
+export const TARIF = { SG: 1, SP: 1, CG: 2, CP: 2, CO: 2, TR: 2, TO: 2, DQ: 3, MU: 3, S4: 1, TI: 1, QU: 1.5, QN: 2 };
+export function flexisPermis(t, nb, nChevaux) {
+  if (t === 'SG' || t === 'SP') return [];
+  if (!(nb > 1 || (t === 'MU' && nChevaux > 4))) return [];
+  return t === 'QN' ? [0.25, 0.5] : [0.5];
+}
+// Remise à zéro de La Balançoire (Bruno, 18/12/2026) : au premier passage du 19/12, cagnottes, dettes, sélections,
+// mouvements, classements et statistiques repartent de zéro. Avant, les sélections du 19/12 attendent minuit.
+export const RAZ_JOUR = '2026-12-19';
+let _raz = false;
+export async function razSiBesoin(db) {
+  if (_raz || jourParis() < RAZ_JOUR) return;
+  await db.prepare('CREATE TABLE IF NOT EXISTS bj_meta (k TEXT PRIMARY KEY, v TEXT)').run();
+  const moi = await db.prepare("INSERT OR IGNORE INTO bj_meta (k, v) VALUES ('raz', ?)").bind(RAZ_JOUR).run();
+  if (moi && moi.meta && moi.meta.changes) await db.batch([db.prepare('DELETE FROM bj_paris'), db.prepare('DELETE FROM bj_mouv'), db.prepare('DELETE FROM bj_comptes')]);
+  _raz = true;
+}
 const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 export const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
@@ -123,7 +143,6 @@ export function controler(b, dispo, partants) {
   const faux = tous.filter((n) => !ok.includes(n));
   if (faux.length) return { erreur: `Le ${faux.join(', ')} ${faux.length > 1 ? 'ne sont pas partants' : "n'est pas partant"}.` };
   const mise = Math.round((Number(b.mise) || 0) * 100) / 100;
-  if (!(mise >= MISE_MIN)) return { erreur: 'Minimum : 0,25 neurone par combinaison.' };
   if (mise > 1000) return { erreur: 'Montant trop élevé.' };
   const tout = !!b.toutOrdre;
   const jeu = { t: b.t, formule: f, chevaux: [], bases: [], associes: [], toutOrdre: false, mise };
@@ -160,6 +179,14 @@ export function controler(b, dispo, partants) {
   }
   if (!nb) return { erreur: 'Aucune combinaison.' };
   if (nb > 5000) return { erreur: `Trop de combinaisons (${nb}). Réduis ta sélection.` };
+  // prix réel : 1, 2, 3… fois le tarif, ou Flexi permis
+  const prix = TARIF[b.t], k = Math.round((mise / prix) * 1000) / 1000;
+  const fx = flexisPermis(b.t, nb, jeu.chevaux.length);
+  if (!(k >= 1 && Number.isInteger(k)) && !fx.includes(k)) {
+    const nfx = (x) => String(x).replace('.', ',');
+    return { erreur: `${T.nom} : ${nfx(prix)} neurone${prix > 1 ? 's' : ''} la combinaison (ou 2, 3… fois)` + (fx.length ? `, ou en Flexi ${fx.map((x) => nfx(r2(prix * x)) + ' (' + x * 100 + ' %)').join(' ou ')}.` : '.') };
+  }
+  if (k < 1) jeu.flexi = k;
   jeu.nb = nb; jeu.total = r2(nb * mise);
   return { jeu };
 }

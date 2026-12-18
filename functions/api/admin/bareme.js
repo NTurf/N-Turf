@@ -51,6 +51,13 @@ export async function onRequestGet({ request, env }) {
     LISTE.set(t.r + '|' + t.c, { reunion: t.r, course: t.c, hippo: t.hippo, heure: t.heure, sels: '[]', cotes: t.cotes });
   for (const p of pubs) { const k = p.reunion + '|' + p.course, t = LISTE.get(k); LISTE.set(k, { ...p, cotes: t ? t.cotes : null }); }
   const aFaire = [...LISTE.values()].sort((a, b) => a.reunion - b.reunion || a.course - b.course);
+  // 18/12/2026 : les alertes (bien coté mal classé, oublié ?) doivent être là au moins 15 minutes avant le départ.
+  // Les stats manquantes se calculent d'abord pour les courses qui partent le plus tôt (pas dans l'ordre R1C1, R1C2…).
+  const triFaits = new Set((((await db.prepare('SELECT r, c FROM tri_courses WHERE jour = ?').bind(jour).all().catch(() => ({ results: [] }))).results) || []).map((t) => t.r + '|' + t.c));
+  const maint = Date.now();
+  const PRIO = new Set(aFaire.filter((p) => !triFaits.has(p.reunion + '|' + p.course))
+    .sort((a, b) => { const fa = a.heure && a.heure > maint ? a.heure : Infinity, fb = b.heure && b.heure > maint ? b.heure : Infinity; return fa - fb || a.reunion - b.reunion || a.course - b.course; })
+    .slice(0, 2).map((p) => p.reunion + '|' + p.course));
   for (const p of aFaire) {
     let sels = []; try { sels = JSON.parse(p.sels || '[]'); } catch (e) { sels = []; }
     const s = sels.find((x) => x.t === 'BAR') || { ch: [] };
@@ -64,7 +71,7 @@ export async function onRequestGet({ request, env }) {
     let stats = [];
     const tr = await db.prepare('SELECT tris FROM tri_courses WHERE jour = ? AND r = ? AND c = ?').bind(jour, p.reunion, p.course).first().catch(() => null);
     let tris = null; try { tris = tr && tr.tris ? JSON.parse(tr.tris) : null; } catch (e) { tris = null; }
-    if (!tris && calculs < 2) {
+    if (!tris && calculs < 2 && PRIO.has(p.reunion + '|' + p.course)) {
       calculs++;
       try { tris = await calculerTris(db, jour, p.reunion, p.course, np); } catch (e) { tris = null; }
       if (tris && jour <= auj) await db.prepare('INSERT OR REPLACE INTO tri_courses (jour, r, c, hippo, type, tris) VALUES (?, ?, ?, ?, ?, ?)').bind(jour, p.reunion, p.course, info.hippo || p.hippo, 'bareme', JSON.stringify(tris)).run();

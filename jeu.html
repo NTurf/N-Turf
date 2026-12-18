@@ -107,7 +107,7 @@ if (PAYS) { ['SG','SP','SGP','CG','CO','TO'].forEach(function(k){ TY[k].f = ['un
 // Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
 function typesCourse(P){ var L = []; P.forEach(function(k){ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
-var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, MISE = 0.25, PAN = [], MSG = '', JP = '';
+var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '';
 
 function jj(n){ n = n || 0; return n + ' jour' + (n > 1 ? 's' : '') + ' de jeu'; }
 function compte(c){
@@ -162,6 +162,14 @@ function parPlace(){ return F !== 'unitaire' && PLC.indexOf(T) >= 0 && !LIBP; }
 function prepPL(){ var k = TY[T] ? TY[T].k : 0; if (PL.length !== k) { PL = []; for (var i = 0; i < k; i++) PL.push(null); PCUR = 0; } if (parPlace()) B = PL.filter(function(v){ return v; }); }
 function nomPlace(i){ return i === 0 ? '1er' : (i + 1) + 'e'; }
 function nbComb(){ var t = TY[T]; return t ? nbBase() * (t.duo ? 2 : 1) : 0; }
+// Tarifs réels PMU (18/12/2026) : prix d'une combinaison en neurones ; Flexi 50 % sur les tickets de plusieurs combinaisons
+// (sauf simples), 25 % en plus au Quinté+. Gain = rapport officiel pour 1 × mise réellement engagée. Étranger : 0,25 comme avant.
+var TARIF = {SG:1, SP:1, SGP:1, CG:2, CP:2, CGP:2, CO:2, TR:2, TO:2, DQ:3, MU:3, S4:1, TI:1, QU:1.5, QN:2};
+function tarif(){ return PAYS ? 0.25 : (TARIF[T] || 1); }
+function coefs(){ var L = [], nb = nbBase(); if (!PAYS && T !== 'SG' && T !== 'SP' && T !== 'SGP' && (nb > 1 || (T === 'MU' && SEL.length > 4))) { if (T === 'QN') L.push(0.25); L.push(0.5); } return L; }
+function coefOk(){ var L = coefs(); if (COEF < 1 && L.indexOf(COEF) < 0) COEF = 1; return COEF; }
+function miseU(){ return Math.round(tarif() * coefOk() * 100) / 100; }
+function flexiTxt(){ var c = coefOk(); return c < 1 ? 'Flexi ' + (c * 100) + ' %' : ''; }
 function nbBase(){
   var t = TY[T]; if (!t) return 0;
   function Cn(n, k){ if (k < 0 || n < k) return 0; var r = 1; for (var i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
@@ -338,22 +346,22 @@ function synthese(){
   }).catch(function(){});
 }
 function slip(){
-  var nb = nbComb(), tot = Math.round(nb * MISE * 100) / 100, t = TY[T];
+  var nb = nbComb(), MISE = miseU(), tot = Math.round(nb * MISE * 100) / 100, t = TY[T];
   var h = '<div class="slip">';
   if (PAN.length) h += '<div class="panl"><b>Panier</b>' + PAN.map(function(p, i){ return '<div class="it"><span>' + E(p.lib) + '<br><small>' + p.nb + ' × ' + N(p.jeu.mise) + ' = <b>' + N(p.total) + '</b></small></span><button type="button" data-pr="' + i + '" aria-label="Retirer">✕</button></div>'; }).join('') + '</div>';
   h += '<div class="l1"><span class="bdg">' + t.c + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + '</span><span class="ec">' + (ecrit() || '<span style="color:#7586A3;font-weight:600;font-size:16px">Sélectionne tes chevaux</span>') + '</span><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button></div>';
-  h += '<div class="l2"><span>' + nb + ' comb. ×</span><span class="mz"><button type="button" id="mm">−</button><input id="mise" inputmode="decimal" value="' + N(MISE) + '"><button type="button" id="mp">+</button></span><span class="tot">= ' + N(tot) + ' neurones</span></div>';
+  h += '<div class="l2"><span>' + nb + ' comb. ×</span><span class="mz"><button type="button" id="mm">−</button><input id="mise" inputmode="decimal" value="' + N(MISE) + '"><button type="button" id="mp">+</button></span><small id="flx" style="color:#6A1B9A;font-weight:800">' + flexiTxt() + '</small><span class="tot">= ' + N(tot) + ' neurones</span></div>';
   var ptot = PAN.reduce(function(s, p){ return s + p.total; }, 0);
   h += '<div class="l3"><button type="button" class="pan" id="ajout" title="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '') + '</button></div><p class="msg" id="msg">' + MSG + '</p></div>';
   return h;
 }
-function jeuCourant(){ return {t:T, formule:F, chevaux:SEL.slice(), bases:B.slice(), associes:AS.slice(), toutOrdre:TOUT, places: parPlace() ? PL.map(function(v){ return v || 'X'; }) : null, mise:MISE}; }
+function jeuCourant(){ return {t:T, formule:F, chevaux:SEL.slice(), bases:B.slice(), associes:AS.slice(), toutOrdre:TOUT, places: parPlace() ? PL.map(function(v){ return v || 'X'; }) : null, mise:miseU()}; }
 function brancherCourse(){
   $('ret').onclick = function(e){ e.preventDefault(); location.hash = ''; aller('prog'); };
   document.querySelectorAll('[data-ac]').forEach(function(b){ b.onclick = function(){ ouvrir(JP, D.r, +b.getAttribute('data-ac')); }; });
   document.querySelectorAll('[data-an]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); annuler(a, function(){ vCourse(); }); }; });
   if (!$('vider')) { horloge(); return; }
-  document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ T = b.getAttribute('data-t'); if (TY[T].f.indexOf(F) < 0) F = 'unitaire'; SEL = []; B = []; AS = []; PL = []; PCUR = 0; TOUT = false; MSG = ''; dessinerCourse(); }; });
+  document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ T = b.getAttribute('data-t'); COEF = 1; if (TY[T].f.indexOf(F) < 0) F = 'unitaire'; SEL = []; B = []; AS = []; PL = []; PCUR = 0; TOUT = false; MSG = ''; dessinerCourse(); }; });
   document.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){ F = b.getAttribute('data-f'); SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = ''; dessinerCourse(); }; });
   if ($('tout')) $('tout').onchange = function(){ TOUT = this.checked; dessinerCourse(); };
   function bascule(L, n, max){ var k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else if (!max || L.length < max) L.push(n); }
@@ -375,21 +383,23 @@ function brancherCourse(){
   document.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-a'); var k = B.indexOf(n); if (k >= 0) B.splice(k, 1); var q = PL.indexOf(n); if (q >= 0) PL[q] = null; bascule(AS, n); MSG = ''; dessinerCourse(); }; });
   document.querySelectorAll('[data-pr]').forEach(function(b){ b.onclick = function(){ PAN.splice(+b.getAttribute('data-pr'), 1); dessinerCourse(); }; });
   $('vider').onclick = function(){ SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = ''; dessinerCourse(); };
-  function lireMise(){ var v = parseFloat(String($('mise').value).replace(',', '.')); MISE = isNaN(v) ? 0.25 : Math.max(0.25, Math.round(v * 100) / 100); }
+  // la mise saisie est ramenée au montant permis le plus proche : Flexi (si permis), puis 1, 2, 3… fois le tarif
+  function lireMise(){ var v = parseFloat(String($('mise').value).replace(',', '.')); if (isNaN(v)) return; var k = v / tarif(), L = coefs(); COEF = k >= 1 ? Math.max(1, Math.round(k)) : (L.length ? L.reduce(function(a, b){ return Math.abs(b - k) < Math.abs(a - k) ? b : a; }, 1) : 1); }
   // + / − et saisie de la mise : on ne met à jour que la mise et les totaux, sans redessiner la course (la page ne saute plus, 18/12/2026)
   function majMise(){
-    var nb = nbComb(), tot = Math.round(nb * MISE * 100) / 100, ptot = PAN.reduce(function(s, p){ return s + p.total; }, 0);
+    var nb = nbComb(), MISE = miseU(), tot = Math.round(nb * MISE * 100) / 100, ptot = PAN.reduce(function(s, p){ return s + p.total; }, 0);
     $('mise').value = N(MISE);
+    if ($('flx')) $('flx').textContent = flexiTxt();
     var zt = document.querySelector('.slip .tot'); if (zt) zt.textContent = '= ' + N(tot) + ' neurones';
     $('parier').textContent = 'VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '');
   }
   $('mise').onchange = function(){ lireMise(); majMise(); };
-  $('mm').onclick = function(e){ e.preventDefault(); lireMise(); MISE = Math.max(0.25, Math.round((MISE - 0.25) * 100) / 100); majMise(); };
-  $('mp').onclick = function(e){ e.preventDefault(); lireMise(); MISE = Math.round((MISE + 0.25) * 100) / 100; majMise(); };
+  $('mm').onclick = function(e){ e.preventDefault(); lireMise(); var L = coefs(), i; if (COEF > 1) COEF--; else { i = L.indexOf(COEF); if (COEF === 1 && L.length) COEF = L[L.length - 1]; else if (i > 0) COEF = L[i - 1]; } majMise(); };
+  $('mp').onclick = function(e){ e.preventDefault(); lireMise(); var L = coefs(), i = L.indexOf(COEF); if (COEF < 1 && i >= 0 && i < L.length - 1) COEF = L[i + 1]; else if (COEF < 1) COEF = 1; else COEF++; majMise(); };
   $('ajout').onclick = function(){
     lireMise(); var nb = nbComb();
     if (!nb) { MSG = '<span class="neg">Ton ticket n\'est pas complet.</span>'; dessinerCourse(); return; }
-    PAN.push({jour:JP, r:D.r, c:D.c, jeu:jeuCourant(), nb:nb, total:Math.round(nb * MISE * 100) / 100, lib:'R' + D.r + 'C' + D.c + ' · ' + TY[T].n + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + ' · ' + ecrit().replace(/<[^>]+>/g, '')});
+    PAN.push({jour:JP, r:D.r, c:D.c, jeu:jeuCourant(), nb:nb, total:Math.round(nb * miseU() * 100) / 100, lib:'R' + D.r + 'C' + D.c + ' · ' + TY[T].n + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + ' · ' + ecrit().replace(/<[^>]+>/g, '')});
     SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = 'Ajouté au panier. Compose une autre sélection ou touche VALIDER.'; dessinerCourse();
   };
   $('parier').onclick = function(){
@@ -500,7 +510,7 @@ function vRegles(){
     '<p><b>Le neurone</b> est une unité fictive de N-TURF, sans aucune valeur en argent. Pas de dépôt, pas de retrait, pas d\'achat : c\'est un jeu pour apprendre.</p>' +
     '<p><b>20 neurones par jour.</b> Ce que tu n\'as pas joué reste à toi, et tes gains aussi. Chaque jour, si tu as moins de 20 neurones, Picsou te prête le complément pour revenir à 20 : ce prêt s\'ajoute à ta dette. Si tu as plus de 20 grâce à tes gains, tu gardes tout et tu ne dois rien de plus.</p>' +
     '<p><b>La banque de Picsou</b> garde ta réserve. Ta dette ne baisse que quand tu rembourses toi-même. Au classement « Gestion du capital », la dette compte double : chaque neurone remboursé te fait monter.</p>' +
-    '<p><b>Les jeux</b> sont ceux proposés sur chaque course (simple, couplé, trio, multi, tiercé, quarté+, quinté+…), avec les résultats officiels : chaque combinaison gagnante rapporte selon le rapport officiel pour 1 neurone engagé. Minimum : 0,25 neurone par combinaison.</p>' +
+    '<p><b>Les jeux</b> sont ceux proposés sur chaque course (simple, couplé, trio, multi, tiercé, quarté+, quinté+…), avec les résultats officiels : chaque combinaison gagnante rapporte selon le rapport officiel pour 1 neurone engagé.' + (PAYS ? ' Minimum : 0,25 neurone par combinaison.' : '') + '</p>' + (PAYS ? '' : '<p><b>Prix d\'une combinaison</b>, comme au PMU : simple gagnant ou placé 1 · couplé 2 · trio 2 · 2 sur 4 3 · multi 3 · super 4 1 · tiercé 1 · quarté+ 1,50 · quinté+ 2. Tu peux jouer 2, 3… fois ce prix. <b>Flexi</b> : sur un ticket de plusieurs combinaisons (sauf simples), tu peux jouer à 50 % du prix, et aussi à 25 % au Quinté+ ; ton gain est alors réduit d\'autant.</p>') + '' +
     '<p><b>Clôture</b> 5 minutes avant le départ : jusque-là, tu peux annuler une sélection (tes neurones te sont rendus). Ensuite, plus rien ne change. Course annulée ou reportée : remboursée.</p>' +
     '<p><b>Gagnant-placé</b> : la case SGP (simple) ou CGP (couplé) joue d\'un seul coup le gagnant et le placé, au même montant. Tu retrouves ensuite tes deux sélections (gagnant et placé) dans Mes sélections.</p>' +
     '<p><b>Formules</b> : unitaire (tes chevaux, toutes les combinaisons s\'il y en a plus que le jeu n\'en demande), réduit (bases B + chevaux C) et total (bases avec tous les autres partants).</p></div>';
