@@ -174,8 +174,8 @@ window.lienCheval = function(nom, pays, d){
     '</nav>' +
     (estAccueil ? '' : (function(){ var m = /^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? 'e' : estActeurs ? 'a' : 'p';
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
-        '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
         '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Les Acteurs</span></a>' +
+        '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
         '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/img/ecurie-piste.jpg" alt=""><span>L\'Écurie</span></a></nav>'; })()) +
     '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
