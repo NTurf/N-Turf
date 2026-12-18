@@ -212,5 +212,5 @@
 @media(min-width:700px){.jw .slip .l3{margin-right:0}}
 
 /* une ligne sur deux en bleu pastel pour bien séparer les chevaux (Bruno, 18/12/2026) ; doré = base, bleu = cheval C */
-.jw .jpt.z{background:#EEF3FB}
+.jw .jpt:nth-child(even of .jpt){background:#EEF3FB}
 .jw .jpt.sel,.jw .jpt.sc{background:#DCE8FA}.jw .jpt.sb{background:#FFF1C9}
