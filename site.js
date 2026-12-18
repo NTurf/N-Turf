@@ -136,8 +136,24 @@ window.lienCheval = function(nom, pays, d){
   ];
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
+  // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
+  var estEcurie = /^\/ecurie(\.html)?$/.test(NT_CHEMIN);
+  var NT_MONDE = estEcurie ? 'e' : estActeurs ? 'a' : 'p';
+  var BT = ' <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>';
+  var ECURIE = [
+    ['/ecurie.html', 'Présentation'],
+    ['/ecurie.html#metiers', 'Les quatre métiers'],
+    ['/ecurie.html#exemple', 'À quoi ressemble une écurie'],
+    ['/ecurie.html#regles', 'Comme en vrai : les règles'],
+    null,
+    ['#h', '<span>Le jeu</span>'],
+    ['/ecurie.html#ouverture', 'Mon écurie' + BT],
+    ['/ecurie.html#ouverture', 'Acheter un cheval' + BT],
+    ['/ecurie.html#ouverture', 'Le marché des parts' + BT],
+    ['/ecurie.html#ouverture', 'Classement des écuries' + BT]
+  ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
-  var tabs = estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
+  var tabs = estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
            : [['/', 'Accueil']].concat(PRONOS);
   function liens(l){ return l.map(function(t){ return t && t[0] === '#h' ? '<div class="navh">' + t[1] + '</div>' : t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
   function actif(u){
@@ -147,6 +163,7 @@ window.lienCheval = function(nom, pays, d){
     if (n(x[0]) !== p) return false;
     // Études : deux familles (Quinté+ et course par course) dans la même page
     if (p === '/etudes') { var fam = function(g){ return /^(etquinte|ettickets)?$/.test(g || '') ? 'q' : 'c'; }; return fam(x[1]) === fam(location.hash.slice(1)); }
+    if (p === '/ecurie') return (x[1] || '') === location.hash.slice(1);
     if (x[1] === 'quinte') return location.hash !== '#cpc' && location.hash !== '#fanny';
     if (x[1] === 'fanny') return location.hash === '#fanny';
     if (x[1] === 'cpc') return location.hash === '#cpc';
@@ -172,7 +189,7 @@ window.lienCheval = function(nom, pays, d){
       '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
       '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +
-    (estAccueil ? '' : (function(){ var m = /^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? 'e' : estActeurs ? 'a' : 'p';
+    (estAccueil ? '' : (function(){ var m = NT_MONDE;
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
         '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Les Acteurs</span></a>' +
         '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
@@ -181,6 +198,8 @@ window.lienCheval = function(nom, pays, d){
     '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
+  document.body.classList.add('nt-m-' + NT_MONDE);
+  if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', '<span class="ntml"><small>N-TURF</small>' + (NT_MONDE === 'e' ? 'L\'Écurie virtuelle' : 'Les Acteurs des courses') + '</span>'); }
   // Choix de la langue (drapeaux de l'en-tête)
   var stl = document.createElement('style');
   stl.textContent = '.langs{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin:0 6px}header .bar .langs{grid-column:3;grid-row:1;justify-self:end}.langT{font-size:10.5px;font-weight:700;color:#0D1E3D;margin-top:2px;white-space:nowrap;line-height:1.1;text-align:center}@media (max-width:420px){.langT{font-size:9.5px;white-space:normal;max-width:76px}}.langH{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6B7A99;padding:6px 8px 2px}.langB{display:inline-flex;align-items:center;gap:3px;background:none;border:2px solid #F0B429;border-radius:8px;padding:3px 4px;cursor:pointer}.langB i{font-style:normal;font-size:12px;color:#0D1E3D}.langL{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid #C3D0E6;border-radius:10px;box-shadow:0 8px 20px rgba(13,30,61,.2);padding:4px;display:flex;flex-direction:column;min-width:140px}.langL[hidden]{display:none}.langL button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;font-weight:700;color:#0D1E3D;text-align:left}.langL button.on{background:#EEF3FB}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}' +
@@ -188,6 +207,7 @@ window.lienCheval = function(nom, pays, d){
     '.paysbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;font-weight:700}.paysbar a{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;color:#0D1E3D;background:#fff}.paysbar a.on{background:#1E5BB5;color:#fff}' +
     'body.pays-se #reels{display:none!important}';
   // Les trois mondes en petit sur chaque page (18/12/2026, Bruno : passer facilement d'un compartiment à l'autre)
+  stl.textContent += '/* Ambiances par monde */body.nt-m-a{--blue:#8A5A2B;--blue2:#A0692F;--bg:#F6EFE4;--navy:#3A2615;--dark:#5A3A1E;--line:#E2D2B8;--soft:#6B5340;--gold:#C8942E}body.nt-m-e{--blue:#2E7D32;--blue2:#3E8E41;--bg:#F1F6EA;--navy:#1F3A24;--dark:#2F5233;--line:#CFE0C3;--soft:#4F6B52;--gold:#B8892A}body.nt-m-a header,body.nt-m-e header{border-bottom-color:var(--gold)}body.nt-m-a header .bar,body.nt-m-e header .bar{background-size:cover;background-position:center 45%}body.nt-m-a header .bar{background-image:linear-gradient(90deg,rgba(58,38,21,.25),rgba(58,38,21,.05)),url(/img/accueil-coucher-720.jpg)}body.nt-m-e header .bar{background-image:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,0)),url(/img/ecurie-piste.jpg);background-position:center 62%}body.nt-m-a .bar img.banniere,body.nt-m-e .bar img.banniere{display:none}.ntml{display:flex;flex-direction:column;align-items:center;font:700 26px/1.05 \'Playfair Display\',Georgia,serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55);padding:10px 6px;text-align:center}.ntml small{font:800 11px \'Barlow\',Arial,sans-serif;letter-spacing:.3em;color:#FFD979}body.nt-m-e .ntml{color:#fff}@media(max-width:420px){.ntml{font-size:19px;padding:6px 2px}}body.nt-m-a header .burger,body.nt-m-e header .burger{background:rgba(255,255,255,.85);border-radius:10px}body.nt-m-a .devise b,body.nt-m-e .devise b{color:var(--blue)}body.nt-m-a .sidenav,body.nt-m-e .sidenav{background:var(--bg)}body.nt-m-a .ntm a.on{background:#FFF3DD}body.nt-m-e .ntm a.on{background:#F2F8EA}body.nt-m-a h1,body.nt-m-a h2{font-family:\'Playfair Display\',Georgia,serif}body.nt-m-a .mainnav a,body.nt-m-e .mainnav a{color:var(--navy)}body.nt-m-a .mainnav a.on,body.nt-m-e .mainnav a.on{color:var(--blue);border-left-color:var(--blue);background:rgba(0,0,0,.05)}body.nt-m-a .sidenav,body.nt-m-e .sidenav{border-right-color:var(--line)}body.nt-m-a .comptitre,body.nt-m-e .comptitre,body.nt-m-a .navh,body.nt-m-e .navh{color:var(--blue)}body.nt-m-a .langT,body.nt-m-e .langT{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}body.nt-m-a .paysbar a{border-color:var(--blue)!important;color:var(--navy)!important}body.nt-m-a .paysbar a.on,body.nt-m-a .paysbar a[aria-current]{background:var(--blue)!important;color:#fff!important}';
   stl.textContent += 'header .compart{display:none!important}.ntcr{text-align:center;margin:0 0 6px}.ntcr a{display:inline-block;font:700 14px Barlow,Arial,sans-serif;color:#1E5BB5;text-decoration:none;padding:4px 12px;border:1.5px solid #d5e0f2;border-radius:999px;background:#fff}.ntcr a.on,.ntcr a:hover{border-color:#B8892A}.ntcr a.crea-live{color:#C62828;border-color:#C62828}.ntm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:820px;margin:8px auto 6px;padding:0 8px}.ntm a{display:flex;align-items:center;gap:8px;height:54px;border-radius:10px;background:#fff;border:1.5px solid #d5e0f2;overflow:hidden;text-decoration:none;color:#0e2a5c;font:700 16px/1.1 Barlow,Arial,sans-serif;padding-right:6px}.ntm a img{width:64px;height:100%;object-fit:cover;flex:none}.ntm a img.lg{object-fit:contain;background:#fff;padding:2px}.ntm a span{overflow:hidden;line-height:1.05}.ntm a.on{border:2px solid #B8892A;font-weight:800;background:#FFF8E6}.ntm a:hover{border-color:#B8892A}@media(max-width:420px){.ntm{gap:5px;padding:0 6px}.ntm a{height:50px;font-size:13.5px;gap:4px;padding-right:3px;letter-spacing:-.01em}.ntm a img{width:28px}.ntm a img.lg{width:30px;padding:1px}}';
   document.head.appendChild(stl);
   // Téléphone (06/12/2026, Bruno : « sur tel, quasi 1/3 de la visibilité est prise par N-TURF etc. ») :
@@ -231,7 +251,7 @@ window.lienCheval = function(nom, pays, d){
   // Menu en barre latérale à gauche (toujours visible sur ordinateur, tiroir sur téléphone)
   var side = document.createElement('aside');
   side.className = 'sidenav'; side.id = 'sidenav';
-  side.innerHTML = '<div class="comptitre">' + (estActeurs ? 'Les Acteurs des courses' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
+  side.innerHTML = '<div class="comptitre">' + (estEcurie ? 'L\'Écurie virtuelle' : estActeurs ? 'Les Acteurs des courses' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
   document.body.insertBefore(side, h.nextSibling);
   var voile = document.createElement('div'); voile.className = 'voile'; document.body.appendChild(voile);
   document.body.classList.add('avec-side');

@@ -60,7 +60,7 @@
   </div>
 
   <!-- Métiers -->
-  <div style="padding:30px 20px 6px">
+  <div id="metiers" style="scroll-margin-top:90px;padding:30px 20px 6px">
     <div style="font-size:12px;letter-spacing:.2em;font-weight:700" class="or">QUATRE MÉTIERS</div>
     <div class="pf" style="font-size:25px;font-weight:700;color:#0e2a5c;margin-top:2px">Choisissez le vôtre</div>
   </div>
@@ -90,7 +90,7 @@
   </div>
 
   <!-- Exemple d'écurie -->
-  <div style="padding:26px 20px 8px">
+  <div id="exemple" style="scroll-margin-top:90px;padding:26px 20px 8px">
     <div style="font-size:12px;letter-spacing:.2em;font-weight:700" class="or">EXEMPLE · CHEVAUX IMAGINAIRES</div>
     <div class="pf" style="font-size:25px;font-weight:700;color:#0e2a5c;margin-top:2px">Votre écurie</div>
   </div>
@@ -114,7 +114,7 @@
   </div>
 
   <!-- Comme en vrai -->
-  <div style="padding:26px 20px 8px">
+  <div id="regles" style="scroll-margin-top:90px;padding:26px 20px 8px">
     <div style="font-size:12px;letter-spacing:.2em;font-weight:700" class="or">LES RÈGLES</div>
     <div class="pf" style="font-size:25px;font-weight:700;color:#0e2a5c;margin-top:2px">Comme en vrai</div>
   </div>
@@ -127,7 +127,7 @@
   </div>
 
   <!-- Appel -->
-  <div style="margin:28px 20px 30px;border-top:2px solid #B8892A;padding-top:20px;text-align:center;display:flex;flex-direction:column;gap:10px">
+  <div id="ouverture" style="scroll-margin-top:90px;margin:28px 20px 30px;border-top:2px solid #B8892A;padding-top:20px;text-align:center;display:flex;flex-direction:column;gap:10px">
     <div class="pf" style="font-size:22px;font-weight:700;color:#0e2a5c">Les portes ouvrent bientôt</div>
     <div style="font-size:14.5px;color:#3d4a40">Le jeu se prépare. Inscrivez-vous sur N-TURF pour être prévenu à l'ouverture.</div>
     <a href="/inscription.html" id="ecuIns" style="display:block;border-radius:10px;background:#0e2a5c;color:#fff;font-weight:700;font-size:16px;padding:12px;text-decoration:none">Créer mon compte N-TURF</a>
@@ -135,7 +135,7 @@
   </div>
 </div>
 </main>
-<script src="/site.js?v=20261218g"></script>
+<script src="/site.js?v=20261218j"></script>
 <script>
 // Membre connecté : pas besoin de l'inviter à créer un compte
 if (window.NTURF_MOI) NTURF_MOI.then(function(m){ var a = document.getElementById('ecuIns'); if (a && m && m.connecte) a.remove(); }).catch(function(){});
