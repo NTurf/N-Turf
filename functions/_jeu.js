@@ -45,7 +45,7 @@ export const TYPES = {
   TR: { nom: 'Trio', court: 'Trio', code: 'TRIO', k: 3, ntt: 'Trio', f: ['unitaire', 'reduit', 'total'] },
   TO: { nom: 'Trio ordre', court: 'TO', code: 'TRIO_ORDRE', k: 3, ordre: true, f: ['unitaire'] },
   DQ: { nom: '2 sur 4', court: '2/4', code: 'DEUX_SUR_QUATRE', k: 2, ntt: '2 sur 4', f: ['unitaire', 'reduit', 'total'] },
-  MU: { nom: 'Multi', court: 'Multi', code: 'MULTI', k: 4, max: 7, f: ['unitaire'] },
+  MU: { nom: 'Multi', court: 'Multi', code: 'MULTI', k: 4, max: 7, f: ['unitaire', 'reduit', 'total'] }, // réduit / total : chaque combinaison = un Multi en 4 (18/12/2026)
   S4: { nom: 'Super 4', court: 'S4', code: 'SUPER_QUATRE', k: 4, ordre: true, ntt: 'Super 4', f: ['unitaire', 'reduit', 'total'] },
   TI: { nom: 'Tiercé', court: 'Tiercé', code: 'TIERCE', k: 3, ntt: 'Tiercé', f: ['unitaire', 'reduit', 'total'] },
   QU: { nom: 'Quarté+', court: 'Quarté+', code: 'QUARTE_PLUS', k: 4, ntt: 'Quarté+', f: ['unitaire', 'reduit', 'total'] },
@@ -221,7 +221,13 @@ export function evaluer(j, det) {
     return { gains: r2(g.gagne), detail: g.detail };
   }
   // Couplé ordre, Trio ordre, Multi
-  const combos = j.t === 'MU' ? [j.chevaux] : (j.toutOrdre ? arrangements(j.chevaux, T.k) : [j.chevaux]);
+  let combos = j.t === 'MU' ? [j.chevaux] : (j.toutOrdre ? arrangements(j.chevaux, T.k) : [j.chevaux]);
+  if (j.t === 'MU' && j.formule !== 'unitaire') {
+    // Multi réduit ou total : bases + chaque groupe de chevaux C qui complète à 4 (un Multi en 4 par combinaison)
+    const comp = j.formule === 'total' ? det.partants.map((p) => p.n).filter((n) => !j.bases.includes(n) && ok.includes(n)) : j.associes;
+    const grp = (L, k) => { const o = []; const rec = (i, acc) => { if (acc.length === k) { o.push(acc.slice()); return; } for (let x = i; x < L.length; x++) rec(x + 1, [...acc, L[x]]); }; rec(0, []); return o; };
+    combos = grp(comp, 4 - j.bases.length).map((g) => [...j.bases, ...g]);
+  }
   let gains = 0; const detail = [];
   // dead-heat : les ordres d'arrivée possibles ; chaque combinaison est payée une fois, au rapport de sa combinaison
   const V = Array.isArray(det.variantes) && det.variantes.length > 1 ? det.variantes : [arr];

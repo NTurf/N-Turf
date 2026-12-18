@@ -99,11 +99,11 @@ var TY = {
   CGP:{n:'Couplé gagnant-placé',c:'CGP',k:2,f:['unitaire','reduit','total'],cl:'k2',duo:['CG','CP']},
   CO:{n:'Couplé ordre',c:'CO',k:2,o:1,f:['unitaire'],cl:'k2'}, TR:{n:'Trio',c:'Trio',k:3,f:['unitaire','reduit','total'],cl:'k3'},
   TO:{n:'Trio ordre',c:'TO',k:3,o:1,f:['unitaire'],cl:'k3'}, DQ:{n:'2 sur 4',c:'2/4',k:2,f:['unitaire','reduit','total'],cl:'k4'},
-  MU:{n:'Multi',c:'Multi',k:4,max:7,f:['unitaire'],cl:'k4'}, S4:{n:'Super 4',c:'S4',k:4,o:1,f:['unitaire','reduit','total'],cl:'k4'},
+  MU:{n:'Multi',c:'Multi',k:4,max:7,f:['unitaire','reduit','total'],cl:'k4'}, S4:{n:'Super 4',c:'S4',k:4,o:1,f:['unitaire','reduit','total'],cl:'k4'},
   TI:{n:'Tiercé',c:'Tiercé',k:3,f:['unitaire','reduit','total'],cl:'k5'}, QU:{n:'Quarté+',c:'Quarté+',k:4,f:['unitaire','reduit','total'],cl:'k5'}, QN:{n:'Quinté+',c:'Quinté+',k:5,f:['unitaire','reduit','total'],cl:'k5'}
 };
 var FNOM = {unitaire:'Unitaire', reduit:'Réduit', total:'Total'};
-if (PAYS) { ['SG','SP','SGP','CG','CO','TO'].forEach(function(k){ TY[k].f = ['unitaire']; }); TY.CG.n = 'Couplé gagnant (désordre)'; }
+if (PAYS) { ['SG','SP','SGP','CG','CO','TO','MU'].forEach(function(k){ TY[k].f = ['unitaire']; }); TY.CG.n = 'Couplé gagnant (désordre)'; }
 // Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
 function typesCourse(P){ var L = []; P.forEach(function(k){ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
@@ -201,6 +201,7 @@ function ecrit(){
 function aideFormule(){ return aideBase() + (T === 'SGP' ? ' Chaque cheval est joué à la fois gagnant et placé : 2 sélections par cheval.' : T === 'CGP' ? ' Chaque couplé est joué à la fois gagnant et placé : 2 sélections par combinaison.' : ''); }
 function aideBase(){
   var t = TY[T];
+  if (T === 'MU' && F !== 'unitaire') return 'Touche le B de 1 à 3 bases' + (F === 'reduit' ? ', puis le C des chevaux qui les complètent' : ' : tous les autres partants les complètent') + '. Chaque groupe de 4 est un Multi en 4 (gagnant si ce sont les 4 premiers).';
   if (T === 'MU') return 'Choisis de 4 à 7 chevaux (Multi en 4, 5, 6 ou 7) : gagnant si les 4 premiers sont dans ta sélection.';
   if (F === 'unitaire') return t.k === 1 ? 'Touche un ou plusieurs chevaux : une sélection par cheval.' : 'Touche au moins ' + t.k + ' chevaux' + (t.o ? ', dans l\'ordre d\'arrivée que tu prévois' : '') + '. Avec plus de ' + t.k + ' chevaux, toutes les combinaisons sont jouées.';
   if (parPlace()) return 'Touche une place, puis le B du cheval que tu y mets (1 à ' + (t.k - 1) + ' bases, une place au moins reste X). ' + (F === 'reduit' ? 'C = les chevaux qui vont aux places X.' : 'Les places X reçoivent tous les autres partants.');
