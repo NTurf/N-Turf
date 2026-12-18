@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
-<link rel="stylesheet" href="/jeu.css?v=20261205f">
+<link rel="stylesheet" href="/jeu.css?v=20261218a">
 <style>/* téléphone : drapeaux alignés en grille de 3 (Bruno, 06/12/2026) */@media (max-width:700px){#bjPays{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important}#bjPays>*{justify-content:center;padding:4px 2px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;border-radius:10px!important;border-width:1.5px!important;white-space:nowrap;overflow:hidden;line-height:1.2}#bjPays img.drap,#bjPays svg{width:17px!important;height:auto!important;border-radius:2px}#bjPays .fl{display:none}}</style>
 </head>
 <body data-page="jeu">
@@ -99,8 +99,8 @@ var TY = {
   CGP:{n:'Couplé gagnant-placé',c:'CGP',k:2,f:['unitaire','reduit','total'],cl:'k2',duo:['CG','CP']},
   CO:{n:'Couplé ordre',c:'CO',k:2,o:1,f:['unitaire','reduit','total'],cl:'k2'}, TR:{n:'Trio',c:'Trio',k:3,f:['unitaire','reduit','total'],cl:'k3'},
   TO:{n:'Trio ordre',c:'TO',k:3,o:1,f:['unitaire','reduit','total'],cl:'k3'}, DQ:{n:'2 sur 4',c:'2/4',k:2,f:['unitaire','reduit','total'],cl:'k4'},
-  MU:{n:'Multi',c:'Multi',k:4,max:7,f:['unitaire','reduit','total'],cl:'k4'}, S4:{n:'Super 4',c:'S4',k:4,o:1,f:['unitaire','reduit','total'],cl:'k4'},
-  TI:{n:'Tiercé',c:'Tiercé',k:3,f:['unitaire','reduit','total'],cl:'k5'}, QU:{n:'Quarté+',c:'Quarté+',k:4,f:['unitaire','reduit','total'],cl:'k5'}, QN:{n:'Quinté+',c:'Quinté+',k:5,f:['unitaire','reduit','total'],cl:'k5'}
+  MU:{n:'Multi',c:'Multi',k:4,max:7,f:['unitaire','reduit','total'],cl:'k4'}, S4:{n:'Super 4',c:'S4',k:4,o:1,f:['unitaire','reduit','total'],cl:'k7'},
+  TI:{n:'Tiercé',c:'Tiercé',k:3,f:['unitaire','reduit','total'],cl:'k5'}, QU:{n:'Quarté+',c:'Quarté+',k:4,f:['unitaire','reduit','total'],cl:'k5'}, QN:{n:'Quinté+',c:'Quinté+',k:5,f:['unitaire','reduit','total'],cl:'k6'}
 };
 var FNOM = {unitaire:'Unitaire', reduit:'Réduit', total:'Total'};
 if (PAYS) { ['SG','SP','SGP','CG','CO','TO','MU'].forEach(function(k){ TY[k].f = ['unitaire']; }); TY.CG.n = 'Couplé gagnant (désordre)'; }
@@ -266,7 +266,7 @@ function dessinerCourse(){
   if (d.mesParis.length) h += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   // 4. La Balançoire (membres, course ouverte) : on joue directement sur la course
   if (!VIS && d.ouvert && d.paris.length) {
-    h += '<div class="blk"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
+    h += '<div class="blk"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + (PAYS ? '' : '<small>' + N(TARIF[k] * (TY[k].duo ? 2 : 1)).replace(',00', '') + ' n.</small>') + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
     h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
     h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>';
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
@@ -280,7 +280,8 @@ function dessinerCourse(){
       else if (F === 'unitaire') { var k = SEL.indexOf(p.n); bt = '<button type="button" data-u="' + p.n + '" class="' + (k >= 0 ? 'on' : '') + '">' + (k >= 0 ? (TY[T].o || TY[T].k > 1 ? k + 1 : '✓') : '') + '</button>'; }
       else { bt = '<div><span class="lb">B</span><button type="button" data-b="' + p.n + '" class="' + (B.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (B.indexOf(p.n) >= 0 ? (parPlace() ? nomPlace(PL.indexOf(p.n)) : B.indexOf(p.n) + 1) : '') + '</button></div>'; if (F === 'reduit') bt += '<div><span class="lb">C</span><button type="button" data-a="' + p.n + '" class="' + (AS.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (AS.indexOf(p.n) >= 0 ? '✓' : '') + '</button></div>'; }
       var choisi = SEL.indexOf(p.n) >= 0 || B.indexOf(p.n) >= 0 || AS.indexOf(p.n) >= 0;
-      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + '</div><div class="in"><b>' + nomC(p.nom) + '</b><small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
+      var cs = B.indexOf(p.n) >= 0 ? ' sb' : AS.indexOf(p.n) >= 0 ? ' sc' : '';
+      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + cs + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + nomC(p.nom) + '</b><small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
     }).join('') + '</div>';
     h += slip();
   }

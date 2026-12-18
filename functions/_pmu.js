@@ -225,7 +225,7 @@ function construire(c, parts, rapports) {
   const OEIL = { OEILLERES_CLASSIQUE: 'Œillères', OEILLERES_AUSTRALIENNES: 'Œill. australiennes' };
   const dist = c.distance || 0;
   const partants = ((parts && parts.participants) || []).map((p) => ({
-    n: p.numPmu, nom: p.nom, musique: p.musique || '', np: p.statut === 'NON_PARTANT',
+    n: p.numPmu, nom: p.nom, musique: p.musique || '', np: p.statut === 'NON_PARTANT', casaque: p.urlCasaque || '',
     age: p.age || null, sexe: p.sexe ? String(p.sexe).charAt(0) : '',
     monte: (p.driver || p.jockey || '').trim(), entr: (p.entraineur || '').trim(),
     fer: p.deferre ? (FER[p.deferre] || String(p.deferre).replace(/_/g, ' ').toLowerCase()) : '',

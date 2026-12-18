@@ -145,3 +145,68 @@
 .jw .slip .go{flex:none;margin:0;padding:4px 14px;font-size:13px;letter-spacing:0}
 .jw .slip .msg:empty{display:none}
 .jw .slip .ec span{font-size:13px!important}
+
+/* ===== Nouveau visuel validé par Bruno le 18/12/2026 : l'ambiance d'un site de paris, aux couleurs N-TURF ===== */
+.jw .cpt{background:linear-gradient(135deg,#0B3A8C 0%,#1E5BB5 100%);border-radius:14px;padding:8px 6px;box-shadow:0 3px 10px rgba(11,58,140,.25)}
+.jw .cpt div{color:#dce8fb;font-size:12px}.jw .cpt b{font:900 21px 'Barlow Condensed',Arial,sans-serif;color:#fff}
+.jw .cpt .dispo b{color:#FFD15C;font-size:23px}.jw .cpt .dt b{color:#FFB3B3}
+/* en-tête de la course : bandeau bleu */
+.jw .jch{background:linear-gradient(135deg,#0B3A8C 0%,#1E5BB5 100%);color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 3px 10px rgba(11,58,140,.25)}
+.jw .jch a{color:#fff!important}
+.jw .jct .rc{background:#F0B429;color:#0e2a5c;font-size:20px;padding:2px 9px;border-radius:8px}
+.jw .jct .hp{font-size:20px;color:#fff}.jw .jct .hr{background:#c62832;color:#fff;border-radius:999px;padding:1px 10px;font-size:17px}
+.jw .jch h2{color:#fff;font:600 16px 'Barlow',Arial,sans-serif;opacity:.95}
+.jw .jch .chips span{background:rgba(255,255,255,.16);color:#fff}
+.jw .jch .clo{color:#FFD15C;font-size:13px}.jw .jch .clo.non{color:#FFB3B3}
+.jw .jch .arrv{color:#fff}.jw .jch .arrv .hit{color:#FFD15C}
+.jw .autres button{background:#fff;border:1.5px solid #9fbbe0;font:800 15px 'Barlow Condensed',Arial,sans-serif;padding:5px 10px;border-radius:9px}
+.jw .autres button.on{background:#0B3A8C;color:#fff;border-color:#0B3A8C;box-shadow:0 0 0 2px #F0B429}
+.jw .blk{border-radius:14px;padding:10px 12px;box-shadow:0 2px 8px rgba(11,58,140,.10)}
+.jw .et span{background:#0B3A8C;color:#F0B429;font-size:18px;width:28px;border-radius:8px}.jw .et b{font-size:20px}
+/* les jeux en grosses tuiles colorées */
+.jw .typ{grid-template-columns:repeat(4,1fr);gap:7px}
+@media(min-width:560px){.jw .typ{grid-template-columns:repeat(7,1fr)}}
+.jw .typ button{min-height:54px;border-radius:12px;padding:4px 2px;font:italic 900 21px/1 'Barlow Condensed',Arial,sans-serif;opacity:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 5px rgba(11,58,140,.18)}
+.jw .typ button small{font:normal 700 11px 'Barlow',Arial,sans-serif;opacity:.9}
+.jw .typ button.on{outline:0;box-shadow:0 0 0 3px #fff,0 0 0 5px #F0B429;transform:scale(1.04)}
+.jw .typ .k1{background:linear-gradient(160deg,#2f6fd6,#0B3A8C)}
+.jw .typ .k2{background:linear-gradient(160deg,#5c97ea,#1E5BB5)}
+.jw .typ .k3{background:linear-gradient(160deg,#3f9e5c,#1f7a3d)}
+.jw .typ .k4{background:linear-gradient(160deg,#d9661c,#a8480c)}
+.jw .typ .k5{background:linear-gradient(160deg,#FFD15C,#C9960C);color:#0e2a5c}
+.jw .typ .k6{background:linear-gradient(160deg,#c62832,#8e1f28)}
+.jw .typ .k7{background:linear-gradient(160deg,#8a5cc6,#5b2f95)}
+/* unitaire / réduit / total : boutons segmentés */
+.jw .form{gap:4px;background:#EAF0FA;border-radius:12px;padding:4px;margin:8px 0}
+.jw .form button{background:transparent;color:#0B3A8C;font:800 16px 'Barlow Condensed',Arial,sans-serif;padding:9px 2px;border-radius:9px}
+.jw .form button.on{background:#0B3A8C;color:#fff;box-shadow:0 2px 6px rgba(11,58,140,.35)}
+/* partants : casaque, cote en pastille, base dorée, cheval C bleu */
+.jw .jpt{padding:8px 8px;gap:8px;align-items:center}
+.jw .jpt .nu{width:34px;font-size:24px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.jw .jpt .csq{width:30px;height:30px;object-fit:contain}
+.jw .jpt .in{display:block}
+.jw .jpt .in b{display:block;font-size:17px}
+.jw .jpt .in small{display:block;font-size:12px}
+.jw .jpt .mu{display:block;font-size:12px;color:#1E5BB5;font-weight:600}
+.jw .jpt .co{background:#0e2a5c;font-size:16px;min-width:40px;padding:3px 6px;border-radius:8px}
+.jw .jpt .bt button{width:36px;height:36px;border-radius:9px;font:900 16px 'Barlow Condensed',Arial,sans-serif;border:2px solid #9fbbe0;color:#1E5BB5}
+.jw .jpt .bt button[data-b]{border-color:#F0B429;color:#C9960C}
+.jw .jpt .bt button.on{background:#1E5BB5;border-color:#0B3A8C;color:#fff}
+.jw .jpt .bt button[data-b].on{background:linear-gradient(180deg,#FFD15C,#F0B429);border-color:#C9960C;color:#0e2a5c}
+.jw .jpt.sel{background:#EEF4FF}.jw .jpt.sb{background:#FFF7DF}.jw .jpt.sc{background:#EEF4FF}
+/* panier : bordé d'or, gros bouton VALIDER en or */
+.jw .slip{display:block;padding:10px 12px 12px;border-top:3px solid #F0B429;border-radius:18px 18px 0 0;box-shadow:0 -4px 16px rgba(11,58,140,.18)}
+.jw .slip .l1{display:flex}
+.jw .slip .bdg{background:linear-gradient(160deg,#2f6fd6,#0B3A8C);color:#FFD15C;font:italic 900 17px 'Barlow Condensed',Arial,sans-serif;padding:3px 10px;border-radius:8px}
+.jw .slip .ec{font-size:21px}.jw .slip .ec span{font-size:16px!important}
+.jw .slip .l2{display:flex;margin:8px 0;font-size:14px}
+.jw .slip .mz{border:2px solid #0B3A8C;border-radius:10px;overflow:hidden;gap:0}
+.jw .slip .mz button{width:36px;height:36px;border:0;border-radius:0;background:#EAF0FA;color:#0B3A8C;font-size:20px}
+.jw .slip .mz input{width:58px;border:0;font:900 19px 'Barlow Condensed',Arial,sans-serif;padding:4px 2px}
+.jw .slip #flx:not(:empty){background:#6A1B9A;color:#fff!important;border-radius:999px;padding:2px 9px;font:800 13px 'Barlow Condensed',Arial,sans-serif}
+.jw .slip .tot{font:900 19px 'Barlow Condensed',Arial,sans-serif}
+.jw .slip .l3{display:flex;gap:10px;margin-right:56px}
+.jw .slip .pan{width:56px;height:52px;border-radius:14px;font-size:22px;border-width:2px}
+.jw .slip .go{flex:1;margin:0;padding:12px;border-radius:14px;background:linear-gradient(180deg,#FFD15C,#F0B429);color:#0e2a5c;font-size:20px;letter-spacing:.3px;white-space:nowrap;box-shadow:0 3px 0 #C9960C}
+.jw .slip .go:disabled{background:#f3e3b4;color:#8a7a4a;box-shadow:none}
+@media(min-width:700px){.jw .slip .l3{margin-right:0}}
