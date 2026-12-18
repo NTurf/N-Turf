@@ -1,0 +1,75 @@
+import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { peutBanc } from '../../_banc.js';
+import { preparer } from '../../_pmu.js';
+import { prepChevaux } from '../../_chevaux.js';
+import { prepEcurie, accesJeu, calculJour, marche, etatJoueur, acheter, vendre, nomValide, casaqueValide, meta, setMeta,
+  CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX } from '../../_ecurie.js';
+import { jourParis } from '../../_acces.js';
+
+// L'Écurie N-TURF (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
+async function base(env, request) {
+  if (!env.DB) return { r: noDb() };
+  await initDb(env.DB); await preparer(env.DB); await prepChevaux(env.DB); await prepEcurie(env.DB);
+  const u = await currentUser(env.DB, request);
+  let testeur = false; try { testeur = await peutBanc(env.DB, u); } catch (e) { testeur = false; }
+  return { db: env.DB, u, testeur, acces: await accesJeu(env.DB, u, testeur), ouvert: (await meta(env.DB, 'ouvert', '0')) === '1' };
+}
+const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX };
+
+export async function onRequestGet({ request, env }) {
+  const b = await base(env, request); if (b.r) return b.r;
+  const url = new URL(request.url);
+  // tableau de bord de l'administrateur
+  if (url.searchParams.has('admin')) {
+    if (!b.u || b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+    const q = async (s) => (await b.db.prepare(s).first()) || {};
+    return json({ ouvert: b.ouvert, calc: await meta(b.db, 'calc', null),
+      joueurs: (await q('SELECT COUNT(*) n, COALESCE(SUM(tresor),0) t FROM ec_joueurs')),
+      chevaux: (await q("SELECT COUNT(*) n FROM ec_chevaux WHERE etat = 'actif'")),
+      gains: (await q("SELECT COALESCE(SUM(montant),0) s FROM ec_mouv WHERE type = 'gain'")),
+      frais: (await q("SELECT COALESCE(SUM(montant),0) s FROM ec_mouv WHERE type = 'pension'")),
+      top: ((await b.db.prepare('SELECT nom, tresor FROM ec_joueurs ORDER BY tresor DESC LIMIT 10').all()).results || []) });
+  }
+  if (!b.acces) return json({ acces: false, ouvert: b.ouvert, connecte: !!b.u, regles });
+  try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
+  if (url.searchParams.has('marche')) {
+    return json({ chevaux: await marche(b.db, { fam: url.searchParams.get('fam') || 'Trot', q: url.searchParams.get('q') || '', age: url.searchParams.get('age') || '' }) });
+  }
+  if (url.searchParams.has('classement')) {
+    const r = await b.db.prepare('SELECT j.nom, j.casaque, j.tresor, (SELECT COUNT(*) FROM ec_parts p WHERE p.uid = j.uid) chevaux FROM ec_joueurs j WHERE j.bloque = 0 ORDER BY j.tresor DESC LIMIT 50').all();
+    return json({ classement: (r.results || []).map((x) => ({ ...x, casaque: x.casaque ? JSON.parse(x.casaque) : null })) });
+  }
+  return json({ acces: true, ouvert: b.ouvert, regles, joueur: await etatJoueur(b.db, b.u.id) });
+}
+
+export async function onRequestPost({ request, env }) {
+  const b = await base(env, request); if (b.r) return b.r;
+  if (!b.u) return json({ erreur: 'Connectez-vous pour jouer.' }, 401);
+  let d = {}; try { d = await request.json(); } catch (e) { return json({ erreur: 'Demande illisible.' }, 400); }
+  if (d.action === 'ouvrir' || d.action === 'fermer') {
+    if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+    await setMeta(b.db, 'ouvert', d.action === 'ouvrir' ? '1' : '0');
+    return json({ ok: true, ouvert: d.action === 'ouvrir' });
+  }
+  if (!b.acces) return json({ erreur: 'Le jeu ouvre bientôt.' }, 403);
+  // anti-rafale : une action toutes les 2 secondes par joueur
+  const k = 'ec-act-' + b.u.id, last = +(await meta(b.db, k, '0'));
+  if (Date.now() - last < 2000) return json({ erreur: 'Doucement : une action toutes les 2 secondes.' }, 429);
+  await setMeta(b.db, k, Date.now());
+  if (d.action === 'creer') {
+    const nom = nomValide(d.nom), cas = casaqueValide(d.casaque);
+    if (!nom) return json({ erreur: 'Nom d\'écurie : 3 à 40 caractères (lettres, chiffres, espaces).' }, 400);
+    if (!cas) return json({ erreur: 'Choisissez les deux couleurs de votre casaque.' }, 400);
+    if (await b.db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first()) return json({ erreur: 'Vous avez déjà une écurie.' }, 400);
+    if (await b.db.prepare('SELECT 1 FROM ec_joueurs WHERE nom = ?').bind(nom).first()) return json({ erreur: 'Ce nom d\'écurie est déjà pris.' }, 400);
+    const auj = jourParis(0);
+    await b.db.batch([
+      b.db.prepare('INSERT INTO ec_joueurs (uid, nom, casaque, tresor, cree, calc) VALUES (?, ?, ?, ?, ?, ?)').bind(b.u.id, nom, JSON.stringify(cas), CAPITAL, auj, auj),
+      b.db.prepare("INSERT INTO ec_mouv (uid, jour, type, montant, libelle, cle) VALUES (?, ?, 'capital', ?, 'Capital de départ', ?)").bind(b.u.id, auj, CAPITAL, 'cap-' + b.u.id),
+    ]);
+    return json({ ok: true, joueur: await etatJoueur(b.db, b.u.id) });
+  }
+  if (d.action === 'acheter') { const r = await acheter(b.db, b.u.id, d); return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200); }
+  if (d.action === 'vendre') { const r = await vendre(b.db, b.u.id, parseInt(d.cheval, 10)); return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200); }
+  return json({ erreur: 'Action inconnue.' }, 400);
+}
