@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
-<link rel="stylesheet" href="/journal.css?v=20261217b">
+<link rel="stylesheet" href="/journal.css?v=20261218a">
 <!--seo-langues-->
 <link rel="canonical" href="https://n-turf.net/ticket-du-jour">
 <link rel="alternate" hreflang="fr" href="https://n-turf.net/ticket-du-jour">
@@ -98,6 +98,22 @@
   function infoCourse(p){
     var R = D.reunions.find(function(r){ return r.r === p.r; }) || {}, c = (R.courses || []).find(function(x){ return x.c === p.c; }) || {};
     return { R: R, c: c, txt: 'R' + p.r + 'C' + p.c + (c.heure ? ' · ' + hm(c.heure) : '') + ' · ' + E(R.h || p.hippodrome || '') + (c.libelle || p.course ? ' — ' + E(c.libelle || p.course) : '') };
+  }
+  // navigation du Ticket en mini-site (18/12/2026) : une course à l'écran, la prochaine à courir à l'ouverture
+  function navTd(root){
+    var S = root.querySelectorAll('.tdx'); if (S.length < 2) return;
+    function voir(i){
+      var x = root.querySelector('.tdx[data-tx="' + i + '"]'); if (!x) return;
+      var b = root.querySelector('.tdc [data-tc="' + i + '"]'), hk = b ? b.getAttribute('data-th2') : '0';
+      S.forEach(function(s){ s.hidden = s !== x; });
+      root.querySelectorAll('[data-rh]').forEach(function(r){ r.hidden = r.getAttribute('data-rh') !== hk; });
+      root.querySelectorAll('[data-th]').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-th') === hk); });
+      root.querySelectorAll('.tdc [data-tc]').forEach(function(t){ t.hidden = t.getAttribute('data-th2') !== hk; t.classList.toggle('on', t.getAttribute('data-tc') === String(i)); });
+    }
+    root.querySelectorAll('[data-tc]').forEach(function(b){ b.onclick = function(){ voir(b.getAttribute('data-tc')); var n = root.querySelector('.tdnav'); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView({block:'start'}); }; });
+    root.querySelectorAll('[data-th]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-th'), f = root.querySelector('.tdc [data-th2="' + k + '"]:not(.couru)') || root.querySelector('.tdc [data-th2="' + k + '"]'); if (f) voir(f.getAttribute('data-tc')); }; });
+    var p = root.querySelector('.tdc [data-tc]:not(.couru)') || root.querySelector('.tdc [data-tc]');
+    voir(p ? p.getAttribute('data-tc') : '0');
   }
   function arrLigne(c){ return c && c.arrivee && c.arrivee.length ? '<div class="arrline">Arrivée : <b>' + c.arrivee.slice(0, c.quinte || c.pick5 ? 5 : 4).join(' - ') + '</b></div>' : ''; }
   var DEH = new URLSearchParams(location.search).get('de') === 'hippodrome';
@@ -200,13 +216,13 @@
         if (motJour && !X.texteR) h += motJour;
         // mot du jour sur une réunion : en tête de sa rubrique
         if (motJour && X.texteR) EN.push({ hip: hipDe(X.texteR), r: X.texteR, heure: -1, html: '<div class="edito" data-ed="m-0">' + '<h3>' + E(X.titre || 'Le mot du jour') + '</h3>' + TX(X.texte) + '</div>' });
-        if ((TQ || (X && X.quinte && String(X.quinte).trim())) && cq) EN.push({ hip: rq.h, r: rq.r, heure: cq.heure || 0, html: '<div class="encadre eq"><div class="lab">🏆 Le Quinté+ du jour</div><div class="ccrs">R' + rq.r + crsTxt(rq.r, cq.c, cq.heure, cq.libelle) + ' · ' + E(rq.h || '') + '</div>' + arrLigne(cq) +
+        if ((TQ || (X && X.quinte && String(X.quinte).trim())) && cq) EN.push({ hip: rq.h, r: rq.r, c: cq.c, heure: cq.heure || 0, html: '<div class="encadre eq"><div class="lab">🏆 Le Quinté+ du jour</div><div class="ccrs">R' + rq.r + crsTxt(rq.r, cq.c, cq.heure, cq.libelle) + ' · ' + E(rq.h || '') + '</div>' + arrLigne(cq) +
           (X && X.quinte && String(X.quinte).trim() ? '<div class="edito eqt" data-ed="t-0">' + TX(X.quinte) + '</div>' : '') + '<div class="fc-zone" data-k="' + rq.r + '-' + cq.c + '" data-n=""></div>' + (TQ ? '<div class="tq">' + NTT.rendu(sansNom(TQ), ctxQ(cq)) + '</div>' : '') + '</div>' });
         if (X && X.reports && X.reports.length) X.reports.forEach(function(p, ri){
           var r = p.resultat, J = { GP: 'gagnant-placé', P: 'placé', G: 'gagnant', PsG: 'placé sur gagnant', GsP: 'gagnant sur placé' }[p.pari] || 'gagnant', ok = function(rg){ return rg && (p.pari !== 'G' ? rg <= 3 : rg === 1); };
           var JJ = { GP: 'GP sur GP', P: 'Placé sur placé', G: 'Gagnant sur gagnant', PsG: 'Placé sur gagnant', GsP: 'Gagnant sur placé' }[p.pari] || 'Gagnant sur gagnant', k1 = cDe(p.r, p.c1), k2 = cDe(p.r, p.c2);
           var tete = function(c, k){ return '<div class="rph">Course ' + c + (k.heure ? ' · ' + hm(k.heure) : '') + (k.libelle ? '<small>' + E(k.libelle) + '</small>' : '') + '</div>'; };
-          EN.push({ rep: 1, hip: hipDe(p.r, p.hippodrome), r: p.r, heure: hDe(p.r, p.c1), html: '<div class="item rpi" data-ed="r-' + ri + '"><div class="rpl">🔁 Le report</div><div class="pari">' + JJ + ' · ' + (p.pari === 'GP' ? '4 combinaisons · ' + EUR(4 * p.mise) : EUR(p.mise)) + '</div>' +
+          EN.push({ rep: 1, hip: hipDe(p.r, p.hippodrome), r: p.r, c: p.c1, heure: hDe(p.r, p.c1), html: '<div class="item rpi" data-ed="r-' + ri + '"><div class="rpl">🔁 Le report</div><div class="pari">' + JJ + ' · ' + (p.pari === 'GP' ? '4 combinaisons · ' + EUR(4 * p.mise) : EUR(p.mise)) + '</div>' +
             '<div class="rep2"><div class="rp">' + tete(p.c1, k1) + '<div class="fc-zone" data-k="' + p.r + '-' + p.c1 + '" data-n="' + p.n1 + '"></div></div>' +
             '<div class="rpm"><span>🔁</span><b>Report</b><b>' + JJ + '</b><span class="fl">→</span></div>' +
             '<div class="rp">' + tete(p.c2, k2) + '<div class="fc-zone" data-k="' + p.r + '-' + p.c2 + '" data-n="' + p.n2 + '"></div></div></div>' +
@@ -214,14 +230,14 @@
             (r ? '<div class="res">' + (r.np ? 'Un cheval non partant : se reporter au règlement du PMU.' : r.attente ? 'Le ' + p.n1 + ' rapporte <b class="pos">' + EUR(r.reporte) + '</b>, reportés sur le ' + p.n2 + '.' : 'Rapporté <b>' + EUR(r.gagne) + '</b> pour ' + EUR(r.mise) + ' · net ' + netH(r.gagne - r.mise)) + '</div>' : '') + '</div>' });
         });
         if (X && X.autres && X.autres.length) X.autres.forEach(function(t, ai){
-          EN.push({ hip: hipDe(t.r, t.hippodrome), r: t.r, heure: t.heure || hDe(t.r, t.c), html: '<div class="tq" data-ed="a-' + ai + '">' + NTT.renduAutres({ autres: [t] }) + (TXG(t.texte) ? '<div class="edito eqt" style="text-align:left">' + TXG(t.texte) + '</div>' : '') + '</div>' });
+          EN.push({ hip: hipDe(t.r, t.hippodrome), r: t.r, c: t.c, heure: t.heure || hDe(t.r, t.c), html: '<div class="tq" data-ed="a-' + ai + '">' + NTT.renduAutres({ autres: [t] }) + (TXG(t.texte) ? '<div class="edito eqt" style="text-align:left">' + TXG(t.texte) + '</div>' : '') + '</div>' });
         });
       }
       // ses publications, regroupées par course (la course écrite une seule fois)
       var vu = {};
       (par[sig] || []).forEach(function(p){
         var i = infoCourse(p), k = p.r + '-' + p.c, e = vu[k];
-        if (!e) { e = vu[k] = { hip: hipDe(p.r, p.hippodrome), r: p.r, heure: i.c.heure || 0, nums: [], html: '<div class="crs">' + crsTxt(p.r, p.c, i.c.heure, i.c.libelle || p.course) + (i.c.quinte ? ' · <b>Quinté+</b>' : '') + (i.c.pick5 ? ' · Super Pick 5' : '') + arrLigne(i.c) + '</div><div class="fc-zone" data-k="' + k + '" data-n="@@N@@"></div>' }; EN.push(e); }
+        if (!e) { e = vu[k] = { hip: hipDe(p.r, p.hippodrome), r: p.r, c: p.c, heure: i.c.heure || 0, nums: [], html: '<div class="crs">' + crsTxt(p.r, p.c, i.c.heure, i.c.libelle || p.course) + (i.c.quinte ? ' · <b>Quinté+</b>' : '') + (i.c.pick5 ? ' · Super Pick 5' : '') + arrLigne(i.c) + '</div><div class="fc-zone" data-k="' + k + '" data-n="@@N@@"></div>' }; EN.push(e); }
         numsDe(p).forEach(function(n){ if (e.nums.indexOf(n) < 0) e.nums.push(n); });
         e.html += '<div class="item">' + corps(p, i.c) + '</div>';
       });
@@ -229,11 +245,26 @@
       // une rubrique par hippodrome, dans l'ordre des réunions, et dedans l'ordre des départs
       var parH = {}, ordreH = [];
       EN.sort(function(a, b){ return (a.r || 99) - (b.r || 99) || (a.heure || 0) - (b.heure || 0) || (a.rep ? 1 : 0) - (b.rep ? 1 : 0); }).forEach(function(e){ if (!parH[e.hip]) { parH[e.hip] = []; ordreH.push(e.hip); } parH[e.hip].push(e); });
-      ordreH.forEach(function(hip){ h += '<div class="rub">' + E(hip) + '</div><section class="case">' + parH[hip].map(function(e){ return e.html; }).join('') + '</section>'; });
+      // 18/12/2026 (maquette validée par Bruno) : en « mini-site » — réunions en boutons, courses en raccourcis, une course à l'écran
+      var CRS = [], cle = {};
+      ordreH.forEach(function(hip, hk){ parH[hip].forEach(function(e){ if (e.heure === -1 || !e.c) return; var k = e.r + '-' + e.c; if (cle[k] == null) { cle[k] = CRS.length; var kc = cDe(e.r, e.c); CRS.push({ hk: hk, r: e.r, c: e.c, hip: hip, quinte: kc.quinte, couru: !!(kc.arrivee && kc.arrivee.length), html: '' }); } CRS[cle[k]].html += e.html; }); });
+      if (CRS.length < 2) { ordreH.forEach(function(hip){ h += '<div class="rub">' + E(hip) + '</div><section class="case">' + parH[hip].map(function(e){ return e.html; }).join('') + '</section>'; }); return; }
+      var lab = function(x){ return 'C' + x.c + (x.quinte ? ' Quinté+' : ''); };
+      h += '<div class="tdnav"><div class="tdh">' + ordreH.map(function(hip, hk){ var n = CRS.filter(function(x){ return x.hk === hk; }).length; return '<button type="button" data-th="' + hk + '">' + E(hip) + (n ? ' · ' + n : '') + '</button>'; }).join('') + '</div><div class="tdc">' +
+        CRS.map(function(x, i){ return '<button type="button" data-tc="' + i + '" data-th2="' + x.hk + '"' + (x.couru ? ' class="couru"' : '') + '>' + lab(x) + (x.couru ? ' ✓' : '') + '</button>'; }).join('') + '</div></div>';
+      ordreH.forEach(function(hip, hk){
+        var mot = parH[hip].filter(function(e){ return e.heure === -1; }).map(function(e){ return e.html; }).join('');
+        h += '<div class="rub" data-rh="' + hk + '">' + E(hip) + '</div>' + (mot ? '<section class="case" data-rh="' + hk + '">' + mot + '</section>' : '');
+        CRS.forEach(function(x, i){ if (x.hk !== hk) return;
+          var av = CRS[i - 1], ap = CRS[i + 1];
+          h += '<section class="case tdx" data-tx="' + i + '">' + x.html + '<div class="tdpn">' + (av ? '<button type="button" data-tc="' + (i - 1) + '">‹ ' + lab(av) + (av.hip !== hip ? ' · ' + E(av.hip) : '') + '</button>' : '<span></span>') + (ap ? '<button type="button" class="nx" data-tc="' + (i + 1) + '">' + lab(ap) + (ap.hip !== hip ? ' · ' + E(ap.hip) : '') + ' ›</button>' : '<span></span>') + '</div></section>';
+        });
+      });
     });
     // fiches pronostic (11/12/2026) : le modèle commun, au-dessus des jeux de chaque course ; les fiches écrites sur une autre course à la suite
     // 12/12/2026 : le bilan financier du Ticket de Bruno en bas de page
     $('rendu').innerHTML = h + '<div class="fc-reste"></div>' + (BR ? bilanBr(d.bilanBruno) : '') + '</div>';
+    navTd($('rendu'));
     var pf = window.NTFC ? NTFC.remplir($('rendu'), { qui: 'td:' + slugFc(nomCourt(ONG)), jour: d.date, seul: true }) : null;
     brancherOnglets();
     if (APX) { outils(); hauteur(); if (pf && pf.then) pf.then(function(){ resteOutils(); setTimeout(hauteur, 50); }); setTimeout(hauteur, 800); }

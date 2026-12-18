@@ -167,3 +167,16 @@ html.apx #invite,html.apx #refus,html.apx .jourbar,html.apx #ong,html.apx #cPub,
 /* une seule taille de fiche partout (cheval du jour, report, tickets, Quinté+) : toutes identiques, centrées */
 .journal .fc-zone .fxg>*,.journal .encadre .fc-zone .fxg>*,.rep2 .rp .fc-zone .fxg>*{flex:0 0 300px;width:300px;max-width:100%;min-width:0;box-sizing:border-box}
 .journal .tq .tkt .crsl,.journal .tq .tkt .sel,.journal .tq .tkt .noms,.journal .tq .tkt>.assoc,.journal .tq .tkt>.note2{text-align:center}
+
+/* Ticket de Bruno en « mini-site » (maquette validée par Bruno le 18/12/2026) */
+.tdnav{position:sticky;top:0;z-index:4;background:#fff;padding:8px 10px;margin:8px 0;border:1.5px solid #9fbbe0;border-radius:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 8px rgba(11,58,140,.10)}
+.tdnav .tdh,.tdnav .tdc{display:flex;flex-wrap:wrap;gap:6px}
+.tdnav .tdh button{border:1.5px solid #9fbbe0;border-radius:10px;background:#fff;color:#0B3A8C;font:800 16px 'Barlow Condensed',Arial,sans-serif;padding:6px 11px;cursor:pointer}
+.tdnav .tdh button.on{background:#0B3A8C;color:#fff;border-color:#0B3A8C;box-shadow:0 0 0 2px #F0B429}
+.tdnav .tdc button{border:1.5px solid #9fbbe0;border-radius:8px;background:#fff;color:#0B3A8C;font:800 15px 'Barlow Condensed',Arial,sans-serif;padding:4px 10px;cursor:pointer}
+.tdnav .tdc button.couru{background:#dbe6fb;border-color:#dbe6fb}
+.tdnav .tdc button.on{background:#F0B429;border-color:#F0B429;color:#0e2a5c}
+.tdpn{display:flex;gap:8px;margin:12px 0 2px}
+.tdpn button{flex:1;border:1.5px solid #9fbbe0;border-radius:12px;background:#fff;color:#0B3A8C;font:800 16px 'Barlow Condensed',Arial,sans-serif;padding:9px;cursor:pointer}
+.tdpn button.nx{background:#0B3A8C;color:#fff;border-color:#0B3A8C}
+.tdpn span{flex:1}
