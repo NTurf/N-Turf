@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mon écurie – L'Écurie N-TURF</title>
-<meta name="description" content="L'Écurie N-TURF : votre écurie virtuelle, vos chevaux, votre trésorerie. Jeu gratuit en argent virtuel.">
+<title>Mon écurie – Turf Manager</title>
+<meta name="description" content="Turf Manager : votre écurie virtuelle, vos chevaux, votre trésorerie. Jeu gratuit en argent virtuel.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1F3A24">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
 <style>
-/* L'Écurie N-TURF — écrans du joueur (18/12/2026). Jeu gratuit, argent virtuel. */
+/* Turf Manager — écrans du joueur (18/12/2026). Jeu gratuit, argent virtuel. */
 .me{max-width:760px;margin:0 auto;font-family:Barlow,Arial,sans-serif;color:#1f2a22}
 .me .pf{font-family:'Playfair Display',Georgia,serif}
 .me .or{color:#B8892A}
@@ -57,7 +57,7 @@
 <main>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261218l"></script>
+<script src="/site.js?v=20261218m"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
@@ -89,7 +89,7 @@
 
   function dessiner(){
     if (!D || !D.acces) {
-      R.innerHTML = '<div class="carte" style="text-align:center"><div class="kick">L\'Écurie N-TURF</div><h1 class="pf" style="color:#1F3A24;margin:6px 0">Les portes ouvrent bientôt</h1>' +
+      R.innerHTML = '<div class="carte" style="text-align:center"><div class="kick">Turf Manager</div><h1 class="pf" style="color:#1F3A24;margin:6px 0">Les portes ouvrent bientôt</h1>' +
         '<p>' + (D && !D.connecte ? 'Connectez-vous à N-TURF, puis revenez ici le jour de l\'ouverture.' : 'Le jeu est en préparation. Vous serez prévenu à l\'ouverture.') + '</p>' +
         '<a class="btn" href="/ecurie.html">Découvrir le jeu</a></div>';
       return;

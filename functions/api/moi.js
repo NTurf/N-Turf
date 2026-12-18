@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
   if (!analyses) { try { analyses = !!(await env.DB.prepare('SELECT 1 AS o FROM analystes WHERE user_id = ?').bind(u.id).first()); } catch (e) {} }
   // Administrateur : nombre de demandes « mot de passe oublié » en attente
   const demandesMdp = u.role === 'admin' ? await nbOuvertes(env.DB) : 0;
-  // Administrateur : Acteurs des courses, demandes d'accès en attente et fiches mises à jour
+  // Administrateur : Turf Pro, demandes d'accès en attente et fiches mises à jour
   const acteurs = u.role === 'admin' ? await compteurs(env.DB) : { demandes: 0, majs: 0 };
   // Administrateur : petites annonces à valider (05/12/2026)
   const annonces = u.role === 'admin' ? await nbAttente(env.DB) : 0;

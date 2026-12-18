@@ -85,7 +85,7 @@ export async function onRequestGet({ env }) {
   try { await initConcours(db); await rattraper(db, parisJour()); } catch (e) {}
   try { await reparerDeadHeat(db); } catch (e) {}
   try { await avancerRepart(db, 1); } catch (e) {} // simulation répartition simple gagnant : au plus toutes les 5 minutes
-  try { const a = await avancerAnnuaire(db, 1); if (!a.traitees) await avancerDetails(db, 1); } catch (e) {} // annuaire des Acteurs des courses : une course à chaque visite, sinon le détail d'une course passée (chronos, ferrures)
+  try { const a = await avancerAnnuaire(db, 1); if (!a.traitees) await avancerDetails(db, 1); } catch (e) {} // annuaire de Turf Pro : une course à chaque visite, sinon le détail d'une course passée (chronos, ferrures)
   // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
   try { await menageCache(db); } catch (e) {}
   try { await avancerCotes(db); } catch (e) {}

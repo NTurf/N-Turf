@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hippodrome – N-TURF Les Acteurs des courses</title>
+<title>Hippodrome – N-TURF Turf Pro</title>
 <meta name="description" content="Fiche d'hippodrome : adresse, accès, plan, société des courses et calendrier des réunions.">
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -13,13 +13,13 @@
 </head>
 <body data-page="acteurs">
 <main>
-<h1>Aktörerna inom travet</h1>
+<h1>Turf Pro</h1>
 <p class="acteurs-sous">Travbanor</p>
 <div id="zone"><p class="note2">Laddar…</p></div>
 <p><a class="btn ghost" href="/sv/hippodromes">Tous les hippodromes</a></p>
 </main>
-<script src="/site.js?v=20261218l"></script>
-<script src="/acteurs.js?v=20261205a"></script>
+<script src="/site.js?v=20261218m"></script>
+<script src="/acteurs.js?v=20261218a"></script>
 <script>
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -30,7 +30,7 @@ var id = new URLSearchParams(location.search).get('id');
 fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
   var h = d.hippodromes.filter(function(x){ return x.id === id; })[0], z = document.getElementById('zone');
   if (!h) { z.innerHTML = '<section class="card"><p>Hippodrome introuvable.</p></section>'; return; }
-  document.title = h.nom + (h.ville ? ' (' + h.ville + ')' : '') + ' – Hippodrome – N-TURF Les Acteurs des courses';
+  document.title = h.nom + (h.ville ? ' (' + h.ville + ')' : '') + ' – Hippodrome – N-TURF Turf Pro';
   var q = encodeURIComponent(h.carte), sa = h.saison, p = sa ? prochaine(h) : null, auj = new Date(); auj.setHours(0,0,0,0);
   var cal = sa ? (sa.dates || []).map(function(x){ var a = x.split('/'), dt = new Date(sa.annee, +a[1] - 1, +a[0]); return '<span class="' + (dt < auj ? 'passee' : '') + (x === p ? ' proch' : '') + '">' + dateLongue(x, sa.annee) + '</span>'; }).join('') : '';
   var lieu = [h.ville, h.accroche].filter(Boolean).join(' · ') || E(h.disciplines);

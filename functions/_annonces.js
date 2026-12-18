@@ -1,4 +1,4 @@
-// PETITES ANNONCES des Acteurs des courses (05/12/2026)
+// PETITES ANNONCES de Turf Pro (05/12/2026)
 // Tout membre inscrit peut déposer une annonce ; elle n'est visible qu'après validation de l'administrateur (choix de Bruno).
 // Lecture libre, sans inscription. Une annonce par pays (France, Suède, Finlande), dans une catégorie.
 // Publiée pour 60 jours ; l'auteur peut la prolonger de 60 jours (sans nouvelle validation), la modifier

@@ -6,7 +6,7 @@ import { prepEcurie, accesJeu, calculJour, marche, associations, etatJoueur, ach
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
-// L'Écurie N-TURF (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
+// Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
 async function base(env, request) {
   if (!env.DB) return { r: noDb() };
   await initDb(env.DB); await preparer(env.DB); await prepChevaux(env.DB); await prepEcurie(env.DB);

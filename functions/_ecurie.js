@@ -1,4 +1,4 @@
-// L'Écurie N-TURF — le moteur du jeu (armature posée le 18/12/2026, Bruno).
+// Turf Manager — le moteur du jeu (armature posée le 18/12/2026, Bruno).
 // Jeu GRATUIT en argent virtuel : aucun achat, aucun lot. Les montants sont gardés en euros virtuels entiers.
 // Vrais chevaux (fiches ch_fiches) et vraies courses (an_partants + allocations officielles du programme PMU).
 // Règles validées par Bruno : capital 50 000 € ; 10 parts par cheval ; pension selon l'entraîneur

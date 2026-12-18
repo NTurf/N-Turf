@@ -1,4 +1,4 @@
-// Les Acteurs des courses : fiches des éleveurs, entraîneurs et écuries de propriétaires.
+// Turf Pro : fiches des éleveurs, entraîneurs et écuries de propriétaires.
 // Un membre fait une demande, l'administrateur l'accepte, le pro gère ensuite lui-même sa fiche.
 // L'administrateur ne valide pas chaque modification, mais il est averti de chaque mise à jour.
 export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome (société des courses)' };

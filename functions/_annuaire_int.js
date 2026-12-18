@@ -1,4 +1,4 @@
-// Annuaire international des Acteurs des courses (05/12/2026) : un annuaire par pays, jamais mélangé avec la France.
+// Annuaire international de Turf Pro (05/12/2026) : un annuaire par pays, jamais mélangé avec la France.
 // Premier pays : la Suède (SE), à partir du programme public d'ATG (partants, entraîneurs, drivers, propriétaires,
 // éleveurs, résultats officiels). Même règles que l'annuaire français (functions/_annuaire.js) :
 // - rien d'inventé : nom, discipline, chevaux vus au départ, places officielles, liens entraîneur/écurie ;

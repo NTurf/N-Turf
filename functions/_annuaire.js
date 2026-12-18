@@ -1,4 +1,4 @@
-// Annuaire automatique des Acteurs des courses (04/12/2026) : entraîneurs, écuries de propriétaires, jockeys et drivers
+// Annuaire automatique de Turf Pro (04/12/2026) : entraîneurs, écuries de propriétaires, jockeys et drivers
 // (professionnels et amateurs : un cavalier ou driver vu dans une course réservée aux amateurs est marqué « amateur »),
 // créés à partir des partants officiels du PMU (courses françaises), sans attendre qu'ils nous contactent.
 // - Entraîneurs : tous (métier exercé publiquement : licence, résultats officiels).

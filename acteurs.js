@@ -1,4 +1,4 @@
-// Les Acteurs des courses : affichage d'une fiche (page publique, aperçu du pro, administration)
+// Turf Pro : affichage d'une fiche (page publique, aperçu du pro, administration)
 var NTACT = (function(){
   var TYPES = { eleveur: 'Éleveurs', entraineur: 'Entraîneurs', ecurie: 'Écuries de propriétaires' };
   // photo d'une fiche : numéro (photo envoyée sur le site) ou chemin (fiche préparée par N-TURF)

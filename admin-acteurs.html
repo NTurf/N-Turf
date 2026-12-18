@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Les Acteurs des courses (administration) – N-TURF</title>
+<title>Turf Pro (administration) – N-TURF</title>
 <meta name="theme-color" content="#0D1E3D">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -13,7 +13,7 @@
 </head>
 <body data-page="admin">
 <main>
-<h1>Les Acteurs des courses</h1>
+<h1>Turf Pro</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur.</div>
 <div id="zone" hidden>
 <section class="card" id="demandes">
@@ -92,8 +92,8 @@
 <p class="msg" id="msg"></p>
 </div>
 </main>
-<script src="/site.js?v=20261218l"></script>
-<script src="/acteurs.js?v=20261205a"></script>
+<script src="/site.js?v=20261218m"></script>
+<script src="/acteurs.js?v=20261218a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome' }, D = null;
@@ -146,7 +146,7 @@ function action(b){
   if (a === 'confierStatique') {
     var qui = b.getAttribute('data-pro') || prompt('Pseudo ou e-mail du compte N-TURF du pro :');
     if (!qui || !confirm('Confier « ' + b.parentNode.querySelector('b').textContent + ' » à ' + qui + ' ? Il pourra la modifier depuis « Ma fiche ».')) return;
-    poster({ action: 'confierStatique', sid: b.getAttribute('data-sid'), membre: qui }).then(function(r){ $('msg').textContent = r.erreur || ('Fiche confiée à ' + r.pseudo + ' : il la retrouve dans « Ma fiche » (menu Acteurs des courses → Espace pro).'); charger(); });
+    poster({ action: 'confierStatique', sid: b.getAttribute('data-sid'), membre: qui }).then(function(r){ $('msg').textContent = r.erreur || ('Fiche confiée à ' + r.pseudo + ' : il la retrouve dans « Ma fiche » (menu Turf Pro → Espace pro).'); charger(); });
     return;
   }
   if (a === 'invFiche') {

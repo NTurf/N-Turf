@@ -1,4 +1,4 @@
-// Lien vers la fiche d'un pro dans Les Acteurs des courses (05/12/2026) : même identifiant que l'annuaire (functions/_annuaire.js, slug)
+// Lien vers la fiche d'un pro dans Turf Pro (05/12/2026) : même identifiant que l'annuaire (functions/_annuaire.js, slug)
 function lienPro(type, nom){
   var id = type.slice(0, 3) + '-' + String(nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   var e = String(nom || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });

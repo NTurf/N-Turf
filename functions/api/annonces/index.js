@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { prepAnnonces, controlerAnnonce, photosDe, CATS, PAYS_A, MAX_PHOTOS, DUREE } from '../../_annonces.js';
 
-// Petites annonces des Acteurs des courses (05/12/2026)
+// Petites annonces de Turf Pro (05/12/2026)
 // GET ?pays=FR&cat=…&q=…        : annonces publiées (public)          GET ?id=…   : une annonce (publiée, ou la sienne / admin)
 // GET ?mes=1                    : mes annonces (membre connecté)       GET ?attente=1 : annonces à valider (administrateur)
 // POST {action:'deposer', pays, cat, titre, texte, prix, region, contact}  → en attente de validation
