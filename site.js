@@ -168,10 +168,15 @@ window.lienCheval = function(nom, pays, d){
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques de tous horizons</b><span>Réunis par une même passion</span></a>' +
     '<nav class="compart" id="compart">' +
       '<a class="cpb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
-      '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
+      '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea && !/^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
       '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
       '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" id="cpbCrea" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +
+    (estAccueil ? '' : (function(){ var m = /^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? 'e' : estActeurs ? 'a' : 'p';
+      return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
+        '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
+        '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Les Acteurs</span></a>' +
+        '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/img/ecurie-piste.jpg" alt=""><span>L\'Écurie</span></a></nav>'; })()) +
     '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
@@ -181,6 +186,8 @@ window.lienCheval = function(nom, pays, d){
     '@media (max-width:700px){.paysbar{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px!important}.paysbar>span{grid-column:1/-1;text-align:center}.paysbar a{justify-content:center;padding:4px 2px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;white-space:nowrap;border-radius:10px!important;border-width:1.5px!important;line-height:1.2}.paysbar a img.drap,.paysbar a svg{width:17px!important;height:auto!important}}' + /* téléphone : drapeaux alignés en grille de 3 (06/12/2026) */
     '.paysbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;font-weight:700}.paysbar a{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;color:#0D1E3D;background:#fff}.paysbar a.on{background:#1E5BB5;color:#fff}' +
     'body.pays-se #reels{display:none!important}';
+  // Les trois mondes en petit sur chaque page (18/12/2026, Bruno : passer facilement d'un compartiment à l'autre)
+  stl.textContent += '.ntm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:760px;margin:6px auto 4px;padding:0 8px}.ntm a{display:flex;align-items:center;gap:6px;height:40px;border-radius:10px;background:#fff;border:1.5px solid #d5e0f2;overflow:hidden;text-decoration:none;color:#0e2a5c;font:600 13.5px/1.1 Barlow,Arial,sans-serif;padding-right:6px}.ntm a img{width:46px;height:100%;object-fit:cover;flex:none}.ntm a img.lg{object-fit:contain;background:#fff;padding:2px}.ntm a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntm a.on{border:2px solid #B8892A;font-weight:800;background:#FFF8E6}.ntm a:hover{border-color:#B8892A}@media(max-width:420px){.ntm a{font-size:12.5px;gap:4px}.ntm a img{width:34px}}';
   document.head.appendChild(stl);
   // Téléphone (06/12/2026, Bruno : « sur tel, quasi 1/3 de la visibilité est prise par N-TURF etc. ») :
   // l'en-tête se range quand on descend dans la page et ne revient que tout en haut de la page.
