@@ -47,6 +47,34 @@
 .b2:hover{background:rgba(255,255,255,.1)}
 @media(max-width:759px){.hero .flags{position:relative;top:auto;right:auto;align-self:flex-end;margin-bottom:auto;padding-bottom:14px}}
 @media(min-width:760px){.hero{min-height:470px;padding:48px 48px 40px}.hero .mark{font-size:92px}.hero .acc1{font-size:30px}}
+/* Trois mondes (18/12/2026, maquette validée par Bruno) */
+.p3{margin:0 0 22px}
+.p3h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 12px}
+.p3s{margin:0;font:700 22px/1.25 'Playfair Display',Georgia,serif;color:var(--nv)}
+.p3s i{font-style:normal;color:#B8892A}
+.p3c{display:block;font:600 17px/1.3 'Barlow',Arial,sans-serif;color:#4a5a78;margin-top:4px}
+.p3 .flags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}
+.p3 .flags img{width:22px;height:15px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.p3g{display:grid;gap:12px}
+@media(min-width:760px){.p3g{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.p3s{font-size:26px}}
+.p3t{position:relative;display:block;height:220px;border-radius:16px;overflow:hidden;text-decoration:none;box-shadow:0 2px 10px rgba(13,30,61,.14);background:#0D1E3D}
+@media(min-width:760px){.p3t{height:400px}}
+.p3t:hover{box-shadow:0 0 0 3px #E3B341,0 6px 18px rgba(13,30,61,.2)}
+.p3i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p3p{background:linear-gradient(180deg,#fff 0%,#EAF0FA 100%)}
+.p3l{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:82%;max-width:340px;height:auto;mix-blend-mode:multiply}
+.p3o{position:absolute;top:10px;right:10px;background:#B8892A;color:#fff;font:700 12px 'Barlow',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.p3e{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.95);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.p3x{flex:1;min-width:0;display:flex;flex-direction:column}
+.p3x small{font:700 11px 'Barlow',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#B8892A}
+.p3x b{font:700 20px/1.1 'Playfair Display',Georgia,serif;color:#0e2a5c}
+.p3x em{font:500 13.5px/1.3 'Barlow',Arial,sans-serif;font-style:normal;color:#3d4a40}
+.p3b{flex:none;background:#0e2a5c;color:#fff;font:700 14px 'Barlow',Arial,sans-serif;padding:8px 11px;border-radius:9px;white-space:nowrap}
+.p3 .cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.p3 .b1{background:#0e2a5c;color:#fff}.p3 .b1:hover{background:#13284F}
+.p3 .b2{border-color:#0e2a5c;color:#0e2a5c}.p3 .b2:hover{background:#EEF3FA}
+@media(max-width:759px){.p3l{top:30%;width:60%;max-width:260px}}
+@media(max-width:700px){.p3s{font-size:19px}.p3c{font-size:15px}.p3 .cta a{min-height:42px;padding:0 14px;font-size:14.5px}}
 /* 2. Pays */
 .pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 @media(min-width:760px){.pays{grid-template-columns:repeat(9,1fr)}}
@@ -110,16 +138,40 @@
 <body data-page="accueil">
 <main class="acc">
 
-  <!-- 1. OUVERTURE -->
-  <section class="hero" aria-label="N-TURF">
-    <picture><source media="(max-width:600px)" srcset="/img/accueil-coucher-720.jpg"><img class="scene" src="/img/accueil-coucher.jpg" alt="" width="1080" height="720" fetchpriority="high"></picture>
-    <div class="voile"></div>
-    <div class="flags" id="hFlags"></div>
-    <div class="in">
-      <h1 class="mark">N-TURF</h1>
-      <p class="acc1" id="hSlo" translate="no">La passion des courses, la passion des chevaux, <i>en Europe et au-delà.</i></p>
-      <p class="tx" id="hSous" translate="no">Le rendez-vous des passionnés de courses hippiques, sans frontières.</p>
-      <div class="cta"><a class="b1" id="ctaJour" href="/jeu.html">Les courses du jour</a><a class="b2" id="ctaCompte" href="/sv/inscription">Créer mon compte</a></div>
+  <!-- 1. OUVERTURE — 18/12/2026 (Bruno) : une seule adresse, trois mondes : Pronostics, Les Acteurs des courses, L'Écurie N-TURF -->
+  <section class="p3" aria-label="N-TURF">
+    <div class="p3h">
+      <p class="p3s"><span id="hSlo" translate="no">La passion des courses, la passion des chevaux, <i>en Europe et au-delà.</i></span><span class="p3c">Välj din värld.</span></p>
+      <div class="flags" id="hFlags"></div>
+    </div>
+    <p id="hSous" hidden="" translate="no">Le rendez-vous des passionnés de courses hippiques, sans frontières.</p>
+    <div class="p3g">
+      <a class="p3t p3p" href="#pronos"><img src="/banniere.png" alt="N-TURF" class="p3l" width="668" height="209">
+        <span class="p3e"><span class="p3x"><small>Spelarens värld</small><b>Tips</b><em>Dagens lopp, sammanställningar, Balançoire, resultat</em></span><span class="p3b">Gå in →</span></span></a>
+      <a class="p3t" href="/sv/acteurs"><img src="/img/accueil-coucher-720.jpg" alt="" class="p3i" width="720" height="480" style="object-position:60% 40%">
+        <span class="p3e"><span class="p3x"><small>Proffsens värld</small><b>Aktörerna inom travet</b><em>Uppfödare, hingstar, tränare, kuskar, annonser</em></span><span class="p3b">Gå in →</span></span></a>
+      <a class="p3t" href="/ecurie.html"><img src="/img/ecurie-piste.jpg" alt="" class="p3i" width="790" height="560" style="object-position:40% 55%"><span class="p3o">Snart</span>
+        <span class="p3e"><span class="p3x"><small>Ägarspelet</small><b>L'Écurie N-TURF</b><em>Lev drömmen som hästägare, virtuellt</em></span><span class="p3b">Upptäck →</span></span></a>
+    </div>
+    <div class="cta"><a class="b1" id="ctaJour" href="/jeu.html">Les courses du jour</a><a class="b2" id="ctaCompte" href="/sv/inscription">Créer mon compte</a></div>
+  </section>
+
+  <!-- Rappel du jour sous les trois mondes (18/12/2026) : le Quinté+ et les prochains départs pour les habitués -->
+  <section aria-label="Le Quinté+ du jour" id="pronos" style="scroll-margin-top:70px">
+    <div class="cj" style="grid-template-columns:1fr">
+      <div class="pan"><h3>Le Quinté+ du jour</h3><p class="note2" id="qCourse" style="margin:0"></p><p class="note2" style="margin:4px 0 0">Les 3 premiers de la synthèse N-TURF</p>
+        <div class="qt" id="top3"></div><p id="qEmpty" class="note2">La synthèse du jour arrive.</p>
+        <a class="lk" href="/sv/concours" style="font-size:1.15em;display:inline-block;margin:0 0 6px">🏆 Jouer au concours Quinté+ gratuit →</a><br><a class="lk" href="/pronostics.html#quinte">Toute l'étude du Quinté+ →</a></div>
+    </div>
+  </section>
+
+  <!-- 3. COURSES DU JOUR -->
+  <section aria-labelledby="tCj">
+    <h2 class="t" id="tCj">Les courses du jour</h2>
+    <p class="st">Chaque course sur une seule page : partants, statistiques, synthèse, arrivée et rapports.</p>
+    <div class="cj">
+      <div class="pan"><h3>Les prochains départs</h3><div id="departs"><p class="note2">Laddar…</p></div>
+        <a class="lk" href="/jeu.html">Toutes les courses en France →</a><br><a class="lk" href="/programme.html">Le programme des autres pays →</a></div>
     </div>
   </section>
 
@@ -148,24 +200,6 @@
         <ul><li><a href="/sv/acteurs">Découvrir</a></li><li><a href="/annonces.html">Annonser</a></li><li><a href="/espace-pro.html">Arbetar du med travet?</a></li></ul></div>
     </div>
   </section>
-  <section aria-label="Le Quinté+ du jour">
-    <div class="cj" style="grid-template-columns:1fr">
-      <div class="pan"><h3>Le Quinté+ du jour</h3><p class="note2" id="qCourse" style="margin:0"></p><p class="note2" style="margin:4px 0 0">Les 3 premiers de la synthèse N-TURF</p>
-        <div class="qt" id="top3"></div><p id="qEmpty" class="note2">La synthèse du jour arrive.</p>
-        <a class="lk" href="/sv/concours" style="font-size:1.15em;display:inline-block;margin:0 0 6px">🏆 Jouer au concours Quinté+ gratuit →</a><br><a class="lk" href="/pronostics.html#quinte">Toute l'étude du Quinté+ →</a></div>
-    </div>
-  </section>
-
-  <!-- 3. COURSES DU JOUR -->
-  <section aria-labelledby="tCj">
-    <h2 class="t" id="tCj">Les courses du jour</h2>
-    <p class="st">Chaque course sur une seule page : partants, statistiques, synthèse, arrivée et rapports.</p>
-    <div class="cj">
-      <div class="pan"><h3>Les prochains départs</h3><div id="departs"><p class="note2">Laddar…</p></div>
-        <a class="lk" href="/jeu.html">Toutes les courses en France →</a><br><a class="lk" href="/programme.html">Le programme des autres pays →</a></div>
-    </div>
-  </section>
-
   <!-- 4. PRONOSTICS ET SYNTHÈSES -->
   <section aria-labelledby="tPr">
     <h2 class="t" id="tPr">Les pronostics et les synthèses</h2>
@@ -229,7 +263,7 @@
   </section>
 </main>
 
-<script src="/site.js?v=20261218a"></script>
+<script src="/site.js?v=20261218b"></script>
 <script src="/vitrine.js?v=20261204a"></script>
 <script src="/acteurs.js?v=20261205a"></script>
 <script>

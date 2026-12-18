@@ -3,6 +3,8 @@
 // Le reste du site garde lang="fr" : le navigateur du visiteur propose alors de traduire automatiquement ce qui reste.
 (function(){
   var D = {
+    // Accueil en trois mondes (18/12/2026)
+    'Choisissez votre monde.': 'Velg din verden.', 'Le jeu du turfiste': 'Spillerens verden', 'Courses du jour, synthèses, Balançoire, arrivées': 'Dagens løp, sammendrag, Balançoire, resultater', 'Le monde des pros': 'Proffenes verden', 'Éleveurs, étalons, entraîneurs, drivers, annonces': 'Oppdrettere, hingster, trenere, kusker, annonser', 'Le jeu du propriétaire': 'Eierspillet', 'Vivez le rêve de propriétaire, en virtuel': 'Lev drømmen som hesteeier, virtuelt', 'Entrer →': 'Gå inn →', 'Découvrir →': 'Oppdag →', 'Bientôt': 'Snart',
     'Le collectif des passionnés de courses hippiques de tous horizons': 'Fellesskapet for alle som brenner for hesteløp, uansett hvor de kommer fra', 'Réunis par une même passion': 'Samlet av en felles lidenskap',
     'Ticket': 'Kupong', 'Repérés': 'Spiker',
     'Hong Kong ↓': 'Hongkong ↓',
