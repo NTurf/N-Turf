@@ -48,6 +48,30 @@ function statsJeux(s){
     '<tr class="tot"><td><b>Total</b></td><td>' + t.courses + '</td><td></td><td>' + Fe(t.mise) + '</td><td>' + Fe(t.gains) + '</td><td><b class="' + cl(t.net) + '">' + Fn(t.net) + '</b></td></tr></table>' +
     '<p class="note2" style="margin:4px 0 0">Simples, couplés, 2 sur 4, trio, multi : 1 € par pari. Tiercé, Quarté+, Quinté+ : en combiné au tarif de base (1 €, 1,50 €, 2 € la combinaison).</p></div>';
 }
+// bandeau des résultats du jour (jeux, gagnants, misé, net), comme le compte de La Balançoire
+function jourBand(d){
+  var jeux = 0, gag = 0, mise = 0, gains = 0, fait = 0;
+  (d.pubs || []).forEach(function(p){ (p.sels || []).forEach(function(s, i){ if (s.t === 'BAR') return; jeux++; var x = p.detail && p.detail[i]; if (x && x.mise != null) { fait++; mise += x.mise || 0; gains += x.gains || 0; if ((x.gains || 0) > 0) gag++; } }); });
+  if (!jeux) return '';
+  var n = Math.round((gains - mise) * 100) / 100;
+  return '<div class="fjb"><div><small>Jeux</small><b>' + jeux + '</b></div><div><small>Gagnants</small><b>' + (fait ? gag : '–') + '</b></div><div><small>Misé</small><b>' + (fait ? Fe(mise) : '–') + '</b></div><div><small>Net</small><b class="' + (fait ? cl(n) : '') + '">' + (fait ? Fn(n) : '–') + '</b></div></div>';
+}
+// navigation : une seule course à l'écran (la prochaine à courir, sinon la première)
+function nav(root, d){
+  var B = root.querySelectorAll('.fpub[data-cx]'); if (B.length < 2) return;
+  function voir(i){
+    var p = root.querySelector('.fpub[data-cx="' + i + '"]'); if (!p) return;
+    B.forEach(function(x){ x.hidden = x !== p; });
+    var hb = root.querySelector('[data-fc="' + i + '"]'), hk = hb ? hb.getAttribute('data-fh2') : '0';
+    root.querySelectorAll('[data-fh]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-fh') === hk); });
+    root.querySelectorAll('.fnc [data-fc]').forEach(function(b){ b.hidden = b.getAttribute('data-fh2') !== hk; b.classList.toggle('on', b.getAttribute('data-fc') === String(i)); });
+    root.querySelectorAll('.frub').forEach(function(r){ r.hidden = true; });
+  }
+  root.querySelectorAll('[data-fc]').forEach(function(b){ b.onclick = function(){ voir(b.getAttribute('data-fc')); var n = root.querySelector('.fnav'); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView({block:'start'}); }; });
+  root.querySelectorAll('[data-fh]').forEach(function(b){ b.onclick = function(){ var f = root.querySelector('.fnc [data-fh2="' + b.getAttribute('data-fh') + '"]:not(.couru)') || root.querySelector('.fnc [data-fh2="' + b.getAttribute('data-fh') + '"]'); if (f) voir(f.getAttribute('data-fc')); }; });
+  var prem = root.querySelector('.fnc [data-fc]:not(.couru)') || root.querySelector('.fnc [data-fc]');
+  voir(prem ? prem.getAttribute('data-fc') : '0');
+}
 function bil(b){ return b && b.mise ? 'mise ' + Fe(b.mise) + ' · net <b class="' + cl(b.net) + '">' + Fn(b.net) + '</b>' : 'pas encore de résultat'; }
 function html(d, o){
   o = o || {}; var moi = d.moi && !o.lecture, sp = d.specialites || [];
@@ -58,20 +82,25 @@ function html(d, o){
     '<div class="dv" style="font-style:normal;color:#fff">' + longue(d.jour) + '</div>' +
     (moi ? '<button type="button" class="btn" id="opPub" style="margin-top:8px;background:#F0B429;color:#0D1E3D;border-color:#F0B429">+ Ajouter un prono</button>' : '') +
     (o.lecture ? '<a href="/fiche-pronos.html?p=' + encodeURIComponent(d.pseudo) + '" style="display:inline-block;margin-top:6px;color:#F0B429;font-size:13px">Sa fiche complète, son historique et ses statistiques ›</a>' : '') + '</div>' +
-    '<div class="fbil"><span>Mois : ' + bil(d.mois) + '</span><span>Depuis le début : ' + bil(d.tout) + '</span><a href="#hist">Historique ›</a></div>' + statsJeux(d.stats);
+    jourBand(d) + '<div class="fbil"><span>Mois : ' + bil(d.mois) + '</span><span>Depuis le début : ' + bil(d.tout) + '</span><a href="#hist">Historique ›</a></div>';
   var J = [[-1,'Hier'],[0,'Aujourd\'hui'],[1,'Demain']];
   if (!o.lecture) h += '<div class="pills" style="padding:8px 14px 0">' + J.map(function(x){ var j = iso(x[0]); return '<button type="button" class="pill' + (j === d.jour ? ' on' : '') + '" data-jr="' + j + '">' + x[1] + '</button>'; }).join('') + '</div>';
   if (!d.pubs.length && !d.mot) h += '<div class="fpub"><p class="empty" style="margin:0">' + (moi ? 'Tu n\'as rien publié ce jour-là.' : 'Pas de publication ce jour-là.') + '</p></div>';
   // 05/12/2026 : comme les Repérés de Fanny et le Ticket de Bruno — une rubrique par hippodrome, courses dans l'ordre des départs
+  // 18/12/2026 (maquette validée par Bruno) : un « mini-site » — réunions en boutons, courses en raccourcis, une course à l'écran
+  var PS = d.pubs.slice().sort(function(a, b){ return (a.r || 99) - (b.r || 99) || (a.heure || 0) - (b.heure || 0) || a.c - b.c; }), HIPS = [];
+  PS.forEach(function(p){ if (HIPS.indexOf(p.hippo) < 0) HIPS.push(p.hippo); });
+  if (PS.length > 1) h += '<div class="fnav"><div class="fnh">' + HIPS.map(function(x, k){ var n = PS.filter(function(p){ return p.hippo === x; }).length; return '<button type="button" data-fh="' + k + '">' + E(hipNom(x)) + ' · ' + n + '</button>'; }).join('') + '</div><div class="fnc">' +
+    PS.map(function(p, i){ var q = p.sels.some(function(s){ return s.t === 'QN'; }); return '<button type="button" data-fc="' + i + '" data-fh2="' + HIPS.indexOf(p.hippo) + '"' + (p.arrivee && p.arrivee.length ? ' class="couru"' : '') + '>C' + p.c + (q ? ' Quinté+' : '') + (p.arrivee && p.arrivee.length ? ' ✓' : '') + '</button>'; }).join('') + '</div></div>';
   var hipPrec = null, MOT = d.mot, motH = MOT ? '<div class="fmot">' + (moi && d.jour >= iso(0) ? '<div class="apbar"><button type="button" class="apb" data-motm="1">✏ Corriger</button><button type="button" class="apb x" data-motx="1">✕ Retirer</button></div>' : '') + '<h3>' + E(MOT.titre || 'Le mot du jour') + '</h3>' + (/<[a-z]/i.test(MOT.texte) ? '<div class="txr">' + MOT.texte + '</div>' : '<div class="txr">' + txtSimple(MOT.texte) + '</div>') + '</div>' : '';
   var motPlace = MOT && MOT.reunion && d.pubs.some(function(p){ return p.r === MOT.reunion; });
   if (motH && !motPlace) h += motH;
-  d.pubs.slice().sort(function(a, b){ return (a.r || 99) - (b.r || 99) || (a.heure || 0) - (b.heure || 0) || a.c - b.c; }).forEach(function(p){
+  PS.forEach(function(p, ix){
     if (p.hippo !== hipPrec) { hipPrec = p.hippo; h += '<div class="frub">' + (p.pays && p.pays !== 'FR' && window.NT_DRAP ? NT_DRAP(p.pays) + ' ' : '') + E(p.hippo || '') + '</div>'; if (motPlace && MOT.reunion === p.r) { h += motH; motPlace = false; } }
     var cites = {}; p.sels.forEach(function(s){ s.ch.forEach(function(n){ cites[n] = 1; }); });
     var quinte = p.sels.some(function(s){ return s.t === 'QN'; });
     // 17/12/2026 : en-tête de course au centre — réunion, course, prix et discipline en gras
-    h += '<div class="fpub"><div class="fcrs"><b>' + E(hipNom(p.hippo)) + ' · C' + p.c + '</b>' + (p.heure ? ' · ' + hm(p.heure) : '') + (p.libelle ? ' · <b>' + E(p.libelle) + '</b>' : '') +
+    h += '<div class="fpub" data-cx="' + ix + '"><div class="fcrs"><b>' + E(hipNom(p.hippo)) + ' · C' + p.c + '</b>' + (p.heure ? ' · ' + hm(p.heure) : '') + (p.libelle ? ' · <b>' + E(p.libelle) + '</b>' : '') +
       (p.discipline ? ' · <b>' + E(DISC[p.discipline] || p.discipline) + '</b>' + (p.distance ? ' ' + E(String(p.distance).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) + ' m' : '') : '') +
       (p.partants ? ' · <span>' + p.partants + ' partants</span>' : '') + '</div>';
     p.sels.forEach(function(s, i){
@@ -115,11 +144,13 @@ function html(d, o){
     }
     h += '<div class="meta">Publié le ' + quand(p.publie) + (p.maj && p.maj !== p.publie ? ' · modifié le ' + quand(p.maj) : '');
     if (!o.lecture && !(moi && p.ouvert) && d.modo) h += ' · <a href="#" data-sup="' + p.id + '" style="color:#b3121f">Retirer (modération)</a>';
-    h += '</div></div>';
+    h += '</div>';
+    if (PS.length > 1) h += '<div class="fpn">' + (ix > 0 ? '<button type="button" data-fc="' + (ix - 1) + '">‹ C' + PS[ix - 1].c + (PS[ix - 1].hippo !== p.hippo ? ' ' + E(hipNom(PS[ix - 1].hippo)) : '') + '</button>' : '<span></span>') + (ix < PS.length - 1 ? '<button type="button" class="nx" data-fc="' + (ix + 1) + '">C' + PS[ix + 1].c + (PS[ix + 1].hippo !== p.hippo ? ' ' + E(hipNom(PS[ix + 1].hippo)) : '') + ' ›</button>' : '<span></span>') + '</div>';
+    h += '</div>';
   });
-  h += '<div class="fc-reste" style="padding:0 14px"></div></div>';
+  h += '<div class="fc-reste" style="padding:0 14px"></div>' + statsJeux(d.stats) + '</div>';
   return h;
 }
-function apres(root, d){ if (window.NTFC) return NTFC.remplir(root, { pseudo: d.pseudo, jour: d.jour, classeRub: 'frub', seul: true }); }
+function apres(root, d){ try { nav(root, d); } catch (e) {} if (window.NTFC) return NTFC.remplir(root, { pseudo: d.pseudo, jour: d.jour, classeRub: 'frub', seul: true }); }
 return { html: html, apres: apres, barHtml: barHtml, TYPES: TYPES, JLIB: JLIB, JCRT: JCRT, txtSimple: txtSimple };
 })();

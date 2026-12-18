@@ -76,3 +76,21 @@
 
 /* 17/12/2026 : barème de la course (papier coloré) */
 .bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;margin:6px 0 2px} .barg{display:inline-flex;align-items:center;gap:3px;white-space:nowrap} .barl{font:800 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.3px;margin-right:2px} .barh{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 3px;box-sizing:border-box;border-radius:11px;background:var(--bc);color:var(--bt);font:800 12px Arial,sans-serif;cursor:default} .barh.non{opacity:.75} .barh.arr{box-shadow:0 0 0 2px #fff,0 0 0 4px #0D1E3D} .barh i{position:absolute;top:-7px;right:-6px;font:800 9px Arial,sans-serif;font-style:normal;background:#0D1E3D;color:#fff;border-radius:7px;padding:0 3px;line-height:13px}
+
+/* ===== Vitrine en « mini-site » (maquette validée par Bruno le 18/12/2026) ===== */
+.fe .feh{background:linear-gradient(135deg,#0B3A8C 0%,#1E5BB5 100%)}
+.fe .fjb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:linear-gradient(135deg,#0B3A8C 0%,#1E5BB5 100%);padding:0 10px 10px}
+.fe .fjb div{background:rgba(255,255,255,.12);border-radius:10px;text-align:center;padding:6px 2px;color:#fff}
+.fe .fjb small{display:block;font-size:12px;color:#dce8fb}.fe .fjb b{font:900 20px 'Barlow Condensed',Arial,sans-serif;color:#fff}
+.fe .fjb b.pos{color:#8BE3A4}.fe .fjb b.neg{color:#FFB3B3}
+.fe .fnav{position:sticky;top:0;z-index:4;background:#fff;padding:8px 12px;border-bottom:1px solid #d5e0f2;display:flex;flex-direction:column;gap:6px}
+.fe .fnh,.fe .fnc{display:flex;flex-wrap:wrap;gap:6px}
+.fe .fnh button{border:1.5px solid #9fbbe0;border-radius:10px;background:#fff;color:#0B3A8C;font:800 16px 'Barlow Condensed',Arial,sans-serif;padding:6px 11px;cursor:pointer}
+.fe .fnh button.on{background:#0B3A8C;color:#fff;border-color:#0B3A8C;box-shadow:0 0 0 2px #F0B429}
+.fe .fnc button{border:1.5px solid #9fbbe0;border-radius:8px;background:#fff;color:#0B3A8C;font:800 15px 'Barlow Condensed',Arial,sans-serif;padding:4px 10px;cursor:pointer}
+.fe .fnc button.couru{background:#dbe6fb;border-color:#dbe6fb}
+.fe .fnc button.on{background:#F0B429;border-color:#F0B429;color:#0e2a5c}
+.fe .fpn{display:flex;justify-content:space-between;gap:8px;margin:12px 0 2px}
+.fe .fpn button{flex:1;border:1.5px solid #9fbbe0;border-radius:12px;background:#fff;color:#0B3A8C;font:800 16px 'Barlow Condensed',Arial,sans-serif;padding:9px;cursor:pointer}
+.fe .fpn button.nx{background:#0B3A8C;color:#fff;border-color:#0B3A8C}
+.fe .fpn span{flex:1}
