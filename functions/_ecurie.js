@@ -61,6 +61,38 @@ export function prixCheval(f, valeurPere = 0) {
 }
 
 export const pensionDe = (e) => PENSIONS[e] || PENSIONS.moyen;
+
+// Allocation officielle gagnée sur une course (programme PMU) : 1er à 5e, au trot 6e et 7e = 2 % et 1 % de l'allocation.
+// Renvoie null si le programme est indisponible (la course sera reprise plus tard).
+export async function allocation(db, x, fam) {
+  try {
+    const prog = await programmeJour(db, x.jour.slice(8, 10) + x.jour.slice(5, 7) + x.jour.slice(0, 4));
+    const reu = ((prog && prog.programme && prog.programme.reunions) || []).find((r) => r.numOfficiel === x.reunion);
+    const k = reu && (reu.courses || []).find((z) => z.numOrdre === x.course);
+    if (!k) return null;
+    const p = +x.place;
+    if (p >= 1 && p <= 5) return +k['montantOffert' + (p === 1 ? '1er' : p + 'eme')] || 0;
+    if (fam === 'Trot' && (p === 6 || p === 7)) return Math.round((+k.montantTotalOffert || +k.montantPrix || 0) * (p === 6 ? 0.02 : 0.01));
+    return 0;
+  } catch (e) { return null; }
+}
+
+// 18/12/2026 (Bruno : « Naprius vient de gagner il y a 2 ou 3 jours ») : la fiche du PMU donne les gains d'AVANT la dernière
+// course lue. On ajoute les allocations des courses courues depuis (comme la fiche du cheval sur le site).
+export async function ficheAJour(db, f) {
+  const rows = (await db.prepare('SELECT jour, reunion, course, disc, place FROM an_partants WHERE cheval = ? AND jour >= ? AND place IS NOT NULL')
+    .bind(f.nom, f.jour || '').all()).results || [];
+  if (!rows.length) return f;
+  const g = { ...f };
+  const an = jourParis(0).slice(0, 4);
+  for (const x of rows) {
+    if (famille(x.disc) !== f.fam) continue;
+    const a = await allocation(db, x, f.fam);
+    g.courses = (+g.courses || 0) + 1;
+    if (a) { g.gains = (+g.gains || 0) + a; if (x.jour.slice(0, 4) === an) g.gains_an = (+g.gains_an || 0) + a; }
+  }
+  return g;
+}
 const fmt = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
 
 // Écriture d'un mouvement (le cle UNIQUE empêche de payer ou créditer deux fois la même chose)
@@ -103,15 +135,8 @@ export async function calculJour(db) {
       .bind(c.nom, c.achete, auj).all()).results || [];
     for (const x of rows) {
       if (famille(x.disc) !== c.fam) continue;
-      let g = 0;
-      try {
-        const prog = await programmeJour(db, x.jour.slice(8, 10) + x.jour.slice(5, 7) + x.jour.slice(0, 4));
-        const reu = ((prog && prog.programme && prog.programme.reunions) || []).find((r) => r.numOfficiel === x.reunion);
-        const k = reu && (reu.courses || []).find((z) => z.numOrdre === x.course);
-        const pl = +x.place;
-        if (k && pl >= 1 && pl <= 5) g = +k['montantOffert' + (pl === 1 ? '1er' : pl + 'eme')] || 0;
-        else if (k && c.fam === 'Trot' && (pl === 6 || pl === 7)) g = Math.round((+k.montantTotalOffert || +k.montantPrix || 0) * (pl === 6 ? 0.02 : 0.01));
-      } catch (e) { continue; } // programme indisponible : la course sera reprise au prochain calcul (pas de cle écrite)
+      const g = await allocation(db, x, c.fam);
+      if (g === null) continue; // programme indisponible : la course sera reprise au prochain calcul (pas de cle écrite)
       const net = g * (PART_PROPRIO[c.fam] || 0.76);
       for (const p of parts) {
         const m = net * p.nb / PARTS; gainsTot += m;
@@ -137,7 +162,9 @@ export async function marche(db, { fam = 'Trot', q = '', age = '' } = {}) {
   if (age === 'jeunes') sql += ' AND f.age <= 3';
   else if (age === 'confirmes') sql += ' AND f.age >= 4';
   sql += ' ORDER BY f.gains_an DESC LIMIT 60';
-  const rows = (await db.prepare(sql).bind(...b).all()).results || [];
+  const rows0 = (await db.prepare(sql).bind(...b).all()).results || [];
+  const rows = [];
+  for (const r of rows0) rows.push(await ficheAJour(db, r));
   // valeur du père : gains moyens de ses produits connus (pour les jeunes)
   const peres = [...new Set(rows.filter((r) => (+r.age || 9) <= 3 && r.pere).map((r) => r.pere))];
   const vp = {};
@@ -173,8 +200,9 @@ export async function acheter(db, uid, { nom, fam, parts = PARTS, entr = 'moyen'
   const j = await db.prepare('SELECT * FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return { erreur: 'Créez d\'abord votre écurie.' };
   if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
-  const f = await db.prepare("SELECT * FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND nom = ?").bind(fam, String(nom || '').toUpperCase().trim()).first();
-  if (!f) return { erreur: 'Cheval introuvable.' };
+  const f0 = await db.prepare("SELECT * FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND nom = ?").bind(fam, String(nom || '').toUpperCase().trim()).first();
+  if (!f0) return { erreur: 'Cheval introuvable.' };
+  const f = await ficheAJour(db, f0);
   let c = await db.prepare("SELECT * FROM ec_chevaux WHERE etat = 'actif' AND pays = 'FR' AND fam = ? AND nom = ?").bind(fam, f.nom).first();
   const nbCh = ((await db.prepare("SELECT COUNT(*) n FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif'").bind(uid).first()) || {}).n || 0;
   let prix;
@@ -210,7 +238,7 @@ export async function vendre(db, uid, idCheval) {
   const p = await db.prepare('SELECT p.nb, c.* FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND p.cheval = ? AND c.etat = \'actif\'').bind(uid, idCheval).first();
   if (!p) return { erreur: 'Cheval introuvable dans votre écurie.' };
   const f = await db.prepare('SELECT * FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(p.pays, p.fam, p.nom).first();
-  const prix = f ? prixCheval(f) : p.prix;
+  const prix = f ? prixCheval(await ficheAJour(db, f)) : p.prix;
   const recu = Math.round(prix * p.nb / PARTS);
   const ops = [db.prepare('DELETE FROM ec_parts WHERE cheval = ? AND uid = ?').bind(idCheval, uid), ...mouv(db, uid, auj, 'vente', recu, `Vente de ${p.nb === PARTS ? 'tout le cheval' : p.nb + ' part' + (p.nb > 1 ? 's' : '')} · ${p.nom}`, idCheval, `v-${idCheval}-${uid}-${Date.now()}`)];
   const reste = ((await db.prepare('SELECT COUNT(*) n FROM ec_parts WHERE cheval = ? AND uid <> ?').bind(idCheval, uid).first()) || {}).n || 0;
