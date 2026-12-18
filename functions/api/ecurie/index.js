@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, calculJour, marche, etatJoueur, acheter, vendre, nomValide, casaqueValide, meta, setMeta,
+import { prepEcurie, accesJeu, calculJour, marche, associations, etatJoueur, acheter, vendre, nomValide, casaqueValide, meta, setMeta,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
@@ -33,7 +33,7 @@ export async function onRequestGet({ request, env }) {
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, connecte: !!b.u, regles });
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   if (url.searchParams.has('marche')) {
-    return json({ chevaux: await marche(b.db, { fam: url.searchParams.get('fam') || 'Trot', q: url.searchParams.get('q') || '', age: url.searchParams.get('age') || '' }) });
+    return json({ chevaux: await marche(b.db, { fam: url.searchParams.get('fam') || 'Trot', q: url.searchParams.get('q') || '', age: url.searchParams.get('age') || '' }), assoc: await associations(b.db, b.u.id) });
   }
   if (url.searchParams.has('classement')) {
     const r = await b.db.prepare('SELECT j.nom, j.casaque, j.tresor, (SELECT COUNT(*) FROM ec_parts p WHERE p.uid = j.uid) chevaux FROM ec_joueurs j WHERE j.bloque = 0 ORDER BY j.tresor DESC LIMIT 50').all();

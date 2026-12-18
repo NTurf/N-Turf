@@ -172,8 +172,17 @@ export async function marche(db, { fam = 'Trot', q = '', age = '' } = {}) {
     const r = await db.prepare("SELECT AVG(gains) g FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pere = ?").bind(b[0], p).first();
     vp[p] = (r && r.g) || 0;
   }
-  return rows.map((r) => ({ nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
+  const out = rows.map((r) => ({ nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
     gains: r.gains, gains_an: r.gains_an, musique: r.musique, casaque: r.casaque, prix: prixCheval(r, vp[r.pere] || 0) }));
+  return out;
+}
+
+// Chevaux déjà achetés par d'autres écuries, avec des parts encore libres (association entre joueurs)
+export async function associations(db, uid) {
+  const r = await db.prepare(`SELECT c.id, c.nom, c.fam, c.prix, c.entr, (SELECT COALESCE(SUM(nb),0) FROM ec_parts p WHERE p.cheval = c.id) pris,
+      (SELECT GROUP_CONCAT(j.nom, ', ') FROM ec_parts p JOIN ec_joueurs j ON j.uid = p.uid WHERE p.cheval = c.id) ecuries
+    FROM ec_chevaux c WHERE c.etat = 'actif' AND NOT EXISTS (SELECT 1 FROM ec_parts p WHERE p.cheval = c.id AND p.uid = ?) ORDER BY c.id DESC LIMIT 40`).bind(uid).all();
+  return (r.results || []).filter((x) => x.pris < PARTS).map((x) => ({ ...x, libres: PARTS - x.pris, pension: pensionDe(x.entr) }));
 }
 
 export async function etatJoueur(db, uid) {

@@ -137,7 +137,7 @@ window.lienCheval = function(nom, pays, d){
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
-  var estEcurie = /^\/ecurie(\.html)?$/.test(NT_CHEMIN);
+  var estEcurie = /^\/(mon-)?ecurie(\.html)?$/.test(NT_CHEMIN);
   var NT_MONDE = estEcurie ? 'e' : estActeurs ? 'a' : 'p';
   var BT = ' <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>';
   var ECURIE = [
@@ -147,10 +147,10 @@ window.lienCheval = function(nom, pays, d){
     ['/ecurie.html#regles', 'Comme en vrai : les règles'],
     null,
     ['#h', '<span>Le jeu</span>'],
-    ['/ecurie.html#ouverture', 'Mon écurie' + BT],
-    ['/ecurie.html#ouverture', 'Acheter un cheval' + BT],
-    ['/ecurie.html#ouverture', 'Le marché des parts' + BT],
-    ['/ecurie.html#ouverture', 'Classement des écuries' + BT]
+    ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
+    ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
+    ['/mon-ecurie.html#releve', 'Mon relevé de compte'],
+    ['/mon-ecurie.html#classement', 'Classement des écuries']
   ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
@@ -163,7 +163,7 @@ window.lienCheval = function(nom, pays, d){
     if (n(x[0]) !== p) return false;
     // Études : deux familles (Quinté+ et course par course) dans la même page
     if (p === '/etudes') { var fam = function(g){ return /^(etquinte|ettickets)?$/.test(g || '') ? 'q' : 'c'; }; return fam(x[1]) === fam(location.hash.slice(1)); }
-    if (p === '/ecurie') return (x[1] || '') === location.hash.slice(1);
+    if (p === '/ecurie' || p === '/mon-ecurie') return (x[1] || '') === location.hash.slice(1) || (p === '/mon-ecurie' && x[1] === 'chevaux' && !location.hash);
     if (x[1] === 'quinte') return location.hash !== '#cpc' && location.hash !== '#fanny';
     if (x[1] === 'fanny') return location.hash === '#fanny';
     if (x[1] === 'cpc') return location.hash === '#cpc';
@@ -185,7 +185,7 @@ window.lienCheval = function(nom, pays, d){
     '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques de tous horizons</b><span>Réunis par une même passion</span></a>' +
     '<nav class="compart" id="compart">' +
       '<a class="cpb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
-      '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea && !/^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
+      '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea && !estEcurie ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
       '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Les Acteurs des courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
       '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +

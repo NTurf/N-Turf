@@ -140,10 +140,18 @@
   <button type="button" id="ecuOuv" style="margin-top:10px;border:0;border-radius:10px;padding:10px 14px;font:700 15px Barlow,Arial;color:#fff;background:#2E7D32;cursor:pointer"></button>
 </section>
 </main>
-<script src="/site.js?v=20261218k"></script>
+<script src="/site.js?v=20261218l"></script>
 <script>
 // Membre connecté : pas besoin de l'inviter à créer un compte
 if (window.NTURF_MOI) NTURF_MOI.then(function(m){ var a = document.getElementById('ecuIns'); if (a && m && m.connecte) a.remove(); }).catch(function(){});
+// Accès au jeu (testeurs, puis tout le monde à l'ouverture) : le bouton grisé devient « Entrer dans mon écurie »
+fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+  if (!d || !d.acces) return;
+  var b = document.querySelector('#ouverture button[disabled]'); if (!b) return;
+  var a = document.createElement('a'); a.href = '/mon-ecurie.html'; a.textContent = d.joueur ? 'ENTRER DANS MON ÉCURIE' : 'CRÉER MON ÉCURIE';
+  a.style.cssText = 'display:block;border-radius:10px;background:#2E7D32;color:#fff;font:700 16px Barlow,Arial,sans-serif;letter-spacing:.12em;padding:13px;text-decoration:none';
+  b.replaceWith(a);
+}).catch(function(){});
 // Tableau de bord de l'administrateur (18/12/2026) : chiffres du jeu et ouverture à tous
 (function(){
   var e = function(n){ return Math.round(n).toLocaleString('fr-FR') + ' €'; };

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon écurie – L'Écurie N-TURF</title>
+<meta name="description" content="L'Écurie N-TURF : votre écurie virtuelle, vos chevaux, votre trésorerie. Jeu gratuit en argent virtuel.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1F3A24">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* L'Écurie N-TURF — écrans du joueur (18/12/2026). Jeu gratuit, argent virtuel. */
+.me{max-width:760px;margin:0 auto;font-family:Barlow,Arial,sans-serif;color:#1f2a22}
+.me .pf{font-family:'Playfair Display',Georgia,serif}
+.me .or{color:#B8892A}
+.me .kick{font-size:12px;letter-spacing:.2em;font-weight:700;color:#B8892A;text-transform:uppercase}
+.me .carte{background:#fff;border:1px solid #DDD6C4;border-radius:14px;padding:14px;margin:0 0 12px}
+.me .btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;font:700 16px Barlow,Arial,sans-serif;background:#1F3A24;color:#fff;cursor:pointer;text-decoration:none}
+.me .btn.or2{background:#B8892A}
+.me .btn.clair{background:#fff;color:#1F3A24;border:1.5px solid #1F3A24}
+.me .btn:disabled{opacity:.5;cursor:default}
+.me .ent{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1F3A24,#2E7D32);color:#fff;border-radius:16px;padding:14px;margin:0 0 12px}
+.me .ent .nm{font:700 22px/1.1 'Playfair Display',Georgia,serif}
+.me .ent .tr{margin-left:auto;text-align:right}
+.me .ent .tr b{display:block;font:800 26px 'Barlow Condensed',Arial,sans-serif;color:#FFD979}
+.me .ongl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.me .ongl button{border:1.5px solid #CFE0C3;background:#fff;border-radius:10px;padding:9px 4px;font:700 14.5px Barlow,Arial,sans-serif;color:#1F3A24;cursor:pointer}
+.me .ongl button.on{background:#1F3A24;color:#fff;border-color:#1F3A24}
+.me .ecl{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #EEE8DA;padding:10px 0}
+.me .ecl:last-child{border-bottom:0}
+.me .ecl .tg{flex:none;width:54px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:800 12px 'Barlow Condensed',Arial;color:#fff;background:#0e2a5c}
+.me .ecl .tg.g{background:#2E7D32}
+.me .ecl .nm{font:700 17px Barlow,Arial,sans-serif}
+.me .ecl .pt{font-size:13.5px;color:#4f6b52;line-height:1.35}
+.me .ecl .px{margin-left:auto;text-align:right;white-space:nowrap}
+.me .ecl .px b{display:block;font:800 19px 'Barlow Condensed',Arial;color:#1F3A24}
+.me .plus{color:#2E7D32;font-weight:700}.me .moins{color:#C62828;font-weight:700}
+.me .filt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.me .filt button{border:1.5px solid #CFE0C3;background:#fff;border-radius:999px;padding:7px 12px;font:700 14px Barlow,Arial;color:#1F3A24;cursor:pointer}
+.me .filt button.on{background:#2E7D32;color:#fff;border-color:#2E7D32}
+.me input[type=text],.me input[type=search],.me select{width:100%;box-sizing:border-box;border:1.5px solid #CFE0C3;border-radius:10px;padding:10px;font:500 16px Barlow,Arial,sans-serif}
+.me .msg{border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:600}
+.me .msg.ok{background:#E8F5E9;color:#1B5E20}.me .msg.ko{background:#FDECEA;color:#B71C1C}
+.me .ach{background:#FBF9F3;border:1px dashed #B8892A;border-radius:12px;padding:12px;margin-top:8px}
+.me .ach label{display:block;font-size:13.5px;font-weight:700;margin:8px 0 4px}
+.me .mv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #EEE8DA;font-size:14.5px}
+.me .mv small{color:#6b756d}
+.me .cols{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.me .cols input[type=color]{width:54px;height:42px;border:1.5px solid #CFE0C3;border-radius:10px;padding:2px;background:#fff}
+.me .vide{color:#6b756d;font-style:italic;padding:10px 0}
+@media(max-width:480px){.me .ongl button{font-size:13px}.me .ent .nm{font-size:19px}}
+</style>
+</head>
+<body data-page="ecurie">
+<main>
+<div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
+</main>
+<script src="/site.js?v=20261218l"></script>
+<script>
+(function(){
+  var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
+  var ENT = { gros: 'Gros entraîneur', moyen: 'Moyen entraîneur', petit: 'Petit entraîneur', pre: 'Au repos au pré' };
+  var e = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' €'; };
+  var h = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var titre = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
+  // casaque du joueur : deux couleurs et un motif
+  function casaque(c, t){
+    c = c || { a: '#1E5BB5', b: '#FFD15C', m: 'uni' }; t = t || 44;
+    var A = c.a, B = c.b, m = '';
+    if (c.m === 'bandes') m = '<rect x="10" y="15" width="20" height="5" fill="' + B + '"/><rect x="10" y="25" width="20" height="5" fill="' + B + '"/>';
+    else if (c.m === 'croix') m = '<rect x="17" y="10" width="6" height="26" fill="' + B + '"/><rect x="10" y="18" width="20" height="6" fill="' + B + '"/>';
+    else if (c.m === 'etoile') m = '<path d="M20 13l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L20 25.4l-5 2.8 1.2-5.6-4.2-3.8 5.6-.6z" fill="' + B + '"/>';
+    else if (c.m === 'losange') m = '<path d="M20 12l8 11-8 11-8-11z" fill="' + B + '"/>';
+    else if (c.m === 'chevrons') m = '<path d="M10 18l10 6 10-6v5l-10 6-10-6z" fill="' + B + '"/>';
+    else if (c.m === 'pois') m = '<circle cx="15" cy="18" r="2.5" fill="' + B + '"/><circle cx="25" cy="18" r="2.5" fill="' + B + '"/><circle cx="20" cy="26" r="2.5" fill="' + B + '"/><circle cx="15" cy="32" r="2.5" fill="' + B + '"/><circle cx="25" cy="32" r="2.5" fill="' + B + '"/>';
+    return '<svg width="' + t + '" height="' + t + '" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="cq' + t + '"><path d="M10 6L16 4Q20 8 24 4L30 6L38 14L33 19L30 16L30 36L10 36L10 16L7 19L2 14Z"/></clipPath></defs>' +
+      '<g clip-path="url(#cq' + t + ')"><rect width="40" height="40" fill="' + A + '"/>' + m + '<path d="M30 6L38 14L33 19L30 16Z M10 6L2 14L7 19L10 16Z" fill="' + B + '"/></g>' +
+      '<path d="M10 6L16 4Q20 8 24 4L30 6L38 14L33 19L30 16L30 36L10 36L10 16L7 19L2 14Z" fill="none" stroke="#0e2a5c" stroke-width="1.4"/></svg>';
+  }
+  function api(q, corps){
+    return fetch('/api/ecurie' + (q || ''), corps ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps) } : { credentials: 'same-origin' })
+      .then(function(r){ return r.json().catch(function(){ return { erreur: 'Réponse illisible.' }; }); });
+  }
+  function msg(){ return MSG ? '<div class="msg ' + (MSG.ok ? 'ok' : 'ko') + '">' + h(MSG.t) + '</div>' : ''; }
+
+  function charger(){ api('').then(function(d){ D = d; dessiner(); }).catch(function(){ R.innerHTML = '<p class="vide">Le jeu ne répond pas. Réessayez dans un instant.</p>'; }); }
+
+  function dessiner(){
+    if (!D || !D.acces) {
+      R.innerHTML = '<div class="carte" style="text-align:center"><div class="kick">L\'Écurie N-TURF</div><h1 class="pf" style="color:#1F3A24;margin:6px 0">Les portes ouvrent bientôt</h1>' +
+        '<p>' + (D && !D.connecte ? 'Connectez-vous à N-TURF, puis revenez ici le jour de l\'ouverture.' : 'Le jeu est en préparation. Vous serez prévenu à l\'ouverture.') + '</p>' +
+        '<a class="btn" href="/ecurie.html">Découvrir le jeu</a></div>';
+      return;
+    }
+    if (!D.joueur) return creation();
+    var j = D.joueur;
+    var html = msg() + '<div class="ent">' + casaque(j.casaque, 52) + '<div><div class="nm">' + h(j.nom) + '</div><div style="font-size:13.5px;opacity:.9">Frais du mois : ' + e(j.moisFrais) + '</div></div>' +
+      '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b></div></div>' +
+      '<div class="ongl">' + [['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['classement', 'Classement']].map(function(o){
+        return '<button type="button" data-o="' + o[0] + '"' + (ONG === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div><div id="pan"></div>';
+    R.innerHTML = html;
+    R.querySelectorAll('.ongl button').forEach(function(b){ b.onclick = function(){ ONG = b.getAttribute('data-o'); MSG = null; history.replaceState(null, '', '#' + ONG); dessiner(); }; });
+    var P = document.getElementById('pan');
+    if (ONG === 'chevaux') mesChevaux(P, j);
+    else if (ONG === 'marche') marche(P);
+    else if (ONG === 'releve') releve(P, j);
+    else classement(P);
+  }
+
+  function creation(){
+    var cas = { a: '#1E5BB5', b: '#FFD15C', m: 'bandes' };
+    R.innerHTML = msg() + '<div class="carte"><div class="kick">Bienvenue, futur propriétaire</div><h1 class="pf" style="color:#1F3A24;margin:4px 0 6px">Créez votre écurie</h1>' +
+      '<p style="margin:0 0 10px">Vous recevez <b>50 000 € virtuels</b>. Choisissez un nom et vos couleurs : ce sont celles que portera votre casaque.</p>' +
+      '<label style="font-weight:700;font-size:14px">Nom de votre écurie</label><input type="text" id="cNom" maxlength="40" placeholder="Ex. : Écurie du Maquis" style="margin:4px 0 12px">' +
+      '<label style="font-weight:700;font-size:14px">Votre casaque</label><div class="cols" style="margin:6px 0 8px"><span id="cPrev"></span>' +
+      '<label style="font-size:13px">Fond <input type="color" id="cA" value="' + cas.a + '"></label><label style="font-size:13px">Motif <input type="color" id="cB" value="' + cas.b + '"></label></div>' +
+      '<div class="filt" id="cM">' + [['uni', 'Uni'], ['bandes', 'Bandes'], ['croix', 'Croix'], ['etoile', 'Étoile'], ['losange', 'Losange'], ['chevrons', 'Chevrons'], ['pois', 'Pois']].map(function(x){
+        return '<button type="button" data-m="' + x[0] + '"' + (cas.m === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<p style="font-size:12.5px;color:#6b756d;margin:0 0 12px">Votre casaque est imaginaire : on ne peut pas reprendre celle d\'une vraie écurie.</p>' +
+      '<button type="button" class="btn or2" id="cGo">Créer mon écurie</button></div>';
+    var prev = function(){ document.getElementById('cPrev').innerHTML = casaque(cas, 64); };
+    prev();
+    document.getElementById('cA').oninput = function(){ cas.a = this.value; prev(); };
+    document.getElementById('cB').oninput = function(){ cas.b = this.value; prev(); };
+    R.querySelectorAll('#cM button').forEach(function(b){ b.onclick = function(){ cas.m = b.getAttribute('data-m'); R.querySelectorAll('#cM button').forEach(function(x){ x.classList.toggle('on', x === b); }); prev(); }; });
+    document.getElementById('cGo').onclick = function(){
+      var bt = this; bt.disabled = true;
+      api('', { action: 'creer', nom: document.getElementById('cNom').value, casaque: cas }).then(function(r){
+        if (r.erreur) { MSG = { ok: false, t: r.erreur }; bt.disabled = false; var m = R.querySelector('.msg'); if (m) m.remove(); R.insertAdjacentHTML('afterbegin', msg()); return; }
+        MSG = { ok: true, t: 'Votre écurie est créée ! Direction le marché pour acheter votre premier cheval.' }; ONG = 'marche'; charger();
+      });
+    };
+  }
+
+  function mesChevaux(P, j){
+    if (!j.chevaux.length) { P.innerHTML = '<div class="carte"><p class="vide" style="margin:0 0 10px">Votre écurie est encore vide.</p><button type="button" class="btn or2" id="vaM">Acheter mon premier cheval</button></div>';
+      document.getElementById('vaM').onclick = function(){ ONG = 'marche'; dessiner(); }; return; }
+    P.innerHTML = '<div class="carte">' + j.chevaux.map(function(c){
+      return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam + '">' + h(titre(c.nom)) + '</a>' +
+        '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + ENT[c.entr] + ' · ' + e(c.pension) + ' par mois · acheté ' + e(c.prix) + ' (cheval entier)</div>' +
+        '<button type="button" class="btn clair" data-v="' + c.id + '" data-n="' + h(titre(c.nom)) + '" style="margin-top:6px;padding:6px 10px;font-size:13.5px">Vendre</button></div>' +
+        '<div class="px"><small>Gains pour vous</small><b class="' + (c.gagne > 0 ? 'plus' : '') + '">' + e(c.gagne) + '</b></div></div>'; }).join('') + '</div>';
+    P.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){
+      if (!confirm('Vendre ' + b.getAttribute('data-n') + ' au prix du jour ?')) return;
+      b.disabled = true;
+      api('', { action: 'vendre', cheval: b.getAttribute('data-v') }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: 'Vendu ! ' + e(r.recu) + ' ajoutés à votre trésorerie.' }; if (r.joueur) D.joueur = r.joueur; dessiner(); });
+    }; });
+  }
+
+  function marche(P){
+    P.innerHTML = '<div class="filt">' + [['Trot', 'Trot'], ['Galop', 'Galop']].map(function(x){ return '<button type="button" data-f="' + x[0] + '"' + (FIL.fam === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+      '<span style="width:8px"></span>' + [['', 'Tous'], ['jeunes', 'Jeunes (2-3 ans)'], ['confirmes', 'Confirmés']].map(function(x){ return '<button type="button" data-a="' + x[0] + '"' + (FIL.age === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<input type="search" id="mQ" placeholder="Chercher un cheval par son nom" value="' + h(FIL.q) + '" style="margin:0 0 10px"><div id="mL"><p class="vide">Chargement du marché…</p></div>';
+    P.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){ FIL.fam = b.getAttribute('data-f'); marche(P); }; });
+    P.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ FIL.age = b.getAttribute('data-a'); marche(P); }; });
+    var t; document.getElementById('mQ').oninput = function(){ var v = this.value; clearTimeout(t); t = setTimeout(function(){ FIL.q = v; liste(); }, 400); };
+    liste();
+    function liste(){
+      api('?marche=1&fam=' + FIL.fam + '&age=' + FIL.age + '&q=' + encodeURIComponent(FIL.q)).then(function(d){
+        MAR = d; var L = document.getElementById('mL'); if (!L) return;
+        var as = (d.assoc || []).filter(function(x){ return x.fam === FIL.fam; });
+        var html = '';
+        if (as.length) html += '<div class="carte"><div class="kick" style="margin-bottom:4px">S\'associer : parts encore libres</div>' + as.map(function(x){
+          return ligne({ nom: x.nom, fam: x.fam, prix: x.prix, assoc: x }); }).join('') + '</div>';
+        html += '<div class="carte">' + ((d.chevaux || []).length ? d.chevaux.map(function(c){ return ligne(c); }).join('') : '<p class="vide">Aucun cheval trouvé.</p>') + '</div>' +
+          '<p style="font-size:12.5px;color:#6b756d">Prix calculé chaque jour d\'après les vrais gains du cheval, son âge et sa forme de l\'année. Partants français vus ces 30 derniers jours.</p>';
+        L.innerHTML = html;
+        L.querySelectorAll('[data-b]').forEach(function(b){ b.onclick = function(){ achat(b); }; });
+      });
+    }
+    function ligne(c){
+      var a = c.assoc;
+      var info = a ? (a.libres + ' part' + (a.libres > 1 ? 's' : '') + ' libre' + (a.libres > 1 ? 's' : '') + ' · avec ' + h(a.ecuries) + '<br>' + ENT[a.entr] + ' · ' + e(a.pension) + ' par mois')
+        : ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + '<br>' + (c.courses || 0) + ' courses · ' + (c.victoires || 0) + ' victoire' + ((c.victoires || 0) > 1 ? 's' : '') + ' · gains ' + e(c.gains) + (c.musique ? ' · ' + h(c.musique) : ''));
+      return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div style="min-width:0"><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam + '">' + h(titre(c.nom)) + '</a><div class="pt">' + info + '</div>' +
+        '<button type="button" class="btn" data-b="' + h(c.nom) + '" data-fam="' + c.fam + '" data-prix="' + c.prix + '" data-libres="' + (a ? a.libres : 10) + '"' + (a ? ' data-ent="' + a.entr + '"' : '') + ' style="margin-top:6px;padding:7px 12px;font-size:14px">' + (a ? 'Prendre des parts' : 'Acheter') + '</button><div class="achz"></div></div>' +
+        '<div class="px"><small>Cheval entier</small><b>' + e(c.prix) + '</b><small>' + e(c.prix / 10) + ' la part</small></div></div>';
+    }
+    function achat(b){
+      var z = b.parentNode.querySelector('.achz'); if (z.innerHTML) { z.innerHTML = ''; return; }
+      var prix = +b.getAttribute('data-prix'), lib = +b.getAttribute('data-libres'), entF = b.getAttribute('data-ent');
+      var opts = ''; for (var i = lib; i >= 1; i--) opts += '<option value="' + i + '">' + (i === 10 ? 'Le cheval entier (10 parts)' : i + ' part' + (i > 1 ? 's' : '') + ' sur 10') + '</option>';
+      z.innerHTML = '<div class="ach"><label>Combien de parts ?</label><select class="aP">' + opts + '</select>' +
+        (entF ? '<p style="margin:8px 0 0;font-size:13.5px">Entraîneur déjà choisi : <b>' + ENT[entF] + '</b></p>' :
+        '<label>Chez quel entraîneur ?</label><select class="aE"><option value="gros">Gros entraîneur · 3 250 € par mois</option><option value="moyen" selected>Moyen entraîneur · 2 250 € par mois</option><option value="petit">Petit entraîneur · 1 500 € par mois</option><option value="pre">Au repos au pré · 500 € par mois</option></select>') +
+        '<p class="aR" style="margin:10px 0;font-size:14.5px"></p><button type="button" class="btn or2 aGo">Confirmer l\'achat</button></div>';
+      var P2 = { gros: 3250, moyen: 2250, petit: 1500, pre: 500 };
+      var maj = function(){ var n = +z.querySelector('.aP').value, en = entF || z.querySelector('.aE').value;
+        z.querySelector('.aR').innerHTML = 'Prix : <b>' + e(prix * n / 10) + '</b><br>Ensuite, chaque mois : <b>' + e((P2[en] + 1000 / 12) * n / 10) + '</b> (pension et frais, selon vos parts)'; };
+      z.querySelector('.aP').onchange = maj; if (!entF) z.querySelector('.aE').onchange = maj; maj();
+      z.querySelector('.aGo').onclick = function(){
+        var g = this; g.disabled = true;
+        api('', { action: 'acheter', nom: b.getAttribute('data-b'), fam: b.getAttribute('data-fam'), parts: +z.querySelector('.aP').value, entr: entF || z.querySelector('.aE').value }).then(function(r){
+          if (r.erreur) { g.disabled = false; z.querySelector('.aR').insertAdjacentHTML('afterend', '<div class="msg ko" style="margin:6px 0">' + h(r.erreur) + '</div>'); return; }
+          D.joueur = r.joueur; MSG = { ok: true, t: 'Bravo, vous êtes propriétaire de ' + titre(b.getAttribute('data-b')) + ' ! Ses courses et ses gains s\'afficheront ici.' }; ONG = 'chevaux'; dessiner();
+        });
+      };
+    }
+  }
+
+  function releve(P, j){
+    P.innerHTML = '<div class="carte"><div class="kick" style="margin-bottom:6px">Les 40 derniers mouvements</div>' + (j.mouvs.length ? j.mouvs.map(function(m){
+      return '<div class="mv"><span>' + h(m.libelle) + '<br><small>' + m.jour.split('-').reverse().join('/') + '</small></span><span class="' + (m.montant >= 0 ? 'plus' : 'moins') + '">' + (m.montant > 0 ? '+' : '') + e(m.montant) + '</span></div>'; }).join('') : '<p class="vide">Aucun mouvement.</p>') +
+      '</div><p style="font-size:12.5px;color:#6b756d">Pensions et frais sont prélevés chaque jour. Les gains arrivent le lendemain de la course, d\'après l\'allocation officielle (trot : 76 % au propriétaire ; galop : 86 % moins 8,5 % pour le jockey).</p>';
+  }
+
+  function classement(P){
+    P.innerHTML = '<p class="vide">Chargement…</p>';
+    api('?classement=1').then(function(d){
+      P.innerHTML = '<div class="carte">' + ((d.classement || []).length ? d.classement.map(function(x, i){
+        return '<div class="ecl" style="align-items:center"><b style="width:28px;font:800 20px \'Barlow Condensed\'" class="or">' + (i + 1) + '</b>' + casaque(x.casaque, 36) + '<div><div class="nm">' + h(x.nom) + '</div><div class="pt">' + x.chevaux + ' cheva' + (x.chevaux > 1 ? 'ux' : 'l') + '</div></div><div class="px"><b>' + e(x.tresor) + '</b></div></div>'; }).join('') : '<p class="vide">Pas encore d\'écurie.</p>') + '</div>';
+    });
+  }
+
+  var hs = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement'].indexOf(hs) >= 0) ONG = hs;
+  charger();
+})();
+</script>
+</body>
+</html>
