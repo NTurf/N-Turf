@@ -27,9 +27,20 @@ export async function calendrier(db) {
   const cal = await calendrier7(db);
   let arch = [];
   try { const r = await db.prepare('SELECT data FROM pmu_cache WHERE cle = ?').bind('qualifs:archive').first(); if (r) arch = JSON.parse(r.data); } catch (e) {}
+  // Historique (une seule fois) : LeTrot sert les séances passées par intervalle de dates
+  if (!arch.some((x) => x.jour < '2026-12-01')) {
+    try {
+      const auj = new Date().toISOString().slice(0, 10);
+      for (const iv of ['2025-01-01_2025-12-31', '2026-01-01_' + auj]) {
+        const j = attrJson(await page('/courses/qualifications/interval?interval=' + iv), 'program-qualification', ':program');
+        const M = (j && j.meetings) || {};
+        for (const d of Object.keys(M)) for (const m of M[d] || []) { const x = seance(m); if (x.termine && !x.annule) arch.push(x); }
+      }
+    } catch (e) {}
+  }
   const par = {}; arch.concat(cal).forEach((x) => { par[x.id] = x; });
-  const tout = Object.values(par).sort((a, b) => (a.jour + a.heure < b.jour + b.heure ? 1 : -1)).slice(0, 1500);
-  const finies = tout.filter((x) => x.termine);
+  const tout = Object.values(par).sort((a, b) => (a.jour + a.heure < b.jour + b.heure ? 1 : -1)).slice(0, 4000);
+  const finies = tout.filter((x) => x.termine && !x.annule);
   if (finies.length !== arch.length || (cal[0] && !arch.some((x) => x.id === cal[0].id && x.termine === cal[0].termine))) {
     try { await db.prepare('INSERT INTO pmu_cache (cle, data, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET data = excluded.data, expire = excluded.expire')
       .bind('qualifs:archive', JSON.stringify(finies), Date.now() + 3650 * 86400000).run(); } catch (e) {}
@@ -62,4 +73,14 @@ export async function resultats(db, s) {
       red: x.reduction, spec: x.speciality && x.speciality !== '-' ? x.speciality : '', lot: x.lot }));
     return { presentes: Number(q.nbPresent) || 0, qualifies: Number(q.nbQualifie) || L.length, chevaux: L };
   });
+}
+
+// Tous les résultats déjà gardés, en une lecture
+export async function resultatsGardes(db) {
+  const R = {};
+  try {
+    const L = (await db.prepare("SELECT cle, data FROM pmu_cache WHERE cle LIKE 'qualifs:res:%'").all()).results || [];
+    for (const x of L) { try { R[Number(x.cle.slice(12))] = JSON.parse(x.data); } catch (e) {} }
+  } catch (e) {}
+  return R;
 }

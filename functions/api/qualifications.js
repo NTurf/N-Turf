@@ -1,6 +1,6 @@
 // GET /api/qualifications : séances de qualification du trot (7 jours passés + à venir) avec les qualifiés.
 // GET /api/qualifications?resume=1 : la dernière séance terminée (alerte des pages Turf Pro).
-import { calendrier, resultats } from '../_qualifs.js';
+import { calendrier, resultats, resultatsGardes } from '../_qualifs.js';
 
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -15,10 +15,18 @@ export async function onRequestGet({ request, env }) {
     const m = r && r.chevaux[0];
     return json({ derniere: { jour: s.jour, hippo: s.hippo, qualifies: r ? r.qualifies : s.qualifies, meilleur: m ? { nom: m.nom, red: m.red } : null } });
   }
+  // Les résultats déjà gardés sont lus d'un coup ; il en manque ? on en cherche quelques-uns à chaque passage (le plus récent d'abord),
+  // et toujours celui demandé (?id=)
+  const G = await resultatsGardes(db), veut = Number(q.get('id') || 0);
+  let budget = 6;
   const out = [];
   for (const s of cal) {
     const o = Object.assign({}, s);
-    if (s.termine && !s.annule) { try { const r = await resultats(db, s); if (r) { o.presentes = r.presentes; o.qualifies = r.qualifies; o.chevaux = r.chevaux; } } catch (e) { o.chevaux = null; } }
+    if (s.termine && !s.annule) {
+      let r = G[s.id];
+      if (!r && (s.id === veut || budget > 0)) { if (s.id !== veut) budget--; try { r = await resultats(db, s); } catch (e) { r = null; } }
+      if (r) { o.presentes = r.presentes; o.qualifies = r.qualifies; o.chevaux = r.chevaux; } else o.chevaux = null;
+    }
     out.push(o);
   }
   return json({ seances: out, source: 'LeTrot' });

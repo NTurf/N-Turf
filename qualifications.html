@@ -33,7 +33,7 @@
 <body data-page="qualifications">
 <main>
 <h1>Les qualifications</h1>
-<p class="lead">Avant leur première course, les jeunes trotteurs doivent se qualifier. Voici chaque séance, avec les chevaux qualifiés, leurs temps et leurs origines.</p>
+<p class="lead">Avant leur première course, les jeunes trotteurs doivent se qualifier. Voici chaque séance depuis 2025, avec les chevaux qualifiés, leurs temps et leurs origines.</p>
 <input class="qf" id="qf" type="search" placeholder="Chercher un étalon, un cheval ou un entraîneur…">
 <div class="qs" id="qd"></div>
 <div class="qs" id="qs"></div>
@@ -56,9 +56,9 @@
       '<div class="qe">Entr. ' + e(c.entr) + (c.spec ? ' · ' + e(c.spec) : '') + (s ? ' · ' + e(s.hippo) + ', ' + e(jr(s.jour)) : '') + '</div></div>';
   }
   function aff(){
-    var f = $('qf').value.trim().toUpperCase(), fin = S.filter(function(s){ return s.chevaux && s.chevaux.length; });
+    var f = $('qf').value.trim().toUpperCase(), fin = S.filter(function(s){ return s.termine && !s.annule; });
     if (f.length >= 2) {
-      var L = []; fin.forEach(function(s){ s.chevaux.forEach(function(c){ if ((c.nom + ' ' + c.pere + ' ' + c.mere + ' ' + c.pm + ' ' + c.entr).toUpperCase().indexOf(f) >= 0) L.push([c, s]); }); });
+      var L = []; fin.forEach(function(s){ (s.chevaux || []).forEach(function(c){ if ((c.nom + ' ' + c.pere + ' ' + c.mere + ' ' + c.pm + ' ' + c.entr).toUpperCase().indexOf(f) >= 0) L.push([c, s]); }); });
       $('qs').hidden = true; $('qd').hidden = true;
       $('qres').innerHTML = '<h2>' + L.length + ' qualifié' + (L.length > 1 ? 's' : '') + ' pour « ' + e(f) + ' »</h2>' + (L.length ? L.map(function(x){ return ligne(x[0], x[1]); }).join('') : '<p class="note2">Aucun qualifié trouvé.</p>');
       return;
@@ -73,13 +73,18 @@
     document.querySelectorAll('#qs button').forEach(function(b){ b.onclick = function(){ cur = Number(b.getAttribute('data-id')); aff(); }; });
     var s = fin.filter(function(x){ return x.id === cur; })[0];
     if (!s) { $('qres').innerHTML = '<p class="note2">Aucune séance terminée pour l\'instant.</p>'; return; }
+    if (!s.chevaux) { $('qres').innerHTML = '<h2>' + e(s.hippo) + ' · ' + e(jr(s.jour)) + '</h2><p class="note2">Chargement des qualifiés…</p>';
+      if (!s.charge) { s.charge = 1; fetch('/api/qualifications?id=' + s.id, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+        ((d && d.seances) || []).forEach(function(x){ var y = S.filter(function(z){ return z.id === x.id; })[0]; if (y && x.chevaux) { y.chevaux = x.chevaux; y.presentes = x.presentes; y.qualifies = x.qualifies; } });
+        if (!s.chevaux) s.chevaux = []; aff(); }).catch(function(){ s.chevaux = []; aff(); }); }
+      return; }
     $('qres').innerHTML = '<h2>' + e(s.hippo) + ' · ' + e(jr(s.jour)) + '</h2><p class="note2">' + (s.presentes ? s.presentes + ' présentés · ' : '') + s.qualifies + ' qualifiés' + (s.url ? ' · <a href="' + e(s.url) + '" target="_blank" rel="noopener">vidéo et détail sur LeTrot</a>' : '') + '</p>' + s.chevaux.map(function(c){ return ligne(c); }).join('');
   }
   $('qf').oninput = aff;
   fetch('/api/qualifications', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
     S = (d && d.seances) || [];
     if (d && d.erreur && !S.length) { $('qres').innerHTML = '<p class="note2">' + e(d.erreur) + '</p>'; $('qvenir').innerHTML = ''; return; }
-    var fin = S.filter(function(s){ return s.chevaux && s.chevaux.length; }); if (fin[0]) cur = fin[0].id;
+    var fin = S.filter(function(s){ return s.termine && !s.annule; }); if (fin[0]) cur = fin[0].id;
     var V = S.filter(function(s){ return !s.termine && !s.annule; }).reverse();
     $('qvenir').innerHTML = V.length ? V.map(function(s){ return '<div class="qv"><span><b>' + e(s.hippo) + '</b> · ' + e(jr(s.jour)) + ' ' + e(s.heure) + '</span><span>' + s.engages + ' engagés</span></div>'; }).join('') : '<p class="note2">Pas de séance annoncée pour l\'instant.</p>';
     aff();
