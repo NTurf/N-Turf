@@ -2719,6 +2719,415 @@
 ],
 "pmu": "VISBY",
 "grandes": []
+},
+{
+"id": "fi-vermo",
+"nom": "Vermo",
+"ville": "Espoo (Helsinki)",
+"region": "Uusimaa",
+"pays": "FI",
+"accroche": "Le grand hippodrome de trot de Finlande",
+"carte": "Vermo ravirata, Espoo, Finlande",
+"disciplines": "Trot",
+"presentation": "Ouvert en 1977, Vermo est le principal hippodrome de trot du pays. Il se trouve dans le quartier de Leppävaara, à Espoo, mais il est considéré comme l'hippodrome d'Helsinki. Il organise plus de 60 réunions par an et accueille le Finlandia-Ajo.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : Finlandia-Ajo"
+],
+"pmu": "VERMO",
+"grandes": [
+"Finlandia-Ajo"
+],
+"adresse": "Valjakkotie 1, 02600 Espoo"
+},
+{
+"id": "fi-teivo",
+"nom": "Teivo",
+"ville": "Ylöjärvi (Tampere)",
+"region": "Pirkanmaa",
+"pays": "FI",
+"accroche": "Le deuxième hippodrome de Finlande",
+"carte": "Teivo ravirata, Ylöjärvi, Finlande",
+"disciplines": "Trot",
+"presentation": "Près de Tampere, Teivo est le deuxième hippodrome du pays. On y court le Kriterium des trotteurs de 3 ans et des chevaux finlandais (suomenhevonen) de 4 ans.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : Kriterium"
+],
+"pmu": "TEIVO",
+"grandes": [
+"Kriterium"
+]
+},
+{
+"id": "fi-jokimaa",
+"nom": "Jokimaa",
+"ville": "Lahti",
+"region": "Päijät-Häme",
+"pays": "FI",
+"accroche": "L'hippodrome de Lahti",
+"carte": "Jokimaa ravirata, Lahti, Finlande",
+"disciplines": "Trot",
+"presentation": "À Lahti, Jokimaa accueille la course Suur-Hollola.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : Suur-Hollola"
+],
+"pmu": "JOKIMAA",
+"grandes": [
+"Suur-Hollola"
+]
+},
+{
+"id": "fi-mikkeli",
+"nom": "Mikkeli",
+"ville": "Mikkeli",
+"region": "Etelä-Savo",
+"pays": "FI",
+"accroche": "Une piste réputée pour sa vitesse",
+"carte": "Mikkeli ravirata, Mikkeli, Finlande",
+"disciplines": "Trot",
+"presentation": "Construit au début des années 1960, l'hippodrome de Mikkeli est connu pour sa piste rapide et ses épreuves internationales : le St. Michel-ajo et les Suurmestaruusajot.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : St. Michel-ajo, Suurmestaruusajot"
+],
+"pmu": "MIKKELI",
+"grandes": [
+"St. Michel-ajo",
+"Suurmestaruusajot"
+]
+},
+{
+"id": "fi-killeri",
+"nom": "Killeri",
+"ville": "Jyväskylä",
+"region": "Keski-Suomi",
+"pays": "FI",
+"accroche": "L'hippodrome de Jyväskylä",
+"carte": "Killeri ravirata, Jyväskylä, Finlande",
+"disciplines": "Trot",
+"presentation": "Ouvert en 1974 à Jyväskylä, Killeri accueille le Killerin Eliitti et le Keskisuomalainen Derby.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : Killerin Eliitti, Keskisuomalainen Derby"
+],
+"pmu": "KILLERI",
+"grandes": [
+"Killerin Eliitti",
+"Keskisuomalainen Derby"
+]
+},
+{
+"id": "fi-kouvola",
+"nom": "Kouvola",
+"ville": "Kouvola",
+"region": "Kymenlaakso",
+"pays": "FI",
+"accroche": "L'hippodrome de Kouvola",
+"carte": "Kouvola ravirata, Kouvola, Finlande",
+"disciplines": "Trot",
+"presentation": "À Kouvola, l'hippodrome organise notamment le Kymi Grand Prix et le Jouni Kaikko Memorial.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : Kymi Grand Prix, Jouni Kaikko Memorial"
+],
+"pmu": "KOUVOLA",
+"grandes": [
+"Kymi Grand Prix",
+"Jouni Kaikko Memorial"
+]
+},
+{
+"id": "fi-linnunlahti",
+"nom": "Linnunlahti",
+"ville": "Joensuu",
+"region": "Pohjois-Karjala",
+"pays": "FI",
+"accroche": "Le trot en Carélie du Nord",
+"carte": "Linnunlahti ravirata, Joensuu, Finlande",
+"disciplines": "Trot",
+"presentation": "Ouvert en 1980 à Joensuu, Linnunlahti accueille le Joensuu-ajo.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : Joensuu-ajo"
+],
+"pmu": "LINNUNLAHTI",
+"grandes": [
+"Joensuu-ajo"
+]
+},
+{
+"id": "fi-sorsasalo",
+"nom": "Sorsasalo",
+"ville": "Kuopio",
+"region": "Pohjois-Savo",
+"pays": "FI",
+"accroche": "L'hippodrome de Kuopio",
+"carte": "Sorsasalo ravirata, Kuopio, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Kuopio, ouvert en 1980.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "SORSASALO",
+"grandes": []
+},
+{
+"id": "fi-aimarautio",
+"nom": "Äimärautio",
+"ville": "Oulu",
+"region": "Pohjois-Pohjanmaa",
+"pays": "FI",
+"accroche": "Le trot à Oulu depuis 1908",
+"carte": "Äimärautio ravirata, Oulu, Finlande",
+"disciplines": "Trot",
+"presentation": "À Oulu, Äimärautio est l'un des plus anciens hippodromes du pays : il date de 1908.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "AIMARAUTIO",
+"grandes": []
+},
+{
+"id": "fi-keskinen",
+"nom": "Keskinen",
+"ville": "Ylivieska",
+"region": "Pohjois-Pohjanmaa",
+"pays": "FI",
+"accroche": "Le centre de trot de Ylivieska",
+"carte": "Keskinen ravirata, Ylivieska, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Ylivieska, dans le nord-ouest de la Finlande.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "KESKINEN",
+"grandes": []
+},
+{
+"id": "fi-kausala",
+"nom": "Kausala (Ravilinna)",
+"ville": "Kausala (Iitti)",
+"region": "Päijät-Häme",
+"pays": "FI",
+"accroche": "Le plus ancien des hippodromes de la liste, ouvert en 1924",
+"carte": "Kausala (Ravilinna) ravirata, Kausala, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Kausala, ouvert en 1924, connu pour les Kausalan Helluntairavit, les courses de la Pentecôte.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : Kausalan Helluntairavit"
+],
+"pmu": "KAUSALA",
+"grandes": [
+"Kausalan Helluntairavit"
+]
+},
+{
+"id": "fi-pilvenmaki",
+"nom": "Pilvenmäki",
+"ville": "Forssa",
+"region": "Kanta-Häme",
+"pays": "FI",
+"accroche": "Le trot à Forssa depuis 1927",
+"carte": "Pilvenmäki ravirata, Forssa, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Forssa, ouvert en 1927.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "PILVENMAKI",
+"grandes": []
+},
+{
+"id": "fi-kajaani",
+"nom": "Kajaani",
+"ville": "Kajaani",
+"region": "Kainuu",
+"pays": "FI",
+"accroche": "Le trot dans le Kainuu",
+"carte": "Kajaani ravirata, Kajaani, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Kajaani, dans l'est de la Finlande.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "KAJAANI",
+"grandes": []
+},
+{
+"id": "fi-nikula",
+"nom": "Nikula",
+"ville": "Kaustinen",
+"region": "Keski-Pohjanmaa",
+"pays": "FI",
+"accroche": "Les Festivaaliravit de Kaustinen",
+"carte": "Nikula ravirata, Kaustinen, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Kaustinen, connu pour ses Festivaaliravit.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)",
+"Grandes courses : Festivaaliravit"
+],
+"pmu": "NIKULA",
+"grandes": [
+"Festivaaliravit"
+]
+},
+{
+"id": "fi-lappee",
+"nom": "Lappee",
+"ville": "Lappeenranta",
+"region": "Etelä-Karjala",
+"pays": "FI",
+"accroche": "Le trot en Carélie du Sud",
+"carte": "Lappee ravirata, Lappeenranta, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Lappeenranta.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "LAPPEE",
+"grandes": []
+},
+{
+"id": "fi-pori",
+"nom": "Pori",
+"ville": "Pori",
+"region": "Satakunta",
+"pays": "FI",
+"accroche": "Le trot sur la côte ouest",
+"carte": "Pori ravirata, Pori, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Pori, sur la côte ouest.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "PORI",
+"grandes": []
+},
+{
+"id": "fi-mantyvaara",
+"nom": "Mäntyvaara",
+"ville": "Rovaniemi",
+"region": "Lappi",
+"pays": "FI",
+"accroche": "Le trot en Laponie",
+"carte": "Mäntyvaara ravirata, Rovaniemi, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Rovaniemi, en Laponie.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "MANTYVAARA",
+"grandes": []
+},
+{
+"id": "fi-seinajoki",
+"nom": "Seinäjoki",
+"ville": "Seinäjoki",
+"region": "Etelä-Pohjanmaa",
+"pays": "FI",
+"accroche": "Le trot en Ostrobotnie du Sud",
+"carte": "Seinäjoki ravirata, Seinäjoki, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Seinäjoki.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "SEINAJOKI",
+"grandes": []
+},
+{
+"id": "fi-laivakangas",
+"nom": "Laivakangas",
+"ville": "Tornio",
+"region": "Lappi",
+"pays": "FI",
+"accroche": "Le trot à la frontière suédoise",
+"carte": "Laivakangas ravirata, Tornio, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Tornio, à la frontière avec la Suède.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "LAIVAKANGAS",
+"grandes": []
+},
+{
+"id": "fi-metsamaki",
+"nom": "Metsämäki",
+"ville": "Turku",
+"region": "Varsinais-Suomi",
+"pays": "FI",
+"accroche": "L'hippodrome de Turku",
+"carte": "Metsämäki ravirata, Turku, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Turku, dans le sud-ouest du pays.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "METSAMAKI",
+"grandes": []
+},
+{
+"id": "fi-vaasa",
+"nom": "Vaasa",
+"ville": "Vaasa",
+"region": "Pohjanmaa",
+"pays": "FI",
+"accroche": "Le trot à Vaasa",
+"carte": "Vaasa ravirata, Vaasa, Finlande",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Vaasa, sur la côte ouest.",
+"infos": [
+"Trot attelé et monté",
+"Chevaux finlandais (suomenhevonen) et trotteurs",
+"Courses en Finlande (Suomen Hippos)"
+],
+"pmu": "VAASA",
+"grandes": []
 }
 ]
 }

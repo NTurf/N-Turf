@@ -320,7 +320,7 @@ window.lienCheval = function(nom, pays, d){
     }
     if (NT_PAYS !== 'FR') {
       document.body.classList.add('pays-se');
-      if (NT_PAYS !== 'SE' && /^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(NT_CHEMIN)) {
+      if (['SE', 'FI'].indexOf(NT_PAYS) < 0 && /^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(NT_CHEMIN)) {
         Array.prototype.forEach.call(main.children, function(c){ if (c !== pb && c.tagName !== 'H1') c.style.display = 'none'; });
         var sb = document.createElement('section'); sb.className = 'card'; sb.innerHTML = '<p style="text-align:center;font-weight:700">' + ({ FI: 'Les hippodromes de Finlande arrivent bientôt.', NO: 'Les hippodromes de Norvège arrivent bientôt.', DK: 'Les hippodromes du Danemark arrivent bientôt.', BE: 'Les hippodromes de Belgique arrivent bientôt.' }[NT_PAYS] || 'Les hippodromes de Suède arrivent bientôt.') + '</p>';
         pb.insertAdjacentElement('afterend', sb);

@@ -34,7 +34,7 @@
   <p><a class="btn" href="/ma-fiche.html?h=">Gérer la page moi-même</a> <a class="btn ghost" href="mailto:n.turf.contact@gmail.com?subject=Page%20hippodrome">Envoyer mes photos et infos</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261219l"></script>
+<script src="/site.js?v=20261219m"></script>
 <script>
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -42,6 +42,10 @@ function dateLongue(jjmm, an){ var p = jjmm.split('/'), d = new Date(an, +p[1] -
 function prochaine(h){ var auj = new Date(); auj.setHours(0,0,0,0); var L = (h.saison && h.saison.dates) || [];
   for (var i = 0; i < L.length; i++) { var p = L[i].split('/'), d = new Date(h.saison.annee, +p[1] - 1, +p[0]); if (d >= auj) return L[i]; } return null; }
 function rd(x){ var p = x.date.split('/'), d = new Date(+p[2], +p[1] - 1, +p[0]); return JOURS[d.getDay()] + ' ' + (+p[0]) + ' ' + MOIS[d.getMonth()]; }
+var NT_HPAYS = {
+  SE: { nom: 'Suède', tete: 'Stockholm', lead: 'Les hippodromes de trot de Suède : plan, itinéraire et grandes courses, Solvalla en tête.', ph: 'Solvalla, Åby, Jägersro…', src: 'du trot suédois (Svensk Travsport)' },
+  FI: { nom: 'Finlande', tete: 'Uusimaa', lead: 'Les hippodromes de trot de Finlande : plan, itinéraire et grandes courses, Vermo en tête.', ph: 'Vermo, Teivo, Mikkeli…', src: 'du trot finlandais (Suomen Hippos)' }
+};
 var H = [], PROCH = {};
 var ORDRE = ['Corse', 'Île-de-France', 'Normandie', 'Bretagne', 'Pays de la Loire', 'Centre-Val de Loire', 'Hauts-de-France', 'Grand Est', 'Bourgogne-Franche-Comté', 'Auvergne-Rhône-Alpes', "Provence-Alpes-Côte d'Azur", 'Occitanie', 'Nouvelle-Aquitaine', 'Outre-mer'];
 function sansAcc(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
@@ -62,7 +66,7 @@ function afficher(){
     html += '<section class="card" id="r-' + sansAcc(r).replace(/[^a-z]+/g, '-') + '"><h2>' + E(r) + ' <small class="note2">' + L.length + '</small></h2><div class="hips">' + L.map(ligne).join('') + '</div></section>';
   });
   document.getElementById('liste').innerHTML = html || '<section class="card"><p>Aucun hippodrome trouvé. <a href="mailto:n.turf.contact@gmail.com?subject=Hippodrome%20manquant">Signalez-nous un oubli</a>.</p></section>';
-  document.getElementById('nb').textContent = n + ' hippodrome' + (n > 1 ? 's' : '') + (q ? ' trouvé' + (n > 1 ? 's' : '') : ({ FR: ' en France', SE: ' en Suède' }[window.NT_PAYS || 'FR'] || ''));
+  document.getElementById('nb').textContent = n + ' hippodrome' + (n > 1 ? 's' : '') + (q ? ' trouvé' + (n > 1 ? 's' : '') : ({ FR: ' en France', SE: ' en Suède', FI: ' en Finlande' }[window.NT_PAYS || 'FR'] || ''));
   document.getElementById('regs').hidden = !!q;
 }
 var AUJ = (function(){ var d = new Date(); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); })();
@@ -70,9 +74,10 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
   var PY = window.NT_PAYS || 'FR';
   H = d.hippodromes.filter(function(h){ return (h.pays || 'FR') === PY; });
   if (PY !== 'FR') { ORDRE = []; H.forEach(function(h){ if (ORDRE.indexOf(h.region) < 0) ORDRE.push(h.region); }); ORDRE.sort(); }
-  if (PY === 'SE') { ORDRE = ['Stockholm'].concat(ORDRE.filter(function(r){ return r !== 'Stockholm'; }));
-    document.getElementById('hlead').textContent = 'Les hippodromes de trot de Suède : plan, itinéraire et grandes courses, Solvalla en tête. Chaque société des courses peut compléter la page de son hippodrome.';
-    document.getElementById('q').placeholder = 'Solvalla, Åby, Jägersro…'; }
+  var HP = NT_HPAYS[PY];
+  if (HP) { ORDRE = [HP.tete].concat(ORDRE.filter(function(r){ return r !== HP.tete; }));
+    document.getElementById('hlead').textContent = HP.lead + ' Chaque société des courses peut compléter la page de son hippodrome.';
+    document.getElementById('q').placeholder = HP.ph; }
   document.getElementById('regs').innerHTML = ORDRE.filter(function(r){ return H.some(function(h){ return h.region === r; }); }).map(function(r){ return '<a href="#r-' + sansAcc(r).replace(/[^a-z]+/g, '-') + '">' + E(r) + '</a>'; }).join('');
   afficher();
   document.getElementById('q').oninput = afficher;
