@@ -17,6 +17,11 @@ export async function onRequestGet({ request, env }) {
   if (!u) return json({ connecte: false });
   try { await avancer(db); } catch (e) { /* on avancera au prochain appel */ }
   const q = new URL(request.url).searchParams;
+  // chevaux suivis (cloches 🔔 des listes de partants) : leurs clés de recherche
+  if (q.get('chevaux')) {
+    const L = (await db.prepare("SELECT cle FROM al_suivis WHERE user_id = ? AND type = 'cheval'").bind(u.id).all()).results || [];
+    return json({ connecte: true, chevaux: L.map((x) => x.cle) });
+  }
   if (q.get('n')) {
     const s = await db.prepare('SELECT COUNT(*) AS n FROM al_suivis WHERE user_id = ?').bind(u.id).first();
     return json({ connecte: true, n: await nonVus(db, u.id), suivis: (s && s.n) || 0 });
@@ -46,6 +51,22 @@ export async function onRequestPost({ request, env }) {
       await hitsDuSuivi(db, { user_id: u.id, type, nom, cle });
     }
     return json({ ok: true, deja: !!deja, suivis: await suivisDe(db, u.id) });
+  }
+  // cloche d'un cheval : suivi ↔ plus suivi (19/12/2026)
+  if (b.action === 'basculer') {
+    const nom = String(b.nom || '').replace(/\s+/g, ' ').trim().slice(0, 80), cle = cleDe('cheval', nom);
+    if (cle.length < 2) return json({ erreur: 'Cheval inconnu.' }, 400);
+    const deja = await db.prepare("SELECT id, nom FROM al_suivis WHERE user_id = ? AND type = 'cheval' AND cle = ?").bind(u.id, cle).first();
+    if (deja) {
+      await db.batch([db.prepare('DELETE FROM al_suivis WHERE id = ?').bind(deja.id),
+        db.prepare("DELETE FROM al_hits WHERE user_id = ? AND type = 'cheval' AND nom = ? AND jour >= ?").bind(u.id, deja.nom, jourParis(0))]);
+      return json({ ok: true, suivi: false });
+    }
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM al_suivis WHERE user_id = ?').bind(u.id).first();
+    if (n && n.n >= MAX_SUIVIS) return json({ erreur: 'Vous suivez déjà ' + MAX_SUIVIS + ' noms : retirez-en un dans « Mes alertes ».' }, 400);
+    await db.prepare("INSERT INTO al_suivis (user_id, type, nom, cle) VALUES (?, 'cheval', ?, ?)").bind(u.id, nom, cle).run();
+    await hitsDuSuivi(db, { user_id: u.id, type: 'cheval', nom, cle });
+    return json({ ok: true, suivi: true });
   }
   if (b.action === 'retirer') {
     const s = await db.prepare('SELECT id, type, nom FROM al_suivis WHERE id = ? AND user_id = ?').bind(Number(b.id) || 0, u.id).first();

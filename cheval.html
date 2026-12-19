@@ -51,7 +51,7 @@
 <div id="z"><p class="note2">Chargement…</p></div>
 <p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie). Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
 </main>
-<script src="/site.js?v=20261219p"></script>
+<script src="/site.js?v=20261219q"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -82,7 +82,7 @@
     document.title = f.nom + ' – N-TURF';
     var I = f.identite || {}, drp = window.NT_DRAP ? NT_DRAP(f.pays) + ' ' : '';
     var age = [I.sexe, I.age ? I.age + ' ans' : '', I.race ? String(I.race).toLowerCase() : '', I.robe ? String(I.robe).toLowerCase() : ''].filter(Boolean).join(' · ');
-    var h = '<div class="fpro chx"><div class="fc-band"><span>N-TURF · LES CHEVAUX</span></div><div class="fc-tete"><div class="t"><div class="kick">' + drp + 'Fiche du cheval · ' + (f.fam === 'Galop' ? 'Galop' : 'Trot') + '</div><div class="nom">' + E(f.nom) + '</div>' + (age ? '<div class="lieu">' + E(age) + '</div>' : '') + '</div>' +
+    var h = '<div class="fpro chx"><div class="fc-band"><span>N-TURF · LES CHEVAUX</span></div><div class="fc-tete"><div class="t"><div class="kick">' + drp + 'Fiche du cheval · ' + (f.fam === 'Galop' ? 'Galop' : 'Trot') + '</div><div class="nom">' + E(f.nom) + (f.pays === 'FR' && window.NT_CLOCHE ? NT_CLOCHE(f.nom).replace('class="ntcl', 'style="font-size:22px" class="ntcl') : '') + '</div>' + (age ? '<div class="lieu">' + E(age) + '</div>' : '') + '</div>' +
       (f.casaque ? '<div class="fc-casq"><img src="' + E(f.casaque) + '" alt="Casaque portée en course" loading="lazy">casaque</div>' : '') + '</div>';
     // Palmarès de la carrière
     if (I.courses != null) {
@@ -123,12 +123,12 @@
     if (F) h += '<div class="bloc"><h3 class="fc-h">Sa famille</h3><div class="fc-fam">' + F + '</div></div>';
     // Alertes (19/12/2026) : être prévenu quand le cheval, son propriétaire ou son entraîneur courent (courses françaises)
     if (f.pays === 'FR') {
-      var AL = [['cheval', f.nom, 'Ce cheval']];
+      var AL = [];
       if (I.prop) AL.push(['prop', I.prop, 'Son propriétaire']);
       var nEnt = (ent && ent.nom) || I.entr; if (nEnt) AL.push(['entr', nEnt, 'Son entraîneur']);
-      h += '<div class="bloc"><h3 class="fc-h">🔔 Être prévenu quand il court</h3><div class="fc-fam">' + AL.map(function(a){
+      if (AL.length) h += '<div class="bloc"><h3 class="fc-h">🔔 Être prévenu quand son entourage fait courir</h3><div class="fc-fam">' + AL.map(function(a){
         return '<a href="/alertes.html?type=' + a[0] + '&nom=' + encodeURIComponent(a[1]) + '" data-al="' + a[0] + '" data-nom="' + E(a[1]) + '"><span><small>' + a[2] + '</small><b>' + E(a[1]) + '</b></span><span class="fl">🔔</span></a>';
-      }).join('') + '</div><p class="note2" style="margin:6px 0 0">Un clic, et N-TURF vous prévient (pastille 🔔) dès qu\'il est au programme. Retrouvez tout dans <a href="/alertes.html">Mes alertes</a>.</p></div>';
+      }).join('') + '</div><p class="note2" style="margin:6px 0 0">Pour ce cheval seul, touchez la cloche 🔔 à côté de son nom. Ici, vous suivez tous les chevaux de son propriétaire ou de son entraîneur. Retrouvez tout dans <a href="/alertes.html">Mes alertes</a>.</p></div>';
     }
     // Prochaine course
     if (f.prochaines && f.prochaines.length) h += '<div class="bloc"><h3 class="fc-h">Sa prochaine course</h3><table class="st">' + f.prochaines.map(function(c){

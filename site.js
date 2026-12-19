@@ -75,6 +75,54 @@ window.NT_RELIER = function(racine){
   } catch (e) {}
   // Drapeaux en image (05/12/2026) : les drapeaux emoji ne s'affichent pas sous Windows (on y voit « FR », « SE »)
   var DRAPI = { IT: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%202%22%3E%3Crect%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23009246%22%2F%3E%3Crect%20x%3D%221%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%222%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23CE2B37%22%2F%3E%3C%2Fsvg%3E', HK: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1.5%20-1%203%202%22%3E%3Crect%20x%3D%22-1.5%22%20y%3D%22-1%22%20width%3D%223%22%20height%3D%222%22%20fill%3D%22%23DE2910%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-0.38%22%20rx%3D%220.15%22%20ry%3D%220.34%22%20fill%3D%22%23fff%22%20transform%3D%22rotate%280%29%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-0.38%22%20rx%3D%220.15%22%20ry%3D%220.34%22%20fill%3D%22%23fff%22%20transform%3D%22rotate%2872%29%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-0.38%22%20rx%3D%220.15%22%20ry%3D%220.34%22%20fill%3D%22%23fff%22%20transform%3D%22rotate%28144%29%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-0.38%22%20rx%3D%220.15%22%20ry%3D%220.34%22%20fill%3D%22%23fff%22%20transform%3D%22rotate%28216%29%22%2F%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-0.38%22%20rx%3D%220.15%22%20ry%3D%220.34%22%20fill%3D%22%23fff%22%20transform%3D%22rotate%28288%29%22%2F%3E%3C%2Fsvg%3E', DE: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%205%203%22%3E%3Crect%20width%3D%225%22%20height%3D%221%22%20fill%3D%22%23000%22%2F%3E%3Crect%20y%3D%221%22%20width%3D%225%22%20height%3D%221%22%20fill%3D%22%23DD0000%22%2F%3E%3Crect%20y%3D%222%22%20width%3D%225%22%20height%3D%221%22%20fill%3D%22%23FFCE00%22%2F%3E%3C%2Fsvg%3E', NL: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%205%203%22%3E%3Crect%20width%3D%225%22%20height%3D%221%22%20fill%3D%22%23AE1C28%22%2F%3E%3Crect%20y%3D%221%22%20width%3D%225%22%20height%3D%221%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20y%3D%222%22%20width%3D%225%22%20height%3D%221%22%20fill%3D%22%2321468B%22%2F%3E%3C%2Fsvg%3E', BE: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%202%22%3E%3Crect%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23000%22%2F%3E%3Crect%20x%3D%221%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23FDDA24%22%2F%3E%3Crect%20x%3D%222%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23EF3340%22%2F%3E%3C%2Fsvg%3E', FR: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%202%22%3E%3Crect%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%230055A4%22%2F%3E%3Crect%20x%3D%221%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%222%22%20width%3D%221%22%20height%3D%222%22%20fill%3D%22%23EF4135%22%2F%3E%3C%2Fsvg%3E', SE: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2010%22%3E%3Crect%20width%3D%2216%22%20height%3D%2210%22%20fill%3D%22%23006AA7%22%2F%3E%3Crect%20x%3D%225%22%20width%3D%222%22%20height%3D%2210%22%20fill%3D%22%23FECC00%22%2F%3E%3Crect%20y%3D%224%22%20width%3D%2216%22%20height%3D%222%22%20fill%3D%22%23FECC00%22%2F%3E%3C%2Fsvg%3E', FI: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2018%2011%22%3E%3Crect%20width%3D%2218%22%20height%3D%2211%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%225%22%20width%3D%223%22%20height%3D%2211%22%20fill%3D%22%23002F6C%22%2F%3E%3Crect%20y%3D%224%22%20width%3D%2218%22%20height%3D%223%22%20fill%3D%22%23002F6C%22%2F%3E%3C%2Fsvg%3E', NO: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2022%2016%22%3E%3Crect%20width%3D%2222%22%20height%3D%2216%22%20fill%3D%22%23BA0C2F%22%2F%3E%3Crect%20x%3D%226%22%20width%3D%224%22%20height%3D%2216%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20y%3D%226%22%20width%3D%2222%22%20height%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%227%22%20width%3D%222%22%20height%3D%2216%22%20fill%3D%22%2300205B%22%2F%3E%3Crect%20y%3D%227%22%20width%3D%2222%22%20height%3D%222%22%20fill%3D%22%2300205B%22%2F%3E%3C%2Fsvg%3E', DK: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2037%2028%22%3E%3Crect%20width%3D%2237%22%20height%3D%2228%22%20fill%3D%22%23C8102E%22%2F%3E%3Crect%20x%3D%2212%22%20width%3D%224%22%20height%3D%2228%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20y%3D%2212%22%20width%3D%2237%22%20height%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E' };
+  // Cloche 🔔 des chevaux (19/12/2026) : une touche = être prévenu quand ce cheval court (courses françaises) ; rouge = suivi
+  (function(){
+    var CIV = /^(m|mm|mme|mmes|mlle|mr|mrs|ms|dr|sr|sra)$/;
+    var cle = function(n){ return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(function(w){ return w && !CIV.test(w); }).join(''); };
+    var SUIVIS = null, attente = null;
+    var st = document.createElement('style');
+    st.textContent = '.ntcl{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;margin-left:4px;vertical-align:middle;filter:grayscale(1);opacity:.45}.ntcl.on{filter:none;opacity:1}.ntcl:focus-visible{outline:2px solid #1E5BB5;border-radius:4px}' +
+      '.ntclb{position:absolute;z-index:9998;background:#0D1E3D;color:#fff;border-radius:10px;padding:9px 30px 9px 12px;font:600 14px Barlow,Arial,sans-serif;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)}.ntclb:before{content:"";position:absolute;top:-7px;left:14px;border:7px solid transparent;border-top:0;border-bottom-color:#0D1E3D}.ntclb button{position:absolute;top:4px;right:6px;background:none;border:0;color:#fff;font-size:17px;cursor:pointer}';
+    document.head.appendChild(st);
+    window.NT_CLOCHE = function(nom){ var on = SUIVIS && SUIVIS[cle(nom)]; return '<button type="button" class="ntcl' + (on ? ' on' : '') + '" data-cl="' + String(nom).replace(/"/g, '&quot;') + '" title="' + (on ? 'Suivi : vous serez prévenu quand il court' : 'Être prévenu quand il court') + '" aria-label="Alerte pour ' + String(nom).replace(/"/g, '&quot;') + '">🔔</button>'; };
+    function peindre(){
+      var B = document.querySelectorAll('.ntcl'); if (!B.length) return;
+      Array.prototype.forEach.call(B, function(b){ var on = !!(SUIVIS && SUIVIS[cle(b.getAttribute('data-cl'))]); b.classList.toggle('on', on); b.title = on ? 'Suivi : vous serez prévenu quand il court' : 'Être prévenu quand il court'; });
+      try { if (!localStorage.getItem('nt_cloche_aide') && !document.querySelector('.ntclb')) {
+        var b0 = B[0], r = b0.getBoundingClientRect(); if (!r.width) return;
+        var d = document.createElement('div'); d.className = 'ntclb'; d.innerHTML = 'Touchez la cloche 🔔 d\'un cheval : il devient rouge et N-TURF vous prévient dès qu\'il court. Retrouvez tout dans <a href="/alertes.html" style="color:#9cc3ff">Mes alertes</a>.<button type="button" aria-label="Fermer">×</button>';
+        d.style.top = (r.bottom + window.scrollY + 8) + 'px'; d.style.left = Math.max(8, Math.min(r.left + window.scrollX - 10, document.documentElement.clientWidth - 270)) + 'px';
+        document.body.appendChild(d); d.querySelector('button').onclick = function(){ d.remove(); };
+        localStorage.setItem('nt_cloche_aide', '1');
+      } } catch (x) {}
+    }
+    function charger(){
+      if (attente) return attente;
+      attente = fetch('/api/alertes?chevaux=1', { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+        SUIVIS = {}; if (d && d.chevaux) d.chevaux.forEach(function(k){ SUIVIS[k] = 1; }); if (d && d.connecte === false) SUIVIS.__visiteur = 1; peindre();
+      }).catch(function(){ SUIVIS = {}; });
+      return attente;
+    }
+    // les listes de partants se redessinent souvent : on repeint les cloches à chaque changement de la page
+    var t = null;
+    new MutationObserver(function(){ if (t) return; t = setTimeout(function(){ t = null; if (document.querySelector('.ntcl')) { if (SUIVIS) peindre(); else charger(); } }, 150); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('click', function(ev){
+      var b = ev.target.closest && ev.target.closest('.ntcl'); if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var nom = b.getAttribute('data-cl');
+      if (SUIVIS && SUIVIS.__visiteur) { location.href = '/alertes.html'; return; }
+      b.disabled = true;
+      fetch('/api/alertes', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ action: 'basculer', nom: nom }) })
+        .then(function(r){ return r.json(); }).then(function(r){
+          b.disabled = false;
+          if (r.erreur) { if (/Connectez/.test(r.erreur)) location.href = '/alertes.html'; else alert(r.erreur); return; }
+          SUIVIS = SUIVIS || {}; if (r.suivi) SUIVIS[cle(nom)] = 1; else delete SUIVIS[cle(nom)];
+          var x = document.querySelector('.ntclb'); if (x) x.remove();
+          peindre();
+        }).catch(function(){ b.disabled = false; });
+    }, true);
+  })();
   window.NT_DRAP = function(c){ return DRAPI[c] ? '<img class="drap" src="' + DRAPI[c] + '" alt="' + c + '">' : ''; };
 })();
 // En-tête et pied de page communs à toutes les pages

@@ -11,7 +11,7 @@
 import { BASE, cache, get, lotCache, prefere, typeDe } from './_pmu.js';
 
 export const TYPES = { cheval: 'Cheval', prop: 'Propriétaire', entr: 'Entraîneur', monte: 'Jockey ou driver' };
-export const MAX_SUIVIS = 60;
+export const MAX_SUIVIS = 200;
 
 let _pret = false;
 export async function initAlertes(db) {
