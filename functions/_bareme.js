@@ -10,7 +10,11 @@
 // 17/12/2026 (suite) : ajout du « Projet d'études · 5 dernières perfs » (2 points) et de la synthèse des membres
 // (1 point, seulement quand au moins 5 membres ont joué la course)
 // 17/12/2026 (suite) : cote du moment (2 points), relevée par le Banc jusqu'au départ
-export const POIDS = { papier: 5, fichier: 4, perfs: 2, cote: 2, stats: 1, membres: 1 };
+// 19/12/2026 (soir) : sur les 47 premières courses, la synthèse croisée faisait moins bien que la synthèse du site seule
+// (8 gagnants en tête contre 11, 3 premiers dans les 6 : 14 contre 17) ; seules la synthèse du site et la cote du moment
+// tenaient. Décision de Bruno : on ne compte plus qu'elles deux ; papier, perfs, stats et membres restent affichés
+// (Les sources) sans changer le classement. Bilan à refaire après une semaine.
+export const POIDS = { papier: 0, fichier: 4, perfs: 0, cote: 2, stats: 0, membres: 0 };
 export const SOURCES = ['papier', 'fichier', 'perfs', 'cote', 'stats', 'membres'];
 export const MIN_MEMBRES = 5;
 export const ROLES = [
@@ -34,10 +38,10 @@ export async function prepBareme(db) {
 // L = { papier, fichier, perfs, stats, membres } (listes ordonnées ; une liste vide ne compte pas)
 export function bareme(L, partants) {
   const pts = new Map(), part = (X, poids) => { const n = X.length; X.forEach((h, i) => pts.set(h, (pts.get(h) || 0) + poids * (n - i) / n)); };
-  for (const k of SOURCES) part(L[k] || [], POIDS[k]);
+  for (const k of SOURCES) if (POIDS[k] > 0) part(L[k] || [], POIDS[k]);
   const r = (X, h) => { const i = (X || []).indexOf(h); return i < 0 ? 99 : i; };
   const ordre = [...pts.keys()].filter((h) => !partants.length || partants.includes(h))
-    .sort((a, b) => pts.get(b) - pts.get(a) || r(L.papier, a) - r(L.papier, b) || r(L.fichier, a) - r(L.fichier, b) || a - b);
+    .sort((a, b) => pts.get(b) - pts.get(a) || r(L.fichier, a) - r(L.fichier, b) || r(L.cote, a) - r(L.cote, b) || a - b);
   // alerte « oublié ? » : non cité au papier, mais dans les 4 premiers du fichier et les 5 premiers des stats
   // ou des 5 dernières perfs
   const oublies = !(L.papier || []).length ? [] : partants.filter((h) => !(L.papier || []).includes(h) && r(L.fichier, h) < 4 && (r(L.stats, h) < 5 || r(L.perfs, h) < 5));
