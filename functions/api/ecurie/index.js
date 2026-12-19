@@ -2,8 +2,8 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendre, nomValide, casaqueValide, meta, setMeta,
-  CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX } from '../../_ecurie.js';
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, accesTchat, lireTchat, ecrireTchat, nomValide, casaqueValide, meta, setMeta,
+  CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
 // Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
@@ -15,7 +15,7 @@ async function base(env, request) {
   const ouvert = await estOuvert(env.DB);
   return { db: env.DB, u, testeur, acces: await accesJeu(env.DB, u, testeur), ouvert, ouverture: ouvert ? 0 : await ouvertureDe(env.DB) };
 }
-const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX };
+const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX, credit_jours: CREDIT_JOURS, supplement_mois: SUPPLEMENT_MOIS };
 
 export async function onRequestGet({ request, env }) {
   const b = await base(env, request); if (b.r) return b.r;
@@ -31,14 +31,20 @@ export async function onRequestGet({ request, env }) {
       frais: (await q("SELECT COALESCE(SUM(montant),0) s FROM ec_mouv WHERE type = 'pension'")),
       top: ((await b.db.prepare('SELECT nom, tresor FROM ec_joueurs ORDER BY tresor DESC LIMIT 10').all()).results || []) });
   }
+  // récits des propriétaires d'un cheval : publics (fiche du cheval)
+  if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
+  if (url.searchParams.has('tchat')) {
+    if (!(await accesTchat(b.db, b.u))) return json({ tchat: false });
+    return json({ tchat: true, moi: b.u.id, modo: b.u.role === 'admin' || !!b.u.moderateur, ...(await lireTchat(b.db, parseInt(url.searchParams.get('apres'), 10) || 0)) });
+  }
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   if (url.searchParams.has('marche')) {
     // le marché sans recherche est gardé 15 minutes (calcul des prix assez lourd : fiches + allocations des dernières courses)
     const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', age = url.searchParams.get('age') || '', q = (url.searchParams.get('q') || '').slice(0, 30);
     const liste = q ? await marche(b.db, { fam, q, age }) : await cache(b.db, `ec-marche-${fam}-${age}-${jourParis(0)}`, 900, () => marche(b.db, { fam, age }));
     const pris = new Set(((await b.db.prepare("SELECT nom FROM ec_chevaux WHERE etat = 'actif' AND fam = ?").bind(fam).all()).results || []).map((x) => x.nom));
-    return json({ chevaux: (liste || []).filter((c) => !pris.has(c.nom)), assoc: await associations(b.db, b.u.id) });
+    return json({ chevaux: (liste || []).filter((c) => !pris.has(c.nom)), assoc: await associations(b.db, b.u.id), annonces: await annonces(b.db, b.u.id) });
   }
   if (url.searchParams.has('classement')) {
     const r = await b.db.prepare('SELECT j.nom, j.casaque, j.tresor, (SELECT COUNT(*) FROM ec_parts p WHERE p.uid = j.uid) chevaux FROM ec_joueurs j WHERE j.bloque = 0 ORDER BY j.tresor DESC LIMIT 50').all();
@@ -76,6 +82,28 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, joueur: await etatJoueur(b.db, b.u.id) });
   }
   if (d.action === 'acheter') { const r = await acheter(b.db, b.u.id, d); return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200); }
-  if (d.action === 'vendre') { const r = await vendre(b.db, b.u.id, parseInt(d.cheval, 10)); return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200); }
+  const rep = async (r) => json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200);
+  // 20/12/2026 : « vendre » = revente immédiate à la banque, à moitié prix ; sinon annonce au prix choisi
+  if (d.action === 'vendre' || d.action === 'banque') return rep(await vendreBanque(b.db, b.u.id, parseInt(d.cheval, 10)));
+  if (d.action === 'annoncer') return rep(await annoncer(b.db, b.u.id, parseInt(d.cheval, 10), d.prix));
+  if (d.action === 'retirer_annonce') return rep(await retirerAnnonce(b.db, b.u.id, parseInt(d.cheval, 10)));
+  if (d.action === 'acheter_annonce') return rep(await acheterAnnonce(b.db, b.u.id, parseInt(d.annonce, 10)));
+  if (d.action === 'recit') return rep(await ecrireRecit(b.db, b.u.id, d));
+  if (d.action === 'tchat') {
+    if (!(await accesTchat(b.db, b.u))) return json({ erreur: 'Le tchat est réservé aux écuries qui possèdent au moins une part.' }, 403);
+    return json(await ecrireTchat(b.db, b.u, d.texte));
+  }
+  if (d.action === 'tchat_supprimer') {
+    const m = await b.db.prepare('SELECT uid FROM ec_tchat WHERE id = ?').bind(parseInt(d.id, 10) || 0).first();
+    if (!m) return json({ erreur: 'Message introuvable.' }, 404);
+    if (m.uid !== b.u.id && b.u.role !== 'admin' && !b.u.moderateur) return json({ erreur: 'Action réservée aux modérateurs.' }, 403);
+    await b.db.prepare('UPDATE ec_tchat SET supprime = 1 WHERE id = ?').bind(parseInt(d.id, 10)).run();
+    return json({ ok: true });
+  }
+  if (d.action === 'supprimer_recit') {
+    if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+    await b.db.prepare('DELETE FROM ec_recits WHERE id = ?').bind(parseInt(d.id, 10) || 0).run();
+    return json({ ok: true });
+  }
   return json({ erreur: 'Action inconnue.' }, 400);
 }

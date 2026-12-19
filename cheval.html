@@ -158,6 +158,14 @@
           a.querySelector('.fl').textContent = '✓'; a.querySelector('small').textContent += ' · suivi';
         }).catch(function(){ location.href = a.href; });
     }; });
+    // Turf Manager (20/12/2026) : les récits de course écrits par ses propriétaires virtuels
+    if (f.pays === 'FR') fetch('/api/ecurie?recits=' + encodeURIComponent(f.nom) + '&fam=' + (f.fam || ''), { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.recits || !d.recits.length) return;
+      var k = '<div class="bloc"><h3 class="fc-h">Raconté par ses propriétaires</h3><p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Écuries du jeu Turf Manager (propriétaires virtuels)</p>' + d.recits.map(function(x){
+        return '<div style="padding:8px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + E(x.ecurie) + '</b> · ' + x.jour.split('-').reverse().join('/') + (x.hippo ? ' · ' + E(x.hippo) : '') + (+x.place > 0 ? ' · ' + (+x.place === 1 ? '1er' : x.place + 'e') : '') + '</div><div style="white-space:pre-wrap;margin-top:4px">' + E(x.texte) + '</div></div>'; }).join('') + '</div>';
+      var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
+      while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+    }).catch(function(){});
     // Carnet privé (19/12/2026) : ses photos (toujours publiques) et les nouvelles que la famille a rendues publiques
     fetch('/api/carnet?cheval=' + encodeURIComponent(f.nom) + '&pays=' + f.pays, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(c){
       if (!c || !c.carnet || c.carnet.statut !== 'ouvert') return;

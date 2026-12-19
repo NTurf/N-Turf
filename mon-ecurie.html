@@ -25,7 +25,7 @@
 .me .ent .nm{font:700 22px/1.1 'Playfair Display',Georgia,serif}
 .me .ent .tr{margin-left:auto;text-align:right}
 .me .ent .tr b{display:block;font:800 26px 'Barlow Condensed',Arial,sans-serif;color:#FFD979}
-.me .ongl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.me .ongl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}
 .me .ongl button{border:1.5px solid #CFE0C3;background:#fff;border-radius:10px;padding:9px 4px;font:700 14.5px Barlow,Arial,sans-serif;color:#1F3A24;cursor:pointer}
 .me .ongl button.on{background:#1F3A24;color:#fff;border-color:#1F3A24}
 .me .ecl{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #EEE8DA;padding:10px 0}
@@ -50,7 +50,20 @@
 .me .cols{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .me .cols input[type=color]{width:54px;height:42px;border:1.5px solid #CFE0C3;border-radius:10px;padding:2px;background:#fff}
 .me .vide{color:#6b756d;font-style:italic;padding:10px 0}
-@media(max-width:480px){.me .ongl button{font-size:13px}.me .ent .nm{font-size:19px}}
+.me .vz{background:#FBF9F3;border:1px dashed #B8892A;border-radius:12px;padding:12px;margin-top:8px;font-size:14px}
+.me .vz input[type=number]{width:140px;box-sizing:border-box;border:1.5px solid #CFE0C3;border-radius:10px;padding:9px;font:600 16px Barlow,Arial,sans-serif}
+.me .vz textarea,.me .tc textarea{width:100%;box-sizing:border-box;border:1.5px solid #CFE0C3;border-radius:10px;padding:9px;font:500 15px Barlow,Arial,sans-serif;min-height:80px}
+.me .annb{display:inline-block;background:#FFF1CC;color:#7a5a12;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:700;margin-top:5px}
+.me .crs{margin-top:8px;border-top:1px dotted #DDD6C4;padding-top:6px;font-size:13.5px}
+.me .crs .k{padding:5px 0}
+.me .rc{background:#F4F8F1;border-left:3px solid #2E7D32;border-radius:6px;padding:6px 9px;margin:4px 0;white-space:pre-wrap}
+.me .rc small{display:block;color:#4f6b52;font-weight:700;white-space:normal}
+.me .lien{background:none;border:0;padding:0;color:#2E7D32;font:700 13.5px Barlow,Arial,sans-serif;cursor:pointer;text-decoration:underline}
+.me .credit{background:#FDECEA;border:1.5px solid #E57373;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#7f1d1d;font-size:14.5px;line-height:1.45}
+.me .tc .m{padding:8px 0;border-bottom:1px solid #EEE8DA;display:flex;gap:9px;align-items:flex-start}
+.me .tc .m .t{white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.me .tc .m small{color:#6b756d}
+@media(max-width:480px){.me .ongl button{font-size:12px;padding:9px 2px}.me .ent .nm{font-size:19px}}
 </style>
 </head>
 <body data-page="ecurie">
@@ -85,6 +98,15 @@
     return fetch('/api/ecurie' + (q || ''), corps ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps) } : { credentials: 'same-origin' })
       .then(function(r){ return r.json().catch(function(){ return { erreur: 'Réponse illisible.' }; }); });
   }
+  var dt = function(d){ return d ? d.split('-').reverse().join('/') : ''; };
+  // 20/12/2026 (Bruno) : à découvert, l'entraîneur fait crédit 3 mois (supplément 5 € par mois pour 100 € dus)
+  function creditTxt(j){
+    if (!j.credit) return '';
+    var c = j.credit;
+    return '<div class="credit"><b>⚠️ Trésorerie à découvert : vous devez ' + e(c.dette) + ' de pension.</b><br>Votre entraîneur vous fait crédit pendant 3 mois' + (c.fin ? ', jusqu\'au <b>' + dt(c.fin) + '</b>' : '') + ', avec un supplément de ' + e(c.supMois) + ' par mois (5 € pour 100 € dus). Les achats sont bloqués en attendant.<br>' +
+      'Pour régler : mettez un cheval ou vos parts <b>en vente par annonce</b> (au prix que vous voulez, il faut trouver un acheteur) ou <b>revendez-les à la banque</b> tout de suite, à moitié prix. L\'argent rembourse d\'abord votre dette.<br>' +
+      '<small>Sans règlement à la fin du crédit, la banque rachète d\'office votre dernier cheval acheté, à moitié prix. La recharge de trésorerie arrivera plus tard.</small></div>';
+  }
   function msg(){ return MSG ? '<div class="msg ' + (MSG.ok ? 'ok' : 'ko') + '">' + h(MSG.t) + '</div>' : ''; }
 
   function charger(){ api('').then(function(d){ D = d; dessiner(); }).catch(function(){ R.innerHTML = '<p class="vide">Le jeu ne répond pas. Réessayez dans un instant.</p>'; }); }
@@ -100,7 +122,8 @@
     var j = D.joueur;
     var html = msg() + '<div class="ent">' + casaque(j.casaque, 52) + '<div><div class="nm">' + h(j.nom) + '</div><div style="font-size:13.5px;opacity:.9">Frais du mois : ' + e(j.moisFrais) + '</div></div>' +
       '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b></div></div>' +
-      '<div class="ongl">' + [['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['classement', 'Classement']].map(function(o){
+      creditTxt(j) +
+      '<div class="ongl">' + [['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['classement', 'Classement'], ['tchat', 'Tchat']].map(function(o){
         return '<button type="button" data-o="' + o[0] + '"' + (ONG === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div><div id="pan"></div>';
     R.innerHTML = html;
     R.querySelectorAll('.ongl button').forEach(function(b){ b.onclick = function(){ ONG = b.getAttribute('data-o'); MSG = null; history.replaceState(null, '', '#' + ONG); dessiner(); }; });
@@ -108,6 +131,7 @@
     if (ONG === 'chevaux') mesChevaux(P, j);
     else if (ONG === 'marche') marche(P);
     else if (ONG === 'releve') releve(P, j);
+    else if (ONG === 'tchat') tchat(P, j);
     else classement(P);
   }
 
@@ -144,13 +168,47 @@
         '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur) + 'catégorie ' + ENT[c.entr] + ' · pension ' + e(c.pension) + ' par mois<br>Acheté ' + e(c.prix) + ' (cheval entier)' + (c.derniere ? ' · dernière course le ' + c.derniere.split('-').reverse().join('/') : '') + '</div>' +
         (c.inactif ? '<div class="msg ko" style="margin:6px 0 0;font-size:13.5px">⚠️ N\'a plus couru depuis 3 mois : il vous coûte sa pension sans rien rapporter (retraite, blessure ou départ à l\'étranger ?). Pensez à le revendre.</div>' : '') +
         '<a href="/engagements.html?d=' + c.fam + '&nom=' + encodeURIComponent(c.nom) + '" style="display:inline-block;margin:6px 10px 0 0;font-size:13.5px;color:#2E7D32;font-weight:700">Ses courses possibles →</a>' +
-        '<button type="button" class="btn clair" data-v="' + c.id + '" data-n="' + h(titre(c.nom)) + '" style="margin-top:6px;padding:6px 10px;font-size:13.5px">Vendre</button></div>' +
+        (c.annonce ? '<div class="annb">En vente sur annonce : ' + e(c.annonce.prix) + '</div><br>' : '') +
+        '<button type="button" class="btn clair" data-v="' + c.id + '" style="margin-top:6px;padding:6px 10px;font-size:13.5px">' + (c.annonce ? 'Gérer la vente' : 'Vendre') + '</button><div class="vzz"></div>' +
+        courses(c) + '</div>' +
         '<div class="px"><small>Gains pour vous</small><b class="' + (c.gagne > 0 ? 'plus' : '') + '">' + e(c.gagne) + '</b></div></div>'; }).join('') + '</div>';
+    var parId = {}; j.chevaux.forEach(function(c){ parId[c.id] = c; });
     P.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){
-      if (!confirm('Vendre ' + b.getAttribute('data-n') + ' au prix du jour ?')) return;
-      b.disabled = true;
-      api('', { action: 'vendre', cheval: b.getAttribute('data-v') }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: 'Vendu ! ' + e(r.recu) + ' ajoutés à votre trésorerie.' }; if (r.joueur) D.joueur = r.joueur; dessiner(); });
+      var z = b.parentNode.querySelector('.vzz'); if (z.innerHTML) { z.innerHTML = ''; return; }
+      var c = parId[b.getAttribute('data-v')], mes = c.nb === 10 ? 'votre cheval' : 'vos ' + c.nb + ' part' + (c.nb > 1 ? 's' : ''), val = Math.round(c.valeur * c.nb / 10);
+      z.innerHTML = '<div class="vz"><b>1. Vendre par annonce, au prix que vous voulez</b><br><small style="color:#6b756d">L\'annonce apparaît dans le marché des autres joueurs. Tant que personne n\'achète, vous gardez ' + mes + ' et vous payez la pension. Valeur du jour : ' + e(val) + '.</small>' +
+        '<div class="cols" style="margin:8px 0"><input type="number" class="vP" min="100" step="100" value="' + (c.annonce ? c.annonce.prix : val) + '"> € <button type="button" class="btn or2 vA" style="padding:8px 12px;font-size:14px">' + (c.annonce ? 'Changer le prix' : 'Publier l\'annonce') + '</button>' +
+        (c.annonce ? '<button type="button" class="btn clair vR" style="padding:8px 12px;font-size:14px">Retirer l\'annonce</button>' : '') + '</div>' +
+        '<b>2. Revendre tout de suite à la banque</b><br><small style="color:#6b756d">La banque rachète ' + mes + ' à la moitié de la valeur du jour.</small><br>' +
+        '<button type="button" class="btn clair vB" style="margin-top:6px;padding:8px 12px;font-size:14px">Revendre à la banque pour ' + e(c.banque) + '</button><div class="vM"></div></div>';
+      var fin = function(r, ok){ if (r.erreur) { z.querySelector('.vM').innerHTML = '<div class="msg ko" style="margin:8px 0 0">' + h(r.erreur) + '</div>'; z.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); return; }
+        if (r.joueur) D.joueur = r.joueur; MSG = { ok: true, t: ok }; dessiner(); };
+      z.querySelector('.vA').onclick = function(){ this.disabled = true; var px = +z.querySelector('.vP').value;
+        api('', { action: 'annoncer', cheval: c.id, prix: px }).then(function(r){ fin(r, 'Annonce publiée : ' + titre(c.nom) + ' à ' + e(px) + '. Vous serez payé dès qu\'une écurie l\'achète.'); }); };
+      if (z.querySelector('.vR')) z.querySelector('.vR').onclick = function(){ this.disabled = true;
+        api('', { action: 'retirer_annonce', cheval: c.id }).then(function(r){ fin(r, 'Annonce retirée.'); }); };
+      z.querySelector('.vB').onclick = function(){ if (!confirm('Revendre ' + mes + ' (' + titre(c.nom) + ') à la banque pour ' + e(c.banque) + ' ?')) return; this.disabled = true;
+        api('', { action: 'banque', cheval: c.id }).then(function(r){ fin(r, 'Revendu à la banque : ' + e(r.recu) + ' ajoutés à votre trésorerie.'); }); };
     }; });
+    // récits de course
+    P.querySelectorAll('[data-rc]').forEach(function(b){ b.onclick = function(){
+      var k = b.closest('.k'), z = k.querySelector('.rcz'); if (z.innerHTML) { z.innerHTML = ''; return; }
+      var c = parId[b.getAttribute('data-rc')], x = c.courses[+b.getAttribute('data-i')], mien = (x.recits || []).filter(function(r){ return r.moi; })[0];
+      z.innerHTML = '<textarea maxlength="600" placeholder="Racontez la course de votre cheval (600 caractères au plus)">' + h(mien ? mien.texte : '') + '</textarea><button type="button" class="btn or2" style="margin-top:6px;padding:7px 12px;font-size:14px">Publier mon récit</button><div class="rM"></div>';
+      z.querySelector('button').onclick = function(){ var g = this; g.disabled = true;
+        api('', { action: 'recit', cheval: c.id, jour: x.jour, reunion: x.reunion, course: x.course, texte: z.querySelector('textarea').value }).then(function(r){
+          if (r.erreur) { g.disabled = false; z.querySelector('.rM').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; return; }
+          D.joueur = r.joueur; MSG = { ok: true, t: r.efface ? 'Récit effacé.' : 'Votre récit est publié : on le retrouve aussi sur la fiche du cheval.' }; dessiner(); });
+      };
+    }; });
+  }
+  function courses(c){
+    if (!c.courses || !c.courses.length) return '';
+    return '<div class="crs"><b style="font-size:13px;color:#4f6b52">SES COURSES DEPUIS VOTRE ACHAT</b>' + c.courses.map(function(x, i){
+      var mien = (x.recits || []).some(function(r){ return r.moi; });
+      return '<div class="k">' + dt(x.jour) + ' · ' + h(titre(x.hippo || '')) + ' · ' + (+x.place > 0 ? (+x.place === 1 ? '1er' : x.place + 'e') : 'non placé') + ' · ' +
+        '<button type="button" class="lien" data-rc="' + c.id + '" data-i="' + i + '">' + (mien ? 'Modifier mon récit' : 'Raconter la course') + '</button>' +
+        (x.recits || []).map(function(r){ return '<div class="rc"><small>' + h(r.ecurie) + '</small>' + h(r.texte) + '</div>'; }).join('') + '<div class="rcz"></div></div>'; }).join('') + '</div>';
   }
 
   function marche(P){
@@ -166,12 +224,24 @@
         MAR = d; var L = document.getElementById('mL'); if (!L) return;
         var as = (d.assoc || []).filter(function(x){ return x.fam === FIL.fam; });
         var html = '';
+        var an = (d.annonces || []).filter(function(x){ return x.fam === FIL.fam; });
+        if (an.length) html += '<div class="carte"><div class="kick" style="margin-bottom:4px">Annonces des autres écuries</div>' + an.map(function(x){
+          return '<div class="ecl"><span class="tg' + (x.fam === 'Galop' ? ' g' : '') + '">' + (x.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div style="min-width:0"><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(x.nom) + '&pays=FR&d=' + x.fam + '">' + h(titre(x.nom)) + '</a>' +
+            '<div class="pt">' + (x.nb === 10 ? 'Le cheval entier' : x.nb + ' part' + (x.nb > 1 ? 's' : '') + ' sur 10') + ' · vendu par ' + h(x.vendeur) + '<br>' + chez(x.entraineur) + ENT[x.entr] + ' · pension ' + e(x.pension) + ' par mois</div>' +
+            '<button type="button" class="btn" data-an="' + x.id + '" data-n="' + h(titre(x.nom)) + '" data-p="' + x.prix + '" style="margin-top:6px;padding:7px 12px;font-size:14px">Acheter</button><div class="anM"></div></div>' +
+            '<div class="px"><small>Prix demandé</small><b>' + e(x.prix) + '</b></div></div>'; }).join('') + '</div>';
         if (as.length) html += '<div class="carte"><div class="kick" style="margin-bottom:4px">S\'associer : parts encore libres</div>' + as.map(function(x){
           return ligne({ nom: x.nom, fam: x.fam, prix: x.prix, assoc: x }); }).join('') + '</div>';
         html += '<div class="carte">' + ((d.chevaux || []).length ? d.chevaux.map(function(c){ return ligne(c); }).join('') : '<p class="vide">Aucun cheval trouvé.</p>') + '</div>' +
           '<p style="font-size:12.5px;color:#6b756d">Prix calculé chaque jour d\'après les vrais gains du cheval, son âge et sa forme de l\'année. Partants français vus ces 30 derniers jours.</p>';
         L.innerHTML = html;
         L.querySelectorAll('[data-b]').forEach(function(b){ b.onclick = function(){ achat(b); }; });
+        L.querySelectorAll('[data-an]').forEach(function(b){ b.onclick = function(){
+          if (!confirm('Acheter ' + b.getAttribute('data-n') + ' pour ' + e(+b.getAttribute('data-p')) + ' ?')) return; b.disabled = true;
+          api('', { action: 'acheter_annonce', annonce: b.getAttribute('data-an') }).then(function(r){
+            if (r.erreur) { b.disabled = false; b.parentNode.querySelector('.anM').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; return; }
+            D.joueur = r.joueur; MSG = { ok: true, t: 'Bravo, vous êtes propriétaire de ' + b.getAttribute('data-n') + ' !' }; ONG = 'chevaux'; dessiner(); });
+        }; });
       });
     }
     function ligne(c){
@@ -206,7 +276,44 @@
   function releve(P, j){
     P.innerHTML = '<div class="carte"><div class="kick" style="margin-bottom:6px">Les 40 derniers mouvements</div>' + (j.mouvs.length ? j.mouvs.map(function(m){
       return '<div class="mv"><span>' + h(m.libelle) + '<br><small>' + m.jour.split('-').reverse().join('/') + '</small></span><span class="' + (m.montant >= 0 ? 'plus' : 'moins') + '">' + (m.montant > 0 ? '+' : '') + e(m.montant) + '</span></div>'; }).join('') : '<p class="vide">Aucun mouvement.</p>') +
-      '</div><p style="font-size:12.5px;color:#6b756d">Pensions et frais sont prélevés chaque jour. Si votre trésorerie passe sous zéro, votre dernier cheval acheté est revendu d\'office au prix du jour. La pension dépend de la catégorie du cheval (élite 3 000 €, national 2 250 €, province 1 500 €, jeune 1 800 € par mois) et elle est revue chaque mois. Les gains arrivent le lendemain de la course, d\'après l\'allocation officielle (trot : 76 % au propriétaire ; galop : 86 % moins 8,5 % pour le jockey).</p>';
+      '</div><p style="font-size:12.5px;color:#6b756d">Pensions et frais sont prélevés chaque jour. Si votre trésorerie passe sous zéro, votre entraîneur vous fait crédit 3 mois (supplément de 5 € par mois pour 100 € dus) : vendez par annonce ou revendez à la banque à moitié prix ; à la fin du crédit, la banque rachète d\'office votre dernier cheval acheté, à moitié prix. La pension dépend de la catégorie du cheval (élite 3 000 €, national 2 250 €, province 1 500 €, jeune 1 800 € par mois) et elle est revue chaque mois. Les gains arrivent le lendemain de la course, d\'après l\'allocation officielle (trot : 76 % au propriétaire ; galop : 86 % moins 8,5 % pour le jockey).</p>';
+  }
+
+  // Tchat Turf Manager (20/12/2026) : séparé du tchat N-TURF, réservé aux écuries propriétaires d'au moins une part
+  var TC = { dernier: 0, msgs: [], t: null };
+  function tchat(P, j){
+    clearInterval(TC.t); TC.dernier = 0; TC.msgs = [];
+    P.innerHTML = '<div class="carte tc"><div class="kick" style="margin-bottom:6px">Le tchat des propriétaires</div><div id="tcF"><p class="vide">Chargement…</p></div>' +
+      '<div id="tcE" hidden style="margin-top:10px"><textarea id="tcT" maxlength="500" placeholder="Votre message aux autres écuries"></textarea><button type="button" class="btn or2" id="tcGo" style="margin-top:6px">Envoyer</button><div id="tcM"></div></div></div>' +
+      '<p style="font-size:12.5px;color:#6b756d">Réservé aux écuries qui possèdent au moins une part. Restez courtois : les modérateurs peuvent supprimer un message.</p>';
+    var lire = function(){
+      if (!document.getElementById('tcF')) { clearInterval(TC.t); return; }
+      api('?tchat=1&apres=' + TC.dernier).then(function(d){
+        var F = document.getElementById('tcF'); if (!F) return;
+        if (!d.tchat) { clearInterval(TC.t); F.innerHTML = '<p class="vide">Le tchat est réservé aux écuries qui possèdent au moins une part d\'un cheval. Achetez votre premier cheval ou une part pour y entrer.</p>'; return; }
+        document.getElementById('tcE').hidden = false;
+        var sup = {}; (d.supprimes || []).forEach(function(i){ sup[i] = 1; });
+        TC.msgs = TC.msgs.filter(function(m){ return !sup[m.id]; }).concat(d.messages || []).slice(-150);
+        if (TC.msgs.length) TC.dernier = TC.msgs[TC.msgs.length - 1].id;
+        var bas = F.scrollHeight - F.scrollTop - F.clientHeight < 60;
+        F.style.cssText = 'max-height:420px;overflow-y:auto';
+        F.innerHTML = TC.msgs.length ? TC.msgs.map(function(m){
+          var hr = new Date(m.cree), q = hr.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + hr.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+          return '<div class="m">' + casaque(m.casaque, 30) + '<div style="flex:1;min-width:0"><b>' + h(m.ecurie || 'N-TURF') + '</b> <small>' + q + '</small>' +
+            ((m.uid === d.moi || d.modo) ? ' <button type="button" class="lien" data-ts="' + m.id + '" style="color:#C62828;font-size:12px">supprimer</button>' : '') + '<div class="t">' + h(m.texte) + '</div></div></div>'; }).join('')
+          : '<p class="vide">Pas encore de message. Lancez la discussion !</p>';
+        if (bas || !TC.vu) { F.scrollTop = F.scrollHeight; TC.vu = 1; }
+        F.querySelectorAll('[data-ts]').forEach(function(b){ b.onclick = function(){ if (!confirm('Supprimer ce message ?')) return;
+          api('', { action: 'tchat_supprimer', id: b.getAttribute('data-ts') }).then(function(){ TC.msgs = TC.msgs.filter(function(m){ return String(m.id) !== b.getAttribute('data-ts'); }); TC.dernier = 0; TC.msgs = []; lire(); }); }; });
+      });
+    };
+    TC.vu = 0; lire(); TC.t = setInterval(lire, 8000);
+    document.getElementById('tcGo').onclick = function(){
+      var g = this, T = document.getElementById('tcT'); if (!T.value.trim()) return; g.disabled = true;
+      api('', { action: 'tchat', texte: T.value }).then(function(r){ g.disabled = false;
+        document.getElementById('tcM').innerHTML = r.erreur ? '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>' : '';
+        if (!r.erreur) { T.value = ''; TC.vu = 0; lire(); } });
+    };
   }
 
   function classement(P){
@@ -217,7 +324,7 @@
     });
   }
 
-  var hs = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement'].indexOf(hs) >= 0) ONG = hs;
+  var hs = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement', 'tchat'].indexOf(hs) >= 0) ONG = hs;
   charger();
 })();
 </script>
