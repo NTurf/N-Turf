@@ -51,7 +51,7 @@
 <div id="z"><p class="note2">Chargement…</p></div>
 <p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie). Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
 </main>
-<script src="/site.js?v=20261219j"></script>
+<script src="/site.js?v=20261219k"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -141,6 +141,18 @@
     h += '<div class="fc-cta"><h3>Vous faites partie de sa famille ?</h3><p>Propriétaire, éleveur ou entraîneur de ' + E(f.nom) + ' : publiez ici ses photos et ses vidéos, et retrouvez-vous dans son carnet privé, offert par N-TURF.</p><a class="b" href="/famille.html?nom=' + encodeURIComponent(f.nom) + '&pays=' + f.pays + '&d=' + (f.fam || '') + '">Je suis son propriétaire, son éleveur ou son entraîneur</a></div>';
     h += '</div>';
     z.innerHTML = h;
+    // Carnet privé (19/12/2026) : ses photos (toujours publiques) et les nouvelles que la famille a rendues publiques
+    fetch('/api/carnet?cheval=' + encodeURIComponent(f.nom) + '&pays=' + f.pays, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(c){
+      if (!c || !c.carnet || c.carnet.statut !== 'ouvert') return;
+      var k = '';
+      if (c.photos && c.photos.length) k += '<div class="bloc"><h3 class="fc-h">Ses photos</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px">' + c.photos.map(function(i){ return '<a href="/api/carnet?photo=' + i + '" target="_blank"><img loading="lazy" src="/api/carnet?photo=' + i + '" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"></a>'; }).join('') + '</div></div>';
+      if (c.publics && c.publics.length) k += '<div class="bloc"><h3 class="fc-h">Des nouvelles de ' + E(f.nom) + '</h3>' + c.publics.map(function(p){ return '<div style="padding:8px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + E(p.genreNom) + '</b> · ' + E(p.auteur) + (p.role ? ', ' + E(p.role) : '') + '</div>' + (p.texte ? '<div style="white-space:pre-wrap;margin-top:4px">' + E(p.texte) + '</div>' : '') + (p.video ? '<a href="' + E(p.video) + '" target="_blank" rel="noopener">▶ Voir la vidéo</a>' : '') + '</div>'; }).join('') + '</div>';
+      if (c.carnet.membre) k += '<div class="bloc"><a class="btn" href="/carnet.html?id=' + c.carnet.id + '">🐎 Ouvrir son carnet privé</a></div>';
+      if (!k) return;
+      var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
+      while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+      if (c.carnet.membre && cta) cta.style.display = 'none';
+    }).catch(function(){});
   }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });
 })();
 </script>

@@ -136,7 +136,7 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['/espace-pro.html', 'Espace pro : ma page']
   ];
-  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
+  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|carnet|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
   var estEcurie = /^\/(mon-)?ecurie(\.html)?$/.test(NT_CHEMIN);
@@ -301,7 +301,7 @@ window.lienCheval = function(nom, pays, d){
     }).catch(function(){});
   }
   // Turf Pro : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
-  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce|famille)(\.html)?$/.test(NT_CHEMIN)) {
+  if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce|famille|carnet)(\.html)?$/.test(NT_CHEMIN)) {
     var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
     var lib = { sv: { t: 'Land:', DE: 'Tyskland', NL: 'Nederländerna', HK: 'Hongkong', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgien', IT: 'Italien' }, fi: { t: 'Maa:', DE: 'Saksa', NL: 'Alankomaat', HK: 'Hongkong', FR: 'Ranska', SE: 'Ruotsi', FI: 'Suomi', NO: 'Norja', DK: 'Tanska', BE: 'Belgia', IT: 'Italia' },
       no: { t: 'Land:', DE: 'Tyskland', NL: 'Nederland', HK: 'Hongkong', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgia', IT: 'Italia' }, da: { t: 'Land:', DE: 'Tyskland', NL: 'Holland', HK: 'Hongkong', FR: 'Frankrig', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgien', IT: 'Italien' } }[NT_LANG] || { t: 'Pays :', DE: 'Allemagne', NL: 'Pays-Bas', HK: 'Hong Kong', FR: 'France', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', BE: 'Belgique', IT: 'Italie' };
@@ -451,6 +451,18 @@ window.lienCheval = function(nom, pays, d){
           mpl.innerHTML = '✉' + (n ? '<sup>' + n + '</sup>' : '');
         }).catch(function(){}); };
         majMp(); setInterval(function(){ if (NT_ACTIF()) majMp(); }, 180000);
+        // Carnets privés des chevaux (19/12/2026) : pastille rouge 🐎 avec le nombre de nouveautés (et l'invitation en attente après connexion)
+        try { var inv = localStorage.getItem('nt_carnet_inv'); if (inv && !/\/carnet(\.html)?$/.test(location.pathname)) { location.href = '/carnet.html?inv=' + encodeURIComponent(inv); return; } } catch (x) {}
+        var cnl = document.createElement('a'); cnl.href = '/carnet.html'; cnl.className = 'mpbadge'; cnl.title = 'Carnets de mes chevaux'; cnl.hidden = true;
+        w.insertBefore(cnl, w.firstChild); w.insertBefore(document.createTextNode(' '), cnl.nextSibling);
+        var majCn = function(){ fetch('/api/carnet?mes=1', { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+          if (!d || d.connecte === false) return;
+          var n = (d.total || 0) + ((d.demandes && d.demandes.length) || 0);
+          cnl.hidden = !((d.carnets && d.carnets.length) || n);
+          cnl.innerHTML = '🐎' + (n ? '<sup>' + n + '</sup>' : '');
+          try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) {}
+        }).catch(function(){}); };
+        majCn(); setInterval(function(){ if (NT_ACTIF()) majCn(); }, 180000);
       }
       // Qui est en ligne : voyant vert et nombre ; la liste des pseudos (vers leur fiche) pour les membres
       var enl = document.createElement('div'); enl.className = 'enligne'; enl.hidden = true;

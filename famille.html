@@ -80,15 +80,15 @@
     <li>Vous nous dites de quel cheval vous êtes le propriétaire, l'éleveur ou l'entraîneur.</li>
     <li>Nous vérifions, puis nous ouvrons son carnet. Vous y invitez ensuite le reste de sa famille.</li>
   </ol>
-  <p class="note2" style="margin-top:8px">Le carnet privé est en cours de préparation : faites-vous connaître dès maintenant, vous serez parmi les premiers à l'avoir.</p>
+  <p class="note2" style="margin-top:8px">Le carnet existe déjà ? Demandez à son gardien un lien d'invitation : vous y entrez en un clic.</p>
   <div class="actions">
-    <a class="btn" id="ecrire" href="mailto:n.turf.contact@gmail.com?subject=La%20famille%20du%20cheval">Je fais partie de sa famille</a>
+    <a class="btn" id="ecrire" href="/carnet.html">Ouvrir son carnet privé</a>
     <a class="btn ghost" href="/inscription.html">Créer mon compte</a>
   </div>
   <p id="retourFiche" style="margin-top:12px" hidden></p>
 </section>
 </main>
-<script src="/site.js?v=20261219j"></script>
+<script src="/site.js?v=20261219k"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -97,8 +97,7 @@
   document.title = 'La famille de ' + nom + ' – N-TURF';
   document.getElementById('nomCheval').textContent = nom;
   document.getElementById('intro').innerHTML = 'Propriétaire, éleveur ou entraîneur de <b>' + E(nom) + '</b> : il a déjà sa fiche sur N-TURF. Autour de lui, une petite famille se crée. Nous vous offrons de quoi rester en contact.';
-  var sujet = 'La famille de ' + nom, corps = 'Bonjour,\n\nJe suis (propriétaire / éleveur / entraîneur) de ' + nom + '.\nMon pseudo N-TURF : \n\n';
-  document.getElementById('ecrire').href = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
+  document.getElementById('ecrire').href = '/carnet.html?demande=' + encodeURIComponent(nom) + '&pays=' + encodeURIComponent(Q.get('pays') || 'FR') + (Q.get('d') ? '&d=' + encodeURIComponent(Q.get('d')) : '');
   var r = document.getElementById('retourFiche');
   r.innerHTML = '<a href="/cheval.html?nom=' + encodeURIComponent(nom) + '&pays=' + encodeURIComponent(Q.get('pays') || 'FR') + (Q.get('d') ? '&d=' + encodeURIComponent(Q.get('d')) : '') + '">← Revenir à la fiche de ' + E(nom) + '</a>';
   r.hidden = false;

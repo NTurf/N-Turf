@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carnet privé du cheval – N-TURF</title>
+<meta name="description" content="Le carnet privé d'un cheval : nouvelles, mots avant et après la course, photos et discussion entre propriétaires, éleveur et entraîneur.">
+<meta property="og:title" content="Carnet privé du cheval – N-TURF">
+<meta property="og:description" content="Le carnet privé du cheval, offert par N-TURF.">
+<meta name="robots" content="noindex">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#3A2615">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* Carnet privé du cheval (19/12/2026) */
+.cn-t{display:flex;gap:6px;margin:6px 0 12px}
+.cn-t button{flex:1;border:1.5px solid #8A5A2B;background:#fff;color:#3A2615;border-radius:999px;padding:8px 10px;font:700 14px Barlow,Arial,sans-serif;cursor:pointer}
+.cn-t button.on{background:#8A5A2B;color:#fff}
+.cn-p{border-top:1px solid var(--line);padding:10px 0}
+.cn-p:first-child{border-top:0}
+.cn-h{font-size:13.5px;color:#6B5340;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cn-h b{color:#3A2615}
+.cn-g{display:inline-block;background:#F3E3C8;color:#8A5A2B;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.cn-new{display:inline-block;background:#d62828;color:#fff;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:800;margin-left:4px}
+.cn-x{white-space:pre-wrap;margin:6px 0;line-height:1.45}
+.cn-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:6px 0}
+.cn-ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.cn-a{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.cn-a button{background:none;border:0;color:#8A5A2B;text-decoration:underline;cursor:pointer;padding:0;font:inherit}
+.cn-f textarea,.cn-f input[type=url],.cn-f select{width:100%;box-sizing:border-box;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font:500 15px Barlow,Arial,sans-serif;margin:4px 0}
+.cn-f textarea{min-height:90px}
+.cn-m{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.cn-m:first-child{border-top:0}
+.cn-l a{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-weight:700}
+.cn-l a:first-child{border-top:0}
+.cn-lien{word-break:break-all;background:#FBF6EE;border-radius:8px;padding:8px;font-size:14px;margin:6px 0}
+#cnZoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9999}
+#cnZoom img{max-width:96%;max-height:92%}
+</style>
+</head>
+<body data-page="carnet">
+<main>
+<h1 id="cnTitre">Carnet privé du cheval</h1>
+<div id="z"><p class="note2">Chargement…</p></div>
+</main>
+<script src="/site.js?v=20261219k"></script>
+<script>
+(function(){
+  var Q = new URLSearchParams(location.search), Z = document.getElementById('z'), T = document.getElementById('cnTitre');
+  var e = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var api = function(b){ return fetch('/api/carnet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); };
+  var get = function(qs){ return fetch('/api/carnet?' + qs, { cache: 'no-store' }).then(function(r){ return r.json(); }); };
+  var quand = function(s){ var d = new Date(String(s).replace(' ', 'T') + 'Z'); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  var cap = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])\S/g, function(m){ return m.toUpperCase(); }); };
+  var connexion = '<p><a class="btn" href="/inscription.html">Créer mon compte gratuit</a> <a class="btn" href="/inscription.html#connexion">Je me connecte</a></p>';
+
+  // Réduit une photo (1200 px, JPEG) avant l'envoi
+  function reduire(f){ return new Promise(function(ok){ var rd = new FileReader(); rd.onload = function(){ var img = new Image(); img.onload = function(){
+    var w = Math.min(1200, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth), c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h); var q = 0.82, d = c.toDataURL('image/jpeg', q); while (d.length > 900000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); } ok(d); };
+    img.onerror = function(){ ok(null); }; img.src = rd.result; }; rd.readAsDataURL(f); }); }
+
+  function zoom(src){ var d = document.createElement('div'); d.id = 'cnZoom'; d.innerHTML = '<img src="' + src + '">'; d.onclick = function(){ d.remove(); }; document.body.appendChild(d); }
+  function videoHtml(v){ return v ? '<p><a href="' + e(v) + '" target="_blank" rel="noopener">▶ Voir la vidéo</a></p>' : ''; }
+
+  // Invitation
+  if (Q.get('inv')) {
+    T.textContent = 'Invitation';
+    try { localStorage.setItem('nt_carnet_inv', Q.get('inv')); } catch (x) {}
+    get('inv=' + encodeURIComponent(Q.get('inv'))).then(function(d){
+      if (d.connecte === false) { Z.innerHTML = '<section class="card"><p>Vous êtes invité dans le <b>carnet privé d\'un cheval</b> sur N-TURF : nouvelles, photos et discussion avec son entourage.</p><p>Créez votre compte gratuit (une minute), ou connectez-vous : vous arriverez directement dans le carnet.</p>' + connexion + '</section>'; return; }
+      var i = d.invitation;
+      if (!i) { try { localStorage.removeItem('nt_carnet_inv'); } catch (x) {} Z.innerHTML = '<section class="card"><p>Ce lien d\'invitation n\'est plus valable. Demandez-en un nouveau à la personne qui vous l\'a envoyé.</p></section>'; return; }
+      if (i.deja) { try { localStorage.removeItem('nt_carnet_inv'); } catch (x) {} location.replace('/carnet.html?id=' + i.carnet); return; }
+      Z.innerHTML = '<section class="card"><p>Vous êtes invité comme <b>' + e(i.role) + '</b> dans le carnet privé de <b>' + e(i.cheval) + '</b>.</p><p><button class="btn" id="ok">Rejoindre le carnet</button></p><p class="msg" id="msg"></p></section>';
+      document.getElementById('ok').onclick = function(){ api({ action: 'rejoindre', jeton: Q.get('inv') }).then(function(r){
+        if (r.ok) { try { localStorage.removeItem('nt_carnet_inv'); } catch (x) {} location.replace('/carnet.html?id=' + r.id); } else document.getElementById('msg').textContent = r.erreur || 'Erreur.'; }); };
+    });
+    return;
+  }
+
+  // Demande d'ouverture d'un carnet
+  if (Q.get('demande')) {
+    var nomD = Q.get('demande').toUpperCase(); T.textContent = 'Ouvrir le carnet de ' + nomD;
+    NTURF_MOI.then(function(m){
+      if (!m.connecte) { Z.innerHTML = '<section class="card"><p>Pour ouvrir le carnet privé de <b>' + e(nomD) + '</b>, il faut un compte N-TURF (gratuit).</p>' + connexion + '</section>'; return; }
+      Z.innerHTML = '<section class="card cn-f"><p>Vous êtes le premier à demander ce carnet : vous en serez le <b>gardien</b>. Vous inviterez ensuite le reste de sa famille.</p>' +
+        '<label>Pour ' + e(nomD) + ', vous êtes :<select id="dr"><option value="">— choisir —</option><option value="entraineur">Entraîneur</option><option value="proprietaire">Propriétaire</option><option value="eleveur">Éleveur</option></select></label>' +
+        '<label>Un mot pour N-TURF (qui vous êtes, comment vous joindre) :<textarea id="dm" placeholder="Ex. : je suis l\'entraîneur de ce cheval, écurie X, joignable au …"></textarea></label>' +
+        '<p><button class="btn" id="dok">Envoyer ma demande</button></p><p class="msg" id="msg"></p><p class="note2">N-TURF vérifie chaque demande avant d\'ouvrir le carnet. C\'est offert.</p></section>';
+      document.getElementById('dok').onclick = function(){ api({ action: 'demander', cheval: nomD, pays: Q.get('pays') || 'FR', fam: Q.get('d') || '', role: document.getElementById('dr').value, message: document.getElementById('dm').value }).then(function(r){
+        var g = document.getElementById('msg'); g.className = 'msg ' + (r.ok ? 'ok' : 'err'); g.textContent = r.ok ? r.message : (r.erreur || 'Erreur.'); if (r.ok) document.getElementById('dok').disabled = true; }); };
+    });
+    return;
+  }
+
+  // Un carnet
+  if (Q.get('id')) {
+    var D = null, onglet = 'nouvelles';
+    var charger = function(){ return get('id=' + encodeURIComponent(Q.get('id'))).then(function(d){
+      if (d.connecte === false) { Z.innerHTML = '<section class="card"><p>Connectez-vous pour ouvrir ce carnet.</p>' + connexion + '</section>'; return; }
+      if (d.erreur) { Z.innerHTML = '<section class="card"><p>' + e(d.erreur) + '</p></section>'; return; }
+      D = d; T.textContent = 'Carnet de ' + d.carnet.cheval; aff();
+      if (d.posts.length && d.posts[0].id > d.carnet.lu) api({ action: 'lu', id: d.carnet.id });
+    }); };
+    var post = function(p){
+      var nouveau = p.id > D.carnet.lu && p.auteurId !== D.carnet.moi;
+      var act = [];
+      if (p.auteurId === D.carnet.moi || D.carnet.gardien) act.push('<button data-sup="' + p.id + '">Supprimer</button>');
+      if (D.carnet.gardien && p.genre !== 'msg') act.push('<button data-pub="' + p.id + '" data-v="' + (p.public ? 0 : 1) + '">' + (p.public ? 'Remettre en privé' : 'Rendre public') + '</button>');
+      return '<div class="cn-p"><div class="cn-h"><span><b>' + e(p.auteur) + '</b>' + (p.role ? ' · ' + e(p.role) : '') + (nouveau ? '<span class="cn-new">nouveau</span>' : '') + '</span><span>' + (p.genre !== 'msg' ? '<span class="cn-g">' + e(p.genreNom) + '</span> ' : '') + (p.public ? '🌍 public · ' : '') + e(quand(p.quand)) + '</span></div>' +
+        (p.texte ? '<div class="cn-x">' + e(p.texte) + '</div>' : '') + (p.photos.length ? '<div class="cn-ph">' + p.photos.map(function(i){ return '<img loading="lazy" src="/api/carnet?photo=' + i + '" alt="">'; }).join('') + '</div>' : '') + videoHtml(p.video) +
+        (act.length ? '<div class="cn-a">' + act.join('') + '</div>' : '') + '</div>';
+    };
+    var aff = function(){
+      var c = D.carnet, L = D.posts.filter(function(p){ return onglet === 'discussion' ? p.genre === 'msg' : p.genre !== 'msg'; });
+      var nN = D.posts.filter(function(p){ return p.genre !== 'msg' && p.id > c.lu && p.auteurId !== c.moi; }).length, nD = D.posts.filter(function(p){ return p.genre === 'msg' && p.id > c.lu && p.auteurId !== c.moi; }).length;
+      var h = '<p class="note2">Carnet privé, offert par N-TURF · <a href="/cheval.html?nom=' + encodeURIComponent(c.cheval) + '&pays=' + e(c.pays) + (c.fam ? '&d=' + e(c.fam) : '') + '">sa fiche publique</a></p>';
+      h += '<div class="cn-t"><button data-o="nouvelles"' + (onglet === 'nouvelles' ? ' class="on"' : '') + '>Nouvelles' + (nN ? ' <span class="cn-new">' + nN + '</span>' : '') + '</button><button data-o="discussion"' + (onglet === 'discussion' ? ' class="on"' : '') + '>Discussion' + (nD ? ' <span class="cn-new">' + nD + '</span>' : '') + '</button><button data-o="famille"' + (onglet === 'famille' ? ' class="on"' : '') + '>Sa famille</button></div>';
+      if (onglet === 'famille') {
+        h += '<section class="card"><h2>Sa famille sur N-TURF</h2>' + D.membres.map(function(m){ return '<div class="cn-m"><span><b>' + e(m.pseudo) + '</b> · ' + e(m.role) + (m.gardien ? ' · gardien' : '') + '</span>' + (c.gardien && !m.gardien ? '<button class="cn-a" data-ret="' + m.id + '" style="background:none;border:0;color:#8A5A2B;text-decoration:underline;cursor:pointer">Retirer</button>' : '') + '</div>'; }).join('') + '</section>';
+        if (c.gardien) h += '<section class="card cn-f"><h2>Inviter quelqu\'un</h2><p>Créez un lien d\'invitation et envoyez-le par WhatsApp, SMS ou e-mail. Il est valable 14 jours.</p><label>Cette personne est :<select id="ir"><option value="proprietaire">Propriétaire</option><option value="eleveur">Éleveur</option><option value="entraineur">Entraîneur</option><option value="autre">Proche de l\'écurie</option></select></label><p><button class="btn" id="iok">Créer le lien</button></p><div id="ires"></div></section>';
+        Z.innerHTML = h; brancher(); return;
+      }
+      var genres = onglet === 'discussion' ? '<input type="hidden" id="pg" value="msg">' : '<select id="pg"><option value="nouvelle">Nouvelle</option><option value="avant">Mot avant la course</option><option value="apres">Mot après la course</option></select>';
+      h += '<section class="card cn-f">' + genres + '<textarea id="pt" placeholder="' + (onglet === 'discussion' ? 'Votre message à la famille du cheval…' : 'Les nouvelles du cheval : forme, travail, prochaine course…') + '"></textarea>' +
+        '<input type="url" id="pv" placeholder="Lien d\'une vidéo (YouTube, TikTok, Facebook…), facultatif">' +
+        '<label class="note2">Photos (' + D.maxPhotos + ' au plus) — <b>les photos sont toujours publiques</b> et s\'affichent aussi sur la fiche du cheval.<input type="file" id="pf" accept="image/*" multiple></label>' +
+        (c.gardien && onglet !== 'discussion' ? '<label class="note2"><input type="checkbox" id="pp"> Rendre ce texte public (il s\'affichera sur la fiche du cheval)</label>' : '') +
+        '<p><button class="btn" id="pok">Publier</button></p><p class="msg" id="msg"></p></section>';
+      h += '<section class="card">' + (L.length ? L.map(post).join('') : '<p class="note2">' + (onglet === 'discussion' ? 'Aucun message pour l\'instant. La discussion reste toujours privée.' : 'Aucune nouvelle pour l\'instant.') + '</p>') + '</section>';
+      Z.innerHTML = h; brancher();
+    };
+    var brancher = function(){
+      Z.querySelectorAll('[data-o]').forEach(function(b){ b.onclick = function(){ onglet = b.getAttribute('data-o'); aff(); }; });
+      Z.querySelectorAll('.cn-ph img').forEach(function(i){ i.onclick = function(){ zoom(i.src); }; });
+      Z.querySelectorAll('[data-sup]').forEach(function(b){ b.onclick = function(){ if (!confirm('Supprimer cette publication ?')) return; api({ action: 'supprimer', id: D.carnet.id, post: b.getAttribute('data-sup') }).then(charger); }; });
+      Z.querySelectorAll('[data-pub]').forEach(function(b){ b.onclick = function(){ api({ action: 'public', id: D.carnet.id, post: b.getAttribute('data-pub'), valeur: b.getAttribute('data-v') === '1' }).then(charger); }; });
+      Z.querySelectorAll('[data-ret]').forEach(function(b){ b.onclick = function(){ if (!confirm('Retirer ce membre du carnet ?')) return; api({ action: 'retirer', id: D.carnet.id, user: b.getAttribute('data-ret') }).then(charger); }; });
+      var iok = document.getElementById('iok');
+      if (iok) iok.onclick = function(){ api({ action: 'inviter', id: D.carnet.id, role: document.getElementById('ir').value }).then(function(r){
+        var t = 'Je vous invite dans le carnet privé de ' + D.carnet.cheval + ' sur N-TURF (nouvelles, photos, discussion) : ' + r.lien;
+        document.getElementById('ires').innerHTML = r.ok ? '<p>Lien pour un(e) <b>' + e(r.role) + '</b> :</p><div class="cn-lien">' + e(r.lien) + '</div><p><a class="btn" href="https://wa.me/?text=' + encodeURIComponent(t) + '" target="_blank" rel="noopener">Envoyer par WhatsApp</a> <a class="btn" href="sms:?&body=' + encodeURIComponent(t) + '">Par SMS</a> <button class="btn" id="icp">Copier</button></p>' : '<p class="msg err">' + e(r.erreur) + '</p>';
+        var cp = document.getElementById('icp'); if (cp) cp.onclick = function(){ try { navigator.clipboard.writeText(t); cp.textContent = 'Copié ✓'; } catch (x) {} }; }); };
+      var pok = document.getElementById('pok');
+      if (pok) pok.onclick = function(){
+        var g = document.getElementById('msg'), fs = Array.prototype.slice.call(document.getElementById('pf').files || [], 0, D.maxPhotos);
+        pok.disabled = true; g.className = 'msg'; g.textContent = fs.length ? 'Préparation des photos…' : 'Envoi…';
+        Promise.all(fs.map(reduire)).then(function(ph){
+          var pp = document.getElementById('pp');
+          return api({ action: 'publier', id: D.carnet.id, genre: document.getElementById('pg').value, texte: document.getElementById('pt').value, video: document.getElementById('pv').value, photos: ph.filter(Boolean), public: !!(pp && pp.checked) });
+        }).then(function(r){ pok.disabled = false; if (r.ok) charger(); else { g.className = 'msg err'; g.textContent = r.erreur || 'Erreur.'; } }).catch(function(){ pok.disabled = false; g.className = 'msg err'; g.textContent = 'Envoi impossible, réessayez.'; });
+      };
+    };
+    charger(); return;
+  }
+
+  // Mes carnets (et, pour l'administrateur, les demandes à vérifier)
+  T.textContent = 'Mes carnets privés';
+  get('mes=1').then(function(d){
+    if (d.connecte === false) { Z.innerHTML = '<section class="card"><p>Le carnet privé réunit la famille d\'un cheval : propriétaires, éleveur, entraîneur.</p>' + connexion + '</section>'; return; }
+    var h = '';
+    if (d.demandes && d.demandes.length) h += '<section class="card"><h2>Demandes à vérifier (' + d.demandes.length + ')</h2>' + d.demandes.map(function(x){ return '<div class="cn-p"><b>' + e(x.cheval) + '</b> (' + e(x.pays) + ') · ' + e(x.pseudo) + ', ' + e(x.roleNom) + '<div class="cn-x">' + e(x.message || '(pas de message)') + '</div><div class="cn-a"><button data-dec="' + x.id + '" data-o="1">✅ Ouvrir le carnet</button><button data-dec="' + x.id + '" data-o="0">✖ Refuser</button></div></div>'; }).join('') + '</section>';
+    h += '<section class="card"><h2>Mes carnets</h2>' + (d.carnets.length ? '<div class="cn-l">' + d.carnets.map(function(c){ return '<a href="?id=' + c.id + '"><span>🐎 ' + e(c.cheval) + '</span><span>' + (c.n ? '<span class="cn-new">' + c.n + ' nouveau' + (c.n > 1 ? 'x' : '') + '</span>' : '›') + '</span></a>'; }).join('') + '</div>' : '<p class="note2">Vous n\'êtes encore dans aucun carnet. Ouvrez celui de votre cheval depuis sa fiche (« Vous faites partie de sa famille ? »), ou demandez un lien d\'invitation à son gardien.</p>') + '</section>';
+    if (d.mesDemandes && d.mesDemandes.length) h += '<section class="card"><h2>Mes demandes en cours</h2>' + d.mesDemandes.map(function(x){ return '<p>' + e(x.cheval) + ' : en cours de vérification par N-TURF.</p>'; }).join('') + '</section>';
+    Z.innerHTML = h;
+    Z.querySelectorAll('[data-dec]').forEach(function(b){ b.onclick = function(){ api({ action: 'decider', id: b.getAttribute('data-dec'), ouvrir: b.getAttribute('data-o') === '1' }).then(function(){ location.reload(); }); }; });
+  });
+})();
+</script>
+</body>
+</html>
