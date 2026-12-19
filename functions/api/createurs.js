@@ -6,6 +6,18 @@ import { cache, preparer } from '../_pmu.js';
 // Un seul passage chez TikTok toutes les 3 minutes au plus, pour toute la liste (économie du quota Cloudflare).
 // TikTok ne donne pas d'accès officiel : on lit sa page « live ». Si TikTok bloque, le voyant reste simplement éteint.
 async function enDirect(pseudo) {
+  // 19/12/2026 : la page « live » ne contient plus l'état du direct ; on lit le petit service de TikTok qui la remplit
+  try {
+    const r = await fetch(`https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=${encodeURIComponent(pseudo)}`, {
+      headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'accept': 'application/json', 'accept-language': 'fr-FR,fr;q=0.9', 'referer': `https://www.tiktok.com/@${encodeURIComponent(pseudo)}/live` },
+    });
+    if (r.ok) {
+      const d = await r.json();
+      const st = d && d.data && ((d.data.liveRoom && d.data.liveRoom.status) || (d.data.user && d.data.user.status));
+      if (st === 2) return true;
+      if (d && d.data && (d.data.liveRoom || d.data.user)) return false;
+    }
+  } catch { /* on essaie la page */ }
   try {
     const r = await fetch(`https://www.tiktok.com/@${encodeURIComponent(pseudo)}/live`, {
       headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'accept-language': 'fr-FR,fr;q=0.9' },
