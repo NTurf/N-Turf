@@ -129,7 +129,6 @@ window.lienCheval = function(nom, pays, d){
     ['/ecuries.html', 'Écuries de propriétaires'],
     ['/jockeys.html', 'Jockeys et drivers'],
     ['/hippodromes.html', 'Hippodromes'],
-    ['/programme.html', 'Programme international'],
     ['/annonces.html', 'Petites annonces'],
     null,
     ['/espace-pro.html', 'Espace pro : ma page']
