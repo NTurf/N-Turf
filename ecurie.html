@@ -157,6 +157,20 @@
 if (window.NTURF_MOI) NTURF_MOI.then(function(m){ var a = document.getElementById('ecuIns'); if (a && m && m.connecte) a.remove(); }).catch(function(){});
 // Accès au jeu (testeurs, puis tout le monde à l'ouverture) : le bouton grisé devient « Entrer dans mon écurie »
 fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+  // 19/12/2026 : ouverture programmée (dimanche 20/12 à midi) puis version d'essai
+  var O = document.getElementById('ouverture'), t1 = O && O.querySelector('.pf'), t2 = t1 && t1.nextElementSibling;
+  if (d && d.ouvert && t1) { t1.textContent = 'Le jeu est ouvert !'; t2.innerHTML = '<b>Version d\'essai</b> : le jeu vient d\'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.'; }
+  else if (d && d.ouverture && t1) {
+    var fin = d.ouverture, dt = new Date(fin);
+    var jour = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+    t1.textContent = 'Ouverture ' + jour + ' à ' + dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).replace(':', 'h').replace('h00', 'h');
+    var cd = document.createElement('div'); cd.style.cssText = 'font:700 26px Barlow,Arial,sans-serif;color:#2E7D32;letter-spacing:.04em'; t1.after(cd);
+    var tic = function(){ var r = Math.max(0, fin - Date.now()), h = Math.floor(r / 3600000), m = Math.floor(r / 60000) % 60, sec = Math.floor(r / 1000) % 60;
+      cd.textContent = r ? (h ? h + ' h ' : '') + ('0' + m).slice(-2) + ' min ' + ('0' + sec).slice(-2) + ' s' : 'C\'est ouvert : rechargez la page';
+      if (!r) clearInterval(iv); };
+    var iv = setInterval(tic, 1000); tic();
+    t2.innerHTML = 'Le jeu ouvre à tous les membres, en <b>version d\'essai</b> : certains réglages pourront encore évoluer. Inscrivez-vous sur N-TURF pour être prêt.';
+  }
   if (!d || !d.acces) return;
   var b = document.querySelector('#ouverture button[disabled]'); if (!b) return;
   var a = document.createElement('a'); a.href = '/mon-ecurie.html'; a.textContent = d.joueur ? 'ENTRER DANS MON ÉCURIE' : 'CRÉER MON ÉCURIE';
@@ -170,7 +184,7 @@ fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.
     fetch('/api/ecurie?admin=1', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (!d) return;
       document.getElementById('ecuAdmin').hidden = false;
-      document.getElementById('ecuStats').innerHTML = 'Jeu : <b>' + (d.ouvert ? 'ouvert à tous' : 'fermé (testeurs du Banc d\'essai seulement)') + '</b><br>' +
+      document.getElementById('ecuStats').innerHTML = 'Jeu : <b>' + (d.ouvert ? 'ouvert à tous' : 'fermé (testeurs du Banc d\'essai seulement)' + (d.ouverture ? ', ouverture programmée le ' + new Date(d.ouverture).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }) : '')) + '</b><br>' +
         'Écuries : <b>' + (d.joueurs.n || 0) + '</b> · trésorerie totale ' + e(d.joueurs.t || 0) + '<br>Chevaux achetés : <b>' + (d.chevaux.n || 0) + '</b><br>' +
         'Gains versés : ' + e(d.gains.s || 0) + ' · pensions et frais payés : ' + e(-(d.frais.s || 0)) + '<br>Dernier calcul : ' + (d.calc || 'pas encore') +
         (d.top && d.top.length ? '<br>En tête : ' + d.top.slice(0, 5).map(function(x){ return x.nom + ' (' + e(x.tresor) + ')'; }).join(', ') : '');

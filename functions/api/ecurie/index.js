@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, calculJour, marche, associations, etatJoueur, acheter, vendre, nomValide, casaqueValide, meta, setMeta,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendre, nomValide, casaqueValide, meta, setMeta,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
@@ -12,7 +12,8 @@ async function base(env, request) {
   await initDb(env.DB); await preparer(env.DB); await prepChevaux(env.DB); await prepEcurie(env.DB);
   const u = await currentUser(env.DB, request);
   let testeur = false; try { testeur = await peutBanc(env.DB, u); } catch (e) { testeur = false; }
-  return { db: env.DB, u, testeur, acces: await accesJeu(env.DB, u, testeur), ouvert: (await meta(env.DB, 'ouvert', '0')) === '1' };
+  const ouvert = await estOuvert(env.DB);
+  return { db: env.DB, u, testeur, acces: await accesJeu(env.DB, u, testeur), ouvert, ouverture: ouvert ? 0 : await ouvertureDe(env.DB) };
 }
 const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX };
 
@@ -23,14 +24,14 @@ export async function onRequestGet({ request, env }) {
   if (url.searchParams.has('admin')) {
     if (!b.u || b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
     const q = async (s) => (await b.db.prepare(s).first()) || {};
-    return json({ ouvert: b.ouvert, calc: await meta(b.db, 'calc', null),
+    return json({ ouvert: b.ouvert, ouverture: b.ouverture, calc: await meta(b.db, 'calc', null),
       joueurs: (await q('SELECT COUNT(*) n, COALESCE(SUM(tresor),0) t FROM ec_joueurs')),
       chevaux: (await q("SELECT COUNT(*) n FROM ec_chevaux WHERE etat = 'actif'")),
       gains: (await q("SELECT COALESCE(SUM(montant),0) s FROM ec_mouv WHERE type = 'gain'")),
       frais: (await q("SELECT COALESCE(SUM(montant),0) s FROM ec_mouv WHERE type = 'pension'")),
       top: ((await b.db.prepare('SELECT nom, tresor FROM ec_joueurs ORDER BY tresor DESC LIMIT 10').all()).results || []) });
   }
-  if (!b.acces) return json({ acces: false, ouvert: b.ouvert, connecte: !!b.u, regles });
+  if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   if (url.searchParams.has('marche')) {
     // le marché sans recherche est gardé 15 minutes (calcul des prix assez lourd : fiches + allocations des dernières courses)
@@ -43,7 +44,7 @@ export async function onRequestGet({ request, env }) {
     const r = await b.db.prepare('SELECT j.nom, j.casaque, j.tresor, (SELECT COUNT(*) FROM ec_parts p WHERE p.uid = j.uid) chevaux FROM ec_joueurs j WHERE j.bloque = 0 ORDER BY j.tresor DESC LIMIT 50').all();
     return json({ classement: (r.results || []).map((x) => ({ ...x, casaque: x.casaque ? JSON.parse(x.casaque) : null })) });
   }
-  return json({ acces: true, ouvert: b.ouvert, regles, joueur: await etatJoueur(b.db, b.u.id) });
+  return json({ acces: true, ouvert: b.ouvert, ouverture: b.ouverture, regles, joueur: await etatJoueur(b.db, b.u.id) });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -53,6 +54,7 @@ export async function onRequestPost({ request, env }) {
   if (d.action === 'ouvrir' || d.action === 'fermer') {
     if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
     await setMeta(b.db, 'ouvert', d.action === 'ouvrir' ? '1' : '0');
+    if (d.action === 'fermer') await setMeta(b.db, 'ouverture', '0'); // refermer annule aussi l'ouverture programmée
     return json({ ok: true, ouvert: d.action === 'ouvrir' });
   }
   if (!b.acces) return json({ erreur: 'Le jeu ouvre bientôt.' }, 403);

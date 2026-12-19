@@ -54,10 +54,20 @@ export async function setMeta(db, cle, v) {
 }
 
 // Ouvert à tous, ou seulement aux testeurs (administrateur et accès au Banc d'essai) tant que Bruno ne l'a pas ouvert.
+// 19/12/2026 : ouverture programmée (Bruno : dimanche 20/12/2026 à midi, en version d'essai). À l'heure dite, le jeu s'ouvre
+// tout seul ; « Refermer » dans le tableau de bord annule aussi la date programmée.
+export const OUVERTURE_PREVUE = Date.parse('2026-12-20T12:00:00+01:00');
+export async function ouvertureDe(db) { const t = Number(await meta(db, 'ouverture', String(OUVERTURE_PREVUE))); return t > 0 ? t : 0; }
+export async function estOuvert(db) {
+  if ((await meta(db, 'ouvert', '0')) === '1') return true;
+  const t = await ouvertureDe(db);
+  if (t && Date.now() >= t) { await setMeta(db, 'ouvert', '1'); return true; }
+  return false;
+}
 export async function accesJeu(db, u, testeur) {
   if (!u) return false;
   if (u.role === 'admin' || testeur) return true;
-  return (await meta(db, 'ouvert', '0')) === '1';
+  return estOuvert(db);
 }
 
 // Prix d'un cheval (euros virtuels) : à partir de ses gains réels, de son âge et de sa forme de l'année.
