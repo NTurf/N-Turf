@@ -57,7 +57,7 @@
 <main>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261219d"></script>
+<script src="/site.js?v=20261219e"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
@@ -142,6 +142,7 @@
       return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam + '">' + h(titre(c.nom)) + '</a>' +
         '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur) + 'catégorie ' + ENT[c.entr] + ' · pension ' + e(c.pension) + ' par mois<br>Acheté ' + e(c.prix) + ' (cheval entier)' + (c.derniere ? ' · dernière course le ' + c.derniere.split('-').reverse().join('/') : '') + '</div>' +
         (c.inactif ? '<div class="msg ko" style="margin:6px 0 0;font-size:13.5px">⚠️ N\'a plus couru depuis 3 mois : il vous coûte sa pension sans rien rapporter (retraite, blessure ou départ à l\'étranger ?). Pensez à le revendre.</div>' : '') +
+        '<a href="/engagements.html?d=' + c.fam + '&nom=' + encodeURIComponent(c.nom) + '" style="display:inline-block;margin:6px 10px 0 0;font-size:13.5px;color:#2E7D32;font-weight:700">Ses courses possibles →</a>' +
         '<button type="button" class="btn clair" data-v="' + c.id + '" data-n="' + h(titre(c.nom)) + '" style="margin-top:6px;padding:6px 10px;font-size:13.5px">Vendre</button></div>' +
         '<div class="px"><small>Gains pour vous</small><b class="' + (c.gagne > 0 ? 'plus' : '') + '">' + e(c.gagne) + '</b></div></div>'; }).join('') + '</div>';
     P.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){
