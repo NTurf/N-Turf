@@ -5,7 +5,7 @@ import { initActeurs, TYPES, nettoyer, ficheDe } from '../../_acteurs.js';
 // - Arrivé tout seul : il crée son accès (e-mail + mot de passe), sa page est créée tout de suite ; il la remplit,
 //   elle paraît après vérification par N-TURF (masque = 1 et data.attenteVerif tant que ce n'est pas vérifié).
 // - Invité par N-TURF (lien personnel ?inv=…) : sa page est à lui tout de suite et paraît sans attendre.
-const KICK = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires' };
+const KICK = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', ecole: 'École / centre de formation' };
 const simple = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 async function invitation(db, jeton) {
@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
   const inv = b.inv ? await invitation(db, b.inv) : null;
   if (b.inv && !inv) return json({ erreur: 'Ce lien d\'invitation n\'est plus valable. Écrivez-nous : n.turf.contact@gmail.com' }, 400);
   const type = inv ? inv.type : b.type;
-  if (!KICK[type]) return json({ erreur: 'Choisissez votre métier : éleveur, entraîneur, jockey / driver ou écurie.' }, 400);
+  if (!KICK[type]) return json({ erreur: 'Choisissez votre métier : éleveur, entraîneur, jockey / driver, écurie ou école.' }, 400);
   const nom = String((inv && inv.nom) || b.nom || '').trim().slice(0, 120);
   if (nom.length < 2) return json({ erreur: 'Indiquez votre nom, celui de votre élevage ou de votre écurie.' }, 400);
   if (u && await ficheDe(db, u.id)) return json({ erreur: 'Vous avez déjà votre page : ouvrez « Ma page ».', deja: true }, 400);

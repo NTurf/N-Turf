@@ -44,7 +44,7 @@
     <div class="ep-etape">1. Votre métier</div>
     <div class="ep-metiers" id="metiers">
       <button type="button" data-t="eleveur">Éleveur</button><button type="button" data-t="entraineur">Entraîneur</button>
-      <button type="button" data-t="jockey">Jockey / driver</button><button type="button" data-t="ecurie">Écurie de propriétaires</button>
+      <button type="button" data-t="jockey">Jockey / driver</button><button type="button" data-t="ecurie">Écurie de propriétaires</button><button type="button" data-t="ecole">École / formation</button>
     </div>
     <div class="ep-etape">2. Votre nom</div>
     <label class="champ"><span>Votre nom, celui de votre élevage ou de votre écurie</span><input id="nom" maxlength="120" autocomplete="off" placeholder="Tapez quelques lettres…"></label>
@@ -79,7 +79,7 @@
 (function(){
   function $(i){ return document.getElementById(i); }
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  var Q = new URLSearchParams(location.search), INV = Q.get('inv') || '', TYPE = ['eleveur','entraineur','jockey','ecurie'].indexOf(Q.get('type')) >= 0 ? Q.get('type') : '', ANN = Q.get('annuaire') || '', CO = false;
+  var Q = new URLSearchParams(location.search), INV = Q.get('inv') || '', TYPE = ['eleveur','entraineur','jockey','ecurie','ecole'].indexOf(Q.get('type')) >= 0 ? Q.get('type') : '', ANN = Q.get('annuaire') || '', CO = false;
   if (Q.get('nom')) $('nom').value = Q.get('nom');
   function metiers(){ document.querySelectorAll('#metiers button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === TYPE); }); }
   document.querySelectorAll('#metiers button').forEach(function(b){ b.onclick = function(){ TYPE = b.getAttribute('data-t'); ANN = ''; metiers(); chercher(); }; });

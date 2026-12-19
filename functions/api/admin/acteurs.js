@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
     if (nom.length < 2) return json({ erreur: 'Indique le nom de la fiche.' }, 400);
     const hippo = b.type === 'hippodrome' ? String(b.hippo || '').replace(/[^a-z0-9-]/g, '').slice(0, 40) : '';
     if (b.type === 'hippodrome' && !hippo) return json({ erreur: 'Choisis l\'hippodrome.' }, 400);
-    const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses' }[b.type];
+    const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses', ecole: 'École / centre de formation' }[b.type];
     const d = nettoyer({ nom, sousTitre: kick, hippo }); d.par = 'nturf';
     const r = await env.DB.prepare('INSERT INTO acteurs_fiches (user_id, type, data, visible, maj_vue) VALUES (NULL, ?, ?, 0, 1)').bind(b.type, JSON.stringify(d)).run();
     return json({ ok: true, id: r.meta && r.meta.last_row_id });
@@ -65,7 +65,7 @@ export async function onRequestPost({ request, env }) {
     } else if (b.action === 'accepter') {
       const deja = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE user_id = ?').bind(d.user_id).first();
       if (!deja) {
-        const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses' }[d.type] || '';
+        const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses', ecole: 'École / centre de formation' }[d.type] || '';
         await env.DB.prepare('INSERT INTO acteurs_fiches (user_id, type, data, visible, maj_vue) VALUES (?, ?, ?, 0, 1)')
           .bind(d.user_id, TYPES[d.type] ? d.type : 'eleveur', JSON.stringify(nettoyer({ nom: d.nom, sousTitre: kick, hippo: d.hippo || '' }))).run();
       }

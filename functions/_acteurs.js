@@ -1,7 +1,7 @@
 // Turf Pro : fiches des éleveurs, entraîneurs et écuries de propriétaires.
 // Un membre fait une demande, l'administrateur l'accepte, le pro gère ensuite lui-même sa fiche.
 // L'administrateur ne valide pas chaque modification, mais il est averti de chaque mise à jour.
-export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome (société des courses)' };
+export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome (société des courses)', ecole: 'École / centre de formation' };
 export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300, hippo: 40 };
 // Photos : 12 pour une fiche tenue par le pro ; 40 quand N-TURF met la fiche en forme à partir de ce que le pro envoie
 export const MAX_PHOTOS = 12;

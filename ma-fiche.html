@@ -73,11 +73,11 @@
 </div>
 </main>
 <script src="/site.js?v=20261219f"></script>
-<script src="/acteurs.js?v=20261218a"></script>
+<script src="/acteurs.js?v=20261219a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact'];
-var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie", hippodrome: "Le mot de la société des courses" };
+var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie", hippodrome: "Le mot de la société des courses", ecole: "Le mot de l'école" };
 var HIPS = [];
 // Demande d'un dirigeant d'hippodrome : liste des hippodromes, et hippodrome déjà choisi depuis sa fiche (?h=zonza)
 fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
