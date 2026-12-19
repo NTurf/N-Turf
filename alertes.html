@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes alertes – N-TURF</title>
+<meta name="description" content="Suivez vos chevaux, propriétaires, entraîneurs et jockeys : N-TURF vous prévient dès qu'ils courent.">
+<meta name="robots" content="noindex">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* Mes alertes (19/12/2026) */
+.al-f{display:grid;grid-template-columns:1fr;gap:8px}
+.al-f select,.al-f input{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 16px Barlow,Arial,sans-serif}
+.al-s{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15.5px}
+.al-s:first-child{border-top:0}
+.al-s small{display:block;color:#6B7A90;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.al-s button{background:none;border:0;color:#b42318;font-size:20px;cursor:pointer;padding:4px 8px}
+.al-j{font:800 14px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1E5BB5;margin:16px 0 6px}
+.al-a{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.al-a.nv{border-color:#d62828;box-shadow:0 0 0 2px #fde2e2}
+.al-a .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.al-a .t b{font-size:17px}
+.al-a .h{color:#4A5A70;font-size:14px;margin-top:2px}
+.al-a .r{font-size:13.5px;margin-top:4px;color:#0D1E3D}
+.al-a .res{margin-top:6px;font-weight:800}
+.al-a .res.g{color:#1B7F3B}
+.al-new{display:inline-block;background:#d62828;color:#fff;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:800;margin-left:6px;vertical-align:middle}
+.al-pl{display:inline-block;border-radius:8px;padding:2px 8px;font-weight:800;background:#EEF3FA;color:#0D1E3D;white-space:nowrap}
+.al-pl.p1{background:#F6E7B4}
+</style>
+</head>
+<body data-page="alertes">
+<main>
+<h1>Mes alertes</h1>
+<div id="z"><p class="note2">Chargement…</p></div>
+</main>
+<script src="/site.js?v=20261219p"></script>
+<script>
+(function(){
+  var Z = document.getElementById('z');
+  var e = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var api = function(b){ return fetch('/api/alertes', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(b) }).then(function(r){ return r.json(); }); };
+  var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var iso = function(k){ return new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
+  function titreJour(j){
+    var p = j.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), t = JOURS[d.getDay()] + ' ' + (+p[2]) + ' ' + MOIS[d.getMonth()];
+    return j === iso(0) ? 'Aujourd\'hui, ' + t : j === iso(1) ? 'Demain, ' + t : j === iso(-1) ? 'Hier, ' + t : t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  var heure = function(ms){ return ms ? new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).replace(':', 'h') : ''; };
+  var eu = function(x){ return x.toFixed(2).replace('.', ',') + ' €'; };
+  var Q = new URLSearchParams(location.search), SUIVIS = [];
+
+  function formulaire(){
+    var t = Q.get('type') || 'prop', n = Q.get('nom') || '';
+    return '<section class="card"><h2 style="margin-top:0">Ajouter une alerte</h2>' +
+      '<p class="note2" style="margin-top:0">Choisissez un cheval, un propriétaire, un entraîneur ou un jockey/driver. Dès qu\'il court (courses françaises), N-TURF vous prévient ici, la veille au soir quand le programme est connu, avec une pastille 🔔 rouge sur le site et sur l\'icône de l\'appli.</p>' +
+      '<div class="al-f"><select id="alT">' + [['prop', 'Un propriétaire'], ['entr', 'Un entraîneur'], ['cheval', 'Un cheval'], ['monte', 'Un jockey ou un driver']].map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === t ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      '<input id="alN" type="text" maxlength="80" placeholder="Son nom, par exemple : Robert Bouchera" value="' + e(n) + '" autocomplete="off">' +
+      '<button class="btn" id="alOk">Me prévenir quand il court</button><p id="alMsg" class="note2" style="margin:0"></p></div>' +
+      '<p class="note2" style="margin-bottom:0">Pour une personne, l\'ordre des mots ne compte pas et l\'initiale du programme suffit : « Robert Bouchera » trouve aussi « R. BOUCHERA ». Depuis la fiche d\'un cheval, les boutons 🔔 le font pour vous.</p></section>';
+  }
+  function listeSuivis(){
+    if (!SUIVIS.length) return '';
+    return '<section class="card"><h2 style="margin-top:0">Ce que je suis (' + SUIVIS.length + ')</h2>' + SUIVIS.map(function(s){
+      return '<div class="al-s"><span><small>' + e(s.typeNom) + '</small>' + e(s.nom) + '</span><button data-x="' + s.id + '" title="Ne plus suivre" aria-label="Ne plus suivre ' + e(s.nom) + '">✕</button></div>';
+    }).join('') + '</section>';
+  }
+  function carte(a){
+    var res = '';
+    if (a.np) res = '<div class="res">Non partant</div>';
+    else if (a.place != null) {
+      if (a.place >= 1) {
+        var R = a.rapports || {}, rp = [];
+        if (R.g) rp.push('gagnant ' + eu(R.g)); if (R.p) rp.push('placé ' + eu(R.p));
+        res = '<div class="res' + (a.place <= 3 ? ' g' : '') + '">' + (a.place === 1 ? '🏆 Gagnant' : a.place + 'e') + (rp.length ? ' · Simple ' + rp.join(' · ') + ' (pour 1 €)' : (a.place <= 3 ? ' · rapports en attente' : '')) + '</div>';
+      } else res = '<div class="res">Non placé</div>';
+    }
+    var pourquoi = a.raisons.map(function(r){ return r.type === 'cheval' ? 'cheval suivi' : r.typeNom.toLowerCase() + ' : ' + e(r.nom); }).join(' · ');
+    var lien = '/jeu.html#course/' + a.jour + '/' + a.r + '/' + a.c;
+    return '<div class="al-a' + (a.nouveau ? ' nv' : '') + '"><div class="t"><b>' + e(a.num) + ' · <a href="/cheval.html?nom=' + encodeURIComponent(a.cheval) + '">' + e(a.cheval) + '</a>' + (a.nouveau ? '<span class="al-new">nouveau</span>' : '') + '</b>' +
+      '<span class="al-pl">' + e(a.disc || '') + '</span></div>' +
+      '<div class="h"><a href="' + lien + '"><b>' + e(a.hippo) + ' · R' + a.r + 'C' + a.c + '</b></a>' + (a.heure ? ' · ' + heure(a.heure) : '') + (a.prix ? ' · ' + e(a.prix) : '') + '</div>' +
+      '<div class="r">🔔 ' + pourquoi + (a.monte ? ' · monté par ' + e(a.monte) : '') + '</div>' + res + '</div>';
+  }
+  function listeAlertes(A){
+    if (!A.length) return '<section class="card"><p style="margin:0">' + (SUIVIS.length ? 'Aucun de vos suivis ne court aujourd\'hui ni demain pour l\'instant. Le programme de demain est lu au fil de la soirée : revenez plus tard, la pastille 🔔 vous préviendra.' : 'Ajoutez votre premier suivi ci-dessus.') + '</p></section>';
+    var J = {}, ordre = [];
+    A.forEach(function(a){ if (!J[a.jour]) { J[a.jour] = []; ordre.push(a.jour); } J[a.jour].push(a); });
+    ordre.sort().reverse();
+    var futurs = ordre.filter(function(j){ return j >= iso(0); }).sort(), passes = ordre.filter(function(j){ return j < iso(0); });
+    return '<section class="card"><h2 style="margin-top:0">Mes alertes</h2>' + futurs.concat(passes).map(function(j){ return '<div class="al-j">' + titreJour(j) + '</div>' + J[j].map(carte).join(''); }).join('') + '</section>';
+  }
+  function afficher(d){
+    SUIVIS = d.suivis || [];
+    Z.innerHTML = formulaire() + listeSuivis() + listeAlertes(d.alertes || []);
+    document.getElementById('alOk').onclick = function(){
+      var m = document.getElementById('alMsg'), nom = document.getElementById('alN').value.trim();
+      if (!nom) { m.textContent = 'Écrivez le nom.'; return; }
+      m.textContent = 'Un instant…';
+      api({ action: 'suivre', type: document.getElementById('alT').value, nom: nom }).then(function(r){
+        if (r.erreur) { m.textContent = r.erreur; return; }
+        Q.delete('nom'); Q.delete('type'); history.replaceState(null, '', location.pathname);
+        charger(r.deja ? 'Vous le suivez déjà.' : 'C\'est noté : vous serez prévenu dès qu\'il court.');
+      });
+    };
+    Array.prototype.forEach.call(Z.querySelectorAll('[data-x]'), function(b){ b.onclick = function(){
+      var s = SUIVIS.filter(function(x){ return String(x.id) === b.getAttribute('data-x'); })[0];
+      if (!s || !confirm('Ne plus suivre ' + s.nom + ' ?')) return;
+      api({ action: 'retirer', id: s.id }).then(function(){ charger(); });
+    }; });
+  }
+  function charger(msg){
+    fetch('/api/alertes', { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+      if (d.connecte === false) { Z.innerHTML = '<section class="card"><p>Suivez vos chevaux, propriétaires, entraîneurs et jockeys : N-TURF vous prévient dès qu\'ils courent. C\'est gratuit, il suffit d\'être membre.</p><p><a class="btn" href="/inscription.html">Créer mon compte gratuit</a> <a class="btn" href="/inscription.html#connexion">Je me connecte</a></p></section>'; return; }
+      afficher(d);
+      if (msg) document.getElementById('alMsg').textContent = msg;
+      try { if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (x) {}
+      var b = document.querySelector('.albadge'); if (b) b.innerHTML = '🔔';
+    }).catch(function(){ Z.innerHTML = '<p class="note2">Impossible de charger vos alertes pour le moment.</p>'; });
+  }
+  charger();
+})();
+</script>
+</body>
+</html>

@@ -51,7 +51,7 @@
 <div id="z"><p class="note2">Chargement…</p></div>
 <p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie). Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
 </main>
-<script src="/site.js?v=20261219o"></script>
+<script src="/site.js?v=20261219p"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -121,6 +121,15 @@
     var F = ligne('Éleveur', el && el.id, (el && el.nom) || I.elev) + ligne('Propriétaire', P2.ecurie && P2.ecurie.id, I.prop) +
       ligne('Entraîneur', ent && ent.id, (ent && ent.nom) || I.entr) + (hab ? ligne(f.fam === 'Galop' ? 'Jockey habituel' : 'Driver habituel', hab.id, hab.nom) : '');
     if (F) h += '<div class="bloc"><h3 class="fc-h">Sa famille</h3><div class="fc-fam">' + F + '</div></div>';
+    // Alertes (19/12/2026) : être prévenu quand le cheval, son propriétaire ou son entraîneur courent (courses françaises)
+    if (f.pays === 'FR') {
+      var AL = [['cheval', f.nom, 'Ce cheval']];
+      if (I.prop) AL.push(['prop', I.prop, 'Son propriétaire']);
+      var nEnt = (ent && ent.nom) || I.entr; if (nEnt) AL.push(['entr', nEnt, 'Son entraîneur']);
+      h += '<div class="bloc"><h3 class="fc-h">🔔 Être prévenu quand il court</h3><div class="fc-fam">' + AL.map(function(a){
+        return '<a href="/alertes.html?type=' + a[0] + '&nom=' + encodeURIComponent(a[1]) + '" data-al="' + a[0] + '" data-nom="' + E(a[1]) + '"><span><small>' + a[2] + '</small><b>' + E(a[1]) + '</b></span><span class="fl">🔔</span></a>';
+      }).join('') + '</div><p class="note2" style="margin:6px 0 0">Un clic, et N-TURF vous prévient (pastille 🔔) dès qu\'il est au programme. Retrouvez tout dans <a href="/alertes.html">Mes alertes</a>.</p></div>';
+    }
     // Prochaine course
     if (f.prochaines && f.prochaines.length) h += '<div class="bloc"><h3 class="fc-h">Sa prochaine course</h3><table class="st">' + f.prochaines.map(function(c){
       var lien = f.pays === 'FR' && c.r ? '/jeu.html#course/' + c.jour + '/' + c.r + '/' + c.c : '/programme.html?pays=' + f.pays;
@@ -141,6 +150,14 @@
     h += '<div class="fc-cta"><h3>Vous faites partie de sa famille ?</h3><p>Propriétaire, éleveur ou entraîneur de ' + E(f.nom) + ' : publiez ici ses photos et ses vidéos, et retrouvez-vous dans son carnet privé, offert par N-TURF.</p><a class="b" href="/famille.html?nom=' + encodeURIComponent(f.nom) + '&pays=' + f.pays + '&d=' + (f.fam || '') + '">Je suis son propriétaire, son éleveur ou son entraîneur</a></div>';
     h += '</div>';
     z.innerHTML = h;
+    Array.prototype.forEach.call(z.querySelectorAll('[data-al]'), function(a){ a.onclick = function(ev){
+      ev.preventDefault();
+      fetch('/api/alertes', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ action: 'suivre', type: a.getAttribute('data-al'), nom: a.getAttribute('data-nom') }) })
+        .then(function(r){ return r.json(); }).then(function(r){
+          if (r.erreur) { location.href = a.href; return; }
+          a.querySelector('.fl').textContent = '✓'; a.querySelector('small').textContent += ' · suivi';
+        }).catch(function(){ location.href = a.href; });
+    }; });
     // Carnet privé (19/12/2026) : ses photos (toujours publiques) et les nouvelles que la famille a rendues publiques
     fetch('/api/carnet?cheval=' + encodeURIComponent(f.nom) + '&pays=' + f.pays, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(c){
       if (!c || !c.carnet || c.carnet.statut !== 'ouvert') return;

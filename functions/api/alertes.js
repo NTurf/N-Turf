@@ -1,0 +1,59 @@
+// Alertes des joueurs (19/12/2026) — voir functions/_alertes.js
+// GET ?n=1            : nombre d'alertes nouvelles (pastille 🔔) et nombre de suivis
+// GET                 : mes suivis et mes alertes (les alertes affichées passent en « vues »)
+// POST {action:'suivre', type, nom}  ·  POST {action:'retirer', id}
+import { json, initDb, currentUser, noDb } from '../_auth.js';
+import { preparer } from '../_pmu.js';
+import { initAlertes, avancer, hitsDuSuivi, alertesDe, nonVus, cleDe, jourParis, TYPES, MAX_SUIVIS } from '../_alertes.js';
+
+async function suivisDe(db, uid) {
+  return ((await db.prepare('SELECT id, type, nom FROM al_suivis WHERE user_id = ? ORDER BY type, nom').bind(uid).all()).results || []).map((s) => ({ ...s, typeNom: TYPES[s.type] }));
+}
+
+export async function onRequestGet({ request, env }) {
+  if (!env.DB) return noDb();
+  const db = env.DB; await initDb(db); await preparer(db); await initAlertes(db);
+  const u = await currentUser(db, request);
+  if (!u) return json({ connecte: false });
+  try { await avancer(db); } catch (e) { /* on avancera au prochain appel */ }
+  const q = new URL(request.url).searchParams;
+  if (q.get('n')) {
+    const s = await db.prepare('SELECT COUNT(*) AS n FROM al_suivis WHERE user_id = ?').bind(u.id).first();
+    return json({ connecte: true, n: await nonVus(db, u.id), suivis: (s && s.n) || 0 });
+  }
+  const alertes = await alertesDe(db, u.id);
+  await db.prepare('UPDATE al_hits SET vu = 1 WHERE user_id = ? AND vu = 0').bind(u.id).run();
+  return json({ connecte: true, suivis: await suivisDe(db, u.id), alertes, types: TYPES });
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.DB) return noDb();
+  const db = env.DB; await initDb(db); await preparer(db); await initAlertes(db);
+  const u = await currentUser(db, request);
+  if (!u) return json({ erreur: 'Connectez-vous pour créer vos alertes.' }, 401);
+  let b = {}; try { b = await request.json(); } catch (e) { b = {}; }
+  if (b.action === 'suivre') {
+    const type = String(b.type || '');
+    const nom = String(b.nom || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!TYPES[type]) return json({ erreur: 'Choisissez ce que vous suivez.' }, 400);
+    const cle = cleDe(type, nom);
+    if (cle.replace(/ /g, '').length < 3) return json({ erreur: 'Écrivez le nom (3 lettres au moins).' }, 400);
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM al_suivis WHERE user_id = ?').bind(u.id).first();
+    if (n && n.n >= MAX_SUIVIS) return json({ erreur: 'Vous suivez déjà ' + MAX_SUIVIS + ' noms : retirez-en un avant d\'en ajouter.' }, 400);
+    const deja = await db.prepare('SELECT id FROM al_suivis WHERE user_id = ? AND type = ? AND cle = ?').bind(u.id, type, cle).first();
+    if (!deja) {
+      await db.prepare('INSERT INTO al_suivis (user_id, type, nom, cle) VALUES (?, ?, ?, ?)').bind(u.id, type, nom, cle).run();
+      await hitsDuSuivi(db, { user_id: u.id, type, nom, cle });
+    }
+    return json({ ok: true, deja: !!deja, suivis: await suivisDe(db, u.id) });
+  }
+  if (b.action === 'retirer') {
+    const s = await db.prepare('SELECT id, type, nom FROM al_suivis WHERE id = ? AND user_id = ?').bind(Number(b.id) || 0, u.id).first();
+    if (s) {
+      await db.batch([db.prepare('DELETE FROM al_suivis WHERE id = ?').bind(s.id),
+        db.prepare('DELETE FROM al_hits WHERE user_id = ? AND type = ? AND nom = ? AND jour >= ?').bind(u.id, s.type, s.nom, jourParis(0))]);
+    }
+    return json({ ok: true, suivis: await suivisDe(db, u.id) });
+  }
+  return json({ erreur: 'Action inconnue.' }, 400);
+}

@@ -117,8 +117,10 @@ window.lienCheval = function(nom, pays, d){
   ];
   var PRONOS = [['/journal', 'Le Journal N-TURF'], null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
-    .concat([null, ['/chat.html', '<span style="font-size:1.12em;font-weight:800">Tchat</span>'], ['/outils.html', 'Outils'], null, ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
+    .concat([null, ['/chat.html', '<span style="font-size:1.12em;font-weight:800">Tchat</span>'], ['/outils.html', 'Outils'], null, ['/alertes.html', '🔔 Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
   (function(){ var st = document.createElement('style'); st.textContent = '.navh{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:8px 14px 4px;font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1E5BB5}.navh img.drap{width:20px;height:13px;border-radius:2px}.navh span{margin-left:4px}'; document.head.appendChild(st); })();
+  // pastille de l'icône de l'appli : carnets + alertes (19/12/2026)
+  window.NT_BADGE = { cn: 0, al: 0, maj: function(){ var t = this.cn + this.al; try { if (navigator.setAppBadge) { if (t) navigator.setAppBadge(t); else navigator.clearAppBadge(); } } catch (x) {} } };
   var ACTEURS = [
     ['/acteurs.html', 'Présentation'],
     null,
@@ -460,9 +462,19 @@ window.lienCheval = function(nom, pays, d){
           var n = (d.total || 0) + ((d.demandes && d.demandes.length) || 0);
           cnl.hidden = !((d.carnets && d.carnets.length) || n);
           cnl.innerHTML = '🐎' + (n ? '<sup>' + n + '</sup>' : '');
-          try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) {}
+          NT_BADGE.cn = n; NT_BADGE.maj();
         }).catch(function(){}); };
         majCn(); setInterval(function(){ if (NT_ACTIF()) majCn(); }, 180000);
+        // Alertes des joueurs (19/12/2026) : cloche 🔔 avec le nombre d'alertes nouvelles (chevaux, propriétaires, entraîneurs, jockeys suivis qui courent)
+        var all = document.createElement('a'); all.href = '/alertes.html'; all.className = 'mpbadge albadge'; all.title = 'Mes alertes'; all.textContent = '🔔';
+        w.insertBefore(all, w.firstChild); w.insertBefore(document.createTextNode(' '), all.nextSibling);
+        var majAl = function(){ fetch('/api/alertes?n=1', { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+          if (!d || d.connecte === false) return;
+          var n = /\/alertes(\.html)?$/.test(location.pathname) ? 0 : (d.n || 0);
+          all.innerHTML = '🔔' + (n ? '<sup>' + n + '</sup>' : '');
+          NT_BADGE.al = n; NT_BADGE.maj();
+        }).catch(function(){}); };
+        majAl(); setInterval(function(){ if (NT_ACTIF()) majAl(); }, 180000);
       }
       // Qui est en ligne : voyant vert et nombre ; la liste des pseudos (vers leur fiche) pour les membres
       var enl = document.createElement('div'); enl.className = 'enligne'; enl.hidden = true;
