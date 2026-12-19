@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, peutPublier, noDb } from '../../_auth.js';
-import { BASE, norm, cache, get, preparer } from '../../_pmu.js';
+import { BASE, norm, cache, get, preparer, trouverReunion } from '../../_pmu.js';
 
 // Arrivées et rapports du PMU, rangés comme dans la feuille « Saisie Journaux » du fichier course par course
 // Colonnes C à P de la ligne des rapports : Gagnant, Placé 1er, 2e, 3e, Couplé gagnant, Couplé placé 1-2, 1-3, 2-3, Trio, Multi 4, 5, 6, 7, Super 4
@@ -44,8 +44,8 @@ export async function onRequestPost({ request, env }) {
   const reunionsPmu = (prog && prog.programme && prog.programme.reunions) || [];
   const out = [];
   for (const re of b.reunions || []) {
-    const h = norm(re.brut);
-    const pr = reunionsPmu.find((r) => { const a = norm(r.hippodrome && r.hippodrome.libelleCourt), c = norm(r.hippodrome && r.hippodrome.libelleLong); return h && ((a && (a.includes(h) || h.includes(a))) || (c && (c.includes(h) || h.includes(c)))); });
+    // 19/12/2026 : règle n° 2 — « Cagnes-sur-Mer » du fichier contre « CAGNES/MER » du PMU : la simple inclusion ne les rapprochait pas
+    const pr = trouverReunion(reunionsPmu, re.brut);
     const res = { brut: re.brut, trouve: !!pr, courses: [] };
     if (pr) for (const num of re.courses || []) {
       const c = (pr.courses || []).find((k) => k.numOrdre === num);
