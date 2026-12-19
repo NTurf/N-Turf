@@ -28,7 +28,7 @@
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 72%,#F7F5EE 100%)"></div>
     <div style="position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center">
       <a href="/" style="background:rgba(255,255,255,.9);color:#0B3A8C;font-weight:700;font-size:13px;letter-spacing:.12em;padding:5px 10px;border-radius:6px;text-decoration:none">N-TURF</a>
-      <span style="background:#B8892A;color:#fff;font-weight:700;font-size:12.5px;letter-spacing:.14em;padding:6px 12px;border-radius:999px">BIENTÔT</span>
+      <span id="ecuBadge" style="background:#B8892A;color:#fff;font-weight:700;font-size:12.5px;letter-spacing:.14em;padding:6px 12px;border-radius:999px">BIENTÔT</span>
     </div>
   </div>
   <div style="padding:6px 20px 10px">
@@ -168,6 +168,12 @@ fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.
     var tic = function(){ var r = Math.max(0, fin - Date.now()), h = Math.floor(r / 3600000), m = Math.floor(r / 60000) % 60, sec = Math.floor(r / 1000) % 60;
       cd.textContent = r ? (h ? h + ' h ' : '') + ('0' + m).slice(-2) + ' min ' + ('0' + sec).slice(-2) + ' s' : 'C\'est ouvert : rechargez la page';
       if (!r) clearInterval(iv); };
+    // 19/12/2026 : le compte à rebours aussi tout en haut de la page, bien visible
+    var hb = document.getElementById('ecuBadge'); if (hb) hb.textContent = 'OUVERTURE ' + dt.toLocaleDateString('fr-FR', { weekday: 'short', timeZone: 'Europe/Paris' }).replace('.', '').toUpperCase() + ' ' + dt.toLocaleTimeString('fr-FR', { hour: '2-digit', timeZone: 'Europe/Paris' }).replace(' h', 'H').replace(/^0/, '') ;
+    var top = document.createElement('a'); top.href = '#ouverture';
+    top.style.cssText = 'display:block;max-width:720px;margin:0 auto 12px;padding:12px 14px;border-radius:12px;background:#2E7D32;color:#fff;text-align:center;text-decoration:none;font:700 16px Barlow,Arial,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.12)';
+    var main = document.querySelector('main'); if (main) main.insertBefore(top, main.firstChild);
+    var tic0 = tic; tic = function(){ tic0(); top.innerHTML = '🏇 Turf Manager ouvre ' + jour + ' à midi · <span style="font-size:19px">' + cd.textContent + '</span><br><small style="font-weight:600">Version d\'essai : certains réglages pourront encore évoluer</small>'; };
     var iv = setInterval(tic, 1000); tic();
     t2.innerHTML = 'Le jeu ouvre à tous les membres, en <b>version d\'essai</b> : certains réglages pourront encore évoluer. Inscrivez-vous sur N-TURF pour être prêt.';
   }
