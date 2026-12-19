@@ -20,11 +20,11 @@ async function page(chemin) {
 }
 
 const seance = (m) => ({ id: m.seanceId, jour: m.dateReunion, heure: m.heureReunion, hippo: m.nomHippodrome, engages: m.nbEngages || 0,
-  qualifies: m.nbQualifies || 0, termine: !!m.termine, annule: !!m.annule, filme: !!m.isFilmed, url: m.url ? BASE + m.url : '' });
+  qualifies: m.nbQualifies || 0, termine: !!m.termine, annule: !!m.annule, filme: !!m.isFilmed, url: BASE + (m.url || ('/courses/qualifications/' + m.dateReunion + '/' + m.numHippodrome + '/' + m.seanceId)) });
 
 // Liste des séances : 7 jours passés + 7 jours à venir
 export async function calendrier(db) {
-  return cache(db, 'qualifs:cal', 1200, async () => {
+  return cache(db, 'qualifs:cal2', 1200, async () => {
     const L = [];
     for (const p of ['/courses/qualifications/precedents-jours', '/courses/qualifications/prochains-jours']) {
       const j = attrJson(await page(p), 'program-qualification', ':program');
