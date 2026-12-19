@@ -4,7 +4,7 @@
 export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome (société des courses)', ecole: 'École / centre de formation', metier: 'Métier du cheval' };
 // Les métiers autour du cheval (19/12/2026), dans tous les pays de Turf Pro
 export const METIERS = { photographe: 'Photographe / vidéaste', marechal: 'Maréchal-ferrant', veterinaire: 'Vétérinaire équin', soins: 'Ostéopathe, dentiste, soins du cheval', transport: 'Transporteur de chevaux', sellier: 'Sellier / équipementier', preentrainement: 'Pré-entraînement / débourrage', agent: 'Agent de jockeys / courtier' };
-export const PAYS_PRO = ['FR', 'BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK'];
+export const PAYS_PRO = ['FR', 'BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK', 'IT'];
 export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300, hippo: 40 };
 // Photos : 12 pour une fiche tenue par le pro ; 40 quand N-TURF met la fiche en forme à partir de ce que le pro envoie
 export const MAX_PHOTOS = 12;
