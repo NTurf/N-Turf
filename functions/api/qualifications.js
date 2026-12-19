@@ -2,7 +2,7 @@
 // GET /api/qualifications?resume=1 : la dernière séance terminée (alerte des pages Turf Pro).
 import { calendrier, resultats } from '../_qualifs.js';
 
-const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 export async function onRequestGet({ request, env }) {
   const db = env.DB, q = new URL(request.url).searchParams;

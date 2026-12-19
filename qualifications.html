@@ -39,7 +39,7 @@
 <section class="card"><h2>Prochaines séances</h2><div id="qvenir"><p class="note2">Chargement…</p></div></section>
 <p class="note2">Source : LeTrot (résultats officiels des qualifications). Mis à jour automatiquement après chaque séance.</p>
 </main>
-<script src="/site.js?v=20261219i"></script>
+<script src="/site.js?v=20261219j"></script>
 <script>
 (function(){
   var S = [], cur = null, $ = function(i){ return document.getElementById(i); };
@@ -69,7 +69,7 @@
     $('qres').innerHTML = '<h2>' + e(s.hippo) + ' · ' + e(jr(s.jour)) + '</h2><p class="note2">' + (s.presentes ? s.presentes + ' présentés · ' : '') + s.qualifies + ' qualifiés' + (s.url ? ' · <a href="' + e(s.url) + '" target="_blank" rel="noopener">vidéo et détail sur LeTrot</a>' : '') + '</p>' + s.chevaux.map(function(c){ return ligne(c); }).join('');
   }
   $('qf').oninput = aff;
-  fetch('/api/qualifications').then(function(r){ return r.json(); }).then(function(d){
+  fetch('/api/qualifications', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
     S = (d && d.seances) || [];
     if (d && d.erreur && !S.length) { $('qres').innerHTML = '<p class="note2">' + e(d.erreur) + '</p>'; $('qvenir').innerHTML = ''; return; }
     var fin = S.filter(function(s){ return s.chevaux && s.chevaux.length; }); if (fin[0]) cur = fin[0].id;

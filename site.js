@@ -291,7 +291,7 @@ window.lienCheval = function(nom, pays, d){
   var main = document.querySelector('main');
   // Turf Pro : alerte de la dernière séance de qualification (19/12/2026), visible 2 jours
   if (NT_MONDE === 'a' && main && !/^\/qualifications(\.html)?$/.test(NT_CHEMIN)) {
-    fetch('/api/qualifications?resume=1').then(function(r){ return r.json(); }).then(function(d){
+    fetch('/api/qualifications?resume=1', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
       var q = d && d.derniere; if (!q || !q.qualifies) return;
       if ((Date.now() - new Date(q.jour + 'T12:00:00').getTime()) > 2.5 * 86400000) return;
       var jr = new Date(q.jour + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
