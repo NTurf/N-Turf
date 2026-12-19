@@ -105,7 +105,7 @@
     var c = j.credit;
     return '<div class="credit"><b>⚠️ Trésorerie à découvert : vous devez ' + e(c.dette) + ' de pension.</b><br>Votre entraîneur vous fait crédit pendant 3 mois' + (c.fin ? ', jusqu\'au <b>' + dt(c.fin) + '</b>' : '') + ', avec un supplément de ' + e(c.supMois) + ' par mois (5 € pour 100 € dus). Les achats sont bloqués en attendant.<br>' +
       'Pour régler : mettez un cheval ou vos parts <b>en vente par annonce</b> (au prix que vous voulez, il faut trouver un acheteur) ou <b>revendez-les à la banque</b> tout de suite, à moitié prix. L\'argent rembourse d\'abord votre dette.<br>' +
-      '<small>Sans règlement à la fin du crédit, la banque rachète d\'office votre dernier cheval acheté, à moitié prix. La recharge de trésorerie arrivera plus tard.</small></div>';
+      '<small>Sans règlement à la fin du crédit, la banque rachète d\'office votre dernier cheval acheté, à moitié prix.</small></div>';
   }
   function msg(){ return MSG ? '<div class="msg ' + (MSG.ok ? 'ok' : 'ko') + '">' + h(MSG.t) + '</div>' : ''; }
 
