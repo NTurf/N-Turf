@@ -9,7 +9,18 @@ import { programmeJour, famille } from './_chevaux.js';
 
 export const CAPITAL = 50000;
 export const PARTS = 10;
-export const PENSIONS = { gros: 3250, moyen: 2250, petit: 1500, pre: 500 };
+// 19/12/2026 (Bruno) : le joueur ne choisit pas l'entraîneur ; le cheval reste chez son vrai entraîneur et la pension
+// dépend de sa catégorie (revue chaque mois). Anciennes clés gardées pour les chevaux achetés avant.
+export const PENSIONS = { elite: 3000, national: 2250, province: 1500, jeune: 1800, gros: 3250, moyen: 2250, petit: 1500, pre: 500 };
+export const CATEGORIES = { elite: 'Élite', national: 'Bon niveau national', province: 'Courses de province', jeune: 'Jeune / débutant' };
+// Catégorie d'après les gains de l'année ; la carrière sert de repère en début d'année (gains de l'année encore faibles)
+export function categorie(f) {
+  const age = +f.age || 5, courses = +f.courses || 0, an = +f.gains_an || 0, tot = +f.gains || 0;
+  if (age <= 2 || courses < 3) return 'jeune';
+  if (an > 150000 || tot >= 600000) return 'elite';
+  if (an >= 40000 || tot >= 150000) return 'national';
+  return 'province';
+}
 export const FRAIS_AN = 1000;
 export const PART_PROPRIO = { Trot: 0.76, Galop: 0.775 };
 export const MAX_CHEVAUX = 6;          // chevaux différents par écurie (même en parts)
@@ -113,6 +124,15 @@ export async function calculJour(db) {
   // verrou simple : le premier passage du jour prend la main
   const lock = await db.prepare("INSERT INTO ec_meta (cle, valeur) VALUES ('calc', ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur WHERE ec_meta.valeur <> excluded.valeur").bind(auj).run();
   if (!lock.meta || !lock.meta.changes) return { deja: true };
+  // révision mensuelle de la catégorie (et donc de la pension) de chaque cheval
+  if ((await meta(db, 'mois', '')) !== auj.slice(0, 7)) {
+    const tous = (await db.prepare("SELECT * FROM ec_chevaux WHERE etat = 'actif'").all()).results || [];
+    for (const c of tous) {
+      const f0 = await db.prepare('SELECT * FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first();
+      if (f0) { const cat = categorie(await ficheAJour(db, f0)); if (cat !== c.entr) await db.prepare('UPDATE ec_chevaux SET entr = ? WHERE id = ?').bind(cat, c.id).run(); }
+    }
+    await setMeta(db, 'mois', auj.slice(0, 7));
+  }
   const chevaux = (await db.prepare("SELECT * FROM ec_chevaux WHERE etat = 'actif'").all()).results || [];
   let ops = [], gainsTot = 0, fraisTot = 0;
   for (const c of chevaux) {
@@ -126,7 +146,7 @@ export async function calculJour(db) {
       const parJour = pensionDe(c.entr) * 12 / 365 + FRAIS_AN / 365;
       for (const p of parts) {
         const m = -parJour * p.nb / PARTS; fraisTot += -m;
-        ops.push(...mouv(db, p.uid, jj, 'pension', m, (c.entr === 'pre' ? 'Pré' : 'Pension') + ' et frais · ' + c.nom, c.id, `p-${c.id}-${p.uid}-${jj}`));
+        ops.push(...mouv(db, p.uid, jj, 'pension', m, 'Pension et frais · ' + c.nom, c.id, `p-${c.id}-${p.uid}-${jj}`));
       }
     }
     ops.push(db.prepare('UPDATE ec_chevaux SET depuis = ? WHERE id = ?').bind(auj, c.id));
@@ -173,13 +193,13 @@ export async function marche(db, { fam = 'Trot', q = '', age = '' } = {}) {
     vp[p] = (r && r.g) || 0;
   }
   const out = rows.map((r) => ({ nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
-    gains: r.gains, gains_an: r.gains_an, musique: r.musique, casaque: r.casaque, prix: prixCheval(r, vp[r.pere] || 0) }));
+    gains: r.gains, gains_an: r.gains_an, musique: r.musique, casaque: r.casaque, prix: prixCheval(r, vp[r.pere] || 0), cat: categorie(r), pension: pensionDe(categorie(r)) }));
   return out;
 }
 
 // Chevaux déjà achetés par d'autres écuries, avec des parts encore libres (association entre joueurs)
 export async function associations(db, uid) {
-  const r = await db.prepare(`SELECT c.id, c.nom, c.fam, c.prix, c.entr, (SELECT COALESCE(SUM(nb),0) FROM ec_parts p WHERE p.cheval = c.id) pris,
+  const r = await db.prepare(`SELECT c.id, c.nom, c.fam, c.prix, c.entr, (SELECT entr FROM ch_fiches f WHERE f.pays = c.pays AND f.fam = c.fam AND f.nom = c.nom) entraineur, (SELECT COALESCE(SUM(nb),0) FROM ec_parts p WHERE p.cheval = c.id) pris,
       (SELECT GROUP_CONCAT(j.nom, ', ') FROM ec_parts p JOIN ec_joueurs j ON j.uid = p.uid WHERE p.cheval = c.id) ecuries
     FROM ec_chevaux c WHERE c.etat = 'actif' AND NOT EXISTS (SELECT 1 FROM ec_parts p WHERE p.cheval = c.id AND p.uid = ?) ORDER BY c.id DESC LIMIT 40`).bind(uid).all();
   return (r.results || []).filter((x) => x.pris < PARTS).map((x) => ({ ...x, libres: PARTS - x.pris, pension: pensionDe(x.entr) }));
@@ -191,6 +211,8 @@ export async function etatJoueur(db, uid) {
   const chevaux = (await db.prepare(`SELECT c.*, p.nb FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif' ORDER BY c.id`).bind(uid).all()).results || [];
   for (const c of chevaux) {
     c.pension = pensionDe(c.entr);
+    const fe = await db.prepare('SELECT entr FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first();
+    c.entraineur = (fe && fe.entr) || '';
     const r = await db.prepare("SELECT COALESCE(SUM(montant), 0) s FROM ec_mouv WHERE uid = ? AND cheval = ? AND type IN ('gain','course')").bind(uid, c.id).first();
     c.gagne = (r && r.s) || 0;
     c.associes = ((await db.prepare('SELECT COUNT(*) n FROM ec_parts WHERE cheval = ?').bind(c.id).first()) || {}).n || 1;
@@ -201,10 +223,9 @@ export async function etatJoueur(db, uid) {
 }
 
 // Achat : un cheval entier (10 parts) ou des parts. Le premier acheteur fixe l'entraîneur ; les suivants rejoignent le cheval.
-export async function acheter(db, uid, { nom, fam, parts = PARTS, entr = 'moyen' }) {
+export async function acheter(db, uid, { nom, fam, parts = PARTS }) {
   const auj = jourParis(0);
   parts = Math.max(1, Math.min(PARTS, parseInt(parts, 10) || PARTS));
-  if (!PENSIONS[entr]) entr = 'moyen';
   fam = fam === 'Galop' ? 'Galop' : 'Trot';
   const j = await db.prepare('SELECT * FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return { erreur: 'Créez d\'abord votre écurie.' };
@@ -227,6 +248,7 @@ export async function acheter(db, uid, { nom, fam, parts = PARTS, entr = 'moyen'
     if ((+f.age || 9) <= 3 && f.pere) { const r = await db.prepare("SELECT AVG(gains) g FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pere = ?").bind(fam, f.pere).first(); vp = (r && r.g) || 0; }
     prix = prixCheval(f, vp);
   }
+  const entr = c ? c.entr : categorie(f);
   const cout = Math.round(prix * parts / PARTS);
   if (cout > j.tresor) return { erreur: `Trésorerie insuffisante : il faut ${fmt(cout)} €, vous avez ${fmt(j.tresor)} €.` };
   // on garde au moins 3 mois de frais d'avance, comme un vrai propriétaire prudent
