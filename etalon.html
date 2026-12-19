@@ -55,7 +55,7 @@
 <p style="margin:4px 0"><a href="/etalons.html" id="retour">‹ Tous les étalons</a></p>
 <div id="fiche"><p class="empty">Chargement…</p></div>
 </main>
-<script src="/site.js?v=20261218m"></script>
+<script src="/site.js?v=20261219a"></script>
 <script>
 (function(){
   var P = new URLSearchParams(location.search), NOM = P.get('nom') || '', D = P.get('d') === 'Galop' ? 'Galop' : 'Trot';
@@ -83,7 +83,7 @@
         (d.affinites && d.affinites.length ? '<div class="bx"><h4>Ses meilleures affinités</h4><p class="note2" style="margin:0 0 6px">Pères de mère des juments qui lui ont donné les meilleurs produits.</p><table class="tp">' + d.affinites.map(function(x){ return '<tr><td><b>' + E(joli(x.nom)) + '</b><br><small style="color:#3B5078">' + x.produits + ' produits · ' + (x.victoires || 0) + ' victoires</small></td><td class="r">' + eur(x.gains) + '</td></tr>'; }).join('') + '</table></div>' : '') +
         (d.juments && d.juments.length ? '<div class="bx"><h4>Ses meilleures juments</h4><p class="note2" style="margin:0 0 6px">Les poulinières qui lui ont donné les meilleurs produits sur nos courses.</p><table class="tp">' + d.juments.map(function(x){ return '<tr><td><b>' + E(joli(x.nom)) + '</b>' + (x.pmere ? ' <small style="color:#3B5078">(par ' + E(joli(x.pmere)) + ')</small>' : '') + '<br><small style="color:#3B5078">' + x.produits + ' produit' + (x.produits > 1 ? 's' : '') + ' · ' + (x.victoires || 0) + ' victoire' + ((x.victoires || 0) > 1 ? 's' : '') + '</small></td><td class="r">' + eur(x.gains) + '</td></tr>'; }).join('') + '</table></div>' : '') +
       '</div></div>' +
-      '<div class="ft"><div class="cv"><b>Croisement virtuel</b>Votre jument × ' + E(joli(d.nom)) + ' : pedigree du poulain et consanguinité. <i>Bientôt.</i></div>' +
+      '<div class="ft"><a class="cv" style="display:block;text-decoration:none;color:inherit" href="/croisement.html?d=' + encodeURIComponent(d.fam) + '&etalon=' + encodeURIComponent(d.nom) + '"><b>Croisement virtuel</b>Votre jument × ' + E(joli(d.nom)) + ' : ses produits, les affinités, le pedigree connu. <i>Essayer →</i></a></div>' +
       '<a class="ct" href="mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Fiche étalon ' + joli(d.nom)) + '"><b>Vous êtes son haras ?</b>Envoyez-nous photos, prix de saillie et présentation : nous complétons sa fiche gratuitement.</a></div>' +
       '<div class="src">Statistiques calculées par N-TURF sur les produits vus sur les courses suivies par le site. Origines : données officielles des courses.</div></div>';
     document.getElementById('fiche').innerHTML = h;
