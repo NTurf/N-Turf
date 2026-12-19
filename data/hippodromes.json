@@ -1,5 +1,5 @@
 {
-"maj": "29/11/2026",
+"maj": "19/12/2026",
 "hippodromes": [
 {
 "id": "zonza",
@@ -2148,6 +2148,577 @@
 "disciplines": "Plat, Obstacle",
 "pmu": "WISSEMBOURG",
 "carte": "Hippodrome Wissembourg, France"
+},
+{
+"id": "se-solvalla",
+"nom": "Solvalla",
+"ville": "Stockholm (Bromma)",
+"region": "Stockholm",
+"pays": "SE",
+"accroche": "Le plus grand hippodrome de trot des pays nordiques",
+"carte": "Solvalla travbana, Stockholm, Suède",
+"disciplines": "Trot",
+"presentation": "Le temple du trot suédois, à Stockholm. Solvalla accueille chaque printemps l'Elitloppet, l'une des plus grandes courses de trot au monde, ainsi que le Svenskt Travkriterium. Le siège de Svensk Travsport se trouve sur place, à la Maison des sports hippiques.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)",
+"Grandes courses : Elitloppet, Svenskt Travkriterium"
+],
+"pmu": "SOLVALLA",
+"grandes": [
+"Elitloppet",
+"Svenskt Travkriterium"
+]
+},
+{
+"id": "se-jagersro",
+"nom": "Jägersro",
+"ville": "Malmö",
+"region": "Skåne",
+"pays": "SE",
+"accroche": "Le plus ancien hippodrome de trot de Suède, inauguré en 1907",
+"carte": "Jägersro travbana, Malmö, Suède",
+"disciplines": "Trot, Galop",
+"presentation": "À Malmö, dans le sud du pays, Jägersro est le plus ancien hippodrome de trot de Suède. On y court le Svenskt Travderby et le Hugo Åbergs Memorial. L'hippodrome accueille aussi des courses de galop.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)",
+"Grandes courses : Svenskt Travderby, Hugo Åbergs Memorial"
+],
+"pmu": "JAGERSRO",
+"grandes": [
+"Svenskt Travderby",
+"Hugo Åbergs Memorial"
+]
+},
+{
+"id": "se-aby",
+"nom": "Åby",
+"ville": "Mölndal (Göteborg)",
+"region": "Västra Götaland",
+"pays": "SE",
+"accroche": "L'hippodrome de Göteborg",
+"carte": "Åby travbana, Mölndal, Suède",
+"disciplines": "Trot",
+"presentation": "Aux portes de Göteborg, Åbytravet est l'un des grands hippodromes de l'ouest de la Suède. Il accueille chaque été l'Åby Stora Pris.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)",
+"Grandes courses : Åby Stora Pris"
+],
+"pmu": "ABY",
+"grandes": [
+"Åby Stora Pris"
+]
+},
+{
+"id": "se-axevalla",
+"nom": "Axevalla",
+"ville": "Skara",
+"region": "Västra Götaland",
+"pays": "SE",
+"accroche": "L'hippodrome du Stochampionatet",
+"carte": "Axevalla travbana, Skara, Suède",
+"disciplines": "Trot",
+"presentation": "Près de Skara, Axevalla est connu pour le Stochampionatet, la grande course des juments de 4 ans, couru chaque été.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)",
+"Grandes courses : Stochampionatet"
+],
+"pmu": "AXEVALLA",
+"grandes": [
+"Stochampionatet"
+]
+},
+{
+"id": "se-amal",
+"nom": "Åmål",
+"ville": "Åmål",
+"region": "Västra Götaland",
+"pays": "SE",
+"accroche": "Le trot au bord du lac Vänern",
+"carte": "Åmål travbana, Åmål, Suède",
+"disciplines": "Trot",
+"presentation": "Petit hippodrome de l'ouest de la Suède, à Åmål, au bord du lac Vänern.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "AMAL",
+"grandes": []
+},
+{
+"id": "se-arjang",
+"nom": "Årjäng",
+"ville": "Årjäng",
+"region": "Värmland",
+"pays": "SE",
+"accroche": "L'hippodrome du Stora Sprinterlopp",
+"carte": "Årjäng travbana, Årjäng, Suède",
+"disciplines": "Trot",
+"presentation": "À Årjäng, près de la frontière norvégienne, l'hippodrome organise chaque été l'Årjängs Stora Sprinterlopp.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)",
+"Grandes courses : Årjängs Stora Sprinterlopp"
+],
+"pmu": "ARJANG",
+"grandes": [
+"Årjängs Stora Sprinterlopp"
+]
+},
+{
+"id": "se-arvika",
+"nom": "Arvika",
+"ville": "Arvika",
+"region": "Värmland",
+"pays": "SE",
+"accroche": "Le trot au cœur du Värmland",
+"carte": "Arvika travbana, Arvika, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome du Värmland, à Arvika.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "ARVIKA",
+"grandes": []
+},
+{
+"id": "se-farjestad",
+"nom": "Färjestad",
+"ville": "Karlstad",
+"region": "Värmland",
+"pays": "SE",
+"accroche": "L'hippodrome de Karlstad",
+"carte": "Färjestad travbana, Karlstad, Suède",
+"disciplines": "Trot",
+"presentation": "À Karlstad, Färjestad est l'hippodrome principal du Värmland.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "FARJESTAD",
+"grandes": []
+},
+{
+"id": "se-bergsaker",
+"nom": "Bergsåker",
+"ville": "Sundsvall",
+"region": "Västernorrland",
+"pays": "SE",
+"accroche": "Le grand hippodrome de Sundsvall",
+"carte": "Bergsåker travbana, Sundsvall, Suède",
+"disciplines": "Trot",
+"presentation": "À Sundsvall, Bergsåker est l'un des grands hippodromes du nord de la Suède.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "BERGSAKER",
+"grandes": []
+},
+{
+"id": "se-dannero",
+"nom": "Dannero",
+"ville": "Kramfors",
+"region": "Västernorrland",
+"pays": "SE",
+"accroche": "La maison du trotteur de race nordique",
+"carte": "Dannero travbana, Kramfors, Suède",
+"disciplines": "Trot",
+"presentation": "À Kramfors, Dannero accueille le Svenskt Kallblodskriterium, la grande course des jeunes trotteurs de race nordique (kallblod).",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)",
+"Grandes courses : Svenskt Kallblodskriterium"
+],
+"pmu": "DANNERO",
+"grandes": [
+"Svenskt Kallblodskriterium"
+]
+},
+{
+"id": "se-boden",
+"nom": "Boden",
+"ville": "Boden",
+"region": "Norrbotten",
+"pays": "SE",
+"accroche": "L'hippodrome du Grand Nord",
+"carte": "Boden travbana, Boden, Suède",
+"disciplines": "Trot",
+"presentation": "À Boden, en Norrbotten, l'un des hippodromes les plus au nord de la Suède.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "BODEN",
+"grandes": []
+},
+{
+"id": "se-bollnas",
+"nom": "Bollnäs",
+"ville": "Bollnäs",
+"region": "Gävleborg",
+"pays": "SE",
+"accroche": "Le trot au pays du Hälsingland",
+"carte": "Bollnäs travbana, Bollnäs, Suède",
+"disciplines": "Trot",
+"presentation": "À Bollnäs, dans le Hälsingland, une région où la passion du trot est l'une des plus fortes du pays.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "BOLLNAS",
+"grandes": []
+},
+{
+"id": "se-gavle",
+"nom": "Gävle",
+"ville": "Gävle",
+"region": "Gävleborg",
+"pays": "SE",
+"accroche": "Les finales E3 arrivent en 2027",
+"carte": "Gävle travbana, Gävle, Suède",
+"disciplines": "Trot",
+"presentation": "À Gävle, l'hippodrome accueillera à partir de 2027 les finales E3 sur la distance courte, réservées aux trotteurs de 3 ans.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)",
+"Grandes courses : Finales E3 (à partir de 2027)"
+],
+"pmu": "GAVLE",
+"grandes": [
+"Finales E3 (à partir de 2027)"
+]
+},
+{
+"id": "se-hagmyren",
+"nom": "Hagmyren",
+"ville": "Hudiksvall",
+"region": "Gävleborg",
+"pays": "SE",
+"accroche": "Le trot à Hudiksvall",
+"carte": "Hagmyren travbana, Hudiksvall, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome du Hälsingland, près de Hudiksvall.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "HAGMYREN",
+"grandes": []
+},
+{
+"id": "se-eskilstuna",
+"nom": "Eskilstuna",
+"ville": "Eskilstuna (Sundbyholm)",
+"region": "Södermanland",
+"pays": "SE",
+"accroche": "L'hippodrome de Sundbyholm",
+"carte": "Eskilstuna travbana, Eskilstuna, Suède",
+"disciplines": "Trot",
+"presentation": "À Sundbyholm, près d'Eskilstuna, au bord du lac Mälaren.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "ESKILSTUNA",
+"grandes": []
+},
+{
+"id": "se-halmstad",
+"nom": "Halmstad",
+"ville": "Halmstad",
+"region": "Halland",
+"pays": "SE",
+"accroche": "L'hippodrome de la côte ouest",
+"carte": "Halmstad travbana, Halmstad, Suède",
+"disciplines": "Trot",
+"presentation": "À Halmstad, sur la côte ouest, au sud de Göteborg.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "HALMSTAD",
+"grandes": []
+},
+{
+"id": "se-kalmar",
+"nom": "Kalmar",
+"ville": "Kalmar",
+"region": "Kalmar",
+"pays": "SE",
+"accroche": "Le trot face à l'île d'Öland",
+"carte": "Kalmar travbana, Kalmar, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Kalmar, dans le sud-est de la Suède.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "KALMAR",
+"grandes": []
+},
+{
+"id": "se-karlshamn",
+"nom": "Karlshamn",
+"ville": "Karlshamn",
+"region": "Blekinge",
+"pays": "SE",
+"accroche": "Le trot en Blekinge",
+"carte": "Karlshamn travbana, Karlshamn, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Karlshamn, dans le Blekinge, au sud du pays.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "KARLSHAMN",
+"grandes": []
+},
+{
+"id": "se-tingsryd",
+"nom": "Tingsryd",
+"ville": "Tingsryd",
+"region": "Kronoberg",
+"pays": "SE",
+"accroche": "Le trot dans le Småland",
+"carte": "Tingsryd travbana, Tingsryd, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Tingsryd, dans le Småland.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "TINGSRYD",
+"grandes": []
+},
+{
+"id": "se-vaggeryd",
+"nom": "Vaggeryd",
+"ville": "Vaggeryd",
+"region": "Jönköping",
+"pays": "SE",
+"accroche": "Le trot dans le Småland",
+"carte": "Vaggeryd travbana, Vaggeryd, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Vaggeryd, dans la région de Jönköping.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "VAGGERYD",
+"grandes": []
+},
+{
+"id": "se-mantorp",
+"nom": "Mantorp",
+"ville": "Mantorp",
+"region": "Östergötland",
+"pays": "SE",
+"accroche": "L'hippodrome de l'Östergötland",
+"carte": "Mantorp travbana, Mantorp, Suède",
+"disciplines": "Trot",
+"presentation": "À Mantorp, entre Linköping et Mjölby.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "MANTORP",
+"grandes": []
+},
+{
+"id": "se-orebro",
+"nom": "Örebro",
+"ville": "Örebro",
+"region": "Örebro",
+"pays": "SE",
+"accroche": "L'hippodrome d'Örebro",
+"carte": "Örebro travbana, Örebro, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome d'Örebro, au centre de la Suède.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "OREBRO",
+"grandes": []
+},
+{
+"id": "se-lindesberg",
+"nom": "Lindesberg",
+"ville": "Lindesberg",
+"region": "Örebro",
+"pays": "SE",
+"accroche": "Le trot dans le Bergslagen",
+"carte": "Lindesberg travbana, Lindesberg, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Lindesberg, au nord d'Örebro.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "LINDESBERG",
+"grandes": []
+},
+{
+"id": "se-romme",
+"nom": "Romme",
+"ville": "Borlänge",
+"region": "Dalarna",
+"pays": "SE",
+"accroche": "Le grand hippodrome de Dalécarlie",
+"carte": "Romme travbana, Borlänge, Suède",
+"disciplines": "Trot",
+"presentation": "À Borlänge, Romme est l'hippodrome principal de la Dalécarlie (Dalarna).",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "ROMME",
+"grandes": []
+},
+{
+"id": "se-rattvik",
+"nom": "Rättvik",
+"ville": "Rättvik",
+"region": "Dalarna",
+"pays": "SE",
+"accroche": "Le trot au bord du lac Siljan",
+"carte": "Rättvik travbana, Rättvik, Suède",
+"disciplines": "Trot",
+"presentation": "À Rättvik, au bord du lac Siljan. D'après Svensk Travsport, c'est la commune de Suède où l'intérêt pour le trot est le plus fort.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "RATTVIK",
+"grandes": []
+},
+{
+"id": "se-ostersund",
+"nom": "Östersund",
+"ville": "Östersund",
+"region": "Jämtland",
+"pays": "SE",
+"accroche": "La fête du trotteur nordique",
+"carte": "Östersund travbana, Östersund, Suède",
+"disciplines": "Trot",
+"presentation": "À Östersund, dans le Jämtland, l'hippodrome accueille le Jämtlands Stora Pris et le Svenskt Kallblodsderby.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)",
+"Grandes courses : Jämtlands Stora Pris, Svenskt Kallblodsderby"
+],
+"pmu": "OSTERSUND",
+"grandes": [
+"Jämtlands Stora Pris",
+"Svenskt Kallblodsderby"
+]
+},
+{
+"id": "se-oviken",
+"nom": "Oviken",
+"ville": "Oviken",
+"region": "Jämtland",
+"pays": "SE",
+"accroche": "Le trot l'été en Jämtland",
+"carte": "Oviken travbana, Oviken, Suède",
+"disciplines": "Trot",
+"presentation": "Petit hippodrome du Jämtland, à Oviken.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "OVIKEN",
+"grandes": []
+},
+{
+"id": "se-hoting",
+"nom": "Hoting",
+"ville": "Hoting",
+"region": "Jämtland",
+"pays": "SE",
+"accroche": "Le trot dans le nord du Jämtland",
+"carte": "Hoting travbana, Hoting, Suède",
+"disciplines": "Trot",
+"presentation": "Petit hippodrome de Hoting, dans le nord du Jämtland.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "HOTING",
+"grandes": []
+},
+{
+"id": "se-umaker",
+"nom": "Umåker",
+"ville": "Umeå",
+"region": "Västerbotten",
+"pays": "SE",
+"accroche": "L'hippodrome d'Umeå",
+"carte": "Umåker travbana, Umeå, Suède",
+"disciplines": "Trot",
+"presentation": "À Umeå, Umåker est l'hippodrome principal du Västerbotten.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "UMAKER",
+"grandes": []
+},
+{
+"id": "se-skelleftea",
+"nom": "Skellefteå",
+"ville": "Skellefteå",
+"region": "Västerbotten",
+"pays": "SE",
+"accroche": "Le trot à Skellefteå",
+"carte": "Skellefteå travbana, Skellefteå, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Skellefteå, dans le nord du pays.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "SKELLEFTEA",
+"grandes": []
+},
+{
+"id": "se-lycksele",
+"nom": "Lycksele",
+"ville": "Lycksele",
+"region": "Västerbotten",
+"pays": "SE",
+"accroche": "Le trot en Laponie suédoise",
+"carte": "Lycksele travbana, Lycksele, Suède",
+"disciplines": "Trot",
+"presentation": "Petit hippodrome de Lycksele, en Laponie suédoise.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "LYCKSELE",
+"grandes": []
+},
+{
+"id": "se-visby",
+"nom": "Visby",
+"ville": "Visby",
+"region": "Gotland",
+"pays": "SE",
+"accroche": "Le trot sur l'île de Gotland",
+"carte": "Visby travbana, Visby, Suède",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Visby, sur l'île de Gotland.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Suède (Svensk Travsport)"
+],
+"pmu": "VISBY",
+"grandes": []
 }
 ]
 }

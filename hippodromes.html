@@ -34,7 +34,7 @@
   <p><a class="btn" href="/ma-fiche.html?h=">Gérer la page moi-même</a> <a class="btn ghost" href="mailto:n.turf.contact@gmail.com?subject=Page%20hippodrome">Envoyer mes photos et infos</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261219k"></script>
+<script src="/site.js?v=20261219l"></script>
 <script>
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -62,12 +62,14 @@ function afficher(){
     html += '<section class="card" id="r-' + sansAcc(r).replace(/[^a-z]+/g, '-') + '"><h2>' + E(r) + ' <small class="note2">' + L.length + '</small></h2><div class="hips">' + L.map(ligne).join('') + '</div></section>';
   });
   document.getElementById('liste').innerHTML = html || '<section class="card"><p>Aucun hippodrome trouvé. <a href="mailto:n.turf.contact@gmail.com?subject=Hippodrome%20manquant">Signalez-nous un oubli</a>.</p></section>';
-  document.getElementById('nb').textContent = n + ' hippodrome' + (n > 1 ? 's' : '') + (q ? ' trouvé' + (n > 1 ? 's' : '') : ' en France');
+  document.getElementById('nb').textContent = n + ' hippodrome' + (n > 1 ? 's' : '') + (q ? ' trouvé' + (n > 1 ? 's' : '') : ({ FR: ' en France', SE: ' en Suède' }[window.NT_PAYS || 'FR'] || ''));
   document.getElementById('regs').hidden = !!q;
 }
 var AUJ = (function(){ var d = new Date(); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); })();
 fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
-  H = d.hippodromes;
+  var PY = window.NT_PAYS || 'FR';
+  H = d.hippodromes.filter(function(h){ return (h.pays || 'FR') === PY; });
+  if (PY !== 'FR') { ORDRE = []; H.forEach(function(h){ if (ORDRE.indexOf(h.region) < 0) ORDRE.push(h.region); }); ORDRE.sort(); }
   document.getElementById('regs').innerHTML = ORDRE.filter(function(r){ return H.some(function(h){ return h.region === r; }); }).map(function(r){ return '<a href="#r-' + sansAcc(r).replace(/[^a-z]+/g, '-') + '">' + E(r) + '</a>'; }).join('');
   afficher();
   document.getElementById('q').oninput = afficher;
