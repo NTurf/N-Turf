@@ -24,6 +24,20 @@ const seance = (m) => ({ id: m.seanceId, jour: m.dateReunion, heure: m.heureReun
 
 // Liste des séances : 7 jours passés + 7 jours à venir
 export async function calendrier(db) {
+  const cal = await calendrier7(db);
+  let arch = [];
+  try { const r = await db.prepare('SELECT data FROM pmu_cache WHERE cle = ?').bind('qualifs:archive').first(); if (r) arch = JSON.parse(r.data); } catch (e) {}
+  const par = {}; arch.concat(cal).forEach((x) => { par[x.id] = x; });
+  const tout = Object.values(par).sort((a, b) => (a.jour + a.heure < b.jour + b.heure ? 1 : -1)).slice(0, 1500);
+  const finies = tout.filter((x) => x.termine);
+  if (finies.length !== arch.length || (cal[0] && !arch.some((x) => x.id === cal[0].id && x.termine === cal[0].termine))) {
+    try { await db.prepare('INSERT INTO pmu_cache (cle, data, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET data = excluded.data, expire = excluded.expire')
+      .bind('qualifs:archive', JSON.stringify(finies), Date.now() + 3650 * 86400000).run(); } catch (e) {}
+  }
+  return tout;
+}
+
+async function calendrier7(db) {
   return cache(db, 'qualifs:cal2', 1200, async () => {
     const L = [];
     for (const p of ['/courses/qualifications/precedents-jours', '/courses/qualifications/prochains-jours']) {
@@ -39,7 +53,7 @@ const QUALIF_VIDE = /^0'00/;
 // Résultats d'une séance terminée : qualifiés seulement (temps réalisé), du plus rapide au plus lent
 export async function resultats(db, s) {
   if (!s.termine || !s.url) return null;
-  return cache(db, 'qualifs:res:' + s.id, 30 * 86400, async () => {
+  return cache(db, 'qualifs:res:' + s.id, 3650 * 86400, async () => {
     const m = attrJson(await page(s.url.replace(BASE, '')), 'meeting-detail', ':current-meeting');
     const q = m && m.qualification && m.qualification.qualifResults;
     if (!q || !Array.isArray(q.results)) throw new Error('résultats illisibles');
