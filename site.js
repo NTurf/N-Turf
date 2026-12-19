@@ -313,14 +313,14 @@ window.lienCheval = function(nom, pays, d){
       if (/^\/(chevaux|cheval)(\.html)?$/.test(NT_CHEMIN)) { var itN = new URLSearchParams(location.search).get('nom'); location.replace('/cheval-it.html' + (itN ? '?q=' + encodeURIComponent(itN) : '')); return; }
       var itBloc = function(){ var c = document.createElement('section'); c.className = 'card'; c.innerHTML = '<p style="text-align:center;font-weight:700">' + itMsg + '</p><p style="text-align:center"><a class="btn" href="/espace-pro.html">Créer ma page</a></p>'; return c; };
       if (itAnn) { itAnn.style.display = 'none'; itAnn.insertAdjacentElement('afterend', itBloc()); }
-      else if (/^\/(etalons|etalon|croisement|engagements|hippodromes|fiche-hippodrome|pro)(\.html)?$/.test(NT_CHEMIN)) {
+      else if (/^\/(etalons|etalon|croisement|engagements|pro)(\.html)?$/.test(NT_CHEMIN)) {
         Array.prototype.forEach.call(main.children, function(c){ if (c !== pb && c.tagName !== 'H1') c.style.display = 'none'; });
         pb.insertAdjacentElement('afterend', itBloc());
       }
     }
     if (NT_PAYS !== 'FR') {
       document.body.classList.add('pays-se');
-      if (['SE', 'FI', 'NO'].indexOf(NT_PAYS) < 0 && /^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(NT_CHEMIN)) {
+      if (false && /^\/(hippodromes|fiche-hippodrome)(\.html)?$/.test(NT_CHEMIN)) {
         Array.prototype.forEach.call(main.children, function(c){ if (c !== pb && c.tagName !== 'H1') c.style.display = 'none'; });
         var sb = document.createElement('section'); sb.className = 'card'; sb.innerHTML = '<p style="text-align:center;font-weight:700">' + ({ FI: 'Les hippodromes de Finlande arrivent bientôt.', NO: 'Les hippodromes de Norvège arrivent bientôt.', DK: 'Les hippodromes du Danemark arrivent bientôt.', BE: 'Les hippodromes de Belgique arrivent bientôt.' }[NT_PAYS] || 'Les hippodromes de Suède arrivent bientôt.') + '</p>';
         pb.insertAdjacentElement('afterend', sb);

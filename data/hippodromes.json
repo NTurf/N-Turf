@@ -3318,6 +3318,1365 @@
 ],
 "pmu": "HARSTAD",
 "grandes": []
+},
+{
+"id": "dk-charlottenlund",
+"nom": "Charlottenlund",
+"ville": "Charlottenlund (Copenhague)",
+"region": "Hovedstaden",
+"pays": "DK",
+"accroche": "Le plus ancien hippodrome des pays nordiques",
+"carte": "Charlottenlund Travbane, Charlottenlund, Danemark",
+"disciplines": "Trot",
+"presentation": "Surnommé « Lunden », Charlottenlund a été créé en 1891 par Det Danske Travselskab, au nord de Copenhague, près du parc du château. C'est le plus grand hippodrome de trot du Danemark. On y court le Dansk Trav Derby, réservé aux chevaux de 4 ans sur 3 000 m, le dernier week-end d'août, et la Copenhagen Cup internationale.",
+"infos": [
+"Trot attelé et monté",
+"Courses au Danemark (Dansk Hestevæddeløb)",
+"Grandes courses : Dansk Trav Derby, Copenhagen Cup"
+],
+"pmu": "CHARLOTTENLUND",
+"grandes": [
+"Dansk Trav Derby",
+"Copenhagen Cup"
+],
+"adresse": "Traverbanevej 10, 2920 Charlottenlund"
+},
+{
+"id": "dk-aarhus",
+"nom": "Jydsk Væddeløbsbane",
+"ville": "Aarhus",
+"region": "Midtjylland",
+"pays": "DK",
+"accroche": "L'hippodrome d'Aarhus, ouvert en 1924",
+"carte": "Jydsk Væddeløbsbane, Aarhus, Danemark",
+"disciplines": "Trot",
+"presentation": "À Aarhus, Jydsk Væddeløbsbane a été inauguré le 29 juin 1924, à côté du parc des sports de la ville.",
+"infos": [
+"Trot attelé et monté",
+"Courses au Danemark (Dansk Hestevæddeløb)"
+],
+"pmu": "JYDSK",
+"grandes": [],
+"adresse": "Observatorievejen 2, 8000 Aarhus C"
+},
+{
+"id": "dk-aalborg",
+"nom": "Aalborg",
+"ville": "Aalborg",
+"region": "Nordjylland",
+"pays": "DK",
+"accroche": "Le trot dans le nord du Jutland",
+"carte": "Aalborg Væddeløbsbane, Aalborg, Danemark",
+"disciplines": "Trot",
+"presentation": "À Aalborg, la Racing Arena est l'hippodrome qui organise le plus de réunions au Danemark.",
+"infos": [
+"Trot attelé et monté",
+"Courses au Danemark (Dansk Hestevæddeløb)"
+],
+"pmu": "AALBORG",
+"grandes": [],
+"adresse": "Skydebanevej 25, 9000 Aalborg"
+},
+{
+"id": "dk-skive",
+"nom": "Skive Trav",
+"ville": "Skive",
+"region": "Midtjylland",
+"pays": "DK",
+"accroche": "L'hippodrome de Tarok",
+"carte": "Skive Trav, Skive, Danemark",
+"disciplines": "Trot",
+"presentation": "Créé en 1948 et installé en lisière de forêt depuis 1966, Skive Trav est l'hippodrome de Tarok. La piste fait 950 m et on n'y court que le trot.",
+"infos": [
+"Trot attelé et monté",
+"Courses au Danemark (Dansk Hestevæddeløb)"
+],
+"pmu": "SKIVE",
+"grandes": [],
+"adresse": "Flyvej 2, 7800 Skive"
+},
+{
+"id": "dk-odense",
+"nom": "Fyens Væddeløbsbane",
+"ville": "Odense",
+"region": "Syddanmark",
+"pays": "DK",
+"accroche": "L'hippodrome de l'île de Fionie",
+"carte": "Fyens Væddeløbsbane, Odense, Danemark",
+"disciplines": "Trot",
+"presentation": "À Odense, sur l'île de Fionie.",
+"infos": [
+"Trot attelé et monté",
+"Courses au Danemark (Dansk Hestevæddeløb)"
+],
+"pmu": "FYENS",
+"grandes": [],
+"adresse": "Prins Haralds Allé 51 B, 5250 Odense SV"
+},
+{
+"id": "dk-nykobing",
+"nom": "Nykøbing F.",
+"ville": "Nykøbing Falster",
+"region": "Sjælland",
+"pays": "DK",
+"accroche": "Le trot sur l'île de Falster",
+"carte": "Nykøbing F Travbane, Nykøbing Falster, Danemark",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Nykøbing, sur l'île de Falster. On y court notamment le Harald Lunds Mindeløb.",
+"infos": [
+"Trot attelé et monté",
+"Courses au Danemark (Dansk Hestevæddeløb)",
+"Grandes courses : Harald Lunds Mindeløb"
+],
+"pmu": "NYKBING",
+"grandes": [
+"Harald Lunds Mindeløb"
+],
+"adresse": "Gedser Landevej 22, 4800 Nykøbing F"
+},
+{
+"id": "dk-bornholm",
+"nom": "Bornholm",
+"ville": "Bornholm",
+"region": "Hovedstaden",
+"pays": "DK",
+"accroche": "Le trot sur l'île de Bornholm",
+"carte": "Bornholms Travbane, Bornholm, Danemark",
+"disciplines": "Trot",
+"presentation": "Hippodrome de l'île de Bornholm, en mer Baltique.",
+"infos": [
+"Trot attelé et monté",
+"Courses au Danemark (Dansk Hestevæddeløb)"
+],
+"pmu": "BORNHOLM",
+"grandes": []
+},
+{
+"id": "dk-klampenborg",
+"nom": "Klampenborg Galopbane",
+"ville": "Klampenborg (Copenhague)",
+"region": "Hovedstaden",
+"pays": "DK",
+"accroche": "Le grand hippodrome de galop du Danemark",
+"carte": "Klampenborg Galopbane, Klampenborg, Danemark",
+"disciplines": "Galop",
+"presentation": "Au nord de Copenhague, Klampenborg est l'hippodrome de galop du Danemark. On y court le Dansk Derby, les Dansk Oaks et le Scandinavian Open Championship.",
+"infos": [
+"Galop",
+"Courses au Danemark (Dansk Hestevæddeløb)",
+"Grandes courses : Dansk Derby, Dansk Oaks, Scandinavian Open Championship"
+],
+"pmu": "KLAMPENBORG",
+"grandes": [
+"Dansk Derby",
+"Dansk Oaks",
+"Scandinavian Open Championship"
+]
+},
+{
+"id": "be-mons",
+"nom": "Hippodrome de Wallonie",
+"ville": "Mons (Ghlin)",
+"region": "Hainaut",
+"pays": "BE",
+"accroche": "Le plus grand hippodrome de Belgique",
+"carte": "Hippodrome de Wallonie Ghlin, Mons, Belgique",
+"disciplines": "Trot, Galop",
+"presentation": "Construit en 1999 à Ghlin, près de Mons, c'est le plus récent hippodrome de Belgique et le plus actif : il organise à lui seul une grande partie des courses du pays, au trot et au galop, avec une piste en sable fibré comme à Chantilly ou Deauville. On y court le Grand Prix de Wallonie et les Derbies belges du trot.",
+"infos": [
+"Trot et galop",
+"Courses en Belgique",
+"Grandes courses : Grand Prix de Wallonie, Derbies belges"
+],
+"pmu": "HIPPODROME",
+"grandes": [
+"Grand Prix de Wallonie",
+"Derbies belges"
+],
+"adresse": "Route de Wallonie 31A, 7011 Ghlin"
+},
+{
+"id": "be-ostende",
+"nom": "Hippodrome Wellington",
+"ville": "Ostende",
+"region": "Flandre-Occidentale",
+"pays": "BE",
+"accroche": "Les courses au bord de la mer",
+"carte": "Hippodrome Wellington Oostende, Ostende, Belgique",
+"disciplines": "Trot, Galop",
+"presentation": "Construit en 1883 et rénové en 2011, l'hippodrome d'Ostende porte le nom du duc de Wellington. Il vit surtout l'été, au trot comme au galop.",
+"infos": [
+"Trot et galop",
+"Courses en Belgique"
+],
+"pmu": "HIPPODROME",
+"grandes": []
+},
+{
+"id": "be-waregem",
+"nom": "Waregem",
+"ville": "Waregem",
+"region": "Flandre-Occidentale",
+"pays": "BE",
+"accroche": "L'hippodrome du Grand Steeple-Chase des Flandres",
+"carte": "Hippodroom Waregem, Waregem, Belgique",
+"disciplines": "Trot, Galop",
+"presentation": "À Waregem, près de Gand, l'hippodrome peut accueillir 40 000 personnes pour le Grand Steeple-Chase des Flandres (Waregem Koerse). Il organise aussi quelques réunions de plat et de trot.",
+"infos": [
+"Trot et galop",
+"Courses en Belgique",
+"Grandes courses : Grand Steeple-Chase des Flandres"
+],
+"pmu": "WAREGEM",
+"grandes": [
+"Grand Steeple-Chase des Flandres"
+]
+},
+{
+"id": "be-kuurne",
+"nom": "Kuurne",
+"ville": "Kuurne",
+"region": "Flandre-Occidentale",
+"pays": "BE",
+"accroche": "Le trot à Kuurne",
+"carte": "Hippodroom Kuurne, Kuurne, Belgique",
+"disciplines": "Trot",
+"presentation": "Hippodrome de Kuurne, en Flandre-Occidentale.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Belgique"
+],
+"pmu": "KUURNE",
+"grandes": []
+},
+{
+"id": "be-tongres",
+"nom": "Tongres",
+"ville": "Tongres (Tongeren)",
+"region": "Limbourg",
+"pays": "BE",
+"accroche": "Les courses dans le Limbourg",
+"carte": "Hippodroom Tongeren, Tongres, Belgique",
+"disciplines": "Trot, Galop",
+"presentation": "Hippodrome de Tongres, dans le Limbourg belge.",
+"infos": [
+"Trot et galop",
+"Courses en Belgique"
+],
+"pmu": "TONGRES",
+"grandes": []
+},
+{
+"id": "nl-wolvega",
+"nom": "Victoria Park",
+"ville": "Wolvega",
+"region": "Frise",
+"pays": "NL",
+"accroche": "Le grand hippodrome de trot des Pays-Bas",
+"carte": "Victoria Park Wolvega, Wolvega, Pays-Bas",
+"disciplines": "Trot",
+"presentation": "À Wolvega, en Frise, Victoria Park est l'un des trois grands hippodromes de trot du pays, avec Duindigt et Alkmaar. Il a accueilli en 2023 une manche du championnat du monde des drivers.",
+"infos": [
+"Trot attelé et monté",
+"Courses aux Pays-Bas"
+],
+"pmu": "VICTORIA",
+"grandes": []
+},
+{
+"id": "nl-duindigt",
+"nom": "Duindigt",
+"ville": "Wassenaar (La Haye)",
+"region": "Hollande-Méridionale",
+"pays": "NL",
+"accroche": "Le plus ancien hippodrome des Pays-Bas",
+"carte": "Renbaan Duindigt, Wassenaar, Pays-Bas",
+"disciplines": "Trot, Galop",
+"presentation": "Ouvert en 1906 entre Wassenaar et La Haye, Duindigt est le plus ancien hippodrome des Pays-Bas encore en activité. On y court le trot et l'obstacle. Il a été racheté en 2024 par un investisseur qui veut le rénover.",
+"infos": [
+"Trot et galop",
+"Courses aux Pays-Bas"
+],
+"pmu": "DUINDIGT",
+"grandes": [],
+"adresse": "Wassenaarseweg 115, 2291 AA Wassenaar"
+},
+{
+"id": "nl-alkmaar",
+"nom": "Alkmaar",
+"ville": "Alkmaar",
+"region": "Hollande-Septentrionale",
+"pays": "NL",
+"accroche": "Le trot à Alkmaar",
+"carte": "Trotcenter Alkmaar, Alkmaar, Pays-Bas",
+"disciplines": "Trot",
+"presentation": "À Alkmaar, le Trot Center est l'un des trois grands hippodromes de trot du pays.",
+"infos": [
+"Trot attelé et monté",
+"Courses aux Pays-Bas"
+],
+"pmu": "ALKMAAR",
+"grandes": []
+},
+{
+"id": "hk-shatin",
+"nom": "Sha Tin",
+"ville": "Sha Tin",
+"region": "Nouveaux Territoires",
+"pays": "HK",
+"accroche": "Le grand hippodrome de Hong Kong",
+"carte": "Sha Tin Racecourse, Sha Tin, Hong Kong",
+"disciplines": "Galop",
+"presentation": "Ouvert le 7 octobre 1978 par le Hong Kong Jockey Club, Sha Tin peut accueillir 85 000 personnes. Toutes les grandes courses de Hong Kong s'y courent : les courses internationales de décembre (Hong Kong Cup, Mile, Sprint et Vase), le Hong Kong Derby et la Queen Elizabeth II Cup.",
+"infos": [
+"Galop",
+"Courses à Hong Kong (Hong Kong Jockey Club)",
+"Grandes courses : Hong Kong International Races, Hong Kong Derby, Queen Elizabeth II Cup"
+],
+"pmu": "SHA",
+"grandes": [
+"Hong Kong International Races",
+"Hong Kong Derby",
+"Queen Elizabeth II Cup"
+]
+},
+{
+"id": "hk-happyvalley",
+"nom": "Happy Valley",
+"ville": "Hong Kong (île)",
+"region": "Île de Hong Kong",
+"pays": "HK",
+"accroche": "Les courses en nocturne au cœur de la ville",
+"carte": "Happy Valley Racecourse, Hong Kong, Hong Kong",
+"disciplines": "Galop",
+"presentation": "Ouvert en 1845, Happy Valley est le premier hippodrome de Hong Kong, au milieu des gratte-ciel. On y court en nocturne le mercredi soir depuis 1973. Le musée du Hong Kong Jockey Club s'y trouve.",
+"infos": [
+"Galop",
+"Courses à Hong Kong (Hong Kong Jockey Club)"
+],
+"pmu": "HAPPY",
+"grandes": []
+},
+{
+"id": "de-mariendorf",
+"nom": "Berlin-Mariendorf",
+"ville": "Berlin (Mariendorf)",
+"region": "Berlin",
+"pays": "DE",
+"accroche": "La maison du Deutsches Traber-Derby",
+"carte": "Trabrennbahn Mariendorf, Berlin, Allemagne",
+"disciplines": "Trot",
+"presentation": "Inaugurée en 1913, la piste de Mariendorf accueille depuis 1952 le Deutsches Traber-Derby, la plus grande course de trot d'Allemagne, au bout d'une semaine du Derby de huit jours. On y court plus de 650 courses par an.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne",
+"Grandes courses : Deutsches Traber-Derby"
+],
+"pmu": "BERLIN-MARIENDORF",
+"grandes": [
+"Deutsches Traber-Derby"
+]
+},
+{
+"id": "de-karlshorst",
+"nom": "Berlin-Karlshorst",
+"ville": "Berlin (Karlshorst)",
+"region": "Berlin",
+"pays": "DE",
+"accroche": "Les courses à Karlshorst depuis 1884",
+"carte": "Trabrennbahn Karlshorst, Berlin, Allemagne",
+"disciplines": "Trot",
+"presentation": "À Berlin-Lichtenberg, Karlshorst accueille des courses depuis 1884 : d'abord l'obstacle, puis le trot depuis la Seconde Guerre mondiale.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne"
+],
+"pmu": "BERLIN-KARLSHORST",
+"grandes": []
+},
+{
+"id": "de-bahrenfeld",
+"nom": "Hamburg-Bahrenfeld",
+"ville": "Hambourg (Bahrenfeld)",
+"region": "Hambourg",
+"pays": "DE",
+"accroche": "L'un des plus anciens hippodromes de trot d'Allemagne",
+"carte": "Trabrennbahn Bahrenfeld, Hambourg, Allemagne",
+"disciplines": "Trot",
+"presentation": "Construit en 1867 et rénové en 2011, Bahrenfeld est l'hippodrome de trot de Hambourg. Les courses ont lieu presque chaque semaine.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne"
+],
+"pmu": "HAMBURG-BAHRENFELD",
+"grandes": []
+},
+{
+"id": "de-gelsenkirchen",
+"nom": "Gelsenkirchen",
+"ville": "Gelsenkirchen",
+"region": "Rhénanie-du-Nord-Westphalie",
+"pays": "DE",
+"accroche": "Le GelsenTrabPark",
+"carte": "GelsenTrabPark, Gelsenkirchen, Allemagne",
+"disciplines": "Trot",
+"presentation": "Ouvert en 1912, le GelsenTrabPark a accueilli en 2023 une manche du championnat du monde des drivers.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne"
+],
+"pmu": "GELSENKIRCHEN",
+"grandes": []
+},
+{
+"id": "de-monchengladbach",
+"nom": "Mönchengladbach",
+"ville": "Mönchengladbach",
+"region": "Rhénanie-du-Nord-Westphalie",
+"pays": "DE",
+"accroche": "Le trot à Mönchengladbach",
+"carte": "Trabrennbahn Mönchengladbach, Mönchengladbach, Allemagne",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Mönchengladbach.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne"
+],
+"pmu": "MONCHENGLADBACH",
+"grandes": []
+},
+{
+"id": "de-dinslaken",
+"nom": "Dinslaken",
+"ville": "Dinslaken",
+"region": "Rhénanie-du-Nord-Westphalie",
+"pays": "DE",
+"accroche": "Le trot à Dinslaken",
+"carte": "Trabrennbahn Dinslaken, Dinslaken, Allemagne",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Dinslaken.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne"
+],
+"pmu": "DINSLAKEN",
+"grandes": []
+},
+{
+"id": "de-daglfing",
+"nom": "München-Daglfing",
+"ville": "Munich (Daglfing)",
+"region": "Bavière",
+"pays": "DE",
+"accroche": "Le trot à Munich",
+"carte": "Trabrennbahn Daglfing, Munich, Allemagne",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Munich.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne"
+],
+"pmu": "MUNCHEN-DAGLFING",
+"grandes": []
+},
+{
+"id": "de-straubing",
+"nom": "Straubing",
+"ville": "Straubing",
+"region": "Bavière",
+"pays": "DE",
+"accroche": "Le trot en Basse-Bavière",
+"carte": "Trabrennbahn Straubing, Straubing, Allemagne",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Straubing.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne"
+],
+"pmu": "STRAUBING",
+"grandes": []
+},
+{
+"id": "de-pfarrkirchen",
+"nom": "Pfarrkirchen",
+"ville": "Pfarrkirchen",
+"region": "Bavière",
+"pays": "DE",
+"accroche": "Le trot en Basse-Bavière",
+"carte": "Rennbahn Pfarrkirchen, Pfarrkirchen, Allemagne",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Pfarrkirchen.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Allemagne"
+],
+"pmu": "PFARRKIRCHEN",
+"grandes": []
+},
+{
+"id": "de-badenbaden",
+"nom": "Baden-Baden (Iffezheim)",
+"ville": "Iffezheim",
+"region": "Bade-Wurtemberg",
+"pays": "DE",
+"accroche": "La Grande Semaine de Baden-Baden",
+"carte": "Galopprennbahn Iffezheim, Iffezheim, Allemagne",
+"disciplines": "Galop",
+"presentation": "Construit en 1858 à Iffezheim, près de Baden-Baden, c'est l'un des hippodromes de galop les plus prestigieux d'Allemagne. On y court le Grosser Preis von Baden pendant la Grande Semaine.",
+"infos": [
+"Galop",
+"Courses en Allemagne",
+"Grandes courses : Grosser Preis von Baden"
+],
+"pmu": "BADEN-BADEN",
+"grandes": [
+"Grosser Preis von Baden"
+]
+},
+{
+"id": "de-hamburghorn",
+"nom": "Hamburg-Horn",
+"ville": "Hambourg (Horn)",
+"region": "Hambourg",
+"pays": "DE",
+"accroche": "La maison du Deutsches Derby",
+"carte": "Horner Rennbahn, Hambourg, Allemagne",
+"disciplines": "Galop",
+"presentation": "Construit en 1855, c'est le plus ancien hippodrome de galop d'Allemagne. Il accueille le Deutsches Derby depuis 1869.",
+"infos": [
+"Galop",
+"Courses en Allemagne",
+"Grandes courses : Deutsches Derby"
+],
+"pmu": "HAMBURG-HORN",
+"grandes": [
+"Deutsches Derby"
+]
+},
+{
+"id": "de-koln",
+"nom": "Köln-Weidenpesch",
+"ville": "Cologne",
+"region": "Rhénanie-du-Nord-Westphalie",
+"pays": "DE",
+"accroche": "L'hippodrome de Cologne",
+"carte": "Galopprennbahn Köln-Weidenpesch, Cologne, Allemagne",
+"disciplines": "Galop",
+"presentation": "À Cologne, Weidenpesch accueille le Mehl-Mülhens-Rennen (2 000 Guinées allemandes) et l'Union-Rennen.",
+"infos": [
+"Galop",
+"Courses en Allemagne",
+"Grandes courses : Mehl-Mülhens-Rennen, Union-Rennen"
+],
+"pmu": "KOLN-WEIDENPESCH",
+"grandes": [
+"Mehl-Mülhens-Rennen",
+"Union-Rennen"
+]
+},
+{
+"id": "de-dusseldorf",
+"nom": "Düsseldorf-Grafenberg",
+"ville": "Düsseldorf",
+"region": "Rhénanie-du-Nord-Westphalie",
+"pays": "DE",
+"accroche": "Le galop dans la forêt de Grafenberg",
+"carte": "Galopprennbahn Düsseldorf, Düsseldorf, Allemagne",
+"disciplines": "Galop",
+"presentation": "Au cœur de la forêt de Grafenberg, l'hippodrome de Düsseldorf accueille les 1 000 Guinées allemandes et le Preis der Diana (les Oaks allemandes). Son club, fondé en 1844, est le plus ancien club de courses d'Allemagne encore en activité.",
+"infos": [
+"Galop",
+"Courses en Allemagne",
+"Grandes courses : German 1000 Guineas, Preis der Diana"
+],
+"pmu": "DUSSELDORF-GRAFENBERG",
+"grandes": [
+"German 1000 Guineas",
+"Preis der Diana"
+]
+},
+{
+"id": "de-hoppegarten",
+"nom": "Hoppegarten",
+"ville": "Hoppegarten (Berlin)",
+"region": "Brandebourg",
+"pays": "DE",
+"accroche": "Le grand hippodrome de l'est de Berlin",
+"carte": "Galopprennbahn Hoppegarten, Hoppegarten, Allemagne",
+"disciplines": "Galop",
+"presentation": "À l'est de Berlin, Hoppegarten est longtemps resté le plus grand hippodrome d'Allemagne. Il appartient aujourd'hui à un propriétaire privé.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "HOPPEGARTEN",
+"grandes": []
+},
+{
+"id": "de-munchenriem",
+"nom": "München-Riem",
+"ville": "Munich (Riem)",
+"region": "Bavière",
+"pays": "DE",
+"accroche": "Le galop à Munich",
+"carte": "Galopprennbahn München-Riem, Munich, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Munich-Riem.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "MUNCHEN-RIEM",
+"grandes": []
+},
+{
+"id": "de-dortmund",
+"nom": "Dortmund",
+"ville": "Dortmund",
+"region": "Rhénanie-du-Nord-Westphalie",
+"pays": "DE",
+"accroche": "Le galop dans la Ruhr",
+"carte": "Galopprennbahn Dortmund, Dortmund, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Dortmund, avec piste en sable et éclairage pour courir toute l'année.",
+"infos": [
+"Galop",
+"Courses en Allemagne",
+"Grandes courses : Grosser Preis der Wirtschaft"
+],
+"pmu": "DORTMUND",
+"grandes": [
+"Grosser Preis der Wirtschaft"
+]
+},
+{
+"id": "de-krefeld",
+"nom": "Krefeld",
+"ville": "Krefeld",
+"region": "Rhénanie-du-Nord-Westphalie",
+"pays": "DE",
+"accroche": "Le galop à Krefeld",
+"carte": "Galopprennbahn Krefeld, Krefeld, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Krefeld.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "KREFELD",
+"grandes": []
+},
+{
+"id": "de-hannover",
+"nom": "Hannover",
+"ville": "Hanovre",
+"region": "Basse-Saxe",
+"pays": "DE",
+"accroche": "Le galop à Hanovre",
+"carte": "Galopprennbahn Hannover, Hanovre, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Hanovre.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "HANNOVER",
+"grandes": []
+},
+{
+"id": "de-magdeburg",
+"nom": "Magdeburg",
+"ville": "Magdebourg",
+"region": "Saxe-Anhalt",
+"pays": "DE",
+"accroche": "Le galop à Magdebourg",
+"carte": "Rennbahn Magdeburg, Magdebourg, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Magdebourg.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "MAGDEBURG",
+"grandes": []
+},
+{
+"id": "de-dresden",
+"nom": "Dresden",
+"ville": "Dresde",
+"region": "Saxe",
+"pays": "DE",
+"accroche": "Le galop à Dresde",
+"carte": "Galopprennbahn Dresden, Dresde, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Dresde.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "DRESDEN",
+"grandes": []
+},
+{
+"id": "de-mannheim",
+"nom": "Mannheim",
+"ville": "Mannheim",
+"region": "Bade-Wurtemberg",
+"pays": "DE",
+"accroche": "Le galop à Mannheim",
+"carte": "Rennbahn Mannheim, Mannheim, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Mannheim.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "MANNHEIM",
+"grandes": []
+},
+{
+"id": "de-zweibrucken",
+"nom": "Zweibrücken",
+"ville": "Zweibrücken",
+"region": "Rhénanie-Palatinat",
+"pays": "DE",
+"accroche": "Le galop à Zweibrücken",
+"carte": "Rennbahn Zweibrücken, Zweibrücken, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Zweibrücken.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "ZWEIBRUCKEN",
+"grandes": []
+},
+{
+"id": "de-badharzburg",
+"nom": "Bad Harzburg",
+"ville": "Bad Harzburg",
+"region": "Basse-Saxe",
+"pays": "DE",
+"accroche": "Le galop dans le Harz",
+"carte": "Galopprennbahn Bad Harzburg, Bad Harzburg, Allemagne",
+"disciplines": "Galop",
+"presentation": "Hippodrome de Bad Harzburg.",
+"infos": [
+"Galop",
+"Courses en Allemagne"
+],
+"pmu": "BAD",
+"grandes": []
+},
+{
+"id": "it-lamaura",
+"nom": "La Maura (San Siro)",
+"ville": "Milan",
+"region": "Lombardie",
+"pays": "IT",
+"accroche": "Le trot à Milan",
+"carte": "Ippodromo La Maura Milano, Milan, Italie",
+"disciplines": "Trot",
+"presentation": "Construit en 2015 à côté de San Siro pour accueillir le trot, La Maura a une piste de 1 050 m et des écuries pour 160 chevaux. Il remplace l'ancienne piste de trot de San Siro, ouverte en 1925 et fermée en 2012.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "MILAN",
+"grandes": []
+},
+{
+"id": "it-sansiro",
+"nom": "San Siro",
+"ville": "Milan",
+"region": "Lombardie",
+"pays": "IT",
+"accroche": "Le temple du galop italien",
+"carte": "Ippodromo San Siro Milano, Milan, Italie",
+"disciplines": "Galop",
+"presentation": "À Milan, San Siro a vu courir Ribot, Tenerani et Tony Bin. C'est le seul hippodrome au monde déclaré monument d'intérêt national. On y court les Oaks d'Italia, le Gran Premio di Milano, le Gran Criterium et le Premio Jockey Club.",
+"infos": [
+"Galop",
+"Courses en Italie",
+"Grandes courses : Oaks d'Italia, Gran Premio di Milano, Premio Jockey Club"
+],
+"pmu": "MILAN",
+"grandes": [
+"Oaks d'Italia",
+"Gran Premio di Milano",
+"Premio Jockey Club"
+]
+},
+{
+"id": "it-capannelle",
+"nom": "Capannelle",
+"ville": "Rome",
+"region": "Latium",
+"pays": "IT",
+"accroche": "Le grand hippodrome de Rome",
+"carte": "Ippodromo Capannelle, Rome, Italie",
+"disciplines": "Trot, Galop",
+"presentation": "À Rome, les Capannelle accueillent les Derbies du trot et du galop.",
+"infos": [
+"Trot et galop",
+"Courses en Italie",
+"Grandes courses : Derby italien du trot, Derby italien du galop"
+],
+"pmu": "ROME",
+"grandes": [
+"Derby italien du trot",
+"Derby italien du galop"
+]
+},
+{
+"id": "it-agnano",
+"nom": "Agnano",
+"ville": "Naples",
+"region": "Campanie",
+"pays": "IT",
+"accroche": "Le premier hippodrome de trot d'Italie",
+"carte": "Ippodromo di Agnano, Naples, Italie",
+"disciplines": "Trot, Galop",
+"presentation": "Près des thermes d'Agnano, à Naples, c'est le premier hippodrome de trot du classement officiel italien. Il accueille aussi le galop.",
+"infos": [
+"Trot et galop",
+"Courses en Italie"
+],
+"pmu": "NAPLES",
+"grandes": []
+},
+{
+"id": "it-arcoveggio",
+"nom": "Arcoveggio",
+"ville": "Bologne",
+"region": "Émilie-Romagne",
+"pays": "IT",
+"accroche": "Le trot à Bologne",
+"carte": "Ippodromo Arcoveggio, Bologne, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Bologne, parmi les premiers du classement officiel.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "BOLOGNE",
+"grandes": []
+},
+{
+"id": "it-siracusa",
+"nom": "Syracuse – Mediterraneo",
+"ville": "Syracuse",
+"region": "Sicile",
+"pays": "IT",
+"accroche": "Les courses en Sicile",
+"carte": "Ippodromo del Mediterraneo Siracusa, Syracuse, Italie",
+"disciplines": "Trot, Galop",
+"presentation": "Hippodrome de Syracuse, au trot comme au galop.",
+"infos": [
+"Trot et galop",
+"Courses en Italie"
+],
+"pmu": "SYRACUSE",
+"grandes": []
+},
+{
+"id": "it-vinovo",
+"nom": "Vinovo",
+"ville": "Vinovo (Turin)",
+"region": "Piémont",
+"pays": "IT",
+"accroche": "Le trot à Turin",
+"carte": "Ippodromo di Vinovo, Vinovo, Italie",
+"disciplines": "Trot",
+"presentation": "Près de Turin, Vinovo accueille le Gran Premio Costa Azzurra.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie",
+"Grandes courses : Gran Premio Costa Azzurra"
+],
+"pmu": "VINOVO",
+"grandes": [
+"Gran Premio Costa Azzurra"
+]
+},
+{
+"id": "it-montegiorgio",
+"nom": "Montegiorgio – San Paolo",
+"ville": "Montegiorgio",
+"region": "Marches",
+"pays": "IT",
+"accroche": "Le trot dans les Marches",
+"carte": "Ippodromo San Paolo Montegiorgio, Montegiorgio, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Montegiorgio.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "MONTEGIORGIO",
+"grandes": []
+},
+{
+"id": "it-sauri",
+"nom": "Castelluccio dei Sauri – dei Sauri",
+"ville": "Castelluccio dei Sauri",
+"region": "Pouilles",
+"pays": "IT",
+"accroche": "Le trot dans les Pouilles",
+"carte": "Ippodromo dei Sauri, Castelluccio dei Sauri, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Castelluccio dei Sauri, près de Foggia.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "CASTELLUCCIO DEI SAURI",
+"grandes": []
+},
+{
+"id": "it-cesena",
+"nom": "Cesena – Savio",
+"ville": "Cesena",
+"region": "Émilie-Romagne",
+"pays": "IT",
+"accroche": "Le trot en Romagne",
+"carte": "Ippodromo del Savio Cesena, Cesena, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Cesena.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "CESENA",
+"grandes": []
+},
+{
+"id": "it-taranto",
+"nom": "Tarente – Paolo VI",
+"ville": "Tarente",
+"region": "Pouilles",
+"pays": "IT",
+"accroche": "Le trot à Tarente",
+"carte": "Ippodromo Paolo VI Taranto, Tarente, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Tarente.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "TARENTE",
+"grandes": []
+},
+{
+"id": "it-palermo",
+"nom": "Palerme – La Favorita",
+"ville": "Palerme",
+"region": "Sicile",
+"pays": "IT",
+"accroche": "Le trot à Palerme",
+"carte": "Ippodromo della Favorita Palermo, Palerme, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Palerme.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "PALERME",
+"grandes": []
+},
+{
+"id": "it-follonica",
+"nom": "Follonica – dei Pini",
+"ville": "Follonica",
+"region": "Toscane",
+"pays": "IT",
+"accroche": "Les courses en Maremme",
+"carte": "Ippodromo dei Pini Follonica, Follonica, Italie",
+"disciplines": "Trot, Galop",
+"presentation": "Hippodrome de Follonica, au trot et au galop.",
+"infos": [
+"Trot et galop",
+"Courses en Italie"
+],
+"pmu": "FOLLONICA",
+"grandes": []
+},
+{
+"id": "it-modena",
+"nom": "Modène – La Ghirlandina",
+"ville": "Modène",
+"region": "Émilie-Romagne",
+"pays": "IT",
+"accroche": "Le trot à Modène",
+"carte": "Ippodromo La Ghirlandina Modena, Modène, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Modène.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "MODENE",
+"grandes": []
+},
+{
+"id": "it-casarano",
+"nom": "Casarano – Euroitalia",
+"ville": "Casarano",
+"region": "Pouilles",
+"pays": "IT",
+"accroche": "Le trot dans le Salento",
+"carte": "Ippodromo Euroitalia Casarano, Casarano, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Casarano.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "CASARANO",
+"grandes": []
+},
+{
+"id": "it-montecatini",
+"nom": "Montecatini Terme – Sesana",
+"ville": "Montecatini Terme",
+"region": "Toscane",
+"pays": "IT",
+"accroche": "Le trot à Montecatini",
+"carte": "Ippodromo Sesana Montecatini, Montecatini Terme, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Montecatini Terme.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "MONTECATINI TERME",
+"grandes": []
+},
+{
+"id": "it-treviso",
+"nom": "Trévise – Sant'Artemio",
+"ville": "Trévise",
+"region": "Vénétie",
+"pays": "IT",
+"accroche": "Les courses à Trévise",
+"carte": "Ippodromo Sant'Artemio Treviso, Trévise, Italie",
+"disciplines": "Trot, Galop",
+"presentation": "Hippodrome de Trévise, au trot et au galop.",
+"infos": [
+"Trot et galop",
+"Courses en Italie"
+],
+"pmu": "TREVISE",
+"grandes": []
+},
+{
+"id": "it-garigliano",
+"nom": "Santi Cosma e Damiano – Garigliano",
+"ville": "Santi Cosma e Damiano",
+"region": "Latium",
+"pays": "IT",
+"accroche": "Le trot dans le sud du Latium",
+"carte": "Ippodromo del Garigliano, Santi Cosma e Damiano, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Santi Cosma e Damiano.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "SANTI COSMA E DAMIANO",
+"grandes": []
+},
+{
+"id": "it-firenze",
+"nom": "Florence – Visarno",
+"ville": "Florence",
+"region": "Toscane",
+"pays": "IT",
+"accroche": "Les courses à Florence",
+"carte": "Ippodromo del Visarno Firenze, Florence, Italie",
+"disciplines": "Trot, Galop",
+"presentation": "Hippodrome de Florence, au trot et au galop. On y court le Gran Premio Duomo au trot.",
+"infos": [
+"Trot et galop",
+"Courses en Italie",
+"Grandes courses : Gran Premio Duomo"
+],
+"pmu": "FLORENCE",
+"grandes": [
+"Gran Premio Duomo"
+]
+},
+{
+"id": "it-albenga",
+"nom": "Villanova d'Albenga – dei Fiori",
+"ville": "Villanova d'Albenga",
+"region": "Ligurie",
+"pays": "IT",
+"accroche": "Le trot en Ligurie",
+"carte": "Ippodromo dei Fiori Villanova d'Albenga, Villanova d'Albenga, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Villanova d'Albenga.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "VILLANOVA D'ALBENGA",
+"grandes": []
+},
+{
+"id": "it-padova",
+"nom": "Padoue – Le Padovanelle",
+"ville": "Padoue",
+"region": "Vénétie",
+"pays": "IT",
+"accroche": "Le trot à Padoue",
+"carte": "Ippodromo Le Padovanelle, Padoue, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Padoue.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "PADOUE",
+"grandes": []
+},
+{
+"id": "it-pontecagnano",
+"nom": "Pontecagnano – Valentinia",
+"ville": "Pontecagnano",
+"region": "Campanie",
+"pays": "IT",
+"accroche": "Le trot près de Salerne",
+"carte": "Ippodromo Valentinia, Pontecagnano, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Pontecagnano.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "PONTECAGNANO",
+"grandes": []
+},
+{
+"id": "it-trieste",
+"nom": "Trieste – Montebello",
+"ville": "Trieste",
+"region": "Frioul-Vénétie Julienne",
+"pays": "IT",
+"accroche": "Le trot à Trieste",
+"carte": "Ippodromo di Montebello Trieste, Trieste, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Trieste.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "TRIESTE",
+"grandes": []
+},
+{
+"id": "it-aversa",
+"nom": "Aversa – Cirigliano",
+"ville": "Aversa",
+"region": "Campanie",
+"pays": "IT",
+"accroche": "Le trot à Aversa",
+"carte": "Ippodromo Cirigliano Aversa, Aversa, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot d'Aversa.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "AVERSA",
+"grandes": []
+},
+{
+"id": "it-civitanova",
+"nom": "Civitanova Marche – San Marone",
+"ville": "Civitanova Marche",
+"region": "Marches",
+"pays": "IT",
+"accroche": "Le trot à Civitanova",
+"carte": "Ippodromo San Marone Civitanova, Civitanova Marche, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Civitanova Marche.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "CIVITANOVA MARCHE",
+"grandes": []
+},
+{
+"id": "it-ferrara",
+"nom": "Ferrare – Cesare Fiaschi",
+"ville": "Ferrare",
+"region": "Émilie-Romagne",
+"pays": "IT",
+"accroche": "Le trot à Ferrare",
+"carte": "Ippodromo di Ferrara, Ferrare, Italie",
+"disciplines": "Trot",
+"presentation": "Hippodrome de trot de Ferrare.",
+"infos": [
+"Trot attelé et monté",
+"Courses en Italie"
+],
+"pmu": "FERRARE",
+"grandes": []
+},
+{
+"id": "it-pisa",
+"nom": "Pise – San Rossore",
+"ville": "Pise",
+"region": "Toscane",
+"pays": "IT",
+"accroche": "Le galop à Pise",
+"carte": "Ippodromo San Rossore, Pise, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Pise, plat et obstacle.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "PISE",
+"grandes": []
+},
+{
+"id": "it-merano",
+"nom": "Merano – Maia",
+"ville": "Merano",
+"region": "Trentin-Haut-Adige",
+"pays": "IT",
+"accroche": "L'obstacle à Merano",
+"carte": "Ippodromo di Maia Merano, Merano, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de Merano, surtout pour les courses d'obstacles.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "MERANO",
+"grandes": []
+},
+{
+"id": "it-varese",
+"nom": "Varèse – Le Bettole",
+"ville": "Varèse",
+"region": "Lombardie",
+"pays": "IT",
+"accroche": "Le galop à Varèse",
+"carte": "Ippodromo Le Bettole Varese, Varèse, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Varèse.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "VARESE",
+"grandes": []
+},
+{
+"id": "it-livorno",
+"nom": "Livourne – Caprilli",
+"ville": "Livourne",
+"region": "Toscane",
+"pays": "IT",
+"accroche": "Le galop à Livourne",
+"carte": "Ippodromo Caprilli Livorno, Livourne, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Livourne.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "LIVOURNE",
+"grandes": []
+},
+{
+"id": "it-villacidro",
+"nom": "Villacidro – Villacidro",
+"ville": "Villacidro",
+"region": "Sardaigne",
+"pays": "IT",
+"accroche": "Le galop en Sardaigne",
+"carte": "Ippodromo di Villacidro, Villacidro, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Villacidro.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "VILLACIDRO",
+"grandes": []
+},
+{
+"id": "it-chilivani",
+"nom": "Chilivani – Don Meloni",
+"ville": "Chilivani",
+"region": "Sardaigne",
+"pays": "IT",
+"accroche": "Le galop en Sardaigne",
+"carte": "Ippodromo Don Meloni Chilivani, Chilivani, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Chilivani.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "CHILIVANI",
+"grandes": []
+},
+{
+"id": "it-sassari",
+"nom": "Sassari – Pinna",
+"ville": "Sassari",
+"region": "Sardaigne",
+"pays": "IT",
+"accroche": "Le galop à Sassari",
+"carte": "Ippodromo Pinna Sassari, Sassari, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Sassari.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "SASSARI",
+"grandes": []
+},
+{
+"id": "it-tagliacozzo",
+"nom": "Tagliacozzo – dei Marsi",
+"ville": "Tagliacozzo",
+"region": "Abruzzes",
+"pays": "IT",
+"accroche": "Le galop dans les Abruzzes",
+"carte": "Ippodromo dei Marsi Tagliacozzo, Tagliacozzo, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Tagliacozzo.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "TAGLIACOZZO",
+"grandes": []
+},
+{
+"id": "it-corridonia",
+"nom": "Corridonia – Martini",
+"ville": "Corridonia",
+"region": "Marches",
+"pays": "IT",
+"accroche": "Le galop dans les Marches",
+"carte": "Ippodromo Martini Corridonia, Corridonia, Italie",
+"disciplines": "Galop",
+"presentation": "Hippodrome de galop de Corridonia.",
+"infos": [
+"Galop",
+"Courses en Italie"
+],
+"pmu": "CORRIDONIA",
+"grandes": []
 }
 ]
 }

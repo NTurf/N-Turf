@@ -34,7 +34,7 @@
   <p><a class="btn" href="/ma-fiche.html?h=">Gérer la page moi-même</a> <a class="btn ghost" href="mailto:n.turf.contact@gmail.com?subject=Page%20hippodrome">Envoyer mes photos et infos</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261219n"></script>
+<script src="/site.js?v=20261219o"></script>
 <script>
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -43,9 +43,15 @@ function prochaine(h){ var auj = new Date(); auj.setHours(0,0,0,0); var L = (h.s
   for (var i = 0; i < L.length; i++) { var p = L[i].split('/'), d = new Date(h.saison.annee, +p[1] - 1, +p[0]); if (d >= auj) return L[i]; } return null; }
 function rd(x){ var p = x.date.split('/'), d = new Date(+p[2], +p[1] - 1, +p[0]); return JOURS[d.getDay()] + ' ' + (+p[0]) + ' ' + MOIS[d.getMonth()]; }
 var NT_HPAYS = {
-  SE: { nom: 'Suède', tete: 'Stockholm', lead: 'Les hippodromes de trot de Suède : plan, itinéraire et grandes courses, Solvalla en tête.', ph: 'Solvalla, Åby, Jägersro…', src: 'du trot suédois (Svensk Travsport)' },
-  FI: { nom: 'Finlande', tete: 'Uusimaa', lead: 'Les hippodromes de trot de Finlande : plan, itinéraire et grandes courses, Vermo en tête.', ph: 'Vermo, Teivo, Mikkeli…', src: 'du trot finlandais (Suomen Hippos)' },
-  NO: { nom: 'Norvège', tete: 'Oslo', lead: 'Les hippodromes de trot de Norvège : plan, itinéraire et grandes courses, Bjerke en tête.', ph: 'Bjerke, Jarlsberg, Leangen…', src: 'du trot norvégien (Det Norske Travselskap)' }
+  SE: { nom: 'Suède', tete: 'Stockholm', lead: 'Les hippodromes de trot de Suède : plan, itinéraire et grandes courses, Solvalla en tête.', ph: 'Solvalla, Åby, Jägersro…' },
+  FI: { nom: 'Finlande', tete: 'Uusimaa', lead: 'Les hippodromes de trot de Finlande : plan, itinéraire et grandes courses, Vermo en tête.', ph: 'Vermo, Teivo, Mikkeli…' },
+  NO: { nom: 'Norvège', tete: 'Oslo', lead: 'Les hippodromes de trot de Norvège : plan, itinéraire et grandes courses, Bjerke en tête.', ph: 'Bjerke, Jarlsberg, Leangen…' },
+  DK: { nom: 'Danemark', tete: 'Hovedstaden', lead: 'Les hippodromes du Danemark : plan, itinéraire et grandes courses, Charlottenlund en tête.', ph: 'Charlottenlund, Aalborg, Skive…' },
+  BE: { nom: 'Belgique', tete: 'Hainaut', lead: 'Les hippodromes de Belgique : plan, itinéraire et grandes courses, l\'Hippodrome de Wallonie en tête.', ph: 'Mons, Ostende, Waregem…' },
+  NL: { nom: 'Pays-Bas', tete: 'Frise', lead: 'Les hippodromes des Pays-Bas : plan, itinéraire et grandes courses, Victoria Park en tête.', ph: 'Wolvega, Duindigt, Alkmaar…' },
+  HK: { nom: 'Hong Kong', tete: 'Nouveaux Territoires', lead: 'Les deux hippodromes de Hong Kong : plan, itinéraire et grandes courses, Sha Tin en tête.', ph: 'Sha Tin, Happy Valley…' },
+  DE: { nom: 'Allemagne', tete: 'Berlin', lead: 'Les hippodromes d\'Allemagne, trot et galop : plan, itinéraire et grandes courses, Berlin-Mariendorf en tête.', ph: 'Mariendorf, Baden-Baden, Gelsenkirchen…' },
+  IT: { nom: 'Italie', tete: 'Lombardie', lead: 'Les hippodromes d\'Italie, trot et galop : plan, itinéraire et grandes courses, Milan en tête.', ph: 'San Siro, Agnano, Capannelle…' }
 };
 var H = [], PROCH = {};
 var ORDRE = ['Corse', 'Île-de-France', 'Normandie', 'Bretagne', 'Pays de la Loire', 'Centre-Val de Loire', 'Hauts-de-France', 'Grand Est', 'Bourgogne-Franche-Comté', 'Auvergne-Rhône-Alpes', "Provence-Alpes-Côte d'Azur", 'Occitanie', 'Nouvelle-Aquitaine', 'Outre-mer'];
@@ -67,7 +73,7 @@ function afficher(){
     html += '<section class="card" id="r-' + sansAcc(r).replace(/[^a-z]+/g, '-') + '"><h2>' + E(r) + ' <small class="note2">' + L.length + '</small></h2><div class="hips">' + L.map(ligne).join('') + '</div></section>';
   });
   document.getElementById('liste').innerHTML = html || '<section class="card"><p>Aucun hippodrome trouvé. <a href="mailto:n.turf.contact@gmail.com?subject=Hippodrome%20manquant">Signalez-nous un oubli</a>.</p></section>';
-  document.getElementById('nb').textContent = n + ' hippodrome' + (n > 1 ? 's' : '') + (q ? ' trouvé' + (n > 1 ? 's' : '') : ({ FR: ' en France', SE: ' en Suède', FI: ' en Finlande', NO: ' en Norvège' }[window.NT_PAYS || 'FR'] || ''));
+  document.getElementById('nb').textContent = n + ' hippodrome' + (n > 1 ? 's' : '') + (q ? ' trouvé' + (n > 1 ? 's' : '') : (' ' + ({ SE: 'en Suède', FI: 'en Finlande', NO: 'en Norvège', DK: 'au Danemark', BE: 'en Belgique', NL: 'aux Pays-Bas', HK: 'à Hong Kong', DE: 'en Allemagne', IT: 'en Italie' }[window.NT_PAYS] || 'en France')));
   document.getElementById('regs').hidden = !!q;
 }
 var AUJ = (function(){ var d = new Date(); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); })();
