@@ -167,8 +167,20 @@ export async function calculJour(db) {
     if (ops.length > 80) { await db.batch(ops); ops = []; }
   }
   if (ops.length) await db.batch(ops);
+  // 19/12/2026 (Bruno) : faillite — une écurie à découvert revend d'office son dernier cheval acheté, au prix du jour, jusqu'à repasser au-dessus de zéro
+  const decouvert = (await db.prepare('SELECT uid FROM ec_joueurs WHERE tresor < 0').all()).results || [];
+  let forcees = 0;
+  for (const j of decouvert) {
+    for (let k = 0; k < 10; k++) {
+      const t = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(j.uid).first();
+      if (!t || t.tresor >= 0) break;
+      const der = await db.prepare("SELECT p.cheval FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif' ORDER BY c.id DESC LIMIT 1").bind(j.uid).first();
+      if (!der) break;
+      await vendre(db, j.uid, der.cheval, true); forcees++;
+    }
+  }
   await db.prepare("UPDATE ec_joueurs SET calc = ?").bind(auj).run();
-  return { chevaux: chevaux.length, gains: Math.round(gainsTot), frais: Math.round(fraisTot) };
+  return { chevaux: chevaux.length, gains: Math.round(gainsTot), frais: Math.round(fraisTot), forcees };
 }
 const pl = (n) => (n === 1 ? '1er' : n + 'e');
 
@@ -213,6 +225,11 @@ export async function etatJoueur(db, uid) {
     c.pension = pensionDe(c.entr);
     const fe = await db.prepare('SELECT entr FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first();
     c.entraineur = (fe && fe.entr) || '';
+    // 19/12/2026 : un cheval qui ne court plus (retraite, étranger) coûte sans rien rapporter : on le signale au propriétaire
+    const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(c.nom).first();
+    c.derniere = (dc && dc.j) || null;
+    const ref = c.derniere && c.derniere > c.achete ? c.derniere : c.achete;
+    c.inactif = ref < jourParis(-90);
     const r = await db.prepare("SELECT COALESCE(SUM(montant), 0) s FROM ec_mouv WHERE uid = ? AND cheval = ? AND type IN ('gain','course')").bind(uid, c.id).first();
     c.gagne = (r && r.s) || 0;
     c.associes = ((await db.prepare('SELECT COUNT(*) n FROM ec_parts WHERE cheval = ?').bind(c.id).first()) || {}).n || 1;
@@ -264,14 +281,14 @@ export async function acheter(db, uid, { nom, fam, parts = PARTS }) {
 }
 
 // Revente : au prix du jour (le cheval peut avoir pris ou perdu de la valeur)
-export async function vendre(db, uid, idCheval) {
+export async function vendre(db, uid, idCheval, force = false) {
   const auj = jourParis(0);
   const p = await db.prepare('SELECT p.nb, c.* FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND p.cheval = ? AND c.etat = \'actif\'').bind(uid, idCheval).first();
   if (!p) return { erreur: 'Cheval introuvable dans votre écurie.' };
   const f = await db.prepare('SELECT * FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(p.pays, p.fam, p.nom).first();
   const prix = f ? prixCheval(await ficheAJour(db, f)) : p.prix;
   const recu = Math.round(prix * p.nb / PARTS);
-  const ops = [db.prepare('DELETE FROM ec_parts WHERE cheval = ? AND uid = ?').bind(idCheval, uid), ...mouv(db, uid, auj, 'vente', recu, `Vente de ${p.nb === PARTS ? 'tout le cheval' : p.nb + ' part' + (p.nb > 1 ? 's' : '')} · ${p.nom}`, idCheval, `v-${idCheval}-${uid}-${Date.now()}`)];
+  const ops = [db.prepare('DELETE FROM ec_parts WHERE cheval = ? AND uid = ?').bind(idCheval, uid), ...mouv(db, uid, auj, 'vente', recu, `${force ? 'Vente forcée (trésorerie à découvert)' : 'Vente'} de ${p.nb === PARTS ? 'tout le cheval' : p.nb + ' part' + (p.nb > 1 ? 's' : '')} · ${p.nom}`, idCheval, `v-${idCheval}-${uid}-${Date.now()}`)];
   const reste = ((await db.prepare('SELECT COUNT(*) n FROM ec_parts WHERE cheval = ? AND uid <> ?').bind(idCheval, uid).first()) || {}).n || 0;
   if (!reste) ops.push(db.prepare("UPDATE ec_chevaux SET etat = 'vendu' WHERE id = ?").bind(idCheval));
   await db.batch(ops);

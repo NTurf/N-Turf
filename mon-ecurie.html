@@ -140,7 +140,8 @@
       document.getElementById('vaM').onclick = function(){ ONG = 'marche'; dessiner(); }; return; }
     P.innerHTML = '<div class="carte">' + j.chevaux.map(function(c){
       return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam + '">' + h(titre(c.nom)) + '</a>' +
-        '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur) + 'catégorie ' + ENT[c.entr] + ' · pension ' + e(c.pension) + ' par mois<br>Acheté ' + e(c.prix) + ' (cheval entier)</div>' +
+        '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur) + 'catégorie ' + ENT[c.entr] + ' · pension ' + e(c.pension) + ' par mois<br>Acheté ' + e(c.prix) + ' (cheval entier)' + (c.derniere ? ' · dernière course le ' + c.derniere.split('-').reverse().join('/') : '') + '</div>' +
+        (c.inactif ? '<div class="msg ko" style="margin:6px 0 0;font-size:13.5px">⚠️ N\'a plus couru depuis 3 mois : il vous coûte sa pension sans rien rapporter (retraite, blessure ou départ à l\'étranger ?). Pensez à le revendre.</div>' : '') +
         '<button type="button" class="btn clair" data-v="' + c.id + '" data-n="' + h(titre(c.nom)) + '" style="margin-top:6px;padding:6px 10px;font-size:13.5px">Vendre</button></div>' +
         '<div class="px"><small>Gains pour vous</small><b class="' + (c.gagne > 0 ? 'plus' : '') + '">' + e(c.gagne) + '</b></div></div>'; }).join('') + '</div>';
     P.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){
@@ -203,7 +204,7 @@
   function releve(P, j){
     P.innerHTML = '<div class="carte"><div class="kick" style="margin-bottom:6px">Les 40 derniers mouvements</div>' + (j.mouvs.length ? j.mouvs.map(function(m){
       return '<div class="mv"><span>' + h(m.libelle) + '<br><small>' + m.jour.split('-').reverse().join('/') + '</small></span><span class="' + (m.montant >= 0 ? 'plus' : 'moins') + '">' + (m.montant > 0 ? '+' : '') + e(m.montant) + '</span></div>'; }).join('') : '<p class="vide">Aucun mouvement.</p>') +
-      '</div><p style="font-size:12.5px;color:#6b756d">Pensions et frais sont prélevés chaque jour. La pension dépend de la catégorie du cheval (élite 3 000 €, national 2 250 €, province 1 500 €, jeune 1 800 € par mois) et elle est revue chaque mois. Les gains arrivent le lendemain de la course, d\'après l\'allocation officielle (trot : 76 % au propriétaire ; galop : 86 % moins 8,5 % pour le jockey).</p>';
+      '</div><p style="font-size:12.5px;color:#6b756d">Pensions et frais sont prélevés chaque jour. Si votre trésorerie passe sous zéro, votre dernier cheval acheté est revendu d\'office au prix du jour. La pension dépend de la catégorie du cheval (élite 3 000 €, national 2 250 €, province 1 500 €, jeune 1 800 € par mois) et elle est revue chaque mois. Les gains arrivent le lendemain de la course, d\'après l\'allocation officielle (trot : 76 % au propriétaire ; galop : 86 % moins 8,5 % pour le jockey).</p>';
   }
 
   function classement(P){
