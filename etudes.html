@@ -218,8 +218,9 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
       var t = parseInt(h.v, 36); return t ? { iso: new Date(t).toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'}) } : null;
     }
     // 18/12/2026 : une étude datée d'aujourd'hui reste visible même si le Quinté+ du jour n'est pas encore publié
+    // 19/12/2026 : une étude préparée pour demain (règle n° 1) reste visible aussi : seules les études plus anciennes que le Quinté+ en ligne sont cachées
     var aujIso = new Date().toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'});
-    if (qIso) ['etquinte', 'etr1', 'etout', 'ettrot'].forEach(function(g){ var h = d[g]; if (!h || !h.n) return; var j = jourEtude(h); if (j && j.iso !== aujIso && (j.sur ? j.iso !== qIso : j.iso < qIso)) d[g] = null; });
+    if (qIso) ['etquinte', 'etr1', 'etout', 'ettrot'].forEach(function(g){ var h = d[g]; if (!h || !h.n) return; var j = jourEtude(h); if (j && j.iso !== aujIso && j.iso < qIso) d[g] = null; });
     document.getElementById('zone').hidden = false;
     var el = document.getElementById('pages'), lb = document.getElementById('lb');
     // deux familles dans le menu (04/12/2026) : Études Quinté+ et Études course par course ; seuls les onglets de la famille s'affichent
