@@ -129,13 +129,14 @@ window.lienCheval = function(nom, pays, d){
     ['/ecuries.html', 'Écuries de propriétaires'],
     ['/jockeys.html', 'Jockeys et drivers'],
     ['/hippodromes.html', 'Hippodromes'],
+    ['/qualifications.html', 'Qualifications'],
     ['/metiers.html', 'Les métiers du cheval'],
     ['/ecoles.html', 'Se former : les écoles'],
     ['/annonces.html', 'Petites annonces'],
     null,
     ['/espace-pro.html', 'Espace pro : ma page']
   ];
-  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
+  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
   var estEcurie = /^\/(mon-)?ecurie(\.html)?$/.test(NT_CHEMIN);
@@ -208,6 +209,7 @@ window.lienCheval = function(nom, pays, d){
     '.paysbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;font-weight:700}.paysbar a{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:2px solid #1E5BB5;border-radius:20px;text-decoration:none;color:#0D1E3D;background:#fff}.paysbar a.on{background:#1E5BB5;color:#fff}' +
     'body.pays-se #reels{display:none!important}';
   // Les trois mondes en petit sur chaque page (18/12/2026, Bruno : passer facilement d'un compartiment à l'autre)
+  stl.textContent += '.ntq{display:block;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#FFF3DD;border:1.5px solid #C8942E;color:#3A2615;font:600 14.5px/1.4 Barlow,Arial,sans-serif;text-decoration:none}.ntq b{color:#8A5A2B}';
   stl.textContent += '/* Ambiances par monde */body.nt-m-a{--blue:#8A5A2B;--blue2:#A0692F;--bg:#F6EFE4;--navy:#3A2615;--dark:#5A3A1E;--line:#E2D2B8;--soft:#6B5340;--gold:#C8942E}body.nt-m-e{--blue:#2E7D32;--blue2:#3E8E41;--bg:#F1F6EA;--navy:#1F3A24;--dark:#2F5233;--line:#CFE0C3;--soft:#4F6B52;--gold:#B8892A}body.nt-m-a header,body.nt-m-e header{border-bottom-color:var(--gold)}body.nt-m-a header .bar,body.nt-m-e header .bar{background-size:cover;background-position:center 45%}body.nt-m-a header .bar{background-image:linear-gradient(90deg,rgba(58,38,21,.25),rgba(58,38,21,.05)),url(/img/accueil-coucher-720.jpg)}body.nt-m-e header .bar{background-image:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,0)),url(/img/ecurie-piste.jpg);background-position:center 62%}body.nt-m-a .bar img.banniere,body.nt-m-e .bar img.banniere{display:none}.ntml{display:flex;flex-direction:column;align-items:center;font:700 26px/1.05 \'Playfair Display\',Georgia,serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55);padding:10px 6px;text-align:center}.ntml small{font:800 11px \'Barlow\',Arial,sans-serif;letter-spacing:.1em;color:#FFD979;margin-top:4px;text-transform:uppercase}body.nt-m-e .ntml{color:#fff}@media(max-width:420px){.ntml{font-size:19px;padding:6px 2px}}body.nt-m-a header .burger,body.nt-m-e header .burger{background:rgba(255,255,255,.85);border-radius:10px}body.nt-m-a .devise b,body.nt-m-e .devise b{color:var(--blue)}body.nt-m-a .sidenav,body.nt-m-e .sidenav{background:var(--bg)}body.nt-m-a .ntm a.on{background:#FFF3DD}body.nt-m-e .ntm a.on{background:#F2F8EA}body.nt-m-a h1,body.nt-m-a h2{font-family:\'Playfair Display\',Georgia,serif}body.nt-m-a .mainnav a,body.nt-m-e .mainnav a{color:var(--navy)}body.nt-m-a .mainnav a.on,body.nt-m-e .mainnav a.on{color:var(--blue);border-left-color:var(--blue);background:rgba(0,0,0,.05)}body.nt-m-a .sidenav,body.nt-m-e .sidenav{border-right-color:var(--line)}body.nt-m-a .comptitre,body.nt-m-e .comptitre,body.nt-m-a .navh,body.nt-m-e .navh{color:var(--blue)}body.nt-m-a .langT,body.nt-m-e .langT{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}body.nt-m-a .paysbar a{border-color:var(--blue)!important;color:var(--navy)!important}body.nt-m-a .paysbar a.on,body.nt-m-a .paysbar a[aria-current]{background:var(--blue)!important;color:#fff!important}';
   stl.textContent += 'header .compart{display:none!important}.ntcr{text-align:center;margin:0 0 6px}.ntcr a{display:inline-block;font:700 14px Barlow,Arial,sans-serif;color:#1E5BB5;text-decoration:none;padding:4px 12px;border:1.5px solid #d5e0f2;border-radius:999px;background:#fff}.ntcr a.on,.ntcr a:hover{border-color:#B8892A}.ntcr a.crea-live{color:#C62828;border-color:#C62828}.ntm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:820px;margin:8px auto 6px;padding:0 8px}.ntm a{display:flex;align-items:center;gap:8px;height:54px;border-radius:10px;background:#fff;border:1.5px solid #d5e0f2;overflow:hidden;text-decoration:none;color:#0e2a5c;font:700 16px/1.1 Barlow,Arial,sans-serif;padding-right:6px}.ntm a img{width:64px;height:100%;object-fit:cover;flex:none}.ntm a img.lg{object-fit:contain;background:#fff;padding:2px}.ntm a span{overflow:hidden;line-height:1.05}.ntm a.on{border:2px solid #B8892A;font-weight:800;background:#FFF8E6}.ntm a:hover{border-color:#B8892A}@media(max-width:420px){.ntm{gap:5px;padding:0 6px}.ntm a{height:50px;font-size:13.5px;gap:4px;padding-right:3px;letter-spacing:-.01em}.ntm a img{width:28px}.ntm a img.lg{width:30px;padding:1px}}';
   document.head.appendChild(stl);
@@ -287,6 +289,17 @@ window.lienCheval = function(nom, pays, d){
 
   // Emplacements réservés aux futures publicités (vides et invisibles pour l'instant)
   var main = document.querySelector('main');
+  // Turf Pro : alerte de la dernière séance de qualification (19/12/2026), visible 2 jours
+  if (NT_MONDE === 'a' && main && !/^\/qualifications(\.html)?$/.test(NT_CHEMIN)) {
+    fetch('/api/qualifications?resume=1').then(function(r){ return r.json(); }).then(function(d){
+      var q = d && d.derniere; if (!q || !q.qualifies) return;
+      if ((Date.now() - new Date(q.jour + 'T12:00:00').getTime()) > 2.5 * 86400000) return;
+      var jr = new Date(q.jour + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      var a = document.createElement('a'); a.href = '/qualifications.html'; a.className = 'ntq';
+      a.innerHTML = '🎓 <b>Qualifications</b> · ' + q.qualifies + ' qualifiés à ' + q.hippo + ' (' + jr + ')' + (q.meilleur ? ' · meilleur temps ' + q.meilleur.nom + ' en ' + q.meilleur.red : '') + ' →';
+      main.insertBefore(a, main.firstChild);
+    }).catch(function(){});
+  }
   // Turf Pro : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
   if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce|famille)(\.html)?$/.test(NT_CHEMIN)) {
     var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
@@ -296,10 +309,11 @@ window.lienCheval = function(nom, pays, d){
     var h1 = main.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', pb); else main.insertBefore(pb, main.firstChild);
     // Italie (19/12/2026) : ouverte aux pros (pages, métiers, annonces) ; annuaire et fiches des chevaux pas encore
     if (NT_PAYS === 'IT') {
-      var itAnn = main.querySelector('#annuaire'), itMsg = 'L\'Italie vient d\'ouvrir sur Turf Pro : les professionnels italiens peuvent déjà créer leur page. L\'annuaire et les fiches des chevaux d\'Italie arrivent bientôt.';
+      var itAnn = main.querySelector('#annuaire'), itMsg = 'L\'Italie vient d\'ouvrir sur Turf Pro : les professionnels italiens peuvent déjà créer leur page. Les fiches des chevaux italiens sont là, l\'annuaire des pros italiens arrive bientôt.';
+      if (/^\/(chevaux|cheval)(\.html)?$/.test(NT_CHEMIN)) { var itN = new URLSearchParams(location.search).get('nom'); location.replace('/cheval-it.html' + (itN ? '?q=' + encodeURIComponent(itN) : '')); return; }
       var itBloc = function(){ var c = document.createElement('section'); c.className = 'card'; c.innerHTML = '<p style="text-align:center;font-weight:700">' + itMsg + '</p><p style="text-align:center"><a class="btn" href="/espace-pro.html">Créer ma page</a></p>'; return c; };
-      if (itAnn && !/^\/chevaux(\.html)?$/.test(NT_CHEMIN)) { itAnn.style.display = 'none'; itAnn.insertAdjacentElement('afterend', itBloc()); }
-      else if (/^\/(chevaux|cheval|etalons|etalon|croisement|engagements|hippodromes|fiche-hippodrome|pro)(\.html)?$/.test(NT_CHEMIN)) {
+      if (itAnn) { itAnn.style.display = 'none'; itAnn.insertAdjacentElement('afterend', itBloc()); }
+      else if (/^\/(etalons|etalon|croisement|engagements|hippodromes|fiche-hippodrome|pro)(\.html)?$/.test(NT_CHEMIN)) {
         Array.prototype.forEach.call(main.children, function(c){ if (c !== pb && c.tagName !== 'H1') c.style.display = 'none'; });
         pb.insertAdjacentElement('afterend', itBloc());
       }
