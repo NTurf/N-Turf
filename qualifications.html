@@ -34,7 +34,8 @@
 <main>
 <h1>Les qualifications</h1>
 <p class="lead">Avant leur première course, les jeunes trotteurs doivent se qualifier. Voici chaque séance depuis 2025, avec les chevaux qualifiés, leurs temps et leurs origines.</p>
-<input class="qf" id="qf" type="search" placeholder="Chercher un étalon, un cheval ou un entraîneur…">
+<input class="qf" id="qf" type="search" placeholder="Chercher un étalon, un cheval ou un entraîneur (séances déjà ouvertes)…">
+<select class="qf" id="qm" style="margin-bottom:6px"></select>
 <div class="qs" id="qd"></div>
 <div class="qs" id="qs"></div>
 <section class="card" id="qres"><p class="note2">Chargement des qualifications…</p></section>
@@ -59,13 +60,18 @@
     var f = $('qf').value.trim().toUpperCase(), fin = S.filter(function(s){ return s.termine && !s.annule; });
     if (f.length >= 2) {
       var L = []; fin.forEach(function(s){ (s.chevaux || []).forEach(function(c){ if ((c.nom + ' ' + c.pere + ' ' + c.mere + ' ' + c.pm + ' ' + c.entr).toUpperCase().indexOf(f) >= 0) L.push([c, s]); }); });
-      $('qs').hidden = true; $('qd').hidden = true;
+      $('qs').hidden = true; $('qd').hidden = true; $('qm').hidden = true;
       $('qres').innerHTML = '<h2>' + L.length + ' qualifié' + (L.length > 1 ? 's' : '') + ' pour « ' + e(f) + ' »</h2>' + (L.length ? L.map(function(x){ return ligne(x[0], x[1]); }).join('') : '<p class="note2">Aucun qualifié trouvé.</p>');
       return;
     }
-    $('qs').hidden = false; $('qd').hidden = false;
+    $('qs').hidden = false; $('qd').hidden = false; $('qm').hidden = false;
     var cs = fin.filter(function(x){ return x.id === cur; })[0] || fin[0]; if (cs) cur = cs.id;
-    var jours = []; fin.forEach(function(x){ if (jours.indexOf(x.jour) < 0) jours.push(x.jour); });
+    var mois = []; fin.forEach(function(x){ var m = x.jour.slice(0, 7); if (mois.indexOf(m) < 0) mois.push(m); });
+    var mc = cs ? cs.jour.slice(0, 7) : mois[0];
+    $('qm').innerHTML = mois.map(function(m){ var n = fin.filter(function(x){ return x.jour.slice(0, 7) === m; }).length;
+      return '<option value="' + m + '"' + (m === mc ? ' selected' : '') + '>' + new Date(m + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) + ' (' + n + ' séance' + (n > 1 ? 's' : '') + ')</option>'; }).join('');
+    $('qm').onchange = function(){ var m = this.value; cur = fin.filter(function(x){ return x.jour.slice(0, 7) === m; })[0].id; aff(); };
+    var jours = []; fin.forEach(function(x){ if (x.jour.slice(0, 7) === mc && jours.indexOf(x.jour) < 0) jours.push(x.jour); });
     $('qd').innerHTML = jours.map(function(j){ var n = fin.filter(function(x){ return x.jour === j; }).reduce(function(t, x){ return t + x.qualifies; }, 0);
       return '<button type="button" data-j="' + j + '"' + (cs && cs.jour === j ? ' class="on"' : '') + '>' + e(jr(j)) + '<small>' + n + ' qualifiés</small></button>'; }).join('');
     $('qs').innerHTML = cs ? fin.filter(function(x){ return x.jour === cs.jour; }).map(function(x){ return '<button type="button" data-id="' + x.id + '"' + (cur === x.id ? ' class="on"' : '') + '>' + e(x.hippo) + '<small>' + x.qualifies + ' qualifiés</small></button>'; }).join('') : '';
