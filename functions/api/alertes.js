@@ -20,7 +20,10 @@ export async function onRequestGet({ request, env }) {
   // chevaux suivis (cloches 🔔 des listes de partants) : leurs clés de recherche
   if (q.get('chevaux')) {
     const L = (await db.prepare("SELECT cle FROM al_suivis WHERE user_id = ? AND type = 'cheval'").bind(u.id).all()).results || [];
-    return json({ connecte: true, chevaux: L.map((x) => x.cle) });
+    // chevaux qui courent aujourd'hui ou demain parmi mes alertes (cloche rouge) ; les autres suivis restent discrets
+    const C = (await db.prepare(`SELECT DISTINCT p.cheval FROM al_hits h JOIN al_partants p ON p.jour = h.jour AND p.r = h.r AND p.c = h.c AND p.num = h.num
+      WHERE h.user_id = ? AND h.jour >= ? AND p.np = 0 AND p.place IS NULL`).bind(u.id, jourParis(0)).all()).results || [];
+    return json({ connecte: true, chevaux: L.map((x) => x.cle), courent: C.map((x) => cleDe('cheval', x.cheval)) });
   }
   if (q.get('n')) {
     const s = await db.prepare('SELECT COUNT(*) AS n FROM al_suivis WHERE user_id = ?').bind(u.id).first();

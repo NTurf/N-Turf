@@ -79,18 +79,24 @@ window.NT_RELIER = function(racine){
   (function(){
     var CIV = /^(m|mm|mme|mmes|mlle|mr|mrs|ms|dr|sr|sra)$/;
     var cle = function(n){ return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(function(w){ return w && !CIV.test(w); }).join(''); };
-    var SUIVIS = null, attente = null;
+    var SUIVIS = null, COURENT = {}, attente = null;
+    // cloche dessinée (et non l'émoji, qui reste en couleur sur certains téléphones) : grise et vide = pas suivi, rouge et pleine = suivi
+    var CL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
     var st = document.createElement('style');
-    st.textContent = '.ntcl{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;margin-left:4px;vertical-align:middle;filter:grayscale(1);opacity:.45}.ntcl.on{filter:none;opacity:1}.ntcl:focus-visible{outline:2px solid #1E5BB5;border-radius:4px}' +
+    st.textContent = '.ntcl{border:0;background:none;cursor:pointer;line-height:0;padding:3px 4px;margin-left:4px;vertical-align:middle;color:#B5BFCD}.ntcl svg{width:17px;height:17px;display:block}.ntcl svg path{fill:none;stroke:currentColor;stroke-width:2}.ntcl.on{color:#1E5BB5}.ntcl.on svg path{fill:#DCE7F7}.ntcl.court{color:#d62828}.ntcl.court svg path{fill:#d62828}.ntcl:focus-visible{outline:2px solid #1E5BB5;border-radius:4px}' +
       '.ntclb{position:absolute;z-index:9998;background:#0D1E3D;color:#fff;border-radius:10px;padding:9px 30px 9px 12px;font:600 14px Barlow,Arial,sans-serif;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)}.ntclb:before{content:"";position:absolute;top:-7px;left:14px;border:7px solid transparent;border-top:0;border-bottom-color:#0D1E3D}.ntclb button{position:absolute;top:4px;right:6px;background:none;border:0;color:#fff;font-size:17px;cursor:pointer}';
     document.head.appendChild(st);
-    window.NT_CLOCHE = function(nom){ var on = SUIVIS && SUIVIS[cle(nom)]; return '<button type="button" class="ntcl' + (on ? ' on' : '') + '" data-cl="' + String(nom).replace(/"/g, '&quot;') + '" title="' + (on ? 'Suivi : vous serez prévenu quand il court' : 'Être prévenu quand il court') + '" aria-label="Alerte pour ' + String(nom).replace(/"/g, '&quot;') + '">🔔</button>'; };
+    // cloche de l'en-tête : grise sans alerte, rouge s'il y a du nouveau (la veille ou le jour de la course)
+    window.NT_CLOCHE_SVG = function(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;vertical-align:-3px"><path stroke-linejoin="round" stroke-width="2" stroke="' + (n ? '#d62828' : '#8E9AAD') + '" fill="' + (n ? '#d62828' : 'none') + '" d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>'; };
+    window.NT_CLOCHE = function(nom){ var on = SUIVIS && SUIVIS[cle(nom)]; return '<button type="button" class="ntcl' + (on ? ' on' : '') + '" data-cl="' + String(nom).replace(/"/g, '&quot;') + '" title="' + (on ? 'Suivi : vous serez prévenu quand il court' : 'Être prévenu quand il court') + '" aria-label="Alerte pour ' + String(nom).replace(/"/g, '&quot;') + '">' + CL_SVG + '</button>'; };
     function peindre(){
       var B = document.querySelectorAll('.ntcl'); if (!B.length) return;
-      Array.prototype.forEach.call(B, function(b){ var on = !!(SUIVIS && SUIVIS[cle(b.getAttribute('data-cl'))]); b.classList.toggle('on', on); b.title = on ? 'Suivi : vous serez prévenu quand il court' : 'Être prévenu quand il court'; });
+      Array.prototype.forEach.call(B, function(b){ var k = cle(b.getAttribute('data-cl')), on = !!(SUIVIS && SUIVIS[k]), court = on && !!COURENT[k];
+        b.classList.toggle('on', on); b.classList.toggle('court', court);
+        b.title = court ? 'Il court aujourd\'hui ou demain : voir Mes alertes' : on ? 'Suivi : la cloche passera au rouge la veille de sa course' : 'Être prévenu quand il court'; });
       try { if (!localStorage.getItem('nt_cloche_aide') && !document.querySelector('.ntclb')) {
         var b0 = B[0], r = b0.getBoundingClientRect(); if (!r.width) return;
-        var d = document.createElement('div'); d.className = 'ntclb'; d.innerHTML = 'Touchez la cloche 🔔 d\'un cheval : il devient rouge et N-TURF vous prévient dès qu\'il court. Retrouvez tout dans <a href="/alertes.html" style="color:#9cc3ff">Mes alertes</a>.<button type="button" aria-label="Fermer">×</button>';
+        var d = document.createElement('div'); d.className = 'ntclb'; d.innerHTML = 'Touchez la cloche d\'un cheval pour le suivre (elle devient bleue). La veille de sa course, elle passe au rouge et N-TURF vous prévient. Retrouvez tout dans <a href="/alertes.html" style="color:#9cc3ff">Mes alertes</a>.<button type="button" aria-label="Fermer">×</button>';
         d.style.top = (r.bottom + window.scrollY + 8) + 'px'; d.style.left = Math.max(8, Math.min(r.left + window.scrollX - 10, document.documentElement.clientWidth - 270)) + 'px';
         document.body.appendChild(d); d.querySelector('button').onclick = function(){ d.remove(); };
         localStorage.setItem('nt_cloche_aide', '1');
@@ -99,7 +105,7 @@ window.NT_RELIER = function(racine){
     function charger(){
       if (attente) return attente;
       attente = fetch('/api/alertes?chevaux=1', { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
-        SUIVIS = {}; if (d && d.chevaux) d.chevaux.forEach(function(k){ SUIVIS[k] = 1; }); if (d && d.connecte === false) SUIVIS.__visiteur = 1; peindre();
+        SUIVIS = {}; COURENT = {}; if (d && d.chevaux) d.chevaux.forEach(function(k){ SUIVIS[k] = 1; }); if (d && d.courent) d.courent.forEach(function(k){ COURENT[k] = 1; }); if (d && d.connecte === false) SUIVIS.__visiteur = 1; peindre();
       }).catch(function(){ SUIVIS = {}; });
       return attente;
     }
@@ -118,6 +124,7 @@ window.NT_RELIER = function(racine){
           b.disabled = false;
           if (r.erreur) { if (/Connectez/.test(r.erreur)) location.href = '/alertes.html'; else alert(r.erreur); return; }
           SUIVIS = SUIVIS || {}; if (r.suivi) SUIVIS[cle(nom)] = 1; else delete SUIVIS[cle(nom)];
+          if (r.suivi) { attente = null; charger(); }
           var x = document.querySelector('.ntclb'); if (x) x.remove();
           peindre();
         }).catch(function(){ b.disabled = false; });
@@ -165,7 +172,7 @@ window.lienCheval = function(nom, pays, d){
   ];
   var PRONOS = [['/journal', 'Le Journal N-TURF'], null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
-    .concat([null, ['/chat.html', '<span style="font-size:1.12em;font-weight:800">Tchat</span>'], ['/outils.html', 'Outils'], null, ['/alertes.html', '🔔 Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
+    .concat([null, ['/chat.html', '<span style="font-size:1.12em;font-weight:800">Tchat</span>'], ['/outils.html', 'Outils'], null, ['/alertes.html', 'Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
   (function(){ var st = document.createElement('style'); st.textContent = '.navh{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:8px 14px 4px;font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1E5BB5}.navh img.drap{width:20px;height:13px;border-radius:2px}.navh span{margin-left:4px}'; document.head.appendChild(st); })();
   // pastille de l'icône de l'appli : carnets + alertes (19/12/2026)
   window.NT_BADGE = { cn: 0, al: 0, maj: function(){ var t = this.cn + this.al; try { if (navigator.setAppBadge) { if (t) navigator.setAppBadge(t); else navigator.clearAppBadge(); } } catch (x) {} } };
@@ -514,12 +521,12 @@ window.lienCheval = function(nom, pays, d){
         }).catch(function(){}); };
         majCn(); setInterval(function(){ if (NT_ACTIF()) majCn(); }, 180000);
         // Alertes des joueurs (19/12/2026) : cloche 🔔 avec le nombre d'alertes nouvelles (chevaux, propriétaires, entraîneurs, jockeys suivis qui courent)
-        var all = document.createElement('a'); all.href = '/alertes.html'; all.className = 'mpbadge albadge'; all.title = 'Mes alertes'; all.textContent = '🔔';
+        var all = document.createElement('a'); all.href = '/alertes.html'; all.className = 'mpbadge albadge'; all.title = 'Mes alertes'; all.innerHTML = NT_CLOCHE_SVG(0);
         w.insertBefore(all, w.firstChild); w.insertBefore(document.createTextNode(' '), all.nextSibling);
         var majAl = function(){ fetch('/api/alertes?n=1', { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
           if (!d || d.connecte === false) return;
           var n = /\/alertes(\.html)?$/.test(location.pathname) ? 0 : (d.n || 0);
-          all.innerHTML = '🔔' + (n ? '<sup>' + n + '</sup>' : '');
+          all.innerHTML = NT_CLOCHE_SVG(n) + (n ? '<sup>' + n + '</sup>' : '');
           NT_BADGE.al = n; NT_BADGE.maj();
         }).catch(function(){}); };
         majAl(); setInterval(function(){ if (NT_ACTIF()) majAl(); }, 180000);

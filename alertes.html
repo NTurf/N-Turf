@@ -39,7 +39,7 @@
 <h1>Mes alertes</h1>
 <div id="z"><p class="note2">Chargement…</p></div>
 </main>
-<script src="/site.js?v=20261219q"></script>
+<script src="/site.js?v=20261219s"></script>
 <script>
 (function(){
   var Z = document.getElementById('z');
@@ -120,7 +120,7 @@
       afficher(d);
       if (msg) document.getElementById('alMsg').textContent = msg;
       try { if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (x) {}
-      var b = document.querySelector('.albadge'); if (b) b.innerHTML = '🔔';
+      var b = document.querySelector('.albadge'); if (b && window.NT_CLOCHE_SVG) b.innerHTML = NT_CLOCHE_SVG(0);
     }).catch(function(){ Z.innerHTML = '<p class="note2">Impossible de charger vos alertes pour le moment.</p>'; });
   }
   charger();
