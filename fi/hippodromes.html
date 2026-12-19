@@ -24,7 +24,7 @@
 <main>
 <h1>Turf Pro</h1>
 <p class="acteurs-sous">Raviradat</p>
-<p class="lead">Les hippodromes de France : plan, itinéraire, disciplines et prochaines réunions. Chaque société des courses peut compléter la page de son hippodrome.</p>
+<p class="lead" id="hlead">Les hippodromes de France : plan, itinéraire, disciplines et prochaines réunions. Chaque société des courses peut compléter la page de son hippodrome.</p>
 <section class="card"><label class="champ" style="margin:0">Chercher un hippodrome<input id="q" type="search" placeholder="Vincennes, Cagnes, Zonza…" autocomplete="off"></label>
 <p class="note2" id="nb" style="margin:6px 0 0"></p><div class="regs" id="regs"></div></section>
 <div id="liste"><p class="note2">Ladataan…</p></div>
@@ -70,6 +70,9 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
   var PY = window.NT_PAYS || 'FR';
   H = d.hippodromes.filter(function(h){ return (h.pays || 'FR') === PY; });
   if (PY !== 'FR') { ORDRE = []; H.forEach(function(h){ if (ORDRE.indexOf(h.region) < 0) ORDRE.push(h.region); }); ORDRE.sort(); }
+  if (PY === 'SE') { ORDRE = ['Stockholm'].concat(ORDRE.filter(function(r){ return r !== 'Stockholm'; }));
+    document.getElementById('hlead').textContent = 'Les hippodromes de trot de Suède : plan, itinéraire et grandes courses, Solvalla en tête. Chaque société des courses peut compléter la page de son hippodrome.';
+    document.getElementById('q').placeholder = 'Solvalla, Åby, Jägersro…'; }
   document.getElementById('regs').innerHTML = ORDRE.filter(function(r){ return H.some(function(h){ return h.region === r; }); }).map(function(r){ return '<a href="#r-' + sansAcc(r).replace(/[^a-z]+/g, '-') + '">' + E(r) + '</a>'; }).join('');
   afficher();
   document.getElementById('q').oninput = afficher;
