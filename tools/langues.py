@@ -18,7 +18,7 @@ SITE = 'https://n-turf.net'
 LANGUES = ['sv', 'fi', 'no', 'da']           # le français reste à la racine
 # '' = accueil. À garder identique à NT_PAGES_LANGUES dans site.js
 PAGES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours',
-         'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite']
+         'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite', 'metiers']
 SANS_HREFLANG_TETE = {'fiche-hippodrome'}    # adresse avec ?id= : les correspondances sont dans le sitemap
 FICHES_HIPPO = ['zonza', 'biguglia', 'prunelli', 'ajaccio']
 DEBUT, FIN = '<!--seo-langues-->', '<!--/seo-langues-->'

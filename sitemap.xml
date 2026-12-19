@@ -720,6 +720,46 @@
     <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/confidentialite"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/confidentialite"/>
   </url>
+  <url><loc>https://n-turf.net/metiers</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/metiers"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/metiers"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/metiers"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/metiers"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/metiers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/metiers"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/metiers</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/metiers"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/metiers"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/metiers"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/metiers"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/metiers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/metiers"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/metiers</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/metiers"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/metiers"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/metiers"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/metiers"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/metiers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/metiers"/>
+  </url>
+  <url><loc>https://n-turf.net/no/metiers</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/metiers"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/metiers"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/metiers"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/metiers"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/metiers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/metiers"/>
+  </url>
+  <url><loc>https://n-turf.net/da/metiers</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/metiers"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/metiers"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/metiers"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/metiers"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/metiers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/metiers"/>
+  </url>
   <url><loc>https://n-turf.net/arrivees</loc></url>
   <url><loc>https://n-turf.net/journal</loc></url>
 </urlset>

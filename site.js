@@ -23,7 +23,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
 // Fiche d'un cheval / d'un pro ouverte dans une fenêtre par-dessus la page (06/12/2026) : la page elle-même est alors « encadrée »
 window.NT_POPUP = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
 // Pages qui existent dans chaque langue (adresses /sv/ /fi/ /no/ /da/), à garder identique à tools/langues.py
-window.NT_PAGES_LANGUES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours', 'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite'];
+window.NT_PAGES_LANGUES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours', 'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite', 'metiers'];
 // Adresse d'une page dans une langue (null si la page n'a pas de version par langue)
 window.NT_ADRESSE_LANGUE = function(l, chemin){
   var st = String(chemin || '/').replace(/^\//, '').replace(/\.html$/, '').replace(/^index$/, '');
@@ -129,12 +129,13 @@ window.lienCheval = function(nom, pays, d){
     ['/ecuries.html', 'Écuries de propriétaires'],
     ['/jockeys.html', 'Jockeys et drivers'],
     ['/hippodromes.html', 'Hippodromes'],
+    ['/metiers.html', 'Les métiers du cheval'],
     ['/ecoles.html', 'Se former : les écoles'],
     ['/annonces.html', 'Petites annonces'],
     null,
     ['/espace-pro.html', 'Espace pro : ma page']
   ];
-  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
+  var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
   var estEcurie = /^\/(mon-)?ecurie(\.html)?$/.test(NT_CHEMIN);
@@ -319,7 +320,7 @@ window.lienCheval = function(nom, pays, d){
   document.head.appendChild(stR);
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261218a'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261219a'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

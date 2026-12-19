@@ -35,7 +35,7 @@ export async function onRequestGet({ request, env }) {
     const hip0 = (q.get('hippo') || '').replace(/[^a-z0-9-]/g, ''), sid0 = String(q.get('id') || ''), t0 = TYPES[q.get('type')] ? q.get('type') : null;
     if (hip0) return json({ fiche: S.find((f) => f.type === 'hippodrome' && f.hippo === hip0) || null });
     if (sid0) { const st = S.find((f) => f.id === sid0); return st ? json({ fiche: st }) : json({ erreur: 'Fiche indisponible pour le moment.' }, 503); }
-    return json({ fiches: S.filter((f) => f.type !== 'hippodrome' && (!t0 || f.type === t0)).map((f) => ({ id: f.id, type: f.type, nom: f.nom, sousTitre: f.sousTitre, lieu: f.lieu, photo: (f.photos || [])[0] || null })) });
+    return json({ fiches: S.filter((f) => f.type !== 'hippodrome' && (!t0 || f.type === t0)).map((f) => ({ id: f.id, type: f.type, nom: f.nom, sousTitre: f.sousTitre, lieu: f.lieu, metier: f.metier || null, pays: f.pays || 'FR', photo: (f.photos || [])[0] || null })) });
   }
   const hip = (q.get('hippo') || '').replace(/[^a-z0-9-]/g, '');
   if (hip) {
@@ -65,11 +65,11 @@ export async function onRequestGet({ request, env }) {
   const r = await env.DB.prepare("SELECT id, type, data FROM acteurs_fiches WHERE visible = 1 AND masque = 0 AND type <> 'hippodrome'" + (type ? ' AND type = ?' : '') + ' ORDER BY id')
     .bind(...(type ? [type] : [])).all();
   const fiches = S.filter((f) => f.type !== 'hippodrome' && (!type || f.type === type))
-    .map((f) => ({ id: f.id, type: f.type, nom: f.nom, sousTitre: f.sousTitre, lieu: f.lieu, photo: (f.photos || [])[0] || null }));
+    .map((f) => ({ id: f.id, type: f.type, nom: f.nom, sousTitre: f.sousTitre, lieu: f.lieu, metier: f.metier || null, pays: f.pays || 'FR', photo: (f.photos || [])[0] || null }));
   for (const f of r.results || []) {
     const e = enrichir(f), d = e.data;
     const ph = await photosPubliques(env.DB, e);
-    fiches.push({ id: f.id, type: f.type, nom: d.nom, sousTitre: d.sousTitre, lieu: d.lieu, photo: ph[0] || null });
+    fiches.push({ id: f.id, type: f.type, nom: d.nom, sousTitre: d.sousTitre, lieu: d.lieu, metier: d.metier || null, pays: d.pays || 'FR', photo: ph[0] || null });
   }
   return json({ fiches });
 }

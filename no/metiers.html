@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les métiers du cheval – Turf Pro</title>
+<meta name="description" content="Maréchaux-ferrants, vétérinaires équins, photographes, transporteurs, selliers, pré-entraînement : les professionnels autour du cheval de course, en France et à l'étranger.">
+<meta property="og:title" content="Les métiers du cheval – Turf Pro">
+<meta property="og:description" content="Les professionnels autour du cheval de course, en France et à l'étranger : une page gratuite pour chacun.">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#3A2615">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* Les métiers du cheval (19/12/2026) : un filtre par métier, les pages du pays choisi en haut */
+.mt-f{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.mt-f button{border:1.5px solid #8A5A2B;background:#fff;color:#3A2615;border-radius:999px;padding:7px 13px;font:700 14px Barlow,Arial,sans-serif;cursor:pointer}
+.mt-f button.on{background:#8A5A2B;color:#fff}
+.mt-vide{background:#FFF3DD;border-left:4px solid #B8892A;border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.5}
+.mt-vide a{font-weight:700}
+</style>
+<!--seo-langues-->
+<link rel="canonical" href="https://n-turf.net/no/metiers">
+<link rel="alternate" hreflang="fr" href="https://n-turf.net/metiers">
+<link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/metiers">
+<link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/metiers">
+<link rel="alternate" hreflang="no" href="https://n-turf.net/no/metiers">
+<link rel="alternate" hreflang="da" href="https://n-turf.net/da/metiers">
+<link rel="alternate" hreflang="x-default" href="https://n-turf.net/metiers">
+<!--/seo-langues-->
+</head>
+<body data-page="metiers">
+<main>
+<h1>Yrker rundt hesten</h1>
+<p class="lead">Bak hver travhest står et helt team. Finn fagfolk i din region, eller presenter yrket ditt.</p>
+<div class="mt-f" id="filtre">
+  <button type="button" data-m="" class="on">Alle</button>
+  <button type="button" data-m="marechal">Hovslager</button>
+  <button type="button" data-m="veterinaire">Hesteveterinær</button>
+  <button type="button" data-m="soins">Osteopat, tannpleie, hestestell</button>
+  <button type="button" data-m="transport">Hestetransportør</button>
+  <button type="button" data-m="sellier">Salmaker / utstyr</button>
+  <button type="button" data-m="preentrainement">Fortrening / tilkjøring</button>
+  <button type="button" data-m="photographe">Fotograf / videograf</button>
+  <button type="button" data-m="agent">Jockeyagent / megler</button>
+</div>
+<section class="card" id="reels" hidden=""><div class="rubs" id="liste"></div></section>
+<div class="mt-vide" id="vide" hidden=""><span>Ingen side for dette yrket i dette landet ennå.</span> <a id="videLien" href="/espace-pro.html?type=metier">Er du i bransjen? Lag den første →</a></div>
+<section class="card" style="border-color:var(--gold);text-align:center;margin-top:16px">
+  <h2>Jobber du i travsporten?</h2>
+  <p>Hovslager, veterinær, osteopat, transportør, salmaker, fotograf… Siden din er gratis.</p>
+  <p>Presenter arbeidet ditt, bildene dine, området du jobber i og hvordan man når deg. Du styrer den selv, fra telefonen.</p>
+  <p><a class="btn" id="cree" href="/espace-pro.html?type=metier">Lag min side</a></p>
+  <p class="note2">Hver side kontrolleres av N-TURF før den publiseres. Du kan få den fjernet når som helst.</p>
+</section>
+</main>
+<script src="/site.js?v=20261219g"></script>
+<script src="/acteurs.js?v=20261219b"></script>
+<script>
+(function(){
+  var M = new URLSearchParams(location.search).get('m') || '', L = [];
+  var pays = window.NT_PAYS || 'FR';
+  function aff(){
+    document.querySelectorAll('#filtre button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-m') === M); });
+    var F = L.filter(function(f){ return (f.pays || 'FR') === pays && (!M || f.metier === M); });
+    document.getElementById('liste').innerHTML = F.map(NTACT.carte).join('');
+    document.getElementById('reels').hidden = !F.length;
+    document.getElementById('vide').hidden = !!F.length;
+    var lien = '/espace-pro.html?type=metier' + (M ? '&metier=' + M : '');
+    document.getElementById('videLien').href = lien; document.getElementById('cree').href = lien;
+  }
+  document.querySelectorAll('#filtre button').forEach(function(b){ b.onclick = function(){
+    M = b.getAttribute('data-m'); history.replaceState(null, '', M ? '?m=' + M : location.pathname); aff(); }; });
+  aff();
+  fetch('/api/acteurs?type=metier', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    L = (d && d.fiches) || []; aff();
+  }).catch(function(){});
+})();
+</script>
+
+
+</body>
+</html>

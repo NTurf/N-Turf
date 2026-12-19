@@ -1,11 +1,11 @@
 import { json, initDb, hashPassword, createSession, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, ficheDe } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, ficheDe, METIERS, PAYS_PRO } from '../../_acteurs.js';
 
 // Espace pro (14/12/2026) : l'entrée des professionnels, sans passer par les pronostics ni le jeu.
 // - Arrivé tout seul : il crée son accès (e-mail + mot de passe), sa page est créée tout de suite ; il la remplit,
 //   elle paraît après vérification par N-TURF (masque = 1 et data.attenteVerif tant que ce n'est pas vérifié).
 // - Invité par N-TURF (lien personnel ?inv=…) : sa page est à lui tout de suite et paraît sans attendre.
-const KICK = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', ecole: 'École / centre de formation' };
+const KICK = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', ecole: 'École / centre de formation', metier: 'Métier du cheval' };
 const simple = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 async function invitation(db, jeton) {
@@ -43,7 +43,10 @@ export async function onRequestPost({ request, env }) {
   const inv = b.inv ? await invitation(db, b.inv) : null;
   if (b.inv && !inv) return json({ erreur: 'Ce lien d\'invitation n\'est plus valable. Écrivez-nous : n.turf.contact@gmail.com' }, 400);
   const type = inv ? inv.type : b.type;
-  if (!KICK[type]) return json({ erreur: 'Choisissez votre métier : éleveur, entraîneur, jockey / driver, écurie ou école.' }, 400);
+  if (!KICK[type]) return json({ erreur: 'Choisissez votre métier : éleveur, entraîneur, jockey / driver, écurie, école ou métier du cheval.' }, 400);
+  const metier = type === 'metier' ? String(b.metier || '') : '';
+  if (type === 'metier' && !METIERS[metier]) return json({ erreur: 'Choisissez votre métier : maréchal-ferrant, vétérinaire, photographe…' }, 400);
+  const pays = PAYS_PRO.includes(String(b.pays || '').toUpperCase()) ? String(b.pays).toUpperCase() : 'FR';
   const nom = String((inv && inv.nom) || b.nom || '').trim().slice(0, 120);
   if (nom.length < 2) return json({ erreur: 'Indiquez votre nom, celui de votre élevage ou de votre écurie.' }, 400);
   if (u && await ficheDe(db, u.id)) return json({ erreur: 'Vous avez déjà votre page : ouvrez « Ma page ».', deja: true }, 400);
@@ -66,7 +69,8 @@ export async function onRequestPost({ request, env }) {
     await db.prepare('UPDATE acteurs_fiches SET user_id = ?, maj_vue = 0 WHERE id = ? AND user_id IS NULL').bind(u.id, inv.fiche_id).run();
     ficheId = inv.fiche_id;
   } else {
-    const d = nettoyer({ nom, sousTitre: KICK[type] });
+    const d = nettoyer({ nom, sousTitre: metier ? METIERS[metier] : KICK[type] });
+    d.pays = pays; if (metier) d.metier = metier;
     if (b.annuaire) d.annuaire = String(b.annuaire).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
     if (!inv) d.attenteVerif = 1;
     const r = await db.prepare('INSERT INTO acteurs_fiches (user_id, type, data, visible, masque, maj_vue) VALUES (?, ?, ?, 1, ?, 0)').bind(u.id, type, JSON.stringify(d), inv ? 0 : 1).run();

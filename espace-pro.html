@@ -44,10 +44,16 @@
     <div class="ep-etape">1. Votre métier</div>
     <div class="ep-metiers" id="metiers">
       <button type="button" data-t="eleveur">Éleveur</button><button type="button" data-t="entraineur">Entraîneur</button>
-      <button type="button" data-t="jockey">Jockey / driver</button><button type="button" data-t="ecurie">Écurie de propriétaires</button><button type="button" data-t="ecole">École / formation</button>
+      <button type="button" data-t="jockey">Jockey / driver</button><button type="button" data-t="ecurie">Écurie de propriétaires</button><button type="button" data-t="ecole">École / formation</button><button type="button" data-t="metier">Métier du cheval</button>
     </div>
+    <div id="zMet" hidden><p class="note2" style="margin:8px 0 4px">Lequel ?</p><div class="ep-metiers" id="metiers2">
+      <button type="button" data-m="photographe">Photographe / vidéaste</button><button type="button" data-m="marechal">Maréchal-ferrant</button>
+      <button type="button" data-m="veterinaire">Vétérinaire équin</button><button type="button" data-m="soins">Ostéopathe, dentiste, soins du cheval</button>
+      <button type="button" data-m="transport">Transporteur de chevaux</button><button type="button" data-m="sellier">Sellier / équipementier</button>
+      <button type="button" data-m="preentrainement">Pré-entraînement / débourrage</button><button type="button" data-m="agent">Agent de jockeys / courtier</button>
+    </div></div>
     <div class="ep-etape">2. Votre nom</div>
-    <label class="champ"><span>Votre nom, celui de votre élevage ou de votre écurie</span><input id="nom" maxlength="120" autocomplete="off" placeholder="Tapez quelques lettres…"></label>
+    <label class="champ"><span id="nomLab">Votre nom, celui de votre élevage ou de votre écurie</span><input id="nom" maxlength="120" autocomplete="off" placeholder="Tapez quelques lettres…"></label>
     <div class="ep-res" id="res"></div>
     <p class="note2" id="resNote"></p>
     <div class="ep-etape">3. Comment vérifier que c'est bien vous ?</div>
@@ -74,21 +80,24 @@
   <p><a class="btn ghost" href="mailto:n.turf.contact@gmail.com?subject=Ma%20page%20N-TURF%20%3A%20vous%20vous%20en%20chargez">Envoyer mes fichiers et photos</a></p>
 </section>
 </main>
-<script src="/site.js?v=20261219f"></script>
+<script src="/site.js?v=20261219g"></script>
 <script>
 (function(){
   function $(i){ return document.getElementById(i); }
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  var Q = new URLSearchParams(location.search), INV = Q.get('inv') || '', TYPE = ['eleveur','entraineur','jockey','ecurie','ecole'].indexOf(Q.get('type')) >= 0 ? Q.get('type') : '', ANN = Q.get('annuaire') || '', CO = false;
+  var Q = new URLSearchParams(location.search), INV = Q.get('inv') || '', TYPE = ['eleveur','entraineur','jockey','ecurie','ecole','metier'].indexOf(Q.get('type')) >= 0 ? Q.get('type') : '', ANN = Q.get('annuaire') || '', CO = false;
   if (Q.get('nom')) $('nom').value = Q.get('nom');
-  function metiers(){ document.querySelectorAll('#metiers button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === TYPE); }); }
+  var MET = Q.get('metier') || '';
+  function metiers(){ document.querySelectorAll('#metiers button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === TYPE); });
+    $('zMet').hidden = TYPE !== 'metier'; $('nomLab').textContent = TYPE === 'metier' ? 'Votre nom ou celui de votre entreprise' : TYPE === 'ecole' ? 'Le nom de votre école ou de votre campus' : 'Votre nom, celui de votre élevage ou de votre écurie'; document.querySelectorAll('#metiers2 button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-m') === MET); }); }
+  document.querySelectorAll('#metiers2 button').forEach(function(b){ b.onclick = function(){ MET = b.getAttribute('data-m'); metiers(); }; });
   document.querySelectorAll('#metiers button').forEach(function(b){ b.onclick = function(){ TYPE = b.getAttribute('data-t'); ANN = ''; metiers(); chercher(); }; });
   // recherche dans l'annuaire officiel (France) : il se retrouve et touche « c'est moi »
   var minu = null;
   function chercher(){
     clearTimeout(minu);
     var q = $('nom').value.trim();
-    if (!TYPE || q.length < 3) { $('res').innerHTML = ''; $('resNote').textContent = ''; return; }
+    if (!TYPE || TYPE === 'metier' || TYPE === 'ecole' || q.length < 3) { $('res').innerHTML = ''; $('resNote').textContent = ''; return; }
     minu = setTimeout(function(){
       fetch('/api/annuaire?type=' + TYPE + '&pays=' + encodeURIComponent(Q.get('pays') || 'FR') + '&q=' + encodeURIComponent(q), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
         var L = (d && d.fiches) || [];
@@ -118,8 +127,9 @@
   }).catch(function(){ $('form').hidden = false; });
 
   $('ok').onclick = function(){
-    var b = { inv: INV || undefined, type: TYPE, nom: $('nom').value, annuaire: ANN, verif: $('verif').value };
+    var b = { inv: INV || undefined, type: TYPE, metier: TYPE === 'metier' ? MET : undefined, pays: window.NT_PAYS || 'FR', nom: $('nom').value, annuaire: ANN, verif: $('verif').value };
     if (!INV && !TYPE) { $('msg').className = 'msg err'; $('msg').textContent = 'Touchez d\'abord votre métier.'; return; }
+    if (!INV && TYPE === 'metier' && !MET) { $('msg').className = 'msg err'; $('msg').textContent = 'Touchez votre métier : maréchal-ferrant, vétérinaire, photographe…'; return; }
     if (!CO) {
       if (!$('pro').checked) { $('msg').className = 'msg err'; $('msg').textContent = 'Cochez la case « Je suis un professionnel des courses ».'; return; }
       b.email = $('email').value; b.password = $('mdp').value;
