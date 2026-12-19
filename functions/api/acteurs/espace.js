@@ -43,6 +43,8 @@ export async function onRequestPost({ request, env }) {
   const inv = b.inv ? await invitation(db, b.inv) : null;
   if (b.inv && !inv) return json({ erreur: 'Ce lien d\'invitation n\'est plus valable. Écrivez-nous : n.turf.contact@gmail.com' }, 400);
   const type = inv ? inv.type : b.type;
+  // 19/12/2026 : une page pro est réservée aux personnes majeures qui représentent la structure (une fiche « école » avait été créée par un enfant de 13 ans)
+  if (b.majeur !== true) return json({ erreur: 'Cochez la case « Je certifie être majeur… » : les pages pros sont réservées aux personnes majeures qui représentent la structure.' }, 400);
   if (!KICK[type]) return json({ erreur: 'Choisissez votre métier : éleveur, entraîneur, jockey / driver, écurie, école ou métier du cheval.' }, 400);
   const metier = type === 'metier' ? String(b.metier || '') : '';
   if (type === 'metier' && !METIERS[metier]) return json({ erreur: 'Choisissez votre métier : maréchal-ferrant, vétérinaire, photographe…' }, 400);

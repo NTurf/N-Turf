@@ -68,6 +68,7 @@
     <p class="note2">Déjà un accès N-TURF ? <a href="/inscription.html#connexion">Connectez-vous</a>, puis revenez sur cette page.</p>
   </div>
 
+  <label class="champ" style="margin-top:10px"><span><input type="checkbox" id="majeur" style="width:auto"> Je certifie être <b>majeur</b> et être le professionnel, ou représenter la structure (élevage, écurie, école…), dont je crée la page</span></label>
   <p><button type="button" class="btn" id="ok">Créer ma page</button></p>
   <p class="msg" id="msg"></p>
   <p class="note2" id="apres">Vous arrivez tout de suite sur votre page pour la remplir (présentation, photos, chevaux, annonces). Elle paraîtra sur le site dès que nous aurons vérifié que c'est bien vous.</p>
@@ -130,6 +131,8 @@
     var b = { inv: INV || undefined, type: TYPE, metier: TYPE === 'metier' ? MET : undefined, pays: window.NT_PAYS || 'FR', nom: $('nom').value, annuaire: ANN, verif: $('verif').value };
     if (!INV && !TYPE) { $('msg').className = 'msg err'; $('msg').textContent = 'Touchez d\'abord votre métier.'; return; }
     if (!INV && TYPE === 'metier' && !MET) { $('msg').className = 'msg err'; $('msg').textContent = 'Touchez votre métier : maréchal-ferrant, vétérinaire, photographe…'; return; }
+    if (!$('majeur').checked) { $('msg').className = 'msg err'; $('msg').textContent = 'Cochez la case « Je certifie être majeur… » : les pages pros sont réservées aux personnes majeures qui représentent la structure.'; return; }
+    b.majeur = true;
     if (!CO) {
       if (!$('pro').checked) { $('msg').className = 'msg err'; $('msg').textContent = 'Cochez la case « Je suis un professionnel des courses ».'; return; }
       b.email = $('email').value; b.password = $('mdp').value;
