@@ -14,6 +14,7 @@ import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, derni
 import { preparerStatFr, avancerStatFr } from '../_stat_fr.js';
 import { avancerCotes } from '../_etude_cotes.js';
 import { avancerTest } from '../_test_jeux.js';
+import { extrasResultats, ticketsQuinte } from '../_td.js';
 
 const eur = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
 const rang = (r) => (r + 1) + (r ? 'e' : 'er');
@@ -163,6 +164,10 @@ export async function onRequestGet({ env }) {
                 if (T.length) b.push(`${quand} : Étude tickets, ticket T${tk.t} (${tk.chevaux.join(' ')}), ${texteTouchesTicket(T)}`);
               }
             }
+            // 19/12/2026 : les tickets du Quinté+ du Ticket du jour (Choix Bruno…) qui ont gagné, avec gain et mise
+            let tq = await lireContenu(db, 'tdq-' + dq);
+            if (!tq || !tq.final) { try { await ticketsQuinte(db); } catch (e) {} tq = await lireContenu(db, 'tdq-' + dq); }
+            for (const tk of (tq && tq.tickets) || []) if (tk.gagne > 0) b.push(`${quand} : ticket ${tk.auteur || 'N-TURF'}, ${tk.pari} gagnant ! ${eur(tk.gagne)} pour ${eur(tk.mise)} misés${(tk.detail || []).length ? ' (' + tk.detail.join(', ').replace(/1 × /g, '') + ')' : ''}`);
           } catch (e) {}
         }
       } catch (e) {}
@@ -181,6 +186,23 @@ export async function onRequestGet({ env }) {
         if (f && f.date === aujourdhui()) for (const l of f.lignes || []) {
           if (l.gagnant) b.push(`Fanny, ${l.h} C${l.c} : le ${l.gagnant.n}${l.gagnant.nom ? ' ' + l.gagnant.nom : ''} gagne${l.gagnant.euros ? ' (' + eur(l.gagnant.euros) + ' le gagnant)' : ''}`);
           if (l.cg) b.push(`Fanny, ${l.h} C${l.c} : couplé gagnant${l.cg.euros ? ' à ' + eur(l.cg.euros) : ''}`);
+        }
+      } catch (e) {}
+      // 19/12/2026 : le Ticket du jour de Bruno (cheval du jour, reports, tickets sur d'autres courses) : chaque jeu gagnant du jour
+      try {
+        const auj = parisJour(), T = await lireContenu(db, 'tickets-' + auj);
+        const X = T && T.extras ? await extrasResultats(db, auj, T.extras) : null;
+        if (X) {
+          const k = X.cheval, rk = k && k.resultat;
+          if (rk && !rk.np && ((rk.gagne || 0) + (rk.place || 0)) > 0) b.push(`Ticket de Bruno, cheval du jour : le ${k.n}${k.nom ? ' ' + k.nom : ''} ${rk.rang === 1 ? 'gagne' : 'est placé'}${k.hippodrome ? ' (' + k.hippodrome + ' C' + k.c + ')' : ''}, ${eur((rk.gagne || 0) + (rk.place || 0))} pour ${eur(rk.mise || 2)} misés`);
+          for (const p of X.reports || []) { const r = p.resultat; if (r && r.gagne > 0) b.push(`Ticket de Bruno, report ${p.n1}${p.nom1 ? ' ' + p.nom1 : ''} sur ${p.n2}${p.nom2 ? ' ' + p.nom2 : ''} : gagnant, ${eur(r.gagne)} pour ${eur(r.mise)} misés`); }
+          const FORM = { reduit: 'champ réduit', champ: 'champ total', combine: 'combiné', libre: 'champ libre', positions: 'champ réduit', ligne: 'unitaire' };
+          for (const t of X.autres || []) {
+            const r = t.resultat; if (!r || !(r.gagne > 0)) continue;
+            const spec = Array.isArray(t.spec) && t.spec.length ? ' ' + t.spec.join('-') : '';
+            const ass = (t.associes || []).length ? ' avec ' + t.associes.join('-') : '';
+            b.push(`Ticket de Bruno, ${t.hippodrome || 'R' + t.r} C${t.c} : ${t.pari} ${FORM[t.formule] || ''}${spec}${ass} gagnant ! ${eur(r.gagne)} pour ${eur(r.mise)} misés`);
+          }
         }
       } catch (e) {}
       let jour = [];
