@@ -117,7 +117,7 @@ window.lienCheval = function(nom, pays, d){
   ];
   var PRONOS = [['/journal', 'Le Journal N-TURF'], null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
-    .concat([null, ['/chat.html', '<span style="font-size:1.12em;font-weight:800">Tchat</span>'], ['/outils.html', 'Outils'], ['/ecurie.html', 'Turf Manager <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>'], null, ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
+    .concat([null, ['/chat.html', '<span style="font-size:1.12em;font-weight:800">Tchat</span>'], ['/outils.html', 'Outils'], null, ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
   (function(){ var st = document.createElement('style'); st.textContent = '.navh{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:8px 14px 4px;font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1E5BB5}.navh img.drap{width:20px;height:13px;border-radius:2px}.navh span{margin-left:4px}'; document.head.appendChild(st); })();
   var ACTEURS = [
     ['/acteurs.html', 'Présentation'],
