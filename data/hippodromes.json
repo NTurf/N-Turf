@@ -3128,6 +3128,196 @@
 ],
 "pmu": "VAASA",
 "grandes": []
+},
+{
+"id": "no-bjerke",
+"nom": "Bjerke",
+"ville": "Oslo",
+"region": "Oslo",
+"pays": "NO",
+"accroche": "Le grand hippodrome de trot de Norvège",
+"carte": "Bjerke travbane, Oslo, Norvège",
+"disciplines": "Trot",
+"presentation": "À Oslo, Bjerke est l'hippodrome principal du pays. La Maison des sports hippiques (Hestesportens Hus), siège de la fédération norvégienne du trot (Det Norske Travselskap), s'y trouve, tout comme le siège de Norsk Rikstoto, l'organisme des paris. On y court l'Oslo Grand Prix.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)",
+"Grandes courses : Oslo Grand Prix"
+],
+"pmu": "BJERKE",
+"grandes": [
+"Oslo Grand Prix"
+]
+},
+{
+"id": "no-jarlsberg",
+"nom": "Jarlsberg",
+"ville": "Sem (Tønsberg)",
+"region": "Vestfold",
+"pays": "NO",
+"accroche": "L'hippodrome de Tønsberg",
+"carte": "Jarlsberg travbane, Sem, Norvège",
+"disciplines": "Trot",
+"presentation": "Près de Tønsberg, Jarlsberg est l'un des hippodromes les plus actifs du pays, souvent cité avec Bjerke comme une valeur sûre pour les entraîneurs.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)"
+],
+"pmu": "JARLSBERG",
+"grandes": [],
+"adresse": "Travveien 3, 3170 Sem"
+},
+{
+"id": "no-biri",
+"nom": "Biri",
+"ville": "Biri (Gjøvik)",
+"region": "Innlandet",
+"pays": "NO",
+"accroche": "Le trot au bord du lac Mjøsa",
+"carte": "Biri travbane, Biri, Norvège",
+"disciplines": "Trot",
+"presentation": "À Biri, près de Gjøvik, l'hippodrome organise notamment le Biri Oppdretningsløp, une course d'élevage.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)",
+"Grandes courses : Biri Oppdretningsløp"
+],
+"pmu": "BIRI",
+"grandes": [
+"Biri Oppdretningsløp"
+]
+},
+{
+"id": "no-leangen",
+"nom": "Leangen",
+"ville": "Trondheim",
+"region": "Trøndelag",
+"pays": "NO",
+"accroche": "L'hippodrome de Trondheim",
+"carte": "Leangen travbane, Trondheim, Norvège",
+"disciplines": "Trot",
+"presentation": "À Trondheim, Leangen est le grand hippodrome du centre de la Norvège.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)"
+],
+"pmu": "LEANGEN",
+"grandes": []
+},
+{
+"id": "no-bergen",
+"nom": "Bergen Travpark",
+"ville": "Bergen (Breistein)",
+"region": "Vestland",
+"pays": "NO",
+"accroche": "L'hippodrome de Bergen",
+"carte": "Bergen travpark, Bergen, Norvège",
+"disciplines": "Trot",
+"presentation": "Le parc de trot de Bergen, à Breistein, sur la côte ouest.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)"
+],
+"pmu": "BERGEN",
+"grandes": [],
+"adresse": "5111 Breistein"
+},
+{
+"id": "no-forus",
+"nom": "Forus",
+"ville": "Stavanger (Sandnes)",
+"region": "Rogaland",
+"pays": "NO",
+"accroche": "L'hippodrome de Stavanger",
+"carte": "Forus travbane, Stavanger, Norvège",
+"disciplines": "Trot",
+"presentation": "À Forus, entre Stavanger et Sandnes, l'hippodrome du Rogaland.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)"
+],
+"pmu": "FORUS",
+"grandes": []
+},
+{
+"id": "no-momarken",
+"nom": "Momarken",
+"ville": "Mysen",
+"region": "Østfold",
+"pays": "NO",
+"accroche": "Le trot dans l'Østfold",
+"carte": "Momarken travbane, Mysen, Norvège",
+"disciplines": "Trot",
+"presentation": "À Mysen, Momarken est l'hippodrome de l'Østfold.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)"
+],
+"pmu": "MOMARKEN",
+"grandes": []
+},
+{
+"id": "no-klosterskogen",
+"nom": "Klosterskogen",
+"ville": "Skien",
+"region": "Telemark",
+"pays": "NO",
+"accroche": "L'hippodrome du Telemark",
+"carte": "Klosterskogen travbane, Skien, Norvège",
+"disciplines": "Trot",
+"presentation": "À Skien, Klosterskogen est l'hippodrome du Telemark.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)"
+],
+"pmu": "KLOSTERSKOGEN",
+"grandes": [],
+"adresse": "Tokkeveien 17, 3733 Skien"
+},
+{
+"id": "no-sorlandet",
+"nom": "Sørlandets Travpark",
+"ville": "Kristiansand",
+"region": "Agder",
+"pays": "NO",
+"accroche": "Le trot dans le sud de la Norvège",
+"carte": "Sørlandets travpark, Kristiansand, Norvège",
+"disciplines": "Trot",
+"presentation": "À Kristiansand, le parc de trot du Sørlandet, dans le sud du pays.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)"
+],
+"pmu": "SRLANDETS",
+"grandes": [],
+"adresse": "Travparkveien 30, 4636 Kristiansand"
+},
+{
+"id": "no-harstad",
+"nom": "Harstad Travpark",
+"ville": "Harstad",
+"region": "Troms",
+"pays": "NO",
+"accroche": "Le trot dans le Grand Nord norvégien",
+"carte": "Harstad travpark, Harstad, Norvège",
+"disciplines": "Trot",
+"presentation": "À Harstad, le parc de trot du nord de la Norvège. Sa société organise aussi quelques réunions par an à Bodø.",
+"infos": [
+"Trot attelé et monté",
+"Trotteurs et chevaux de trait nordiques (kaldblod)",
+"Courses en Norvège (Det Norske Travselskap)"
+],
+"pmu": "HARSTAD",
+"grandes": []
 }
 ]
 }

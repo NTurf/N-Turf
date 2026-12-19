@@ -18,7 +18,7 @@
 <div id="zone"><p class="note2">Laddar…</p></div>
 <p><a class="btn ghost" href="/sv/hippodromes">Tous les hippodromes</a></p>
 </main>
-<script src="/site.js?v=20261219m"></script>
+<script src="/site.js?v=20261219n"></script>
 <script src="/acteurs.js?v=20261219b"></script>
 <script>
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -37,7 +37,7 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
   var mail = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Page hippodrome : ' + h.nom);
   z.innerHTML = '<div class="fpro">' +
     '<div class="photo">Photos de l\'hippodrome : à venir, fournies par la société des courses</div>' +
-    '<div class="tete"><div class="kick">Hippodrome · ' + ({ SE: 'Suède · ', FI: 'Finlande · ' }[h.pays] || '') + E(h.region) + '</div><div class="nom">' + E(h.nom) + '</div><div class="lieu">' + E(lieu) + '</div></div>' +
+    '<div class="tete"><div class="kick">Hippodrome · ' + ({ SE: 'Suède · ', FI: 'Finlande · ', NO: 'Norvège · ' }[h.pays] || '') + E(h.region) + '</div><div class="nom">' + E(h.nom) + '</div><div class="lieu">' + E(lieu) + '</div></div>' +
     (h.presentation ? '<div class="bloc"><h3>Présentation</h3><p>' + E(h.presentation) + '</p></div>' : '') +
     (h.grandes && h.grandes.length ? '<div class="bloc"><h3>Ses grandes courses</h3><div class="puces">' + h.grandes.map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div></div>' : '') +
     '<div class="bloc vedette" id="pmu"><h3>Prochaines réunions</h3>' +
@@ -53,7 +53,7 @@ fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return 
     '<section class="card dirigeant" id="invit"><h2>Vous êtes dirigeant de cet hippodrome ?</h2><p>Président, secrétaire, membre de la société des courses : faites vivre cette page. Photos, présentation, accès, restauration, événements, tarifs…</p>' +
       '<p><b>Deux façons, au choix :</b></p><div class="puces" style="margin-bottom:10px"><span>Vous la gérez vous-même, quand vous voulez</span><span>Ou vous nous envoyez vos photos et vos infos : nous mettons la page en forme pour vous</span></div>' +
       '<p><a class="btn" href="/ma-fiche.html?h=' + h.id + '">Gérer la page moi-même</a> <a class="btn ghost" href="' + mail + '">Envoyer mes photos et infos</a></p><p class="note2">C\'est gratuit. Pour gérer la page, créez votre compte N-TURF puis envoyez votre demande : nous vérifions que vous représentez bien la société avant de vous l\'ouvrir.</p></section>' +
-    '<p class="note2">' + (h.pays && h.pays !== 'FR' ? 'Fiche créée d\'après les informations publiques ' + ({ SE: 'du trot suédois (Svensk Travsport)', FI: 'du trot finlandais (Suomen Hippos)' }[h.pays] || '') + '. Le programme du PMU ne reprend qu\'une partie de ces réunions.' : h.complet ? 'Informations mises à jour le ' + E(d.maj) + ', d\'après les sources publiques (France Galop, offices de tourisme).' : 'Fiche créée d\'après les informations publiques des courses françaises. Les réunions à venir sont lues dans le programme officiel du PMU, quelques jours à l\'avance.') + ' Une erreur ? <a href="mailto:n.turf.contact@gmail.com?subject=Correction%20' + encodeURIComponent(h.nom) + '">Signalez-la</a>.</p>';
+    '<p class="note2">' + (h.pays && h.pays !== 'FR' ? 'Fiche créée d\'après les informations publiques ' + ({ SE: 'du trot suédois (Svensk Travsport)', FI: 'du trot finlandais (Suomen Hippos)', NO: 'du trot norvégien (Det Norske Travselskap)' }[h.pays] || '') + '. Le programme du PMU ne reprend qu\'une partie de ces réunions.' : h.complet ? 'Informations mises à jour le ' + E(d.maj) + ', d\'après les sources publiques (France Galop, offices de tourisme).' : 'Fiche créée d\'après les informations publiques des courses françaises. Les réunions à venir sont lues dans le programme officiel du PMU, quelques jours à l\'avance.') + ' Une erreur ? <a href="mailto:n.turf.contact@gmail.com?subject=Correction%20' + encodeURIComponent(h.nom) + '">Signalez-la</a>.</p>';
   // Réunions des prochains jours d'après le programme du PMU
   fetch('/api/hippodromes/reunions?id=' + encodeURIComponent(h.id), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(x){
     var L = (x && x.par && x.par[h.id]) || [], t = document.getElementById('pmuTxt');
