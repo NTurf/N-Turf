@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initChat, salonsDe } from './_chat.js';
+import { initChat, salonsDe, avecTM } from './_chat.js';
 
 const COLS = `m.id, m.user_id, m.pseudo, m.modo, m.texte, m.cree, m.supprime, m.reponse_a,
   p.pseudo AS r_pseudo, p.texte AS r_texte, p.supprime AS r_sup, a.role AS a_role`;
@@ -13,8 +13,11 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(env.DB, request);
   if (!u) return json({ erreur: 'Connectez-vous pour accéder au tchat.' }, 401);
   const q = new URL(request.url).searchParams;
-  const L = salonsDe(u);
-  const salon = L[q.get('salon')] ? q.get('salon') : 'general';
+  const ctx = q.get('ctx') === 'manager' ? 'manager' : '';
+  if (ctx) await avecTM(env.DB, u);
+  const L = salonsDe(u, ctx);
+  if (!Object.keys(L).length) return json({ ferme: true, salons: {} });
+  const salon = L[q.get('salon')] ? q.get('salon') : Object.keys(L)[0];
   const apres = parseInt(q.get('apres') || '0', 10) || 0;
   let r;
   const nb = Math.min(600, Math.max(100, parseInt(q.get('nb') || '100', 10) || 100));
@@ -22,8 +25,14 @@ export async function onRequestGet({ request, env }) {
   else r = await env.DB.prepare(`SELECT * FROM (SELECT ${COLS} ${FROM} WHERE m.salon = ? ORDER BY m.id DESC LIMIT ?) ORDER BY id`).bind(salon, nb).all();
   // messages supprimés depuis la dernière lecture (pour les retirer de l'écran)
   const sup = apres ? (await env.DB.prepare('SELECT id FROM chat_messages WHERE salon = ? AND supprime = 1 AND id <= ? ORDER BY id DESC LIMIT 200').bind(salon, apres).all()).results.map((x) => x.id) : [];
+  // Turf Manager : le nom de l'écurie du joueur à côté de son pseudo
+  const ecu = {};
+  if (salon === 'manager') {
+    const ids = [...new Set((r.results || []).map((m) => m.user_id))];
+    if (ids.length) for (const x of ((await env.DB.prepare(`SELECT uid, nom FROM ec_joueurs WHERE uid IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results || [])) ecu[x.uid] = x.nom;
+  }
   const msgs = (r.results || []).map((m) => m.supprime ? { id: m.id, supprime: 1, cree: m.cree } : {
-    id: m.id, uid: m.user_id, pseudo: m.pseudo, modo: !!m.modo, admin: m.a_role === 'admin', texte: m.texte, cree: m.cree,
+    id: m.id, uid: m.user_id, pseudo: m.pseudo, ecurie: ecu[m.user_id] || undefined, modo: !!m.modo, admin: m.a_role === 'admin', texte: m.texte, cree: m.cree,
     // le message cité, en petit au-dessus de la réponse
     rep: m.reponse_a ? { id: m.reponse_a, pseudo: m.r_pseudo || '', texte: m.r_sup ? '' : String(m.r_texte || '').slice(0, 140), sup: !!m.r_sup || !m.r_pseudo } : null,
   });
@@ -40,7 +49,11 @@ export async function onRequestPost({ request, env }) {
   if (!u) return json({ erreur: 'Connectez-vous pour écrire.' }, 401);
   let b;
   try { b = await request.json(); } catch { return json({ erreur: 'Demande invalide.' }, 400); }
-  const salon = salonsDe(u)[b.salon] ? b.salon : 'general';
+  const ctx = b.ctx === 'manager' ? 'manager' : '';
+  if (ctx) await avecTM(env.DB, u);
+  const L = salonsDe(u, ctx);
+  if (!Object.keys(L).length) return json({ erreur: 'Le tchat Turf Manager est réservé aux joueurs inscrits au jeu.' }, 403);
+  const salon = L[b.salon] ? b.salon : Object.keys(L)[0];
   const texte = String(b.texte || '').replace(/\s+$/,'').replace(/^\s+/,'').slice(0, 500);
   if (!texte) return json({ erreur: 'Message vide.' }, 400);
   const der = await env.DB.prepare('SELECT cree FROM chat_messages WHERE user_id = ? ORDER BY id DESC LIMIT 1').bind(u.id).first();

@@ -2,10 +2,17 @@
 (function () {
   if (window.NTURF_CHATFLOT) return; window.NTURF_CHATFLOT = 1;
   var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  var S = { salon: LS.get('nt_salon', 'general'), ouvert: LS.get('nt_flot', '0') === '1', dernier: 0, msgs: {}, ordre: [], moi: null, salons: null, enCours: false, rep: null };
+  // 20/12/2026 (Bruno) : dans le monde Turf Manager, la bulle ouvre le tchat Turf Manager (réservé aux joueurs inscrits),
+  // et lui seul ; ailleurs, le tchat N-TURF habituel. Les deux ne se mélangent jamais.
+  var TM = document.body.classList.contains('nt-m-e'), CTX = TM ? '&ctx=manager' : '', KO = TM ? 'nt_flot_m' : 'nt_flot';
+  var salon0 = TM ? 'manager' : LS.get('nt_salon', 'general'); if (!TM && salon0 === 'manager') salon0 = 'general';
+  var FERME = false;
+  var S = { salon: salon0, ouvert: LS.get(KO, '0') === '1', dernier: 0, msgs: {}, ordre: [], moi: null, salons: null, enCours: false, rep: null };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var heure = function (t) { var d = new Date(t); return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
 
+  if (TM && !document.getElementById('cfTmCss')) { var st = document.createElement('style'); st.id = 'cfTmCss';
+    st.textContent = '.cf-bulle.cf-tm{background:linear-gradient(135deg,#1F3A24,#2E7D32)}.cf-tm .cf-tete{background:linear-gradient(135deg,#1F3A24,#2E7D32)}.cf-tm .cf-titre{color:#FFD979}.cf-fen .cf-ecu{color:#B8892A!important;font-weight:700}'; document.head.appendChild(st); }
   var bulle = document.createElement('button');
   bulle.type = 'button'; bulle.className = 'cf-bulle'; bulle.setAttribute('aria-label', 'Ouvrir le tchat');
   bulle.innerHTML = '💬<span class="cf-nb" hidden></span>';
@@ -14,6 +21,7 @@
   fen.innerHTML = '<div class="cf-tete"><span class="cf-titre">Tchat</span><select class="cf-sal" aria-label="Salon" hidden></select><a href="/chat.html" class="cf-grand" title="Ouvrir la page Tchat">⤢</a><button type="button" class="cf-red" aria-label="Réduire">–</button></div>' +
     '<div class="cf-fil"><p class="empty">Chargement…</p></div>' +
     '<div class="repbar" hidden style="margin:0 8px"><span></span><button type="button" aria-label="Annuler la réponse">✕</button></div><form class="cf-env"><textarea rows="1" maxlength="500" placeholder="Ton message…"></textarea><button type="submit" class="btn">Envoyer</button></form><p class="cf-msg"></p>';
+  if (TM) { fen.classList.add('cf-tm'); bulle.classList.add('cf-tm'); bulle.hidden = true; fen.querySelector('.cf-titre').textContent = 'Tchat Turf Manager'; fen.querySelector('.cf-grand').remove(); fen.querySelector('textarea').placeholder = 'Ton message aux autres écuries…'; }
   document.body.appendChild(fen); document.body.appendChild(bulle);
   var rb = fen.querySelector('.repbar'), titre = fen.querySelector('.cf-titre'), fil = fen.querySelector('.cf-fil'), txt = fen.querySelector('textarea'), sel = fen.querySelector('.cf-sal'), info = fen.querySelector('.cf-msg');
 
@@ -30,16 +38,19 @@
     fil.innerHTML = vis.length ? vis.map(function (id) {
       var m = S.msgs[id];
       var cit = m.rep ? '<span class="cq" data-vers="' + m.rep.id + '">↩ ' + (m.rep.sup ? '<i>message retiré</i>' : '<b>' + esc(m.rep.pseudo) + '</b> ' + esc(m.rep.texte)) + '</span>' : '';
-      return '<div class="cm' + (S.moi && m.uid === S.moi.id ? ' moi' : '') + '" id="cf' + id + '" data-id="' + id + '"><div class="ct"><a class="pslink" href="/fiche.html?p=' + encodeURIComponent(m.pseudo) + '" onclick="event.stopPropagation()"><b class="' + (m.modo ? 'modo' : '') + '">' + esc(m.pseudo) + '</b></a> <small>' + heure(m.cree) + '</small><button type="button" class="crep" data-r="' + id + '">↩ Répondre</button></div>' + cit + '<div>' + (m.admin ? liens(esc(m.texte)) : esc(m.texte)) + '</div></div>';
+      return '<div class="cm' + (S.moi && m.uid === S.moi.id ? ' moi' : '') + '" id="cf' + id + '" data-id="' + id + '"><div class="ct"><a class="pslink" href="/fiche.html?p=' + encodeURIComponent(m.pseudo) + '" onclick="event.stopPropagation()"><b class="' + (m.modo ? 'modo' : '') + '">' + esc(m.pseudo) + '</b></a>' + (m.ecurie ? ' <small class="cf-ecu">' + esc(m.ecurie) + '</small>' : '') + ' <small>' + heure(m.cree) + '</small><button type="button" class="crep" data-r="' + id + '">↩ Répondre</button></div>' + cit + '<div>' + (m.admin ? liens(esc(m.texte)) : esc(m.texte)) + '</div></div>';
     }).join('') : '<p class="empty">Pas encore de message dans ce salon.</p>';
     if (garder) fil.scrollTop = fil.scrollHeight;
   }
   function charger(premier) {
     if (S.enCours) return; S.enCours = true;
-    fetch('/api/chat/messages?salon=' + S.salon + '&apres=' + S.dernier, { credentials: 'same-origin' })
+    fetch('/api/chat/messages?salon=' + S.salon + '&apres=' + S.dernier + CTX, { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d) return;
+        // pas inscrit à Turf Manager : aucune bulle dans ce monde
+        if (d.ferme) { FERME = true; bulle.remove(); fen.remove(); return; }
+        if (TM && !S.vu) { S.vu = 1; if (S.ouvert) fen.hidden = false; else bulle.hidden = false; }
         S.moi = d.moi;
         if (!S.salons) { S.salons = d.salons; if (!d.salons[S.salon]) S.salon = 'general'; var plus = Object.keys(d.salons).length > 1; sel.hidden = !plus; titre.hidden = plus; sel.innerHTML = Object.keys(d.salons).map(function (k) { return '<option value="' + k + '"' + (k === S.salon ? ' selected' : '') + '>' + esc(d.salons[k]) + '</option>'; }).join(''); }
         var neuf = false;
@@ -50,7 +61,8 @@
       }).catch(function () {}).then(function () { S.enCours = false; });
   }
   function ouvrir(o) {
-    S.ouvert = o; LS.set('nt_flot', o ? '1' : '0');
+    if (FERME) return;
+    S.ouvert = o; LS.set(KO, o ? '1' : '0');
     fen.hidden = !o; bulle.hidden = o;
     if (o) { dessiner(true); marquerLu(); charger(); }
     nonLus();
@@ -68,7 +80,7 @@
     e.preventDefault();
     var t = txt.value.trim(); if (!t) return;
     var bt = fen.querySelector('form button'); bt.disabled = true;
-    fetch('/api/chat/messages', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ salon: S.salon, texte: t, reponse: S.rep }) })
+    fetch('/api/chat/messages', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ salon: S.salon, texte: t, reponse: S.rep, ctx: TM ? 'manager' : '' }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) { if (x.ok) { finRep(); txt.value = ''; info.textContent = ''; charger(); setTimeout(function () { fil.scrollTop = fil.scrollHeight; }, 400); } else info.textContent = x.d.erreur || 'Erreur.'; })
       .catch(function () { info.textContent = 'Connexion impossible, réessaie.'; })
@@ -102,7 +114,10 @@
     });
   });
 
+  // un lien « Le tchat Turf Manager » du menu ouvre la fenêtre
+  window.NT_TCHAT_OUVRIR = function () { ouvrir(true); };
   ouvrir(S.ouvert);
+  if (TM && !S.vu) { bulle.hidden = true; fen.hidden = true; } // rien n'apparaît avant que l'accès soit vérifié
   charger(true);
   setInterval(function () { if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden) && S.ouvert) charger(); }, 12000);
   setInterval(function () { if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden) && !S.ouvert) charger(); }, 180000);

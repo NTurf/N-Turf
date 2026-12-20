@@ -25,7 +25,7 @@
 .me .ent .nm{font:700 22px/1.1 'Playfair Display',Georgia,serif}
 .me .ent .tr{margin-left:auto;text-align:right}
 .me .ent .tr b{display:block;font:800 26px 'Barlow Condensed',Arial,sans-serif;color:#FFD979}
-.me .ongl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}
+.me .ongl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
 .me .ongl button{border:1.5px solid #CFE0C3;background:#fff;border-radius:10px;padding:9px 4px;font:700 14.5px Barlow,Arial,sans-serif;color:#1F3A24;cursor:pointer}
 .me .ongl button.on{background:#1F3A24;color:#fff;border-color:#1F3A24}
 .me .ecl{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #EEE8DA;padding:10px 0}
@@ -52,7 +52,7 @@
 .me .vide{color:#6b756d;font-style:italic;padding:10px 0}
 .me .vz{background:#FBF9F3;border:1px dashed #B8892A;border-radius:12px;padding:12px;margin-top:8px;font-size:14px}
 .me .vz input[type=number]{width:140px;box-sizing:border-box;border:1.5px solid #CFE0C3;border-radius:10px;padding:9px;font:600 16px Barlow,Arial,sans-serif}
-.me .vz textarea,.me .tc textarea{width:100%;box-sizing:border-box;border:1.5px solid #CFE0C3;border-radius:10px;padding:9px;font:500 15px Barlow,Arial,sans-serif;min-height:80px}
+.me .vz textarea{width:100%;box-sizing:border-box;border:1.5px solid #CFE0C3;border-radius:10px;padding:9px;font:500 15px Barlow,Arial,sans-serif;min-height:80px}
 .me .annb{display:inline-block;background:#FFF1CC;color:#7a5a12;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:700;margin-top:5px}
 .me .crs{margin-top:8px;border-top:1px dotted #DDD6C4;padding-top:6px;font-size:13.5px}
 .me .crs .k{padding:5px 0}
@@ -60,9 +60,6 @@
 .me .rc small{display:block;color:#4f6b52;font-weight:700;white-space:normal}
 .me .lien{background:none;border:0;padding:0;color:#2E7D32;font:700 13.5px Barlow,Arial,sans-serif;cursor:pointer;text-decoration:underline}
 .me .credit{background:#FDECEA;border:1.5px solid #E57373;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#7f1d1d;font-size:14.5px;line-height:1.45}
-.me .tc .m{padding:8px 0;border-bottom:1px solid #EEE8DA;display:flex;gap:9px;align-items:flex-start}
-.me .tc .m .t{white-space:pre-wrap;word-wrap:break-word;font-size:15px}
-.me .tc .m small{color:#6b756d}
 @media(max-width:480px){.me .ongl button{font-size:12px;padding:9px 2px}.me .ent .nm{font-size:19px}}
 </style>
 </head>
@@ -71,7 +68,7 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261220b"></script>
+<script src="/site.js?v=20261220d"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
@@ -123,7 +120,7 @@
     var html = msg() + '<div class="ent">' + casaque(j.casaque, 52) + '<div><div class="nm">' + h(j.nom) + '</div><div style="font-size:13.5px;opacity:.9">Frais du mois : ' + e(j.moisFrais) + '</div></div>' +
       '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b></div></div>' +
       creditTxt(j) +
-      '<div class="ongl">' + [['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['classement', 'Classement'], ['tchat', 'Tchat']].map(function(o){
+      '<div class="ongl">' + [['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['classement', 'Classement']].map(function(o){
         return '<button type="button" data-o="' + o[0] + '"' + (ONG === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div><div id="pan"></div>';
     R.innerHTML = html;
     R.querySelectorAll('.ongl button').forEach(function(b){ b.onclick = function(){ ONG = b.getAttribute('data-o'); MSG = null; history.replaceState(null, '', '#' + ONG); dessiner(); }; });
@@ -131,7 +128,6 @@
     if (ONG === 'chevaux') mesChevaux(P, j);
     else if (ONG === 'marche') marche(P);
     else if (ONG === 'releve') releve(P, j);
-    else if (ONG === 'tchat') tchat(P, j);
     else classement(P);
   }
 
@@ -279,43 +275,6 @@
       '</div><p style="font-size:12.5px;color:#6b756d">Pensions et frais sont prélevés chaque jour. Si votre trésorerie passe sous zéro, votre entraîneur vous fait crédit 3 mois (supplément de 5 € par mois pour 100 € dus) : vendez par annonce ou revendez à la banque à moitié prix ; à la fin du crédit, la banque rachète d\'office votre dernier cheval acheté, à moitié prix. La pension dépend de la catégorie du cheval (élite 3 000 €, national 2 250 €, province 1 500 €, jeune 1 800 € par mois) et elle est revue chaque mois. Les gains arrivent le lendemain de la course, d\'après l\'allocation officielle (trot : 76 % au propriétaire ; galop : 86 % moins 8,5 % pour le jockey).</p>';
   }
 
-  // Tchat Turf Manager (20/12/2026) : séparé du tchat N-TURF, réservé aux joueurs inscrits au jeu
-  var TC = { dernier: 0, msgs: [], t: null };
-  function tchat(P, j){
-    clearInterval(TC.t); TC.dernier = 0; TC.msgs = [];
-    P.innerHTML = '<div class="carte tc"><div class="kick" style="margin-bottom:6px">Le tchat de Turf Manager</div><div id="tcF"><p class="vide">Chargement…</p></div>' +
-      '<div id="tcE" hidden style="margin-top:10px"><textarea id="tcT" maxlength="500" placeholder="Votre message aux autres écuries"></textarea><button type="button" class="btn or2" id="tcGo" style="margin-top:6px">Envoyer</button><div id="tcM"></div></div></div>' +
-      '<p style="font-size:12.5px;color:#6b756d">Réservé aux joueurs de Turf Manager. Restez courtois : les modérateurs peuvent supprimer un message.</p>';
-    var lire = function(){
-      if (!document.getElementById('tcF')) { clearInterval(TC.t); return; }
-      api('?tchat=1&apres=' + TC.dernier).then(function(d){
-        var F = document.getElementById('tcF'); if (!F) return;
-        if (!d.tchat) { clearInterval(TC.t); F.innerHTML = '<p class="vide">Le tchat est réservé aux joueurs inscrits à Turf Manager.</p>'; return; }
-        document.getElementById('tcE').hidden = false;
-        var sup = {}; (d.supprimes || []).forEach(function(i){ sup[i] = 1; });
-        TC.msgs = TC.msgs.filter(function(m){ return !sup[m.id]; }).concat(d.messages || []).slice(-150);
-        if (TC.msgs.length) TC.dernier = TC.msgs[TC.msgs.length - 1].id;
-        var bas = F.scrollHeight - F.scrollTop - F.clientHeight < 60;
-        F.style.cssText = 'max-height:420px;overflow-y:auto';
-        F.innerHTML = TC.msgs.length ? TC.msgs.map(function(m){
-          var hr = new Date(m.cree), q = hr.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + hr.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-          return '<div class="m">' + casaque(m.casaque, 30) + '<div style="flex:1;min-width:0"><b>' + h(m.ecurie || 'N-TURF') + '</b> <small>' + q + '</small>' +
-            ((m.uid === d.moi || d.modo) ? ' <button type="button" class="lien" data-ts="' + m.id + '" style="color:#C62828;font-size:12px">supprimer</button>' : '') + '<div class="t">' + h(m.texte) + '</div></div></div>'; }).join('')
-          : '<p class="vide">Pas encore de message. Lancez la discussion !</p>';
-        if (bas || !TC.vu) { F.scrollTop = F.scrollHeight; TC.vu = 1; }
-        F.querySelectorAll('[data-ts]').forEach(function(b){ b.onclick = function(){ if (!confirm('Supprimer ce message ?')) return;
-          api('', { action: 'tchat_supprimer', id: b.getAttribute('data-ts') }).then(function(){ TC.msgs = TC.msgs.filter(function(m){ return String(m.id) !== b.getAttribute('data-ts'); }); TC.dernier = 0; TC.msgs = []; lire(); }); }; });
-      });
-    };
-    TC.vu = 0; lire(); TC.t = setInterval(lire, 8000);
-    document.getElementById('tcGo').onclick = function(){
-      var g = this, T = document.getElementById('tcT'); if (!T.value.trim()) return; g.disabled = true;
-      api('', { action: 'tchat', texte: T.value }).then(function(r){ g.disabled = false;
-        document.getElementById('tcM').innerHTML = r.erreur ? '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>' : '';
-        if (!r.erreur) { T.value = ''; TC.vu = 0; lire(); } });
-    };
-  }
-
   function classement(P){
     P.innerHTML = '<p class="vide">Chargement…</p>';
     api('?classement=1').then(function(d){
@@ -324,9 +283,11 @@
     });
   }
 
-  var hs = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement', 'tchat'].indexOf(hs) >= 0) ONG = hs;
+  // « Le tchat Turf Manager » (menu) : ouvre la bulle de tchat du monde Turf Manager
+  function ouvrirTchat(n){ if (window.NT_TCHAT_OUVRIR) window.NT_TCHAT_OUVRIR(); else if ((n || 0) < 40) setTimeout(function(){ ouvrirTchat((n || 0) + 1); }, 250); }
+  var hs = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement'].indexOf(hs) >= 0) ONG = hs; else if (hs === 'tchat') ouvrirTchat();
   // un lien du menu vers un autre onglet, alors que la page est déjà ouverte
-  window.addEventListener('hashchange', function(){ var x = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement', 'tchat'].indexOf(x) >= 0 && x !== ONG) { ONG = x; MSG = null; if (D) dessiner(); } });
+  window.addEventListener('hashchange', function(){ var x = location.hash.slice(1); if (x === 'tchat') return ouvrirTchat(); if (['chevaux', 'marche', 'releve', 'classement'].indexOf(x) >= 0 && x !== ONG) { ONG = x; MSG = null; if (D) dessiner(); } });
   charger();
 })();
 </script>

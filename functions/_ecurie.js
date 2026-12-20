@@ -51,9 +51,6 @@ export async function prepEcurie(db) {
     // 20/12/2026 (Bruno) : le propriétaire peut raconter chaque course de son cheval
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_recits (id INTEGER PRIMARY KEY AUTOINCREMENT, cheval INTEGER NOT NULL, uid INTEGER NOT NULL, jour TEXT NOT NULL,
       reunion INTEGER NOT NULL, course INTEGER NOT NULL, texte TEXT NOT NULL, cree TEXT NOT NULL, UNIQUE (cheval, uid, jour, reunion, course))`),
-    // 20/12/2026 (Bruno) : tchat propre à Turf Manager, séparé du tchat N-TURF, réservé aux propriétaires
-    db.prepare(`CREATE TABLE IF NOT EXISTS ec_tchat (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, texte TEXT NOT NULL, cree INTEGER NOT NULL,
-      supprime INTEGER NOT NULL DEFAULT 0)`),
   ]);
   // crédit de l'entraîneur : date du début du crédit et dernier jour où le supplément a été compté
   for (const col of ['credit TEXT', 'credit_int TEXT']) { try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
@@ -429,25 +426,6 @@ export async function recitsCheval(db, nom, fam) {
     FROM ec_recits r JOIN ec_chevaux c ON c.id = r.cheval JOIN ec_joueurs j ON j.uid = r.uid
     WHERE c.nom = ? AND c.fam = ? AND j.bloque = 0 ORDER BY r.jour DESC, r.id DESC LIMIT 30`).bind(String(nom || '').toUpperCase(), fam === 'Galop' ? 'Galop' : 'Trot').all();
   return (r.results || []).map((x) => ({ ...x, casaque: x.casaque ? JSON.parse(x.casaque) : null }));
-}
-
-// Tchat Turf Manager (Bruno, 20/12/2026) : ouvert à toute personne inscrite au jeu (écurie créée), plus l'administrateur et les modérateurs
-export async function accesTchat(db, u) {
-  if (!u) return false;
-  if (u.role === 'admin' || u.moderateur) return true;
-  return !!(await db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ? AND bloque = 0').bind(u.id).first());
-}
-export async function lireTchat(db, apres = 0) {
-  const r = await db.prepare(`SELECT t.id, t.uid, t.texte, t.cree, j.nom ecurie, j.casaque FROM ec_tchat t LEFT JOIN ec_joueurs j ON j.uid = t.uid
-    WHERE t.supprime = 0 AND t.id > ? ORDER BY t.id DESC LIMIT 80`).bind(apres).all();
-  const sup = (await db.prepare('SELECT id FROM ec_tchat WHERE supprime = 1 AND id > ? ORDER BY id DESC LIMIT 200').bind(Math.max(0, apres - 500)).all()).results || [];
-  return { messages: (r.results || []).reverse().map((x) => ({ ...x, casaque: x.casaque ? JSON.parse(x.casaque) : null })), supprimes: sup.map((x) => x.id) };
-}
-export async function ecrireTchat(db, u, texte) {
-  texte = String(texte || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 500);
-  if (!texte) return { erreur: 'Message vide.' };
-  await db.prepare('INSERT INTO ec_tchat (uid, texte, cree) VALUES (?, ?, ?)').bind(u.id, texte, Date.now()).run();
-  return { ok: true };
 }
 
 export function nomValide(n) {

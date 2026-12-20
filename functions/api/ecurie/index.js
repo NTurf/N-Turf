@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, accesTchat, lireTchat, ecrireTchat, nomValide, casaqueValide, meta, setMeta,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, nomValide, casaqueValide, meta, setMeta,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
@@ -34,11 +34,6 @@ export async function onRequestGet({ request, env }) {
   // récits des propriétaires d'un cheval : publics (fiche du cheval)
   if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
-  if (url.searchParams.has('tchat')) {
-    if (!b.acces) return json({ tchat: false });
-    if (!(await accesTchat(b.db, b.u))) return json({ tchat: false });
-    return json({ tchat: true, moi: b.u.id, modo: b.u.role === 'admin' || !!b.u.moderateur, ...(await lireTchat(b.db, parseInt(url.searchParams.get('apres'), 10) || 0)) });
-  }
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   if (url.searchParams.has('marche')) {
     // le marché sans recherche est gardé 15 minutes (calcul des prix assez lourd : fiches + allocations des dernières courses)
@@ -90,17 +85,6 @@ export async function onRequestPost({ request, env }) {
   if (d.action === 'retirer_annonce') return rep(await retirerAnnonce(b.db, b.u.id, parseInt(d.cheval, 10)));
   if (d.action === 'acheter_annonce') return rep(await acheterAnnonce(b.db, b.u.id, parseInt(d.annonce, 10)));
   if (d.action === 'recit') return rep(await ecrireRecit(b.db, b.u.id, d));
-  if (d.action === 'tchat') {
-    if (!(await accesTchat(b.db, b.u))) return json({ erreur: 'Le tchat est réservé aux joueurs inscrits à Turf Manager.' }, 403);
-    return json(await ecrireTchat(b.db, b.u, d.texte));
-  }
-  if (d.action === 'tchat_supprimer') {
-    const m = await b.db.prepare('SELECT uid FROM ec_tchat WHERE id = ?').bind(parseInt(d.id, 10) || 0).first();
-    if (!m) return json({ erreur: 'Message introuvable.' }, 404);
-    if (m.uid !== b.u.id && b.u.role !== 'admin' && !b.u.moderateur) return json({ erreur: 'Action réservée aux modérateurs.' }, 403);
-    await b.db.prepare('UPDATE ec_tchat SET supprime = 1 WHERE id = ?').bind(parseInt(d.id, 10)).run();
-    return json({ ok: true });
-  }
   if (d.action === 'supprimer_recit') {
     if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
     await b.db.prepare('DELETE FROM ec_recits WHERE id = ?').bind(parseInt(d.id, 10) || 0).run();

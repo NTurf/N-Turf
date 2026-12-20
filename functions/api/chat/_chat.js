@@ -32,6 +32,22 @@ export async function initChat(db) {
   pret = true;
 }
 // Le tchat des membres, et le tchat de l'équipe (invisible des membres ordinaires)
-export const SALONS = { general: 'Tchat', equipe: 'Équipe' };
-// Salons auxquels ce membre a accès
-export function salonsDe(u) { return u && u.equipe ? SALONS : { general: SALONS.general }; }
+export const SALONS = { general: 'Tchat', equipe: 'Équipe', manager: 'Turf Manager' };
+// Salons auxquels ce membre a accès. 20/12/2026 (Bruno) : le salon Turf Manager n'existe que dans le monde Turf Manager
+// (ctx = 'manager'), réservé aux joueurs inscrits au jeu ; il n'apparaît jamais dans le tchat des pronostics, et inversement.
+export function salonsDe(u, ctx) {
+  if (ctx === 'manager') return u && u.tm ? { manager: SALONS.manager } : {};
+  return u && u.equipe ? { general: SALONS.general, equipe: SALONS.equipe } : { general: SALONS.general };
+}
+// Joueur inscrit à Turf Manager (écurie créée et non suspendue), ou administrateur / modérateur
+export async function avecTM(db, u) {
+  if (!u) return u;
+  if (u.role === 'admin' || u.moderateur) { u.tm = true; return u; }
+  try { u.tm = !!(await db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ? AND bloque = 0').bind(u.id).first()); } catch (e) { u.tm = false; }
+  return u;
+}
+// Le membre peut-il agir sur un message de ce salon ?
+export async function peutSalon(db, u, salon) {
+  if (salon === 'manager') { await avecTM(db, u); return !!salonsDe(u, 'manager').manager; }
+  return !!salonsDe(u)[salon];
+}
