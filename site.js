@@ -209,7 +209,8 @@ window.lienCheval = function(nom, pays, d){
     ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/mon-ecurie.html#releve', 'Mon relevé de compte'],
-    ['/mon-ecurie.html#classement', 'Classement des écuries']
+    ['/mon-ecurie.html#classement', 'Classement des écuries'],
+    ['/mon-ecurie.html#tchat', 'Le tchat des propriétaires']
   ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)

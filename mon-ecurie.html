@@ -71,7 +71,7 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261219s"></script>
+<script src="/site.js?v=20261220a"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
@@ -325,6 +325,8 @@
   }
 
   var hs = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement', 'tchat'].indexOf(hs) >= 0) ONG = hs;
+  // un lien du menu vers un autre onglet, alors que la page est déjà ouverte
+  window.addEventListener('hashchange', function(){ var x = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement', 'tchat'].indexOf(x) >= 0 && x !== ONG) { ONG = x; MSG = null; if (D) dessiner(); } });
   charger();
 })();
 </script>
