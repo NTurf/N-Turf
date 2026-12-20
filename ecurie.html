@@ -156,7 +156,7 @@
   <button type="button" id="ecuOuv" style="margin-top:10px;border:0;border-radius:10px;padding:10px 14px;font:700 15px Barlow,Arial;color:#fff;background:#2E7D32;cursor:pointer"></button>
 </section>
 </main>
-<script src="/site.js?v=20261220v"></script>
+<script src="/site.js?v=20261220w"></script>
 <script>
 // Membre connecté : pas besoin de l'inviter à créer un compte
 if (window.NTURF_MOI) NTURF_MOI.then(function(m){ var a = document.getElementById('ecuIns'); if (a && m && m.connecte) a.remove(); }).catch(function(){});
@@ -164,6 +164,7 @@ if (window.NTURF_MOI) NTURF_MOI.then(function(m){ var a = document.getElementByI
 fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
   // 19/12/2026 : ouverture programmée (dimanche 20/12 à midi) puis version d'essai
   var O = document.getElementById('ouverture'), t1 = O && O.querySelector('.pf'), t2 = t1 && t1.nextElementSibling;
+  if (d && d.ouvert) { var hb0 = document.getElementById('ecuBadge'); if (hb0) { hb0.textContent = 'OUVERT'; hb0.style.background = '#2E7D32'; } }
   if (d && d.ouvert && t1) { t1.textContent = 'Le jeu est ouvert !'; t2.innerHTML = '<b>Version d\'essai</b> : le jeu vient d\'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.'; }
   else if (d && d.ouverture && t1) {
     var fin = d.ouverture, dt = new Date(fin);
@@ -182,6 +183,9 @@ fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.
     var iv = setInterval(tic, 1000); tic();
     t2.innerHTML = 'Le jeu ouvre à tous les membres, en <b>version d\'essai</b> : certains réglages pourront encore évoluer. Inscrivez-vous sur N-TURF pour être prêt.';
   }
+  // 20/12/2026 : jeu ouvert, visiteur pas connecté : le bouton grisé devient « Se connecter pour jouer »
+  if (d && d.ouvert && !d.acces && !d.connecte) { var b0 = document.querySelector('#ouverture button[disabled]'); if (b0) { var a0 = document.createElement('a'); a0.href = '/inscription.html#connexion'; a0.textContent = 'SE CONNECTER POUR JOUER';
+    a0.style.cssText = 'display:block;border-radius:10px;background:#2E7D32;color:#fff;font:700 16px Barlow,Arial,sans-serif;letter-spacing:.12em;padding:13px;text-decoration:none'; b0.replaceWith(a0); } }
   if (!d || !d.acces) return;
   var b = document.querySelector('#ouverture button[disabled]'); if (!b) return;
   var a = document.createElement('a'); a.href = '/mon-ecurie.html'; a.textContent = d.joueur ? 'ENTRER DANS MON ÉCURIE' : 'CRÉER MON ÉCURIE';
