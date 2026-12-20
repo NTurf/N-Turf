@@ -57,11 +57,12 @@ export async function prepEcurie(db) {
   for (const col of ['credit TEXT', 'credit_int TEXT']) { try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
   // 20/12/2026 (Bruno) : écuries de groupe (syndication) et formule « carrière de course »
   for (const col of ['groupe INTEGER', 'carriere INTEGER NOT NULL DEFAULT 0']) { try { await db.prepare('ALTER TABLE ec_chevaux ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
+  try { await db.prepare('ALTER TABLE ec_gparts ADD COLUMN paye INTEGER NOT NULL DEFAULT 0').run(); } catch (e) { /* déjà là (ou table créée juste après) */ }
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_groupes (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, nom TEXT NOT NULL UNIQUE COLLATE NOCASE, casaque TEXT,
       cree TEXT NOT NULL, nb_parts INTEGER NOT NULL DEFAULT 0, a_vendre INTEGER NOT NULL DEFAULT 0, prix_part INTEGER NOT NULL DEFAULT 0,
       pension_part INTEGER NOT NULL DEFAULT 0, conditions TEXT, ouvert INTEGER NOT NULL DEFAULT 0, depuis TEXT)`),
-    db.prepare('CREATE TABLE IF NOT EXISTS ec_gparts (groupe INTEGER NOT NULL, uid INTEGER NOT NULL, nb INTEGER NOT NULL, PRIMARY KEY (groupe, uid))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS ec_gparts (groupe INTEGER NOT NULL, uid INTEGER NOT NULL, nb INTEGER NOT NULL, paye INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (groupe, uid))'),
     // revente de parts d'écurie de groupe par un actionnaire, au prix qu'il choisit, à n'importe quel joueur (fondateur compris)
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_gannonces (id INTEGER PRIMARY KEY AUTOINCREMENT, groupe INTEGER NOT NULL, uid INTEGER NOT NULL, nb INTEGER NOT NULL,
       prix_part INTEGER NOT NULL, cree TEXT NOT NULL, etat TEXT NOT NULL DEFAULT 'ouverte')`),
@@ -581,14 +582,14 @@ export async function acheterPartsGroupe(db, uid, gid, nbv) {
   if (cout > j.tresor) return { erreur: `Trésorerie insuffisante : il faut ${fmt(cout)} €, vous avez ${fmt(j.tresor)} €.` };
   const t = Date.now(), auj = jourParis(0);
   await db.batch([
-    db.prepare('INSERT INTO ec_gparts (groupe, uid, nb) VALUES (?, ?, ?) ON CONFLICT(groupe, uid) DO UPDATE SET nb = nb + excluded.nb').bind(gid, uid, nbv),
+    db.prepare('INSERT INTO ec_gparts (groupe, uid, nb, paye) VALUES (?, ?, ?, ?) ON CONFLICT(groupe, uid) DO UPDATE SET nb = nb + excluded.nb, paye = paye + excluded.paye').bind(gid, uid, nbv, cout),
     ...mouv(db, uid, auj, 'gpart', -cout, `Achat de ${nbv} part${nbv > 1 ? 's' : ''} · ${gr.nom}`, null, `ga-${gid}-${uid}-${t}`),
     ...mouv(db, gr.uid, auj, 'gpart', cout, `Vente de ${nbv} part${nbv > 1 ? 's' : ''} de votre écurie de groupe · ${gr.nom}`, null, `gv-${gid}-${uid}-${t}`),
   ]);
   // contrôle après coup : si deux achats se sont croisés au-delà des parts en vente, on annule celui-ci
   const v2 = ((await db.prepare('SELECT COALESCE(SUM(nb),0) n FROM ec_gparts WHERE groupe = ?').bind(gid).first()) || {}).n || 0;
   if (v2 > gr.a_vendre) {
-    await db.batch([db.prepare('UPDATE ec_gparts SET nb = nb - ? WHERE groupe = ? AND uid = ?').bind(nbv, gid, uid), db.prepare('DELETE FROM ec_gparts WHERE nb <= 0'),
+    await db.batch([db.prepare('UPDATE ec_gparts SET nb = nb - ?, paye = paye - ? WHERE groupe = ? AND uid = ?').bind(nbv, cout, gid, uid), db.prepare('DELETE FROM ec_gparts WHERE nb <= 0'),
       ...mouv(db, uid, auj, 'gpart', cout, `Achat annulé (parts épuisées) · ${gr.nom}`, null, `gx-${gid}-${uid}-${t}`),
       ...mouv(db, gr.uid, auj, 'gpart', -cout, `Vente annulée (parts épuisées) · ${gr.nom}`, null, `gy-${gid}-${uid}-${t}`)]);
     return { erreur: 'Les dernières parts viennent d\'être prises par une autre écurie.' };
@@ -603,8 +604,9 @@ async function ficheGroupe(db, gr, uid) {
   const fond = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(gr.uid).first();
   const moi = act.find((x) => x.uid === uid);
   const gains = moi ? (((await db.prepare("SELECT COALESCE(SUM(m.montant),0) s FROM ec_mouv m JOIN ec_chevaux c ON c.id = m.cheval WHERE m.uid = ? AND c.groupe = ? AND m.type IN ('gain','course')").bind(uid, gr.id).first()) || {}).s || 0) : 0;
+  const rupture = gr.uid === uid && act.length ? await coutRupture(db, gr) : null;
   const monAnnonce = moi ? await db.prepare("SELECT id, nb, prix_part FROM ec_gannonces WHERE groupe = ? AND uid = ? AND etat = 'ouverte'").bind(gr.id, uid).first() : null;
-  return { monAnnonce, id: gr.id, nom: gr.nom, casaque: gr.casaque ? JSON.parse(gr.casaque) : null, fondateur: (fond && fond.nom) || '', estFondateur: gr.uid === uid,
+  return { monAnnonce, rupture, id: gr.id, nom: gr.nom, casaque: gr.casaque ? JSON.parse(gr.casaque) : null, fondateur: (fond && fond.nom) || '', estFondateur: gr.uid === uid,
     nb_parts: gr.nb_parts, a_vendre: gr.a_vendre, vendues, restantes: Math.max(0, gr.a_vendre - vendues), prix_part: gr.prix_part, pension_part: gr.pension_part,
     conditions: gr.conditions || '', ouvert: !!gr.ouvert, chevaux: chevaux.map((c) => ({ ...c, pension: pensionDe(c.entr) })),
     actionnaires: gr.uid === uid ? act.map((x) => ({ nom: x.nom, nb: x.nb })) : act.length, mesParts: moi ? moi.nb : 0, mesGains: Math.round(gains) };
@@ -648,9 +650,9 @@ export async function acheterAnnonceParts(db, uid, aid) {
   const ok = await db.prepare("UPDATE ec_gannonces SET etat = 'vendue' WHERE id = ? AND etat = 'ouverte'").bind(a.id).run();
   if (!ok.meta || !ok.meta.changes) return { erreur: 'Cette annonce vient d\'être prise par une autre écurie.' };
   const t = Date.now(), auj = jourParis(0), txt = `${a.nb} part${a.nb > 1 ? 's' : ''} · ${a.nom}`;
-  const ops = [db.prepare('UPDATE ec_gparts SET nb = nb - ? WHERE groupe = ? AND uid = ?').bind(a.nb, a.groupe, a.uid), db.prepare('DELETE FROM ec_gparts WHERE nb <= 0')];
+  const ops = [db.prepare('UPDATE ec_gparts SET paye = CAST(paye * (nb - ?) / nb AS INTEGER), nb = nb - ? WHERE groupe = ? AND uid = ?').bind(a.nb, a.nb, a.groupe, a.uid), db.prepare('DELETE FROM ec_gparts WHERE nb <= 0')];
   // le fondateur qui rachète : les parts lui reviennent (elles redeviennent des parts qu'il peut remettre en vente)
-  if (uid !== a.fondateur) ops.push(db.prepare('INSERT INTO ec_gparts (groupe, uid, nb) VALUES (?, ?, ?) ON CONFLICT(groupe, uid) DO UPDATE SET nb = nb + excluded.nb').bind(a.groupe, uid, a.nb));
+  if (uid !== a.fondateur) ops.push(db.prepare('INSERT INTO ec_gparts (groupe, uid, nb, paye) VALUES (?, ?, ?, ?) ON CONFLICT(groupe, uid) DO UPDATE SET nb = nb + excluded.nb, paye = paye + excluded.paye').bind(a.groupe, uid, a.nb, cout));
   ops.push(...mouv(db, uid, auj, 'gpart', -cout, `Achat de ${txt} (revente d'un actionnaire)`, null, `gra-${a.id}-${uid}-${t}`),
     ...mouv(db, a.uid, auj, 'gpart', cout, `Revente de ${txt}`, null, `grv-${a.id}-${a.uid}-${t}`), soldeOk(db, a.uid));
   await db.batch(ops);
@@ -661,6 +663,36 @@ export async function annoncesParts(db, uid) {
     LEFT JOIN ec_joueurs j ON j.uid = a.uid JOIN ec_gparts p ON p.groupe = a.groupe AND p.uid = a.uid AND p.nb >= a.nb
     WHERE a.etat = 'ouverte' AND a.uid <> ? ORDER BY a.id DESC LIMIT 40`).bind(uid).all();
   return r.results || [];
+}
+
+// Casser l'association (20/12/2026, Bruno : « il doit en payer le prix fort ») : pour vendre un cheval qui a des actionnaires,
+// le fondateur rachète toutes les parts en rendant à chacun le prix payé + 50 % + toutes les pensions versées, comptant.
+export const RUPTURE_BONUS = 0.5;
+export async function coutRupture(db, gr) {
+  const act = (await db.prepare('SELECT g.uid, g.nb, g.paye, j.nom FROM ec_gparts g LEFT JOIN ec_joueurs j ON j.uid = g.uid WHERE g.groupe = ?').bind(gr.id).all()).results || [];
+  const out = [];
+  for (const x of act) {
+    const pen = ((await db.prepare("SELECT COALESCE(SUM(-montant),0) s FROM ec_mouv WHERE uid = ? AND type = 'gpension' AND cle LIKE ?").bind(x.uid, `gp-${gr.id}-${x.uid}-%`).first()) || {}).s || 0;
+    out.push({ uid: x.uid, nom: x.nom, nb: x.nb, paye: x.paye, bonus: Math.round(x.paye * RUPTURE_BONUS), pensions: Math.round(pen), total: Math.round(x.paye * (1 + RUPTURE_BONUS) + pen) });
+  }
+  return { detail: out, total: out.reduce((t, x) => t + x.total, 0) };
+}
+export async function casserGroupe(db, uid) {
+  const gr = await db.prepare('SELECT * FROM ec_groupes WHERE uid = ?').bind(uid).first();
+  if (!gr) return { erreur: 'Vous n\'avez pas d\'écurie de groupe.' };
+  const c = await coutRupture(db, gr);
+  if (!c.detail.length) return { erreur: 'Votre écurie de groupe n\'a pas d\'actionnaire.' };
+  const j = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  if (!j || j.tresor < c.total) return { erreur: `Il faut ${fmt(c.total)} € comptant pour racheter toutes les parts ; vous avez ${fmt(j ? j.tresor : 0)} €.` };
+  const t = Date.now(), auj = jourParis(0), ops = [];
+  for (const x of c.detail) {
+    ops.push(...mouv(db, x.uid, auj, 'gpart', x.total, `Rachat de vos ${x.nb} part${x.nb > 1 ? 's' : ''} (association rompue : prix payé + 50 % + pensions rendues) · ${gr.nom}`, null, `gk-${gr.id}-${x.uid}-${t}`),
+      ...mouv(db, uid, auj, 'gpart', -x.total, `Rupture de l'association : rachat des parts de ${x.nom || 'un actionnaire'} · ${gr.nom}`, null, `gq-${gr.id}-${x.uid}-${t}`), soldeOk(db, x.uid));
+  }
+  ops.push(db.prepare('DELETE FROM ec_gparts WHERE groupe = ?').bind(gr.id), db.prepare("UPDATE ec_gannonces SET etat = 'retiree' WHERE groupe = ? AND etat = 'ouverte'").bind(gr.id),
+    db.prepare('UPDATE ec_groupes SET ouvert = 0 WHERE id = ?').bind(gr.id));
+  await db.batch(ops);
+  return { ok: true, total: c.total };
 }
 
 // Formule « carrière de course » : choisie par le propriétaire d'un cheval entier ; aucun frais, 20 % des gains

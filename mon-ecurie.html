@@ -334,6 +334,9 @@
       var calc = function(){ var nb = +((document.getElementById('cNb') || {}).value || 0), av = +((document.getElementById('cAv') || {}).value || 0), px = +((document.getElementById('cPx') || {}).value || 0), pe = +((document.getElementById('cPe') || {}).value || 0), z = document.getElementById('cCalc');
         if (z) z.innerHTML = nb ? 'Chaque part = ' + (100 / nb).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' % de l\'écurie · si tout se vend : <b>' + e(av * px) + '</b> pour vous, puis <b>' + e(av * pe) + '</b> par mois de pensions des actionnaires. Vous gardez ' + (nb - av) + ' part' + (nb - av > 1 ? 's' : '') + '.' : ''; };
       ['cNb', 'cAv', 'cPx', 'cPe'].forEach(function(i){ var x = document.getElementById(i); if (x) x.oninput = calc; }); calc();
+      var ru = document.getElementById('gRup');
+      if (ru) ru.onclick = function(){ if (!confirm('Rompre l\'association et racheter toutes les parts pour ' + e(+ru.getAttribute('data-t')) + ' ? C\'est définitif.')) return; ru.disabled = true;
+        api('', { action: 'groupe_casser' }).then(function(r){ if (r.erreur) { ru.disabled = false; document.getElementById('gRupM').innerHTML = '<div class="msg ko" style="margin:8px 0 0">' + h(r.erreur) + '</div>'; } else { D.joueur = r.joueur; grp(P); } }); };
       // revente de parts
       P.querySelectorAll('[data-pa]').forEach(function(b){ b.onclick = function(){ var z = b.parentNode; b.disabled = true;
         api('', { action: 'parts_annoncer', groupe: b.getAttribute('data-pa'), nb: z.querySelector('.rN').value, prix: z.querySelector('.rP').value }).then(function(r){
@@ -370,6 +373,9 @@
             '<p id="cCalc" style="font-size:13.5px;margin:6px 0"></p><button type="button" class="btn or2" id="gCp" style="padding:8px 12px;font-size:14px">' + (g.nb_parts ? 'Mettre à jour la campagne' : 'Lancer la campagne') + '</button><div id="cM"></div></div>';
         }
         if (g.actionnaires && g.actionnaires.length) t += '<div style="margin-top:8px;font-size:13.5px"><b>Vos actionnaires</b> : ' + g.actionnaires.map(function(a){ return h(a.nom) + ' (' + a.nb + ')'; }).join(', ') + '</div>';
+        if (g.rupture && g.rupture.detail.length) t += '<div class="vz" style="margin-top:10px;border-color:#E57373;background:#FDF3F2"><b>Rompre l\'association</b><br><small>Pour vendre un cheval de votre écurie de groupe, vous devez d\'abord racheter toutes les parts, comptant : chaque actionnaire récupère le prix payé + 50 % + toutes les pensions qu\'il vous a versées.</small>' +
+          '<div style="font-size:13.5px;margin:6px 0">' + g.rupture.detail.map(function(x){ return h(x.nom || '?') + ' : ' + e(x.paye) + ' + ' + e(x.bonus) + ' + ' + e(x.pensions) + ' de pensions = <b>' + e(x.total) + '</b>'; }).join('<br>') + '</div>' +
+          '<button type="button" class="btn clair" id="gRup" data-t="' + g.rupture.total + '" style="padding:7px 12px;font-size:14px;border-color:#C62828;color:#C62828">Tout racheter pour ' + e(g.rupture.total) + '</button><div id="gRupM"></div></div>';
         return '<div class="carte">' + t + '</div></div></div>';
       }
       t += '<div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" class="gN" min="1" max="' + g.restantes + '" value="1" style="width:90px;border:1.5px solid #CFE0C3;border-radius:10px;padding:8px;font:600 15px Barlow,Arial"> part(s) <button type="button" class="btn" data-ga="' + g.id + '" data-px="' + g.prix_part + '" style="padding:7px 12px;font-size:14px">Acheter</button><div class="gM2" style="width:100%"></div></div>';
