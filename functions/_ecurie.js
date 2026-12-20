@@ -396,7 +396,7 @@ const pl = (n) => (n === 1 ? '1er' : n + 'e');
 
 // Chevaux à vendre : les partants français vus ces 30 derniers jours (fiches à jour), non déjà achetés.
 export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = {}) {
-  const depuis = jourParis(-30);
+  const depuis = jourParis(-90); // 20/12/2026 (Bruno) : chevaux vus en course ces 90 derniers jours (30 auparavant)
   let sql = `SELECT f.* FROM ch_fiches f WHERE f.pays = 'FR' AND f.fam = ? AND f.jour >= ?
     AND NOT EXISTS (SELECT 1 FROM ec_chevaux e WHERE e.etat = 'actif' AND e.pays = f.pays AND e.fam = f.fam AND e.nom = f.nom)`;
   const b = [fam === 'Galop' ? 'Galop' : 'Trot', depuis];
