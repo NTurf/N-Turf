@@ -353,7 +353,9 @@ window.lienCheval = function(nom, pays, d){
   if (NT_MONDE === 'e') fetch('/api/ecurie?fil=1&n=15', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
     var e = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var T = ((d && d.fil) || []).map(function(x){ return x.texte; });
-    if (d && d.tete && d.tete.nom) T.unshift('🏆 En tête du classement : ' + d.tete.nom + ' (' + String(d.tete.tresor).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €)');
+    var mil = function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+    if (d && d.teteT && d.teteT.nom) T.unshift('💰 En tête de la trésorerie : ' + d.teteT.nom + ' (' + mil(d.teteT.tresor) + ' €)');
+    if (d && d.tete && d.tete.nom) T.unshift('🏆 En tête du patrimoine : ' + d.tete.nom + ' (' + mil(d.tete.patrimoine) + ' €)');
     if (!T.length) T = ['🏇 Turf Manager : créez votre écurie, achetez de vrais chevaux et vivez leurs courses en virtuel'];
     var tk = document.getElementById('ticker'), sp = document.getElementById('tickerText');
     if (!tk || !sp) return;
@@ -425,7 +427,7 @@ window.lienCheval = function(nom, pays, d){
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
   var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220h'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220i'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
@@ -39,8 +39,10 @@ export async function onRequestGet({ request, env }) {
   // 20/12/2026 : le fil des écuries (public) et le bandeau de Turf Manager (?fil=1&n=…&avant=id)
   if (url.searchParams.has('fil')) {
     const n = Math.max(1, Math.min(100, parseInt(url.searchParams.get('n') || '60', 10) || 60));
-    const tete = await b.db.prepare('SELECT nom, tresor FROM ec_joueurs WHERE bloque = 0 ORDER BY tresor DESC LIMIT 1').first();
-    return json({ fil: await filLire(b.db, n, parseInt(url.searchParams.get('avant') || '0', 10) || 0), tete: tete || null });
+    let tete = null, teteT = null;
+    try { const C = await classements(b.db); tete = C.patrimoine[0] || null; teteT = C.tresorerie[0] || null; } catch (e) {}
+    return json({ fil: await filLire(b.db, n, parseInt(url.searchParams.get('avant') || '0', 10) || 0),
+      tete: tete ? { nom: tete.nom, patrimoine: tete.patrimoine } : null, teteT: teteT ? { nom: teteT.nom, tresor: teteT.tresor } : null });
   }
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
@@ -52,8 +54,8 @@ export async function onRequestGet({ request, env }) {
     return json({ chevaux: (liste || []).filter((c) => !pris.has(c.nom)), assoc: await associations(b.db, b.u.id), annonces: await annonces(b.db, b.u.id) });
   }
   if (url.searchParams.has('classement')) {
-    const r = await b.db.prepare('SELECT j.nom, j.casaque, j.tresor, (SELECT COUNT(*) FROM ec_parts p WHERE p.uid = j.uid) chevaux FROM ec_joueurs j WHERE j.bloque = 0 ORDER BY j.tresor DESC LIMIT 50').all();
-    return json({ classement: (r.results || []).map((x) => ({ ...x, casaque: x.casaque ? JSON.parse(x.casaque) : null })) });
+    const C = await classements(b.db);
+    return json({ classement: C.tresorerie, patrimoine: C.patrimoine, tresorerie: C.tresorerie });
   }
   if (url.searchParams.has('groupes')) {
     if (!b.groupes) return json({ groupes: false });

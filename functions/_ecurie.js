@@ -178,6 +178,28 @@ export async function idEntraineur(db, cheval, nom) {
   } catch (e) {}
   return null;
 }
+// 20/12/2026 (Bruno) : deux classements bien distincts — la trésorerie, et le patrimoine (trésorerie + valeur du jour
+// des chevaux et des parts + parts d'écuries de groupe au prix payé), pour ne pas pénaliser celui qui investit.
+// Calcul assez lourd (valeur du jour de chaque cheval) : gardé 15 minutes.
+export async function classements(db) {
+  return cache(db, 'ec:classements:v1', 900, async () => {
+    const J = (await db.prepare('SELECT uid, nom, casaque, tresor FROM ec_joueurs WHERE bloque = 0').all()).results || [];
+    const P = (await db.prepare("SELECT p.uid, p.nb, c.* FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE c.etat = 'actif'").all()).results || [];
+    const V = new Map();
+    for (const x of P) { if (!V.has(x.id)) V.set(x.id, await valeurDuJour(db, x)); }
+    let G = []; try { G = (await db.prepare('SELECT uid, SUM(paye) v FROM ec_gparts GROUP BY uid').all()).results || []; } catch (e) {}
+    const out = J.map((j) => {
+      const mes = P.filter((x) => x.uid === j.uid);
+      const chevaux = mes.reduce((t, x) => t + Math.round((V.get(x.id) || 0) * x.nb / PARTS), 0);
+      const g = ((G.find((x) => x.uid === j.uid) || {}).v) || 0;
+      return { nom: j.nom, casaque: j.casaque ? JSON.parse(j.casaque) : null, tresor: j.tresor, chevaux: mes.length, valeur: chevaux + g, patrimoine: j.tresor + chevaux + g };
+    });
+    return {
+      patrimoine: out.slice().sort((a, b) => b.patrimoine - a.patrimoine || a.nom.localeCompare(b.nom)).slice(0, 50),
+      tresorerie: out.slice().sort((a, b) => b.tresor - a.tresor || a.nom.localeCompare(b.nom)).slice(0, 50),
+    };
+  });
+}
 export async function qualifieDe(db, nom) {
   try { return (await qualifiesRecents(db)).find((x) => x.nom === nom) || null; } catch (e) { return null; }
 }
