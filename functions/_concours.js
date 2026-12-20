@@ -42,6 +42,19 @@ export async function rattraper(db, auj) {
     for (const x of L.slice(0, 3)) { try { await calculerSiPret(db, x.date); } catch (e) {} }
   } catch (e) {}
 }
+// Deux salles, un seul moteur : 'pro' = Turf Pronostics (concours_pronos), 'tm' = Turf Manager (concours_pronos_tm)
+export const tablePronos = (salle) => (salle === 'tm' ? 'concours_pronos_tm' : 'concours_pronos');
+// Turf Manager : pour jouer le concours, il faut posséder un cheval (ou des parts), ou des parts d'une écurie de groupe
+export async function joueurTM(db, u) {
+  if (!u) return false;
+  if (u.role === 'admin' || u.moderateur) return true;
+  try {
+    const a = await db.prepare("SELECT 1 FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif' AND p.nb > 0 LIMIT 1").bind(u.id).first();
+    if (a) return true;
+    const g = await db.prepare('SELECT 1 FROM ec_gparts WHERE uid = ? AND nb > 0 LIMIT 1').bind(u.id).first();
+    return !!g;
+  } catch (e) { return false; }
+}
 export const isoVersPmu = (iso) => iso.split('-').reverse().join('');
 export const isoVersFr = (iso) => iso.split('-').reverse().join('/');
 
@@ -54,6 +67,10 @@ export async function initConcours(db) {
       date TEXT PRIMARY KEY, reunion INTEGER, course INTEGER, hippodrome TEXT, libelle TEXT, heure INTEGER,
       partants TEXT, arrivee TEXT, rapports TEXT, statut TEXT NOT NULL DEFAULT 'ouvert', maj TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS concours_pronos (
+      date TEXT NOT NULL, user_id INTEGER NOT NULL, chevaux TEXT NOT NULL, saisi TEXT NOT NULL,
+      retenu TEXT, gains REAL, detail TEXT, PRIMARY KEY (date, user_id))`),
+    // 20/12/2026 (Bruno) : le même concours dans Turf Manager, avec ses propres grilles et son propre classement
+    db.prepare(`CREATE TABLE IF NOT EXISTS concours_pronos_tm (
       date TEXT NOT NULL, user_id INTEGER NOT NULL, chevaux TEXT NOT NULL, saisi TEXT NOT NULL,
       retenu TEXT, gains REAL, detail TEXT, PRIMARY KEY (date, user_id))`),
   ]);
@@ -300,13 +317,15 @@ export async function calculerSiPret(db, iso) {
   const V = G.length ? variantesArrivee(G) : [arr];
   R.variantes = V.length > 1 ? V : undefined; // gardé avec les rapports (affichage « ex aequo »)
   try { await ajouterRobots(db, iso, j); } catch (e) {}
-  const pr = await db.prepare('SELECT user_id, chevaux FROM concours_pronos WHERE date = ?').bind(iso).all();
   const maj = [];
-  for (const p of pr.results || []) {
-    const ret = pronoRetenu(JSON.parse(p.chevaux), np, formatDu(iso));
-    const c = calculer(ret, arr, R, formatDu(iso), V);
-    maj.push(db.prepare('UPDATE concours_pronos SET retenu = ?, gains = ?, detail = ? WHERE date = ? AND user_id = ?')
-      .bind(JSON.stringify(ret), c.gains, JSON.stringify(c.detail), iso, p.user_id));
+  for (const T of ['concours_pronos', 'concours_pronos_tm']) {
+    const pr = await db.prepare(`SELECT user_id, chevaux FROM ${T} WHERE date = ?`).bind(iso).all();
+    for (const p of pr.results || []) {
+      const ret = pronoRetenu(JSON.parse(p.chevaux), np, formatDu(iso));
+      const c = calculer(ret, arr, R, formatDu(iso), V);
+      maj.push(db.prepare(`UPDATE ${T} SET retenu = ?, gains = ?, detail = ? WHERE date = ? AND user_id = ?`)
+        .bind(JSON.stringify(ret), c.gains, JSON.stringify(c.detail), iso, p.user_id));
+    }
   }
   maj.push(db.prepare("UPDATE concours_jours SET rapports = ?, statut = 'calcule', maj = datetime('now') WHERE date = ?").bind(JSON.stringify(R), iso));
   await db.batch(maj);
@@ -320,12 +339,13 @@ function ajoute(iso, k) { const t = new Date(iso + 'T12:00:00Z'); t.setUTCDate(t
 export function bornesSemaine(iso) { const t = new Date(iso + 'T12:00:00Z'); const j = (t.getUTCDay() + 6) % 7; return [ajoute(iso, -j), ajoute(iso, 6 - j)]; }
 export function bornesMois(iso) { const [a, m] = iso.split('-').map(Number); const fin = new Date(Date.UTC(a, m, 0)).getUTCDate(); return [`${a}-${String(m).padStart(2, '0')}-01`, `${a}-${String(m).padStart(2, '0')}-${String(fin).padStart(2, '0')}`]; }
 
-export async function classement(db, du, au, depuisDebutPeriode) {
+export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro') {
+  const T = tablePronos(salle);
   const jours = ((await db.prepare("SELECT date FROM concours_jours WHERE statut = 'calcule' AND date BETWEEN ? AND ? ORDER BY date").bind(du, au).all()).results || []).map((x) => x.date);
-  const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.gains FROM concours_pronos p JOIN users u ON u.id = p.user_id
+  const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.gains FROM ${T} p JOIN users u ON u.id = p.user_id
     WHERE p.date BETWEEN ? AND ?`).bind(depuisDebutPeriode ? du : '0000', au).all()).results || [];
   const premiers = new Map();
-  const tous = (await db.prepare('SELECT user_id, MIN(date) AS d FROM concours_pronos GROUP BY user_id').all()).results || [];
+  const tous = (await db.prepare(`SELECT user_id, MIN(date) AS d FROM ${T} GROUP BY user_id`).all()).results || [];
   tous.forEach((x) => premiers.set(x.user_id, x.d));
   const J = new Map();
   for (const r of rows) {
@@ -350,8 +370,8 @@ export async function classement(db, du, au, depuisDebutPeriode) {
   return { jours, liste: out };
 }
 
-export async function classementJour(db, iso) {
-  const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.gains FROM concours_pronos p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
+export async function classementJour(db, iso, salle = 'pro') {
+  const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.gains FROM ${tablePronos(salle)} p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
   return rows.map((r) => ({ id: r.id, pseudo: r.pseudo, robot: r.role === 'robot', joues: 1, jours: 1, mises: miseDu(iso), gains: r2(r.gains || 0), net: r2((r.gains || 0) - miseDu(iso)) }))
     .sort((a, b) => b.net - a.net || a.pseudo.localeCompare(b.pseudo));
 }
@@ -379,8 +399,8 @@ export async function initCorrections(db) {
 //   car on lui ajoute 10 courses « moyennes » fictives : il faut beaucoup de courses pour peser lourd.
 //   Le poids reste entre 0,5 et 2.
 export const K_FIABILITE = 10;
-export async function poidsJoueurs(db, avant) {
-  const rows = (await db.prepare(`SELECT p.user_id, p.chevaux, j.arrivee FROM concours_pronos p
+export async function poidsJoueurs(db, avant, salle = 'pro') {
+  const rows = (await db.prepare(`SELECT p.user_id, p.chevaux, j.arrivee FROM ${tablePronos(salle)} p
     JOIN concours_jours j ON j.date = p.date JOIN users u ON u.id = p.user_id
     WHERE j.statut = 'calcule' AND p.date < ? AND u.role != 'robot'`).bind(avant).all()).results || [];
   const S = new Map(); let tot = 0, nb = 0;
@@ -400,11 +420,11 @@ export async function poidsJoueurs(db, avant) {
   return { parJoueur: out, moyenne: Math.round(moy * 100) / 100, courses: nb };
 }
 
-export async function syntheseCollective(db, iso) {
-  const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, p.chevaux FROM concours_pronos p JOIN users u ON u.id = p.user_id
+export async function syntheseCollective(db, iso, salle = 'pro') {
+  const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, p.chevaux FROM ${tablePronos(salle)} p JOIN users u ON u.id = p.user_id
     WHERE p.date = ? AND u.role != 'robot'`).bind(iso).all()).results || [];
   const N = rows.length;
-  const P = await poidsJoueurs(db, iso);
+  const P = await poidsJoueurs(db, iso, salle);
   const C = new Map();
   const joueurs = [];
   for (const r of rows) {
