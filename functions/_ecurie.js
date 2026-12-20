@@ -102,9 +102,13 @@ export function prixCheval(f, valeurPere = 0) {
   const age = +f.age || 5, gains = +f.gains || 0, an = +f.gains_an || 0, courses = +f.courses || 0;
   let p;
   if (age <= 3 && courses <= 3) p = 10000 + Math.min(40000, valeurPere * 0.25) + gains * 0.5;
-  else p = 6000 + gains * 0.10 + an * 0.45;
+  else p = 6000 + gains * 0.10 + an * 0.45
+    // 20/12/2026 (Bruno : « il faut que ce soit réaliste ») : les cracks valent bien plus que les autres. Majoration au-delà
+    // de 100 000 € gagnés dans l'année et de 500 000 € de gains en carrière (2 à 3 ans de gains pour rembourser un crack).
+    // Les chevaux de province et de bon niveau national ne changent pas. Plus de plafond à 400 000 €.
+    + Math.max(0, an - 100000) * 1.5 + Math.max(0, gains - 500000) * 0.2;
   if (age >= 8) p *= 0.6; else if (age >= 6) p *= 0.85;
-  return Math.max(5000, Math.min(400000, Math.round(p / 500) * 500));
+  return Math.max(5000, Math.min(3000000, Math.round(p / 500) * 500));
 }
 
 export const pensionDe = (e) => PENSIONS[e] || PENSIONS.moyen;
