@@ -209,13 +209,7 @@
     var t = s.trim(); if (!t) return null;
     var r = Object.prototype.hasOwnProperty.call(D, t) ? D[t] : null;
     if (r === null && Object.prototype.hasOwnProperty.call(X, t)) r = X[t];
-    if (r === null && Object.prototype.hasOwnProperty.call(X, t)) r = X[t];
-    if (r === null && Object.prototype.hasOwnProperty.call(X, t)) r = X[t];
-    if (r === null && Object.prototype.hasOwnProperty.call(X, t)) r = X[t];
     if (r === null) for (var i = 0; i < R.length; i++) if (R[i][0].test(t)) { r = t.replace(R[i][0], R[i][1]); break; }
-    if (r === null && /[a-zà-ÿ]{2}/.test(t)) { XR.lastIndex = 0; var u = dates(t.replace(XR, function(m, a, k){ return a + XT[k]; })); if (u !== t) r = u; }
-    if (r === null && /[a-zà-ÿ]{2}/.test(t)) { XR.lastIndex = 0; var u = dates(t.replace(XR, function(m, a, k){ return a + XT[k]; })); if (u !== t) r = u; }
-    if (r === null && /[a-zà-ÿ]{2}/.test(t)) { XR.lastIndex = 0; var u = dates(t.replace(XR, function(m, a, k){ return a + XT[k]; })); if (u !== t) r = u; }
     if (r === null && /[a-zà-ÿ]{2}/.test(t)) { XR.lastIndex = 0; var u = dates(t.replace(XR, function(m, a, k){ return a + XT[k]; })); if (u !== t) r = u; }
     return r === null || r === t ? null : s.replace(t, r);
   }

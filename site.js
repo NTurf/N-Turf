@@ -403,7 +403,10 @@ window.lienCheval = function(nom, pays, d){
   document.head.appendChild(stR);
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261220c'; document.body.appendChild(tsv); }
+  // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
+  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager)(\.html)?$/.test(NT_CHEMIN);
+  if (tmEn) document.documentElement.lang = 'en';
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220d'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
