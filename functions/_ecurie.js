@@ -6,6 +6,8 @@
 // part du propriétaire : trot 76 % de l'allocation ; galop 86 % moins 8,5 % reversés au jockey (77,5 %).
 import { jourParis } from './_acces.js';
 import { programmeJour, famille } from './_chevaux.js';
+import { cache } from './_pmu.js';
+import { calendrier, resultats, resultatsGardes } from './_qualifs.js';
 
 export const CAPITAL = 50000;
 export const PARTS = 10;
@@ -97,18 +99,72 @@ export async function accesJeu(db, u, testeur) {
 }
 
 // Prix d'un cheval (euros virtuels) : à partir de ses gains réels, de son âge et de sa forme de l'année.
-// Jeunes (2-3 ans, peu de courses) : de 10 000 € à 50 000 € et plus selon la valeur des produits de leur père.
-export function prixCheval(f, valeurPere = 0) {
+// 20/12/2026 (Bruno : « ce sont ses origines qui fixent son prix ») : un jeune vaut d'abord par ses origines — le père
+// (gains moyens de ses produits, ses cracks), la mère (ce qu'ont gagné ses autres produits), le père de la mère.
+// Plus il court, plus ses propres résultats prennent le relais (à 8 courses, seules les courses comptent).
+// o = origines(db, fam, f) ; sans o, prix sur les seules courses.
+export const MOY_PERE = { Trot: 74000, Galop: 38000 };
+export function prixOrigines(o, fam) {
+  const M = MOY_PERE[fam] || MOY_PERE.Trot, P = (o && o.pere) || {}, F = (o && o.freres) || {}, Q = (o && o.pm) || {};
+  const n = +P.n || 0, moy = n ? (n * (+P.moy || 0) + 5 * M) / (n + 5) : M * 0.7;
+  let p = 8000 + moy * 0.35 + 10000 * Math.min(5, +P.cracks || 0);
+  p += Math.min(150000, 0.15 * (+F.best || 0) + 0.05 * Math.max(0, (+F.tot || 0) - (+F.best || 0)));
+  if ((+Q.n || 0) >= 10) p += 0.05 * (+Q.moy || 0);
+  return p;
+}
+export function prixCheval(f, o = null) {
   const age = +f.age || 5, gains = +f.gains || 0, an = +f.gains_an || 0, courses = +f.courses || 0;
-  let p;
-  if (age <= 3 && courses <= 3) p = 10000 + Math.min(40000, valeurPere * 0.25) + gains * 0.5;
-  else p = 6000 + gains * 0.10 + an * 0.45
+  let p = 6000 + gains * 0.10 + an * 0.45
     // 20/12/2026 (Bruno : « il faut que ce soit réaliste ») : les cracks valent bien plus que les autres. Majoration au-delà
     // de 100 000 € gagnés dans l'année et de 500 000 € de gains en carrière (2 à 3 ans de gains pour rembourser un crack).
-    // Les chevaux de province et de bon niveau national ne changent pas. Plus de plafond à 400 000 €.
     + Math.max(0, an - 100000) * 1.5 + Math.max(0, gains - 500000) * 0.2;
   if (age >= 8) p *= 0.6; else if (age >= 6) p *= 0.85;
+  if (o && age <= 4 && courses < 8) {
+    const w = 1 - courses / 8, orig = prixOrigines(o, f.fam) + gains * 0.5;
+    p = Math.max(p, w * orig + (1 - w) * p);
+  }
   return Math.max(5000, Math.min(3000000, Math.round(p / 500) * 500));
+}
+// Origines d'un cheval d'après les chevaux connus du site
+export async function origines(db, fam, f) {
+  const o = {};
+  if (f.pere) o.pere = await db.prepare("SELECT COUNT(*) n, AVG(gains) moy, SUM(gains >= 500000) cracks FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pere = ? AND nom <> ?").bind(fam, f.pere, f.nom || '').first();
+  if (f.mere) o.freres = await db.prepare("SELECT COUNT(*) n, MAX(gains) best, SUM(gains) tot FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND mere = ? AND nom <> ?").bind(fam, f.mere, f.nom || '').first();
+  if (f.pmere) o.pm = await db.prepare("SELECT COUNT(*) n, AVG(gains) moy FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pmere = ?").bind(fam, f.pmere).first();
+  return o;
+}
+const jeune = (f) => (+f.age || 9) <= 4 && (+f.courses || 0) < 8;
+export async function prixDe(db, f) { return prixCheval(f, jeune(f) ? await origines(db, f.fam, f) : null); }
+
+// 20/12/2026 (Bruno : « les poulains qui viennent de se qualifier sont mis en vente tout de suite ») : qualifiés au trot
+// (LeTrot) des 90 derniers jours qui n'ont pas encore couru. Fiche « comme ch_fiches », sans course ni gain.
+export async function qualifiesRecents(db) {
+  return cache(db, 'ec:qualifies:v1', 1800, async () => {
+    let cal = [];
+    try { cal = await calendrier(db); } catch (e) {}
+    const depuis = jourParis(-90);
+    const S = cal.filter((x) => x.termine && !x.annule && x.jour >= depuis);
+    const G = await resultatsGardes(db);
+    let budget = 4;
+    for (const x of S) if (!G[x.id] && budget-- > 0) { try { G[x.id] = await resultats(db, x); } catch (e) {} }
+    const par = {};
+    for (const x of S) for (const c of ((G[x.id] && G[x.id].chevaux) || [])) {
+      const nom = String(c.nom || '').toUpperCase().trim();
+      if (!nom || par[nom]) continue;
+      par[nom] = { pays: 'FR', fam: 'Trot', nom, sexe: ({ M: 'Mâle', F: 'Femelle', H: 'Hongre' })[c.sexe] || c.sexe || '', age: +c.age || 2, pere: String(c.pere || '').toUpperCase(), mere: String(c.mere || '').toUpperCase(),
+        pmere: String(c.pm || '').toUpperCase(), entr: c.entr || '', courses: 0, victoires: 0, gains: 0, gains_an: 0, musique: '', qjour: x.jour, qhippo: x.hippo, qred: c.red };
+    }
+    const noms = Object.keys(par), deja = new Set();
+    for (let i = 0; i < noms.length; i += 80) {
+      const L = noms.slice(i, i + 80);
+      const R = (await db.prepare(`SELECT nom FROM ch_fiches WHERE pays = 'FR' AND fam = 'Trot' AND nom IN (${L.map(() => '?').join(',')})`).bind(...L).all()).results || [];
+      R.forEach((x) => deja.add(x.nom));
+    }
+    return noms.filter((n) => !deja.has(n)).map((n) => par[n]).sort((a, b) => (a.qjour < b.qjour ? 1 : -1));
+  });
+}
+export async function qualifieDe(db, nom) {
+  try { return (await qualifiesRecents(db)).find((x) => x.nom === nom) || null; } catch (e) { return null; }
 }
 
 export const pensionDe = (e) => PENSIONS[e] || PENSIONS.moyen;
@@ -287,15 +343,21 @@ export async function marche(db, { fam = 'Trot', q = '', age = '' } = {}) {
   const rows0 = (await db.prepare(sql).bind(...b).all()).results || [];
   const rows = [];
   for (const r of rows0) rows.push(await ficheAJour(db, r));
-  // valeur du père : gains moyens de ses produits connus (pour les jeunes)
-  const peres = [...new Set(rows.filter((r) => (+r.age || 9) <= 3 && r.pere).map((r) => r.pere))];
-  const vp = {};
-  for (const p of peres.slice(0, 30)) {
-    const r = await db.prepare("SELECT AVG(gains) g FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pere = ?").bind(b[0], p).first();
-    vp[p] = (r && r.g) || 0;
+  // poulains qualifiés qui n'ont pas encore couru (trot), en tête quand on regarde les jeunes
+  if (b[0] === 'Trot' && age !== 'confirmes') {
+    let Q = [];
+    try { Q = await qualifiesRecents(db); } catch (e) {}
+    const pris = new Set(((await db.prepare("SELECT nom FROM ec_chevaux WHERE etat = 'actif' AND fam = 'Trot'").all()).results || []).map((x) => x.nom));
+    Q = Q.filter((x) => !pris.has(x.nom) && (!q || x.nom.startsWith(String(q).toUpperCase().slice(0, 30))));
+    if (age === 'jeunes') rows.unshift(...Q.slice(0, 40)); else rows.push(...Q.slice(0, 15));
   }
-  const out = rows.map((r) => ({ nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
-    gains: r.gains, gains_an: r.gains_an, musique: r.musique, casaque: r.casaque, prix: prixCheval(r, vp[r.pere] || 0), cat: categorie(r), pension: pensionDe(categorie(r)) }));
+  const out = [];
+  for (const r of rows) {
+    const o = jeune(r) ? await origines(db, b[0], r) : null;
+    out.push({ nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
+      gains: r.gains, gains_an: r.gains_an, musique: r.musique, casaque: r.casaque, prix: prixCheval(r, o), cat: categorie(r), pension: pensionDe(categorie(r)),
+      qualif: r.qjour ? { jour: r.qjour, hippo: r.qhippo, red: r.qred } : null });
+  }
   return out;
 }
 
@@ -321,6 +383,7 @@ export async function etatJoueur(db, uid) {
     c.pension = pensionDe(c.entr);
     const fe = await db.prepare('SELECT entr FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first();
     c.entraineur = (fe && fe.entr) || '';
+    if (!fe && c.fam === 'Trot') { const q = await qualifieDe(db, c.nom); if (q) { c.entraineur = q.entr; c.qualif = { jour: q.qjour, hippo: q.qhippo, red: q.qred }; } }
     // 19/12/2026 : un cheval qui ne court plus (retraite, étranger) coûte sans rien rapporter : on le signale au propriétaire
     const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(c.nom).first();
     c.derniere = (dc && dc.j) || null;
@@ -360,9 +423,11 @@ export async function acheter(db, uid, { nom, fam, parts = PARTS }) {
   if (!j) return { erreur: 'Créez d\'abord votre écurie.' };
   if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
   if (j.tresor < 0) return { erreur: 'Trésorerie à découvert : achats bloqués tant que le crédit de l\'entraîneur n\'est pas réglé.' };
-  const f0 = await db.prepare("SELECT * FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND nom = ?").bind(fam, String(nom || '').toUpperCase().trim()).first();
-  if (!f0) return { erreur: 'Cheval introuvable.' };
-  const f = await ficheAJour(db, f0);
+  const nomU = String(nom || '').toUpperCase().trim();
+  const f0 = await db.prepare("SELECT * FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND nom = ?").bind(fam, nomU).first();
+  const fq = !f0 && fam === 'Trot' ? await qualifieDe(db, nomU) : null;   // poulain qualifié qui n'a pas encore couru
+  if (!f0 && !fq) return { erreur: 'Cheval introuvable.' };
+  const f = f0 ? await ficheAJour(db, f0) : fq;
   let c = await db.prepare("SELECT * FROM ec_chevaux WHERE etat = 'actif' AND pays = 'FR' AND fam = ? AND nom = ?").bind(fam, f.nom).first();
   const nbCh = ((await db.prepare("SELECT COUNT(*) n FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif'").bind(uid).first()) || {}).n || 0;
   let prix;
@@ -374,9 +439,7 @@ export async function acheter(db, uid, { nom, fam, parts = PARTS }) {
     prix = c.prix;
   } else {
     if (nbCh >= MAX_CHEVAUX) return { erreur: `Maximum ${MAX_CHEVAUX} chevaux par écurie.` };
-    let vp = 0;
-    if ((+f.age || 9) <= 3 && f.pere) { const r = await db.prepare("SELECT AVG(gains) g FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pere = ?").bind(fam, f.pere).first(); vp = (r && r.g) || 0; }
-    prix = prixCheval(f, vp);
+    prix = await prixDe(db, f);
   }
   const entr = c ? c.entr : categorie(f);
   const cout = Math.round(prix * parts / PARTS);
@@ -396,7 +459,9 @@ export async function acheter(db, uid, { nom, fam, parts = PARTS }) {
 // Valeur du jour d'un cheval entier (il peut avoir pris ou perdu de la valeur depuis l'achat)
 export async function valeurDuJour(db, c) {
   const f = await db.prepare('SELECT * FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first();
-  return f ? prixCheval(await ficheAJour(db, f)) : c.prix;
+  if (f) return prixDe(db, await ficheAJour(db, f));
+  const q = c.fam === 'Trot' ? await qualifieDe(db, c.nom) : null;   // qualifié qui n'a pas encore couru
+  return q ? prixDe(db, q) : c.prix;
 }
 const partsTxt = (nb) => (nb === PARTS ? 'tout le cheval' : nb + ' part' + (nb > 1 ? 's' : ''));
 const soldeOk = (db, uid) => db.prepare('UPDATE ec_joueurs SET credit = NULL, credit_int = NULL WHERE uid = ? AND tresor >= 0').bind(uid);

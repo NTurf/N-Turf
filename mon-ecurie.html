@@ -68,7 +68,7 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261220m"></script>
+<script src="/site.js?v=20261220n"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
@@ -246,7 +246,7 @@
         if (as.length) html += '<div class="carte"><div class="kick" style="margin-bottom:4px">S\'associer : parts encore libres</div>' + as.map(function(x){
           return ligne({ nom: x.nom, fam: x.fam, prix: x.prix, assoc: x }); }).join('') + '</div>';
         html += '<div class="carte">' + ((d.chevaux || []).length ? d.chevaux.map(function(c){ return ligne(c); }).join('') : '<p class="vide">Aucun cheval trouvé.</p>') + '</div>' +
-          '<p style="font-size:12.5px;color:#6b756d">Prix calculé chaque jour d\'après les vrais gains du cheval, son âge et sa forme de l\'année. Partants français vus ces 30 derniers jours.</p>';
+          '<p style="font-size:12.5px;color:#6b756d">Prix calculé chaque jour d\'après les vrais gains du cheval, son âge et sa forme de l\'année ; pour un jeune, d\'après ses origines (père, mère, frères et sœurs). Partants français vus ces 30 derniers jours et poulains qualifiés au trot ces 3 derniers mois.</p>';
         L.innerHTML = html;
         L.querySelectorAll('[data-b]').forEach(function(b){ b.onclick = function(){ achat(b); }; });
         L.querySelectorAll('[data-an]').forEach(function(b){ b.onclick = function(){
@@ -260,8 +260,11 @@
     function ligne(c){
       var a = c.assoc;
       var info = a ? (a.libres + ' part' + (a.libres > 1 ? 's' : '') + ' libre' + (a.libres > 1 ? 's' : '') + ' · avec ' + h(a.ecuries) + '<br>' + chez(a.entraineur) + ENT[a.entr] + ' · pension ' + e(a.pension) + ' par mois' + (a.auPre ? ' (au pré)' : ''))
+        : c.qualif ? ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + (c.mere ? ' et ' + h(titre(c.mere)) : '') +
+          '<br>🎓 Qualifié le ' + h(c.qualif.jour.split('-').reverse().slice(0, 2).join('/')) + ' à ' + h(titre(c.qualif.hippo || '')) + (c.qualif.red ? ' en ' + h(c.qualif.red) : '') + ' · pas encore couru · prix selon ses origines' +
+          '<br>' + chez(c.entr) + ENT[c.cat] + ' · pension ' + e(c.pension) + ' par mois')
         : ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + '<br>' + (c.courses || 0) + ' courses · ' + (c.victoires || 0) + ' victoire' + ((c.victoires || 0) > 1 ? 's' : '') + ' · gains ' + e(c.gains) + (c.musique ? ' · ' + h(c.musique) : '') + '<br>' + chez(c.entr) + ENT[c.cat] + ' · pension ' + e(c.pension) + ' par mois');
-      return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div style="min-width:0"><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam + '">' + h(titre(c.nom)) + '</a><div class="pt">' + info + '</div>' +
+      return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div style="min-width:0"><a class="nm" style="color:#1F3A24;text-decoration:none" href="' + (c.qualif ? '/qualifications.html' : '/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam) + '">' + h(titre(c.nom)) + '</a><div class="pt">' + info + '</div>' +
         '<button type="button" class="btn" data-b="' + h(c.nom) + '" data-fam="' + c.fam + '" data-prix="' + c.prix + '" data-libres="' + (a ? a.libres : 10) + '" data-ent="' + (a ? a.entr : c.cat) + '" data-entn="' + h((a ? a.entraineur : c.entr) || '') + '"' + ' style="margin-top:6px;padding:7px 12px;font-size:14px">' + (a ? 'Prendre des parts' : 'Acheter') + '</button><div class="achz"></div></div>' +
         '<div class="px"><small>Cheval entier</small><b>' + e(c.prix) + '</b><small>' + e(c.prix / 10) + ' la part</small></div></div>';
     }
