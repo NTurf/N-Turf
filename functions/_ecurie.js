@@ -431,11 +431,11 @@ export async function recitsCheval(db, nom, fam) {
   return (r.results || []).map((x) => ({ ...x, casaque: x.casaque ? JSON.parse(x.casaque) : null }));
 }
 
-// Tchat Turf Manager : ouvert aux écuries qui possèdent au moins une part (et à l'administrateur / aux modérateurs)
+// Tchat Turf Manager (Bruno, 20/12/2026) : ouvert à toute personne inscrite au jeu (écurie créée), plus l'administrateur et les modérateurs
 export async function accesTchat(db, u) {
   if (!u) return false;
   if (u.role === 'admin' || u.moderateur) return true;
-  return !!(await db.prepare("SELECT 1 FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif' LIMIT 1").bind(u.id).first());
+  return !!(await db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ? AND bloque = 0').bind(u.id).first());
 }
 export async function lireTchat(db, apres = 0) {
   const r = await db.prepare(`SELECT t.id, t.uid, t.texte, t.cree, j.nom ecurie, j.casaque FROM ec_tchat t LEFT JOIN ec_joueurs j ON j.uid = t.uid

@@ -35,6 +35,7 @@ export async function onRequestGet({ request, env }) {
   if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
   if (url.searchParams.has('tchat')) {
+    if (!b.acces) return json({ tchat: false });
     if (!(await accesTchat(b.db, b.u))) return json({ tchat: false });
     return json({ tchat: true, moi: b.u.id, modo: b.u.role === 'admin' || !!b.u.moderateur, ...(await lireTchat(b.db, parseInt(url.searchParams.get('apres'), 10) || 0)) });
   }
@@ -90,7 +91,7 @@ export async function onRequestPost({ request, env }) {
   if (d.action === 'acheter_annonce') return rep(await acheterAnnonce(b.db, b.u.id, parseInt(d.annonce, 10)));
   if (d.action === 'recit') return rep(await ecrireRecit(b.db, b.u.id, d));
   if (d.action === 'tchat') {
-    if (!(await accesTchat(b.db, b.u))) return json({ erreur: 'Le tchat est réservé aux écuries qui possèdent au moins une part.' }, 403);
+    if (!(await accesTchat(b.db, b.u))) return json({ erreur: 'Le tchat est réservé aux joueurs inscrits à Turf Manager.' }, 403);
     return json(await ecrireTchat(b.db, b.u, d.texte));
   }
   if (d.action === 'tchat_supprimer') {
