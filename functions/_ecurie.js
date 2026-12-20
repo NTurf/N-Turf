@@ -6,7 +6,7 @@
 // part du propriétaire : trot 76 % de l'allocation ; galop 86 % moins 8,5 % reversés au jockey (77,5 %).
 import { jourParis } from './_acces.js';
 import { programmeJour, famille } from './_chevaux.js';
-import { cache } from './_pmu.js';
+import { cache, get, BASE, groupesArrivee, rangDe } from './_pmu.js';
 import { calendrier, resultats, resultatsGardes } from './_qualifs.js';
 
 export const CAPITAL = 50000;
@@ -671,6 +671,69 @@ export async function recitsCheval(db, nom, fam) {
 export const GROUPE_MAX_PARTS = 1000;
 // Bénéficiaires des gains d'un cheval : ses propriétaires (parts sur 10), ou pour un cheval d'écurie de groupe,
 // les actionnaires selon leurs parts et le fondateur pour le reste
+// 20/12/2026 (Bruno : « ça leur casse les pieds d'attendre le lendemain ») : les allocations sont versées le jour même,
+// une demi-heure après le départ de la course (arrivée officielle). Mêmes clés que le calcul du lendemain : jamais payé deux fois.
+export function allocK(k, p, fam) {
+  if (p >= 1 && p <= 5) return +k['montantOffert' + (p === 1 ? '1er' : p + 'eme')] || 0;
+  if (fam === 'Trot' && (p === 6 || p === 7)) return Math.round((+k.montantTotalOffert || +k.montantPrix || 0) * (p === 6 ? 0.02 : 0.01));
+  if (fam === 'Galop' && (p === 6 || p === 7)) {
+    const tot = +k.montantTotalOffert || 0, cinq = ['1er', '2eme', '3eme', '4eme', '5eme'].reduce((s2, x) => s2 + (+k['montantOffert' + x] || 0), 0);
+    const reste = tot - cinq; return reste > tot * 0.005 ? Math.round(reste / 2) : 0;
+  }
+  return 0;
+}
+export const DELAI_GAINS = 30 * 60000;
+let _gj = 0;
+export async function gainsDuJour(db, force = false) {
+  if (!force && Date.now() - _gj < 60000) return 0;
+  _gj = Date.now();
+  const auj = jourParis(0), now = Date.now();
+  const chevaux = (await db.prepare("SELECT * FROM ec_chevaux WHERE etat = 'actif'").all()).results || [];
+  if (!chevaux.length) return 0;
+  const parNom = new Map(chevaux.map((c) => [String(c.nom).toUpperCase(), c]));
+  const noms = [...parNom.keys()];
+  let L = [];
+  try {
+    for (let i = 0; i < noms.length; i += 80) {
+      const lot = noms.slice(i, i + 80);
+      L = L.concat((await db.prepare(`SELECT r, c, num, cheval, hippo, heure FROM al_partants WHERE jour = ? AND np = 0 AND heure IS NOT NULL AND heure < ? AND UPPER(cheval) IN (${lot.map(() => '?').join(',')})`)
+        .bind(auj, now - DELAI_GAINS, ...lot).all()).results || []);
+    }
+  } catch (e) { return 0; } // partants du jour pas encore lus
+  if (!L.length) return 0;
+  const d = auj.slice(8, 10) + auj.slice(5, 7) + auj.slice(0, 4);
+  const prog = await cache(db, 'prog-' + d, 120, () => get(`${BASE}/${d}`));
+  const R = (prog && prog.programme && prog.programme.reunions) || [];
+  let ops = [], n = 0;
+  for (const x of L) {
+    const c = parNom.get(String(x.cheval).toUpperCase()); if (!c || c.achete > auj) continue;
+    if (await db.prepare('SELECT 1 FROM ec_mouv WHERE cheval = ? AND jour = ? AND cle LIKE ? LIMIT 1').bind(c.id, auj, `g-${c.id}-%-${auj}-${x.r}-${x.c}`).first()) continue;
+    const reu = R.find((r) => r.numOfficiel === x.r), k = reu && (reu.courses || []).find((z) => z.numOrdre === x.c);
+    if (!k) continue;
+    const G = groupesArrivee(k); if (!G.length) continue;   // arrivée pas encore publiée
+    if (famille(k.discipline) !== c.fam) continue;
+    const parts = (await db.prepare('SELECT uid, nb FROM ec_parts WHERE cheval = ?').bind(c.id).all()).results || [];
+    if (!parts.length) continue;
+    const place = rangDe(G, x.num), g = place ? allocK(k, place, c.fam) : 0;
+    const net = g * (c.carriere ? CARRIERE_PART : (PART_PROPRIO[c.fam] || 0.76));
+    const hippo = capN((reu.hippodrome && (reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong)) || x.hippo || 'la course');
+    if (g > 0) {
+      const ecs = (((await db.prepare('SELECT j.nom FROM ec_parts p JOIN ec_joueurs j ON j.uid = p.uid WHERE p.cheval = ? ORDER BY p.nb DESC').bind(c.id).all()).results) || []).map((z) => z.nom);
+      ops.push(filOp(db, 'course', `🏆 ${capN(c.nom)} ${pl(place)} à ${hippo} : ${fmt(net)} € pour ${ecs.length > 1 ? 'ses propriétaires (' + ecs.slice(0, 3).join(', ') + (ecs.length > 3 ? '…' : '') + ')' : (ecs[0] || 'son propriétaire')}`,
+        { cheval: c.nom, fam: c.fam, cle: `co-${c.id}-${auj}-${x.r}-${x.c}` }));
+    }
+    for (const p of await beneficiaires(db, c, parts)) {
+      const m = net * p.nb / p.sur;
+      const lib = (g ? `${pl(place)} à ${hippo} · ` : `Couru à ${hippo} (${place ? pl(place) : 'non placé'}) · `) + c.nom;
+      ops.push(...mouv(db, p.uid, auj, g ? 'gain' : 'course', m, lib, c.id, `g-${c.id}-${p.uid}-${auj}-${x.r}-${x.c}`));
+    }
+    n++;
+    if (ops.length > 80) { await db.batch(ops); ops = []; }
+  }
+  if (ops.length) await db.batch(ops);
+  return n;
+}
+
 export async function beneficiaires(db, c, parts) {
   if (!c.groupe) return parts.map((p) => ({ uid: p.uid, nb: p.nb, sur: PARTS }));
   const gr = await db.prepare('SELECT * FROM ec_groupes WHERE id = ?').bind(c.groupe).first();

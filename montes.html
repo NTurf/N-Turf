@@ -69,11 +69,11 @@ table.cl tr.moi td{background:#fff7e3}
 <li>Sur les courses françaises d'aujourd'hui ou de demain, postulez pour la monte d'un cheval, jusqu'à 1 minute avant le départ.</li>
 <li><b>Un cheval, un seul jockey ou driver</b> : le premier qui postule obtient la monte. Une monte par course, 4 montes par jour au maximum.</li>
 <li>Vous touchez <b>un fixe à chaque monte courue</b>, selon votre niveau (100 € à 400 €, voir le barème en haut), <b>plus la part</b> d'un vrai jockey ou driver sur ce que gagne le cheval à sa place : <b>5 % au trot</b>, <b>8,5 % au galop</b>.</li>
-<li>Les gains arrivent dans la trésorerie de votre écurie une vingtaine de minutes après l'arrivée. Non-partant : monte annulée.</li>
+<li>Les gains arrivent dans la trésorerie de votre écurie une demi-heure après la course. Non-partant : monte annulée.</li>
 <li>Tant que la course n'est pas partie, vous pouvez rendre une monte : le cheval redevient libre pour les autres.</li>
 </ul></div>
 </main>
-<script src="/site.js?v=20261221b"></script>
+<script src="/site.js?v=20261221c"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -118,7 +118,7 @@ table.cl tr.moi td{background:#fff7e3}
   function resultat(m){
     if (m.statut === 'annule') return T('Non-partant ou course annulée : monte annulée.', 'Non-runner or race cancelled: ride cancelled.');
     if (m.statut === 'regle') return (m.place ? ord(m.place) : T('Non placé', 'Unplaced')) + ' · ' + (m.gain > 0 ? '<b class="plus">+' + eur(m.gain) + '</b>' : T('rien à toucher', 'nothing earned'));
-    return (m.fixe ? T('Fixe ', 'Fee ') + eur(m.fixe) + T(' + pourcentage · ', ' + percentage · ') : '') + (m.parti ? T('En course : gains versés une vingtaine de minutes après l\'arrivée.', 'Racing: earnings paid about twenty minutes after the finish.') : T('Départ ', 'Start ') + hr(m.heure) + T(' · on peut encore la rendre.', ' · you can still give it up.'));
+    return (m.fixe ? T('Fixe ', 'Fee ') + eur(m.fixe) + T(' + pourcentage · ', ' + percentage · ') : '') + (m.parti ? T('En course : gains versés une demi-heure après la course.', 'Racing: earnings paid half an hour after the race.') : T('Départ ', 'Start ') + hr(m.heure) + T(' · on peut encore la rendre.', ' · you can still give it up.'));
   }
   function dessiner(){
     var h = MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '';

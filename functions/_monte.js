@@ -125,14 +125,14 @@ export async function retirer(db, uid, d) {
   return { ok: true };
 }
 
-// Paie les montes des courses courues (arrivée connue depuis 20 minutes, ou jour passé). Au plus quelques courses par appel.
+// Paie les montes des courses courues (une demi-heure après le départ, ou jour passé). Au plus quelques courses par appel.
 let _dernier = 0;
 export async function regler(db, force = false) {
   if (!force && Date.now() - _dernier < 60000) return;
   _dernier = Date.now();
   await prepMonte(db);
   const now = Date.now(), auj = jourParis(0);
-  const L = (await db.prepare("SELECT DISTINCT jour, reunion, course FROM ec_montes WHERE statut = 'attente' AND heure < ? ORDER BY jour, heure LIMIT 12").bind(now - 20 * 60000).all()).results || [];
+  const L = (await db.prepare("SELECT DISTINCT jour, reunion, course FROM ec_montes WHERE statut = 'attente' AND heure < ? ORDER BY jour, heure LIMIT 12").bind(now - 30 * 60000).all()).results || [];
   const progs = {};
   for (const x of L) {
     if (!progs[x.jour]) { try { progs[x.jour] = await prog(db, x.jour); } catch (e) { continue; } }
