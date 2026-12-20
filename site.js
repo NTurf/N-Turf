@@ -207,18 +207,22 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['#h', '<span>Le jeu</span>'],
     ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
+    ['/tchat-manager.html', '💬 Le tchat Turf Manager'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/mon-ecurie.html#annonces', '📢 Les petites annonces'],
     ['/fil-manager.html', '📰 Le fil des écuries'],
     ['/mon-ecurie.html#releve', 'Mon relevé de compte'],
     ['/mon-ecurie.html#classement', 'Classement des écuries'],
+    // 20/12/2026 (Bruno) : un étage « Les concours » sous le jeu (Concours Quinté+, et d'autres à venir)
+    null,
+    ['#h', '<span>Les concours</span>'],
     ['/concours-manager.html', '🏆 Le Concours Quinté+'],
-    ['/tchat-manager.html', 'Le tchat Turf Manager']
+    ['#s', '⭐ Le cheval du jour · bientôt']
   ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
            : [['/', 'Accueil']].concat(PRONOS);
-  function liens(l){ return l.map(function(t){ return t && t[0] === '#h' ? '<div class="navh">' + t[1] + '</div>' : t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
+  function liens(l){ return l.map(function(t){ return t && t[0] === '#h' ? '<div class="navh">' + t[1] + '</div>' : t && t[0] === '#s' ? '<span style="display:block;padding:7px 14px;opacity:.55;font-size:.95em">' + t[1] + '</span>' : t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
   function actif(u){
     var n = function(z){ return (z || '/').replace(/\/index(\.html)?$/, '/').replace(/\.html$/, ''); };
     var p = n(NT_CHEMIN), x = u.split('#');
@@ -427,7 +431,7 @@ window.lienCheval = function(nom, pays, d){
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
   var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220i'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220j'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
