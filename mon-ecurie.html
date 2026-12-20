@@ -68,7 +68,7 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261221f"></script>
+<script src="/site.js?v=20261221g"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '', tri: '' }, MSG = null;
@@ -247,7 +247,7 @@
 
   function marche(P){
     P.innerHTML = '<div class="filt">' + [['Trot', 'Trot'], ['Galop', 'Galop']].map(function(x){ return '<button type="button" data-f="' + x[0] + '"' + (FIL.fam === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
-      '<span style="width:8px"></span>' + [['', 'Tous'], ['jeunes', 'Jeunes (2-3 ans)'], ['confirmes', 'Confirmés']].map(function(x){ return '<button type="button" data-a="' + x[0] + '"' + (FIL.age === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<span style="width:8px"></span>' + [['', 'Tous âges'], ['2', '2 ans'], ['3', '3 ans'], ['4', '4 ans'], ['5', '5 ans'], ['6', '6 ans'], ['7p', '7 ans et +']].map(function(x){ return '<button type="button" data-a="' + x[0] + '"' + (FIL.age === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
       // 20/12/2026 (joueurs) : trier par prix, les moins chers ou les plus chers
       '<div class="filt"><span style="font-size:13px;color:#6b756d;align-self:center">Trier :</span>' + [['', '🔥 En forme'], ['bas', '⬇️ Prix les plus bas'], ['haut', '⬆️ Prix les plus hauts']].map(function(x){ return '<button type="button" data-t="' + x[0] + '"' + (FIL.tri === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
       '<input type="search" id="mQ" placeholder="Chercher un cheval par son nom" value="' + h(FIL.q) + '" style="margin:0 0 10px"><div id="mL"><p class="vide">Chargement du marché…</p></div>';

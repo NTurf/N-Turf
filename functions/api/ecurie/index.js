@@ -55,7 +55,7 @@ export async function onRequestGet({ request, env }) {
   try { await reglerMontes(b.db); } catch (e) { /* repris au prochain passage */ }
   if (url.searchParams.has('marche')) {
     // le marché sans recherche est gardé 15 minutes (calcul des prix assez lourd : fiches + allocations des dernières courses)
-    const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', age = url.searchParams.get('age') || '', q = (url.searchParams.get('q') || '').slice(0, 30);
+    const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', age = ['jeunes', 'confirmes', '2', '3', '4', '5', '6', '7p'].includes(url.searchParams.get('age')) ? url.searchParams.get('age') : '', q = (url.searchParams.get('q') || '').slice(0, 30);
     const tri = ['bas', 'haut'].includes(url.searchParams.get('tri')) ? url.searchParams.get('tri') : '';
     const liste = q ? await marche(b.db, { fam, q, age, tri }) : await cache(b.db, `ec-marche-${fam}-${age}-${tri}-${jourParis(0)}`, 900, () => marche(b.db, { fam, age, tri }));
     const pris = new Set(((await b.db.prepare("SELECT nom FROM ec_chevaux WHERE etat = 'actif' AND fam = ?").bind(fam).all()).results || []).map((x) => x.nom));

@@ -403,6 +403,9 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = 
   if (q) { sql += ' AND f.nom LIKE ?'; b.push(String(q).toUpperCase().slice(0, 30) + '%'); }
   if (age === 'jeunes') sql += ' AND f.age <= 3';
   else if (age === 'confirmes') sql += ' AND f.age >= 4';
+  // 20/12/2026 (joueurs) : filtre par âge exact (2 à 6 ans) ou 7 ans et plus
+  else if (/^[2-6]$/.test(age)) { sql += ' AND f.age = ?'; b.push(+age); }
+  else if (age === '7p') sql += ' AND f.age >= 7';
   // 20/12/2026 (joueurs) : tri par prix — les moins chers ou les plus chers (ordre approché par les gains, puis tri exact sur le prix)
   const px = '(COALESCE(f.gains, 0) * 0.10 + COALESCE(f.gains_an, 0) * 0.45 + MAX(0, COALESCE(f.gains_an, 0) - 100000) * 1.5)';
   sql += tri === 'bas' ? ` ORDER BY ${px} ASC LIMIT 80` : tri === 'haut' ? ` ORDER BY ${px} DESC LIMIT 80` : ' ORDER BY f.gains_an DESC LIMIT 60';
@@ -410,11 +413,11 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = 
   const rows = [];
   for (const r of rows0) rows.push(await ficheAJour(db, r));
   // poulains qualifiés qui n'ont pas encore couru (trot), en tête quand on regarde les jeunes
-  if (b[0] === 'Trot' && age !== 'confirmes') {
+  if (b[0] === 'Trot' && ['', 'jeunes', '2', '3'].includes(age)) {
     let Q = [];
     try { Q = await qualifiesRecents(db); } catch (e) {}
     const pris = new Set(((await db.prepare("SELECT nom FROM ec_chevaux WHERE etat = 'actif' AND fam = 'Trot'").all()).results || []).map((x) => x.nom));
-    Q = Q.filter((x) => !pris.has(x.nom) && (!q || x.nom.startsWith(String(q).toUpperCase().slice(0, 30))));
+    Q = Q.filter((x) => !pris.has(x.nom) && (!q || x.nom.startsWith(String(q).toUpperCase().slice(0, 30))) && (!/^[23]$/.test(age) || +x.age === +age));
     if (tri) rows.push(...Q.slice(0, 40)); else if (age === 'jeunes') rows.unshift(...Q.slice(0, 40)); else rows.push(...Q.slice(0, 15));
   }
   const out = [];
