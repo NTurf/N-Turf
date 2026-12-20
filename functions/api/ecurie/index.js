@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, nomValide, casaqueValide, meta, setMeta,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, nomValide, casaqueValide, meta, setMeta,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
@@ -13,7 +13,10 @@ async function base(env, request) {
   const u = await currentUser(env.DB, request);
   let testeur = false; try { testeur = await peutBanc(env.DB, u); } catch (e) { testeur = false; }
   const ouvert = await estOuvert(env.DB);
-  return { db: env.DB, u, testeur, acces: await accesJeu(env.DB, u, testeur), ouvert, ouverture: ouvert ? 0 : await ouvertureDe(env.DB) };
+  // 20/12/2026 : écuries de groupe et carrière de course d'abord réservées à l'administrateur et aux testeurs, jusqu'à ce que Bruno les ouvre
+  const grOuv = (await meta(env.DB, 'groupes_ouvert', '0')) === '1';
+  return { db: env.DB, u, testeur, acces: await accesJeu(env.DB, u, testeur), ouvert, ouverture: ouvert ? 0 : await ouvertureDe(env.DB),
+    groupes: grOuv || !!(u && (u.role === 'admin' || testeur)), grOuv };
 }
 const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX, credit_jours: CREDIT_JOURS, supplement_mois: SUPPLEMENT_MOIS };
 
@@ -46,7 +49,11 @@ export async function onRequestGet({ request, env }) {
     const r = await b.db.prepare('SELECT j.nom, j.casaque, j.tresor, (SELECT COUNT(*) FROM ec_parts p WHERE p.uid = j.uid) chevaux FROM ec_joueurs j WHERE j.bloque = 0 ORDER BY j.tresor DESC LIMIT 50').all();
     return json({ classement: (r.results || []).map((x) => ({ ...x, casaque: x.casaque ? JSON.parse(x.casaque) : null })) });
   }
-  return json({ acces: true, ouvert: b.ouvert, ouverture: b.ouverture, regles, joueur: await etatJoueur(b.db, b.u.id) });
+  if (url.searchParams.has('groupes')) {
+    if (!b.groupes) return json({ groupes: false });
+    return json({ groupes: true, grOuv: b.grOuv, admin: b.u.role === 'admin', ...(await groupes(b.db, b.u.id)) });
+  }
+  return json({ acces: true, ouvert: b.ouvert, ouverture: b.ouverture, regles, groupes: b.groupes, joueur: await etatJoueur(b.db, b.u.id) });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -85,6 +92,18 @@ export async function onRequestPost({ request, env }) {
   if (d.action === 'retirer_annonce') return rep(await retirerAnnonce(b.db, b.u.id, parseInt(d.cheval, 10)));
   if (d.action === 'acheter_annonce') return rep(await acheterAnnonce(b.db, b.u.id, parseInt(d.annonce, 10)));
   if (d.action === 'recit') return rep(await ecrireRecit(b.db, b.u.id, d));
+  if (d.action === 'groupes_ouvrir') {
+    if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+    await setMeta(b.db, 'groupes_ouvert', d.ouvrir ? '1' : '0');
+    return json({ ok: true });
+  }
+  if (['groupe_creer', 'groupe_cheval', 'groupe_campagne', 'groupe_acheter', 'carriere'].includes(d.action) && !b.groupes)
+    return json({ erreur: 'Les écuries de groupe et la carrière de course arrivent bientôt.' }, 403);
+  if (d.action === 'groupe_creer') return rep(await creerGroupe(b.db, b.u.id, d));
+  if (d.action === 'groupe_cheval') return rep(await chevalGroupe(b.db, b.u.id, parseInt(d.cheval, 10), !!d.dedans));
+  if (d.action === 'groupe_campagne') return rep(await campagneGroupe(b.db, b.u.id, d));
+  if (d.action === 'groupe_acheter') return rep(await acheterPartsGroupe(b.db, b.u.id, parseInt(d.groupe, 10), d.nb));
+  if (d.action === 'carriere') return rep(await formuleCarriere(b.db, b.u.id, parseInt(d.cheval, 10), !!d.on));
   if (d.action === 'supprimer_recit') {
     if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
     await b.db.prepare('DELETE FROM ec_recits WHERE id = ?').bind(parseInt(d.id, 10) || 0).run();
