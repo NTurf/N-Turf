@@ -68,7 +68,7 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261220d"></script>
+<script src="/site.js?v=20261220e"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
@@ -283,8 +283,8 @@
     });
   }
 
-  // « Le tchat Turf Manager » (menu) : ouvre la bulle de tchat du monde Turf Manager
-  function ouvrirTchat(n){ if (window.NT_TCHAT_OUVRIR) window.NT_TCHAT_OUVRIR(); else if ((n || 0) < 40) setTimeout(function(){ ouvrirTchat((n || 0) + 1); }, 250); }
+  // anciens liens « #tchat » : la page du tchat Turf Manager
+  function ouvrirTchat(){ location.replace('/tchat-manager.html'); }
   var hs = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement'].indexOf(hs) >= 0) ONG = hs; else if (hs === 'tchat') ouvrirTchat();
   // un lien du menu vers un autre onglet, alors que la page est déjà ouverte
   window.addEventListener('hashchange', function(){ var x = location.hash.slice(1); if (x === 'tchat') return ouvrirTchat(); if (['chevaux', 'marche', 'releve', 'classement'].indexOf(x) >= 0 && x !== ONG) { ONG = x; MSG = null; if (D) dessiner(); } });

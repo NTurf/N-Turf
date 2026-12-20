@@ -196,7 +196,7 @@ window.lienCheval = function(nom, pays, d){
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|carnet|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
-  var estEcurie = /^\/(mon-)?ecurie(\.html)?$/.test(NT_CHEMIN);
+  var estEcurie = /^\/((mon-)?ecurie|tchat-manager)(\.html)?$/.test(NT_CHEMIN);
   var NT_MONDE = estEcurie ? 'e' : estActeurs ? 'a' : 'p';
   var BT = ' <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>';
   var ECURIE = [
@@ -210,7 +210,7 @@ window.lienCheval = function(nom, pays, d){
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/mon-ecurie.html#releve', 'Mon relevé de compte'],
     ['/mon-ecurie.html#classement', 'Classement des écuries'],
-    ['/mon-ecurie.html#tchat', 'Le tchat Turf Manager']
+    ['/tchat-manager.html', 'Le tchat Turf Manager']
   ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
@@ -476,7 +476,7 @@ window.lienCheval = function(nom, pays, d){
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
-        if (!NT_POPUP && !/\/chat(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261220a'; document.body.appendChild(cs); }
+        if (!NT_POPUP && !/\/(chat|tchat-manager)(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261220b'; document.body.appendChild(cs); }
         // Banc d'essai (13/12/2026) : visible seulement pour l'administrateur et les membres choisis, sous « Études course par course »
         if (m.banc && NT_MONDE === 'p') { var nav3 = side.querySelector('.mainnav'); if (nav3 && !nav3.querySelector('a[href="/banc.html"]')) { var ref = nav3.querySelector('a[href="/etudes.html#etout"]'); var lb = document.createElement('a'); lb.href = '/banc.html'; lb.innerHTML = '🧪 Banc d\'essai'; if (/^\/banc(\.html)?$/.test(location.pathname)) lb.className = 'on'; if (ref && ref.parentNode) ref.parentNode.insertBefore(lb, ref.nextSibling); else nav3.appendChild(lb); } }
         // Administration : lien direct pour ceux qui ont le droit de publier
