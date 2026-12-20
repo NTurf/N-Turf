@@ -68,10 +68,10 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261221c"></script>
+<script src="/site.js?v=20261221d"></script>
 <script>
 (function(){
-  var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
+  var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '', tri: '' }, MSG = null;
   var ENT = { elite: 'Élite', national: 'Bon niveau national', province: 'Courses de province', jeune: 'Jeune / débutant', gros: 'Gros entraîneur', moyen: 'Moyen entraîneur', petit: 'Petit entraîneur', pre: 'Au repos au pré' };
   // 20/12/2026 : le nom de l'entraîneur ouvre sa fiche Turf Pro
   var chez = function(n, id){ return n ? 'Chez ' + (id ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '" style="color:inherit;font-weight:700;text-decoration:underline">' + h(titre(n)) + '</a>' : h(titre(n))) + ' · ' : ''; };
@@ -248,17 +248,21 @@
   function marche(P){
     P.innerHTML = '<div class="filt">' + [['Trot', 'Trot'], ['Galop', 'Galop']].map(function(x){ return '<button type="button" data-f="' + x[0] + '"' + (FIL.fam === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
       '<span style="width:8px"></span>' + [['', 'Tous'], ['jeunes', 'Jeunes (2-3 ans)'], ['confirmes', 'Confirmés']].map(function(x){ return '<button type="button" data-a="' + x[0] + '"' + (FIL.age === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      // 20/12/2026 (joueurs) : trier par prix, les moins chers ou les plus chers
+      '<div class="filt"><span style="font-size:13px;color:#6b756d;align-self:center">Trier :</span>' + [['', '🔥 En forme'], ['bas', '⬇️ Prix les plus bas'], ['haut', '⬆️ Prix les plus hauts']].map(function(x){ return '<button type="button" data-t="' + x[0] + '"' + (FIL.tri === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
       '<input type="search" id="mQ" placeholder="Chercher un cheval par son nom" value="' + h(FIL.q) + '" style="margin:0 0 10px"><div id="mL"><p class="vide">Chargement du marché…</p></div>';
     P.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){ FIL.fam = b.getAttribute('data-f'); marche(P); }; });
     P.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ FIL.age = b.getAttribute('data-a'); marche(P); }; });
+    P.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ FIL.tri = b.getAttribute('data-t'); marche(P); }; });
     var t; document.getElementById('mQ').oninput = function(){ var v = this.value; clearTimeout(t); t = setTimeout(function(){ FIL.q = v; liste(); }, 400); };
     liste();
     function liste(){
-      api('?marche=1&fam=' + FIL.fam + '&age=' + FIL.age + '&q=' + encodeURIComponent(FIL.q)).then(function(d){
+      api('?marche=1&fam=' + FIL.fam + '&age=' + FIL.age + '&tri=' + FIL.tri + '&q=' + encodeURIComponent(FIL.q)).then(function(d){
         MAR = d; var L = document.getElementById('mL'); if (!L) return;
         var as = (d.assoc || []).filter(function(x){ return x.fam === FIL.fam; });
         var html = '';
         var an = (d.annonces || []).filter(function(x){ return x.fam === FIL.fam; });
+        if (FIL.tri) { var sens = FIL.tri === 'bas' ? 1 : -1; an.sort(function(a, b){ return sens * (a.prix - b.prix); }); as.sort(function(a, b){ return sens * (a.prix - b.prix); }); }
         html += '<div class="carte" id="annonces"><div class="kick" style="margin-bottom:4px">📢 Petites annonces des écuries</div>' +
           '<p style="font-size:12.5px;color:#6b756d;margin:0 0 6px">Pour vendre vos chevaux ou vos parts : bouton « Vendre » sous chacun d\'eux dans <a href="#chevaux">Mes chevaux</a>. Parts d\'écurie de groupe : onglet Groupes.</p>' +
           (an.length ? '' : '<p class="empty" style="margin:4px 0">Aucune annonce ' + (FIL.fam === 'Galop' ? 'au galop' : 'au trot') + ' pour le moment.</p>') + an.map(function(x){
