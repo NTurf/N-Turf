@@ -201,6 +201,13 @@ export async function allocation(db, x, fam) {
     const p = +x.place;
     if (p >= 1 && p <= 5) return +k['montantOffert' + (p === 1 ? '1er' : p + 'eme')] || 0;
     if (fam === 'Trot' && (p === 6 || p === 7)) return Math.round((+k.montantTotalOffert || +k.montantPrix || 0) * (p === 6 ? 0.02 : 0.01));
+    // 20/12/2026 (Bruno) : au galop, la plupart des courses paient 5 places, certaines (grands handicaps…) en paient 7.
+    // Le PMU ne publie que les 5 premiers montants : ce qui reste de l'allocation totale revient, à parts égales, au 6e et au 7e.
+    if (fam === 'Galop' && (p === 6 || p === 7)) {
+      const tot = +k.montantTotalOffert || 0, cinq = ['1er', '2eme', '3eme', '4eme', '5eme'].reduce((s2, x) => s2 + (+k['montantOffert' + x] || 0), 0);
+      const reste = tot - cinq;
+      return reste > tot * 0.005 ? Math.round(reste / 2) : 0;
+    }
     return 0;
   } catch (e) { return null; }
 }
