@@ -94,6 +94,12 @@ export function prixCheval(f, valeurPere = 0) {
 }
 
 export const pensionDe = (e) => PENSIONS[e] || PENSIONS.moyen;
+// 20/12/2026 (Bruno) : un cheval qui ne court pas pendant 60 jours d'affilée est mis au pré (pension 500 € par mois),
+// jusqu'à sa prochaine course. Le compte part de sa dernière course, ou de l'achat s'il n'a pas couru depuis.
+export const PRE_JOURS = 60;
+const jPlus = (j, n) => new Date(Date.parse(j + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+export function reposDe(c, derniere) { return derniere && derniere > c.achete ? derniere : c.achete; }
+export function auPreLe(c, derniere, jour) { return jPlus(reposDe(c, derniere), PRE_JOURS) <= jour; }
 
 // Allocation officielle gagnée sur une course (programme PMU) : 1er à 5e, au trot 6e et 7e = 2 % et 1 % de l'allocation.
 // Renvoie null si le programme est indisponible (la course sera reprise plus tard).
@@ -164,11 +170,14 @@ export async function calculJour(db) {
     let j = c.depuis;
     const jours = [];
     while (j < auj && jours.length < 31) { jours.push(j); j = new Date(Date.parse(j + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10); }
+    const coursesCh = ((await db.prepare('SELECT DISTINCT jour FROM an_partants WHERE cheval = ? AND jour <= ? ORDER BY jour').bind(c.nom, auj).all()).results || []).map((x) => x.jour);
     for (const jj of jours) {
-      const parJour = pensionDe(c.entr) * 12 / 365 + FRAIS_AN / 365;
+      const der = coursesCh.filter((x) => x <= jj).pop() || null;
+      const pre = auPreLe(c, der, jj);
+      const parJour = (pre ? PENSIONS.pre : pensionDe(c.entr)) * 12 / 365 + FRAIS_AN / 365;
       for (const p of parts) {
         const m = -parJour * p.nb / PARTS; fraisTot += -m;
-        ops.push(...mouv(db, p.uid, jj, 'pension', m, 'Pension et frais · ' + c.nom, c.id, `p-${c.id}-${p.uid}-${jj}`));
+        ops.push(...mouv(db, p.uid, jj, 'pension', m, (pre ? 'Pension au pré et frais · ' : 'Pension et frais · ') + c.nom, c.id, `p-${c.id}-${p.uid}-${jj}`));
       }
     }
     ops.push(db.prepare('UPDATE ec_chevaux SET depuis = ? WHERE id = ?').bind(auj, c.id));
@@ -244,10 +253,16 @@ export async function marche(db, { fam = 'Trot', q = '', age = '' } = {}) {
 
 // Chevaux déjà achetés par d'autres écuries, avec des parts encore libres (association entre joueurs)
 export async function associations(db, uid) {
-  const r = await db.prepare(`SELECT c.id, c.nom, c.fam, c.prix, c.entr, (SELECT entr FROM ch_fiches f WHERE f.pays = c.pays AND f.fam = c.fam AND f.nom = c.nom) entraineur, (SELECT COALESCE(SUM(nb),0) FROM ec_parts p WHERE p.cheval = c.id) pris,
+  const r = await db.prepare(`SELECT c.id, c.nom, c.fam, c.prix, c.entr, c.achete, (SELECT entr FROM ch_fiches f WHERE f.pays = c.pays AND f.fam = c.fam AND f.nom = c.nom) entraineur, (SELECT COALESCE(SUM(nb),0) FROM ec_parts p WHERE p.cheval = c.id) pris,
       (SELECT GROUP_CONCAT(j.nom, ', ') FROM ec_parts p JOIN ec_joueurs j ON j.uid = p.uid WHERE p.cheval = c.id) ecuries
     FROM ec_chevaux c WHERE c.etat = 'actif' AND NOT EXISTS (SELECT 1 FROM ec_parts p WHERE p.cheval = c.id AND p.uid = ?) ORDER BY c.id DESC LIMIT 40`).bind(uid).all();
-  return (r.results || []).filter((x) => x.pris < PARTS).map((x) => ({ ...x, libres: PARTS - x.pris, pension: pensionDe(x.entr) }));
+  const out = [];
+  for (const x of (r.results || []).filter((y) => y.pris < PARTS)) {
+    const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(x.nom).first();
+    const pre = auPreLe(x, (dc && dc.j) || null, jourParis(0));
+    out.push({ ...x, libres: PARTS - x.pris, pension: pre ? PENSIONS.pre : pensionDe(x.entr), auPre: pre });
+  }
+  return out;
 }
 
 export async function etatJoueur(db, uid) {
@@ -263,6 +278,10 @@ export async function etatJoueur(db, uid) {
     c.derniere = (dc && dc.j) || null;
     const ref = c.derniere && c.derniere > c.achete ? c.derniere : c.achete;
     c.inactif = ref < jourParis(-90);
+    // au pré : plus de 60 jours sans courir
+    c.pensionCat = pensionDe(c.entr);
+    c.auPre = auPreLe(c, c.derniere, jourParis(0));
+    if (c.auPre) { c.pension = PENSIONS.pre; c.preDepuis = jPlus(reposDe(c, c.derniere), PRE_JOURS); }
     const r = await db.prepare("SELECT COALESCE(SUM(montant), 0) s FROM ec_mouv WHERE uid = ? AND cheval = ? AND type IN ('gain','course')").bind(uid, c.id).first();
     c.gagne = (r && r.s) || 0;
     c.associes = ((await db.prepare('SELECT COUNT(*) n FROM ec_parts WHERE cheval = ?').bind(c.id).first()) || {}).n || 1;
@@ -278,7 +297,7 @@ export async function etatJoueur(db, uid) {
     c.courses = cs;
   }
   const mouvs = (await db.prepare('SELECT jour, type, montant, libelle FROM ec_mouv WHERE uid = ? ORDER BY id DESC LIMIT 40').bind(uid).all()).results || [];
-  const moisFrais = chevaux.reduce((s, c) => s + (pensionDe(c.entr) + FRAIS_AN / 12) * c.nb / PARTS, 0);
+  const moisFrais = chevaux.reduce((s, c) => s + (c.pension + FRAIS_AN / 12) * c.nb / PARTS, 0);
   const credit = j.tresor < 0 && j.credit ? { debut: j.credit, fin: finCredit(j.credit), dette: -j.tresor, supMois: Math.round(-j.tresor * SUPPLEMENT_MOIS) } : (j.tresor < 0 ? { debut: null, fin: null, dette: -j.tresor, supMois: Math.round(-j.tresor * SUPPLEMENT_MOIS) } : null);
   return { nom: j.nom, casaque: j.casaque ? JSON.parse(j.casaque) : null, tresor: j.tresor, cree: j.cree, chevaux, mouvs, moisFrais: Math.round(moisFrais), credit };
 }
@@ -368,12 +387,18 @@ export async function retirerAnnonce(db, uid, idCheval) {
 }
 // Annonces ouvertes des autres joueurs
 export async function annonces(db, uid) {
-  const r = await db.prepare(`SELECT a.id, a.nb, a.prix, a.cree, c.id cheval, c.nom, c.fam, c.entr, j.nom vendeur,
+  const r = await db.prepare(`SELECT a.id, a.nb, a.prix, a.cree, c.id cheval, c.nom, c.fam, c.entr, c.achete, j.nom vendeur,
       (SELECT entr FROM ch_fiches f WHERE f.pays = c.pays AND f.fam = c.fam AND f.nom = c.nom) entraineur
     FROM ec_annonces a JOIN ec_chevaux c ON c.id = a.cheval JOIN ec_joueurs j ON j.uid = a.uid
     JOIN ec_parts p ON p.cheval = a.cheval AND p.uid = a.uid AND p.nb = a.nb
     WHERE a.etat = 'ouverte' AND c.etat = 'actif' AND a.uid <> ? ORDER BY a.id DESC LIMIT 60`).bind(uid).all();
-  return (r.results || []).map((x) => ({ ...x, pension: pensionDe(x.entr) }));
+  const out = [];
+  for (const x of (r.results || [])) {
+    const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(x.nom).first();
+    const pre = auPreLe(x, (dc && dc.j) || null, jourParis(0));
+    out.push({ ...x, pension: pre ? PENSIONS.pre : pensionDe(x.entr), auPre: pre });
+  }
+  return out;
 }
 export async function acheterAnnonce(db, uid, idAnnonce) {
   const auj = jourParis(0);
