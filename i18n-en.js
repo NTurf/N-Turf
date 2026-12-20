@@ -5,7 +5,7 @@
   var D = {};
   var R = [
     [/^(\d+) membres? en ligne$/, '$1 online'], [/^(\d+) ans$/, '$1 years old'], [/^(\d+) parts?$/, '$1 shares'],
-    [/^(\d+) chevaux$/, '$1 horses'], [/^(\d+) jours?$/, '$1 days'], [/^(\d+) mois$/, '$1 months'], [/^(\d+)e$/, '$1th'], [/^1er$/, '1st'], [/^solde (.*)$/, 'balance $1'],
+    [/^(\d+) chevaux$/, '$1 horses'], [/^(\d+) jours?$/, '$1 days'], [/^(\d+) mois$/, '$1 months'], [/^(\d+)e$/, '$1th'], [/^1er$/, '1st'], [/^🏇 (.*) prend la monte de (.*) \((.*) C(\d+), (?:demain, )?départ (\d+) h (\d+)\)$/, '🏇 $1 takes the ride on $2 ($3 race $4, start $5:$6)'], [/^solde (.*)$/, 'balance $1'],
     [/^Prochaine course : aujourd'hui(.*)$/, 'Next race: today$1'], [/^Prochaine course : demain(.*)$/, 'Next race: tomorrow$1'],
     [/^Trop tard : (.*) a déjà la monte de ce cheval\.$/, 'Too late: $1 already has the ride on this horse.'],
     [/^(.*) a déjà couru aujourd'hui : il pourra être acheté demain \(on n'achète pas un cheval dont on connaît déjà le résultat\)\.$/, '$1 has already raced today: it can be bought tomorrow (you cannot buy a horse whose result is already known).']

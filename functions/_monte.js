@@ -114,14 +114,23 @@ export async function postuler(db, uid, d) {
     await db.prepare(`INSERT INTO ec_montes (cle, cle_uid, uid, jour, reunion, course, num, cheval, hippo, heure, fam, fixe, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
       .bind(`${iso}|${R}|${C}|${n}`, `${iso}|${R}|${C}|${uid}`, uid, iso, R, C, n, h.nom, P.hippo, c.heure, c.fam, niv.fixe).run();
   } catch (e) { return { erreur: 'Trop tard : une autre écurie vient de prendre la monte de ce cheval.' }; }
+  // 20/12/2026 (Bruno) : chaque monte annoncée dès qu'elle est prise, avec l'heure de départ (fil des écuries + bandeau)
+  try {
+    if (deja) await db.prepare('DELETE FROM ec_fil WHERE cle = ?').bind(`mpris-${iso}-${R}-${C}-${deja.num}`).run();
+    const e = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+    const hh = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ') : '';
+    const quand = iso === jourParis(0) ? '' : 'demain, ';
+    await fil(db, 'monte', `🏇 ${(e && e.nom) || 'Une écurie'} prend la monte de ${capN(h.nom)} (${P.hippo} C${C}, ${quand}départ ${hh})`, { cheval: h.nom, fam: c.fam, cle: `mpris-${iso}-${R}-${C}-${n}` });
+  } catch (e) { /* l'annonce n'empêche pas la monte */ }
   return { ok: true };
 }
 
 export async function retirer(db, uid, d) {
-  const x = await db.prepare('SELECT id, heure, statut FROM ec_montes WHERE cle_uid = ? AND uid = ?').bind(`${d.jour}|${parseInt(d.reunion, 10)}|${parseInt(d.course, 10)}|${uid}`, uid).first();
+  const x = await db.prepare('SELECT id, heure, statut, num FROM ec_montes WHERE cle_uid = ? AND uid = ?').bind(`${d.jour}|${parseInt(d.reunion, 10)}|${parseInt(d.course, 10)}|${uid}`, uid).first();
   if (!x) return { ok: true };
   if (x.statut !== 'attente' || (x.heure && Date.now() > x.heure - FERME_MS)) return { erreur: 'La course est partie : la monte ne peut plus être rendue.' };
   await db.prepare("DELETE FROM ec_montes WHERE id = ? AND statut = 'attente'").bind(x.id).run();
+  try { await db.prepare('DELETE FROM ec_fil WHERE cle = ?').bind(`mpris-${d.jour}-${parseInt(d.reunion, 10)}-${parseInt(d.course, 10)}-${x.num}`).run(); } catch (e) { /* */ }
   return { ok: true };
 }
 
