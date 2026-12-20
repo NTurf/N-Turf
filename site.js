@@ -196,7 +196,7 @@ window.lienCheval = function(nom, pays, d){
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|carnet|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
-  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour)(\.html)?$/.test(NT_CHEMIN);
+  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes)(\.html)?$/.test(NT_CHEMIN);
   var NT_MONDE = estEcurie ? 'e' : estActeurs ? 'a' : 'p';
   var BT = ' <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>';
   var ECURIE = [
@@ -209,6 +209,7 @@ window.lienCheval = function(nom, pays, d){
     ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
     ['/tchat-manager.html', '💬 Le tchat Turf Manager'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
+    ['/montes.html', '🏇 Jockey et driver : mes montes'],
     ['/mon-ecurie.html#annonces', '📢 Les petites annonces'],
     ['/fil-manager.html', '📰 Le fil des écuries'],
     ['/mon-ecurie.html#releve', 'Mon relevé de compte'],
@@ -430,9 +431,9 @@ window.lienCheval = function(nom, pays, d){
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
-  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour)(\.html)?$/.test(NT_CHEMIN);
+  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220n'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220o'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

@@ -5,6 +5,7 @@ import { prepChevaux } from '../../_chevaux.js';
 import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
+import { regler as reglerMontes } from '../../_monte.js';
 
 // Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
 async function base(env, request) {
@@ -46,6 +47,8 @@ export async function onRequestGet({ request, env }) {
   }
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
+  // 20/12/2026 : les montes des jockeys / drivers du jeu, payées après la course
+  try { await reglerMontes(b.db); } catch (e) { /* repris au prochain passage */ }
   if (url.searchParams.has('marche')) {
     // le marché sans recherche est gardé 15 minutes (calcul des prix assez lourd : fiches + allocations des dernières courses)
     const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', age = url.searchParams.get('age') || '', q = (url.searchParams.get('q') || '').slice(0, 30);

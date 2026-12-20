@@ -268,7 +268,7 @@ export async function filLire(db, n = 80, avant = 0) {
 const nomEcurie = async (db, uid) => ((await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(uid).first()) || {}).nom || 'Une écurie';
 
 // Écriture d'un mouvement (le cle UNIQUE empêche de payer ou créditer deux fois la même chose)
-function mouv(db, uid, jour, type, montant, libelle, cheval = null, cle = null) {
+export function mouv(db, uid, jour, type, montant, libelle, cheval = null, cle = null) {
   return [
     db.prepare('INSERT OR IGNORE INTO ec_mouv (uid, jour, type, montant, libelle, cheval, cle) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(uid, jour, type, Math.round(montant), libelle, cheval, cle),
     db.prepare('UPDATE ec_joueurs SET tresor = tresor + ? WHERE uid = ? AND changes() > 0').bind(Math.round(montant), uid),
