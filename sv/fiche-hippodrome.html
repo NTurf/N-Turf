@@ -27,37 +27,46 @@ function dateLongue(jjmm, an){ var p = jjmm.split('/'), d = new Date(an, +p[1] -
 function prochaine(h){ var auj = new Date(); auj.setHours(0,0,0,0); var L = (h.saison && h.saison.dates) || [];
   for (var i = 0; i < L.length; i++) { var p = L[i].split('/'), d = new Date(h.saison.annee, +p[1] - 1, +p[0]); if (d >= auj) return L[i]; } return null; }
 var id = new URLSearchParams(location.search).get('id');
-fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+// 20/12/2026 : versions sv/fi/no/da — titres de la fiche et textes des hippodromes nordiques traduits (data/hippo-tr.json)
+var LG = /^(sv|fi|no|da)$/.test(window.NT_LANG || '') ? NT_LANG : '', TR = {};
+function T(s){ return (s != null && TR[s]) || s; }
+if (LG) { var LOC = { sv: 'sv-SE', fi: 'fi-FI', no: 'nb-NO', da: 'da-DK' }[LG];
+  dateLongue = function(jjmm, an){ var p = jjmm.split('/'); return new Date(an, +p[1] - 1, +p[0]).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }); };
+  JOURS = [0,1,2,3,4,5,6].map(function(i){ return new Date(2026, 10, 1 + i).toLocaleDateString(LOC, { weekday: 'short' }); });
+  MOIS = [0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){ return new Date(2026, i, 1).toLocaleDateString(LOC, { month: 'short' }); }); }
+Promise.all([fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
+  LG ? fetch('/data/hippo-tr.json?v=20261220a').then(function(r){ return r.json(); }).catch(function(){ return {}; }) : {}]).then(function(R){
+  var d = R[0]; TR = (R[1] && R[1][LG]) || {};
   var h = d.hippodromes.filter(function(x){ return x.id === id; })[0], z = document.getElementById('zone');
-  if (!h) { z.innerHTML = '<section class="card"><p>Hippodrome introuvable.</p></section>'; return; }
+  if (!h) { z.innerHTML = '<section class="card"><p>' + T('Hippodrome introuvable.') + '</p></section>'; return; }
   document.title = h.nom + (h.ville ? ' (' + h.ville + ')' : '') + ' – Hippodrome – N-TURF Turf Pro';
   var q = encodeURIComponent(h.carte), sa = h.saison, p = sa ? prochaine(h) : null, auj = new Date(); auj.setHours(0,0,0,0);
   var cal = sa ? (sa.dates || []).map(function(x){ var a = x.split('/'), dt = new Date(sa.annee, +a[1] - 1, +a[0]); return '<span class="' + (dt < auj ? 'passee' : '') + (x === p ? ' proch' : '') + '">' + dateLongue(x, sa.annee) + '</span>'; }).join('') : '';
-  var lieu = [h.ville, h.accroche].filter(Boolean).join(' · ') || E(h.disciplines);
+  var lieu = [h.ville, T(h.accroche)].filter(Boolean).join(' · ') || T(h.disciplines);
   var mail = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Page hippodrome : ' + h.nom);
   z.innerHTML = '<div class="fpro">' +
-    '<div class="photo">Photos de l\'hippodrome : à venir, fournies par la société des courses</div>' +
-    '<div class="tete"><div class="kick">Hippodrome · ' + (h.pays && h.pays !== 'FR' ? ({ SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', BE: 'Belgique', NL: 'Pays-Bas', HK: 'Hong Kong', DE: 'Allemagne', IT: 'Italie' }[h.pays] || '') + ' · ' : '') + E(h.region) + '</div><div class="nom">' + E(h.nom) + '</div><div class="lieu">' + E(lieu) + '</div></div>' +
-    (h.presentation ? '<div class="bloc"><h3>Présentation</h3><p>' + E(h.presentation) + '</p></div>' : '') +
-    (h.grandes && h.grandes.length ? '<div class="bloc"><h3>Ses grandes courses</h3><div class="puces">' + h.grandes.map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div></div>' : '') +
-    '<div class="bloc vedette" id="pmu"><h3>Prochaines réunions</h3>' +
-      (sa ? '<div class="cv">' + (p ? dateLongue(p, sa.annee) : 'Saison ' + sa.annee + ' terminée') + '</div>' + (p ? '' : '<p>Le programme ' + (sa.annee + 1) + ' sera affiché ici dès sa parution.</p>') : '<p id="pmuTxt">Recherche dans le programme des courses…</p>') + '</div>' +
+    '<div class="photo">' + T('Photos de l\'hippodrome : à venir, fournies par la société des courses') + '</div>' +
+    '<div class="tete"><div class="kick">' + T('Hippodrome') + ' · ' + (h.pays && h.pays !== 'FR' ? T({ SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', BE: 'Belgique', NL: 'Pays-Bas', HK: 'Hong Kong', DE: 'Allemagne', IT: 'Italie' }[h.pays] || '') + ' · ' : '') + E(h.region) + '</div><div class="nom">' + E(h.nom) + '</div><div class="lieu">' + E(lieu) + '</div></div>' +
+    (h.presentation ? '<div class="bloc"><h3>' + T('Présentation') + '</h3><p>' + E(T(h.presentation)) + '</p></div>' : '') +
+    (h.grandes && h.grandes.length ? '<div class="bloc"><h3>' + T('Ses grandes courses') + '</h3><div class="puces">' + h.grandes.map(function(x){ return '<span>' + E(T(x)) + '</span>'; }).join('') + '</div></div>' : '') +
+    '<div class="bloc vedette" id="pmu"><h3>' + T('Prochaines réunions') + '</h3>' +
+      (sa ? '<div class="cv">' + (p ? dateLongue(p, sa.annee) : 'Saison ' + sa.annee + ' terminée') + '</div>' + (p ? '' : '<p>Le programme ' + (sa.annee + 1) + ' sera affiché ici dès sa parution.</p>') : '<p id="pmuTxt">' + T('Recherche dans le programme des courses…') + '</p>') + '</div>' +
     (sa ? '<div class="bloc"><h3>Calendrier ' + sa.annee + ' (galop)</h3><div class="cal">' + cal + '</div><p class="note2" style="margin-top:6px">Programme officiel des courses plates de Corse publié par France Galop. Les réunions peuvent être modifiées par les sociétés de courses.</p></div>' : '') +
-    '<div class="bloc"><h3>Plan et accès</h3>' + (h.acces ? '<p>' + E(h.acces) + '</p>' : '') + (h.adresse ? '<p style="margin-top:8px"><b>Adresse :</b> ' + E(h.adresse) + '</p>' : '') +
+    '<div class="bloc"><h3>' + T('Plan et accès') + '</h3>' + (h.acces ? '<p>' + E(T(h.acces)) + '</p>' : '') + (h.adresse ? '<p style="margin-top:8px"><b>' + T('Adresse') + ' :</b> ' + E(h.adresse) + '</p>' : '') +
       '<iframe class="carte" title="Plan d\'accès" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + q + '&z=13&output=embed"></iframe>' +
-      '<p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '">Itinéraire</a> <a class="btn ghost" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + q + '">Voir sur OpenStreetMap</a></p></div>' +
-    '<div class="bloc"><h3>Bon à savoir</h3><div class="puces">' + (h.infos || []).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '<span>Disciplines : ' + E(h.disciplines) + '</span>' + (h.corde ? '<span>Corde ' + E(h.corde) + '</span>' : '') + '</div></div>' +
+      '<p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '">' + T('Itinéraire') + '</a> <a class="btn ghost" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=' + q + '">' + T('Voir sur OpenStreetMap') + '</a></p></div>' +
+    '<div class="bloc"><h3>' + T('Bon à savoir') + '</h3><div class="puces">' + (h.infos || []).map(function(x){ return '<span>' + E(T(x)) + '</span>'; }).join('') + '<span>' + T('Disciplines') + ' : ' + E(T(h.disciplines)) + '</span>' + (h.corde ? '<span>Corde ' + E(h.corde) + '</span>' : '') + '</div></div>' +
     (h.societe ? '<div class="bloc"><h3>Société des courses</h3><p><b>' + E(h.societe) + '</b>' + (h.telephone ? '<br>Téléphone : <a href="tel:' + h.telephone.replace(/ /g, '') + '">' + E(h.telephone) + '</a>' : '') + '</p></div>' : '') +
     '<div id="soc"></div>' +
     '</div>' +
-    '<section class="card dirigeant" id="invit"><h2>Vous êtes dirigeant de cet hippodrome ?</h2><p>Président, secrétaire, membre de la société des courses : faites vivre cette page. Photos, présentation, accès, restauration, événements, tarifs…</p>' +
-      '<p><b>Deux façons, au choix :</b></p><div class="puces" style="margin-bottom:10px"><span>Vous la gérez vous-même, quand vous voulez</span><span>Ou vous nous envoyez vos photos et vos infos : nous mettons la page en forme pour vous</span></div>' +
-      '<p><a class="btn" href="/ma-fiche.html?h=' + h.id + '">Gérer la page moi-même</a> <a class="btn ghost" href="' + mail + '">Envoyer mes photos et infos</a></p><p class="note2">C\'est gratuit. Pour gérer la page, créez votre compte N-TURF puis envoyez votre demande : nous vérifions que vous représentez bien la société avant de vous l\'ouvrir.</p></section>' +
-    '<p class="note2">' + (h.pays && h.pays !== 'FR' ? 'Fiche créée d\'après les informations publiques sur cet hippodrome. Le programme du PMU ne reprend qu\'une partie de ces réunions.' : h.complet ? 'Informations mises à jour le ' + E(d.maj) + ', d\'après les sources publiques (France Galop, offices de tourisme).' : 'Fiche créée d\'après les informations publiques des courses françaises. Les réunions à venir sont lues dans le programme officiel du PMU, quelques jours à l\'avance.') + ' Une erreur ? <a href="mailto:n.turf.contact@gmail.com?subject=Correction%20' + encodeURIComponent(h.nom) + '">Signalez-la</a>.</p>';
+    '<section class="card dirigeant" id="invit"><h2>' + T('Vous êtes dirigeant de cet hippodrome ?') + '</h2><p>' + T('Président, secrétaire, membre de la société des courses : faites vivre cette page. Photos, présentation, accès, restauration, événements, tarifs…') + '</p>' +
+      '<p><b>' + T('Deux façons, au choix :') + '</b></p><div class="puces" style="margin-bottom:10px"><span>' + T('Vous la gérez vous-même, quand vous voulez') + '</span><span>' + T('Ou vous nous envoyez vos photos et vos infos : nous mettons la page en forme pour vous') + '</span></div>' +
+      '<p><a class="btn" href="/ma-fiche.html?h=' + h.id + '">' + T('Gérer la page moi-même') + '</a> <a class="btn ghost" href="' + mail + '">' + T('Envoyer mes photos et infos') + '</a></p><p class="note2">' + T('C\'est gratuit. Pour gérer la page, créez votre compte N-TURF puis envoyez votre demande : nous vérifions que vous représentez bien la société avant de vous l\'ouvrir.') + '</p></section>' +
+    '<p class="note2">' + (h.pays && h.pays !== 'FR' ? T('Fiche créée d\'après les informations publiques sur cet hippodrome. Le programme du PMU ne reprend qu\'une partie de ces réunions.') : h.complet ? 'Informations mises à jour le ' + E(d.maj) + ', d\'après les sources publiques (France Galop, offices de tourisme).' : 'Fiche créée d\'après les informations publiques des courses françaises. Les réunions à venir sont lues dans le programme officiel du PMU, quelques jours à l\'avance.') + ' ' + T('Une erreur ?') + ' <a href="mailto:n.turf.contact@gmail.com?subject=Correction%20' + encodeURIComponent(h.nom) + '">' + T('Signalez-la') + '</a>.</p>';
   // Réunions des prochains jours d'après le programme du PMU
   fetch('/api/hippodromes/reunions?id=' + encodeURIComponent(h.id), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(x){
     var L = (x && x.par && x.par[h.id]) || [], t = document.getElementById('pmuTxt');
-    if (!L.length) { if (t) t.textContent = 'Pas de réunion annoncée dans les jours qui viennent. Le programme des courses est publié quelques jours à l\'avance.'; return; }
+    if (!L.length) { if (t) t.textContent = T('Pas de réunion annoncée dans les jours qui viennent. Le programme des courses est publié quelques jours à l\'avance.'); return; }
     var html = '<div class="cal">' + L.map(function(m){ var a = m.date.split('/'), dt = new Date(+a[2], +a[1] - 1, +a[0]);
       var hr = m.premiere ? new Date(m.premiere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
       return '<span class="proch">' + JOURS[dt.getDay()] + ' ' + (+a[0]) + ' ' + MOIS[dt.getMonth()] + (hr ? ' · ' + hr : '') + ' · ' + m.courses + ' courses' + (m.disciplines.length ? ' · ' + E(m.disciplines.join(', ')) : '') + '</span>'; }).join('') + '</div>';
