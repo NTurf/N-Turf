@@ -369,7 +369,7 @@ window.lienCheval = function(nom, pays, d){
     // Italie (19/12/2026) : ouverte aux pros (pages, métiers, annonces) ; annuaire et fiches des chevaux pas encore
     if (NT_PAYS === 'IT') {
       var itAnn = main.querySelector('#annuaire'), itMsg = 'L\'Italie vient d\'ouvrir sur Turf Pro : les professionnels italiens peuvent déjà créer leur page. Les fiches des chevaux italiens sont là, l\'annuaire des pros italiens arrive bientôt.';
-      if (/^\/(chevaux|cheval)(\.html)?$/.test(NT_CHEMIN)) { var itN = new URLSearchParams(location.search).get('nom'); location.replace('/cheval-it.html' + (itN ? '?q=' + encodeURIComponent(itN) : '')); return; }
+      if (/^\/(chevaux|cheval)(\.html)?$/.test(NT_CHEMIN)) { var itN = new URLSearchParams(location.search).get('nom'); location.replace((window.NT_LANG_URL ? '/' + NT_LANG_URL : '') + '/cheval-it' + (itN ? '?q=' + encodeURIComponent(itN) : '')); return; }
       var itBloc = function(){ var c = document.createElement('section'); c.className = 'card'; c.innerHTML = '<p style="text-align:center;font-weight:700">' + itMsg + '</p><p style="text-align:center"><a class="btn" href="/espace-pro.html">Créer ma page</a></p>'; return c; };
       if (itAnn) { itAnn.style.display = 'none'; itAnn.insertAdjacentElement('afterend', itBloc()); }
       else if (/^\/(etalons|etalon|croisement|engagements|pro)(\.html)?$/.test(NT_CHEMIN)) {
