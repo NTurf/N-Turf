@@ -96,6 +96,7 @@ export async function onRequestPost({ request, env }) {
     const nom = nomValide(d.nom), cas = casaqueValide(d.casaque);
     if (!nom) return json({ erreur: 'Nom d\'écurie : 3 à 40 caractères (lettres, chiffres, espaces).' }, 400);
     if (!cas) return json({ erreur: 'Choisissez les deux couleurs de votre casaque.' }, 400);
+    if (d.majeur !== true) return json({ erreur: 'Cochez la case « Je certifie avoir 18 ans ou plus » : Turf Manager est réservé aux personnes majeures.' }, 400);
     if (await b.db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first()) return json({ erreur: 'Vous avez déjà une écurie.' }, 400);
     if (await b.db.prepare('SELECT 1 FROM ec_joueurs WHERE nom = ?').bind(nom).first()) return json({ erreur: 'Ce nom d\'écurie est déjà pris.' }, 400);
     const auj = jourParis(0);
