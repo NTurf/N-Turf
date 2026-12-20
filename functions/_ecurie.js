@@ -472,6 +472,11 @@ export async function etatJoueur(db, uid) {
         .bind(c.id, x.jour, x.reunion, x.course).all()).results || []).map((y) => ({ ecurie: y.ecurie, texte: y.texte, moi: y.uid === uid }));
     }
     c.courses = cs;
+    // 20/12/2026 : sa prochaine course déjà au programme (aujourd'hui ou demain), d'après les partants lus pour les alertes
+    try {
+      const pr = await db.prepare("SELECT jour, r, c, hippo, heure, prix FROM al_partants WHERE UPPER(cheval) = UPPER(?) AND jour >= ? AND np = 0 AND place IS NULL ORDER BY jour, heure LIMIT 1").bind(c.nom, jourParis(0)).first();
+      c.prochaine = pr ? { jour: pr.jour, reunion: pr.r, course: pr.c, hippo: pr.hippo, heure: pr.heure, prix: pr.prix } : null;
+    } catch (e) { c.prochaine = null; }
   }
   const mouvs = (await db.prepare('SELECT jour, type, montant, libelle FROM ec_mouv WHERE uid = ? ORDER BY id DESC LIMIT 40').bind(uid).all()).results || [];
   const moisFrais = chevaux.reduce((s, c) => s + (c.carriere ? 0 : (c.pension + FRAIS_AN / 12) * c.nb / PARTS), 0);

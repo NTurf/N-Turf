@@ -19,7 +19,7 @@
   var fen = document.createElement('div');
   fen.className = 'cf-fen'; fen.hidden = true;
   fen.innerHTML = '<div class="cf-tete"><span class="cf-titre">Tchat</span><select class="cf-sal" aria-label="Salon" hidden></select><a href="/chat.html" class="cf-grand" title="Ouvrir la page Tchat">⤢</a><button type="button" class="cf-red" aria-label="Réduire">–</button></div>' +
-    '<div class="cf-fil"><p class="empty">Chargement…</p></div>' +
+    '' + (TM ? '' : '<a href="/tchat-manager.html" style="display:block;padding:6px 10px;background:#1F3A24;color:#FFD979;font-size:13px;font-weight:700;text-decoration:none">🐎 Joueur de Turf Manager ? Votre tchat est ici ›</a>') + '<div class="cf-fil"><p class="empty">Chargement…</p></div>' +
     '<div class="repbar" hidden style="margin:0 8px"><span></span><button type="button" aria-label="Annuler la réponse">✕</button></div><form class="cf-env"><textarea rows="1" maxlength="500" placeholder="Ton message…"></textarea><button type="submit" class="btn">Envoyer</button></form><p class="cf-msg"></p>';
   if (TM) { fen.classList.add('cf-tm'); bulle.classList.add('cf-tm'); bulle.hidden = true; fen.querySelector('.cf-titre').textContent = 'Tchat Turf Manager'; fen.querySelector('.cf-grand').href = '/tchat-manager.html'; fen.querySelector('.cf-grand').title = 'Ouvrir la page du tchat Turf Manager'; fen.querySelector('textarea').placeholder = 'Ton message aux autres écuries…'; }
   document.body.appendChild(fen); document.body.appendChild(bulle);
