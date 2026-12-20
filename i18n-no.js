@@ -100,7 +100,7 @@
     'Entraîneurs': 'Trenere',
     'Écuries de propriétaires': 'Eierstaller',
     'Jockeys et drivers': 'Kusker og jockeyer',
-    'Hippodromes': 'Travbaner',
+    'Tous les hippodromes': 'Alle travbaner', 'Hippodromes': 'Travbaner',
     'Espace pro : ma fiche': 'Profesjonell side: min side',
     'Installer l\'application': 'Installer appen',
     'Contactez-nous': 'Kontakt oss',

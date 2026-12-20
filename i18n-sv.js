@@ -93,7 +93,7 @@
     'Vitrine des pronostiqueurs': 'Tipsarnas skyltfönster', 'Tchat': 'Chatt', 'Outils': 'Verktyg', 'Statistiques': 'Statistik', 'Arrivées et rapports': 'Resultat och odds',
     'Archives': 'Arkiv', 'Espace membres': 'Medlemssidor', 'Rejoindre N-TURF': 'Gå med i N-TURF', 'Présentation': 'Presentation',
     'Les Acteurs des courses': 'Aktörerna inom travet', 'Éleveurs': 'Uppfödare', 'Entraîneurs': 'Tränare', 'Écuries de propriétaires': 'Ägarstall',
-    'Jockeys et drivers': 'Kuskar och jockeys', 'Hippodromes': 'Travbanor', 'Espace pro : ma fiche': 'Proffssida: min sida',
+    'Jockeys et drivers': 'Kuskar och jockeys', 'Tous les hippodromes': 'Alla travbanor', 'Hippodromes': 'Travbanor', 'Espace pro : ma fiche': 'Proffssida: min sida',
     'Installer l\'application': 'Installera appen', 'Contactez-nous': 'Kontakta oss', 'Plan du site': 'Webbplatskarta', 'Confidentialité': 'Integritet',
     'Jeu responsable · Interdit aux mineurs': 'Spela ansvarsfullt · Förbjudet för minderåriga', 'Pays :': 'Land:', 'France': 'Frankrike', 'Suède': 'Sverige',
     // Présentation des Acteurs des courses

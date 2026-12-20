@@ -119,7 +119,7 @@
     'Entraîneurs': 'Valmentajat',
     'Écuries de propriétaires': 'Omistajatallit',
     'Jockeys et drivers': 'Ohjastajat ja ratsastajat',
-    'Hippodromes': 'Raviradat',
+    'Tous les hippodromes': 'Kaikki raviradat', 'Hippodromes': 'Raviradat',
     'Espace pro : ma fiche': 'Ammattilaisille: oma sivuni',
     'Installer l\'application': 'Asenna sovellus',
     'Contactez-nous': 'Ota yhteyttä',
