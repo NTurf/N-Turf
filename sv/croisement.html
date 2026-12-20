@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtuell korsning – Turf Pro</title>
+<meta name="description" content="Croisement virtuel : un étalon, une jument, et ce que les courses disent de ce mariage. Produits de l'étalon, produits de la jument, affinités, pedigree connu.">
+<meta name="theme-color" content="#3A2615">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* Croisement virtuel (Turf Pro, 19/12/2026). Faits passés seulement, jamais une prédiction. */
+.cx{max-width:820px;margin:0 auto;font-family:Barlow,Arial,sans-serif;color:#3A2615}
+.cx h1{font:700 30px/1.1 'Playfair Display',Georgia,serif;margin:6px 0 4px}
+.cx .kick{font-size:12px;letter-spacing:.2em;font-weight:700;color:#B8892A;text-transform:uppercase}
+.cx .carte{background:#fff;border:1px solid #E2D2B8;border-radius:14px;padding:14px;margin:0 0 12px}
+.cx label{display:block;font-weight:700;font-size:14px;margin:8px 0 4px}
+.cx input{width:100%;box-sizing:border-box;border:1.5px solid #E2D2B8;border-radius:10px;padding:10px;font:500 16px Barlow,Arial,sans-serif}
+.cx .dz{display:flex;gap:6px;margin:4px 0 6px}
+.cx .dz button,.cx .go{border:1.5px solid #8A5A2B;background:#fff;color:#3A2615;border-radius:999px;padding:7px 14px;font:700 14.5px Barlow,Arial;cursor:pointer}
+.cx .dz button.on{background:#8A5A2B;color:#fff}
+.cx .go{display:block;width:100%;margin-top:12px;border-radius:10px;background:#8A5A2B;color:#fff;padding:12px;font-size:16px}
+.cx .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cx .grid{grid-template-columns:1fr}}
+.cx .chif{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}
+.cx .chif div{background:#F6EFE4;border-radius:10px;padding:8px 2px}
+.cx .chif b{display:block;font:800 19px 'Barlow Condensed',Arial;color:#8A5A2B}
+.cx .chif small{font-size:12px;color:#6B5340}
+.cx table{width:100%;border-collapse:collapse;font-size:14px}
+.cx td,.cx th{padding:6px 4px;border-bottom:1px solid #EFE4D2;text-align:left}
+.cx th{font-size:12px;color:#6B5340;text-transform:uppercase;letter-spacing:.06em}
+.cx td.n{text-align:right;white-space:nowrap}
+.cx .ped{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px}
+.cx .ped div{border:1px solid #E2D2B8;border-radius:10px;padding:8px;background:#FFFBF4}
+.cx .ped small{display:block;color:#6B5340;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+.cx .info{background:#FFF3DD;border-left:4px solid #B8892A;border-radius:8px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.cx .ok{background:#E8F5E9;border-left-color:#2E7D32}
+.cx a{color:#8A5A2B}
+</style>
+<!--seo-langues-->
+<link rel="canonical" href="https://n-turf.net/sv/croisement">
+<link rel="alternate" hreflang="fr" href="https://n-turf.net/croisement">
+<link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/croisement">
+<link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/croisement">
+<link rel="alternate" hreflang="no" href="https://n-turf.net/no/croisement">
+<link rel="alternate" hreflang="da" href="https://n-turf.net/da/croisement">
+<link rel="alternate" hreflang="x-default" href="https://n-turf.net/croisement">
+<!--/seo-langues-->
+</head>
+<body data-page="croisement">
+<main>
+<div class="cx">
+  <div class="kick">Turf Pro · uppfödarens verktyg</div>
+  <h1>Virtuell korsning</h1>
+  <p style="margin:0 0 12px">Välj en hingst och ett sto: här är vad loppen säger om korsningen. Fakta, aldrig löften.</p>
+  <div class="carte">
+    <div class="dz" id="dz"><button type="button" data-d="Trot" class="on">Trav</button><button type="button" data-d="Galop">Galopp</button></div>
+    <label for="cE">Hingst</label><input id="cE" list="lE" autocomplete="off" placeholder="T.ex.: Ready Cash">
+    <datalist id="lE"></datalist>
+    <label for="cJ">Sto (avelsstoets namn)</label><input id="cJ" list="lJ" autocomplete="off" placeholder="Skriv början av namnet">
+    <datalist id="lJ"></datalist>
+    <button type="button" class="go" id="go">Se korsningen</button>
+  </div>
+  <div id="res"></div>
+  <p style="font-size:12.5px;color:#6B5340">Beräknat på hästar som setts i de franska lopp sajten läser. I trav anger PMU inte morfadern: matchningarna finns tills vidare bara i galopp.</p>
+</div>
+</main>
+<script src="/site.js?v=20261220j"></script>
+<script>
+(function(){
+  var D = 'Trot', E = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' €'; };
+  var h = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var t = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
+  var q = new URLSearchParams(location.search);
+  if (q.get('d') === 'Galop') D = 'Galop';
+  var cE = document.getElementById('cE'), cJ = document.getElementById('cJ');
+  if (q.get('etalon')) cE.value = t(q.get('etalon'));
+  if (q.get('jument')) cJ.value = t(q.get('jument'));
+  function dz(){ document.querySelectorAll('#dz button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-d') === D); }); }
+  dz();
+  document.querySelectorAll('#dz button').forEach(function(b){ b.onclick = function(){ D = b.getAttribute('data-d'); dz(); }; });
+  var tm1, tm2;
+  cE.oninput = function(){ var v = cE.value; clearTimeout(tm1); if (v.length < 2) return; tm1 = setTimeout(function(){
+    fetch('/api/etalons?d=' + D + '&q=' + encodeURIComponent(v)).then(function(r){ return r.json(); }).then(function(d){
+      document.getElementById('lE').innerHTML = (d.etalons || []).slice(0, 15).map(function(x){ return '<option value="' + h(t(x.nom)) + '">'; }).join(''); }); }, 300); };
+  cJ.oninput = function(){ var v = cJ.value; clearTimeout(tm2); if (v.length < 2) return; tm2 = setTimeout(function(){
+    fetch('/api/croisement?d=' + D + '&juments=' + encodeURIComponent(v)).then(function(r){ return r.json(); }).then(function(d){
+      document.getElementById('lJ').innerHTML = (d.juments || []).map(function(x){ return '<option value="' + h(t(x.nom)) + '">'; }).join(''); }); }, 300); };
+  function chif(x){ return '<div class="chif"><div><b>' + (x.produits || 0) + '</b><small>produits</small></div><div><b>' + (x.victoires || 0) + '</b><small>victoires</small></div><div><b>' + (x.places || 0) + '</b><small>places</small></div><div><b>' + E(x.gains).replace(' €', '') + '</b><small>€ de gains</small></div></div>'; }
+  function lien(n){ return '<a href="/sv/cheval?nom=' + encodeURIComponent(n) + '&pays=FR&d=' + D + '">' + h(t(n)) + '</a>'; }
+  document.getElementById('go').onclick = function(){
+    var R = document.getElementById('res'); if (!cE.value || !cJ.value) { R.innerHTML = '<div class="info">Choisissez un étalon et une jument.</div>'; return; }
+    R.innerHTML = '<p>Recherche…</p>';
+    history.replaceState(null, '', '?d=' + D + '&etalon=' + encodeURIComponent(cE.value) + '&jument=' + encodeURIComponent(cJ.value));
+    fetch('/api/croisement?d=' + D + '&etalon=' + encodeURIComponent(cE.value) + '&jument=' + encodeURIComponent(cJ.value)).then(function(r){ return r.json(); }).then(function(d){
+      if (d.erreur) { R.innerHTML = '<div class="info">' + h(d.erreur) + '</div>'; return; }
+      var p = d.ped, html = '';
+      html += d.deja.length ? '<div class="info ok"><b>Ce croisement existe déjà !</b> ' + d.deja.length + ' produit' + (d.deja.length > 1 ? 's' : '') + ' de ' + h(t(d.etalon.nom)) + ' et ' + h(t(d.jument.nom)) + ' : ' +
+        d.deja.map(function(x){ return lien(x.nom) + ' (' + (x.victoires || 0) + ' v., ' + E(x.gains) + ')'; }).join(', ') + '.</div>' : '<div class="info">Ce croisement n\'a encore donné aucun produit vu sur nos courses.</div>';
+      html += '<div class="carte"><div class="kick">Pedigree connu du futur poulain</div><div class="ped" style="margin-top:8px">' +
+        '<div><small>Père</small><b>' + h(t(p.pere)) + '</b><br>' + (p.pereDuPere ? 'par ' + h(t(p.pereDuPere)) : '<i>origines inconnues</i>') + (p.mereDuPere ? ' et ' + h(t(p.mereDuPere)) : '') + '</div>' +
+        '<div><small>Mère</small><b>' + h(t(p.mere)) + '</b><br>' + (p.pereDeLaMere ? 'par ' + h(t(p.pereDeLaMere)) : '<i>père inconnu' + (D === 'Trot' ? ' (non fourni au trot)' : '') + '</i>') + (p.mereDeLaMere ? ' et ' + h(t(p.mereDeLaMere)) : '') + '</div></div>' +
+        '<p style="font-size:13.5px;margin:8px 0 0">' + (d.communs.length ? '⚠️ Ancêtre commun repéré : <b>' + d.communs.map(function(x){ return h(t(x)); }).join(', ') + '</b> (consanguinité proche).' : 'Aucun ancêtre commun parmi les ancêtres connus. La consanguinité plus lointaine ne peut pas être vérifiée ici.') + '</p></div>';
+      html += '<div class="grid"><div class="carte"><div class="kick">L\'étalon</div><b style="font-size:18px">' + h(t(d.etalon.nom)) + '</b>' + chif(d.etalon) +
+        '<p style="margin:8px 0 0;font-size:13.5px"><a href="/sv/etalon?nom=' + encodeURIComponent(d.etalon.nom) + '&d=' + D + '">Voir sa fiche complète →</a></p></div>' +
+        '<div class="carte"><div class="kick">La jument</div><b style="font-size:18px">' + h(t(d.jument.nom)) + '</b>' + chif(d.jument) +
+        (d.jument.couru ? '<p style="margin:8px 0 0;font-size:13.5px">En course : ' + (d.jument.couru.courses || 0) + ' courses, ' + (d.jument.couru.victoires || 0) + ' victoires, ' + E(d.jument.couru.gains) + '.</p>' : '') + '</div></div>';
+      if (d.produitsJ.length) html += '<div class="carte"><div class="kick">Les produits de la jument (ses autres mariages)</div><table><tr><th>Cheval</th><th>Père</th><th class="n">Vict.</th><th class="n">Gains</th></tr>' +
+        d.produitsJ.map(function(x){ return '<tr><td>' + lien(x.nom) + '</td><td>' + h(t(x.pere)) + '</td><td class="n">' + (x.victoires || 0) + '</td><td class="n">' + E(x.gains) + '</td></tr>'; }).join('') + '</table></div>';
+      else html += '<div class="info">Aucun produit de cette jument n\'a encore couru sur nos courses (jeune poulinière, ou nom mal orthographié).</div>';
+      if (!d.affDispo) html += '<div class="info"><b>Affinités :</b> au trot, le PMU ne donne pas le père de la mère. Cette partie arrivera dès qu\'on aura trouvé la source.</div>';
+      else if (d.affinite) html += '<div class="carte"><div class="kick">Affinités : ' + h(t(d.etalon.nom)) + ' × filles de ' + h(t(p.pereDeLaMere)) + '</div>' + chif(d.affinite) +
+        '<table style="margin-top:8px">' + d.affList.map(function(x){ return '<tr><td>' + lien(x.nom) + '</td><td>' + h(t(x.mere)) + '</td><td class="n">' + (x.victoires || 0) + ' v.</td><td class="n">' + E(x.gains) + '</td></tr>'; }).join('') + '</table></div>';
+      else html += '<div class="info"><b>Affinités :</b> ' + (p.pereDeLaMere ? 'aucun produit de ' + h(t(d.etalon.nom)) + ' avec une fille de ' + h(t(p.pereDeLaMere)) + ' vu sur nos courses.' : 'le père de la jument n\'est pas connu.') + '</div>';
+      R.innerHTML = html;
+    }).catch(function(){ R.innerHTML = '<div class="info">Le serveur ne répond pas. Réessayez.</div>'; });
+  };
+  if (cE.value && cJ.value) document.getElementById('go').click();
+})();
+</script>
+
+
+</body>
+</html>

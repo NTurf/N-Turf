@@ -23,7 +23,7 @@ window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(
 // Fiche d'un cheval / d'un pro ouverte dans une fenêtre par-dessus la page (06/12/2026) : la page elle-même est alors « encadrée »
 window.NT_POPUP = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
 // Pages qui existent dans chaque langue (adresses /sv/ /fi/ /no/ /da/), à garder identique à tools/langues.py
-window.NT_PAGES_LANGUES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours', 'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite', 'metiers'];
+window.NT_PAGES_LANGUES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours', 'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite', 'metiers', 'chevaux', 'cheval', 'famille', 'etalons', 'etalon', 'croisement', 'engagements', 'ecoles', 'qualifications', 'cheval-it', 'jockeys', 'pro', 'fiche-acteur', 'annonces', 'annonce', 'mentions-legales'];
 // Adresse d'une page dans une langue (null si la page n'a pas de version par langue)
 window.NT_ADRESSE_LANGUE = function(l, chemin){
   var st = String(chemin || '/').replace(/^\//, '').replace(/\.html$/, '').replace(/^index$/, '');
@@ -403,7 +403,7 @@ window.lienCheval = function(nom, pays, d){
   document.head.appendChild(stR);
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261220a'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + NT_LANG + '.js?v=20261220b'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});

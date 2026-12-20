@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hestens familie – N-TURF</title>
+<meta name="description" content="Propriétaire, éleveur ou entraîneur : la fiche publique de votre cheval sur N-TURF, et son carnet privé offert pour rester en contact entre vous.">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* La famille du cheval (07/12/2026) : l'organigramme montré aux propriétaires, éleveurs et entraîneurs */
+.fam .org{background:#fff;border:1px solid #C3D0E6;border-radius:16px;padding:18px 14px;margin:14px 0}
+.fam .trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fam .deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fam .carte{border:2px solid #1E5BB5;background:#EEF3FB;border-radius:12px;padding:12px;text-align:center;color:#0D1E3D;font-size:14px;line-height:1.35}
+.fam .carte b{display:block;font:700 18px 'Playfair Display',Georgia,serif;color:#1E5BB5;margin-bottom:4px}
+.fam .fm-b1{height:2px;background:#1E5BB5;margin:0 16.6%}
+.fam .fm-fil{width:2px;height:22px;background:#1E5BB5;margin:0 auto}
+.fam .fm-fl{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #1E5BB5;margin:0 auto}
+.fam .cheval{background:#0D1E3D;color:#fff;border-radius:14px;padding:14px;text-align:center;max-width:360px;margin:0 auto}
+.fam .cheval b{display:block;font:700 28px 'Playfair Display',Georgia,serif;line-height:1.15}
+.fam .cheval span{color:#CFE0F3;font-size:14px}
+.fam .fm-b2{height:2px;background:#1E5BB5;margin:0 25%}
+.fam .pub{background:#fff}
+.fam .offert{display:inline-block;background:#F0B429;color:#0D1E3D;font-weight:800;font-size:12px;letter-spacing:.08em;border-radius:20px;padding:2px 10px;margin-bottom:6px}
+.fam ul.av{margin:8px 0 0;padding-left:20px}.fam ul.av li{margin:6px 0}
+.fam ol.et{margin:8px 0 0;padding-left:22px}.fam ol.et li{margin:8px 0}
+.fam .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.fam .actions a{flex:1 1 220px;text-align:center}
+@media (max-width:560px){
+  .fam .trois,.fam .deux{grid-template-columns:1fr}
+  .fam .fm-b1,.fam .fm-b2{display:none}
+}
+</style>
+</head>
+<body data-page="acteurs">
+<main class="fam">
+<p class="acteurs-sous"><a href="/da/acteurs">Turf Pro</a> · <a href="/da/chevaux">Hestene</a></p>
+<h1>Hestens familie</h1>
+<p class="lead" id="intro">Ejer, opdrætter eller træner: din hest har allerede en side på N-TURF. Omkring den opstår en lille familie. Vi giver jer en måde at holde kontakten på.</p>
+
+<div class="org" aria-label="Organigramme de la famille du cheval">
+  <div class="trois">
+    <div class="carte"><b>Opdrætteren</b>Følger hele afkommet, hos alle trænerne, hele livet</div>
+    <div class="carte"><b>Ejerne</b>Får nyhederne, billederne, ordet før og efter hvert løb</div>
+    <div class="carte"><b>Træneren</b>Fortæller om arbejdet, viser seriøsiteten, tiltrækker nye kunder</div>
+  </div>
+  <div class="fm-fil" style="height:14px"></div>
+  <div class="fm-b1"></div>
+  <div class="fm-fil"></div><div class="fm-fl"></div>
+  <div class="cheval"><b id="nomCheval">Hesten</b><span>i centrum af det hele</span></div>
+  <div class="fm-fil"></div>
+  <div class="fm-b2"></div>
+  <div class="fm-fil" style="height:14px"></div><div class="fm-fl"></div>
+  <div class="deux" style="margin-top:6px">
+    <div class="carte pub"><b>Dens offentlige side</b>For alle: farver, afstamning, karriere, løb samt billeder og videoer fra familien</div>
+    <div class="carte"><span class="offert">GRATIS</span><b>Dens private dagbog</b>Kun for familien: nyheder, form, ord før og efter løbet, diskussion jer imellem</div>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Hvad den private dagbog giver dig</h2>
+  <ul class="av">
+    <li><b>Hele familien ét sted</b> : ejere, opdrætter og træner følger hesten sammen, uden at oprette en gruppe.</li>
+    <li><b>Trænerens ord før og efter hvert løb</b>, skrevet på et minut fra telefonen.</li>
+    <li><b>Billederne</b>, som også pynter den offentlige side, og <b>videoerne</b> med et enkelt link (YouTube, Facebook, TikTok).</li>
+    <li><b>En privat diskussion</b> : samtalerne og nyhederne om helbred og form bliver mellem jer, aldrig offentligt.</li>
+    <li><b>Intet at udfylde</b> : løb, resultater, præmiepenge og anmeldelser opdateres af sig selv.</li>
+    <li><b>Hestens hele historie bevaret</b>, fra debut til karrierens afslutning, også hvis den skifter stald.</li>
+  </ul>
+  <p style="margin-top:10px"><b>Den private dagbog er gratis</b> af N-TURF.</p>
+</section>
+
+<section class="card">
+  <h2>Sådan foregår det</h2>
+  <ol class="et">
+    <li>Du opretter din N-TURF-konto (gratis).</li>
+    <li>Du fortæller os, hvilken hest du er ejer, opdrætter eller træner af.</li>
+    <li>Vi tjekker og åbner så dagbogen. Derefter inviterer du resten af familien.</li>
+  </ol>
+  <p class="note2" style="margin-top:8px">Findes dagbogen allerede? Bed dens administrator om et invitationslink: du kommer ind med ét klik.</p>
+  <div class="actions">
+    <a class="btn" id="ecrire" href="/carnet.html">Åbn dens private dagbog</a>
+    <a class="btn ghost" href="/da/inscription">Opret konto</a>
+  </div>
+  <p id="retourFiche" style="margin-top:12px" hidden=""></p>
+</section>
+</main>
+<script src="/site.js?v=20261220j"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var Q = new URLSearchParams(location.search), nom = (Q.get('nom') || '').trim().slice(0, 60);
+  if (!nom) return;
+  document.title = 'La famille de ' + nom + ' – N-TURF';
+  document.getElementById('nomCheval').textContent = nom;
+  document.getElementById('intro').innerHTML = 'Propriétaire, éleveur ou entraîneur de <b>' + E(nom) + '</b> : il a déjà sa fiche sur N-TURF. Autour de lui, une petite famille se crée. Nous vous offrons de quoi rester en contact.';
+  document.getElementById('ecrire').href = '/carnet.html?demande=' + encodeURIComponent(nom) + '&pays=' + encodeURIComponent(Q.get('pays') || 'FR') + (Q.get('d') ? '&d=' + encodeURIComponent(Q.get('d')) : '');
+  var r = document.getElementById('retourFiche');
+  r.innerHTML = '<a href="/da/cheval?nom=' + encodeURIComponent(nom) + '&pays=' + encodeURIComponent(Q.get('pays') || 'FR') + (Q.get('d') ? '&d=' + encodeURIComponent(Q.get('d')) : '') + '">← Revenir à la fiche de ' + E(nom) + '</a>';
+  r.hidden = false;
+})();
+</script>
+
+
+</body>
+</html>

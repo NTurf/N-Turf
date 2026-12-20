@@ -18,8 +18,11 @@ SITE = 'https://n-turf.net'
 LANGUES = ['sv', 'fi', 'no', 'da']           # le français reste à la racine
 # '' = accueil. À garder identique à NT_PAGES_LANGUES dans site.js
 PAGES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours',
-         'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite', 'metiers']
-SANS_HREFLANG_TETE = {'fiche-hippodrome'}    # adresse avec ?id= : les correspondances sont dans le sitemap
+         'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite', 'metiers',
+         # 20/12/2026 : tout Turf Pro (Bruno : « que tout soit carré »)
+         'chevaux', 'cheval', 'famille', 'etalons', 'etalon', 'croisement', 'engagements', 'ecoles', 'qualifications',
+         'cheval-it', 'jockeys', 'pro', 'fiche-acteur', 'annonces', 'annonce', 'mentions-legales']
+SANS_HREFLANG_TETE = {'fiche-hippodrome', 'cheval', 'etalon', 'pro', 'fiche-acteur', 'annonce', 'famille'}    # adresse avec ?id= : les correspondances sont dans le sitemap
 FICHES_HIPPO = ['zonza', 'biguglia', 'prunelli', 'ajaccio']
 DEBUT, FIN = '<!--seo-langues-->', '<!--/seo-langues-->'
 
@@ -105,10 +108,12 @@ def sitemap():
         if st == 'fiche-hippodrome':
             for i in FICHES_HIPPO:
                 groupe(st, '?id=' + i)
+        elif st in SANS_HREFLANG_TETE:
+            continue   # page à ?id= : pas d'adresse nue dans le sitemap
         else:
             groupe(st)
     # adresses françaises seules (pages générées par le site : arrivées, journal…)
-    deja = {url(st) for st in PAGES if st != 'fiche-hippodrome'} | {url('fiche-hippodrome', 'fr', '?id=' + i) for i in FICHES_HIPPO}
+    deja = {url(st) for st in PAGES if st not in SANS_HREFLANG_TETE} | {url('fiche-hippodrome', 'fr', '?id=' + i) for i in FICHES_HIPPO}
     for u in locs:
         u2 = re.sub(r'\.html(?=$|\?)', '', u).replace('/index', '/')
         if u2 in deja or re.match(SITE + r'/(sv|fi|no|da)(/|$)', u2):

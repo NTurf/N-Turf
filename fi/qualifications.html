@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ravien koelähdöt – Turf Pro</title>
+<meta name="description" content="Les qualifications des jeunes trotteurs, séance par séance : temps, origines, entraîneurs. Les séances à venir.">
+<meta property="og:title" content="Qualifications du trot – Turf Pro">
+<meta property="og:description" content="Les jeunes trotteurs qualifiés, séance par séance.">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#3A2615">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* Qualifications (19/12/2026) : une séance par bouton, les qualifiés du plus rapide au plus lent */
+.qs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.qs button{flex:none;border:1.5px solid #8A5A2B;background:#fff;color:#3A2615;border-radius:12px;padding:7px 11px;font:700 13.5px Barlow,Arial,sans-serif;cursor:pointer;text-align:left;line-height:1.25}
+.qs button small{display:block;font-weight:500;color:#6B5340}
+.qs button.on{background:#8A5A2B;color:#fff}
+#qd button{border-color:#3A2615}#qd button.on{background:#3A2615}.qs button.on small{color:#F3E3C8}
+.qr{display:grid;grid-template-columns:64px 1fr;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line)}
+.qr:first-child{border-top:0}
+.qt{font:800 17px Barlow,Arial,sans-serif;color:#8A5A2B;grid-row:span 3}
+.qn{font-weight:800}.qn a{color:inherit}
+.qo,.qe{font-size:14px;color:#6B5340}.qo a{color:#3A2615}
+.qf{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 15px Barlow,Arial,sans-serif;margin:0 0 10px}
+.qv{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.qv:first-child{border-top:0}
+</style>
+<!--seo-langues-->
+<link rel="canonical" href="https://n-turf.net/fi/qualifications">
+<link rel="alternate" hreflang="fr" href="https://n-turf.net/qualifications">
+<link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/qualifications">
+<link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/qualifications">
+<link rel="alternate" hreflang="no" href="https://n-turf.net/no/qualifications">
+<link rel="alternate" hreflang="da" href="https://n-turf.net/da/qualifications">
+<link rel="alternate" hreflang="x-default" href="https://n-turf.net/qualifications">
+<!--/seo-langues-->
+</head>
+<body data-page="qualifications">
+<main>
+<h1>Koelähdöt</h1>
+<p class="lead">Ennen ensimmäistä starttiaan nuorten ravureiden on läpäistävä koelähtö. Tässä jokainen koelähtö vuodesta 2025, hyväksytyt hevoset, niiden ajat ja suku.</p>
+<input class="qf" id="qf" type="search" placeholder="Hae oritta, hevosta tai valmentajaa (jo avatut koelähdöt)…">
+<select class="qf" id="qm" style="margin-bottom:6px"></select>
+<div class="qs" id="qd"></div>
+<div class="qs" id="qs"></div>
+<section class="card" id="qres"><p class="note2">Ladataan koelähtöjä…</p></section>
+<section class="card"><h2>Tulevat koelähdöt</h2><div id="qvenir"><p class="note2">Ladataan…</p></div></section>
+<p class="note2">Lähde: LeTrot (koelähtöjen viralliset tulokset). Päivittyy automaattisesti jokaisen koelähdön jälkeen.</p>
+</main>
+<script src="/site.js?v=20261220j"></script>
+<script>
+(function(){
+  var S = [], cur = null, $ = function(i){ return document.getElementById(i); };
+  var e = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var cap = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])\S/g, function(m){ return m.toUpperCase(); }); };
+  var jr = function(d){ return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  var SX = { M: 'Mâle', F: 'Femelle', H: 'Hongre' };
+  function ligne(c, s){
+    return '<div class="qr"><div class="qt">' + e(c.red) + '</div>' +
+      '<div class="qn"><a href="/fi/cheval?nom=' + encodeURIComponent(c.nom) + '">' + e(c.nom) + '</a> <span class="qe">' + e((SX[c.sexe] || c.sexe) + ' ' + c.age + ' ans') + '</span></div>' +
+      '<div class="qo">par <a href="/fi/etalon?nom=' + encodeURIComponent(c.pere) + '">' + e(cap(c.pere)) + '</a> et ' + e(cap(c.mere)) + (c.pm ? ' (' + e(cap(c.pm)) + ')' : '') + '</div>' +
+      '<div class="qe">Entr. ' + e(c.entr) + (c.spec ? ' · ' + e(c.spec) : '') + (s ? ' · ' + e(s.hippo) + ', ' + e(jr(s.jour)) : '') + '</div></div>';
+  }
+  function aff(){
+    var f = $('qf').value.trim().toUpperCase(), fin = S.filter(function(s){ return s.termine && !s.annule; });
+    if (f.length >= 2) {
+      var L = []; fin.forEach(function(s){ (s.chevaux || []).forEach(function(c){ if ((c.nom + ' ' + c.pere + ' ' + c.mere + ' ' + c.pm + ' ' + c.entr).toUpperCase().indexOf(f) >= 0) L.push([c, s]); }); });
+      $('qs').hidden = true; $('qd').hidden = true; $('qm').hidden = true;
+      $('qres').innerHTML = '<h2>' + L.length + ' qualifié' + (L.length > 1 ? 's' : '') + ' pour « ' + e(f) + ' »</h2>' + (L.length ? L.map(function(x){ return ligne(x[0], x[1]); }).join('') : '<p class="note2">Aucun qualifié trouvé.</p>');
+      return;
+    }
+    $('qs').hidden = false; $('qd').hidden = false; $('qm').hidden = false;
+    var cs = fin.filter(function(x){ return x.id === cur; })[0] || fin[0]; if (cs) cur = cs.id;
+    var mois = []; fin.forEach(function(x){ var m = x.jour.slice(0, 7); if (mois.indexOf(m) < 0) mois.push(m); });
+    var mc = cs ? cs.jour.slice(0, 7) : mois[0];
+    $('qm').innerHTML = mois.map(function(m){ var n = fin.filter(function(x){ return x.jour.slice(0, 7) === m; }).length;
+      return '<option value="' + m + '"' + (m === mc ? ' selected' : '') + '>' + new Date(m + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) + ' (' + n + ' séance' + (n > 1 ? 's' : '') + ')</option>'; }).join('');
+    $('qm').onchange = function(){ var m = this.value; cur = fin.filter(function(x){ return x.jour.slice(0, 7) === m; })[0].id; aff(); };
+    var jours = []; fin.forEach(function(x){ if (x.jour.slice(0, 7) === mc && jours.indexOf(x.jour) < 0) jours.push(x.jour); });
+    $('qd').innerHTML = jours.map(function(j){ var n = fin.filter(function(x){ return x.jour === j; }).reduce(function(t, x){ return t + x.qualifies; }, 0);
+      return '<button type="button" data-j="' + j + '"' + (cs && cs.jour === j ? ' class="on"' : '') + '>' + e(jr(j)) + '<small>' + n + ' qualifiés</small></button>'; }).join('');
+    $('qs').innerHTML = cs ? fin.filter(function(x){ return x.jour === cs.jour; }).map(function(x){ return '<button type="button" data-id="' + x.id + '"' + (cur === x.id ? ' class="on"' : '') + '>' + e(x.hippo) + '<small>' + x.qualifies + ' qualifiés</small></button>'; }).join('') : '';
+    document.querySelectorAll('#qd button').forEach(function(b){ b.onclick = function(){ var j = b.getAttribute('data-j'); cur = fin.filter(function(x){ return x.jour === j; })[0].id; aff(); }; });
+    document.querySelectorAll('#qs button').forEach(function(b){ b.onclick = function(){ cur = Number(b.getAttribute('data-id')); aff(); }; });
+    var s = fin.filter(function(x){ return x.id === cur; })[0];
+    if (!s) { $('qres').innerHTML = '<p class="note2">Aucune séance terminée pour l\'instant.</p>'; return; }
+    if (!s.chevaux) { $('qres').innerHTML = '<h2>' + e(s.hippo) + ' · ' + e(jr(s.jour)) + '</h2><p class="note2">Chargement des qualifiés…</p>';
+      if (!s.charge) { s.charge = 1; fetch('/api/qualifications?id=' + s.id, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+        ((d && d.seances) || []).forEach(function(x){ var y = S.filter(function(z){ return z.id === x.id; })[0]; if (y && x.chevaux) { y.chevaux = x.chevaux; y.presentes = x.presentes; y.qualifies = x.qualifies; } });
+        if (!s.chevaux) s.chevaux = []; aff(); }).catch(function(){ s.chevaux = []; aff(); }); }
+      return; }
+    $('qres').innerHTML = '<h2>' + e(s.hippo) + ' · ' + e(jr(s.jour)) + '</h2><p class="note2">' + (s.presentes ? s.presentes + ' présentés · ' : '') + s.qualifies + ' qualifiés' + (s.url ? ' · <a href="' + e(s.url) + '" target="_blank" rel="noopener">vidéo et détail sur LeTrot</a>' : '') + '</p>' + s.chevaux.map(function(c){ return ligne(c); }).join('');
+  }
+  $('qf').oninput = aff;
+  fetch('/api/qualifications', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    S = (d && d.seances) || [];
+    if (d && d.erreur && !S.length) { $('qres').innerHTML = '<p class="note2">' + e(d.erreur) + '</p>'; $('qvenir').innerHTML = ''; return; }
+    var fin = S.filter(function(s){ return s.termine && !s.annule; }); if (fin[0]) cur = fin[0].id;
+    var V = S.filter(function(s){ return !s.termine && !s.annule; }).reverse();
+    $('qvenir').innerHTML = V.length ? V.map(function(s){ return '<div class="qv"><span><b>' + e(s.hippo) + '</b> · ' + e(jr(s.jour)) + ' ' + e(s.heure) + '</span><span>' + s.engages + ' engagés</span></div>'; }).join('') : '<p class="note2">Pas de séance annoncée pour l\'instant.</p>';
+    aff();
+  }).catch(function(){ $('qres').innerHTML = '<p class="note2">Les qualifications ne sont pas disponibles pour le moment.</p>'; });
+})();
+</script>
+
+
+</body>
+</html>

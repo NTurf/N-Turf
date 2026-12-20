@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hästar från Italien – Turf Pro</title>
+<meta name="description" content="Fiches des trotteurs et galopeurs italiens : origines, éleveur, carrière, d'après la banque de données officielle italienne.">
+<meta property="og:title" content="Chevaux d'Italie – Turf Pro">
+<meta property="og:description" content="Fiches des chevaux de course italiens.">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#3A2615">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+.it-l a{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.it-l a:first-child{border-top:0}
+.it-l small{color:#6B5340}
+.it-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.it-g div{background:#FBF6EE;border-radius:10px;padding:8px 10px}
+.it-g b{display:block;font:800 19px Barlow,Arial,sans-serif;color:#8A5A2B}
+.it-f{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 16px Barlow,Arial,sans-serif}
+</style>
+<!--seo-langues-->
+<link rel="canonical" href="https://n-turf.net/sv/cheval-it">
+<link rel="alternate" hreflang="fr" href="https://n-turf.net/cheval-it">
+<link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/cheval-it">
+<link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/cheval-it">
+<link rel="alternate" hreflang="no" href="https://n-turf.net/no/cheval-it">
+<link rel="alternate" hreflang="da" href="https://n-turf.net/da/cheval-it">
+<link rel="alternate" hreflang="x-default" href="https://n-turf.net/cheval-it">
+<!--/seo-langues-->
+</head>
+<body data-page="cheval-it">
+<main>
+<h1>Hästar från Italien</h1>
+<p class="lead">Italienska travare och galoppörer: härstamning, uppfödare och karriär enligt det italienska ministeriets officiella databas.</p>
+<form id="itF"><input class="it-f" id="itQ" type="search" placeholder="Hästens namn (t.ex. Varenne)" autocomplete="off"></form>
+<section class="card" id="itR" hidden=""></section>
+<p class="note2">Källa: MASAF – SIAN, anagrafica cavalli (offentliga uppgifter).</p>
+</main>
+<script src="/site.js?v=20261220j"></script>
+<script>
+(function(){
+  var $ = function(i){ return document.getElementById(i); }, P = new URLSearchParams(location.search);
+  var e = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var eur = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €'; };
+  var rec = function(t){ var m = /^0?(\d)\.(\d\d)\.(\d)/.exec(t || ''); return m ? m[1] + "'" + m[2] + '"' + m[3] : (t || ''); };
+  function chercher(q){
+    $('itR').hidden = false; $('itR').innerHTML = '<p class="note2">Recherche…</p>';
+    fetch('/api/italie?q=' + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
+      var L = (d && d.chevaux) || [];
+      if (d && d.erreur) { $('itR').innerHTML = '<p class="note2">' + e(d.erreur) + '</p>'; return; }
+      $('itR').innerHTML = L.length ? '<div class="it-l">' + L.map(function(c){ return '<a href="?id=' + c.id + '"><span><b>' + e(c.nom) + '</b><br><small>' + e(c.disc) + ' · ' + e(c.sexe) + ' · né en ' + e(c.an) + (c.pere ? ' · par ' + e(c.pere) : '') + '</small></span><span>→</span></a>'; }).join('') + '</div>' : '<p class="note2">Aucun cheval italien de trot ou de galop à ce nom.</p>';
+    }).catch(function(){ $('itR').innerHTML = '<p class="note2">La base italienne ne répond pas pour le moment.</p>'; });
+  }
+  function fiche(id){
+    $('itR').hidden = false; $('itR').innerHTML = '<p class="note2">Chargement de la fiche…</p>';
+    fetch('/api/italie?id=' + id).then(function(r){ return r.json(); }).then(function(d){
+      var f = d && d.fiche; if (!f) { $('itR').innerHTML = '<p class="note2">' + e((d && d.erreur) || 'Fiche introuvable.') + '</p>'; return; }
+      $('itR').innerHTML = '<h2>' + e(f.nom) + '</h2><p class="note2">' + e([f.sexe, f.robe, f.an ? 'né en ' + f.an : '', f.ne].filter(Boolean).join(' · ')) + '</p>' +
+        '<p><b>Origines :</b> par ' + (f.pereId ? '<a href="?id=' + f.pereId + '">' + e(f.pere) + '</a>' : e(f.pere || '?')) + ' et ' + (f.mereId ? '<a href="?id=' + f.mereId + '">' + e(f.mere) + '</a>' : e(f.mere || '?')) + (f.pm ? ' (' + e(f.pm) + ')' : '') + '</p>' +
+        (f.eleveur ? '<p><b>Éleveur :</b> ' + e(f.eleveur) + '</p>' : '') +
+        '<div class="it-g"><div>Courses<b>' + f.courses + '</b></div><div>Victoires<b>' + f.victoires + '</b></div><div>Gains en carrière<b>' + eur(f.gains) + '</b></div><div>Record<b>' + (e(rec(f.record)) || '–') + '</b></div></div>' +
+        (f.an12 && f.an12.courses ? '<p class="note2">12 derniers mois : ' + f.an12.courses + ' courses, ' + f.an12.victoires + ' victoires, ' + eur(f.an12.gains) + '</p>' : '') +
+        '<p class="note2"><a href="' + e(f.source) + '" target="_blank" rel="noopener">Fiche officielle (SIAN)</a></p>';
+    }).catch(function(){ $('itR').innerHTML = '<p class="note2">La base italienne ne répond pas pour le moment.</p>'; });
+  }
+  $('itF').onsubmit = function(ev){ ev.preventDefault(); var q = $('itQ').value.trim(); if (q.length >= 2) { history.replaceState(null, '', '?q=' + encodeURIComponent(q)); chercher(q); } };
+  if (P.get('id')) fiche(P.get('id')); else if (P.get('q')) { $('itQ').value = P.get('q'); chercher(P.get('q')); }
+})();
+</script>
+
+
+</body>
+</html>

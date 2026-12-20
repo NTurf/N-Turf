@@ -36,9 +36,9 @@
 <label for="iPass">Mot de passe (8 caractères minimum)</label>
 <div class="mdp"><input id="iPass" type="password" autocomplete="new-password" minlength="8" required=""><button type="button" class="voir" data-for="iPass">Afficher</button></div>
 <label style="display:flex;gap:10px;align-items:flex-start;color:var(--txt)"><input id="iMaj" type="checkbox" style="width:auto;margin-top:4px">
-<span>Je suis majeur et j'accepte la <a href="/sv/confidentialite">politique de confidentialité</a>.</span></label>
+<span>Jag är majeur et j'accepte la <a href="/sv/confidentialite">politique de confidentialité</a>.</span></label>
 <p id="mInsc" class="msg"></p>
-<button class="btn" type="submit">Créer mon compte</button>
+<button class="btn" type="submit">Skapa mitt konto</button>
 </form>
 </section>
 
@@ -56,7 +56,7 @@
 </section>
 <p class="note2" style="text-align:center">Un souci pour t'inscrire ou te connecter ? <a href="mailto:n.turf.contact@gmail.com">Contactez-nous : n.turf.contact@gmail.com</a></p>
 </main>
-<script src="/site.js?v=20261220i"></script>
+<script src="/site.js?v=20261220j"></script>
 <script>
 document.querySelectorAll('.voir').forEach(function(b){
   b.onclick = function(){ var i = document.getElementById(b.getAttribute('data-for')), cache = i.type === 'password'; i.type = cache ? 'text' : 'password'; b.textContent = cache ? 'Masquer' : 'Afficher'; };

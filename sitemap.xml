@@ -760,6 +760,406 @@
     <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/metiers"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/metiers"/>
   </url>
+  <url><loc>https://n-turf.net/chevaux</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/chevaux"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/chevaux</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/chevaux"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/chevaux</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/chevaux"/>
+  </url>
+  <url><loc>https://n-turf.net/no/chevaux</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/chevaux"/>
+  </url>
+  <url><loc>https://n-turf.net/da/chevaux</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/chevaux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/chevaux"/>
+  </url>
+  <url><loc>https://n-turf.net/etalons</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/etalons"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/etalons"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/etalons"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/etalons"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/etalons"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/etalons"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/etalons</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/etalons"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/etalons"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/etalons"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/etalons"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/etalons"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/etalons"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/etalons</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/etalons"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/etalons"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/etalons"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/etalons"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/etalons"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/etalons"/>
+  </url>
+  <url><loc>https://n-turf.net/no/etalons</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/etalons"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/etalons"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/etalons"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/etalons"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/etalons"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/etalons"/>
+  </url>
+  <url><loc>https://n-turf.net/da/etalons</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/etalons"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/etalons"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/etalons"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/etalons"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/etalons"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/etalons"/>
+  </url>
+  <url><loc>https://n-turf.net/croisement</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/croisement"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/croisement"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/croisement"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/croisement"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/croisement"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/croisement"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/croisement</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/croisement"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/croisement"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/croisement"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/croisement"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/croisement"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/croisement"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/croisement</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/croisement"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/croisement"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/croisement"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/croisement"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/croisement"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/croisement"/>
+  </url>
+  <url><loc>https://n-turf.net/no/croisement</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/croisement"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/croisement"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/croisement"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/croisement"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/croisement"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/croisement"/>
+  </url>
+  <url><loc>https://n-turf.net/da/croisement</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/croisement"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/croisement"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/croisement"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/croisement"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/croisement"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/croisement"/>
+  </url>
+  <url><loc>https://n-turf.net/engagements</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/engagements"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/engagements"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/engagements"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/engagements"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/engagements"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/engagements"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/engagements</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/engagements"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/engagements"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/engagements"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/engagements"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/engagements"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/engagements"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/engagements</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/engagements"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/engagements"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/engagements"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/engagements"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/engagements"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/engagements"/>
+  </url>
+  <url><loc>https://n-turf.net/no/engagements</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/engagements"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/engagements"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/engagements"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/engagements"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/engagements"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/engagements"/>
+  </url>
+  <url><loc>https://n-turf.net/da/engagements</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/engagements"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/engagements"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/engagements"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/engagements"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/engagements"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/engagements"/>
+  </url>
+  <url><loc>https://n-turf.net/ecoles</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/ecoles"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/ecoles</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/ecoles"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/ecoles</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/ecoles"/>
+  </url>
+  <url><loc>https://n-turf.net/no/ecoles</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/ecoles"/>
+  </url>
+  <url><loc>https://n-turf.net/da/ecoles</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/ecoles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/ecoles"/>
+  </url>
+  <url><loc>https://n-turf.net/qualifications</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/qualifications"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/qualifications</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/qualifications"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/qualifications</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/qualifications"/>
+  </url>
+  <url><loc>https://n-turf.net/no/qualifications</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/qualifications"/>
+  </url>
+  <url><loc>https://n-turf.net/da/qualifications</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/qualifications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/qualifications"/>
+  </url>
+  <url><loc>https://n-turf.net/cheval-it</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/cheval-it"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/cheval-it</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/cheval-it"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/cheval-it</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/cheval-it"/>
+  </url>
+  <url><loc>https://n-turf.net/no/cheval-it</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/cheval-it"/>
+  </url>
+  <url><loc>https://n-turf.net/da/cheval-it</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/cheval-it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/cheval-it"/>
+  </url>
+  <url><loc>https://n-turf.net/jockeys</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/jockeys"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/jockeys</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/jockeys"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/jockeys</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/jockeys"/>
+  </url>
+  <url><loc>https://n-turf.net/no/jockeys</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/jockeys"/>
+  </url>
+  <url><loc>https://n-turf.net/da/jockeys</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/jockeys"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/jockeys"/>
+  </url>
+  <url><loc>https://n-turf.net/annonces</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/annonces"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/annonces"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/annonces"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/annonces"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/annonces"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/annonces"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/annonces</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/annonces"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/annonces"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/annonces"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/annonces"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/annonces"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/annonces"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/annonces</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/annonces"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/annonces"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/annonces"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/annonces"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/annonces"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/annonces"/>
+  </url>
+  <url><loc>https://n-turf.net/no/annonces</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/annonces"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/annonces"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/annonces"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/annonces"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/annonces"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/annonces"/>
+  </url>
+  <url><loc>https://n-turf.net/da/annonces</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/annonces"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/annonces"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/annonces"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/annonces"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/annonces"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/annonces"/>
+  </url>
+  <url><loc>https://n-turf.net/mentions-legales</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/mentions-legales"/>
+  </url>
+  <url><loc>https://n-turf.net/sv/mentions-legales</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/mentions-legales"/>
+  </url>
+  <url><loc>https://n-turf.net/fi/mentions-legales</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/mentions-legales"/>
+  </url>
+  <url><loc>https://n-turf.net/no/mentions-legales</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/mentions-legales"/>
+  </url>
+  <url><loc>https://n-turf.net/da/mentions-legales</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://n-turf.net/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://n-turf.net/sv/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://n-turf.net/fi/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="no" href="https://n-turf.net/no/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://n-turf.net/da/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://n-turf.net/mentions-legales"/>
+  </url>
   <url><loc>https://n-turf.net/arrivees</loc></url>
   <url><loc>https://n-turf.net/journal</loc></url>
 </urlset>

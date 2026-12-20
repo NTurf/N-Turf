@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hestens side – N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+.chx .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.chx .chiffres div{background:#EEF3FA;border-radius:12px;padding:10px;text-align:center;color:#3B5078;font-size:13px}
+.chx .chiffres b{display:block;font:800 24px 'Barlow Condensed',Arial,sans-serif;color:#0D1E3D}
+.chx .id{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.chx .id span{color:#5b6b85}
+.chx .mus{font-family:monospace;font-size:16px;font-weight:800;letter-spacing:.5px;color:#0B3A8C}
+.chx td small{display:block;color:#5b6b85}
+.chx .pl1{color:#157a3a;font-weight:800}
+.chx .det{display:block;margin-top:3px;color:#3B5078!important;font-size:12.5px}
+.chx .det b{color:#0D1E3D}
+.chx .fer{display:inline-block;background:#0D1E3D;color:#fff;border-radius:5px;padding:0 5px;font-weight:800;font-size:11.5px}
+.chx .rec{margin:10px 0 0;font-size:14px;color:#0D1E3D!important;background:#EEF3FA;border-radius:12px;padding:10px}
+.chx .rec small{color:#3B5078!important}
+.chx .rec b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:18px}
+.chx .srcpmu{color:#8a96ab;font-size:11px}
+/* Fiche du cheval refaite le 07/12/2026 : sobre, bleu et blanc, le cheval au centre */
+.chx .fc-band{height:64px;background:linear-gradient(135deg,#1E5BB5 0 20%,#fff 20% 22%,#1E5BB5 22% 26%,#EEF3FA 26%);display:flex;align-items:center;justify-content:flex-end;padding:0 16px}
+.chx .fc-band span{font:800 15px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.14em;color:#1E5BB5}
+.chx .fc-tete{display:flex;align-items:center;gap:14px;padding:14px 16px 16px}
+.chx .fc-tete .t{flex:1;min-width:0}
+.chx .fc-tete .nom{font-size:36px;overflow-wrap:anywhere}
+.chx .fc-casq{flex:none;text-align:center;font-size:11px;color:#5b6b85}
+.chx .fc-casq img{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 2px}
+.chx .fc-tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.chx .fc-tuiles div{background:#1E5BB5;color:#DCE7F7;border-radius:12px;padding:10px 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.chx .fc-tuiles b{display:block;font:800 28px 'Barlow Condensed',Arial,sans-serif;color:#fff;letter-spacing:0;text-transform:none}
+.chx h3.fc-h{font:700 20px 'Playfair Display',Georgia,serif;letter-spacing:.04em;text-transform:uppercase;color:#1E5BB5;border-bottom:2px solid #1E5BB5;padding-bottom:3px;margin:0 0 10px}
+.chx .fc-fam a,.chx .fc-fam div.l{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid #DCE5F3;text-decoration:none;color:#0D1E3D}
+.chx .fc-fam small{display:block;color:#5b6b85;font-size:12px}
+.chx .fc-fam .fl{color:#1E5BB5;font-size:20px;font-weight:800}
+.chx .fc-cta{background:#0D1E3D;color:#fff;border-radius:14px;margin:16px;padding:18px}
+.chx .fc-cta h3{font:700 24px 'Playfair Display',Georgia,serif;color:#fff;margin:0 0 6px;line-height:1.1;letter-spacing:.03em}
+.chx .fc-cta p{color:#CFE0F3!important;font-size:14.5px}
+.chx .fc-cta a.b{display:block;text-align:center;margin-top:12px;background:#fff;color:#0D1E3D;border-radius:10px;padding:12px;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body data-page="pro">
+<main>
+<p class="acteurs-sous"><a href="/no/acteurs">Turf Pro</a> · <a id="retour" href="/no/chevaux">Hestene</a></p>
+<div id="z"><p class="note2">Laster…</p></div>
+<p class="note2" style="text-align:center">Automatisk side: offisielle løpsdata (program og resultater fra PMU, eller fra ATG for Skandinavia). Løpene i listen er de N-TURF har registrert; meritlisten (løp, seire, plasseringer, premiepenger) gjelder hele karrieren.</p>
+</main>
+<script src="/site.js?v=20261220j"></script>
+<script>
+(function(){
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
+  function eur(v, dv){ return Math.round(v).toLocaleString('fr-FR') + ' ' + (dv || '€'); }
+  function pl(p){ return p === 1 ? '<span class="pl1">1er</span>' : p > 1 ? p + 'e' : 'non placé'; }
+  function rk(ms){ if (!ms) return ''; var m = Math.floor(ms / 60000), sec = Math.floor((ms % 60000) / 1000), di = Math.round((ms % 1000) / 100); if (di === 10) { di = 0; sec++; } return m + "'" + (sec < 10 ? '0' : '') + sec + '"' + di; }
+  function mil(n){ return Number(n).toLocaleString('fr-FR'); }
+  function statut(t){ t = String(t || '').toUpperCase(); return /^D/.test(t) ? 'disq.' : /^T/.test(t) ? 'tombé' : /^A/.test(t) ? 'arrêté' : t ? E(t.toLowerCase()) : 'non placé'; }
+  // détail d'une course : attelé/monté, distance (recul), corde, piste, ferrure, réduction kilométrique
+  function det(c){
+    var L = [];
+    if (c.spec) L.push(E(c.spec));
+    if (c.dist) L.push(mil(c.dist) + ' m' + (c.recul ? ' (+' + c.recul + ')' : ''));
+    if (c.partants) L.push(c.partants + ' partants');
+    if (c.corde) L.push('corde ' + (c.corde === 'G' ? 'à gauche' : c.corde === 'D' ? 'à droite' : E(c.corde)));
+    if (c.piste) L.push(E(c.piste));
+    if (c.fer) L.push('<span class="fer" title="Ferrure">' + E(c.fer) + '</span>');
+    if (c.rk) L.push('<b>' + rk(c.rk) + '</b>');
+    return L.length ? '<small class="det">' + L.join(' · ') + '</small>' : '';
+  }
+  function pro(id, nom){ return id && nom ? '<a href="/no/pro?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : E(nom || ''); }
+  var Q = new URLSearchParams(location.search), nom = Q.get('nom') || '', pays = (Q.get('pays') || 'FR').toUpperCase(), d = Q.get('d') || '';
+  document.getElementById('retour').href = '/chevaux.html?pays=' + pays + (d ? '&d=' + d : '');
+  fetch('/api/cheval?nom=' + encodeURIComponent(nom) + '&pays=' + pays + (d ? '&d=' + d : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(f){
+    var z = document.getElementById('z');
+    if (!f || f.erreur) { z.innerHTML = '<p class="empty">Ce cheval n\'est pas encore dans les courses enregistrées par N-TURF.</p>'; return; }
+    document.title = f.nom + ' – N-TURF';
+    var I = f.identite || {}, drp = window.NT_DRAP ? NT_DRAP(f.pays) + ' ' : '';
+    var age = [I.sexe, I.age ? I.age + ' ans' : '', I.race ? String(I.race).toLowerCase() : '', I.robe ? String(I.robe).toLowerCase() : ''].filter(Boolean).join(' · ');
+    var h = '<div class="fpro chx"><div class="fc-band"><span>N-TURF · LES CHEVAUX</span></div><div class="fc-tete"><div class="t"><div class="kick">' + drp + 'Fiche du cheval · ' + (f.fam === 'Galop' ? 'Galop' : 'Trot') + '</div><div class="nom">' + E(f.nom) + (f.pays === 'FR' && window.NT_CLOCHE ? NT_CLOCHE(f.nom).replace('<svg ', '<svg style="width:24px;height:24px" ') : '') + '</div>' + (age ? '<div class="lieu">' + E(age) + '</div>' : '') + '</div>' +
+      (f.casaque ? '<div class="fc-casq"><img src="' + E(f.casaque) + '" alt="Casaque portée en course" loading="lazy">casaque</div>' : '') + '</div>';
+    // Palmarès de la carrière
+    if (I.courses != null) {
+      var V = I.victoires || 0, P = I.places || 0, C = I.courses || 0;
+      h += '<div class="bloc"><h3 class="fc-h">Sa carrière</h3><div class="fc-tuiles"><div><b>' + C + '</b>course' + (C > 1 ? 's' : '') + '</div><div><b>' + V + '</b>victoire' + (V > 1 ? 's' : '') + '</div><div><b>' + P + '</b>place' + (P > 1 ? 's' : '') + '</div>' +
+        (I.gains != null ? '<div><b>' + eur(I.gains, I.devise) + '</b>gains</div>' : '') + (I.gains_an != null ? '<div><b>' + eur(I.gains_an, I.devise) + '</b>cette année</div>' : '') +
+        (I.gains != null && C ? '<div><b>' + eur(I.gains / C, I.devise) + '</b>par course</div>' : '') + '</div>' + ajTxt() + recTxt() + '</div>';
+    }
+    // courses courues depuis le dernier palmarès du PMU, ajoutées d'après l'allocation officielle
+    function ajTxt(){
+      if (!I.ajout || !I.ajout.length) return '';
+      return '<p class="note2" style="margin:8px 0 0">À jour de ' + (I.ajout.length > 1 ? 'ses courses' : 'sa course') + ' du ' + I.ajout.map(function(a){ return fr(a.jour).slice(0, 5) + ' à ' + E(a.hippo) + ' (' + (a.place === 1 ? '1er' : a.place > 1 ? a.place + 'e' : 'non placé') + (a.gains ? ', +' + eur(a.gains) : '') + ')'; }).join(', ') + ', d\'après l\'allocation officielle de la course.</p>';
+    }
+    function recTxt(){
+      var R = f.record || {}, K = Object.keys(R);
+      if (!K.length) return '';
+      return '<p class="rec">⏱ Meilleur chrono connu : ' + K.map(function(k){ var r = R[k]; return k.toLowerCase() + ' <b>' + rk(r.rk) + '</b> <small>(' + E(r.hippo) + ', ' + fr(r.jour) + (r.dist ? ', ' + mil(r.dist) + ' m' : '') + ')</small>'; }).join(' · ') +
+        '<br><small class="note2">Réduction kilométrique, parmi les courses ci-dessous.</small></p>';
+    }
+    if (I.courses == null && f.record && Object.keys(f.record).length) h += '<div class="bloc"><h3 class="fc-h">Sa carrière</h3>' + recTxt() + '</div>';
+    // Ses origines
+    var O = [];
+    if (I.pere) O.push(['Père', E(I.pere)]);
+    if (I.mere) O.push(['Mère', E(I.mere)]);
+    if (I.pmere) O.push(['Père de la mère', E(I.pmere)]);
+    if (I.age) O.push(['Né en', String(new Date().getFullYear() - I.age)]);
+    if (I.musique) O.push(['Musique', '<span class="mus">' + E(I.musique) + '</span>']);
+    if (O.length) h += '<div class="bloc"><h3 class="fc-h">Ses origines</h3><div class="id">' + O.map(function(x){ return '<span>' + x[0] + '</span><b style="font-weight:600">' + x[1] + '</b>'; }).join('') + '</div></div>';
+    // Sa famille : les hommes autour du cheval, chacun mène à sa fiche
+    function ligne(role, id, nom){
+      if (!nom) return '';
+      var t = '<span><small>' + role + '</small><b>' + E(nom) + '</b></span>';
+      return id ? '<a href="/no/pro?id=' + encodeURIComponent(id) + '">' + t + '<span class="fl">›</span></a>' : '<div class="l">' + t + '</div>';
+    }
+    var P2 = f.pros || {}, ent = P2.entr, el = P2.elev, hab = f.habituel;
+    var F = ligne('Éleveur', el && el.id, (el && el.nom) || I.elev) + ligne('Propriétaire', P2.ecurie && P2.ecurie.id, I.prop) +
+      ligne('Entraîneur', ent && ent.id, (ent && ent.nom) || I.entr) + (hab ? ligne(f.fam === 'Galop' ? 'Jockey habituel' : 'Driver habituel', hab.id, hab.nom) : '');
+    if (F) h += '<div class="bloc"><h3 class="fc-h">Sa famille</h3><div class="fc-fam">' + F + '</div></div>';
+    // Alertes (19/12/2026) : être prévenu quand le cheval, son propriétaire ou son entraîneur courent (courses françaises)
+    if (f.pays === 'FR') {
+      var AL = [];
+      if (I.prop) AL.push(['prop', I.prop, 'Son propriétaire']);
+      var nEnt = (ent && ent.nom) || I.entr; if (nEnt) AL.push(['entr', nEnt, 'Son entraîneur']);
+      if (AL.length) h += '<div class="bloc"><h3 class="fc-h">🔔 Être prévenu quand son entourage fait courir</h3><div class="fc-fam">' + AL.map(function(a){
+        return '<a href="/alertes.html?type=' + a[0] + '&nom=' + encodeURIComponent(a[1]) + '" data-al="' + a[0] + '" data-nom="' + E(a[1]) + '"><span><small>' + a[2] + '</small><b>' + E(a[1]) + '</b></span><span class="fl">🔔</span></a>';
+      }).join('') + '</div><p class="note2" style="margin:6px 0 0">Pour ce cheval seul, touchez la cloche 🔔 à côté de son nom. Ici, vous suivez tous les chevaux de son propriétaire ou de son entraîneur. Retrouvez tout dans <a href="/alertes.html">Mes alertes</a>.</p></div>';
+    }
+    // Prochaine course
+    if (f.prochaines && f.prochaines.length) h += '<div class="bloc"><h3 class="fc-h">Sa prochaine course</h3><table class="st">' + f.prochaines.map(function(c){
+      var lien = f.pays === 'FR' && c.r ? '/jeu.html#course/' + c.jour + '/' + c.r + '/' + c.c : '/programme.html?pays=' + f.pays;
+      return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><a href="' + lien + '"><b>' + E(c.hippo) + (c.r ? ' · R' + c.r : '') + 'C' + c.c + '</b></a><small>' + E(c.prix || '') + ' · n° ' + c.num + (c.jockey ? ' · ' + E(c.jockey) : '') + '</small></td></tr>'; }).join('') + '</table></div>';
+    // Ses courses
+    if (f.courses && f.courses.length) {
+      var nos = f.courses.filter(function(c){ return !c.pmu; }), avant = f.courses.length - nos.length;
+      var v = nos.filter(function(c){ return c.place === 1; }).length, p3 = nos.filter(function(c){ return c.place >= 1 && c.place <= 3; }).length;
+      h += '<div class="bloc"><h3 class="fc-h">Ses courses</h3><p class="note2" style="margin:0 0 6px">Enregistrées par N-TURF : ' + nos.length + ' course' + (nos.length > 1 ? 's' : '') + ' · ' + v + ' victoire' + (v > 1 ? 's' : '') + ' · ' + p3 + ' fois dans les 3' +
+        (avant ? '<br>+ ' + avant + ' course' + (avant > 1 ? 's' : '') + ' plus ancienne' + (avant > 1 ? 's' : '') + ' données par le PMU (ses 5 dernières courses connues)' : '') + '</p><table class="st">' +
+        f.courses.map(function(c){ return '<tr><td>' + fr(c.jour) + (c.pmu ? '<br><span class="srcpmu">PMU</span>' : '') + '</td><td><b>' + E(c.hippo) + '</b><small>' + E(c.prix || '') + (c.jockey ? ' · ' + (c.monte ? pro(c.monte, c.jockey) : E(c.jockey)) : '') + '</small>' + det(c) + '</td><td>' + (c.place ? pl(c.place) : c.statut ? statut(c.statut) : pl(c.place)) + (c.cote ? '<br><small class="cote" title="Cote au départ (PMU)">à ' + String(c.cote).replace('.', ',') + '/1</small>' : '') + '</td></tr>'; }).join('') + '</table></div>';
+    }
+    // Ses frères et sœurs (même mère) que le site connaît
+    if (f.fratrie && f.fratrie.length) h += '<div class="bloc"><h3 class="fc-h">Ses frères et sœurs</h3><div class="fc-fam">' + f.fratrie.map(function(x){
+      var t = [x.pere ? 'par ' + E(x.pere) : '', x.courses != null ? x.courses + ' course' + (x.courses > 1 ? 's' : '') : '', x.victoires ? x.victoires + ' victoire' + (x.victoires > 1 ? 's' : '') : '', x.gains ? eur(x.gains, x.devise) : ''].filter(Boolean).join(' · ');
+      return '<a href="/no/cheval?nom=' + encodeURIComponent(x.nom) + '&pays=' + f.pays + '&d=' + (x.fam || '') + '"><span><b>' + E(x.nom) + '</b><small>' + t + '</small></span><span class="fl">›</span></a>'; }).join('') + '</div></div>';
+    // Sa famille peut nourrir sa fiche
+    h += '<div class="fc-cta"><h3>Vous faites partie de sa famille ?</h3><p>Propriétaire, éleveur ou entraîneur de ' + E(f.nom) + ' : publiez ici ses photos et ses vidéos, et retrouvez-vous dans son carnet privé, offert par N-TURF.</p><a class="b" href="/no/famille?nom=' + encodeURIComponent(f.nom) + '&pays=' + f.pays + '&d=' + (f.fam || '') + '">Je suis son propriétaire, son éleveur ou son entraîneur</a></div>';
+    h += '</div>';
+    z.innerHTML = h;
+    Array.prototype.forEach.call(z.querySelectorAll('[data-al]'), function(a){ a.onclick = function(ev){
+      ev.preventDefault();
+      fetch('/api/alertes', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ action: 'suivre', type: a.getAttribute('data-al'), nom: a.getAttribute('data-nom') }) })
+        .then(function(r){ return r.json(); }).then(function(r){
+          if (r.erreur) { location.href = a.href; return; }
+          a.querySelector('.fl').textContent = '✓'; a.querySelector('small').textContent += ' · suivi';
+        }).catch(function(){ location.href = a.href; });
+    }; });
+    // Turf Manager (20/12/2026) : les récits de course écrits par ses propriétaires virtuels
+    if (f.pays === 'FR') fetch('/api/ecurie?recits=' + encodeURIComponent(f.nom) + '&fam=' + (f.fam || ''), { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.recits || !d.recits.length) return;
+      var k = '<div class="bloc"><h3 class="fc-h">Raconté par ses propriétaires</h3><p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Écuries du jeu Turf Manager (propriétaires virtuels)</p>' + d.recits.map(function(x){
+        return '<div style="padding:8px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + E(x.ecurie) + '</b> · ' + x.jour.split('-').reverse().join('/') + (x.hippo ? ' · ' + E(x.hippo) : '') + (+x.place > 0 ? ' · ' + (+x.place === 1 ? '1er' : x.place + 'e') : '') + '</div><div style="white-space:pre-wrap;margin-top:4px">' + E(x.texte) + '</div></div>'; }).join('') + '</div>';
+      var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
+      while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+    }).catch(function(){});
+    // Carnet privé (19/12/2026) : ses photos (toujours publiques) et les nouvelles que la famille a rendues publiques
+    fetch('/api/carnet?cheval=' + encodeURIComponent(f.nom) + '&pays=' + f.pays, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(c){
+      if (!c || !c.carnet || c.carnet.statut !== 'ouvert') return;
+      var k = '';
+      if (c.photos && c.photos.length) k += '<div class="bloc"><h3 class="fc-h">Ses photos</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px">' + c.photos.map(function(i){ return '<a href="/api/carnet?photo=' + i + '" target="_blank"><img loading="lazy" src="/api/carnet?photo=' + i + '" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"></a>'; }).join('') + '</div></div>';
+      if (c.publics && c.publics.length) k += '<div class="bloc"><h3 class="fc-h">Des nouvelles de ' + E(f.nom) + '</h3>' + c.publics.map(function(p){ return '<div style="padding:8px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + E(p.genreNom) + '</b> · ' + E(p.auteur) + (p.role ? ', ' + E(p.role) : '') + '</div>' + (p.texte ? '<div style="white-space:pre-wrap;margin-top:4px">' + E(p.texte) + '</div>' : '') + (p.video ? '<a href="' + E(p.video) + '" target="_blank" rel="noopener">▶ Voir la vidéo</a>' : '') + '</div>'; }).join('') + '</div>';
+      if (c.carnet.membre) k += '<div class="bloc"><a class="btn" href="/carnet.html?id=' + c.carnet.id + '">🐎 Ouvrir son carnet privé</a></div>';
+      if (!k) return;
+      var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
+      while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+      if (c.carnet.membre && cta) cta.style.display = 'none';
+    }).catch(function(){});
+  }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });
+})();
+</script>
+
+
+</body>
+</html>
