@@ -127,17 +127,18 @@ export async function choisir(db, uid, d, C) {
   if (!c.ouvert) return { erreur: 'Cette course est fermée : les choix se ferment 1 minute avant le départ.' };
   const n = parseInt(d.cheval, 10), p = c.partants.find((x) => x.n === n);
   if (!p || p.np) return { erreur: 'Choisissez un cheval partant (pas un non-partant).' };
-  if (jeu === 'jour') {
-    const avant = await db.prepare("SELECT course, heure FROM ec_cdj WHERE cle = ?").bind(`jour|${iso}|${uid}`).first();
-    if (avant && avant.heure && Date.now() > avant.heure - FERME_MS) return { erreur: 'Votre cheval du jour est déjà parti : on ne peut plus le changer.' };
-  }
+  // 20/12/2026 (Bruno) : un choix validé est définitif (en échange, on voit les choix des autres)
   const cle = jeu === 'jour' ? `jour|${iso}|${uid}` : `course|${iso}|${uid}|${c.c}`;
-  await db.prepare(`INSERT INTO ec_cdj (cle, jeu, jour, uid, course, cheval, nom, heure, maj) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-    ON CONFLICT(cle) DO UPDATE SET course = excluded.course, cheval = excluded.cheval, nom = excluded.nom, heure = excluded.heure, maj = excluded.maj WHERE ec_cdj.statut = 'attente'`)
-    .bind(cle, jeu, iso, uid, c.c, n, p.nom, c.heure).run();
+  if (await db.prepare('SELECT 1 FROM ec_cdj WHERE cle = ?').bind(cle).first())
+    return { erreur: jeu === 'jour' ? 'Votre cheval du jour est déjà validé : il ne peut plus être changé.' : 'Votre cheval de cette course est déjà validé : il ne peut plus être changé.' };
+  try {
+    await db.prepare(`INSERT INTO ec_cdj (cle, jeu, jour, uid, course, cheval, nom, heure, maj) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
+      .bind(cle, jeu, iso, uid, c.c, n, p.nom, c.heure).run();
+  } catch (e) { return { erreur: 'Votre choix est déjà validé : il ne peut plus être changé.' }; }
   return { ok: true };
 }
-export async function retirer(db, uid, d) {
+export async function retirer() { return { erreur: 'Un choix validé est définitif : il ne peut plus être retiré.' }; }
+async function retirerAncien(db, uid, d) {
   const jeu = d.jeu === 'course' ? 'course' : 'jour', iso = String(d.jour || '');
   const cle = jeu === 'jour' ? `jour|${iso}|${uid}` : `course|${iso}|${uid}|${parseInt(d.course, 10)}`;
   const x = await db.prepare('SELECT heure FROM ec_cdj WHERE cle = ?').bind(cle).first();
@@ -192,17 +193,21 @@ export async function etat(db, uid, iso, C) {
   const I = await identites(db, [...cdj, ...crsMois, ...crsJour].map((x) => x.uid).concat(tous.map((x) => x.uid)));
   const habille = (L) => L.slice(0, 100).map((s) => ({ ...s, ...(I.get(s.uid) || { nom: 'Joueur' }), moi: s.uid === uid, uid: undefined }));
   const vue = (x) => ({ course: x.course, cheval: x.cheval, nomCheval: x.nom, statut: x.statut, pg: x.pg, pp: x.pp, place: x.place, parti: !!(x.heure && now > x.heure - FERME_MS) });
-  // les choix des autres : visibles une fois la course partie (personne ne copie)
-  const autresJour = tous.filter((x) => x.jeu === 'jour' && x.heure && now > x.heure - FERME_MS)
+  // les choix des autres : cachés tant qu'on n'a pas validé le sien (ou que la course n'est pas partie) — personne ne copie
+  const monJour = tous.some((y) => y.jeu === 'jour' && y.uid === uid);
+  const mesCourses = new Set(tous.filter((y) => y.jeu === 'course' && y.uid === uid).map((y) => y.course));
+  const autresJour = tous.filter((x) => x.jeu === 'jour' && (monJour || (x.heure && now > x.heure - FERME_MS)))
     .map((x) => ({ ...vue(x), ...(I.get(x.uid) || { nom: 'Joueur' }), moi: x.uid === uid }))
     .sort((a, b) => (b.pg + b.pp) - (a.pg + a.pp) || a.course - b.course);
+  const autresCourses = tous.filter((x) => x.jeu === 'course' && x.uid !== uid && (mesCourses.has(x.course) || (x.heure && now > x.heure - FERME_MS)))
+    .map((x) => ({ course: x.course, cheval: x.cheval, nomCheval: x.nom, statut: x.statut, pg: x.pg, pp: x.pp, nom: (I.get(x.uid) || { nom: 'Joueur' }).nom }));
   const nbJour = tous.filter((x) => x.jeu === 'jour').length;
   const nbCourse = new Set(tous.filter((x) => x.jeu === 'course').map((x) => x.uid)).size;
   return {
     mois, nbJour, nbCourse,
     moi: { jour: (() => { const x = tous.find((y) => y.jeu === 'jour' && y.uid === uid); return x ? vue(x) : null; })(),
       courses: tous.filter((y) => y.jeu === 'course' && y.uid === uid).map(vue) },
-    autresJour,
+    autresJour, autresCourses, monJour,
     classements: { cdj: habille(cdj), coursesJour: habille(crsJour), coursesMois: habille(crsMois) },
   };
 }
