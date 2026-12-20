@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
       (SELECT COUNT(*) FROM mp WHERE a = ? AND de = u.id AND lu = 0) AS nonlus,
       (SELECT MAX(id) FROM mp WHERE (de = c.a AND a = c.b) OR (de = c.b AND a = c.a)) AS dernier
     FROM contacts c JOIN users u ON u.id = CASE WHEN c.a = ? THEN c.b ELSE c.a END
-    WHERE (c.a = ? OR c.b = ?) AND c.statut != 'refuse' AND u.banni = 0 ORDER BY dernier DESC`).bind(moi.id, moi.id, moi.id, moi.id).all();
+    WHERE (c.a = ? OR c.b = ?) AND c.statut != 'refuse' AND u.banni = 0 ORDER BY (SELECT COUNT(*) FROM mp WHERE a = ? AND de = u.id AND lu = 0) > 0 DESC, dernier DESC`).bind(moi.id, moi.id, moi.id, moi.id, moi.id).all();
   const L = (conv.results || []).map((x) => ({ pseudo: x.pseudo, statut: x.statut, parMoi: x.demandeur === moi.id, nonlus: x.nonlus }));
   return json({ conversations: L, nonlus: L.reduce((s, x) => s + (x.statut === 'accepte' || !x.parMoi ? x.nonlus : 0), 0), demandes: L.filter((x) => x.statut === 'attente' && !x.parMoi).length });
 }

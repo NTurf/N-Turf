@@ -31,7 +31,7 @@ textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
 <div id="ecr"><textarea id="tx" maxlength="2000" placeholder="Ton message…"></textarea><p><button type="button" class="btn" id="env">Envoyer</button> <span class="msg" id="msg"></span></p></div>
 </section>
 </main>
-<script src="/site.js?v=20261221i"></script>
+<script src="/site.js?v=20261221j"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -43,7 +43,7 @@ function liste(){
     var L = d.conversations || [];
     $('liste').innerHTML = L.length ? L.map(function(c){
       var et = c.statut === 'attente' ? (c.parMoi ? ' <small class="note2">· demande envoyée, en attente</small>' : ' <small style="color:#e5243b;font-weight:700">· demande de contact</small>') : '';
-      return '<a class="card cv" href="/messages.html?avec=' + encodeURIComponent(c.pseudo) + '"><b>' + E(c.pseudo) + '</b>' + et + '<span style="flex:1"></span>' + (c.nonlus && (c.statut === 'accepte' || !c.parMoi) ? '<span class="nb">' + c.nonlus + '</span>' : '') + '</a>';
+      return '<a class="card cv" href="/messages.html?avec=' + encodeURIComponent(c.pseudo) + '"><b>' + E(c.pseudo) + '</b>' + et + '<span style="flex:1"></span>' + (c.nonlus && (c.statut === 'accepte' || !c.parMoi) ? '<span style="color:#e5243b;font-weight:700;font-size:13px;margin-right:6px">nouveau</span><span class="nb">' + c.nonlus + '</span>' : '') + '</a>';
     }).join('') : '<p class="empty">Aucune conversation. Pour écrire à un membre, touche son pseudo (dans le tchat ou la liste des connectés), puis « Lui écrire ».</p>';
   }).catch(function(){ $('refus').hidden = false; });
 }

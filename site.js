@@ -434,7 +434,7 @@ window.lienCheval = function(nom, pays, d){
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
   var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|metiers-manager)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220y'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220z'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
@@ -534,11 +534,15 @@ window.lienCheval = function(nom, pays, d){
           NTC_VIDER(); fetch('/api/deconnexion',{method:'POST'}).then(function(){ location.href='/'; });
         };
         // Messages privés : enveloppe avec le nombre de messages non lus et de demandes de contact
-        var mpl = document.createElement('a'); mpl.href = '/messages.html'; mpl.className = 'mpbadge'; mpl.title = 'Mes messages'; mpl.textContent = '✉';
+        var mpl = document.createElement('a'); mpl.href = '/messages.html';
+        if (/^\/messages(\.html)?$/.test(location.pathname)) { try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:/api/social/mp') === 0) localStorage.removeItem(k); }); } catch (x) {} } mpl.className = 'mpbadge'; mpl.title = 'Mes messages'; mpl.textContent = '✉';
         w.insertBefore(mpl, w.firstChild); w.insertBefore(document.createTextNode(' '), mpl.nextSibling);
         var majMp = function(){ NTC('/api/social/mp', 170, {credentials:'same-origin'}, '#' + m.pseudo).then(function(d){
           if (!d) return; var n = (d.nonlus || 0);
           mpl.innerHTML = '✉' + (n ? '<sup>' + n + '</sup>' : '');
+          // 20/12/2026 (Bruno) : dire de qui viennent les messages non lus
+          var de = (d.conversations || []).filter(function(c){ return c.nonlus && (c.statut === 'accepte' || !c.parMoi); }).map(function(c){ return c.pseudo; });
+          mpl.title = de.length ? 'Message' + (n > 1 ? 's' : '') + ' non lu' + (n > 1 ? 's' : '') + ' de : ' + de.join(', ') : 'Mes messages';
         }).catch(function(){}); };
         majMp(); setInterval(function(){ if (NT_ACTIF()) majMp(); }, 180000);
         // Carnets privés des chevaux (19/12/2026) : pastille rouge 🐎 avec le nombre de nouveautés (et l'invitation en attente après connexion)
@@ -615,7 +619,8 @@ window.lienCheval = function(nom, pays, d){
   if (document.body.getAttribute('data-page') === 'admin') return;
   var CLE = 'nt_vitrine_vu', maintenant = new Date().toISOString().slice(0, 19).replace('T', ' ');
   function lire(){ try { return localStorage.getItem(CLE) || ''; } catch (e) { return ''; } }
-  if (/^\/fiches-membres\.html/.test(location.pathname)) { try { localStorage.setItem(CLE, maintenant); } catch (e) {} return; }
+  // 20/12/2026 : l'adresse est souvent /fiches-membres sans « .html » (Cloudflare) : la visite n'était pas comptée, le bouton restait rouge
+  if (/^\/fiches-membres(\.html)?$/.test(location.pathname)) { try { localStorage.setItem(CLE, maintenant); } catch (e) {} return; }
   var st = document.createElement('style');
   st.textContent = '.vit-n{display:inline-block!important;min-width:22px!important;height:22px!important;padding:0 6px!important;margin:0 0 0 6px!important;border-radius:11px!important;background:#d61f2c!important;color:#fff!important;font:700 13px/22px Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;text-align:center;vertical-align:middle;box-sizing:border-box}#burger.vit-new{position:relative}#burger.vit-new::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#d61f2c;border:2px solid #fff}';
   document.head.appendChild(st);
