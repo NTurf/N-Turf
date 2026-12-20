@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
@@ -36,6 +36,12 @@ export async function onRequestGet({ request, env }) {
   }
   // récits des propriétaires d'un cheval : publics (fiche du cheval)
   if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
+  // 20/12/2026 : le fil des écuries (public) et le bandeau de Turf Manager (?fil=1&n=…&avant=id)
+  if (url.searchParams.has('fil')) {
+    const n = Math.max(1, Math.min(100, parseInt(url.searchParams.get('n') || '60', 10) || 60));
+    const tete = await b.db.prepare('SELECT nom, tresor FROM ec_joueurs WHERE bloque = 0 ORDER BY tresor DESC LIMIT 1').first();
+    return json({ fil: await filLire(b.db, n, parseInt(url.searchParams.get('avant') || '0', 10) || 0), tete: tete || null });
+  }
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   if (url.searchParams.has('marche')) {
@@ -95,6 +101,7 @@ export async function onRequestPost({ request, env }) {
       b.db.prepare('INSERT INTO ec_joueurs (uid, nom, casaque, tresor, cree, calc) VALUES (?, ?, ?, ?, ?, ?)').bind(b.u.id, nom, JSON.stringify(cas), CAPITAL, auj, auj),
       b.db.prepare("INSERT INTO ec_mouv (uid, jour, type, montant, libelle, cle) VALUES (?, ?, 'capital', ?, 'Capital de départ', ?)").bind(b.u.id, auj, CAPITAL, 'cap-' + b.u.id),
     ]);
+    await fil(b.db, 'ecurie', `🆕 Nouvelle écurie : ${nom}`);
     return json({ ok: true, joueur: await etatJoueur(b.db, b.u.id) });
   }
   if (d.action === 'acheter') { const r = await acheter(b.db, b.u.id, d); return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200); }

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le fil des écuries – Turf Manager</title>
+<meta name="description" content="Turf Manager : la vie du jeu en direct — achats, ventes, annonces, courses des chevaux du jeu et récits des propriétaires.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="canonical" href="https://n-turf.net/fil-manager">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+.filj{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#B8892A;font-weight:700;margin:18px 0 6px}
+.fl{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #d9e3d6;border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.fl .h{font-size:12px;color:#6b756d;white-space:nowrap;min-width:38px;padding-top:2px}
+.fl .t{min-width:0;flex:1;color:#1F3A24;line-height:1.4}
+.fl .t a{color:#1F3A24;font-weight:700}
+.fl.course{border-left:4px solid #B8892A}
+.fl.recit{border-left:4px solid #2E7D32}
+.fl blockquote{margin:6px 0 0;padding:8px 10px;background:#f2f7f0;border-radius:8px;font-style:italic;white-space:pre-line}
+.filtres{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.filtres button{border:1px solid #2E7D32;background:#fff;color:#1F3A24;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.filtres button.on{background:#1F3A24;color:#fff;border-color:#1F3A24}
+</style>
+</head>
+<body data-page="ecurie">
+<main>
+<h1>📰 Le fil des écuries</h1>
+<p class="lead">La vie du jeu en direct : ce qu'achètent et vendent les écuries, les courses de leurs chevaux et les récits des propriétaires.</p>
+<div class="filtres" id="filtres">
+  <button type="button" data-f="" class="on">Tout</button>
+  <button type="button" data-f="achat,vente,banque,annonce">🛒 Achats et ventes</button>
+  <button type="button" data-f="course">🏆 Courses</button>
+  <button type="button" data-f="recit">✍️ Récits</button>
+  <button type="button" data-f="groupe,ecurie">🤝 Écuries</button>
+</div>
+<div id="liste"><p class="empty">Chargement…</p></div>
+<p style="text-align:center"><button type="button" class="btn ghost" id="plus" style="display:none">Plus anciens</button></p>
+<p class="note2">Pour raconter une course de votre cheval : « Mes chevaux », bouton « Raconter la course » sous chaque course courue depuis l'achat. Le récit paraît ici et sur la fiche du cheval.</p>
+</main>
+<script src="/site.js?v=20261220q"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var L = [], F = '', dernier = 0;
+  // « quand » est en temps universel : affiché à l'heure de Paris
+  function date(q){ return new Date(q.replace(' ', 'T') + 'Z'); }
+  function jourDe(d){ return d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }); }
+  function heure(d){ return d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }); }
+  function texte(x){
+    var t = E(x.texte);
+    if (x.cheval) {
+      // le nom du cheval mène à sa fiche
+      var nom = x.cheval.toLowerCase().replace(/(^|[\s'-])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); });
+      var re = new RegExp(nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      t = t.replace(re, function(m){ return '<a href="/cheval.html?nom=' + encodeURIComponent(x.cheval) + '&pays=FR' + (x.fam ? '&d=' + x.fam : '') + '">' + m + '</a>'; });
+    }
+    return t + (x.detail ? '<blockquote>' + E(x.detail) + '</blockquote>' : '');
+  }
+  function dessiner(){
+    var M = L.filter(function(x){ return !F || F.split(',').indexOf(x.type) >= 0; });
+    if (!M.length) { document.getElementById('liste').innerHTML = '<p class="empty">Rien pour le moment. Le fil se remplit au fur et à mesure que les écuries achètent, vendent et racontent leurs courses.</p>'; return; }
+    var h = '', j = '';
+    M.forEach(function(x){
+      var d = date(x.quand), jj = jourDe(d);
+      if (jj !== j) { j = jj; h += '<div class="filj">' + E(jj) + '</div>'; }
+      h += '<div class="fl ' + E(x.type) + '"><div class="h">' + heure(d) + '</div><div class="t">' + texte(x) + '</div></div>';
+    });
+    document.getElementById('liste').innerHTML = h;
+  }
+  function charger(avant){
+    return fetch('/api/ecurie?fil=1&n=60' + (avant ? '&avant=' + avant : ''), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      var n = (d && d.fil) || [];
+      L = avant ? L.concat(n) : n;
+      if (L.length) dernier = L[L.length - 1].id;
+      document.getElementById('plus').style.display = n.length < 60 ? 'none' : '';
+      dessiner();
+    }).catch(function(){ document.getElementById('liste').innerHTML = '<p class="empty">Le fil ne répond pas pour le moment.</p>'; });
+  }
+  document.getElementById('filtres').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    F = b.getAttribute('data-f'); [].forEach.call(this.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); }); dessiner();
+  });
+  document.getElementById('plus').onclick = function(){ charger(dernier); };
+  charger(0);
+  // nouvelles du jeu toutes les 2 minutes
+  setInterval(function(){ if (!document.hidden) charger(0); }, 120000);
+})();
+</script>
+</body>
+</html>

@@ -196,7 +196,7 @@ window.lienCheval = function(nom, pays, d){
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|carnet|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
-  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager)(\.html)?$/.test(NT_CHEMIN);
+  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager)(\.html)?$/.test(NT_CHEMIN);
   var NT_MONDE = estEcurie ? 'e' : estActeurs ? 'a' : 'p';
   var BT = ' <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>';
   var ECURIE = [
@@ -209,6 +209,7 @@ window.lienCheval = function(nom, pays, d){
     ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/mon-ecurie.html#annonces', '📢 Les petites annonces'],
+    ['/fil-manager.html', '📰 Le fil des écuries'],
     ['/mon-ecurie.html#releve', 'Mon relevé de compte'],
     ['/mon-ecurie.html#classement', 'Classement des écuries'],
     ['/concours-manager.html', '🏆 Le Concours Quinté+'],
@@ -347,6 +348,22 @@ window.lienCheval = function(nom, pays, d){
     var sp = document.getElementById('tickerText');
     requestAnimationFrame(function(){ sp.style.animationDuration = Math.max(25, Math.round(sp.scrollWidth / 55)) + 's'; });
   }).catch(function(){});
+  // 20/12/2026 (Bruno) : le bandeau défilant de Turf Manager, vert, seulement dans le monde Turf Manager : les dernières nouvelles
+  // du fil des écuries (achats, ventes, courses, récits) et l'écurie en tête. Un appui ouvre le fil complet.
+  if (NT_MONDE === 'e') fetch('/api/ecurie?fil=1&n=15', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    var e = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+    var T = ((d && d.fil) || []).map(function(x){ return x.texte; });
+    if (d && d.tete && d.tete.nom) T.unshift('🏆 En tête du classement : ' + d.tete.nom + ' (' + String(d.tete.tresor).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €)');
+    if (!T.length) T = ['🏇 Turf Manager : créez votre écurie, achetez de vrais chevaux et vivez leurs courses en virtuel'];
+    var tk = document.getElementById('ticker'), sp = document.getElementById('tickerText');
+    if (!tk || !sp) return;
+    tk.style.background = '#1F3A24'; tk.style.cursor = 'pointer';
+    tk.onclick = function(){ location.href = '/fil-manager.html'; };
+    sp.style.color = '#fff';
+    sp.innerHTML = T.map(e).join(' &nbsp;<b style="color:#FFD15C">•</b>&nbsp; ');
+    tk.hidden = false;
+    requestAnimationFrame(function(){ sp.style.animationDuration = Math.max(25, Math.round(sp.scrollWidth / 55)) + 's'; });
+  }).catch(function(){});
 
   // Emplacements réservés aux futures publicités (vides et invisibles pour l'instant)
   var main = document.querySelector('main');
@@ -406,9 +423,9 @@ window.lienCheval = function(nom, pays, d){
   document.body.appendChild(f);
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
-  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager)(\.html)?$/.test(NT_CHEMIN);
+  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220g'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220h'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
