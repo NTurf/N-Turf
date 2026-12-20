@@ -485,6 +485,18 @@ export async function etatJoueur(db, uid) {
 }
 
 // Achat : un cheval entier (10 parts) ou des parts. Le premier acheteur fixe l'entraîneur ; les suivants rejoignent le cheval.
+// 20/12/2026 (Bruno) : on n'achète pas un cheval qui a déjà couru aujourd'hui (on connaîtrait son résultat) : achat possible
+// dès le lendemain. Les achats faits le jour de l'ouverture avant cette règle restent payés (erreur de début de jeu).
+const MSG_COURU = (n) => `${capN(n)} a déjà couru aujourd'hui : il pourra être acheté demain (on n'achète pas un cheval dont on connaît déjà le résultat).`;
+export async function aCouruAujourdhui(db, noms) {
+  const L = [...new Set((noms || []).map((x) => String(x || '').toUpperCase().trim()).filter(Boolean))];
+  if (!L.length) return null;
+  const auj = jourParis(0), q = L.map(() => '?').join(',');
+  try { const r = await db.prepare(`SELECT cheval FROM al_partants WHERE jour = ? AND np = 0 AND heure IS NOT NULL AND heure < ? AND UPPER(cheval) IN (${q}) LIMIT 1`).bind(auj, Date.now(), ...L).first(); if (r) return r.cheval; } catch (e) { /* table absente */ }
+  try { const r = await db.prepare(`SELECT cheval FROM an_partants WHERE jour = ? AND UPPER(cheval) IN (${q}) LIMIT 1`).bind(auj, ...L).first(); if (r) return r.cheval; } catch (e) { /* */ }
+  return null;
+}
+
 export async function acheter(db, uid, { nom, fam, parts = PARTS }) {
   const auj = jourParis(0);
   parts = Math.max(1, Math.min(PARTS, parseInt(parts, 10) || PARTS));
@@ -498,6 +510,7 @@ export async function acheter(db, uid, { nom, fam, parts = PARTS }) {
   const fq = !f0 && fam === 'Trot' ? await qualifieDe(db, nomU) : null;   // poulain qualifié qui n'a pas encore couru
   if (!f0 && !fq) return { erreur: 'Cheval introuvable.' };
   const f = f0 ? await ficheAJour(db, f0) : fq;
+  if (await aCouruAujourdhui(db, [f.nom])) return { erreur: MSG_COURU(f.nom) };
   let c = await db.prepare("SELECT * FROM ec_chevaux WHERE etat = 'actif' AND pays = 'FR' AND fam = ? AND nom = ?").bind(fam, f.nom).first();
   const nbCh = ((await db.prepare("SELECT COUNT(*) n FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif'").bind(uid).first()) || {}).n || 0;
   let prix;
@@ -594,6 +607,7 @@ export async function acheterAnnonce(db, uid, idAnnonce) {
   const a = await db.prepare(`SELECT a.*, c.nom, c.etat cetat FROM ec_annonces a JOIN ec_chevaux c ON c.id = a.cheval WHERE a.id = ? AND a.etat = 'ouverte'`).bind(idAnnonce).first();
   if (!a || a.cetat !== 'actif') return { erreur: 'Cette annonce n\'est plus disponible.' };
   if (a.uid === uid) return { erreur: 'C\'est votre propre annonce.' };
+  if (await aCouruAujourdhui(db, [a.nom])) return { erreur: MSG_COURU(a.nom) };
   const vend = await db.prepare('SELECT nb FROM ec_parts WHERE cheval = ? AND uid = ?').bind(a.cheval, a.uid).first();
   if (!vend || vend.nb !== a.nb) return { erreur: 'Cette annonce n\'est plus disponible.' };
   const j = await db.prepare('SELECT * FROM ec_joueurs WHERE uid = ?').bind(uid).first();
@@ -720,6 +734,8 @@ export async function acheterPartsGroupe(db, uid, gid, nbv) {
   const gr = await db.prepare('SELECT * FROM ec_groupes WHERE id = ?').bind(gid).first();
   if (!gr || !gr.ouvert || !gr.nb_parts) return { erreur: 'Cette écurie de groupe ne vend pas de parts en ce moment.' };
   if (gr.uid === uid) return { erreur: 'C\'est votre propre écurie de groupe.' };
+  { const ng = ((await db.prepare("SELECT nom FROM ec_chevaux WHERE groupe = ? AND etat = 'actif'").bind(gid).all()).results || []).map((x) => x.nom);
+    const cr = await aCouruAujourdhui(db, ng); if (cr) return { erreur: MSG_COURU(cr).replace('il pourra être acheté demain', 'les parts de cette écurie de groupe pourront être achetées demain') }; }
   const j = await db.prepare('SELECT * FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return { erreur: 'Créez d\'abord votre écurie.' };
   if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
@@ -791,6 +807,8 @@ export async function acheterAnnonceParts(db, uid, aid) {
   const a = await db.prepare("SELECT a.*, g.nom, g.uid fondateur FROM ec_gannonces a JOIN ec_groupes g ON g.id = a.groupe WHERE a.id = ? AND a.etat = 'ouverte'").bind(aid).first();
   if (!a) return { erreur: 'Cette annonce n\'est plus disponible.' };
   if (a.uid === uid) return { erreur: 'C\'est votre propre annonce.' };
+  { const ng = ((await db.prepare("SELECT nom FROM ec_chevaux WHERE groupe = ? AND etat = 'actif'").bind(a.groupe).all()).results || []).map((x) => x.nom);
+    const cr = await aCouruAujourdhui(db, ng); if (cr) return { erreur: MSG_COURU(cr).replace('il pourra être acheté demain', 'les parts de cette écurie de groupe pourront être achetées demain') }; }
   const v = await db.prepare('SELECT nb FROM ec_gparts WHERE groupe = ? AND uid = ?').bind(a.groupe, a.uid).first();
   if (!v || v.nb < a.nb) return { erreur: 'Cette annonce n\'est plus disponible.' };
   const j = await db.prepare('SELECT * FROM ec_joueurs WHERE uid = ?').bind(uid).first();
