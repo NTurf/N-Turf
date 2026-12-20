@@ -181,6 +181,20 @@ export async function calculJour(db) {
       }
     }
     ops.push(db.prepare('UPDATE ec_chevaux SET depuis = ? WHERE id = ?').bind(auj, c.id));
+    // 20/12/2026 (Bruno) : rétroactif — quand le cheval passe au pré, la banque rend à chaque propriétaire la différence
+    // payée en trop depuis sa dernière course (les 60 jours comptés à la pension normale), une seule fois par période.
+    const derAuj = coursesCh.filter((x) => x <= auj).pop() || null;
+    if (auPreLe(c, derAuj, auj)) {
+      if (ops.length) { await db.batch(ops); ops = []; }
+      const debut = reposDe(c, derAuj), finR = jPlus(debut, PRE_JOURS);
+      const plein = pensionDe(c.entr) * 12 / 365 + FRAIS_AN / 365, pre = PENSIONS.pre * 12 / 365 + FRAIS_AN / 365;
+      for (const p of parts) {
+        const r = await db.prepare("SELECT COALESCE(SUM(-montant), 0) s, COUNT(*) n FROM ec_mouv WHERE uid = ? AND cheval = ? AND type = 'pension' AND jour >= ? AND jour < ? AND libelle NOT LIKE 'Pension au pré%'")
+          .bind(p.uid, c.id, debut, finR).first();
+        const rend = Math.round(((r && r.s) || 0) * (1 - pre / plein));
+        if (rend > 0) ops.push(...mouv(db, p.uid, auj, 'pre', rend, `Remboursement de la banque : pension au pré depuis la dernière course (${r.n} jour${r.n > 1 ? 's' : ''}) · ${c.nom}`, c.id, `r-${c.id}-${p.uid}-${debut}`));
+      }
+    }
     // 2) gains : courses courues depuis l'achat, avec la place connue
     const rows = (await db.prepare('SELECT jour, reunion, course, disc, place, hippo FROM an_partants WHERE cheval = ? AND jour >= ? AND jour < ? AND place IS NOT NULL')
       .bind(c.nom, c.achete, auj).all()).results || [];
