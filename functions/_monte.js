@@ -11,6 +11,31 @@ import { famille } from './_chevaux.js';
 import { fil, mouv } from './_ecurie.js';
 
 export const MAX_JOUR = 4, FERME_MS = 60000, PART = { Trot: 0.05, Galop: 0.085 };
+// 20/12/2026 (Bruno : « je payais le driver 200 € par course et il touchait un pourcentage ») : un fixe par monte courue,
+// selon le niveau du joueur sur ses 30 derniers jours de montes dans le jeu, en plus du pourcentage
+export const NIVEAUX = [
+  { id: 'crack', nom: 'Crack', ico: '🏆', fixe: 400, vic: 8 },
+  { id: 'premier', nom: 'Premier plan', ico: '⭐', fixe: 300, vic: 4 },
+  { id: 'confirme', nom: 'Confirmé', ico: '🏇', fixe: 200, vic: 1 },
+  { id: 'apprenti', nom: 'Apprenti', ico: '🐣', fixe: 100, vic: 0 },
+];
+export const MIN_MONTES = 10;
+export function niveauStats(montes, vic) {
+  const n = montes >= MIN_MONTES ? NIVEAUX.find((x) => vic >= x.vic) : NIVEAUX[NIVEAUX.length - 1];
+  const i = NIVEAUX.indexOf(n), sup = i > 0 ? NIVEAUX[i - 1] : null;
+  const manque = !sup ? null : montes < MIN_MONTES ? { montes: MIN_MONTES - montes, vic: Math.max(0, sup.vic - vic) } : { montes: 0, vic: sup.vic - vic };
+  return { ...n, montes, victoires: vic, suivant: sup ? { nom: sup.nom, ico: sup.ico, fixe: sup.fixe, manque } : null };
+}
+async function stats30(db, uids) {
+  const M = new Map(); if (!uids.length) return M;
+  const L = [...new Set(uids)];
+  const r = (await db.prepare(`SELECT uid, COUNT(*) n, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) v FROM ec_montes WHERE statut = 'regle' AND jour >= ? AND uid IN (${L.map(() => '?').join(',')}) GROUP BY uid`)
+    .bind(jourParis(-30), ...L).all()).results || [];
+  for (const x of r) M.set(x.uid, niveauStats(x.n || 0, x.v || 0));
+  for (const u of L) if (!M.has(u)) M.set(u, niveauStats(0, 0));
+  return M;
+}
+export async function niveauDe(db, uid) { return (await stats30(db, [uid])).get(uid); }
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const capN = (s) => String(s || '').toLowerCase().replace(/(^|[\s'-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Du|De|Des|La|Le|Les|D')\b(?=\s|[A-ZÀ-Ý])/g, (m) => m.toLowerCase());
 const fmt = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
@@ -26,6 +51,7 @@ export async function prepMonte(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_jour ON ec_montes (jour, reunion)'),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_uid ON ec_montes (uid, jour)'),
   ]);
+  try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN fixe INTEGER').run(); } catch (e) { /* déjà là */ }
   pret = true;
 }
 
@@ -82,9 +108,11 @@ export async function postuler(db, uid, d) {
   if (pris) return { ok: true };
   // changer de cheval dans la même course : l'ancienne monte est libérée
   if (deja) await db.prepare("DELETE FROM ec_montes WHERE id = ? AND statut = 'attente'").bind(deja.id).run();
+  // le fixe est celui du niveau du joueur au moment où il obtient la monte (comme un tarif convenu)
+  const niv = await niveauDe(db, uid);
   try {
-    await db.prepare(`INSERT INTO ec_montes (cle, cle_uid, uid, jour, reunion, course, num, cheval, hippo, heure, fam, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
-      .bind(`${iso}|${R}|${C}|${n}`, `${iso}|${R}|${C}|${uid}`, uid, iso, R, C, n, h.nom, P.hippo, c.heure, c.fam).run();
+    await db.prepare(`INSERT INTO ec_montes (cle, cle_uid, uid, jour, reunion, course, num, cheval, hippo, heure, fam, fixe, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
+      .bind(`${iso}|${R}|${C}|${n}`, `${iso}|${R}|${C}|${uid}`, uid, iso, R, C, n, h.nom, P.hippo, c.heure, c.fam, niv.fixe).run();
   } catch (e) { return { erreur: 'Trop tard : une autre écurie vient de prendre la monte de ce cheval.' }; }
   return { ok: true };
 }
@@ -125,10 +153,10 @@ export async function regler(db, force = false) {
     for (const m of rows) {
       if (np.has(m.num)) { ops.push(db.prepare("UPDATE ec_montes SET statut = 'annule', maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(m.id)); continue; }
       const place = rangDe(G, m.num), alloc = place ? allocPlace(k, place, m.fam) : 0;
-      const gain = Math.round(alloc * (PART[m.fam] || PART.Trot));
-      if (gain > 0) ops.push(...mouv(db, m.uid, x.jour, 'monte', gain, `Monte de ${capN(m.cheval)} (${pl(place)}, ${m.hippo} C${m.course})`, null, 'monte-' + m.id));
+      const pct = Math.round(alloc * (PART[m.fam] || PART.Trot)), fixe = m.fixe == null ? NIVEAUX[NIVEAUX.length - 1].fixe : m.fixe, gain = fixe + pct;
+      if (gain > 0) ops.push(...mouv(db, m.uid, x.jour, 'monte', gain, `Monte de ${capN(m.cheval)} (${place ? pl(place) : 'non placé'}, ${m.hippo} C${m.course}) : fixe ${fmt(fixe)} €${pct ? ' + ' + fmt(pct) + ' €' : ''}`, null, 'monte-' + m.id));
       ops.push(db.prepare("UPDATE ec_montes SET statut = 'regle', place = ?, alloc = ?, gain = ?, maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(place || null, alloc, gain, m.id));
-      if (place >= 1 && place <= 3 && gain > 0) annonces.push({ m, place, gain });
+      if (place >= 1 && place <= 3 && pct > 0) annonces.push({ m, place, gain });
     }
     if (ops.length) await db.batch(ops);
     for (const a of annonces) {
@@ -142,16 +170,17 @@ export async function regler(db, force = false) {
 // Ce qu'affiche la page : mes montes du jour, les montes prises dans la réunion, le classement du mois
 export async function etat(db, uid, iso, R) {
   const mois = iso.slice(0, 7);
-  const mes = (await db.prepare('SELECT reunion, course, num, cheval, hippo, heure, fam, statut, place, gain FROM ec_montes WHERE uid = ? AND jour = ? ORDER BY heure').bind(uid, iso).all()).results || [];
+  const mes = (await db.prepare('SELECT reunion, course, num, cheval, hippo, heure, fam, statut, place, gain, fixe FROM ec_montes WHERE uid = ? AND jour = ? ORDER BY heure').bind(uid, iso).all()).results || [];
   const prises = (await db.prepare('SELECT m.course, m.num, m.uid, j.nom FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.jour = ? AND m.reunion = ?').bind(iso, R || 0).all()).results || [];
   const cl = (await db.prepare(`SELECT m.uid, j.nom, j.casaque, COUNT(*) montes, SUM(CASE WHEN m.place = 1 THEN 1 ELSE 0 END) victoires,
       SUM(CASE WHEN m.place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places, COALESCE(SUM(m.gain), 0) gains
     FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.statut = 'regle' AND m.jour >= ? AND m.jour <= ? GROUP BY m.uid
     ORDER BY gains DESC, victoires DESC, places DESC LIMIT 100`).bind(mois + '-01', mois + '-31').all()).results || [];
+  const NV = await stats30(db, cl.map((x) => x.uid).concat([uid]));
   return {
-    mois, max: MAX_JOUR,
+    mois, max: MAX_JOUR, niveau: NV.get(uid), niveaux: NIVEAUX.map((x) => ({ nom: x.nom, ico: x.ico, fixe: x.fixe, vic: x.vic })), minMontes: MIN_MONTES,
     mes: mes.map((x) => ({ ...x, parti: !!(x.heure && Date.now() > x.heure - FERME_MS) })),
     prises: prises.map((x) => ({ course: x.course, num: x.num, nom: x.nom || 'Une écurie', moi: x.uid === uid })),
-    classement: cl.map((x) => { let c = null; try { c = x.casaque ? JSON.parse(x.casaque) : null; } catch (e) {} return { nom: x.nom || 'Écurie', casaque: c, montes: x.montes, victoires: x.victoires, places: x.places, gains: x.gains, moi: x.uid === uid }; }),
+    classement: cl.map((x) => { let c = null; try { c = x.casaque ? JSON.parse(x.casaque) : null; } catch (e) {} const nv = NV.get(x.uid); return { nom: x.nom || 'Écurie', casaque: c, niveau: nv ? nv.ico + ' ' + nv.nom : '', montes: x.montes, victoires: x.victoires, places: x.places, gains: x.gains, moi: x.uid === uid }; }),
   };
 }

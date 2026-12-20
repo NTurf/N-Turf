@@ -63,17 +63,17 @@ table.cl tr.moi td{background:#fff7e3}
 <body data-page="ecurie">
 <main>
 <h1>🏇 Jockey et driver</h1>
-<p class="lead">Postulez pour la monte d'un vrai cheval du jour. Selon sa place, vous touchez ce que touche un vrai driver ou jockey, versé dans la trésorerie de votre écurie.</p>
+<p class="lead">Postulez pour la monte d'un vrai cheval du jour. Comme un vrai jockey ou driver, vous touchez un fixe à chaque monte, plus un pourcentage de ce que gagne le cheval. Tout est versé dans la trésorerie de votre écurie.</p>
 <div id="z"><p class="empty">Chargement…</p></div>
 <div class="bx"><h2>📜 La règle</h2><ul style="margin:0;padding-left:20px;line-height:1.5">
 <li>Sur les courses françaises d'aujourd'hui ou de demain, postulez pour la monte d'un cheval, jusqu'à 1 minute avant le départ.</li>
 <li><b>Un cheval, un seul jockey ou driver</b> : le premier qui postule obtient la monte. Une monte par course, 4 montes par jour au maximum.</li>
-<li>Vous touchez la part d'un vrai jockey ou driver sur ce que gagne le cheval à sa place : <b>5 % au trot</b>, <b>8,5 % au galop</b>. Rien si le cheval n'est pas dans les allocations.</li>
+<li>Vous touchez <b>un fixe à chaque monte courue</b>, selon votre niveau (100 € à 400 €, voir le barème en haut), <b>plus la part</b> d'un vrai jockey ou driver sur ce que gagne le cheval à sa place : <b>5 % au trot</b>, <b>8,5 % au galop</b>.</li>
 <li>Les gains arrivent dans la trésorerie de votre écurie une vingtaine de minutes après l'arrivée. Non-partant : monte annulée.</li>
 <li>Tant que la course n'est pas partie, vous pouvez rendre une monte : le cheval redevient libre pour les autres.</li>
 </ul></div>
 </main>
-<script src="/site.js?v=20261220y"></script>
+<script src="/site.js?v=20261220z"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -118,11 +118,21 @@ table.cl tr.moi td{background:#fff7e3}
   function resultat(m){
     if (m.statut === 'annule') return T('Non-partant ou course annulée : monte annulée.', 'Non-runner or race cancelled: ride cancelled.');
     if (m.statut === 'regle') return (m.place ? ord(m.place) : T('Non placé', 'Unplaced')) + ' · ' + (m.gain > 0 ? '<b class="plus">+' + eur(m.gain) + '</b>' : T('rien à toucher', 'nothing earned'));
-    return m.parti ? T('En course : gains versés une vingtaine de minutes après l\'arrivée.', 'Racing: earnings paid about twenty minutes after the finish.') : T('Départ ', 'Start ') + hr(m.heure) + T(' · on peut encore la rendre.', ' · you can still give it up.');
+    return (m.fixe ? T('Fixe ', 'Fee ') + eur(m.fixe) + T(' + pourcentage · ', ' + percentage · ') : '') + (m.parti ? T('En course : gains versés une vingtaine de minutes après l\'arrivée.', 'Racing: earnings paid about twenty minutes after the finish.') : T('Départ ', 'Start ') + hr(m.heure) + T(' · on peut encore la rendre.', ' · you can still give it up.'));
   }
   function dessiner(){
     var h = MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '';
     MSG = null;
+    // 20/12/2026 (Bruno) : le barème annoncé clairement en tête de page
+    var nv = D.niveau, sv = nv.suivant;
+    h += '<div class="bx" style="border:2px solid #1F3A24"><h2 style="margin:0 0 4px">💶 ' + T('Comment vous êtes payé', 'How you are paid') + '</h2>' +
+      '<p style="margin:0 0 8px;font-size:14.5px">' + T('À chaque monte courue : <b>un fixe</b> selon votre niveau, <b>plus un pourcentage</b> de ce que gagne le cheval à sa place (<b>5 % au trot</b>, <b>8,5 % au galop</b>), comme un vrai jockey ou driver.', 'For each ride run: <b>a fixed fee</b> depending on your level, <b>plus a percentage</b> of what the horse wins for its placing (<b>5% in trotting</b>, <b>8.5% in galloping</b>), just like a real jockey or driver.') + '</p>' +
+      '<table class="cl"><tr><th style="text-align:left">' + T('Niveau', 'Level') + '</th><th>' + T('Fixe par monte', 'Fee per ride') + '</th><th>' + T('Il faut (30 derniers jours)', 'Required (last 30 days)') + '</th></tr>' +
+      D.niveaux.map(function(x){ var moi = x.nom === nv.nom; return '<tr' + (moi ? ' class="moi"' : '') + '><td style="text-align:left">' + x.ico + ' <b>' + E(T(x.nom, { 'Crack': 'Crack', 'Premier plan': 'Top rider', 'Confirmé': 'Established', 'Apprenti': 'Apprentice' }[x.nom] || x.nom)) + '</b>' + (moi ? ' ← ' + T('vous', 'you') : '') + '</td><td><b>' + eur(x.fixe) + '</b></td><td>' +
+        (x.vic ? D.minMontes + T(' montes et ', ' rides and ') + x.vic + T(' victoire', ' win') + (x.vic > 1 ? 's' : '') : T('pour débuter', 'to start')) + '</td></tr>'; }).join('') + '</table>' +
+      '<p style="margin:8px 0 0;font-size:14px">' + T('Vos 30 derniers jours : ', 'Your last 30 days: ') + '<b>' + nv.montes + '</b> ' + T('monte', 'ride') + (nv.montes > 1 ? 's' : '') + ', <b>' + nv.victoires + '</b> ' + T('victoire', 'win') + (nv.victoires > 1 ? 's' : '') + '.' +
+      (sv ? ' ' + T('Pour passer ', 'To move up to ') + sv.ico + ' ' + E(sv.nom) + ' (' + eur(sv.fixe) + ') : ' + [sv.manque.montes ? sv.manque.montes + T(' monte', ' ride') + (sv.manque.montes > 1 ? 's' : '') : '', sv.manque.vic ? sv.manque.vic + T(' victoire', ' win') + (sv.manque.vic > 1 ? 's' : '') : ''].filter(Boolean).join(T(' et ', ' and ')) + T(' de plus.', ' more.') : ' ' + T('Vous êtes au plus haut niveau !', 'You are at the top level!')) +
+      ' ' + T('Le niveau est revu chaque jour : sans résultats, on redescend.', 'The level is reviewed every day: without results, you go back down.') + '</p></div>';
     h += '<div class="jrs">' + D.jours.map(function(j, i){ return '<button type="button" data-jr="' + j + '"' + (j === D.jour ? ' class="on"' : '') + '>' + (i === 0 ? T('Aujourd\'hui', 'Today') : T('Demain', 'Tomorrow')) + ' · ' + E(jourLib(j)) + '</button>'; }).join('') + '</div>';
     if (!D.ecurie) h += '<div class="bx">🐎 ' + T('Créez d\'abord votre écurie : vos gains de jockey ou de driver iront dans sa trésorerie.', 'First create your stable: your jockey or driver earnings go into its cash.') + ' <a href="/mon-ecurie.html">' + T('Créer mon écurie', 'Create my stable') + '</a></div>';
     // mes montes du jour
@@ -149,8 +159,8 @@ table.cl tr.moi td{background:#fff7e3}
           }).join('') + '</div></details>';
       }).join('');
     }
-    h += '<div class="bx"><h2>🏆 ' + T('Classement des jockeys et drivers · ', 'Jockeys and drivers ranking · ') + E(moisLib(D.mois)) + '</h2>' + (D.classement.length ? '<table class="cl"><tr><th>#</th><th>' + T('Écurie', 'Stable') + '</th><th>' + T('Gains', 'Earnings') + '</th><th>' + T('Victoires', 'Wins') + '</th><th>' + T('Podiums', 'Top 3') + '</th><th>' + T('Montes', 'Rides') + '</th></tr>' +
-      D.classement.map(function(s, i){ return '<tr' + (s.moi ? ' class="moi"' : '') + '><td>' + (i + 1) + '</td><td class="e">' + casaque(s.casaque, 22) + '<span>' + E(s.nom) + '</span></td><td><b>' + eur(s.gains) + '</b></td><td>' + s.victoires + '</td><td>' + s.places + '</td><td>' + s.montes + '</td></tr>'; }).join('') + '</table>'
+    h += '<div class="bx"><h2>🏆 ' + T('Classement des jockeys et drivers · ', 'Jockeys and drivers ranking · ') + E(moisLib(D.mois)) + '</h2>' + (D.classement.length ? '<table class="cl"><tr><th>#</th><th>' + T('Écurie', 'Stable') + '</th><th>' + T('Niveau', 'Level') + '</th><th>' + T('Gains', 'Earnings') + '</th><th>' + T('Victoires', 'Wins') + '</th><th>' + T('Podiums', 'Top 3') + '</th><th>' + T('Montes', 'Rides') + '</th></tr>' +
+      D.classement.map(function(s, i){ return '<tr' + (s.moi ? ' class="moi"' : '') + '><td>' + (i + 1) + '</td><td class="e">' + casaque(s.casaque, 22) + '<span>' + E(s.nom) + '</span></td><td style="white-space:normal;font-size:12.5px">' + E(s.niveau || '') + '</td><td><b>' + eur(s.gains) + '</b></td><td>' + s.victoires + '</td><td>' + s.places + '</td><td>' + s.montes + '</td></tr>'; }).join('') + '</table>'
       : '<p class="empty">' + T('Pas encore de résultat ce mois-ci.', 'No results yet this month.') + '</p>') + '</div>';
     document.getElementById('z').innerHTML = h;
   }
