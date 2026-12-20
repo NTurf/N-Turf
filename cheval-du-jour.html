@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le cheval du jour – Turf Manager</title>
+<meta name="description" content="Turf Manager : le cheval du jour et un cheval par course, sur la réunion 1. Classements en points entre écuries.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="canonical" href="https://n-turf.net/cheval-du-jour">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+.ong{display:flex;gap:6px;margin:8px 0 10px}
+.ong button{flex:1;border:2px solid #1F3A24;background:#fff;color:#1F3A24;border-radius:12px;padding:10px 6px;font-size:15px;font-weight:800;cursor:pointer}
+.ong button.on{background:#1F3A24;color:#fff}
+.jrs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.jrs button{border:1px solid #2E7D32;background:#fff;color:#1F3A24;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.jrs button.on{background:#2E7D32;color:#fff}
+.bx{background:#fff;border:1px solid #d9e3d6;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}
+.bx h2{font-size:18px;margin:0 0 6px;color:#1F3A24}
+.mon{background:#f2f7f0;border:2px solid #B8892A;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}
+.mon .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#B8892A;font-weight:800}
+.mon .nm{font-size:20px;font-weight:800;margin:2px 0}
+.crs{border:1px solid #d9e3d6;border-radius:12px;margin:0 0 8px;background:#fff;color:#1F3A24}
+.crs summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center}
+.crs summary::-webkit-details-marker{display:none}
+.crs .cn{background:#1F3A24;color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;font-size:14px}
+.crs.fini .cn{background:#1E5BB5}
+.crs .ch{font-size:13px;color:#6b756d;white-space:nowrap}
+.crs .lb{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crs .mc{font-size:13px;font-weight:800;color:#B8892A;white-space:nowrap}
+.pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:0 12px 12px}
+.pts button{display:flex;gap:6px;align-items:center;text-align:left;border:1px solid #cfd9cc;background:#fff;color:#1F3A24;border-radius:10px;padding:7px 8px;font-size:14px;cursor:pointer;min-height:44px}
+.pts button b{min-width:22px;text-align:center}
+.pts button.on{background:#B8892A;border-color:#B8892A;color:#fff}
+.pts button[disabled]{opacity:.45;cursor:default}
+.pts button.np{text-decoration:line-through}
+.arr{padding:0 12px 10px;font-size:14px}
+.res{font-size:14px;margin-top:4px}
+.plus{color:#2E7D32;font-weight:800}.moins{color:#c62832;font-weight:800}
+table.cl{width:100%;border-collapse:collapse;font-size:14px}
+table.cl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#6b756d;text-align:right;padding:4px 4px;font-weight:700}
+table.cl th:nth-child(2){text-align:left}
+table.cl td{padding:6px 4px;border-top:1px solid #eef2ec;text-align:right;white-space:nowrap}
+table.cl td.e{text-align:left;white-space:normal;display:flex;gap:6px;align-items:center}
+table.cl tr.moi td{background:#fff7e3}
+.st{font-size:12px;color:#6b756d}
+.msgz{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:14px}
+.msgz.ok{background:#e7f4e8;color:#1F3A24}.msgz.ko{background:#fdeaea;color:#8e1f28}
+</style>
+</head>
+<body data-page="ecurie">
+<main>
+<h1>⭐ Les jeux de la réunion 1</h1>
+<p class="lead">Entre écuries de Turf Manager, sur la réunion 1 de chaque jour. Tout se compte en points, avec les vrais rapports du PMU.</p>
+<div class="ong" id="ong"><button type="button" data-o="jour" class="on">⭐ Le cheval du jour</button><button type="button" data-o="course">🎯 Un cheval par course</button></div>
+<div id="z"><p class="empty">Chargement…</p></div>
+<div class="bx" id="regles"></div>
+</main>
+<script src="/site.js?v=20261220u"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var titre = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
+  var ONG = location.hash === '#course' ? 'course' : 'jour', JOUR = null, D = null, MSG = null, OUV = {};
+  function casaque(c, t){
+    c = c || { a: '#1E5BB5', b: '#FFD15C', m: 'uni' }; t = t || 26;
+    var A = c.a, B = c.b, m = '';
+    if (c.m === 'bandes') m = '<rect x="10" y="15" width="20" height="5" fill="' + B + '"/><rect x="10" y="25" width="20" height="5" fill="' + B + '"/>';
+    else if (c.m === 'croix') m = '<rect x="17" y="10" width="6" height="26" fill="' + B + '"/><rect x="10" y="18" width="20" height="6" fill="' + B + '"/>';
+    else if (c.m === 'etoile') m = '<path d="M20 13l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L20 25.4l-5 2.8 1.2-5.6-4.2-3.8 5.6-.6z" fill="' + B + '"/>';
+    else if (c.m === 'losange') m = '<path d="M20 12l8 11-8 11-8-11z" fill="' + B + '"/>';
+    else if (c.m === 'chevrons') m = '<path d="M10 18l10 6 10-6v5l-10 6-10-6z" fill="' + B + '"/>';
+    else if (c.m === 'pois') m = '<circle cx="15" cy="18" r="2.5" fill="' + B + '"/><circle cx="25" cy="18" r="2.5" fill="' + B + '"/><circle cx="20" cy="26" r="2.5" fill="' + B + '"/><circle cx="15" cy="32" r="2.5" fill="' + B + '"/><circle cx="25" cy="32" r="2.5" fill="' + B + '"/>';
+    var id = 'cq' + Math.random().toString(36).slice(2, 8);
+    return '<svg width="' + t + '" height="' + t + '" viewBox="0 0 40 40" aria-hidden="true" style="flex:none"><defs><clipPath id="' + id + '"><path d="M10 6L16 4Q20 8 24 4L30 6L38 14L33 19L30 16L30 36L10 36L10 16L7 19L2 14Z"/></clipPath></defs>' +
+      '<g clip-path="url(#' + id + ')"><rect width="40" height="40" fill="' + A + '"/>' + m + '<path d="M30 6L38 14L33 19L30 16Z M10 6L2 14L7 19L10 16Z" fill="' + B + '"/></g>' +
+      '<path d="M10 6L16 4Q20 8 24 4L30 6L38 14L33 19L30 16L30 36L10 36L10 16L7 19L2 14Z" fill="none" stroke="#0e2a5c" stroke-width="1.4"/></svg>';
+  }
+  var sg = function(n){ return '<span class="' + (n > 0 ? 'plus' : n < 0 ? 'moins' : '') + '">' + (n > 0 ? '+' : '') + n + '</span>'; };
+  var EN = document.documentElement.lang === 'en', LOC = EN ? 'en-GB' : 'fr-FR';
+  var T = function(fr, en){ return EN ? en : fr; };
+  var ord = function(n){ return EN ? n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th') : n + (n === 1 ? 'er' : 'e'); };
+  var hr = function(t){ return t ? new Date(t).toLocaleTimeString(LOC, { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : ''; };
+  var jourLib = function(iso){ return new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
+  var moisLib = function(m){ return new Date(m + '-15T12:00:00Z').toLocaleDateString(LOC, { month: 'long', year: 'numeric' }); };
+  function resultat(x){
+    if (!x) return '';
+    if (x.statut === 'annule') return '<div class="res">Non-partant ou course annulée : choix annulé, rien ne compte.</div>';
+    if (x.statut === 'regle') {
+      var g = x.pg + x.pp;
+      return '<div class="res">' + (x.place ? ord(x.place) : T('Non placé', 'Unplaced')) + ' · ' + (g > 0 ? (x.pg ? T('Gagnant ', 'Win ') + x.pg + ' + ' : '') + T('Placé ', 'Place ') + x.pp + ' = <b>' + g + ' points</b> · ' : '') + 'net ' + sg(g - D.mise) + ' points</div>';
+    }
+    return '<div class="res st">' + (x.parti ? T('Parti : en attente de l\'arrivée et des rapports.', 'Started: waiting for the result and the payouts.') : T('Modifiable jusqu\'à 1 minute avant le départ (', 'Can be changed until 1 minute before the start (') + hr(courseDe(x.course).heure) + ').') + '</div>';
+  }
+  function courseDe(n){ return (D.courses || []).filter(function(c){ return c.c === n; })[0] || {}; }
+  function api(corps){
+    return fetch('/api/ecurie/jeux' + (corps ? '' : (JOUR ? '?jour=' + JOUR : '')), corps ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps) } : { credentials: 'same-origin', cache: 'no-store' })
+      .then(function(r){ return r.json().catch(function(){ return { erreur: 'Réponse illisible.' }; }); });
+  }
+  function charger(){
+    api().then(function(d){
+      if (d.erreur) {
+        document.getElementById('z').innerHTML = d.erreur === 'connexion'
+          ? '<div class="bx">🔒 Connectez-vous à N-TURF pour jouer. <a href="/inscription.html#connexion">Se connecter</a> ou <a href="/inscription.html">s\'inscrire</a> (gratuit).</div>'
+          : '<div class="bx">' + E(d.erreur) + '</div>';
+        return;
+      }
+      D = d; JOUR = d.jour; dessiner();
+    }).catch(function(){ document.getElementById('z').innerHTML = '<div class="bx">Le jeu ne répond pas. Réessayez dans un instant.</div>'; });
+  }
+  function jouer(jeu, c, n){
+    api({ action: 'choisir', jeu: jeu, jour: JOUR, course: c, cheval: n }).then(function(r){
+      MSG = r.erreur ? { ok: false, t: r.erreur } : null; charger();
+    });
+  }
+  function retirer(jeu, c){
+    api({ action: 'retirer', jeu: jeu, jour: JOUR, course: c }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : null; charger(); });
+  }
+  function classement(L, cols){
+    if (!L.length) return '<p class="empty">Pas encore de résultat.</p>';
+    return '<table class="cl"><tr><th>#</th><th>Écurie</th>' + cols.map(function(c){ return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' + L.map(function(s, i){
+      return '<tr' + (s.moi ? ' class="moi"' : '') + '><td>' + (i + 1) + '</td><td class="e">' + casaque(s.casaque, 22) + '<span>' + E(s.nom) + '</span></td>' + cols.map(function(c){ return '<td>' + c[1](s) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</table>';
+  }
+  function partantsHtml(c, choisi, jeu){
+    var o = c.ouvert && D.tm;
+    return '<div class="pts">' + c.partants.map(function(p){
+      var on = choisi === p.n;
+      return '<button type="button" data-j="' + jeu + '" data-c="' + c.c + '" data-n="' + p.n + '"' + (on ? ' class="on"' : (p.np ? ' class="np"' : '')) + (o && !p.np ? '' : ' disabled') + '><b>' + p.n + '</b><span>' + E(titre(p.nom)) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function entete(){
+    var h = (MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '');
+    h += '<div class="jrs">' + D.jours.map(function(j, i){ return '<button type="button" data-jr="' + j + '"' + (j === D.jour ? ' class="on"' : '') + '>' + (i === 0 ? T('Aujourd\'hui', 'Today') : T('Demain', 'Tomorrow')) + ' · ' + E(jourLib(j)) + '</button>'; }).join('') + '</div>';
+    if (!D.tm) h += '<div class="bx">🐎 Pour jouer, il faut posséder au moins un cheval ou une part dans Turf Manager. <a href="/mon-ecurie.html#marche">Acheter un cheval ou des parts</a></div>';
+    if (D.erreurPmu) h += '<div class="bx">Le programme du PMU ne répond pas pour le moment. Réessayez dans un instant.</div>';
+    else if (!D.hippo) h += '<div class="bx">Pas encore de réunion 1 au programme du PMU pour ce jour.</div>';
+    else h += '<h2 style="margin:6px 0 8px;color:#1F3A24">Réunion 1 · ' + E(D.hippo) + '</h2>';
+    return h;
+  }
+  function dessinerJour(){
+    var m = D.moi.jour, h = entete();
+    if (D.hippo) {
+      h += '<div class="mon"><div class="k">Mon cheval du jour</div>' + (m
+        ? '<div class="nm">' + m.cheval + ' · ' + E(titre(m.nomCheval)) + '</div><div class="st">' + T(ord(m.course) + ' course · départ ', 'Race ' + m.course + ' · start ') + hr(courseDe(m.course).heure) + '</div>' + resultat(m) + (!m.parti && m.statut === 'attente' ? '<p style="margin:8px 0 0"><button type="button" class="btn ghost" id="ret">Retirer mon choix</button></p>' : '')
+        : '<div class="nm">Pas encore choisi</div><div class="st">' + (D.tm ? 'Ouvrez une course et touchez votre cheval : un seul pour toute la réunion.' : '') + '</div>') + '</div>';
+      h += D.courses.map(function(c){
+        var fini = c.arrivee.length, mien = m && m.course === c.c;
+        return '<details class="crs' + (fini ? ' fini' : '') + '"' + (OUV['j' + c.c] || mien ? ' open' : '') + ' data-k="j' + c.c + '"><summary><span class="cn">C' + c.c + '</span><span class="ch">' + hr(c.heure) + '</span><span class="lb">' + E(c.libelle) + '</span>' + (mien ? '<span class="mc">⭐ ' + m.cheval + '</span>' : '') + '</summary>' +
+          (fini ? '<div class="arr">Arrivée : <b>' + c.arrivee.join(' - ') + '</b></div>' : (!c.ouvert ? '<div class="arr st">Fermée : départ imminent.</div>' : '')) + partantsHtml(c, mien ? m.cheval : null, 'jour') + '</details>';
+      }).join('');
+    }
+    h += '<div class="bx"><h2>Les chevaux du jour des écuries</h2><p class="st" style="margin:0 0 6px">' + (EN ? D.nbJour + ' stable' + (D.nbJour > 1 ? 's have' : ' has') + ' chosen. Each choice is revealed when its race starts.' : D.nbJour + ' écurie' + (D.nbJour > 1 ? 's ont' : ' a') + ' choisi. Chaque choix se dévoile au départ de sa course.') + '</p>' +
+      (D.autresJour.length ? D.autresJour.map(function(x){
+        var g = x.pg + x.pp;
+        return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eef2ec' + (x.moi ? ';background:#fff7e3' : '') + '">' + casaque(x.casaque, 22) + '<div style="flex:1;min-width:0"><b>' + E(x.nom) + '</b><div class="st">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nomCheval)) + '</div></div><div>' +
+          (x.statut === 'regle' ? sg(g - D.mise) : x.statut === 'annule' ? '<span class="st">annulé</span>' : '<span class="st">en course</span>') + '</div></div>';
+      }).join('') : '<p class="empty">Aucun cheval dévoilé pour le moment.</p>') + '</div>';
+    h += '<div class="bx"><h2>🏆 ' + T('Classement de ', 'Rankings for ') + E(moisLib(D.mois)) + '</h2>' + classement(D.classements.cdj, [
+      ['Score', function(s){ return '<b>' + s.score + '</b>'; }], ['Net', function(s){ return sg(s.net); }], ['Écart', function(s){ return s.ecart; }], ['Plus long', function(s){ return s.plusLong; }], ['Touchés', function(s){ return s.touches + '/' + s.joues; }]
+    ]) + '<p class="st" style="margin:6px 0 0">Score = net en points − 10 points par jour d\'écart en cours. Écart : jours d\'affilée sans toucher.</p></div>';
+    return h;
+  }
+  function dessinerCourse(){
+    var M = {}; D.moi.courses.forEach(function(x){ M[x.course] = x; });
+    var h = entete();
+    if (D.hippo) {
+      var net = 0, joue = 0; D.moi.courses.forEach(function(x){ if (x.statut === 'regle') { net += x.pg + x.pp - D.mise; joue++; } });
+      h += '<div class="mon"><div class="k">Ma journée</div><div class="nm">' + (EN ? D.moi.courses.length + ' race' + (D.moi.courses.length > 1 ? 's' : '') + ' played' : D.moi.courses.length + ' course' + (D.moi.courses.length > 1 ? 's' : '') + ' jouée' + (D.moi.courses.length > 1 ? 's' : '')) + '</div><div class="res">' + (joue ? T('Net des courses courues : ', 'Net from the races run: ') + sg(net) + ' points' : (D.tm ? 'Ouvrez une course et touchez votre cheval : un seul par course.' : '')) + '</div></div>';
+      h += D.courses.map(function(c){
+        var x = M[c.c], fini = c.arrivee.length;
+        return '<details class="crs' + (fini ? ' fini' : '') + '"' + (OUV['c' + c.c] ? ' open' : '') + ' data-k="c' + c.c + '"><summary><span class="cn">C' + c.c + '</span><span class="ch">' + hr(c.heure) + '</span><span class="lb">' + E(c.libelle) + '</span>' + (x ? '<span class="mc">🎯 ' + x.cheval + (x.statut === 'regle' ? ' · ' + (x.pg + x.pp - D.mise > 0 ? '+' : '') + (x.pg + x.pp - D.mise) : '') + '</span>' : '') + '</summary>' +
+          (fini ? '<div class="arr">Arrivée : <b>' + c.arrivee.join(' - ') + '</b></div>' : (!c.ouvert ? '<div class="arr st">Fermée : départ imminent.</div>' : '')) +
+          (x ? '<div class="arr">Mon cheval : <b>' + x.cheval + ' ' + E(titre(x.nomCheval)) + '</b>' + resultat(x) + (!x.parti && x.statut === 'attente' ? ' <button type="button" class="btn ghost" data-ret="' + c.c + '" style="margin-top:6px">Retirer</button>' : '') + '</div>' : '') +
+          partantsHtml(c, x ? x.cheval : null, 'course') + '</details>';
+      }).join('');
+    }
+    var cols = [['Net', function(s){ return '<b>' + sg(s.net) + '</b>'; }], ['Touchés', function(s){ return s.touches + '/' + s.joues; }], ['Gagnants', function(s){ return s.gagnants; }]];
+    h += '<div class="bx"><h2>🏆 ' + T('Classement du ', 'Rankings for ') + E(jourLib(D.jour)) + '</h2><p class="st" style="margin:0 0 6px">' + (EN ? D.nbCourse + ' stable' + (D.nbCourse > 1 ? 's are' : ' is') + ' playing today. Whoever won the most points.' : D.nbCourse + ' écurie' + (D.nbCourse > 1 ? 's jouent' : ' joue') + ' ce jour. Celui qui a gagné le plus de points.') + '</p>' + classement(D.classements.coursesJour, cols) + '</div>';
+    h += '<div class="bx"><h2>📅 ' + T('Cumul de ', 'Running total for ') + E(moisLib(D.mois)) + '</h2>' + classement(D.classements.coursesMois, cols) + '</div>';
+    return h;
+  }
+  function regles(){
+    document.getElementById('regles').innerHTML = ONG === 'jour'
+      ? '<h2>📜 La règle du cheval du jour</h2><ul style="margin:0;padding-left:20px;line-height:1.5"><li>Chaque jour, choisissez <b>un seul cheval</b> dans la réunion 1, jusqu\'à 1 minute avant le départ de sa course. Tant qu\'il n\'est pas parti, vous pouvez en changer.</li><li>Il est joué <b>gagnant et placé</b> : la mise vaut 20 points, chaque rapport du PMU compte × 10 (3,40 → 34 points).</li><li>L\'<b>écart</b>, c\'est le nombre de jours d\'affilée sans toucher. Chaque jour d\'écart en cours retire 10 points au classement ; dès que vous touchez, il retombe à zéro.</li><li>À égalité, le plus petit écart passe devant. Classement remis à zéro chaque mois.</li><li>Non-partant : le choix est annulé, rien ne compte. Réservé aux écuries qui possèdent au moins un cheval ou une part.</li></ul>'
+      : '<h2>📜 La règle d\'un cheval par course</h2><ul style="margin:0;padding-left:20px;line-height:1.5"><li>Dans la réunion 1, choisissez <b>un cheval, et un seul</b>, dans chaque course que vous voulez jouer, jusqu\'à 1 minute avant le départ.</li><li>Chaque cheval est joué <b>gagnant et placé</b> : 20 points de mise, chaque rapport du PMU compte × 10.</li><li>Chaque soir, le classement du jour désigne l\'écurie qui a gagné le plus de points. Le cumul du mois s\'ajoute jour après jour.</li><li>Non-partant : le choix est annulé. Réservé aux écuries qui possèdent au moins un cheval ou une part.</li></ul>';
+  }
+  function dessiner(){
+    [].forEach.call(document.querySelectorAll('#ong button'), function(b){ b.classList.toggle('on', b.getAttribute('data-o') === ONG); });
+    document.getElementById('z').innerHTML = ONG === 'jour' ? dessinerJour() : dessinerCourse();
+    regles();
+    MSG = null;
+  }
+  document.getElementById('ong').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    ONG = b.getAttribute('data-o'); history.replaceState(null, '', '#' + ONG); if (D) dessiner();
+  });
+  var Z = document.getElementById('z');
+  Z.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-jr')) { JOUR = b.getAttribute('data-jr'); OUV = {}; charger(); return; }
+    if (b.id === 'ret') { retirer('jour'); return; }
+    if (b.hasAttribute('data-ret')) { retirer('course', +b.getAttribute('data-ret')); return; }
+    if (b.hasAttribute('data-n')) {
+      var j = b.getAttribute('data-j'), c = +b.getAttribute('data-c'), n = +b.getAttribute('data-n');
+      if (b.classList.contains('on')) return;
+      b.disabled = true; jouer(j, c, n);
+    }
+  });
+  Z.addEventListener('toggle', function(e){ var d = e.target; if (d.matches && d.matches('details[data-k]')) OUV[d.getAttribute('data-k')] = d.open; }, true);
+  window.addEventListener('hashchange', function(){ var o = location.hash === '#course' ? 'course' : 'jour'; if (o !== ONG) { ONG = o; if (D) dessiner(); } });
+  regles();
+  charger();
+  // les arrivées et les classements toutes les 2 minutes
+  setInterval(function(){ if (!document.hidden && D) charger(); }, 120000);
+})();
+</script>
+</body>
+</html>
