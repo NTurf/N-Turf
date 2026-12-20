@@ -163,6 +163,18 @@ export async function qualifiesRecents(db) {
     return noms.filter((n) => !deja.has(n)).map((n) => par[n]).sort((a, b) => (a.qjour < b.qjour ? 1 : -1));
   });
 }
+// 20/12/2026 (Bruno : « que ce soit vraiment professionnel jusqu'au bout ») : la fiche Turf Pro de l'entraîneur du cheval.
+// D'abord l'entraîneur de sa dernière course, sinon celui qui porte ce nom dans l'annuaire.
+export async function idEntraineur(db, cheval, nom) {
+  try {
+    const r = await db.prepare("SELECT entr FROM an_partants WHERE cheval = ? AND entr IS NOT NULL AND entr <> '' ORDER BY jour DESC LIMIT 1").bind(cheval).first();
+    if (r && r.entr) return r.entr;
+  } catch (e) {}
+  try {
+    if (nom) { const p = await db.prepare("SELECT id FROM an_pros WHERE type = 'entraineur' AND nom = ? COLLATE NOCASE ORDER BY partants DESC LIMIT 1").bind(nom).first(); if (p) return p.id; }
+  } catch (e) {}
+  return null;
+}
 export async function qualifieDe(db, nom) {
   try { return (await qualifiesRecents(db)).find((x) => x.nom === nom) || null; } catch (e) { return null; }
 }
@@ -356,7 +368,7 @@ export async function marche(db, { fam = 'Trot', q = '', age = '' } = {}) {
     const o = jeune(r) ? await origines(db, b[0], r) : null;
     out.push({ nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
       gains: r.gains, gains_an: r.gains_an, musique: r.musique, casaque: r.casaque, prix: prixCheval(r, o), cat: categorie(r), pension: pensionDe(categorie(r)),
-      qualif: r.qjour ? { jour: r.qjour, hippo: r.qhippo, red: r.qred } : null });
+      qualif: r.qjour ? { jour: r.qjour, hippo: r.qhippo, red: r.qred } : null, entrId: await idEntraineur(db, r.nom, r.entr) });
   }
   return out;
 }
@@ -370,7 +382,7 @@ export async function associations(db, uid) {
   for (const x of (r.results || []).filter((y) => y.pris < PARTS)) {
     const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(x.nom).first();
     const pre = auPreLe(x, (dc && dc.j) || null, jourParis(0));
-    out.push({ ...x, libres: PARTS - x.pris, pension: pre ? PENSIONS.pre : pensionDe(x.entr), auPre: pre });
+    out.push({ ...x, libres: PARTS - x.pris, pension: pre ? PENSIONS.pre : pensionDe(x.entr), auPre: pre, entrId: await idEntraineur(db, x.nom, x.entraineur) });
   }
   return out;
 }
@@ -384,6 +396,7 @@ export async function etatJoueur(db, uid) {
     const fe = await db.prepare('SELECT entr FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first();
     c.entraineur = (fe && fe.entr) || '';
     if (!fe && c.fam === 'Trot') { const q = await qualifieDe(db, c.nom); if (q) { c.entraineur = q.entr; c.qualif = { jour: q.qjour, hippo: q.qhippo, red: q.qred }; } }
+    c.entrId = await idEntraineur(db, c.nom, c.entraineur);
     // 19/12/2026 : un cheval qui ne court plus (retraite, étranger) coûte sans rien rapporter : on le signale au propriétaire
     const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(c.nom).first();
     c.derniere = (dc && dc.j) || null;
@@ -512,7 +525,7 @@ export async function annonces(db, uid) {
   for (const x of (r.results || [])) {
     const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(x.nom).first();
     const pre = auPreLe(x, (dc && dc.j) || null, jourParis(0));
-    out.push({ ...x, pension: pre ? PENSIONS.pre : pensionDe(x.entr), auPre: pre });
+    out.push({ ...x, pension: pre ? PENSIONS.pre : pensionDe(x.entr), auPre: pre, entrId: await idEntraineur(db, x.nom, x.entraineur) });
   }
   return out;
 }

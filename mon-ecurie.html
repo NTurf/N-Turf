@@ -73,7 +73,8 @@
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
   var ENT = { elite: 'Élite', national: 'Bon niveau national', province: 'Courses de province', jeune: 'Jeune / débutant', gros: 'Gros entraîneur', moyen: 'Moyen entraîneur', petit: 'Petit entraîneur', pre: 'Au repos au pré' };
-  var chez = function(n){ return n ? 'Chez ' + h(titre(n)) + ' · ' : ''; };
+  // 20/12/2026 : le nom de l'entraîneur ouvre sa fiche Turf Pro
+  var chez = function(n, id){ return n ? 'Chez ' + (id ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '" style="color:inherit;font-weight:700;text-decoration:underline">' + h(titre(n)) + '</a>' : h(titre(n))) + ' · ' : ''; };
   var e = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' €'; };
   var h = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var titre = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
@@ -162,7 +163,7 @@
       document.getElementById('vaM').onclick = function(){ ONG = 'marche'; dessiner(); }; return; }
     P.innerHTML = '<div class="carte">' + j.chevaux.map(function(c){
       return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam + '">' + h(titre(c.nom)) + '</a>' +
-        '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur) + 'catégorie ' + ENT[c.entr] + ' · ' + (c.carriere ? '<b>carrière de course</b> (aucun frais, 20 % des gains)' : 'pension ' + e(c.pension) + ' par mois' + (c.auPre ? ' (au pré)' : '')) + (c.groupe ? '<br>🤝 Dans votre écurie de groupe' : '') + '<br>Acheté ' + e(c.prix) + ' (cheval entier)' + (c.derniere ? ' · dernière course le ' + c.derniere.split('-').reverse().join('/') : '') + '</div>' +
+        '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur, c.entrId) + 'catégorie ' + ENT[c.entr] + ' · ' + (c.carriere ? '<b>carrière de course</b> (aucun frais, 20 % des gains)' : 'pension ' + e(c.pension) + ' par mois' + (c.auPre ? ' (au pré)' : '')) + (c.groupe ? '<br>🤝 Dans votre écurie de groupe' : '') + '<br>Acheté ' + e(c.prix) + ' (cheval entier)' + (c.derniere ? ' · dernière course le ' + c.derniere.split('-').reverse().join('/') : '') + '</div>' +
         (c.auPre ? '<div class="msg" style="margin:6px 0 0;font-size:13.5px;background:#EAF4E2;color:#2F5233">🌿 <b>Au pré depuis le ' + dt(c.preDepuis) + '</b> : il n\'a pas couru depuis 60 jours. Sa pension passe à ' + e(c.pension) + ' par mois (au lieu de ' + e(c.pensionCat) + '). La banque vous a rendu la différence payée depuis sa dernière course. Elle reviendra à ' + e(c.pensionCat) + ' dès sa prochaine course.</div>' : '') +
         (c.inactif ? '<div class="msg ko" style="margin:6px 0 0;font-size:13.5px">⚠️ N\'a plus couru depuis 3 mois : il ne rapporte rien (retraite, blessure ou départ à l\'étranger ?). Pensez à le revendre.</div>' : '') +
         '<a href="/engagements.html?d=' + c.fam + '&nom=' + encodeURIComponent(c.nom) + '" style="display:inline-block;margin:6px 10px 0 0;font-size:13.5px;color:#2E7D32;font-weight:700">Ses courses possibles →</a>' +
@@ -240,7 +241,7 @@
         var an = (d.annonces || []).filter(function(x){ return x.fam === FIL.fam; });
         if (an.length) html += '<div class="carte"><div class="kick" style="margin-bottom:4px">Annonces des autres écuries</div>' + an.map(function(x){
           return '<div class="ecl"><span class="tg' + (x.fam === 'Galop' ? ' g' : '') + '">' + (x.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div style="min-width:0"><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(x.nom) + '&pays=FR&d=' + x.fam + '">' + h(titre(x.nom)) + '</a>' +
-            '<div class="pt">' + (x.nb === 10 ? 'Le cheval entier' : x.nb + ' part' + (x.nb > 1 ? 's' : '') + ' sur 10') + ' · vendu par ' + h(x.vendeur) + '<br>' + chez(x.entraineur) + ENT[x.entr] + ' · pension ' + e(x.pension) + ' par mois' + (x.auPre ? ' (au pré : n\'a pas couru depuis 60 jours)' : '') + '</div>' +
+            '<div class="pt">' + (x.nb === 10 ? 'Le cheval entier' : x.nb + ' part' + (x.nb > 1 ? 's' : '') + ' sur 10') + ' · vendu par ' + h(x.vendeur) + '<br>' + chez(x.entraineur, x.entrId) + ENT[x.entr] + ' · pension ' + e(x.pension) + ' par mois' + (x.auPre ? ' (au pré : n\'a pas couru depuis 60 jours)' : '') + '</div>' +
             '<button type="button" class="btn" data-an="' + x.id + '" data-n="' + h(titre(x.nom)) + '" data-p="' + x.prix + '" style="margin-top:6px;padding:7px 12px;font-size:14px">Acheter</button><div class="anM"></div></div>' +
             '<div class="px"><small>Prix demandé</small><b>' + e(x.prix) + '</b></div></div>'; }).join('') + '</div>';
         if (as.length) html += '<div class="carte"><div class="kick" style="margin-bottom:4px">S\'associer : parts encore libres</div>' + as.map(function(x){
@@ -259,13 +260,13 @@
     }
     function ligne(c){
       var a = c.assoc;
-      var info = a ? (a.libres + ' part' + (a.libres > 1 ? 's' : '') + ' libre' + (a.libres > 1 ? 's' : '') + ' · avec ' + h(a.ecuries) + '<br>' + chez(a.entraineur) + ENT[a.entr] + ' · pension ' + e(a.pension) + ' par mois' + (a.auPre ? ' (au pré)' : ''))
+      var info = a ? (a.libres + ' part' + (a.libres > 1 ? 's' : '') + ' libre' + (a.libres > 1 ? 's' : '') + ' · avec ' + h(a.ecuries) + '<br>' + chez(a.entraineur, a.entrId) + ENT[a.entr] + ' · pension ' + e(a.pension) + ' par mois' + (a.auPre ? ' (au pré)' : ''))
         : c.qualif ? ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + (c.mere ? ' et ' + h(titre(c.mere)) : '') +
           '<br>🎓 Qualifié le ' + h(c.qualif.jour.split('-').reverse().slice(0, 2).join('/')) + ' à ' + h(titre(c.qualif.hippo || '')) + (c.qualif.red ? ' en ' + h(c.qualif.red) : '') + ' · pas encore couru · prix selon ses origines' +
-          '<br>' + chez(c.entr) + ENT[c.cat] + ' · pension ' + e(c.pension) + ' par mois')
-        : ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + '<br>' + (c.courses || 0) + ' courses · ' + (c.victoires || 0) + ' victoire' + ((c.victoires || 0) > 1 ? 's' : '') + ' · gains ' + e(c.gains) + (c.musique ? ' · ' + h(c.musique) : '') + '<br>' + chez(c.entr) + ENT[c.cat] + ' · pension ' + e(c.pension) + ' par mois');
+          '<br>' + chez(c.entr, c.entrId) + ENT[c.cat] + ' · pension ' + e(c.pension) + ' par mois')
+        : ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + '<br>' + (c.courses || 0) + ' courses · ' + (c.victoires || 0) + ' victoire' + ((c.victoires || 0) > 1 ? 's' : '') + ' · gains ' + e(c.gains) + (c.musique ? ' · ' + h(c.musique) : '') + '<br>' + chez(c.entr, c.entrId) + ENT[c.cat] + ' · pension ' + e(c.pension) + ' par mois');
       return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div style="min-width:0"><a class="nm" style="color:#1F3A24;text-decoration:none" href="' + (c.qualif ? '/qualifications.html' : '/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam) + '">' + h(titre(c.nom)) + '</a><div class="pt">' + info + '</div>' +
-        '<button type="button" class="btn" data-b="' + h(c.nom) + '" data-fam="' + c.fam + '" data-prix="' + c.prix + '" data-libres="' + (a ? a.libres : 10) + '" data-ent="' + (a ? a.entr : c.cat) + '" data-entn="' + h((a ? a.entraineur : c.entr) || '') + '"' + ' style="margin-top:6px;padding:7px 12px;font-size:14px">' + (a ? 'Prendre des parts' : 'Acheter') + '</button><div class="achz"></div></div>' +
+        '<button type="button" class="btn" data-b="' + h(c.nom) + '" data-fam="' + c.fam + '" data-prix="' + c.prix + '" data-libres="' + (a ? a.libres : 10) + '" data-ent="' + (a ? a.entr : c.cat) + '" data-entn="' + h((a ? a.entraineur : c.entr) || '') + '" data-eid="' + h((a ? a.entrId : c.entrId) || '') + '"' + ' style="margin-top:6px;padding:7px 12px;font-size:14px">' + (a ? 'Prendre des parts' : 'Acheter') + '</button><div class="achz"></div></div>' +
         '<div class="px"><small>Cheval entier</small><b>' + e(c.prix) + '</b><small>' + e(c.prix / 10) + ' la part</small></div></div>';
     }
     function achat(b){
@@ -273,7 +274,7 @@
       var prix = +b.getAttribute('data-prix'), lib = +b.getAttribute('data-libres'), entF = b.getAttribute('data-ent');
       var opts = ''; for (var i = lib; i >= 1; i--) opts += '<option value="' + i + '">' + (i === 10 ? 'Le cheval entier (10 parts)' : i + ' part' + (i > 1 ? 's' : '') + ' sur 10') + '</option>';
       z.innerHTML = '<div class="ach"><label>Combien de parts ?</label><select class="aP">' + opts + '</select>' +
-        '<p style="margin:8px 0 0;font-size:13.5px">' + chez(b.getAttribute('data-entn')) + 'catégorie <b>' + ENT[entF] + '</b><br><small style="color:#6b756d">La pension dépend du niveau du cheval ; elle est revue chaque mois.</small></p>' +
+        '<p style="margin:8px 0 0;font-size:13.5px">' + chez(b.getAttribute('data-entn'), b.getAttribute('data-eid')) + 'catégorie <b>' + ENT[entF] + '</b><br><small style="color:#6b756d">La pension dépend du niveau du cheval ; elle est revue chaque mois.</small></p>' +
         '<p class="aR" style="margin:10px 0;font-size:14.5px"></p><button type="button" class="btn or2 aGo">Confirmer l\'achat</button></div>';
       var P2 = { elite: 3000, national: 2250, province: 1500, jeune: 1800, gros: 3250, moyen: 2250, petit: 1500, pre: 500 };
       var maj = function(){ var n = +z.querySelector('.aP').value, en = entF;
