@@ -299,7 +299,7 @@
       if (!d.groupes) { P.innerHTML = '<p class="vide">Bientôt disponible.</p>'; return; }
       var j = D.joueur, html = '';
       if (d.admin) html += '<div class="carte" style="background:#FFF6DC;border-color:#E0C46C"><b>Administrateur</b> : les écuries de groupe et la carrière de course sont ' + (d.grOuv ? '<b>ouvertes à tous les joueurs</b>' : '<b>visibles seulement par toi et les testeurs</b>') + '. <button type="button" class="btn clair" id="gOuv" style="padding:6px 10px;font-size:13.5px;margin-top:6px">' + (d.grOuv ? 'Les refermer' : 'Les ouvrir aux joueurs') + '</button></div>';
-      html += '<div class="carte"><div class="kick">Le principe</div><p style="margin:6px 0 0;font-size:14.5px">Un fondateur achète d\'abord lui-même un ou plusieurs chevaux, les met dans son écurie de groupe, puis vend des parts au prix qu\'il fixe. L\'argent des parts va au fondateur, qui paie toutes les charges ; chaque actionnaire lui verse la pension mensuelle fixée pour ses parts et touche exactement sa part des gains.</p></div>';
+      html += '<div class="carte"><div class="kick">Le principe</div><p style="margin:6px 0 0;font-size:14.5px">Un fondateur achète d\'abord lui-même un ou plusieurs chevaux, les met dans son écurie de groupe, puis vend des parts au prix qu\'il fixe. L\'argent des parts va au fondateur, qui paie toutes les charges du cheval, même s\'il ne vend aucune part ; chaque actionnaire lui verse la pension mensuelle fixée pour ses parts et touche exactement sa part des gains.</p></div>';
       // mon écurie de groupe
       if (d.fonde) html += ficheG(d.fonde, true);
       else html += '<div class="carte"><div class="kick">Fonder mon écurie de groupe</div>' +
@@ -308,7 +308,13 @@
         '<button type="button" class="btn or2" id="gGo">Fonder l\'écurie de groupe</button><div id="gM"></div></div>';
       // mes parts
       if (d.actionnaire.length) html += '<div class="carte"><div class="kick">Mes parts dans des écuries de groupe</div>' + d.actionnaire.map(function(g){
-        return '<div class="ecl">' + casaque(g.casaque, 36) + '<div><div class="nm">' + h(g.nom) + '</div><div class="pt">Fondée par ' + h(g.fondateur) + ' · ' + g.mesParts + ' part' + (g.mesParts > 1 ? 's' : '') + ' sur ' + g.nb_parts + '<br>Pension : ' + e(g.pension_part * g.mesParts) + ' par mois · chevaux : ' + g.chevaux.map(function(c){ return h(titre(c.nom)); }).join(', ') + '</div></div><div class="px"><small>Gains pour vous</small><b class="' + (g.mesGains > 0 ? 'plus' : '') + '">' + e(g.mesGains) + '</b></div></div>'; }).join('') + '</div>';
+        return '<div class="ecl">' + casaque(g.casaque, 36) + '<div><div class="nm">' + h(g.nom) + '</div><div class="pt">Fondée par ' + h(g.fondateur) + ' · ' + g.mesParts + ' part' + (g.mesParts > 1 ? 's' : '') + ' sur ' + g.nb_parts + '<br>Pension : ' + e(g.pension_part * g.mesParts) + ' par mois · chevaux : ' + g.chevaux.map(function(c){ return h(titre(c.nom)); }).join(', ') + '</div>' +
+          (g.monAnnonce ? '<div class="annb">En vente : ' + g.monAnnonce.nb + ' part' + (g.monAnnonce.nb > 1 ? 's' : '') + ' à ' + e(g.monAnnonce.prix_part) + ' la part</div> <button type="button" class="lien" data-pr="' + g.id + '">Retirer l\'annonce</button>' : '') +
+          '<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px">Revendre <input type="number" class="rN" min="1" max="' + g.mesParts + '" value="' + g.mesParts + '" style="width:70px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> part(s) à <input type="number" class="rP" min="1" value="' + (g.monAnnonce ? g.monAnnonce.prix_part : g.prix_part) + '" style="width:90px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> € la part <button type="button" class="btn clair" data-pa="' + g.id + '" style="padding:6px 10px;font-size:13.5px">' + (g.monAnnonce ? 'Modifier' : 'Mettre en vente') + '</button><div class="rM" style="width:100%"></div></div></div><div class="px"><small>Gains pour vous</small><b class="' + (g.mesGains > 0 ? 'plus' : '') + '">' + e(g.mesGains) + '</b></div></div>'; }).join('') + '</div>';
+      // parts revendues par des actionnaires
+      if (d.reventes && d.reventes.length) html += '<div class="carte"><div class="kick">Parts revendues par des actionnaires</div>' + d.reventes.map(function(x){
+        return '<div class="ecl"><div style="flex:1"><div class="nm">' + h(x.nom) + '</div><div class="pt">' + x.nb + ' part' + (x.nb > 1 ? 's' : '') + ' sur ' + x.nb_parts + ' · vendue' + (x.nb > 1 ? 's' : '') + ' par ' + h(x.vendeur) + '<br>' + e(x.prix_part) + ' la part · pension ' + e(x.pension_part) + ' par part et par mois</div>' +
+          '<button type="button" class="btn" data-rv="' + x.id + '" data-t="' + (x.nb * x.prix_part) + '" style="margin-top:6px;padding:7px 12px;font-size:14px">Acheter pour ' + e(x.nb * x.prix_part) + '</button><div class="rM2"></div></div></div>'; }).join('') + '</div>';
       // parts à vendre
       html += '<div class="carte"><div class="kick">Écuries de groupe qui vendent des parts</div>' + (d.enVente.length ? d.enVente.map(function(g){ return ficheG(g, false); }).join('') : '<p class="vide">Aucune pour le moment.</p>') + '</div>';
       P.innerHTML = html;
@@ -328,6 +334,14 @@
       var calc = function(){ var nb = +((document.getElementById('cNb') || {}).value || 0), av = +((document.getElementById('cAv') || {}).value || 0), px = +((document.getElementById('cPx') || {}).value || 0), pe = +((document.getElementById('cPe') || {}).value || 0), z = document.getElementById('cCalc');
         if (z) z.innerHTML = nb ? 'Chaque part = ' + (100 / nb).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' % de l\'écurie · si tout se vend : <b>' + e(av * px) + '</b> pour vous, puis <b>' + e(av * pe) + '</b> par mois de pensions des actionnaires. Vous gardez ' + (nb - av) + ' part' + (nb - av > 1 ? 's' : '') + '.' : ''; };
       ['cNb', 'cAv', 'cPx', 'cPe'].forEach(function(i){ var x = document.getElementById(i); if (x) x.oninput = calc; }); calc();
+      // revente de parts
+      P.querySelectorAll('[data-pa]').forEach(function(b){ b.onclick = function(){ var z = b.parentNode; b.disabled = true;
+        api('', { action: 'parts_annoncer', groupe: b.getAttribute('data-pa'), nb: z.querySelector('.rN').value, prix: z.querySelector('.rP').value }).then(function(r){
+          if (r.erreur) { b.disabled = false; z.querySelector('.rM').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; } else grp(P); }); }; });
+      P.querySelectorAll('[data-pr]').forEach(function(b){ b.onclick = function(){ api('', { action: 'parts_retirer', groupe: b.getAttribute('data-pr') }).then(function(){ grp(P); }); }; });
+      P.querySelectorAll('[data-rv]').forEach(function(b){ b.onclick = function(){ if (!confirm('Acheter ces parts pour ' + e(+b.getAttribute('data-t')) + ' ?')) return; b.disabled = true;
+        api('', { action: 'parts_acheter', annonce: b.getAttribute('data-rv') }).then(function(r){
+          if (r.erreur) { b.disabled = false; b.parentNode.querySelector('.rM2').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; } else { D.joueur = r.joueur; grp(P); } }); }; });
       // acheter des parts
       P.querySelectorAll('[data-ga]').forEach(function(b){ b.onclick = function(){
         var gid = b.getAttribute('data-ga'), n = +b.parentNode.querySelector('.gN').value, px = +b.getAttribute('data-px');

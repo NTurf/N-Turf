@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, nomValide, casaqueValide, meta, setMeta,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, nomValide, casaqueValide, meta, setMeta,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
@@ -97,12 +97,15 @@ export async function onRequestPost({ request, env }) {
     await setMeta(b.db, 'groupes_ouvert', d.ouvrir ? '1' : '0');
     return json({ ok: true });
   }
-  if (['groupe_creer', 'groupe_cheval', 'groupe_campagne', 'groupe_acheter', 'carriere'].includes(d.action) && !b.groupes)
+  if (['groupe_creer', 'groupe_cheval', 'groupe_campagne', 'groupe_acheter', 'carriere', 'parts_annoncer', 'parts_retirer', 'parts_acheter'].includes(d.action) && !b.groupes)
     return json({ erreur: 'Les écuries de groupe et la carrière de course arrivent bientôt.' }, 403);
   if (d.action === 'groupe_creer') return rep(await creerGroupe(b.db, b.u.id, d));
   if (d.action === 'groupe_cheval') return rep(await chevalGroupe(b.db, b.u.id, parseInt(d.cheval, 10), !!d.dedans));
   if (d.action === 'groupe_campagne') return rep(await campagneGroupe(b.db, b.u.id, d));
   if (d.action === 'groupe_acheter') return rep(await acheterPartsGroupe(b.db, b.u.id, parseInt(d.groupe, 10), d.nb));
+  if (d.action === 'parts_annoncer') return rep(await annoncerParts(b.db, b.u.id, parseInt(d.groupe, 10), d.nb, d.prix));
+  if (d.action === 'parts_retirer') return rep(await retirerAnnonceParts(b.db, b.u.id, parseInt(d.groupe, 10)));
+  if (d.action === 'parts_acheter') return rep(await acheterAnnonceParts(b.db, b.u.id, parseInt(d.annonce, 10)));
   if (d.action === 'carriere') return rep(await formuleCarriere(b.db, b.u.id, parseInt(d.cheval, 10), !!d.on));
   if (d.action === 'supprimer_recit') {
     if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
