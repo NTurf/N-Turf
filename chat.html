@@ -35,7 +35,7 @@
 <!-- emplacement réservé aux futures bannières publicitaires (colonne de droite sur ordinateur) -->
 <aside id="pubChat" class="pubslot" aria-label="Publicité"></aside>
 </main>
-<script src="/site.js?v=20261220w"></script>
+<script src="/site.js?v=20261220x"></script>
 <script>
 var S = { salon: 'general', dernier: 0, moi: null, msgs: {}, ordre: [], rep: null, page: 0 }, PARPAGE = 30;
 try { S.salon = localStorage.getItem('nt_salon') || 'general'; } catch(e) {}
@@ -44,11 +44,13 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&
 // liens cliquables : seulement dans les messages de l'administrateur (07/12/2026)
 function liens(h){ return h.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|n-turf\.net[^\s<]*)/gi, function(u){ var t = u.replace(/[.,;:!?)]+$/, ''), r = u.slice(t.length), href = /^https?:/i.test(t) ? t : 'https://' + t; return '<a href="' + href + '" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">' + t + '</a>' + r; }); }
 function heure(t){ var d = new Date(t), j = new Date(); var h = d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); return d.toDateString() === j.toDateString() ? h : d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}) + ' ' + h; }
-function enBas(){ var f = $('fil'); return f.scrollHeight - f.scrollTop - f.clientHeight < 60; }
+// 20/12/2026 (Bruno) : les messages les plus récents en haut, la zone d'écriture au-dessus ; on descend pour lire les anciens
+function enBas(){ var f = $('fil'); return f.scrollTop < 60; }
 // Sur ordinateur : présentation façon forum (comme ZEturf) — une ligne par message, les plus récents en haut,
 // les réponses rangées sous leur message, pseudo et heure à droite, « + » pour répondre
 var FORUM = window.matchMedia('(min-width:900px)').matches;
 if (FORUM) document.body.classList.add('forum');
+else { (function(){ var fl = $('fil'); ['repBar', 'fEnv', 'smiMain'].forEach(function(i){ var x = $(i); if (x) fl.parentNode.insertBefore(x, fl); }); var fe = $('fEnv'); if (fe) fe.style.margin = '0 0 8px'; })(); }
 var SMI = ['😀','😂','🤣','😉','😊','😍','😎','🤔','😮','😱','😢','😭','😡','🤬','😴','🙄','🤞','👍','👎','👏','🙏','💪','🔥','💰','🍀','❤️','⭐','🏆','🐎','🏇','🎯','🍾'];
 function barreSmi(){ return '<div class="smibar">' + SMI.map(function(e){ return '<button type="button" class="smi" tabindex="-1">'+e+'</button>'; }).join('') + '</div>'; }
 function brancherSmi(zone, ta){ zone.querySelectorAll('.smi').forEach(function(b){ b.onmousedown = function(e){ e.preventDefault(); }; b.onclick = function(e){ e.preventDefault(); e.stopPropagation();
@@ -115,7 +117,7 @@ function dessiner(garderBas){
   if (FORUM) return dessinerForum();
   var f = $('fil'), bas = garderBas || enBas();
   var vis = S.ordre.filter(function(id){ return !S.msgs[id].supprime; });
-  f.innerHTML = vis.length ? vis.map(function(id){
+  f.innerHTML = vis.length ? vis.slice().reverse().map(function(id){
     var m = S.msgs[id], moi = S.moi && m.uid === S.moi.id;
     var cit = m.rep ? '<span class="cq" data-vers="'+m.rep.id+'">↩ '+(m.rep.sup ? '<i>message retiré</i>' : '<b>'+esc(m.rep.pseudo)+'</b> '+esc(m.rep.texte))+'</span>' : '';
     return '<div class="cm'+(moi?' moi':'')+'" id="m'+id+'" data-id="'+id+'"><div class="ct"><a class="pslink" href="/fiche.html?p='+encodeURIComponent(m.pseudo)+'" onclick="event.stopPropagation()"><b class="'+(m.modo?'modo':'')+'">'+esc(m.pseudo)+'</b></a><small>'+heure(m.cree)+'</small><button type="button" class="crep" data-r="'+id+'">↩ Répondre</button></div>'+cit+'<div class="cx">'+(m.admin?liens(esc(m.texte)):esc(m.texte)).replace(/\n/g,'<br>')+'</div></div>';
@@ -123,7 +125,7 @@ function dessiner(garderBas){
   f.querySelectorAll('.cm').forEach(function(el){ el.onclick = function(){ menu(+el.getAttribute('data-id'), el); }; });
   f.querySelectorAll('.crep').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); repondre(+b.getAttribute('data-r')); }; });
   f.querySelectorAll('.cq').forEach(function(c){ c.onclick = function(e){ e.stopPropagation(); var x = $('m' + c.getAttribute('data-vers')); if (!x) return; x.scrollIntoView({ block: 'center', behavior: 'smooth' }); x.classList.add('flash'); setTimeout(function(){ x.classList.remove('flash'); }, 1500); }; });
-  if (bas) f.scrollTop = f.scrollHeight;
+  if (bas) f.scrollTop = 0;
 }
 function repondre(id){
   var m = S.msgs[id]; if (!m || m.supprime) return;
@@ -202,7 +204,7 @@ $('fEnv').onsubmit = function(e){
   fetch('/api/chat/messages', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ salon: S.salon, texte: t, reponse: S.rep }) })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
-      if (x.ok) { finRep(); S.page = 0; $('txt').value = ''; $('txt').style.height = 'auto'; $('msg').textContent = ''; charger(); setTimeout(function(){ $('fil').scrollTop = FORUM ? 0 : $('fil').scrollHeight; }, 400); }
+      if (x.ok) { finRep(); S.page = 0; $('txt').value = ''; $('txt').style.height = 'auto'; $('msg').textContent = ''; charger(); setTimeout(function(){ $('fil').scrollTop = 0; }, 400); }
       else { $('msg').className = 'msg err'; $('msg').textContent = x.d.erreur || 'Erreur.'; }
     }).catch(function(){ $('msg').className = 'msg err'; $('msg').textContent = 'Connexion impossible, réessaie.'; })
     .then(function(){ bt.disabled = false; });

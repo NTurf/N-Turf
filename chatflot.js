@@ -23,9 +23,10 @@
     '<div class="repbar" hidden style="margin:0 8px"><span></span><button type="button" aria-label="Annuler la réponse">✕</button></div><form class="cf-env"><textarea rows="1" maxlength="500" placeholder="Ton message…"></textarea><button type="submit" class="btn">Envoyer</button></form><p class="cf-msg"></p>';
   if (TM) { fen.classList.add('cf-tm'); bulle.classList.add('cf-tm'); bulle.hidden = true; fen.querySelector('.cf-titre').textContent = 'Tchat Turf Manager'; fen.querySelector('.cf-grand').href = '/tchat-manager.html'; fen.querySelector('.cf-grand').title = 'Ouvrir la page du tchat Turf Manager'; fen.querySelector('textarea').placeholder = 'Ton message aux autres écuries…'; }
   document.body.appendChild(fen); document.body.appendChild(bulle);
+  var fil0 = fen.querySelector('.cf-fil'); fil0.parentNode.insertBefore(fen.querySelector('.repbar'), fil0); fil0.parentNode.insertBefore(fen.querySelector('.cf-env'), fil0); fen.querySelector('.cf-env').style.cssText = 'border-top:0;border-bottom:1px solid var(--line)';
   var rb = fen.querySelector('.repbar'), titre = fen.querySelector('.cf-titre'), fil = fen.querySelector('.cf-fil'), txt = fen.querySelector('textarea'), sel = fen.querySelector('.cf-sal'), info = fen.querySelector('.cf-msg');
 
-  function enBas() { return fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60; }
+  function enBas() { return fil.scrollTop < 60; } // 20/12/2026 : les plus récents en haut
   function nonLus() {
     var lu = +LS.get('nt_flot_lu_' + S.salon, '0'), n = 0;
     S.ordre.forEach(function (id) { var m = S.msgs[id]; if (id > lu && !m.supprime && (!S.moi || m.uid !== S.moi.id)) n++; });
@@ -35,12 +36,12 @@
   function dessiner(bas) {
     var garder = bas || enBas();
     var vis = S.ordre.filter(function (id) { return !S.msgs[id].supprime; });
-    fil.innerHTML = vis.length ? vis.map(function (id) {
+    fil.innerHTML = vis.length ? vis.slice().reverse().map(function (id) {
       var m = S.msgs[id];
       var cit = m.rep ? '<span class="cq" data-vers="' + m.rep.id + '">↩ ' + (m.rep.sup ? '<i>message retiré</i>' : '<b>' + esc(m.rep.pseudo) + '</b> ' + esc(m.rep.texte)) + '</span>' : '';
       return '<div class="cm' + (S.moi && m.uid === S.moi.id ? ' moi' : '') + '" id="cf' + id + '" data-id="' + id + '"><div class="ct"><a class="pslink" href="/fiche.html?p=' + encodeURIComponent(m.pseudo) + '" onclick="event.stopPropagation()"><b class="' + (m.modo ? 'modo' : '') + '">' + esc(m.pseudo) + '</b></a>' + (m.ecurie ? ' <small class="cf-ecu">' + esc(m.ecurie) + '</small>' : '') + ' <small>' + heure(m.cree) + '</small><button type="button" class="crep" data-r="' + id + '">↩ Répondre</button></div>' + cit + '<div>' + (m.admin ? liens(esc(m.texte)) : esc(m.texte)) + '</div></div>';
     }).join('') : '<p class="empty">Pas encore de message dans ce salon.</p>';
-    if (garder) fil.scrollTop = fil.scrollHeight;
+    if (garder) fil.scrollTop = 0;
   }
   function charger(premier) {
     if (S.enCours) return; S.enCours = true;
@@ -82,7 +83,7 @@
     var bt = fen.querySelector('form button'); bt.disabled = true;
     fetch('/api/chat/messages', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ salon: S.salon, texte: t, reponse: S.rep, ctx: TM ? 'manager' : '' }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (x) { if (x.ok) { finRep(); txt.value = ''; info.textContent = ''; charger(); setTimeout(function () { fil.scrollTop = fil.scrollHeight; }, 400); } else info.textContent = x.d.erreur || 'Erreur.'; })
+      .then(function (x) { if (x.ok) { finRep(); txt.value = ''; info.textContent = ''; charger(); setTimeout(function () { fil.scrollTop = 0; }, 400); } else info.textContent = x.d.erreur || 'Erreur.'; })
       .catch(function () { info.textContent = 'Connexion impossible, réessaie.'; })
       .then(function () { bt.disabled = false; });
   };
