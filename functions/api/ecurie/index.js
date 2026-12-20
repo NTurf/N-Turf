@@ -71,6 +71,19 @@ export async function onRequestPost({ request, env }) {
   const k = 'ec-act-' + b.u.id, last = +(await meta(b.db, k, '0'));
   if (Date.now() - last < 2000) return json({ erreur: 'Doucement : une action toutes les 2 secondes.' }, 429);
   await setMeta(b.db, k, Date.now());
+  // 20/12/2026 (Bruno) : changer le nom de son écurie (unique, comme à la création)
+  if (d.action === 'renommer') {
+    const nom = nomValide(d.nom);
+    if (!nom) return json({ erreur: 'Nom d\'écurie : 3 à 40 caractères (lettres, chiffres, espaces).' }, 400);
+    const j = await b.db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first();
+    if (!j) return json({ erreur: 'Créez d\'abord votre écurie.' }, 400);
+    if (j.nom === nom) return json({ ok: true });
+    if (await b.db.prepare('SELECT 1 FROM ec_joueurs WHERE nom = ? AND uid <> ?').bind(nom, b.u.id).first()) return json({ erreur: 'Ce nom d\'écurie est déjà pris.' }, 400);
+    try { if (await b.db.prepare('SELECT 1 FROM ec_groupes WHERE nom = ? AND uid <> ?').bind(nom, b.u.id).first()) return json({ erreur: 'Ce nom est déjà pris par une écurie de groupe.' }, 400); } catch (e) {}
+    try { await b.db.prepare('UPDATE ec_joueurs SET nom = ? WHERE uid = ?').bind(nom, b.u.id).run(); }
+    catch (e) { return json({ erreur: 'Ce nom d\'écurie est déjà pris.' }, 400); }
+    return json({ ok: true, nom });
+  }
   if (d.action === 'creer') {
     const nom = nomValide(d.nom), cas = casaqueValide(d.casaque);
     if (!nom) return json({ erreur: 'Nom d\'écurie : 3 à 40 caractères (lettres, chiffres, espaces).' }, 400);

@@ -68,7 +68,7 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261220o"></script>
+<script src="/site.js?v=20261220p"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '' }, MSG = null;
@@ -118,13 +118,27 @@
     }
     if (!D.joueur) return creation();
     var j = D.joueur;
-    var html = msg() + '<div class="ent">' + casaque(j.casaque, 52) + '<div><div class="nm">' + h(j.nom) + '</div><div style="font-size:13.5px;opacity:.9">Frais du mois : ' + e(j.moisFrais) + '</div></div>' +
+    var html = msg() + '<div class="ent">' + casaque(j.casaque, 52) + '<div><div class="nm">' + h(j.nom) + ' <button type="button" id="renBtn" title="Changer le nom de mon écurie" style="background:none;border:0;color:inherit;opacity:.85;font-size:15px;cursor:pointer;padding:0 2px">✏️</button></div><div id="renZ"></div><div style="font-size:13.5px;opacity:.9">Frais du mois : ' + e(j.moisFrais) + '</div></div>' +
       '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b></div></div>' +
       creditTxt(j) +
       '<div class="ongl"' + (D.groupes ? ' style="grid-template-columns:repeat(5,1fr)"' : '') + '>' + [['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['classement', 'Classement']].concat(D.groupes ? [['groupes', 'Groupes']] : []).map(function(o){
         return '<button type="button" data-o="' + o[0] + '"' + (ONG === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div><div id="pan"></div>';
     R.innerHTML = html;
     R.querySelectorAll('.ongl button').forEach(function(b){ b.onclick = function(){ ONG = b.getAttribute('data-o'); MSG = null; history.replaceState(null, '', '#' + ONG); dessiner(); }; });
+    // 20/12/2026 : changer le nom de son écurie
+    document.getElementById('renBtn').onclick = function(){
+      var z = document.getElementById('renZ'); if (z.innerHTML) { z.innerHTML = ''; return; }
+      z.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px"><input type="text" id="renN" maxlength="40" value="' + h(j.nom) + '" style="flex:1;min-width:160px;color:#1F3A24;padding:6px 8px;font-size:14px">' +
+        '<button type="button" class="btn" id="renOk" style="padding:6px 12px;font-size:14px">Enregistrer</button></div><div id="renM" style="font-size:13px"></div>';
+      document.getElementById('renOk').onclick = function(){
+        var b = this; b.disabled = true;
+        api('', { action: 'renommer', nom: document.getElementById('renN').value }).then(function(r){
+          b.disabled = false;
+          if (r.erreur) { document.getElementById('renM').textContent = r.erreur; return; }
+          if (r.nom) j.nom = r.nom; MSG = { ok: true, t: 'Le nom de votre écurie est changé.' }; charger();
+        });
+      };
+    };
     var P = document.getElementById('pan');
     if (ONG === 'chevaux') mesChevaux(P, j);
     else if (ONG === 'marche') marche(P);
@@ -239,7 +253,9 @@
         var as = (d.assoc || []).filter(function(x){ return x.fam === FIL.fam; });
         var html = '';
         var an = (d.annonces || []).filter(function(x){ return x.fam === FIL.fam; });
-        if (an.length) html += '<div class="carte"><div class="kick" style="margin-bottom:4px">Annonces des autres écuries</div>' + an.map(function(x){
+        html += '<div class="carte" id="annonces"><div class="kick" style="margin-bottom:4px">📢 Petites annonces des écuries</div>' +
+          '<p style="font-size:12.5px;color:#6b756d;margin:0 0 6px">Pour vendre vos chevaux ou vos parts : bouton « Vendre » sous chacun d\'eux dans <a href="#chevaux">Mes chevaux</a>. Parts d\'écurie de groupe : onglet Groupes.</p>' +
+          (an.length ? '' : '<p class="empty" style="margin:4px 0">Aucune annonce ' + (FIL.fam === 'Galop' ? 'au galop' : 'au trot') + ' pour le moment.</p>') + an.map(function(x){
           return '<div class="ecl"><span class="tg' + (x.fam === 'Galop' ? ' g' : '') + '">' + (x.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div style="min-width:0"><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(x.nom) + '&pays=FR&d=' + x.fam + '">' + h(titre(x.nom)) + '</a>' +
             '<div class="pt">' + (x.nb === 10 ? 'Le cheval entier' : x.nb + ' part' + (x.nb > 1 ? 's' : '') + ' sur 10') + ' · vendu par ' + h(x.vendeur) + '<br>' + chez(x.entraineur, x.entrId) + ENT[x.entr] + ' · pension ' + e(x.pension) + ' par mois' + (x.auPre ? ' (au pré : n\'a pas couru depuis 60 jours)' : '') + '</div>' +
             '<button type="button" class="btn" data-an="' + x.id + '" data-n="' + h(titre(x.nom)) + '" data-p="' + x.prix + '" style="margin-top:6px;padding:7px 12px;font-size:14px">Acheter</button><div class="anM"></div></div>' +
@@ -397,9 +413,11 @@
 
   // anciens liens « #tchat » : la page du tchat Turf Manager
   function ouvrirTchat(){ location.replace('/tchat-manager.html'); }
-  var hs = location.hash.slice(1); if (['chevaux', 'marche', 'releve', 'classement', 'groupes'].indexOf(hs) >= 0) ONG = hs; else if (hs === 'tchat') ouvrirTchat();
+  var VERS_ANN = false;
+  function versAnnonces(){ var t = 0, f = function(){ var a = document.getElementById('annonces'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (t++ < 30) setTimeout(f, 200); }; f(); }
+  var hs = location.hash.slice(1); if (hs === 'annonces') { ONG = 'marche'; VERS_ANN = true; versAnnonces(); } else if (['chevaux', 'marche', 'releve', 'classement', 'groupes'].indexOf(hs) >= 0) ONG = hs; else if (hs === 'tchat') ouvrirTchat();
   // un lien du menu vers un autre onglet, alors que la page est déjà ouverte
-  window.addEventListener('hashchange', function(){ var x = location.hash.slice(1); if (x === 'tchat') return ouvrirTchat(); if (['chevaux', 'marche', 'releve', 'classement', 'groupes'].indexOf(x) >= 0 && x !== ONG) { ONG = x; MSG = null; if (D) dessiner(); } });
+  window.addEventListener('hashchange', function(){ var x = location.hash.slice(1); if (x === 'tchat') return ouvrirTchat(); if (x === 'annonces') { if (ONG !== 'marche') { ONG = 'marche'; MSG = null; if (D) dessiner(); } return versAnnonces(); } if (['chevaux', 'marche', 'releve', 'classement', 'groupes'].indexOf(x) >= 0 && x !== ONG) { ONG = x; MSG = null; if (D) dessiner(); } });
   charger();
 })();
 </script>

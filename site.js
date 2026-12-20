@@ -208,6 +208,7 @@ window.lienCheval = function(nom, pays, d){
     ['#h', '<span>Le jeu</span>'],
     ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
+    ['/mon-ecurie.html#annonces', '📢 Les petites annonces'],
     ['/mon-ecurie.html#releve', 'Mon relevé de compte'],
     ['/mon-ecurie.html#classement', 'Classement des écuries'],
     ['/concours-manager.html', '🏆 Le Concours Quinté+'],
@@ -407,7 +408,7 @@ window.lienCheval = function(nom, pays, d){
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
   var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220f'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261220g'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
