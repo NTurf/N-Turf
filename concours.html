@@ -49,7 +49,7 @@
 </section>
 
 <div class="sectit"><span>Classements</span></div>
-<div class="globe" id="globe"><div class="gi">🔮</div><div><div class="gt">Globe de Cristal</div><div class="gs">Classement du mois, gains moins mises</div></div><div class="gd"><b id="gRest">–</b><small>jours restants</small></div></div>
+<div class="globe" id="globe"><div class="gi">🔮</div><div><div class="gt">Globe de Cristal</div><div class="gs">Classement du mois : ce que rapporte chaque fer misé</div></div><div class="gd"><b id="gRest">–</b><small>jours restants</small></div></div>
 <nav class="tabs inner" id="ongCl"><a href="#" data-k="jour" class="on">Podium du jour</a><a href="#" data-k="semaine">Podium de la semaine</a><a href="#" data-k="globe">Globe de Cristal</a></nav>
 <section class="clsc" id="cl"><p class="empty">Chargement…</p></section>
 
@@ -72,10 +72,10 @@
   </ul></li>
 <li><b>Gains</b> : exactement les rapports officiels du PMU pour 1 €, multipliés par la mise d'une combinaison. Exemple : Quarté+ désordre à 80 pour 1 € = 80 × 1,50 = 120 fers.</li>
 <li><b>Ordre ou désordre</b> : c'est l'ordre si les chevaux arrivés sont dans le même ordre que dans ton classement, même avec des chevaux sautés entre eux (tu classes 4-11-7-2-9, arrivée 4-7-9 : Tiercé ordre). Sinon c'est le désordre. Jamais les deux.</li>
-<li><b>Mises</b> : à partir de ton premier pronostic, la mise du jour (370 fers) est retirée pour chaque jour de Quinté+, que tu joues ou non. Celui qui joue tous les jours n'est donc jamais pénalisé.</li>
+<li><b>Mises</b> : la mise du jour (370 fers) ne compte que les jours où tu joues.</li><li><b>Classement de la semaine et Globe de Cristal</b> : sur ce que rapporte chaque fer misé (gains ÷ mises). Pour être classé, il faut au moins 3 pronostics dans la semaine et 10 dans le mois. Ainsi, celui qui ne joue qu'une fois ne passe pas devant les réguliers. Le podium du jour reste en gains moins mise.</li>
 <li><b>Ancien format</b> : jusqu'au 27 novembre 2026, le concours se jouait sur 7 chevaux plus un complément (Tiercé sur 5 chevaux, Quarté+ et Multi sur 6, Quinté+ sur 7, mise du jour 171,50 fers). Ces journées gardent leurs règles, leurs gains et leurs mises d'origine : rien n'est recalculé ni mélangé.</li>
 <li><b>Les pronostics du site jouent aussi</b> : TCR, ALGO, PERSO, Études Quinté et Formule du membre (les jours de Quinté au trot) jouent chaque jour avec les mêmes règles et la même mise. Ils sont affichés en tête des classements pour que chacun sache s'il fait mieux qu'eux, mais ils ne montent jamais sur le podium : seuls les membres sont récompensés.</li>
-<li><b>Trois podiums</b> : celui du jour, celui de la semaine (du lundi au dimanche) et le Globe de Cristal du mois. Tous se classent en gains moins mises.</li>
+<li><b>Trois podiums</b> : celui du jour, celui de la semaine (du lundi au dimanche) et le Globe de Cristal du mois.</li>
 <li>Tout est calculé automatiquement dès que le PMU publie les rapports définitifs.</li>
 </ul>
 </details>
@@ -268,6 +268,7 @@
       dessinerCl();
     });
   }
+  var RD = function(x){ return (Math.round((x || 0) * 100) / 100).toFixed(2).replace('.', ','); };
   function dessinerCl(){
     if (!CL || CL.verrou) return;
     var b = CL[ong], z = document.getElementById('cl');
@@ -276,14 +277,17 @@
     // Les joueurs du site (TCR, ALGO, Études, Formule) : affichés en tête, mais jamais sur le podium
     var ROB = TOUT.filter(function(x){ return x.robot; }), L = TOUT.filter(function(x){ return !x.robot; });
     var pod = function(x, r){ if (!x) return '<div class="pod r' + r + '"><div class="pav">–</div><div class="pblk">' + r + '</div></div>';
-      return '<div class="pod r' + r + '">' + (r === 1 ? '<div class="pstar">⭐</div>' : '') + '<div class="pav">' + E(x.pseudo.charAt(0).toUpperCase()) + '</div><div class="pnm">' + E(x.pseudo) + '</div><div class="pam ' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + '</div><div class="pblk">' + r + '</div></div>'; };
+      return '<div class="pod r' + r + '">' + (r === 1 ? '<div class="pstar">⭐</div>' : '') + '<div class="pav">' + E(x.pseudo.charAt(0).toUpperCase()) + '</div><div class="pnm">' + E(x.pseudo) + '</div><div class="pam ' + (x.rend != null ? (x.rend >= 1 ? 'pos' : 'neg') : (x.net >= 0 ? 'pos' : 'neg')) + '">' + (x.rend != null ? RD(x.rend) : (x.net >= 0 ? '+' : '') + F(x.net)) + '</div><div class="pblk">' + r + '</div></div>'; };
     var h = '<div class="clh2"><b>' + (ong === 'globe' ? '🔮 Globe de Cristal' : '🏆 ' + (ong === 'jour' ? 'Podium du jour' : 'Podium de la semaine')) + '</b><span>' + E(titre) + '</span></div>';
-    if (ROB.length) h += '<div class="note" style="margin:8px 0"><b>🤖 À battre : les pronostics du site</b><br>' + ROB.map(function(x){ return E(x.pseudo) + ' <b class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + '</b>'; }).join(' · ') + '<br><small>Ils jouent tous les jours comme vous, mais ne montent pas sur le podium. Faites mieux qu\'eux !</small></div>';
+    if (ROB.length) h += '<div class="note" style="margin:8px 0"><b>🤖 À battre : les pronostics du site</b><br>' + ROB.map(function(x){ return E(x.pseudo) + ' <b class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.rend != null ? RD(x.rend) : (x.net >= 0 ? '+' : '') + F(x.net)) + '</b>'; }).join(' · ') + '<br><small>Ils jouent tous les jours comme vous, mais ne montent pas sur le podium. Faites mieux qu\'eux !</small></div>';
     h += '<div class="podium">' + pod(L[1], 2) + pod(L[0], 1) + pod(L[2], 3) + '</div>';
-    if (L.length) h += '<table class="st bil cl"><tr><th>#</th><th>Joueur</th><th>Mises</th><th>Gains</th><th>Net</th></tr>' + L.map(function(x, i){
-      return '<tr><td>' + (i + 1) + '</td><td><b>' + E(x.pseudo) + '</b><small>' + x.joues + ' joué' + (x.joues > 1 ? 's' : '') + ' sur ' + x.jours + ' j.</small></td><td>' + F(x.mises) + '</td><td>' + F(x.gains) + '</td><td class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + '</td></tr>';
-    }).join('') + '</table><p class="note2">En fers à cheval. Les mises comptent la mise du jour (370 fers, 171,50 avant le 28/11) pour chaque jour depuis le premier pronostic du joueur, qu\'il ait joué ou non.</p>';
-    else h += '<p class="empty">Aucun joueur classé pour l\'instant.</p>';
+    var parFer = ong !== 'jour';
+    if (L.length) h += '<table class="st bil cl"><tr><th>#</th><th>Joueur</th><th>Mises</th><th>Gains</th><th>Net</th>' + (parFer ? '<th>Pour 1 fer</th>' : '') + '</tr>' + L.map(function(x, i){
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + E(x.pseudo) + '</b><small>' + x.joues + ' joué' + (x.joues > 1 ? 's' : '') + ' sur ' + x.jours + ' j.</small></td><td>' + F(x.mises) + '</td><td>' + F(x.gains) + '</td><td class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + '</td>' + (parFer ? '<td class="' + (x.rend >= 1 ? 'pos' : 'neg') + '"><b>' + RD(x.rend) + '</b></td>' : '') + '</tr>';
+    }).join('') + '</table>' + (parFer ? '<p class="note2">En fers à cheval. Classement sur ce que rapporte chaque fer misé (gains ÷ mises) : 1,50 veut dire 150 fers gagnés pour 100 misés. La mise (370 fers) ne compte que les jours où le joueur a joué. Pour être classé : au moins ' + (b.min || (ong === 'globe' ? 10 : 3)) + ' pronostics.</p>' : '<p class="note2">En fers à cheval : gains moins la mise du jour (370 fers).</p>');
+    var NC = (b.nonClasses || []).filter(function(x){ return !x.robot; });
+    if (parFer && NC.length) h += '<p class="note2" style="margin-top:8px"><b>En route vers le classement</b> (' + (b.min || '') + ' pronostics nécessaires) : ' + NC.map(function(x){ return E(x.pseudo) + ' (' + x.joues + '/' + b.min + ')'; }).join(', ') + '</p>';
+    if (!L.length) h += '<p class="empty">Aucun joueur classé pour l\'instant.</p>';
     z.innerHTML = h;
   }
   document.getElementById('ongCl').addEventListener('click', function(e){

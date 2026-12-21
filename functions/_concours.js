@@ -374,31 +374,24 @@ export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro') 
       .sort((a, b) => b.net - a.net || b.gains - a.gains || a.pseudo.localeCompare(b.pseudo));
     return { jours, liste: L };
   }
-  const premiers = new Map();
-  const tous = (await db.prepare(`SELECT user_id, MIN(date) AS d FROM ${T} GROUP BY user_id`).all()).results || [];
-  tous.forEach((x) => premiers.set(x.user_id, x.d));
+  // 21/12/2026 (Bruno : « il faut que ce soit équitable ») : la mise ne compte que les jours où le joueur a joué,
+  // et l'on classe sur ce que rapporte chaque fer misé (gains ÷ mises), avec un minimum de pronostics pour être classé :
+  // 3 dans la semaine, 10 dans le mois (Globe de Cristal). Avant, la mise courait depuis le premier pronostic du joueur :
+  // celui qui n'avait joué qu'une fois passait devant les réguliers.
   const J = new Map();
   for (const r of rows) {
-    if (r.date < du) continue;
+    if (r.date < du || !jours.includes(r.date)) continue;
     let x = J.get(r.user_id);
-    if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', gains: 0, joues: 0 }; J.set(r.user_id, x); }
-    if (jours.includes(r.date)) { x.gains += r.gains || 0; x.joues++; }
+    if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', gains: 0, mises: 0, joues: 0 }; J.set(r.user_id, x); }
+    x.gains += r.gains || 0; x.mises += miseDu(r.date); x.joues++;
   }
-  const out = [];
-  for (const x of J.values()) {
-    // premier pronostic : dans la période pour le Globe (mois), depuis toujours pour la semaine
-    const debut = depuisDebutPeriode
-      ? (rows.filter((r) => r.user_id === x.id && r.date >= du).map((r) => r.date).sort()[0] || du)
-      : (premiers.get(x.id) || du);
-    const comptes = jours.filter((d) => d >= debut);
-    const compte = comptes.length;
-    if (!compte) continue;
-    const mises = r2(comptes.reduce((s, d) => s + miseDu(d), 0));
-    out.push({ pseudo: x.pseudo, id: x.id, robot: x.robot, joues: x.joues, jours: compte, mises, gains: r2(x.gains), net: r2(x.gains - mises) });
-  }
-  out.sort((a, b) => b.net - a.net || b.gains - a.gains || a.pseudo.localeCompare(b.pseudo));
-  return { jours, liste: out };
+  const min = depuisDebutPeriode ? MIN_MOIS : MIN_SEMAINE;
+  const T2 = [...J.values()].map((x) => ({ ...x, jours: jours.length, gains: r2(x.gains), mises: r2(x.mises), net: r2(x.gains - x.mises), rend: x.mises ? Math.round(x.gains / x.mises * 100) / 100 : 0, min }));
+  const liste = T2.filter((x) => x.joues >= min).sort((a, b) => b.rend - a.rend || b.net - a.net || a.pseudo.localeCompare(b.pseudo));
+  const nonClasses = T2.filter((x) => x.joues < min).sort((a, b) => b.joues - a.joues || b.rend - a.rend || a.pseudo.localeCompare(b.pseudo));
+  return { jours, liste, nonClasses, min };
 }
+export const MIN_SEMAINE = 3, MIN_MOIS = 10;
 
 export async function classementJour(db, iso, salle = 'pro') {
   const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.gains${salle === 'tm' ? ', p.mise' : ''} FROM ${tablePronos(salle)} p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];

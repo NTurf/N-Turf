@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   const sansId = (L) => L.map(({ id, ...r }) => r);
   return json({
     jour: { date: dj, dateFr: dj ? isoVersFr(dj) : null, liste: sansId(jour), moi: moi(jour) },
-    semaine: { du: isoVersFr(s1), au: isoVersFr(s2), jours: sem.jours.length, liste: sansId(sem.liste), moi: moi(sem.liste) },
-    globe: { mois: m1.slice(0, 7), du: isoVersFr(m1), au: isoVersFr(m2), restants, jours: mois.jours.length, liste: sansId(mois.liste), moi: moi(mois.liste) },
+    semaine: { du: isoVersFr(s1), au: isoVersFr(s2), jours: sem.jours.length, liste: sansId(sem.liste), nonClasses: sansId(sem.nonClasses || []), min: sem.min, moi: moi(sem.liste) || moi(sem.nonClasses || []) },
+    globe: { mois: m1.slice(0, 7), du: isoVersFr(m1), au: isoVersFr(m2), restants, jours: mois.jours.length, liste: sansId(mois.liste), nonClasses: sansId(mois.nonClasses || []), min: mois.min, moi: moi(mois.liste) || moi(mois.nonClasses || []) },
   });
 }
