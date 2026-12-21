@@ -68,14 +68,14 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261221j"></script>
+<script src="/site.js?v=20261221m"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '', tri: '' }, MSG = null;
   var ENT = { elite: 'Élite', national: 'Bon niveau national', province: 'Courses de province', jeune: 'Jeune / débutant', gros: 'Gros entraîneur', moyen: 'Moyen entraîneur', petit: 'Petit entraîneur', pre: 'Au repos au pré' };
   // 20/12/2026 : le nom de l'entraîneur ouvre sa fiche Turf Pro
   var chez = function(n, id){ return n ? 'Chez ' + (id ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '" style="color:inherit;font-weight:700;text-decoration:underline">' + h(titre(n)) + '</a>' : h(titre(n))) + ' · ' : ''; };
-  var e = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' €'; };
+  var e = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' fers'; };
   var h = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var titre = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
   // casaque du joueur : deux couleurs et un motif
@@ -102,7 +102,7 @@
   function creditTxt(j){
     if (!j.credit) return '';
     var c = j.credit;
-    return '<div class="credit"><b>⚠️ Trésorerie à découvert : vous devez ' + e(c.dette) + ' de pension.</b><br>Votre entraîneur vous fait crédit pendant 3 mois' + (c.fin ? ', jusqu\'au <b>' + dt(c.fin) + '</b>' : '') + ', avec un supplément de ' + e(c.supMois) + ' par mois (5 € pour 100 € dus). Les achats sont bloqués en attendant.<br>' +
+    return '<div class="credit"><b>⚠️ Trésorerie à découvert : vous devez ' + e(c.dette) + ' de pension.</b><br>Votre entraîneur vous fait crédit pendant 3 mois' + (c.fin ? ', jusqu\'au <b>' + dt(c.fin) + '</b>' : '') + ', avec un supplément de ' + e(c.supMois) + ' par mois (5 fers pour 100 fers dus). Les achats sont bloqués en attendant.<br>' +
       'Pour régler : mettez un cheval ou vos parts <b>en vente par annonce</b> (au prix que vous voulez, il faut trouver un acheteur) ou <b>revendez-les à la banque</b> tout de suite, à moitié prix. L\'argent rembourse d\'abord votre dette.<br>' +
       '<small>Sans règlement à la fin du crédit, la banque rachète d\'office votre dernier cheval acheté, à moitié prix.</small></div>';
   }
@@ -119,10 +119,11 @@
     }
     if (!D.joueur) return creation();
     var j = D.joueur;
-    var html = msg() + '<div class="ent">' + casaque(j.casaque, 52) + '<div><div class="nm">' + h(j.nom) + ' <button type="button" id="renBtn" title="Changer le nom de mon écurie" style="background:none;border:0;color:inherit;opacity:.85;font-size:15px;cursor:pointer;padding:0 2px">✏️</button></div><div id="renZ"></div><div style="font-size:13.5px;opacity:.9">Frais du mois : ' + e(j.moisFrais) + '</div></div>' +
-      '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b></div></div>' +
+    var html = msg() + '<div class="ent">' + casaque(j.casaque, 52) + '<div><div class="nm">' + h(j.nom) + ' <button type="button" id="renBtn" title="Changer le nom de mon écurie" style="background:none;border:0;color:inherit;opacity:.85;font-size:15px;cursor:pointer;padding:0 2px">✏️</button></div><div id="renZ"></div><div style="font-size:13.5px;opacity:.9">Frais du mois : ' + e(j.moisFrais) + '</div>' +
+      (j.grade ? '<div style="margin-top:4px"><span style="display:inline-block;background:' + j.grade.couleur + ';color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800">🐎 ' + h(j.grade.nom) + '</span> <small style="opacity:.9">fortune ' + e(j.fortune) + '</small></div>' : '') + '</div>' +
+      '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b><span style="font-size:12px;opacity:.9;margin-top:4px">Concours : ' + e(j.tresorC) + '</span></div></div>' +
       creditTxt(j) +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><a class="btn or2" href="/tchat-manager.html" style="flex:1;text-align:center;text-decoration:none">💬 Le tchat des joueurs</a><a class="btn ghost" href="/cheval-du-jour.html#jour" style="flex:1;text-align:center;text-decoration:none">⭐ Les concours</a><a class="btn ghost" href="/montes.html" style="flex:1 1 100%;text-align:center;text-decoration:none">🏇 Jockey et driver : mes montes</a></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><a class="btn or2" href="/tchat-manager.html" style="flex:1;text-align:center;text-decoration:none">💬 Le tchat des joueurs</a><a class="btn ghost" href="/cheval-du-jour.html#jour" style="flex:1;text-align:center;text-decoration:none">⭐ Les concours</a><a class="btn ghost" href="/montes.html" style="flex:1;text-align:center;text-decoration:none">🏇 Mes montes</a><a class="btn ghost" href="/eleveur-manager.html" style="flex:1;text-align:center;text-decoration:none">🐣 Éleveur</a><a class="btn ghost" href="/reportage-manager.html" style="flex:1 1 100%;text-align:center;text-decoration:none">📸 Écrire un reportage (10 000 fers)</a></div>' +
       '<div class="ongl"' + (D.groupes ? ' style="grid-template-columns:repeat(5,1fr)"' : '') + '>' + [['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['classement', 'Classement']].concat(D.groupes ? [['groupes', 'Groupes']] : []).map(function(o){
         return '<button type="button" data-o="' + o[0] + '"' + (ONG === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div><div id="pan"></div>';
     R.innerHTML = html;
@@ -152,7 +153,7 @@
   function creation(){
     var cas = { a: '#1E5BB5', b: '#FFD15C', m: 'bandes' };
     R.innerHTML = msg() + '<div class="carte"><div class="kick">Bienvenue, futur propriétaire</div><h1 class="pf" style="color:#1F3A24;margin:4px 0 6px">Créez votre écurie</h1>' +
-      '<p style="margin:0 0 10px">Vous recevez <b>50 000 € virtuels</b>. Choisissez un nom et vos couleurs : ce sont celles que portera votre casaque.</p>' +
+      '<p style="margin:0 0 10px">Vous recevez <b>50 000 fers à cheval</b> (la monnaie du jeu, 1 fer = 1 €), plus <b>2 500 fers</b> pour les concours. Choisissez un nom et vos couleurs : ce sont celles que portera votre casaque.</p>' +
       '<label style="font-weight:700;font-size:14px">Nom de votre écurie</label><input type="text" id="cNom" maxlength="40" placeholder="Ex. : Écurie du Maquis" style="margin:4px 0 12px">' +
       '<label style="font-weight:700;font-size:14px">Votre casaque</label><div class="cols" style="margin:6px 0 8px"><span id="cPrev"></span>' +
       '<label style="font-size:13px">Fond <input type="color" id="cA" value="' + cas.a + '"></label><label style="font-size:13px">Motif <input type="color" id="cB" value="' + cas.b + '"></label></div>' +
@@ -180,7 +181,7 @@
       document.getElementById('vaM').onclick = function(){ ONG = 'marche'; dessiner(); }; return; }
     P.innerHTML = '<div class="carte">' + j.chevaux.map(function(c){
       return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam + '">' + h(titre(c.nom)) + '</a>' +
-        '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur, c.entrId) + 'catégorie ' + ENT[c.entr] + ' · ' + (c.carriere ? '<b>carrière de course</b> (aucun frais, 20 % des gains)' : 'pension ' + e(c.pension) + ' par mois' + (c.auPre ? ' (au pré)' : '')) + (c.groupe ? '<br>🤝 Dans votre écurie de groupe' : '') + '<br>Acheté ' + e(c.prix) + ' (cheval entier)' + (c.derniere ? ' · dernière course le ' + c.derniere.split('-').reverse().join('/') : '') + '</div>' +
+        '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur, c.entrId) + 'catégorie ' + ENT[c.entr] + ' · ' + (c.carriere ? '<b>carrière de course</b> (aucun frais, 30 % des allocations)' : 'pension ' + e(c.pension) + ' par mois' + (c.auPre ? ' (au pré)' : '')) + (c.groupe ? '<br>🤝 Dans votre écurie de groupe' : '') + '<br>Acheté ' + e(c.prix) + ' (cheval entier)' + (c.derniere ? ' · dernière course le ' + c.derniere.split('-').reverse().join('/') : '') + '</div>' +
         '<div style="margin:6px 0 0;padding:8px 10px;background:#f2f7f0;border-radius:10px;font-size:13.5px;line-height:1.4">' + (c.prochaine
           ? '📅 <b>Prochaine course : ' + (c.prochaine.jour === AUJ ? 'aujourd\'hui' : 'demain') + (c.prochaine.heure ? ' à ' + new Date(c.prochaine.heure).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : '') + ', ' + h(titre(c.prochaine.hippo || '')) + ' (R' + c.prochaine.reunion + ' C' + c.prochaine.course + ')</b>'
           : '📅 Pas encore engagé aujourd\'hui ni demain.') + '<br><span style="color:#6b756d">C\'est son vrai entraîneur qui choisit ses courses et l\'engage. Vous suivez ses engagements et vous touchez ses gains.</span></div>' +
@@ -199,19 +200,19 @@
       var c = parId[b.getAttribute('data-fo')];
       z.innerHTML = '<div class="vz"><b>Formule du cheval</b><br>' +
         '<label style="display:block;margin:8px 0"><input type="radio" name="fo' + c.id + '" value="0"' + (c.carriere ? '' : ' checked') + '> <b>Pension classique</b> : vous payez la pension et les frais, vous touchez la part normale du propriétaire.</label>' +
-        '<label style="display:block;margin:8px 0"><input type="radio" name="fo' + c.id + '" value="1"' + (c.carriere ? ' checked' : '') + '> <b>Carrière de course</b> : l\'entraîneur prend tous les frais en charge et garde 80 % des gains ; vous touchez 20 % des gains, sans aucun frais.</label>' +
+        '<label style="display:block;margin:8px 0"><input type="radio" name="fo' + c.id + '" value="1"' + (c.carriere ? ' checked' : '') + '> <b>Carrière de course</b> : l\'entraîneur prend tous les frais en charge et garde 70 % des allocations ; vous touchez 30 % des allocations, sans aucun frais. Le contrat peut être rompu à tout moment.</label>' +
         '<button type="button" class="btn or2" style="padding:8px 12px;font-size:14px">Valider</button><div class="vM"></div></div>';
       z.querySelector('button').onclick = function(){ var on = z.querySelector('input:checked').value === '1', g = this; g.disabled = true;
         api('', { action: 'carriere', cheval: c.id, on: on }).then(function(r){
           if (r.erreur) { g.disabled = false; z.querySelector('.vM').innerHTML = '<div class="msg ko" style="margin:8px 0 0">' + h(r.erreur) + '</div>'; return; }
-          D.joueur = r.joueur; MSG = { ok: true, t: titre(c.nom) + (on ? ' passe en carrière de course : plus aucun frais, 20 % des gains pour vous.' : ' revient à la pension classique.') }; dessiner(); });
+          D.joueur = r.joueur; MSG = { ok: true, t: titre(c.nom) + (on ? ' passe en carrière de course : plus aucun frais, 30 % des allocations pour vous.' : ' revient à la pension classique.') }; dessiner(); });
       };
     }; });
     P.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){
       var z = b.parentNode.querySelector('.vzz'); if (z.innerHTML) { z.innerHTML = ''; return; }
       var c = parId[b.getAttribute('data-v')], mes = c.nb === 10 ? 'votre cheval' : 'vos ' + c.nb + ' part' + (c.nb > 1 ? 's' : ''), val = Math.round(c.valeur * c.nb / 10);
       z.innerHTML = '<div class="vz"><b>1. Vendre par annonce, au prix que vous voulez</b><br><small style="color:#6b756d">L\'annonce apparaît dans le marché des autres joueurs. Tant que personne n\'achète, vous gardez ' + mes + ' et vous payez la pension. Valeur du jour : ' + e(val) + '.</small>' +
-        '<div class="cols" style="margin:8px 0"><input type="number" class="vP" min="100" step="100" value="' + (c.annonce ? c.annonce.prix : val) + '"> € <button type="button" class="btn or2 vA" style="padding:8px 12px;font-size:14px">' + (c.annonce ? 'Changer le prix' : 'Publier l\'annonce') + '</button>' +
+        '<div class="cols" style="margin:8px 0"><input type="number" class="vP" min="100" step="100" value="' + (c.annonce ? c.annonce.prix : val) + '"> fers <button type="button" class="btn or2 vA" style="padding:8px 12px;font-size:14px">' + (c.annonce ? 'Changer le prix' : 'Publier l\'annonce') + '</button>' +
         (c.annonce ? '<button type="button" class="btn clair vR" style="padding:8px 12px;font-size:14px">Retirer l\'annonce</button>' : '') + '</div>' +
         '<b>2. Revendre tout de suite à la banque</b><br><small style="color:#6b756d">La banque rachète ' + mes + ' à la moitié de la valeur du jour.</small><br>' +
         '<button type="button" class="btn clair vB" style="margin-top:6px;padding:8px 12px;font-size:14px">Revendre à la banque pour ' + e(c.banque) + '</button><div class="vM"></div></div>';
@@ -228,11 +229,11 @@
     P.querySelectorAll('[data-rc]').forEach(function(b){ b.onclick = function(){
       var k = b.closest('.k'), z = k.querySelector('.rcz'); if (z.innerHTML) { z.innerHTML = ''; return; }
       var c = parId[b.getAttribute('data-rc')], x = c.courses[+b.getAttribute('data-i')], mien = (x.recits || []).filter(function(r){ return r.moi; })[0];
-      z.innerHTML = '<textarea maxlength="600" placeholder="Racontez la course de votre cheval (600 caractères au plus)">' + h(mien ? mien.texte : '') + '</textarea><button type="button" class="btn or2" style="margin-top:6px;padding:7px 12px;font-size:14px">Publier mon récit</button><div class="rM"></div>';
+      z.innerHTML = '<textarea maxlength="600" placeholder="Racontez la course de votre cheval : au moins 20 mots, 600 caractères au plus">' + h(mien ? mien.texte : '') + '</textarea><small style="display:block;color:#6b756d;margin-top:4px">400 fers après validation par N-TURF. Un seul compte rendu payé par cheval et par course : le premier écrit.</small><button type="button" class="btn or2" style="margin-top:6px;padding:7px 12px;font-size:14px">Publier mon récit</button><div class="rM"></div>';
       z.querySelector('button').onclick = function(){ var g = this; g.disabled = true;
         api('', { action: 'recit', cheval: c.id, jour: x.jour, reunion: x.reunion, course: x.course, texte: z.querySelector('textarea').value }).then(function(r){
           if (r.erreur) { g.disabled = false; z.querySelector('.rM').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; return; }
-          D.joueur = r.joueur; MSG = { ok: true, t: r.efface ? 'Récit effacé.' : 'Votre récit est publié : on le retrouve aussi sur la fiche du cheval.' }; dessiner(); });
+          D.joueur = r.joueur; MSG = { ok: true, t: r.efface ? 'Récit effacé.' : 'Votre récit est publié : on le retrouve aussi sur la fiche du cheval. 400 fers après validation (si c\'est le premier compte rendu de cette course).' }; dessiner(); });
       };
     }; });
   }
@@ -242,7 +243,7 @@
       var mien = (x.recits || []).some(function(r){ return r.moi; });
       return '<div class="k">' + dt(x.jour) + ' · ' + h(titre(x.hippo || '')) + ' · ' + (+x.place > 0 ? (+x.place === 1 ? '1er' : x.place + 'e') : 'non placé') + ' · ' +
         '<button type="button" class="lien" data-rc="' + c.id + '" data-i="' + i + '">' + (mien ? 'Modifier mon récit' : 'Raconter la course') + '</button>' +
-        (x.recits || []).map(function(r){ return '<div class="rc"><small>' + h(r.ecurie) + '</small>' + h(r.texte) + '</div>'; }).join('') + '<div class="rcz"></div></div>'; }).join('') + '</div>';
+        (x.recits || []).map(function(r){ return '<div class="rc"><small>' + h(r.ecurie) + (r.moi ? ' · ' + (r.paye ? '✅ validé, 400 fers versés' : r.statut === 'valide' ? '✅ validé (un autre compte rendu de cette course a été payé)' : r.statut === 'refuse' ? '✖ refusé' : '⏳ en attente de validation') : '') + '</small>' + h(r.texte) + '</div>'; }).join('') + '<div class="rcz"></div></div>'; }).join('') + '</div>';
   }
 
   function marche(P){
@@ -323,7 +324,17 @@
       '<div class="kick" style="margin-bottom:6px">Les 40 derniers mouvements</div>' + (j.mouvs.length ? j.mouvs.map(function(m){
       var apres = solde; solde -= m.montant;
       return '<div class="mv"><span>' + h(m.libelle) + '<br><small>' + m.jour.split('-').reverse().join('/') + '</small></span><span style="text-align:right"><span class="' + (m.montant >= 0 ? 'plus' : 'moins') + '">' + (m.montant > 0 ? '+' : '') + e(m.montant) + '</span><br><small style="color:#6b756d;font-weight:400">solde ' + e(apres) + '</small></span></div>'; }).join('') : '<p class="vide">Aucun mouvement.</p>') +
-      '</div><p style="font-size:12.5px;color:#6b756d">Pensions et frais sont prélevés chaque jour. Si votre trésorerie passe sous zéro, votre entraîneur vous fait crédit 3 mois (supplément de 5 € par mois pour 100 € dus) : vendez par annonce ou revendez à la banque à moitié prix ; à la fin du crédit, la banque rachète d\'office votre dernier cheval acheté, à moitié prix. La pension dépend de la catégorie du cheval (élite 3 000 €, national 2 250 €, province 1 500 €, jeune 1 800 € par mois) et elle est revue chaque mois. Un cheval qui ne court pas pendant 60 jours d\'affilée passe au pré : 500 € par mois jusqu\'à sa prochaine course, et la banque rend la différence payée depuis sa dernière course. Les gains arrivent une demi-heure après la course, d\'après l\'allocation officielle (trot : 76 % au propriétaire ; galop : 86 % moins 8,5 % pour le jockey).</p>';
+      '</div>' + releveConcours(j) + '<p style="font-size:12.5px;color:#6b756d">Pensions et frais sont prélevés chaque jour. Si votre trésorerie passe sous zéro, votre entraîneur vous fait crédit 3 mois (supplément de 5 fers par mois pour 100 fers dus) : vendez par annonce ou revendez à la banque à moitié prix ; à la fin du crédit, la banque rachète d\'office votre dernier cheval acheté, à moitié prix. La pension dépend de la catégorie du cheval (élite 3 000 fers, national 2 250 fers, province 1 500 fers, jeune 1 800 fers par mois) et elle est revue chaque mois. Un cheval qui ne court pas pendant 60 jours d\'affilée passe au pré : 500 fers par mois jusqu\'à sa prochaine course, et la banque rend la différence payée depuis sa dernière course. Les gains arrivent une demi-heure après la course, d\'après l\'allocation officielle (trot : 76 % au propriétaire ; galop : 86 % moins 8,5 % pour le jockey).</p>';
+  }
+
+  // 21/12/2026 : la trésorerie de concours (2 500 fers offerts, mises et gains des concours, podiums)
+  function releveConcours(j){
+    var solde = j.tresorC;
+    return '<div class="carte"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#B8892A;color:#fff"><span style="font-weight:700">Trésorerie de concours</span><b style="font-size:22px">' + e(j.tresorC) + '</b></div>' +
+      '<p style="font-size:12.5px;color:#6b756d;margin:0 0 6px">2 500 fers offerts à chaque joueur, réservés aux concours (Quinté+, cheval du jour, un cheval par course). Les mises y sont prises, les gains et les podiums y sont versés. Quand elle est vide, les mises sont prises sur votre compte principal.</p>' +
+      ((j.cmouvs || []).length ? j.cmouvs.map(function(m){
+        var apres = solde; solde -= m.montant;
+        return '<div class="mv"><span>' + h(m.libelle) + '<br><small>' + m.jour.split('-').reverse().join('/') + '</small></span><span style="text-align:right"><span class="' + (m.montant >= 0 ? 'plus' : 'moins') + '">' + (m.montant > 0 ? '+' : '') + e(m.montant) + '</span><br><small style="color:#6b756d;font-weight:400">solde ' + e(apres) + '</small></span></div>'; }).join('') : '<p class="vide">Aucun mouvement : les 2 500 fers offerts vous attendent.</p>') + '</div>';
   }
 
   // ===== Écuries de groupe (20/12/2026, Bruno) =====
@@ -344,7 +355,7 @@
       if (d.actionnaire.length) html += '<div class="carte"><div class="kick">Mes parts dans des écuries de groupe</div>' + d.actionnaire.map(function(g){
         return '<div class="ecl">' + casaque(g.casaque, 36) + '<div><div class="nm">' + h(g.nom) + '</div><div class="pt">Fondée par ' + h(g.fondateur) + ' · ' + g.mesParts + ' part' + (g.mesParts > 1 ? 's' : '') + ' sur ' + g.nb_parts + '<br>Pension : ' + e(g.pension_part * g.mesParts) + ' par mois · chevaux : ' + g.chevaux.map(function(c){ return h(titre(c.nom)); }).join(', ') + '</div>' +
           (g.monAnnonce ? '<div class="annb">En vente : ' + g.monAnnonce.nb + ' part' + (g.monAnnonce.nb > 1 ? 's' : '') + ' à ' + e(g.monAnnonce.prix_part) + ' la part</div> <button type="button" class="lien" data-pr="' + g.id + '">Retirer l\'annonce</button>' : '') +
-          '<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px">Revendre <input type="number" class="rN" min="1" max="' + g.mesParts + '" value="' + g.mesParts + '" style="width:70px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> part(s) à <input type="number" class="rP" min="1" value="' + (g.monAnnonce ? g.monAnnonce.prix_part : g.prix_part) + '" style="width:90px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> € la part <button type="button" class="btn clair" data-pa="' + g.id + '" style="padding:6px 10px;font-size:13.5px">' + (g.monAnnonce ? 'Modifier' : 'Mettre en vente') + '</button><div class="rM" style="width:100%"></div></div></div><div class="px"><small>Gains pour vous</small><b class="' + (g.mesGains > 0 ? 'plus' : '') + '">' + e(g.mesGains) + '</b></div></div>'; }).join('') + '</div>';
+          '<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px">Revendre <input type="number" class="rN" min="1" max="' + g.mesParts + '" value="' + g.mesParts + '" style="width:70px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> part(s) à <input type="number" class="rP" min="1" value="' + (g.monAnnonce ? g.monAnnonce.prix_part : g.prix_part) + '" style="width:90px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> fers la part <button type="button" class="btn clair" data-pa="' + g.id + '" style="padding:6px 10px;font-size:13.5px">' + (g.monAnnonce ? 'Modifier' : 'Mettre en vente') + '</button><div class="rM" style="width:100%"></div></div></div><div class="px"><small>Gains pour vous</small><b class="' + (g.mesGains > 0 ? 'plus' : '') + '">' + e(g.mesGains) + '</b></div></div>'; }).join('') + '</div>';
       // parts revendues par des actionnaires
       if (d.reventes && d.reventes.length) html += '<div class="carte"><div class="kick">Parts revendues par des actionnaires</div>' + d.reventes.map(function(x){
         return '<div class="ecl"><div style="flex:1"><div class="nm">' + h(x.nom) + '</div><div class="pt">' + x.nb + ' part' + (x.nb > 1 ? 's' : '') + ' sur ' + x.nb_parts + ' · vendue' + (x.nb > 1 ? 's' : '') + ' par ' + h(x.vendeur) + '<br>' + e(x.prix_part) + ' la part · pension ' + e(x.pension_part) + ' par part et par mois</div>' +
@@ -400,8 +411,8 @@
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
             '<label style="font-size:13px;font-weight:700">Nombre total de parts<input type="number" id="cNb" min="2" max="1000" value="' + (g.nb_parts || 100) + '"' + (fige ? ' disabled' : '') + ' style="width:100%"></label>' +
             '<label style="font-size:13px;font-weight:700">Parts mises en vente<input type="number" id="cAv" min="1" value="' + (g.a_vendre || 70) + '" style="width:100%"></label>' +
-            '<label style="font-size:13px;font-weight:700">Prix d\'une part (€)<input type="number" id="cPx" min="1" value="' + (g.prix_part || 400) + '" style="width:100%"></label>' +
-            '<label style="font-size:13px;font-weight:700">Pension par part et par mois (€)<input type="number" id="cPe" min="0" value="' + (g.nb_parts ? g.pension_part : 30) + '"' + (fige ? ' disabled' : '') + ' style="width:100%"></label></div>' +
+            '<label style="font-size:13px;font-weight:700">Prix d\'une part (fers)<input type="number" id="cPx" min="1" value="' + (g.prix_part || 400) + '" style="width:100%"></label>' +
+            '<label style="font-size:13px;font-weight:700">Pension par part et par mois (fers)<input type="number" id="cPe" min="0" value="' + (g.nb_parts ? g.pension_part : 30) + '"' + (fige ? ' disabled' : '') + ' style="width:100%"></label></div>' +
             '<label style="font-size:13px;font-weight:700;display:block;margin-top:8px">Vos conditions (facultatif)</label><textarea id="cCo" maxlength="600" placeholder="Ex. : minimum 5 parts par actionnaire…">' + h(g.conditions) + '</textarea>' +
             '<label style="display:block;margin:8px 0;font-size:14px"><input type="checkbox" id="cOu"' + (g.ouvert || !g.nb_parts ? ' checked' : '') + '> Parts en vente (visibles dans la liste des joueurs)</label>' +
             '<p id="cCalc" style="font-size:13.5px;margin:6px 0"></p><button type="button" class="btn or2" id="gCp" style="padding:8px 12px;font-size:14px">' + (g.nb_parts ? 'Mettre à jour la campagne' : 'Lancer la campagne') + '</button><div id="cM"></div></div>';

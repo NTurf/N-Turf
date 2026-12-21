@@ -163,7 +163,7 @@ export async function regler(db, force = false) {
       if (np.has(m.num)) { ops.push(db.prepare("UPDATE ec_montes SET statut = 'annule', maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(m.id)); continue; }
       const place = rangDe(G, m.num), alloc = place ? allocPlace(k, place, m.fam) : 0;
       const pct = Math.round(alloc * (PART[m.fam] || PART.Trot)), fixe = m.fixe == null ? NIVEAUX[NIVEAUX.length - 1].fixe : m.fixe, gain = fixe + pct;
-      if (gain > 0) ops.push(...mouv(db, m.uid, x.jour, 'monte', gain, `Monte de ${capN(m.cheval)} (${place ? pl(place) : 'non placé'}, ${m.hippo} C${m.course}) : fixe ${fmt(fixe)} €${pct ? ' + ' + fmt(pct) + ' €' : ''}`, null, 'monte-' + m.id));
+      if (gain > 0) ops.push(...mouv(db, m.uid, x.jour, 'monte', gain, `Monte de ${capN(m.cheval)} (${place ? pl(place) : 'non placé'}, ${m.hippo} C${m.course}) : fixe ${fmt(fixe)} fers${pct ? ' + ' + fmt(pct) + ' fers' : ''}`, null, 'monte-' + m.id));
       ops.push(db.prepare("UPDATE ec_montes SET statut = 'regle', place = ?, alloc = ?, gain = ?, maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(place || null, alloc, gain, m.id));
       if (place >= 1 && place <= 3 && pct > 0) annonces.push({ m, place, gain });
     }
@@ -171,7 +171,7 @@ export async function regler(db, force = false) {
     for (const a of annonces) {
       const e = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(a.m.uid).first();
       const qui = (e && e.nom) || 'Une écurie', verbe = a.m.fam === 'Galop' ? 'monte' : 'drive';
-      await fil(db, 'monte', `🏇 ${qui} ${verbe} ${capN(a.m.cheval)} : ${pl(a.place)} à ${a.m.hippo} (+${fmt(a.gain)} €)`, { cheval: a.m.cheval, fam: a.m.fam, cle: 'mt-' + a.m.id });
+      await fil(db, 'monte', `🏇 ${qui} ${verbe} ${capN(a.m.cheval)} : ${pl(a.place)} à ${a.m.hippo} (+${fmt(a.gain)} fers)`, { cheval: a.m.cheval, fam: a.m.fam, cle: 'mt-' + a.m.id });
     }
   }
 }

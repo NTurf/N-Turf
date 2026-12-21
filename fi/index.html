@@ -190,7 +190,8 @@
   <!-- 2 bis. ORDRE VOULU PAR BRUNO (06/12/2026) : sous les pays, le Journal N-TURF, puis Turf Pro, puis le Quinté+ du jour -->
   <section aria-label="Le Journal N-TURF">
     <div class="srv" style="grid-template-columns:1fr">
-      <div class="sv" id="billetCard"><h3>N-TURF-lehti</h3><div id="billet"><ul><li><a href="/journal">Lire le journal</a></li></ul></div></div>
+      <div class="sv" id="repCard" hidden="" style="border:2px solid #B8892A"><h3>📸 Le reportage de la semaine</h3><div id="reportage"></div></div>
+      <div class="sv" id="billetCard"><h3>N-TURF-lehti</h3><div id="billet"><ul><li><a href="/journal">Lire le journal</a></li><li><a href="/arrivees">Arrivées et rapports, jour par jour</a></li></ul></div></div>
     </div>
   </section>
   <section aria-label="Turf Pro">
@@ -263,7 +264,7 @@
   </section>
 </main>
 
-<script src="/site.js?v=20261221j"></script>
+<script src="/site.js?v=20261221m"></script>
 <script src="/vitrine.js?v=20261204a"></script>
 <script src="/acteurs.js?v=20261219b"></script>
 <script>
@@ -309,8 +310,17 @@
   }).catch(function(){});
   // Journal
   fetch('/api/journal/dernier').then(function(r){ return r.json(); }).then(function(d){
-    var b = d && d.billet; if (!b) return;
-    $('billet').innerHTML = '<p style="margin:0 0 4px"><a href="' + esc(b.lien) + '" style="font-weight:800;color:#1E5BB5">' + esc(b.titre) + '</a></p><p style="margin:0 0 8px;color:#4a5a78">' + esc(b.extrait) + '</p><ul><li><a href="' + esc(b.lien) + '">Lire la suite</a></li><li><a href="/journal">Tous les billets</a></li></ul>';
+    // 21/12/2026 (Bruno) : le reportage de la semaine bien en vue, puis les 3 derniers billets du Journal
+    var r = d && d.reportage;
+    if (r) {
+      $('reportage').innerHTML = (r.photo ? '<a href="' + esc(r.lien) + '"><img src="' + esc(r.photo) + '" alt="" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin:0 0 8px"></a>' : '') +
+        '<p style="margin:0 0 4px"><a href="' + esc(r.lien) + '" style="font-weight:800;color:#1E5BB5;font-size:1.1em">' + esc(r.titre) + '</a></p><p style="margin:0 0 4px;color:#6b756d;font-size:.9em">Par ' + esc(r.auteur) + '</p><p style="margin:0 0 8px;color:#4a5a78">' + esc(r.extrait) + '</p><ul><li><a href="' + esc(r.lien) + '">Lire le reportage</a></li></ul>';
+      $('repCard').hidden = false;
+    }
+    var L = (d && d.derniers) || [], b = d && d.billet;
+    if (!L.length && !b) return;
+    if (!L.length) L = [b];
+    $('billet').innerHTML = '<ul>' + L.map(function(x){ return '<li><a href="' + esc(x.lien) + '" style="font-weight:700;color:#1E5BB5">' + esc(x.titre) + '</a></li>'; }).join('') + '</ul>' + (b && !r ? '<p style="margin:0 0 8px;color:#4a5a78">' + esc(b.extrait) + '</p>' : '') + '<ul><li><a href="/journal">Tous les billets</a></li><li><a href="/arrivees">Arrivées et rapports, jour par jour</a></li></ul>';
     $('billetCard').hidden = false;
   }).catch(function(){});
   // Quinté+ du jour et arrivées en direct

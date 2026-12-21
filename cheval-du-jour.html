@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le cheval du jour – Turf Manager</title>
-<meta name="description" content="Turf Manager : le cheval du jour et un cheval par course, sur la réunion 1. Classements en points entre écuries.">
+<meta name="description" content="Turf Manager : le cheval du jour et un cheval par course, sur la réunion 1. Mises et gains en fers à cheval, multiplicateur de série, podiums du mois.">
 <meta name="theme-color" content="#1F3A24">
 <link rel="canonical" href="https://n-turf.net/cheval-du-jour">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -53,12 +53,12 @@ table.cl tr.moi td{background:#fff7e3}
 <body data-page="ecurie">
 <main>
 <h1>⭐ Les jeux de la réunion 1</h1>
-<p class="lead">Entre écuries de Turf Manager, sur la réunion 1 de chaque jour. Tout se compte en points, avec les vrais rapports du PMU.</p>
+<p class="lead">Entre écuries de Turf Manager, sur la réunion 1 de chaque jour. Mises et gains en fers à cheval, avec les vrais rapports du PMU, et un multiplicateur qui grimpe à chaque réussite. <a href="/podiums-manager.html">🏆 Les podiums du mois</a></p>
 <div class="ong" id="ong"><button type="button" data-o="jour" class="on">⭐ Le cheval du jour</button><button type="button" data-o="course">🎯 Un cheval par course</button></div>
 <div id="z"><p class="empty">Chargement…</p></div>
 <div class="bx" id="regles"></div>
 </main>
-<script src="/site.js?v=20261221j"></script>
+<script src="/site.js?v=20261221m"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -85,14 +85,21 @@ table.cl tr.moi td{background:#fff7e3}
   var hr = function(t){ return t ? new Date(t).toLocaleTimeString(LOC, { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : ''; };
   var jourLib = function(iso){ return new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
   var moisLib = function(m){ return new Date(m + '-15T12:00:00Z').toLocaleDateString(LOC, { month: 'long', year: 'numeric' }); };
+  var F = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' '); };
+  var MX = function(m){ return '× ' + String(m || 1).replace('.', ','); };
+  // 21/12/2026 : en fers (mise, gain, multiplicateur) ; les choix d'avant restent en points
+  function netDe(x){ return x.mise != null ? (x.gain || 0) - x.mise : x.pg + x.pp - D.mise; }
   function resultat(x){
     if (!x) return '';
-    if (x.statut === 'annule') return '<div class="res">Non-partant ou course annulée : choix annulé, rien ne compte.</div>';
+    if (x.statut === 'annule') return '<div class="res">' + T('Non-partant ou course annulée : choix annulé' + (x.mise != null ? ', mise rendue.' : ', rien ne compte.'), 'Non-runner or race cancelled: choice cancelled.') + '</div>';
+    if (x.statut === 'regle' && x.mise != null) {
+      return '<div class="res">' + (x.place ? ord(x.place) : T('Non placé', 'Unplaced')) + ' · ' + (x.gain > 0 ? T('gain ', 'won ') + '<b>' + F(x.gain) + ' fers</b>' + (x.mult > 1 ? ' (' + MX(x.mult) + ')' : '') + ' · ' : '') + T('mise ', 'stake ') + x.mise + ' · net ' + sg(netDe(x)) + ' fers</div>';
+    }
     if (x.statut === 'regle') {
       var g = x.pg + x.pp;
-      return '<div class="res">' + (x.place ? ord(x.place) : T('Non placé', 'Unplaced')) + ' · ' + (g > 0 ? (x.pg ? T('Gagnant ', 'Win ') + x.pg + ' + ' : '') + T('Placé ', 'Place ') + x.pp + ' = <b>' + g + ' points</b> · ' : '') + 'net ' + sg(g - D.mise) + ' points</div>';
+      return '<div class="res">' + (x.place ? ord(x.place) : T('Non placé', 'Unplaced')) + ' · ' + (g > 0 ? (x.pg ? T('Gagnant ', 'Win ') + x.pg + ' + ' : '') + T('Placé ', 'Place ') + x.pp + ' = <b>' + g + ' points</b> · ' : '') + 'net ' + sg(g - D.mise) + ' points <span class="st">(ancien système)</span></div>';
     }
-    return '<div class="res st">' + (x.parti ? T('Parti : en attente de l\'arrivée et des rapports.', 'Started: waiting for the result and the payouts.') : T('✓ Validé, définitif · départ ', '✓ Confirmed, final · start ') + hr(courseDe(x.course).heure)) + '</div>';
+    return '<div class="res st">' + (x.parti ? T('Parti : en attente de l\'arrivée et des rapports.', 'Started: waiting for the result and the payouts.') : T('✓ Validé, définitif · départ ', '✓ Confirmed, final · start ') + hr(courseDe(x.course).heure)) + (x.mise != null ? ' · ' + T('mise ', 'stake ') + x.mise + ' fers' : '') + '</div>';
   }
   function courseDe(n){ return (D.courses || []).filter(function(c){ return c.c === n; })[0] || {}; }
   function api(corps){
@@ -110,9 +117,17 @@ table.cl tr.moi td{background:#fff7e3}
       D = d; JOUR = d.jour; dessiner();
     }).catch(function(){ document.getElementById('z').innerHTML = '<div class="bx">Le jeu ne répond pas. Réessayez dans un instant.</div>'; });
   }
+  var SEL = {}; // un cheval par course : choix pas encore validés { course: cheval }
   function jouer(jeu, c, n){
     api({ action: 'choisir', jeu: jeu, jour: JOUR, course: c, cheval: n }).then(function(r){
-      MSG = r.erreur ? { ok: false, t: r.erreur } : null; charger();
+      MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Validé : mise de ', 'Confirmed: stake ') + r.mise + ' fers.' }; charger();
+    });
+  }
+  function validerSel(){
+    var L = Object.keys(SEL).map(function(k){ return { course: +k, cheval: SEL[k] }; });
+    api({ action: 'choisir', jeu: 'course', jour: JOUR, choix: L }).then(function(r){
+      if (!r.erreur) SEL = {};
+      MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Validé : ', 'Confirmed: ') + L.length + T(' cheval' + (L.length > 1 ? 'aux' : '') + ', mise de ', ' horse(s), stake ') + r.mise + ' fers.' }; charger();
     });
   }
   function retirer(jeu, c){
@@ -127,8 +142,8 @@ table.cl tr.moi td{background:#fff7e3}
   function partantsHtml(c, choisi, jeu, verrou){
     var o = c.ouvert && D.tm && !verrou;
     return '<div class="pts">' + c.partants.map(function(p){
-      var on = choisi === p.n;
-      return '<button type="button" data-j="' + jeu + '" data-c="' + c.c + '" data-n="' + p.n + '"' + (on ? ' class="on"' : (p.np ? ' class="np"' : '')) + (o && !p.np ? '' : ' disabled') + '><b>' + p.n + '</b><span>' + E(titre(p.nom)) + '</span></button>';
+      var on = choisi === p.n, pend = jeu === 'course' && !choisi && SEL[c.c] === p.n;
+      return '<button type="button" data-j="' + jeu + '" data-c="' + c.c + '" data-n="' + p.n + '"' + (on ? ' class="on"' : pend ? ' class="on" style="background:#fff3d6;color:#1F3A24;border-color:#B8892A"' : (p.np ? ' class="np"' : '')) + (o && !p.np ? '' : ' disabled') + '><b>' + p.n + '</b><span>' + E(titre(p.nom)) + '</span></button>';
     }).join('') + '</div>';
   }
   function entete(){
@@ -138,6 +153,7 @@ table.cl tr.moi td{background:#fff7e3}
     if (D.erreurPmu) h += '<div class="bx">Le programme du PMU ne répond pas pour le moment. Réessayez dans un instant.</div>';
     else if (!D.hippo) h += '<div class="bx">Pas encore de réunion 1 au programme du PMU pour ce jour.</div>';
     else h += '<h2 style="margin:6px 0 8px;color:#1F3A24">Réunion 1 · ' + E(D.hippo) + '</h2>';
+    if (D.tresorC != null) h += '<p class="st" style="margin:0 0 8px">💰 ' + T('Trésorerie de concours : ', 'Contest cash: ') + '<b>' + F(D.tresorC) + ' fers</b>' + (D.tresorC <= 0 ? T(' — vide : les mises sont prises sur votre compte principal (' + F(D.tresor) + ' fers).', ' — empty: stakes come from your main account.') : '') + '</p>';
     return h;
   }
   function dessinerJour(){
@@ -145,7 +161,8 @@ table.cl tr.moi td{background:#fff7e3}
     if (D.hippo) {
       h += '<div class="mon"><div class="k">Mon cheval du jour</div>' + (m
         ? '<div class="nm">' + m.cheval + ' · ' + E(titre(m.nomCheval)) + '</div><div class="st">' + T(ord(m.course) + ' course · départ ', 'Race ' + m.course + ' · start ') + hr(courseDe(m.course).heure) + '</div>' + resultat(m)
-        : '<div class="nm">Pas encore choisi</div><div class="st">' + (D.tm ? T('Ouvrez une course et touchez votre cheval : un seul pour toute la réunion. Une fois validé, il ne peut plus être changé.', 'Open a race and tap your horse: only one for the whole meeting. Once confirmed, it can no longer be changed.') : '') + '</div>') + '</div>';
+        : '<div class="nm">Pas encore choisi</div><div class="st">' + (D.tm ? T('Ouvrez une course et touchez votre cheval : un seul pour toute la réunion. Mise ' + D.miseJour + ' fers. Une fois validé, il ne peut plus être changé.', 'Open a race and tap your horse: only one for the whole meeting. Once confirmed, it can no longer be changed.') : '') + '</div>') +
+        '<div class="st" style="margin-top:4px">' + T('Mon multiplicateur', 'My multiplier') + (m ? T(' pour ce cheval : ', ' for this horse: ') : T(' en cours : ', ': ')) + '<b style="color:#B8892A">' + MX(D.multMoi) + '</b></div></div>';
       h += D.courses.map(function(c){
         var fini = c.arrivee.length, mien = m && m.course === c.c;
         return '<details class="crs' + (fini ? ' fini' : '') + '"' + (OUV['j' + c.c] || mien ? ' open' : '') + ' data-k="j' + c.c + '"><summary><span class="cn">C' + c.c + '</span><span class="ch">' + hr(c.heure) + '</span><span class="lb">' + E(c.libelle) + '</span>' + (mien ? '<span class="mc">⭐ ' + m.cheval + '</span>' : '') + '</summary>' +
@@ -156,11 +173,11 @@ table.cl tr.moi td{background:#fff7e3}
       (D.autresJour.length ? D.autresJour.map(function(x){
         var g = x.pg + x.pp;
         return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eef2ec' + (x.moi ? ';background:#fff7e3' : '') + '">' + casaque(x.casaque, 22) + '<div style="flex:1;min-width:0"><b>' + E(x.nom) + '</b><div class="st">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nomCheval)) + '</div></div><div>' +
-          (x.statut === 'regle' ? sg(g - D.mise) : x.statut === 'annule' ? '<span class="st">' + T('annulé', 'cancelled') + '</span>' : '<span class="st">' + (x.parti ? T('en course', 'racing') : T('à venir', 'to come')) + '</span>') + '</div></div>';
+          (x.statut === 'regle' ? sg(netDe(x)) + (x.mise != null ? ' fers' : '') : x.statut === 'annule' ? '<span class="st">' + T('annulé', 'cancelled') + '</span>' : '<span class="st">' + (x.parti ? T('en course', 'racing') : T('à venir', 'to come')) + '</span>') + '</div></div>';
       }).join('') : '<p class="empty">' + T('Aucun cheval à montrer pour le moment.', 'No horse to show yet.') + '</p>') + '</div>';
     h += '<div class="bx"><h2>🏆 ' + T('Classement de ', 'Rankings for ') + E(moisLib(D.mois)) + '</h2>' + classement(D.classements.cdj, [
-      ['Score', function(s){ return '<b>' + s.score + '</b>'; }], ['Net', function(s){ return sg(s.net); }], ['Écart', function(s){ return s.ecart; }], ['Plus long', function(s){ return s.plusLong; }], ['Touchés', function(s){ return s.touches + '/' + s.joues; }]
-    ]) + '<p class="st" style="margin:6px 0 0">Score = net en points − 10 points par jour d\'écart en cours. Écart : jours d\'affilée sans toucher.</p></div>';
+      ['Net', function(s){ return '<b>' + sg(Math.round(s.net)) + '</b>'; }], ['Gains', function(s){ return F(s.gains); }], ['Touchés', function(s){ return s.touches + '/' + s.joues; }], ['Multi.', function(s){ return MX(s.mult); }]
+    ]) + '<p class="st" style="margin:6px 0 0">' + T('En fers : gains moins mises du mois. Multi. = multiplicateur en cours. Les 3 premiers du mois montent sur le podium (5 000, 3 000 et 1 500 fers).', 'In horseshoes: winnings minus stakes.') + '</p></div>';
     return h;
   }
   // les chevaux des autres écuries dans une course : visibles une fois son propre cheval validé (ou la course partie)
@@ -171,32 +188,37 @@ table.cl tr.moi td{background:#fff7e3}
     if (!L.length) return '';
     return '<div class="arr"><div class="st" style="margin:0 0 4px">' + T('Les autres écuries :', 'The other stables:') + '</div>' + L.map(function(a){
       var g = a.pg + a.pp;
-      return '<div style="display:flex;gap:6px;justify-content:space-between;border-top:1px solid #eef2ec;padding:4px 0"><span><b>' + E(a.nom) + '</b> · ' + a.cheval + ' ' + E(titre(a.nomCheval)) + '</span><span>' + (a.statut === 'regle' ? sg(g - D.mise) : '') + '</span></div>';
+      return '<div style="display:flex;gap:6px;justify-content:space-between;border-top:1px solid #eef2ec;padding:4px 0"><span><b>' + E(a.nom) + '</b> · ' + a.cheval + ' ' + E(titre(a.nomCheval)) + '</span><span>' + (a.statut === 'regle' ? sg(netDe(a)) : '') + '</span></div>';
     }).join('') + '</div>';
   }
   function dessinerCourse(){
     var M = {}; D.moi.courses.forEach(function(x){ M[x.course] = x; });
     var h = entete();
     if (D.hippo) {
-      var net = 0, joue = 0; D.moi.courses.forEach(function(x){ if (x.statut === 'regle') { net += x.pg + x.pp - D.mise; joue++; } });
-      h += '<div class="mon"><div class="k">Ma journée</div><div class="nm">' + (EN ? D.moi.courses.length + ' race' + (D.moi.courses.length > 1 ? 's' : '') + ' played' : D.moi.courses.length + ' course' + (D.moi.courses.length > 1 ? 's' : '') + ' jouée' + (D.moi.courses.length > 1 ? 's' : '')) + '</div><div class="res">' + (joue ? T('Net des courses courues : ', 'Net from the races run: ') + sg(net) + ' points' : (D.tm ? T('Ouvrez une course et touchez votre cheval : un seul par course. Une fois validé, il ne peut plus être changé.', 'Open a race and tap your horse: only one per race. Once confirmed, it can no longer be changed.') : '')) + '</div></div>';
+      var net = 0, joue = 0, nbF = 0; D.moi.courses.forEach(function(x){ if (x.mise != null && x.statut !== 'annule') nbF++; if (x.statut === 'regle') { net += netDe(x); joue++; } });
+      var nSel = Object.keys(SEL).length, besoin = Math.max(0, D.minCourses - nbF);
+      h += '<div class="mon"><div class="k">Ma journée</div><div class="nm">' + (EN ? D.moi.courses.length + ' race' + (D.moi.courses.length > 1 ? 's' : '') + ' played' : D.moi.courses.length + ' course' + (D.moi.courses.length > 1 ? 's' : '') + ' jouée' + (D.moi.courses.length > 1 ? 's' : '')) + '</div><div class="res">' +
+        (joue ? T('Net des courses courues : ', 'Net from the races run: ') + sg(Math.round(net)) + ' fers' : (D.tm ? T('Touchez un cheval dans chaque course que vous voulez jouer (' + D.miseCourse + ' fers par course), puis validez. Le premier jour, au moins ' + D.minCourses + ' courses ensemble.', 'Tap one horse in each race you want to play, then confirm.') : '')) + '</div>' +
+        (nSel ? '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="valSel"' + (nSel < besoin ? ' disabled' : '') + '>✓ ' + T('Valider mes ', 'Confirm my ') + nSel + T(' cheva' + (nSel > 1 ? 'ux' : 'l'), ' horse(s)') + ' (' + nSel * D.miseCourse + ' fers)</button><button type="button" class="btn ghost" id="annSel">' + T('Effacer', 'Clear') + '</button>' +
+          (nSel < besoin ? '<span class="st">' + T('Encore ' + (besoin - nSel) + ' course' + (besoin - nSel > 1 ? 's' : '') + ' à choisir (minimum ' + D.minCourses + ').', 'Choose ' + (besoin - nSel) + ' more race(s).') + '</span>' : '') + '</div>' : '') + '</div>';
       h += D.courses.map(function(c){
         var x = M[c.c], fini = c.arrivee.length;
-        return '<details class="crs' + (fini ? ' fini' : '') + '"' + (OUV['c' + c.c] ? ' open' : '') + ' data-k="c' + c.c + '"><summary><span class="cn">C' + c.c + '</span><span class="ch">' + hr(c.heure) + '</span><span class="lb">' + E(c.libelle) + '</span>' + (x ? '<span class="mc">🎯 ' + x.cheval + (x.statut === 'regle' ? ' · ' + (x.pg + x.pp - D.mise > 0 ? '+' : '') + (x.pg + x.pp - D.mise) : '') + '</span>' : '') + '</summary>' +
-          (fini ? '<div class="arr">Arrivée : <b>' + c.arrivee.join(' - ') + '</b></div>' : (!c.ouvert ? '<div class="arr st">Fermée : départ imminent.</div>' : '')) +
-          (x ? '<div class="arr">Mon cheval : <b>' + x.cheval + ' ' + E(titre(x.nomCheval)) + '</b>' + resultat(x) + '</div>' : '') +
+        return '<details class="crs' + (fini ? ' fini' : '') + '"' + (OUV['c' + c.c] ? ' open' : '') + ' data-k="c' + c.c + '"><summary><span class="cn">C' + c.c + '</span><span class="ch">' + hr(c.heure) + '</span><span class="lb">' + E(c.libelle) + '</span>' + (x ? '<span class="mc">🎯 ' + x.cheval + (x.statut === 'regle' ? ' · ' + (netDe(x) > 0 ? '+' : '') + Math.round(netDe(x)) : '') + '</span>' : (SEL[c.c] ? '<span class="mc" style="color:#6b756d">○ ' + SEL[c.c] + '</span>' : '')) + '</summary>' +
+          (fini ? '<div class="arr">Arrivée : <b>' + c.arrivee.join(' - ') + '</b></div>' : (!c.ouvert ? '<div class="arr st">' + T('Fermée : les choix se ferment 1 heure avant le départ.', 'Closed: choices close 1 hour before the start.') + '</div>' : '')) +
+          (x ? '<div class="arr">Mon cheval : <b>' + x.cheval + ' ' + E(titre(x.nomCheval)) + '</b>' + (x.mult > 1 ? ' <span class="st">' + MX(x.mult) + '</span>' : '') + resultat(x) + '</div>' : '') +
           partantsHtml(c, x ? x.cheval : null, 'course', !!x) + autresCourse(c, x) + '</details>';
       }).join('');
     }
-    var cols = [['Net', function(s){ return '<b>' + sg(s.net) + '</b>'; }], ['Touchés', function(s){ return s.touches + '/' + s.joues; }], ['Gagnants', function(s){ return s.gagnants; }]];
-    h += '<div class="bx"><h2>🏆 ' + T('Classement du ', 'Rankings for ') + E(jourLib(D.jour)) + '</h2><p class="st" style="margin:0 0 6px">' + (EN ? D.nbCourse + ' stable' + (D.nbCourse > 1 ? 's are' : ' is') + ' playing today. Whoever won the most points.' : D.nbCourse + ' écurie' + (D.nbCourse > 1 ? 's jouent' : ' joue') + ' ce jour. Celui qui a gagné le plus de points.') + '</p>' + classement(D.classements.coursesJour, cols) + '</div>';
-    h += '<div class="bx"><h2>📅 ' + T('Cumul de ', 'Running total for ') + E(moisLib(D.mois)) + '</h2>' + classement(D.classements.coursesMois, cols) + '</div>';
+    var cols = [['Net', function(s){ return '<b>' + sg(Math.round(s.net)) + '</b>'; }], ['Gains', function(s){ return F(s.gains); }], ['Touchés', function(s){ return s.touches + '/' + s.joues; }], ['Gagnants', function(s){ return s.gagnants; }]];
+    h += '<div class="bx"><h2>🏆 ' + T('Classement du ', 'Rankings for ') + E(jourLib(D.jour)) + '</h2><p class="st" style="margin:0 0 6px">' + (EN ? D.nbCourse + ' stable' + (D.nbCourse > 1 ? 's are' : ' is') + ' playing today.' : D.nbCourse + ' écurie' + (D.nbCourse > 1 ? 's jouent' : ' joue') + ' ce jour. En fers : gains moins mises.') + '</p>' + classement(D.classements.coursesJour, cols) + '</div>';
+    h += '<div class="bx"><h2>📅 ' + T('Cumul de ', 'Running total for ') + E(moisLib(D.mois)) + '</h2>' + classement(D.classements.coursesMois, cols) + '<p class="st" style="margin:6px 0 0">' + T('Les 3 premiers du mois montent sur le podium (5 000, 3 000 et 1 500 fers).', 'The top 3 of the month reach the podium.') + '</p></div>';
     return h;
   }
   function regles(){
+    var commun = '<li>Mises prises sur votre <b>trésorerie de concours</b> (2 500 fers offerts à chaque joueur), puis sur votre compte principal quand elle est vide. Gains versés dans la trésorerie de concours.</li><li>Les chevaux des autres écuries restent cachés tant que vous n\'avez pas validé le vôtre.</li><li>Non-partant : choix annulé, mise rendue, le multiplicateur ne bouge pas. Réservé aux écuries qui possèdent au moins un cheval ou une part.</li><li><b>Podium du mois</b> : 1er Directeur de courses (5 000 fers), 2e Palefrenier (3 000 fers), 3e Lad (1 500 fers). <a href="/podiums-manager.html">Voir les podiums</a></li>';
     document.getElementById('regles').innerHTML = ONG === 'jour'
-      ? '<h2>📜 La règle du cheval du jour</h2><ul style="margin:0;padding-left:20px;line-height:1.5"><li>Chaque jour, choisissez <b>un seul cheval</b> dans la réunion 1, jusqu\'à 1 minute avant le départ de sa course. <b>Une fois validé, votre choix est définitif</b> : il ne peut plus être changé.</li><li>Les chevaux des autres écuries restent cachés tant que vous n\'avez pas validé le vôtre. Ensuite, vous voyez ce qu\'ont joué les autres.</li><li>Il est joué <b>gagnant et placé</b> : la mise vaut 20 points, chaque rapport du PMU compte × 10 (3,40 → 34 points).</li><li>L\'<b>écart</b>, c\'est le nombre de jours d\'affilée sans toucher. Chaque jour d\'écart en cours retire 10 points au classement ; dès que vous touchez, il retombe à zéro.</li><li>À égalité, le plus petit écart passe devant. Classement remis à zéro chaque mois.</li><li>Non-partant : le choix est annulé, rien ne compte. Réservé aux écuries qui possèdent au moins un cheval ou une part.</li></ul>'
-      : '<h2>📜 La règle d\'un cheval par course</h2><ul style="margin:0;padding-left:20px;line-height:1.5"><li>Dans la réunion 1, choisissez <b>un cheval, et un seul</b>, dans chaque course que vous voulez jouer, jusqu\'à 1 minute avant le départ. <b>Une fois validé, votre choix est définitif.</b></li><li>Dans chaque course, les chevaux des autres écuries restent cachés tant que vous n\'avez pas validé le vôtre.</li><li>Chaque cheval est joué <b>gagnant et placé</b> : 20 points de mise, chaque rapport du PMU compte × 10.</li><li>Chaque soir, le classement du jour désigne l\'écurie qui a gagné le plus de points. Le cumul du mois s\'ajoute jour après jour.</li><li>Non-partant : le choix est annulé. Réservé aux écuries qui possèdent au moins un cheval ou une part.</li></ul>';
+      ? '<h2>📜 La règle du cheval du jour</h2><ul style="margin:0;padding-left:20px;line-height:1.5"><li>Chaque jour, choisissez <b>un seul cheval</b> dans la réunion 1, jusqu\'à <b>1 heure avant le départ</b> de sa course. <b>Mise : 30 fers.</b> Une fois validé, votre choix est définitif.</li><li><b>Gain</b> : 1er = rapport simple gagnant × 30 fers ; 2e = rapport simple placé × 20 ; 3e = rapport simple placé × 10. Exemple : gagnant à 5,00 € → 150 fers.</li><li><b>Multiplicateur</b>, de jour en jour et sans plafond : après une victoire × 2, puis × 3, × 4… ; chaque 2e ou 3e place ajoute + 0,5 ; un cheval hors des 3 premiers fait repartir au gain normal. Exemple : victoire (gain normal), victoire (× 2), 2e (× 3), puis le lendemain × 3,5. Un jour non joué ne change rien.</li>' + commun + '</ul>'
+      : '<h2>📜 La règle d\'un cheval par course</h2><ul style="margin:0;padding-left:20px;line-height:1.5"><li>Dans la réunion 1, choisissez <b>un cheval, et un seul</b>, dans chaque course que vous voulez jouer, <b>au moins 4 courses</b> la première fois de la journée (validées ensemble), puis d\'autres courses si vous le voulez. Choix jusqu\'à <b>1 heure avant le départ</b> de chaque course, définitifs.</li><li><b>Mise : 10 fers par course</b> (80 fers pour 8 courses).</li><li><b>Gain</b> : 1er = rapport gagnant × 15 fers ; 2e = rapport placé × 10 ; 3e = rapport placé × 5.</li><li><b>Multiplicateur de course en course</b>, même règle que le cheval du jour : 1er, 2e, 1er, 3e donne gain normal, × 2, × 2,5, × 3,5. Remis à zéro chaque jour.</li><li>Classement du jour et cumul du mois : gains moins mises, en fers.</li>' + commun + '</ul>';
   }
   function dessiner(){
     [].forEach.call(document.querySelectorAll('#ong button'), function(b){ b.classList.toggle('on', b.getAttribute('data-o') === ONG); });
@@ -211,12 +233,19 @@ table.cl tr.moi td{background:#fff7e3}
   var Z = document.getElementById('z');
   Z.addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-jr')) { JOUR = b.getAttribute('data-jr'); OUV = {}; charger(); return; }
+    if (b.hasAttribute('data-jr')) { JOUR = b.getAttribute('data-jr'); OUV = {}; SEL = {}; charger(); return; }
+    if (b.id === 'valSel') {
+      var L = Object.keys(SEL);
+      if (!confirm(T('Valider ', 'Confirm ') + L.length + T(' cheva' + (L.length > 1 ? 'ux' : 'l') + ' (', ' horse(s) (') + L.map(function(k){ return 'C' + k + ' : ' + SEL[k]; }).join(', ') + ') ?\n' + T('Mise : ', 'Stake: ') + L.length * D.miseCourse + ' fers. ' + T('Ces choix sont définitifs.', 'These choices are final.'))) return;
+      b.disabled = true; validerSel(); return;
+    }
+    if (b.id === 'annSel') { SEL = {}; dessiner(); return; }
     if (b.hasAttribute('data-n')) {
       var j = b.getAttribute('data-j'), c = +b.getAttribute('data-c'), n = +b.getAttribute('data-n');
+      if (j === 'course') { if (SEL[c] === n) delete SEL[c]; else SEL[c] = n; MSG = null; dessiner(); return; }
       if (b.classList.contains('on')) return;
       var nom = titre((courseDe(c).partants || []).filter(function(p){ return p.n === n; }).map(function(p){ return p.nom; })[0] || '');
-      if (!confirm((j === 'jour' ? T('Valider ', 'Confirm ') + n + ' ' + nom + T(' comme cheval du jour ?', ' as your horse of the day?') : T('Valider ', 'Confirm ') + n + ' ' + nom + T(' dans la ', ' in race ') + (EN ? c : ord(c) + ' course') + ' ?') + '\n' + T('Ce choix est définitif : il ne pourra plus être changé.', 'This choice is final: it cannot be changed.'))) return;
+      if (!confirm((j === 'jour' ? T('Valider ', 'Confirm ') + n + ' ' + nom + T(' comme cheval du jour ? Mise : ' + D.miseJour + ' fers.', ' as your horse of the day?') : T('Valider ', 'Confirm ') + n + ' ' + nom + T(' dans la ', ' in race ') + (EN ? c : ord(c) + ' course') + ' ?') + '\n' + T('Ce choix est définitif : il ne pourra plus être changé.', 'This choice is final: it cannot be changed.'))) return;
       b.disabled = true; jouer(j, c, n);
     }
   });

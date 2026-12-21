@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Écrire un reportage – Turf Manager</title>
+<meta name="description" content="Turf Manager : racontez une journée d'entraînement, un centre, une journée aux courses ou le portrait d'un cheval. 10 000 fers par reportage publié.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="canonical" href="https://n-turf.net/reportage-manager">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>.bx{background:#fff;border:1px solid #d9e3d6;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}.bx h2{font-size:19px;margin:0 0 6px;color:#1F3A24}.bx ul{margin:0;padding-left:20px;line-height:1.55}.st{font-size:13px;color:#6b756d}
+.ln{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #eef2ec;padding:8px 0}.ln b{color:#1F3A24}.bt{border:0;border-radius:10px;padding:8px 12px;font:700 14px Barlow,Arial;color:#fff;background:#2E7D32;cursor:pointer}.bt.or{background:#B8892A}.bt.cl{background:#fff;color:#1F3A24;border:1px solid #cfd9cc}.bt[disabled]{opacity:.5}
+.msgz{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:14px}.msgz.ok{background:#e7f4e8;color:#1F3A24}.msgz.ko{background:#fdeaea;color:#8e1f28}
+.ong{display:flex;gap:6px;margin:0 0 8px}.ong button{flex:1;border:2px solid #1F3A24;background:#fff;color:#1F3A24;border-radius:12px;padding:8px;font-weight:800;cursor:pointer}.ong button.on{background:#1F3A24;color:#fff}
+input,textarea{font:inherit;border:1.5px solid #cfd9cc;border-radius:8px;padding:8px;box-sizing:border-box}</style>
+</head>
+<body data-page="ecurie">
+<main>
+<h1>📸 Écrire un reportage</h1>
+<p class="lead">Vous allez aux courses ou à l'entraînement ? Faites-en profiter la communauté. Chaque reportage publié rapporte <b>10 000 fers</b> à votre écurie, et paraît aussi dans le Journal N-TURF.</p>
+<div class="bx"><h2>📜 La règle</h2><ul>
+<li><b>Les sujets</b> : une journée d'entraînement d'un cheval, la découverte d'un centre d'entraînement, une journée aux courses, le portrait d'un cheval…</li>
+<li><b>Texte et photos personnels uniquement</b> : écrits et prises par vous. Pas de copie d'un autre site ni de photos trouvées sur Internet.</li>
+<li><b>Au moins 500 mots, rédigés comme un article</b> : un titre, des paragraphes, des phrases complètes.</li>
+<li><b>Un reportage par semaine au plus</b> (du lundi au dimanche).</li>
+<li>Chaque reportage est <b>relu et validé par N-TURF</b> avant parution. Une fois publié, <b>10 000 fers</b> sont versés dans la trésorerie de votre écurie.</li>
+</ul></div>
+<div id="z"><p class="empty">Chargement…</p></div>
+</main>
+<script src="/site.js?v=20261221m"></script>
+<script>
+(function(){
+function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var F = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' '); };
+var T = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
+  var D = null, PH = [], MSG = null;
+  function mots(t){ return String(t || '').split(/\s+/).filter(function(w){ return /[A-Za-zÀ-ÿ0-9]/.test(w); }).length; }
+  function charger(){ fetch('/api/ecurie/reportage', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){ D = d; dessiner(); }); }
+  var ST = { attente: '⏳ en attente de validation', publie: '✅ publié', refuse: '✖ refusé' };
+  function dessiner(){
+    var d = D, h = MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '';
+    if (d.erreur === 'connexion') { document.getElementById('z').innerHTML = '<div class="bx">🔒 Connectez-vous à N-TURF. <a href="/inscription.html#connexion">Se connecter</a></div>'; return; }
+    if (!d.ecurie) h += '<div class="bx">Créez d\'abord votre écurie dans Turf Manager. <a href="/mon-ecurie.html">Mon écurie</a></div>';
+    else if (d.semaineFaite) h += '<div class="bx">✅ Vous avez déjà envoyé votre reportage de la semaine. Le prochain pourra être envoyé lundi.</div>';
+    else h += '<div class="bx"><h2>Mon reportage</h2><p><input id="ti" maxlength="140" placeholder="Titre du reportage" style="width:100%"></p>' +
+      '<p><textarea id="tx" style="width:100%;min-height:320px" placeholder="Votre texte. Laissez une ligne vide entre deux paragraphes."></textarea></p><p class="st" id="nb">0 mot sur ' + d.mots + ' au minimum</p>' +
+      '<p><b>Photos</b> (' + d.photos + ' au plus, les vôtres) : <input type="file" id="ph" accept="image/*" multiple></p><div id="apercu" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px"></div>' +
+      '<p><label><input type="checkbox" id="perso"> Je certifie que le texte et les photos sont les miens.</label></p>' +
+      '<p><button type="button" class="bt" id="env">Envoyer mon reportage</button></p></div>';
+    h += '<div class="bx"><h2>Mes reportages</h2>' + (d.reportages.length ? d.reportages.map(function(x){ return '<div class="ln"><div><b>' + E(x.titre) + '</b><br><span class="st">' + (ST[x.statut] || x.statut) + (x.paye ? ' · 10 000 fers versés' : '') + '</span></div>' + (x.statut === 'publie' ? '<a href="' + E(x.lien) + '">Lire</a>' : '') + '</div>'; }).join('') : '<p class="empty">Aucun pour le moment.</p>') + '</div>';
+    document.getElementById('z').innerHTML = h; MSG = null;
+    var tx = document.getElementById('tx');
+    if (tx) tx.oninput = function(){ var n = mots(tx.value); document.getElementById('nb').textContent = n + ' mot' + (n > 1 ? 's' : '') + ' sur ' + d.mots + ' au minimum'; document.getElementById('nb').style.color = n >= d.mots ? '#2E7D32' : ''; };
+    var ph = document.getElementById('ph');
+    if (ph) ph.onchange = function(){ PH = []; var L = [].slice.call(ph.files).slice(0, d.photos); document.getElementById('apercu').innerHTML = ''; L.forEach(alleger); };
+    var env = document.getElementById('env');
+    if (env) env.onclick = envoyer;
+  }
+  // photos allégées dans la page (1 200 pixels, JPEG) avant l'envoi
+  function alleger(f){
+    var r = new FileReader();
+    r.onload = function(){ var im = new Image(); im.onload = function(){ var k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var u = c.toDataURL('image/jpeg', 0.8); PH.push(u); document.getElementById('apercu').insertAdjacentHTML('beforeend', '<img src="' + u + '" style="height:70px;border-radius:6px">'); }; im.src = r.result; };
+    r.readAsDataURL(f);
+  }
+  function envoyer(){
+    var b = document.getElementById('env'), ti = document.getElementById('ti').value, tx = document.getElementById('tx').value;
+    if (mots(tx) < D.mots) { MSG = null; alert('Votre reportage fait ' + mots(tx) + ' mots : il en faut au moins ' + D.mots + '.'); return; }
+    if (!document.getElementById('perso').checked) { alert('Cochez la case : le texte et les photos sont les vôtres.'); return; }
+    b.disabled = true; b.textContent = 'Envoi…';
+    fetch('/api/ecurie/reportage', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ titre: ti, texte: tx, photos: PH, perso: true }) })
+      .then(function(r){ return r.json(); }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: 'Reportage envoyé ! Il sera publié après relecture par N-TURF, et 10 000 fers seront alors versés à votre écurie.' }; if (r.erreur) { b.disabled = false; b.textContent = 'Envoyer mon reportage'; var m = document.createElement('div'); m.className = 'msgz ko'; m.textContent = r.erreur; b.parentNode.appendChild(m); return; } PH = []; charger(); })
+      .catch(function(){ b.disabled = false; b.textContent = 'Envoyer mon reportage'; alert('Envoi impossible (photos trop lourdes ?). Réessayez.'); });
+  }
+  charger();
+})();
+</script>
+</body>
+</html>

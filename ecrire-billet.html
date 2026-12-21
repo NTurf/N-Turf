@@ -47,7 +47,7 @@
 <p class="note2"><a href="/journal">Voir le Journal</a></p>
 </div>
 </main>
-<script src="/site.js?v=20261221j"></script>
+<script src="/site.js?v=20261221m"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -65,7 +65,7 @@ function charger(){
     $('info').textContent = ADMIN ? 'Administrateur : tes billets sont publiés tout de suite. Les billets des rédacteurs attendent ta validation ci-dessous.' : 'Ton billet sera publié dans le Journal après validation par l\'administrateur.';
     $('tliste').textContent = ADMIN ? 'Tous les billets' : 'Mes billets';
     $('liste').innerHTML = LISTE.length ? LISTE.map(function(b){
-      return '<section class="card mine"><b>' + E(b.titre) + '</b><br><small>' + E(ST[b.statut] || b.statut) + (ADMIN ? ' · par ' + E(b.auteur) : '') + '</small><div class="ap">' + b.texte + '</div>' +
+      return '<section class="card mine">' + (b.type === 'reportage' ? '<small style="color:#2E7D32;font-weight:800">📸 REPORTAGE TURF MANAGER · ' + (b.paye ? '10 000 fers versés' : 'publier = 10 000 fers pour l\'auteur') + '</small><br>' : '') + '<b>' + E(b.titre) + '</b><br><small>' + E(ST[b.statut] || b.statut) + (ADMIN ? ' · par ' + E(b.auteur) : '') + '</small><div class="ap">' + b.texte + '</div>' +
         (b.statut === 'publie' ? '<a class="btn ghost" href="' + E(b.lien) + '">Voir</a> ' : '') +
         '<button type="button" class="btn ghost" data-m="' + b.id + '">Modifier</button> ' +
         (ADMIN && b.statut !== 'publie' ? '<button type="button" class="btn" data-a="valider" data-id="' + b.id + '">Valider et publier</button> ' : '') +

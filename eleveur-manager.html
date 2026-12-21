@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Éleveur : mes droits d'éleveur – Turf Manager</title>
+<meta name="description" content="Turf Manager : achetez les droits d'éleveur de vrais poulains avant leurs débuts et touchez une prime sur toutes leurs allocations.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="canonical" href="https://n-turf.net/eleveur-manager">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>.bx{background:#fff;border:1px solid #d9e3d6;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}.bx h2{font-size:19px;margin:0 0 6px;color:#1F3A24}.bx ul{margin:0;padding-left:20px;line-height:1.55}.st{font-size:13px;color:#6b756d}
+.ln{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #eef2ec;padding:8px 0}.ln b{color:#1F3A24}.bt{border:0;border-radius:10px;padding:8px 12px;font:700 14px Barlow,Arial;color:#fff;background:#2E7D32;cursor:pointer}.bt.or{background:#B8892A}.bt.cl{background:#fff;color:#1F3A24;border:1px solid #cfd9cc}.bt[disabled]{opacity:.5}
+.msgz{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:14px}.msgz.ok{background:#e7f4e8;color:#1F3A24}.msgz.ko{background:#fdeaea;color:#8e1f28}
+.ong{display:flex;gap:6px;margin:0 0 8px}.ong button{flex:1;border:2px solid #1F3A24;background:#fff;color:#1F3A24;border-radius:12px;padding:8px;font-weight:800;cursor:pointer}.ong button.on{background:#1F3A24;color:#fff}
+input,textarea{font:inherit;border:1.5px solid #cfd9cc;border-radius:8px;padding:8px;box-sizing:border-box}</style>
+</head>
+<body data-page="ecurie">
+<main>
+<h1>🐣 Éleveur : mes droits d'éleveur</h1>
+<p class="lead">Repérez les jeunes avant leurs débuts. Avec leurs droits d'éleveur, vous touchez une prime sur toutes les allocations de leur carrière. <a href="/metiers-manager.html">Le règlement complet</a></p>
+<div id="z"><p class="empty">Chargement…</p></div>
+</main>
+<script src="/site.js?v=20261221m"></script>
+<script>
+(function(){
+function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var F = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' '); };
+var T = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
+  var FAM = 'Trot', Q = '', D = null, MSG = null;
+  function api(q, corps){ return fetch('/api/ecurie' + (q || ''), corps ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps) } : { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json().catch(function(){ return { erreur: 'Réponse illisible.' }; }); }); }
+  function charger(){ api('?eleveur=1&fam=' + FAM + '&q=' + encodeURIComponent(Q)).then(function(d){ if (d.erreur) { document.getElementById('z').innerHTML = '<div class="bx">' + (d.erreur === 'connexion' ? '🔒 Connectez-vous à N-TURF pour jouer. <a href="/inscription.html#connexion">Se connecter</a>' : E(d.erreur)) + '</div>'; return; } D = d; dessiner(); }); }
+  function dessiner(){
+    var d = D, R = d.regles, h = MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '';
+    if (!d.joueur) h += '<div class="bx">Créez d\'abord votre écurie. <a href="/mon-ecurie.html">Mon écurie</a></div>';
+    h += '<div class="bx"><h2>Mes droits (' + d.droits.length + ' sur ' + R.max + ')</h2>' + (d.droits.length ? d.droits.map(function(x){
+      return '<div class="ln"><div><b>' + E(T(x.nom)) + '</b> <span class="st">' + x.fam + ' · acquis le ' + x.acquis.split('-').reverse().join('/') + ' pour ' + F(x.prix) + ' fers · primes : ' + F(x.primes) + ' fers</span>' + (x.annonce ? '<br><span class="st">📢 En vente à ' + F(x.annonce) + ' fers</span>' : '') + '</div>' +
+        '<div style="display:flex;gap:4px;align-items:center"><input type="number" min="10" step="10" placeholder="Prix" style="width:90px" data-px="' + x.id + '" value="' + (x.annonce || '') + '"><button type="button" class="bt or" data-an="' + x.id + '">' + (x.annonce ? 'Changer' : 'Vendre') + '</button>' + (x.annonce ? '<button type="button" class="bt cl" data-ret="' + x.id + '">Retirer</button>' : '') + '</div></div>';
+    }).join('') : '<p class="empty">Aucun pour le moment.</p>') +
+      '<p style="margin:8px 0 0">Primes mises de côté : <b>' + F(d.reserve) + ' fers</b>' + (d.verse ? ' · déjà versées : ' + F(d.verse) + ' fers' : '') + '<br><span class="st">Versées d\'un coup quand votre fortune globale atteint ' + F(R.seuil) + ' fers.</span></p></div>';
+    if (d.annonces.length) h += '<div class="bx"><h2>📢 Droits en vente par les autres écuries</h2>' + d.annonces.map(function(x){ return '<div class="ln"><div><b>' + E(T(x.nom)) + '</b> <span class="st">' + x.fam + ' · ' + E(x.ecurie) + '</span></div><button type="button" class="bt" data-aa="' + x.id + '">Acheter ' + F(x.annonce) + ' fers</button></div>'; }).join('') + '</div>';
+    h += '<div class="bx"><h2>Chevaux disponibles</h2><div class="ong"><button type="button" data-f="Trot"' + (FAM === 'Trot' ? ' class="on"' : '') + '>Trot : qualifiés depuis moins de 3 mois</button><button type="button" data-f="Galop"' + (FAM === 'Galop' ? ' class="on"' : '') + '>Galop : 2-3 ans sans course</button></div>' +
+      '<p style="margin:0 0 8px"><input id="q" placeholder="Chercher un cheval ou un père" value="' + E(Q) + '" style="width:70%"> <button type="button" class="bt cl" id="go">Chercher</button></p>' +
+      '<p class="st" style="margin:0 0 6px">Prix des droits : ' + Math.round(R.part * 100) + ' % de la valeur estimée selon les origines. Prime : ' + Math.round(R.taux.Trot * 100) + ' % des allocations au trot, ' + Math.round(R.taux.Galop * 100) + ' % au galop. Votre trésorerie : ' + F(d.joueur ? d.joueur.tresor : 0) + ' fers.</p>' +
+      (d.dispo.length ? d.dispo.map(function(x){ return '<div class="ln"><div><b>' + E(T(x.nom)) + '</b> <span class="st">' + (x.age ? x.age + ' ans · ' : '') + E(x.sexe) + (x.pere ? ' · par ' + E(T(x.pere)) : '') + (x.mere ? ' et ' + E(T(x.mere)) : '') + (x.qjour ? ' · qualifié le ' + x.qjour.split('-').reverse().join('/') + (x.qhippo ? ' à ' + E(T(x.qhippo)) : '') : '') + (x.entr ? ' · ' + E(x.entr) : '') + ' · valeur ' + F(x.valeur) + ' fers</span></div><button type="button" class="bt" data-ach="' + E(x.nom) + '">' + F(x.prix) + ' fers</button></div>'; }).join('') : '<p class="empty">' + (d.erreurListe ? 'La liste ne répond pas, réessayez dans un instant.' : 'Aucun cheval disponible pour le moment.') + '</p>') + '</div>';
+    document.getElementById('z').innerHTML = h; MSG = null;
+  }
+  function fin(r, t){ MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: t }; charger(); }
+  document.getElementById('z').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-f')) { FAM = b.getAttribute('data-f'); charger(); return; }
+    if (b.id === 'go') { Q = document.getElementById('q').value; charger(); return; }
+    if (b.hasAttribute('data-ach')) { var n = b.getAttribute('data-ach'); if (!confirm('Acheter les droits d\'éleveur de ' + T(n) + ' pour ' + b.textContent + ' ?')) return; b.disabled = true; api('', { action: 'droit_acheter', nom: n, fam: FAM }).then(function(r){ fin(r, 'Vous détenez les droits d\'éleveur de ' + T(n) + '.'); }); return; }
+    if (b.hasAttribute('data-an')) { var id = b.getAttribute('data-an'), px = +document.querySelector('[data-px="' + id + '"]').value; if (!px) return; b.disabled = true; api('', { action: 'droit_annoncer', id: +id, prix: px }).then(function(r){ fin(r, 'Annonce publiée à ' + F(px) + ' fers.'); }); return; }
+    if (b.hasAttribute('data-ret')) { b.disabled = true; api('', { action: 'droit_annoncer', id: +b.getAttribute('data-ret'), prix: 0 }).then(function(r){ fin(r, 'Annonce retirée.'); }); return; }
+    if (b.hasAttribute('data-aa')) { if (!confirm('Acheter ces droits d\'éleveur ?')) return; b.disabled = true; api('', { action: 'droit_acheter_annonce', id: +b.getAttribute('data-aa') }).then(function(r){ fin(r, 'Droits achetés.'); }); return; }
+  });
+  document.getElementById('z').addEventListener('keydown', function(e){ if (e.target.id === 'q' && e.key === 'Enter') { Q = e.target.value; charger(); } });
+  charger();
+})();
+</script>
+</body>
+</html>

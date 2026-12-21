@@ -13,7 +13,7 @@
 <body data-page="ecurie">
 <main>
 <h1>🏆 Le Concours Quinté+ des propriétaires</h1>
-<p class="lead">Chaque jour, entre écuries de Turf Manager : classe 8 chevaux du Quinté+, le jeu calcule tout seul avec les vrais rapports du PMU. Un classement rien qu'à vous, en fers à cheval virtuels.</p>
+<p class="lead">Chaque jour, entre écuries de Turf Manager : classe 8 chevaux du Quinté+ et choisis tes paris. Ta mise est retirée de ta trésorerie de concours, tes gains y sont versés, aux vrais rapports du PMU (1 fer = 1 €).</p>
 <p><a class="btn ghost" href="#reglement" id="lienRegl">📜 Lire le règlement du concours</a> <a class="btn ghost" href="/mon-ecurie.html#chevaux">🐎 Mon écurie</a></p>
 
 <div class="cd" id="cd" hidden><span>⏱️</span><div class="cdt" id="cdt"></div><div class="cdn" id="cdn"></div></div>
@@ -29,9 +29,10 @@
     <p class="sub" id="aide">Touche les chevaux dans l'ordre de ton classement : 1er, 2e… jusqu'au 8e. Touche une case pour la vider.</p>
     <div class="pgrid" id="pgrid"></div>
     <div class="partants" id="partants"></div>
-    <div class="sectit petit"><span>Mes jeux</span></div>
+    <div class="sectit petit"><span>Mes paris (touche pour choisir)</span></div>
     <div class="pal" id="pal"></div>
-    <div class="misebar"><span>💰</span><div><small>Mise du jour</small><b id="miseJ">370 fers</b></div><div class="cap"><small>Capital du mois</small><b id="cap">—</b></div></div>
+    <div class="misebar"><span>💰</span><div><small>Ma mise</small><b id="miseJ">— fers</b></div><div class="cap"><small>Trésorerie de concours</small><b id="tresC">—</b></div></div>
+    <p class="note2" id="tresNote"></p>
     <button class="valider" id="valider" type="button">✓ Valider mon pronostic</button>
     <p class="msg" id="msg"></p>
   </section>
@@ -55,25 +56,26 @@
 <li><b>Pronostic verrouillé</b> : une fois validé, ton pronostic ne peut plus être modifié. La date et l'heure de validation sont enregistrées et affichées. Seul l'administrateur peut, en cas exceptionnel, corriger un pronostic : la correction est enregistrée et signalée à côté du pronostic.</li>
 <li><b>Chacun s'engage avant de voir les autres</b> : dès que tu as validé ton pronostic, tu vois ceux des autres joueurs et la synthèse collective (brute et pondérée). Tant que tu n'as pas validé, tu ne vois rien. Une fois l'arrivée validée, tout le monde voit les pronostics, les gains et le classement.</li>
 <li><b>Non-partant</b> : il est simplement retiré de ton classement (il n'y a pas de cheval de complément). Les chevaux suivants remontent d'un rang.</li>
-<li><b>Tes jeux</b>, à chaque course (370 fers) :
+<li><b>Tes paris, au choix</b> (un, plusieurs ou les quatre), aux tarifs de base du PMU avec 1 fer = 1 € :
   <ul>
-  <li>Simple gagnant-placé sur tes chevaux 1 et 2 : 4 fers gagnant + 16 fers placé chacun (40 fers).</li>
-  <li>Couplé sur tes chevaux 1 à 3 (3 paires) : 2 fers gagnant + 2 fers placé par paire (12 fers).</li>
   <li>Tiercé combiné sur tes 8 chevaux : 56 combinaisons à 1 fer (56 fers).</li>
   <li>Quarté+ combiné sur tes 8 chevaux : 70 combinaisons à 1,50 fer (105 fers), avec le bonus 3.</li>
-  <li>Multi en 4 sur tes chevaux 1 à 6 : 15 combinaisons à 3 fers (45 fers).</li>
   <li>Quinté+ combiné sur tes 8 chevaux : 56 combinaisons à 2 fers (112 fers), avec les bonus 4, 4 sur 5 et 3.</li>
+  <li>Multi en 4 sur tes chevaux 1 à 6 : 15 combinaisons à 3 fers (45 fers).</li>
+  <li>Les quatre réunis : 318 fers.</li>
   </ul></li>
+<li><b>Ta mise est retirée tout de suite</b>, à la validation, de ta <b>trésorerie de concours</b> (2 500 fers offerts à chaque joueur, réservés aux concours). Quand elle est vide, la mise est prise sur ton compte principal. Tes gains sont versés dans ta trésorerie de concours dès les rapports officiels ; tu peux t'en servir aussi pour acheter des chevaux.</li>
 <li><b>Gains</b> : exactement les rapports officiels du PMU pour 1 €, multipliés par la mise d'une combinaison. Exemple : Quarté+ désordre à 80 pour 1 € = 80 × 1,50 = 120 fers.</li>
 <li><b>Ordre ou désordre</b> : c'est l'ordre si les chevaux arrivés sont dans le même ordre que dans ton classement, même avec des chevaux sautés entre eux (tu classes 4-11-7-2-9, arrivée 4-7-9 : Tiercé ordre). Sinon c'est le désordre. Jamais les deux.</li>
-<li><b>Mises</b> : à partir de ton premier pronostic, la mise du jour (370 fers) est retirée pour chaque jour de Quinté+, que tu joues ou non. Celui qui joue tous les jours n'est donc jamais pénalisé.</li>
+<li><b>Classements</b> : gains moins mises, sur les seuls jours où tu as joué.</li>
 <li><b>Trois podiums</b> : celui du jour, celui de la semaine (du lundi au dimanche) et le Globe de Cristal du mois. Tous se classent en gains moins mises.</li>
+<li><b>Podium du mois récompensé</b> : à la fin de chaque mois, le 1er devient <b>Directeur de courses</b> (5 000 fers), le 2e <b>Palefrenier</b> (3 000 fers), le 3e <b>Lad</b> (1 500 fers), versés dans la trésorerie de concours. <a href="/podiums-manager.html">Voir les podiums du mois</a></li>
 <li>Tout est calculé automatiquement dès que le PMU publie les rapports définitifs.</li>
 </ul>
 </details>
 </section>
 </main>
-<script src="/site.js?v=20261221j"></script>
+<script src="/site.js?v=20261221m"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -93,7 +95,7 @@
       if (!d) return;
       if (!d.tmOk) { document.getElementById('refusTM').hidden = false; document.getElementById('zJeu').hidden = true; return; }
       D = d; ecart = d.maintenant - Date.now(); PL = d.format === 7 ? PL7 : PL8;
-      document.getElementById('miseJ').textContent = F(d.miseJour) + ' fers';
+      if (d.moi && d.moi.jeux) JEUX = d.moi.jeux.slice();
       document.getElementById('zJeu').hidden = false;
       if (d.moi && !choix.length) choix = d.moi.chevaux.slice();
       // archives : tous les jours du concours ; un jour passé montre mon ticket, l'arrivée, les gains et les pronostics de tous
@@ -124,8 +126,14 @@
     document.getElementById('aide').hidden = !ok;
     document.getElementById('valider').hidden = !ok;
     var L = choix.filter(Boolean);
-    var pal = [['Simple', 'chevaux 1-2', D.mises.sgp], ['Couplé', 'chevaux 1 à 3', D.mises.couple], ['Tiercé', F7() ? 'chevaux 1 à 5' : 'les 8 chevaux', D.mises.tierce], ['Quarté+', F7() ? 'chevaux 1 à 6' : 'les 8 chevaux', D.mises.quarte], ['Multi en 4', 'chevaux 1 à 6', D.mises.multi], ['Quinté+', F7() ? 'chevaux 1 à 7' : 'les 8 chevaux', D.mises.quinte]];
-    document.getElementById('pal').innerHTML = pal.map(function(p){ return '<div><small>' + p[1] + '</small><b>' + p[0] + ' <i>' + F(p[2]) + '</i></b></div>'; }).join('');
+    // 21/12/2026 : paris au choix, en fers (mise retirée de la trésorerie de concours)
+    var pal = [['tierce', 'Tiercé', 'les 8 chevaux', D.mises.tierce], ['quarte', 'Quarté+', 'les 8 chevaux', D.mises.quarte], ['quinte', 'Quinté+', 'les 8 chevaux', D.mises.quinte], ['multi', 'Multi en 4', 'chevaux 1 à 6', D.mises.multi]];
+    var ancien = D.moi && !D.moi.jeux;
+    document.getElementById('pal').innerHTML = pal.map(function(p){ var on = ancien || JEUX.indexOf(p[0]) >= 0; return '<div class="pj' + (on ? ' on' : '') + '" data-j="' + p[0] + '" style="cursor:' + (ok ? 'pointer' : 'default') + ';' + (on ? 'background:#1F3A24;color:#fff;border-color:#1F3A24' : 'opacity:.55') + '"><small>' + (on ? '✓ ' : '') + p[2] + '</small><b>' + p[1] + ' <i>' + F(p[3]) + '</i></b></div>'; }).join('');
+    var miseC = D.moi ? (D.moi.mise != null ? D.moi.mise : D.miseJour) : pal.reduce(function(t, p){ return t + (JEUX.indexOf(p[0]) >= 0 ? p[3] : 0); }, 0);
+    document.getElementById('miseJ').textContent = F(miseC) + ' fers';
+    document.getElementById('tresC').textContent = D.tresorC == null ? '—' : F(D.tresorC) + ' fers';
+    document.getElementById('tresNote').textContent = ok && D.tresorC != null && miseC > Math.max(0, D.tresorC) ? 'Ta trésorerie de concours ne suffit pas : ' + F(miseC - Math.max(0, D.tresorC)) + ' fers seront pris sur ton compte principal.' : '';
     if (!ok) {
       var m = document.getElementById('msg');
       m.className = 'msg' + (D.moi && !c.calcule ? ' ok' : '');
@@ -153,15 +161,15 @@
     var arr = '<div class="arrivee"><b>Arrivée</b> ' + c.arrivee.slice(0, 5).map(function(n){ return '<span class="ch">' + n + '</span>'; }).join('') + '</div>' + exq(c);
     var h = '<h2>Résultat du ' + E(D.dateFr) + '</h2>' + arr;
     if (D.moi) {
-      var net = (D.moi.gains || 0) - D.miseJour;
+      var mz = D.moi.mise != null ? D.moi.mise : D.miseJour, net = (D.moi.gains || 0) - mz;
       h += '<p class="sub">Pronostic retenu : ' + (D.moi.retenu || D.moi.chevaux).map(function(n){ return '<span class="ch' + (c.arrivee.slice(0,5).indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; }).join('') + '</p>';
-      h += lignes(D.moi.detail) + '<div class="bilan"><div><span>Mise</span><b>' + F(D.miseJour) + ' fers</b></div><div><span>Gains</span><b>' + F(D.moi.gains || 0) + ' fers</b></div><div class="tot"><span>Net</span><b class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + F(net) + ' fers</b></div></div>';
+      h += lignes(D.moi.detail) + '<div class="bilan"><div><span>Mise</span><b>' + F(mz) + ' fers</b></div><div><span>Gains</span><b>' + F(D.moi.gains || 0) + ' fers</b></div><div class="tot"><span>Net</span><b class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net >= 0 ? '+' : '') + F(net) + ' fers</b></div></div>';
     } else h += '<p class="empty">Tu n\'as pas joué ce jour-là.</p>';
     z.innerHTML = h; z.hidden = false;
     if (D.tous && D.tous.length) {
       t.innerHTML = '<h2>Les pronostics de tous (' + D.tous.length + ')</h2>' + D.tous.map(function(p, i){
         return '<details class="ptous"><summary><span class="rg">' + (i + 1) + '</span><b>' + (p.robot ? '🤖 ' : '') + E(p.pseudo) + '</b><span class="lst">' + (p.retenu || p.chevaux).slice(0, F7() ? 7 : 8).map(function(n){ return '<i' + (c.arrivee.slice(0,5).indexOf(n) >= 0 ? ' class="hit"' : '') + '>' + n + '</i>'; }).join('') + '</span><span class="' + (p.net >= 0 ? 'pos' : 'neg') + '">' + F(p.gains) + '</span></summary>' + (p.corrige ? '<p class="note2">✎ Pronostic corrigé par l\'administrateur.</p>' : '') + lignes(p.detail) + '</details>';
-      }).join('') + '<p class="note2">Montants en fers gagnés (mise de ' + F(D.miseJour) + ' fers chacun). Touche un joueur pour voir le détail.</p>';
+      }).join('') + '<p class="note2">Montants en fers gagnés (chacun a misé selon ses paris). Touche un joueur pour voir le détail.</p>';
       t.hidden = false;
     } else verrouTous(t);
   }
@@ -205,7 +213,10 @@
     return '<table class="st">' + d.map(function(x){ return '<tr><td>' + E(x.pari) + (x.type !== x.pari ? ' – ' + E(x.type) : '') + (x.nb > 1 ? ' (×' + x.nb + ')' : '') + '</td><td>' + F(x.fers) + ' fers</td></tr>'; }).join('') + '</table>';
   }
 
+  var JEUX = ['tierce', 'quarte', 'quinte', 'multi'];
   document.addEventListener('click', function(e){
+    var pj = e.target.closest('.pj');
+    if (pj && modifiable()) { var k0 = pj.getAttribute('data-j'), i0 = JEUX.indexOf(k0); if (i0 >= 0) JEUX.splice(i0, 1); else JEUX.push(k0); dessinerJeu(); return; }
     var pa = e.target.closest('.pa'), pc = e.target.closest('.pc');
     if (pa && modifiable()) {
       var n = parseInt(pa.getAttribute('data-n'), 10), k = choix.indexOf(n);
@@ -218,9 +229,11 @@
     var m = document.getElementById('msg'), L = [];
     for (var i = 0; i < 8; i++) L.push(choix[i]);
     if (L.some(function(x){ return !x; })) { m.className = 'msg err'; m.textContent = 'Il faut remplir les 8 cases.'; return; }
-    if (!confirm('Valider ce pronostic : ' + (F7() ? L.slice(0, 7).join(' - ') + ' (complément ' + L[7] + ')' : L.join(' - ')) + ' ?\n\nUne fois validé, il ne pourra plus être modifié. En échange, tu verras les pronostics des autres et la synthèse.')) return;
+    if (!JEUX.length) { m.className = 'msg err'; m.textContent = 'Choisis au moins un pari.'; return; }
+    var NJ = { tierce: 'Tiercé', quarte: 'Quarté+', quinte: 'Quinté+', multi: 'Multi en 4' };
+    if (!confirm('Valider ce pronostic : ' + L.join(' - ') + ' ?\nParis : ' + JEUX.map(function(k){ return NJ[k]; }).join(', ') + ' — mise ' + document.getElementById('miseJ').textContent + ', retirée tout de suite.\n\nUne fois validé, il ne pourra plus être modifié. En échange, tu verras les pronostics des autres et la synthèse.')) return;
     m.className = 'msg'; m.textContent = 'Enregistrement…';
-    fetch('/api/concours/prono', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({chevaux: L, salle: 'tm'})})
+    fetch('/api/concours/prono', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({chevaux: L, salle: 'tm', jeux: JEUX})})
       .then(function(r){ return r.json(); }).then(function(d){
         if (d.ok) { D.moi = {chevaux: d.chevaux, saisi: d.saisi}; chargerJour().then(chargerCl); } // le prono débloque aussitôt synthèse et classements
         else { m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
@@ -257,7 +270,7 @@
       CL = d;
       if (d.verrou) { document.getElementById('cl').innerHTML = '<div class="note">🔒 Les podiums et le Globe de Cristal de Turf Manager sont réservés aux propriétaires (au moins un cheval ou une part).</div>'; return; }
       document.getElementById('gRest').textContent = d.globe.restants;
-      if (d.globe.moi) document.getElementById('cap').textContent = F(d.globe.moi.net) + ' fers net';
+      
       dessinerCl();
     });
   }
@@ -275,7 +288,7 @@
     h += '<div class="podium">' + pod(L[1], 2) + pod(L[0], 1) + pod(L[2], 3) + '</div>';
     if (L.length) h += '<table class="st bil cl"><tr><th>#</th><th>Joueur</th><th>Mises</th><th>Gains</th><th>Net</th></tr>' + L.map(function(x, i){
       return '<tr><td>' + (i + 1) + '</td><td><b>' + E(x.pseudo) + '</b><small>' + x.joues + ' joué' + (x.joues > 1 ? 's' : '') + ' sur ' + x.jours + ' j.</small></td><td>' + F(x.mises) + '</td><td>' + F(x.gains) + '</td><td class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + '</td></tr>';
-    }).join('') + '</table><p class="note2">En fers à cheval virtuels. Les mises comptent la mise du jour (370 fers) pour chaque jour depuis le premier pronostic du joueur, qu\'il ait joué ou non.</p>';
+    }).join('') + '</table><p class="note2">En fers à cheval. Les mises comptent ce que chaque joueur a réellement misé, les jours où il a joué.</p>';
     else h += '<p class="empty">Aucun joueur classé pour l\'instant.</p>';
     z.innerHTML = h;
   }

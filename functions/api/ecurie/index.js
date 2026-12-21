@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, recitsAValider, validerRecit, eligiblesEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes } from '../../_monte.js';
@@ -35,7 +35,10 @@ export async function onRequestGet({ request, env }) {
       chevaux: (await q("SELECT COUNT(*) n FROM ec_chevaux WHERE etat = 'actif'")),
       gains: (await q("SELECT COALESCE(SUM(montant),0) s FROM ec_mouv WHERE type = 'gain'")),
       frais: (await q("SELECT COALESCE(SUM(montant),0) s FROM ec_mouv WHERE type = 'pension'")),
-      top: ((await b.db.prepare('SELECT nom, tresor FROM ec_joueurs ORDER BY tresor DESC LIMIT 10').all()).results || []) });
+      top: ((await b.db.prepare('SELECT nom, tresor FROM ec_joueurs ORDER BY tresor DESC LIMIT 10').all()).results || []),
+      // 21/12/2026 : comptes rendus à valider (400 fers) et reportages en attente (10 000 fers, validés dans le Journal)
+      recits: await recitsAValider(b.db),
+      reportages: await (async () => { try { return ((await b.db.prepare("SELECT b.id, b.titre, b.cree, u.pseudo FROM billets b JOIN users u ON u.id = b.auteur_id WHERE b.type = 'reportage' AND b.statut = 'attente' ORDER BY b.id").all()).results || []); } catch (e) { return []; } })() });
   }
   // récits des propriétaires d'un cheval : publics (fiche du cheval)
   if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
@@ -64,6 +67,14 @@ export async function onRequestGet({ request, env }) {
   if (url.searchParams.has('classement')) {
     const C = await classements(b.db);
     return json({ classement: C.tresorerie, patrimoine: C.patrimoine, tresorerie: C.tresorerie });
+  }
+  // 21/12/2026 : droits d'éleveur — chevaux disponibles, mes droits et primes, annonces des autres
+  if (url.searchParams.has('eleveur')) {
+    if (!b.u) return json({ erreur: 'connexion' }, 401);
+    const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', q = (url.searchParams.get('q') || '').slice(0, 30);
+    let dispo = [], err = false; try { dispo = await eligiblesEleveur(b.db, fam, q); } catch (e) { err = true; }
+    return json({ fam, dispo: dispo.slice(0, 80), erreurListe: err, ...(await droitsJoueur(b.db, b.u.id)), annonces: await annoncesDroits(b.db, b.u.id),
+      regles: { max: MAX_DROITS, part: PART_DROIT, taux: TAUX_ELEVEUR, seuil: SEUIL_PERMIS }, joueur: await b.db.prepare('SELECT nom, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first() });
   }
   if (url.searchParams.has('groupes')) {
     if (!b.groupes) return json({ groupes: false });
@@ -139,6 +150,14 @@ export async function onRequestPost({ request, env }) {
   if (d.action === 'parts_acheter') return rep(await acheterAnnonceParts(b.db, b.u.id, parseInt(d.annonce, 10)));
   if (d.action === 'groupe_casser') return rep(await casserGroupe(b.db, b.u.id));
   if (d.action === 'carriere') return rep(await formuleCarriere(b.db, b.u.id, parseInt(d.cheval, 10), !!d.on));
+  if (d.action === 'recit_valider') {
+    if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+    const r = await validerRecit(b.db, parseInt(d.id, 10) || 0, d.ok !== false);
+    return json(r, r.erreur ? 400 : 200);
+  }
+  if (d.action === 'droit_acheter') { const r = await acheterDroit(b.db, b.u.id, d); return json(r, r.erreur ? 400 : 200); }
+  if (d.action === 'droit_annoncer') { const r = await annoncerDroit(b.db, b.u.id, parseInt(d.id, 10) || 0, d.prix); return json(r, r.erreur ? 400 : 200); }
+  if (d.action === 'droit_acheter_annonce') { const r = await acheterAnnonceDroit(b.db, b.u.id, parseInt(d.id, 10) || 0); return json(r, r.erreur ? 400 : 200); }
   if (d.action === 'supprimer_recit') {
     if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
     await b.db.prepare('DELETE FROM ec_recits WHERE id = ?').bind(parseInt(d.id, 10) || 0).run();

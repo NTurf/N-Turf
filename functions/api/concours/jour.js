@@ -1,5 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initConcours, initCorrections, calculerSiPret, courseDuJour, ajouterRobots, jourConcours, isoVersFr, misesDu, miseDu, formatDu, syntheseCollective, tablePronos, joueurTM } from '../../_concours.js';
+import { initConcours, initCorrections, calculerSiPret, courseDuJour, ajouterRobots, jourConcours, isoVersFr, misesDu, miseDu, formatDu, syntheseCollective, tablePronos, joueurTM, JEUX_TM } from '../../_concours.js';
+import { prepEcurie } from '../../_ecurie.js';
 import { exAequo } from '../../_pmu.js';
 import { synthesesOuvertes } from '../../_acces.js';
 
@@ -18,7 +19,7 @@ export async function onRequestGet({ request, env }) {
   let j = null, erreurPmu = false;
   try { j = (await calculerSiPret(db, iso)) || (await courseDuJour(db, iso)); } catch (e) { erreurPmu = true; }
   if (salle === 'pro' && j && j.statut !== 'calcule') { try { await ajouterRobots(db, iso, j); } catch (e) {} }
-  const moi = await db.prepare(`SELECT chevaux, retenu, gains, detail, saisi FROM ${T} WHERE date = ? AND user_id = ?`).bind(iso, u.id).first();
+  const moi = await db.prepare(`SELECT chevaux, retenu, gains, detail, saisi${salle === 'tm' ? ', jeux, mise' : ''} FROM ${T} WHERE date = ? AND user_id = ?`).bind(iso, u.id).first();
   const out = { salle, tmOk, admin: u.role === 'admin', date: iso, dateFr: isoVersFr(iso), maintenant: Date.now(), mises: misesDu(iso), miseJour: miseDu(iso), format: formatDu(iso), erreurPmu, course: null, moi: null, tous: null };
   if (j) {
     out.course = { reunion: j.reunion, course: j.course, hippodrome: j.hippodrome, libelle: j.libelle, heure: j.heure,
@@ -27,6 +28,12 @@ export async function onRequestGet({ request, env }) {
       exaequo: (() => { try { return exAequo(JSON.parse(j.groupes || '[]')); } catch (e) { return []; } })() };
   }
   if (moi) out.moi = { chevaux: JSON.parse(moi.chevaux), retenu: moi.retenu ? JSON.parse(moi.retenu) : null, gains: moi.gains, detail: moi.detail ? JSON.parse(moi.detail) : null, saisi: moi.saisi };
+  // 21/12/2026 : Turf Manager en fers — paris au choix, mise retirée de la trésorerie de concours
+  if (salle === 'tm') {
+    out.jeuxTM = JEUX_TM;
+    if (moi) { out.moi.jeux = moi.jeux ? JSON.parse(moi.jeux) : null; out.moi.mise = moi.mise; }
+    try { await prepEcurie(db); const e = await db.prepare('SELECT tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(u.id).first(); out.tresorC = e ? e.tresor_c : null; out.tresor = e ? e.tresor : null; } catch (e) {}
+  }
   // Les pronostics des autres, la synthèse et le classement du jour : réservés aux participants du jour
   // (concours Quinté+ ou une course à La Balançoire), à l'administrateur et aux modérateurs (04/12/2026)
   const calc = j && j.statut === 'calcule';
@@ -38,9 +45,9 @@ export async function onRequestGet({ request, env }) {
   if (j && ouvert) {
     await initCorrections(db);
     const corr = salle === 'tm' ? new Set() : new Set(((await db.prepare('SELECT DISTINCT user_id FROM concours_corrections WHERE date = ?').bind(iso).all()).results || []).map((x) => x.user_id));
-    const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.chevaux, p.retenu, p.gains, p.detail, p.saisi FROM ${T} p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
+    const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.chevaux, p.retenu, p.gains, p.detail, p.saisi${salle === 'tm' ? ', p.mise, p.jeux' : ''} FROM ${T} p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
     out.tous = rows.map((r) => ({ pseudo: r.pseudo, robot: r.role === 'robot', chevaux: JSON.parse(r.chevaux), saisi: r.role === 'robot' ? null : r.saisi, corrige: corr.has(r.id),
-      retenu: calc && r.retenu ? JSON.parse(r.retenu) : null, gains: calc ? r.gains || 0 : null, net: calc ? Math.round(((r.gains || 0) - miseDu(iso)) * 100) / 100 : null, detail: calc && r.detail ? JSON.parse(r.detail) : [] }))
+      retenu: calc && r.retenu ? JSON.parse(r.retenu) : null, gains: calc ? r.gains || 0 : null, net: calc ? Math.round(((r.gains || 0) - (r.mise != null ? r.mise : miseDu(iso))) * 100) / 100 : null, mise: r.mise != null ? r.mise : null, jeux: r.jeux ? JSON.parse(r.jeux) : null, detail: calc && r.detail ? JSON.parse(r.detail) : [] }))
       .sort((a, b) => calc ? (b.gains - a.gains || a.pseudo.localeCompare(b.pseudo)) : ((a.robot - b.robot) || String(a.saisi).localeCompare(String(b.saisi))));
     out.synthese = await syntheseCollective(db, iso, salle);
   }

@@ -4,6 +4,7 @@ import { BASE, cache, get, preparer, groupesArrivee, variantesArrivee } from './
 import { lireContenu } from './_auth.js';
 import { limites, classer, chevauxFormule, estTrot } from './_formule.js';
 import ETUDES from './_etude_liste.js';
+import { cmouv } from './_ecurie.js';
 
 // Deux formats, l'historique de l'ancien est gardé tel quel :
 //  - jusqu'au 27/11/2026 : 7 chevaux + 1 complément (Quinté+ sur les 7 : 21 combinaisons, 42 fers) → 171,50 fers par jour
@@ -76,8 +77,16 @@ export async function initConcours(db) {
   ]);
   // arrivée place par place (dead-heat) : [[10],[2],[15],[3,14]]
   try { await db.prepare('ALTER TABLE concours_jours ADD COLUMN groupes TEXT').run(); } catch (e) { /* déjà là */ }
+  // 21/12/2026 (Bruno) : Turf Manager en fers à cheval — le joueur choisit ses paris (Tiercé, Quarté+, Quinté+, Multi en 4),
+  // la mise est retirée de sa trésorerie de concours à la validation, les gains y sont versés au calcul
+  for (const col of ['jeux TEXT', 'mise REAL', 'paye INTEGER NOT NULL DEFAULT 0']) { try { await db.prepare('ALTER TABLE concours_pronos_tm ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
   _pret_initConcours = true;
 }
+
+// Paris au choix du concours de Turf Manager (sur les 8 chevaux ; Multi en 4 sur les 6 premiers), aux tarifs de base du PMU
+export const JEUX_TM = { tierce: 'Tiercé', quarte: 'Quarté+', quinte: 'Quinté+', multi: 'Multi en 4' };
+export function miseTM(iso, jeux) { const M = misesDu(iso); return (jeux || []).reduce((t, k) => t + (M[k] || 0), 0); }
+export function jeuxValides(L) { const S = [...new Set((Array.isArray(L) ? L : []).filter((k) => JEUX_TM[k]))]; return Object.keys(JEUX_TM).filter((k) => S.includes(k)); }
 
 // ---------- Lecture des rapports PMU ----------
 const n = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -319,10 +328,18 @@ export async function calculerSiPret(db, iso) {
   try { await ajouterRobots(db, iso, j); } catch (e) {}
   const maj = [];
   for (const T of ['concours_pronos', 'concours_pronos_tm']) {
-    const pr = await db.prepare(`SELECT user_id, chevaux FROM ${T} WHERE date = ?`).bind(iso).all();
+    const pr = await db.prepare(`SELECT * FROM ${T} WHERE date = ?`).bind(iso).all();
     for (const p of pr.results || []) {
       const ret = pronoRetenu(JSON.parse(p.chevaux), np, formatDu(iso));
       const c = calculer(ret, arr, R, formatDu(iso), V);
+      // Turf Manager en fers : seuls les paris choisis comptent, les gains vont dans la trésorerie de concours
+      if (T === 'concours_pronos_tm' && p.jeux) {
+        const noms = jeuxValides(JSON.parse(p.jeux)).map((k) => JEUX_TM[k]);
+        c.detail = c.detail.filter((x) => noms.includes(x.pari));
+        c.gains = r2(c.detail.reduce((t, x) => t + x.fers, 0));
+        if (!p.paye && c.gains > 0) maj.push(...cmouv(db, p.user_id, parisJour(), 'gain', c.gains, `🏆 Concours Quinté+ du ${isoVersFr(iso)} : gains`, `cqg-${iso}-${p.user_id}`));
+        maj.push(db.prepare(`UPDATE ${T} SET paye = 1 WHERE date = ? AND user_id = ?`).bind(iso, p.user_id));
+      }
       maj.push(db.prepare(`UPDATE ${T} SET retenu = ?, gains = ?, detail = ? WHERE date = ? AND user_id = ?`)
         .bind(JSON.stringify(ret), c.gains, JSON.stringify(c.detail), iso, p.user_id));
     }
@@ -342,8 +359,21 @@ export function bornesMois(iso) { const [a, m] = iso.split('-').map(Number); con
 export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro') {
   const T = tablePronos(salle);
   const jours = ((await db.prepare("SELECT date FROM concours_jours WHERE statut = 'calcule' AND date BETWEEN ? AND ? ORDER BY date").bind(du, au).all()).results || []).map((x) => x.date);
-  const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.gains FROM ${T} p JOIN users u ON u.id = p.user_id
+  const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.gains${salle === 'tm' ? ', p.mise' : ''} FROM ${T} p JOIN users u ON u.id = p.user_id
     WHERE p.date BETWEEN ? AND ?`).bind(depuisDebutPeriode ? du : '0000', au).all()).results || [];
+  // 21/12/2026 : Turf Manager en fers — chaque joueur paie la mise de SES paris, seulement les jours où il joue
+  if (salle === 'tm') {
+    const M = new Map();
+    for (const r of rows) {
+      if (r.date < du || !jours.includes(r.date)) continue;
+      let x = M.get(r.user_id);
+      if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', gains: 0, mises: 0, joues: 0, jouesFers: 0 }; M.set(r.user_id, x); }
+      x.gains += r.gains || 0; x.mises += r.mise != null ? r.mise : miseDu(r.date); x.joues++; if (r.mise != null) x.jouesFers++;
+    }
+    const L = [...M.values()].map((x) => ({ ...x, jours: x.joues, gains: r2(x.gains), mises: r2(x.mises), net: r2(x.gains - x.mises) }))
+      .sort((a, b) => b.net - a.net || b.gains - a.gains || a.pseudo.localeCompare(b.pseudo));
+    return { jours, liste: L };
+  }
   const premiers = new Map();
   const tous = (await db.prepare(`SELECT user_id, MIN(date) AS d FROM ${T} GROUP BY user_id`).all()).results || [];
   tous.forEach((x) => premiers.set(x.user_id, x.d));
@@ -371,8 +401,9 @@ export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro') 
 }
 
 export async function classementJour(db, iso, salle = 'pro') {
-  const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.gains FROM ${tablePronos(salle)} p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
-  return rows.map((r) => ({ id: r.id, pseudo: r.pseudo, robot: r.role === 'robot', joues: 1, jours: 1, mises: miseDu(iso), gains: r2(r.gains || 0), net: r2((r.gains || 0) - miseDu(iso)) }))
+  const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.gains${salle === 'tm' ? ', p.mise' : ''} FROM ${tablePronos(salle)} p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
+  const mz = (r) => (r.mise != null ? r.mise : miseDu(iso));
+  return rows.map((r) => ({ id: r.id, pseudo: r.pseudo, robot: r.role === 'robot', joues: 1, jours: 1, mises: mz(r), gains: r2(r.gains || 0), net: r2((r.gains || 0) - mz(r)) }))
     .sort((a, b) => b.net - a.net || a.pseudo.localeCompare(b.pseudo));
 }
 

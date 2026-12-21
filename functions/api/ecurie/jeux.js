@@ -2,15 +2,15 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer } from '../../_pmu.js';
 import { prepEcurie, accesJeu } from '../../_ecurie.js';
-import { joueurTM } from '../../_concours.js';
+import { joueurTM, initConcours } from '../../_concours.js';
 import { jourParis } from '../../_acces.js';
-import { prepCdj, jourParDefaut, reglerJour, reglerRetard, courses, choisir, retirer, etat, MISE, MALUS } from '../../_cdj.js';
+import { prepCdj, jourParDefaut, reglerJour, reglerRetard, courses, choisir, retirer, etat, payerPodiums, MISE, MALUS, MISE_JOUR, MISE_COURSE, MIN_COURSES, COEF } from '../../_cdj.js';
 
 // Turf Manager (20/12/2026) — ⭐ Le cheval du jour et 🎯 Un cheval par course, sur la réunion 1.
 async function base(env, request) {
   if (!env.DB) return { r: noDb() };
   const db = env.DB;
-  await initDb(db); await preparer(db); await prepEcurie(db); await prepCdj(db);
+  await initDb(db); await preparer(db); await prepEcurie(db); await prepCdj(db); await initConcours(db);
   const u = await currentUser(db, request);
   if (!u) return { r: json({ erreur: 'connexion', message: 'Connectez-vous à N-TURF pour jouer.' }, 401) };
   let testeur = false; try { testeur = await peutBanc(db, u); } catch (e) {}
@@ -24,11 +24,12 @@ export async function onRequestGet({ request, env }) {
   const jours = [jourParis(0), jourParis(1)];
   const iso = jours.includes(q) || (b.u.role === 'admin' && /^\d{4}-\d{2}-\d{2}$/.test(q || '')) ? q : await jourParDefaut(b.db);
   try { await reglerRetard(b.db); } catch (e) {}
+  try { await payerPodiums(b.db); } catch (e) {}
   try { await reglerJour(b.db, iso); } catch (e) {}
   let C = { hippo: null, courses: [] }, erreurPmu = false;
   try { C = await courses(b.db, iso); } catch (e) { erreurPmu = true; }
   const E = await etat(b.db, b.u.id, iso, C);
-  return json({ jour: iso, jours, tm: b.tm, mise: MISE, malus: MALUS, maintenant: Date.now(), erreurPmu, hippo: C.hippo, courses: C.courses, ...E });
+  return json({ jour: iso, jours, tm: b.tm, mise: MISE, malus: MALUS, miseJour: MISE_JOUR, miseCourse: MISE_COURSE, minCourses: MIN_COURSES, coef: COEF, maintenant: Date.now(), erreurPmu, hippo: C.hippo, courses: C.courses, ...E });
 }
 
 export async function onRequestPost({ request, env }) {

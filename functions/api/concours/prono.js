@@ -1,5 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initConcours, courseDuJour, jourConcours, tablePronos, joueurTM } from '../../_concours.js';
+import { initConcours, courseDuJour, jourConcours, tablePronos, joueurTM, jeuxValides, miseTM, JEUX_TM, isoVersFr } from '../../_concours.js';
+import { prepEcurie, opsMise } from '../../_ecurie.js';
 
 // Enregistre le pronostic du jour : 8 chevaux classés, jusqu'à 5 minutes avant le départ.
 // Une fois validé, il est VERROUILLÉ : plus aucune modification (sauf correction exceptionnelle de l'administrateur, tracée).
@@ -23,6 +24,21 @@ export async function onRequestPost({ request, env }) {
   const ch = (b.chevaux || []).map((x) => parseInt(x, 10));
   const partants = JSON.parse(j.partants || '[]').filter((p) => !p.np).map((p) => p.n);
   if (ch.length !== 8 || ch.some((x) => !partants.includes(x)) || new Set(ch).size !== 8) return json({ erreur: 'Il faut classer 8 chevaux différents, tous partants (pas de non-partant).' }, 400);
+  // 21/12/2026 (Bruno) : Turf Manager en fers — le joueur choisit ses paris, la mise est retirée tout de suite
+  // (trésorerie de concours, puis compte principal quand elle est vide). Tout ou rien : pronostic et mise ensemble.
+  if (salle === 'tm') {
+    await prepEcurie(db);
+    const jeux = jeuxValides(b.jeux);
+    if (!jeux.length) return json({ erreur: 'Choisis au moins un pari : Tiercé, Quarté+, Quinté+ ou Multi en 4.' }, 400);
+    const mise = miseTM(iso, jeux);
+    const pay = await opsMise(db, u.id, mise, new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }), `🏆 Concours Quinté+ du ${isoVersFr(iso)} : ${jeux.map((k) => JEUX_TM[k]).join(', ')}`, `cqm-${iso}-${u.id}`);
+    if (pay.erreur) return json({ erreur: pay.erreur }, 400);
+    try {
+      await db.batch([db.prepare(`INSERT INTO ${T} (date, user_id, chevaux, saisi, jeux, mise) VALUES (?, ?, ?, datetime('now'), ?, ?)`).bind(iso, u.id, JSON.stringify(ch), JSON.stringify(jeux), mise), ...pay.ops]);
+    } catch (e) { return json({ erreur: 'Ton pronostic est déjà validé : il est verrouillé.' }, 400); }
+    const r = await db.prepare(`SELECT saisi FROM ${T} WHERE date = ? AND user_id = ?`).bind(iso, u.id).first();
+    return json({ ok: true, chevaux: ch, saisi: r && r.saisi, jeux, mise });
+  }
   // INSERT simple : si deux validations arrivent en même temps, la seconde échoue (pas d'écrasement)
   try {
     await db.prepare(`INSERT INTO ${T} (date, user_id, chevaux, saisi) VALUES (?, ?, ?, datetime('now'))`).bind(iso, u.id, JSON.stringify(ch)).run();

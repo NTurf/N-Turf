@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les podiums du mois – Turf Manager</title>
+<meta name="description" content="Turf Manager : les podiums du mois des concours (Quinté+, cheval du jour, un cheval par course). Directeur de courses, Palefrenier et Lad.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="canonical" href="https://n-turf.net/podiums-manager">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>.bx{background:#fff;border:1px solid #d9e3d6;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}.bx h2{font-size:19px;margin:0 0 6px;color:#1F3A24}.bx ul{margin:0;padding-left:20px;line-height:1.55}.st{font-size:13px;color:#6b756d}
+.ln{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #eef2ec;padding:8px 0}.ln b{color:#1F3A24}.bt{border:0;border-radius:10px;padding:8px 12px;font:700 14px Barlow,Arial;color:#fff;background:#2E7D32;cursor:pointer}.bt.or{background:#B8892A}.bt.cl{background:#fff;color:#1F3A24;border:1px solid #cfd9cc}.bt[disabled]{opacity:.5}
+.msgz{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:14px}.msgz.ok{background:#e7f4e8;color:#1F3A24}.msgz.ko{background:#fdeaea;color:#8e1f28}
+.ong{display:flex;gap:6px;margin:0 0 8px}.ong button{flex:1;border:2px solid #1F3A24;background:#fff;color:#1F3A24;border-radius:12px;padding:8px;font-weight:800;cursor:pointer}.ong button.on{background:#1F3A24;color:#fff}
+input,textarea{font:inherit;border:1.5px solid #cfd9cc;border-radius:8px;padding:8px;box-sizing:border-box}</style>
+</head>
+<body data-page="ecurie">
+<main>
+<h1>🏆 Les podiums du mois</h1>
+<p class="lead">Un podium par concours, chaque mois, en fers gagnés moins fers misés. À la fin du mois, les primes sont versées dans la trésorerie de concours des lauréats.</p>
+<div id="z"><p class="empty">Chargement…</p></div>
+</main>
+<script src="/site.js?v=20261221m"></script>
+<script>
+(function(){
+function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var F = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' '); };
+var T = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
+  var M = '', MED = ['🥇', '🥈', '🥉'];
+  var NOMS = [['quinte', '🏆 Concours Quinté+', '/concours-manager.html'], ['jour', '⭐ Le cheval du jour', '/cheval-du-jour.html#jour'], ['course', '🎯 Un cheval par course', '/cheval-du-jour.html#course']];
+  function charger(){ fetch('/api/ecurie/podiums' + (M ? '?mois=' + M : ''), { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(dessiner); }
+  function dessiner(d){
+    var lib = new Date(d.mois + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    var h = '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px">' + (d.prec ? '<button type="button" class="bt cl" data-m="' + d.prec + '">◀</button>' : '<span></span>') + '<h2 style="margin:0;color:#1F3A24">' + E(lib) + '</h2>' + (d.suiv ? '<button type="button" class="bt cl" data-m="' + d.suiv + '">▶</button>' : '<span></span>') + '</div>';
+    h += NOMS.map(function(n){ var L = d[n[0]] || [];
+      return '<div class="bx"><h2><a href="' + n[2] + '" style="color:#1F3A24;text-decoration:none">' + n[1] + '</a></h2>' + (L.length ? L.map(function(x, i){
+        return '<div class="ln"' + (x.moi ? ' style="background:#fff7e3"' : '') + '><div>' + MED[i] + ' <b>' + E(x.nom) + '</b><br><span class="st">' + E(d.titres[i]) + ' · net ' + (x.net > 0 ? '+' : '') + F(x.net) + ' fers · ' + x.joues + ' joué' + (x.joues > 1 ? 's' : '') + '</span></div><b style="color:#B8892A">' + F(d.primes[i]) + ' fers</b></div>'; }).join('') : '<p class="empty">Pas encore de résultat ce mois-ci.</p>') + '</div>';
+    }).join('');
+    h += '<div class="bx"><h2>📜 La règle</h2><ul><li>Un podium par concours : Concours Quinté+, Le cheval du jour, Un cheval par course.</li><li>Classement du mois en fers : gains moins mises.</li><li>1er : <b>Directeur de courses</b>, 5 000 fers. 2e : <b>Palefrenier</b>, 3 000 fers. 3e : <b>Lad</b>, 1 500 fers.</li><li>Les primes sont versées au début du mois suivant, dans la trésorerie de concours des lauréats.</li></ul></div>';
+    document.getElementById('z').innerHTML = h;
+  }
+  document.getElementById('z').addEventListener('click', function(e){ var b = e.target.closest('[data-m]'); if (b) { M = b.getAttribute('data-m'); charger(); } });
+  charger();
+})();
+</script>
+</body>
+</html>
