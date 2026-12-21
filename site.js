@@ -196,7 +196,7 @@ window.lienCheval = function(nom, pays, d){
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|carnet|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
-  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|metiers-manager|eleveur-manager|reportage-manager|podiums-manager)(\.html)?$/.test(NT_CHEMIN);
+  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
   var NT_MONDE = estEcurie ? 'e' : estActeurs ? 'a' : 'p';
   var BT = ' <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>';
   var ECURIE = [
@@ -215,7 +215,7 @@ window.lienCheval = function(nom, pays, d){
     ['/reportage-manager.html', '📸 Écrire un reportage'],
     ['/mon-ecurie.html#annonces', '📢 Les petites annonces'],
     ['/fil-manager.html', '📰 Le fil des écuries'],
-    ['/mon-ecurie.html#releve', 'Mon relevé de compte'],
+    ['/mon-ecurie.html#releve', '🦆 Mon relevé de compte'],
     ['/mon-ecurie.html#concours', '💰 Mon compte concours'],
     ['/mon-ecurie.html#classement', 'Classement des écuries'],
     // 20/12/2026 (Bruno) : un étage « Les concours » sous le jeu (Concours Quinté+, et d'autres à venir)
@@ -224,7 +224,8 @@ window.lienCheval = function(nom, pays, d){
     ['/concours-manager.html', '🏆 Le Concours Quinté+'],
     ['/cheval-du-jour.html#jour', '⭐ Le cheval du jour'],
     ['/cheval-du-jour.html#course', '🎯 Un cheval par course'],
-    ['/podiums-manager.html', '🏆 Les podiums du mois']
+    ['/podiums-manager.html', '🏆 Les podiums du mois'],
+    ['/reglements-manager.html', '📜 Les règlements des concours']
   ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
   var tabs = estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
@@ -438,7 +439,7 @@ window.lienCheval = function(nom, pays, d){
   if (estEcurie) { var tg = document.createElement('script'); tg.src = '/tm-grades.js?v=20261221a'; document.body.appendChild(tg); }
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
-  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|metiers-manager|eleveur-manager|reportage-manager|podiums-manager)(\.html)?$/.test(NT_CHEMIN);
+  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
   if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261221m'; document.body.appendChild(tsv); }
 

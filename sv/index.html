@@ -264,7 +264,7 @@
   </section>
 </main>
 
-<script src="/site.js?v=20261221n"></script>
+<script src="/site.js?v=20261221p"></script>
 <script src="/vitrine.js?v=20261204a"></script>
 <script src="/acteurs.js?v=20261219b"></script>
 <script>
@@ -299,7 +299,8 @@
     var F = function(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',').replace(',00', ''); };
     $('cRest').textContent = d.globe.restants;
     var t = [];
-    if (d.globe.liste[0]) t.push('En tête du Globe : ' + d.globe.liste[0].pseudo + ' (' + (d.globe.liste[0].net >= 0 ? '+' : '') + F(d.globe.liste[0].net) + ' fers)');
+    var g0 = (d.globe.liste || []).filter(function(x){ return !x.robot; })[0];
+    if (g0) t.push('En tête du Globe : ' + g0.pseudo + ' (' + (g0.rend != null ? F(g0.rend) + ' fer pour 1 fer misé' : (g0.net >= 0 ? '+' : '') + F(g0.net) + ' fers') + ')');
     if (d.jour.liste[0]) t.push('Podium du ' + d.jour.dateFr + ' : ' + d.jour.liste.slice(0, 3).map(function(x){ return x.pseudo; }).join(', '));
     if (t.length) $('cAcc').textContent = t.join(' · ');
   }).catch(function(){});
