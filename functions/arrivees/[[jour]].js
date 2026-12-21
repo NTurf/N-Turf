@@ -82,7 +82,7 @@ function phraseCourse(c, det, i) {
   let t = '';
   if (g) {
     const pilote = g.monte ? (trot && !/mont/i.test(det.disc) ? `, mené par ${g.monte}` : `, sous la selle de ${g.monte}`) : '';
-    const entr = g.entr && g.entr !== g.monte ? ` et entraîné par ${g.entr}` : (g.entr ? `, qui l'entraîne aussi` : '');
+    const entr = g.entr && g.entr !== g.monte ? ` et entraîné par ${g.entr}` : (g.entr ? `, qui l'entraîne aussi,` : '');
     const temps = trot && g.rk ? ` en ${rk(g.rk)} de réduction kilométrique` : '';
     const debut = [`Victoire de ${nom(a[0])}`, `${nom(a[0])} s'impose`, `C'est ${nom(a[0])} qui l'emporte`][i % 3];
     t = `${debut}${pilote}${entr}${temps}.`;
