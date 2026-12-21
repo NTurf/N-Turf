@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, recitsAValider, validerRecit, eligiblesEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, recitsAValider, validerRecit, eligiblesEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes } from '../../_monte.js';
@@ -155,6 +155,7 @@ export async function onRequestPost({ request, env }) {
     const r = await validerRecit(b.db, parseInt(d.id, 10) || 0, d.ok !== false);
     return json(r, r.erreur ? 400 : 200);
   }
+  if (d.action === 'virer_concours') return rep(await virerConcours(b.db, b.u.id, d.montant));
   if (d.action === 'droit_acheter') { const r = await acheterDroit(b.db, b.u.id, d); return json(r, r.erreur ? 400 : 200); }
   if (d.action === 'droit_annoncer') { const r = await annoncerDroit(b.db, b.u.id, parseInt(d.id, 10) || 0, d.prix); return json(r, r.erreur ? 400 : 200); }
   if (d.action === 'droit_acheter_annonce') { const r = await acheterAnnonceDroit(b.db, b.u.id, parseInt(d.id, 10) || 0); return json(r, r.erreur ? 400 : 200); }

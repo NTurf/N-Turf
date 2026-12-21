@@ -146,7 +146,15 @@
     if (ONG === 'chevaux') mesChevaux(P, j);
     else if (ONG === 'marche') marche(P);
     else if (ONG === 'releve') releve(P, j);
-    else if (ONG === 'concours') P.innerHTML = releveConcours(j);
+    else if (ONG === 'concours') {
+      P.innerHTML = releveConcours(j);
+      var vb = document.getElementById('virB');
+      if (vb) vb.onclick = function(){ var m = +document.getElementById('virM').value; if (!(m > 0)) return; if (!confirm('Virer ' + e(m) + ' vers votre compte principal ?')) return; vb.disabled = true;
+        api('', { action: 'virer_concours', montant: m }).then(function(r){
+          if (r.erreur) { vb.disabled = false; document.getElementById('virMsg').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; return; }
+          D.joueur = r.joueur; MSG = { ok: true, t: e(r.montant) + ' virés vers votre compte principal.' }; dessiner(); });
+      };
+    }
     else if (ONG === 'groupes' && D.groupes) grp(P);
     else classement(P);
   }
@@ -332,6 +340,9 @@
   function releveConcours(j){
     var solde = j.tresorC;
     return '<div class="carte"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#B8892A;color:#fff"><span style="font-weight:700">Trésorerie de concours</span><b style="font-size:22px">' + e(j.tresorC) + '</b></div>' +
+      (function(){ var dispo = Math.max(0, (j.tresorC || 0) - 2500);
+        return '<div style="background:#FBF6E8;border:1px solid #E0C46C;border-radius:10px;padding:10px 12px;margin:0 0 10px"><b>Virer vers mon compte principal</b><br><small style="color:#6b756d">Les 2 500 fers offerts au départ restent ici. Vous pouvez virer tout ce qui dépasse : <b>' + e(dispo) + '</b>.</small>' +
+          (dispo > 0 ? '<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="number" id="virM" min="1" max="' + dispo + '" value="' + dispo + '" style="width:120px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> fers <button type="button" class="btn or2" id="virB" style="padding:8px 12px;font-size:14px">Virer</button></div><div id="virMsg"></div>' : '') + '</div>'; })() +
       '<div class="kick" style="margin-bottom:6px">Mises, gains et podiums des concours</div><p style="font-size:12.5px;color:#6b756d;margin:0 0 6px">2 500 fers offerts à chaque joueur, réservés aux concours (Quinté+, cheval du jour, un cheval par course). Les mises y sont prises, les gains et les podiums y sont versés. Quand elle est vide, les mises sont prises sur votre compte principal.</p>' +
       ((j.cmouvs || []).length ? j.cmouvs.map(function(m){
         var apres = solde; solde -= m.montant;

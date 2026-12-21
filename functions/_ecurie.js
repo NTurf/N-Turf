@@ -130,6 +130,23 @@ export function opsRembourse(db, uid, jour, c, t, libelle, cle) {
   if (t > 0) ops.push(...mouv(db, uid, jour, 'rembourse', t, libelle, null, cle + '-t'));
   return ops;
 }
+// 21/12/2026 (Bruno) : le joueur peut virer ses gains de concours vers son compte principal, sauf les 2 500 fers offerts au départ
+export async function virerConcours(db, uid, montant) {
+  const j = await db.prepare('SELECT tresor_c, bloque FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  if (!j) return { erreur: 'Créez d\'abord votre écurie.' };
+  if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
+  const dispo = Math.max(0, (j.tresor_c || 0) - CADEAU_CONCOURS), m = Math.floor(+montant || 0);
+  if (!(m > 0)) return { erreur: 'Indiquez le nombre de fers à virer.' };
+  if (m > dispo) return { erreur: dispo ? `Vous pouvez virer au plus ${fmt(dispo)} fers : les ${fmt(CADEAU_CONCOURS)} fers offerts au départ restent dans la trésorerie de concours.` : `Rien à virer : les ${fmt(CADEAU_CONCOURS)} fers offerts au départ restent dans la trésorerie de concours. Seuls les gains au-delà peuvent être virés.` };
+  const jour = jourParis(0), k = Date.now();
+  const r = await db.prepare('UPDATE ec_joueurs SET tresor_c = tresor_c - ? WHERE uid = ? AND tresor_c - ? >= ?').bind(m, uid, m, CADEAU_CONCOURS).run();
+  if (!r.meta || !r.meta.changes) return { erreur: 'Solde insuffisant, réessayez.' };
+  await db.batch([
+    db.prepare('INSERT INTO ec_cmouv (uid, jour, type, montant, libelle, cle) VALUES (?, ?, ?, ?, ?, ?)').bind(uid, jour, 'virement', -m, 'Virement vers mon compte principal', `vir-c-${uid}-${k}`),
+    ...mouv(db, uid, jour, 'virement', m, 'Virement depuis ma trésorerie de concours', null, `vir-t-${uid}-${k}`),
+  ]);
+  return { ok: true, montant: m };
+}
 // Les anciens libellés gardés en base disent « € » : on affiche « fers »
 export const enFers = (s) => String(s == null ? '' : s).replace(/(\d)\s?€/g, '$1 fers').replace(/€\s?(\d)/g, '$1').replace(/ euros?\b/g, ' fers');
 
