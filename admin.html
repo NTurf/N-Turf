@@ -51,6 +51,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <p style="color:var(--soft)">Choisis ton fichier N-Turf (Quinté) ou ton fichier course par course : le site reconnaît lequel c'est, le lit, puis te montre le résultat. Rien n'est publié tant que tu n'as pas appuyé sur « Publier ».</p>
 <input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p id="msg" class="msg"></p>
+<p><a class="btn ghost" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
 </section>
 <section class="card" id="apercu" hidden>
 <h2>Ce que verront les membres</h2>
@@ -151,7 +152,7 @@ document.getElementById('detGo').onclick = function(){
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261225b"></script>
+<script src="/quinte.js?v=20261225c"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -236,9 +237,9 @@ function envoyerArchive(){
   // deux courses archivées le même jour : la seconde est gardée avec la première, rien n'est perdu
   var parJour = {}, L = [];
   ARCH.forEach(function(q){ if (parJour[q.date]) { (parJour[q.date].autres = parJour[q.date].autres || []).push(q); } else { parJour[q.date] = q; L.push(q); } });
-  var total = 0, i = 0;
+  var total = { courses: 0, ajoutes: 0, corriges: 0, ecarts: 0, sansDate: ARCH.sansDate || 0 }, i = 0;
   function suite(){ if (i >= L.length) return Promise.resolve(total); var lot = L.slice(i, i + 60); i += 60;
-    return fetch('/api/admin/archive-saisie', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ jours: lot })}).then(function(r){ return r.json(); }).then(function(d){ total += d.ajoutes || 0; return suite(); }); }
+    return fetch('/api/admin/archive-saisie', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ jours: lot })}).then(function(r){ return r.json(); }).then(function(d){ total.courses += d.courses || 0; total.ajoutes += d.ajoutes || 0; total.corriges += d.corriges || 0; total.ecarts += d.ecarts || 0; return suite(); }); }
   return suite();
 }
 function majBoutons(){
@@ -267,7 +268,10 @@ function publier(attente, b){
           ce.textContent = '✓ Synthèse recalculée par le site : ' + (en.recalculees || 0) + '/' + (en.courses || 0) + ' courses, 3 premiers modifiés sur ' + (en.top3Changes || 0) + ' course(s) par rapport à ton fichier. Données complétées automatiquement : ' + (en.enrichies || 0) + ' course(s), ' + (en.cotes || 0) + ' cote(s) figée(s) avant le départ.' + (en.sansSources ? ' ⚠️ ' + en.sansSources + ' course(s) sans les deux classements : synthèse du fichier conservée.' : '');
           m.appendChild(ce); }
         if (x.d.introuvables && x.d.introuvables.length) { var ci = document.createElement('div'); ci.style.cssText = 'margin-top:6px;color:#c8102e;font-weight:bold'; ci.textContent = '⚠️ Hippodrome introuvable au programme PMU du jour : ' + x.d.introuvables.join(', ') + '. Partants, musiques et arrivées ne pourront pas s\'afficher : vérifie le nom dans ton fichier.'; m.appendChild(ci); }
-        if (typeF === 'quinte' && ARCH.length) envoyerArchive().then(function(n){ if (n !== null) m.innerHTML += '<br>Archives du tableau de saisie : ' + (n ? n + ' jour' + (n > 1 ? 's' : '') + ' ajouté' + (n > 1 ? 's' : '') + ' depuis ton fichier.' : 'déjà toutes à jour.'); }).catch(function(){ m.innerHTML += '<br>Les archives du fichier n\'ont pas pu être envoyées, elles le seront au prochain envoi.'; });
+        if (typeF === 'quinte' && x.d.quinte) { var qd = document.createElement('div'); qd.style.marginTop = '6px';
+          qd.textContent = '✓ Quinté recalculé depuis ton tableau : marqueurs à jour, ' + (x.d.quinte.ecarts || 0) + ' écart(s) corrigé(s), ' + (x.d.quinte.drivers || 0) + ' driver(s) et ' + (x.d.quinte.cotes || 0) + ' cote(s) actualisés.' + (x.d.quinte.suivi ? ' Suivi gelé privé figé avant le départ.' : '');
+          m.appendChild(qd); }
+        if (typeF === 'quinte' && ARCH.length) envoyerArchive().then(function(n){ if (n !== null) m.innerHTML += '<br>✓ Archive corrigée : ' + n.courses + ' course(s) importée(s), marqueurs recalculés, ' + n.ecarts + ' écart(s) corrigé(s)' + (n.sansDate ? ', ' + n.sansDate + ' ligne(s) sans date écartée(s)' : '') + '.'; }).catch(function(){ m.innerHTML += '<br>Les archives du fichier n\'ont pas pu être envoyées, elles le seront au prochain envoi.'; });
     }).catch(function(){ m.className='msg err'; m.textContent='Connexion impossible, réessaie.'; b.disabled=false; });
 }
 document.getElementById('publier').onclick = function(){ publier(false, this); };

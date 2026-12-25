@@ -2,6 +2,7 @@ import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { cpcDuJour, coursesDe, figerMarqueurs, bilanMarqueurs, MARQUEURS_DEBUT } from '../../_banc_marqueurs.js';
 import { jourParis } from '../../_jeu.js';
+import { bilanSuiviQuinte } from '../../_quinte.js';
 
 // Banc d'essai refait (25/12/2026) : courses du jour publié avec leurs badges + suivi gelé des marqueurs.
 // Réservé à Bruno et aux membres autorisés (lecture seule), comme avant. Aucun nom de source, jamais.
@@ -56,8 +57,9 @@ export async function onRequestGet({ request, env }) {
     return { publie: !!parJour[j], courses: cs.length, reunions: new Set(cs.map((x) => (x.reuNom || '') + '|' + x.hippo)).size };
   };
   // arrivée déjà connue dans la synthèse publiée : on la montre, sans rien recalculer
-  let bilan = null;
+  let bilan = null, bilanQuinte = null;
   try { bilan = await bilanMarqueurs(db); } catch (e) { bilan = null; }
+  try { bilanQuinte = await bilanSuiviQuinte(db, auj); } catch (e) { bilanQuinte = null; }
   return json({
     jour: iso, aujourdhui: auj, demain, publie: !!d, debut: MARQUEURS_DEBUT,
     jours: { aujourdhui: compte(auj), demain: compte(demain) },
@@ -72,6 +74,6 @@ export async function onRequestGet({ request, env }) {
       solide: courses.filter((x) => x.accord === 'fort' && x.trot).length,
       fragile: courses.filter((x) => x.accord === 'faible').length,
     },
-    bilan,
+    bilan, bilanQuinte,
   });
 }

@@ -502,12 +502,12 @@ var NT = (function(){
     var H = {}; (T[0] || []).forEach(function(h, i){ if (h !== null && h !== undefined && H[String(h).trim()] === undefined) H[String(h).trim()] = i; });
     var nb = function(r, k){ var i = H[k]; if (i === undefined) return null; var v = r[i]; if (typeof v === 'string') { v = v.trim().replace(',', '.'); if (!/^\d+(\.\d+)?$/.test(v)) return null; v = parseFloat(v); } return typeof v === 'number' && isFinite(v) ? v : null; };
     var serie = function(r, base, n){ var out = []; for (var k = 1; k <= n; k++){ var v = nb(r, base + k); if (v !== null && v > 0 && out.indexOf(v) < 0) out.push(v); } return out; };
-    var out = [];
+    var out = [], sansDate = 0;
     for (var i = 1; i < T.length; i++){
       var r = T[i] || [], dv = r[H['Date']];
-      if (!dv) continue;
+      if (!dv) { if (r.some(function(v){ return v !== null && v !== ''; })) sansDate++; continue; }
       var d = dv instanceof Date ? new Date(dv.getTime() + 12 * 3600000) : null;
-      if (!d || isNaN(d)) continue;
+      if (!d || isNaN(d)) { sansDate++; continue; }
       var date = ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear();
       var q = { date: date, discipline: r[H['Discipline']] || '', partants: nb(r, 'Nb_Partants'), source: 'archive',
         lignes: { A: serie(r, 'LA', 8), B: [], C: serie(r, 'LC', 8), D: [] }, pondere: serie(r, 'Pondere', 8), synthese: serie(r, 'Synthese', 8), perso: serie(r, 'Perso', 8),
@@ -523,8 +523,9 @@ var NT = (function(){
       if (tcr.length) q.approches.TCR = { selection: tcr };
       if (algo.length) q.approches.ALGO = { selection: algo };
       for (var k = 1; k <= 30; k++){ var c = nb(r, 'Cote_Matin_' + k); if (c !== null && c > 0) q.cotes.push({ n: k, cote: c }); }
-      if (q.synthese.length >= 3 || q.lignes.A.length) out.push(q);
+      if (q.synthese.length >= 3 || q.lignes.A.length) out.push(q); else sansDate++;
     }
+    out.sansDate = sansDate;
     return out;
   }
   return { lire: lire, lireArchive: lireArchive, afficher: afficher, chargerQuinte: chargerQuinte, lireCpc: lireCpc, afficherCpc: afficherCpc, brancherOnglets: brancherOnglets, chargerLive: chargerLive, majPm: majPm, majPerfs: majPerfs };

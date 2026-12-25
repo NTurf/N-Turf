@@ -65,6 +65,12 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 </section>
 
 <section class="card">
+  <h2>📏 Quinté · suivi gelé privé</h2>
+  <p class="sub" style="margin-top:0">Définitions écrites le 25/12/2026, figées <b>avant le départ</b> à la publication de ton fichier Quinté, réglées automatiquement. <b>Bilan à 100 courses, verdict à 200</b>, aucune retouche, aucun rattrapage. Rien de tout ça n'est affiché publiquement.</p>
+  <div id="bilanQuinte"><p class="sub">Chargement…</p></div>
+</section>
+
+<section class="card">
   <h2>🗄 Archive : le test de départ, figé</h2>
   <p class="sub" style="margin-top:0">Test du 25/12/2026 sur 1 134 courses, en deux moitiés. Base : gagnant dans les 3 premiers 56,5 %, rendement 0,868 €/€. Même au meilleur, le rendement reste sous 1 : un marqueur dit où la synthèse est solide, il ne la rend pas gagnante.</p>
   <table class="bm-b">
@@ -138,6 +144,25 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
     if (!b.reglees) h += '<p class="sub">Aucune course réglée pour l’instant : le suivi démarre le ' + fr(b.debut) + ', les premières lignes se rempliront après les courses.</p>';
     return h + b.marqueurs.map(tableMarqueur).join('');
   }
+  function rendreBilanQuinte(b){
+    if (!b) return '<p class="sub">Suivi Quinté indisponible pour le moment.</p>';
+    var h = '<div class="bm-resume">' +
+      '<div class="bm-tuile"><b>' + b.reglees + '</b><small>courses réglées<br>bilan à 100, verdict à 200</small></div>' +
+      '<div class="bm-tuile"><b>' + b.figees + '</b><small>courses figées<br>depuis le ' + fr(b.debut) + '</small></div></div>' +
+      (b.enAttente ? '<p class="sub">' + b.enAttente + ' course(s) figée(s) en attente d’arrivée.</p>' : '') +
+      (!b.reglees ? '<p class="sub">Aucune course réglée pour l’instant : le suivi démarre à ta prochaine publication avant le départ.</p>' : '');
+    return h + b.marqueurs.map(function(m){
+      var t = '<h3 style="margin:12px 0 2px">' + E(m.titre) + '</h3><p class="sub" style="margin:0 0 4px">' + E(m.note) + '</p>' +
+        '<table class="bm-b"><tr><th></th><th>Courses</th><th>Chevaux</th><th>Dans les 3</th><th>Dans les 5</th><th>Rendement</th></tr>';
+      m.lignes.forEach(function(l){
+        t += '<tr><td><b>' + E(l.libelle) + '</b></td><td>' + l.courses + '</td><td>' + l.chevaux + '</td><td>' +
+          (l.chevaux ? pct(l.top3, l.chevaux) + ' <small>(' + l.top3 + ')</small>' : '–') + '</td><td>' +
+          (l.chevaux ? pct(l.top5, l.chevaux) + ' <small>(' + l.top5 + ')</small>' : '–') + '</td><td>' +
+          (l.rendement != null ? String(l.rendement).replace('.', ',') : '–') + '</td></tr>';
+      });
+      return t + '</table>';
+    }).join('');
+  }
   function rendreJour(){
     if (!dernier) return;
     var d = dernier, r = d.resume;
@@ -192,6 +217,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       dernier = d;
       rendreJour();
       document.getElementById('bilan').innerHTML = rendreBilan(d.bilan);
+      document.getElementById('bilanQuinte').innerHTML = rendreBilanQuinte(d.bilanQuinte);
     }).catch(function(){
       document.getElementById('courses').innerHTML = '<p class="sub">Indisponible pour le moment, réessaie dans un instant.</p>';
     });

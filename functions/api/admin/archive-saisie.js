@@ -1,7 +1,8 @@
-import { json, initDb, currentUser, peutPublier, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, peutPublier, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
+import { stockerArchiveQuinte } from '../../_quinte.js';
 
-// Reprise de la feuille « Archive » du fichier N-Turf : chaque Quinté+ passé devient un jour des Archives du site.
-// On n'ajoute QUE les jours absents : un jour déjà présent (publié le jour même) n'est jamais remplacé.
+// Archive du fichier Quinté : chaque jour est recalculé depuis les lignes A-D,
+// stocké corrigé en privé sans doublon, et le jour public est corrigé sans rien perdre.
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB);
@@ -9,14 +10,20 @@ export async function onRequestPost({ request, env }) {
   if (!peutPublier(u)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   let b; try { b = await request.json(); } catch { return json({ erreur: 'Données illisibles.' }, 400); }
   const L = (Array.isArray(b.jours) ? b.jours : []).filter((d) => d && /^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '') && Array.isArray(d.lignes && d.lignes.A));
-  if (!L.length) return json({ ok: true, ajoutes: 0 });
   if (JSON.stringify(L).length > 900000) return json({ erreur: 'Trop de données en une fois.' }, 400);
-  const cles = L.map((d) => 'quinte-' + d.date.split('/').reverse().join('-'));
-  const deja = new Set(((await env.DB.prepare(`SELECT cle FROM contenu WHERE cle IN (${cles.map(() => '?').join(',')})`).bind(...cles).all()).results || []).map((r) => r.cle));
-  const neufs = L.map((d, i) => [cles[i], d]).filter((x) => !deja.has(x[0]));
-  for (let i = 0; i < neufs.length; i += 40) {
-    const lot = neufs.slice(i, i + 40);
-    await env.DB.prepare(`INSERT OR IGNORE INTO contenu (cle, data) VALUES ${lot.map(() => '(?, ?)').join(', ')}`).bind(...lot.flatMap((x) => [x[0], JSON.stringify(x[1])])).run();
+  let ajoutes = 0, corriges = 0, ecarts = 0;
+  for (const d of L) {
+    const r = await stockerArchiveQuinte(env.DB, d);
+    if (!r.ok) continue;
+    if (r.nouveau) ajoutes++; else corriges++;
+    ecarts += r.ecarts || 0;
+    const cle = 'quinte-' + d.date.split('/').reverse().join('-');
+    const old = await lireContenu(env.DB, cle);
+    const fusion = old ? { ...d, ...old, lignes: d.lignes, citations: d.citations, communs: d.communs,
+      arrivee: (d.arrivee && d.arrivee.length) ? d.arrivee : old.arrivee,
+      rapports: Object.keys(d.rapports || {}).length ? d.rapports : old.rapports } : d;
+    delete fusion.maj;
+    await ecrireContenu(env.DB, cle, fusion);
   }
-  return json({ ok: true, ajoutes: neufs.length, deja: deja.size });
+  return json({ ok: true, ajoutes, corriges, ecarts, courses: L.length, sansDate: b.sansDate || 0 });
 }
