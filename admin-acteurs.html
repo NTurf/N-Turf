@@ -127,7 +127,7 @@ function charger(){
     // Fiches en double : même nom comparable + même type
     var cleNom = function(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
     var groupes = {};
-    d.fiches.forEach(function(f){ var k = f.type + '|' + cleNom(f.nom); (groupes[k] = groupes[k] || []).push(f); });
+    d.fiches.filter(function(f){ return !f.masque; }).forEach(function(f){ var k = f.type + '|' + cleNom(f.nom); (groupes[k] = groupes[k] || []).push(f); }); // une fiche masquée = doublon déjà rangé, l'encadré disparaît
     var dbls = Object.keys(groupes).map(function(k){ return groupes[k]; }).filter(function(g){ return g.length > 1; });
     $('dblZone').hidden = !dbls.length;
     var scoreFiche = function(f){ return ((f.photos || []).length * 100) + Math.min(String(f.presentation || '').length, 1000) / 10 + String(f.chevaux || '').split('\n').filter(Boolean).length * 15 + ((f.tableau && f.tableau.rows) ? f.tableau.rows.length * 15 : 0) + (f.vedette ? 30 : 0) + (f.lieu ? 10 : 0) + (f.contact ? 20 : 0); };
