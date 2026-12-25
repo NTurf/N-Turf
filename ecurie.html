@@ -155,7 +155,7 @@
     <button type="button" disabled aria-disabled="true" style="border:1px solid #DDD6C4;border-radius:10px;background:#EEE8DA;color:#8a8574;font-family:'Barlow',sans-serif;font-size:16px;letter-spacing:.12em;font-weight:700;padding:13px">BIENTÔT DISPONIBLE</button>
   </div>
 </div>
-<section id="ecuAdmin" hidden style="max-width:640px;margin:18px auto 0;background:#fff;border:2px solid #B8892A;border-radius:14px;padding:14px;font-family:Barlow,Arial,sans-serif">
+<section id="ecuAdmin" hidden style="scroll-margin-top:90px;max-width:640px;margin:18px auto 0;background:#fff;border:2px solid #B8892A;border-radius:14px;padding:14px;font-family:Barlow,Arial,sans-serif">
   <h2 style="margin:0 0 8px;font:700 20px 'Playfair Display',Georgia,serif;color:#1F3A24">Tableau de bord du jeu <small style="font:600 13px Barlow,Arial;color:#8a8574">(visible par l'administrateur seulement)</small></h2>
   <div id="ecuStats" style="font-size:15px;line-height:1.6">…</div>
   <button type="button" id="ecuOuv" style="margin-top:10px;border:0;border-radius:10px;padding:10px 14px;font:700 15px Barlow,Arial;color:#fff;background:#2E7D32;cursor:pointer"></button>
@@ -201,10 +201,30 @@ fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.
 (function(){
   var e = function(n){ return Math.round(n).toLocaleString('fr-FR') + ' fers'; };
   var H = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  // Arrivée depuis l'Administration (/ecurie.html#ecuAdmin) : on descend jusqu'au tableau de bord
+  function montrer(){
+    var s = document.getElementById('ecuAdmin'); s.hidden = false;
+    if (location.hash === '#ecuAdmin') s.scrollIntoView({ block: 'start' });
+  }
+  // Panne autre qu'un refus d'accès : l'administrateur voit un message au lieu du silence (rien pour les autres)
+  function indisponible(){
+    if (!window.NTURF_MOI) return;
+    NTURF_MOI.then(function(m){
+      if (!m || m.role !== 'admin') return;
+      document.getElementById('ecuStats').textContent = 'Tableau de bord indisponible pour le moment, réessaie dans un instant.';
+      document.getElementById('ecuOuv').hidden = true;
+      montrer();
+    }).catch(function(){});
+  }
   function charger(){
-    fetch('/api/ecurie?admin=1', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    fetch('/api/ecurie?admin=1', { credentials: 'same-origin' }).then(function(r){
+      if (r.ok) return r.json();
+      if (r.status !== 401 && r.status !== 403) indisponible();
+      return null;
+    }).then(function(d){
       if (!d) return;
-      document.getElementById('ecuAdmin').hidden = false;
+      document.getElementById('ecuOuv').hidden = false;
+      montrer();
       document.getElementById('ecuStats').innerHTML = 'Jeu : <b>' + (d.ouvert ? 'ouvert à tous' : 'fermé (testeurs du Banc d\'essai seulement)' + (d.ouverture ? ', ouverture programmée le ' + new Date(d.ouverture).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }) : '')) + '</b><br>' +
         'Écuries : <b>' + (d.joueurs.n || 0) + '</b> · trésorerie totale ' + e(d.joueurs.t || 0) + '<br>Chevaux achetés : <b>' + (d.chevaux.n || 0) + '</b><br>' +
         'Gains versés : ' + e(d.gains.s || 0) + ' · pensions et frais payés : ' + e(-(d.frais.s || 0)) + '<br>Dernier calcul : ' + (d.calc || 'pas encore') +
@@ -223,7 +243,7 @@ fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.
       var b = document.getElementById('ecuOuv'); b.textContent = d.ouvert ? 'Refermer le jeu (testeurs seulement)' : 'Ouvrir le jeu à tous';
       b.onclick = function(){ if (!confirm(d.ouvert ? 'Refermer le jeu aux membres ?' : 'Ouvrir le jeu à tous les membres ?')) return;
         fetch('/api/ecurie', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: d.ouvert ? 'fermer' : 'ouvrir' }) }).then(charger); };
-    }).catch(function(){});
+    }).catch(indisponible);
   }
   charger();
 })();
