@@ -1,5 +1,6 @@
 import { json, initDb, currentUser, peutPublier, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
 import { enrichirCpc } from '../../_cpc.js';
+import { figerMarqueurs } from '../../_banc_marqueurs.js';
 
 // Journée préparée à l'avance : voir ce qui attend (GET) et basculer quand Bruno le décide (POST)
 const LISTE = ['quinte', 'cpc', 'tickets', 'tickets_brouillon', 'coeurs', 'fanny', 'hippo_quinte', 'hippo_pick5', 'hippo_etquinte', 'hippo_etr1', 'hippo_etout', 'hippo_ettrot'];
@@ -52,7 +53,7 @@ export async function onRequestPost({ request, env }) {
     }
     if (/^hippo_et/.test(k) && !d.date && qa && qa.date) d.date = qa.date;
     // Course par course : cotes et partants rafraîchis à la bascule, toujours avant le départ
-    if (k === 'cpc') { try { await enrichirCpc(db, d); } catch (e) { /* on bascule tel quel */ } }
+    if (k === 'cpc') { try { await enrichirCpc(db, d); } catch (e) { /* on bascule tel quel */ } try { await figerMarqueurs(db, d); } catch (e) { /* le banc les figera à son ouverture */ } }
     await ecrireContenu(db, k, d);
     const iso = isoDe(d.date);
     if (iso && ['quinte', 'cpc', 'tickets', 'coeurs', 'fanny'].includes(k)) await ecrireContenu(db, k + '-' + iso, d);

@@ -1,6 +1,7 @@
 import { json, initDb, currentUser, peutPublier, ecrireContenu, noDb } from '../../_auth.js';
 import { BASE, norm, cache, get, preparer, trouverReunion } from '../../_pmu.js';
 import { enrichirCpc } from '../../_cpc.js';
+import { figerMarqueurs } from '../../_banc_marqueurs.js';
 
 // Nom d'hippodrome du PMU mis en forme : « BEAUMONT DE LOMAGNE » -> « Beaumont de Lomagne »
 function joliNom(s) {
@@ -49,6 +50,8 @@ export async function onRequestPost({ request, env }) {
   // drivers, entraîneurs… depuis les données déjà aspirées. Aucun geste en plus pour Bruno.
   let enrichissement = { enrichies: 0, cotes: 0 };
   try { enrichissement = await enrichirCpc(env.DB, d); } catch (e) { enrichissement = { enrichies: 0, cotes: 0 }; }
+  // Banc d'essai : les marqueurs du suivi gelé se figent à la publication, avant le départ, sans geste en plus
+  try { await figerMarqueurs(env.DB, d); } catch (e) { /* le banc les figera à son ouverture */ }
   if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true, corrections, introuvables, enrichissement }); }
   await ecrireContenu(env.DB, 'cpc', d);
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) await ecrireContenu(env.DB, 'cpc-' + d.date.split('/').reverse().join('-'), d);

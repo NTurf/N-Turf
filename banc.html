@@ -3,82 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Banc d'essai des jeux conseillés – Administration N-TURF</title>
+<title>Banc d'essai · marqueurs – N-TURF</title>
 <meta name="theme-color" content="#0D1E3D">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
 <style>
-.tj-c{border:3px solid #0B3A8C;border-radius:10px;padding:10px;margin:14px 0;background:#fff}
-.tj-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
-.tj-h b{font-size:1.05em}
-.tj-et{font-size:.85em;padding:2px 8px;border-radius:10px;background:#e3eefb;color:#1c3d6e}
-.tj-et.fige{background:#fde7c4;color:#7a4b00}
-.tj-et.fait{background:#d9f2df;color:#1a6b34}
-.pli>summary{cursor:pointer;list-style:none;padding:3px 0}.pli>summary::-webkit-details-marker{display:none}.pli>summary::after{content:" ▾";color:#1E5BB5}.pli[open]>summary::after{content:" ▴"}
-.b3t{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}.b3t th{font-size:11px;font-weight:bold;color:#4a5f80;text-align:center;padding:2px 3px;line-height:1.15}.b3t td{text-align:center;padding:3px;border-top:1px solid #e3e9f3;white-space:nowrap}.b3t td:first-child{text-align:left;white-space:normal;font-weight:bold;color:#0e2a5c}.b3t small{display:block;font-size:10px;color:#6b7a93}
-@media(max-width:600px){.b3s{font-size:11.5px}.b3s span{flex-basis:100px}#zone table.tj-b{font-size:11.5px}#zone table.tj-b td,#zone table.tj-b th{padding:3px 2px}#zone table.tj-b td{white-space:nowrap}}
-.b3z{margin-top:6px;padding:6px 0 2px;border-top:1px dashed #c9d8ec}
-.b3g{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 10px;margin:3px 0}
-.b3k{display:flex;flex-direction:column}.b3k>div{display:flex;gap:4px;padding-top:5px}
-.b3l{font-size:11px;font-weight:bold;color:#4a5f80}
-.b3{position:relative;display:inline-flex;flex-direction:column;align-items:center;min-width:32px;padding:3px 2px 1px;border-radius:7px;border:1.5px solid;font-weight:bold;line-height:1.1}
-.b3 small{font-size:10px;min-height:11px}
-.b3 i{position:absolute;top:-7px;right:-6px;font:bold 10px Arial,sans-serif;font-style:normal;background:#0D1E3D;color:#fff;border-radius:7px;padding:0 4px;line-height:14px}
-.b3b{background:#C0DD97;border-color:#639922;color:#173404}
-.b3c{background:#B5D4F4;border-color:#378ADD;color:#042C53}
-.b3a{background:#FAE7A0;border-color:#D9B300;color:#412402}
-.b3o{background:#F5C4B3;border-color:#D85A30;color:#4A1B0C}
-.b3n{background:#F4C0D1;border-color:#D4537E;color:#4B1528}
-.b3r{box-shadow:0 0 0 2px #fff,0 0 0 4px #0D1E3D}
-.b3w{font-size:12px;color:#993556;margin:2px 0 4px}
-.b3s{display:flex;font-size:12px;color:#5b6b85;line-height:1.5}.b3s span{flex:0 0 120px;font-weight:bold}
-.tj-ch{display:inline-block;min-width:30px;text-align:center;margin:2px 3px 2px 0;padding:3px 5px;border-radius:7px;background:#eef3fa;border:1px solid #c9d8ec;font-weight:bold;line-height:1.1}
-.tj-ch small{display:block;font-weight:normal;font-size:.7em;color:#4a5f80}
-.tj-ch.mq{border-color:#d33;box-shadow:inset 0 0 0 1px #d33}
-.tj-ch.on{background:#f0be3c;border-color:#c99512;color:#1a1a1a}
-.tj-ch.arr{background:#d9312b;border-color:#a51d18;color:#fff}.tj-ch.arr small{color:#fde}
-.tj-j{margin:6px 0 0;padding:6px 8px;border-left:4px solid #f0be3c;background:#fffaf0;border-radius:4px}
-.tj-p{margin:6px 0 0;padding:6px 8px;border-left:4px solid #9fb3cc;background:#f3f6fa;color:#4a5f80;border-radius:4px}
-.tj-pos{color:#1a7f37;font-weight:bold}.tj-neg{color:#b42318;font-weight:bold}
-table.tj-b{width:100%;border-collapse:collapse;font-size:.92em}
-table.tj-b td,table.tj-b th{padding:5px 4px;border-bottom:1px solid #dbe5f1;text-align:right}
-table.tj-b td:first-child,table.tj-b th:first-child{text-align:left}
-.tj-dates{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bm-resume{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bm-tuile{flex:1 1 100px;text-align:center;border:2px solid #0B3A8C;border-radius:12px;padding:8px 4px;background:#eef3fc}
+.bm-tuile b{display:block;font-size:1.9em;line-height:1.1;color:#0B3A8C}
+.bm-tuile.solide{border-color:#157a3a;background:#e7f6ec}.bm-tuile.solide b{color:#157a3a}
+.bm-tuile.fragile{border-color:#c62832;background:#fdecec}.bm-tuile.fragile b{color:#c62832}
+.bm-tuile small{font-weight:700;color:#4a5f80}
+.bm-c{border:2px solid #0B3A8C;border-radius:12px;padding:10px;margin:10px 0;background:#fff}
+.bm-c.solide{border-color:#157a3a}.bm-c.fragile{border-color:#c62832}
+.bm-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bm-h b{font-size:1.05em}
+.bm-badge{display:inline-block;padding:2px 9px;border-radius:11px;font-size:.85em;font-weight:800;margin:2px 4px 2px 0}
+.bm-fort{background:#d9f2df;color:#1a6b34}.bm-faible{background:#fbd9d9;color:#8f1d1d}
+.bm-trot{background:#dbe6fb;color:#1c3d6e}.bm-autre{background:#e8ebf0;color:#4a5f80}
+.bm-top3{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bm-ch{flex:1 1 90px;text-align:center;border:1.5px solid #c9d8ec;border-radius:10px;padding:6px 4px;background:#f7faff}
+.bm-ch b{display:block;font-size:1.7em;line-height:1.1;color:#0B3A8C}
+.bm-ch small{display:block;font-size:.78em;color:#4a5f80;overflow-wrap:anywhere}
+.bm-lecture{margin:8px 0 0;font-weight:800}
+.bm-lecture.solide{color:#157a3a}.bm-lecture.fragile{color:#c62832}.bm-lecture.entre{color:#4a5f80}
+table.bm-b{width:100%;border-collapse:collapse;font-size:.92em;margin:4px 0 10px}
+table.bm-b td,table.bm-b th{padding:5px 4px;border-bottom:1px solid #dbe5f1;text-align:right}
+table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
+.bm-dates{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){table.bm-b{font-size:.82em}table.bm-b td,table.bm-b th{padding:4px 2px}}
 </style>
 </head>
 <body data-page="membres">
 <main>
-<h1>Banc d'essai · jeux conseillés</h1>
-<div id="refus" class="note" hidden>🔒 Réservé à l'administration.</div>
+<h1>🧪 Banc d'essai · marqueurs</h1>
+<div id="refus" class="note" hidden>🔒 Réservé à Bruno et aux membres autorisés.</div>
 <div id="zone" hidden>
-<div style="background:#fff4e5;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#7a4b00">🔒 Vous seul avez accès à cette page. Merci de ne pas la divulguer.</div>
-<nav class="tabs" id="ongB" style="padding:0 0 10px;flex-wrap:wrap"><a href="#" data-o="q">🏇 Quinté+</a><a href="#" data-o="p">🟣 Super Pick 5</a><a href="#" data-o="c">🎯 Course par course</a><a href="#" data-o="s">📊 Stats</a></nav>
-<section class="card" data-ong="c">
-  <details class="pli" data-k="expl-c"><summary>ℹ Comment lire cette page</summary>
-  <p class="sub" style="margin-top:0">Visible par toi seul, rien n'est joué. Pour chaque course, le jeu conseillé est calculé <b>avant le départ</b> avec les cotes du moment, puis <b>figé au départ</b> : on ne le retouche plus. Après l'arrivée, chaque jeu est compté à 1 € la combinaison avec les vrais rapports.</p>
-  <p class="sub">Règles de départ : tes chevaux ★ et ❤ cotés 15/1 ou moins. Simple gagnant + placé si coté de 6/1 à 15/1 · Trio : 4 premiers de la synthèse + ton cheval · 2 sur 4 : 3 premiers + ton cheval · ⚡ alertes : 1 € gagnant + 1 € placé sur chacune, quelle que soit la cote · sinon « Passer ».</p>
-  <p class="sub"><b>⚖ Synthèse croisée</b> (depuis le 19/12 au soir) : ton fichier (synthèse du site) 4 points au 1er, cote du moment 2. Ton papier, les 5 dernières perfs, les stats et les membres restent dans « Les sources » pour information, sans changer le classement : sur les 47 premières courses, ils le faisaient baisser. Les flèches montrent l'écart avec ton papier, ou avec ton fichier s'il n'y a pas de papier.</p></details>
-  <div class="tj-dates"><button class="btn ghost" type="button" id="bHier">Hier</button><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bDem">Demain</button><input type="date" id="dDate"></div>
+<div style="background:#fff4e5;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#7a4b00">🔒 Page privée, en lecture seule. Merci de ne pas la divulguer.</div>
+
+<section class="card">
+  <h2 id="tJour">Aujourd'hui</h2>
+  <p class="sub" style="margin-top:0">Chaque course de la synthèse publiée, avec ses 3 premiers et deux badges : <b>accord fort ou faible</b> des classements, <b>trot ou autre discipline</b>. Ce sont les deux seuls marqueurs validés sur 1 134 courses d'archive. Lecture immédiate : où la synthèse est solide, où elle est fragile. Rien n'est joué, aucun jeu n'est conseillé.</p>
+  <div class="bm-dates"><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bDem">Demain</button></div>
+  <div id="resume"></div>
+  <div id="courses"><p class="sub">Chargement…</p></div>
 </section>
-<div class="trisRendu" data-type="quinte" hidden></div>
-<section class="card" id="qj" data-ong="q"><h2>Quinté+ — synthèse course par course et sélection croisée, en 8 chevaux</h2>
-  <p class="sub" style="margin-top:0">La synthèse du course par course de la course Quinté+, jouée en 8 chevaux en combiné : Tiercé 56 € + Quarté+ 105 € + Quinté+ 112 € = <b>273 € par jour</b> (tarif officiel). Rien n'est joué. Pour chaque jour : combien de chevaux de la synthèse il fallait (5, 6, 7 ou 8) pour avoir le tiercé, le quarté, le quinté.</p>
-  <div id="qjRendu"><p class="sub">Chargement…</p></div></section>
-<div class="trisRendu" data-type="pick5" hidden></div>
-<section class="card" id="p5" data-ong="p"><h2>🟣 Super Pick 5 — synthèse course par course</h2>
-  <p class="sub" style="margin-top:0">Chaque jour, la course Super Pick 5 : combien des 5 premiers de l'arrivée étaient dans les 5, 6, 7 ou 8 premiers chevaux de la synthèse course par course. Les rapports Super Pick 5 du PMU sont affichés tels quels. Rien n'est joué.</p>
-  <div id="p5Rendu"><p class="sub">Chargement…</p></div></section>
-<section class="card" data-ong="c"><h2 id="tBil">Bilan</h2><div id="bilan"></div><div id="barBil"></div></section>
-<div class="trisRendu" data-type="cpc" hidden></div>
-<div id="courses" data-ong="c"></div>
-<section class="card" data-ong="s"><h2>📊 Stats depuis le début</h2>
-<p class="sub" style="margin-top:0">Pour chaque ligne : <b>Synthèse du site</b> (celle publiée dans le course par course), <b>🧮 Synthèse des stats</b> (les 5 tris réunis), <b>⭐ Synthèse globale</b> (les deux classées ensemble : 8 points au 1er de chacune, 7 au 2e…, les 8 meilleurs), puis les 5 tris de l'outil « Stats des partants ». Les stats ne comptent que les courses d'avant le jour : rejouer le passé est honnête.<br>
-Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé désordre) · Multi en 5 = les 4 premiers dans les 5 premiers de la ligne, 3 € · 1er en simple = 1 € gagnant + 1 € placé. Un jeu gagnant dont le rapport manque est compté « en attente », jamais perdu.</p>
-<div class="pills" id="stT"></div><div class="pills" id="stG" style="margin-top:6px"></div><div id="stRendu" style="margin-top:8px"><p class="sub">Chargement…</p></div></section>
+
+<section class="card">
+  <h2>📏 Marqueurs en suivi gelé</h2>
+  <p class="sub" style="margin-top:0">Règles écrites d'avance, sans retouche : depuis le <b>26/12/2026</b>, chaque course publiée est figée <b>avant le départ</b> avec ses marqueurs (accord, discipline, cote du 1er, driver et entraîneur déjà gagnant avec le cheval, ferrure et corde au trot), puis réglée automatiquement après l'arrivée. Bilan : gagnant dans les 3 premiers, 2 des 3 dans les 3 premiers, rendement de 1 € gagnant + 1 € placé sur chacun des 3. <b>Verdict à 200 courses réglées, confirmation à 500.</b> Avant ces seuils, les chiffres sont donnés pour suivre, pas pour conclure. Aucun geste à faire : tout se fige et se règle tout seul.</p>
+  <div id="bilan"><p class="sub">Chargement…</p></div>
+</section>
+
+<section class="card">
+  <h2>🗄 Archive : le test de départ, figé</h2>
+  <p class="sub" style="margin-top:0">Test du 25/12/2026 sur 1 134 courses, en deux moitiés. Base : gagnant dans les 3 premiers 56,5 %, rendement 0,868 €/€. Même au meilleur, le rendement reste sous 1 : un marqueur dit où la synthèse est solide, il ne la rend pas gagnante.</p>
+  <table class="bm-b">
+    <tr><th>Marqueur</th><th>Courses</th><th>Gagnant dans les 3</th><th>2 dans les 3</th><th>Rendement</th></tr>
+    <tr><td><b>Accord fort</b></td><td>947</td><td>57,9 %</td><td>45,2 %</td><td>0,878</td></tr>
+    <tr><td>Accord faible</td><td>187</td><td>49,7 %</td><td>27,8 %</td><td>0,816</td></tr>
+    <tr><td><b>Trot</b></td><td>645</td><td>61,2 %</td><td>43,9 %</td><td>0,900</td></tr>
+    <tr><td>Hors trot</td><td>489</td><td>50,3 %</td><td>40,3 %</td><td>0,822</td></tr>
+  </table>
+</section>
+
 <section class="card" id="acc" hidden><h2>🔑 Qui peut voir le Banc d'essai</h2>
-  <p class="sub" style="margin-top:0">En plus de toi, seulement les membres de cette liste, en lecture seule (ils ne voient rien de l'Administration). Ils le trouvent dans le menu de gauche, sous « Études course par course » (lien « 🧪 Banc d'essai »)</p>
+  <p class="sub" style="margin-top:0">En plus de toi, seulement les membres de cette liste, en lecture seule (ils ne voient rien de l'Administration). Ils le trouvent dans le menu de gauche, sous « Études course par course » (lien « 🧪 Banc d'essai »).</p>
   <div id="accListe"></div>
   <div style="display:flex;gap:6px;margin-top:8px"><input id="accPseudo" placeholder="Pseudo du membre" style="flex:1"><button class="btn" type="button" id="accAjout">Donner l'accès</button></div>
   <p class="sub" id="accMsg"></p></section>
@@ -88,351 +80,107 @@ Trio combiné en 4 chevaux = 4 €, en 5 = 10 € (courses sans trio : tiercé d
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
-  var eur = function(v){ return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
-  var net = function(v){ return '<span class="' + (v > 0 ? 'tj-pos' : v < 0 ? 'tj-neg' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + eur(Math.abs(v)) + '</span>'; };
   var hm = function(t){ return t ? new Date(t).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : ''; };
   var fr = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; };
-  var cote = function(c){ return c ? String(c).replace('.', ',') + '/1' : '–'; };
-  var jour = '', minuterie = null;
-  function tableBilan(B, passees, titre){
-    var K = Object.keys(B);
-    if (!K.length) return '<p class="sub"><b>' + titre + '</b> : aucun jeu réglé pour l\'instant' + (passees ? ' (' + passees + ' course' + (passees > 1 ? 's' : '') + ' passée' + (passees > 1 ? 's' : '') + ')' : '') + '.</p>';
-    var t = { joues: 0, touches: 0, mise: 0, gain: 0 };
-    var h = '<p class="sub" style="margin:8px 0 4px"><b>' + titre + '</b>' + (passees ? ' · ' + passees + ' course' + (passees > 1 ? 's' : '') + ' passée' + (passees > 1 ? 's' : '') : '') + '</p><table class="tj-b"><tr><th>Jeu</th><th>Joués</th><th>Touchés</th><th>Mise</th><th>Gain</th><th>Net</th></tr>';
-    K.forEach(function(k){ var b = B[k]; t.joues += b.joues; t.touches += b.touches; t.mise += b.mise; t.gain += b.gain;
-      h += '<tr><td>' + E(k) + '</td><td>' + b.joues + '</td><td>' + b.touches + '</td><td>' + eur(b.mise) + '</td><td>' + eur(b.gain) + '</td><td>' + net(b.gain - b.mise) + '</td></tr>'; });
-    h += '<tr><td><b>Total</b></td><td>' + t.joues + '</td><td>' + t.touches + '</td><td><b>' + eur(t.mise) + '</b></td><td><b>' + eur(t.gain) + '</b></td><td>' + net(t.gain - t.mise) + '</td></tr></table>';
-    return h;
+  var pct = function(n, d){ return d ? String(Math.round(n / d * 1000) / 10).replace('.', ',') + ' %' : '–'; };
+  var jour = '', auj = '', dem = '';
+
+  function lecture(x){
+    if (x.accord === 'fort' && x.trot) return ['solide', '✅ Synthèse solide : accord fort, au trot.'];
+    if (x.accord === 'faible') return ['fragile', '⚠ Synthèse fragile : accord faible, prudence.'];
+    return ['entre', 'Entre les deux : ni le meilleur cas, ni le pire.'];
   }
-  function puce(n, x, on){
-    var ecl = x.conseil && x.conseil.eclairs && x.conseil.eclairs.indexOf(n) >= 0;
-    var c = x.cotes[n], cl = 'tj-ch' + (x.marques.indexOf(n) >= 0 ? ' mq' : '') + (on ? ' on' : '') + (x.arrivee.indexOf(n) >= 0 && x.arrivee.indexOf(n) < 4 ? ' arr' : '');
-    return '<span class="' + cl + '">' + n + (x.marques.indexOf(n) >= 0 ? '★' : '') + (ecl ? '⚡' : '') + '<small>' + cote(c) + '</small></span>';
-  }
-  function course(x, now){
-    var et = x.etat === 'fait' ? '<span class="tj-et fait">Arrivée · réglé</span>' : x.fige ? '<span class="tj-et fige">🔒 Figé au départ' + (x.maj ? ' (cotes de ' + hm(x.maj) + ')' : '') + '</span>' : '<span class="tj-et">Avant la course · cotes de ' + hm(x.maj) + '</span>';
-    var on = {}; (x.conseil && x.conseil.jeux || []).forEach(function(j){ j.chevaux.forEach(function(n){ on[n] = 1; }); });
-    var h = '<div class="tj-c" id="tjc-' + x.c + '"><div class="tj-h"><b>C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + '</b>' + et + '</div>';
-    if (x.tardif) h += '<p class="tj-p">⚠ Conseil calculé après le départ (site pas consulté à temps) : montré pour information, <b>hors bilan</b>.</p>';
-    h += '<div style="margin-top:6px"><small class="sub"><b>📰 Synthèse du site</b></small><br>' + x.syn.map(function(n){ return puce(n, x, on[n]); }).join('') + '</div>';
-    h += '<div class="barC" data-k="' + jour + '|' + x.r + '|' + x.c + '"></div>';
-    var hors = x.marques.concat((x.conseil && x.conseil.eclairs) || []).filter(function(n, i, a){ return x.syn.indexOf(n) < 0 && a.indexOf(n) === i; });
-    if (hors.length) h += '<div><small class="sub">Tes chevaux hors synthèse</small><br>' + hors.map(function(n){ return puce(n, x, on[n]); }).join('') + '</div>';
-    if (!x.conseil || x.conseil.passer) h += '<p class="tj-p"><b>Passer</b>' + (x.conseil && x.conseil.raison ? ' — ' + E(x.conseil.raison) : '') + '</p>';
-    else (x.conseil.jeux || []).forEach(function(j, i){
-      var r = x.res && x.res.jeux && x.res.jeux[i];
-      h += '<div class="tj-j"><b>' + E(j.jeu) + '</b> : ' + j.chevaux.join(' - ') + ' · mise ' + eur(j.mise) + (r ? ' → gain ' + eur(r.gain) + ' · net ' + net(r.gain - r.mise) : '') + '</div>';
-    });
-    if (x.arrivee.length) h += '<p class="sub" style="margin:6px 0 0">Arrivée : <b>' + x.arrivee.join(' - ') + '</b></p>';
-    h += '<div class="trisC" data-t="cpc" data-k="' + jour + '|' + x.r + '|' + x.c + '"></div>';
+  function course(x){
+    var l = lecture(x);
+    var badges = (x.accord === 'fort' ? '<span class="bm-badge bm-fort">Accord fort</span>'
+      : x.accord === 'faible' ? '<span class="bm-badge bm-faible">Accord faible</span>'
+      : '<span class="bm-badge bm-autre">Accord inconnu</span>')
+      + (x.trot ? '<span class="bm-badge bm-trot">Trot</span>' : '<span class="bm-badge bm-autre">' + E(x.discipline) + '</span>');
+    var h = '<div class="bm-c ' + l[0] + '"><div class="bm-h"><b>C' + x.course + (x.heure ? ' · ' + hm(x.heure) : '') + '</b><span>' + badges + '</span></div>';
+    if (x.libelle) h += '<div class="sub">' + E(x.libelle) + '</div>';
+    h += '<div class="bm-top3">' + x.top3.map(function(ch, i){
+      return '<div class="bm-ch"><b>' + ch.n + '</b><small>' + (i === 0 ? '1er' : (i + 1) + 'e') + ' de la synthèse' + (ch.nom ? '<br>' + E(ch.nom) : '') + (ch.cote ? '<br>coté ' + String(ch.cote).replace('.', ',') + '/1' : '') + '</small></div>';
+    }).join('') + '</div>';
+    h += '<p class="bm-lecture ' + l[0] + '">' + l[1] + '</p>';
+    if (x.arrivee && x.arrivee.length) h += '<p class="sub" style="margin:4px 0 0">Arrivée : <b>' + x.arrivee.join(' - ') + '</b></p>';
     return h + '</div>';
   }
+  function tableMarqueur(m){
+    var h = '<h3 style="margin:12px 0 2px">' + E(m.titre) + '</h3><p class="sub" style="margin:0 0 4px">' + E(m.note) + '</p>' +
+      '<table class="bm-b"><tr><th></th><th>Courses</th><th>Gagnant dans les 3</th><th>2 dans les 3</th><th>Rendement</th></tr>';
+    m.lignes.forEach(function(l){
+      h += '<tr><td><b>' + E(l.libelle) + '</b></td><td>' + l.courses + '</td><td>' +
+        (l.courses ? pct(l.gagnantDans3, l.courses) + ' <small>(' + l.gagnantDans3 + ')</small>' : '–') + '</td><td>' +
+        (l.courses ? pct(l.deuxDans3, l.courses) + ' <small>(' + l.deuxDans3 + ')</small>' : '–') + '</td><td>' +
+        (l.rendement != null ? String(l.rendement).replace('.', ',') : '–') + '</td></tr>';
+    });
+    return h + '</table>';
+  }
+  function rendreBilan(b){
+    if (!b) return '<p class="sub">Suivi indisponible pour le moment.</p>';
+    var seuil = b.reglees >= 500 ? 'Verdict confirmé : 500 courses réglées.' :
+      b.reglees >= 200 ? 'Premier verdict atteint : 200 courses réglées, confirmation à 500.' :
+      'Verdict à 200 courses réglées : encore ' + (200 - b.reglees) + ' à régler.';
+    var h = '<div class="bm-resume">' +
+      '<div class="bm-tuile"><b>' + b.reglees + '</b><small>courses réglées<br>sur 200 pour le verdict</small></div>' +
+      '<div class="bm-tuile"><b>' + b.figees + '</b><small>courses figées<br>depuis le ' + fr(b.debut) + '</small></div>' +
+      '<div class="bm-tuile"><b>' + (b.total.courses ? pct(b.total.gagnantDans3, b.total.courses) : '–') + '</b><small>gagnant dans les 3<br>toutes courses réglées</small></div></div>' +
+      '<p class="sub" style="margin:0 0 4px"><b>' + seuil + '</b>' +
+      (b.enAttente ? ' · ' + b.enAttente + ' course(s) figée(s) en attente d’arrivée' : '') +
+      (b.annulees ? ' · ' + b.annulees + ' annulée(s), hors bilan' : '') + '.</p>';
+    if (!b.reglees) h += '<p class="sub">Aucune course réglée pour l’instant : le suivi démarre le ' + fr(b.debut) + ', les premières lignes se rempliront après les courses.</p>';
+    return h + b.marqueurs.map(tableMarqueur).join('');
+  }
   function charger(){
-    var u = '/api/admin/test-jeux' + (jour ? '?date=' + jour : '');
+    var u = '/api/admin/banc-marqueurs' + (jour ? '?date=' + jour : '');
     fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); }).then(function(o){
       if (!o.ok) { document.getElementById('refus').hidden = false; document.getElementById('zone').hidden = true; return; }
-      var d = o.d; document.getElementById('refus').hidden = true; document.getElementById('zone').hidden = false;
-      jour = d.jour; document.getElementById('dDate').value = d.jour;
-      document.getElementById('tBil').textContent = 'Bilan du ' + fr(d.jour);
-      document.getElementById('bilan').innerHTML = tableBilan(d.bilanJour, d.passeesJour, 'Ce jour-là') + tableBilan(d.bilanTout, d.passeesTout, 'Depuis le ' + fr(d.debut) + ' (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ')');
-      var G = {}; d.courses.forEach(function(x){ (G[x.hippo] = G[x.hippo] || []).push(x); });
-      var K = Object.keys(G);
-      setTimeout(function(){
-        if (window.NT_BAR_REMPLIR) NT_BAR_REMPLIR(jour);
-        if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
-        document.querySelectorAll('[data-reu]').forEach(function(b){ b.onclick = function(){ try { localStorage.setItem('nt_banc_reu', b.getAttribute('data-reu')); } catch (e) {} charger(); }; });
-        document.querySelectorAll('[data-crs]').forEach(function(b){ b.onclick = function(){ var el = document.getElementById('tjc-' + b.getAttribute('data-crs')); if (el) { var y = el.getBoundingClientRect().top + window.pageYOffset - 110; window.scrollTo({ top: y, behavior: 'smooth' }); } }; });
-      }, 0);
-      // 14/12/2026 : une réunion à la fois, choisie par les boutons du haut (la dernière choisie est gardée), et les courses en raccourcis
-      var REU = ''; try { REU = localStorage.getItem('nt_banc_reu') || ''; } catch (e) {}
-      if (K.indexOf(REU) < 0) REU = K[0];
-      var nav = K.length ? '<div class="tj-nav" style="position:sticky;top:0;z-index:5;background:#fff;padding:6px 0;border-bottom:2px solid #0B3A8C">' +
-        '<div class="pills">' + K.map(function(h){ return '<button type="button" class="pill' + (h === REU ? ' on' : '') + '" data-reu="' + E(h) + '">' + E(h) + '</button>'; }).join('') + '</div>' +
-        '<div class="pills" style="margin-top:4px">' + G[REU].map(function(x){ return '<button type="button" class="pill" data-crs="' + x.c + '"' + (x.etat === 'fait' ? ' style="background:#dbe6fb"' : '') + '>C' + x.c + '</button>'; }).join('') + '</div></div>' : '';
-      document.getElementById('courses').innerHTML = K.length ? nav + '<section class="card"><h2>' + E(REU) + '</h2>' + G[REU].map(function(x){ return course(x, d.maintenant); }).join('') + '</section>'
-        : '<section class="card"><p class="sub">Aucune course enregistrée pour ce jour : le course par course de ce jour n\'est pas publié, ou le test n\'avait pas commencé (début le ' + fr(d.debut) + ').</p></section>';
-    }).catch(function(){});
-  }
-  document.getElementById('bAuj').onclick = function(){ jour = ''; charger(); };
-  document.getElementById('bHier').onclick = function(){ var t = new Date(Date.now() - 86400000); jour = t.toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); charger(); };
-  document.getElementById('bDem').onclick = function(){ var t = new Date(Date.now() + 86400000); jour = t.toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); charger(); };
-  document.getElementById('dDate').onchange = function(){ if (this.value) { jour = this.value; charger(); } };
-  charger();
-  // la page se met à jour seule toutes les 2 minutes (cotes et conseils jusqu'au départ, puis résultats)
-  minuterie = setInterval(charger, 120000);
-})();
-
-// 13/12/2026 : suivi privé « Quinté+ — synthèse des journaux en 8 chevaux »
-(function(){
-  var z = document.getElementById('qjRendu'); if (!z) return;
-  function e2(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
-  function frd(j){ return j.slice(8,10) + '/' + j.slice(5,7) + '/' + j.slice(0,4); }
-  function marque(v){ return v === null || v === undefined ? '<span style="color:#999">–</span>' : v ? '<b style="color:#157a3a">en ' + v + '</b>' : '<span style="color:#c62832">non</span>'; }
-  fetch('/api/admin/quinte-journaux', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-    if (d.erreur) { z.innerHTML = '<p class="sub">' + d.erreur + '</p>'; return; }
-    function bloc(titre, B){
-      var net = B.gain - B.mise;
-      return '<h3 style="margin:10px 0 2px">' + titre + '</h3><table style="width:100%;border-collapse:collapse;margin:4px 0"><tr><th style="text-align:left">Sur ' + B.courses + ' Quinté+</th><th>en 5</th><th>en 6</th><th>en 7</th><th>en 8</th></tr>' +
-        [['Tiercé', B.T], ['Quarté', B.Qa], ['Quinté', B.Qi]].map(function(l){ return '<tr><td><b>' + l[0] + '</b></td>' + [5,6,7,8].map(function(n){ return '<td style="text-align:center">' + l[1][n] + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' +
-        '<p style="margin:4px 0"><b>Ticket 8 chevaux</b> : mise ' + e2(B.mise) + ' · revenu ' + e2(B.gain) + ' · net <b style="color:' + (net >= 0 ? '#157a3a' : '#c62832') + '">' + (net >= 0 ? '+' : '') + e2(net) + '</b>' + (B.attente ? ' · ' + B.attente + ' jour(s) avec un rapport en attente' : '') + '</p>';
-    }
-    var h = bloc('Synthèse du site seule', d.bilans.journaux) + bloc('🔀 Sélection croisée (synthèse + ton fichier)', d.bilans.croisee);
-    function ligne(nom, o, A){
-      if (!o) return '<div style="font-size:13px;color:#777;margin-top:4px">' + nom + ' : pas de classement du fichier ce jour-là</div>';
-      var syn = '<div style="display:flex;flex-wrap:nowrap;gap:3px;margin:3px 0">' + o.sel.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;min-width:0;text-align:center;padding:3px 0;border-radius:5px;font-weight:800;' + (p >= 0 && p < 5 ? 'background:#C8102E;color:#fff' : 'background:#eef2f8;color:#0D1E3D') + '">' + n + '</span>'; }).join('') + '</div>';
-      var res = A.length ? '<div style="font-size:14px">Tiercé ' + marque(o.tierce) + ' · Quarté ' + marque(o.quarte) + ' · Quinté ' + marque(o.quinte) + '</div>' : '';
-      var tk = o.ticket ? '<div style="font-size:14px">Ticket 273 € → ' + (o.ticket.gain > 0 ? '<b style="color:#157a3a">' + e2(o.ticket.gain) + '</b> <small style="color:#555">(' + o.ticket.detail.join(', ') + ')</small>' : '<b style="color:#c62832">0 €</b>') + (o.ticket.attente ? ' <small>(rapport en attente)</small>' : '') + '</div>' : '';
-      return '<div style="margin-top:6px"><small style="font-weight:800;color:#0B3A8C">' + nom + '</small>' + syn + res + tk + '</div>';
-    }
-    h += d.jours.map(function(j){
-      var A = j.arr || [];
-      return '<div style="border-top:5px solid #0B3A8C;margin-top:10px;padding:10px 0 8px"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>') +
-        ligne('Synthèse', j.journaux, A) + ligne('🔀 Croisée', j.croisee, A) + (j.r ? '<div class="barC" data-k="' + j.jour + '|' + j.r + '|' + j.c + '"></div>' : '') + '<div class="trisC" data-t="quinte" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
-    }).join('');
-    z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
-    if (window.NT_BAR_JOURS) NT_BAR_JOURS(d.jours.map(function(j){ return j.jour; }));
-  }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
-})();
-
-// 13/12/2026 : suivi privé Super Pick 5 (synthèse des journaux)
-(function(){
-  var z = document.getElementById('p5Rendu'); if (!z) return;
-  function frd(j){ return j.slice(8,10) + '/' + j.slice(5,7) + '/' + j.slice(0,4); }
-  function e2(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
-  function charger(){
-    fetch('/api/admin/pick5-journaux', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-      if (d.erreur) { z.innerHTML = '<p class="sub">' + d.erreur + '</p>'; return; }
-      var B = d.bilan;
-      var h = (d.reste ? '<p class="sub">⏳ Lecture de l\'historique au PMU : encore ' + d.reste + ' jour(s), la page se complète toute seule…</p>' : '') +
-        '<table style="width:100%;border-collapse:collapse;margin:4px 0"><tr><th style="text-align:left">Sur ' + B.courses + ' courses Pick 5</th><th>en 5</th><th>en 6</th><th>en 7</th><th>en 8</th></tr>' +
-        '<tr><td><b>Les 5 premiers</b></td>' + [5,6,7,8].map(function(n){ return '<td style="text-align:center">' + B.c5[n] + '</td>'; }).join('') + '</tr>' +
-        '<tr><td><b>4 des 5 premiers</b></td>' + [5,6,7,8].map(function(n){ return '<td style="text-align:center">' + B.c4[n] + '</td>'; }).join('') + '</tr></table>';
-      if (B.mise8 != null) { var nt = B.gain8 - B.mise8; h += '<p style="margin:4px 0"><b>Synthèse en 8 jouée chaque jour</b> (56 lignes à 2 € = 112 €) : mise ' + e2(B.mise8) + ' · revenu ' + e2(B.gain8) + ' · net <b style="color:' + (nt >= 0 ? '#157a3a' : '#c62832') + '">' + (nt >= 0 ? '+' : '') + e2(nt) + '</b>' + (B.attente ? ' · ' + B.attente + ' rapport(s) en attente' : '') + '</p>'; }
-      if (B.miseB != null) { var nb = B.gainB - B.miseB; h += '<p style="margin:4px 0"><b>2 des 3 premiers en base</b> (les lignes des 8 qui portent au moins 2 des 3 premiers : 40 lignes à 2 € = 80 €) : mise ' + e2(B.miseB) + ' · revenu ' + e2(B.gainB) + ' · net <b style="color:' + (nb >= 0 ? '#157a3a' : '#c62832') + '">' + (nb >= 0 ? '+' : '') + e2(nb) + '</b></p>'; }
-      h += d.jours.map(function(j){
-        var A = j.arr || [];
-        var syn = '<small style="font-weight:800;color:#0B3A8C">📰 Synthèse du site</small><div style="display:flex;flex-wrap:nowrap;gap:3px;margin:3px 0">' + j.sel.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;min-width:0;text-align:center;padding:3px 0;border-radius:5px;font-weight:800;' + (p >= 0 && p < 5 ? 'background:#6A1B9A;color:#fff' : 'background:#eef2f8;color:#0D1E3D') + '">' + n + '</span>'; }).join('') + '</div>';
-        var res = j.dans ? '<div style="font-size:14px">Dans les 8 : <b>' + j.dans[8] + ' sur 5</b> · dans les 6 : ' + j.dans[6] + ' · dans les 5 : ' + j.dans[5] + '</div>' : '<div style="font-size:13px;color:#555">À courir</div>';
-        if (j.dans && j.gain8 != null) res += '<div style="font-size:14px">Ticket 8 chevaux (112 €) → ' + (j.gain8 > 0 ? '<b style="color:#157a3a">' + e2(j.gain8) + '</b> <small style="color:#555">(' + j.type8 + ' ' + e2(j.rap8) + ' pour 1 €)</small>' : '<b style="color:#c62832">0 €</b>') + '</div>';
-        if (j.dans && j.gainB != null) { var n3 = j.sel.slice(0, 3).filter(function(h){ return A.indexOf(h) >= 0; }).length; res += '<div style="font-size:14px">2 des 3 en base (80 €) : ' + n3 + ' des 3 premiers à l\'arrivée → ' + (j.gainB > 0 ? '<b style="color:#157a3a">' + e2(j.gainB) + '</b>' : '<b style="color:#c62832">0 €</b>') + '</div>'; }
-        else if (j.attente) res += '<div style="font-size:14px">Ticket 8 chevaux (112 €) → <b>gagnant</b>, rapport en attente</div>';
-        var vu = {}, rp = (j.raps || []).length ? '<div style="font-size:13px;color:#555">Rapports Pick 5 (pour 1 €) : ' + j.raps.filter(function(r){ var k = r.lib + r.euros; if (vu[k]) return false; vu[k] = 1; return true; }).map(function(r){ return r.lib + ' ' + r.euros.toLocaleString('fr-FR') + ' €'; }).join(' · ') + '</div>' : '';
-        return '<div style="border-top:5px solid #0B3A8C;margin-top:10px;padding:10px 0 8px"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + frd(j.jour) + '</b><small>' + j.hippo + ' C' + j.c + '</small></div>' + syn + (A.length ? '<div style="font-size:13px;color:#555">Arrivée ' + A.join(' - ') + '</div>' : '') + res + rp + (j.r ? '<div class="barC" data-k="' + j.jour + '|' + j.r + '|' + j.c + '"></div>' : '') + '<div class="trisC" data-t="pick5" data-a="' + A.join(',') + '" data-k="' + j.jour + '"></div></div>';
-      }).join('');
-      z.innerHTML = h; if (window.NT_TRIS_REMPLIR) NT_TRIS_REMPLIR();
-      if (window.NT_BAR_JOURS) NT_BAR_JOURS((d.jours || []).map(function(j){ return j.jour; }));
-      if (d.reste) setTimeout(charger, 4000);
-    }).catch(function(){ z.innerHTML = '<p class="sub">Suivi indisponible pour le moment.</p>'; });
-  }
-  charger();
-})();
-
-// 14/12/2026 : onglet Stats — bilans depuis le début, par type de jeu suivi et par type de course
-(function(){
-  var TY = 'cpc', GR = 'tous';
-  try { TY = localStorage.getItem('nt_banc_st_t') || 'cpc'; GR = localStorage.getItem('nt_banc_st_g') || 'tous'; } catch (e) {}
-  var LT = [['cpc', '🎯 Course par course'], ['quinte', '🏇 Quinté+'], ['pick5', '🟣 Super Pick 5']], LG = [['tous', 'Toutes'], ['trot', 'Trot'], ['plat', 'Plat'], ['obstacle', 'Obstacle']];
-  function e2(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
-  function net(g, m){ var n = g - m; return '<b style="color:' + (n >= 0 ? '#157a3a' : '#c62832') + '">' + (n >= 0 ? '+' : '') + e2(n) + '</b> <small>(mise ' + e2(m) + ')</small>'; }
-  window.NT_STATS_MAJ = function(){
-    var zt = document.getElementById('stT'), zg = document.getElementById('stG'), z = document.getElementById('stRendu'); if (!z) return;
-    // 14/12/2026 : bouton choisi bien visible (plein bleu marine, coche) ; les autres en blanc
-    var st = function(on){ return ' style="' + (on ? 'background:#0B3A8C;color:#fff;border:2px solid #0B3A8C;font-weight:900' : 'background:#fff;color:#0B3A8C;border:2px solid #b9cde6;font-weight:600') + '"'; };
-    zt.innerHTML = LT.map(function(x){ return '<button type="button" class="pill" data-stt="' + x[0] + '"' + st(x[0] === TY) + '>' + (x[0] === TY ? '✓ ' : '') + x[1] + '</button>'; }).join('');
-    zg.innerHTML = LG.map(function(x){ return '<button type="button" class="pill" data-stg="' + x[0] + '"' + st(x[0] === GR) + '>' + (x[0] === GR ? '✓ ' : '') + x[1] + '</button>'; }).join('');
-    zt.querySelectorAll('[data-stt]').forEach(function(b){ b.onclick = function(){ TY = b.getAttribute('data-stt'); try { localStorage.setItem('nt_banc_st_t', TY); } catch (e) {} NT_STATS_MAJ(); }; });
-    zg.querySelectorAll('[data-stg]').forEach(function(b){ b.onclick = function(){ GR = b.getAttribute('data-stg'); try { localStorage.setItem('nt_banc_st_g', GR); } catch (e) {} NT_STATS_MAJ(); }; });
-    var d = window.NT_TRIS && NT_TRIS[TY];
-    if (!d || !d.bilans) { z.innerHTML = '<p class="sub">Chargement…</p>'; return; }
-    var lt = LT.filter(function(x){ return x[0] === TY; })[0][1], lg = LG.filter(function(x){ return x[0] === GR; })[0][1];
-    var Bs = d.bilans[GR] || {}, h = '<p style="margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#0B3A8C;color:#fff;font-weight:800">Vous regardez : ' + lt + ' · ' + (GR === 'tous' ? 'toutes les courses' : lg) + '</p>' + (d.reste ? '<p class="sub">⏳ Calcul en cours : encore ' + d.reste + ' course(s), la page se complète toute seule…</p>' : '');
-    var n0 = (Bs[d.tris[0][0]] || {}).courses || 0;
-    if (!n0) h += '<p class="sub">Aucune course de ce type comptée pour le moment.</p>';
-    // 14/12/2026 : courses touchées par jeu (dépliables) + comparaison de deux lignes
-    var TC = (d.touches || []).filter(function(x){ return GR === 'tous' || x.d === GR; });
-    var JX = [['f', 'Trio en 5'], ['q', 'Trio en 4'], ['m', 'Multi en 5'], ['g', '1er gagnant'], ['p', '1er placé'], ['g3', 'Couplé gagnant en 3'], ['g4', 'Couplé gagnant en 4'], ['g5', 'Couplé gagnant en 5'], ['p3', 'Couplé placé en 3'], ['p4', 'Couplé placé en 4'], ['p5', 'Couplé placé en 5']];
-    var cle = function(x){ return x.j + '|' + x.h + '|' + x.c; };
-    var touche = function(x, t, j){ var o = x.t[t]; return !!(o && (j === 'm' || j.length === 2 ? o[j] !== undefined : o[j])); };
-    var gainDe = function(o, j){ if (!o) return ''; var v = j.length === 2 ? o[j] : j === 'f' || j === 'q' ? o.r : j === 'm' ? o.m : o.s; return v === -1 ? 'rapport en attente' : v ? e2(v) : ''; };
-    var ligneC = function(x, t, j){ var dt = x.j.slice(8, 10) + '/' + x.j.slice(5, 7); var g = t ? gainDe(x.t[t], j) : ''; return '<li style="margin:2px 0">' + dt + ' · ' + x.h + ' C' + x.c + ' · arrivée ' + x.a.join('-') + (g ? ' · <b>' + g + '</b>' : '') + '</li>'; };
-    var liste = function(t, j){ var L = TC.filter(function(x){ return touche(x, t, j); }); return L.length ? '<ul style="margin:4px 0 6px 16px;padding:0;font-size:13px">' + L.map(function(x){ return ligneC(x, t, j); }).join('') + '</ul>' : '<p class="sub" style="margin:4px 0">Aucune course.</p>'; };
-    var NOMS = {}; d.tris.forEach(function(t){ NOMS[t[0]] = t[1]; });
-    var CA = window.NT_CMP_A || (d.tris[0] || [])[0], CB = window.NT_CMP_B || (d.tris[1] || [])[0], CJ = window.NT_CMP_J || 'f';
-    if (!NOMS[CA]) CA = d.tris[0][0]; if (!NOMS[CB]) CB = (d.tris[1] || d.tris[0])[0];
-    var sel = function(id, v, L){ return '<select id="' + id + '" style="width:100%;margin:3px 0;padding:7px;border-radius:8px;border:2px solid #b9cde6;font-weight:700">' + L.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; };
-    if (n0) {
-      var deux = TC.filter(function(x){ return touche(x, CA, CJ) && touche(x, CB, CJ); }), sA = TC.filter(function(x){ return touche(x, CA, CJ) && !touche(x, CB, CJ); }), sB = TC.filter(function(x){ return !touche(x, CA, CJ) && touche(x, CB, CJ); });
-      var bloc = function(tit, L, t, coul){ return '<div style="margin-top:6px"><b style="color:' + coul + '">' + tit + ' : ' + L.length + ' course' + (L.length > 1 ? 's' : '') + '</b>' + (L.length ? '<ul style="margin:3px 0 0 16px;padding:0;font-size:13px">' + L.map(function(x){ return ligneC(x, t, CJ); }).join('') + '</ul>' : '') + '</div>'; };
-      h += '<div style="border:2px solid #7a3fb0;border-radius:10px;padding:8px 10px;margin:8px 0;background:#f7f0fd"><div style="font-weight:900;color:#5a2590">🔀 Comparer deux lignes : mêmes courses ou pas ?</div>' +
-        '<label class="sub">Ligne A</label>' + sel('cmpA', CA, d.tris) + '<label class="sub">Ligne B</label>' + sel('cmpB', CB, d.tris) + '<label class="sub">Jeu</label>' + sel('cmpJ', CJ, JX) +
-        (CA === CB ? '<p class="sub">Choisissez deux lignes différentes.</p>' : bloc('✅ Touchées par les deux', deux, CA, '#157a3a') + bloc('🅰️ Seulement ' + NOMS[CA], sA, CA, '#0B3A8C') + bloc('🅱️ Seulement ' + NOMS[CB], sB, CB, '#c25e00')) + '</div>';
-    }
-    h += d.tris.map(function(t){
-      var B = Bs[t[0]]; if (!B || !B.courses) return '';
-      var fond = t[0] === 'glob' ? '#fff3cc' : t[0] === 'site' ? '#eef3fc' : t[0] === 'syn' ? '#fffbe8' : '#fff';
-      var dep = function(titre, j){ return '<details style="margin:2px 0"><summary style="cursor:pointer">' + titre + ' <small style="color:#0B3A8C;text-decoration:underline">voir les courses</small></summary>' + liste(t[0], j) + '</details>'; };
-      return '<div style="border:2px solid #0B3A8C;border-radius:10px;padding:8px 10px;margin:8px 0;background:' + fond + '"><div style="font-weight:900;color:#0B3A8C;margin-bottom:4px">' + t[1] + ' <small style="font-weight:600;color:#555">· ' + B.courses + ' courses</small></div>' +
-        '<div style="font-size:14px;line-height:1.55">' +
-        dep('<b>Trio en 4</b> : ' + B.en4 + ' fois · ' + net(B.gain4, B.mise4), 'q') +
-        dep('<b>Trio en 5</b> : ' + B.en5 + ' fois · ' + net(B.gain5, B.mise5), 'f') +
-        dep('<b>Multi en 5</b> : ' + B.multi + ' fois · ' + net(B.gainM, B.miseM) + (B.attM ? ' <small>· ' + B.attM + ' en attente</small>' : ''), 'm') +
-        dep('<b>1er en simple</b> (' + B.sc + ' courses) : gagnant ' + B.sg + ' fois', 'g') +
-        dep('placé ' + B.sp + ' fois · ' + net(B.gainS, B.miseS) + (B.attS ? ' <small>· ' + B.attS + ' en attente</small>' : ''), 'p') +
-        (B.cplC ? '<div style="margin-top:6px;padding-top:4px;border-top:1px dashed #b9cde6"><b style="color:#0B3A8C">Couplés</b> <small>(' + B.cplC + ' courses de 8 partants et plus · 2 € la paire)</small></div>' +
-          [3, 4, 5].map(function(n){ var m = B.cplC * (n === 3 ? 6 : n === 4 ? 12 : 20); return dep('<b>Gagnant en ' + n + '</b> : ' + B['cg' + n] + ' fois · ' + net(B['gcg' + n], m) + (B['acg' + n] ? ' <small>· ' + B['acg' + n] + ' en attente</small>' : ''), 'g' + n); }).join('') +
-          [3, 4, 5].map(function(n){ var m = B.cplC * (n === 3 ? 6 : n === 4 ? 12 : 20); return dep('<b>Placé en ' + n + '</b> : ' + B['cp' + n] + ' fois (' + B['pp' + n] + ' paire' + (B['pp' + n] > 1 ? 's' : '') + ' payée' + (B['pp' + n] > 1 ? 's' : '') + ') · ' + net(B['gcp' + n], m) + (B['acp' + n] ? ' <small>· ' + B['acp' + n] + ' en attente</small>' : ''), 'p' + n); }).join('') : '') +
-        '</div></div>';
-    }).join('');
-    var a = (Bs[d.tris[0][0]] || {}).attente; if (a) h += '<p class="sub">' + a + ' course(s) arrivée(s) en attente des rapports officiels (comptées le lendemain).</p>';
-    z.innerHTML = h;
-    [['cmpA', 'NT_CMP_A'], ['cmpB', 'NT_CMP_B'], ['cmpJ', 'NT_CMP_J']].forEach(function(p){ var el = document.getElementById(p[0]); if (el) el.onchange = function(){ window[p[1]] = el.value; NT_STATS_MAJ(); }; });
-  };
-})();
-
-// 17/12/2026 : « Synthèse croisée » (ton papier publié avec le bouton 🎨 de la Vitrine + ton fichier + 5 dernières perfs + stats + membres),
-// dans chaque course de l'onglet Course par course ; bilan sous le Bilan du jour
-(function(){
-  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
-  var eur = function(v){ return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
-  var net = function(v){ return '<span class="' + (v > 0 ? 'tj-pos' : v < 0 ? 'tj-neg' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + eur(Math.abs(v)) + '</span>'; };
-  var NOMS = { bareme: 'Synthèse croisée', papier: 'Ton papier', fichier: 'Ton fichier', perfs: '5 dernières perfs', cote: 'Cote du moment', stats: 'Stats', membres: 'Membres' }, LIGNES = ['bareme', 'papier', 'fichier', 'perfs', 'cote', 'stats', 'membres'];
-  var ROLE = [['Bases', 'b3b'], ['Chances', 'b3c'], ['Associés', 'b3a'], ['Outsiders', 'b3o']];
-  var essais = 0, enCours = null;
-  function role(i){ return i < 2 ? 0 : i < 4 ? 1 : i < 6 ? 2 : 3; }
-  function ligneRes(r){
-    if (!r) return '<td colspan="4" class="sub">—</td>';
-    var s = r.simple, m = r.multi;
-    return '<td>' + (r.g2 ? '✅' : '·') + '</td><td>' + (r.t6 ? '✅' : '·') + '</td><td>' + (s ? (s.g ? 'G' : s.p ? 'P' : '·') + (s.gain === null ? ' (attente)' : s.gain ? ' ' + eur(s.gain) : '') : '—') + '</td><td>' + (m ? (m.ok ? (m.gain === null ? '✅ (attente)' : '✅ ' + eur(m.gain)) : '·') : '—') + '</td>';
-  }
-  function bloc(x){
-    var L = x.bareme.ordre, G = [[], [], [], []];
-    var REF = x.papier.length ? x.papier : (x.fichier || []); // flèches : par rapport à ton papier, sinon à ton fichier
-    L.forEach(function(n, i){
-      var p = REF.indexOf(n), ob = x.bareme.oublies.indexOf(n) >= 0, a = x.arrivee.indexOf(n), mk = '';
-      if (ob) mk = 'oublié ?'; else if (p >= 0 && p !== i) mk = p > i ? '▲' + (p - i) : '▼' + (i - p);
-      G[role(i)].push('<span class="b3 ' + (ob ? 'b3n' : ROLE[role(i)][1]) + (a >= 0 && a < 4 ? ' b3r' : '') + '" title="' + E(x.noms[n] || '') + '">' + n + '<small>' + mk + '</small>' + (a >= 0 && a < 4 ? '<i>' + (a + 1) + '</i>' : '') + '</span>');
+      var d = o.d;
+      document.getElementById('refus').hidden = true; document.getElementById('zone').hidden = false;
+      auj = d.aujourdhui; dem = d.demain; jour = d.jour;
+      document.getElementById('bAuj').className = 'btn' + (jour === auj ? '' : ' ghost');
+      document.getElementById('bDem').className = 'btn' + (jour === dem ? '' : ' ghost');
+      document.getElementById('tJour').textContent = (jour === auj ? 'Aujourd’hui' : jour === dem ? 'Demain' : 'Le') + ' · ' + fr(jour);
+      var r = d.resume;
+      document.getElementById('resume').innerHTML = d.publie ?
+        '<div class="bm-resume"><div class="bm-tuile"><b>' + r.courses + '</b><small>courses publiées</small></div>' +
+        '<div class="bm-tuile solide"><b>' + r.solide + '</b><small>synthèses solides<br>accord fort + trot</small></div>' +
+        '<div class="bm-tuile fragile"><b>' + r.fragile + '</b><small>synthèses fragiles<br>accord faible</small></div></div>' : '';
+      var G = {}, K = [];
+      d.courses.forEach(function(x){ if (!G[x.hippo]) { G[x.hippo] = []; K.push(x.hippo); } G[x.hippo].push(x); });
+      document.getElementById('courses').innerHTML = d.publie && K.length ?
+        K.map(function(h){ return '<h3 style="margin:14px 0 4px">' + E(h) + '</h3>' + G[h].map(course).join(''); }).join('')
+        : '<p class="sub">La synthèse de ce jour n’est pas encore publiée. Dès qu’elle le sera, les courses et leurs badges apparaîtront ici, sans rien à faire.</p>';
+      document.getElementById('bilan').innerHTML = rendreBilan(d.bilan);
+    }).catch(function(){
+      document.getElementById('courses').innerHTML = '<p class="sub">Indisponible pour le moment, réessaie dans un instant.</p>';
     });
-    var h = '<div class="b3z"><small class="sub"><b>⚖ Synthèse croisée</b> · flèches / ' + (x.papier.length ? 'ton papier' : 'ton fichier (pas de papier)') + '</small><div class="b3g">' +
-      G.map(function(g, k){ return g.length ? '<div class="b3k"><span class="b3l">' + ROLE[k][0] + '</span><div>' + g.join('') + '</div></div>' : ''; }).join('') + '</div>';
-    if ((x.bareme.bienCote || []).length) h += '<div class="b3w">⚠ Bien coté, mal classé : ' + x.bareme.bienCote.map(function(n){ return n + ' ' + E(x.noms[n] || '') + ' (coté ' + String(x.cotes[n]).replace('.', ',') + '/1, classé ' + (x.bareme.ordre.indexOf(n) + 1) + 'e)'; }).join(', ') + '</div>';
-    if (x.bareme.oublies.length) h += '<div class="b3w">Oublié ? ' + x.bareme.oublies.map(function(n){ return n + ' ' + E(x.noms[n] || ''); }).join(', ') + ' : ton fichier le met devant, avec les stats ou les 5 dernières perfs.</div>';
-    var fc = function(v){ return String(v).replace('.', ',') + '/1'; };
-    h += '<details class="pli" data-k="src-' + x.r + '-' + x.c + '"><summary><small class="sub">Les sources</small></summary>';
-    ['papier', 'fichier', 'perfs', 'cote', 'stats'].forEach(function(k){ h += '<div class="b3s"><span>' + NOMS[k] + '</span>' + ((x[k] || []).map(function(n){ return k === 'cote' && x.cotes && x.cotes[n] ? n + ' <small>(' + fc(x.cotes[n]) + ')</small>' : n; }).join(' - ') || '—') + '</div>'; });
-    h += '<div class="b3s"><span>Membres</span>' + ((x.membres || []).length ? x.membres.join(' - ') + ' (' + x.nbMembres + ' joueurs)' : (x.nbMembres ? x.nbMembres + ' joueur' + (x.nbMembres > 1 ? 's' : '') + ', pas compté (5 minimum)' : 'pas de joueur')) + '</div></details>';
-    if (x.res) { h += '<table class="b3t"><tr><th></th><th>Gagn. dans 2</th><th>3 dans 6</th><th>1er simple</th><th>Multi 5</th></tr>';
-      LIGNES.forEach(function(k){ if (x.res[k]) h += '<tr><td>' + NOMS[k] + '</td>' + ligneRes(x.res[k]) + '</tr>'; }); h += '</table>'; }
-    return h + '</div>';
   }
-  function bilan(B, titre){
-    var h = '<p class="sub" style="margin:6px 0 2px"><b>' + titre + '</b></p><table class="b3t"><tr><th></th><th>Courses</th><th>Gagn. dans 2</th><th>3 dans 6</th><th>Simple</th><th>Multi 5</th></tr>', vu = 0;
-    LIGNES.forEach(function(k){ var b = B[k]; if (!b || !b.courses) return; vu++;
-      h += '<tr><td>' + NOMS[k] + '</td><td>' + b.courses + '</td><td>' + b.g2 + '</td><td>' + b.t6 + '</td><td>' + net(b.sGain - b.sMise) + '<small>mise ' + eur(b.sMise) + '</small></td><td>' + (b.mJ ? net(b.mGain - b.mMise) + '<small>' + b.mOk + '/' + b.mJ + ' · mise ' + eur(b.mMise) + '</small>' : '—') + '</td></tr>'; });
-    if (!vu) return '<p class="sub" style="margin:6px 0 2px"><b>' + titre + '</b> : pas encore de course comptée.</p>';
-    return h + '</table>' + (Object.keys(B).some(function(k){ return B[k].attente; }) ? '<p class="sub">Des jeux gagnants attendent leur rapport : comptés dès qu\'il paraît, jamais perdus.</p>' : '');
-  }
-  var DEMANDES = {};
-  function lire(J){
-    var m = DEMANDES[J];
-    if (m && Date.now() - m.t < 60000) return m.p;
-    var p = fetch('/api/admin/bareme?date=' + J, { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); });
-    DEMANDES[J] = { t: Date.now(), p: p }; return p;
-  }
-  function remplir(J, d){
-    var M = {}; (d.courses || []).forEach(function(x){ M[J + '|' + x.r + '|' + x.c] = x; });
-    document.querySelectorAll('.barC').forEach(function(z){ var k = z.getAttribute('data-k') || ''; if (k.indexOf(J + '|') !== 0) return; var x = M[k]; z.innerHTML = x ? bloc(x) : ''; });
-  }
-  // onglet Course par course (un jour, avec le bilan)
-  window.NT_BAR_REMPLIR = function(J){
-    if (!J) return; enCours = J;
-    lire(J).then(function(d){
-      if (d.erreur || enCours !== J) return;
-      remplir(J, d);
-      var bb = document.getElementById('barBil');
-      if (bb) bb.innerHTML = (d.courses || []).length || d.jours ? '<details class="pli" data-k="bil-bar" style="margin-top:10px"><summary><b>⚖ Bilan de la synthèse croisée</b></summary>' + bilan(d.bilanJour, 'Ce jour-là') + bilan(d.bilanTout, 'Depuis le début (' + d.jours + ' jour' + (d.jours > 1 ? 's' : '') + ' avec arrivée)') + '</details>' : '';
-      if (window.NT_PLIS) NT_PLIS();
-      if (d.calcul && essais++ < 80) { delete DEMANDES[J]; setTimeout(function(){ NT_BAR_REMPLIR(J); }, 1500); } else if (!d.calcul) essais = 0;
-    }).catch(function(){});
-  };
-  // onglets Quinté+ et Super Pick 5 : la synthèse croisée de la course du jour, depuis le début de l'essai (17/12/2026)
-  window.NT_BAR_JOURS = function(L){
-    var vus = {};
-    (L || []).forEach(function(J){ if (!J || J < '2026-12-17' || vus[J]) return; vus[J] = 1;
-      lire(J).then(function(d){ if (!d.erreur) { remplir(J, d); if (window.NT_PLIS) NT_PLIS(); } }).catch(function(){}); });
-  };
-})();
+  document.getElementById('bAuj').onclick = function(){ jour = auj || ''; charger(); };
+  document.getElementById('bDem').onclick = function(){ jour = dem || ''; charger(); };
+  charger();
+  setInterval(charger, 180000);
 
-// 17/12/2026 : parties repliables (details.pli) : celles que tu as ouvertes restent ouvertes après la mise à jour automatique
-(function(){
-  var O = {}; try { O = JSON.parse(sessionStorage.getItem('nt_banc_plis') || '{}'); } catch (e) {}
-  window.NT_PLIS = function(){ document.querySelectorAll('details.pli[data-k]').forEach(function(d){ if (O[d.getAttribute('data-k')]) d.open = true; }); };
-  document.addEventListener('toggle', function(e){ var d = e.target; if (!d.matches || !d.matches('details.pli[data-k]')) return; if (d.open) O[d.getAttribute('data-k')] = 1; else delete O[d.getAttribute('data-k')]; try { sessionStorage.setItem('nt_banc_plis', JSON.stringify(O)); } catch (e2) {} }, true);
-  NT_PLIS();
-})();
-
-// 13/12/2026 : onglets du Banc d'essai (le dernier choisi est gardé) + accès donnés par l'administrateur
-(function(){
-  var ON = 'q'; try { ON = localStorage.getItem('nt_banc_onglet') || 'q'; } catch (e) {}
-  if (ON === 'b') ON = 'c'; // 17/12/2026 : l'onglet Barème est regroupé dans Course par course
-  function montrer(o){
-    ON = o; try { localStorage.setItem('nt_banc_onglet', o); } catch (e) {}
-    document.querySelectorAll('[data-ong]').forEach(function(s){ s.style.display = s.getAttribute('data-ong') === o ? '' : 'none'; });
-    document.querySelectorAll('#ongB a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-o') === o); });
-  }
-  document.querySelectorAll('#ongB a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); montrer(a.getAttribute('data-o')); }; });
-  montrer(ON);
+  // Accès donnés par l'administrateur (inchangé) : la liste ne s'affiche qu'à lui
   var L = document.getElementById('accListe'), M = document.getElementById('accMsg');
-  function rendre(d){
+  function rendreAcces(d){
     document.getElementById('acc').hidden = false;
-    L.innerHTML = (d.liste || []).length ? d.liste.map(function(x){ return '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid #dde3ee"><b>' + x.pseudo + '</b><button class="btn ghost" type="button" data-ret="' + x.id + '">Retirer</button></div>'; }).join('') : '<p class="sub">Personne d\'autre que toi pour l\'instant.</p>';
-    L.querySelectorAll('[data-ret]').forEach(function(b){ b.onclick = function(){ envoyer({ id: +b.getAttribute('data-ret'), retirer: true }); }; });
+    L.innerHTML = (d.liste || []).length ? d.liste.map(function(x){
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid #dde3ee"><b>' + E(x.pseudo) + '</b><button class="btn ghost" type="button" data-ret="' + x.id + '">Retirer</button></div>';
+    }).join('') : '<p class="sub">Personne d’autre que toi pour l’instant.</p>';
+    L.querySelectorAll('[data-ret]').forEach(function(b){ b.onclick = function(){ envoyerAcces({ id: +b.getAttribute('data-ret'), retirer: true }); }; });
   }
-  function envoyer(corps){
+  function envoyerAcces(corps){
     M.textContent = '';
     fetch('/api/admin/banc-acces', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
-      .then(function(r){ return r.json(); }).then(function(d){ if (d.erreur) { M.textContent = d.erreur; return; } rendre(d); document.getElementById('accPseudo').value = ''; }).catch(function(){ M.textContent = 'Erreur, réessaie.'; });
+      .then(function(r){ return r.json(); }).then(function(d){
+        if (d.erreur) { M.textContent = d.erreur; return; }
+        rendreAcces(d); document.getElementById('accPseudo').value = '';
+      }).catch(function(){ M.textContent = 'Erreur, réessaie.'; });
   }
-  document.getElementById('accAjout').onclick = function(){ envoyer({ pseudo: document.getElementById('accPseudo').value }); };
-  // la liste n'est montrée qu'à l'administrateur (les invités reçoivent un refus et ne voient pas ce bloc)
-  fetch('/api/admin/banc-acces', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) rendre(d); }).catch(function(){});
-})();
-
-// 13/12/2026 : tris de l'outil « Stats des partants » (Quinté+, Pick 5, course par course)
-(function(){
-  // remplit, dans la carte de chaque course, la sélection des 5 tris (Victoires, Placés, V + P, Courses, Chrono)
-  window.NT_TRIS_REMPLIR = function(){
-    document.querySelectorAll('.trisC').forEach(function(z){
-      var d = window.NT_TRIS && NT_TRIS[z.getAttribute('data-t')]; if (!d) return;
-      var k = z.getAttribute('data-k'), x = null;
-      d.courses.forEach(function(y){ if ((y.jour + '|' + y.r + '|' + y.c) === k || y.jour === k) x = x || y; });
-      if (!x) { z.innerHTML = ''; return; }
-      // arrivés encadrés en rouge : les 4 premiers au course par course, les 5 premiers au Quinté+ et au Super Pick 5
-      var A = x.arr || [], Ac = (z.getAttribute('data-a') || '').split(',').filter(Boolean).map(Number); if (Ac.length > A.length) A = Ac; var nA = z.getAttribute('data-t') === 'cpc' ? 4 : 5;
-      z.innerHTML = '<details class="pli" data-k="tris-' + k + '" style="margin-top:6px;padding-top:4px;border-top:1px dashed #c9d3e6"><summary><small style="font-weight:800;color:#0B3A8C">📊 Stats des partants</small></summary>' + d.tris.filter(function(t){ return t[0] !== 'site'; }).map(function(t){ var L = x.tris[t[0]] || [], r = x.res[t[0]];
-        var sy = t[0] === 'syn' || t[0] === 'glob' || t[0] === 'site';
-        return '<div style="display:flex;align-items:center;gap:4px;font-size:13px;margin-top:2px' + (sy ? ';background:' + (t[0] === 'glob' ? '#ffe7a3' : t[0] === 'site' ? '#e3ecfb' : '#fff7d6') + ';border-radius:6px;padding:2px 3px;margin-bottom:4px' : '') + '"><span style="width:72px;flex:none' + (sy ? ';font-weight:900' : '') + '">' + (t[0] === 'syn' ? '🧮 Synth. stats' : t[0] === 'glob' ? '⭐ Globale' : t[0] === 'site' ? '📰 Site' : t[1]) + '</span>' + L.map(function(n){ var p = A.indexOf(n); return '<span style="flex:1;text-align:center;padding:2px 0;border-radius:4px;font-weight:800;' + (p >= 0 && p < nA ? 'background:#C8102E;color:#fff' : 'background:#eef2f8') + '">' + n + '</span>'; }).join('') +
-          '<span style="width:50px;flex:none;text-align:right">' + (r ? (r.en4 ? '<b style="color:#157a3a">en 4</b>' : r.en5 ? '<b style="color:#157a3a">en 5</b>' : '<span style="color:#c62832">non</span>') : '') + '</span></div>'; }).join('') + '</details>';
-    });
-    if (window.NT_PLIS) NT_PLIS();
-  };
-  function e2(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
-  function frd(j){ return j.slice(8,10) + '/' + j.slice(5,7); }
-  document.querySelectorAll('.trisRendu').forEach(function(z){
-    var type = z.getAttribute('data-type');
-    function charger(){
-      fetch('/api/admin/tris?type=' + type, {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-        if (d.erreur) { z.innerHTML = '<p class="sub">' + d.erreur + '</p>'; return; }
-        var h = '';
-        window.NT_TRIS = window.NT_TRIS || {};
-        // 15/12/2026 : appel de calcul (courses du jour pas encore étudiées) : on garde l'affichage et on rappelle
-        if (d.calcul) { if (NT_TRIS[type]) NT_TRIS[type].reste = d.reste; else z.innerHTML = ''; if (window.NT_STATS_MAJ) NT_STATS_MAJ(); setTimeout(charger, 1500); return; }
-        NT_TRIS[type] = d;
-        z.innerHTML = h; NT_TRIS_REMPLIR(); if (window.NT_STATS_MAJ) NT_STATS_MAJ();
-        if (d.reste) setTimeout(charger, 3500);
-      }).catch(function(){ z.innerHTML = '<p class="sub">Indisponible pour le moment.</p>'; });
-    }
-    charger();
-  });
+  document.getElementById('accAjout').onclick = function(){ envoyerAcces({ pseudo: document.getElementById('accPseudo').value }); };
+  fetch('/api/admin/banc-acces', { credentials: 'same-origin', cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) rendreAcces(d); }).catch(function(){});
 })();
 </script>
 </body>
