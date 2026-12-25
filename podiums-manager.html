@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Podiums, Cravache, Sulky et Étrier d'or – Turf Manager</title>
-<meta name="description" content="Turf Manager : les podiums du mois des concours et les classements de montes de l'année, Cravache d'or (plat), Sulky d'or (attelé) et Étrier d'or (monté).">
+<meta name="description" content="Turf Manager : les podiums du mois des concours et les classements de montes du mois et de l'année, Cravache d'or (plat), Sulky d'or (attelé) et Étrier d'or (monté), avec leurs primes en fers.">
 <meta name="theme-color" content="#1F3A24">
 <link rel="canonical" href="https://n-turf.net/podiums-manager">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -29,10 +29,10 @@ input,textarea{font:inherit;border:1.5px solid #cfd9cc;border-radius:8px;padding
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var F = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' '); };
 var T = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
-  var M = '', MED = ['🥇', '🥈', '🥉'];
+  var M = '', MED = ['🥇', '🥈', '🥉'], ORVUE = 'mois', DERNIER = null;
   var NOMS = [['quinte', '🏆 Concours Quinté+', '/concours-manager.html'], ['jour', '⭐ Le cheval du jour', '/cheval-du-jour.html#jour'], ['course', '🎯 Un cheval par course', '/cheval-du-jour.html#course']];
   function charger(){ fetch('/api/ecurie/podiums' + (M ? '?mois=' + M : ''), { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(dessiner); }
-  function dessiner(d){
+  function dessiner(d){ DERNIER = d;
     var lib = new Date(d.mois + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     var h = '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px">' + (d.prec ? '<button type="button" class="bt cl" data-m="' + d.prec + '">◀</button>' : '<span></span>') + '<h2 style="margin:0;color:#1F3A24">' + E(lib) + '</h2>' + (d.suiv ? '<button type="button" class="bt cl" data-m="' + d.suiv + '">▶</button>' : '<span></span>') + '</div>';
     h += NOMS.map(function(n){ var L = d[n[0]] || [];
@@ -41,17 +41,22 @@ var T = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S
     }).join('');
     if (d.or) {
       var OR = [['cravache', '🏇 Cravache d\'or', 'les montes sur le plat'], ['sulky', '🛞 Sulky d\'or', 'les courses attelées'], ['etrier', '🐴 Étrier d\'or', 'les courses au monté']];
-      h += '<h2 id="or" style="color:#1F3A24;margin:18px 0 4px">🏆 Les classements de montes ' + E(d.or.annee) + '</h2><p class="st" style="margin:0 0 10px">Comme en vrai, un classement par discipline, sur l\'année : d\'abord les victoires, puis les places (2e et 3e), puis les fers gagnés sur tes montes. <a href="/montes.html">Prendre une monte</a></p>';
-      h += OR.map(function(o){ var L = d.or[o[0]] || [];
-        return '<div class="bx"><h2>' + o[1] + '</h2><p class="st" style="margin:0 0 6px">Le classement de ' + o[2] + '.</p>' + (L.length ? '<table class="or"><tr><th>#</th><th>Joueur</th><th>Victoires</th><th>Places</th><th>Montes</th><th>Fers gagnés</th></tr>' +
-          L.map(function(x, i){ return '<tr' + (x.moi ? ' style="background:#fff7e3"' : '') + '><td>' + (MED[i] || (i + 1)) + '</td><td class="e">' + E(x.nom || 'Écurie') + '</td><td><b>' + x.victoires + '</b></td><td>' + x.places + '</td><td>' + x.montes + '</td><td>' + F(x.gains) + '</td></tr>'; }).join('') + '</table>'
-          : '<p class="empty">Pas encore de monte réglée dans cette discipline cette année. À toi de prendre la première !</p>') + '</div>';
+      var moisLib = new Date(d.mois + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      h += '<h2 id="or" style="color:#1F3A24;margin:18px 0 4px">🏆 Les classements de montes</h2><p class="st" style="margin:0 0 10px">Comme en vrai, un classement par discipline : d\'abord les victoires, puis les places (2e et 3e), puis les fers gagnés sur tes montes. Chaque mois, les trois premiers de chaque classement reçoivent <b>5 000, 3 000 et 1 500 fers</b> ; pour l\'année complète, c\'est dix fois plus : <b>50 000, 30 000 et 15 000 fers</b>. <a href="/montes.html">Prendre une monte</a></p>';
+      h += '<div class="ong"><button type="button" data-or="mois" class="' + (ORVUE === 'mois' ? 'on' : '') + '">Le mois · ' + E(moisLib) + '</button><button type="button" data-or="annee" class="' + (ORVUE === 'annee' ? 'on' : '') + '">L\'année ' + E(d.or.annee) + '</button></div>';
+      var src = ORVUE === 'mois' ? (d.or.mois || {}) : d.or;
+      var primes = ORVUE === 'mois' ? (src.primes || []) : (d.or.primesAnnee || []);
+      h += OR.map(function(o){ var L = src[o[0]] || [], rangPrime = 0;
+        return '<div class="bx"><h2>' + o[1] + '</h2><p class="st" style="margin:0 0 6px">Le classement de ' + o[2] + (ORVUE === 'mois' ? ' pour ' + E(moisLib) : ' en ' + E(d.or.annee)) + '. Primes : ' + primes.map(function(x){ return F(x); }).join(' / ') + ' fers.</p>' + (L.length ? '<table class="or"><tr><th>#</th><th>Joueur</th><th>Victoires</th><th>Places</th><th>Montes</th><th>Fers gagnés</th><th>Prime</th></tr>' +
+          L.map(function(x, i){ var prime = ''; if ((x.victoires || 0) + (x.places || 0) > 0 && rangPrime < 3) { prime = F(primes[rangPrime]) + ' fers'; rangPrime++; }
+            return '<tr' + (x.moi ? ' style="background:#fff7e3"' : '') + '><td>' + (MED[i] || (i + 1)) + '</td><td class="e">' + E(x.nom || 'Écurie') + '</td><td><b>' + x.victoires + '</b></td><td>' + x.places + '</td><td>' + x.montes + '</td><td>' + F(x.gains) + '</td><td style="color:#B8892A"><b>' + prime + '</b></td></tr>'; }).join('') + '</table>'
+          : '<p class="empty">Pas encore de monte réglée dans cette discipline ' + (ORVUE === 'mois' ? 'ce mois-ci' : 'cette année') + '. À toi de prendre la première !</p>') + '</div>';
       }).join('');
     }
-    h += '<div class="bx"><h2>📜 La règle</h2><ul><li>Un podium par concours : Concours Quinté+, Le cheval du jour, Un cheval par course.</li><li>Classement du mois en fers : gains moins mises.</li><li>1er : <b>Directeur de courses</b>, 5 000 fers. 2e : <b>Palefrenier</b>, 3 000 fers. 3e : <b>Lad</b>, 1 500 fers.</li><li>Les primes sont versées au début du mois suivant, dans la trésorerie de concours des lauréats.</li></ul></div>';
+    h += '<div class="bx"><h2>📜 La règle</h2><ul><li>Un podium par concours : Concours Quinté+, Le cheval du jour, Un cheval par course.</li><li>Classement du mois en fers : gains moins mises.</li><li>1er : <b>Directeur de courses</b>, 5 000 fers. 2e : <b>Palefrenier</b>, 3 000 fers. 3e : <b>Lad</b>, 1 500 fers.</li><li>Les primes sont versées au début du mois suivant, dans la trésorerie de concours des lauréats.</li><li><b>Classements de montes</b> (Cravache, Sulky et Étrier d\'or) : chaque mois, les trois premiers de chaque classement reçoivent 5 000, 3 000 et 1 500 fers ; pour l\'année complète, dix fois plus : 50 000, 30 000 et 15 000 fers. Versés au début du mois ou de l\'année suivante, dans la trésorerie de concours. Sans victoire ni place dans la période, pas de prime.</li></ul></div>';
     document.getElementById('z').innerHTML = h;
   }
-  document.getElementById('z').addEventListener('click', function(e){ var b = e.target.closest('[data-m]'); if (b) { M = b.getAttribute('data-m'); charger(); } });
+  document.getElementById('z').addEventListener('click', function(e){ var b = e.target.closest('[data-m]'); if (b) { M = b.getAttribute('data-m'); charger(); return; } var o = e.target.closest('[data-or]'); if (o && DERNIER) { ORVUE = o.getAttribute('data-or'); dessiner(DERNIER); } });
   charger();
 })();
 </script>

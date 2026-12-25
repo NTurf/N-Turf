@@ -3,7 +3,7 @@ import { peutBanc } from '../../_banc.js';
 import { preparer } from '../../_pmu.js';
 import { prepEcurie, accesJeu } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
-import { prepMonte, programme, postuler, retirer, regler, etat, MAX_JOUR, PART } from '../../_monte.js';
+import { prepMonte, programme, postuler, retirer, regler, etat, payerPrimesOr, MAX_JOUR, PART } from '../../_monte.js';
 
 // Turf Manager (20/12/2026) — 🏇 le métier de jockey / driver
 async function base(env, request) {
@@ -24,6 +24,7 @@ export async function onRequestGet({ request, env }) {
   const jours = [jourParis(0), jourParis(1)];
   const iso = jours.includes(sp.get('jour')) ? sp.get('jour') : jours[0];
   try { await regler(b.db); } catch (e) {}
+  try { await payerPrimesOr(b.db); } catch (e) {}
   let P = { reunions: [], reunion: null, courses: [] }, erreurPmu = false;
   try { P = await programme(b.db, iso, parseInt(sp.get('r') || '0', 10)); } catch (e) { erreurPmu = true; }
   const E = await etat(b.db, b.u.id, iso, P.reunion);

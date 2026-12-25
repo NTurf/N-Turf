@@ -8,7 +8,7 @@
 import { cache, get, BASE, detailReunion, groupesArrivee, rangDe } from './_pmu.js';
 import { jourParis } from './_acces.js';
 import { famille } from './_chevaux.js';
-import { fil, mouv } from './_ecurie.js';
+import { fil, mouv, cmouv } from './_ecurie.js';
 
 export const MAX_JOUR = 4, FERME_MS = 60000, PART = { Trot: 0.05, Galop: 0.085 };
 // 20/12/2026 (Bruno : « je payais le driver 200 € par course et il touchait un pourcentage ») : un fixe par monte courue,
@@ -196,11 +196,17 @@ export async function etat(db, uid, iso, R) {
   };
 }
 
-// 25/12/2026 (Bruno) : les trois classements de montes de l'année, comme en vrai —
-// Cravache d'or (plat), Sulky d'or (attelé), Étrier d'or (monté). Classés aux victoires, puis places, puis fers.
-export async function classementsOr(db, annee) {
+// 25/12/2026 (Bruno) : les trois classements de montes, comme en vrai —
+// Cravache d'or (plat), Sulky d'or (attelé), Étrier d'or (monté), sur l'année et sur le mois.
+// Classés aux victoires, puis places, puis fers gagnés, puis moins de montes.
+// Primes (25/12/2026, Bruno) : chaque mois 5 000 / 3 000 / 1 500 fers par discipline,
+// et dix fois plus pour l'année complète : 50 000 / 30 000 / 15 000 fers.
+export const PRIMES_OR_MOIS = [5000, 3000, 1500];
+export const PRIMES_OR_ANNEE = [50000, 30000, 15000];
+const DISC_OR = [['cravache', 'PLAT', "Cravache d'or"], ['sulky', 'ATTELE', "Sulky d'or"], ['etrier', 'MONTE', "Étrier d'or"]];
+
+async function classementsOrPeriode(db, debut, fin) {
   await prepMonte(db);
-  const debut = annee + '-01-01', fin = annee + '-12-31';
   // montes réglées avant l'ajout de la discipline : on la retrouve dans le programme officiel du jour
   const jours = (await db.prepare("SELECT DISTINCT jour FROM ec_montes WHERE statut = 'regle' AND (disc IS NULL OR disc = '') AND jour >= ? AND jour <= ? ORDER BY jour LIMIT 40").bind(debut, fin).all()).results || [];
   for (const { jour } of jours) {
@@ -217,5 +223,55 @@ export async function classementsOr(db, annee) {
     WHERE m.statut = 'regle' AND m.disc = ? AND m.jour >= ? AND m.jour <= ? GROUP BY m.uid
     ORDER BY victoires DESC, places DESC, gains DESC, montes ASC LIMIT 100`).bind(disc, debut, fin).all()).results || [];
   const inconnues = ((await db.prepare("SELECT COUNT(*) n FROM ec_montes WHERE statut = 'regle' AND (disc IS NULL OR disc = '') AND jour >= ? AND jour <= ?").bind(debut, fin).first()) || {}).n || 0;
-  return { annee, cravache: await q('PLAT'), sulky: await q('ATTELE'), etrier: await q('MONTE'), inconnues };
+  const out = { inconnues };
+  for (const [cle, disc] of DISC_OR) out[cle] = await q(disc);
+  return out;
+}
+export async function classementsOr(db, annee) {
+  return { annee, ...(await classementsOrPeriode(db, annee + '-01-01', annee + '-12-31')) };
+}
+export async function classementsOrMois(db, mois) {
+  return { mois, ...(await classementsOrPeriode(db, mois + '-01', mois + '-31')) };
+}
+
+// Versement des primes du mois et de l'année écoulés (une seule fois, au premier passage suivant,
+// comme les podiums de concours). Pas de rétroactivité avant le lancement : premier mois payé
+// décembre 2026 (début janvier 2027), première année payée 2026. Sans victoire ni place, pas de prime.
+export async function payerPrimesOr(db) {
+  const auj = jourParis(0);
+  const moisPrec = (() => { const t = new Date(auj.slice(0, 7) + '-01T12:00:00Z'); t.setUTCDate(0); return t.toISOString().slice(0, 7); })();
+  // mois écoulés non encore payés, de décembre 2026 au mois dernier
+  for (let m = '2026-12'; m <= moisPrec;) {
+    await payerPeriodeOr(db, 'mois', m, auj);
+    const t = new Date(m + '-15T12:00:00Z'); t.setUTCMonth(t.getUTCMonth() + 1); m = t.toISOString().slice(0, 7);
+  }
+  for (let a = 2026; a < +auj.slice(0, 4); a++) await payerPeriodeOr(db, 'annee', String(a), auj);
+}
+async function payerPeriodeOr(db, periode, clePeriode, auj) {
+  const fait = await db.prepare('SELECT valeur FROM ec_meta WHERE cle = ?').bind(`or-${periode}-${clePeriode}`).first();
+  if (fait) return;
+  const lock = await db.prepare('INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES (?, ?)').bind(`or-${periode}-${clePeriode}`, auj).run();
+  if (!lock.meta || !lock.meta.changes) return;
+  const C = periode === 'mois' ? await classementsOrMois(db, clePeriode) : await classementsOr(db, clePeriode);
+  const primes = periode === 'mois' ? PRIMES_OR_MOIS : PRIMES_OR_ANNEE;
+  const ops = [], vainqueurs = [];
+  for (const [cle, , nom] of DISC_OR) {
+    const laureats = (C[cle] || []).filter((x) => (x.victoires || 0) + (x.places || 0) > 0).slice(0, 3);
+    for (let i = 0; i < laureats.length; i++) {
+      const x = laureats[i];
+      if (!(await db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(x.uid).first())) continue;
+      const libelle = periode === 'mois'
+        ? `🏆 ${nom} du mois ${clePeriode.split('-').reverse().join('/')} : ${pl(i + 1)}`
+        : `🏆 ${nom} ${clePeriode} : ${pl(i + 1)} de l'année`;
+      ops.push(...cmouv(db, x.uid, auj, 'podium', primes[i], libelle, `or-${periode}-${clePeriode}-${cle}-${i + 1}`));
+      if (i === 0) vainqueurs.push({ cle, nom, x, prime: primes[0] });
+    }
+  }
+  if (ops.length) await db.batch(ops);
+  for (const v of vainqueurs) {
+    const texte = periode === 'mois'
+      ? `🏆 ${v.x.nom || 'Une écurie'} remporte le ${v.nom} du mois ${clePeriode.split('-').reverse().join('/')} : +${fmt(v.prime)} fers`
+      : `🏆 ${v.x.nom || 'Une écurie'} remporte le ${v.nom} ${clePeriode} : +${fmt(v.prime)} fers`;
+    await fil(db, 'monte', texte, { cle: `orf-${periode}-${clePeriode}-${v.cle}` });
+  }
 }
