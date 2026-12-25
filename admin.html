@@ -9,12 +9,43 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* Administration compacte (25/12/2026) : boutons petits, classés par partie du site,
+   pour tout voir sans descendre 3 km. */
+main{max-width:1180px;padding:10px 16px 24px}
+main>h1{font-size:28px;margin:4px 0 2px}
+#zone [hidden]{display:none!important}
+.fam{margin:16px 0 0}
+.fam:first-child{margin-top:6px}
+.famt{font-size:19px;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--gold)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.grille section.card{margin:0;padding:12px;display:flex;flex-direction:column}
+.grille section.card h2{font-size:16px;margin:0 0 6px;line-height:1.25}
+.grille section.card p{margin:4px 0;font-size:14px}
+.grille section.card>p[style*="--soft"]{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.grille section.card>p:last-child{margin-top:auto;padding-top:6px}
+.grille .btn{padding:7px 11px;font-size:14px;min-height:40px;display:inline-flex;align-items:center;margin:2px 2px 2px 0}
+.grille .valider{padding:10px;font-size:16px}
+#cMaj,#apercu,#cCtrl,#cAttente,#cManager,#cHisto{grid-column:1/-1}
+.alerte{display:inline-block;background:#c62832;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;margin:0 0 6px}
+@media(max-width:640px){
+  main{padding:8px 10px 20px}
+  main>h1{font-size:24px}
+  .famt{font-size:17px}
+  .grille{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+  .grille section.card{padding:10px}
+  .grille section.card h2{font-size:15px}
+  .grille section.card>p[style*="--soft"]{-webkit-line-clamp:2;font-size:12.5px}
+  .grille .btn{padding:7px 9px;font-size:13.5px}
+}
+</style>
 </head>
 <body data-page="admin">
 <main>
 <h1>Administration</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
+<div class="fam"><h2 class="famt">🏇 Pronostics et course par course</h2><div class="grille">
 <section class="card" id="cMaj" style="border:2px solid var(--gold)">
 <h2>Mettre à jour le site</h2>
 <p style="color:var(--soft)">Choisis ton fichier N-Turf (Quinté) ou ton fichier course par course : le site reconnaît lequel c'est, le lit, puis te montre le résultat. Rien n'est publié tant que tu n'as pas appuyé sur « Publier ».</p>
@@ -28,42 +59,37 @@
 <p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="publier">Publier maintenant</button><button class="btn ghost" id="publierAttente">Mettre en attente (je basculerai moi-même)</button></p>
 <p id="msg2" class="msg"></p>
 </section>
-<section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
-<section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
-<section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
-<section class="card" id="cMembres" hidden><h2>Membres et droits</h2><p style="color:var(--soft)">Donne le rôle de modérateur ou l'accès à l'Administration aux membres de ton choix.</p><p><a class="btn" href="/admin-membres.html">Gérer les membres</a></p></section>
-<section class="card" id="cBalancoire" hidden style="border:2px solid var(--gold)"><h2>🎢 La Balançoire — créditer un membre</h2><p style="color:var(--soft)">Un gain qui n'apparaît pas sur le compte d'un joueur ? Cherche son pseudo, règle sa course, corrige son gain ou crédite-le à la main, avec un motif. Tout est tracé dans ses mouvements.</p><p><a class="btn" href="/admin-membres.html#balancoire">🎢 Ouvrir l'outil Balançoire</a></p></section>
 <section class="card" id="cAttente" hidden style="border-color:var(--gold)">
 <h2>Journée en attente</h2>
 <p id="attenteTxt"></p>
 <p><button class="valider" id="basculer" type="button">Basculer le site sur cette journée</button></p>
 <p id="msgB" class="msg"></p>
 </section>
-
+<section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
+<section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
+<section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
 <section class="card"><h2>Fiches pronostic ✍</h2><p style="color:var(--soft)">Le modèle commun à toutes les fiches pronostic du site : statut, commentaire, Pour et Contre de chaque cheval (Ticket de Bruno, Hippodrome, Fanny, Vitrine).</p><p><a class="btn" href="/fiche-cheval.html">Fiches du jour</a> <a class="btn ghost" href="/fiche-cheval.html?demain=1">Préparer demain</a></p></section>
 <section class="card"><h2>Tickets du jour</h2><p style="color:var(--soft)">Prépare tes tickets en brouillon, vérifie l'aperçu, puis publie.</p><p><a class="btn" href="/admin-tickets.html">Tickets du jour</a> <a class="btn ghost" href="/admin-tickets.html?demain=1">Préparer demain</a></p></section>
-<section class="card" style="border-color:var(--gold)"><h2>Historique des tickets (une seule fois)</h2><p style="color:var(--soft)">Reprend dans le site les tickets de l'ancienne page (bilan du 17 au 21/11, puis 22 et 23/11). L'historique du course par course, lui, se met tout seul quand tu publies ton fichier course par course.</p><p><a class="btn" href="/admin-import-historique.html">Importer l&#39;historique des tickets</a></p></section>
-<section class="card"><h2>Compléter mon fichier course par course</h2><p style="color:var(--soft)">Le soir : dépose ton fichier, le site y met les arrivées et les rapports du PMU et te le rend, prêt à archiver.</p><p><a class="btn" href="/admin-cpc-completer.html">Compléter mon fichier</a></p></section>
 <section class="card"><h2>Mes coups de cœur ❤</h2><p style="color:var(--soft)">Ajoute tes coups de cœur du course par course depuis ton téléphone, sans republier le fichier.</p><p><a class="btn" href="/admin-coeurs.html">Coups de cœur du jour</a> <a class="btn ghost" href="/admin-coeurs.html?demain=1">Préparer demain</a></p></section>
 <!-- 13/12/2026 : le Banc d'essai est sorti de l'Administration : lien « 🧪 Banc d'essai » dans le menu de gauche (administrateur et membres choisis) -->
 <section class="card"><h2>Repérés de Fanny</h2><p style="color:var(--soft)">Recopie ses chevaux du jour avec sa photo à côté.</p><p><a class="btn" href="/admin-fanny.html">Fanny du jour</a> <a class="btn ghost" href="/admin-fanny.html?demain=1">Préparer demain</a></p></section>
-<section class="card"><h2>Le Journal N-TURF</h2><p style="color:var(--soft)">Écris tes billets et valide ceux des rédacteurs (droit « Rédacteur » à donner dans Membres).</p><p><a class="btn" href="/ecrire-billet.html">Ouvrir le Journal</a></p></section>
 <section class="card"><h2>Analyses</h2><p style="color:var(--soft)">Colle les analyses des pronostiqueurs (L'Oeil du Trot, Turfiste.com, Fanny) et donne-leur le droit d'écrire eux-mêmes.</p><p><a class="btn" href="/ecrire-analyse.html">Écrire / gérer les analyses</a></p></section>
 <section class="card"><h2>Études</h2><p style="color:var(--soft)">Publie les images d'étude (Quinté+, Réunion 1, outsiders, trotteurs) pour les membres.</p><p><a class="btn" href="/admin-etudes.html">Études du jour</a> <a class="btn ghost" href="/admin-etudes.html?demain=1">Préparer demain</a></p></section>
-<section class="card" style="border-color:var(--gold)"><h2>⏱ Chronos et détail des courses</h2><p style="color:var(--soft)">Complète les courses déjà enregistrées (depuis janvier) : chronos, ferrures, distance, corde, piste. Utile pour la fiche des chevaux et le chrono de l'outil de stats. Laisse la page ouverte jusqu'à « Terminé ».</p><p><button type="button" class="btn" id="detGo">Compléter le détail des courses</button></p><p class="msg" id="detMsg"></p></section>
-<script>
-document.getElementById('detGo').onclick = function(){
-  var b = this, m = document.getElementById('detMsg'); b.disabled = true; m.textContent = 'Démarrage…';
-  (function tour(){
-    fetch('/api/admin/annuaire', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({action:'details'})})
-      .then(function(r){ return r.json(); }).then(function(d){
-        if (d.erreur) { m.textContent = d.erreur; b.disabled = false; return; }
-        if (d.reste > 0) { m.textContent = 'Encore ' + d.reste + ' courses à compléter… (laisse la page ouverte)'; setTimeout(tour, 300); }
-        else { m.className = 'msg ok'; m.textContent = '✓ Terminé : toutes les courses ont leur détail.'; b.disabled = false; }
-      }).catch(function(){ setTimeout(tour, 3000); });
-  })();
-};
-</script>
+<section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
+<section class="card"><h2>Compléter mon fichier course par course</h2><p style="color:var(--soft)">Le soir : dépose ton fichier, le site y met les arrivées et les rapports du PMU et te le rend, prêt à archiver.</p><p><a class="btn" href="/admin-cpc-completer.html">Compléter mon fichier</a></p></section>
+</div></div>
+<div class="fam"><h2 class="famt">🐎 Turf Manager et La Balançoire</h2><div class="grille">
+<section class="card" id="cManager" hidden style="border-color:var(--blue)">
+<h2>🐎 Turf Manager</h2>
+<p style="color:var(--soft)">Tableau de bord du jeu, sans quitter l'Administration : comptes rendus à valider (400 fers), reportages en attente et ouverture du jeu.</p>
+<div id="managerStats" style="line-height:1.6">Chargement…</div>
+<p><button type="button" class="btn" id="managerOuv" hidden></button></p>
+</section>
+<section class="card" id="cBalancoire" hidden style="border:2px solid var(--gold)"><h2>🎢 La Balançoire — créditer un membre</h2><p style="color:var(--soft)">Un gain qui n'apparaît pas sur le compte d'un joueur ? Cherche son pseudo, règle sa course, corrige son gain ou crédite-le à la main, avec un motif. Tout est tracé dans ses mouvements.</p><p><a class="btn" href="/admin-membres.html#balancoire">🎢 Ouvrir l'outil Balançoire</a></p></section>
+</div></div>
+<div class="fam"><h2 class="famt">🐴 Professionnels et annuaire</h2><div class="grille">
+<section class="card" id="cPro" style="border-color:var(--blue)"><h2>🐴 Turf Pro</h2><span class="alerte" id="badgePro" hidden></span><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Turf Pro</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
+<section class="card"><h2>✉️ Mes textes à envoyer</h2><p style="color:var(--soft)">Tes messages prêts à copier (entraîneurs, éleveurs, partenaires…), en français, suédois, finnois, norvégien et danois.</p><p><a class="btn" href="/admin-textes.html">Mes textes</a></p></section>
 <section class="card" id="cHisto" hidden style="border-color:var(--gold)"><h2>📚 Historique des pros 2014-2025</h2><p style="color:var(--soft)">Récupération en arrière-plan du bilan au trot des entraîneurs, drivers, écuries et éleveurs (réunions françaises au programme PMU), année par année, pour les fiches et les affiches. Elle avance toute seule avec les visites du site ; laisse cette page ouverte avec le bouton pour aller plus vite. Rien à faire d'autre.</p><p class="msg" id="histoMsg">Chargement…</p><p><button type="button" class="btn" id="histoGo">Avancer le rattrapage</button></p></section>
 <script>
 (function(){
@@ -97,16 +123,28 @@ document.getElementById('detGo').onclick = function(){
   };
 })();
 </script>
-<section class="card"><h2>✉️ Mes textes à envoyer</h2><p style="color:var(--soft)">Tes messages prêts à copier (entraîneurs, éleveurs, partenaires…), en français, suédois, finnois, norvégien et danois.</p><p><a class="btn" href="/admin-textes.html">Mes textes</a></p></section>
-<section class="card" style="border-color:var(--blue)"><h2>🐴 Turf Pro</h2><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Turf Pro</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
-<section class="card" id="cManager" hidden style="border-color:var(--blue)">
-<h2>🐎 Turf Manager</h2>
-<p style="color:var(--soft)">Tableau de bord du jeu, sans quitter l'Administration : comptes rendus à valider (400 fers), reportages en attente et ouverture du jeu.</p>
-<div id="managerStats" style="line-height:1.6">Chargement…</div>
-<p><button type="button" class="btn" id="managerOuv" hidden></button></p>
-</section>
-<section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
-
+</div></div>
+<div class="fam"><h2 class="famt">👥 Membres et communauté</h2><div class="grille">
+<section class="card" id="cMembres" hidden><h2>Membres et droits</h2><span class="alerte" id="badgeMdp" hidden></span><p style="color:var(--soft)">Donne le rôle de modérateur ou l'accès à l'Administration aux membres de ton choix.</p><p><a class="btn" href="/admin-membres.html">Gérer les membres</a></p></section>
+<section class="card"><h2>Le Journal N-TURF</h2><p style="color:var(--soft)">Écris tes billets et valide ceux des rédacteurs (droit « Rédacteur » à donner dans Membres).</p><p><a class="btn" href="/ecrire-billet.html">Ouvrir le Journal</a></p></section>
+</div></div>
+<div class="fam"><h2 class="famt">🛠️ Outils et historique</h2><div class="grille">
+<section class="card" style="border-color:var(--gold)"><h2>⏱ Chronos et détail des courses</h2><p style="color:var(--soft)">Complète les courses déjà enregistrées (depuis janvier) : chronos, ferrures, distance, corde, piste. Utile pour la fiche des chevaux et le chrono de l'outil de stats. Laisse la page ouverte jusqu'à « Terminé ».</p><p><button type="button" class="btn" id="detGo">Compléter le détail des courses</button></p><p class="msg" id="detMsg"></p></section>
+<script>
+document.getElementById('detGo').onclick = function(){
+  var b = this, m = document.getElementById('detMsg'); b.disabled = true; m.textContent = 'Démarrage…';
+  (function tour(){
+    fetch('/api/admin/annuaire', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({action:'details'})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if (d.erreur) { m.textContent = d.erreur; b.disabled = false; return; }
+        if (d.reste > 0) { m.textContent = 'Encore ' + d.reste + ' courses à compléter… (laisse la page ouverte)'; setTimeout(tour, 300); }
+        else { m.className = 'msg ok'; m.textContent = '✓ Terminé : toutes les courses ont leur détail.'; b.disabled = false; }
+      }).catch(function(){ setTimeout(tour, 3000); });
+  })();
+};
+</script>
+<section class="card" style="border-color:var(--gold)"><h2>Historique des tickets (une seule fois)</h2><p style="color:var(--soft)">Reprend dans le site les tickets de l'ancienne page (bilan du 17 au 21/11, puis 22 et 23/11). L'historique du course par course, lui, se met tout seul quand tu publies ton fichier course par course.</p><p><a class="btn" href="/admin-import-historique.html">Importer l&#39;historique des tickets</a></p></section>
+</div></div>
 </div>
 </main>
 <script src="/site.js?v=20261221q"></script>
@@ -297,6 +335,17 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
     charger();
   });
 })();
+</script>
+<script>
+// Alertes en un coup d'œil sur les cartes Turf Pro et Membres (25/12/2026)
+NTURF_MOI.then(function(m){
+  if (!m || !m.connecte || m.role !== 'admin') return;
+  function badge(id, n, quoi){ if (!n) return; var e = document.getElementById(id); e.textContent = '⚠ ' + n + ' ' + quoi + (n > 1 ? 's' : '') + ' en attente'; e.hidden = false; }
+  fetch('/api/admin/acteurs', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if (d) badge('badgePro', (d.demandes || []).length, 'demande de fiche'); }).catch(function(){});
+  fetch('/api/admin/membres', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if (d) badge('badgeMdp', (d.demandes || []).length, 'mot de passe oublié'); }).catch(function(){});
+});
 </script>
 </body>
 </html>
