@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
 import { cpcAvecCoeurs } from '../../_coeurs.js';
 import { extrasResultats } from '../../_td.js';
-import { quinteVisiteur, cpcVisiteur, coursesVisiteur, limitation } from '../../_acces.js';
+import { quinteVisiteur, cpcVisiteur, cpcPublic, coursesVisiteur, limitation } from '../../_acces.js';
 
 // Archives : la liste des jours, ou tout ce qui a été donné un jour précis (?jour=2026-11-22)
 export async function onRequestGet({ request, env }) {
@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env }) {
     quinte: lim ? quinteVisiteur(quinte, J) : quinte,
     tickets,
     extras,
-    cpc: lim ? cpcVisiteur(cpc, J) : cpc,
+    cpc: lim ? cpcVisiteur(cpc, J) : cpcPublic(cpc),
     courses: lim ? coursesVisiteur(crs) : crs,
   });
 }

@@ -1,5 +1,5 @@
 // Course par course : règle de synthèse, enrichissement automatique et bilan/tri.
-// Bruno saisit Paris Turf et Zeturf dans son fichier ; le site complète tout seul
+// Bruno saisit ses deux classements dans son fichier ; le site complète tout seul
 // (partants, cotes figées avant le départ, drivers, entraîneurs…) et archive avec la synthèse.
 import { BASE, norm, cache, get, preparer, trouverReunion, detailReunion } from './_pmu.js';
 import { lireContenu, ecrireContenu } from './_auth.js';
@@ -10,9 +10,10 @@ const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').rever
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const numCourse = (c) => parseInt(String(c || '').replace(/\D/g, ''), 10) || 0;
 
-// Règle gelée (analyse du 25/12/2026 sur 1 133 courses) : Paris Turf + Zeturf seuls,
-// « meilleur rang d'abord », puis cité par les 2 journaux, puis somme des rangs (absent = 9).
-// Geny est hors calcul des 3 premiers ; ZENICO reste le choix de Bruno, affiché à part.
+// Règle gelée (analyse du 25/12/2026 sur 1 133 courses) : les deux classements de Bruno,
+// « meilleur rang d'abord », puis cité 2 fois, puis somme des rangs (absent = 9).
+// Les autres classements du fichier sont hors calcul ; le coup de cœur reste affiché à part.
+// Les noms des sources ne sont jamais affichés publiquement (demande de Bruno, 25/12/2026).
 export function syntheseMeilleurRang(pt, zt) {
   const A = nums(pt), B = nums(zt);
   if (!A.length || !B.length) return null;
@@ -26,20 +27,19 @@ export function syntheseMeilleurRang(pt, zt) {
 
 export function appliquerRegleCpc(d) {
   if (!d || !Array.isArray(d.reunions)) return d;
-  d.regle = 'Paris Turf + Zeturf, meilleur rang d\'abord (depuis le 25/12/2026)';
+  delete d.regle;
   for (const re of d.reunions) for (const c of re.courses || []) {
-    const j = c.journaux || {};
-    const s = syntheseMeilleurRang(j.parisTurf, j.zeturf);
+    const j = c.sources || c.journaux || {};
+    const s = syntheseMeilleurRang(j.a || j.parisTurf, j.b || j.zeturf);
     if (s && s.length) { if (!c.syntheseExcel) c.syntheseExcel = c.synthese || []; c.synthese = s; }
   }
   return d;
 }
 
-const citesDe = (c) => [...new Set([
+const citesDe = (c) => { const j = c.sources || c.journaux || {}; return [...new Set([
   ...nums(c.synthese), ...nums(c.choix), ...nums(c.notes),
-  ...nums(c.journaux && c.journaux.parisTurf), ...nums(c.journaux && c.journaux.zeturf),
-  ...nums(c.journaux && c.journaux.geny), ...nums(c.journaux && c.journaux.zenico),
-])];
+  ...nums(j.a || j.parisTurf), ...nums(j.b || j.zeturf), ...nums(j.c || j.geny), ...nums(j.coeur || j.zenico),
+])]; };
 
 // Enrichissement automatique au moment de la saisie/publication : aucun geste en plus pour Bruno.
 // La cote est la dernière connue avant le départ, figée à la publication ; après le départ,
@@ -198,8 +198,10 @@ async function coursesFusionnees(db) {
       const rp = (c.resultat && c.resultat.rapports) || {};
       ajouter({
         d: iso, h: re.hippodrome || re.brut, di: re.discipline, c: c.course,
-        pt: nums(c.journaux && c.journaux.parisTurf), zt: nums(c.journaux && c.journaux.zeturf),
-        ge: nums(c.journaux && c.journaux.geny), ze: nums(c.journaux && c.journaux.zenico),
+        pt: nums((c.sources || c.journaux || {}).a || (c.journaux || {}).parisTurf),
+        zt: nums((c.sources || c.journaux || {}).b || (c.journaux || {}).zeturf),
+        ge: nums((c.sources || c.journaux || {}).c || (c.journaux || {}).geny),
+        ze: nums((c.sources || c.journaux || {}).coeur || (c.journaux || {}).zenico),
         s: nums(c.synthese), a: nums(arr), g: rp.g || (c.rapports && c.rapports.Gagnant) || null,
         p: rp.p || [c.rapports && c.rapports['Placé 1er'], c.rapports && c.rapports['Placé 2e'], c.rapports && c.rapports['Placé 3e']],
         enrichissement: c.enrichissement || null,
@@ -235,9 +237,10 @@ export async function bilanCpc(db) {
     const x = L.filter((c) => disciplineDe(c) === disc);
     if (x.length) parDiscipline[disc] = bilanListe(x);
   }
-  // Marqueurs du fichier : taux de réussite du classement de chacun, rang par rang
+  // Public : seule la synthèse N-TURF, rang par rang. Le détail par source reste interne,
+  // jamais servi par l'API publique (demande de Bruno, 25/12/2026).
   const journaux = {};
-  for (const [cle, nom] of [['pt', 'Paris Turf'], ['zt', 'Zeturf'], ['ge', 'Geny'], ['ze', 'ZENICO'], ['s', 'Synthèse']]) {
+  for (const [cle, nom] of [['s', 'Synthèse N-TURF']]) {
     const courses = L.filter((x) => Array.isArray(x[cle]) && x[cle].length);
     const rangs = [];
     for (let r = 0; r < 8; r++) {

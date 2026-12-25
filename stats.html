@@ -20,8 +20,8 @@
 <div class="pills" id="fDisc" style="display:none"></div>
 <div class="pills" id="fPer"></div>
 <div id="rendu"></div>
-<section class="card" id="cpc"><h2>📰 Synthèse course par course : bilan et tri</h2>
-<p class="note2">Archive du fichier de Bruno importée une fois (plus de 1 000 courses), puis chaque nouvelle saisie s'ajoute toute seule, avec les cotes figées avant le départ et les partants complétés par le site. Synthèse Paris Turf + Zeturf, meilleur rang d'abord. Aucune promesse de gain : le rendement reste inférieur à 1.</p>
+<section class="card" id="cpc"><h2>Synthèse course par course : bilan</h2>
+<p class="note2">Archive du fichier de Bruno importée une fois (plus de 1 000 courses), puis chaque nouvelle saisie s'ajoute toute seule, avec les cotes figées avant le départ et les partants complétés par le site. Aucune promesse de gain : le rendement reste inférieur à 1.</p>
 <div id="renduCpc"><p class="empty">Chargement…</p></div></section>
 <p><a class="btn ghost" href="/stats-int.html">🌍 Statistiques des synthèses à l'étranger</a></p>
 <p><a class="btn ghost" href="/stats-concours.html">📊 Statistiques des participants du concours Quinté+</a></p>
@@ -219,19 +219,6 @@ function dessinerCpc(B){
   h += '<h3>Par discipline — les 3 premiers de la synthèse</h3><div style="overflow-x:auto"><table class="tb"><tr><th>Discipline</th><th>Courses</th><th>Gagnant dans les 3</th><th>2 dans les 3</th><th>Rendement 1 € G + 1 € P</th></tr>' +
     Object.keys(B.parDiscipline).map(function(k){ var x = B.parDiscipline[k];
       return '<tr><td><b>' + k + '</b></td><td>' + x.courses + '</td><td>' + pct(x.gagnantDans3, x.courses) + '</td><td>' + pct(x.deuxDans3, x.courses) + '</td><td>' + rd(x.rendement) + '</td></tr>'; }).join('') + '</table></div>';
-  h += '<h3>Marqueurs du fichier — taux de réussite du classement de chacun, rang par rang</h3>' +
-    '<p class="note2">Pour chaque rang cité : combien de fois ce cheval a gagné, et le rendement de 1 € gagnant + 1 € placé sur ce rang. Recalculé automatiquement à chaque nouvelle course.</p>';
-  Object.keys(B.journaux).forEach(function(nom){ var J = B.journaux[nom];
-    h += '<h4 style="margin:10px 0 4px">' + nom + ' <small>(' + J.courses + ' courses · gagnant non cité : ' + J.gagnantNonCite + ')</small></h4>' +
-      '<div style="overflow-x:auto"><table class="tb"><tr><th>Rang cité</th>' + J.rangs.map(function(r){ return '<th>' + r.rang + (r.rang > 1 ? 'e' : 'er') + '</th>'; }).join('') + '</tr>' +
-      '<tr><td>Gagnant</td>' + J.rangs.map(function(r){ return '<td>' + r.gagnant + '<br><small>' + pct(r.gagnant, r.courses) + '</small></td>'; }).join('') + '</tr>' +
-      '<tr><td>Rendement</td>' + J.rangs.map(function(r){ return '<td>' + rd(r.rendement) + '</td>'; }).join('') + '</tr></table></div>';
-  });
-  if (B.triCote && B.triCote.length) {
-    h += '<h3>Tri par cote du favori de la synthèse</h3><p class="note2">Cote figée avant le départ (ou cote du fichier quand elle y était). Le tri se remplit à mesure que les cotes archivées s\'accumulent.</p>' +
-      '<div style="overflow-x:auto"><table class="tb"><tr><th>Cote du 1er</th><th>Courses</th><th>Gagnant dans les 3</th><th>2 dans les 3</th><th>Rendement</th></tr>' +
-      B.triCote.map(function(x){ return '<tr><td><b>' + x.tranche + '</b></td><td>' + x.courses + '</td><td>' + pct(x.gagnantDans3, x.courses) + '</td><td>' + pct(x.deuxDans3, x.courses) + '</td><td>' + rd(x.rendement) + '</td></tr>'; }).join('') + '</table></div>';
-  }
   z.innerHTML = h;
 }
 fetch('/api/membres/stats', {credentials:'same-origin'})

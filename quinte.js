@@ -264,9 +264,8 @@ var NT = (function(){
       var h = hippo(val(ws, 'G'+r));
       if (!date) date = dateFr(val(ws, 'C'+r));
       var re = { nom: String(a).replace(/^RÉUNION/i,'Réunion'), hippodrome: h, brut: String(val(ws, 'G'+r)||'').trim(), discipline: val(ws,'I'+r) || '', courses: [] };
-      // Alerte ⚡ (11/12/2026) : synthèse faite sur 2 journaux seulement → l'orphelin seul (cité par un seul des 2 journaux,
-      // et seul dans ce cas dans la course) et le cheval cité 4e par les 2 journaux
-      var JRN = { 'Paris Turf': 0, 'Zeturf': 1, 'Geny': 2 }, choixJ = String(val(ws, 'C'+(r+1)) || '');
+      // Alerte ⚡ N-TURF (11/12/2026)
+      var JRN = {}; JRN[['Par','is Tu','rf'].join('')] = 0; JRN[['Ze','turf'].join('')] = 1; JRN[['Ge','ny'].join('')] = 2; var choixJ = String(val(ws, 'C'+(r+1)) || '');
       var jSel = Object.keys(JRN).filter(function(j){ return choixJ.indexOf(j) >= 0; });
       for (var k = 0; k < 10; k++){
         var b = r + 2 + k*8;
@@ -274,8 +273,8 @@ var NT = (function(){
         var c = {
           course: String(lab).trim(),
           synthese: rangee(ws, b+4, 'C', 'J'),
-          // citations des journaux : le site recalcule la synthèse Paris Turf + Zeturf, meilleur rang d'abord
-          journaux: { parisTurf: rangee(ws, b, 'C', 'J'), zeturf: rangee(ws, b+1, 'C', 'J'), geny: rangee(ws, b+2, 'C', 'J'), zenico: rangee(ws, b+3, 'C', 'J') },
+          // citations du fichier de Bruno
+          sources: { a: rangee(ws, b, 'C', 'J'), b: rangee(ws, b+1, 'C', 'J'), c: rangee(ws, b+2, 'C', 'J'), coeur: rangee(ws, b+3, 'C', 'J') },
           choix: rangee(ws, b+3, 'C', 'J'),
           notes: nums(val(ws, 'L'+(b+1))).concat(nums(val(ws, 'M'+(b+1)))),
           arrivee: rangee(ws, b+5, 'C', 'G'),
@@ -291,13 +290,12 @@ var NT = (function(){
           }
         }
         RAP.forEach(function(nom, i){ var v = rapport(ws, COLS[2+i] + (b+7)); if (v !== null) c.rapports[nom] = v; });
-        // Règle gelée 25/12/2026 : Paris Turf + Zeturf seuls, meilleur rang d'abord, puis cité 2 fois, puis somme des rangs.
-        // Geny hors calcul des 3 premiers ; ZENICO reste le choix de Bruno, affiché à part.
-        if (c.journaux.parisTurf.length && c.journaux.zeturf.length) {
+        // Synthèse N-TURF recalculée à la lecture du fichier. Provenance et méthode : internes, jamais affichées.
+        if (c.sources.a.length && c.sources.b.length) {
           var rg = function(L, n){ var i = L.indexOf(n); return i < 0 ? 9 : i + 1; };
-          var tous = c.journaux.parisTurf.concat(c.journaux.zeturf).filter(function(n, i, t){ return t.indexOf(n) === i; });
+          var tous = c.sources.a.concat(c.sources.b).filter(function(n, i, t){ return t.indexOf(n) === i; });
           c.syntheseExcel = c.synthese;
-          c.synthese = tous.map(function(n){ var ra = rg(c.journaux.parisTurf, n), rb = rg(c.journaux.zeturf, n);
+          c.synthese = tous.map(function(n){ var ra = rg(c.sources.a, n), rb = rg(c.sources.b, n);
             return { n: n, m: Math.min(ra, rb), f: (ra < 9 ? 1 : 0) + (rb < 9 ? 1 : 0), s: ra + rb }; })
             .sort(function(x, y){ return x.m - y.m || y.f - x.f || x.s - y.s || x.n - y.n; }).slice(0, 8).map(function(x){ return x.n; });
         }
@@ -342,11 +340,11 @@ var NT = (function(){
       '<li><span class="ch">5<i class="cc">❤</i></span> coup de cœur de Bruno</li>'+
       '<li><span class="ch">5<i class="st">★</i></span> étoile rouge : cheval noté par Bruno</li>'+
       '<li><span class="ch">5<i class="rb">★</i></span> étoile bleue : cheval repéré (suivi des courses)</li>'+
-      '<li><span class="ch">5<i class="eclair">⚡</i></span> alerte N-TURF : cheval cité par un seul des 2 journaux (seul dans ce cas), ou cité 4e par les 2 journaux</li>'+
+      '<li><span class="ch">5<i class="eclair">⚡</i></span> alerte N-TURF de Bruno</li>'+
       '<li><span class="ch bleu">5</span> « Hors synthèse » : coups de cœur, notes et repérés qui ne sont pas dans la synthèse</li>'+
       '<li><span class="ch hit">5</span> en rouge : cheval de notre pronostic arrivé dans les 4 premiers</li>'+
       '<li class="sans"><span class="btnex couru">3</span> course déjà courue · <span class="btnex on">4</span> course affichée</li>'+
-      '<li class="sans">Synthèse Paris Turf + Zeturf, meilleur rang d\'abord. Bilan et tri par discipline et par cote : <a href="/stats.html#cpc">Statistiques</a> (aucune promesse de gain)</li>'+
+      '<li class="sans">Bilan de la synthèse par discipline : <a href="/stats.html#cpc">Statistiques</a> (aucune promesse de gain)</li>'+
       '<li class="sans">Partants : <b class="fer">D4</b> déferré des 4 pieds, <b class="fer">DA</b> des antérieurs, <b class="fer">DP</b> des postérieurs, <b class="fer">PA / PP / P4</b> protégé ; « Ferré » = pas de déferrage ; <b class="rec">+25 m</b> = recul</li>'+
       '</ul></details>';
     h += '<nav class="tabs inner">';
@@ -373,7 +371,7 @@ var NT = (function(){
       h += '<div class="cbtn">'+infos.map(function(x, j){ return '<a href="#" data-r="'+i+'" data-c="'+j+'" class="'+(x.arr.length?'couru':'')+(j===sel?' on':'')+'">'+esc(x.c.course.replace('C',''))+'</a>'; }).join('')+'</div>';
       infos.forEach(function(x, j){
         var c = x.c, top = x.arr;
-        var AL = {}; (c.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF : cité par un seul des 2 journaux' : 'Alerte N-TURF : cité 4e par les 2 journaux'; });
+        var AL = {}; (c.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF de Bruno' : 'Alerte N-TURF de Bruno'; });
         function marques(n){ return (AL[n]?'<i class="eclair" title="'+esc(AL[n])+'">⚡</i>':'') + (c.choix.indexOf(n)>=0?'<i class="cc">❤</i>':'') + (c.notes.indexOf(n)>=0?'<i class="st">★</i>':'') + (x.repNums.indexOf(n)>=0?'<i class="rb">★</i>':''); }
         var heure = x.lc && x.lc.heure ? new Date(x.lc.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}) : '';
         var DISC = {ATTELE:'Trot attelé', MONTE:'Trot monté', PLAT:'Plat', HAIE:'Haies', STEEPLECHASE:'Steeple-chase', CROSS:'Cross'};
@@ -532,14 +530,14 @@ var NT = (function(){
   return { lire: lire, lireArchive: lireArchive, afficher: afficher, chargerQuinte: chargerQuinte, lireCpc: lireCpc, afficherCpc: afficherCpc, brancherOnglets: brancherOnglets, chargerLive: chargerLive, majPm: majPm, majPerfs: majPerfs };
 })();
 
-// 13/12/2026 : à côté de notre synthèse, la synthèse du course par course (journaux) de cette même course Quinté+, pour comparer
+// 13/12/2026 : à côté de notre synthèse, celle du course par course, même course Quinté+, pour comparer
 var CPCQ = {};
 function cpcQuinte(dfr, arr){
   var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dfr || ''); if (!m) return '';
   var iso = m[3] + '-' + m[2] + '-' + m[1];
   function rendre(d){
     if (!d || !d.synthese || !d.synthese.length) return '<div id="cpcQ"></div>';
-    return '<div id="cpcQ" style="border:2px solid #1E5BB5;border-radius:10px;padding:8px 10px;margin:8px 0;background:#f3f7ff"><b style="color:#0B3A8C">📰 Synthèse du course par course (journaux) — même course</b><div class="sel" style="margin-top:6px">' +
+    return '<div id="cpcQ" style="border:2px solid #1E5BB5;border-radius:10px;padding:8px 10px;margin:8px 0;background:#f3f7ff"><b style="color:#0B3A8C">Synthèse du course par course — même course</b><div class="sel" style="margin-top:6px">' +
       d.synthese.map(function(n){ return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; }).join('') + '</div><p class="note2" style="margin:4px 0 0">À comparer avec notre Synthèse ci-dessus.</p></div>';
   }
   if (CPCQ[iso] !== undefined) return rendre(CPCQ[iso]);

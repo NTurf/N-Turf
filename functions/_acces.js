@@ -83,7 +83,19 @@ export function cpcVisiteur(d, jouer) {
     })),
   };
 }
-// Archive course par course (feuille Archive Journaux) : 3 premiers de la synthèse
+// Course par course public : jamais le détail des sources ni leur nom (demande de Bruno, 25/12/2026).
+// Seule la synthèse N-TURF est servie ; le détail reste dans les données internes.
+export function cpcPublic(d) {
+  if (!d || !Array.isArray(d.reunions)) return d;
+  const out = { ...d };
+  delete out.regle;
+  out.reunions = d.reunions.map((re) => ({
+    ...re,
+    courses: (re.courses || []).map((c) => { const x = { ...c }; delete x.journaux; delete x.sources; return x; }),
+  }));
+  return out;
+}
+// Archive course par course : 3 premiers de la synthèse
 export const coursesVisiteur = (L) => (L || []).map((c) => ({ ...c, s: (c.s || []).slice(0, 3) }));
 
 // Statistiques publiques : la synthèse n'est montrée que pour ses 3 premiers et pour les chevaux arrivés dans les 5 premiers
