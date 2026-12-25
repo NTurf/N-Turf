@@ -1,13 +1,16 @@
 import { json, initDb, currentUser, noDb, hashPassword } from '../../_auth.js';
 import { prepAnalyses, AUTEURS, rubriqueChoisie } from '../../_analyses.js';
 import { initMdp } from '../../_mdp.js';
-import { prepJeu, reglerCourse, ecrire, nomJeu, TYPES } from '../../_jeu.js';
+import { prepJeu, reglerCourse, ecrire, nomJeu, TYPES, bilanJoueur } from '../../_jeu.js';
 
 const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 
 // La Balançoire (25/12/2026) : compte, paris et mouvements d'un membre, pour l'administrateur seul.
 // Sert à comprendre un gain non affiché et, au besoin, à régler la course, corriger le pari ou créditer à la main.
-async function balancoire(db, q) {
+// Vue complète d'un joueur (Bruno, 25/12/2026) : en cliquant un pseudo, l'administrateur voit
+// exactement le bilan que le joueur voit dans « 📒 Mon bilan » (même calcul bilanJoueur, mêmes
+// chiffres), en lecture seule. Strictement réservé au rôle admin, vérifié dans onRequestGet/Post.
+async function balancoire(db, q, per) {
   await prepJeu(db);
   const mot = String(q || '').trim();
   if (!mot) return { erreur: 'Indique un pseudo.' };
@@ -23,7 +26,7 @@ async function balancoire(db, q) {
   const paris = (await db.prepare(`SELECT p.*, COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type != 'mise'), 0) AS credite
     FROM bj_paris p WHERE p.user_id = ? ORDER BY p.id DESC LIMIT 30`).bind(m.id).all()).results || [];
   const mouv = (await db.prepare('SELECT id, quand, type, montant, texte, pari_id FROM bj_mouv WHERE user_id = ? ORDER BY id DESC LIMIT 20').bind(m.id).all()).results || [];
-  return { membre: m,
+  return { membre: m, bilan: await bilanJoueur(db, m.id, per),
     compte: c ? { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), jour: c.jour } : null,
     paris: paris.map((x) => { let jeu = null, detail = null, jj = null;
       try { jj = JSON.parse(x.jeu); jeu = ecrire(jj); } catch (e) { /* jeu illisible */ }
@@ -40,8 +43,9 @@ export async function onRequestGet({ request, env }) {
   await initDb(env.DB);
   const u = await currentUser(env.DB, request);
   if (!u || u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
-  const qBal = new URL(request.url).searchParams.get('balancoire');
-  if (qBal !== null) { const d = await balancoire(env.DB, qBal); return json(d, d.erreur ? 404 : 200); }
+  const sp = new URL(request.url).searchParams;
+  const qBal = sp.get('balancoire');
+  if (qBal !== null) { const d = await balancoire(env.DB, qBal, sp.get('periode')); return json(d, d.erreur ? 404 : 200); }
   await prepAnalyses(env.DB);
   const r = await env.DB.prepare(`SELECT u.id, u.pseudo, u.email, u.role, u.moderateur, u.publier, u.banni, u.hippo, u.redacteur, u.equipe, u.fanny, u.created_at, u.last_login, a.auteur AS analyste FROM users u LEFT JOIN analystes a ON a.user_id = u.id WHERE u.role != 'robot' ORDER BY u.created_at DESC`).all();
   await initMdp(env.DB);

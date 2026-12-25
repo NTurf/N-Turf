@@ -8,6 +8,27 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
+<style>
+/* Vue complète d'un joueur (25/12/2026) : bilan cadré, ordinateur et téléphone */
+#balZone .bgr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+#balZone .bstats{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:4px 0 2px}
+#balZone .bstats th{font-size:11.5px;padding:6px 4px;text-align:right;white-space:normal;line-height:1.15;border-bottom:2px solid var(--gold)}
+#balZone .bstats th:first-child{text-align:left}
+#balZone .bstats td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#balZone .bstats td:first-child{text-align:left;font-weight:700;white-space:normal;overflow-wrap:break-word}
+#balZone .bstats tr.tot td{font-weight:900;border-top:2px solid var(--gold);border-bottom:0}
+@media(max-width:640px){
+#balZone .bstats,#balZone .bstats tbody,#balZone .bstats tr,#balZone .bstats td{display:block;width:100%}
+#balZone .bstats thead{display:none}
+#balZone .bstats tr{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 8px}
+#balZone .bstats tr.tot{border:2px solid var(--gold)}
+#balZone .bstats td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:4px 0;white-space:normal}
+#balZone .bstats td:last-child{border-bottom:0}
+#balZone .bstats td::before{content:attr(data-l);font-weight:600;text-align:left;opacity:.75}
+#balZone .bstats td:first-child{font-size:15px}
+#balZone .bstats td:first-child::before{content:''}
+}
+</style>
 </head>
 <body data-page="admin">
 <main>
@@ -17,7 +38,7 @@
 <p class="note2"><b>Modérateur</b> : peut gérer le tchat (supprimer un message, suspendre quelqu'un). <b>Administration</b> : peut publier les fichiers, les tickets et les pages Hippodrome. <b>Suspendu</b> : ne peut plus se connecter. Toi seul peux changer ces droits.</p>
 <div id="demandes"></div>
 <section class="card" id="balancoire" style="border:2px solid var(--gold);scroll-margin-top:12px"><h2>🎢 La Balançoire — créditer un membre</h2>
-<p class="note2">Un gain qui n'apparaît pas sur le compte d'un membre ? Cherche son pseudo : tu verras son compte, ses derniers paris et ses mouvements. Tu peux alors <b>régler la course</b> (le règlement normal, avec les rapports PMU), <b>créditer le reste d'un gain</b> (le calcul mise / déjà reçu / reste est écrit sous chaque pari), ou <b>créditer</b> des neurones à la main <b>sur son capital</b> avec un motif. Tout est tracé dans ses mouvements.</p>
+<p class="note2">Un gain qui n'apparaît pas sur le compte d'un membre ? Cherche son pseudo et clique : tu verras <b>tout ce qu'il a fait</b> — exactement son bilan comptable (solde, statistiques par type de jeu, historique, paris), en lecture seule et pour toi seul — puis ses derniers paris et ses mouvements. Tu peux alors <b>régler la course</b> (le règlement normal, avec les rapports PMU), <b>créditer le reste d'un gain</b> (le calcul mise / déjà reçu / reste est écrit sous chaque pari), ou <b>créditer</b> des neurones à la main <b>sur son capital</b> avec un motif. Tout est tracé dans ses mouvements.</p>
 <p><input id="balPseudo" placeholder="Pseudo du membre" style="padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--navy2);color:var(--txt);font-size:16px"> <button type="button" class="btn" id="balChercher">Chercher</button> <span class="msg" id="balMsg"></span></p>
 <div id="balResultat" hidden style="border:2px solid #2e7d32;background:rgba(46,125,50,.15);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:1.05em;line-height:1.5"></div>
 <div id="balZone"></div></section>
@@ -67,8 +88,8 @@ function dessiner(){
   $('nb').textContent = M.length + ' membre(s) inscrit(s).';
   $('liste').innerHTML = L.map(function(m){
     function sw(k, lib){ return '<label class="sw"><input type="checkbox" data-id="'+m.id+'" data-k="'+k+'"'+(m[k]?' checked':'')+'> '+lib+'</label>'; }
-    if (m.role === 'admin') return '<div class="mbr"><div><b>'+esc(m.pseudo)+'</b> <span class="tag adm">Administrateur</span><br><small>'+esc(m.email)+'</small></div></div>';
-    return '<div class="mbr'+(m.banni?' ban':'')+'"><div><b>'+esc(m.pseudo)+'</b><br><small>'+esc(m.email)+' · inscrit le '+dt(m.created_at).split(' ')[0]+' · dernière connexion : '+dt(m.last_login)+'</small></div><div class="sws">'+sw('moderateur','Modérateur')+sw('publier','Administration')+sw('hippo','Hippodrome')+sw('fanny','Repérés de Fanny')+sw('redacteur','Rédacteur (Journal)')+sw('equipe','Tchat équipe')+sw('banni','Suspendu')+'<button type="button" class="btn ghost nmdp" data-id="'+m.id+'" data-p="'+esc(m.pseudo)+'" style="padding:4px 10px">🔑 Nouveau mot de passe</button>'+'<label class="sw">Analyste : <select data-an="'+m.id+'"><option value="">non</option><option value="__pseudo__"'+(m.analyste && m.analyste===m.pseudo?' selected':'')+'>oui (rubrique « '+esc(m.pseudo)+' »)</option>'+AUT.map(function(a){ return '<option'+(m.analyste===a && a!==m.pseudo?' selected':'')+'>'+esc(a)+'</option>'; }).join('')+'</select></label></div></div>';
+    if (m.role === 'admin') return '<div class="mbr"><div><b>'+esc(m.pseudo)+'</b> <span class="tag adm">Administrateur</span><br><small>'+esc(m.email)+'</small></div><div class="sws"><button type="button" class="btn ghost balVoir" data-p="'+esc(m.pseudo)+'" style="padding:4px 10px">🎢 Voir son bilan Balançoire</button></div></div>';
+    return '<div class="mbr'+(m.banni?' ban':'')+'"><div><b>'+esc(m.pseudo)+'</b><br><small>'+esc(m.email)+' · inscrit le '+dt(m.created_at).split(' ')[0]+' · dernière connexion : '+dt(m.last_login)+'</small></div><div class="sws">'+sw('moderateur','Modérateur')+sw('publier','Administration')+sw('hippo','Hippodrome')+sw('fanny','Repérés de Fanny')+sw('redacteur','Rédacteur (Journal)')+sw('equipe','Tchat équipe')+sw('banni','Suspendu')+'<button type="button" class="btn ghost balVoir" data-p="'+esc(m.pseudo)+'" style="padding:4px 10px">🎢 Voir son bilan Balançoire</button>'+'<button type="button" class="btn ghost nmdp" data-id="'+m.id+'" data-p="'+esc(m.pseudo)+'" style="padding:4px 10px">🔑 Nouveau mot de passe</button>'+'<label class="sw">Analyste : <select data-an="'+m.id+'"><option value="">non</option><option value="__pseudo__"'+(m.analyste && m.analyste===m.pseudo?' selected':'')+'>oui (rubrique « '+esc(m.pseudo)+' »)</option>'+AUT.map(function(a){ return '<option'+(m.analyste===a && a!==m.pseudo?' selected':'')+'>'+esc(a)+'</option>'; }).join('')+'</select></label></div></div>';
   }).join('') || '<p class="empty">Aucun membre trouvé.</p>';
   $('liste').querySelectorAll('select[data-an]').forEach(function(sel){
     sel.onchange = function(){
@@ -82,6 +103,7 @@ function dessiner(){
     };
   });
   $('liste').querySelectorAll('.nmdp').forEach(function(bt){ bt.onclick = function(){ donnerMdp(+bt.getAttribute('data-id'), bt.getAttribute('data-p')); }; });
+  $('liste').querySelectorAll('.balVoir').forEach(function(bt){ bt.onclick = function(){ $('balancoire').scrollIntoView(); balChercher(bt.getAttribute('data-p')); }; });
   $('liste').querySelectorAll('input[type=checkbox]').forEach(function(c){
     c.onchange = function(){
       var id = +c.getAttribute('data-id'), k = c.getAttribute('data-k'), v = c.checked, corps = { id: id }; corps[k] = v;
@@ -108,7 +130,7 @@ function balChercher(pseudo, garderResultat){
   var q = (pseudo || $('balPseudo').value).trim(); if (!q) return;
   $('balPseudo').value = q;
   if (!garderResultat) { $('balResultat').hidden = true; $('balResultat').innerHTML = ''; }
-  fetch('/api/admin/membres?balancoire=' + encodeURIComponent(q)).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+  fetch('/api/admin/membres?balancoire=' + encodeURIComponent(q) + '&periode=' + BALPER).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
       if (!x.ok) { $('balMsg').className = 'msg err'; $('balMsg').textContent = x.d.erreur || 'Erreur.'; $('balZone').innerHTML = ''; return; }
       if (!garderResultat) $('balMsg').textContent = '';
@@ -122,12 +144,97 @@ function balChercher(pseudo, garderResultat){
       BAL = x.d; balDessiner();
     });
 }
+// ---- Vue complète d'un joueur (25/12/2026, Bruno) : exactement le bilan que le joueur voit
+// dans « 📒 Mon bilan », en lecture seule, pour l'administrateur seul. Mêmes chiffres : le calcul
+// est fait côté serveur par bilanJoueur (_jeu.js), partagé avec l'onglet du joueur.
+var BALPER = 'tout', BALFILTRE = 'tout';
+function balPct(x){ return x == null ? '—' : (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %'; }
+function balSg(x){ return (x > 0 ? '+' : x < 0 ? '−' : '') + balN(Math.abs(x)); }
+function balCls(x){ return x > 0 ? 'color:#2e7d32' : x < 0 ? 'color:#c62832' : ''; }
+function balJfr(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
+function balStatsHtml(d){
+  var L = d.statsTypes || [], tot = d.totauxStats;
+  var ligne = function(x, total){
+    return '<tr' + (total ? ' class="tot"' : '') + '><td data-l="">' + esc(x.nom) + '</td>' +
+      '<td data-l="Paris">' + x.paris + '</td><td data-l="Gagnants">' + x.gagnants + '</td>' +
+      '<td data-l="Réussite">' + balPct(x.reussite) + '</td><td data-l="Misé">' + balN(x.mise) + '</td>' +
+      '<td data-l="Perçu">' + balN(x.percu) + '</td>' +
+      '<td data-l="Net" style="' + balCls(x.net) + '">' + balSg(x.net) + '</td>' +
+      '<td data-l="Rendement">' + balPct(x.rendement) + '</td></tr>';
+  };
+  var h = '<h3>📊 Ses statistiques par type de jeu</h3>';
+  if (!L.length) return h + '<p class="note2">Aucun pari sur la période.</p>';
+  h += '<table class="bstats"><colgroup><col style="width:23%"><col style="width:9%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:11%"><col style="width:11%"></colgroup>' +
+    '<thead><tr><th>Jeu</th><th>Paris</th><th>Gagnants</th><th>Réussite</th><th>Misé</th><th>Perçu</th><th>Net</th><th>Rendement</th></tr></thead><tbody>' +
+    L.map(function(x){ return ligne(x, false); }).join('') + (tot ? ligne(tot, true) : '') + '</tbody></table>' +
+    '<p class="note2">Paris de la période, Multi détaillé en 4/5/6/7. <b>Perçu</b> : gains, remboursements et régularisations réellement crédités. <b>Rendement</b> : perçu ÷ misé. La ligne TOTAL retombe sur les totaux ci-dessous.</p>';
+  return h;
+}
+function balDessinerBilan(){
+  var z = $('balBilan'); if (!z || !BAL || !BAL.bilan) return;
+  var d = BAL.bilan, so = d.solde, T = d.totaux;
+  var per = [['jour', "Aujourd'hui"], ['mois', 'Ce mois'], ['tout', 'Depuis le début']];
+  var fil = [['tout', 'Tout'], ['mise', 'Mises'], ['gain', 'Gains'], ['picsou', 'Picsou'], ['regul', 'Régularisations']];
+  var bouton = function(attr, val, lib, actif){
+    return '<button type="button" class="btn' + (actif ? '' : ' ghost') + '" ' + attr + '="' + val + '" style="padding:5px 12px;margin:2px">' + lib + '</button>';
+  };
+  var tuile = function(lib, val, style, plein){
+    return '<div style="border:1px solid var(--line);border-radius:10px;padding:9px 11px' + (plein ? ';grid-column:1/-1' : '') + '">' + lib + '<b style="display:block;font-size:1.15em;' + (style || '') + '">' + val + '</b></div>';
+  };
+  var h = '<div style="border:2px solid var(--gold);border-radius:12px;padding:12px 14px;margin:10px 0">' +
+    '<h3 style="margin-top:0">📒 Son bilan comptable — exactement ce qu\'il voit</h3>' +
+    '<p class="note2">👁️ <b>Vue administrateur — seul toi vois ceci.</b> Lecture seule : pour corriger un gain ou créditer, les actions sont plus bas, sous ses derniers paris.</p>' +
+    '<div class="bgr">' +
+    tuile('Capital disponible', balN(so.capital)) + tuile('Banque de Picsou', balN(so.banque)) +
+    tuile('Engagés en attente', balN(so.engages)) + tuile('Dette envers Picsou', balN(so.dette), so.dette > 0 ? 'color:#c62832' : '') +
+    tuile('Total net (capital + banque + engagés − dette)', balSg(so.net) + ' neurones', balCls(so.net), true) +
+    '</div>' +
+    '<p style="margin:10px 0 2px">' + per.map(function(x){ return bouton('data-balper', x[0], x[1], x[0] === BALPER); }).join('') + '</p>' +
+    balStatsHtml(d) +
+    '<div class="bgr">' +
+    tuile('Total misé', balN(T.mise)) + tuile('Gains perçus', '+' + balN(T.gains), 'color:#2e7d32') +
+    tuile('Remboursé (paris remboursés)', '+' + balN(T.rembourse)) +
+    tuile('Régularisations N-TURF', balSg(T.regularisations), balCls(T.regularisations)) +
+    tuile('Prêts de Picsou', '+' + balN(T.prets)) + tuile('Remboursé à Picsou', '−' + balN(T.remboursePicsou)) +
+    tuile('Résultat net des jeux sur la période (gains + remboursés + régularisations − mises)', balSg(T.resultatNet) + ' neurones', balCls(T.resultatNet), true) +
+    '</div>' +
+    (d.tronque ? '<p class="note2">Historique très long : les 500 derniers mouvements de la période sont montrés.</p>' : '') +
+    '</div>';
+  var garde = function(m){
+    if (BALFILTRE === 'tout') return true;
+    if (BALFILTRE === 'mise') return m.type === 'mise' || m.type === 'annulation';
+    if (BALFILTRE === 'gain') return m.type === 'gain';
+    if (BALFILTRE === 'picsou') return ['pret', 'remboursement', 'banque', 'retrait'].indexOf(m.type) >= 0;
+    if (BALFILTRE === 'regul') return m.type === 'ajustement' || m.type === 'correction';
+    return true;
+  };
+  var L = d.mouvements.filter(garde);
+  h += '<h3>Historique complet</h3><p style="margin:4px 0">' + fil.map(function(x){ return bouton('data-balfil', x[0], x[1], x[0] === BALFILTRE); }).join('') + '</p>' +
+    (L.length ? L.map(function(m){
+      var regul = m.type === 'ajustement' || m.type === 'correction';
+      var pari = m.pari ? '<br><small>' + esc(balJfr(m.pari.jour || m.quand.slice(0, 10))) + ' · ' + esc(m.pari.hippo || '') + ' R' + m.pari.r + ' C' + m.pari.c + ' · ' + esc(m.pari.nom || '') + ' · mise ' + balN(m.pari.mise) + (m.pari.gains != null ? ' · gain du pari ' + balN(m.pari.gains) : '') + '</small>' : '';
+      return '<div class="mbr"' + (regul ? ' style="background:rgba(46,125,50,.15);border:1.5px solid #2e7d32;border-radius:10px;padding:8px 10px"' : '') + '><div>' +
+        (regul && !/Régularisation/.test(m.texte || '') ? '✅ Régularisation N-TURF — ' : '') + esc(m.texte || m.type) + pari +
+        '<br><small>' + esc(m.quand.slice(8, 10) + '/' + m.quand.slice(5, 7) + '/' + m.quand.slice(0, 4)) + '</small></div>' +
+        '<b style="' + balCls(m.montant) + '">' + balSg(m.montant) + '</b></div>';
+    }).join('') : '<p class="empty">Aucun mouvement dans cette catégorie sur la période.</p>');
+  if (d.paris.length) h += '<h3>Ses paris de la période</h3>' + (d.parisTronque ? '<p class="note2">Liste très longue : les 300 derniers paris sont montrés ici, mais les statistiques et les totaux ci-dessus comptent tous les paris de la période.</p>' : '') + d.paris.map(function(p){
+    var st = {attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut;
+    return '<div class="mbr"><div>' + esc(balJfr(p.jour)) + ' · ' + esc(p.hippo || '') + ' R' + p.r + ' C' + p.c + ' · ' + esc(p.nom) +
+      '<br><small>' + esc(p.ecrit) + ' · ' + esc(st) + '</small></div>' +
+      '<div style="text-align:right"><small>misé ' + balN(p.total) + '</small><br><b style="' + (p.credite > 0 ? 'color:#2e7d32' : '') + '">reçu ' + balN(p.credite) + '</b></div></div>';
+  }).join('');
+  z.innerHTML = h;
+  z.querySelectorAll('[data-balper]').forEach(function(b){ b.onclick = function(){ BALPER = b.getAttribute('data-balper'); balChercher(BAL.membre.pseudo, true); }; });
+  z.querySelectorAll('[data-balfil]').forEach(function(b){ b.onclick = function(){ BALFILTRE = b.getAttribute('data-balfil'); balDessinerBilan(); }; });
+}
 function balDessiner(){
   var d = BAL, ST = { attente: '⏳ en attente', gagne: '✅ gagné', perdu: 'perdu', rembourse: 'remboursé', annule: 'annulé' };
   var h = '<p><b>' + esc(d.membre.pseudo) + '</b> <small>' + esc(d.membre.email) + '</small><br>'
     + (d.compte ? 'Capital : <b>' + balN(d.compte.capital) + ' neurones</b> · Banque de Picsou : ' + balN(d.compte.banque) + ' · Dette : ' + balN(d.compte.dette)
                 : 'Pas encore de compte Balançoire (il sera créé au premier crédit).') + '</p>';
-  h += '<h3>Ses derniers paris</h3>' + (d.paris.length ? d.paris.map(function(p){
+  h += '<div id="balBilan"></div>';
+  h += '<h3>Agir sur ses derniers paris</h3>' + (d.paris.length ? d.paris.map(function(p){
     // Pour un pari remboursé/perdu, p.gains n'est pas le gain dû (c'est le remboursement ou 0) : on laisse Bruno écrire le total dû.
     var du = (p.statut === 'gagne' && p.gains != null) ? p.gains : '';
     var reste = du === '' ? null : Math.round((du - p.credite) * 100) / 100;
@@ -158,6 +265,7 @@ function balDessiner(){
     return '<p style="margin:4px 0"><small>' + dt(x.quand) + '</small> · <b>' + (x.montant > 0 ? '+' : '') + balN(x.montant) + '</b> · ' + esc(x.texte || x.type) + '</p>';
   }).join('') : '<p class="empty">Aucun mouvement.</p>');
   $('balZone').innerHTML = h;
+  balDessinerBilan();
   $('balZone').querySelectorAll('.balRegler').forEach(function(bt){ bt.onclick = function(){
     if (!confirm('Régler maintenant tous les paris en attente de cette course, avec les rapports PMU ? (Si le rapport d\'une combinaison gagnante n\'a jamais été publié, le pari est remboursé, comme le règlement normal.)')) return;
     balPost({ action: 'reglerCourse', jour: bt.getAttribute('data-j'), reunion: +bt.getAttribute('data-r'), course: +bt.getAttribute('data-c') })
