@@ -838,11 +838,27 @@ section.card.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
 .formules>div{border:1px solid var(--line,#2a3c63);border-radius:12px;padding:10px 12px}
 .formules b{display:block;color:var(--blue);margin-bottom:4px}
 .formules span{font-size:14px}
-/* Tableau des chevaux collé depuis Excel */
-.tabch-wrap{overflow-x:auto;max-height:520px;overflow-y:auto;margin-top:6px}
-.tabch{border-collapse:collapse;width:100%;font-size:13.5px}
-.tabch th{position:sticky;top:0;background:var(--navy2,#13284f);text-align:left;padding:6px 8px;white-space:nowrap}
-.tabch td{padding:5px 8px;border-top:1px solid var(--line,#2a3c63);white-space:nowrap}
+/* Tableau des chevaux collé depuis Excel.
+   25/12/2026 (Bruno) : sur ordinateur, tout doit tenir dans la carte, sans glisser
+   sur le côté — largeurs proportionnées (colgroup dans acteurs.js), texte replié.
+   Sur téléphone : une carte par cheval, aucun défilement horizontal. */
+.tabch-wrap{overflow-x:hidden;max-height:520px;overflow-y:auto;margin-top:6px}
+.tabch{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px;line-height:1.35}
+.tabch th{position:sticky;top:0;background:var(--navy2,#13284f);text-align:left;padding:6px 7px;white-space:normal;overflow-wrap:break-word;vertical-align:bottom}
+.tabch td{padding:5px 7px;border-top:1px solid var(--line,#2a3c63);white-space:normal;overflow-wrap:break-word;vertical-align:top}
+.tabch td.tabch-nom{font-weight:700}
+.tabch tbody tr[hidden]{display:none}
+@media (max-width:640px){
+  .tabch-wrap{max-height:none;overflow:visible}
+  .tabch,.tabch tbody,.tabch tr,.tabch td{display:block;width:100%}
+  .tabch colgroup,.tabch thead{display:none}
+  .tabch tbody tr{border:1.5px solid var(--line,#2a3c63);border-radius:12px;padding:8px 12px;margin:0 0 10px;background:#fff}
+  .tabch td{border:0;padding:3px 0;display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+  .tabch td::before{content:attr(data-l);flex:0 0 38%;font-size:11.5px;font-weight:700;color:var(--soft,#5a6b85);text-transform:uppercase;letter-spacing:.03em}
+  .tabch td.tabch-nom{font-size:16px;padding:0 0 5px;margin-bottom:4px;border-bottom:1px solid var(--line,#2a3c63)}
+  .tabch td.tabch-nom::before{content:none}
+  .tabch td:empty{display:none}
+}
 .tabch-q{width:100%;margin:4px 0 2px;padding:8px 10px;border-radius:8px;border:1px solid var(--line,#2a3c63);background:var(--navy2,#13284f);color:inherit}
 /* légendes des photos d'une fiche */
 .galerie a.leg{position:relative;display:block}

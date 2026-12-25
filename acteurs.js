@@ -54,7 +54,21 @@ var NTACT = (function(){
       { titre: 'Prochain départ', re: /prochain|engagement|à venir/i, val: function(o){ return o.prochain ? jourFr(o.prochain) + (o.prochainHippo ? ' · ' + o.prochainHippo : '') : ''; } }
     ] : [];
     champs.forEach(function(ch){ ch.i = cols.findIndex(function(c){ return ch.re.test(String(c || '')); }); if (ch.i < 0) { ch.i = cols.length; cols.push(ch.titre); } });
-    return '<table class="tabch"><thead><tr>' + cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    // Largeurs proportionnées (25/12/2026, Bruno : sur ordinateur le tableau doit tenir
+    // entièrement dans la carte, sans glisser sur le côté) — le texte long passe à la ligne.
+    var poids = cols.map(function(c, i){
+      var s = String(c || '');
+      if (i === ni) return 15;
+      if (/courses|résumé|resume|bilan/i.test(s)) return 27;
+      if (/derni|dern\.|last/i.test(s)) return 17;
+      if (/prochain|engagement|à venir/i.test(s)) return 14;
+      if (/hiver|saison|statut/i.test(s)) return 12;
+      if (/gain/i.test(s)) return 10;
+      if (/musique|forme/i.test(s)) return 10;
+      return 13;
+    });
+    var tot = poids.reduce(function(a, b){ return a + b; }, 0) || 1;
+    return '<table class="tabch"><colgroup>' + poids.map(function(p){ return '<col style="width:' + (p * 100 / tot).toFixed(1) + '%">'; }).join('') + '</colgroup><thead><tr>' + cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       rows.map(function(r){
         var o = frais ? frais[cle(r[ni])] : null;
         return '<tr>' + cols.map(function(c, i){
@@ -63,7 +77,7 @@ var NTACT = (function(){
           // résumé figé du tableau (« … · dernière : 5e à … le 21/11 ») : on retire ce segment périmé,
           // la colonne « Dernière course » à jour le remplace (fiche Régis Le Vexier, 25/12/2026)
           if (o && o.dernier && !ch && typeof v === 'string') v = v.replace(/\s*[·•|-]\s*dernière\s*:.*$/i, '').replace(/^dernière\s*:.*$/i, '');
-          return '<td>' + esc(v) + '</td>';
+          return '<td data-l="' + esc(c) + '"' + (i === ni ? ' class="tabch-nom"' : '') + '>' + esc(v) + '</td>';
         }).join('') + '</tr>';
       }).join('') + '</tbody></table>' +
       (max && t.rows.length > max ? '<p class="note2">… et ' + (t.rows.length - max) + ' autres lignes.</p>' : '');
