@@ -33,11 +33,12 @@
 .jw .budget .lignes{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:14px}
 .jw .budget .lignes b{font-size:15px}
 @media(max-width:640px){.jw .budget .lignes{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}}
-/* Budget de la prochaine course dans l'en-tête (25/12/2026, Bruno : le Disponible reste à 0) */
-.jw .cpt .budgetNext{grid-column:1/-1;background:rgba(255,255,255,.14);border:1px solid rgba(255,209,92,.65);border-radius:9px;padding:6px 10px;font-size:13px;line-height:1.35;color:#fff}
-.jw .cpt .budgetNext b{display:inline;font-size:14px;color:#FFD15C}
+/* Disponible jouable en gros (25/12/2026, Bruno : les 20 doivent s'afficher sur « Disponible ») */
+.jw .cpt .dispo small{display:block;font-size:10.5px;line-height:1.25;color:#FFE9A8;font-weight:700;margin-top:1px}
+.jw .alerte{font-size:15px;font-weight:800;padding:10px 12px;line-height:1.4}
+.jw .slip .msg.budgetSlip{font-size:15px;line-height:1.45;background:#eef7ee;border:1.5px solid #9fd3ae;border-radius:10px;padding:8px 10px}
 .jw .budgetNextBilan{background:#eef4ff;border:1.5px solid #1E5BB5;border-radius:10px;padding:8px 12px;margin:8px 0 0;color:#0e2a5c;font-size:14px;line-height:1.4}
-@media(max-width:640px){.jw .cpt .budgetNext{font-size:12.5px;padding:6px 8px}}
+@media(max-width:640px){.jw .cpt .dispo small{font-size:9.5px}.jw .alerte{font-size:14px}.jw .slip .msg.budgetSlip{font-size:14px;padding:7px 9px}}
 </style>
 </head>
 <body data-page="jeu">
@@ -139,21 +140,32 @@ function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){
 var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4; // EN : Multi en 4, 5, 6 ou 7
 
 function jj(n){ n = n || 0; return n + ' jour' + (n > 1 ? 's' : '') + ' de jeu'; }
-// Budget de la prochaine course, en toutes lettres (25/12/2026, Bruno : « le solde reste à zéro
-// et n'affiche pas les 20 disponibles »). Le capital brut reste affiché tel quel : les 20 neurones
-// ne sont pas du capital acquis, c'est un prêt de Picsou au premier pari, qui augmentera la dette.
+// Disponible pour jouer la prochaine course, en gros sur la tuile « Disponible »
+// (25/12/2026, Bruno : les 20 doivent s'y afficher, sans se triturer le cerveau).
+// Le détail dit toujours la part prêtée par Picsou et le capital propre : un prêt
+// n'est pas du capital acquis, et l'alerte dette l'annonce en toutes lettres.
+function dispoProchaine(c){
+  var budget = (c && c.budgetCourse) || 20;
+  var pret = PAYS ? 0 : Math.max(0, Math.round((budget - c.capital) * 100) / 100);
+  return {budget:budget, pret:pret, dispo:PAYS ? c.capital : Math.max(c.capital, budget)};
+}
 function budgetProchaineTxt(c){
   if (PAYS || !c) return '';
-  var budget = c.budgetCourse || 20, pret = Math.max(0, Math.round((budget - c.capital) * 100) / 100);
-  if (pret > 0) return '🎢 Budget de ta prochaine course : <b>' + N(budget) + ' neurones</b> · Picsou te prêtera <b>' + N(pret) + '</b> au premier pari (dette +' + N(pret) + ') — ce n\'est pas du capital acquis.';
-  return '🎢 Budget de ta prochaine course : <b>' + N(budget) + ' neurones</b>, couvert par ton capital de ' + N(c.capital) + ' · aucun prêt de Picsou' + (c.capital > budget ? ' · tu peux engager davantage' : '') + '.';
+  var d = dispoProchaine(c);
+  if (d.pret > 0) return '🎢 Disponible pour ta prochaine course : <b>' + N(d.dispo) + ' neurones</b>, dont <b>' + N(d.pret) + ' prêtés par Picsou</b> au premier pari · ton capital propre : ' + N(c.capital) + ' · dette +' + N(d.pret) + ' si tu ouvres cette course.';
+  return '🎢 Disponible pour ta prochaine course : <b>' + N(d.dispo) + ' neurones</b>, ton capital · aucun prêt de Picsou' + (c.capital > d.budget ? ' · tu peux engager davantage que le budget de ' + N(d.budget) : '') + '.';
 }
 function compte(c){
   CPT = c;
-  $('cpt').innerHTML = '<div class="dispo">Capital disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 && c.joursJeu ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>' +
-    (budgetProchaineTxt(c) ? '<div class="budgetNext">' + budgetProchaineTxt(c) + '</div>' : '');
-  $('dette').hidden = !(c.dette > 0);
-  $('dette').textContent = 'Attention, tu dois encore ' + N(c.dette) + ' neurones à Picsou' + (c.joursJeu ? ', en ' + jj(c.joursJeu) : '') + ' !';
+  var dp = dispoProchaine(c);
+  var detDispo = PAYS ? '' : (dp.pret > 0
+    ? '<small>dont ' + N(dp.pret) + ' prêtés par Picsou au premier pari · ton capital ' + N(c.capital) + '</small>'
+    : '<small>ton capital · aucun prêt</small>');
+  $('cpt').innerHTML = '<div class="dispo">Disponible<b>' + N(dp.dispo) + '</b>' + detDispo + '</div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 && c.joursJeu ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>';
+  $('dette').hidden = !(c.dette > 0 || dp.pret > 0);
+  $('dette').textContent = c.dette > 0
+    ? '⚠ Attention, tu dois ' + N(c.dette) + ' neurones à Picsou' + (c.joursJeu ? ', en ' + jj(c.joursJeu) : '') + (dp.pret > 0 ? ' · +' + N(dp.pret) + ' de dette si tu ouvres ta prochaine course' : '') + ' !'
+    : '⚠ Attention : les ' + N(dp.pret) + ' neurones prêtés par Picsou deviendront une dette si tu ouvres ta prochaine course !';
   var rg = c.regularisation, rel = $('regul');
   if (rel) { rel.hidden = !rg; if (rg) {
     var rp = rg.pari, det = '';
@@ -427,7 +439,7 @@ function ptot0(){ return PAN.reduce(function(s, p){ return s + p.total; }, 0); }
 function txtBudgetSlip(tot){
   var b = D.budget, dispoB = b.ouvert ? b.capital : Math.max(b.capital, b.budget), engage = tot + ptot0();
   if (engage > dispoB + 0.001) return '⚠ Ticket de ' + N(engage) + ' neurones : tu n\'as que ' + N(dispoB) + ' neurones disponibles sur cette course' + (!b.ouvert && b.pretPrevu > 0 ? ' (capital ' + N(b.capital) + ' + prêt Picsou ' + N(b.pretPrevu) + ')' : '') + '. Réduis ta sélection ou passe en Flexi.';
-  return 'Budget de cette course : ' + N(b.budget).replace(',00','') + ' neurones · disponible ' + N(dispoB) + (!b.ouvert && b.pretPrevu > 0 ? ' (dont prêt Picsou de ' + N(b.pretPrevu) + ' au premier pari, dette +' + N(b.pretPrevu) + ')' : '') + ' · après ce ticket il te restera ' + N(dispoB - engage) + ' neurones de capital.';
+  return '🎢 Budget de cette course : ' + N(b.budget).replace(',00','') + ' neurones · <b>disponible ' + N(dispoB) + '</b>' + (!b.ouvert && b.pretPrevu > 0 ? ' (dont ' + N(b.pretPrevu) + ' prêtés par Picsou au premier pari, dette +' + N(b.pretPrevu) + ')' : '') + ' · après ce ticket il te restera <b>' + N(dispoB - engage) + ' neurones</b> disponibles.';
 }
 // Budget de la course sélectionnée (25/12/2026, Bruno : les 20 neurones par course ne s'affichaient pas)
 function blocBudget(){
@@ -452,7 +464,7 @@ function slip(){
   h += '<div class="l1"><span class="bdg">' + (T === 'MU' ? nomTicket() : t.c + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '')) + '</span><span class="ec">' + (ecrit() || '<span style="color:#7586A3;font-weight:600;font-size:16px">Sélectionne tes chevaux</span>') + '</span><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button></div>';
   h += '<div class="l2"><span>' + nb + ' comb. ×</span><span class="mz"><button type="button" id="mm">−</button><input id="mise" inputmode="decimal" value="' + N(MISE) + '"><button type="button" id="mp">+</button></span><small id="flx" style="color:#6A1B9A;font-weight:800">' + flexiTxt() + '</small><span class="tot">= ' + N(tot) + ' neurones</span></div>';
   if (!PAYS && D && D.budget) { var bb = D.budget, dispoB = bb.ouvert ? bb.capital : Math.max(bb.capital, bb.budget);
-    h += '<p class="msg" id="budgetSlip" style="color:' + (tot + ptot0() > dispoB + 0.001 ? '#b00020' : '#14532d') + '">' + txtBudgetSlip(tot) + '</p>'; }
+    h += '<p class="msg budgetSlip" id="budgetSlip" style="color:' + (tot + ptot0() > dispoB + 0.001 ? '#b00020' : '#14532d') + '">' + txtBudgetSlip(tot) + '</p>'; }
   // Budget : Picsou prête au plus le complément jusqu'à 20 neurones par course ; au-delà, il faut ton propre capital
   if (!PAYS && tot > 20) h += '<p class="msg" style="color:#8a5a00">⚠ Gros ticket : ' + N(tot) + ' neurones. Picsou prête au plus jusqu\'à 20 neurones par course ; le reste doit venir de ton capital accumulé' + (CPT ? ' (tu as ' + N(CPT.capital) + ' neurones disponibles)' : '') + (nb > 1 ? '. Le Flexi 50 % ou 25 % peut le faire rentrer.' : '.') + '</p>';
   var ptot = PAN.reduce(function(s, p){ return s + p.total; }, 0);
@@ -496,7 +508,7 @@ function brancherCourse(){
     $('mise').value = N(MISE);
     if ($('flx')) $('flx').textContent = flexiTxt();
     var zt = document.querySelector('.slip .tot'); if (zt) zt.textContent = '= ' + N(tot) + ' neurones';
-    var zb = $('budgetSlip'); if (zb && D && D.budget) { var dispoB = D.budget.ouvert ? D.budget.capital : Math.max(D.budget.capital, D.budget.budget); zb.textContent = txtBudgetSlip(tot); zb.style.color = (tot + ptot > dispoB + 0.001 ? '#b00020' : '#14532d'); }
+    var zb = $('budgetSlip'); if (zb && D && D.budget) { var dispoB = D.budget.ouvert ? D.budget.capital : Math.max(D.budget.capital, D.budget.budget); zb.innerHTML = txtBudgetSlip(tot); zb.style.color = (tot + ptot > dispoB + 0.001 ? '#b00020' : '#14532d'); }
     $('parier').textContent = 'VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '');
   }
   $('mise').onchange = function(){ lireMise(); majMise(); };
