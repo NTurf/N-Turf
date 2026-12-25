@@ -12,6 +12,11 @@
 // n'y existe pas) : 20 × 0,50 € = 10,00 € par course, bilan séparé du Multi, jamais mélangé.
 // Le moteur paie le rapport « Tiercé ordre » si la combinaison exacte est dans l'ordre, sinon le désordre,
 // comme un vrai ticket combiné ; les non-partants suivent le règlement PMU du moteur des tickets.
+// Troisième approche demandée à Bruno (25/12/2026) : le 2 sur 4 en 3 chevaux, les 3 premiers du même
+// classement commun gelé, 3 combinaisons à 3 €, Flexi 50 % comme le prévoit La Balançoire pour le 2 sur 4
+// (ticket de plusieurs combinaisons) : 3 × 1,50 € = 4,50 € par course, bilan séparé. Dans l'archive Excel,
+// aucun rapport 2 sur 4 n'est archivé : seule la touche est mesurée (130/264, 49,2 % au classement commun),
+// le rendement se mesurera en vrai pendant le test, sans promesse.
 import { lireContenu } from './_auth.js';
 import { detailCourse } from './_pmu.js';
 import { prog, courseBrute, evaluer, jourParis } from './_jeu.js';
@@ -20,8 +25,10 @@ export const TEST_DEBUT = '2026-12-26'; // premier Quinté testé : le lendemain
 export const TEST_COURSES = 100;
 export const TEST_COUT = 11.25; // Multi : 15 combinaisons × 0,75 € (Flexi 25 %)
 export const TEST_COUT_TIERCE = 10; // Tiercé : 20 combinaisons × 0,50 € (Flexi 50 %)
+export const TEST_COUT_DQ = 4.5; // 2 sur 4 en 3 chevaux : 3 combinaisons × 1,50 € (Flexi 50 %)
 const MISE_COMB = 0.75;
 const MISE_COMB_TIERCE = 0.5;
+const MISE_COMB_DQ = 1.5;
 const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 
@@ -51,7 +58,8 @@ export async function initTicketTest(db) {
     cree TEXT NOT NULL DEFAULT (datetime('now')), regle TEXT)`).run();
   // Colonnes tiercé ajoutées après coup (25/12/2026) : la table peut déjà exister en production.
   const cols = ((await db.prepare('PRAGMA table_info(td_ticket_test)').all()).results || []).map((x) => x.name);
-  for (const [nom, def] of [['ti_cout', 'REAL NOT NULL DEFAULT 10'], ['ti_statut', "TEXT NOT NULL DEFAULT 'attente'"], ['ti_gain', 'REAL'], ['ti_detail', 'TEXT']])
+  for (const [nom, def] of [['ti_cout', 'REAL NOT NULL DEFAULT 10'], ['ti_statut', "TEXT NOT NULL DEFAULT 'attente'"], ['ti_gain', 'REAL'], ['ti_detail', 'TEXT'],
+    ['dq_cout', 'REAL NOT NULL DEFAULT 4.5'], ['dq_statut', "TEXT NOT NULL DEFAULT 'attente'"], ['dq_gain', 'REAL'], ['dq_detail', 'TEXT']])
     if (!cols.includes(nom)) await db.prepare(`ALTER TABLE td_ticket_test ADD COLUMN ${nom} ${def}`).run();
   pret = true;
 }
@@ -60,7 +68,10 @@ const ligne = (x) => x ? { date: x.date, r: x.r, c: x.c, hippodrome: x.hippodrom
   chevaux: JSON.parse(x.chevaux || '[]'), noms: JSON.parse(x.noms || '{}'), cout: x.cout, statut: x.statut,
   arrivee: x.arrivee ? JSON.parse(x.arrivee) : [], gain: x.gain, detail: x.detail ? JSON.parse(x.detail) : [], cree: x.cree,
   tierce: { cout: x.ti_cout != null ? x.ti_cout : TEST_COUT_TIERCE, statut: x.ti_statut || x.statut, gain: x.ti_gain,
-    detail: x.ti_detail ? JSON.parse(x.ti_detail) : [] } } : null;
+    detail: x.ti_detail ? JSON.parse(x.ti_detail) : [] },
+  deuxSurQuatre: { chevaux: JSON.parse(x.chevaux || '[]').slice(0, 3),
+    cout: x.dq_cout != null ? x.dq_cout : TEST_COUT_DQ, statut: x.dq_statut || x.statut, gain: x.dq_gain,
+    detail: x.dq_detail ? JSON.parse(x.dq_detail) : [] } } : null;
 
 // Fige le ticket d'un jour (aujourd'hui ou demain, avant le départ, Quinté publié par Bruno comme d'habitude).
 // Aucun geste en plus pour Bruno : la sélection vient du classement commun déjà publié avec son Quinté.
@@ -87,23 +98,23 @@ async function figer(db, iso) {
   const noms = {}; partants.forEach((x) => { noms[x.n] = x.nom; });
   const hippo = (re.hippodrome && (re.hippodrome.libelleCourt || re.hippodrome.libelleLong)) || '';
   if (chevaux.length < 6) { // sélection ambiguë : course abandonnée, écrite noir sur blanc, pas comptée dans les 100
-    await db.prepare(`INSERT OR IGNORE INTO td_ticket_test (date, r, c, hippodrome, course, heure, chevaux, noms, cout, statut, detail, ti_cout, ti_statut, ti_detail)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'abandon', ?, 0, 'abandon', ?)`)
+    const abandon = JSON.stringify(['Course abandonnée : moins de 6 chevaux distincts partants dans le classement commun.']);
+    await db.prepare(`INSERT OR IGNORE INTO td_ticket_test (date, r, c, hippodrome, course, heure, chevaux, noms, cout, statut, detail, ti_cout, ti_statut, ti_detail, dq_cout, dq_statut, dq_detail)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'abandon', ?, 0, 'abandon', ?, 0, 'abandon', ?)`)
       .bind(iso, re.numOfficiel, c.numOrdre, hippo, c.libelle || '', c.heureDepart, JSON.stringify(chevaux), JSON.stringify(noms),
-        JSON.stringify(['Course abandonnée : moins de 6 chevaux distincts partants dans le classement commun.']),
-        JSON.stringify(['Course abandonnée : moins de 6 chevaux distincts partants dans le classement commun.'])).run();
+        abandon, abandon, abandon).run();
     return;
   }
-  await db.prepare(`INSERT OR IGNORE INTO td_ticket_test (date, r, c, hippodrome, course, heure, chevaux, noms, cout, statut, ti_cout, ti_statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'attente', ?, 'attente')`)
-    .bind(iso, re.numOfficiel, c.numOrdre, hippo, c.libelle || '', c.heureDepart, JSON.stringify(chevaux), JSON.stringify(noms), TEST_COUT, TEST_COUT_TIERCE).run();
+  await db.prepare(`INSERT OR IGNORE INTO td_ticket_test (date, r, c, hippodrome, course, heure, chevaux, noms, cout, statut, ti_cout, ti_statut, dq_cout, dq_statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'attente', ?, 'attente', ?, 'attente')`)
+    .bind(iso, re.numOfficiel, c.numOrdre, hippo, c.libelle || '', c.heureDepart, JSON.stringify(chevaux), JSON.stringify(noms), TEST_COUT, TEST_COUT_TIERCE, TEST_COUT_DQ).run();
 }
 
 // Règle les tickets en attente dont la course est courue, aux rapports officiels. Anti-double : la mise à
 // jour ne touche que les lignes encore « attente », un ticket ne peut jamais être compté deux fois.
 async function regler(db) {
   const auj = jourParis();
-  const L = (await db.prepare("SELECT * FROM td_ticket_test WHERE (statut = 'attente' OR ti_statut = 'attente') AND date <= ? ORDER BY date LIMIT 10").bind(auj).all()).results || [];
+  const L = (await db.prepare("SELECT * FROM td_ticket_test WHERE (statut = 'attente' OR ti_statut = 'attente' OR dq_statut = 'attente') AND date <= ? ORDER BY date LIMIT 10").bind(auj).all()).results || [];
   for (const x of L) {
     try {
       const p = await prog(db, x.date);
@@ -111,11 +122,13 @@ async function regler(db) {
       const arrivee = b && Array.isArray(b.c.ordreArrivee) ? b.c.ordreArrivee.flat() : [];
       const chevaux = JSON.parse(x.chevaux || '[]');
       const tiCout = x.ti_cout != null ? x.ti_cout : TEST_COUT_TIERCE;
+      const dqCout = x.dq_cout != null ? x.dq_cout : TEST_COUT_DQ;
       if (!b || !arrivee.length) {
         if (x.date < auj) {
           const d = JSON.stringify(['Course annulée ou reportée : ticket remboursé.']);
           if (x.statut === 'attente') await db.prepare("UPDATE td_ticket_test SET statut = 'rembourse', gain = cout, detail = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'").bind(d, x.date).run();
           if ((x.ti_statut || 'attente') === 'attente') await db.prepare("UPDATE td_ticket_test SET ti_statut = 'rembourse', ti_gain = ?, ti_detail = ? WHERE date = ? AND ti_statut = 'attente'").bind(tiCout, d, x.date).run();
+          if ((x.dq_statut || 'attente') === 'attente') await db.prepare("UPDATE td_ticket_test SET dq_statut = 'rembourse', dq_gain = ?, dq_detail = ? WHERE date = ? AND dq_statut = 'attente'").bind(dqCout, d, x.date).run();
         }
         continue;
       }
@@ -128,6 +141,7 @@ async function regler(db) {
       const approches = [
         { champ: '', statut: x.statut, cout: x.cout, jeu: { t: 'MU', en: 4, formule: 'combine', chevaux, mise: MISE_COMB } },
         { champ: 'ti_', statut: x.ti_statut || 'attente', cout: tiCout, jeu: { t: 'TI', formule: 'unitaire', chevaux, mise: MISE_COMB_TIERCE } },
+        { champ: 'dq_', statut: x.dq_statut || 'attente', cout: dqCout, jeu: { t: 'DQ', formule: 'unitaire', chevaux: chevaux.slice(0, 3), mise: MISE_COMB_DQ } },
       ];
       for (const a of approches) {
         if (a.statut !== 'attente') continue;
@@ -137,8 +151,8 @@ async function regler(db) {
         const gain = r2(e.gains);
         const statut = gain > 0 ? (gain === a.cout && e.detail.every((d) => /rembours/i.test(d)) ? 'rembourse' : 'gagne') : 'perdu';
         const detail = JSON.stringify((e.detail || []).map((d) => String(d).replace(/ neurones/g, ' €')));
-        if (a.champ === 'ti_')
-          await db.prepare("UPDATE td_ticket_test SET ti_statut = ?, ti_gain = ?, arrivee = ?, ti_detail = ? WHERE date = ? AND ti_statut = 'attente'")
+        if (a.champ === 'ti_' || a.champ === 'dq_')
+          await db.prepare(`UPDATE td_ticket_test SET ${a.champ}statut = ?, ${a.champ}gain = ?, arrivee = ?, ${a.champ}detail = ? WHERE date = ? AND ${a.champ}statut = 'attente'`)
             .bind(statut, gain, arrivee5, detail, x.date).run();
         else
           await db.prepare("UPDATE td_ticket_test SET statut = ?, gain = ?, arrivee = ?, detail = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'")
@@ -157,7 +171,7 @@ export async function ticketTest(db, iso) {
   const rows = (await db.prepare('SELECT * FROM td_ticket_test ORDER BY date DESC LIMIT 120').all()).results || [];
   const histo = rows.map(ligne);
   const joues = histo.filter((t) => t.statut !== 'abandon');
-  // Bilan séparé par approche, jamais mélangé : Multi (statut/gain) et Tiercé (tierce.*).
+  // Bilan séparé par approche, jamais mélangé : Multi, Tiercé (tierce.*) et 2 sur 4 (deuxSurQuatre.*).
   const bilanDe = (get) => {
     const regles = joues.filter((t) => get(t).statut !== 'attente');
     const mise = r2(regles.reduce((s, t) => s + get(t).cout, 0));
@@ -168,11 +182,12 @@ export async function ticketTest(db, iso) {
       termine: joues.length >= TEST_COURSES };
   };
   return {
-    debut: TEST_DEBUT, objectif: TEST_COURSES, cout: TEST_COUT, coutTierce: TEST_COUT_TIERCE, aujourdhui: auj,
+    debut: TEST_DEBUT, objectif: TEST_COURSES, cout: TEST_COUT, coutTierce: TEST_COUT_TIERCE, coutDQ: TEST_COUT_DQ, aujourdhui: auj,
     ticket: histo.find((t) => t.date === iso) || null,
     prochain: histo.find((t) => t.date === demain) || null,
     bilan: bilanDe((t) => t),
     bilanTierce: bilanDe((t) => t.tierce),
+    bilanDQ: bilanDe((t) => t.deuxSurQuatre),
     historique: histo,
   };
 }
