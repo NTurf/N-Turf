@@ -20,6 +20,9 @@
 <div class="pills" id="fDisc" style="display:none"></div>
 <div class="pills" id="fPer"></div>
 <div id="rendu"></div>
+<section class="card" id="cpc"><h2>📰 Synthèse course par course : bilan et tri</h2>
+<p class="note2">Archive du fichier de Bruno importée une fois (plus de 1 000 courses), puis chaque nouvelle saisie s'ajoute toute seule, avec les cotes figées avant le départ et les partants complétés par le site. Synthèse Paris Turf + Zeturf, meilleur rang d'abord. Aucune promesse de gain : le rendement reste inférieur à 1.</p>
+<div id="renduCpc"><p class="empty">Chargement…</p></div></section>
 <p><a class="btn ghost" href="/stats-int.html">🌍 Statistiques des synthèses à l'étranger</a></p>
 <p><a class="btn ghost" href="/stats-concours.html">📊 Statistiques des participants du concours Quinté+</a></p>
 <section class="card" id="repart"><h2>Répartition simple gagnant : 20 € par course</h2>
@@ -204,6 +207,33 @@ fetch('/api/membres/stats-tickets', {credentials:'same-origin'}).then(function(r
     }).catch(function(){});
   })).then(function(){ TJ = J; dessinerTickets(); });
 }).catch(function(){});
+function dessinerCpc(B){
+  var z = document.getElementById('renduCpc'); if (!z) return;
+  if (!B || !B.courses) { z.innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; return; }
+  var pct = function(a, n){ return n ? Math.round(a / n * 1000) / 10 + ' %' : '–'; };
+  var rd = function(v){ return v === null || v === undefined ? '–' : String(v).replace('.', ',') + ' €/€'; };
+  var h = '<p class="sub"><b>' + B.courses + ' courses</b> du ' + B.depuis.split('-').reverse().join('/') + ' au ' + B.jusqua.split('-').reverse().join('/') +
+    ' · archive importée : ' + B.archiveImportee + ' courses · cotes du favori connues : ' + B.cotesConnues +
+    ' · courses enrichies automatiquement : ' + B.enrichies +
+    (B.rattachees ? ' · rattachées aux partants du site (drivers, entraîneurs) : ' + B.rattachees + ' courses, ' + B.chevauxRattaches + ' chevaux cités' : '') + '</p>';
+  h += '<h3>Par discipline — les 3 premiers de la synthèse</h3><div style="overflow-x:auto"><table class="tb"><tr><th>Discipline</th><th>Courses</th><th>Gagnant dans les 3</th><th>2 dans les 3</th><th>Rendement 1 € G + 1 € P</th></tr>' +
+    Object.keys(B.parDiscipline).map(function(k){ var x = B.parDiscipline[k];
+      return '<tr><td><b>' + k + '</b></td><td>' + x.courses + '</td><td>' + pct(x.gagnantDans3, x.courses) + '</td><td>' + pct(x.deuxDans3, x.courses) + '</td><td>' + rd(x.rendement) + '</td></tr>'; }).join('') + '</table></div>';
+  h += '<h3>Marqueurs du fichier — taux de réussite du classement de chacun, rang par rang</h3>' +
+    '<p class="note2">Pour chaque rang cité : combien de fois ce cheval a gagné, et le rendement de 1 € gagnant + 1 € placé sur ce rang. Recalculé automatiquement à chaque nouvelle course.</p>';
+  Object.keys(B.journaux).forEach(function(nom){ var J = B.journaux[nom];
+    h += '<h4 style="margin:10px 0 4px">' + nom + ' <small>(' + J.courses + ' courses · gagnant non cité : ' + J.gagnantNonCite + ')</small></h4>' +
+      '<div style="overflow-x:auto"><table class="tb"><tr><th>Rang cité</th>' + J.rangs.map(function(r){ return '<th>' + r.rang + (r.rang > 1 ? 'e' : 'er') + '</th>'; }).join('') + '</tr>' +
+      '<tr><td>Gagnant</td>' + J.rangs.map(function(r){ return '<td>' + r.gagnant + '<br><small>' + pct(r.gagnant, r.courses) + '</small></td>'; }).join('') + '</tr>' +
+      '<tr><td>Rendement</td>' + J.rangs.map(function(r){ return '<td>' + rd(r.rendement) + '</td>'; }).join('') + '</tr></table></div>';
+  });
+  if (B.triCote && B.triCote.length) {
+    h += '<h3>Tri par cote du favori de la synthèse</h3><p class="note2">Cote figée avant le départ (ou cote du fichier quand elle y était). Le tri se remplit à mesure que les cotes archivées s\'accumulent.</p>' +
+      '<div style="overflow-x:auto"><table class="tb"><tr><th>Cote du 1er</th><th>Courses</th><th>Gagnant dans les 3</th><th>2 dans les 3</th><th>Rendement</th></tr>' +
+      B.triCote.map(function(x){ return '<tr><td><b>' + x.tranche + '</b></td><td>' + x.courses + '</td><td>' + pct(x.gagnantDans3, x.courses) + '</td><td>' + pct(x.deuxDans3, x.courses) + '</td><td>' + rd(x.rendement) + '</td></tr>'; }).join('') + '</table></div>';
+  }
+  z.innerHTML = h;
+}
 fetch('/api/membres/stats', {credentials:'same-origin'})
   .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
   .then(function(d){
@@ -216,6 +246,7 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
     pills('fPer', [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']], 'per');
     $('maj').textContent = 'Historique depuis le ' + C[0].d + '.';
     dessiner();
+    dessinerCpc(d.bilan);
   }).catch(function(){ $('refus').hidden = false; });
 
 // Stats Quinté+ (13/12/2026) : résultats seulement, en pourcentages — jamais la recette

@@ -274,6 +274,8 @@ var NT = (function(){
         var c = {
           course: String(lab).trim(),
           synthese: rangee(ws, b+4, 'C', 'J'),
+          // citations des journaux : le site recalcule la synthèse Paris Turf + Zeturf, meilleur rang d'abord
+          journaux: { parisTurf: rangee(ws, b, 'C', 'J'), zeturf: rangee(ws, b+1, 'C', 'J'), geny: rangee(ws, b+2, 'C', 'J'), zenico: rangee(ws, b+3, 'C', 'J') },
           choix: rangee(ws, b+3, 'C', 'J'),
           notes: nums(val(ws, 'L'+(b+1))).concat(nums(val(ws, 'M'+(b+1)))),
           arrivee: rangee(ws, b+5, 'C', 'G'),
@@ -289,6 +291,16 @@ var NT = (function(){
           }
         }
         RAP.forEach(function(nom, i){ var v = rapport(ws, COLS[2+i] + (b+7)); if (v !== null) c.rapports[nom] = v; });
+        // Règle gelée 25/12/2026 : Paris Turf + Zeturf seuls, meilleur rang d'abord, puis cité 2 fois, puis somme des rangs.
+        // Geny hors calcul des 3 premiers ; ZENICO reste le choix de Bruno, affiché à part.
+        if (c.journaux.parisTurf.length && c.journaux.zeturf.length) {
+          var rg = function(L, n){ var i = L.indexOf(n); return i < 0 ? 9 : i + 1; };
+          var tous = c.journaux.parisTurf.concat(c.journaux.zeturf).filter(function(n, i, t){ return t.indexOf(n) === i; });
+          c.syntheseExcel = c.synthese;
+          c.synthese = tous.map(function(n){ var ra = rg(c.journaux.parisTurf, n), rb = rg(c.journaux.zeturf, n);
+            return { n: n, m: Math.min(ra, rb), f: (ra < 9 ? 1 : 0) + (rb < 9 ? 1 : 0), s: ra + rb }; })
+            .sort(function(x, y){ return x.m - y.m || y.f - x.f || x.s - y.s || x.n - y.n; }).slice(0, 8).map(function(x){ return x.n; });
+        }
         if (c.synthese.length || c.arrivee.length) re.courses.push(c);
       }
       if (h && re.courses.length) reunions.push(re);
@@ -334,6 +346,7 @@ var NT = (function(){
       '<li><span class="ch bleu">5</span> « Hors synthèse » : coups de cœur, notes et repérés qui ne sont pas dans la synthèse</li>'+
       '<li><span class="ch hit">5</span> en rouge : cheval de notre pronostic arrivé dans les 4 premiers</li>'+
       '<li class="sans"><span class="btnex couru">3</span> course déjà courue · <span class="btnex on">4</span> course affichée</li>'+
+      '<li class="sans">Synthèse Paris Turf + Zeturf, meilleur rang d\'abord. Bilan et tri par discipline et par cote : <a href="/stats.html#cpc">Statistiques</a> (aucune promesse de gain)</li>'+
       '<li class="sans">Partants : <b class="fer">D4</b> déferré des 4 pieds, <b class="fer">DA</b> des antérieurs, <b class="fer">DP</b> des postérieurs, <b class="fer">PA / PP / P4</b> protégé ; « Ferré » = pas de déferrage ; <b class="rec">+25 m</b> = recul</li>'+
       '</ul></details>';
     h += '<nav class="tabs inner">';

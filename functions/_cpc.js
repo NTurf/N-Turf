@@ -1,0 +1,297 @@
+// Course par course : règle de synthèse, enrichissement automatique et bilan/tri.
+// Bruno saisit Paris Turf et Zeturf dans son fichier ; le site complète tout seul
+// (partants, cotes figées avant le départ, drivers, entraîneurs…) et archive avec la synthèse.
+import { BASE, norm, cache, get, preparer, trouverReunion, detailReunion } from './_pmu.js';
+import { lireContenu, ecrireContenu } from './_auth.js';
+import { CPC_ARCHIVE_SEED } from './_cpc_archive_seed.js';
+
+const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
+const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
+const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
+const numCourse = (c) => parseInt(String(c || '').replace(/\D/g, ''), 10) || 0;
+
+// Règle gelée (analyse du 25/12/2026 sur 1 133 courses) : Paris Turf + Zeturf seuls,
+// « meilleur rang d'abord », puis cité par les 2 journaux, puis somme des rangs (absent = 9).
+// Geny est hors calcul des 3 premiers ; ZENICO reste le choix de Bruno, affiché à part.
+export function syntheseMeilleurRang(pt, zt) {
+  const A = nums(pt), B = nums(zt);
+  if (!A.length || !B.length) return null;
+  const rang = (L, n) => { const i = L.indexOf(n); return i < 0 ? 9 : i + 1; };
+  return [...new Set([...A, ...B])].map((n) => {
+    const ra = rang(A, n), rb = rang(B, n);
+    return { n, meilleur: Math.min(ra, rb), fois: (ra < 9 ? 1 : 0) + (rb < 9 ? 1 : 0), somme: ra + rb };
+  }).sort((x, y) => x.meilleur - y.meilleur || y.fois - x.fois || x.somme - y.somme || x.n - y.n)
+    .slice(0, 8).map((x) => x.n);
+}
+
+export function appliquerRegleCpc(d) {
+  if (!d || !Array.isArray(d.reunions)) return d;
+  d.regle = 'Paris Turf + Zeturf, meilleur rang d\'abord (depuis le 25/12/2026)';
+  for (const re of d.reunions) for (const c of re.courses || []) {
+    const j = c.journaux || {};
+    const s = syntheseMeilleurRang(j.parisTurf, j.zeturf);
+    if (s && s.length) { if (!c.syntheseExcel) c.syntheseExcel = c.synthese || []; c.synthese = s; }
+  }
+  return d;
+}
+
+const citesDe = (c) => [...new Set([
+  ...nums(c.synthese), ...nums(c.choix), ...nums(c.notes),
+  ...nums(c.journaux && c.journaux.parisTurf), ...nums(c.journaux && c.journaux.zeturf),
+  ...nums(c.journaux && c.journaux.geny), ...nums(c.journaux && c.journaux.zenico),
+])];
+
+// Enrichissement automatique au moment de la saisie/publication : aucun geste en plus pour Bruno.
+// La cote est la dernière connue avant le départ, figée à la publication ; après le départ,
+// on ne la réécrit jamais (on reprend celle déjà figée, sinon elle reste absente).
+export async function enrichirCpc(db, d) {
+  appliquerRegleCpc(d);
+  const iso = isoDe(d && d.date);
+  if (!iso || !Array.isArray(d.reunions)) return { enrichies: 0, cotes: 0 };
+  await preparer(db);
+  const dp = pmuDate(iso);
+  let prog = null;
+  try { prog = await cache(db, 'prog-' + dp, 600, () => get(`${BASE}/${dp}`)); } catch (e) { prog = null; }
+  const reunions = (prog && prog.programme && prog.programme.reunions) || [];
+  if (!reunions.length) return { enrichies: 0, cotes: 0 };
+  // cotes déjà figées (publication précédente, attente ou bascule) : jamais écrasées après le départ
+  const anciennes = new Map();
+  for (const cle of ['cpc-' + iso, 'cpc_attente', 'cpc']) {
+    try {
+      const old = await lireContenu(db, cle);
+      if (!old || isoDe(old.date) !== iso) continue;
+      for (const re of old.reunions || []) for (const c of re.courses || []) {
+        const ch = c.enrichissement && c.enrichissement.chevaux;
+        if (Array.isArray(ch)) for (const x of ch) if (x && x.cote > 0) anciennes.set(norm(re.hippodrome || re.brut) + '|' + numCourse(c.course) + '|' + x.n, x);
+      }
+    } catch (e) { /* pas d'ancienne publication */ }
+  }
+  let enrichies = 0, cotes = 0;
+  const maintenant = Date.now();
+  for (const re of d.reunions) {
+    const reu = trouverReunion(reunions, re.brut || re.hippodrome, re.nom);
+    if (!reu) continue;
+    let details = [];
+    try { details = await detailReunion(db, dp, reu); } catch (e) { details = []; }
+    for (const c of re.courses || []) {
+      const num = numCourse(c.course);
+      const det = details.find((x) => x.num === num);
+      if (!det) continue;
+      // gains et palmarès : dans les partants bruts du PMU, déjà en cache via detailReunion
+      let bruts = {};
+      try {
+        const parts = await cache(db, `part-${dp}-R${reu.numOfficiel}C${num}`, 1800, () => get(`${BASE}/${dp}/R${reu.numOfficiel}/C${num}/participants`));
+        for (const p of (parts && parts.participants) || []) bruts[p.numPmu] = p;
+      } catch (e) { bruts = {}; }
+      const parti = det.heure && det.heure <= maintenant;
+      const parNum = new Map((det.partants || []).map((p) => [p.n, p]));
+      const chevaux = citesDe(c).map((n) => {
+        const p = parNum.get(n), b = bruts[n] || {}, g = b.gainsParticipant || {};
+        const avant = anciennes.get(norm(re.hippodrome || re.brut) + '|' + num + '|' + n);
+        let cote = null, coteFigeeLe = null;
+        if (!parti && p && p.cote > 0) { cote = p.cote; coteFigeeLe = new Date(maintenant).toISOString(); }
+        else if (avant) { cote = avant.cote; coteFigeeLe = avant.coteFigeeLe || null; }
+        if (cote) cotes++;
+        return {
+          n, nom: (p && p.nom) || b.nom || '', cote, coteFigeeLe, np: !!(p && p.np),
+          age: (p && p.age) || null, sexe: (p && p.sexe) || '', monte: (p && p.monte) || '',
+          entr: (p && p.entr) || '', fer: (p && p.fer) || '', recul: (p && p.recul) || 0,
+          poids: (p && p.poids) || null, corde: (p && p.corde) || null, oeil: (p && p.oeil) || '',
+          musique: (p && p.musique) || '', gains: g.gainsCarriere ? Math.round(g.gainsCarriere / 100) : null,
+          gainsAnnee: g.gainsAnneeEnCours ? Math.round(g.gainsAnneeEnCours / 100) : null,
+          courses: b.nombreCourses || null, victoires: b.nombreVictoires || null, places: b.nombrePlaces || null,
+        };
+      }).filter((x) => x.nom || x.cote);
+      c.enrichissement = {
+        figeeLe: new Date(maintenant).toISOString(), source: 'PMU (données déjà aspirées par le site)',
+        course: {
+          reunion: reu.numOfficiel, libelle: det.libelle || '', heure: det.heure || null,
+          discipline: det.discipline || '', specialite: det.specialite || '', distance: det.distance || null,
+          allocation: det.allocation || null, corde: det.corde || '', categorie: det.categorie || '',
+          partants: (det.partants || []).filter((p) => !p.np).length,
+          nonPartants: (det.partants || []).filter((p) => p.np).length,
+        },
+        chevaux,
+      };
+      enrichies++;
+    }
+  }
+  return { enrichies, cotes };
+}
+
+// ---------- Bilan et tri ----------
+// Fusion sans doublon : archive importée du fichier (1 142 courses) + archive Excel republiée
+// + synthèses publiées sur le site (enrichies). Clé : date + hippodrome + course, la plus riche gagne.
+const cleCourse = (d, h, c) => d + '|' + norm(h) + '|' + numCourse(c);
+const richesse = (x) => (x.pt && x.pt.length ? 2 : 0) + (x.zt && x.zt.length ? 2 : 0) + (x.ge && x.ge.length ? 1 : 0)
+  + (x.ze && x.ze.length ? 1 : 0) + (x.g ? 2 : 0) + (x.cotes3 && x.cotes3[0] ? 2 : 0) + (x.enrichissement ? 3 : 0);
+const disciplineDe = (x) => {
+  const s = String((x.enrichissement && x.enrichissement.course && x.enrichissement.course.discipline) || x.di || '');
+  if (/ATTELE|MONTE|trot/i.test(s)) return 'Trot';
+  if (/HAIE|STEEPLE|CROSS|haies|obstacle/i.test(s)) return 'Haies';
+  if (/PLAT|plat/i.test(s)) return 'Plat';
+  return 'Autre';
+};
+const coteFavori = (x) => {
+  if (x.cotes3 && x.cotes3[0] > 0) return x.cotes3[0];
+  const ch = x.enrichissement && x.enrichissement.chevaux;
+  const f = Array.isArray(ch) && ch.find((y) => y.n === (x.s || [])[0]);
+  return f && f.cote > 0 ? f.cote : null;
+};
+
+async function coursesFusionnees(db) {
+  const M = new Map();
+  const ajouter = (x) => {
+    if (!x || !x.d || !Array.isArray(x.s) || !x.s.length || !Array.isArray(x.a) || x.a.length < 2) return;
+    const k = cleCourse(x.d, x.h, x.c), old = M.get(k);
+    if (!old || richesse(x) > richesse(old)) M.set(k, old ? { ...old, ...x, enrichissement: x.enrichissement || old.enrichissement, cotes3: x.cotes3 && x.cotes3[0] ? x.cotes3 : old.cotes3 } : x);
+    else if (x.enrichissement && !old.enrichissement) old.enrichissement = x.enrichissement;
+  };
+  for (const x of CPC_ARCHIVE_SEED) ajouter(x);
+  try {
+    const a = await lireContenu(db, 'cpc_archive');
+    for (const c of (a && a.courses) || []) ajouter({
+      d: isoDe(c.d), h: c.h, di: c.di, c: c.c, s: nums(c.s), a: nums(c.a),
+      g: c.g > 0 ? c.g : null, p: (c.p || []).map((v) => (v > 0 ? v : null)),
+      cg: c.cg > 0 ? c.cg : null, t: c.t > 0 ? c.t : null, m4: c.m4 > 0 ? c.m4 : null, s4: c.s4 > 0 ? c.s4 : null,
+    });
+  } catch (e) { /* archive Excel pas encore publiée */ }
+  // synthèses publiées sur le site, enrichies à la saisie ; résultat complété après la course (borné)
+  let snapshots = [];
+  try {
+    const r = await db.prepare("SELECT cle, data FROM contenu WHERE cle LIKE 'cpc-20%' ORDER BY cle DESC LIMIT 120").all();
+    snapshots = (r.results || []).map((x) => { try { return { cle: x.cle, d: JSON.parse(x.data) }; } catch (e) { return null; } }).filter(Boolean);
+  } catch (e) { snapshots = []; }
+  let datesACompleter = 0;
+  for (const snap of snapshots) {
+    const d = snap.d, iso = isoDe(d.date);
+    if (!iso) continue;
+    const manqueResultat = (d.reunions || []).some((re) => (re.courses || []).some((c) => c.enrichissement && !c.resultat && !(c.arrivee && c.arrivee.length)));
+    if (manqueResultat && iso <= new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }) && datesACompleter < 2) {
+      datesACompleter++;
+      try {
+        await preparer(db);
+        const dp = pmuDate(iso);
+        const prog = await cache(db, 'prog-' + dp, 600, () => get(`${BASE}/${dp}`));
+        const reunions = (prog && prog.programme && prog.programme.reunions) || [];
+        let touche = false;
+        for (const re of d.reunions || []) {
+          const reu = trouverReunion(reunions, re.brut || re.hippodrome, re.nom);
+          if (!reu) continue;
+          const details = await detailReunion(db, dp, reu);
+          for (const c of re.courses || []) {
+            const det = details.find((x) => x.num === numCourse(c.course));
+            if (!det || !det.arrivee || det.arrivee.length < 2) continue;
+            const rap = (nom) => { const r = (det.rapports || []).find((x) => x.nom === nom); return r ? r.euros : null; };
+            c.resultat = {
+              arrivee: det.arrivee.slice(0, 4),
+              rapports: { g: rap('Gagnant'), p: [rap('Placé ' + det.arrivee[0]), rap('Placé ' + det.arrivee[1]), rap('Placé ' + det.arrivee[2])] },
+            };
+            touche = true;
+          }
+        }
+        if (touche) await ecrireContenu(db, snap.cle, d);
+      } catch (e) { /* on réessaiera au prochain bilan */ }
+    }
+    for (const re of d.reunions || []) for (const c of re.courses || []) {
+      const arr = (c.resultat && c.resultat.arrivee) || c.arrivee || [];
+      const rp = (c.resultat && c.resultat.rapports) || {};
+      ajouter({
+        d: iso, h: re.hippodrome || re.brut, di: re.discipline, c: c.course,
+        pt: nums(c.journaux && c.journaux.parisTurf), zt: nums(c.journaux && c.journaux.zeturf),
+        ge: nums(c.journaux && c.journaux.geny), ze: nums(c.journaux && c.journaux.zenico),
+        s: nums(c.synthese), a: nums(arr), g: rp.g || (c.rapports && c.rapports.Gagnant) || null,
+        p: rp.p || [c.rapports && c.rapports['Placé 1er'], c.rapports && c.rapports['Placé 2e'], c.rapports && c.rapports['Placé 3e']],
+        enrichissement: c.enrichissement || null,
+      });
+    }
+  }
+  return [...M.values()].sort((a, b) => a.d.localeCompare(b.d));
+}
+
+function bilanListe(L) {
+  const b = { courses: L.length, gagnantDans3: 0, deuxDans3: 0, mise: 0, retour: 0 };
+  for (const x of L) {
+    const top3 = x.s.slice(0, 3), arr3 = x.a.slice(0, 3);
+    if (top3.includes(x.a[0])) b.gagnantDans3++;
+    if (top3.filter((n) => arr3.includes(n)).length >= 2) b.deuxDans3++;
+    if (x.g > 0 && x.p && x.p[0] > 0) {
+      for (const n of top3) {
+        b.mise += 2;
+        if (x.a[0] === n) b.retour += x.g;
+        const pos = arr3.indexOf(n);
+        if (pos >= 0 && x.p[pos] > 0) b.retour += x.p[pos];
+      }
+    }
+  }
+  b.rendement = b.mise ? Math.round((b.retour / b.mise) * 1000) / 1000 : null;
+  return b;
+}
+
+export async function bilanCpc(db) {
+  const L = await coursesFusionnees(db);
+  const parDiscipline = {};
+  for (const disc of ['Trot', 'Plat', 'Haies', 'Autre']) {
+    const x = L.filter((c) => disciplineDe(c) === disc);
+    if (x.length) parDiscipline[disc] = bilanListe(x);
+  }
+  // Marqueurs du fichier : taux de réussite du classement de chacun, rang par rang
+  const journaux = {};
+  for (const [cle, nom] of [['pt', 'Paris Turf'], ['zt', 'Zeturf'], ['ge', 'Geny'], ['ze', 'ZENICO'], ['s', 'Synthèse']]) {
+    const courses = L.filter((x) => Array.isArray(x[cle]) && x[cle].length);
+    const rangs = [];
+    for (let r = 0; r < 8; r++) {
+      let n = 0, gagnant = 0, mise = 0, retour = 0;
+      for (const x of courses) {
+        const cheval = x[cle][r];
+        if (!cheval) continue;
+        n++;
+        if (x.a[0] === cheval) gagnant++;
+        if (x.g > 0 && x.p && x.p[0] > 0) {
+          mise += 2;
+          if (x.a[0] === cheval) retour += x.g;
+          const pos = x.a.slice(0, 3).indexOf(cheval);
+          if (pos >= 0 && x.p[pos] > 0) retour += x.p[pos];
+        }
+      }
+      rangs.push({ rang: r + 1, courses: n, gagnant, rendement: mise ? Math.round((retour / mise) * 1000) / 1000 : null });
+    }
+    journaux[nom] = { courses: courses.length, rangs, gagnantNonCite: courses.filter((x) => !x[cle].includes(x.a[0])).length };
+  }
+  // Tri par cote du favori de la synthèse (cote figée avant le départ, ou cote du fichier)
+  const tranches = [['≤ 3', 0, 3], ['3 à 5', 3, 5], ['5 à 8', 5, 8], ['> 8', 8, Infinity]];
+  const triCote = tranches.map(([lib, min, max]) => ({
+    tranche: lib,
+    ...bilanListe(L.filter((x) => { const c = coteFavori(x); return c && c > min && c <= max; })),
+  })).filter((x) => x.courses);
+  // Rattachement rétroactif : ce que le site connaît déjà de ces courses (annuaire des partants)
+  let rattachees = 0, chevauxRattaches = 0;
+  try {
+    const r = await db.prepare(`SELECT x.jour, x.course, x.num, x.hippo, x.cheval,
+      e.nom AS entr, m.nom AS monte FROM an_partants x
+      LEFT JOIN an_pros e ON e.id = x.entr LEFT JOIN an_pros m ON m.id = x.monte
+      WHERE x.jour >= '2026-03-21'`).all();
+    const parCourse = new Map();
+    for (const x of r.results || []) {
+      const k = x.jour + '|' + norm(x.hippo) + '|' + x.course;
+      if (!parCourse.has(k)) parCourse.set(k, []);
+      parCourse.get(k).push(x);
+    }
+    for (const x of L) {
+      const parts = parCourse.get(cleCourse(x.d, x.h, x.c));
+      if (!parts || !parts.length) continue;
+      rattachees++;
+      const cites = new Set([...x.s, ...(x.pt || []), ...(x.zt || [])]);
+      chevauxRattaches += parts.filter((p) => cites.has(p.num) && (p.monte || p.entr)).length;
+    }
+  } catch (e) { /* annuaire pas encore créé */ }
+  return {
+    courses: L.length,
+    depuis: L.length ? L[0].d : null, jusqua: L.length ? L[L.length - 1].d : null,
+    archiveImportee: CPC_ARCHIVE_SEED.length,
+    parDiscipline, journaux, triCote,
+    cotesConnues: L.filter((x) => coteFavori(x)).length,
+    enrichies: L.filter((x) => x.enrichissement).length,
+    rattachees, chevauxRattaches,
+  };
+}
