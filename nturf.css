@@ -84,6 +84,7 @@ table.rap td{padding:5px 2px;border-bottom:1px solid var(--line)}
 table.rap td:last-child{text-align:right;font-weight:700;color:var(--gold)}
 .top3 div.hit{background:#f9dadd;color:#8e1f28}
 a.tile{display:block}
+a.tile[hidden]{display:none}
 nav.tabs.inner{padding:0 0 8px;flex-wrap:wrap}
 .cbtn{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .cbtn a{min-width:34px;text-align:center;padding:6px 8px;border-radius:8px;background:var(--navy2);border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700}
