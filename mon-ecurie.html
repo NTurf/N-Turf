@@ -135,13 +135,13 @@
   function capaciteHtml(j){
     var c = j.capacite; if (!c) return '';
     var nom = function(f){ return f === 'Trot' ? 'Trot' : 'Galop (plat)'; };
-    var btn = function(f){ return '<button type="button" data-spec="' + f + '" style="flex:1;border:2px solid ' + (c.specialite === f ? '#1F3A24' : '#c9d4c5') + ';background:' + (c.specialite === f ? '#1F3A24' : '#fff') + ';color:' + (c.specialite === f ? '#fff' : '#1F3A24') + ';border-radius:12px;padding:10px;font:800 16px Barlow,Arial,sans-serif;cursor:pointer">' + (f === 'Trot' ? '🐴 Trotteurs' : '🏇 Galopeurs') + '</button>'; };
+    var btn = function(f){ return '<button type="button" data-spec="' + f + '" style="flex:1;border:2px solid ' + (c.specialite === f ? '#1F3A24' : '#c9d4c5') + ';background:' + (c.specialite === f ? '#1F3A24' : '#fff') + ';color:' + (c.specialite === f ? '#fff' : '#1F3A24') + ';border-radius:12px;padding:10px;font:800 16px Barlow,Arial,sans-serif;cursor:pointer">' + (f === 'Trot' ? '🐴 6 trotteurs + 2 galopeurs' : '🏇 6 galopeurs + 2 trotteurs') + '</button>'; };
     return '<div style="background:#fff;border:2px solid #d8e2d2;border-radius:14px;padding:14px;margin:0 0 10px">' +
       '<div style="font:800 20px Barlow,Arial,sans-serif;color:#1F3A24">Mon écurie : 6 + 2</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
       '<div style="flex:1;min-width:140px;background:#EEF5EA;border-radius:12px;padding:10px;text-align:center"><div style="font:800 30px Barlow,Arial,sans-serif">' + c.principale + ' / ' + c.maxPrincipale + '</div><div>' + nom(c.specialite) + '<br><b>' + c.placesPrincipale + ' place(s) libre(s)</b></div></div>' +
       '<div style="flex:1;min-width:140px;background:#EEF3FB;border-radius:12px;padding:10px;text-align:center"><div style="font:800 30px Barlow,Arial,sans-serif">' + c.aCote + ' / ' + c.maxCote + '</div><div>À côté : ' + nom(c.cote) + '<br><b>' + c.placesCote + ' place(s) libre(s)</b></div></div></div>' +
-      '<div style="font-size:14px;margin-bottom:8px">Ma spécialité (6 chevaux), plus 2 à côté dans l’autre discipline :</div>' +
+       '<div style="font-size:15px;margin-bottom:8px"><b>Choisissez :</b> 6 trotteurs + 2 galopeurs, <b>ou</b> 6 galopeurs + 2 trotteurs.</div>' +
       '<div style="display:flex;gap:8px">' + btn('Trot') + btn('Galop') + '</div></div>';
   }
 
@@ -207,7 +207,7 @@
   }
 
   function creation(){
-    var cas = { a: '#1E5BB5', b: '#FFD15C', m: 'bandes' };
+    var cas = { a: '#1E5BB5', b: '#FFD15C', m: 'bandes' }, spec = 'Trot';
     R.innerHTML = msg() + '<div class="carte"><div class="kick">Bienvenue, futur propriétaire</div><h1 class="pf" style="color:#1F3A24;margin:4px 0 6px">Créez votre écurie</h1>' +
       '<p style="margin:0 0 10px">Vous recevez <b>50 000 fers à cheval</b> (la monnaie du jeu, 1 fer = 1 €), plus <b>2 500 fers</b> pour les concours. Choisissez un nom et vos couleurs : ce sont celles que portera votre casaque.</p>' +
       '<label style="font-weight:700;font-size:14px">Nom de votre écurie</label><input type="text" id="cNom" maxlength="40" placeholder="Ex. : Écurie du Maquis" style="margin:4px 0 12px">' +
@@ -220,12 +220,13 @@
       '<button type="button" class="btn or2" id="cGo">Créer mon écurie</button></div>';
     var prev = function(){ document.getElementById('cPrev').innerHTML = casaque(cas, 64); };
     prev();
+    R.querySelectorAll('[data-spec-crea]').forEach(function(b){ b.onclick = function(){ spec = b.getAttribute('data-spec-crea'); FIL.fam = spec; R.querySelectorAll('[data-spec-crea]').forEach(function(x){ var on = x === b; x.style.background = on ? '#1F3A24' : '#fff'; x.style.color = on ? '#fff' : '#1F3A24'; x.style.borderColor = on ? '#1F3A24' : '#c9d4c5'; }); }; });
     document.getElementById('cA').oninput = function(){ cas.a = this.value; prev(); };
     document.getElementById('cB').oninput = function(){ cas.b = this.value; prev(); };
     R.querySelectorAll('#cM button').forEach(function(b){ b.onclick = function(){ cas.m = b.getAttribute('data-m'); R.querySelectorAll('#cM button').forEach(function(x){ x.classList.toggle('on', x === b); }); prev(); }; });
     document.getElementById('cGo').onclick = function(){
       var bt = this; bt.disabled = true;
-      api('', { action: 'creer', nom: document.getElementById('cNom').value, casaque: cas, majeur: document.getElementById('cMaj').checked }).then(function(r){
+      api('', { action: 'creer', nom: document.getElementById('cNom').value, casaque: cas, fam: spec, majeur: document.getElementById('cMaj').checked }).then(function(r){
         if (r.erreur) { MSG = { ok: false, t: r.erreur }; bt.disabled = false; var m = R.querySelector('.msg'); if (m) m.remove(); R.insertAdjacentHTML('afterbegin', msg()); return; }
         MSG = { ok: true, t: 'Votre écurie est créée ! Direction le marché pour acheter votre premier cheval.' }; ONG = 'marche'; charger();
       });

@@ -135,7 +135,7 @@ export async function onRequestPost({ request, env }) {
     if (await b.db.prepare('SELECT 1 FROM ec_joueurs WHERE nom = ?').bind(nom).first()) return json({ erreur: 'Ce nom d\'écurie est déjà pris.' }, 400);
     const auj = jourParis(0);
     await b.db.batch([
-      b.db.prepare('INSERT INTO ec_joueurs (uid, nom, casaque, tresor, cree, calc) VALUES (?, ?, ?, ?, ?, ?)').bind(b.u.id, nom, JSON.stringify(cas), CAPITAL, auj, auj),
+      b.db.prepare('INSERT INTO ec_joueurs (uid, nom, casaque, tresor, cree, calc, specialite) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(b.u.id, nom, JSON.stringify(cas), CAPITAL, auj, auj, d.fam === 'Galop' ? 'Galop' : 'Trot'),
       b.db.prepare("INSERT INTO ec_mouv (uid, jour, type, montant, libelle, cle) VALUES (?, ?, 'capital', ?, 'Capital de départ', ?)").bind(b.u.id, auj, CAPITAL, 'cap-' + b.u.id),
     ]);
     await fil(b.db, 'ecurie', `🆕 Nouvelle écurie : ${nom}`);
