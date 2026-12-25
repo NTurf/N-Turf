@@ -26,14 +26,21 @@ export function syntheseMeilleurRang(pt, zt) {
 }
 
 export function appliquerRegleCpc(d) {
-  if (!d || !Array.isArray(d.reunions)) return d;
+  const stats = { courses: 0, recalculees: 0, top3Changes: 0, sansSources: 0 };
+  if (!d || !Array.isArray(d.reunions)) return stats;
   delete d.regle;
   for (const re of d.reunions) for (const c of re.courses || []) {
+    stats.courses++;
     const j = c.sources || c.journaux || {};
     const s = syntheseMeilleurRang(j.a || j.parisTurf, j.b || j.zeturf);
-    if (s && s.length) { if (!c.syntheseExcel) c.syntheseExcel = c.synthese || []; c.synthese = s; }
+    if (s && s.length) {
+      if (!c.syntheseExcel) c.syntheseExcel = c.synthese || [];
+      const avant = (c.syntheseExcel || []).slice(0, 3).join('-');
+      if (avant !== s.slice(0, 3).join('-')) stats.top3Changes++;
+      c.synthese = s; stats.recalculees++;
+    } else stats.sansSources++;
   }
-  return d;
+  return stats;
 }
 
 const citesDe = (c) => { const j = c.sources || c.journaux || {}; return [...new Set([
@@ -45,15 +52,15 @@ const citesDe = (c) => { const j = c.sources || c.journaux || {}; return [...new
 // La cote est la dernière connue avant le départ, figée à la publication ; après le départ,
 // on ne la réécrit jamais (on reprend celle déjà figée, sinon elle reste absente).
 export async function enrichirCpc(db, d) {
-  appliquerRegleCpc(d);
+  const regle = appliquerRegleCpc(d);
   const iso = isoDe(d && d.date);
-  if (!iso || !Array.isArray(d.reunions)) return { enrichies: 0, cotes: 0 };
+  if (!iso || !Array.isArray(d.reunions)) return { enrichies: 0, cotes: 0, ...regle };
   await preparer(db);
   const dp = pmuDate(iso);
   let prog = null;
   try { prog = await cache(db, 'prog-' + dp, 600, () => get(`${BASE}/${dp}`)); } catch (e) { prog = null; }
   const reunions = (prog && prog.programme && prog.programme.reunions) || [];
-  if (!reunions.length) return { enrichies: 0, cotes: 0 };
+  if (!reunions.length) return { enrichies: 0, cotes: 0, ...regle };
   // cotes déjà figées (publication précédente, attente ou bascule) : jamais écrasées après le départ
   const anciennes = new Map();
   for (const cle of ['cpc-' + iso, 'cpc_attente', 'cpc']) {
@@ -116,7 +123,7 @@ export async function enrichirCpc(db, d) {
       enrichies++;
     }
   }
-  return { enrichies, cotes };
+  return { enrichies, cotes, ...regle };
 }
 
 // ---------- Bilan et tri ----------

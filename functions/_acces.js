@@ -91,7 +91,7 @@ export function cpcPublic(d) {
   delete out.regle;
   out.reunions = d.reunions.map((re) => ({
     ...re,
-    courses: (re.courses || []).map((c) => { const x = { ...c }; delete x.journaux; delete x.sources; return x; }),
+    courses: (re.courses || []).map((c) => { const x = { ...c }; delete x.journaux; delete x.sources; delete x.syntheseExcel; delete x.enrichissement; return x; }),
   }));
   return out;
 }
