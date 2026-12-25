@@ -16,6 +16,7 @@
 <div class="grid">
 <a class="tile" id="tAdmin" href="/admin.html" hidden style="border-color:var(--gold)"><b>Administration</b><small>Mettre à jour le site avec ton fichier</small></a>
 <a class="tile" id="tFanny" href="/admin-fanny.html" hidden style="border-color:var(--gold)"><b>Mes repérés (Fanny)</b><small>Publier mes chevaux repérés du jour</small></a>
+<a class="tile" id="tSalon" href="/salon.html" hidden style="border-color:var(--gold)"><b>Mon salon</b><small id="tSalonTxt">Le salon privé de ta famille des courses</small></a>
 <a class="tile" href="/pronostics.html"><b>Pronostics</b><small>Quinté+ et course par course, synthèse complète</small><span class="soon" style="color:var(--green)">Ouvert</span></a>
 <a class="tile" href="/ticket-du-jour.html"><b>Ticket de Bruno</b><small>Le journal du jour de Bruno : pronostics et tickets</small><span class="soon" style="color:var(--green)">Ouvert</span></a>
 <a class="tile" href="/hippodrome.html"><b>Analyse Quinté · Hippodrome</b><small>Les partants du Quinté+ commentés</small><span class="soon" style="color:var(--green)">Ouvert</span></a>
@@ -41,6 +42,14 @@ NTURF_MOI.then(function(m){
     document.getElementById('cta').hidden=true;
     if(m.publier) document.getElementById('tAdmin').hidden=false;
     if(m.fanny && !m.publier) document.getElementById('tFanny').hidden=false;
+    // Salon privé : tuile seulement si salon, invitation ou fiche pro validée (invisible pour le turfiste)
+    fetch('/api/salon', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      if (!d.connecte) return;
+      if (d.salons.length || d.invitations.length || d.eligiblePro) {
+        document.getElementById('tSalon').hidden = false;
+        if (d.invitations.length) document.getElementById('tSalonTxt').textContent = d.invitations.length + ' invitation' + (d.invitations.length > 1 ? 's' : '') + ' à accepter';
+      }
+    }).catch(function(){});
   }
 });
 </script>

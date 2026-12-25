@@ -178,6 +178,19 @@
       while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
       if (c.carnet.membre && cta) cta.style.display = 'none';
     }).catch(function(){});
+    // Son histoire (25/12/2026) : les étapes publiques du fil de vie, racontées par sa famille
+    // (éleveur, propriétaire, entraîneur) depuis le salon privé ; rien si aucune étape publique
+    fetch('/api/salon?cheval=' + encodeURIComponent(f.nom), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.etapes || !d.etapes.length) return;
+      var k = '<div class="bloc"><h3 class="fc-h">Son histoire</h3><p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Racontée par sa famille : éleveur, propriétaire, entraîneur</p>' + d.etapes.map(function(e){
+        return '<div style="display:flex;gap:12px;padding:10px 0;border-top:1px solid #C3D0E6">' +
+          (e.photo ? '<a href="/api/salon/photo?id=' + e.photo + '" target="_blank"><img loading="lazy" src="/api/salon/photo?id=' + e.photo + '" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:10px"></a>' : '') +
+          '<div>' + (e.texte ? '<div style="white-space:pre-wrap">' + E(e.texte) + '</div>' : '') +
+          '<div style="font-size:13px;color:#5B6B85;margin-top:4px"><b>' + E(e.auteur) + '</b>' + (e.role ? ', ' + E(e.role.toLowerCase()) : '') + ' · ' + String(e.cree || '').slice(0, 10).split('-').reverse().join('/') + '</div></div></div>';
+      }).join('') + '</div>';
+      var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
+      while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+    }).catch(function(){});
   }).catch(function(){ document.getElementById('z').innerHTML = '<p class="empty">Fiche indisponible pour le moment.</p>'; });
 })();
 </script>
