@@ -207,6 +207,7 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['#h', '<span>Le jeu</span>'],
     ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
+    ['/mon-ecurie.html#soins', '<span style="font-size:1.12em;font-weight:800">🧹 Soins / Palefrenier</span>'],
     ['/tchat-manager.html', '💬 Le tchat Turf Manager'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/montes.html', '🏇 Jockey et driver : mes montes'],
