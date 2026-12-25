@@ -23,25 +23,71 @@
 <link rel="alternate" hreflang="x-default" href="https://n-turf.net/acteurs">
 <!--/seo-langues-->
 <style>
-.cc-cta{text-align:center;margin:18px 0 6px}
-.cc-cta .btn{font-size:19px;padding:14px 26px}
-.cc-promesse{font-size:21px;font-weight:800;color:var(--navy);margin:6px 0}
-.cc-exemple{border:2px dashed var(--gold);border-radius:14px;padding:4px 14px 10px;margin:10px 0}
-.cc-etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.cc-etapes div{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:14px}
-.cc-etapes b{display:block;color:var(--navy);margin-bottom:4px}
-.cc-etapes span{font-size:14px;color:var(--soft)}
+/* Les Coulisses des Courses : présentation haut de gamme (styles propres à cette page) */
+.cc-hero{position:relative;margin:-16px -16px 30px;overflow:hidden;background:#0D1E3D;color:#fff}
+.cc-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 46%}
+.cc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,20,43,.90) 0%,rgba(8,20,43,.52) 52%,rgba(8,20,43,.05) 82%),linear-gradient(90deg,rgba(8,20,43,.45),rgba(8,20,43,0) 60%)}
+.cc-hero-in{position:relative;z-index:1;max-width:640px;padding:170px 28px 46px}
+.cc-kicker{margin:0 0 14px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#F0B429}
+.cc-hero h1{margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-size:54px;font-weight:700;line-height:1.05;letter-spacing:.005em;color:#fff;text-wrap:balance}
+.cc-filet{width:72px;height:2px;margin:22px 0;background:linear-gradient(90deg,#F0B429,rgba(240,180,41,0))}
+.cc-promesse{margin:0 0 14px;font-family:'Playfair Display',Georgia,serif;font-size:23px;line-height:1.35;color:#F6E7C3;text-wrap:balance}
+.cc-hero .lead{margin:0 0 24px;font-size:16.5px;line-height:1.6;color:rgba(255,255,255,.88)}
+.cc-hero .btn{padding:13px 30px;border-radius:999px;font-size:16.5px;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.cc-hero .cc-note{margin:14px 0 0;font-size:13.5px;color:rgba(255,255,255,.75)}
+.cc-cta{text-align:center;margin:22px 0 4px}
+.cc-cta .btn{padding:12px 28px;border-radius:999px;font-size:16.5px}
+body[data-page="acteurs"] section.card{border:1px solid #D8E1F0;border-radius:18px;padding:30px 30px 26px;margin:26px 0;box-shadow:0 10px 34px rgba(13,30,61,.07)}
+body[data-page="acteurs"] section.card h2{position:relative;margin:0 0 16px;padding-bottom:14px;font-size:25px;line-height:1.2;text-transform:none;letter-spacing:.01em;text-wrap:balance}
+body[data-page="acteurs"] section.card h2::after{content:"";position:absolute;left:0;bottom:0;width:54px;height:2px;background:linear-gradient(90deg,#C9960C,#F0B429)}
+body[data-page="acteurs"] section.card p{line-height:1.65}
+.cc-exemple{border:1px solid #E3C878;border-radius:16px;padding:6px 16px 12px;margin:18px 0;background:linear-gradient(180deg,#FFFDF6,#fff)}
+.cc-exemple .fpro{border-color:#E1E8F4;box-shadow:0 6px 22px rgba(13,30,61,.06)}
+.cc-etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+.cc-etapes div{background:#F7F9FD;border:1px solid #E1E8F4;border-radius:14px;padding:18px}
+.cc-etapes b{display:block;margin-bottom:6px;font-family:'Playfair Display',Georgia,serif;font-size:18px;color:var(--navy)}
+.cc-etapes span{font-size:14px;line-height:1.55;color:var(--soft)}
+body[data-page="acteurs"] .rub{background:#F7F9FD;border-color:#E1E8F4;border-radius:14px;padding:18px}
+body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;font-size:19px}
+.cc-pays{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 6px;padding:0;list-style:none}
+.cc-pays li{padding:7px 15px;border:1px solid #D8E1F0;border-radius:999px;background:#F7F9FD;font-weight:700;font-size:14.5px;color:var(--navy)}
+.cc-pays li:first-child{border-color:#C9960C;background:#FFF8E8}
+.cc-final{border-color:#E3C878!important;text-align:center;background:linear-gradient(180deg,#FFFDF6,#fff)!important}
+.cc-final h2::after{left:50%!important;transform:translateX(-50%)}
+.cc-final .formules>div{background:#fff;border-color:#E1E8F4;border-radius:14px;padding:18px}
+.cc-adr{font-size:19px;font-weight:800;color:var(--blue)}
+@media (min-width:900px){
+  .cc-hero{margin:-10px -16px 34px;border-radius:0 0 22px 22px}
+  .cc-hero-in{padding:230px 56px 56px}
+  body[data-page="acteurs"] section.card{padding:34px 38px 30px;margin:28px 0}
+}
+@media (max-width:600px){
+  .cc-hero{margin:-16px -16px 24px}
+  .cc-hero img{object-position:58% 42%}
+  .cc-hero::after{background:linear-gradient(0deg,rgba(8,20,43,.92) 0%,rgba(8,20,43,.55) 58%,rgba(8,20,43,.12) 100%)}
+  .cc-hero-in{padding:210px 22px 32px}
+  .cc-hero h1{font-size:39px}
+  .cc-promesse{font-size:20px}
+  .cc-hero .lead{font-size:15.5px}
+  body[data-page="acteurs"] section.card{padding:24px 20px 20px;margin:20px 0}
+  body[data-page="acteurs"] section.card h2{font-size:22px}
+}
 </style>
 </head>
 <body data-page="acteurs">
 <main>
-<p class="acteurs-sous">Turf Pro · l'espace des professionnels des courses</p>
-<h1>Les Coulisses des Courses</h1>
-<p class="cc-promesse">Votre écurie, votre vitrine, vos propriétaires, en toute confidentialité.</p>
-<p class="lead">Entraîneur, écurie, éleveur ou propriétaire : N-TURF vous ouvre ses pages pour montrer votre travail aux passionnés de courses, et garder vos échanges avec vos propriétaires entre vous seulement. C'est gratuit, et on peut préparer votre fiche pour vous : vous n'avez qu'à la valider.</p>
-<p class="cc-cta"><a class="btn" href="/espace-pro.html">Je veux ma fiche</a></p>
-<p class="note2" style="text-align:center">Gratuite, sans engagement. Ici, on parle des chevaux et du métier.</p>
-<p style="text-align:center;margin:10px 0 14px"><video src="/videos/acteurs-des-courses.mp4" poster="/videos/acteurs-des-courses.jpg" controls playsinline preload="none" style="width:100%;max-width:300px;border-radius:14px;background:#0D1E3D;box-shadow:0 6px 18px rgba(13,30,61,.25)"></video><br><small class="note2">En 30 secondes : ce que N-TURF vous propose</small></p>
+<header class="cc-hero">
+  <img src="/img/coulisses-coucher.svg" alt="Un homme tenant son cheval au coucher du soleil" fetchpriority="high">
+  <div class="cc-hero-in">
+    <p class="cc-kicker">Turf Pro · l'espace des professionnels des courses</p>
+    <h1>Les Coulisses des Courses</h1>
+    <div class="cc-filet" aria-hidden="true"></div>
+    <p class="cc-promesse">Votre écurie, votre vitrine, vos propriétaires, en toute confidentialité.</p>
+    <p class="lead">Entraîneur, écurie, éleveur ou propriétaire : N-TURF vous ouvre ses pages pour montrer votre travail aux passionnés de courses, et garder vos échanges avec vos propriétaires entre vous seulement. C'est gratuit, et on peut préparer votre fiche pour vous : vous n'avez qu'à la valider.</p>
+    <p style="margin:0"><a class="btn" href="/espace-pro.html">Je veux ma fiche</a></p>
+    <p class="cc-note">Gratuite, sans engagement. Ici, on parle des chevaux et du métier.</p>
+  </div>
+</header>
 
 <section class="card">
   <h2>À quoi ressemble votre fiche ?</h2>
@@ -92,10 +138,10 @@
   <h2>L'histoire de votre cheval, de la naissance à la course</h2>
   <p>Un cheval change de propriétaire, change d'entraîneur, mais son histoire, elle, continue. Sur N-TURF, l'éleveur peut publier la photo du poulain à sa naissance, puis chaque propriétaire et chaque entraîneur ajoute ses étapes, datées et signées. Elles rejoignent la section <b>« Son histoire »</b> de la fiche publique du cheval.</p>
   <div class="cc-etapes">
-    <div><b>🐣 La naissance</b><span>L'éleveur publie la première photo du poulain.</span></div>
-    <div><b>🌱 La croissance</b><span>Le débourrage, les premiers pas, l'arrivée à l'écurie.</span></div>
-    <div><b>🏇 La carrière</b><span>Les courses, les victoires, la vie de tous les jours, racontées par ceux qui s'en occupent.</span></div>
-    <div><b>🤝 La continuité</b><span>Nouveau propriétaire, nouvel entraîneur : l'histoire publique du cheval reste, le privé des autres salons ne se voit jamais.</span></div>
+    <div><b>La naissance</b><span>L'éleveur publie la première photo du poulain.</span></div>
+    <div><b>La croissance</b><span>Le débourrage, les premiers pas, l'arrivée à l'écurie.</span></div>
+    <div><b>La carrière</b><span>Les courses, les victoires, la vie de tous les jours, racontées par ceux qui s'en occupent.</span></div>
+    <div><b>La continuité</b><span>Nouveau propriétaire, nouvel entraîneur : l'histoire publique du cheval reste, le privé des autres salons ne se voit jamais.</span></div>
   </div>
   <p style="margin-top:12px">C'est cette continuité, offerte aux passionnés comme aux professionnels, qui fait la différence : derrière chaque cheval, on découvre les femmes et les hommes qui le font.</p>
 </section>
@@ -112,11 +158,12 @@
 
 <section class="card">
   <h2>L'Europe du trot, en un seul endroit</h2>
-  <p>N-TURF suit les courses bien au-delà de la France : <b>Belgique, Allemagne, Pays-Bas, Suède, Finlande, Norvège et Danemark</b>, avec des fiches chevaux déjà établies dans chaque pays et des versions du site en suédois, finnois, norvégien et danois.</p>
+  <p>N-TURF suit les courses bien au-delà de la France, avec des fiches chevaux déjà établies dans chaque pays et des versions du site en suédois, finnois, norvégien et danois.</p>
+  <ul class="cc-pays"><li>France</li><li>Belgique</li><li>Allemagne</li><li>Pays-Bas</li><li>Suède</li><li>Finlande</li><li>Norvège</li><li>Danemark</li></ul>
   <p>Où que soit votre écurie, chaque entraîneur et chaque propriétaire peut venir nourrir sa page, montrer l'évolution de son cheval au quotidien et suivre sa carrière, dans son pays comme à l'étranger.</p>
 </section>
 
-<section class="card" style="border-color:var(--gold);text-align:center">
+<section class="card cc-final">
   <h2>On prépare votre fiche pour vous</h2>
   <p>Vous n'avez qu'à la valider. Deux formules, au choix, toutes les deux gratuites :</p>
   <div class="formules">
@@ -124,11 +171,11 @@
     <div><b>Vous la gérez vous-même</b><span>Vous demandez votre accès dans l'Espace pro, puis vous ajoutez textes, photos et annonces quand vous voulez, depuis votre téléphone.</span></div>
   </div>
   <p class="cc-cta"><a class="btn" href="/espace-pro.html">Je veux ma fiche</a></p>
-  <p class="adr" style="font-size:19px;font-weight:800;color:var(--blue)">n.turf.contact@gmail.com</p>
+  <p class="adr cc-adr">n.turf.contact@gmail.com</p>
   <p class="note2">Vos fichiers par e-mail, par Messenger ou par WhatsApp : comme cela vous arrange. Votre fiche est gratuite, vos textes et photos ne sont publiés qu'avec votre accord, et vous pouvez la faire retirer à tout moment.</p>
 </section>
 
-<section class="card" id="annuaire" style="border-color:var(--gold)">
+<section class="card" id="annuaire">
   <h2>L'annuaire des professionnels</h2>
   <p>Éleveurs, entraîneurs, écuries de propriétaires, jockeys et drivers, hippodromes : retrouvez tout le monde des courses, et votre fiche au milieu d'eux.</p>
 </section>
