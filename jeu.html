@@ -198,11 +198,14 @@ function ecrit(){
   var x = []; for (var i = B.length; i < t.k; i++) x.push('<i>X</i>');
   return B.join(' ') + ' ' + x.join(' ') + ' / ' + (F === 'total' ? 'tous' : (AS.length ? AS.join(' ') : '?'));
 }
+// Le Multi dit son nombre de chevaux, comme au PMU : Multi en 4, 5, 6 ou 7 selon la sélection
+// (en réduit/total, chaque combinaison est un Multi en 4)
+function nomTicket(){ if (T === 'MU') return 'Multi en ' + (F === 'unitaire' ? Math.max(4, Math.min(7, SEL.length || 4)) : 4); return TY[T] ? TY[T].n : ''; }
 function aideFormule(){ return aideBase() + (T === 'SGP' ? ' Chaque cheval est joué à la fois gagnant et placé : 2 sélections par cheval.' : T === 'CGP' ? ' Chaque couplé est joué à la fois gagnant et placé : 2 sélections par combinaison.' : ''); }
 function aideBase(){
   var t = TY[T];
   if (T === 'MU' && F !== 'unitaire') return 'Touche le B de 1 à 3 bases' + (F === 'reduit' ? ', puis le C des chevaux qui les complètent' : ' : tous les autres partants les complètent') + '. Chaque groupe de 4 est un Multi en 4 (gagnant si ce sont les 4 premiers).';
-  if (T === 'MU') return 'Choisis de 4 à 7 chevaux (Multi en 4, 5, 6 ou 7) : gagnant si les 4 premiers sont dans ta sélection.';
+  if (T === 'MU') return SEL.length >= 4 ? 'Tu joues un <b>Multi en ' + SEL.length + '</b> : gagnant si les 4 premiers sont dans tes ' + SEL.length + ' chevaux. Ajoute ou retire un cheval pour passer en Multi en ' + (SEL.length < 7 ? (SEL.length + 1) : 6) + '.' : 'Choisis de 4 à 7 chevaux : 4 chevaux = Multi en 4, 5 = Multi en 5, 6 = Multi en 6, 7 = Multi en 7. Gagnant si les 4 premiers sont dans ta sélection.';
   if (F === 'unitaire') return t.k === 1 ? 'Touche un ou plusieurs chevaux : une sélection par cheval.' : 'Touche au moins ' + t.k + ' chevaux' + (t.o ? ', dans l\'ordre d\'arrivée que tu prévois' : '') + '. Avec plus de ' + t.k + ' chevaux, toutes les combinaisons sont jouées.';
   if (parPlace()) return 'Touche une place, puis le B du cheval que tu y mets (1 à ' + (t.k - 1) + ' bases, une place au moins reste X). ' + (F === 'reduit' ? 'C = les chevaux qui vont aux places X.' : 'Les places X reçoivent tous les autres partants.');
   if (F === 'reduit') return 'B = tes bases (1 à ' + (t.k - 1) + '), C = les chevaux qui les accompagnent.';
@@ -351,7 +354,7 @@ function slip(){
   var nb = nbComb(), MISE = miseU(), tot = Math.round(nb * MISE * 100) / 100, t = TY[T];
   var h = '<div class="slip">';
   if (PAN.length) h += '<div class="panl"><b>Panier</b>' + PAN.map(function(p, i){ return '<div class="it"><span>' + E(p.lib) + '<br><small>' + p.nb + ' × ' + N(p.jeu.mise) + ' = <b>' + N(p.total) + '</b></small></span><button type="button" data-pr="' + i + '" aria-label="Retirer">✕</button></div>'; }).join('') + '</div>';
-  h += '<div class="l1"><span class="bdg">' + t.c + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + '</span><span class="ec">' + (ecrit() || '<span style="color:#7586A3;font-weight:600;font-size:16px">Sélectionne tes chevaux</span>') + '</span><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button></div>';
+  h += '<div class="l1"><span class="bdg">' + (T === 'MU' ? nomTicket() : t.c) + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + '</span><span class="ec">' + (ecrit() || '<span style="color:#7586A3;font-weight:600;font-size:16px">Sélectionne tes chevaux</span>') + '</span><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button></div>';
   h += '<div class="l2"><span>' + nb + ' comb. ×</span><span class="mz"><button type="button" id="mm">−</button><input id="mise" inputmode="decimal" value="' + N(MISE) + '"><button type="button" id="mp">+</button></span><small id="flx" style="color:#6A1B9A;font-weight:800">' + flexiTxt() + '</small><span class="tot">= ' + N(tot) + ' neurones</span></div>';
   var ptot = PAN.reduce(function(s, p){ return s + p.total; }, 0);
   h += '<div class="l3"><button type="button" class="pan" id="ajout" title="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '') + '</button></div><p class="msg" id="msg">' + MSG + '</p></div>';
@@ -401,7 +404,7 @@ function brancherCourse(){
   $('ajout').onclick = function(){
     lireMise(); var nb = nbComb();
     if (!nb) { MSG = '<span class="neg">Ton ticket n\'est pas complet.</span>'; dessinerCourse(); return; }
-    PAN.push({jour:JP, r:D.r, c:D.c, jeu:jeuCourant(), nb:nb, total:Math.round(nb * miseU() * 100) / 100, lib:'R' + D.r + 'C' + D.c + ' · ' + TY[T].n + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + ' · ' + ecrit().replace(/<[^>]+>/g, '')});
+    PAN.push({jour:JP, r:D.r, c:D.c, jeu:jeuCourant(), nb:nb, total:Math.round(nb * miseU() * 100) / 100, lib:'R' + D.r + 'C' + D.c + ' · ' + nomTicket() + (F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + ' · ' + ecrit().replace(/<[^>]+>/g, '')});
     SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = 'Ajouté au panier. Compose une autre sélection ou touche VALIDER.'; dessinerCourse();
   };
   $('parier').onclick = function(){

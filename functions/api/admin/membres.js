@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, noDb, hashPassword } from '../../_auth.js';
 import { prepAnalyses, AUTEURS, rubriqueChoisie } from '../../_analyses.js';
 import { initMdp } from '../../_mdp.js';
-import { prepJeu, reglerCourse, ecrire, TYPES } from '../../_jeu.js';
+import { prepJeu, reglerCourse, ecrire, nomJeu, TYPES } from '../../_jeu.js';
 
 const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 
@@ -25,10 +25,10 @@ async function balancoire(db, q) {
   const mouv = (await db.prepare('SELECT id, quand, type, montant, texte, pari_id FROM bj_mouv WHERE user_id = ? ORDER BY id DESC LIMIT 20').bind(m.id).all()).results || [];
   return { membre: m,
     compte: c ? { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), jour: c.jour } : null,
-    paris: paris.map((x) => { let jeu = null, detail = null;
-      try { jeu = ecrire(JSON.parse(x.jeu)); } catch (e) { /* jeu illisible */ }
+    paris: paris.map((x) => { let jeu = null, detail = null, jj = null;
+      try { jj = JSON.parse(x.jeu); jeu = ecrire(jj); } catch (e) { /* jeu illisible */ }
       try { detail = x.detail ? JSON.parse(x.detail) : null; } catch (e) { detail = x.detail; }
-      return { id: x.id, jour: x.jour, reunion: x.reunion, course: x.course, hippo: x.hippo, type: (TYPES[x.t] || {}).nom || x.t,
+      return { id: x.id, jour: x.jour, reunion: x.reunion, course: x.course, hippo: x.hippo, type: nomJeu(jj) || x.t,
         formule: x.formule, jeu, nb: x.nb, mise: r2(x.mise), total: r2(x.total), statut: x.statut,
         gains: x.gains == null ? null : r2(x.gains), credite: r2(x.credite), detail, cree: x.cree, regle: x.regle }; }),
     mouvements: mouv.map((x) => ({ ...x, montant: r2(x.montant) })) };
@@ -102,7 +102,7 @@ export async function onRequestPost({ request, env }) {
     if (diff) {
       ops.push(db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(diff, pari.user_id));
       ops.push(db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) VALUES (?, 'ajustement', ?, ?, ?)")
-        .bind(pari.user_id, diff, `Correction du gain ${(TYPES[pari.t] || {}).nom || pari.t} ${pari.hippo || 'R' + pari.reunion} C${pari.course} du ${pari.jour} par l'administrateur`, pari.id));
+        .bind(pari.user_id, diff, `Correction du gain ${nomJeu(JSON.parse(pari.jeu)) || pari.t} ${pari.hippo || 'R' + pari.reunion} C${pari.course} du ${pari.jour} par l'administrateur`, pari.id));
     }
     await db.batch(ops);
     const c = await db.prepare('SELECT capital FROM bj_comptes WHERE user_id = ?').bind(pari.user_id).first();

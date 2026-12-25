@@ -4,7 +4,7 @@ import { lireContenu } from '../../_auth.js';
 import { fusionCoeurs } from '../../_coeurs.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
-import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, budgetCourse, engagesCourse, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
+import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, nomJeu, regler, jourParis, syntheseJour, budgetCourse, engagesCourse, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
 import { synthesesOuvertes, limitation } from '../../_acces.js';
 import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 import { statFr, bilanStatFr } from '../../_stat_fr.js';
@@ -65,7 +65,7 @@ function vuePari(x) {
   let j = {}; try { j = JSON.parse(x.jeu); } catch (e) { j = {}; }
   let detail = []; try { detail = x.detail ? JSON.parse(x.detail) : []; } catch (e) { detail = []; }
   detail = detail.map((d) => String(d).replace(/ €/g, ' neurones'));
-  return { id: x.id, jour: x.jour, r: x.reunion, c: x.course, hippo: x.hippo, heure: x.heure, t: x.t, nom: (TYPES[x.t] || {}).nom || x.t, formule: x.formule,
+  return { id: x.id, jour: x.jour, r: x.reunion, c: x.course, hippo: x.hippo, heure: x.heure, t: x.t, nom: nomJeu(j) || x.t, formule: x.formule,
     ecrit: ecrire(j), nb: x.nb, mise: x.mise, total: x.total, statut: x.statut, gains: x.gains, detail, cree: x.cree,
     annulable: x.statut === 'attente' && !!x.heure && Date.now() < x.heure - CLOTURE };
 }
@@ -189,7 +189,7 @@ export async function onRequestPost({ request, env }) {
     if (!x) return json({ erreur: 'Sélection introuvable.' }, 404);
     if (!x.heure || Date.now() >= x.heure - CLOTURE) return json({ erreur: 'Trop tard : les sélections sont closes 5 minutes avant le départ.' }, 403);
     await db.batch([
-      db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) SELECT ?, 'annulation', ?, ?, ? WHERE EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = 'attente')").bind(u.id, x.total, `Sélection annulée : ${TYPES[x.t].nom} ${x.hippo || ''} C${x.course}`, x.id, x.id),
+      db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) SELECT ?, 'annulation', ?, ?, ? WHERE EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = 'attente')").bind(u.id, x.total, `Sélection annulée : ${nomJeu(JSON.parse(x.jeu))} ${x.hippo || ''} C${x.course}`, x.id, x.id),
       db.prepare("UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ? AND EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = 'attente')").bind(x.total, u.id, x.id),
       db.prepare("UPDATE bj_paris SET statut = 'annule', regle = datetime('now') WHERE id = ? AND statut = 'attente'").bind(x.id),
     ]);
@@ -228,7 +228,7 @@ export async function onRequestPost({ request, env }) {
     for (const j of jeux) {
       q.push(db.prepare('INSERT INTO bj_paris (user_id, jour, reunion, course, hippo, heure, t, formule, jeu, nb, mise, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(u.id, jour, R, Cn, hippo, heure, j.t, j.formule, JSON.stringify(j), j.nb, j.mise, j.total));
-      q.push(mouv('mise', -j.total, `${TYPES[j.t].nom} ${hippo} C${Cn} : ${ecrire(j)} (${j.nb} × ${nf(j.mise)}${j.flexi ? ', Flexi ' + j.flexi * 100 + ' %' : ''})`));
+      q.push(mouv('mise', -j.total, `${nomJeu(j)} ${hippo} C${Cn} : ${ecrire(j)} (${j.nb} × ${nf(j.mise)}${j.flexi ? ', Flexi ' + j.flexi * 100 + ' %' : ''})`));
     }
     try { await db.batch(q); } catch (e) {
       await db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(total, u.id).run();

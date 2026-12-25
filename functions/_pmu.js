@@ -193,7 +193,11 @@ export function lireRapports(blocs) {
       const comb = String(r.combinaison || '').trim();
       const estMulti = /MULTI/.test(k);
       if ((!comb && !estMulti) || comb.includes('NP') || !Number.isFinite(c) || c <= 0) continue;
-      const nom = estMulti ? (String(r.libelle || (k === 'MINI_MULTI' ? 'Mini Multi' : 'Multi')).replace(/^mini multi/i, 'Mini Multi').replace(/^multi/i, 'Multi')) : LIB[k];
+      // Multi : le libellé PMU varie (« Multi en 6 », « Mini Multi en 6 », parfois « … chevaux ») :
+      // on le ramène toujours à « (Mini) Multi en N » (N = 4 à 7), sinon le règlement ne retrouve pas le rapport
+      const nomMulti = () => { const lib = String(r.libelle || ''); const m = lib.match(/multi\D*([4-7])\b/i) || lib.match(/\b([4-7])\s*chevaux/i);
+        const mini = k === 'MINI_MULTI' || /mini/i.test(lib); return (mini ? 'Mini Multi' : 'Multi') + (m ? ' en ' + m[1] : ''); };
+      const nom = estMulti ? nomMulti() : LIB[k];
       const avecComb = ['SIMPLE_PLACE', 'COUPLE_PLACE'].includes(k);
       const x = { nom: avecComb ? `${nom} ${comb}` : nom, euros: c / 100 };
       // dead-heat : plusieurs gagnants, couplés, trios, multis… on garde la combinaison pour payer la bonne

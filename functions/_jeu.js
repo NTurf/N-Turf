@@ -231,12 +231,25 @@ export function ecrire(j) {
   return [...j.bases, ...x].join(' ') + suite + (PLACES.includes(j.t) ? ' (bases à toutes les places)' : '');
 }
 
+// Nom du jeu tel que le joueur l'a choisi : un Multi unitaire dit son nombre de chevaux (Multi en 4, 5, 6 ou 7,
+// comme au PMU) ; en réduit/total, chaque combinaison est un Multi en 4
+export function nomJeu(j) {
+  if (j && j.t === 'MU') return 'Multi en ' + (j.formule === 'unitaire' ? (j.chevaux || []).length : 4);
+  return (TYPES[j && j.t] || {}).nom || (j && j.t) || '';
+}
+
 // Gains d'un jeu (en neurones) avec les rapports définitifs. null = rapport encore attendu pour une combinaison gagnante.
 export function evaluer(j, det) {
   const T = TYPES[j.t], arr = det.arrivee || [], raps = det.rapports || [];
   const np = det.partants.filter((p) => p.np).map((p) => p.n), ok = det.partants.filter((p) => !p.np).map((p) => p.n);
   const cle = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const rap = (nom) => { const r = raps.find((x) => cle(x.nom) === cle(nom)); return r ? Number(r.euros) || 0 : undefined; };
+  // Rapport Multi : le PMU publie « Multi en N » ou « Mini Multi en N » (courses à petit champ) — les deux paient
+  // le même jeu ; « Multi » sans nombre = Multi en 4. Sans ces alias, un Multi en 6 gagnant sur une course
+  // « Mini Multi » restait introuvable et finissait remboursé au lieu d'être payé (Antoine, 24/12/2026).
+  const rapMulti = (n, liste) => { const cles = ['multien' + n, 'minimultien' + n, 'multien' + n + 'chevaux', 'minimultien' + n + 'chevaux', 'multi' + n, 'minimulti' + n];
+    if (n === 4) cles.push('multi', 'minimulti');
+    const r = (liste || raps).find((x) => cles.includes(cle(x.nom))); return r ? Number(r.euros) || 0 : undefined; };
   if (T.ntt) {
     const g = NTT.gains(ticketNtt(j, ok), arr, raps, ok.length, np, det.variantes);
     if (!g || g.attente) return null;
@@ -275,7 +288,8 @@ export function evaluer(j, det) {
       const ok = j.t === 'MU' ? v.length >= 4 && v.slice(0, 4).every((n) => L.includes(n)) : v.length >= T.k && L.every((n, i) => v[i] === n);
       if (!ok) continue;
       touche = true;
-      const rv = V.length > 1 ? (() => { const x = rapportsVariante(raps, v).find((y) => cle(y.nom) === cle(nom)); return x ? Number(x.euros) || 0 : undefined; })() : rap(nom);
+      const rv = j.t === 'MU' ? rapMulti(L.length, V.length > 1 ? rapportsVariante(raps, v) : raps)
+        : V.length > 1 ? (() => { const x = rapportsVariante(raps, v).find((y) => cle(y.nom) === cle(nom)); return x ? Number(x.euros) || 0 : undefined; })() : rap(nom);
       if (rv !== undefined && (r === undefined || rv > r)) r = rv;
     }
     if (!touche) continue;
@@ -317,7 +331,7 @@ export async function reglerCourse(db, jour, R, Cn) {
       if (!e && jour < jourParis()) e = { gains: x.total, detail: ['Rapport jamais publié par le PMU : remboursé'] };
       if (!e) continue;
       const st = e.gains > 0 ? (e.gains === x.total && e.detail.every((d) => /rembours/i.test(d)) ? 'rembourse' : 'gagne') : 'perdu';
-      q.push(...credit(db, x, e.gains, st, e.gains > 0 ? `${TYPES[x.t].nom} ${x.hippo || 'R' + R} C${Cn} : ${st === 'rembourse' ? 'remboursé' : 'gagné'}` : '', e.detail));
+      q.push(...credit(db, x, e.gains, st, e.gains > 0 ? `${nomJeu(j)} ${x.hippo || 'R' + R} C${Cn} : ${st === 'rembourse' ? 'remboursé' : 'gagné'}` : '', e.detail));
     }
   }
   if (q.length) await db.batch(q);
