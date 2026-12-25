@@ -344,28 +344,40 @@
       var ch = x.chevaux.map(function(n){ return '<span style="display:inline-block;min-width:34px;text-align:center;padding:6px 4px;margin:2px;border-radius:8px;background:#0D1E3D;color:#f5c542;font-weight:800;font-size:' + (gros ? 19 : 15) + 'px">' + n + '</span>'; }).join('');
       var noms = x.chevaux.filter(function(n){ return x.noms && x.noms[n]; }).map(function(n){ return '<b>' + n + '</b> ' + E(x.noms[n]); }).join(' · ');
       var res = '';
-      if (x.statut === 'gagne' || x.statut === 'perdu' || x.statut === 'rembourse')
-        res = '<div style="margin-top:6px">Arrivée : <b>' + (x.arrivee || []).join(' - ') + '</b> · Rapporté <b>' + EUR(x.gain || 0) + '</b> pour ' + EUR(x.cout) + ' · net ' + netH((x.gain || 0) - x.cout) + ((x.detail || []).length ? '<br><small>' + x.detail.map(E).join(' · ') + '</small>' : '') + '</div>';
+      var resApproche = function(nom, a){
+        if (!a || (a.statut !== 'gagne' && a.statut !== 'perdu' && a.statut !== 'rembourse')) return '';
+        return '<div style="margin-top:4px"><b>' + nom + '</b> : ' + (st[a.statut] || a.statut) + ' · rapporté <b>' + EUR(a.gain || 0) + '</b> pour ' + EUR(a.cout) + ' · net ' + netH((a.gain || 0) - a.cout) + ((a.detail || []).length ? '<br><small>' + a.detail.map(E).join(' · ') + '</small>' : '') + '</div>';
+      };
+      if (x.statut === 'gagne' || x.statut === 'perdu' || x.statut === 'rembourse' || (x.tierce && (x.tierce.statut === 'gagne' || x.tierce.statut === 'perdu' || x.tierce.statut === 'rembourse')))
+        res = '<div style="margin-top:6px">Arrivée : <b>' + (x.arrivee || []).join(' - ') + '</b></div>' + resApproche('Multi en 4', x) + resApproche('Tiercé', x.tierce);
       else if (x.statut === 'abandon') res = '<div style="margin-top:6px"><small>' + (x.detail || []).map(E).join(' ') + '</small></div>';
       return '<div style="margin:8px 0"><div><b>' + fr(x.date) + ' · R' + x.r + 'C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + ' · ' + E(x.hippodrome || '') + (x.course ? ' — ' + E(x.course) : '') + '</b> · ' + (st[x.statut] || x.statut) + '</div><div style="margin:6px 0">' + ch + '</div>' + (noms ? '<div><small>' + noms + '</small></div>' : '') + res + '</div>';
     };
     var h = '<section class="card" style="border:2px solid #c9a227;background:#fffdf4">' +
       '<h2 style="margin:0 0 6px">🎟️ Le ticket test de Bruno</h2>' +
-      '<p style="margin:0 0 8px">Un seul ticket, une règle gelée pour <b>' + t.objectif + ' courses</b>, bilan public et daté, sans tricher avec le passé. ' +
-      'Chaque jour de Quinté+ : les <b>6 premiers du classement commun</b> de mon fichier (TCR, ALGO, PERSO et le tableau), joués en <b>Multi en 4 combiné, Flexi 25 %</b> : 15 combinaisons, <b>' + EUR(t.cout) + ' par course</b>. ' +
-      'Le ticket est figé avant le départ, réglé tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, ce ticket restait perdant en moyenne. Jouez responsable.</p>';
+      '<p style="margin:0 0 8px">Une seule sélection, une règle gelée pour <b>' + t.objectif + ' courses</b>, bilan public et daté, sans tricher avec le passé. ' +
+      'Chaque jour de Quinté+ : les <b>6 premiers du classement commun</b> de mon fichier (TCR, ALGO, PERSO et le tableau), comptabilisés dans mes deux approches, bilans séparés : ' +
+      '<b>Multi en 4 combiné, Flexi 25 %</b>, 15 combinaisons, <b>' + EUR(t.cout) + ' par course</b> ; et <b>Tiercé combiné, Flexi 50 %</b>, 20 combinaisons, <b>' + EUR(t.coutTierce) + ' par course</b>. ' +
+      'La sélection est figée avant le départ, réglée tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, les deux approches restaient perdantes en moyenne, le tiercé combiné autour de 0,30 à 0,36 € rendu par euro misé. Jouez responsable.</p>';
     if (tk) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Le ticket du ' + fr(tk.date) + '</b>' + ligneTk(tk, true) + '</div>';
     else if (D.date < t.debut) h += '<p><b>Premier ticket le ' + fr(t.debut) + '</b>, dès que le Quinté du jour est publié. Rien de rétroactif : on part de zéro, devant tout le monde.</p>';
     else h += '<p>Pas de ticket figé pour le ' + fr(D.date) + ' : le Quinté du jour n\'était pas encore publié avant le départ, ou la course a été abandonnée. On ne rattrape jamais après coup.</p>';
     if (t.prochain && t.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Déjà figé pour demain</b>' + ligneTk(t.prochain, false) + '</div>';
-    h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>Le bilan du test</b> (depuis le ' + fr(t.debut) + (b.termine ? ', test terminé' : ', en cours') + ') : ' +
-      b.joues + ' course' + (b.joues > 1 ? 's' : '') + ' jouée' + (b.joues > 1 ? 's' : '') + ' sur ' + t.objectif + ' · ' + b.touches + ' touchée' + (b.touches > 1 ? 's' : '') +
-      (b.abandons ? ' · ' + b.abandons + ' abandonnée' + (b.abandons > 1 ? 's' : '') : '') +
-      '<br>Misé ' + EUR(b.mise) + ' · perçu ' + EUR(b.percu) + ' · net ' + netH(b.net) +
-      (b.rendement !== null ? ' · rendement <b>' + String(b.rendement).replace('.', ',') + ' € par euro misé</b>' : '') + '</div>';
+    var carteBilan = function(titre, bb){
+      return '<div style="flex:1 1 240px;border:1px solid #e5d9ae;border-radius:10px;padding:10px;background:#fff"><b>' + titre + '</b><br>' +
+        bb.joues + ' course' + (bb.joues > 1 ? 's' : '') + ' jouée' + (bb.joues > 1 ? 's' : '') + ' sur ' + t.objectif + ' · ' + bb.touches + ' touchée' + (bb.touches > 1 ? 's' : '') +
+        (bb.abandons ? ' · ' + bb.abandons + ' abandonnée' + (bb.abandons > 1 ? 's' : '') : '') +
+        '<br>Misé ' + EUR(bb.mise) + ' · perçu ' + EUR(bb.percu) + ' · net ' + netH(bb.net) +
+        (bb.rendement !== null ? '<br>Rendement <b>' + String(bb.rendement).replace('.', ',') + ' € par euro misé</b>' : '') + '</div>';
+    };
+    h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>Les bilans du test</b> (depuis le ' + fr(t.debut) + (b.termine ? ', test terminé' : ', en cours') + '), un par approche, jamais mélangés :' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">' +
+      carteBilan('🎯 Multi en 4 combiné · ' + EUR(t.cout) + ' / course', b) +
+      carteBilan('🏇 Tiercé combiné · ' + EUR(t.coutTierce) + ' / course', t.bilanTierce || b) +
+      '</div></div>';
     var histo = (t.historique || []).filter(function(x){ return !tk || x.date !== tk.date; });
     if (histo.length) h += '<details style="margin-top:8px"><summary><b>Historique des tickets (' + histo.length + ')</b></summary>' + histo.map(function(x){ return ligneTk(x, false); }).join('') + '</details>';
-    h += '<p class="note2" style="margin:8px 0 0">La méthode vient d\'un an de Quintés archivés dans mon fichier : le signal existe, le blocage venait de la fabrication du ticket, trop de lignes et trop de jeux en parallèle. Ici, un seul ticket, discipliné, suivi en public. Bilan à 50 puis 100 courses, sans changer la règle entre-temps.</p></section>';
+    h += '<p class="note2" style="margin:8px 0 0">La méthode vient d\'un an de Quintés archivés dans mon fichier : le signal existe, le blocage venait de la fabrication du ticket, trop de lignes et trop de jeux en parallèle. Ici, une seule sélection, deux approches comptées séparément, suivies en public. Bilan à 50 puis 100 courses, sans changer la règle entre-temps.</p></section>';
     z.innerHTML = h;
   }
 
