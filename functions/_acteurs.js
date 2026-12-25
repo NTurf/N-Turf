@@ -48,6 +48,22 @@ export function tableauPropre(t) {
   return rows.length ? { cols, rows } : null;
 }
 
+// Lien annuaire : liste d'identifiants (les fiches créées par l'Espace pro le stockaient en texte seul,
+// ce qui plantait l'affichage public qui attend une liste — bug fiche A. Foulon, 25/12/2026)
+export function annuaireListe(v) {
+  const L = Array.isArray(v) ? v : (v ? [v] : []);
+  return [...new Set(L.map((x) => String(x || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)).filter(Boolean))];
+}
+// Nom comparable (accents, casse, ponctuation ignorés) pour repérer les fiches en double
+export const nomComparable = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Fiches existantes portant le même nom et le même type (doublons à éviter / à nettoyer)
+export async function fichesDoublons(db, type, nom, saufId) {
+  const cible = nomComparable(nom); if (!cible) return [];
+  const r = await db.prepare('SELECT id, type, data, visible, masque FROM acteurs_fiches WHERE type = ?').bind(type).all();
+  return (r.results || []).filter((f) => f.id !== saufId).map((f) => { try { return { ...f, nom: JSON.parse(f.data).nom || '' }; } catch (e) { return { ...f, nom: '' }; } })
+    .filter((f) => nomComparable(f.nom) === cible);
+}
+
 export async function ficheDe(db, userId) {
   return await db.prepare('SELECT * FROM acteurs_fiches WHERE user_id = ?').bind(userId).first();
 }

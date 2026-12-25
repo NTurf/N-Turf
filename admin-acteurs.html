@@ -84,6 +84,11 @@
   <p class="note2">Ces fiches sont mises en ligne par Claude avec ce que tu lui transmets. Si le pro veut la modifier lui-même, clique sur « Confier » : elle passe sur son compte, avec tout son contenu.</p>
   <div id="st"></div>
 </section>
+<section class="card" id="dblZone" hidden style="border-color:#c0392b">
+  <h2>⚠️ Fiches en double</h2>
+  <p class="note2">Même nom, même métier, plusieurs fiches : choisis celle à garder. « Garder celle-ci » complète ses cases vides avec l'autre fiche, déplace ses photos, puis met l'autre en pause (rien n'est supprimé). « Remettre propre » met la fiche en ligne avec la mention « Fiche en cours de préparation — photos et présentation à venir », en attendant les photos et les textes du pro.</p>
+  <div id="dbl"></div>
+</section>
 <section class="card">
   <h2>Fiches</h2>
   <p class="note2">Le badge <span class="nouveau">nouveau</span> signale une fiche modifiée depuis ta dernière visite : clique sur « Voir » pour la relire. Tu peux mettre une fiche en pause sans la supprimer.</p>
@@ -93,7 +98,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261221q"></script>
-<script src="/acteurs.js?v=20261219b"></script>
+<script src="/acteurs.js?v=20261225a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome', ecole: 'École / formation', metier: 'Métier du cheval', proprietaire: 'Propriétaire (salon privé)' }, D = null;
@@ -105,7 +110,7 @@ function montrerLien(r){
   document.getElementById('invCopier').onclick = function(){ try { navigator.clipboard.writeText(r.lien); this.textContent = '✓ Copié'; } catch (e) {} };
   z.scrollIntoView({ block: 'center' });
 }
-document.addEventListener('DOMContentLoaded', function(){ var b = document.getElementById('iOk'); if (b) b.onclick = function(){ poster({ action: 'inviter', type: document.getElementById('iType').value, nom: document.getElementById('iNom').value }).then(montrerLien); }; });
+document.addEventListener('DOMContentLoaded', function(){ var b = document.getElementById('iOk'); if (b) b.onclick = function(){ var corps = { action: 'inviter', type: document.getElementById('iType').value, nom: document.getElementById('iNom').value }; poster(corps).then(function(r){ if (r.doublons && confirm(r.erreur + '\n\nInviter quand même ?')) { corps.force = 1; poster(corps).then(montrerLien); return; } montrerLien(r); }); }; });
 function poster(b){ return fetch('/api/admin/acteurs', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function(r){ return r.json(); }); }
 function quand(s){ return s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; }
 function charger(){
@@ -118,6 +123,25 @@ function charger(){
         (x.type === 'proprietaire' ? '<p class="note2" style="margin:4px 0">Validation propriétaire pour le salon privé : <b>accepter l\'autorise à ouvrir son salon</b> et à inviter son entraîneur. Aucune fiche publique n\'est publiée.</p>' : '') +
         '<button type="button" class="btn" data-a="accepter" data-id="' + x.id + '">' + (x.fiche_id ? 'Accepter et publier' : x.type === 'proprietaire' ? 'Accepter (autoriser le salon)' : 'Accepter') + '</button> <button type="button" class="btn ghost" data-a="refuser" data-id="' + x.id + '">Refuser</button></div>';
     }).join('') : '<p class="note2">Aucune demande en attente.</p>';
+    // Fiches en double : même nom comparable + même type
+    var cleNom = function(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+    var groupes = {};
+    d.fiches.forEach(function(f){ var k = f.type + '|' + cleNom(f.nom); (groupes[k] = groupes[k] || []).push(f); });
+    var dbls = Object.keys(groupes).map(function(k){ return groupes[k]; }).filter(function(g){ return g.length > 1; });
+    $('dblZone').hidden = !dbls.length;
+    $('dbl').innerHTML = dbls.map(function(g){
+      return '<div style="margin:10px 0"><b>' + E(g[0].nom) + '</b> · ' + E(TY[g[0].type] || g[0].type) + ' — ' + g.length + ' fiches' + g.map(function(f){
+        var autres = g.filter(function(x){ return x.id !== f.id; }).map(function(x){ return x.id; }).join(',');
+        return '<div class="charte" style="padding:10px;margin:8px 0">Fiche n° ' + f.id + (f.lieu ? ' · ' + E(f.lieu) : '') +
+          '<br><span class="note2">' + (f.masque ? 'en pause' : f.visible ? 'en ligne' : 'cachée') + ' · ' + (f.user_id ? 'gérée par ' + E(f.pseudo || '?') : 'gérée par N-TURF') +
+          ' · ' + ((f.photos || []).length) + ' photo(s)' + (f.chevaux ? ' · chevaux : ' + E(String(f.chevaux).split('\n').filter(Boolean).length) : ' · aucun cheval') +
+          (f.presentation ? ' · présentation oui' : ' · pas de présentation') + ' · modifiée le ' + quand(f.maj) + '</span><br>' +
+          '<a class="btn ghost" href="/fiche-acteur.html?id=' + f.id + '" target="_blank">Voir en public</a> ' +
+          '<a class="btn ghost" href="/ma-fiche.html?fiche=' + f.id + '">Modifier</a> ' +
+          '<button type="button" class="btn" data-a="garder" data-id="' + f.id + '" data-autres="' + autres + '">✅ Garder celle-ci, mettre l\'autre en pause</button> ' +
+          '<button type="button" class="btn ghost" data-a="preparer" data-id="' + f.id + '">🛠️ Remettre propre (en attendant les photos)</button></div>';
+      }).join('') + '</div>';
+    }).join('');
     $('fic').innerHTML = d.fiches.length ? d.fiches.map(function(f){
       var etat = f.masque ? 'en pause (par toi)' : (f.visible ? 'en ligne' : 'cachée');
       return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(f.nom) + '</b>' + (f.nouveau ? '<span class="nouveau">nouveau</span>' : '') +
@@ -126,6 +150,7 @@ function charger(){
         '<a class="btn ghost" href="/ma-fiche.html?fiche=' + f.id + '">Modifier</a> ' +
         (f.user_id ? '<button type="button" class="btn ghost" data-a="retirer" data-id="' + f.id + '">Reprendre la main</button> ' : '<button type="button" class="btn ghost" data-a="confier" data-id="' + f.id + '">Confier au pro</button> <button type="button" class="btn ghost" data-a="invFiche" data-id="' + f.id + '">🔗 Lien d\'invitation</button> ') +
         '<button type="button" class="btn ghost" data-a="masquer" data-m="' + (f.masque ? 0 : 1) + '" data-id="' + f.id + '">' + (f.masque ? 'Remettre en ligne' : 'Mettre en pause') + '</button> ' +
+        '<button type="button" class="btn ghost" data-a="preparer" data-id="' + f.id + '">🛠️ Remettre propre</button> ' +
         '<button type="button" class="btn ghost" data-a="supprimer" data-id="' + f.id + '">Supprimer</button><div id="ap' + f.id + '"></div></div>';
     }).join('') : '<p class="note2">Aucune fiche pour l\'instant.</p>';
     $('stZone').hidden = !(d.statiques && d.statiques.length);
@@ -160,18 +185,30 @@ function action(b){
     poster({ action: 'confier', id: id, membre: qui }).then(function(r){ $('msg').textContent = r.erreur || ('Fiche confiée à ' + r.pseudo + ' : il peut maintenant la modifier depuis « Ma fiche ».'); charger(); });
     return;
   }
+  if (a === 'preparer' && !confirm('Mettre cette fiche en ligne, propre, avec la mention « Fiche en cours de préparation — photos et présentation à venir » ?')) return;
+  if (a === 'garder') {
+    var autres = (b.getAttribute('data-autres') || '').split(',').filter(Boolean);
+    if (!confirm('Garder la fiche n° ' + id + ' et mettre l\'autre en pause ? Les cases vides seront complétées avec l\'autre fiche et ses photos déplacées ici. Rien n\'est supprimé.')) return;
+    (function suite(i){
+      if (i >= autres.length) { $('msg').textContent = '✅ Doublon nettoyé : fiche n° ' + id + ' gardée et en ligne, l\'autre est en pause.'; charger(); return; }
+      poster({ action: 'garder', id: id, autre: +autres[i] }).then(function(r){ if (r.erreur) { $('msg').textContent = r.erreur; charger(); return; } suite(i + 1); });
+    })(0);
+    return;
+  }
   if (a === 'retirer' && !confirm('Reprendre la main sur cette fiche ? Le pro ne pourra plus la modifier.')) return;
   if (a === 'supprimer' && !confirm('Supprimer définitivement cette fiche et ses photos ?')) return;
   if (a === 'refuser' && !confirm('Refuser cette demande ?')) return;
-  poster({ action: a, id: id, masque: b.getAttribute('data-m') === '1' }).then(function(r){ $('msg').textContent = r.erreur || ''; charger(); });
+  poster({ action: a, id: id, masque: b.getAttribute('data-m') === '1' }).then(function(r){ $('msg').textContent = r.erreur || (a === 'preparer' ? '✅ Fiche n° ' + id + ' remise propre et en ligne, en attendant les photos.' : ''); charger(); });
 }
 $('cType').onchange = function(){ $('cHipL').hidden = this.value !== 'hippodrome'; };
 fetch('/data/hippodromes.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
   $('cHip').innerHTML = d.hippodromes.slice().sort(function(a, b){ return a.nom.localeCompare(b.nom, 'fr'); }).map(function(h){ return '<option value="' + h.id + '">' + E(h.nom + (h.ville ? ' (' + h.ville + ')' : '') + ' · ' + h.region) + '</option>'; }).join('');
 }).catch(function(){});
 $('cOk').onclick = function(){
-  poster({ action: 'creer', type: $('cType').value, nom: $('cNom').value, hippo: $('cHip').value }).then(function(r){
-    if (r.erreur) { $('msg').textContent = r.erreur; return; }
+  var corps = { action: 'creer', type: $('cType').value, nom: $('cNom').value, hippo: $('cHip').value };
+  poster(corps).then(function(r){
+    if (r.doublons && confirm(r.erreur + '\n\nCréer quand même une fiche en double ?')) { corps.force = 1; poster(corps).then(function(r2){ if (r2.erreur) { $('msg').textContent = r2.erreur; return; } location.href = '/ma-fiche.html?fiche=' + r2.id; }); return; }
+    if (r.erreur) { $('msg').textContent = r.erreur; $('msg').scrollIntoView({ block: 'center' }); return; }
     location.href = '/ma-fiche.html?fiche=' + r.id;
   });
 };

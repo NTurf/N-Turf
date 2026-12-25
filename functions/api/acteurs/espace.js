@@ -1,5 +1,5 @@
 import { json, initDb, hashPassword, createSession, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, ficheDe, METIERS, PAYS_PRO } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, ficheDe, METIERS, PAYS_PRO, annuaireListe, fichesDoublons } from '../../_acteurs.js';
 
 // Espace pro (14/12/2026) : l'entrée des professionnels, sans passer par les pronostics ni le jeu.
 // - Arrivé tout seul : il crée son accès (e-mail + mot de passe), sa page est créée tout de suite ; il la remplit,
@@ -52,6 +52,12 @@ export async function onRequestPost({ request, env }) {
   const nom = String((inv && inv.nom) || b.nom || '').trim().slice(0, 120);
   if (nom.length < 2) return json({ erreur: 'Indiquez votre nom, celui de votre élevage ou de votre écurie.' }, 400);
   if (u && await ficheDe(db, u.id)) return json({ erreur: 'Vous avez déjà votre page : ouvrez « Ma page ».', deja: true }, 400);
+  // Anti-doublon (25/12/2026) : une fiche au même nom et même métier existe déjà (ex. préparée par N-TURF) :
+  // on ne crée pas une deuxième page, on renvoie vers N-TURF pour reprendre la fiche existante.
+  if (!(inv && inv.fiche_id)) {
+    const dbl = await fichesDoublons(db, type, nom);
+    if (dbl.length) return json({ erreur: 'Une fiche « ' + nom + ' » existe déjà sur N-TURF. Pour éviter les doublons, écrivez-nous : n.turf.contact@gmail.com — nous vous enverrons le lien pour reprendre votre fiche.', doublon: true }, 409);
+  }
 
   // l'accès : un e-mail et un mot de passe (si pas déjà connecté)
   if (!u) {
@@ -73,7 +79,7 @@ export async function onRequestPost({ request, env }) {
   } else {
     const d = nettoyer({ nom, sousTitre: metier ? METIERS[metier] : KICK[type] });
     d.pays = pays; if (metier) d.metier = metier;
-    if (b.annuaire) d.annuaire = String(b.annuaire).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (b.annuaire) d.annuaire = annuaireListe(b.annuaire);
     if (!inv) d.attenteVerif = 1;
     const r = await db.prepare('INSERT INTO acteurs_fiches (user_id, type, data, visible, masque, maj_vue) VALUES (?, ?, ?, 1, ?, 0)').bind(u.id, type, JSON.stringify(d), inv ? 0 : 1).run();
     ficheId = r.meta.last_row_id;

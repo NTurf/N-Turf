@@ -1,5 +1,5 @@
 import { json, initDb, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, photosDe, photosPubliques } from '../../_acteurs.js';
+import { initActeurs, TYPES, photosDe, photosPubliques, annuaireListe } from '../../_acteurs.js';
 
 // Fiches préparées et mises en ligne par N-TURF (fichier data/acteurs.json, photos dans data/acteurs/<id>/)
 // (une fiche reprise par le pro sur son compte n'est plus servie depuis le fichier : c'est celle de la base qui compte)
@@ -16,6 +16,7 @@ async function statiques(env, request) {
 // Fiche de la base : les photos que N-TURF ajoute dans le fichier (data/acteurs/<id>/) restent servies après la reprise par le pro
 function enrichir(f) {
   const d = JSON.parse(f.data), st = d.source && TOUS[d.source];
+  d.annuaire = annuaireListe(d.annuaire);
   if (st) { d.photosFixes = (st.photos || []).filter((x) => typeof x === 'string'); if (st.legendes) d.legendes = Object.assign({}, st.legendes, d.legendes || {}); }
   return { ...f, data: d };
 }

@@ -14,7 +14,9 @@ var NTACT = (function(){
     h += '<div class="tete">' + (f.sousTitre ? '<div class="kick">' + esc(f.sousTitre) + '</div>' : '') +
          '<div class="nom">' + esc(f.nom) + '</div>' + (f.lieu ? '<div class="lieu">' + esc(f.lieu) + '</div>' : '') + '</div>';
     // fiches automatiques de l'annuaire (résultats officiels, victoires, places) — 05/12/2026
-    if (f.annuaire && f.annuaire.length) h += '<p style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0">' + f.annuaire.map(function(a){ var t = String(a).slice(0, 3); return '<a class="btn ghost" href="/pro.html?id=' + encodeURIComponent(a) + '">📊 ' + (t === 'ent' ? 'Ses résultats d\'entraîneur' : t === 'joc' ? 'Ses résultats de driver' : t === 'ele' ? 'Ses produits en course' : 'Ses résultats') + '</a>'; }).join('') + '</p>';
+    var ann = Array.isArray(f.annuaire) ? f.annuaire : (f.annuaire ? [f.annuaire] : []);
+    if (ann.length) h += '<p style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0">' + ann.map(function(a){ var t = String(a).slice(0, 3); return '<a class="btn ghost" href="/pro.html?id=' + encodeURIComponent(a) + '">📊 ' + (t === 'ent' ? 'Ses résultats d\'entraîneur' : t === 'joc' ? 'Ses résultats de driver' : t === 'ele' ? 'Ses produits en course' : 'Ses résultats') + '</a>'; }).join('') + '</p>';
+    if (f.enPreparation) h += '<div class="bloc"><p style="text-align:center;margin:0">🛠️ Fiche en cours de préparation — photos et présentation à venir.</p></div>';
     h += bloc('Présentation', f.presentation);
     h += bloc(MOT[f.type] || 'Le mot', f.mot);
     if (f.vedette) h += '<div class="bloc vedette"><h3>Notre cheval vedette</h3><div class="cv">' + esc(f.vedette) + '</div>' + (f.vedetteTexte ? paras(f.vedetteTexte) : '') + '</div>';

@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, photosDe, membreParNom } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, photosDe, membreParNom, fichesDoublons, annuaireListe } from '../../_acteurs.js';
 
 // Turf Pro : demandes d'accès et fiches (administrateur seul)
 export async function onRequestGet({ request, env }) {
@@ -37,6 +37,9 @@ export async function onRequestPost({ request, env }) {
     if (!TYPES[b.type]) return json({ erreur: 'Choisis le type de fiche.' }, 400);
     const nom = String(b.nom || '').trim().slice(0, 120);
     if (nom.length < 2) return json({ erreur: 'Indique le nom de la fiche.' }, 400);
+    // Anti-doublon : même nom + même type déjà en base -> avertissement, Bruno peut forcer en connaissance de cause
+    if (!b.force) { const dbl = await fichesDoublons(env.DB, b.type, nom);
+      if (dbl.length) return json({ erreur: 'Une fiche « ' + nom + ' » (' + (TYPES[b.type] || b.type) + ') existe déjà : n° ' + dbl.map((x) => x.id).join(', n° ') + '. Voir « Fiches en double » plus bas, ou confirmer pour créer quand même.', doublons: dbl.map((x) => x.id) }, 409); }
     const hippo = b.type === 'hippodrome' ? String(b.hippo || '').replace(/[^a-z0-9-]/g, '').slice(0, 40) : '';
     if (b.type === 'hippodrome' && !hippo) return json({ erreur: 'Choisis l\'hippodrome.' }, 400);
     const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses', ecole: 'École / centre de formation', metier: 'Métier du cheval' }[b.type];
@@ -51,6 +54,8 @@ export async function onRequestPost({ request, env }) {
     const fid = parseInt(b.fiche, 10) || null;
     if (fid) { const f = await env.DB.prepare('SELECT id, user_id FROM acteurs_fiches WHERE id = ?').bind(fid).first(); if (!f) return json({ erreur: 'Fiche introuvable.' }, 404); if (f.user_id) return json({ erreur: 'Cette page a déjà son pro.' }, 400); }
     else if (!['eleveur', 'entraineur', 'jockey', 'ecurie'].includes(b.type) || String(b.nom || '').trim().length < 2) return json({ erreur: 'Choisis le métier et écris le nom du pro.' }, 400);
+    if (!fid && !b.force) { const dbl = await fichesDoublons(env.DB, b.type, b.nom);
+      if (dbl.length) return json({ erreur: 'Une fiche « ' + String(b.nom).trim() + ' » existe déjà : n° ' + dbl.map((x) => x.id).join(', n° ') + '. Invite plutôt depuis sa fiche (« Lien d\'invitation » plus bas), ou confirme pour inviter quand même.', doublons: dbl.map((x) => x.id) }, 409); }
     await env.DB.prepare('INSERT INTO acteurs_invitations (jeton, fiche_id, type, nom) VALUES (?, ?, ?, ?)').bind(jeton, fid, fid ? null : b.type, fid ? null : String(b.nom).trim().slice(0, 120)).run();
     return json({ ok: true, lien: new URL('/espace-pro.html?inv=' + jeton, request.url).href });
   }
@@ -88,6 +93,31 @@ export async function onRequestPost({ request, env }) {
   }
   const f = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE id = ?').bind(id).first();
   if (!f) return json({ erreur: 'Fiche introuvable.' }, 404);
+  // « Remettre propre en attendant les photos » : fiche en ligne, mention sobre, aucun texte inventé
+  if (b.action === 'preparer') {
+    const f2 = await env.DB.prepare('SELECT data FROM acteurs_fiches WHERE id = ?').bind(id).first();
+    const x = JSON.parse(f2.data); x.enPreparation = 1; x.annuaire = annuaireListe(x.annuaire);
+    await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, visible = 1, masque = 0, maj = datetime(\'now\') WHERE id = ?').bind(JSON.stringify(x), id).run();
+    return json({ ok: true });
+  }
+  // Garder cette fiche, mettre l'autre en pause : on complète les cases vides avec l'autre fiche, photos déplacées
+  if (b.action === 'garder') {
+    const autreId = parseInt(b.autre, 10);
+    if (!autreId || autreId === id) return json({ erreur: 'Choisis l\'autre fiche du doublon.' }, 400);
+    const g = await env.DB.prepare('SELECT * FROM acteurs_fiches WHERE id = ?').bind(id).first();
+    const a = await env.DB.prepare('SELECT * FROM acteurs_fiches WHERE id = ?').bind(autreId).first();
+    if (!a) return json({ erreur: 'Autre fiche introuvable.' }, 404);
+    const dg = JSON.parse(g.data), da = JSON.parse(a.data);
+    for (const k of ['sousTitre', 'lieu', 'presentation', 'mot', 'vedette', 'vedetteTexte', 'chevaux', 'annonces', 'contact', 'tableau']) if (!dg[k] && da[k]) dg[k] = da[k];
+    dg.annuaire = annuaireListe([...annuaireListe(dg.annuaire), ...annuaireListe(da.annuaire)]);
+    const userId = g.user_id || a.user_id || null;
+    await env.DB.batch([
+      env.DB.prepare('UPDATE acteurs_fiches SET data = ?, user_id = ?, visible = 1, masque = 0, maj = datetime(\'now\') WHERE id = ?').bind(JSON.stringify(dg), userId, id),
+      env.DB.prepare('UPDATE acteurs_photos SET fiche_id = ? WHERE fiche_id = ?').bind(id, autreId),
+      env.DB.prepare('UPDATE acteurs_fiches SET masque = 1, user_id = NULL WHERE id = ?').bind(autreId),
+    ]);
+    return json({ ok: true });
+  }
   if (b.action === 'vu') { await env.DB.prepare('UPDATE acteurs_fiches SET maj_vue = 1 WHERE id = ?').bind(id).run(); return json({ ok: true }); }
   if (b.action === 'masquer') { await env.DB.prepare('UPDATE acteurs_fiches SET masque = ? WHERE id = ?').bind(b.masque ? 1 : 0, id).run(); return json({ ok: true }); }
   // Confier la fiche à un membre (pseudo ou e-mail) : il pourra la modifier lui-même ; « retirer » la rend à N-TURF

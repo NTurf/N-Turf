@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS, MAX_PHOTOS_NTURF } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS, MAX_PHOTOS_NTURF, annuaireListe } from '../../_acteurs.js';
 
 // L'administrateur peut ouvrir n'importe quelle fiche (?fiche=12) pour la remplir à la place du pro (« N-TURF s'en charge »)
 async function laFiche(db, u, ficheId) {
@@ -58,7 +58,8 @@ export async function onRequestPost({ request, env }) {
     if (avant.source) d.source = avant.source;
     if (avant.photosFixes) d.photosFixes = avant.photosFixes;
     if (avant.attenteVerif) d.attenteVerif = 1; // en attente de vérification : seul N-TURF lève l'attente
-    if (avant.annuaire) d.annuaire = avant.annuaire;
+    if (avant.annuaire) d.annuaire = annuaireListe(avant.annuaire);
+    if (avant.enPreparation && !d.presentation) d.enPreparation = 1; // mention levée dès qu'une présentation est écrite
     if (d.nom.length < 2) return json({ erreur: 'Le nom de la fiche est obligatoire.' }, 400);
     await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, visible = ? WHERE id = ?').bind(JSON.stringify(d), b.visible ? 1 : 0, f.id).run();
     await signaler();
