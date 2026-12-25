@@ -226,6 +226,7 @@ window.lienCheval = function(nom, pays, d){
     ['/cheval-du-jour.html#jour', '⭐ Le cheval du jour'],
     ['/cheval-du-jour.html#course', '🎯 Un cheval par course'],
     ['/podiums-manager.html', '🏆 Les podiums du mois'],
+    ['/podiums-manager.html#or', '🏆 Cravache · Sulky · Étrier d\'or'],
     ['/reglements-manager.html', '📜 Les règlements des concours']
   ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);

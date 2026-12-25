@@ -52,6 +52,8 @@ export async function prepMonte(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_uid ON ec_montes (uid, jour)'),
   ]);
   try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN fixe INTEGER').run(); } catch (e) { /* déjà là */ }
+  // 25/12/2026 (Bruno) : discipline exacte de la course (PLAT, ATTELE, MONTE…) pour la Cravache, le Sulky et l'Étrier d'or
+  try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN disc TEXT').run(); } catch (e) { /* déjà là */ }
   pret = true;
 }
 
@@ -111,8 +113,8 @@ export async function postuler(db, uid, d) {
   // le fixe est celui du niveau du joueur au moment où il obtient la monte (comme un tarif convenu)
   const niv = await niveauDe(db, uid);
   try {
-    await db.prepare(`INSERT INTO ec_montes (cle, cle_uid, uid, jour, reunion, course, num, cheval, hippo, heure, fam, fixe, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
-      .bind(`${iso}|${R}|${C}|${n}`, `${iso}|${R}|${C}|${uid}`, uid, iso, R, C, n, h.nom, P.hippo, c.heure, c.fam, niv.fixe).run();
+    await db.prepare(`INSERT INTO ec_montes (cle, cle_uid, uid, jour, reunion, course, num, cheval, hippo, heure, fam, fixe, disc, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
+      .bind(`${iso}|${R}|${C}|${n}`, `${iso}|${R}|${C}|${uid}`, uid, iso, R, C, n, h.nom, P.hippo, c.heure, c.fam, niv.fixe, c.discipline || null).run();
   } catch (e) { return { erreur: 'Trop tard : une autre écurie vient de prendre la monte de ce cheval.' }; }
   // 20/12/2026 (Bruno) : chaque monte annoncée dès qu'elle est prise, avec l'heure de départ (fil des écuries + bandeau)
   try {
@@ -164,7 +166,7 @@ export async function regler(db, force = false) {
       const place = rangDe(G, m.num), alloc = place ? allocPlace(k, place, m.fam) : 0;
       const pct = Math.round(alloc * (PART[m.fam] || PART.Trot)), fixe = m.fixe == null ? NIVEAUX[NIVEAUX.length - 1].fixe : m.fixe, gain = fixe + pct;
       if (gain > 0) ops.push(...mouv(db, m.uid, x.jour, 'monte', gain, `Monte de ${capN(m.cheval)} (${place ? pl(place) : 'non placé'}, ${m.hippo} C${m.course}) : fixe ${fmt(fixe)} fers${pct ? ' + ' + fmt(pct) + ' fers' : ''}`, null, 'monte-' + m.id));
-      ops.push(db.prepare("UPDATE ec_montes SET statut = 'regle', place = ?, alloc = ?, gain = ?, maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(place || null, alloc, gain, m.id));
+      ops.push(db.prepare("UPDATE ec_montes SET statut = 'regle', place = ?, alloc = ?, gain = ?, disc = COALESCE(disc, ?), maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(place || null, alloc, gain, k.discipline || null, m.id));
       if (place >= 1 && place <= 3 && pct > 0) annonces.push({ m, place, gain });
     }
     if (ops.length) await db.batch(ops);
@@ -192,4 +194,28 @@ export async function etat(db, uid, iso, R) {
     prises: prises.map((x) => ({ course: x.course, num: x.num, nom: x.nom || 'Une écurie', moi: x.uid === uid })),
     classement: cl.map((x) => { let c = null; try { c = x.casaque ? JSON.parse(x.casaque) : null; } catch (e) {} const nv = NV.get(x.uid); return { nom: x.nom || 'Écurie', casaque: c, niveau: nv ? nv.ico + ' ' + nv.nom : '', montes: x.montes, victoires: x.victoires, places: x.places, gains: x.gains, moi: x.uid === uid }; }),
   };
+}
+
+// 25/12/2026 (Bruno) : les trois classements de montes de l'année, comme en vrai —
+// Cravache d'or (plat), Sulky d'or (attelé), Étrier d'or (monté). Classés aux victoires, puis places, puis fers.
+export async function classementsOr(db, annee) {
+  await prepMonte(db);
+  const debut = annee + '-01-01', fin = annee + '-12-31';
+  // montes réglées avant l'ajout de la discipline : on la retrouve dans le programme officiel du jour
+  const jours = (await db.prepare("SELECT DISTINCT jour FROM ec_montes WHERE statut = 'regle' AND (disc IS NULL OR disc = '') AND jour >= ? AND jour <= ? ORDER BY jour LIMIT 40").bind(debut, fin).all()).results || [];
+  for (const { jour } of jours) {
+    let p; try { p = await prog(db, jour); } catch (e) { continue; }
+    const ops = [];
+    for (const r of ((p && p.programme && p.programme.reunions) || [])) for (const k of (r.courses || []))
+      if (k.discipline) ops.push(db.prepare("UPDATE ec_montes SET disc = ? WHERE jour = ? AND reunion = ? AND course = ? AND (disc IS NULL OR disc = '')").bind(k.discipline, jour, r.numOfficiel, k.numOrdre));
+    if (ops.length) { try { await db.batch(ops); } catch (e) { /* on réessaiera au prochain affichage */ } }
+  }
+  const q = async (disc) => (await db.prepare(`SELECT m.uid, j.nom, j.casaque, COUNT(*) montes,
+      SUM(CASE WHEN m.place = 1 THEN 1 ELSE 0 END) victoires, SUM(CASE WHEN m.place BETWEEN 2 AND 3 THEN 1 ELSE 0 END) places,
+      COALESCE(SUM(m.gain), 0) gains
+    FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid
+    WHERE m.statut = 'regle' AND m.disc = ? AND m.jour >= ? AND m.jour <= ? GROUP BY m.uid
+    ORDER BY victoires DESC, places DESC, gains DESC, montes ASC LIMIT 100`).bind(disc, debut, fin).all()).results || [];
+  const inconnues = ((await db.prepare("SELECT COUNT(*) n FROM ec_montes WHERE statut = 'regle' AND (disc IS NULL OR disc = '') AND jour >= ? AND jour <= ?").bind(debut, fin).first()) || {}).n || 0;
+  return { annee, cravache: await q('PLAT'), sulky: await q('ATTELE'), etrier: await q('MONTE'), inconnues };
 }
