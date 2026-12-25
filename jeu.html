@@ -10,7 +10,25 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261212a">
 <link rel="stylesheet" href="/jeu.css?v=20261218c">
-<style>/* téléphone : drapeaux alignés en grille de 3 (Bruno, 06/12/2026) */@media (max-width:700px){#bjPays{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important}#bjPays>*{justify-content:center;padding:4px 2px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;border-radius:10px!important;border-width:1.5px!important;white-space:nowrap;overflow:hidden;line-height:1.2}#bjPays img.drap,#bjPays svg{width:17px!important;height:auto!important;border-radius:2px}#bjPays .fl{display:none}}</style>
+<style>/* téléphone : drapeaux alignés en grille de 3 (Bruno, 06/12/2026) */@media (max-width:700px){#bjPays{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important}#bjPays>*{justify-content:center;padding:4px 2px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;border-radius:10px!important;border-width:1.5px!important;white-space:nowrap;overflow:hidden;line-height:1.2}#bjPays img.drap,#bjPays svg{width:17px!important;height:auto!important;border-radius:2px}#bjPays .fl{display:none}}
+/* Stats par type de jeu, en haut du bilan (25/12/2026, Bruno : propre comme un comptable, cadré) */
+.jw .bstats{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:4px 0 2px}
+.jw .bstats th{background:#0e2a5c;color:#fff;font-size:11.5px;padding:6px 4px;text-align:right;white-space:normal;line-height:1.15}
+.jw .bstats th:first-child{text-align:left;border-radius:8px 0 0 0}.jw .bstats th:last-child{border-radius:0 8px 0 0}
+.jw .bstats td{padding:6px 4px;border-bottom:1px solid #e3eaf5;text-align:right;white-space:nowrap}
+.jw .bstats td:first-child{text-align:left;font-weight:700;white-space:normal;overflow-wrap:break-word}
+.jw .bstats tr.tot td{font-weight:900;background:#f3f6fc;border-top:2px solid #0e2a5c;border-bottom:0}
+@media(max-width:640px){
+.jw .bstats,.jw .bstats tbody,.jw .bstats tr,.jw .bstats td{display:block;width:100%}
+.jw .bstats thead{display:none}
+.jw .bstats tr{border:1px solid #dbe5f3;border-radius:10px;padding:6px 10px;margin:0 0 8px;background:#fbfdff}
+.jw .bstats tr.tot{background:#f3f6fc;border:2px solid #0e2a5c}
+.jw .bstats td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #e3eaf5;padding:4px 0;white-space:normal}
+.jw .bstats td:last-child{border-bottom:0}
+.jw .bstats td::before{content:attr(data-l);color:#5b6b85;font-weight:600;text-align:left}
+.jw .bstats td:first-child{font-size:15px;color:#0e2a5c}
+.jw .bstats td:first-child::before{content:''}
+}</style>
 </head>
 <body data-page="jeu">
 <main class="jw">
@@ -499,6 +517,25 @@ function vCompte(){
   api('bilan=' + BPER).then(function(d){ BDATA = d; compte(d.compte); dessinerBilan(); })
     .catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + '</div>'; });
 }
+function pctB(x){ return x == null ? '—' : (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %'; }
+function statsTypesHtml(d){
+  var L = d.statsTypes || [], tot = d.totauxStats;
+  var ligne = function(x, total){
+    return '<tr' + (total ? ' class="tot"' : '') + '><td data-l="">' + E(x.nom) + '</td>' +
+      '<td data-l="Paris">' + x.paris + '</td><td data-l="Gagnants">' + x.gagnants + '</td>' +
+      '<td data-l="Réussite">' + pctB(x.reussite) + '</td><td data-l="Misé">' + N(x.mise) + '</td>' +
+      '<td data-l="Perçu">' + N(x.percu) + '</td>' +
+      '<td data-l="Net" class="' + (x.net > 0 ? 'pos' : x.net < 0 ? 'neg' : '') + '">' + (x.net > 0 ? '+' : x.net < 0 ? '−' : '') + N(Math.abs(x.net)) + '</td>' +
+      '<td data-l="Rendement">' + pctB(x.rendement) + '</td></tr>';
+  };
+  var h = '<h3 style="color:#0e2a5c;margin:12px 0 2px;font-size:16px">📊 Tes statistiques par type de jeu</h3>';
+  if (!L.length) return h + '<p class="aide">Aucun pari sur la période : tes statistiques par type de jeu apparaîtront ici dès tes premières sélections.</p>';
+  h += '<table class="bstats"><colgroup><col style="width:23%"><col style="width:9%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:11%"><col style="width:11%"></colgroup>' +
+    '<thead><tr><th>Jeu</th><th>Paris</th><th>Gagnants</th><th>Réussite</th><th>Misé</th><th>Perçu</th><th>Net</th><th>Rendement</th></tr></thead><tbody>' +
+    L.map(function(x){ return ligne(x, false); }).join('') + (tot ? ligne(tot, true) : '') + '</tbody></table>' +
+    '<p class="aide" style="margin:4px 0 8px">Paris de la période, Multi détaillé en 4/5/6/7. <b>Perçu</b> : gains, remboursements et régularisations réellement crédités sur ces paris. <b>Réussite</b> : paris gagnants sur les paris réglés gagnés ou perdus. <b>Rendement</b> : perçu ÷ misé. La ligne TOTAL retombe sur les totaux du bilan ci-dessous.</p>';
+  return h;
+}
 function dessinerBilan(){
   var d = BDATA, c = d.compte, so = d.solde, T = d.totaux;
   var per = [['jour', "Aujourd'hui"], ['mois', 'Ce mois'], ['tout', 'Depuis le début']];
@@ -508,6 +545,7 @@ function dessinerBilan(){
     '<div>Engagés en attente<b>' + N(so.engages) + '</b></div><div>Dette envers Picsou<b class="' + (so.dette > 0 ? 'neg' : '') + '">' + N(so.dette) + '</b></div>' +
     '<div style="grid-column:1/-1">Total net (capital + banque + engagés − dette)<b class="' + (so.net >= 0 ? 'pos' : 'neg') + '">' + (so.net >= 0 ? '+' : '−') + N(Math.abs(so.net)) + ' neurones</b></div></div>' +
     '<div class="jrs" style="margin-top:10px">' + per.map(function(x){ return '<button type="button" data-per="' + x[0] + '" class="' + (x[0] === BPER ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    statsTypesHtml(d) +
     '<div class="gr">' +
     '<div>Total misé<b>' + N(T.mise) + '</b></div><div>Gains perçus<b class="pos">+' + N(T.gains) + '</b></div>' +
     '<div>Remboursé (paris remboursés)<b>+' + N(T.rembourse) + '</b></div><div>Régularisations N-TURF<b class="' + (T.regularisations >= 0 ? 'pos' : 'neg') + '">' + (T.regularisations >= 0 ? '+' : '−') + N(Math.abs(T.regularisations)) + '</b></div>' +
@@ -535,7 +573,7 @@ function dessinerBilan(){
         '<br><small class="note2">' + E(m.quand.slice(8, 10) + '/' + m.quand.slice(5, 7) + '/' + m.quand.slice(0, 4)) + '</small></span>' +
         '<b class="' + (m.montant > 0 ? 'pos' : 'neg') + '">' + (m.montant > 0 ? '+' : '−') + N(Math.abs(m.montant)) + '</b></div>';
     }).join('') : '<p class="note2">Aucun mouvement dans cette catégorie sur la période.</p>') + '</div>';
-  if (d.paris.length) h += '<div class="blk"><h2>Mes paris de la période</h2>' + d.paris.map(function(p){
+  if (d.paris.length) h += '<div class="blk"><h2>Mes paris de la période</h2>' + (d.parisTronque ? '<p class="aide">Liste très longue : les 300 derniers paris sont montrés ici, mais les statistiques et les totaux ci-dessus comptent tous les paris de la période.</p>' : '') + d.paris.map(function(p){
     var st = {attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut;
     return '<div class="mv"><span>' + E(jfr(p.jour)) + ' · ' + E(p.hippo || '') + ' R' + p.r + ' C' + p.c + ' · ' + E(p.nom) + '<br><small class="note2">' + E(p.ecrit) + ' · ' + st + '</small></span>' +
       '<span style="text-align:right"><small class="note2">misé ' + N(p.total) + '</small><br><b class="' + (p.credite > 0 ? 'pos' : '') + '">reçu ' + N(p.credite) + '</b></span></div>';

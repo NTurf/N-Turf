@@ -151,33 +151,77 @@ export async function onRequestGet({ request, env }) {
 
   // Bilan comptable du joueur (25/12/2026, Bruno) : tout vient de bj_mouv et bj_paris, aucun chiffre inventé.
   // GET ?bilan=jour|mois|tout
+  // Comptabilité par paris de la période : mises des paris du jour/du mois, gains et régularisations
+  // réellement perçus sur ces paris (correction comprise). Les régularisations sans pari sont comptées
+  // à leur date, sur leur propre ligne, pour que le total des stats retombe sur les totaux du bilan.
   if (q.get('bilan')) {
     const per = ['jour', 'mois', 'tout'].includes(q.get('bilan')) ? q.get('bilan') : 'tout';
     const auj = jourParis();
     const debut = per === 'jour' ? auj : per === 'mois' ? auj.slice(0, 8) + '01' : '0000-01-01';
+    const fin = per === 'jour' ? jourParis(1)
+      : per === 'mois' ? (auj.slice(5, 7) === '12' ? (+auj.slice(0, 4) + 1) + '-01-01' : auj.slice(0, 5) + String(+auj.slice(5, 7) + 1).padStart(2, '0') + '-01')
+      : '9999-12-31';
     const mouv = (await db.prepare(`SELECT m.id, m.quand, m.type, m.montant, m.texte, m.pari_id,
         p.jour AS pjour, p.reunion, p.course, p.hippo, p.t, p.statut, p.total AS pmise, p.gains AS pgains, p.jeu
       FROM bj_mouv m LEFT JOIN bj_paris p ON p.id = m.pari_id
-      WHERE m.user_id = ? AND substr(m.quand, 1, 10) >= ? ORDER BY m.id DESC LIMIT 500`).bind(u.id, debut).all()).results || [];
-    const T = { mise: 0, gains: 0, rembourse: 0, prets: 0, remboursePicsou: 0, regularisations: 0, banqueNet: 0, annulations: 0 };
-    for (const m of mouv) {
-      const v = r2(m.montant);
-      if (m.type === 'mise') T.mise = r2(T.mise - v);
-      else if (m.type === 'gain') { if (m.statut === 'rembourse') T.rembourse = r2(T.rembourse + v); else T.gains = r2(T.gains + v); }
-      else if (m.type === 'pret') T.prets = r2(T.prets + v);
-      else if (m.type === 'remboursement') T.remboursePicsou = r2(T.remboursePicsou - v);
-      else if (m.type === 'ajustement' || m.type === 'correction') T.regularisations = r2(T.regularisations + v);
-      else if (m.type === 'banque' || m.type === 'retrait') T.banqueNet = r2(T.banqueNet - v);
-      else if (m.type === 'annulation') T.annulations = r2(T.annulations + v);
+      WHERE m.user_id = ? AND substr(m.quand, 1, 10) >= ? AND substr(m.quand, 1, 10) < ? ORDER BY m.id DESC LIMIT 500`).bind(u.id, debut, fin).all()).results || [];
+    // Tous les paris de la période (sans limite) pour les totaux et les stats par type de jeu.
+    const tousParis = (await db.prepare(`SELECT p.t, p.formule, p.jeu, p.statut, p.total,
+        COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type = 'gain'), 0) AS crediteGain,
+        COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type IN ('ajustement', 'correction')), 0) AS crediteRegul
+      FROM bj_paris p WHERE p.user_id = ? AND p.jour >= ? AND p.jour < ? AND p.statut != 'annule'`).bind(u.id, debut, fin).all()).results || [];
+    const sansPari = await db.prepare(`SELECT COALESCE(SUM(CASE WHEN type IN ('ajustement', 'correction') AND pari_id IS NULL THEN montant ELSE 0 END), 0) AS regul,
+        COALESCE(SUM(CASE WHEN type = 'pret' THEN montant ELSE 0 END), 0) AS prets,
+        COALESCE(SUM(CASE WHEN type = 'remboursement' THEN -montant ELSE 0 END), 0) AS remboursePicsou,
+        COALESCE(SUM(CASE WHEN type IN ('banque', 'retrait') THEN -montant ELSE 0 END), 0) AS banqueNet
+      FROM bj_mouv WHERE user_id = ? AND substr(quand, 1, 10) >= ? AND substr(quand, 1, 10) < ?
+        AND (type IN ('pret', 'remboursement', 'banque', 'retrait')
+          OR (type IN ('ajustement', 'correction') AND pari_id IS NULL))`).bind(u.id, debut, fin).first();
+    const T = { mise: 0, gains: 0, rembourse: 0, prets: r2(sansPari && sansPari.prets),
+      remboursePicsou: r2(sansPari && sansPari.remboursePicsou), regularisations: r2(sansPari && sansPari.regul),
+      banqueNet: r2(sansPari && sansPari.banqueNet), annulations: 0 };
+    const parType = {};
+    const ligneType = (cle, nom) => parType[cle] || (parType[cle] = { cle, nom, paris: 0, gagnants: 0, regles: 0, mise: 0, percu: 0 });
+    for (const x of tousParis) {
+      let j = {}; try { j = JSON.parse(x.jeu); } catch (e) { j = {}; }
+      let cle = x.t, nom = (TYPES[x.t] || {}).nom || x.t;
+      if (x.t === 'MU') { // Multi détaillé en 4/5/6/7, toutes formules confondues
+        const en = [4, 5, 6, 7].includes(+j.en) ? +j.en : (x.formule === 'unitaire' && (j.chevaux || []).length >= 4 && (j.chevaux || []).length <= 7 ? j.chevaux.length : 4);
+        cle = 'MU' + en; nom = 'Multi en ' + en;
+      }
+      const L = ligneType(cle, nom);
+      const mise = r2(x.total), percu = r2(r2(x.crediteGain) + r2(x.crediteRegul));
+      L.paris++; L.mise = r2(L.mise + mise); L.percu = r2(L.percu + percu);
+      if (x.statut === 'gagne') L.gagnants++;
+      if (x.statut === 'gagne' || x.statut === 'perdu') L.regles++;
+      T.mise = r2(T.mise + mise);
+      if (x.statut === 'rembourse') T.rembourse = r2(T.rembourse + r2(x.crediteGain));
+      else T.gains = r2(T.gains + r2(x.crediteGain));
+      T.regularisations = r2(T.regularisations + r2(x.crediteRegul));
     }
-    T.resultatNet = r2(T.gains + T.rembourse + T.annulations + T.regularisations - T.mise);
-    const paris = (await db.prepare(`SELECT p.*, COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type != 'mise'), 0) AS credite
-      FROM bj_paris p WHERE p.user_id = ? AND p.jour >= ? AND p.statut != 'annule' ORDER BY p.jour DESC, p.id DESC LIMIT 300`).bind(u.id, debut).all()).results || [];
+    if (r2(sansPari && sansPari.regul) !== 0) {
+      const L = ligneType('REGUL', 'Régularisations sans pari');
+      L.percu = r2(sansPari.regul);
+    }
+    const finirLigne = (L) => ({ ...L, net: r2(L.percu - L.mise),
+      reussite: L.regles ? r2(L.gagnants / L.regles * 100) : null,
+      rendement: L.mise ? r2(L.percu / L.mise * 100) : null });
+    const statsTypes = Object.values(parType).map(finirLigne)
+      .sort((a, b) => (b.mise - a.mise) || a.nom.localeCompare(b.nom, 'fr'));
+    T.resultatNet = r2(T.gains + T.rembourse + T.regularisations - T.mise);
+    const totauxStats = finirLigne({ cle: 'TOTAL', nom: 'TOTAL',
+      paris: statsTypes.reduce((s, x) => s + x.paris, 0),
+      gagnants: statsTypes.reduce((s, x) => s + x.gagnants, 0),
+      regles: statsTypes.reduce((s, x) => s + x.regles, 0),
+      mise: T.mise, percu: r2(T.gains + T.rembourse + T.regularisations) });
+    const paris = (await db.prepare(`SELECT p.*, COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type IN ('gain', 'ajustement', 'correction')), 0) AS credite
+      FROM bj_paris p WHERE p.user_id = ? AND p.jour >= ? AND p.jour < ? AND p.statut != 'annule' ORDER BY p.jour DESC, p.id DESC LIMIT 300`).bind(u.id, debut, fin).all()).results || [];
     const cpt = await compte(db, u.id);
-    return json({ periode: per, debut, compte: cpt,
+    return json({ periode: per, debut, fin, compte: cpt,
       solde: { capital: cpt.capital, banque: cpt.banque, dette: cpt.dette, engages: cpt.engages,
         net: r2(cpt.capital + cpt.banque + cpt.engages - cpt.dette) },
-      totaux: T, nbMouvements: mouv.length, tronque: mouv.length >= 500,
+      totaux: T, statsTypes, totauxStats, nbMouvements: mouv.length, tronque: mouv.length >= 500,
+      parisTronque: paris.length >= 300,
       mouvements: mouv.map((m) => { let nom = null; try { nom = m.jeu ? nomJeu(JSON.parse(m.jeu)) : null; } catch (e) { nom = m.t; }
         return { id: m.id, quand: m.quand, type: m.type, montant: r2(m.montant), texte: m.texte,
           pari: m.pari_id ? { id: m.pari_id, jour: m.pjour, r: m.reunion, c: m.course, hippo: m.hippo, nom: nom || m.t, statut: m.statut, mise: r2(m.pmise), gains: m.pgains == null ? null : r2(m.pgains) } : null }; }),
