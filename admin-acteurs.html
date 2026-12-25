@@ -16,6 +16,12 @@
 <h1>Turf Pro</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur.</div>
 <div id="zone" hidden>
+<p class="msg" id="dblMsg" style="font-size:17px;font-weight:700"></p>
+<section class="card" id="dblZone" hidden style="border-color:#c0392b">
+  <h2>⚠️ Fiches en double — un seul bouton</h2>
+  <p class="note2">Le public ne voit déjà qu'une seule fiche par nom, la plus complète. Ce bouton range aussi l'administration : il garde la fiche complète et masque l'autre. Rien n'est supprimé.</p>
+  <div id="dbl"></div>
+</section>
 <section class="card" id="demandes">
   <h2>Demandes de fiche</h2>
   <p class="note2">Vérifie que c'est bien la personne (coup de fil, Messenger, fiche officielle) avant d'accepter. En acceptant, sa fiche est créée, cachée : c'est lui qui la remplit et la met en ligne.</p>
@@ -84,11 +90,6 @@
   <p class="note2">Ces fiches sont mises en ligne par Claude avec ce que tu lui transmets. Si le pro veut la modifier lui-même, clique sur « Confier » : elle passe sur son compte, avec tout son contenu.</p>
   <div id="st"></div>
 </section>
-<section class="card" id="dblZone" hidden style="border-color:#c0392b">
-  <h2>⚠️ Fiches en double</h2>
-  <p class="note2">Même nom, même métier, plusieurs fiches : choisis celle à garder. « Garder celle-ci » complète ses cases vides avec l'autre fiche, déplace ses photos, puis met l'autre en pause (rien n'est supprimé). « Remettre propre » met la fiche en ligne avec la mention « Fiche en cours de préparation — photos et présentation à venir », en attendant les photos et les textes du pro.</p>
-  <div id="dbl"></div>
-</section>
 <section class="card">
   <h2>Fiches</h2>
   <p class="note2">Le badge <span class="nouveau">nouveau</span> signale une fiche modifiée depuis ta dernière visite : clique sur « Voir » pour la relire. Tu peux mettre une fiche en pause sans la supprimer.</p>
@@ -129,18 +130,13 @@ function charger(){
     d.fiches.forEach(function(f){ var k = f.type + '|' + cleNom(f.nom); (groupes[k] = groupes[k] || []).push(f); });
     var dbls = Object.keys(groupes).map(function(k){ return groupes[k]; }).filter(function(g){ return g.length > 1; });
     $('dblZone').hidden = !dbls.length;
+    var scoreFiche = function(f){ return ((f.photos || []).length * 100) + Math.min(String(f.presentation || '').length, 1000) / 10 + String(f.chevaux || '').split('\n').filter(Boolean).length * 15 + ((f.tableau && f.tableau.rows) ? f.tableau.rows.length * 15 : 0) + (f.vedette ? 30 : 0) + (f.lieu ? 10 : 0) + (f.contact ? 20 : 0); };
     $('dbl').innerHTML = dbls.map(function(g){
-      return '<div style="margin:10px 0"><b>' + E(g[0].nom) + '</b> · ' + E(TY[g[0].type] || g[0].type) + ' — ' + g.length + ' fiches' + g.map(function(f){
-        var autres = g.filter(function(x){ return x.id !== f.id; }).map(function(x){ return x.id; }).join(',');
-        return '<div class="charte" style="padding:10px;margin:8px 0">Fiche n° ' + f.id + (f.lieu ? ' · ' + E(f.lieu) : '') +
-          '<br><span class="note2">' + (f.masque ? 'en pause' : f.visible ? 'en ligne' : 'cachée') + ' · ' + (f.user_id ? 'gérée par ' + E(f.pseudo || '?') : 'gérée par N-TURF') +
-          ' · ' + ((f.photos || []).length) + ' photo(s)' + (f.chevaux ? ' · chevaux : ' + E(String(f.chevaux).split('\n').filter(Boolean).length) : ' · aucun cheval') +
-          (f.presentation ? ' · présentation oui' : ' · pas de présentation') + ' · modifiée le ' + quand(f.maj) + '</span><br>' +
-          '<a class="btn ghost" href="/fiche-acteur.html?id=' + f.id + '" target="_blank">Voir en public</a> ' +
-          '<a class="btn ghost" href="/ma-fiche.html?fiche=' + f.id + '">Modifier</a> ' +
-          '<button type="button" class="btn" data-a="garder" data-id="' + f.id + '" data-autres="' + autres + '">✅ Garder celle-ci, mettre l\'autre en pause</button> ' +
-          '<button type="button" class="btn ghost" data-a="preparer" data-id="' + f.id + '">🛠️ Remettre propre (en attendant les photos)</button></div>';
-      }).join('') + '</div>';
+      var garde = g.slice().sort(function(a, b){ return scoreFiche(b) - scoreFiche(a); })[0];
+      var autres = g.filter(function(x){ return x.id !== garde.id; }).map(function(x){ return x.id; }).join(',');
+      return '<div style="margin:12px 0"><b style="font-size:17px">' + E(garde.nom) + '</b> · ' + E(TY[garde.type] || garde.type) + ' — ' + g.length + ' fiches' +
+        g.map(function(f){ return '<br><span class="note2">Fiche n° ' + f.id + (f.lieu ? ' · ' + E(f.lieu) : '') + ' · ' + ((f.photos || []).length) + ' photo(s)' + (f.chevaux ? ' · ' + String(f.chevaux).split('\n').filter(Boolean).length + ' chevaux' : ' · aucun cheval') + (f.id === garde.id ? ' · <b>la complète, gardée</b>' : ' · sera masquée') + '</span>'; }).join('') +
+        '<p style="margin:10px 0 2px"><button type="button" class="btn" style="width:100%;padding:14px;font-size:16px" data-a="garder" data-id="' + garde.id + '" data-autres="' + autres + '">✅ Garder la fiche complète, masquer l\'autre</button></p></div>';
     }).join('');
     $('fic').innerHTML = d.fiches.length ? d.fiches.map(function(f){
       var etat = f.masque ? 'en pause (par toi)' : (f.visible ? 'en ligne' : 'cachée');
@@ -188,10 +184,10 @@ function action(b){
   if (a === 'preparer' && !confirm('Mettre cette fiche en ligne, propre, avec la mention « Fiche en cours de préparation — photos et présentation à venir » ?')) return;
   if (a === 'garder') {
     var autres = (b.getAttribute('data-autres') || '').split(',').filter(Boolean);
-    if (!confirm('Garder la fiche n° ' + id + ' et mettre l\'autre en pause ? Les cases vides seront complétées avec l\'autre fiche et ses photos déplacées ici. Rien n\'est supprimé.')) return;
+    if (!confirm('Garder la fiche complète n° ' + id + ' et masquer l\'autre ? Rien n\'est supprimé.')) return;
     (function suite(i){
-      if (i >= autres.length) { $('msg').textContent = '✅ Doublon nettoyé : fiche n° ' + id + ' gardée et en ligne, l\'autre est en pause.'; charger(); return; }
-      poster({ action: 'garder', id: id, autre: +autres[i] }).then(function(r){ if (r.erreur) { $('msg').textContent = r.erreur; charger(); return; } suite(i + 1); });
+      if (i >= autres.length) { $('dblMsg').textContent = '✅ C\'est fait : une seule fiche en ligne, l\'autre est masquée. Rien n\'a été supprimé.'; $('dblMsg').scrollIntoView({ block: 'center' }); charger(); return; }
+      poster({ action: 'garder', id: id, autre: +autres[i] }).then(function(r){ if (r.erreur) { $('dblMsg').textContent = '⚠ ' + r.erreur; $('dblMsg').scrollIntoView({ block: 'center' }); charger(); return; } suite(i + 1); });
     })(0);
     return;
   }

@@ -1,5 +1,5 @@
 import { json, initDb, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, photosDe, photosPubliques, annuaireListe } from '../../_acteurs.js';
+import { initActeurs, TYPES, photosPubliques, annuaireListe, nomComparable } from '../../_acteurs.js';
 import { fraisChevaux } from '../../_annuaire.js';
 
 // Fraîcheur des chevaux d'une fiche pro (25/12/2026, Bruno : fiche de Régis Le Vexier pas à jour) :
@@ -43,7 +43,53 @@ function enrichir(f) {
 }
 async function publique(env, f0) {
   const f = enrichir(f0);
-  return { id: f.id, type: f.type, maj: f.maj, ...f.data, photos: await photosPubliques(env.DB, f) };
+  const photos = await photosPubliques(env.DB, f);
+  // Mention sobre tant que la fiche n'a ni photo ni présentation (aucun texte inventé)
+  const enPreparation = (!photos.length && !String(f.data.presentation || '').trim()) ? 1 : 0;
+  return { id: f.id, type: f.type, maj: f.maj, ...f.data, enPreparation, photos };
+}
+function statiquePublique(f) {
+  const photos = f.photos || [];
+  return { ...f, enPreparation: (!photos.length && !String(f.presentation || '').trim()) ? 1 : 0 };
+}
+// Doublons publics (25/12/2026, Bruno : deux fiches A. Foulon impossibles à nettoyer à la main) :
+// même nom comparable + même type = une seule fiche montrée au public, la plus complète.
+// L'autre n'est ni supprimée ni modifiée : elle reste en base et visible dans l'Administration.
+function completude(d, photos) {
+  const lignes = (t) => String(t || '').split('\n').filter((x) => x.trim()).length;
+  return (photos || []).length * 100
+    + Math.min(String(d.presentation || '').trim().length, 1000) / 10
+    + Math.min(String(d.mot || '').trim().length, 600) / 20
+    + lignes(d.chevaux) * 15
+    + ((d.tableau && d.tableau.rows) ? d.tableau.rows.length * 15 : 0)
+    + (d.vedette ? 30 : 0) + (d.vedetteTexte ? 10 : 0)
+    + (d.lieu ? 10 : 0) + (d.contact ? 20 : 0) + (d.annonces ? 20 : 0)
+    + (annuaireListe(d.annuaire).length ? 10 : 0);
+}
+async function candidatsPublics(env, S) {
+  const L = [];
+  for (const f of S.filter((x) => x.type !== 'hippodrome')) {
+    L.push({ id: f.id, type: f.type, data: f, photos: f.photos || [], statique: f,
+      cle: f.type + '|' + nomComparable(f.nom), score: completude(f, f.photos || []) });
+  }
+  const r = await env.DB.prepare("SELECT id, type, data, maj, user_id FROM acteurs_fiches WHERE visible = 1 AND masque = 0 AND type <> 'hippodrome' ORDER BY id").all();
+  for (const f of r.results || []) {
+    const e = enrichir(f), photos = await photosPubliques(env.DB, e);
+    L.push({ id: f.id, type: f.type, data: e.data, photos, brut: f,
+      cle: f.type + '|' + nomComparable(e.data.nom), score: completude(e.data, photos) + (f.user_id ? 5 : 0) });
+  }
+  return L;
+}
+function gagnants(L) {
+  const par = new Map(), ordre = [];
+  for (const c of L) {
+    if (!par.has(c.cle)) { par.set(c.cle, c); ordre.push(c.cle); }
+    else if (c.score > par.get(c.cle).score) par.set(c.cle, c);
+  }
+  return ordre.map((k) => par.get(k));
+}
+async function servirCandidat(env, c) {
+  return c.statique ? statiquePublique(c.statique) : publique(env, c.brut);
 }
 
 // Public : liste des fiches visibles d'une rubrique (?type=eleveur) ou une fiche (?id=12)
@@ -56,8 +102,8 @@ export async function onRequestGet({ request, env }) {
     // la base ne répond pas : on sert au moins les fiches du fichier (data/acteurs.json)
     const hip0 = (q.get('hippo') || '').replace(/[^a-z0-9-]/g, ''), sid0 = String(q.get('id') || ''), t0 = TYPES[q.get('type')] ? q.get('type') : null;
     if (hip0) return json({ fiche: S.find((f) => f.type === 'hippodrome' && f.hippo === hip0) || null });
-    if (sid0) { const st = S.find((f) => f.id === sid0); return st ? json({ fiche: await avecFrais(env, st) }) : json({ erreur: 'Fiche indisponible pour le moment.' }, 503); }
-    return json({ fiches: S.filter((f) => f.type !== 'hippodrome' && (!t0 || f.type === t0)).map((f) => ({ id: f.id, type: f.type, nom: f.nom, sousTitre: f.sousTitre, lieu: f.lieu, metier: f.metier || null, pays: f.pays || 'FR', photo: (f.photos || [])[0] || null })) });
+    if (sid0) { const L = S.filter((f) => f.type !== 'hippodrome').map((f) => ({ id: f.id, type: f.type, statique: f, cle: f.type + '|' + nomComparable(f.nom), score: completude(f, f.photos || []) })); const c = L.find((x) => String(x.id) === sid0); const g = c && gagnants(L).find((x) => x.cle === c.cle); return g ? json({ fiche: await avecFrais(env, statiquePublique(g.statique)) }) : json({ erreur: 'Fiche indisponible pour le moment.' }, 503); }
+    const L = S.filter((f) => f.type !== 'hippodrome').map((f) => ({ id: f.id, type: f.type, data: f, photos: f.photos || [], cle: f.type + '|' + nomComparable(f.nom), score: completude(f, f.photos || []) })); return json({ fiches: gagnants(L).filter((c) => !t0 || c.type === t0).map((c) => ({ id: c.id, type: c.type, nom: c.data.nom, sousTitre: c.data.sousTitre, lieu: c.data.lieu, metier: c.data.metier || null, pays: c.data.pays || 'FR', photo: c.photos[0] || null })) });
   }
   const hip = (q.get('hippo') || '').replace(/[^a-z0-9-]/g, '');
   if (hip) {
@@ -69,29 +115,23 @@ export async function onRequestGet({ request, env }) {
     return json({ fiche: await publique(env, f) });
   }
   const sid = String(q.get('id') || '');
+  const L = await candidatsPublics(env, S);
+  const G = gagnants(L);
+  const gagnantDe = (c) => c && G.find((x) => x.cle === c.cle);
   if (sid && !/^\d+$/.test(sid)) {
-    const st = S.find((f) => f.id === sid && f.type !== 'hippodrome');
-    if (st) return json({ fiche: await avecFrais(env, st) });
-    // fiche reprise par le pro : l'ancien lien (?id=benoit-travert) mène à sa fiche à lui
-    const r = await env.DB.prepare("SELECT id, type, data, maj FROM acteurs_fiches WHERE visible = 1 AND masque = 0 AND data LIKE ?").bind('%"source":"' + sid.replace(/[^a-z0-9-]/g, '') + '"%').first();
-    if (r) return json({ fiche: await avecFrais(env, await publique(env, r)) });
+    const c = L.find((x) => String(x.id) === sid) || L.find((x) => x.data && x.data.source === sid.replace(/[^a-z0-9-]/g, ''));
+    const g = gagnantDe(c);
+    if (g) return json({ fiche: await avecFrais(env, await servirCandidat(env, g)) });
     return json({ erreur: 'Cette fiche n\'existe pas ou n\'est pas publiée.' }, 404);
   }
   const id = parseInt(sid, 10);
   if (id) {
-    const f = await env.DB.prepare('SELECT id, type, data, maj FROM acteurs_fiches WHERE id = ? AND visible = 1 AND masque = 0').bind(id).first();
-    if (!f) return json({ erreur: 'Cette fiche n\'existe pas ou n\'est pas publiée.' }, 404);
-    return json({ fiche: await avecFrais(env, await publique(env, f)) });
+    const g = gagnantDe(L.find((x) => x.id === id));
+    if (!g) return json({ erreur: 'Cette fiche n\'existe pas ou n\'est pas publiée.' }, 404);
+    return json({ fiche: await avecFrais(env, await servirCandidat(env, g)) });
   }
   const type = TYPES[q.get('type')] ? q.get('type') : null;
-  const r = await env.DB.prepare("SELECT id, type, data FROM acteurs_fiches WHERE visible = 1 AND masque = 0 AND type <> 'hippodrome'" + (type ? ' AND type = ?' : '') + ' ORDER BY id')
-    .bind(...(type ? [type] : [])).all();
-  const fiches = S.filter((f) => f.type !== 'hippodrome' && (!type || f.type === type))
-    .map((f) => ({ id: f.id, type: f.type, nom: f.nom, sousTitre: f.sousTitre, lieu: f.lieu, metier: f.metier || null, pays: f.pays || 'FR', photo: (f.photos || [])[0] || null }));
-  for (const f of r.results || []) {
-    const e = enrichir(f), d = e.data;
-    const ph = await photosPubliques(env.DB, e);
-    fiches.push({ id: f.id, type: f.type, nom: d.nom, sousTitre: d.sousTitre, lieu: d.lieu, metier: d.metier || null, pays: d.pays || 'FR', photo: ph[0] || null });
-  }
+  const fiches = G.filter((c) => !type || c.type === type)
+    .map((c) => ({ id: c.id, type: c.type, nom: c.data.nom, sousTitre: c.data.sousTitre, lieu: c.data.lieu, metier: c.data.metier || null, pays: c.data.pays || 'FR', photo: c.photos[0] || null }));
   return json({ fiches });
 }
