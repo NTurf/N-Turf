@@ -4,7 +4,7 @@ import { lireContenu } from '../../_auth.js';
 import { fusionCoeurs } from '../../_coeurs.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
-import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, nomJeu, regler, jourParis, syntheseJour, bilanJoueur, vuePari, budgetCourse, engagesCourse, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
+import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, nomJeu, regler, jourParis, syntheseJour, bilanJoueur, vuePari, budgetCourse, etatBudgetCourse, engagesCourse, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
 import { synthesesOuvertes, limitation } from '../../_acces.js';
 import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 import { statFr, bilanStatFr } from '../../_stat_fr.js';
@@ -106,6 +106,7 @@ export async function onRequestGet({ request, env }) {
       ouvert: !!det.heure && Date.now() < det.heure - CLOTURE && !(det.arrivee || []).length, cloture: det.heure ? det.heure - CLOTURE : null,
       autres: (b.reu.courses || []).map((x) => ({ c: x.numOrdre, heure: x.heureDepart || null })),
       mesParis: mes.map(vuePari), compte: u ? await compte(db, u.id) : null,
+      budget: u ? await etatBudgetCourse(db, u.id, jour, R, Cn) : null,
     });
   }
 
@@ -216,8 +217,12 @@ export async function onRequestPost({ request, env }) {
     // Budget par course (Bruno, 25/12/2026) : Picsou prête au plus le complément jusqu'à 20 neurones par course ;
     // au-delà, aucun plafond dur : un gros ticket (ex. gros Multi combiné) est permis s'il est payé avec le
     // capital accumulé du joueur. L'engagement est donc borné par le capital disponible après ce prêt éventuel.
+    // On vérifie d'abord que le ticket est payable, prêt prévu compris : un ticket refusé
+    // ne doit ni ouvrir le budget de la course ni déclencher le prêt de Picsou.
+    const etat = await etatBudgetCourse(db, u.id, jour, R, Cn);
+    const dispoCapital = r2(cpt.capital + etat.pretPrevu);
+    if (total > dispoCapital + 0.001) return json({ erreur: `Sélection de ${nf(total)} neurones : tu n'as que ${nf(dispoCapital)} neurones disponibles sur cette course (capital ${nf(cpt.capital)}${etat.pretPrevu > 0 ? ` + prêt Picsou de ${nf(etat.pretPrevu)} pour revenir à ${CREDIT}` : ''}). Picsou prête au plus jusqu'à ${CREDIT} neurones par course, le reste doit venir de ton capital. Réduis ta sélection ou passe en Flexi.` }, 400);
     const pret = await budgetCourse(db, u.id, jour, R, Cn);
-    const dispoCapital = r2(cpt.capital + pret);
     const res = await db.prepare('UPDATE bj_comptes SET capital = ROUND(capital - ?, 2) WHERE user_id = ? AND capital >= ? - 0.001').bind(total, u.id, total).run();
     if (!res.meta || !res.meta.changes) return json({ erreur: `Sélection de ${nf(total)} neurones : tu n'as que ${nf(dispoCapital)} neurones disponibles (Picsou prête au plus jusqu'à ${CREDIT} neurones par course, le reste doit venir de ton capital). Réduis ta sélection ou passe en Flexi.` }, 400);
     const hippo = (br.reu.hippodrome && (br.reu.hippodrome.libelleCourt || br.reu.hippodrome.libelleLong)) || 'R' + R;
@@ -228,10 +233,20 @@ export async function onRequestPost({ request, env }) {
       q.push(mouv('mise', -j.total, `${nomJeu(j)} ${hippo} C${Cn} : ${ecrire(j)} (${j.nb} × ${nf(j.mise)}${j.flexi ? ', Flexi ' + j.flexi * 100 + ' %' : ''})`));
     }
     try { await db.batch(q); } catch (e) {
-      await db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(total, u.id).run();
+      // Remboursement du ticket et, si le budget venait de s'ouvrir, annulation du prêt :
+      // un pari non enregistré ne doit ni consommer le budget ni laisser une dette.
+      const ann = [db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(total, u.id)];
+      if (!etat.ouvert) {
+        ann.push(db.prepare('DELETE FROM bj_budgets WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ?').bind(u.id, jour, R, Cn));
+        if (pret > 0) {
+          ann.push(db.prepare('UPDATE bj_comptes SET capital = ROUND(capital - ?, 2), dette = ROUND(MAX(0, dette - ?), 2) WHERE user_id = ?').bind(pret, pret, u.id));
+          ann.push(db.prepare("DELETE FROM bj_mouv WHERE id = (SELECT MAX(id) FROM bj_mouv WHERE user_id = ? AND type = 'pret')").bind(u.id));
+        }
+      }
+      await db.batch(ann);
       return json({ erreur: 'La sélection n\'a pas pu être enregistrée. Tes neurones sont rendus.' }, 500);
     }
-    return json({ ok: true, total, compte: await compte(db, u.id) });
+    return json({ ok: true, total, pret, budget: await etatBudgetCourse(db, u.id, jour, R, Cn), compte: await compte(db, u.id) });
   }
   return json({ erreur: 'Action inconnue.' }, 400);
 }

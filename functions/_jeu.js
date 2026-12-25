@@ -124,6 +124,19 @@ export async function budgetCourse(db, uid, jour, R, Cn) {
   return pret;
 }
 
+// État du budget d'une course pour l'affichage (25/12/2026, Bruno : les 20 neurones par course
+// ne s'affichaient pas). Lecture seule : n'ouvre pas le budget, ne prête rien.
+// ouvert = le premier pari a déjà été pris sur cette course ; pret = prêt alors accordé ;
+// pretPrevu = complément que Picsou prêtera au premier pari si le capital est sous 20.
+export async function etatBudgetCourse(db, uid, jour, R, Cn) {
+  const b = await db.prepare('SELECT pret FROM bj_budgets WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ?').bind(uid, jour, R, Cn).first();
+  const c = await compte(db, uid);
+  const engages = await engagesCourse(db, uid, jour, R, Cn);
+  return { budget: CREDIT, ouvert: !!b, pret: b ? r2(b.pret) : 0,
+    pretPrevu: b ? 0 : r2(Math.max(0, CREDIT - c.capital)),
+    capital: c.capital, dette: c.dette, engages };
+}
+
 // ---------- Programme et course ----------
 export async function prog(db, iso) {
   return cache(db, 'prog-' + pmuDate(iso), 120, () => get(`${BASE}/${pmuDate(iso)}`));
