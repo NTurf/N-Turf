@@ -43,13 +43,13 @@
 <main>
 <h1>Les qualifications</h1>
 <p class="lead">Avant leur première course, les jeunes trotteurs doivent se qualifier. Voici chaque séance depuis 2025, avec les chevaux qualifiés, leurs temps et leurs origines.</p>
-<input class="qf" id="qf" type="search" placeholder="Chercher un étalon, un cheval ou un entraîneur (séances déjà ouvertes)…">
+<input class="qf" id="qf" type="search" placeholder="Chercher un étalon, un cheval ou un entraîneur…">
 <select class="qf" id="qm" style="margin-bottom:6px"></select>
 <div class="qs" id="qd"></div>
 <div class="qs" id="qs"></div>
 <section class="card" id="qres"><p class="note2">Chargement des qualifications…</p></section>
 <section class="card"><h2>Prochaines séances</h2><div id="qvenir"><p class="note2">Chargement…</p></div></section>
-<p class="note2">Source : LeTrot (résultats officiels des qualifications). Mis à jour automatiquement après chaque séance.</p>
+<p class="note2" id="qcouv">Source : LeTrot (résultats officiels des qualifications). Mis à jour automatiquement après chaque séance.</p>
 </main>
 <script src="/site.js?v=20261221q"></script>
 <script>
@@ -100,6 +100,7 @@
     S = (d && d.seances) || [];
     if (d && d.erreur && !S.length) { $('qres').innerHTML = '<p class="note2">' + e(d.erreur) + '</p>'; $('qvenir').innerHTML = ''; return; }
     var fin = S.filter(function(s){ return s.termine && !s.annule; }); if (fin[0]) cur = fin[0].id;
+    if (d && d.couverture) $('qcouv').textContent = 'Source : LeTrot. ' + d.couverture.seances + ' séances depuis ' + d.couverture.depuis + ', résultats récupérés pour ' + d.couverture.avecResultats + ' séances' + (d.couverture.rattrapageRestant ? ' — les anciennes séances se complètent progressivement, revenez dans quelques jours pour tout retrouver.' : '.');
     var V = S.filter(function(s){ return !s.termine && !s.annule; }).reverse();
     $('qvenir').innerHTML = V.length ? V.map(function(s){ return '<div class="qv"><span><b>' + e(s.hippo) + '</b> · ' + e(jr(s.jour)) + ' ' + e(s.heure) + '</span><span>' + s.engages + ' engagés</span></div>'; }).join('') : '<p class="note2">Pas de séance annoncée pour l\'instant.</p>';
     aff();

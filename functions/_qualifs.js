@@ -75,6 +75,22 @@ export async function resultats(db, s) {
   });
 }
 
+// Rattrapage historique (25/12/2026, Bruno : les qualifiés quasiment depuis le début de l'année) :
+// les séances anciennes sont archivées mais leurs résultats n'ont jamais été récupérés (chevaux: null).
+// À chaque passage, on en cherche un lot borné, les plus anciennes de l'année en cours d'abord,
+// puis celles de l'année précédente, en parallèle par petits paquets pour ne pas marteler LeTrot.
+export async function rattraper(db, cal, G, budget = 12) {
+  const annee = new Date().toISOString().slice(0, 4);
+  const manque = cal.filter((s) => s.termine && !s.annule && !G[s.id] && s.jour >= (Number(annee) - 1) + '-01-01')
+    .sort((a, b) => (a.jour < b.jour ? -1 : 1));
+  // Priorité : début de l'année en cours, puis le reste dans l'ordre chronologique
+  const file = manque.filter((s) => s.jour >= annee + '-01-01').concat(manque.filter((s) => s.jour < annee + '-01-01')).slice(0, budget);
+  for (let i = 0; i < file.length; i += 4) {
+    await Promise.all(file.slice(i, i + 4).map(async (s) => { try { G[s.id] = await resultats(db, s); } catch (e) {} }));
+  }
+  return { cherchees: file.length, restantes: manque.length - file.length };
+}
+
 // Tous les résultats déjà gardés, en une lecture
 export async function resultatsGardes(db) {
   const R = {};

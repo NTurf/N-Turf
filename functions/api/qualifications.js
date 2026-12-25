@@ -1,6 +1,6 @@
 // GET /api/qualifications : séances de qualification du trot (7 jours passés + à venir) avec les qualifiés.
 // GET /api/qualifications?resume=1 : la dernière séance terminée (alerte des pages Turf Pro).
-import { calendrier, resultats, resultatsGardes } from '../_qualifs.js';
+import { calendrier, resultats, resultatsGardes, rattraper } from '../_qualifs.js';
 
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -18,7 +18,10 @@ export async function onRequestGet({ request, env }) {
   // Les résultats déjà gardés sont lus d'un coup ; il en manque ? on en cherche quelques-uns à chaque passage (le plus récent d'abord),
   // et toujours celui demandé (?id=)
   const G = await resultatsGardes(db), veut = Number(q.get('id') || 0);
-  let budget = 6;
+  // Rattrapage historique borné : les anciennes séances sans résultats, début d'année d'abord
+  let rattrapage = { cherchees: 0, restantes: 0 };
+  try { rattrapage = await rattraper(db, cal, G, 12); } catch (e) {}
+  let budget = 4;
   const out = [];
   for (const s of cal) {
     const o = Object.assign({}, s);
@@ -29,5 +32,7 @@ export async function onRequestGet({ request, env }) {
     }
     out.push(o);
   }
-  return json({ seances: out, source: 'LeTrot' });
+  const fin = out.filter((s) => s.termine && !s.annule);
+  return json({ seances: out, source: 'LeTrot', couverture: { seances: fin.length, avecResultats: fin.filter((s) => s.chevaux).length,
+    depuis: fin.length ? fin[fin.length - 1].jour : null, rattrapageRestant: rattrapage.restantes } });
 }

@@ -7,7 +7,7 @@
 import { jourParis } from './_acces.js';
 import { programmeJour, famille } from './_chevaux.js';
 import { cache, get, BASE, groupesArrivee, rangDe } from './_pmu.js';
-import { calendrier, resultats, resultatsGardes } from './_qualifs.js';
+import { calendrier, resultats, resultatsGardes, rattraper } from './_qualifs.js';
 
 export const CAPITAL = 50000;
 export const PARTS = 10;
@@ -236,16 +236,17 @@ const jeune = (f) => (+f.age || 9) <= 4 && (+f.courses || 0) < 8;
 export async function prixDe(db, f) { return prixCheval(f, jeune(f) ? await origines(db, f.fam, f) : null); }
 
 // 20/12/2026 (Bruno : « les poulains qui viennent de se qualifier sont mis en vente tout de suite ») : qualifiés au trot
-// (LeTrot) des 90 derniers jours qui n'ont pas encore couru. Fiche « comme ch_fiches », sans course ni gain.
+// (LeTrot) qui n'ont pas encore couru. 25/12/2026 (Bruno) : quasiment depuis le début de l'année, pas seulement
+// 90 jours — les résultats anciens sont rattrapés progressivement. Fiche « comme ch_fiches », sans course ni gain.
 export async function qualifiesRecents(db) {
-  return cache(db, 'ec:qualifies:v1', 1800, async () => {
+  return cache(db, 'ec:qualifies:v2', 1800, async () => {
     let cal = [];
     try { cal = await calendrier(db); } catch (e) {}
-    const depuis = jourParis(-90);
+    const debutAnnee = jourParis(0).slice(0, 4) + '-01-01';
+    const depuis = debutAnnee < jourParis(-90) ? debutAnnee : jourParis(-90);
     const S = cal.filter((x) => x.termine && !x.annule && x.jour >= depuis);
     const G = await resultatsGardes(db);
-    let budget = 4;
-    for (const x of S) if (!G[x.id] && budget-- > 0) { try { G[x.id] = await resultats(db, x); } catch (e) {} }
+    try { await rattraper(db, S, G, 12); } catch (e) {}
     const par = {};
     for (const x of S) for (const c of ((G[x.id] && G[x.id].chevaux) || [])) {
       const nom = String(c.nom || '').toUpperCase().trim();
