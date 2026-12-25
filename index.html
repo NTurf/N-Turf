@@ -141,7 +141,7 @@
   <!-- 1. OUVERTURE — 18/12/2026 (Bruno) : une seule adresse, trois mondes : Pronostics, Turf Pro, Turf Manager -->
   <section class="p3" aria-label="N-TURF">
     <div class="p3h">
-      <p class="p3s"><span id="hSlo" translate="no">La passion des courses, la passion des chevaux, <i>en Europe et au-delà.</i></span><span class="p3c">Choisissez votre monde.</span></p>
+      <p class="p3s" style="max-width:900px"><span id="hSlo" translate="no">Plusieurs disciplines, un seul monde, pour tous les passionnés réunis par la même passion : <i>la passion du cheval, avant tout.</i></span><span class="p3c">Choisissez votre monde.</span></p>
       <div class="flags" id="hFlags"></div>
     </div>
     <p id="hSous" hidden translate="no">Le rendez-vous des passionnés de courses hippiques, sans frontières.</p>
@@ -274,10 +274,10 @@
   var D = window.NT_DRAP || function(){ return ''; };
   // Le slogan dans la langue du visiteur (langue de son téléphone ou de son ordinateur à la première visite, puis celle qu'il choisit)
   var SLO = {
-    sv: ['Passionen för lopp, passionen för hästar, <i>i Europa och bortom.</i>', 'Mötesplatsen för alla som brinner för hästkapplöpningar – utan gränser.', 'Dagens lopp', 'Skapa konto', 'Mitt konto'],
-    fi: ['Intohimo kilpailuihin, intohimo hevosiin, <i>Euroopassa ja sen yli.</i>', 'Hevoskilpailujen ystävien kohtaamispaikka – ilman rajoja.', 'Päivän lähdöt', 'Luo tili', 'Oma tili'],
-    no: ['Lidenskapen for løp, lidenskapen for hester, <i>i Europa og videre.</i>', 'Møteplassen for alle som brenner for hesteløp – uten grenser.', 'Dagens løp', 'Opprett konto', 'Min konto'],
-    da: ['Passionen for løb, passionen for heste, <i>i Europa og videre.</i>', 'Mødestedet for alle, der brænder for hestevæddeløb – uden grænser.', 'Dagens løb', 'Opret konto', 'Min konto']
+    sv: ['Flera discipliner, en enda värld, för alla entusiaster förenade av samma passion: <i>passionen för hästen, framför allt.</i>', 'Mötesplatsen för alla som brinner för hästkapplöpningar – utan gränser.', 'Dagens lopp', 'Skapa konto', 'Mitt konto'],
+    fi: ['Monta lajia, yksi maailma, kaikille saman intohimon yhdistämille harrastajille: <i>intohimo hevoseen ennen kaikkea.</i>', 'Hevoskilpailujen ystävien kohtaamispaikka – ilman rajoja.', 'Päivän lähdöt', 'Luo tili', 'Oma tili'],
+    no: ['Flere disipliner, én verden, for alle lidenskapelige samlet av samme lidenskap: <i>lidenskapen for hesten, fremfor alt.</i>', 'Møteplassen for alle som brenner for hesteløp – uten grenser.', 'Dagens løp', 'Opprett konto', 'Min konto'],
+    da: ['Flere discipliner, én verden, for alle passionerede forenet af den samme passion: <i>passionen for hesten, frem for alt.</i>', 'Mødestedet for alle, der brænder for hestevæddeløb – uden grænser.', 'Dagens løb', 'Opret konto', 'Min konto']
   }[window.NT_LANG];
   if (SLO) { $('hSlo').innerHTML = SLO[0]; $('hSous').textContent = SLO[1]; $('ctaJour').textContent = SLO[2]; $('ctaCompte').textContent = SLO[3]; $('ctaJour').href = (window.NT_PAYS && NT_PAYS !== 'FR') ? '/programme.html?pays=' + NT_PAYS : '/programme.html'; $('ctaJour').setAttribute('translate', 'no'); $('ctaCompte').setAttribute('translate', 'no'); }
   // Pays : drapeaux dans l'ouverture et grandes cases (France → course par course ; ailleurs → programme du pays)
