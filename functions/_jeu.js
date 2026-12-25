@@ -2,7 +2,8 @@
 // Une interface de site de paris (programme, course, type de pari, chevaux, ticket, PARIER), mais en « neurones » :
 // unité fictive sans valeur, aucun argent réel. Mise minimum 0,25 neurone par combinaison.
 // Budget : 20 neurones PAR COURSE (Bruno, 25/12/2026). À la prise du premier pari sur une course, si le capital
-// est sous 20, Picsou prête le complément pour revenir à 20 (dette) ; plafond : 20 neurones engagés par course.
+// est sous 20, Picsou prête le complément pour revenir à 20 (dette), jamais au-delà ; mais aucun plafond dur
+// d'engagement : un gros ticket payé avec le capital accumulé du joueur est permis.
 // Le crédit non utilisé et les gains restent acquis. La dette baisse seulement par remboursement volontaire.
 // Banque de Picsou : réserve où le joueur met ses gains à l'abri, et d'où il peut les retirer pour rejouer.
 // Clôture des paris 5 minutes avant le départ. Gains crédités seulement avec les rapports définitifs PMU (pour 1 € × mise).
@@ -19,7 +20,8 @@ export const TARIF = { SG: 1, SP: 1, CG: 2, CP: 2, CO: 2, TR: 2, TO: 2, DQ: 3, M
 export function flexisPermis(t, nb, nChevaux) {
   if (t === 'SG' || t === 'SP') return [];
   if (!(nb > 1 || (t === 'MU' && nChevaux > 4))) return [];
-  return t === 'QN' ? [0.25, 0.5] : [0.5];
+  // Multi : Flexi 50 % et 25 % sur les formules à plusieurs combinaisons (combiné, champ réduit/total), comme au PMU
+  return (t === 'QN' || (t === 'MU' && nb > 1)) ? [0.25, 0.5] : [0.5];
 }
 // Remise à zéro de La Balançoire (Bruno, 18/12/2026) : au premier passage du 19/12, cagnottes, dettes, sélections,
 // mouvements, classements et statistiques repartent de zéro. Avant, les sélections du 19/12 attendent minuit.
@@ -46,7 +48,7 @@ export const TYPES = {
   TR: { nom: 'Trio', court: 'Trio', code: 'TRIO', k: 3, ntt: 'Trio', f: ['unitaire', 'reduit', 'total'] },
   TO: { nom: 'Trio ordre', court: 'TO', code: 'TRIO_ORDRE', k: 3, ordre: true, f: ['unitaire', 'reduit', 'total'] },
   DQ: { nom: '2 sur 4', court: '2/4', code: 'DEUX_SUR_QUATRE', k: 2, ntt: '2 sur 4', f: ['unitaire', 'reduit', 'total'] },
-  MU: { nom: 'Multi', court: 'Multi', code: 'MULTI', k: 4, max: 7, f: ['unitaire', 'reduit', 'total'] }, // réduit / total : chaque combinaison = un Multi en 4 (18/12/2026)
+  MU: { nom: 'Multi', court: 'Multi', code: 'MULTI', k: 4, max: 7, f: ['unitaire', 'combine', 'reduit', 'total'] }, // Multi en 4/5/6/7 (champ « en » du jeu) : unitaire, combiné, champ réduit/total (25/12/2026, vrais tarifs PMU : 3 neurones la combinaison)
   S4: { nom: 'Super 4', court: 'S4', code: 'SUPER_QUATRE', k: 4, ordre: true, ntt: 'Super 4', f: ['unitaire', 'reduit', 'total'] },
   TI: { nom: 'Tiercé', court: 'Tiercé', code: 'TIERCE', k: 3, ntt: 'Tiercé', f: ['unitaire', 'reduit', 'total'] },
   QU: { nom: 'Quarté+', court: 'Quarté+', code: 'QUARTE_PLUS', k: 4, ntt: 'Quarté+', f: ['unitaire', 'reduit', 'total'] },
@@ -91,7 +93,7 @@ export async function compte(db, uid) {
   return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), joursJeu: (jj && jj.n) || 0, engages: r2(e.t), enAttente: e.n, depuis: c.cree, budgetCourse: CREDIT };
 }
 
-// Total déjà engagé par le joueur sur une course (paris non annulés) : plafond du budget par course
+// Total déjà engagé par le joueur sur une course (paris non annulés)
 export async function engagesCourse(db, uid, jour, R, Cn) {
   const e = await db.prepare("SELECT COALESCE(SUM(total), 0) AS t FROM bj_paris WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule'")
     .bind(uid, jour, R, Cn).first();
@@ -169,10 +171,30 @@ export function controler(b, dispo, partants) {
   const tout = !!b.toutOrdre;
   const jeu = { t: b.t, formule: f, chevaux: [], bases: [], associes: [], toutOrdre: false, mise };
   let nb = 0;
-  if (f === 'unitaire') {
+  if (b.t === 'MU') {
+    // Multi en 4, 5, 6 ou 7 (25/12/2026) : le champ « en » dit la taille d'une combinaison, 3 neurones chacune.
+    // Unitaire : exactement « en » chevaux. Combiné : n chevaux, C(n, en) combinaisons (en 4 avec 5 chevaux = 5 × 3 = 15,
+    // 6 chevaux = 45, 7 = 105, 8 = 210, comme au PMU). Champ réduit/total : bases + associés complétant à « en ».
+    // Anciens jeux sans « en » : unitaire = nombre de chevaux choisis, réduit/total = en 4 (comportement d'avant).
+    const en = [4, 5, 6, 7].includes(+b.en) ? +b.en : (f === 'unitaire' && chevaux.length >= 4 && chevaux.length <= 7 ? chevaux.length : 4);
+    jeu.en = en;
+    if (f === 'unitaire') {
+      if (chevaux.length !== en) return { erreur: `Multi en ${en} unitaire : choisis exactement ${en} chevaux (ou passe en combiné pour en mettre plus).` };
+      jeu.chevaux = chevaux; nb = 1;
+    } else if (f === 'combine') {
+      if (chevaux.length <= en) return { erreur: `Multi en ${en} combiné : choisis plus de ${en} chevaux (avec ${en} chevaux, c'est un unitaire).` };
+      if (chevaux.length > 12) return { erreur: 'Multi combiné : 12 chevaux au maximum.' };
+      jeu.chevaux = chevaux; nb = C(chevaux.length, en);
+    } else {
+      if (!bases.length || bases.length >= en) return { erreur: `Multi en ${en} ${f === 'reduit' ? 'champ réduit' : 'champ total'} : de 1 à ${en - 1} bases.` };
+      const comp = f === 'total' ? ok.filter((n) => !bases.includes(n)) : associes;
+      if (comp.length < en - bases.length) return { erreur: `Multi en ${en} : pas assez de chevaux en complément (il en faut au moins ${en - bases.length}).` };
+      jeu.bases = bases; jeu.associes = f === 'total' ? [] : associes;
+      nb = C(comp.length, en - bases.length);
+    }
+  } else if (f === 'unitaire') {
     const n = chevaux.length;
-    if (b.t === 'MU') { if (n < 4 || n > T.max) return { erreur: 'Multi : de 4 à 7 chevaux (Multi en 4, 5, 6 ou 7).' }; nb = 1; }
-    else if (n < T.k) return { erreur: `${T.nom} : choisis au moins ${T.k} cheva${T.k > 1 ? 'ux' : 'l'}.` };
+    if (n < T.k) return { erreur: `${T.nom} : choisis au moins ${T.k} cheva${T.k > 1 ? 'ux' : 'l'}.` };
     else if (T.k === 1) nb = n;
     else if (T.ordre) { jeu.toutOrdre = tout || n > T.k; nb = jeu.toutOrdre ? A(n, T.k) : 1; }
     else nb = n === T.k ? 1 : C(n, T.k);
@@ -224,17 +246,25 @@ function ticketNtt(j, ok) {
 // Écriture du jeu comme sur un ticket : « 1 2 X X X / 3 4 », « 7 - 3 », « 2 4 9 12 »
 export function ecrire(j) {
   const T = TYPES[j.t];
-  if (j.formule === 'unitaire') return j.chevaux.join(T.ordre && !j.toutOrdre ? ' - ' : ' ');
+  if (j.formule === 'unitaire' || j.formule === 'combine') return j.chevaux.join(T.ordre && !j.toutOrdre ? ' - ' : ' ');
   const suite = j.formule === 'total' ? ' / tous' : ' / ' + j.associes.join(' ');
   if (j.places) return j.places.join(' ') + suite;
-  const x = Array(T.k - j.bases.length).fill('X');
+  const k = j.t === 'MU' ? (j.en || 4) : T.k; // Multi : les X complètent les bases jusqu'à « en » chevaux
+  const x = Array(Math.max(0, k - j.bases.length)).fill('X');
   return [...j.bases, ...x].join(' ') + suite + (PLACES.includes(j.t) ? ' (bases à toutes les places)' : '');
 }
 
-// Nom du jeu tel que le joueur l'a choisi : un Multi unitaire dit son nombre de chevaux (Multi en 4, 5, 6 ou 7,
-// comme au PMU) ; en réduit/total, chaque combinaison est un Multi en 4
+// Nom du jeu tel que le joueur l'a choisi : « Multi en 6 », « Multi en 4 combiné (6 chevaux) »,
+// « Multi en 5 champ réduit »… Anciens jeux sans « en » : unitaire = chevaux choisis, réduit/total = en 4.
 export function nomJeu(j) {
-  if (j && j.t === 'MU') return 'Multi en ' + (j.formule === 'unitaire' ? (j.chevaux || []).length : 4);
+  if (j && j.t === 'MU') {
+    const en = j.en || (j.formule === 'unitaire' ? (j.chevaux || []).length : 4);
+    const base = 'Multi en ' + en;
+    if (j.formule === 'combine') return `${base} combiné (${(j.chevaux || []).length} chevaux)`;
+    if (j.formule === 'reduit') return base + ' champ réduit';
+    if (j.formule === 'total') return base + ' champ total';
+    return base;
+  }
   return (TYPES[j && j.t] || {}).nom || (j && j.t) || '';
 }
 
@@ -256,12 +286,17 @@ export function evaluer(j, det) {
     return { gains: r2(g.gagne), detail: g.detail };
   }
   // Couplé ordre, Trio ordre, Multi
+  const grp = (L, k) => { const o = []; const rec = (i, acc) => { if (acc.length === k) { o.push(acc.slice()); return; } for (let x = i; x < L.length; x++) rec(x + 1, [...acc, L[x]]); }; rec(0, []); return o; };
   let combos = j.t === 'MU' ? [j.chevaux] : (j.toutOrdre ? arrangements(j.chevaux, T.k) : [j.chevaux]);
   if (j.t === 'MU' && j.formule !== 'unitaire') {
-    // Multi réduit ou total : bases + chaque groupe de chevaux C qui complète à 4 (un Multi en 4 par combinaison)
-    const comp = j.formule === 'total' ? det.partants.map((p) => p.n).filter((n) => !j.bases.includes(n) && ok.includes(n)) : j.associes;
-    const grp = (L, k) => { const o = []; const rec = (i, acc) => { if (acc.length === k) { o.push(acc.slice()); return; } for (let x = i; x < L.length; x++) rec(x + 1, [...acc, L[x]]); }; rec(0, []); return o; };
-    combos = grp(comp, 4 - j.bases.length).map((g) => [...j.bases, ...g]);
+    // Multi en k (k = j.en, 4 par défaut pour les anciens jeux) : combiné = tous les groupes de k chevaux ;
+    // champ réduit/total = bases + chaque groupe de chevaux C qui complète à k. Chaque combinaison est un Multi en k.
+    const en = j.en || 4;
+    if (j.formule === 'combine') combos = grp(j.chevaux, en);
+    else {
+      const comp = j.formule === 'total' ? det.partants.map((p) => p.n).filter((n) => !j.bases.includes(n) && ok.includes(n)) : j.associes;
+      combos = grp(comp, en - j.bases.length).map((g) => [...j.bases, ...g]);
+    }
   }
   if ((j.t === 'CO' || j.t === 'TO') && j.formule !== 'unitaire') {
     // Couplé / Trio ordre en champ réduit ou total (18/12/2026) : bases à leur place (ou à toutes les places), les autres places
@@ -273,16 +308,21 @@ export function evaluer(j, det) {
       combos = arrangements(comp, nX).map((a) => { let i = 0; return j.places.map((v) => (v === 'X' ? a[i++] : v)); });
     } else {
       const comp = j.formule === 'total' ? tousP.filter((n) => !j.bases.includes(n)) : j.associes;
-      const grp = (L, k) => { const o = []; const rec = (i, acc) => { if (acc.length === k) { o.push(acc.slice()); return; } for (let x = i; x < L.length; x++) rec(x + 1, [...acc, L[x]]); }; rec(0, []); return o; };
       combos = grp(comp, T.k - j.bases.length).flatMap((g) => arrangements([...j.bases, ...g], T.k));
     }
   }
   let gains = 0; const detail = [];
   // dead-heat : les ordres d'arrivée possibles ; chaque combinaison est payée une fois, au rapport de sa combinaison
   const V = Array.isArray(det.variantes) && det.variantes.length > 1 ? det.variantes : [arr];
-  for (const L of combos) {
-    if (L.some((n) => np.includes(n))) { gains += j.mise; detail.push(L.join('-') + ' : remboursé (non-partant)'); continue; }
-    const nom = j.t === 'MU' ? 'Multi en ' + L.length : T.nom;
+  for (const L0 of combos) {
+    // Multi, non-partants (règle PMU) : chaque non-partant fait descendre la combinaison d'un cran
+    // (en 6 → en 5 → en 4) ; en dessous de 4 chevaux restants, la combinaison est remboursée.
+    // Couplé/Trio ordre : un non-partant rembourse la combinaison, comme avant.
+    const nNp = L0.filter((n) => np.includes(n)).length;
+    if (nNp && j.t !== 'MU') { gains += j.mise; detail.push(L0.join('-') + ' : remboursé (non-partant)'); continue; }
+    const L = j.t === 'MU' ? L0.filter((n) => !np.includes(n)) : L0;
+    if (j.t === 'MU' && L.length < 4) { gains += j.mise; detail.push(L0.join('-') + ' : remboursé (non-partant)'); continue; }
+    const nom = j.t === 'MU' ? 'Multi en ' + L.length + (nNp ? ` (descendu de en ${L0.length}, non-partant)` : '') : T.nom;
     let r, touche = false;
     for (const v of V) {
       const ok = j.t === 'MU' ? v.length >= 4 && v.slice(0, 4).every((n) => L.includes(n)) : v.length >= T.k && L.every((n, i) => v[i] === n);

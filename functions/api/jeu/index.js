@@ -215,14 +215,13 @@ export async function onRequestPost({ request, env }) {
     const jeux = [];
     for (const x of L) { const c = controler(x, dispo, det.partants); if (c.erreur) return json({ erreur: c.erreur }, 400); jeux.push(c.jeu); }
     const total = r2(jeux.reduce((s, j) => s + j.total, 0));
-    // Budget par course (Bruno, 25/12/2026) : 20 neurones engagés au maximum sur une même course
-    const deja = await engagesCourse(db, u.id, jour, R, Cn);
-    if (deja + total > CREDIT + 0.001) return json({ erreur: `Budget de la course : ${CREDIT} neurones au maximum par course. Tu as déjà engagé ${nf(deja)} neurones sur R${R} C${Cn}, il te reste ${nf(Math.max(0, CREDIT - deja))} neurones de budget sur cette course.` }, 400);
-    // Premier pari sur la course : si le capital est sous 20, Picsou prête le complément (dette)
+    // Budget par course (Bruno, 25/12/2026) : Picsou prête au plus le complément jusqu'à 20 neurones par course ;
+    // au-delà, aucun plafond dur : un gros ticket (ex. gros Multi combiné) est permis s'il est payé avec le
+    // capital accumulé du joueur. L'engagement est donc borné par le capital disponible après ce prêt éventuel.
     const pret = await budgetCourse(db, u.id, jour, R, Cn);
     const dispoCapital = r2(cpt.capital + pret);
     const res = await db.prepare('UPDATE bj_comptes SET capital = ROUND(capital - ?, 2) WHERE user_id = ? AND capital >= ? - 0.001').bind(total, u.id, total).run();
-    if (!res.meta || !res.meta.changes) return json({ erreur: `Sélection de ${nf(total)} neurones : tu n'as que ${nf(dispoCapital)} neurones disponibles.` }, 400);
+    if (!res.meta || !res.meta.changes) return json({ erreur: `Sélection de ${nf(total)} neurones : tu n'as que ${nf(dispoCapital)} neurones disponibles (Picsou prête au plus jusqu'à ${CREDIT} neurones par course, le reste doit venir de ton capital). Réduis ta sélection ou passe en Flexi.` }, 400);
     const hippo = (br.reu.hippodrome && (br.reu.hippodrome.libelleCourt || br.reu.hippodrome.libelleLong)) || 'R' + R;
     const q = [];
     for (const j of jeux) {
