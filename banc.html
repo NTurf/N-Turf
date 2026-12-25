@@ -33,6 +33,12 @@ table.bm-b{width:100%;border-collapse:collapse;font-size:.92em;margin:4px 0 10px
 table.bm-b td,table.bm-b th{padding:5px 4px;border-bottom:1px solid #dbe5f1;text-align:right}
 table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 .bm-dates{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bm-reus{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.bm-reu{flex:1 1 150px;min-height:52px;padding:10px 12px;border:2px solid #0B3A8C;border-radius:12px;background:#fff;color:#0B3A8C;font:inherit;font-weight:800;font-size:1.02em;cursor:pointer;text-align:center}
+.bm-reu small{display:block;font-weight:700;color:#4a5f80;font-size:.82em;margin-top:2px}
+.bm-reu.actif{background:#0B3A8C;color:#fff;box-shadow:0 2px 8px rgba(11,58,140,.35)}
+.bm-reu.actif small{color:#dbe6fb}
+@media(max-width:600px){.bm-reu{flex:1 1 100%;min-height:56px;font-size:1.08em}}
 @media(max-width:600px){table.bm-b{font-size:.82em}table.bm-b td,table.bm-b th{padding:4px 2px}}
 </style>
 </head>
@@ -48,6 +54,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
   <p class="sub" style="margin-top:0">Chaque course de la synthèse publiée, avec ses 3 premiers et deux badges : <b>accord fort ou faible</b> des classements, <b>trot ou autre discipline</b>. Ce sont les deux seuls marqueurs validés sur 1 134 courses d'archive. Lecture immédiate : où la synthèse est solide, où elle est fragile. Rien n'est joué, aucun jeu n'est conseillé.</p>
   <div class="bm-dates"><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bDem">Demain</button></div>
   <div id="resume"></div>
+  <div id="reunions"></div>
   <div id="courses"><p class="sub">Chargement…</p></div>
 </section>
 
@@ -83,7 +90,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
   var hm = function(t){ return t ? new Date(t).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : ''; };
   var fr = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; };
   var pct = function(n, d){ return d ? String(Math.round(n / d * 1000) / 10).replace('.', ',') + ' %' : '–'; };
-  var jour = '', auj = '', dem = '';
+  var jour = '', auj = '', dem = '', reuSel = '', jourAffiche = '', dernier = null;
 
   function lecture(x){
     if (x.accord === 'fort' && x.trot) return ['solide', '✅ Synthèse solide : accord fort, au trot.'];
@@ -131,6 +138,41 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
     if (!b.reglees) h += '<p class="sub">Aucune course réglée pour l’instant : le suivi démarre le ' + fr(b.debut) + ', les premières lignes se rempliront après les courses.</p>';
     return h + b.marqueurs.map(tableMarqueur).join('');
   }
+  function rendreJour(){
+    if (!dernier) return;
+    var d = dernier, r = d.resume;
+    var G = {}, K = [];
+    d.courses.forEach(function(x){
+      var cle = (x.reuNom || '') + '|' + x.hippo;
+      if (!G[cle]) { G[cle] = { nom: x.reuNom || '', hippo: x.hippo, liste: [] }; K.push(cle); }
+      G[cle].liste.push(x);
+    });
+    if (!d.publie || !K.length) {
+      document.getElementById('resume').innerHTML = '';
+      document.getElementById('reunions').innerHTML = '';
+      document.getElementById('courses').innerHTML = '<p class="sub">La synthèse de ce jour n’est pas encore publiée. Dès qu’elle le sera, les courses et leurs badges apparaîtront ici, sans rien à faire.</p>';
+      return;
+    }
+    if (K.indexOf(reuSel) < 0) reuSel = K[0];
+    var g = G[reuSel], idx = K.indexOf(reuSel);
+    var num = function(gr, i){ var m = String(gr.nom || '').match(/(\d+)/); return m ? m[1] : String(i + 1); };
+    var solR = g.liste.filter(function(x){ return x.accord === 'fort' && x.trot; }).length;
+    var fraR = g.liste.filter(function(x){ return x.accord === 'faible'; }).length;
+    document.getElementById('resume').innerHTML =
+      '<div class="bm-resume"><div class="bm-tuile"><b>' + r.courses + '</b><small>courses publiées<br>sur la journée</small></div>' +
+      '<div class="bm-tuile"><b>' + (r.reunions || K.length) + '</b><small>réunion' + ((r.reunions || K.length) > 1 ? 's' : '') + '<br>sur la journée</small></div>' +
+      '<div class="bm-tuile solide"><b>' + solR + '</b><small>synthèses solides<br>réunion affichée (' + r.solide + ' sur la journée)</small></div>' +
+      '<div class="bm-tuile fragile"><b>' + fraR + '</b><small>synthèses fragiles<br>réunion affichée (' + r.fragile + ' sur la journée)</small></div></div>';
+    document.getElementById('reunions').innerHTML = K.length > 1 ?
+      '<div class="bm-reus" role="tablist" aria-label="Choisir une réunion">' + K.map(function(cle, i){ var gr = G[cle];
+        return '<button type="button" role="tab" aria-selected="' + (cle === reuSel) + '" class="bm-reu' + (cle === reuSel ? ' actif' : '') + '" data-reu="' + E(cle) + '">R' + num(gr, i) + ' ' + E(gr.hippo) + ' · ' + gr.liste.length + '<small>' + gr.liste.length + ' course' + (gr.liste.length > 1 ? 's' : '') + (cle === reuSel ? ' · affichée' : '') + '</small></button>';
+      }).join('') + '</div>' : '';
+    document.querySelectorAll('[data-reu]').forEach(function(b){ b.onclick = function(){ reuSel = b.getAttribute('data-reu'); rendreJour(); }; });
+    document.getElementById('courses').innerHTML =
+      '<h3 style="margin:14px 0 4px">R' + num(g, idx) + ' · ' + E(g.hippo) +
+      ' <small style="color:#4a5f80">— ' + g.liste.length + ' course' + (g.liste.length > 1 ? 's' : '') + '</small></h3>' +
+      g.liste.map(course).join('');
+  }
   function charger(){
     var u = '/api/admin/banc-marqueurs' + (jour ? '?date=' + jour : '');
     fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); }).then(function(o){
@@ -146,24 +188,9 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
         document.getElementById('bDem').textContent = libJour('Demain', d.jours.demain);
       }
       document.getElementById('tJour').textContent = (jour === auj ? 'Aujourd’hui' : jour === dem ? 'Demain' : 'Le') + ' · ' + fr(jour);
-      var r = d.resume;
-      document.getElementById('resume').innerHTML = d.publie ?
-        '<div class="bm-resume"><div class="bm-tuile"><b>' + r.courses + '</b><small>courses publiées</small></div>' +
-        '<div class="bm-tuile"><b>' + (r.reunions || 0) + '</b><small>réunion' + ((r.reunions || 0) > 1 ? 's' : '') + '</small></div>' +
-        '<div class="bm-tuile solide"><b>' + r.solide + '</b><small>synthèses solides<br>accord fort + trot</small></div>' +
-        '<div class="bm-tuile fragile"><b>' + r.fragile + '</b><small>synthèses fragiles<br>accord faible</small></div></div>' : '';
-      var G = {}, K = [];
-      d.courses.forEach(function(x){
-        var cle = (x.reuNom || '') + '|' + x.hippo;
-        if (!G[cle]) { G[cle] = { nom: x.reuNom || '', hippo: x.hippo, liste: [] }; K.push(cle); }
-        G[cle].liste.push(x);
-      });
-      document.getElementById('courses').innerHTML = d.publie && K.length ?
-        K.map(function(cle){ var g = G[cle];
-          return '<h3 style="margin:14px 0 4px">' + E((g.nom ? g.nom + ' · ' : '') + g.hippo) +
-            ' <small style="color:#4a5f80">— ' + g.liste.length + ' course' + (g.liste.length > 1 ? 's' : '') + '</small></h3>' +
-            g.liste.map(course).join(''); }).join('')
-        : '<p class="sub">La synthèse de ce jour n’est pas encore publiée. Dès qu’elle le sera, les courses et leurs badges apparaîtront ici, sans rien à faire.</p>';
+      if (jour !== jourAffiche) { reuSel = ''; jourAffiche = jour; }
+      dernier = d;
+      rendreJour();
       document.getElementById('bilan').innerHTML = rendreBilan(d.bilan);
     }).catch(function(){
       document.getElementById('courses').innerHTML = '<p class="sub">Indisponible pour le moment, réessaie dans un instant.</p>';
