@@ -925,7 +925,10 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = 
   const depuis = jourParis(-90); // 20/12/2026 (Bruno) : chevaux vus en course ces 90 derniers jours (30 auparavant)
   let sql = `SELECT f.* FROM ch_fiches f WHERE f.pays = 'FR' AND f.fam = ? AND f.jour >= ?
     AND NOT EXISTS (SELECT 1 FROM ec_chevaux e WHERE e.etat = 'actif' AND e.pays = f.pays AND e.fam = f.fam AND e.nom = f.nom)`;
-  const b = [fam === 'Galop' ? 'Galop' : 'Trot', depuis];
+  // 25/12/2026 (Bruno) : étape 1, le plat d'abord. Le marché Galop ne propose que des galopeurs
+  // vus en course de plat (l'obstacle viendra ensuite, distingué du plat).
+  if (fam === 'Galop') sql += ` AND EXISTS (SELECT 1 FROM an_partants ap WHERE ap.cheval = f.nom AND ap.disc = 'Plat' AND ap.jour >= ?)`;
+  const b = fam === 'Galop' ? ['Galop', depuis, depuis] : ['Trot', depuis];
   if (q) { sql += ' AND f.nom LIKE ?'; b.push(String(q).toUpperCase().slice(0, 30) + '%'); }
   if (age === 'jeunes') sql += ' AND f.age <= 3';
   else if (age === 'confirmes') sql += ' AND f.age >= 4';

@@ -146,6 +146,7 @@
       (j.grade ? '<div style="margin-top:4px"><span style="display:inline-block;background:' + j.grade.couleur + ';color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800">🐎 ' + h(j.grade.nom) + '</span> <small style="opacity:.9">fortune ' + e(j.fortune) + '</small></div>' : '') + '</div>' +
       '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b><span style="font-size:12px;opacity:.9;margin-top:4px">Concours : ' + e(j.tresorC) + '</span></div></div>' +
       creditTxt(j) +
+      '<button type="button" id="galopBtn" style="display:block;width:100%;border:0;text-align:center;background:linear-gradient(135deg,#0e2a5c,#1E5BB5);color:#fff;border-radius:14px;padding:16px 12px;margin:0 0 10px;font:800 20px Barlow,Arial,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(14,42,92,.25)">🏇 Les galopeurs arrivent !<br><span style="font-size:14px;font-weight:700">Créez une écurie de galop (plat) : voir les chevaux à acheter</span></button>' +
       '<a href="/palefrenier-manager.html" style="display:block;text-align:center;text-decoration:none;background:#2E7D32;color:#fff;border-radius:14px;padding:16px 12px;margin:0 0 10px;font:800 20px Barlow,Arial,sans-serif;box-shadow:0 3px 10px rgba(31,58,36,.22)">🧑‍🌾 Palefrenier<br><span style="font-size:14px;font-weight:700">Mes soins, déléguer, exercer le métier</span></a>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><a class="btn or2" href="/tchat-manager.html" style="flex:1;text-align:center;text-decoration:none">💬 Le tchat des joueurs</a><a class="btn ghost" href="/cheval-du-jour.html#jour" style="flex:1;text-align:center;text-decoration:none">⭐ Les concours</a><a class="btn ghost" href="/montes.html" style="flex:1;text-align:center;text-decoration:none">🏇 Mes montes</a><a class="btn ghost" href="/eleveur-manager.html" style="flex:1;text-align:center;text-decoration:none">🐣 Éleveur</a><a class="btn ghost" href="/reportage-manager.html" style="flex:1 1 100%;text-align:center;text-decoration:none">📸 Écrire un reportage (10 000 fers)</a></div>' +
       '<div class="ongl" style="grid-template-columns:repeat(3,1fr)">' + [['soins', '🧹 Soins'], ['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['concours', 'Concours'], ['classement', 'Classement']].concat(D.groupes ? [['groupes', 'Groupes']] : []).map(function(o){
@@ -153,6 +154,7 @@
     R.innerHTML = html;
     R.querySelectorAll('.ongl button').forEach(function(b){ b.onclick = function(){ ONG = b.getAttribute('data-o'); MSG = null; history.replaceState(null, '', '#' + ONG); dessiner(); if (ONG === 'soins') versSoins(); }; });
     R.querySelectorAll('[data-onglet]').forEach(function(a){ a.onclick = function(ev){ ev.preventDefault(); ONG = a.getAttribute('data-onglet'); MSG = null; history.replaceState(null, '', '#' + ONG); dessiner(); versSoins(); }; });
+    var gb = document.getElementById('galopBtn'); if (gb) gb.onclick = function(){ FIL.fam = 'Galop'; ONG = 'marche'; history.replaceState(null, '', '#marche-galop'); dessiner(); };
     // 20/12/2026 : changer le nom de son écurie
     document.getElementById('renBtn').onclick = function(){
       var z = document.getElementById('renZ'); if (z.innerHTML) { z.innerHTML = ''; return; }
@@ -381,7 +383,8 @@
   }
 
   function marche(P){
-    P.innerHTML = '<div class="filt">' + [['Trot', 'Trot'], ['Galop', 'Galop']].map(function(x){ return '<button type="button" data-f="' + x[0] + '"' + (FIL.fam === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+    P.innerHTML = (FIL.fam === 'Galop' ? '<div class="carte" style="background:#EEF3FB;border-color:#1E5BB5"><b>🏇 Les galopeurs de plat sont là.</b><br><span style="font-size:14px">Achetez un galopeur, créez votre écurie de galop. Gains payés comme en vrai : 86 % de l\'allocation, moins 8,5 % pour le jockey.</span></div>' : '') +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px">' + [['Trot', '🐎 Trot'], ['Galop', '🏇 Galop · Plat']].map(function(x){ return '<button type="button" data-f="' + x[0] + '" style="border:2px solid ' + (FIL.fam === x[0] ? '#2E7D32;background:#2E7D32;color:#fff' : '#CFE0C3;background:#fff;color:#1F3A24') + ';border-radius:14px;padding:16px 8px;font:800 19px Barlow,Arial,sans-serif;cursor:pointer;min-height:58px">' + x[1] + '</button>'; }).join('') + '</div><div class="filt">' +
       '<span style="width:8px"></span>' + [['', 'Tous âges'], ['2', '2 ans'], ['3', '3 ans'], ['4', '4 ans'], ['5', '5 ans'], ['6', '6 ans'], ['7p', '7 ans et +']].map(function(x){ return '<button type="button" data-a="' + x[0] + '"' + (FIL.age === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
       // 20/12/2026 (joueurs) : trier par prix, les moins chers ou les plus chers
       '<div class="filt"><span style="font-size:13px;color:#6b756d;align-self:center">Trier :</span>' + [['', '🔥 En forme'], ['bas', '⬇️ Prix les plus bas'], ['haut', '⬆️ Prix les plus hauts']].map(function(x){ return '<button type="button" data-t="' + x[0] + '"' + (FIL.tri === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
@@ -584,9 +587,9 @@
   function ouvrirTchat(){ location.replace('/tchat-manager.html'); }
   var VERS_ANN = false;
   function versAnnonces(){ var t = 0, f = function(){ var a = document.getElementById('annonces'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (t++ < 30) setTimeout(f, 200); }; f(); }
-  var hs = location.hash.slice(1); if (hs === 'annonces') { ONG = 'marche'; VERS_ANN = true; versAnnonces(); } else if (['soins', 'chevaux', 'marche', 'releve', 'concours', 'classement', 'groupes'].indexOf(hs) >= 0) ONG = hs; else if (hs === 'tchat') ouvrirTchat();
+  var hs = location.hash.slice(1); if (hs === 'marche-galop') { ONG = 'marche'; FIL.fam = 'Galop'; } else if (hs === 'annonces') { ONG = 'marche'; VERS_ANN = true; versAnnonces(); } else if (['soins', 'chevaux', 'marche', 'releve', 'concours', 'classement', 'groupes'].indexOf(hs) >= 0) ONG = hs; else if (hs === 'tchat') ouvrirTchat();
   // un lien du menu vers un autre onglet, alors que la page est déjà ouverte
-  window.addEventListener('hashchange', function(){ var x = location.hash.slice(1); if (x === 'tchat') return ouvrirTchat(); if (x === 'annonces') { if (ONG !== 'marche') { ONG = 'marche'; MSG = null; if (D) dessiner(); } return versAnnonces(); } if (['soins', 'chevaux', 'marche', 'releve', 'concours', 'classement', 'groupes'].indexOf(x) >= 0 && x !== ONG) { ONG = x; MSG = null; if (D) dessiner(); if (x === 'soins') versSoins(); } });
+  window.addEventListener('hashchange', function(){ var x = location.hash.slice(1); if (x === 'tchat') return ouvrirTchat(); if (x === 'marche-galop') { FIL.fam = 'Galop'; if (ONG !== 'marche') { ONG = 'marche'; MSG = null; if (D) dessiner(); } else if (D) dessiner(); return; } if (x === 'annonces') { if (ONG !== 'marche') { ONG = 'marche'; MSG = null; if (D) dessiner(); } return versAnnonces(); } if (['soins', 'chevaux', 'marche', 'releve', 'concours', 'classement', 'groupes'].indexOf(x) >= 0 && x !== ONG) { ONG = x; MSG = null; if (D) dessiner(); if (x === 'soins') versSoins(); } });
   charger();
 })();
 </script>
