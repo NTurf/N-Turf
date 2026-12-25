@@ -25,7 +25,10 @@
 <style>
 /* Les Coulisses des Courses : présentation haut de gamme (styles propres à cette page) */
 .cc-hero{position:relative;margin:-16px -16px 30px;overflow:hidden;background:#0D1E3D;color:#fff}
-.cc-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 46%}
+.cc-hero>img.cc-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 46%}
+/* Le choix du pays (site.js) s'insère après le h1, donc dans le héro : ses drapeaux ne doivent jamais hériter du plein cadre de la photo (25/12/2026, drapeau italien géant sur le texte) */
+.cc-hero .paysbar{position:relative;z-index:2}
+.cc-hero .paysbar img{position:static;width:24px;height:16px;object-fit:cover}
 .cc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,20,43,.90) 0%,rgba(8,20,43,.52) 52%,rgba(8,20,43,.05) 82%),linear-gradient(90deg,rgba(8,20,43,.45),rgba(8,20,43,0) 60%)}
 .cc-hero-in{position:relative;z-index:1;max-width:640px;padding:170px 28px 46px}
 .cc-kicker{margin:0 0 14px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#F0B429}
@@ -63,7 +66,7 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
 }
 @media (max-width:600px){
   .cc-hero{margin:-16px -16px 24px}
-  .cc-hero img{object-position:58% 42%}
+  .cc-hero>img.cc-photo{object-position:58% 42%}
   .cc-hero::after{background:linear-gradient(0deg,rgba(8,20,43,.92) 0%,rgba(8,20,43,.55) 58%,rgba(8,20,43,.12) 100%)}
   .cc-hero-in{padding:210px 22px 32px}
   .cc-hero h1{font-size:39px}
@@ -77,7 +80,7 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
 <body data-page="acteurs">
 <main>
 <header class="cc-hero">
-  <img src="/img/coulisses-coucher.svg" alt="Un homme tenant son cheval au coucher du soleil" fetchpriority="high">
+  <img class="cc-photo" src="/img/coulisses-coucher.svg" alt="Un homme tenant son cheval au coucher du soleil" fetchpriority="high">
   <div class="cc-hero-in">
     <p class="cc-kicker">Turf Pro · l'espace des professionnels des courses</p>
     <h1>Les Coulisses des Courses</h1>
@@ -212,5 +215,10 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
 </section>
 </main>
 <script src="/site.js?v=20261221q"></script>
+<script>
+/* Le choix du pays est inséré par site.js après le premier h1, qui est celui du héro :
+   on le replace juste sous le héro, à sa place habituelle (25/12/2026). */
+(function(){var pb=document.querySelector('.cc-hero .paysbar'),hero=document.querySelector('.cc-hero');if(pb&&hero)hero.insertAdjacentElement('afterend',pb);})();
+</script>
 </body>
 </html>
