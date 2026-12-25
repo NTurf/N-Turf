@@ -99,11 +99,18 @@ async function traiter(db, x) {
   const ic = infosCourse(c);
   const courseAmateur = /amateur|gentlem/i.test([c.libelle, c.conditions, c.categorieParticularite, c.libelleCourt].filter(Boolean).join(' '));
   const q = [];
-  if (x.etat === 0) {
+  // 25/12/2026 (Bruno : tout à jour chaque jour) : après la course, on relit les partants officiels —
+  // changements de driver/jockey, d'entraîneur, non-partants et palmarès des chevaux sont ainsi corrigés,
+  // pas seulement les places. Lecture fraîche (pas le cache d'avant course).
+  if (x.etat === 0 || couru) {
     await prepChevaux(db);
-    const parts = await cache(db, `part-${d}-R${x.reunion}C${x.course}`, 600, () => get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`));
+    const parts = couru ? await get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`)
+      : await cache(db, `part-${d}-R${x.reunion}C${x.course}`, 600, () => get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`));
     const L = ((parts && parts.participants) || []).filter((p) => p.statut !== 'NON_PARTANT');
-    if (!L.length && !couru) {
+    if (L.length) q.push(db.prepare(`DELETE FROM an_partants WHERE jour = ? AND reunion = ? AND course = ? AND num NOT IN (${L.map(() => '?').join(',')})`)
+      .bind(x.jour, x.reunion, x.course, ...L.map((p) => p.numPmu)));
+    if (!L.length && couru) { const rows = (await db.prepare('SELECT num FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).all()).results || []; for (const r of rows) q.push(db.prepare('UPDATE an_partants SET place = ? WHERE jour = ? AND reunion = ? AND course = ? AND num = ?').bind(place[r.num] || 0, x.jour, x.reunion, x.course, r.num)); }
+    else if (!L.length && !couru) {
       // pas de partants : jour passé = course annulée (on ne la relit plus) ; sinon on réessaiera dans 10 minutes
       await db.prepare('UPDATE an_courses SET etat = ?, essai = ? WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour < jourParis(0) ? 2 : x.etat, Date.now(), x.jour, x.reunion, x.course).run();
       return;
@@ -135,7 +142,7 @@ async function traiter(db, x) {
         .bind(x.jour, x.reunion, x.course, p.numPmu, hippo, c.libelle || '', disc, p.nom || '', eid, cid, did, lid, couru ? (place[p.numPmu] || 0) : null,
           ic.dist, ic.spec, ic.corde, ic.piste, ip.fer, ip.rk, ip.tps, ip.recul));
     }
-  } else if (couru) {
+  } else if (couru) { /* partants illisibles : au moins les places officielles */
     const rows = (await db.prepare('SELECT num FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).all()).results || [];
     for (const r of rows) q.push(db.prepare('UPDATE an_partants SET place = ? WHERE jour = ? AND reunion = ? AND course = ? AND num = ?').bind(place[r.num] || 0, x.jour, x.reunion, x.course, r.num));
   }
@@ -185,7 +192,7 @@ export async function reparerEcuries(db, max = 25) {
 export async function avancerAnnuaire(db, max = 3, jours = null, compter = false) {
   await prepAnnuaire(db);
   // hier aussi (25/12/2026) : un jour sans visite ne doit pas laisser un trou définitif dans les fiches
-  for (const j of jours || [jourParis(-1), jourParis(0), jourParis(1)]) { try { await enfiler(db, j, !!jours); } catch (e) { /* PMU indisponible */ } }
+  for (const j of jours || [-7,-6,-5,-4,-3,-2,-1,0,1].map(jourParis)) { try { await enfiler(db, j, !!jours); } catch (e) { /* PMU indisponible */ } } // 7 jours en arrière : aucun trou si le site n'est pas visité un jour
   const now = Date.now(), auj = jourParis(0), recent = jourParis(-14);
   // 25/12/2026 (Bruno : fiche de Régis Le Vexier, Milady d'As dernière course affichée le 21/11 alors qu'elle
   // avait couru le 21/12) : l'ancien ordre (etat, jour DESC) traitait toujours les partants à venir (etat 0,
@@ -206,6 +213,8 @@ export async function avancerAnnuaire(db, max = 3, jours = null, compter = false
   const touches = new Set();
   for (const x of L) {
     try {
+      const avant = (await db.prepare('SELECT entr, ecurie, monte, elev FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).all()).results || [];
+      avant.forEach((p) => { if (p.entr) touches.add(p.entr); if (p.ecurie) touches.add(p.ecurie); if (p.monte) touches.add(p.monte); if (p.elev) touches.add(p.elev); });
       await traiter(db, x);
       const r = (await db.prepare('SELECT entr, ecurie, monte, elev FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course).all()).results || [];
       r.forEach((p) => { if (p.entr) touches.add(p.entr); if (p.ecurie) touches.add(p.ecurie); if (p.monte) touches.add(p.monte); if (p.elev) touches.add(p.elev); });

@@ -8,6 +8,7 @@ import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes } from '../../_monte.js';
 import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
+import { avancerAnnuaire } from '../../_annuaire.js';
 
 // Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
 async function base(env, request) {
@@ -23,7 +24,7 @@ async function base(env, request) {
 }
 const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX, max_principale: MAX_PRINCIPALE, max_cote: MAX_COTE, credit_jours: CREDIT_JOURS, supplement_mois: SUPPLEMENT_MOIS };
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const b = await base(env, request); if (b.r) return b.r;
   const url = new URL(request.url);
   // tableau de bord de l'administrateur
@@ -47,6 +48,7 @@ export async function onRequestGet({ request, env }) {
   if (url.searchParams.has('fiche')) { const f = await ficheEcurie(b.db, url.searchParams.get('fiche')); return f ? json({ fiche: f }) : json({ erreur: 'Écurie introuvable.' }, 404); }
   // 20/12/2026 (Bruno) : allocations versées le jour même, une demi-heure après la course (le bandeau appelle souvent cette adresse)
   try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) { /* repris au prochain passage */ }
+  try { const p = avancerAnnuaire(b.db, 3).catch(() => {}); if (waitUntil) waitUntil(p); } catch (e) {} // marché à jour, sans latence d'affichage
   // 20/12/2026 : le fil des écuries (public) et le bandeau de Turf Manager (?fil=1&n=…&avant=id)
   if (url.searchParams.has('fil')) {
     const n = Math.max(1, Math.min(100, parseInt(url.searchParams.get('n') || '60', 10) || 60));

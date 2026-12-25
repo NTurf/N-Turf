@@ -209,6 +209,7 @@ async function traiterPmu(db, x) {
     q.push(db.prepare('UPDATE ai_partants SET musique = ? WHERE rid = ? AND num = ?').bind(musiquePmu(s.musique), x.rid, s.numPmu));
     q.push(fichePmuStmt(db, x.pays, disc, s, x.jour)); // fiche du cheval (05/12/2026)
   }
+  if (L.length) q.push(db.prepare(`DELETE FROM ai_partants WHERE rid = ? AND num NOT IN (${L.map(() => '?').join(',')})`).bind(x.rid, ...L.map((s) => s.numPmu)));
   q.push(db.prepare('UPDATE ai_courses SET etat = ?, essai = ?, hippo = ?, num = ?, nom = ?, dist = ?, hdep = COALESCE(?, hdep), heure = COALESCE(?, heure) WHERE rid = ?')
     .bind(couru ? 2 : 1, Date.now(), hippo, C, prix || null, c.distance || null, hm(c.heureDepart), c.heureDepart || null, x.rid));
   for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
@@ -257,6 +258,7 @@ async function traiter(db, x) {
     q.push(db.prepare(UPSERT).bind(x.rid, s.number, x.pays, x.jour, hippo, num, prix, disc, h.name || '', eid, cid, did, lid, pl, JSON.stringify(statsAtg(s, x.jour))));
     if (h.name) q.push(ficheAtgStmt(db, x.pays, disc, s, x.jour)); // fiche du cheval (07/12/2026)
   }
+  if (S.length) q.push(db.prepare(`DELETE FROM ai_partants WHERE rid = ? AND num NOT IN (${S.map(() => '?').join(',')})`).bind(x.rid, ...S.map((s) => s.number)));
   q.push(db.prepare('UPDATE ai_courses SET etat = ?, essai = ?, hippo = ?, num = ?, nom = ?, dist = ?, depart = ?, hdep = COALESCE(?, hdep) WHERE rid = ?')
     .bind(couru ? 2 : 1, Date.now(), hippo || null, num, prix || null, c.distance || null, c.startMethod || null, heureParis(c.startTime), x.rid));
   for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
@@ -279,15 +281,20 @@ async function recompter(db, ids) {
 export async function avancerInt(db, pays, max = 1, jours = null, compter = false) {
   if (!PAYS[pays]) return { traitees: 0, reste: 0 };
   await prepInt(db);
-  for (const j of jours || [jourParis(0), jourParis(1)]) { try { await enfiler(db, pays, j, !!jours); } catch (e) { /* ATG indisponible */ } }
+  for (const j of jours || [-7,-6,-5,-4,-3,-2,-1,0,1].map(jourParis)) { try { await enfiler(db, pays, j, !!jours); } catch (e) { /* ATG indisponible */ } }
   const now = Date.now();
   // partants pas encore lus, ou course partie dont on attend le résultat (une tentative toutes les 10 minutes au plus)
   const L = (await db.prepare(`SELECT rid, pays, jour, etat FROM ai_courses INDEXED BY ai_courses_etat WHERE pays = ? AND etat IN (0, 1)
-    AND (etat = 0 OR heure IS NULL OR heure < ?) AND (essai IS NULL OR essai < ?) ORDER BY etat, jour DESC, rid LIMIT ?`)
+    AND (etat = 0 OR heure IS NULL OR heure < ?) AND (essai IS NULL OR essai < ?)
+    ORDER BY CASE WHEN etat = 1 AND jour <= '${jourParis(0)}' THEN 0 WHEN etat = 0 AND jour >= '${jourParis(-14)}' THEN 1 ELSE 2 END, jour DESC, rid LIMIT ?`)
     .bind(pays, now, now - 10 * 60000, max).all()).results || [];
   const touches = new Set();
   for (const x of L) {
-    try { (await traiter(db, x)).forEach((id) => touches.add(id)); }
+    try {
+      const avant = (await db.prepare('SELECT entr, ecurie, monte, elev FROM ai_partants WHERE rid = ?').bind(x.rid).all()).results || [];
+      avant.forEach((p) => { if (p.entr) touches.add(p.entr); if (p.ecurie) touches.add(p.ecurie); if (p.monte) touches.add(p.monte); if (p.elev) touches.add(p.elev); });
+      (await traiter(db, x)).forEach((id) => touches.add(id));
+    }
     catch (e) { await db.prepare('UPDATE ai_courses SET essai = ? WHERE rid = ?').bind(now, x.rid).run(); }
   }
   if (touches.size) await recompter(db, [...touches]);

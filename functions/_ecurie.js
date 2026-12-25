@@ -353,15 +353,18 @@ export async function allocation(db, x, fam) {
 // 18/12/2026 (Bruno : « Naprius vient de gagner il y a 2 ou 3 jours ») : la fiche du PMU donne les gains d'AVANT la dernière
 // course lue. On ajoute les allocations des courses courues depuis (comme la fiche du cheval sur le site).
 export async function ficheAJour(db, f) {
+  const g = { ...f };
+  // âge : un an de plus chaque 1er janvier depuis la dernière lecture de la fiche
+  if (g.age && g.jour) g.age = +g.age + Math.max(0, +jourParis(0).slice(0, 4) - +String(g.jour).slice(0, 4));
   const rows = (await db.prepare('SELECT jour, reunion, course, disc, place FROM an_partants WHERE cheval = ? AND jour >= ? AND place IS NOT NULL')
     .bind(f.nom, f.jour || '').all()).results || [];
-  if (!rows.length) return f;
-  const g = { ...f };
   const an = jourParis(0).slice(0, 4);
   for (const x of rows) {
     if (famille(x.disc) !== f.fam) continue;
     const a = await allocation(db, x, f.fam);
     g.courses = (+g.courses || 0) + 1;
+    if (+x.place === 1) g.victoires = (+g.victoires || 0) + 1;
+    else if (f.fam === 'Trot' && x.place >= 2 && x.place <= 7) g.places = (+g.places || 0) + 1;
     if (a) { g.gains = (+g.gains || 0) + a; if (x.jour.slice(0, 4) === an) g.gains_an = (+g.gains_an || 0) + a; }
   }
   return g;
@@ -942,8 +945,7 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = 
   const px = '(COALESCE(f.gains, 0) * 0.10 + COALESCE(f.gains_an, 0) * 0.45 + MAX(0, COALESCE(f.gains_an, 0) - 100000) * 1.5)';
   sql += tri === 'bas' ? ` ORDER BY ${px} ASC LIMIT 80` : tri === 'haut' ? ` ORDER BY ${px} DESC LIMIT 80` : ' ORDER BY f.gains_an DESC LIMIT 60';
   const rows0 = (await db.prepare(sql).bind(...b).all()).results || [];
-  const rows = [];
-  for (const r of rows0) rows.push(await ficheAJour(db, r));
+  const rows = await Promise.all(rows0.map((r) => ficheAJour(db, r)));
   // poulains qualifiés qui n'ont pas encore couru (trot), en tête quand on regarde les jeunes
   if (b[0] === 'Trot' && ['', 'jeunes', '2', '3'].includes(age)) {
     let Q = [];
@@ -952,13 +954,12 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = 
     Q = Q.filter((x) => !pris.has(x.nom) && (!q || x.nom.startsWith(String(q).toUpperCase().slice(0, 30))) && (!/^[23]$/.test(age) || +x.age === +age));
     if (tri) rows.push(...Q.slice(0, 40)); else if (age === 'jeunes') rows.unshift(...Q.slice(0, 40)); else rows.push(...Q.slice(0, 15));
   }
-  const out = [];
-  for (const r of rows) {
-    const o = jeune(r) ? await origines(db, b[0], r) : null;
-    out.push({ nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
+  const out = await Promise.all(rows.map(async (r) => {
+    const [o, entrId] = await Promise.all([jeune(r) ? origines(db, b[0], r) : null, idEntraineur(db, r.nom, r.entr)]);
+    return { nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
       gains: r.gains, gains_an: r.gains_an, musique: r.musique, casaque: r.casaque, prix: prixCheval(r, o), cat: categorie(r), pension: pensionDe(categorie(r)),
-      qualif: r.qjour ? { jour: r.qjour, hippo: r.qhippo, red: r.qred } : null, entrId: await idEntraineur(db, r.nom, r.entr) });
-  }
+      qualif: r.qjour ? { jour: r.qjour, hippo: r.qhippo, red: r.qred } : null, entrId };
+  }));
   if (tri === 'bas') out.sort((a, b2) => a.prix - b2.prix);
   else if (tri === 'haut') out.sort((a, b2) => b2.prix - a.prix);
   return tri ? out.slice(0, 60) : out;
