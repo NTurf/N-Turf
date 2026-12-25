@@ -140,16 +140,29 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       auj = d.aujourdhui; dem = d.demain; jour = d.jour;
       document.getElementById('bAuj').className = 'btn' + (jour === auj ? '' : ' ghost');
       document.getElementById('bDem').className = 'btn' + (jour === dem ? '' : ' ghost');
+      var libJour = function(nom, j){ return nom + (j && j.publie ? ' · ' + j.courses + ' courses · ' + j.reunions + ' réunion' + (j.reunions > 1 ? 's' : '') : ' · pas encore publié'); };
+      if (d.jours) {
+        document.getElementById('bAuj').textContent = libJour('Aujourd’hui', d.jours.aujourdhui);
+        document.getElementById('bDem').textContent = libJour('Demain', d.jours.demain);
+      }
       document.getElementById('tJour').textContent = (jour === auj ? 'Aujourd’hui' : jour === dem ? 'Demain' : 'Le') + ' · ' + fr(jour);
       var r = d.resume;
       document.getElementById('resume').innerHTML = d.publie ?
         '<div class="bm-resume"><div class="bm-tuile"><b>' + r.courses + '</b><small>courses publiées</small></div>' +
+        '<div class="bm-tuile"><b>' + (r.reunions || 0) + '</b><small>réunion' + ((r.reunions || 0) > 1 ? 's' : '') + '</small></div>' +
         '<div class="bm-tuile solide"><b>' + r.solide + '</b><small>synthèses solides<br>accord fort + trot</small></div>' +
         '<div class="bm-tuile fragile"><b>' + r.fragile + '</b><small>synthèses fragiles<br>accord faible</small></div></div>' : '';
       var G = {}, K = [];
-      d.courses.forEach(function(x){ if (!G[x.hippo]) { G[x.hippo] = []; K.push(x.hippo); } G[x.hippo].push(x); });
+      d.courses.forEach(function(x){
+        var cle = (x.reuNom || '') + '|' + x.hippo;
+        if (!G[cle]) { G[cle] = { nom: x.reuNom || '', hippo: x.hippo, liste: [] }; K.push(cle); }
+        G[cle].liste.push(x);
+      });
       document.getElementById('courses').innerHTML = d.publie && K.length ?
-        K.map(function(h){ return '<h3 style="margin:14px 0 4px">' + E(h) + '</h3>' + G[h].map(course).join(''); }).join('')
+        K.map(function(cle){ var g = G[cle];
+          return '<h3 style="margin:14px 0 4px">' + E((g.nom ? g.nom + ' · ' : '') + g.hippo) +
+            ' <small style="color:#4a5f80">— ' + g.liste.length + ' course' + (g.liste.length > 1 ? 's' : '') + '</small></h3>' +
+            g.liste.map(course).join(''); }).join('')
         : '<p class="sub">La synthèse de ce jour n’est pas encore publiée. Dès qu’elle le sera, les courses et leurs badges apparaîtront ici, sans rien à faire.</p>';
       document.getElementById('bilan').innerHTML = rendreBilan(d.bilan);
     }).catch(function(){

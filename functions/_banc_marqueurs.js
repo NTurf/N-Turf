@@ -56,7 +56,7 @@ function courseVue(re, c) {
   });
   const disc = disciplineDe(c);
   return {
-    hippo: re.hippodrome || re.brut || '', course: numCourse(c.course),
+    hippo: re.hippodrome || re.brut || '', reuNom: re.nom || '', course: numCourse(c.course),
     reunion: (e.course && e.course.reunion) || null,
     heure: (e.course && e.course.heure) || null,
     libelle: (e.course && e.course.libelle) || '',
