@@ -16,9 +16,10 @@
 <div id="zone" hidden>
 <p class="note2"><b>Modérateur</b> : peut gérer le tchat (supprimer un message, suspendre quelqu'un). <b>Administration</b> : peut publier les fichiers, les tickets et les pages Hippodrome. <b>Suspendu</b> : ne peut plus se connecter. Toi seul peux changer ces droits.</p>
 <div id="demandes"></div>
-<section class="card"><h2>🎢 La Balançoire — créditer un membre</h2>
+<section class="card" id="balancoire" style="border:2px solid var(--gold);scroll-margin-top:12px"><h2>🎢 La Balançoire — créditer un membre</h2>
 <p class="note2">Un gain qui n'apparaît pas sur le compte d'un membre ? Cherche son pseudo : tu verras son compte, ses derniers paris et ses mouvements. Tu peux alors <b>régler la course</b> (le règlement normal, avec les rapports PMU), <b>corriger le gain</b> d'un pari, ou <b>créditer</b> des neurones à la main avec un motif. Tout est tracé dans ses mouvements.</p>
 <p><input id="balPseudo" placeholder="Pseudo du membre" style="padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--navy2);color:var(--txt);font-size:16px"> <button type="button" class="btn" id="balChercher">Chercher</button> <span class="msg" id="balMsg"></span></p>
+<div id="balResultat" hidden style="border:2px solid #2e7d32;background:rgba(46,125,50,.15);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:1.05em;line-height:1.5"></div>
 <div id="balZone"></div></section>
 <section class="card"><h2>📋 Adresses e-mail des membres</h2><p class="sub" id="emNb"></p><textarea id="emL" readonly rows="3" style="width:100%;font-size:14px;border-radius:8px;border:1px solid var(--line);padding:8px"></textarea><p><button type="button" class="btn" id="emC">Copier toutes les adresses</button> <span class="msg" id="emM"></span></p><p class="note2">Colle-les dans la case <b>Cci</b> de ton Gmail : chacun reçoit le message sans voir l'adresse des autres. Les membres suspendus ne sont pas dans la liste.</p></section>
 <input id="cherche" placeholder="Chercher un pseudo" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--navy2);color:var(--txt);font-size:16px;margin:6px 0">
@@ -102,13 +103,14 @@ function balPost(corps){
   return fetch('/api/admin/membres', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify(corps) })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); });
 }
-function balChercher(pseudo){
+function balChercher(pseudo, garderResultat){
   var q = (pseudo || $('balPseudo').value).trim(); if (!q) return;
   $('balPseudo').value = q;
+  if (!garderResultat) { $('balResultat').hidden = true; $('balResultat').innerHTML = ''; }
   fetch('/api/admin/membres?balancoire=' + encodeURIComponent(q)).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
       if (!x.ok) { $('balMsg').className = 'msg err'; $('balMsg').textContent = x.d.erreur || 'Erreur.'; $('balZone').innerHTML = ''; return; }
-      $('balMsg').textContent = '';
+      if (!garderResultat) $('balMsg').textContent = '';
       if (x.d.choix) {
         $('balZone').innerHTML = '<p class="note2">Plusieurs membres à ce nom, choisis :</p>' + x.d.choix.map(function(m){
           return '<p><button type="button" class="btn ghost balChoix" data-p="' + esc(m.pseudo) + '">' + esc(m.pseudo) + '</button> <small>' + esc(m.email) + '</small></p>';
@@ -145,7 +147,7 @@ function balDessiner(){
   $('balZone').querySelectorAll('.balRegler').forEach(function(bt){ bt.onclick = function(){
     if (!confirm('Régler maintenant tous les paris en attente de cette course, avec les rapports PMU ? (Si le rapport d\'une combinaison gagnante n\'a jamais été publié, le pari est remboursé, comme le règlement normal.)')) return;
     balPost({ action: 'reglerCourse', jour: bt.getAttribute('data-j'), reunion: +bt.getAttribute('data-r'), course: +bt.getAttribute('data-c') })
-      .then(function(x){ balResultat(x, 'Course réglée : ' + (x.d.paris || []).filter(function(p){ return p.statut !== 'attente'; }).length + ' pari(s) réglé(s) sur ' + (x.d.paris || []).length + '.'); });
+      .then(function(x){ balResultat(x, !x.ok ? '' : 'Course réglée : ' + (x.d.paris || []).filter(function(p){ return p.statut !== 'attente'; }).length + ' pari(s) réglé(s) sur ' + (x.d.paris || []).length + '. Le compte de ' + BAL.membre.pseudo + ' ci-dessous est à jour (capital et mouvements).'); });
   }; });
   $('balZone').querySelectorAll('.balCorriger').forEach(function(bt){ bt.onclick = function(){
     var g = prompt('Gain correct de ce pari, en neurones (seule la différence avec ce qui a déjà été crédité sera ajoutée ou reprise) :', bt.getAttribute('data-g'));
@@ -154,7 +156,9 @@ function balDessiner(){
     if (!(gains >= 0)) { alert('Montant illisible.'); return; }
     if (!confirm('Passer ce pari « gagné » avec ' + balN(gains) + ' neurones de gain ?')) return;
     balPost({ action: 'corrigerPari', pari: +bt.getAttribute('data-id'), gains: gains })
-      .then(function(x){ balResultat(x, 'Pari corrigé : gain ' + balN(x.d.gains) + ', différence créditée ' + balN(x.d.difference) + ', nouveau capital ' + balN(x.d.capital) + ' neurones.' + (x.d.avertissement ? ' ' + x.d.avertissement : '')); });
+      .then(function(x){ balResultat(x, !x.ok ? '' : (x.d.difference === 0
+        ? 'Pari déjà au bon gain : ' + balN(x.d.gains) + ' neurones, déjà crédités en entier (' + balN(x.d.dejaCredite) + '). Rien de plus n\'a été versé, pour ne pas payer deux fois. Capital de ' + BAL.membre.pseudo + ' : <b>' + balN(x.d.capital) + ' neurones</b>.'
+        : 'Pari corrigé : gain ' + balN(x.d.gains) + ' neurones, déjà crédité ' + balN(x.d.dejaCredite) + ', donc <b>' + (x.d.difference > 0 ? '+' : '') + balN(x.d.difference) + ' neurones</b> ' + (x.d.difference > 0 ? 'versés' : 'repris') + ' maintenant. Nouveau capital de ' + BAL.membre.pseudo + ' : <b>' + balN(x.d.capital) + ' neurones</b>.' + (x.d.avertissement ? ' ' + x.d.avertissement : ''))); });
   }; });
   $('balCrediter').onclick = function(){
     var montant = parseFloat(String($('balMontant').value).replace(',', '.')), motif = $('balMotif').value.trim();
@@ -162,13 +166,25 @@ function balDessiner(){
     if (!motif) { alert('Indique le motif : il apparaîtra dans les mouvements du membre.'); return; }
     if (!confirm((montant > 0 ? 'Créditer ' : 'Reprendre ') + balN(Math.abs(montant)) + ' neurones ' + (montant > 0 ? 'à ' : 'sur le compte de ') + BAL.membre.pseudo + ' ? Motif : ' + motif)) return;
     balPost({ action: 'crediter', id: BAL.membre.id, montant: montant, texte: motif })
-      .then(function(x){ balResultat(x, 'Fait : nouveau capital de ' + x.d.pseudo + ' : ' + balN(x.d.capital) + ' neurones.'); });
+      .then(function(x){ balResultat(x, !x.ok ? '' : '<b>' + (montant > 0 ? '+' : '') + balN(montant) + ' neurones</b> ' + (montant > 0 ? 'crédités à ' : 'repris sur le compte de ') + '<b>' + esc(x.d.pseudo) + '</b> (motif : ' + esc(motif) + '). Nouveau capital : <b>' + balN(x.d.capital) + ' neurones</b>. Le mouvement apparaît ci-dessous dans ses derniers mouvements.'); });
   };
 }
 function balResultat(x, okTexte){
-  if (!x.ok) { $('balMsg').className = 'msg err'; $('balMsg').textContent = x.d.erreur || 'Erreur.'; return; }
-  $('balMsg').className = 'msg ok'; $('balMsg').textContent = '✓ ' + okTexte;
-  balChercher(BAL.membre.pseudo);
+  if (!x.ok) {
+    $('balResultat').hidden = false;
+    $('balResultat').style.borderColor = '#c62832'; $('balResultat').style.background = 'rgba(198,40,40,.15)';
+    $('balResultat').innerHTML = '⚠ <b>Ça n\'a pas fonctionné :</b> ' + esc(x.d.erreur || 'Erreur.');
+    $('balResultat').scrollIntoView({ block: 'center' });
+    return;
+  }
+  // Confirmation bien visible, qui reste affichée pendant le rechargement du compte
+  // (avant, le message était effacé aussitôt par la recherche : on croyait que ça n'avait pas marché).
+  $('balResultat').hidden = false;
+  $('balResultat').style.borderColor = '#2e7d32'; $('balResultat').style.background = 'rgba(46,125,50,.15)';
+  $('balResultat').innerHTML = '✅ <b>Fait !</b> ' + okTexte;
+  $('balMsg').textContent = '';
+  balChercher(BAL.membre.pseudo, true);
+  $('balResultat').scrollIntoView({ block: 'center' });
 }
 NTURF_MOI.then(function(m){
   if (!(m.connecte && m.role === 'admin')) { $('refus').hidden = false; return; }
@@ -177,6 +193,7 @@ NTURF_MOI.then(function(m){
   $('cherche').oninput = dessiner;
   $('balChercher').onclick = function(){ balChercher(); };
   $('balPseudo').onkeydown = function(e){ if (e.key === 'Enter') balChercher(); };
+  if (location.hash === '#balancoire') { $('balancoire').scrollIntoView(); $('balPseudo').focus(); }
 });
 </script>
 </body>

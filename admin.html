@@ -32,6 +32,7 @@
 <section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
 <section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
 <section class="card" id="cMembres" hidden><h2>Membres et droits</h2><p style="color:var(--soft)">Donne le rôle de modérateur ou l'accès à l'Administration aux membres de ton choix.</p><p><a class="btn" href="/admin-membres.html">Gérer les membres</a></p></section>
+<section class="card" id="cBalancoire" hidden style="border:2px solid var(--gold)"><h2>🎢 La Balançoire — créditer un membre</h2><p style="color:var(--soft)">Un gain qui n'apparaît pas sur le compte d'un joueur ? Cherche son pseudo, règle sa course, corrige son gain ou crédite-le à la main, avec un motif. Tout est tracé dans ses mouvements.</p><p><a class="btn" href="/admin-membres.html#balancoire">🎢 Ouvrir l'outil Balançoire</a></p></section>
 <section class="card" id="cAttente" hidden style="border-color:var(--gold)">
 <h2>Journée en attente</h2>
 <p id="attenteTxt"></p>
@@ -102,7 +103,7 @@ document.getElementById('detGo').onclick = function(){
 <script>
 var donnees = null, typeF = null;
 NTURF_MOI.then(function(m){
-  if (m.connecte && m.publier) { document.getElementById('zone').hidden = false; if (m.role === 'admin') { document.getElementById('cMembres').hidden = false; document.getElementById('cConcours').hidden = false; document.getElementById('cManager').hidden = false; } }
+  if (m.connecte && m.publier) { document.getElementById('zone').hidden = false; if (m.role === 'admin') { document.getElementById('cMembres').hidden = false; document.getElementById('cBalancoire').hidden = false; document.getElementById('cConcours').hidden = false; document.getElementById('cManager').hidden = false; } }
   else document.getElementById('refus').hidden = false;
 });
 document.getElementById('fichier').onchange = function(){
