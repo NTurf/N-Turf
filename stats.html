@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Statistiques – N-TURF</title>
+<title>Bilans et résultats – N-TURF</title>
+<meta name="description" content="Les sélections N-TURF suivies en toute transparence, course après course : résultats, bilans et historique, gagnants comme perdants.">
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
@@ -13,7 +14,7 @@
 </head>
 <body data-page="membres">
 <main>
-<h1>Statistiques</h1>
+<h1>Bilans et résultats</h1>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
 <p class="lead">Course par course : tout ce que notre synthèse a donné, en toute transparence, qu'on gagne ou qu'on perde.</p>
@@ -21,18 +22,18 @@
 <div class="pills" id="fPer"></div>
 <div id="rendu"></div>
 <section class="card" id="cpc"><h2>Synthèse course par course : bilan</h2>
-<p class="note2">Archive du fichier de Bruno importée une fois (plus de 1 000 courses), puis chaque nouvelle saisie s'ajoute toute seule, avec les cotes figées avant le départ et les partants complétés par le site. Aucune promesse de gain : le rendement reste inférieur à 1.</p>
+<p class="note2">La sélection de Bruno, course après course, suivie en toute transparence sur plus de 1 000 courses. Aucune promesse de gain : le rendement reste inférieur à 1.</p>
 <div id="renduCpc"><p class="empty">Chargement…</p></div></section>
-<p><a class="btn ghost" href="/stats-int.html">🌍 Statistiques des synthèses à l'étranger</a></p>
-<p><a class="btn ghost" href="/stats-concours.html">📊 Statistiques des participants du concours Quinté+</a></p>
+<p><a class="btn ghost" href="/stats-int.html">🌍 Nos sélections à l'étranger : les résultats</a></p>
+<p><a class="btn ghost" href="/stats-concours.html">📊 Résultats des participants du concours Quinté+</a></p>
 <section class="card" id="repart"><h2>Répartition simple gagnant : 20 € par course</h2>
 <p class="note2">À chaque course du course par course, 20 € répartis en simple gagnant sur les <b>3 premiers de notre synthèse</b>, pour gagner la même somme quel que soit celui des trois qui gagne. Simulation faite avec les <b>cotes définitives et les rapports officiels du PMU</b>, depuis l'ouverture de n-turf.net (24/11/2026). Toutes les courses sont comptées, gagnantes ou perdantes. Quand les cotes sont trop basses pour qu'un gain soit possible, la course est « non jouable » : pas de mise.</p>
 <div id="renduRep"><p class="empty">Chargement…</p></div></section>
-<section class="card" id="statfr"><h2>Pronostic N-TURF établi par les statistiques</h2>
-<p class="note2">Sur chaque course française où aucune synthèse n'est publiée, le site donne <b>4 chevaux au plus</b>, calculés automatiquement (cote, forme, réussite du cheval, du jockey ou driver et de l'entraîneur ; au galop aussi le poids et la corde), figés au départ. Son bilan est séparé de celui de notre synthèse. Mise de référence : <b>1 € gagnant + 1 € placé sur le 1er</b>.</p>
+<section class="card" id="statfr"><h2>La sélection N-TURF, course par course</h2>
+<p class="note2">Sur chaque course, la sélection N-TURF du jour : <b>4 chevaux au plus</b>, figés avant le départ et suivis en toute transparence. Mise de référence : <b>1 € gagnant + 1 € placé sur le 1er</b>.</p>
 <div id="renduStat"><p class="empty">Chargement…</p></div></section>
-<section class="card" id="quinte"><h2>📊 Stats Quinté+</h2>
-<p class="note2" id="sqHist"><b>Scores</b> : depuis plus d'un an · <b>TCR</b> et <b>PERSO</b> : depuis le 21/03/2026 · <b>ALGO</b> : depuis le 19/07/2026. Arrivées et rapports officiels du PMU.</p>
+<section class="card" id="quinte"><h2>📊 Le Quinté+ de Bruno : le bilan</h2>
+<p class="note2" id="sqHist">Le Quinté+ de Bruno, suivi jour après jour depuis plus d'un an. Arrivées et rapports officiels du PMU, en toute transparence.</p>
 <div id="sqRendu"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="cTk"><h2>Bilan cumulé des tickets du Quinté+</h2><div id="renduTk"><p class="empty">Chargement…</p></div></section>
 <p class="note2" id="maj"></p>
@@ -65,7 +66,7 @@ function chargerStat(){
         '<br><small>Gagnant : misé ' + e(t.miseG) + ', rapporté ' + e(t.retourG) + ', net ' + n(t.netG) + '<br>Placé : misé ' + e(t.miseP) + ', rapporté ' + e(t.retourP) + ', net ' + n(t.netP) + '</small></div>';
     }
     z.innerHTML = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0">' + bloc(d.j7, '7 derniers jours') + bloc(d.j30, '30 derniers jours') + bloc(d.tout, 'Depuis le début') + '</div>' +
-      (d.debut ? '' : '<p class="note2">Les premiers pronostics statistiques sont faits sur les courses à venir : le bilan se remplit après les arrivées.</p>');
+      (d.debut ? '' : '<p class="note2">Les premières sélections sont en ligne sur les courses à venir : le bilan se remplit après les arrivées.</p>');
   }).catch(function(){ z.innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; });
 }
 function chargerRep(){
@@ -227,7 +228,7 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
     $('zone').hidden = false;
     C = d.archive && d.archive.courses || [];
     C.sort(function(a, b){ return (jour(a.d) || 0) - (jour(b.d) || 0); });
-    if (!C.length) { $('rendu').innerHTML = '<p class="empty">Les statistiques arrivent.</p>'; return; }
+    if (!C.length) { $('rendu').innerHTML = '<p class="empty">Les résultats arrivent.</p>'; return; }
     var dd = {}; C.forEach(function(c){ dd[fam(c.di)] = 1; });
     ongletsDisc(['Trot', 'Galop'].filter(function(x){ return dd[x]; }));
     pills('fPer', [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']], 'per');
@@ -255,7 +256,7 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
     h += '<h3 style="margin:14px 0 4px">Le 1er de chaque liste, à mise égale</h3><p class="note2">La même mise en simple gagnant et en simple placé sur le 1er de la liste, à chaque Quinté+. 100 % = la mise est récupérée ; au-dessus, c\'est gagnant.</p>';
     h += '<div style="overflow-x:auto"><table class="tb"><tr><th></th><th>Gagnant</th><th>Placé</th><th>Les deux</th></tr>' + ['TCR','ALGO','PERSO'].map(function(k){ var b = D.listes[k] && D.listes[k].premier; if (!b) return ''; var c = function(v){ return '<td><b class="' + (v >= 100 ? 'pos' : 'neg') + '">' + p(v) + '</b></td>'; }; return '<tr><td><b>' + k + '</b></td>' + c(b.gagnant) + c(b.place) + c(b.ensemble) + '</tr>'; }).join('') + '</table></div>';
     if (D.score && D.score.length) {
-      h += '<h3 style="margin:14px 0 4px">La page Score</h3>' + (D.scoreCourses ? '<p><b>' + D.scoreCourses + ' Quinté+ comptés</b></p>' : '') + '<p class="note2">Pour chaque place de l\'arrivée : combien de fois chaque case du tableau (lignes A à D, cases 1 à 8) a donné le cheval de cette place.</p>';
+      h += '<h3 style="margin:14px 0 4px">Mes repères, place par place</h3>' + (D.scoreCourses ? '<p><b>' + D.scoreCourses + ' Quinté+ comptés</b></p>' : '') + '<p class="note2">Pour chaque place de l\'arrivée : les repères qui reviennent le plus souvent, suivis en toute transparence.</p>';
       h += pills(D.score.map(function(_, i){ return [String(i), (i + 1) + (i ? 'e' : 'er')]; }), String(PLACE), 'data-sqp');
       var S = D.score[PLACE] || {};
       // dégradé franc sur tout le tableau de la place : du blanc (le plus faible) au bleu marine (le plus fort), les 3 meilleures cases encadrées
@@ -274,7 +275,7 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
     if (!x.ok) { z.innerHTML = '<p class="note">🔒 ' + (x.d && x.d.erreur || 'Réservé aux membres.') + ' <a href="/inscription.html#connexion">Se connecter</a></p>'; return; }
     D = x.d; dessinerSQ();
     if (location.hash === '#quinte') setTimeout(function(){ var s = document.getElementById('quinte'); if (s) s.scrollIntoView(); }, 300);
-  }).catch(function(){ z.innerHTML = '<p class="empty">Statistiques indisponibles pour le moment.</p>'; });
+  }).catch(function(){ z.innerHTML = '<p class="empty">Résultats indisponibles pour le moment.</p>'; });
 })();
 </script>
 </body>

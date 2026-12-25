@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ticket de Bruno – N-TURF</title>
+<meta name="description" content="Le ticket de Bruno, chaque jour de Quinté+ : sa sélection, ses trois approches et leurs bilans suivis en public, en toute transparence.">
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
@@ -368,16 +369,16 @@
     var h = '<section class="card" style="border:2px solid #c9a227;background:#fffdf4">' +
       '<h2 style="margin:0 0 6px">🎟️ Le ticket test de Bruno</h2>' +
       '<p style="margin:0 0 8px">Une seule sélection, une règle gelée pour <b>' + t.objectif + ' courses</b>, bilan public et daté, sans tricher avec le passé. ' +
-      'Chaque jour de Quinté+ : les <b>6 premiers du classement commun</b> de mon fichier (TCR, ALGO, PERSO et le tableau), comptabilisés dans mes trois approches, bilans séparés : ' +
+      'Chaque jour de Quinté+ : <b>ma sélection de 6 chevaux</b>, comptabilisée dans mes trois approches, bilans séparés : ' +
       '<b>Multi en 4 combiné, Flexi 25 %</b>, 15 combinaisons, <b>' + EUR(t.cout) + ' par course</b> ; <b>Tiercé combiné, Flexi 50 %</b>, 20 combinaisons, <b>' + EUR(t.coutTierce) + ' par course</b> ; ' +
-      'et le <b>2 sur 4 en 3 chevaux</b> que beaucoup me demandent, les 3 premiers du classement, 3 combinaisons en Flexi 50 %, <b>' + EUR(t.coutDQ) + ' par course</b>. ' +
+      'et le <b>2 sur 4 en 3 chevaux</b> que beaucoup me demandent, mes 3 premiers chevaux, 3 combinaisons en Flexi 50 %, <b>' + EUR(t.coutDQ) + ' par course</b>. ' +
       'La sélection est figée avant le départ, réglée tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, le Multi et le Tiercé restaient perdants en moyenne, le tiercé combiné autour de 0,30 à 0,36 € rendu par euro misé ; le 2 sur 4 en 3 chevaux touchait 130 fois sur 264, mais ses rapports n\'étaient pas archivés, son rendement se mesurera ici, en vrai. Jouez responsable.</p>';
     if (tk) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Le ticket du ' + fr(tk.date) + '</b>' + ligneTk(tk, true) + '</div>';
     else if (D.date < t.debut) h += '<p><b>Premier ticket le ' + fr(t.debut) + '</b>, dès que le Quinté du jour est publié. Rien de rétroactif : on part de zéro, devant tout le monde.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
       '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎯 Multi en 4 — ses 6 chevaux</b><br><small>Numéros et noms des 6 chevaux s\'afficheront ici, dès le ticket figé avant le départ.</small></div>' +
       '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🏇 Tiercé — ses 6 chevaux</b><br><small>Les mêmes 6 chevaux, numéros et noms, affichés ici aussi.</small></div>' +
-      '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎲 2 sur 4 — ses 3 chevaux</b><br><small>Numéros et noms des 3 premiers du classement s\'afficheront ici.</small></div></div>';
+      '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎲 2 sur 4 — ses 3 chevaux</b><br><small>Numéros et noms de mes 3 premiers chevaux s\'afficheront ici.</small></div></div>';
     else h += '<p>Pas de ticket figé pour le ' + fr(D.date) + ' : le Quinté du jour n\'était pas encore publié avant le départ, ou la course a été abandonnée. On ne rattrape jamais après coup.</p>';
     if (t.prochain && t.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Déjà figé pour demain</b>' + ligneTk(t.prochain, false) + '</div>';
     var carteBilan = function(titre, bb){
@@ -395,7 +396,7 @@
       '</div></div>';
     var histo = (t.historique || []).filter(function(x){ return !tk || x.date !== tk.date; });
     if (histo.length) h += '<details style="margin-top:8px"><summary><b>Historique des tickets (' + histo.length + ')</b></summary>' + histo.map(function(x){ return ligneTk(x, false); }).join('') + '</details>';
-    h += '<p class="note2" style="margin:8px 0 0">La méthode vient d\'un an de Quintés archivés dans mon fichier : le signal existe, le blocage venait de la fabrication du ticket, trop de lignes et trop de jeux en parallèle. Ici, une seule sélection, trois approches comptées séparément, suivies en public. Bilan à 50 puis 100 courses, sans changer la règle entre-temps.</p></section>';
+    h += '<p class="note2" style="margin:8px 0 0">Après un an de Quintés suivis jour après jour, je resserre le jeu : une seule sélection, trois approches comptées séparément, suivies en public. Bilan à 50 puis 100 courses, sans changer la règle entre-temps.</p></section>';
     z.innerHTML = h;
   }
 

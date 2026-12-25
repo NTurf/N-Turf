@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Course par course – N-TURF</title>
+<meta name="description" content="La sélection N-TURF du jour, course par course, par Bruno : ses chevaux, ses coups de cœur et ses alertes, suivis en toute transparence.">
 <meta name="theme-color" content="#0D1E3D">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -331,7 +332,7 @@ function dessinerCourse(){
   if (S && S.sel && S.sel.length) {
     var AL = {}; (S.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF de Bruno' : 'Alerte N-TURF de Bruno'; });
     var mq = function(n){ return (AL[n] ? '<i class="eclair" title="' + AL[n] + '">⚡</i>' : '') + (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
-    h += '<div class="blk syn"><b>' + E(S.nom) + '</b>' + (S.stat ? '<p class="aide" style="margin:2px 0 0">Calculé automatiquement, sans intervention humaine : cote, forme, réussite du cheval, du ' + (/ATTELE|MONTE/.test(c.discipline || '') ? 'driver' : 'jockey') + ' et de l\'entraîneur' + (/ATTELE|MONTE/.test(c.discipline || '') ? '' : ', poids et corde') + '. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>' : '') + '<div class="sel">' + S.sel.map(function(n, k){ return '<span class="ch ' + (k < 3 ? 'piv' : 'asso') + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') +
+    h += '<div class="blk syn"><b>' + E(S.nom) + '</b>' + (S.stat ? '<p class="aide" style="margin:2px 0 0">La sélection N-TURF du jour, figée avant le départ. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>' : '') + '<div class="sel">' + S.sel.map(function(n, k){ return '<span class="ch ' + (k < 3 ? 'piv' : 'asso') + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') +
       (S.masques ? new Array(S.masques + 1).join('<span class="ch asso cad">🔒</span>') : '') + '</div>' +
       (S.hors && S.hors.length ? '<p class="aide" style="margin:6px 0 0">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>' : '') +
       (S.masques ? (d.jouer ? '<div style="background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:8px 10px;margin:6px 0 0"><b>🔒 Tu vois les 3 premiers.</b> Joue cette course ci-dessous, ou ton <a href="/concours.html">Quinté+ au concours</a> : toute la synthèse s\'ouvre aussitôt pour la journée.</div>' : '<p class="aide" style="margin:6px 0 0">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir toute la synthèse, les coups de cœur et les chevaux repérés.</p>') : '') + pick5Texte(S, c, d) + '</div>';

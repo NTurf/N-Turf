@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Études – N-TURF</title>
+<meta name="description" content="Les études N-TURF : des regards complémentaires sur les courses du jour, suivis en toute transparence, sans promesse de gain.">
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
@@ -161,9 +162,9 @@ function etOut(el){
 // PRESSE · COEF · INDICE (06/12/2026) : six classements du Quinté+ gardés avant le départ, comparés à l'arrivée
 var PCJ = null;
 function etPcif(el){
-  el.innerHTML = '<p class="note2"><b>Étude automatique, rien à envoyer.</b> Chaque jour, quatre classements de 8 chevaux du Quinté+ sont gardés avant le départ puis comparés à l\'arrivée : '
+  el.innerHTML = '<p class="note2"><b>Étude suivie par N-TURF, rien à envoyer.</b> Chaque jour, quatre classements de 8 chevaux du Quinté+ sont gardés avant le départ puis comparés à l\'arrivée : '
     + '<b>Coef de réussite</b> (5 dernières courses dans la spécialité du jour, les plus récentes comptent plus), <b>Indice de forme</b> (place moyenne des courses des 3 derniers mois), '
-    + '<b>Coef + Indice</b> (les deux réunis) et notre <b>Synthèse N-TURF</b>. Coef et Indice sont calculés par N-TURF avec la méthode de Paris-Turf : de petites différences avec le journal sont possibles.</p><div id="pcZone"><p class="note2">Chargement…</p></div>';
+    + '<b>Coef + Indice</b> (les deux réunis) et notre <b>Synthèse N-TURF</b>. Coef et Indice sont deux regards N-TURF, suivis jour après jour.</p><div id="pcZone"><p class="note2">Chargement…</p></div>';
   fetch('/api/membres/etude-pcif', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
     var z = document.getElementById('pcZone');
     if (d.erreur) { z.innerHTML = '<p class="empty">' + d.erreur + '</p>'; return; }
