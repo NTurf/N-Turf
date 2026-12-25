@@ -33,6 +33,11 @@
 .jw .budget .lignes{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px;font-size:14px}
 .jw .budget .lignes b{font-size:15px}
 @media(max-width:640px){.jw .budget .lignes{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}}
+/* Budget de la prochaine course dans l'en-tête (25/12/2026, Bruno : le Disponible reste à 0) */
+.jw .cpt .budgetNext{grid-column:1/-1;background:rgba(255,255,255,.14);border:1px solid rgba(255,209,92,.65);border-radius:9px;padding:6px 10px;font-size:13px;line-height:1.35;color:#fff}
+.jw .cpt .budgetNext b{display:inline;font-size:14px;color:#FFD15C}
+.jw .budgetNextBilan{background:#eef4ff;border:1.5px solid #1E5BB5;border-radius:10px;padding:8px 12px;margin:8px 0 0;color:#0e2a5c;font-size:14px;line-height:1.4}
+@media(max-width:640px){.jw .cpt .budgetNext{font-size:12.5px;padding:6px 8px}}
 </style>
 </head>
 <body data-page="jeu">
@@ -134,9 +139,19 @@ function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){
 var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4; // EN : Multi en 4, 5, 6 ou 7
 
 function jj(n){ n = n || 0; return n + ' jour' + (n > 1 ? 's' : '') + ' de jeu'; }
+// Budget de la prochaine course, en toutes lettres (25/12/2026, Bruno : « le solde reste à zéro
+// et n'affiche pas les 20 disponibles »). Le capital brut reste affiché tel quel : les 20 neurones
+// ne sont pas du capital acquis, c'est un prêt de Picsou au premier pari, qui augmentera la dette.
+function budgetProchaineTxt(c){
+  if (PAYS || !c) return '';
+  var budget = c.budgetCourse || 20, pret = Math.max(0, Math.round((budget - c.capital) * 100) / 100);
+  if (pret > 0) return '🎢 Budget de ta prochaine course : <b>' + N(budget) + ' neurones</b> · Picsou te prêtera <b>' + N(pret) + '</b> au premier pari (dette +' + N(pret) + ') — ce n\'est pas du capital acquis.';
+  return '🎢 Budget de ta prochaine course : <b>' + N(budget) + ' neurones</b>, couvert par ton capital de ' + N(c.capital) + ' · aucun prêt de Picsou' + (c.capital > budget ? ' · tu peux engager davantage' : '') + '.';
+}
 function compte(c){
   CPT = c;
-  $('cpt').innerHTML = '<div class="dispo">Disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 && c.joursJeu ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>';
+  $('cpt').innerHTML = '<div class="dispo">Capital disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 && c.joursJeu ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>' +
+    (budgetProchaineTxt(c) ? '<div class="budgetNext">' + budgetProchaineTxt(c) + '</div>' : '');
   $('dette').hidden = !(c.dette > 0);
   $('dette').textContent = 'Attention, tu dois encore ' + N(c.dette) + ' neurones à Picsou' + (c.joursJeu ? ', en ' + jj(c.joursJeu) : '') + ' !';
   var rg = c.regularisation, rel = $('regul');
@@ -585,6 +600,7 @@ function dessinerBilan(){
     '<div class="gr"><div>Capital disponible<b>' + N(so.capital) + '</b></div><div>Banque de Picsou<b>' + N(so.banque) + '</b></div>' +
     '<div>Engagés en attente<b>' + N(so.engages) + '</b></div><div>Dette envers Picsou<b class="' + (so.dette > 0 ? 'neg' : '') + '">' + N(so.dette) + '</b></div>' +
     '<div style="grid-column:1/-1">Total net (capital + banque + engagés − dette)<b class="' + (so.net >= 0 ? 'pos' : 'neg') + '">' + (so.net >= 0 ? '+' : '−') + N(Math.abs(so.net)) + ' neurones</b></div></div>' +
+    (budgetProchaineTxt(c) ? '<p class="budgetNextBilan">' + budgetProchaineTxt(c) + '</p>' : '') +
     '<div class="jrs" style="margin-top:10px">' + per.map(function(x){ return '<button type="button" data-per="' + x[0] + '" class="' + (x[0] === BPER ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     statsTypesHtml(d) +
     '<div class="gr">' +
