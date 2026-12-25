@@ -172,6 +172,17 @@
       var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
       while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
     }).catch(function(){});
+    // Journal N-TURF (25/12/2026) : les notes de course qui citent ce cheval (repérés de Bruno, rattachement automatique)
+    if (f.pays === 'FR') fetch('/api/journal/cheval?nom=' + encodeURIComponent(f.nom) + '&fam=' + (f.fam || ''), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.notes || !d.notes.length) return;
+      var k = '<div class="bloc"><h3 class="fc-h">📓 Dans le Journal N-TURF</h3><p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Les notes de course où ' + E(f.nom) + ' est cité</p>' + d.notes.map(function(n){
+        return '<div style="padding:8px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + E(n.auteur) + '</b> · ' + String(n.publie_le || '').slice(0, 10).split('-').reverse().join('/') + '</div>' +
+          '<a href="' + E(n.lien) + '" style="font-weight:700;color:#0D1E3D;text-decoration:none">' + E(n.titre) + '</a>' +
+          (n.extrait ? '<div style="margin-top:3px">' + E(n.extrait) + '</div>' : '') +
+          '<div style="margin-top:3px"><a href="' + E(n.lien) + '">Lire la note complète</a></div></div>'; }).join('') + '</div>';
+      var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
+      while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+    }).catch(function(){});
     // Carnet privé (19/12/2026) : ses photos (toujours publiques) et les nouvelles que la famille a rendues publiques
     fetch('/api/carnet?cheval=' + encodeURIComponent(f.nom) + '&pays=' + f.pays, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(c){
       if (!c || !c.carnet || c.carnet.statut !== 'ouvert') return;

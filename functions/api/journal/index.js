@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { nettoyerHtml } from '../../_analyses.js';
-import { prepJournal, lienBillet, REPORTAGE_PRIME } from '../../_journal.js';
+import { prepJournal, lienBillet, REPORTAGE_PRIME, indexerEnAttente } from '../../_journal.js';
 import { prepEcurie, mouv, fil } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 
@@ -48,6 +48,8 @@ export async function onRequestPost({ request, env }) {
       }
     }
     else await db.prepare('UPDATE billets SET statut = ? WHERE id = ?').bind(b.action === 'refuser' ? 'refuse' : 'attente', cible.id).run();
+    // 25/12/2026 : la note ressort sur la fiche des chevaux cités (index automatique)
+    try { await indexerEnAttente(db, 5); } catch (e) {}
     return json({ ok: true });
   }
 
@@ -62,9 +64,11 @@ export async function onRequestPost({ request, env }) {
     // un rédacteur qui modifie son billet le renvoie en validation ; l'administrateur garde le statut
     const statut = admin ? cible.statut : 'attente';
     await db.prepare("UPDATE billets SET titre = ?, texte = ?, statut = ?, modifie = datetime('now') WHERE id = ?").bind(titre, texte, statut, cible.id).run();
+    try { await indexerEnAttente(db, 5); } catch (e) {}
     return json({ ok: true, statut });
   }
   const statut = admin ? 'publie' : 'attente';
   await db.prepare(`INSERT INTO billets (titre, texte, auteur_id, statut, publie_le) VALUES (?, ?, ?, ?, ${admin ? "datetime('now')" : 'NULL'})`).bind(titre, texte, u.id, statut).run();
+  try { await indexerEnAttente(db, 5); } catch (e) {}
   return json({ ok: true, statut });
 }
