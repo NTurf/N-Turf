@@ -1,7 +1,8 @@
 // LA BALANÇOIRE — jeu virtuel pédagogique (cahier des charges du 30/11/2026, partie 2)
 // Une interface de site de paris (programme, course, type de pari, chevaux, ticket, PARIER), mais en « neurones » :
 // unité fictive sans valeur, aucun argent réel. Mise minimum 0,25 neurone par combinaison.
-// Capital : 20 neurones par jour. Chaque matin, le complément qui remet le joueur à 20 est un PRÊT de Picsou (dette).
+// Budget : 20 neurones PAR COURSE (Bruno, 25/12/2026). À la prise du premier pari sur une course, si le capital
+// est sous 20, Picsou prête le complément pour revenir à 20 (dette) ; plafond : 20 neurones engagés par course.
 // Le crédit non utilisé et les gains restent acquis. La dette baisse seulement par remboursement volontaire.
 // Banque de Picsou : réserve où le joueur met ses gains à l'abri, et d'où il peut les retirer pour rejouer.
 // Clôture des paris 5 minutes avant le départ. Gains crédités seulement avec les rapports définitifs PMU (pour 1 € × mise).
@@ -73,26 +74,47 @@ export async function prepJeu(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS bj_mouv (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, quand TEXT NOT NULL DEFAULT (datetime('now')),
       type TEXT NOT NULL, montant REAL NOT NULL, texte TEXT, pari_id INTEGER)`),
     db.prepare('CREATE INDEX IF NOT EXISTS bjm_user ON bj_mouv (user_id, id)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS bj_budgets (user_id INTEGER NOT NULL, jour TEXT NOT NULL, reunion INTEGER NOT NULL,
+      course INTEGER NOT NULL, pret REAL NOT NULL DEFAULT 0, quand TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, jour, reunion, course))`),
   ]);
   _pret = true;
 }
 
-// Compte du joueur, renouvelé une fois par jour (le complément jusqu'à 20 est un prêt de Picsou)
+// Compte du joueur. Plus de renouvellement quotidien : le budget de 20 neurones est par course (budgetCourse).
 export async function compte(db, uid) {
-  const auj = jourParis();
   await db.prepare('INSERT OR IGNORE INTO bj_comptes (user_id) VALUES (?)').bind(uid).run();
-  const avant = await db.prepare('SELECT * FROM bj_comptes WHERE user_id = ?').bind(uid).first();
-  if (avant.jour !== auj) {
-    const res = await db.prepare(`UPDATE bj_comptes SET dette = ROUND(dette + MAX(0, ? - capital), 2), capital = MAX(capital, ?), jour = ? WHERE user_id = ? AND jour != ?`)
-      .bind(CREDIT, CREDIT, auj, uid, auj).run();
-    const pret = r2(Math.max(0, CREDIT - avant.capital));
-    if (res && res.meta && res.meta.changes && pret > 0) await db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte) VALUES (?, 'pret', ?, ?)").bind(uid, pret, `Crédit du jour : Picsou te prête ${pret.toFixed(2).replace('.', ',')} neurones pour revenir à ${CREDIT}`).run();
-  }
   const c = await db.prepare('SELECT * FROM bj_comptes WHERE user_id = ?').bind(uid).first();
   const e = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t FROM bj_paris WHERE user_id = ? AND statut = 'attente'").bind(uid).first();
   // jours de jeu depuis l'arrivée dans le jeu (jours où le joueur a fait au moins une sélection) : affichés avec la dette
   const jj = await db.prepare('SELECT COUNT(DISTINCT jour) AS n FROM bj_paris WHERE user_id = ?').bind(uid).first();
-  return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), joursJeu: (jj && jj.n) || 0, engages: r2(e.t), enAttente: e.n, depuis: c.cree };
+  return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), joursJeu: (jj && jj.n) || 0, engages: r2(e.t), enAttente: e.n, depuis: c.cree, budgetCourse: CREDIT };
+}
+
+// Total déjà engagé par le joueur sur une course (paris non annulés) : plafond du budget par course
+export async function engagesCourse(db, uid, jour, R, Cn) {
+  const e = await db.prepare("SELECT COALESCE(SUM(total), 0) AS t FROM bj_paris WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule'")
+    .bind(uid, jour, R, Cn).first();
+  return r2(e && e.t);
+}
+
+// Budget de la course : au premier pari pris sur la course, si le capital est sous 20, Picsou prête le complément
+// pour revenir à 20 (dette += complément, mouvement 'pret'). Une seule fois par course et par joueur (bj_budgets,
+// insertion idempotente) ; capital déjà ≥ 20 (gains) : aucun prêt. Renvoie le prêt accordé (0 sinon).
+export async function budgetCourse(db, uid, jour, R, Cn) {
+  const ins = await db.prepare('INSERT OR IGNORE INTO bj_budgets (user_id, jour, reunion, course) VALUES (?, ?, ?, ?)').bind(uid, jour, R, Cn).run();
+  if (!ins || !ins.meta || !ins.meta.changes) return 0; // budget déjà ouvert pour cette course
+  const c = await db.prepare('SELECT capital FROM bj_comptes WHERE user_id = ?').bind(uid).first();
+  const pret = r2(Math.max(0, CREDIT - (c ? c.capital : 0)));
+  if (pret > 0) {
+    await db.batch([
+      db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2), dette = ROUND(dette + ?, 2) WHERE user_id = ?').bind(pret, pret, uid),
+      db.prepare('UPDATE bj_budgets SET pret = ? WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ?').bind(pret, uid, jour, R, Cn),
+      db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte) VALUES (?, 'pret', ?, ?)")
+        .bind(uid, pret, `Budget de la course R${R} C${Cn} : Picsou te prête ${pret.toFixed(2).replace('.', ',')} neurones pour revenir à ${CREDIT}`),
+    ]);
+  }
+  return pret;
 }
 
 // ---------- Programme et course ----------

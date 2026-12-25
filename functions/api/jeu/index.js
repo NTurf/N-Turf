@@ -4,7 +4,7 @@ import { lireContenu } from '../../_auth.js';
 import { fusionCoeurs } from '../../_coeurs.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
-import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
+import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, regler, jourParis, syntheseJour, budgetCourse, engagesCourse, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
 import { synthesesOuvertes, limitation } from '../../_acces.js';
 import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 import { statFr, bilanStatFr } from '../../_stat_fr.js';
@@ -42,7 +42,7 @@ async function syntheseSite(db, jour, reunions, R, course, partants) {
 }
 
 // La Balançoire — jeu virtuel en neurones (réservé aux membres connectés)
-// GET ?compte=1                         : mon compte (capital, banque, dette, engagés) — renouvelé chaque jour
+// GET ?compte=1                         : mon compte (capital, banque, dette, engagés) — budget de 20 neurones par course
 // GET ?programme=AAAA-MM-JJ             : réunions et courses du jour
 // GET ?course=1&jour=…&r=…&c=…          : la course (partants, paris proposés, clôture) et mes paris dessus
 // GET ?paris=1[&jour=…]                 : mes paris (les 150 derniers, ou ceux d'un jour)
@@ -158,7 +158,7 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   const { err, db, u } = await base(env, request); if (err) return err;
   let b = {}; try { b = await request.json(); } catch (e) { return json({ erreur: 'Requête invalide.' }, 400); }
-  const cpt = await compte(db, u.id); // renouvellement du jour d'abord
+  const cpt = await compte(db, u.id);
   const mouv = (type, montant, texte, pid) => db.prepare('INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) VALUES (?, ?, ?, ?, ?)').bind(u.id, type, r2(montant), texte, pid || null);
 
   // ---- Banque de Picsou ----
@@ -215,8 +215,14 @@ export async function onRequestPost({ request, env }) {
     const jeux = [];
     for (const x of L) { const c = controler(x, dispo, det.partants); if (c.erreur) return json({ erreur: c.erreur }, 400); jeux.push(c.jeu); }
     const total = r2(jeux.reduce((s, j) => s + j.total, 0));
+    // Budget par course (Bruno, 25/12/2026) : 20 neurones engagés au maximum sur une même course
+    const deja = await engagesCourse(db, u.id, jour, R, Cn);
+    if (deja + total > CREDIT + 0.001) return json({ erreur: `Budget de la course : ${CREDIT} neurones au maximum par course. Tu as déjà engagé ${nf(deja)} neurones sur R${R} C${Cn}, il te reste ${nf(Math.max(0, CREDIT - deja))} neurones de budget sur cette course.` }, 400);
+    // Premier pari sur la course : si le capital est sous 20, Picsou prête le complément (dette)
+    const pret = await budgetCourse(db, u.id, jour, R, Cn);
+    const dispoCapital = r2(cpt.capital + pret);
     const res = await db.prepare('UPDATE bj_comptes SET capital = ROUND(capital - ?, 2) WHERE user_id = ? AND capital >= ? - 0.001').bind(total, u.id, total).run();
-    if (!res.meta || !res.meta.changes) return json({ erreur: `Sélection de ${nf(total)} neurones : tu n'as que ${nf(cpt.capital)} neurones disponibles.` }, 400);
+    if (!res.meta || !res.meta.changes) return json({ erreur: `Sélection de ${nf(total)} neurones : tu n'as que ${nf(dispoCapital)} neurones disponibles.` }, 400);
     const hippo = (br.reu.hippodrome && (br.reu.hippodrome.libelleCourt || br.reu.hippodrome.libelleLong)) || 'R' + R;
     const q = [];
     for (const j of jeux) {
