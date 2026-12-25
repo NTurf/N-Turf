@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
   const { f, parAdmin } = await laFiche(env.DB, u, new URL(request.url).searchParams.get('fiche'));
   if (parAdmin && !f) return json({ connecte: true, erreur: 'Fiche introuvable.' }, 404);
   if (f) return json({ connecte: true, fiche: await sortie(env.DB, f, parAdmin) });
-  const d = await env.DB.prepare('SELECT type, nom, statut, quand FROM acteurs_demandes WHERE user_id = ? ORDER BY id DESC LIMIT 1').bind(u.id).first();
+  const d = await env.DB.prepare('SELECT type, nom, statut, quand FROM acteurs_demandes WHERE user_id = ? AND type <> \'proprietaire\' ORDER BY id DESC LIMIT 1').bind(u.id).first();
   return json({ connecte: true, demande: d || null });
 }
 
@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
 
   if (b.action === 'demande') {
     if (f) return json({ erreur: 'Tu as déjà ta fiche.' }, 400);
-    const enCours = await env.DB.prepare("SELECT 1 AS o FROM acteurs_demandes WHERE user_id = ? AND statut = 'attente'").bind(u.id).first();
+    const enCours = await env.DB.prepare("SELECT 1 AS o FROM acteurs_demandes WHERE user_id = ? AND statut = 'attente' AND type <> \'proprietaire\'").bind(u.id).first();
     if (enCours) return json({ erreur: 'Ta demande est déjà en attente.' }, 400);
     if (!TYPES[b.type]) return json({ erreur: 'Choisis ce que tu es : éleveur, entraîneur ou écurie.' }, 400);
     const nom = String(b.nom || '').trim().slice(0, 120);

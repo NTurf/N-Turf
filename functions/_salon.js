@@ -7,7 +7,10 @@
 //   contributions datées et signées, chaque étape privée (famille) ou publique (fiche du cheval) ;
 // - l'administrateur n'a pas d'accès au contenu des salons dans l'interface (aucun passe-droit ici).
 
-export const ROLES_SALON = { entraineur: 'Entraîneur', ecurie: 'Écurie', eleveur: 'Éleveur', proprietaire: 'Propriétaire', autre: 'Proche de l\'écurie' };
+export const ROLES_SALON = { entraineur: 'Entraîneur', ecurie: 'Écurie', eleveur: 'Éleveur', proprietaire: 'Propriétaire', autre: 'Proche de l\'écurie', membre: 'Membre de la famille' };
+// Garde-fou (Bruno, 25/12/2026) : personne ne s'auto-déclare entraîneur ou propriétaire.
+// Ouvrir un salon exige une fiche pro validée, ou une demande « proprietaire » acceptée par l'administrateur.
+// La signature publique d'une étape du fil de vie est ce rôle validé, jamais le rôle d'invitation.
 // Types de fiche d'acteur qui ouvrent un salon « pro » (fiche validée par l'administrateur)
 export const TYPES_PRO = ['entraineur', 'ecurie', 'eleveur'];
 

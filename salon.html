@@ -60,16 +60,30 @@ function liste(){
     }).join('') + '<p class="msg" id="msgInv"></p></section>';
     z += '<section class="card"><h2>Mes salons</h2>' + (d.salons.length ? d.salons.map(function(s){
       return '<a class="card cv" href="/salon.html?id=' + s.id + '"><b>' + E(s.nom) + '</b><small>' + E(s.role) + ' · ' + s.membres + ' membre' + (s.membres > 1 ? 's' : '') + '</small><span style="flex:1"></span>›</a>';
-    }).join('') : '<p class="empty">Pas encore de salon. Ouvre le tien ci-dessous, puis invite ta famille des courses.</p>') + '</section>';
-    z += '<section class="card"><h2>Ouvrir un salon</h2>' +
-      '<p class="note2">Entraîneur, écurie ou éleveur avec une fiche validée par N-TURF, ou propriétaire : ouvre ton salon et invite les tiens. ' +
-      'Chacun accepte ou refuse l\'invitation, et personne d\'autre ne voit ce qui s\'y dit.</p>' +
-      '<label>Nom du salon<input type="text" id="cNom" maxlength="80" placeholder="Ex. : Écurie Martin, Famille de Idéal du Pommeau…"></label>' +
-      '<label>Je suis<select id="cRole">' +
-        (d.eligiblePro ? '<option value="">' + E(d.typePro) + ' (ma fiche validée)</option>' : '') +
-        '<option value="proprietaire">Propriétaire</option></select></label>' +
-      (d.eligiblePro ? '' : '<p class="note2">Entraîneur, écurie ou éleveur ? Fais d\'abord valider ta fiche dans <a href="/espace-pro.html">l\'Espace pro</a>.</p>') +
-      '<p><button type="button" class="btn" id="cGo">Ouvrir mon salon</button> <span class="msg" id="msgCreer"></span></p></section>';
+    }).join('') : '<p class="empty">Pas encore de salon.</p>') + '</section>';
+    var proprioOk = d.validationProprietaire === 'validee';
+    if (d.eligiblePro || proprioOk) {
+      z += '<section class="card"><h2>Ouvrir un salon</h2>' +
+        '<p class="note2">Tu es validé par N-TURF : ouvre ton salon et invite les tiens. ' +
+        'Chacun accepte ou refuse l\'invitation, et personne d\'autre ne voit ce qui s\'y dit.</p>' +
+        '<label>Nom du salon<input type="text" id="cNom" maxlength="80" placeholder="Ex. : Écurie Martin, Famille de Idéal du Pommeau…"></label>' +
+        '<label>Je suis<select id="cRole">' +
+          (d.eligiblePro ? '<option value="">' + E(d.typePro) + ' (ma fiche validée)</option>' : '') +
+          (proprioOk ? '<option value="proprietaire">Propriétaire (validé par N-TURF)</option>' : '') + '</select></label>' +
+        '<p><button type="button" class="btn" id="cGo">Ouvrir mon salon</button> <span class="msg" id="msgCreer"></span></p></section>';
+    } else if (d.validationProprietaire === 'attente') {
+      z += '<section class="card"><h2>Validation en attente</h2>' +
+        '<p class="note2">Ta demande de validation propriétaire est entre les mains de N-TURF. ' +
+        'Dès qu\'elle est acceptée, tu pourras ouvrir ton salon ici même. En attendant, tu peux toujours accepter l\'invitation d\'un entraîneur.</p></section>';
+    } else {
+      z += '<section class="card"><h2>Demander la validation à N-TURF</h2>' +
+        (d.validationProprietaire === 'refusee' ? '<p class="note2">Ta précédente demande n\'a pas été acceptée. Tu peux en refaire une en précisant mieux qui tu es.</p>' : '') +
+        '<p class="note2">Pour ouvrir un salon, il faut être validé par N-TURF : personne ne peut se déclarer entraîneur ou propriétaire tout seul. ' +
+        'Propriétaire, demande ta validation ci-dessous. Entraîneur, écurie ou éleveur, fais valider ta fiche dans <a href="/espace-pro.html">l\'Espace pro</a>.</p>' +
+        '<label>Ton nom (ou ton écurie de propriétaires)<input type="text" id="vNom" maxlength="120" placeholder="Ex. : Écurie Martin"></label>' +
+        '<label>Quelques mots pour te reconnaître<textarea id="vVerif" maxlength="1000" placeholder="Ex. : Propriétaire de Idéal du Pommeau, chez l\'entraîneur…"></textarea></label>' +
+        '<p><button type="button" class="btn" id="vGo">Envoyer ma demande</button> <span class="msg" id="msgValid"></span></p></section>';
+    }
     $('zone').innerHTML = z;
     $('zone').onclick = function(e){
       var a = e.target.closest('[data-acc],[data-ref]'); if (!a) return;
@@ -78,11 +92,17 @@ function liste(){
         .then(function(r){ if (acc) location.href = '/salon.html?id=' + r.id; else liste(); })
         .catch(function(err){ dire('msgInv', err.message); });
     };
-    $('cGo').onclick = function(){
+    if ($('cGo')) $('cGo').onclick = function(){
       dire('msgCreer', 'Ouverture…', true);
       post({action:'creer', nom: $('cNom').value, role: $('cRole').value})
         .then(function(r){ location.href = '/salon.html?id=' + r.id; })
         .catch(function(err){ dire('msgCreer', err.message); });
+    };
+    if ($('vGo')) $('vGo').onclick = function(){
+      dire('msgValid', 'Envoi…', true);
+      post({action:'demanderValidation', nom: $('vNom').value, verif: $('vVerif').value})
+        .then(function(){ liste(); })
+        .catch(function(err){ dire('msgValid', err.message); });
     };
   }).catch(function(){ $('refus').hidden = false; });
 }

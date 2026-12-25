@@ -96,7 +96,7 @@
 <script src="/acteurs.js?v=20261219b"></script>
 <script>
 function $(i){ return document.getElementById(i); }
-var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome', ecole: 'École / formation', metier: 'Métier du cheval' }, D = null;
+var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome', ecole: 'École / formation', metier: 'Métier du cheval', proprietaire: 'Propriétaire (salon privé)' }, D = null;
 // Espace pro (14/12/2026) : le lien d'invitation à envoyer au pro (WhatsApp, Messenger, e-mail)
 function montrerLien(r){
   var z = document.getElementById('invLien'); if (!z) return;
@@ -115,7 +115,8 @@ function charger(){
       return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + (x.hippo ? ' (' + E(x.hippo) + ')' : '') + '<br><span class="note2">Membre : ' + E(x.pseudo) + ' (' + E(x.email) + ') · ' + quand(x.quand) + '</span>' +
         '<p style="margin:6px 0"><b>Vérification :</b> ' + E(x.verif) + (x.message ? '<br><b>Message :</b> ' + E(x.message) : '') + '</p>' +
         (x.fiche_id ? '<p class="note2" style="margin:4px 0">Arrivé par l\'Espace pro : sa page est déjà créée et il la remplit. <b>Accepter = la publier.</b> <a href="/ma-fiche.html?fiche=' + x.fiche_id + '">Voir sa page</a></p>' : '') +
-        '<button type="button" class="btn" data-a="accepter" data-id="' + x.id + '">' + (x.fiche_id ? 'Accepter et publier' : 'Accepter') + '</button> <button type="button" class="btn ghost" data-a="refuser" data-id="' + x.id + '">Refuser</button></div>';
+        (x.type === 'proprietaire' ? '<p class="note2" style="margin:4px 0">Validation propriétaire pour le salon privé : <b>accepter l\'autorise à ouvrir son salon</b> et à inviter son entraîneur. Aucune fiche publique n\'est publiée.</p>' : '') +
+        '<button type="button" class="btn" data-a="accepter" data-id="' + x.id + '">' + (x.fiche_id ? 'Accepter et publier' : x.type === 'proprietaire' ? 'Accepter (autoriser le salon)' : 'Accepter') + '</button> <button type="button" class="btn ghost" data-a="refuser" data-id="' + x.id + '">Refuser</button></div>';
     }).join('') : '<p class="note2">Aucune demande en attente.</p>';
     $('fic').innerHTML = d.fiches.length ? d.fiches.map(function(f){
       var etat = f.masque ? 'en pause (par toi)' : (f.visible ? 'en ligne' : 'cachée');

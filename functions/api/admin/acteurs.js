@@ -62,7 +62,8 @@ export async function onRequestPost({ request, env }) {
       // Espace pro (14/12/2026) : la page existe déjà ; accepter = la publier, refuser = la laisser cachée
       const f = await env.DB.prepare('SELECT id, data FROM acteurs_fiches WHERE id = ?').bind(d.fiche_id).first();
       if (f && b.action === 'accepter') { const x = JSON.parse(f.data); delete x.attenteVerif; await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, masque = 0 WHERE id = ?').bind(JSON.stringify(x), f.id).run(); }
-    } else if (b.action === 'accepter') {
+    } else if (b.action === 'accepter' && d.type !== 'proprietaire') {
+      // Demande « proprietaire » (salon privé) : accepter autorise l'ouverture d'un salon, aucune fiche publiée
       const deja = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE user_id = ?').bind(d.user_id).first();
       if (!deja) {
         const kick = { eleveur: 'Éleveur', entraineur: 'Entraîneur', ecurie: 'Écurie de propriétaires', hippodrome: 'Société des courses', ecole: 'École / centre de formation', metier: 'Métier du cheval' }[d.type] || '';

@@ -42,10 +42,10 @@ NTURF_MOI.then(function(m){
     document.getElementById('cta').hidden=true;
     if(m.publier) document.getElementById('tAdmin').hidden=false;
     if(m.fanny && !m.publier) document.getElementById('tFanny').hidden=false;
-    // Salon privé : tuile seulement si salon, invitation ou fiche pro validée (invisible pour le turfiste)
+    // Salon privé : tuile seulement si salon, invitation, fiche pro validée ou propriétaire validé (invisible pour le turfiste)
     fetch('/api/salon', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
       if (!d.connecte) return;
-      if (d.salons.length || d.invitations.length || d.eligiblePro) {
+      if (d.salons.length || d.invitations.length || d.eligiblePro || d.validationProprietaire === 'validee') {
         document.getElementById('tSalon').hidden = false;
         if (d.invitations.length) document.getElementById('tSalonTxt').textContent = d.invitations.length + ' invitation' + (d.invitations.length > 1 ? 's' : '') + ' à accepter';
       }

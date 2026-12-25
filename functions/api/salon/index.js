@@ -2,7 +2,7 @@
 // GET  ?cheval=NOM : les étapes publiques du fil de vie de ce cheval (sans connexion, rien d'autre)
 // GET              : mes salons, mes invitations, mon éligibilité à en ouvrir un
 // GET  ?id=N       : un salon (membres actifs seulement) — membres, journal, fils privés, étapes
-// POST {action:…}  : creer, inviter, accepter, refuser, retirer, quitter, journal, prive,
+// POST {action:…}  : demanderValidation, creer, inviter, accepter, refuser, retirer, quitter, journal, prive,
 //                    etape, etapeVisibilite, etapeSuppr
 // Chaque action vérifie côté serveur l'appartenance active ; un non-membre reçoit 403 sans aucun contenu.
 // L'administrateur n'a aucun passe-droit : il ne voit un salon que s'il en est membre comme les autres.
@@ -17,6 +17,22 @@ const textePropre = (s, max) => String(s || '').trim().slice(0, max);
 async function fichePro(db, userId) {
   const f = await ficheDe(db, userId);
   return f && TYPES_PRO.includes(f.type) && !f.masque ? f : null;
+}
+
+// Garde-fou : un propriétaire n'ouvre un salon qu'après validation par l'administrateur
+// (demande acteurs_demandes type='proprietaire', sans fiche). État = dernière demande.
+async function validationProprietaire(db, userId) {
+  const d = await db.prepare(`SELECT statut FROM acteurs_demandes
+    WHERE user_id = ? AND type = 'proprietaire' AND fiche_id IS NULL ORDER BY id DESC LIMIT 1`).bind(userId).first();
+  if (!d) return 'aucune';
+  return d.statut === 'acceptee' ? 'validee' : d.statut === 'refusee' ? 'refusee' : 'attente';
+}
+
+// Rôle signé publiquement sur le fil de vie : le rôle validé, jamais celui attribué à l'invitation
+async function roleValide(db, userId) {
+  const f = await fichePro(db, userId);
+  if (f) return f.type;
+  return (await validationProprietaire(db, userId)) === 'validee' ? 'proprietaire' : 'membre';
 }
 
 const sortieEtape = (e) => ({ id: e.id, cheval: e.cheval_nom, texte: e.texte || '', photo: e.photo_id || null,
@@ -76,13 +92,13 @@ export async function onRequestGet({ request, env }) {
       JOIN salon s ON s.id = m.salon_id LEFT JOIN users u ON u.id = m.invite_par
     WHERE m.user_id = ? AND m.statut = 'invite' ORDER BY m.ajoute`).bind(u.id).all()).results || [];
   const f = await fichePro(db, u.id);
+  const vp = await validationProprietaire(db, u.id);
   return json({ connecte: true, moi: u.id,
     salons: salons.map((s) => ({ id: s.id, nom: s.nom, role: roleNom(s.role), createur: s.cree_par === u.id, membres: s.membres })),
     invitations: invitations.map((i) => ({ id: i.id, nom: i.nom, role: roleNom(i.role), par: i.par || '' })),
-    // Tuile « Mon salon » : salon, invitation ou fiche pro validée (le turfiste ordinaire ne la voit pas).
-    // Un propriétaire sans fiche pro peut quand même ouvrir son salon depuis la page, en se déclarant
-    // propriétaire : la protection, c'est que son entraîneur invité accepte ou refuse.
-    eligiblePro: !!f, typePro: f ? roleNom(f.type) : null, roles: ROLES_SALON });
+    // Tuile « Mon salon » : salon, invitation, fiche pro validée ou propriétaire validé
+    // (le turfiste ordinaire ne la voit pas, et ne peut pas s'auto-déclarer propriétaire).
+    eligiblePro: !!f, typePro: f ? roleNom(f.type) : null, validationProprietaire: vp, roles: ROLES_SALON });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -93,15 +109,32 @@ export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch { return json({ erreur: 'Demande illisible.' }, 400); }
   const id = Number(b.salon || 0);
 
+  // Demander la validation « propriétaire » à l'administrateur (garde-fou : pas d'auto-déclaration)
+  if (b.action === 'demanderValidation') {
+    const vp = await validationProprietaire(db, u.id);
+    if (vp === 'validee') return json({ erreur: 'Tu es déjà propriétaire validé : tu peux ouvrir ton salon.' }, 400);
+    if (vp === 'attente') return json({ erreur: 'Ta demande est déjà en attente de validation par N-TURF.' }, 400);
+    const nom = textePropre(b.nom, 120);
+    if (nom.length < 2) return json({ erreur: 'Indique ton nom (ou celui de ton écurie de propriétaires).' }, 400);
+    const verif = textePropre(b.verif || b.message, 1000);
+    if (verif.length < 10) return json({ erreur: 'Dis-nous en quelques mots comment te reconnaître : tes chevaux, ton entraîneur…' }, 400);
+    await db.prepare("INSERT INTO acteurs_demandes (user_id, type, nom, verif, fiche_id) VALUES (?, 'proprietaire', ?, ?, NULL)")
+      .bind(u.id, nom, verif).run();
+    return json({ ok: true, validationProprietaire: 'attente' });
+  }
+
   if (b.action === 'creer') {
     const nom = textePropre(b.nom, 80);
     if (nom.length < 2) return json({ erreur: 'Donne un nom à ton salon (le nom de ton écurie, par exemple).' }, 400);
-    // Rôle du créateur : sa fiche pro validée, ou propriétaire déclaré. Jamais un rôle pro sans fiche validée.
+    // Rôle du créateur : fiche pro validée, ou propriétaire validé par l'administrateur. Aucune auto-déclaration.
     const f = await fichePro(db, u.id);
+    const vp = await validationProprietaire(db, u.id);
     let role = null;
     if (f && (!b.role || b.role === f.type)) role = f.type;
-    else if (b.role === 'proprietaire') role = 'proprietaire';
-    if (!role) return json({ erreur: 'Pour ouvrir un salon d\'entraîneur, d\'écurie ou d\'éleveur, ta fiche doit d\'abord être validée par N-TURF. Un propriétaire peut ouvrir le sien en se déclarant propriétaire.' }, 403);
+    else if ((!b.role || b.role === 'proprietaire') && vp === 'validee') role = 'proprietaire';
+    if (!role) return json({ erreur: vp === 'attente'
+      ? 'Ta demande de validation propriétaire est en attente : N-TURF doit l\'accepter avant que tu puisses ouvrir ton salon.'
+      : 'Pour ouvrir un salon, il faut être validé par N-TURF : fiche d\'entraîneur, d\'écurie ou d\'éleveur acceptée, ou validation propriétaire acceptée. Demande-la ci-dessous.' }, 403);
     const n = await db.prepare('SELECT COUNT(*) AS n FROM salon WHERE cree_par = ?').bind(u.id).first();
     if (n && n.n >= 10) return json({ erreur: 'Tu as déjà 10 salons : c\'est le maximum.' }, 400);
     const r = await db.prepare('INSERT INTO salon (nom, cree_par) VALUES (?, ?)').bind(nom, u.id).run();
@@ -188,7 +221,7 @@ export async function onRequestPost({ request, env }) {
     if (!texte && !photoId) return json({ erreur: 'Écris un mot ou ajoute une photo.' }, 400);
     // Privée par défaut : publique seulement si le publieur le choisit explicitement
     const r = await db.prepare(`INSERT INTO cheval_etapes (cheval_cle, cheval_nom, salon_id, auteur, auteur_role, texte, photo_id, public)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(cle, chevalNom, id, u.id, m.role, texte, photoId, b.public ? 1 : 0).run();
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(cle, chevalNom, id, u.id, await roleValide(db, u.id), texte, photoId, b.public ? 1 : 0).run();
     return json({ ok: true, id: r.meta.last_row_id });
   }
 
