@@ -122,7 +122,7 @@ function dessiner(){
 var BAL = null;
 function balN(x){ return (Math.round((Number(x) || 0) * 100) / 100).toFixed(2).replace('.', ','); }
 function balPost(corps){
-  return fetch('/api/admin/membres', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify(corps) })
+  return fetch('/api/admin/membres', { method: 'POST', cache: 'no-store', headers: {'content-type':'application/json'}, body: JSON.stringify(corps) })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .catch(function(){ return { ok: false, d: { erreur: 'Le serveur n\'a pas répondu. Recharge le compte et vérifie les derniers mouvements avant de recommencer, pour ne pas payer deux fois.' } }; });
 }
@@ -130,7 +130,7 @@ function balChercher(pseudo, garderResultat){
   var q = (pseudo || $('balPseudo').value).trim(); if (!q) return;
   $('balPseudo').value = q;
   if (!garderResultat) { $('balResultat').hidden = true; $('balResultat').innerHTML = ''; }
-  fetch('/api/admin/membres?balancoire=' + encodeURIComponent(q) + '&periode=' + BALPER).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+  fetch('/api/admin/membres?balancoire=' + encodeURIComponent(q) + '&periode=' + BALPER, { cache: 'no-store' }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
       if (!x.ok) { $('balMsg').className = 'msg err'; $('balMsg').textContent = x.d.erreur || 'Erreur.'; $('balZone').innerHTML = ''; return; }
       if (!garderResultat) $('balMsg').textContent = '';
@@ -219,9 +219,11 @@ function balDessinerBilan(){
         '<b style="' + balCls(m.montant) + '">' + balSg(m.montant) + '</b></div>';
     }).join('') : '<p class="empty">Aucun mouvement dans cette catégorie sur la période.</p>');
   if (d.paris.length) h += '<h3>Ses paris de la période</h3>' + (d.parisTronque ? '<p class="note2">Liste très longue : les 300 derniers paris sont montrés ici, mais les statistiques et les totaux ci-dessus comptent tous les paris de la période.</p>' : '') + d.paris.map(function(p){
-    var st = {attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut;
-    return '<div class="mbr"><div>' + esc(balJfr(p.jour)) + ' · ' + esc(p.hippo || '') + ' R' + p.r + ' C' + p.c + ' · ' + esc(p.nom) +
-      '<br><small>' + esc(p.ecrit) + ' · ' + esc(st) + '</small></div>' +
+    var regul = (p.crediteRegul || 0) > 0;
+    var st = regul ? '✅ Gagné — régularisé par N-TURF' : ({attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut);
+    return '<div class="mbr"' + (regul ? ' style="background:rgba(46,125,50,.15);border:1.5px solid #2e7d32;border-radius:10px;padding:8px 10px"' : '') + '><div>' + esc(balJfr(p.jour)) + ' · ' + esc(p.hippo || '') + ' R' + p.r + ' C' + p.c + ' · ' + esc(p.nom) +
+      '<br><small>' + esc(p.ecrit) + ' · ' + esc(st) + '</small>' +
+      (regul ? '<br><small>Mise ' + balN(p.total) + ' neurones · ' + (p.statut === 'rembourse' ? 'remboursement reçu ' : 'déjà reçu ') + balN(p.crediteGain || 0) + ' · régularisation +' + balN(p.crediteRegul) + ' · <b>total reçu pour ce pari : ' + balN(p.credite) + ' neurones</b></small>' : '') + '</div>' +
       '<div style="text-align:right"><small>misé ' + balN(p.total) + '</small><br><b style="' + (p.credite > 0 ? 'color:#2e7d32' : '') + '">reçu ' + balN(p.credite) + '</b></div></div>';
   }).join('');
   z.innerHTML = h;
@@ -230,6 +232,7 @@ function balDessinerBilan(){
 }
 function balDessiner(){
   var d = BAL, ST = { attente: '⏳ en attente', gagne: '✅ gagné', perdu: 'perdu', rembourse: 'remboursé', annule: 'annulé' };
+  var stPari = function(p){ return (p.crediteRegul || 0) > 0 ? '✅ gagné — régularisé par N-TURF' : (ST[p.statut] || p.statut); };
   var h = '<p><b>' + esc(d.membre.pseudo) + '</b> <small>' + esc(d.membre.email) + '</small><br>'
     + (d.compte ? 'Capital : <b>' + balN(d.compte.capital) + ' neurones</b> · Banque de Picsou : ' + balN(d.compte.banque) + ' · Dette : ' + balN(d.compte.dette)
                 : 'Pas encore de compte Balançoire (il sera créé au premier crédit).') + '</p>';
@@ -240,8 +243,9 @@ function balDessiner(){
     var reste = du === '' ? null : Math.round((du - p.credite) * 100) / 100;
     return '<div class="mbr"><div><b>R' + p.reunion + ' C' + p.course + '</b> ' + esc(p.hippo || '') + ' · ' + esc(p.jour.split('-').reverse().join('/'))
       + '<br>' + esc(p.type) + (p.formule !== 'unitaire' ? ' ' + esc(p.formule) : '') + ' : <b>' + esc(p.jeu || '?') + '</b>'
-      + '<br><small>' + (ST[p.statut] || esc(p.statut))
-      + (p.detail && p.detail.length ? '<br>' + esc([].concat(p.detail).join(' ; ')) : '') + '</small>'
+      + '<br><small>' + esc(stPari(p))
+      + ((p.crediteRegul || 0) > 0 ? '<br>Mise ' + balN(p.total) + ' neurones · ' + (p.statut === 'rembourse' ? 'remboursement reçu ' : 'déjà reçu ') + balN(p.crediteGain || 0) + ' · régularisation +' + balN(p.crediteRegul) + ' · <b>total reçu pour ce pari : ' + balN(p.credite) + ' neurones</b>' : '')
+      + (p.detail && p.detail.length ? '<br>' + esc([].concat(p.detail).filter(function(x){ return !((p.crediteRegul || 0) > 0 && /rembours/i.test(x)); }).join(' ; ')) : '') + '</small>'
       // Le calcul en toutes lettres : c'est lui qui évite le malentendu « gain 72 » / « versé 69 ».
       + '<div style="margin:8px 0;padding:9px 11px;border:1px solid var(--line);border-radius:9px;line-height:1.65">'
       + 'Mise engagée : <b>' + balN(p.total) + ' neurones</b><br>'
@@ -261,8 +265,14 @@ function balDessiner(){
   h += '<h3>Créditer à la main sur son capital</h3><p class="note2">Cet argent arrive sur son <b>capital</b> (celui qu\'il voit et peut jouer), <b>pas</b> dans la banque de Picsou. À utiliser seulement si tu veux lui donner un montant <b>en plus</b> du gain total du pari ci-dessus.</p><p><input id="balMontant" type="text" inputmode="decimal" placeholder="Neurones (ex. 25,50)" style="width:170px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--navy2);color:var(--txt);font-size:16px"> '
     + '<input id="balMotif" placeholder="Motif (visible par le membre)" style="width:280px;max-width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--navy2);color:var(--txt);font-size:16px"> '
     + '<button type="button" class="btn" id="balCrediter">Créditer sur le capital</button></p>';
+  var parisRegles = d.paris.filter(function(p){ return p.statut === 'gagne' || p.statut === 'perdu' || p.statut === 'rembourse'; });
   h += '<h3>Derniers mouvements</h3>' + (d.mouvements.length ? d.mouvements.map(function(x){
-    return '<p style="margin:4px 0"><small>' + dt(x.quand) + '</small> · <b>' + (x.montant > 0 ? '+' : '') + balN(x.montant) + '</b> · ' + esc(x.texte || x.type) + '</p>';
+    var libre = (x.type === 'ajustement' || x.type === 'correction') && !x.pari_id && x.montant > 0 && parisRegles.length;
+    return '<p style="margin:4px 0"><small>' + dt(x.quand) + '</small> · <b>' + (x.montant > 0 ? '+' : '') + balN(x.montant) + '</b> · ' + esc(x.texte || x.type) +
+      (libre ? '<br><small>⚠ Ce crédit manuel n\'est rattaché à aucun pari : le joueur peut croire que son pari n\'a été que remboursé. Rattache-le au pari qu\'il régularise (aucun neurone ne bouge) :</small><br>' +
+        '<select class="balRattPari" data-mouv="' + x.id + '" style="max-width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--navy2);color:var(--txt);font-size:15px">' +
+        parisRegles.map(function(p){ return '<option value="' + p.id + '">R' + p.reunion + ' C' + p.course + ' ' + esc(p.hippo || '') + ' du ' + esc(p.jour.split('-').reverse().join('/')) + ' · ' + esc(p.type) + ' · mise ' + balN(p.total) + ' · déjà reçu ' + balN(p.credite) + ' · ' + esc(stPari(p)) + '</option>'; }).join('') +
+        '</select> <button type="button" class="btn balRattacher" data-mouv="' + x.id + '">🔗 Rattacher à ce pari</button>' : '') + '</p>';
   }).join('') : '<p class="empty">Aucun mouvement.</p>');
   $('balZone').innerHTML = h;
   balDessinerBilan();
@@ -307,6 +317,16 @@ function balDessiner(){
       .then(function(x){ balResultat(x, !x.ok ? '' : '<b>' + (montant > 0 ? '+' : '') + balN(montant) + ' neurones</b> ' + (montant > 0 ? 'crédités sur le capital de ' : 'repris sur le capital de ') + '<b>' + esc(x.d.pseudo) + '</b> (motif : ' + esc(motif) + '). Nouveau capital : <b>' + balN(x.d.capital) + ' neurones</b> (banque de Picsou inchangée : ' + balN(x.d.banque) + '). Le mouvement apparaît ci-dessous dans ses derniers mouvements.'); });
   };
 }
+document.addEventListener('click', function(ev){
+  var bt = ev.target && ev.target.closest ? ev.target.closest('.balRattacher') : null;
+  if (!bt || !BAL) return;
+  var sel = document.querySelector('.balRattPari[data-mouv="' + bt.getAttribute('data-mouv') + '"]');
+  if (!sel) return;
+  if (!confirm('Rattacher cette régularisation au pari choisi ?\n\nAucun neurone ne bouge : le pari passera « ✅ Gagné — régularisé par N-TURF » avec le total réellement reçu, chez le joueur comme ici.')) return;
+  bt.disabled = true; bt.textContent = 'En cours…';
+  balPost({ action: 'rattacherRegul', mouv: +bt.getAttribute('data-mouv'), pari: +sel.value })
+    .then(function(x){ balResultat(x, !x.ok ? '' : 'régularisation rattachée au pari. Mise ' + balN(x.d.mise) + ' neurones · remboursement/déjà reçu ' + balN(x.d.remboursement) + ' · régularisation +' + balN(x.d.regularisation) + ' · <b>total reçu pour ce pari : ' + balN(x.d.totalRecu) + ' neurones</b>. Le pari s\'affiche maintenant « ✅ Gagné — régularisé par N-TURF » chez ' + esc(BAL.membre.pseudo) + '.'); });
+});
 function balResultat(x, okTexte){
   if (!x.ok) {
     $('balResultat').hidden = false;

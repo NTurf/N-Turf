@@ -112,9 +112,14 @@ export async function onRequestGet({ request, env }) {
 
   if (q.get('paris')) {
     const jour = isoOk(q.get('jour')) ? q.get('jour') : null;
+    const sel = `SELECT p.*,
+        COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type = 'gain'), 0) AS crediteGain,
+        COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type IN ('ajustement', 'correction')), 0) AS crediteRegul,
+        COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type IN ('gain', 'ajustement', 'correction')), 0) AS credite
+      FROM bj_paris p WHERE p.user_id = ?`;
     const rows = (jour
-      ? await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND jour = ? AND statut != 'annule' ORDER BY heure, id").bind(u.id, jour).all()
-      : await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND statut != 'annule' ORDER BY jour DESC, heure DESC, id DESC LIMIT 150").bind(u.id).all()).results || [];
+      ? await db.prepare(sel + " AND p.jour = ? AND p.statut != 'annule' ORDER BY p.heure, p.id").bind(u.id, jour).all()
+      : await db.prepare(sel + " AND p.statut != 'annule' ORDER BY p.jour DESC, p.heure DESC, p.id DESC LIMIT 150").bind(u.id).all()).results || [];
     return json({ paris: rows.map(vuePari), compte: await compte(db, u.id) });
   }
 

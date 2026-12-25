@@ -93,9 +93,20 @@ export async function compte(db, uid) {
   // Régularisation récente par l'administrateur (25/12/2026, cas Antoine) : le joueur doit la voir
   // en bandeau dès l'ouverture du jeu, pas seulement en fouillant ses mouvements.
   let reg = null;
-  try { reg = await db.prepare("SELECT quand, montant, texte FROM bj_mouv WHERE user_id = ? AND type = 'ajustement' AND montant > 0 AND quand >= datetime('now', '-14 days') ORDER BY id DESC LIMIT 1").bind(uid).first(); } catch (e) { /* pas encore de mouvements */ }
+  try { reg = await db.prepare(`SELECT m.quand, m.montant, m.texte, m.pari_id, p.jour AS pjour, p.reunion, p.course, p.hippo,
+      p.total AS pmise, p.statut AS pstatut, p.jeu AS pjeu, p.t AS pt,
+      COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type = 'gain'), 0) AS crediteGain,
+      COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type IN ('ajustement', 'correction')), 0) AS crediteRegul
+    FROM bj_mouv m LEFT JOIN bj_paris p ON p.id = m.pari_id
+    WHERE m.user_id = ? AND m.type IN ('ajustement', 'correction') AND m.montant > 0 AND m.quand >= datetime('now', '-14 days')
+    ORDER BY m.id DESC LIMIT 1`).bind(uid).first(); } catch (e) { /* pas encore de mouvements */ }
+  let regPari = null;
+  if (reg && reg.pari_id) { let nom = reg.pt; try { nom = nomJeu(JSON.parse(reg.pjeu)) || reg.pt; } catch (e) { /* type brut */ }
+    regPari = { id: reg.pari_id, jour: reg.pjour, r: reg.reunion, c: reg.course, hippo: reg.hippo, nom, statut: reg.pstatut,
+      mise: r2(reg.pmise), crediteGain: r2(reg.crediteGain), crediteRegul: r2(reg.crediteRegul),
+      credite: r2(r2(reg.crediteGain) + r2(reg.crediteRegul)) }; }
   return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), joursJeu: (jj && jj.n) || 0, engages: r2(e.t), enAttente: e.n, depuis: c.cree, budgetCourse: CREDIT,
-    regularisation: reg ? { quand: reg.quand, montant: r2(reg.montant), texte: reg.texte } : null };
+    regularisation: reg ? { quand: reg.quand, montant: r2(reg.montant), texte: reg.texte, pari: regPari } : null };
 }
 
 // Total déjà engagé par le joueur sur une course (paris non annulés)
@@ -448,6 +459,9 @@ export function vuePari(x) {
   detail = detail.map((d) => String(d).replace(/ €/g, ' neurones'));
   return { id: x.id, jour: x.jour, r: x.reunion, c: x.course, hippo: x.hippo, heure: x.heure, t: x.t, nom: nomJeu(j) || x.t, formule: x.formule,
     ecrit: ecrire(j), nb: x.nb, mise: x.mise, total: x.total, statut: x.statut, gains: x.gains, detail, cree: x.cree,
+    crediteGain: x.crediteGain == null ? null : r2(x.crediteGain),
+    crediteRegul: x.crediteRegul == null ? null : r2(x.crediteRegul),
+    credite: x.credite == null ? null : r2(x.credite),
     annulable: x.statut === 'attente' && !!x.heure && Date.now() < x.heure - CLOTURE };
 }
 
@@ -497,8 +511,8 @@ export async function bilanJoueur(db, uid, per) {
       const L = ligneType(cle, nom);
       const mise = r2(x.total), percu = r2(r2(x.crediteGain) + r2(x.crediteRegul));
       L.paris++; L.mise = r2(L.mise + mise); L.percu = r2(L.percu + percu);
-      if (x.statut === 'gagne') L.gagnants++;
-      if (x.statut === 'gagne' || x.statut === 'perdu') L.regles++;
+      if (x.statut === 'gagne' || r2(x.crediteRegul) > 0) L.gagnants++;
+      if (x.statut === 'gagne' || x.statut === 'perdu' || r2(x.crediteRegul) > 0) L.regles++;
       T.mise = r2(T.mise + mise);
       if (x.statut === 'rembourse') T.rembourse = r2(T.rembourse + r2(x.crediteGain));
       else T.gains = r2(T.gains + r2(x.crediteGain));
@@ -519,7 +533,10 @@ export async function bilanJoueur(db, uid, per) {
       gagnants: statsTypes.reduce((s, x) => s + x.gagnants, 0),
       regles: statsTypes.reduce((s, x) => s + x.regles, 0),
       mise: T.mise, percu: r2(T.gains + T.rembourse + T.regularisations) });
-    const paris = (await db.prepare(`SELECT p.*, COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type IN ('gain', 'ajustement', 'correction')), 0) AS credite
+    const paris = (await db.prepare(`SELECT p.*,
+        COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type = 'gain'), 0) AS crediteGain,
+        COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type IN ('ajustement', 'correction')), 0) AS crediteRegul,
+        COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type IN ('gain', 'ajustement', 'correction')), 0) AS credite
       FROM bj_paris p WHERE p.user_id = ? AND p.jour >= ? AND p.jour < ? AND p.statut != 'annule' ORDER BY p.jour DESC, p.id DESC LIMIT 300`).bind(uid, debut, fin).all()).results || [];
     const cpt = await compte(db, uid);
     return { periode: per, debut, fin, compte: cpt,
@@ -530,5 +547,5 @@ export async function bilanJoueur(db, uid, per) {
       mouvements: mouv.map((m) => { let nom = null; try { nom = m.jeu ? nomJeu(JSON.parse(m.jeu)) : null; } catch (e) { nom = m.t; }
         return { id: m.id, quand: m.quand, type: m.type, montant: r2(m.montant), texte: m.texte,
           pari: m.pari_id ? { id: m.pari_id, jour: m.pjour, r: m.reunion, c: m.course, hippo: m.hippo, nom: nom || m.t, statut: m.statut, mise: r2(m.pmise), gains: m.pgains == null ? null : r2(m.pgains) } : null }; }),
-      paris: paris.map((x) => ({ ...vuePari(x), credite: r2(x.credite) })) };
+      paris: paris.map((x) => vuePari(x)) };
 }

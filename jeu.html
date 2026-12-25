@@ -110,11 +110,11 @@ function apiInt(q){
   if (P.mouvements) return brut('mouvements=1');
   return Promise.reject(new Error('Demande inconnue.'));
 }
-function api(q){ if (PAYS) return apiInt(q); return fetch('/api/jeu?' + q, {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ if (!r.ok) { var e = new Error(d.erreur || 'Erreur'); e.code = r.status; throw e; } return d; }); }); }
+function api(q){ if (PAYS) return apiInt(q); return fetch('/api/jeu?' + q, {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json().then(function(d){ if (!r.ok) { var e = new Error(d.erreur || 'Erreur'); e.code = r.status; throw e; } return d; }); }); }
 function post(b){
   if (PAYS) { var x = {}; for (var k in b) x[k] = b[k]; x.pays = PAYS; if (b.action === 'parier') { x.rid = PRI[b.jour + '|' + b.r + '|' + b.c]; x.jeux = b.jeux.map(function(j){ return {t:j.t, chevaux:j.chevaux, toutOrdre:j.toutOrdre, mise:j.mise}; }); }
     return fetch('/api/jeu-int', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(x)}).then(function(r){ return r.json().then(function(y){ if (!r.ok) throw new Error(y.erreur || 'Erreur'); return y; }); }); }
-  return fetch('/api/jeu', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'Erreur'); return x; }); }); }
+  return fetch('/api/jeu', {method:'POST', credentials:'same-origin', cache:'no-store', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'Erreur'); return x; }); }); }
 
 var TY = {
   SG:{n:'Simple gagnant',c:'SG',k:1,f:['unitaire'],cl:'k1'}, SP:{n:'Simple placé',c:'SP',k:1,f:['unitaire'],cl:'k1'},
@@ -140,7 +140,14 @@ function compte(c){
   $('dette').hidden = !(c.dette > 0);
   $('dette').textContent = 'Attention, tu dois encore ' + N(c.dette) + ' neurones à Picsou' + (c.joursJeu ? ', en ' + jj(c.joursJeu) : '') + ' !';
   var rg = c.regularisation, rel = $('regul');
-  if (rel) { rel.hidden = !rg; if (rg) rel.innerHTML = '✅ Régularisation N-TURF : <b>+' + N(rg.montant) + ' neurones</b> crédités sur ton capital le ' + E(rg.quand.slice(8, 10) + '/' + rg.quand.slice(5, 7)) + '.<br><small style="font-weight:400">' + E(rg.texte || '') + ' Retrouve-la dans Compte → Mes mouvements.</small>'; }
+  if (rel) { rel.hidden = !rg; if (rg) {
+    var rp = rg.pari, det = '';
+    if (rp) det = '<br><small style="font-weight:400">Ton pari ' + E(rp.nom || '') + ' ' + E(rp.hippo || '') + ' R' + rp.r + ' C' + rp.c + ' du ' + E(jfr(rp.jour)) +
+      ' : mise ' + N(rp.mise) + ' neurones · ' + (rp.statut === 'rembourse' ? 'remboursement reçu ' : 'déjà reçu ') + N(rp.crediteGain) +
+      ' · régularisation +' + N(rp.crediteRegul) + ' · <b>total reçu pour ce pari : ' + N(rp.credite) + ' neurones</b>. Retrouve le détail dans 📒 Mon bilan.</small>';
+    else det = '<br><small style="font-weight:400">Crédit manuel de N-TURF, motif : ' + E(String(rg.texte || '').replace(/^✅ Régularisation N-TURF : \+?[\d.,]+ neurones sur ton capital — /, '')) + ' Retrouve-le dans 📒 Mon bilan, filtre Régularisations.</small>';
+    rel.innerHTML = '✅ Régularisation N-TURF : <b>+' + N(rg.montant) + ' neurones</b> crédités sur ton capital le ' + E(rg.quand.slice(8, 10) + '/' + rg.quand.slice(5, 7)) + '.' + det;
+  } }
 }
 function aller(v){ VUE = v; document.querySelectorAll('#ong [data-v]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (v === 'course' ? 'prog' : v)); }); ({prog:vProg, course:vCourse, paris:vParis, compte:vCompte, stats:vStats, regles:vRegles})[v](); window.scrollTo(0, 0); }
 
@@ -513,11 +520,14 @@ function horloge(){
 // ---------- Mes paris ----------
 var JPARIS = '';
 function carte(p){
-  var st = {attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut;
-  var res = p.statut === 'attente' ? '<b>' + st + '</b>' : p.statut === 'perdu' ? '<b class="neg">Perdu · −' + N(p.total) + '</b>' : '<b class="pos">' + st + ' · retour ' + N(p.gains) + ' · net ' + (p.gains - p.total >= 0 ? '+' : '−') + N(Math.abs(p.gains - p.total)) + '</b>';
-  return '<div class="bet ' + p.statut + '"><div class="h"><span>' + jfr(p.jour) + ' · ' + E(p.hippo || '') + (p.r ? ' R' + p.r : ' ') + 'C' + p.c + (p.heure ? ' · ' + hm(p.heure) : '') + '</span><span>' + E(p.nom) + (p.t !== 'MU' && p.formule !== 'unitaire' && FNOM[p.formule] ? ' ' + FNOM[p.formule].toLowerCase() : '') + '</span></div>' +
+  var regul = (p.crediteRegul || 0) > 0, recu = p.credite != null ? p.credite : (p.gains || 0);
+  var st = regul ? '✅ Gagné — régularisé par N-TURF' : ({attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut);
+  var res = p.statut === 'attente' && !regul ? '<b>' + st + '</b>' : p.statut === 'perdu' && !regul ? '<b class="neg">Perdu · −' + N(p.total) + '</b>' : '<b class="pos">' + st + ' · retour ' + N(recu) + ' · net ' + (recu - p.total >= 0 ? '+' : '−') + N(Math.abs(recu - p.total)) + '</b>';
+  var det = (p.detail || []).filter(function(d){ return !regul || !/rembours/i.test(d); });
+  return '<div class="bet ' + (regul ? 'gagne' : p.statut) + '"' + (regul ? ' style="background:#e7f6ec;border:1.5px solid #1d7a3a;border-radius:10px;padding:8px 10px"' : '') + '><div class="h"><span>' + jfr(p.jour) + ' · ' + E(p.hippo || '') + (p.r ? ' R' + p.r : ' ') + 'C' + p.c + (p.heure ? ' · ' + hm(p.heure) : '') + '</span><span>' + E(p.nom) + (p.t !== 'MU' && p.formule !== 'unitaire' && FNOM[p.formule] ? ' ' + FNOM[p.formule].toLowerCase() : '') + '</span></div>' +
     '<div class="j">' + E(p.ecrit) + '</div><div class="r">' + p.nb + ' comb. × ' + N(p.mise) + ' = <b>' + N(p.total) + ' neurones</b> · ' + res + '</div>' +
-    (p.detail && p.detail.length && p.statut !== 'perdu' ? '<div class="d">' + p.detail.map(E).join(' · ') + '</div>' : '') +
+    (regul ? '<div class="d">Mise ' + N(p.total) + ' neurones · ' + (p.statut === 'rembourse' ? 'remboursement reçu ' : 'déjà reçu ') + N(p.crediteGain || 0) + ' · régularisation +' + N(p.crediteRegul) + ' · <b>total reçu pour ce pari : ' + N(recu) + ' neurones</b></div>' : '') +
+    (det.length && (p.statut !== 'perdu' || regul) ? '<div class="d">' + det.map(E).join(' · ') + '</div>' : '') +
     (p.annulable ? '<div class="d"><a href="#" data-an="' + p.id + '">Annuler cette sélection</a> (possible jusqu\'à 5 min avant le départ)</div>' : '') + '</div>';
 }
 function annuler(a, fin){ if (!a.getAttribute('data-ok')) { a.setAttribute('data-ok', '1'); a.textContent = 'Toucher encore pour confirmer l\'annulation'; return; } post({action:'annuler', id:+a.getAttribute('data-an')}).then(function(x){ compte(x.compte); fin(); }).catch(function(e){ a.textContent = e.message; }); }
@@ -527,7 +537,7 @@ function vParis(){
   document.querySelectorAll('[data-jp]').forEach(function(b){ b.onclick = function(){ JPARIS = b.getAttribute('data-jp'); vParis(); }; });
   api('paris=1' + (JPARIS ? '&jour=' + JPARIS : '')).then(function(d){
     compte(d.compte);
-    var L = d.paris, mise = 0, ret = 0; L.forEach(function(p){ if (p.statut !== 'attente') { mise += p.total; ret += p.gains || 0; } });
+    var L = d.paris, mise = 0, ret = 0; L.forEach(function(p){ if (p.statut !== 'attente' || (p.crediteRegul || 0) > 0) { mise += p.total; ret += p.credite != null ? p.credite : (p.gains || 0); } });
     var net = ret - mise;
     $('lp').innerHTML = (L.length ? '<div class="blk" style="font-size:14px">Sélections terminées : engagé <b>' + N(mise) + '</b> · retour <b>' + N(ret) + '</b> · net <b class="' + (net > 0 ? 'pos' : net < 0 ? 'neg' : '') + '">' + (net >= 0 ? '+' : '−') + N(Math.abs(net)) + '</b> neurones</div>' + L.map(carte).join('') : '<div class="blk">Aucune sélection ' + (JPARIS ? 'ce jour-là' : 'pour l\'instant') + '. Va dans le Programme pour jouer.</div>');
     document.querySelectorAll('[data-an]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); annuler(a, vParis); }; });
@@ -605,8 +615,10 @@ function dessinerBilan(){
         '<b class="' + (m.montant > 0 ? 'pos' : 'neg') + '">' + (m.montant > 0 ? '+' : '−') + N(Math.abs(m.montant)) + '</b></div>';
     }).join('') : '<p class="note2">Aucun mouvement dans cette catégorie sur la période.</p>') + '</div>';
   if (d.paris.length) h += '<div class="blk"><h2>Mes paris de la période</h2>' + (d.parisTronque ? '<p class="aide">Liste très longue : les 300 derniers paris sont montrés ici, mais les statistiques et les totaux ci-dessus comptent tous les paris de la période.</p>' : '') + d.paris.map(function(p){
-    var st = {attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut;
-    return '<div class="mv"><span>' + E(jfr(p.jour)) + ' · ' + E(p.hippo || '') + ' R' + p.r + ' C' + p.c + ' · ' + E(p.nom) + '<br><small class="note2">' + E(p.ecrit) + ' · ' + st + '</small></span>' +
+    var regul = (p.crediteRegul || 0) > 0;
+    var st = regul ? '✅ Gagné — régularisé par N-TURF' : ({attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut);
+    return '<div class="mv"' + (regul ? ' style="background:#e7f6ec;border:1.5px solid #1d7a3a;border-radius:10px;padding:8px 10px"' : '') + '><span>' + E(jfr(p.jour)) + ' · ' + E(p.hippo || '') + ' R' + p.r + ' C' + p.c + ' · ' + E(p.nom) + '<br><small class="note2">' + E(p.ecrit) + ' · ' + st + '</small>' +
+      (regul ? '<br><small>Mise ' + N(p.total) + ' neurones · ' + (p.statut === 'rembourse' ? 'remboursement reçu ' : 'déjà reçu ') + N(p.crediteGain || 0) + ' · régularisation +' + N(p.crediteRegul) + ' · <b>total reçu pour ce pari : ' + N(p.credite) + ' neurones</b></small>' : '') + '</span>' +
       '<span style="text-align:right"><small class="note2">misé ' + N(p.total) + '</small><br><b class="' + (p.credite > 0 ? 'pos' : '') + '">reçu ' + N(p.credite) + '</b></span></div>';
   }).join('') + '</div>';
   $('vue').innerHTML = h;
