@@ -26,6 +26,11 @@ export async function initActeurs(db) {
   try { await db.prepare('ALTER TABLE acteurs_demandes ADD COLUMN fiche_id INTEGER').run(); } catch (e) { /* déjà là */ }
   // l'hippodrome visé par une demande de société des courses
   try { await db.prepare('ALTER TABLE acteurs_demandes ADD COLUMN hippo TEXT').run(); } catch (e) { /* déjà là */ }
+  // 25/12/2026 : qui demande ? Pseudo et e-mail figés au moment de la demande (le compte peut
+  // changer de pseudo ou disparaître), et d'où vient la demande (Espace pro, compte, salon).
+  for (const col of ['demandeur_pseudo TEXT', 'demandeur_email TEXT', 'origine TEXT']) {
+    try { await db.prepare('ALTER TABLE acteurs_demandes ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ }
+  }
   pret = true;
 }
 
@@ -62,6 +67,25 @@ export async function fichesDoublons(db, type, nom, saufId) {
   const r = await db.prepare('SELECT id, type, data, visible, masque FROM acteurs_fiches WHERE type = ?').bind(type).all();
   return (r.results || []).filter((f) => f.id !== saufId).map((f) => { try { return { ...f, nom: JSON.parse(f.data).nom || '' }; } catch (e) { return { ...f, nom: '' }; } })
     .filter((f) => nomComparable(f.nom) === cible);
+}
+
+// Fiches proches d'une demande : même nom, ou même nom de famille avec initiale compatible
+// (« Arnaud Foulon » demandé alors que « A. FOULON » existe déjà : ce n'est pas un doublon
+// strict, mais Bruno doit le voir avant d'accepter). Même type uniquement.
+export async function fichesProches(db, type, nom, saufId) {
+  const cible = nomComparable(nom); if (!cible) return [];
+  const mots = cible.split(' '), famille = mots[mots.length - 1], initiale = mots[0][0];
+  const r = await db.prepare(`SELECT f.id, f.type, f.data, f.visible, f.masque, f.user_id, us.pseudo
+    FROM acteurs_fiches f LEFT JOIN users us ON us.id = f.user_id WHERE f.type = ?`).bind(type).all();
+  return (r.results || []).filter((f) => f.id !== saufId).map((f) => {
+    let n = ''; try { n = JSON.parse(f.data).nom || ''; } catch (e) { /* */ }
+    return { id: f.id, nom: n, visible: !!f.visible, masque: !!f.masque, user_id: f.user_id, pseudo: f.pseudo || null };
+  }).filter((f) => {
+    const c = nomComparable(f.nom); if (!c) return false;
+    if (c === cible) return true;
+    const m = c.split(' ');
+    return m[m.length - 1] === famille && m[0][0] === initiale;
+  });
 }
 
 export async function ficheDe(db, userId) {

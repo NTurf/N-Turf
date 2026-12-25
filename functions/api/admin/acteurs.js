@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, photosDe, membreParNom, fichesDoublons, annuaireListe } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, photosDe, membreParNom, fichesDoublons, fichesProches, annuaireListe } from '../../_acteurs.js';
 
 // Turf Pro : demandes d'accès et fiches (administrateur seul)
 export async function onRequestGet({ request, env }) {
@@ -7,8 +7,29 @@ export async function onRequestGet({ request, env }) {
   await initDb(env.DB); await initActeurs(env.DB);
   const u = await currentUser(env.DB, request);
   if (!u || u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
-  const dem = await env.DB.prepare(`SELECT d.id, d.quand, d.type, d.nom, d.verif, d.message, d.hippo, d.user_id, d.fiche_id, us.pseudo, us.email
+  const dem = await env.DB.prepare(`SELECT d.id, d.quand, d.type, d.nom, d.verif, d.message, d.hippo, d.user_id, d.fiche_id,
+      d.demandeur_pseudo, d.demandeur_email, d.origine, us.pseudo, us.email, us.created_at AS compte_cree
     FROM acteurs_demandes d LEFT JOIN users us ON us.id = d.user_id WHERE d.statut = 'attente' ORDER BY d.id`).all();
+  // Qui demande, et est-ce une nouvelle fiche, une reprise ou un doublon possible ?
+  const demandes = [];
+  for (const d of dem.results || []) {
+    const existantes = d.type === 'proprietaire' ? [] : await fichesProches(env.DB, d.type, d.nom, d.fiche_id || 0);
+    demandes.push({ ...d,
+      demandeur: d.demandeur_pseudo || d.pseudo || null,
+      demandeurEmail: d.demandeur_email || d.email || null,
+      existantes,
+      nature: d.type === 'proprietaire' ? 'validation-proprietaire'
+        : existantes.length ? 'fiche-existante'
+        : d.fiche_id ? 'page-creee-a-verifier' : 'nouvelle-fiche' });
+  }
+  // Demandes déjà traitées : Bruno peut retrouver qui avait demandé, même après coup
+  const tra = await env.DB.prepare(`SELECT d.id, d.quand, d.traite, d.statut, d.type, d.nom, d.fiche_id,
+      d.demandeur_pseudo, d.demandeur_email, d.origine, us.pseudo, us.email
+    FROM acteurs_demandes d LEFT JOIN users us ON us.id = d.user_id
+    WHERE d.statut <> 'attente' ORDER BY d.id DESC LIMIT 30`).all();
+  const traitees = (tra.results || []).map((d) => ({ ...d,
+    demandeur: d.demandeur_pseudo || d.pseudo || null,
+    demandeurEmail: d.demandeur_email || d.email || null }));
   const fr = await env.DB.prepare(`SELECT f.id, f.type, f.data, f.visible, f.masque, f.maj, f.maj_vue, f.user_id, us.pseudo
     FROM acteurs_fiches f LEFT JOIN users us ON us.id = f.user_id ORDER BY f.maj_vue, f.maj DESC, f.id`).all();
   const fiches = [];
@@ -20,7 +41,7 @@ export async function onRequestGet({ request, env }) {
     const repris = new Set(fiches.map((f) => f.source).filter(Boolean));
     statiques = (d.fiches || []).filter((f) => !repris.has(f.id)).map((f) => ({ id: f.id, nom: f.nom, type: f.type, pseudoPro: f.pseudoPro || '' }));
   } catch (e) { /* pas de fichier */ }
-  return json({ demandes: dem.results || [], fiches, statiques });
+  return json({ demandes, traitees, fiches, statiques });
 }
 
 export async function onRequestPost({ request, env }) {

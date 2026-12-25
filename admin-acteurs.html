@@ -24,8 +24,9 @@
 </section>
 <section class="card" id="demandes">
   <h2>Demandes de fiche</h2>
-  <p class="note2">Vérifie que c'est bien la personne (coup de fil, Messenger, fiche officielle) avant d'accepter. En acceptant, sa fiche est créée, cachée : c'est lui qui la remplit et la met en ligne.</p>
+  <p class="note2">Qui demande est écrit en gros sur chaque demande : pseudo du compte, e-mail, date. Vérifie que c'est bien la personne (coup de fil, Messenger, fiche officielle) avant d'accepter.</p>
   <div id="dem"></div>
+  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Demandes déjà traitées (qui avait demandé)</summary><div id="demTraitees"></div></details>
 </section>
 <section class="card" style="border-color:var(--gold)">
   <h2>🔗 Inviter un pro</h2>
@@ -117,13 +118,30 @@ function quand(s){ return s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleString
 function charger(){
   fetch('/api/admin/acteurs', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
     D = d;
+    var ORIG = { 'espace-pro': 'arrivée par l\'Espace pro', 'compte': 'demande depuis son compte membre', 'salon': 'demande de validation propriétaire (salon privé)' };
+    var NATURE = { 'nouvelle-fiche': '🆕 Nouvelle fiche demandée', 'page-creee-a-verifier': '🆕 Page déjà créée par le demandeur, à vérifier avant publication', 'fiche-existante': '⚠️ Une fiche proche existe déjà : reprise ou doublon possible, regarde avant d\'accepter', 'validation-proprietaire': '🔐 Validation propriétaire pour le salon privé' };
+    var quiDemande = function(x){
+      if (!x.demandeur && !x.demandeurEmail) return '<b>👤 Demandeur non enregistré</b> (ancienne demande)';
+      return '<b>👤 Demandé par ' + E(x.demandeur || '?') + '</b>' +
+        (x.demandeurEmail ? ' · <a href="mailto:' + E(x.demandeurEmail) + '">' + E(x.demandeurEmail) + '</a>' : ' · e-mail non enregistré') +
+        (x.user_id ? ' · compte n° ' + x.user_id : '') +
+        (x.compte_cree ? ' · compte créé le ' + quand(x.compte_cree) : '');
+    };
     $('dem').innerHTML = d.demandes.length ? d.demandes.map(function(x){
-      return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + (x.hippo ? ' (' + E(x.hippo) + ')' : '') + '<br><span class="note2">Membre : ' + E(x.pseudo) + ' (' + E(x.email) + ') · ' + quand(x.quand) + '</span>' +
-        '<p style="margin:6px 0"><b>Vérification :</b> ' + E(x.verif) + (x.message ? '<br><b>Message :</b> ' + E(x.message) : '') + '</p>' +
-        (x.fiche_id ? '<p class="note2" style="margin:4px 0">Arrivé par l\'Espace pro : sa page est déjà créée et il la remplit. <b>Accepter = la publier.</b> <a href="/ma-fiche.html?fiche=' + x.fiche_id + '">Voir sa page</a></p>' : '') +
-        (x.type === 'proprietaire' ? '<p class="note2" style="margin:4px 0">Validation propriétaire pour le salon privé : <b>accepter l\'autorise à ouvrir son salon</b> et à inviter son entraîneur. Aucune fiche publique n\'est publiée.</p>' : '') +
+      return '<div class="charte" style="padding:12px;margin:10px 0;border:2px solid var(--gold)"><b style="font-size:18px">' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + (x.hippo ? ' (' + E(x.hippo) + ')' : '') +
+        '<div style="background:#fff8e6;border:1px solid var(--gold);border-radius:8px;padding:10px;margin:8px 0;font-size:16px">' + quiDemande(x) +
+        '<br>📅 Demande du ' + quand(x.quand) + (x.origine && ORIG[x.origine] ? ' · ' + ORIG[x.origine] : '') +
+        '<br>' + (NATURE[x.nature] || '') + '</div>' +
+        ((x.existantes && x.existantes.length) ? '<p style="margin:6px 0"><b>Fiche(s) déjà existante(s) :</b> ' + x.existantes.map(function(f){ return '« ' + E(f.nom) + ' » n° ' + f.id + ' (' + (f.masque ? 'masquée' : f.visible ? 'en ligne' : 'cachée') + (f.user_id ? ', gérée par ' + E(f.pseudo || '?') : ', gérée par N-TURF') + ') <a href="/fiche-acteur.html?id=' + f.id + '" target="_blank">Voir la fiche</a> · <a href="/ma-fiche.html?fiche=' + f.id + '">Modifier</a>'; }).join('<br>') + '</p>' : '') +
+        '<p style="margin:6px 0"><b>Vérification :</b> ' + (x.verif ? E(x.verif) : '<i>rien d\'indiqué par le demandeur</i>') + (x.message ? '<br><b>Message :</b> ' + E(x.message) : '') + '</p>' +
+        (x.fiche_id ? '<p class="note2" style="margin:4px 0">Sa page est déjà créée et il la remplit. <b>Accepter = la publier.</b> <a href="/ma-fiche.html?fiche=' + x.fiche_id + '">Voir sa page</a></p>' : '') +
+        (x.type === 'proprietaire' ? '<p class="note2" style="margin:4px 0"><b>Accepter l\'autorise à ouvrir son salon</b> et à inviter son entraîneur. Aucune fiche publique n\'est publiée.</p>' : '') +
         '<button type="button" class="btn" data-a="accepter" data-id="' + x.id + '">' + (x.fiche_id ? 'Accepter et publier' : x.type === 'proprietaire' ? 'Accepter (autoriser le salon)' : 'Accepter') + '</button> <button type="button" class="btn ghost" data-a="refuser" data-id="' + x.id + '">Refuser</button></div>';
     }).join('') : '<p class="note2">Aucune demande en attente.</p>';
+    $('demTraitees').innerHTML = (d.traitees && d.traitees.length) ? d.traitees.map(function(x){
+      return '<div class="charte" style="padding:10px;margin:8px 0"><b>' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + ' · ' + (x.statut === 'acceptee' ? '✅ acceptée' : '❌ refusée') + (x.traite ? ' le ' + quand(x.traite) : '') +
+        '<br>' + quiDemande(x) + '<br><span class="note2">Demande du ' + quand(x.quand) + (x.origine && ORIG[x.origine] ? ' · ' + ORIG[x.origine] : '') + '</span></div>';
+    }).join('') : '<p class="note2">Aucune demande traitée pour l\'instant.</p>';
     // Fiches en double : même nom comparable + même type
     var cleNom = function(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
     var groupes = {};

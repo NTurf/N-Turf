@@ -85,7 +85,11 @@ export async function onRequestPost({ request, env }) {
     ficheId = r.meta.last_row_id;
   }
   if (inv) await db.prepare("UPDATE acteurs_invitations SET utilise = datetime('now') WHERE jeton = ?").bind(inv.jeton).run();
-  else await db.prepare('INSERT INTO acteurs_demandes (user_id, type, nom, verif, message, fiche_id) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(u.id, type, nom, String(b.verif || '').trim().slice(0, 300), 'Espace pro : page créée, à vérifier avant publication', ficheId).run();
+  else {
+    const moi = await db.prepare('SELECT pseudo, email FROM users WHERE id = ?').bind(u.id).first();
+    await db.prepare('INSERT INTO acteurs_demandes (user_id, type, nom, verif, message, fiche_id, demandeur_pseudo, demandeur_email, origine) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(u.id, type, nom, String(b.verif || '').trim().slice(0, 300), 'Espace pro : page créée, à vérifier avant publication', ficheId,
+        (moi && moi.pseudo) || u.pseudo || null, (moi && moi.email) || null, 'espace-pro').run();
+  }
   return json({ ok: true, publie: !!inv }, 200, cookie ? { 'set-cookie': cookie } : {});
 }

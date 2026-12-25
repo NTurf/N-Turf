@@ -118,8 +118,9 @@ export async function onRequestPost({ request, env }) {
     if (nom.length < 2) return json({ erreur: 'Indique ton nom (ou celui de ton écurie de propriétaires).' }, 400);
     const verif = textePropre(b.verif || b.message, 1000);
     if (verif.length < 10) return json({ erreur: 'Dis-nous en quelques mots comment te reconnaître : tes chevaux, ton entraîneur…' }, 400);
-    await db.prepare("INSERT INTO acteurs_demandes (user_id, type, nom, verif, fiche_id) VALUES (?, 'proprietaire', ?, ?, NULL)")
-      .bind(u.id, nom, verif).run();
+    const moi = await db.prepare('SELECT email FROM users WHERE id = ?').bind(u.id).first();
+    await db.prepare("INSERT INTO acteurs_demandes (user_id, type, nom, verif, fiche_id, demandeur_pseudo, demandeur_email, origine) VALUES (?, 'proprietaire', ?, ?, NULL, ?, ?, 'salon')")
+      .bind(u.id, nom, verif, u.pseudo, (moi && moi.email) || null).run();
     return json({ ok: true, validationProprietaire: 'attente' });
   }
 

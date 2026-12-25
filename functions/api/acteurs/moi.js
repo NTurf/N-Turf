@@ -42,8 +42,9 @@ export async function onRequestPost({ request, env }) {
     if (nom.length < 2) return json({ erreur: 'Indique le nom de ton élevage, de ton écurie ou ton nom d\'entraîneur.' }, 400);
     if (verif.length < 3) return json({ erreur: 'Indique un moyen de vérifier que c\'est bien toi.' }, 400);
     const hippo = b.type === 'hippodrome' ? String(b.hippo || '').replace(/[^a-z0-9-]/g, '').slice(0, 40) : null;
-    await env.DB.prepare('INSERT INTO acteurs_demandes (user_id, type, nom, verif, message, hippo) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(u.id, b.type, nom, verif, String(b.message || '').trim().slice(0, 1000), hippo).run();
+    const moi = await env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(u.id).first();
+    await env.DB.prepare('INSERT INTO acteurs_demandes (user_id, type, nom, verif, message, hippo, demandeur_pseudo, demandeur_email, origine) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(u.id, b.type, nom, verif, String(b.message || '').trim().slice(0, 1000), hippo, u.pseudo, (moi && moi.email) || null, 'compte').run();
     return json({ ok: true });
   }
 
