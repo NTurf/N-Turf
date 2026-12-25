@@ -7,6 +7,9 @@ export async function prepSocial(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS contacts (a INTEGER NOT NULL, b INTEGER NOT NULL, demandeur INTEGER NOT NULL, statut TEXT NOT NULL, cree TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (a, b))`),
     db.prepare(`CREATE TABLE IF NOT EXISTS mp (id INTEGER PRIMARY KEY AUTOINCREMENT, de INTEGER NOT NULL, a INTEGER NOT NULL, texte TEXT NOT NULL, lu INTEGER NOT NULL DEFAULT 0, cree TEXT NOT NULL DEFAULT (datetime('now')))`),
     db.prepare('CREATE INDEX IF NOT EXISTS mp_a ON mp (a, lu)'),
+    // Photos des messages privés : table séparée, lue uniquement via l'endpoint qui vérifie
+    // que le demandeur est l'expéditeur ou le destinataire du message (aucun passe-droit admin)
+    db.prepare(`CREATE TABLE IF NOT EXISTS mp_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, mp_id INTEGER NOT NULL UNIQUE, data TEXT NOT NULL)`),
   ]);
   _pret_prepSocial = true;
 }

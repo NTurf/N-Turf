@@ -13,10 +13,12 @@ export async function onRequestGet({ request, env }) {
     const m = await membreParPseudo(db, avec);
     if (!m) return json({ erreur: 'Membre introuvable.' }, 404);
     const c = await contact(db, moi.id, m.id);
-    const r = await db.prepare('SELECT id, de, texte, cree FROM mp WHERE (de = ? AND a = ?) OR (de = ? AND a = ?) ORDER BY id DESC LIMIT 200').bind(moi.id, m.id, m.id, moi.id).all();
+    const r = await db.prepare(`SELECT mp.id, mp.de, mp.texte, mp.cree, ph.id AS photo FROM mp
+      LEFT JOIN mp_photos ph ON ph.mp_id = mp.id
+      WHERE (mp.de = ? AND mp.a = ?) OR (mp.de = ? AND mp.a = ?) ORDER BY mp.id DESC LIMIT 200`).bind(moi.id, m.id, m.id, moi.id).all();
     if (!c || c.statut === 'accepte') await db.prepare('UPDATE mp SET lu = 1 WHERE a = ? AND de = ? AND lu = 0').bind(moi.id, m.id).run();
     return json({ pseudo: m.pseudo, contact: c ? { statut: c.statut, parMoi: c.demandeur === moi.id } : null,
-      messages: (r.results || []).reverse().map((x) => ({ moi: x.de === moi.id, texte: x.texte, cree: x.cree })) });
+      messages: (r.results || []).reverse().map((x) => ({ moi: x.de === moi.id, texte: x.texte, cree: x.cree, photo: x.photo || null })) });
   }
   const conv = await db.prepare(`SELECT c.a, c.b, c.demandeur, c.statut, u.pseudo,
       (SELECT COUNT(*) FROM mp WHERE a = ? AND de = u.id AND lu = 0) AS nonlus,
@@ -44,13 +46,26 @@ export async function onRequestPost({ request, env }) {
     if (!b.accepte) await db.prepare('UPDATE mp SET lu = 1 WHERE a = ? AND de = ?').bind(moi.id, m.id).run();
     return json({ ok: true });
   }
-  if (!texte) return json({ erreur: 'Message vide.' }, 400);
+  // Photo facultative (capture ou photo, réduite côté client en JPEG comme dans le salon) ;
+  // la légende texte est facultative quand une photo est jointe
+  let photo = null;
+  if (b.photo) {
+    if (typeof b.photo !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.photo))
+      return json({ erreur: 'Image invalide : choisis une photo ou une capture d\'écran.' }, 400);
+    if (b.photo.length > 950000) return json({ erreur: 'Image trop lourde, essaie une capture plus petite.' }, 400);
+    photo = b.photo;
+  }
+  if (!texte && !photo) return json({ erreur: 'Message vide.' }, 400);
+  const insMsg = () => db.prepare('INSERT INTO mp (de, a, texte) VALUES (?, ?, ?)').bind(moi.id, m.id, texte);
+  const insPhoto = () => db.prepare('INSERT INTO mp_photos (mp_id, data) VALUES (last_insert_rowid(), ?)').bind(photo);
   if (!c) {
     // première prise de contact : un seul message, en attente de réponse
-    await db.batch([
+    const ops = [
       db.prepare("INSERT INTO contacts (a, b, demandeur, statut) VALUES (?, ?, ?, 'attente')").bind(a, bb, moi.id),
-      db.prepare('INSERT INTO mp (de, a, texte) VALUES (?, ?, ?)').bind(moi.id, m.id, texte),
-    ]);
+      insMsg(),
+    ];
+    if (photo) ops.push(insPhoto());
+    await db.batch(ops);
     return json({ ok: true, demande: true });
   }
   if (c.statut === 'refuse') return json({ erreur: 'Ce membre ne souhaite pas recevoir de messages de ta part.' }, 403);
@@ -59,6 +74,7 @@ export async function onRequestPost({ request, env }) {
     // répondre à une demande vaut acceptation
     await db.prepare("UPDATE contacts SET statut = 'accepte' WHERE a = ? AND b = ?").bind(a, bb).run();
   }
-  await db.prepare('INSERT INTO mp (de, a, texte) VALUES (?, ?, ?)').bind(moi.id, m.id, texte).run();
+  if (photo) await db.batch([insMsg(), insPhoto()]);
+  else await insMsg().run();
   return json({ ok: true });
 }

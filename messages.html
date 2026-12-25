@@ -17,6 +17,10 @@
 .m.moi{margin-left:auto;background:#dce8f7}
 .m small{display:block;color:var(--soft);font-size:.75em}
 textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
+.m img.ph{display:block;max-width:100%;width:320px;border-radius:8px;margin:2px 0 4px}
+#apercu{margin:8px 0}
+#apercu img{display:block;max-width:220px;max-height:220px;border-radius:8px;border:1px solid #c9d6ea}
+.barre{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 </style>
 </head>
 <body data-page="membres">
@@ -28,7 +32,9 @@ textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
 <p><a href="/messages.html">← Toutes mes conversations</a> · <a id="lienFiche" href="#">Voir sa fiche</a></p>
 <div class="fil" id="fil"></div>
 <div id="dem"></div>
-<div id="ecr"><textarea id="tx" maxlength="2000" placeholder="Ton message…"></textarea><p><button type="button" class="btn" id="env">Envoyer</button> <span class="msg" id="msg"></span></p></div>
+<div id="ecr"><textarea id="tx" maxlength="2000" placeholder="Ton message… (facultatif si tu joins une photo)"></textarea>
+<div id="apercu" hidden><img id="apercuImg" alt="Photo à envoyer"><p class="note2">📷 Photo prête à envoyer, visible seulement par ton correspondant. <button type="button" class="btn ghost" id="retirer">Retirer la photo</button></p></div>
+<p class="barre"><button type="button" class="btn ghost" id="btnPhoto">📷 Ajouter une photo</button><input type="file" id="fichier" accept="image/*" hidden><button type="button" class="btn" id="env">Envoyer</button> <span class="msg" id="msg"></span></p></div>
 </section>
 </main>
 <script src="/site.js?v=20261221q"></script>
@@ -52,7 +58,10 @@ function conv(){
   fetch('/api/social/mp?avec=' + encodeURIComponent(AVEC), {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); }).then(function(x){
     if (!x.ok) { $('conv').hidden = true; $('refus').hidden = false; $('refus').textContent = x.d.erreur || 'Erreur.'; return; }
     var d = x.d; $('titre').textContent = 'Messages avec ' + d.pseudo;
-    $('fil').innerHTML = d.messages.map(function(m){ return '<div class="m' + (m.moi ? ' moi' : '') + '">' + E(m.texte) + '<small>' + h(m.cree) + '</small></div>'; }).join('') || '<p class="note2">Pas encore de message. Ton premier message sera envoyé comme demande de contact.</p>';
+    $('fil').innerHTML = d.messages.map(function(m){
+      var ph = m.photo ? '<a href="/api/social/mp-photo?id=' + m.photo + '" target="_blank" rel="noopener"><img class="ph" loading="lazy" src="/api/social/mp-photo?id=' + m.photo + '" alt="Photo envoyée dans cette conversation"></a>' : '';
+      return '<div class="m' + (m.moi ? ' moi' : '') + '">' + ph + E(m.texte) + '<small>' + E(m.moi ? 'Moi' : d.pseudo) + ' · ' + h(m.cree) + '</small></div>';
+    }).join('') || '<p class="note2">Pas encore de message. Ton premier message sera envoyé comme demande de contact.</p>';
     $('fil').scrollTop = 1e6;
     var c = d.contact; $('dem').innerHTML = ''; $('ecr').hidden = false;
     if (c && c.statut === 'attente' && !c.parMoi) {
@@ -64,11 +73,56 @@ function conv(){
     else if (c && c.statut === 'refuse') { $('dem').innerHTML = '<p class="note2">Pas de conversation possible avec ce membre.</p>'; $('ecr').hidden = true; }
   });
 }
+// Réduit une photo ou capture (1200 px, JPEG) avant l'envoi, comme dans le salon privé
+function reduire(f){ return new Promise(function(ok){
+  if (!f || !/^image\//.test(f.type || '')) return ok(null);
+  var rd = new FileReader();
+  rd.onerror = function(){ ok(null); };
+  rd.onload = function(){ var img = new Image();
+    img.onload = function(){
+      var ech = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+      var w = Math.max(1, Math.round(img.naturalWidth * ech)), hh = Math.max(1, Math.round(img.naturalHeight * ech));
+      var c = document.createElement('canvas'); c.width = w; c.height = hh;
+      var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, hh); cx.drawImage(img, 0, 0, w, hh);
+      var q = 0.85, d = c.toDataURL('image/jpeg', q);
+      while (d.length > 900000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+      ok(d.length > 940000 ? null : d);
+    };
+    img.onerror = function(){ ok(null); };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}); }
+var PHOTO = null;
+function majApercu(){
+  $('apercu').hidden = !PHOTO;
+  if (PHOTO) $('apercuImg').src = PHOTO;
+}
+$('btnPhoto').onclick = function(){ $('fichier').click(); };
+$('fichier').onchange = function(){
+  var f = $('fichier').files[0]; $('fichier').value = '';
+  if (!f) return;
+  $('msg').className = 'msg'; $('msg').textContent = 'Préparation de la photo…';
+  reduire(f).then(function(d){
+    if (!d) { $('msg').className = 'msg err'; $('msg').textContent = 'Photo illisible ou trop lourde, essaie une autre photo ou capture.'; return; }
+    PHOTO = d; majApercu();
+    $('msg').className = 'msg ok'; $('msg').textContent = 'Photo prête : ajoute un mot si tu veux, puis Envoyer.';
+  });
+};
+$('retirer').onclick = function(){ PHOTO = null; majApercu(); $('msg').textContent = ''; };
 $('env').onclick = function(){
-  var t = $('tx').value.trim(); if (!t) return;
-  $('msg').className = 'msg'; $('msg').textContent = 'Envoi…';
-  post({pseudo: AVEC, texte: t}).then(function(r){ $('tx').value = ''; $('msg').className = 'msg ok'; $('msg').textContent = r.demande ? 'Demande de contact envoyée.' : ''; conv(); })
-    .catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message; });
+  var t = $('tx').value.trim(); if (!t && !PHOTO) return;
+  $('env').disabled = true; $('btnPhoto').disabled = true;
+  $('msg').className = 'msg'; $('msg').textContent = PHOTO ? 'Envoi de la photo…' : 'Envoi…';
+  post({pseudo: AVEC, texte: t, photo: PHOTO}).then(function(r){
+    $('tx').value = ''; var avaitPhoto = !!PHOTO; PHOTO = null; majApercu();
+    $('msg').className = 'msg ok';
+    $('msg').textContent = r.demande ? 'Demande de contact envoyée.' : (avaitPhoto ? '✅ Photo envoyée.' : '✅ Message envoyé.');
+    conv();
+  }).catch(function(e){
+    // rien n'est perdu : le texte et la photo restent en place pour réessayer
+    $('msg').className = 'msg err'; $('msg').textContent = 'Échec de l\'envoi : ' + e.message + ' Ton texte et ta photo sont conservés, réessaie.';
+  }).then(function(){ $('env').disabled = false; $('btnPhoto').disabled = false; });
 };
 if (AVEC) { conv(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) conv(); }, 20000); } else { liste(); }
 </script>
