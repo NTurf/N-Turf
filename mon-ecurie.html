@@ -60,6 +60,13 @@
 .me .rc small{display:block;color:#4f6b52;font-weight:700;white-space:normal}
 .me .lien{background:none;border:0;padding:0;color:#2E7D32;font:700 13.5px Barlow,Arial,sans-serif;cursor:pointer;text-decoration:underline}
 .me .credit{background:#FDECEA;border:1.5px solid #E57373;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#7f1d1d;font-size:14.5px;line-height:1.45}
+.me .soins{margin:8px 0 0;padding:10px;background:#F7FAF3;border:1px solid #CFE0C3;border-radius:12px;font-size:13.5px;line-height:1.45}
+.me .soins .q{display:inline-block;border-radius:999px;padding:2px 9px;font-weight:800;font-size:12.5px;color:#fff}
+.me .soins .jauge{height:8px;background:#E3EBD8;border-radius:99px;overflow:hidden;margin:3px 0 6px}
+.me .soins .jauge i{display:block;height:100%;background:#2E7D32;border-radius:99px}
+.me .soins button{margin:4px 4px 0 0}
+.me .pop{position:fixed;inset:0;background:rgba(20,35,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.me .pop .boite{background:#fff;border-radius:16px;max-width:480px;padding:20px;font-size:15px;line-height:1.5;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 @media(max-width:480px){.me .ongl button{font-size:12px;padding:9px 2px}.me .ent .nm{font-size:19px}}
 </style>
 </head>
@@ -157,6 +164,7 @@
     }
     else if (ONG === 'groupes' && D.groupes) grp(P);
     else classement(P);
+    alerteSoins(j);
   }
 
   function creation(){
@@ -185,15 +193,61 @@
     };
   }
 
+  // ===== Soins quotidiens, qualité et bien-être (25/12/2026, Bruno) =====
+  var QCOUL = { BON: '#2E7D32', MOYEN: '#B8892A', MAUVAIS: '#C62828' };
+  function soinsHtml(c){
+    var s = c.soins; if (!s) return '';
+    var t = '<div class="soins"><b>🧹 Les soins</b> ';
+    if (s.qualite) t += '<span class="q" style="background:' + QCOUL[s.qualite] + '">Soins ' + s.qualite + ' : ' + (s.coef > 0 ? '+' : '') + Math.round(s.coef * 100) + ' %</span>';
+    else t += '<span class="q" style="background:#6b756d">Soins : neutre pour l\'instant</span>';
+    t += '<div>Bien-être : <b>' + s.bienEtre + ' %</b><div class="jauge"><i style="width:' + s.bienEtre + '%"></i></div></div>';
+    if (s.carriere) t += '<div>En carrière 70/30, l\'entraîneur assure les soins : qualité <b>BON</b> d\'office, rien à faire.</div>';
+    else if (!s.responsable) t += '<div>Les soins sont assurés par le plus gros détenteur de parts' + (c.groupe ? ' (le fondateur de l\'écurie de groupe)' : '') + '. Matin : ' + (s.matin.fait ? '✅ fait' : '⏳ ' + s.matin.nb + '/' + s.matin.total) + ' · Soir : ' + (s.soir.fait ? '✅ fait' : '⏳ ' + s.soir.nb + '/' + s.soir.total) + ' · Nettoyage du box : ' + (s.nettoyage.fait ? '✅ cette semaine' : 'à faire cette semaine') + '.</div>';
+    else {
+      var btn = function(act, lab, fait){ return '<button type="button" class="btn ' + (fait ? 'clair' : 'or2') + '" ' + act + ' style="padding:7px 11px;font-size:13.5px"' + (fait ? ' disabled' : '') + '>' + lab + '</button>'; };
+      t += '<div>' + (s.auPre ? '🌿 Au pré : une tournée par jour suffit, pas de nettoyage hebdomadaire exigé.<br>' : '') +
+        btn('data-soin="matin" data-ch="' + c.id + '"', (s.matin.fait ? '✅' : '🌅') + ' Tournée du matin (6h–12h)' + (s.matin.fait ? '' : ' · ' + s.matin.nb + '/' + s.matin.total), s.matin.fait) +
+        btn('data-soin="soir" data-ch="' + c.id + '"', (s.soir.fait ? '✅' : '🌇') + ' Tournée du soir (16h–23h)' + (s.soir.fait ? '' : ' · ' + s.soir.nb + '/' + s.soir.total), s.soir.fait) +
+        (s.auPre ? '' : btn('data-soin="nettoyage" data-ch="' + c.id + '"', (s.nettoyage.fait ? '✅' : '🧽') + ' Nettoyage complet du box (1×/semaine)', s.nettoyage.fait)) +
+        btn('data-soin="carotte" data-ch="' + c.id + '"', s.carotte ? '🥕 Carotte donnée' : '🥕 Donner une carotte', s.carotte) + '</div>' +
+        '<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">Le détail des tâches</summary>' +
+        [['Matin', s.matin], ['Soir', s.soir]].map(function(x){ return '<div><b>' + x[0] + '</b> : ' + x[1].taches.map(function(k){
+          return k.fait ? '✅ ' + h(k.nom) : '<button type="button" class="lien" data-tache="' + k.cle + '" data-ch="' + c.id + '">' + h(k.nom) + '</button>'; }).join(' · ') + '</div>'; }).join('') + '</details>';
+    }
+    if (s.responsable && s.carriere) t += '<div><button type="button" class="btn ' + (s.carotte ? 'clair' : 'or2') + '" data-soin="carotte" data-ch="' + c.id + '" style="padding:7px 11px;font-size:13.5px"' + (s.carotte ? ' disabled' : '') + '>' + (s.carotte ? '🥕 Carotte donnée' : '🥕 Donner une carotte') + '</button></div>';
+    return t + '<small style="color:#6b756d">Qualité jugée sur les 7 jours avant la course : BON +30 %, MOYEN +10 %, MAUVAIS −30 % sur les allocations. Hors tranche horaire, la tournée compte à moitié.</small></div>';
+  }
+  function alerteSoins(j){
+    if (!j.soinsAlerte || R.querySelector('.pop')) return;
+    var d = document.createElement('div'); d.className = 'pop';
+    d.innerHTML = '<div class="boite"><div class="kick">Nouveau dans Turf Manager</div>' +
+      '<h2 class="pf" style="color:#1F3A24;margin:6px 0">🧹 Les soins quotidiens de vos chevaux</h2>' +
+      '<p>Un vrai propriétaire s\'occupe de ses chevaux : <b>tournée du matin</b> (box et rempaillage, foin, ration, brossage, pieds) entre 6h et 12h, <b>tournée du soir</b> (foin, ration, attention) entre 16h et 23h, et le <b>nettoyage complet du box</b> une fois par semaine. Deux gestes par cheval et par jour, pas plus.</p>' +
+      '<p>La qualité des soins des <b>7 jours avant la course</b> joue sur les allocations : <b>BON +30 %</b>, <b>MOYEN +10 %</b>, <b>MAUVAIS −30 %</b>. En carrière 70/30, l\'entraîneur s\'en occupe : BON d\'office.</p>' +
+      '<p><b>Vous n\'êtes pas pénalisé pour votre absence</b> : la règle commence maintenant, avec <b>14 jours de grâce</b> (jamais de −30 % pendant ce temps) pour prendre le rythme.</p>' +
+      '<button type="button" class="btn or2" id="soinsOk">J\'ai compris, je m\'occupe de mes chevaux</button></div>';
+    R.appendChild(d);
+    document.getElementById('soinsOk').onclick = function(){
+      this.disabled = true;
+      api('', { action: 'soins_vu' }).then(function(r){ if (r.joueur) D.joueur = r.joueur; dessiner(); }).catch(function(){ d.remove(); });
+    };
+  }
+
   function mesChevaux(P, j){
     if (!j.chevaux.length) { P.innerHTML = '<div class="carte"><p class="vide" style="margin:0 0 10px">Votre écurie est encore vide.</p><button type="button" class="btn or2" id="vaM">Acheter mon premier cheval</button></div>';
       document.getElementById('vaM').onclick = function(){ ONG = 'marche'; dessiner(); }; return; }
-    P.innerHTML = '<div class="carte">' + j.chevaux.map(function(c){
+    var resp = j.chevaux.filter(function(c){ return c.soins && c.soins.responsable && !c.soins.carriere; });
+    P.innerHTML = (j.soinsGraceFin ? '<div class="msg ok">🧹 <b>Période de grâce des soins jusqu\'au ' + dt(j.soinsGraceFin) + '</b> : pas de −30 % d\'ici là, le temps de prendre le rythme. BON et MOYEN restent possibles.</div>' : '') +
+      (resp.length > 1 ? '<div class="carte" style="padding:10px 14px"><b>🧹 Toute l\'écurie en un geste :</b> ' +
+        '<button type="button" class="btn or2" data-soin-ecurie="matin" style="padding:7px 11px;font-size:13.5px;margin:4px 4px 0 0">🌅 Tournée du matin pour mes ' + resp.length + ' chevaux</button>' +
+        '<button type="button" class="btn or2" data-soin-ecurie="soir" style="padding:7px 11px;font-size:13.5px;margin:4px 4px 0 0">🌇 Tournée du soir pour mes ' + resp.length + ' chevaux</button></div>' : '') +
+      '<div class="carte">' + j.chevaux.map(function(c){
       return '<div class="ecl"><span class="tg' + (c.fam === 'Galop' ? ' g' : '') + '">' + (c.fam === 'Galop' ? 'GALOP' : 'TROT') + '</span><div><a class="nm" style="color:#1F3A24;text-decoration:none" href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '&pays=FR&d=' + c.fam + '">' + h(titre(c.nom)) + '</a>' +
         '<div class="pt">' + (c.nb === 10 ? 'Cheval entier' : c.nb + ' part' + (c.nb > 1 ? 's' : '') + ' sur 10' + (c.associes > 1 ? ' · ' + c.associes + ' écuries associées' : '')) + '<br>' + chez(c.entraineur, c.entrId) + 'catégorie ' + ENT[c.entr] + ' · ' + (c.carriere ? '<b>carrière de course</b> (aucun frais, 30 % des allocations)' : 'pension ' + e(c.pension) + ' par mois' + (c.auPre ? ' (au pré)' : '')) + (c.groupe ? '<br>🤝 Dans votre écurie de groupe' : '') + '<br>Acheté ' + e(c.prix) + ' (cheval entier)' + (c.derniere ? ' · dernière course le ' + c.derniere.split('-').reverse().join('/') : '') + '</div>' +
         '<div style="margin:6px 0 0;padding:8px 10px;background:#f2f7f0;border-radius:10px;font-size:13.5px;line-height:1.4">' + (c.prochaine
           ? '📅 <b>Prochaine course : ' + (c.prochaine.jour === AUJ ? 'aujourd\'hui' : 'demain') + (c.prochaine.heure ? ' à ' + new Date(c.prochaine.heure).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : '') + ', ' + h(titre(c.prochaine.hippo || '')) + ' (R' + c.prochaine.reunion + ' C' + c.prochaine.course + ')</b>'
           : '📅 Pas encore engagé aujourd\'hui ni demain.') + '<br><span style="color:#6b756d">C\'est son vrai entraîneur qui choisit ses courses et l\'engage. Vous suivez ses engagements et vous touchez ses gains.</span></div>' +
+        soinsHtml(c) +
         (c.auPre ? '<div class="msg" style="margin:6px 0 0;font-size:13.5px;background:#EAF4E2;color:#2F5233">🌿 <b>Au pré depuis le ' + dt(c.preDepuis) + '</b> : il n\'a pas couru depuis 60 jours. Sa pension passe à ' + e(c.pension) + ' par mois (au lieu de ' + e(c.pensionCat) + '). La banque vous a rendu la différence payée depuis sa dernière course. Elle reviendra à ' + e(c.pensionCat) + ' dès sa prochaine course.</div>' : '') +
         (c.inactif ? '<div class="msg ko" style="margin:6px 0 0;font-size:13.5px">⚠️ N\'a plus couru depuis 3 mois : il ne rapporte rien (retraite, blessure ou départ à l\'étranger ?). Pensez à le revendre.</div>' : '') +
         '<a href="/engagements.html?d=' + c.fam + '&nom=' + encodeURIComponent(c.nom) + '" style="display:inline-block;margin:6px 10px 0 0;font-size:13.5px;color:#2E7D32;font-weight:700">Ses courses possibles →</a>' +
@@ -203,6 +257,17 @@
         courses(c) + '</div>' +
         '<div class="px"><small>Gains pour vous</small><b class="' + (c.gagne > 0 ? 'plus' : '') + '">' + e(c.gagne) + '</b></div></div>'; }).join('') + '</div>';
     var parId = {}; j.chevaux.forEach(function(c){ parId[c.id] = c; });
+    // soins : tournées, tâches, carotte, toute l'écurie
+    var soin = function(corps, b){ b.disabled = true; api('', corps).then(function(r){
+      if (r.erreur) { b.disabled = false; MSG = { ok: false, t: r.erreur }; dessiner(); return; }
+      if (r.joueur) D.joueur = r.joueur; dessiner(); }); };
+    P.querySelectorAll('[data-soin]').forEach(function(b){ b.onclick = function(){
+      var t = b.getAttribute('data-soin');
+      soin({ action: 'soins', cheval: b.getAttribute('data-ch'), tournee: (t === 'matin' || t === 'soir') ? t : null, tache: (t === 'nettoyage' || t === 'carotte') ? t : null }, b); }; });
+    P.querySelectorAll('[data-tache]').forEach(function(b){ b.onclick = function(){
+      soin({ action: 'soins', cheval: b.getAttribute('data-ch'), tache: b.getAttribute('data-tache') }, b); }; });
+    P.querySelectorAll('[data-soin-ecurie]').forEach(function(b){ b.onclick = function(){
+      soin({ action: 'soins', ecurie: true, tournee: b.getAttribute('data-soin-ecurie') }, b); }; });
     // Formule du cheval (20/12/2026) : pension classique ou carrière de course
     P.querySelectorAll('[data-fo]').forEach(function(b){ b.onclick = function(){
       var z = b.parentNode.querySelector('.vzz'); if (z.innerHTML) { z.innerHTML = ''; return; }
@@ -365,7 +430,7 @@
         '<button type="button" class="btn or2" id="gGo">Fonder l\'écurie de groupe</button><div id="gM"></div></div>';
       // mes parts
       if (d.actionnaire.length) html += '<div class="carte"><div class="kick">Mes parts dans des écuries de groupe</div>' + d.actionnaire.map(function(g){
-        return '<div class="ecl">' + casaque(g.casaque, 36) + '<div><div class="nm">' + h(g.nom) + '</div><div class="pt">Fondée par ' + h(g.fondateur) + ' · ' + g.mesParts + ' part' + (g.mesParts > 1 ? 's' : '') + ' sur ' + g.nb_parts + '<br>Pension : ' + e(g.pension_part * g.mesParts) + ' par mois · chevaux : ' + g.chevaux.map(function(c){ return h(titre(c.nom)); }).join(', ') + '</div>' +
+        return '<div class="ecl">' + casaque(g.casaque, 36) + '<div><div class="nm">' + h(g.nom) + '</div><div class="pt">Fondée par ' + h(g.fondateur) + ' · ' + g.mesParts + ' part' + (g.mesParts > 1 ? 's' : '') + ' sur ' + g.nb_parts + '<br>Pension : ' + e(g.pension_part * g.mesParts) + ' par mois · chevaux : ' + g.chevaux.map(function(c){ return h(titre(c.nom)) + (c.soins ? ' (soins ' + (c.soins.qualite || 'neutres') + ', bien-être ' + c.soins.bienEtre + ' %)' : ''); }).join(', ') + '<br><small>Les soins sont assurés par le fondateur ; la qualité joue sur les allocations de tous les actionnaires.</small></div>' +
           (g.monAnnonce ? '<div class="annb">En vente : ' + g.monAnnonce.nb + ' part' + (g.monAnnonce.nb > 1 ? 's' : '') + ' à ' + e(g.monAnnonce.prix_part) + ' la part</div> <button type="button" class="lien" data-pr="' + g.id + '">Retirer l\'annonce</button>' : '') +
           '<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px">Revendre <input type="number" class="rN" min="1" max="' + g.mesParts + '" value="' + g.mesParts + '" style="width:70px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> part(s) à <input type="number" class="rP" min="1" value="' + (g.monAnnonce ? g.monAnnonce.prix_part : g.prix_part) + '" style="width:90px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> fers la part <button type="button" class="btn clair" data-pa="' + g.id + '" style="padding:6px 10px;font-size:13.5px">' + (g.monAnnonce ? 'Modifier' : 'Mettre en vente') + '</button><div class="rM" style="width:100%"></div></div></div><div class="px"><small>Gains pour vous</small><b class="' + (g.mesGains > 0 ? 'plus' : '') + '">' + e(g.mesGains) + '</b></div></div>'; }).join('') + '</div>';
       // parts revendues par des actionnaires

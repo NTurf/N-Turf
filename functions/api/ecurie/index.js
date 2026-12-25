@@ -6,7 +6,7 @@ import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, assoc
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes } from '../../_monte.js';
-import { gainsDuJour } from '../../_ecurie.js';
+import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
 
 // Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
@@ -38,6 +38,7 @@ export async function onRequestGet({ request, env }) {
       top: ((await b.db.prepare('SELECT nom, tresor FROM ec_joueurs ORDER BY tresor DESC LIMIT 10').all()).results || []),
       // 21/12/2026 : comptes rendus à valider (400 fers) et reportages en attente (10 000 fers, validés dans le Journal)
       recits: await recitsAValider(b.db),
+      soins: await suiviSoins(b.db),
       reportages: await (async () => { try { return ((await b.db.prepare("SELECT b.id, b.titre, b.cree, u.pseudo FROM billets b JOIN users u ON u.id = b.auteur_id WHERE b.type = 'reportage' AND b.statut = 'attente' ORDER BY b.id").all()).results || []); } catch (e) { return []; } })() });
   }
   // récits des propriétaires d'un cheval : publics (fiche du cheval)
@@ -94,6 +95,13 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, ouvert: d.action === 'ouvrir' });
   }
   if (!b.acces) return json({ erreur: 'Le jeu ouvre bientôt.' }, 403);
+  // soins quotidiens (25/12/2026) : hors anti-rafale, ce sont des gestes groupés et sans enjeu financier direct
+  if (d.action === 'soins' || d.action === 'soins_vu') {
+    const r = d.action === 'soins'
+      ? await faireSoins(b.db, b.u.id, { cheval: parseInt(d.cheval, 10) || null, tournee: d.tournee || null, tache: d.tache || null, ecurie: !!d.ecurie })
+      : await alerteSoinsVue(b.db, b.u.id);
+    return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200);
+  }
   // anti-rafale : une action toutes les 2 secondes par joueur
   const k = 'ec-act-' + b.u.id, last = +(await meta(b.db, k, '0'));
   if (Date.now() - last < 2000) return json({ erreur: 'Doucement : une action toutes les 2 secondes.' }, 429);
