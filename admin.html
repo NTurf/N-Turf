@@ -65,7 +65,12 @@ document.getElementById('detGo').onclick = function(){
 </script>
 <section class="card"><h2>✉️ Mes textes à envoyer</h2><p style="color:var(--soft)">Tes messages prêts à copier (entraîneurs, éleveurs, partenaires…), en français, suédois, finnois, norvégien et danois.</p><p><a class="btn" href="/admin-textes.html">Mes textes</a></p></section>
 <section class="card" style="border-color:var(--blue)"><h2>🐴 Turf Pro</h2><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Turf Pro</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
-<section class="card" id="cManager" hidden style="border-color:var(--blue)"><h2>🐎 Turf Manager</h2><p style="color:var(--soft)">Tableau de bord du jeu : comptes rendus à valider (400 fers), reportages en attente et ouverture du jeu.</p><p><a class="btn" href="/ecurie.html#ecuAdmin">Tableau de bord Turf Manager</a></p></section>
+<section class="card" id="cManager" hidden style="border-color:var(--blue)">
+<h2>🐎 Turf Manager</h2>
+<p style="color:var(--soft)">Tableau de bord du jeu, sans quitter l'Administration : comptes rendus à valider (400 fers), reportages en attente et ouverture du jeu.</p>
+<div id="managerStats" style="line-height:1.6">Chargement…</div>
+<p><button type="button" class="btn" id="managerOuv" hidden></button></p>
+</section>
 <section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
 
 </div>
@@ -208,6 +213,51 @@ document.getElementById('basculer').onclick = function(){
   });
 };
 NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier)) etatAttente(); });
+</script>
+<script>
+// Tableau de bord Turf Manager (25/12/2026) : tout se fait ici, dans l'Administration,
+// sans aller sur la page du jeu. Chargé pour l'administrateur seulement.
+(function(){
+  var e = function(n){ return Math.round(n || 0).toLocaleString('fr-FR') + ' fers'; };
+  var H = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  function charger(){
+    var stats = document.getElementById('managerStats'), ouv = document.getElementById('managerOuv');
+    fetch('/api/ecurie?admin=1', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){
+      if (!r.ok) throw 0;
+      return r.json();
+    }).then(function(d){
+      stats.innerHTML = 'Jeu : <b>' + (d.ouvert ? 'ouvert à tous' : 'fermé (testeurs du Banc d\'essai seulement)' + (d.ouverture ? ', ouverture programmée le ' + new Date(d.ouverture).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }) : '')) + '</b><br>' +
+        'Écuries : <b>' + ((d.joueurs && d.joueurs.n) || 0) + '</b> · trésorerie totale ' + e(d.joueurs && d.joueurs.t) + '<br>Chevaux achetés : <b>' + ((d.chevaux && d.chevaux.n) || 0) + '</b><br>' +
+        'Gains versés : ' + e(d.gains && d.gains.s) + ' · pensions et frais payés : ' + e(-((d.frais && d.frais.s) || 0)) + '<br>Dernier calcul : ' + H(d.calc || 'pas encore') +
+        (d.top && d.top.length ? '<br>En tête : ' + d.top.slice(0, 5).map(function(x){ return H(x.nom) + ' (' + e(x.tresor) + ')'; }).join(', ') : '') +
+        '<h3>✍️ Comptes rendus à valider (' + (d.recits || []).length + ')</h3>' +
+        ((d.recits || []).length ? d.recits.map(function(r){ return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>' + H(r.ecurie) + '</b> · ' + H(r.cheval) + ' · ' + H(String(r.jour || '').split('-').reverse().join('/')) + ' R' + H(r.reunion) + 'C' + H(r.course) +
+          '<br><span style="white-space:pre-wrap">' + H(r.texte) + '</span><br><small style="color:var(--soft)">' + (r.payable ? 'Valider = 400 fers pour cette écurie' : 'Pas payé : un autre compte rendu de cette course est payé ou a été écrit avant') + '</small><br>' +
+          '<button type="button" class="btn" data-rv="' + H(r.id) + '" style="margin:6px 6px 0 0">Valider</button><button type="button" class="btn ghost" data-rr="' + H(r.id) + '" style="margin-top:6px;color:#c62832;border-color:#c62832">Refuser</button></div>'; }).join('') : '<p style="color:var(--soft);margin:0">Aucun pour le moment.</p>') +
+        '<h3>📸 Reportages en attente (' + (d.reportages || []).length + ')</h3>' +
+        ((d.reportages || []).length ? d.reportages.map(function(r){ return '<div>' + H(r.titre) + ' <small>par ' + H(r.pseudo) + '</small></div>'; }).join('') + '<p style="margin:4px 0 0"><a href="/ecrire-billet.html">Les lire et les publier dans le Journal</a> (publier = 10 000 fers pour l\'auteur)</p>' : '<p style="color:var(--soft);margin:0">Aucun pour le moment.</p>');
+      stats.querySelectorAll('[data-rv],[data-rr]').forEach(function(x){ x.onclick = function(){
+        var ok = x.hasAttribute('data-rv'), id = +(x.getAttribute('data-rv') || x.getAttribute('data-rr')); x.disabled = true;
+        fetch('/api/ecurie', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'recit_valider', id: id, ok: ok }) }).then(charger).catch(charger);
+      }; });
+      ouv.hidden = false;
+      ouv.textContent = d.ouvert ? 'Refermer le jeu (testeurs seulement)' : 'Ouvrir le jeu à tous';
+      ouv.onclick = function(){
+        if (!confirm(d.ouvert ? 'Refermer le jeu aux membres ?' : 'Ouvrir le jeu à tous les membres ?')) return;
+        ouv.disabled = true;
+        fetch('/api/ecurie', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: d.ouvert ? 'fermer' : 'ouvrir' }) }).then(function(){ ouv.disabled = false; charger(); }).catch(function(){ ouv.disabled = false; charger(); });
+      };
+    }).catch(function(){
+      stats.textContent = 'Tableau de bord indisponible pour le moment, réessaie dans un instant.';
+      ouv.hidden = true;
+    });
+  }
+  NTURF_MOI.then(function(m){
+    if (!m || !m.connecte || m.role !== 'admin') return;
+    document.getElementById('cManager').hidden = false;
+    charger();
+  });
+})();
 </script>
 </body>
 </html>
