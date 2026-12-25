@@ -91,7 +91,7 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261225b"></script>
+<script src="/site.js?v=20261225c"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '', tri: '' }, MSG = null;
@@ -146,7 +146,7 @@
       (j.grade ? '<div style="margin-top:4px"><span style="display:inline-block;background:' + j.grade.couleur + ';color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800">🐎 ' + h(j.grade.nom) + '</span> <small style="opacity:.9">fortune ' + e(j.fortune) + '</small></div>' : '') + '</div>' +
       '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b><span style="font-size:12px;opacity:.9;margin-top:4px">Concours : ' + e(j.tresorC) + '</span></div></div>' +
       creditTxt(j) +
-      '<a href="#soins" data-onglet="soins" style="display:block;text-align:center;text-decoration:none;background:#2E7D32;color:#fff;border-radius:14px;padding:16px 12px;margin:0 0 10px;font:800 20px Barlow,Arial,sans-serif;box-shadow:0 3px 10px rgba(31,58,36,.22)">🧹 Soins / Palefrenier<br><span style="font-size:14px;font-weight:700">Nourrir et soigner tes chevaux</span></a>' +
+      '<a href="/palefrenier-manager.html" style="display:block;text-align:center;text-decoration:none;background:#2E7D32;color:#fff;border-radius:14px;padding:16px 12px;margin:0 0 10px;font:800 20px Barlow,Arial,sans-serif;box-shadow:0 3px 10px rgba(31,58,36,.22)">🧑‍🌾 Palefrenier<br><span style="font-size:14px;font-weight:700">Mes soins, déléguer, exercer le métier</span></a>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><a class="btn or2" href="/tchat-manager.html" style="flex:1;text-align:center;text-decoration:none">💬 Le tchat des joueurs</a><a class="btn ghost" href="/cheval-du-jour.html#jour" style="flex:1;text-align:center;text-decoration:none">⭐ Les concours</a><a class="btn ghost" href="/montes.html" style="flex:1;text-align:center;text-decoration:none">🏇 Mes montes</a><a class="btn ghost" href="/eleveur-manager.html" style="flex:1;text-align:center;text-decoration:none">🐣 Éleveur</a><a class="btn ghost" href="/reportage-manager.html" style="flex:1 1 100%;text-align:center;text-decoration:none">📸 Écrire un reportage (10 000 fers)</a></div>' +
       '<div class="ongl" style="grid-template-columns:repeat(3,1fr)">' + [['soins', '🧹 Soins'], ['chevaux', 'Mes chevaux'], ['marche', 'Acheter'], ['releve', 'Relevé'], ['concours', 'Concours'], ['classement', 'Classement']].concat(D.groupes ? [['groupes', 'Groupes']] : []).map(function(o){
         return '<button type="button" data-o="' + o[0] + '"' + (ONG === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div><div id="pan"></div>';
@@ -246,7 +246,7 @@
   function etatSoin(ok, texte){ return '<span class="etat' + (ok ? ' ok' : '') + '">' + (ok ? '✅ ' : '⏳ ') + texte + '</span>'; }
   function vueSoins(P, j){
     if (!j.chevaux.length) {
-      P.innerHTML = '<section class="soinsvue" id="soins"><div class="carte"><h2 class="pf" style="color:#1F3A24;margin:0 0 8px">🧹 Soins / Palefrenier</h2><p class="intro">Tu n’as pas encore de cheval à nourrir.</p><button type="button" class="grosbtn" id="soinsAcheter">Acheter mon premier cheval</button></div></section>';
+      P.innerHTML = '<section class="soinsvue" id="soins"><div class="carte"><h2 class="pf" style="color:#1F3A24;margin:0 0 8px">🧹 Mes soins</h2><p class="intro">Tu n’as pas encore de cheval à nourrir.</p><button type="button" class="grosbtn" id="soinsAcheter">Acheter mon premier cheval</button></div></section>';
       document.getElementById('soinsAcheter').onclick = function(){ ONG = 'marche'; history.replaceState(null, '', '#marche'); dessiner(); };
       return;
     }
@@ -255,7 +255,7 @@
     var soirAFaire = resp.filter(function(c){ return !c.soins.soir.fait; }).length;
     var html = '<section class="soinsvue" id="soins">' +
       (j.soinsGraceFin ? '<div class="msg ok">🧹 <b>Période de grâce jusqu’au ' + dt(j.soinsGraceFin) + '</b> : pas de −30 % d’ici là, le temps de prendre le rythme.</div>' : '') +
-      '<div class="carte"><h2 class="pf" style="color:#1F3A24;font-size:28px;margin:0 0 6px">🧹 Soins / Palefrenier</h2>' +
+      '<div class="carte"><h2 class="pf" style="color:#1F3A24;font-size:28px;margin:0 0 6px">🧹 Mes soins</h2>' +
       '<p class="intro">Ici, tu nourris et tu soignes tes chevaux. <b>Un toucher suffit pour chaque tournée.</b><br>Matin 6h–12h · Soir 16h–23h · Nettoyage complet du box une fois par semaine.</p></div>';
     if (resp.length > 1) {
       html += '<div class="toutecurie"><div style="font:800 20px Barlow,Arial,sans-serif;margin-bottom:4px">Soigner toute l’écurie</div>' +
@@ -267,6 +267,7 @@
       var so = c.soins;
       if (!so) return '<article class="chevalsoin"><h3 class="nomsoin">' + h(titre(c.nom)) + '</h3><p>Les soins arrivent bientôt pour ce cheval.</p></article>';
       var t = '<article class="chevalsoin"><h3 class="nomsoin">' + h(titre(c.nom)) + '</h3>';
+      t += '<div style="font-size:15px;margin:0 0 8px">Responsable des soins : <b>' + h(so.carriere ? 'Entraîneur (70/30)' : so.contrat ? 'Palefrenier : ' + so.contrat.palefrenierNom : so.responsable ? 'Toi' : (so.responsableNom || 'Plus gros détenteur de parts')) + '</b></div>';
       t += so.qualite ? '<span class="q" style="display:inline-block;border-radius:999px;padding:4px 11px;font-weight:800;color:#fff;background:' + QCOUL[so.qualite] + '">Soins ' + so.qualite + ' : ' + (so.coef > 0 ? '+' : '') + Math.round(so.coef * 100) + ' %</span>'
         : '<span class="q" style="display:inline-block;border-radius:999px;padding:4px 11px;font-weight:800;color:#fff;background:#6b756d">Soins neutres pour l’instant</span>';
       t += '<div style="margin-top:10px;font-size:16px">Bien-être : <b>' + so.bienEtre + ' %</b><div class="jauge" style="height:10px;background:#E3EBD8;border-radius:99px;overflow:hidden;margin:4px 0 2px"><i style="display:block;height:100%;background:#2E7D32;width:' + so.bienEtre + '%"></i></div></div>';
@@ -277,7 +278,7 @@
       if (so.carriere) {
         t += '<p style="font-size:16px;line-height:1.45">En carrière 70/30, <b>l’entraîneur nourrit et soigne ton cheval</b>. Qualité BON d’office, tu n’as rien à faire.</p>';
       } else if (!so.responsable) {
-        t += '<p style="font-size:16px;line-height:1.45">Les soins sont assurés par <b>le plus gros détenteur de parts</b>' + (c.groupe ? ' (le fondateur de l’écurie de groupe)' : '') + '. Tu peux suivre l’état ci-dessus.</p>';
+        t += '<p style="font-size:16px;line-height:1.45">Les soins sont assurés par <b>' + h(so.contrat ? so.contrat.palefrenierNom + ' (palefrenier)' : (so.responsableNom || 'le plus gros détenteur de parts')) + '</b>. Tu peux suivre l’état et le journal ci-dessous.</p>';
       } else {
         if (so.auPre) t += '<p style="font-size:16px">🌿 Au pré : une tournée par jour suffit.</p>';
         t += '<button type="button" class="grosbtn" data-soin="matin" data-ch="' + c.id + '"' + (so.matin.fait ? ' disabled' : '') + '>' + (so.matin.fait ? '✅ Matin fait' : '🌅 Nourrir et soigner ce matin') + '</button>' +
@@ -291,9 +292,16 @@
             return k.fait ? '✅ ' + h(k.nom) : '<button type="button" class="lien" data-tache="' + k.cle + '" data-ch="' + c.id + '" style="font-size:15px">' + h(k.nom) + '</button>'; }).join(' · ') + '</div>'; }).join('') +
           '<p style="color:#6b756d">Tu n’as pas besoin du détail : les gros boutons font toute la tournée.</p></details>';
       }
+      if (so.journal && so.journal.length) {
+        var nomsJ = { matin: 'Matin', soir: 'Soir', semaine: 'Nettoyage du box', carotte: 'Carotte' };
+        t += '<details><summary>Journal des soins</summary>' + so.journal.map(function(x){
+          return '<div>' + dt(x.jour) + ' · ' + h(nomsJ[x.tournee] || x.tournee) + ' · <b>' + h(x.auteur) + '</b>' + (x.delegue ? ' (délégué)' : '') + '</div>';
+        }).join('') + '</details>';
+      }
+      if (so.responsable && !so.carriere) t += '<p style="margin:12px 0 0"><a class="btn or2" href="/palefrenier-manager.html" style="text-decoration:none">' + (so.contrat ? 'Gérer mon palefrenier' : 'Déléguer à un palefrenier') + '</a></p>';
       return t + '</article>';
     }).join('');
-    html += '<div class="palefrenier"><b>🧑‍🌾 Le palefrenier arrive bientôt.</b><br>Tu pourras lui confier les soins de tes chevaux contre rémunération. En attendant, cet onglet reste ton point d’entrée unique pour les soins.</div></section>';
+    html += '<div class="palefrenier"><b>🧑‍🌾 Le métier de palefrenier est ouvert.</b><br>Confie tes tournées à un autre joueur (15 fers par tournée, 20 fers le nettoyage), ou deviens palefrenier pour les chevaux des autres. <a href="/palefrenier-manager.html" style="font-weight:800;color:#2E7D32">Ouvrir l’onglet Palefrenier →</a></div></section>';
     P.innerHTML = html;
     brancherSoins(P);
   }
@@ -308,7 +316,7 @@
         '<div style="margin:6px 0 0;padding:8px 10px;background:#f2f7f0;border-radius:10px;font-size:13.5px;line-height:1.4">' + (c.prochaine
           ? '📅 <b>Prochaine course : ' + (c.prochaine.jour === AUJ ? 'aujourd\'hui' : 'demain') + (c.prochaine.heure ? ' à ' + new Date(c.prochaine.heure).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : '') + ', ' + h(titre(c.prochaine.hippo || '')) + ' (R' + c.prochaine.reunion + ' C' + c.prochaine.course + ')</b>'
           : '📅 Pas encore engagé aujourd\'hui ni demain.') + '<br><span style="color:#6b756d">C\'est son vrai entraîneur qui choisit ses courses et l\'engage. Vous suivez ses engagements et vous touchez ses gains.</span></div>' +
-        '<div class="soins"><b>🧹 Soins du jour :</b> Matin ' + (c.soins && c.soins.matin.fait ? '✅' : '⏳') + ' · Soir ' + (c.soins && c.soins.soir.fait ? '✅' : '⏳') + ' <button type="button" class="lien" data-aller-soins="1" style="font-size:15px">Ouvrir les soins</button></div>' +
+        '<div class="soins"><b>🧹 Soins du jour :</b> Matin ' + (c.soins && c.soins.matin.fait ? '✅' : '⏳') + ' · Soir ' + (c.soins && c.soins.soir.fait ? '✅' : '⏳') + '<br>Responsable : <b>' + h(c.soins && c.soins.carriere ? 'Entraîneur (70/30)' : c.soins && c.soins.contrat ? 'Palefrenier : ' + c.soins.contrat.palefrenierNom : c.soins && c.soins.responsable ? 'Toi' : (c.soins && c.soins.responsableNom) || 'Plus gros détenteur') + '</b> <a href="/palefrenier-manager.html" style="font-weight:800;color:#2E7D32">Gérer</a></div>' +
         (c.auPre ? '<div class="msg" style="margin:6px 0 0;font-size:13.5px;background:#EAF4E2;color:#2F5233">🌿 <b>Au pré depuis le ' + dt(c.preDepuis) + '</b> : il n\'a pas couru depuis 60 jours. Sa pension passe à ' + e(c.pension) + ' par mois (au lieu de ' + e(c.pensionCat) + '). La banque vous a rendu la différence payée depuis sa dernière course. Elle reviendra à ' + e(c.pensionCat) + ' dès sa prochaine course.</div>' : '') +
         (c.inactif ? '<div class="msg ko" style="margin:6px 0 0;font-size:13.5px">⚠️ N\'a plus couru depuis 3 mois : il ne rapporte rien (retraite, blessure ou départ à l\'étranger ?). Pensez à le revendre.</div>' : '') +
         '<a href="/engagements.html?d=' + c.fam + '&nom=' + encodeURIComponent(c.nom) + '" style="display:inline-block;margin:6px 10px 0 0;font-size:13.5px;color:#2E7D32;font-weight:700">Ses courses possibles →</a>' +

@@ -6,7 +6,7 @@ import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, assoc
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes } from '../../_monte.js';
-import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins } from '../../_ecurie.js';
+import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
 
 // Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
@@ -57,6 +57,10 @@ export async function onRequestGet({ request, env }) {
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   // 20/12/2026 : les montes des jockeys / drivers du jeu, payées après la course
   try { await reglerMontes(b.db); } catch (e) { /* repris au prochain passage */ }
+  if (url.searchParams.has('palefrenier')) {
+    if (!b.u) return json({ erreur: 'connexion' }, 401);
+    return json({ acces: true, ouvert: b.ouvert, ...(await etatPalefrenier(b.db, b.u.id)) });
+  }
   if (url.searchParams.has('marche')) {
     // le marché sans recherche est gardé 15 minutes (calcul des prix assez lourd : fiches + allocations des dernières courses)
     const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', age = ['jeunes', 'confirmes', '2', '3', '4', '5', '6', '7p'].includes(url.searchParams.get('age')) ? url.searchParams.get('age') : '', q = (url.searchParams.get('q') || '').slice(0, 30);
@@ -98,7 +102,7 @@ export async function onRequestPost({ request, env }) {
   // soins quotidiens (25/12/2026) : hors anti-rafale, ce sont des gestes groupés et sans enjeu financier direct
   if (d.action === 'soins' || d.action === 'soins_vu') {
     const r = d.action === 'soins'
-      ? await faireSoins(b.db, b.u.id, { cheval: parseInt(d.cheval, 10) || null, tournee: d.tournee || null, tache: d.tache || null, ecurie: !!d.ecurie })
+      ? await faireSoins(b.db, b.u.id, { cheval: parseInt(d.cheval, 10) || null, tournee: d.tournee || null, tache: d.tache || null, ecurie: !!d.ecurie, charge: !!d.charge })
       : await alerteSoinsVue(b.db, b.u.id);
     return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200);
   }
@@ -133,6 +137,13 @@ export async function onRequestPost({ request, env }) {
     ]);
     await fil(b.db, 'ecurie', `🆕 Nouvelle écurie : ${nom}`);
     return json({ ok: true, joueur: await etatJoueur(b.db, b.u.id) });
+  }
+  if (['palefrenier_inscrire', 'palefrenier_retirer', 'contrat_soins_creer', 'contrat_soins_terminer'].includes(d.action)) {
+    const r = d.action === 'palefrenier_inscrire' ? await inscrirePalefrenier(b.db, b.u.id, d)
+      : d.action === 'palefrenier_retirer' ? await retirerPalefrenier(b.db, b.u.id)
+      : d.action === 'contrat_soins_creer' ? await creerContratSoins(b.db, b.u.id, d)
+      : await terminerContratSoins(b.db, b.u.id, d.id);
+    return json(r.erreur ? r : { ...r, palefrenier: await etatPalefrenier(b.db, b.u.id) }, r.erreur ? 400 : 200);
   }
   if (d.action === 'acheter') { const r = await acheter(b.db, b.u.id, d); return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200); }
   const rep = async (r) => json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200);

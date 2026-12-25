@@ -196,7 +196,7 @@ window.lienCheval = function(nom, pays, d){
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|carnet|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
-  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
+  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
   var NT_MONDE = estEcurie ? 'e' : estActeurs ? 'a' : 'p';
   var BT = ' <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>';
   var ECURIE = [
@@ -207,8 +207,8 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['#h', '<span>Le jeu</span>'],
     ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
-    ['/mon-ecurie.html#soins', '<span style="font-size:1.12em;font-weight:800">🧹 Soins / Palefrenier</span>'],
     ['/tchat-manager.html', '💬 Le tchat Turf Manager'],
+    ['/palefrenier-manager.html', '<span style="font-size:1.12em;font-weight:800">🧑‍🌾 Palefrenier</span>'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/montes.html', '🏇 Jockey et driver : mes montes'],
     ['/eleveur-manager.html', '🐣 Éleveur : mes droits d\'éleveur'],
@@ -275,6 +275,19 @@ window.lienCheval = function(nom, pays, d){
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
   document.body.classList.add('nt-m-' + NT_MONDE);
+  // 25/12/2026 (Bruno) : dans Turf Manager, les entrées de gestion doivent se voir sans ouvrir le menu
+  // latéral sur téléphone. Le menu de gauche reste la navigation complète sur ordinateur.
+  if (estEcurie) {
+    var qst = document.createElement('style');
+    qst.textContent = '.ntjeu{display:none}@media(max-width:899px){.ntjeu{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:820px;margin:0 auto 8px;padding:0 8px}.ntjeu a{display:block;text-align:center;text-decoration:none;background:#fff;border:1.5px solid #CFE0C3;border-radius:11px;padding:9px 4px;color:#1F3A24;font:800 13.5px Barlow,Arial,sans-serif}.ntjeu a.on{background:#1F3A24;color:#fff;border-color:#1F3A24}}';
+    document.head.appendChild(qst);
+    var qnav = document.createElement('nav'); qnav.className = 'ntjeu'; qnav.setAttribute('aria-label', 'Gestion Turf Manager');
+    qnav.innerHTML = '<a href="/mon-ecurie.html#chevaux"' + (/^\/mon-ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🐎 Mon écurie</a>' +
+      '<a href="/tchat-manager.html"' + (/^\/tchat-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>💬 Tchat</a>' +
+      '<a href="/palefrenier-manager.html"' + (/^\/palefrenier-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🧑‍🌾 Palefrenier</a>' +
+      '<a href="/montes.html"' + (/^\/montes(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🏇 Jockey</a>';
+    h.appendChild(qnav);
+  }
   // 20/12/2026 (Bruno) : le logo Turf Manager (vert et or) en bannière du monde Turf Manager
   if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<img class="tmlogo" src="/img/turf-manager-logo.webp?v=2" alt="Turf Manager – Devenez propriétaire, gérez vos chevaux, vivez votre passion">' : '<span class="ntml">Turf Pro<small>L\'espace des professionnels des courses</small></span>'); }
   // Choix de la langue (drapeaux de l'en-tête)
@@ -440,7 +453,7 @@ window.lienCheval = function(nom, pays, d){
   if (estEcurie) { var tg = document.createElement('script'); tg.src = '/tm-grades.js?v=20261221a'; document.body.appendChild(tg); }
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
-  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
+  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
   if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261221m'; document.body.appendChild(tsv); }
 

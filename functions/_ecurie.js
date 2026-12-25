@@ -92,10 +92,22 @@ export async function prepEcurie(db) {
   // 25/12/2026 (Bruno) : soins quotidiens, qualité BON/MOYEN/MAUVAIS et bien-être (phases 1 et 2 du cahier des charges).
   // Journal de soins : une tâche = un auteur par jour (clé UNIQUE) ; l'auteur est générique pour préparer le palefrenier (phase 3).
   try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN soins_vu TEXT').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ec_soins ADD COLUMN contrat INTEGER').run(); } catch (e) { /* déjà là */ }
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_soins (cheval INTEGER NOT NULL, jour TEXT NOT NULL, tache TEXT NOT NULL,
       auteur INTEGER NOT NULL, heure TEXT NOT NULL, credit REAL NOT NULL DEFAULT 1, PRIMARY KEY (cheval, jour, tache))`),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_soins_jour ON ec_soins (jour, cheval)'),
+    // 25/12/2026 (Bruno, phase 3) : métier de palefrenier. Profil public simple et contrats de délégation
+    // par cheval ; un seul contrat actif par cheval pour éviter toute double intervention/facturation.
+    db.prepare(`CREATE TABLE IF NOT EXISTS ec_palefreniers (uid INTEGER PRIMARY KEY, presentation TEXT NOT NULL DEFAULT '',
+      disponibilite TEXT NOT NULL DEFAULT '', actif INTEGER NOT NULL DEFAULT 1, cree TEXT NOT NULL, maj TEXT NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS ec_contrats_soins (id INTEGER PRIMARY KEY AUTOINCREMENT, cheval INTEGER NOT NULL,
+      proprietaire INTEGER NOT NULL, palefrenier INTEGER NOT NULL, matin INTEGER NOT NULL DEFAULT 0,
+      soir INTEGER NOT NULL DEFAULT 0, nettoyage INTEGER NOT NULL DEFAULT 0, debut TEXT NOT NULL,
+      fin TEXT, cree TEXT NOT NULL)`),
+    db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS ec_contrats_soins_actif ON ec_contrats_soins (cheval) WHERE fin IS NULL"),
+    db.prepare('CREATE INDEX IF NOT EXISTS ec_contrats_soins_pf ON ec_contrats_soins (palefrenier, fin)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS ec_contrats_soins_prop ON ec_contrats_soins (proprietaire, fin)'),
     // le lancement des soins = premier passage après la publication : aucune course d'avant n'est touchée
     db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('soins_lancement', ?)").bind(jourParis(0)),
   ]);
@@ -388,6 +400,8 @@ export const TACHES_SOINS = {};
 for (const [tournee, L] of Object.entries(SOINS.taches)) for (const [cle, nom] of L) TACHES_SOINS[cle] = { nom, tournee };
 TACHES_SOINS.nettoyage = { nom: 'Nettoyage complet du box (hebdomadaire)', tournee: 'semaine' };
 TACHES_SOINS.carotte = { nom: 'Carotte', tournee: 'carotte' };
+// Tarifs officiels du palefrenier au lancement (phase 3) : faciles à ajuster ici, affichés partout.
+export const PALEFRENIER = { tournee: 15, nettoyage: 20, maxChevaux: 12 };
 const heureParis = () => +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }).slice(0, 2) % 24;
 const creditSoin = (tournee, h = heureParis()) =>
   tournee === 'matin' ? (h >= 6 && h < 12 ? 1 : 0.5)
@@ -402,6 +416,15 @@ export async function responsableSoins(db, c, parts = null) {
   const P = parts || (await db.prepare('SELECT uid, nb FROM ec_parts WHERE cheval = ?').bind(c.id).all()).results || [];
   return P.slice().sort((a, b) => b.nb - a.nb || a.uid - b.uid)[0]?.uid || null;
 }
+export async function contratSoinsActif(db, cheval) {
+  try {
+    return await db.prepare(`SELECT k.*, j.nom palefrenierNom, p.nom proprietaireNom
+      FROM ec_contrats_soins k JOIN ec_joueurs j ON j.uid = k.palefrenier
+      JOIN ec_joueurs p ON p.uid = k.proprietaire
+      WHERE k.cheval = ? AND k.fin IS NULL`).bind(cheval).first();
+  } catch (e) { return null; }
+}
+const couvertureContrat = (k, tournee) => !!k && (tournee === 'matin' ? !!k.matin : tournee === 'soir' ? !!k.soir : tournee === 'semaine' ? !!k.nettoyage : false);
 // Points de soins d'un cheval sur [debut, fin] inclus : tournées (moyenne des tâches de la tournée) + nettoyage.
 // auPre : une seule tournée attendue par jour (la meilleure des deux) et pas de nettoyage exigé.
 async function pointsSoins(db, cheval, debut, fin, { auPre = false, nettoyage = true } = {}) {
@@ -450,13 +473,19 @@ const coefTxt = (q) => q && q.qualite ? ` · Soins ${q.qualite} : ${q.coef > 0 ?
 export async function etatSoins(db, c, uid, parts = null) {
   const auj = jourParis(0);
   const resp = await responsableSoins(db, c, parts);
-  const rows = (await db.prepare('SELECT jour, tache, credit, auteur FROM ec_soins WHERE cheval = ? AND jour >= ?')
+  const rows = (await db.prepare(`SELECT s.jour, s.tache, s.credit, s.auteur, s.heure, s.contrat, j.nom auteurNom
+    FROM ec_soins s LEFT JOIN ec_joueurs j ON j.uid = s.auteur WHERE s.cheval = ? AND s.jour >= ? ORDER BY s.jour DESC, s.heure DESC`)
     .bind(c.id, jPlus(auj, -14)).all()).results || [];
+  const contrat = await contratSoinsActif(db, c.id);
+  const respNom = resp ? ((await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(resp).first()) || {}).nom || null : null;
   const duJour = {}; rows.filter((r) => r.jour === auj).forEach((r) => { duJour[r.tache] = r; });
   const etatTournee = (nom) => {
     const L = SOINS.taches[nom], f = L.filter(([cle]) => duJour[cle]);
-    return { fait: f.length === L.length, nb: f.length, total: L.length,
-      taches: L.map(([cle, n]) => ({ cle, nom: n, fait: !!duJour[cle], credit: duJour[cle] ? duJour[cle].credit : null })) };
+    const auteurs = [...new Set(f.map(([cle]) => duJour[cle].auteurNom).filter(Boolean))];
+    return { fait: f.length === L.length, nb: f.length, total: L.length, auteurs,
+      delegue: couvertureContrat(contrat, nom),
+      taches: L.map(([cle, n]) => ({ cle, nom: n, fait: !!duJour[cle], credit: duJour[cle] ? duJour[cle].credit : null,
+        auteur: duJour[cle] ? duJour[cle].auteurNom : null, heure: duJour[cle] ? duJour[cle].heure : null })) };
   };
   const derNet = rows.filter((r) => r.tache === 'nettoyage').map((r) => r.jour).sort().pop() || null;
   const q = await qualiteSoins(db, c, auj, parts); // qualité si le cheval courait aujourd'hui (fenêtre close hier)
@@ -467,29 +496,86 @@ export async function etatSoins(db, c, uid, parts = null) {
   if (j && j.soins_vu && j.soins_vu > debutBE) debutBE = j.soins_vu;
   const auPre = !c.carriere && auPreLe(c, c.derniere || null, auj);
   const be = c.carriere ? { score: 1 } : await pointsSoins(db, c.id, debutBE, auj, { auPre, nettoyage: false });
+  const journal = [];
+  const vus = new Set();
+  for (const r of rows) {
+    const t = TACHES_SOINS[r.tache]; if (!t) continue;
+    const cle = r.jour + '|' + t.tournee + '|' + r.auteur;
+    if (vus.has(cle)) continue; vus.add(cle);
+    journal.push({ jour: r.jour, tournee: t.tournee, auteur: r.auteurNom || 'Une écurie', heure: r.heure,
+      delegue: !!r.contrat, moi: r.auteur === uid });
+    if (journal.length >= 12) break;
+  }
   return {
-    responsable: resp === uid, carriere: !!c.carriere, auPre,
+    responsable: resp === uid, responsableUid: resp, responsableNom: respNom,
+    responsableType: c.carriere ? 'entraineur' : contrat ? 'palefrenier' : 'proprietaire',
+    carriere: !!c.carriere, auPre,
+    contrat: contrat ? { id: contrat.id, palefrenier: contrat.palefrenier, palefrenierNom: contrat.palefrenierNom,
+      proprietaire: contrat.proprietaire, proprietaireNom: contrat.proprietaireNom, matin: !!contrat.matin,
+      soir: !!contrat.soir, nettoyage: !!contrat.nettoyage, debut: contrat.debut, mien: contrat.palefrenier === uid } : null,
     matin: etatTournee('matin'), soir: etatTournee('soir'),
-    nettoyage: { fait: !!derNet && diffJours(derNet, auj) < 7, dernier: derNet },
+    nettoyage: { fait: !!derNet && diffJours(derNet, auj) < 7, dernier: derNet,
+      auteur: (rows.find((r) => r.tache === 'nettoyage' && r.jour === derNet) || {}).auteurNom || null,
+      delegue: couvertureContrat(contrat, 'semaine') },
     carotte: !!duJour.carotte,
     qualite: q.qualite, coef: q.coef, qualiteRaison: q.raison, scoreSemaine: q.score,
-    bienEtre: Math.round((be.score || 0) * 100),
+    bienEtre: Math.round((be.score || 0) * 100), journal,
   };
 }
-// Faire des soins : tournée entière, tâche seule, nettoyage, carotte — ou toute l'écurie en un geste.
-// Seul le responsable coche (les actionnaires et associés voient l'état) ; la carotte est ouverte aux associés.
-export async function faireSoins(db, uid, { cheval = null, tournee = null, tache = null, ecurie = false } = {}) {
+// Règlement d'une prestation déléguée terminée. Le paiement est unique par cheval/jour/tournée :
+// tarif officiel complet si le palefrenier a fait toute la tournée, au prorata de ses tâches si le
+// propriétaire en avait déjà fait une partie. Une tournée incomplète n'est pas payée.
+async function reglerPrestationSoins(db, c, jour, tournee) {
+  const taches = tournee === 'semaine' ? ['nettoyage'] : (SOINS.taches[tournee] || []).map(([cle]) => cle);
+  if (!taches.length) return null;
+  const rows = (await db.prepare(`SELECT s.tache, s.auteur, s.contrat, k.proprietaire, k.palefrenier,
+      j.nom palefrenierNom, p.nom proprietaireNom
+    FROM ec_soins s LEFT JOIN ec_contrats_soins k ON k.id = s.contrat
+    LEFT JOIN ec_joueurs j ON j.uid = k.palefrenier LEFT JOIN ec_joueurs p ON p.uid = k.proprietaire
+    WHERE s.cheval = ? AND s.jour = ? AND s.tache IN (${taches.map(() => '?').join(',')})`)
+    .bind(c.id, jour, ...taches).all()).results || [];
+  if (rows.length < taches.length) return null;
+  const deleguees = rows.filter((r) => r.contrat && r.palefrenier && r.proprietaire && r.auteur === r.palefrenier);
+  if (!deleguees.length) return null;
+  const k = deleguees[0];
+  if (k.proprietaire === k.palefrenier) return null;
+  const tarif = tournee === 'semaine' ? PALEFRENIER.nettoyage : PALEFRENIER.tournee;
+  const montant = Math.max(1, Math.round(tarif * deleguees.length / taches.length));
+  const quoi = tournee === 'matin' ? 'tournée du matin' : tournee === 'soir' ? 'tournée du soir' : 'nettoyage du box';
+  const cle = `pf-${c.id}-${jour}-${tournee}`;
+  const deja = await db.prepare('SELECT 1 FROM ec_mouv WHERE cle = ?').bind(cle + '-gain').first();
+  if (deja) return null;
+  const prop = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(k.proprietaire).first();
+  await db.batch([
+    ...mouv(db, k.proprietaire, jour, 'palefrenier', -montant,
+      `Palefrenier ${k.palefrenierNom || ''} : ${quoi} · ${c.nom}`, c.id, cle + '-paie'),
+    ...mouv(db, k.palefrenier, jour, 'palefrenier', montant,
+      `Soins de ${c.nom} pour ${k.proprietaireNom || 'un propriétaire'} : ${quoi}`, c.id, cle + '-gain'),
+  ]);
+  return { cheval: c.nom, tournee, montant, proprietaire: k.proprietaire, palefrenier: k.palefrenier,
+    decouvert: !!prop && prop.tresor - montant < 0 };
+}
+
+// Faire des soins : tournée entière, tâche seule, nettoyage, carotte — toute son écurie ou tous les
+// chevaux dont on est le palefrenier, en un geste. Le responsable et le palefrenier sous contrat peuvent
+// intervenir sur les tournées couvertes ; la clé primaire du journal verrouille chaque tâche déjà faite.
+export async function faireSoins(db, uid, { cheval = null, tournee = null, tache = null, ecurie = false, charge = false } = {}) {
   const j = await db.prepare('SELECT * FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return { erreur: 'Créez d\'abord votre écurie.' };
   if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
   const auj = jourParis(0), h = heureParis(), quand = new Date().toISOString();
   let cibles;
-  if (ecurie) {
-    cibles = (await db.prepare("SELECT c.* FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif'").bind(uid).all()).results || [];
-    const miennes = [];
-    for (const c of cibles) if (!c.carriere && (await responsableSoins(db, c)) === uid) miennes.push(c);
-    cibles = miennes;
-    if (!cibles.length) return { erreur: 'Aucun cheval dont vous assurez les soins.' };
+  if (ecurie || charge) {
+    if (charge) {
+      cibles = (await db.prepare(`SELECT c.* FROM ec_contrats_soins k JOIN ec_chevaux c ON c.id = k.cheval
+        WHERE k.palefrenier = ? AND k.fin IS NULL AND c.etat = 'actif' AND c.carriere = 0`).bind(uid).all()).results || [];
+      if (!cibles.length) return { erreur: 'Aucun cheval ne vous est confié comme palefrenier.' };
+    } else {
+      const tous = (await db.prepare("SELECT c.* FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif'").bind(uid).all()).results || [];
+      cibles = [];
+      for (const c of tous) if (!c.carriere && (await responsableSoins(db, c)) === uid) cibles.push(c);
+      if (!cibles.length) return { erreur: 'Aucun cheval dont vous assurez les soins.' };
+    }
   } else {
     const c = await db.prepare("SELECT * FROM ec_chevaux WHERE id = ? AND etat = 'actif'").bind(cheval).first();
     if (!c) return { erreur: 'Cheval introuvable.' };
@@ -497,25 +583,67 @@ export async function faireSoins(db, uid, { cheval = null, tournee = null, tache
   }
   const taches = tache ? [tache] : (SOINS.taches[tournee] || []).map(([cle]) => cle);
   if (!taches.length || taches.some((t) => !TACHES_SOINS[t])) return { erreur: 'Soin inconnu.' };
-  const ops = [];
+  const ops = [], touchees = [], dejaFaits = [];
   for (const c of cibles) {
-    if (c.carriere && !taches.includes('carotte')) { if (!ecurie) return { erreur: 'En carrière 70/30, c\'est l\'entraîneur qui assure les soins : qualité BON d\'office.' }; continue; }
+    if (c.carriere && !taches.includes('carotte')) {
+      if (!ecurie && !charge) return { erreur: 'En carrière 70/30, c\'est l\'entraîneur qui assure les soins : qualité BON d\'office.' };
+      continue;
+    }
     const resp = await responsableSoins(db, c);
-    if (resp !== uid) {
-      const associe = taches.every((t) => t === 'carotte') &&
-        (!!(await db.prepare('SELECT 1 FROM ec_parts WHERE cheval = ? AND uid = ?').bind(c.id, uid).first()) ||
-         !!(c.groupe && await db.prepare('SELECT 1 FROM ec_gparts WHERE groupe = ? AND uid = ?').bind(c.groupe, uid).first()));
-      if (!associe) return { erreur: 'Ce n\'est pas vous qui assurez les soins de ce cheval (le plus gros détenteur de parts, ou le fondateur de l\'écurie de groupe). Vous pouvez voir l\'état de ses soins.' };
+    const contrat = await contratSoinsActif(db, c.id);
+    const estResp = resp === uid;
+    const estPalefrenier = !!contrat && contrat.palefrenier === uid;
+    const associe = taches.every((t) => t === 'carotte') &&
+      (!!(await db.prepare('SELECT 1 FROM ec_parts WHERE cheval = ? AND uid = ?').bind(c.id, uid).first()) ||
+       !!(c.groupe && await db.prepare('SELECT 1 FROM ec_gparts WHERE groupe = ? AND uid = ?').bind(c.groupe, uid).first()));
+    const autorise = (t) => estResp || associe || (estPalefrenier &&
+      (t === 'carotte' || couvertureContrat(contrat, TACHES_SOINS[t].tournee)));
+    if (!taches.every(autorise)) {
+      if (ecurie || charge) continue;
+      return { erreur: estPalefrenier
+        ? 'Ce soin n\'est pas couvert par votre contrat de palefrenier pour ce cheval.'
+        : 'Ce n\'est pas vous qui assurez les soins de ce cheval. Le responsable peut les déléguer à un palefrenier depuis l\'onglet Palefrenier.' };
     }
+    const existantes = (await db.prepare(`SELECT s.tache, j.nom auteurNom FROM ec_soins s
+      LEFT JOIN ec_joueurs j ON j.uid = s.auteur WHERE s.cheval = ? AND s.jour = ? AND s.tache IN (${taches.map(() => '?').join(',')})`)
+      .bind(c.id, auj, ...taches).all()).results || [];
+    const faites = new Map(existantes.map((r) => [r.tache, r.auteurNom]));
+    if (taches.includes('nettoyage') && !faites.has('nettoyage')) {
+      const recent = await db.prepare(`SELECT s.jour, j.nom auteurNom FROM ec_soins s
+        LEFT JOIN ec_joueurs j ON j.uid = s.auteur
+        WHERE s.cheval = ? AND s.tache = 'nettoyage' AND s.jour >= ? ORDER BY s.jour DESC LIMIT 1`)
+        .bind(c.id, jPlus(auj, -6)).first();
+      if (recent) faites.set('nettoyage', recent.auteurNom || 'Une écurie');
+    }
+    let nouvelles = 0;
     for (const t of taches) {
-      ops.push(db.prepare('INSERT OR IGNORE INTO ec_soins (cheval, jour, tache, auteur, heure, credit) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind(c.id, auj, t, uid, quand, creditSoin(TACHES_SOINS[t].tournee, h)));
+      if (faites.has(t)) {
+        dejaFaits.push({ cheval: c.nom, tache: TACHES_SOINS[t].nom, auteur: faites.get(t) || 'Une écurie' });
+        continue;
+      }
+      nouvelles++;
+      ops.push(db.prepare('INSERT OR IGNORE INTO ec_soins (cheval, jour, tache, auteur, heure, credit, contrat) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(c.id, auj, t, uid, quand, creditSoin(TACHES_SOINS[t].tournee, h),
+          estPalefrenier && t !== 'carotte' && couvertureContrat(contrat, TACHES_SOINS[t].tournee) ? contrat.id : null));
     }
+    if (nouvelles || existantes.length) touchees.push(c);
   }
+  if (!touchees.length) return { erreur: 'Aucun soin à faire sur cette sélection.' };
   if (ops.length) await db.batch(ops);
-  // l'alerte est réputée vue dès le premier soin, même sans fermer la fenêtre
-  if (!j.soins_vu) await db.prepare('UPDATE ec_joueurs SET soins_vu = ? WHERE uid = ? AND soins_vu IS NULL').bind(auj, uid).run();
-  return { ok: true, chevaux: cibles.length };
+  // Paiement seulement quand la prestation déléguée est terminée ; jamais deux fois (clés uniques).
+  const paiements = [];
+  const tournees = [...new Set(taches.map((t) => TACHES_SOINS[t].tournee).filter((t) => t !== 'carotte'))];
+  for (const c of touchees) for (const t of tournees) {
+    const p = await reglerPrestationSoins(db, c, auj, t);
+    if (p) paiements.push(p);
+  }
+  // l'alerte du responsable est réputée vue dès son premier soin ; un palefrenier ne déclenche pas la grâce du propriétaire
+  if (!j.soins_vu && touchees.some((c) => c)) {
+    const mien = [];
+    for (const c of touchees) if ((await responsableSoins(db, c)) === uid) mien.push(c);
+    if (mien.length) await db.prepare('UPDATE ec_joueurs SET soins_vu = ? WHERE uid = ? AND soins_vu IS NULL').bind(auj, uid).run();
+  }
+  return { ok: true, chevaux: touchees.length, paiements, dejaFaits };
 }
 export async function alerteSoinsVue(db, uid) {
   const j = await db.prepare('SELECT soins_vu FROM ec_joueurs WHERE uid = ?').bind(uid).first();
@@ -523,6 +651,127 @@ export async function alerteSoinsVue(db, uid) {
   if (!j.soins_vu) await db.prepare('UPDATE ec_joueurs SET soins_vu = ? WHERE uid = ?').bind(jourParis(0), uid).run();
   return { ok: true };
 }
+
+// ===== Métier de palefrenier (25/12/2026, Bruno — phase 3) =====
+// Tout joueur peut s'inscrire. Le responsable d'un cheval choisit un palefrenier et les tournées
+// couvertes ; contrat résiliable à tout moment par les deux parties, effet immédiat sur la suite.
+const texteCourt = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max);
+export async function inscrirePalefrenier(db, uid, d = {}) {
+  const j = await db.prepare('SELECT bloque FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  if (!j) return { erreur: 'Créez d\'abord votre écurie pour exercer le métier de palefrenier.' };
+  if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
+  const auj = jourParis(0);
+  await db.prepare(`INSERT INTO ec_palefreniers (uid, presentation, disponibilite, actif, cree, maj)
+    VALUES (?, ?, ?, 1, ?, ?) ON CONFLICT(uid) DO UPDATE SET presentation = excluded.presentation,
+    disponibilite = excluded.disponibilite, actif = 1, maj = excluded.maj`)
+    .bind(uid, texteCourt(d.presentation, 240), texteCourt(d.disponibilite, 120), auj, auj).run();
+  return { ok: true };
+}
+export async function retirerPalefrenier(db, uid) {
+  const auj = jourParis(0);
+  await db.batch([
+    db.prepare('UPDATE ec_palefreniers SET actif = 0, maj = ? WHERE uid = ?').bind(auj, uid),
+    db.prepare('UPDATE ec_contrats_soins SET fin = ? WHERE palefrenier = ? AND fin IS NULL').bind(auj, uid),
+  ]);
+  return { ok: true };
+}
+export async function creerContratSoins(db, uid, d = {}) {
+  const cheval = parseInt(d.cheval, 10) || 0, pf = parseInt(d.palefrenier, 10) || 0;
+  const matin = d.matin ? 1 : 0, soir = d.soir ? 1 : 0, nettoyage = d.nettoyage ? 1 : 0;
+  if (!matin && !soir && !nettoyage) return { erreur: 'Choisissez au moins une tournée à déléguer.' };
+  if (pf === uid) return { erreur: 'Vous ne pouvez pas être votre propre palefrenier rémunéré.' };
+  const c = await db.prepare("SELECT * FROM ec_chevaux WHERE id = ? AND etat = 'actif'").bind(cheval).first();
+  if (!c) return { erreur: 'Cheval introuvable.' };
+  if (c.carriere) return { erreur: 'En carrière 70/30, l\'entraîneur assure déjà les soins : pas de palefrenier à payer.' };
+  if ((await responsableSoins(db, c)) !== uid) return { erreur: 'Seul le responsable des soins de ce cheval peut les déléguer.' };
+  const profil = await db.prepare(`SELECT p.*, j.bloque FROM ec_palefreniers p JOIN ec_joueurs j ON j.uid = p.uid
+    WHERE p.uid = ? AND p.actif = 1`).bind(pf).first();
+  if (!profil || profil.bloque) return { erreur: 'Ce palefrenier n\'est plus disponible.' };
+  if (await contratSoinsActif(db, cheval)) return { erreur: 'Ce cheval a déjà un palefrenier. Résiliez d\'abord le contrat actuel.' };
+  const enCharge = ((await db.prepare(`SELECT COUNT(DISTINCT k.cheval) n FROM ec_contrats_soins k
+    JOIN ec_chevaux c ON c.id = k.cheval WHERE k.palefrenier = ? AND k.fin IS NULL AND c.etat = 'actif' AND c.carriere = 0`)
+    .bind(pf).first()) || {}).n || 0;
+  if (enCharge >= PALEFRENIER.maxChevaux) return { erreur: `Ce palefrenier suit déjà ${PALEFRENIER.maxChevaux} chevaux : c'est le maximum pour garder la qualité.` };
+  const auj = jourParis(0);
+  let r;
+  try {
+    r = await db.prepare(`INSERT INTO ec_contrats_soins
+      (cheval, proprietaire, palefrenier, matin, soir, nettoyage, debut, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(cheval, uid, pf, matin, soir, nettoyage, auj, auj).run();
+  } catch (e) { return { erreur: "Ce cheval vient d'être confié à un palefrenier." }; }
+  return { ok: true, id: r.meta && r.meta.last_row_id };
+}
+export async function terminerContratSoins(db, uid, id) {
+  const k = await db.prepare('SELECT * FROM ec_contrats_soins WHERE id = ? AND fin IS NULL').bind(parseInt(id, 10) || 0).first();
+  if (!k) return { erreur: 'Contrat introuvable ou déjà terminé.' };
+  const c = await db.prepare('SELECT * FROM ec_chevaux WHERE id = ?').bind(k.cheval).first();
+  if (k.proprietaire !== uid && k.palefrenier !== uid && (!c || (await responsableSoins(db, c)) !== uid))
+    return { erreur: 'Ce contrat ne vous concerne pas.' };
+  await db.prepare('UPDATE ec_contrats_soins SET fin = ? WHERE id = ? AND fin IS NULL').bind(jourParis(0), k.id).run();
+  return { ok: true };
+}
+async function chevalAvecSoins(db, c, uid, extra = {}) {
+  let soins = null;
+  try {
+    const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(c.nom).first();
+    c.derniere = (dc && dc.j) || null;
+    soins = await etatSoins(db, c, uid);
+  } catch (e) { soins = null; }
+  return { id: c.id, nom: c.nom, fam: c.fam, carriere: !!c.carriere, groupe: c.groupe || null, soins, ...extra };
+}
+// Tout ce qu'affiche la page dédiée Palefrenier : métier, délégation, chevaux en charge, gains et journal.
+export async function etatPalefrenier(db, uid) {
+  const joueur = await db.prepare('SELECT uid, nom, tresor, soins_vu FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  const auj = jourParis(0), mois = auj.slice(0, 7);
+  const profils = (await db.prepare(`SELECT p.uid, p.presentation, p.disponibilite, p.actif, j.nom,
+      COUNT(DISTINCT CASE WHEN k.fin IS NULL AND c.etat = 'actif' AND c.carriere = 0 THEN k.cheval END) chevaux
+    FROM ec_palefreniers p JOIN ec_joueurs j ON j.uid = p.uid
+    LEFT JOIN ec_contrats_soins k ON k.palefrenier = p.uid
+    LEFT JOIN ec_chevaux c ON c.id = k.cheval
+    WHERE p.actif = 1 AND j.bloque = 0 GROUP BY p.uid ORDER BY chevaux ASC, j.nom COLLATE NOCASE`).all()).results || [];
+  for (const p of profils) {
+    const suivis = (await db.prepare(`SELECT c.* FROM ec_contrats_soins k JOIN ec_chevaux c ON c.id = k.cheval
+      WHERE k.palefrenier = ? AND k.fin IS NULL AND c.etat = 'actif' AND c.carriere = 0`).bind(p.uid).all()).results || [];
+    const scores = [];
+    for (const c of suivis) { try { scores.push((await etatSoins(db, c, uid)).bienEtre); } catch (e) {} }
+    p.bienEtreMoyen = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+    p.moi = p.uid === uid;
+    p.complet = p.chevaux >= PALEFRENIER.maxChevaux;
+  }
+  const monProfil = profils.find((p) => p.uid === uid) || null;
+  let mesChevaux = [], enCharge = [], paiements = [], gains = { total: 0, mois: 0 }, depenses = { total: 0, mois: 0 };
+  if (joueur) {
+    const miens = (await db.prepare(`SELECT DISTINCT c.* FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
+      WHERE p.uid = ? AND c.etat = 'actif' ORDER BY c.id`).bind(uid).all()).results || [];
+    // chevaux d'écurie de groupe dont je suis fondateur, même sans part directe
+    const groupe = (await db.prepare(`SELECT c.* FROM ec_groupes g JOIN ec_chevaux c ON c.groupe = g.id
+      WHERE g.uid = ? AND c.etat = 'actif'`).bind(uid).all()).results || [];
+    const parId = new Map([...miens, ...groupe].map((c) => [c.id, c]));
+    for (const c of parId.values()) {
+      if ((await responsableSoins(db, c)) === uid) mesChevaux.push(await chevalAvecSoins(db, c, uid));
+    }
+    const contrats = (await db.prepare(`SELECT k.*, c.nom chevalNom, c.fam, j.nom proprietaireNom
+      FROM ec_contrats_soins k JOIN ec_chevaux c ON c.id = k.cheval JOIN ec_joueurs j ON j.uid = k.proprietaire
+      WHERE k.palefrenier = ? AND k.fin IS NULL AND c.etat = 'actif' ORDER BY c.nom`).bind(uid).all()).results || [];
+    for (const k of contrats) {
+      const c = await db.prepare('SELECT * FROM ec_chevaux WHERE id = ?').bind(k.cheval).first();
+      enCharge.push(await chevalAvecSoins(db, c, uid, { contratId: k.id, proprietaireNom: k.proprietaireNom,
+        couverture: { matin: !!k.matin, soir: !!k.soir, nettoyage: !!k.nettoyage }, debut: k.debut }));
+    }
+    paiements = (await db.prepare(`SELECT jour, montant, libelle, cheval FROM ec_mouv
+      WHERE uid = ? AND type = 'palefrenier' ORDER BY id DESC LIMIT 30`).bind(uid).all()).results || [];
+    const somme = async (signe, depuis) => ((await db.prepare(`SELECT COALESCE(SUM(montant),0) s FROM ec_mouv
+      WHERE uid = ? AND type = 'palefrenier' AND montant ${signe} 0 ${depuis ? 'AND jour >= ?' : ''}`)
+      .bind(...(depuis ? [uid, depuis] : [uid])).first()) || {}).s || 0;
+    gains = { total: await somme('>', null), mois: await somme('>', mois + '-01') };
+    depenses = { total: -await somme('<', null), mois: -await somme('<', mois + '-01') };
+  }
+  return { tarifs: PALEFRENIER, joueur: joueur ? { nom: joueur.nom, tresor: joueur.tresor,
+      soinsAlerte: !joueur.soins_vu, soinsGraceFin: joueur.soins_vu && diffJours(joueur.soins_vu, auj) < SOINS.graceJours
+        ? jPlus(joueur.soins_vu, SOINS.graceJours - 1) : null } : null,
+    monProfil, palefreniers: profils, mesChevaux, enCharge, paiements, gains, depenses };
+}
+
 // Suivi pour l'Administration (carte Turf Manager) : alerte vue, soins du jour
 export async function suiviSoins(db) {
   const auj = jourParis(0);
@@ -533,6 +782,9 @@ export async function suiviSoins(db) {
     joueurs: (await q('SELECT COUNT(*) n FROM ec_joueurs')).n || 0,
     soinsAujourdhui: (await q("SELECT COUNT(DISTINCT cheval) n FROM ec_soins WHERE jour = ? AND tache <> 'carotte'", auj)).n || 0,
     carottesAujourdhui: (await q("SELECT COUNT(*) n FROM ec_soins WHERE jour = ? AND tache = 'carotte'", auj)).n || 0,
+    palefreniers: (await q('SELECT COUNT(*) n FROM ec_palefreniers WHERE actif = 1')).n || 0,
+    contratsActifs: (await q('SELECT COUNT(*) n FROM ec_contrats_soins WHERE fin IS NULL')).n || 0,
+    versePalefreniers: (await q("SELECT COALESCE(SUM(montant),0) s FROM ec_mouv WHERE type = 'palefrenier' AND montant > 0")).s || 0,
   };
 }
 
@@ -1141,7 +1393,7 @@ async function ficheGroupe(db, gr, uid) {
   const chevaux = (await db.prepare("SELECT id, nom, fam, entr, prix, carriere, achete, groupe FROM ec_chevaux WHERE groupe = ? AND etat = 'actif' ORDER BY id").bind(gr.id).all()).results || [];
   // soins : le fondateur est responsable, les actionnaires voient l'état et la qualité
   for (const c of chevaux) { try { const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(c.nom).first(); c.derniere = (dc && dc.j) || null;
-    const s = await etatSoins(db, c, uid); c.soins = { qualite: s.qualite, coef: s.coef, bienEtre: s.bienEtre, matin: s.matin.fait, soir: s.soir.fait, carotte: s.carotte }; } catch (e) { c.soins = null; } }
+    const s = await etatSoins(db, c, uid); c.soins = { qualite: s.qualite, coef: s.coef, bienEtre: s.bienEtre, matin: s.matin.fait, soir: s.soir.fait, carotte: s.carotte, contrat: s.contrat, responsableNom: s.responsableNom }; } catch (e) { c.soins = null; } }
   const act = (await db.prepare('SELECT g.uid, g.nb, j.nom FROM ec_gparts g LEFT JOIN ec_joueurs j ON j.uid = g.uid WHERE g.groupe = ? ORDER BY g.nb DESC').bind(gr.id).all()).results || [];
   const vendues = act.reduce((t, x) => t + x.nb, 0);
   const fond = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(gr.uid).first();
@@ -1246,7 +1498,10 @@ export async function formuleCarriere(db, uid, idCheval, on) {
   const c = await db.prepare("SELECT c.*, p.nb FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND p.cheval = ? AND c.etat = 'actif'").bind(uid, idCheval).first();
   if (!c) return { erreur: 'Cheval introuvable dans votre écurie.' };
   if (c.nb !== PARTS) return { erreur: 'Seul le propriétaire du cheval entier (10 parts sur 10) peut changer de formule.' };
-  await db.prepare('UPDATE ec_chevaux SET carriere = ? WHERE id = ?').bind(on ? 1 : 0, idCheval).run();
+  await db.batch([
+    db.prepare('UPDATE ec_chevaux SET carriere = ? WHERE id = ?').bind(on ? 1 : 0, idCheval),
+    ...(on ? [db.prepare('UPDATE ec_contrats_soins SET fin = ? WHERE cheval = ? AND fin IS NULL').bind(jourParis(0), idCheval)] : []),
+  ]);
   return { ok: true };
 }
 
