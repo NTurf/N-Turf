@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer } from '../../_pmu.js';
-import { prepAnnuaire, enfilerJour, avancerAnnuaire, avancerDetails } from '../../_annuaire.js';
+import { prepAnnuaire, enfilerJour, avancerAnnuaire, avancerDetails, avancerHistorique, etatHistorique, reparerEcuries } from '../../_annuaire.js';
 import { PAYS, prepInt, enfilerJourInt, avancerInt } from '../../_annuaire_int.js';
 
 // Administration de l'annuaire : rattrapage des jours passés, avancement, masquer / remettre une fiche
@@ -42,6 +42,13 @@ export async function onRequestPost({ request, env }) {
     const n = await avancerDetails(db, 12);
     return json({ ok: true, traitees: n, reste: (await db.prepare('SELECT COUNT(*) AS n FROM an_courses INDEXED BY an_courses_det WHERE det = 0 AND etat = 2').first()).n });
   }
+  // historique trot 2014-2025 (25/12/2026) : avancement par lots depuis l'Administration, état pour Bruno
+  if (b.action === 'histo') {
+    const r = await avancerHistorique(db, 8, 0);
+    return json({ ok: true, ...r, etat: await etatHistorique(db) });
+  }
+  if (b.action === 'histo-etat') return json({ ok: true, etat: await etatHistorique(db) });
+  if (b.action === 'recompter-ecuries') return json({ ok: true, ...(await reparerEcuries(db, 300)) });
   if (b.action === 'masquer') {
     await db.prepare('UPDATE an_pros SET masque = ? WHERE id = ?').bind(b.masque ? 1 : 0, String(b.id || '')).run();
     return json({ ok: true });

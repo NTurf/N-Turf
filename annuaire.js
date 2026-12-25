@@ -17,7 +17,7 @@
       : pays === 'DK' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses danoises publiées par ATG et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
       : pays === 'FI' ? '<p class="note2">Créé automatiquement à partir des partants officiels des courses finlandaises publiées par ATG (Vermo et les grandes réunions) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>'
       : '<p class="note2">Créé automatiquement à partir des partants officiels des courses suédoises (ATG) et mis à jour chaque jour : chevaux au départ, résultats officiels.</p>') :
-    '<p class="note2">Créé automatiquement à partir des partants officiels des courses françaises (PMU) et mis à jour chaque jour : chevaux au départ, résultats officiels' + (type === 'ecurie' ? ', casaque' : '') + '.' +
+    '<p class="note2">Créé automatiquement à partir des partants officiels des courses françaises (PMU) et mis à jour chaque jour : chevaux au départ, résultats officiels. <b>Les chiffres des cartes sont ceux de 2026</b> ; l\'historique au trot depuis 2014 se récupère progressivement et apparaît sur chaque fiche.' +
     (type === 'ecurie' ? ' Seules les écuries et sociétés y figurent ; un propriétaire qui court sous son nom peut demander sa page.' : '') +
     (type === 'jockey' ? ' Professionnels et amateurs (repérés dans les courses réservées aux amateurs).' : '') +
     (type === 'eleveur' ? ' L\'éleveur est celui que publient les courses pour chaque cheval ; les chiffres sont ceux des chevaux nés chez lui.' : '') + '</p>') +
@@ -27,7 +27,7 @@
     '<div id="anL" class="anl"><p class="note2">Chargement…</p></div><p id="anPlus" hidden><button type="button" class="btn ghost">Voir plus</button></p>';
   function carte(x){
     return '<a class="anc" href="/pro.html?id=' + encodeURIComponent(x.id) + '">' + (x.casaque ? '<img src="' + E(x.casaque) + '" alt="" loading="lazy">' : '') +
-      '<b>' + E(x.nom) + '</b><small>' + E(x.disc || '') + (x.amateur ? ' · amateur' : '') + (x.lieu ? ' · ' + E(x.lieu) : '') + '</small><span>' + x.victoires + ' victoire' + (x.victoires > 1 ? 's' : '') + ' · ' + x.places + ' fois dans les 3 · ' + x.partants + ' partant' + (x.partants > 1 ? 's' : '') + '</span><span class="d">Vu le ' + fr(x.dernier) + '</span></a>';
+      '<b>' + E(x.nom) + '</b><small>' + E(x.disc || '') + (x.amateur ? ' · amateur' : '') + (x.lieu ? ' · ' + E(x.lieu) : '') + '</small><span>' + x.victoires + ' victoire' + (x.victoires > 1 ? 's' : '') + ' · ' + x.places + ' fois dans les 3 · ' + x.partants + ' partant' + (x.partants > 1 ? 's' : '') + (se ? '' : ' en 2026') + '</span><span class="d">Vu le ' + fr(x.dernier) + '</span></a>';
   }
   function charger(plus){
     if (!plus) { page = 0; L = []; }

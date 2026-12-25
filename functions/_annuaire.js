@@ -45,6 +45,19 @@ export async function prepAnnuaire(db) {
   }
   try { await db.prepare('ALTER TABLE an_courses ADD COLUMN det INTEGER NOT NULL DEFAULT 0').run(); } catch (e) { /* déjà là */ }
   await db.prepare('CREATE INDEX IF NOT EXISTS an_courses_det ON an_courses (det, etat, jour)').run();
+  // Historique 2014-2025 (25/12/2026, Bruno : « plus on est complet, plus on est pertinent ») : agrégats par pro
+  // et par année seulement (partants, victoires, places, allocations) — jamais chaque partant ancien, stockage minuscule.
+  // Périmètre : trot, réunions françaises au programme PMU (les réunions de province PMH hors programme PMU n'y sont pas).
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS an_agregats (pro_id TEXT NOT NULL, annee INTEGER NOT NULL, disc TEXT NOT NULL,
+      partants INTEGER NOT NULL DEFAULT 0, victoires INTEGER NOT NULL DEFAULT 0, places INTEGER NOT NULL DEFAULT 0,
+      allocations INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (pro_id, annee, disc))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS an_histo_jours (jour TEXT PRIMARY KEY, etat INTEGER NOT NULL DEFAULT 0,
+      courses INTEGER NOT NULL DEFAULT 0, faites INTEGER NOT NULL DEFAULT 0, maj INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS an_histo_courses (jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL,
+      ordre TEXT, allocs TEXT, etat INTEGER NOT NULL DEFAULT 0, essai INTEGER, PRIMARY KEY (jour, reunion, course))`),
+    db.prepare('CREATE TABLE IF NOT EXISTS an_meta (cle TEXT PRIMARY KEY, valeur TEXT)'),
+  ]);
   _pret = true;
 }
 
@@ -136,7 +149,10 @@ async function traiter(db, x) {
 // Chaque fiche est comptée sur SA colonne (préfixe de l'id), par l'index : l'ancienne version cherchait l'id dans les
 // quatre colonnes à la fois (entr OU ecurie OU monte OU elev), ce qui relisait toute la table à chaque fiche
 // (des millions de lignes lues pendant un rattrapage : de quoi épuiser le quota de lecture de la base).
-const COL = { ent: 'entr', eco: 'ecurie', joc: 'monte', ele: 'elev' };
+// 25/12/2026 : bug corrigé — les ids d'écurie commencent par « ecu » (slug('ecurie')), pas « eco » (préfixe des
+// annuaires étrangers) : les totaux des écuries n'étaient jamais recomptés (Écurie Julry : 17 partants affichés
+// pour 195 rattachés). Réparation progressive ci-dessous + recomptage à la lecture d'une fiche/liste d'écuries.
+const COL = { ent: 'entr', ecu: 'ecurie', joc: 'monte', ele: 'elev' };
 async function recompter(db, ids) {
   const q = [];
   for (const id of ids) {
@@ -147,6 +163,22 @@ async function recompter(db, ids) {
     places = (SELECT COUNT(*) FROM an_partants WHERE ${col} = ?1 AND place BETWEEN 1 AND 3) WHERE id = ?1`).bind(id));
   }
   for (let i = 0; i < q.length; i += 50) await db.batch(q.slice(i, i + 50));
+}
+
+async function metaLire(db, cle) { try { const r = await db.prepare('SELECT valeur FROM an_meta WHERE cle = ?').bind(cle).first(); return r ? r.valeur : null; } catch (e) { return null; } }
+async function metaEcrire(db, cle, valeur) { await db.prepare('INSERT INTO an_meta (cle, valeur) VALUES (?, ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur').bind(cle, String(valeur)).run(); }
+
+// Réparation des totaux d'écuries (bug « eco » ci-dessus) : recomptage par lots avec curseur, sans geste de Bruno.
+// Une fois terminée, les écuries touchées par les nouvelles courses sont recomptées comme les autres fiches.
+export async function reparerEcuries(db, max = 25) {
+  await prepAnnuaire(db);
+  if (await metaLire(db, 'ecu_repare')) return { faites: 0, reste: 0, termine: true };
+  const curseur = (await metaLire(db, 'ecu_curseur')) || '';
+  const L = (await db.prepare("SELECT id FROM an_pros WHERE type = 'ecurie' AND id > ? ORDER BY id LIMIT ?").bind(curseur, max).all()).results || [];
+  if (L.length) { await recompter(db, L.map((x) => x.id)); await metaEcrire(db, 'ecu_curseur', L[L.length - 1].id); }
+  const reste = (await db.prepare("SELECT COUNT(*) AS n FROM an_pros WHERE type = 'ecurie' AND id > ?").bind(L.length ? L[L.length - 1].id : curseur).first()).n;
+  if (!reste) await metaEcrire(db, 'ecu_repare', jourParis(0));
+  return { faites: L.length, reste, termine: !reste };
 }
 
 // Avance l'annuaire de quelques courses. jours : les jours à mettre en file (par défaut aujourd'hui et demain).
@@ -180,6 +212,7 @@ export async function avancerAnnuaire(db, max = 3, jours = null, compter = false
     } catch (e) { await db.prepare('UPDATE an_courses SET essai = ? WHERE jour = ? AND reunion = ? AND course = ?').bind(now, x.jour, x.reunion, x.course).run(); }
   }
   if (touches.size) await recompter(db, [...touches]);
+  try { await reparerEcuries(db, 25); } catch (e) { /* réparation des écuries à la prochaine visite */ }
   // le nombre restant n'est compté que pour l'administration (le compter à chaque visite relisait toute la file)
   const reste = compter ? (await db.prepare('SELECT COUNT(*) AS n FROM an_courses WHERE etat = 0 OR (etat = 1 AND (heure IS NULL OR heure < ?))').bind(now).first()).n : null;
   return { traitees: L.length, reste };
@@ -199,6 +232,135 @@ export async function avancerDetails(db, max = 2) {
 
 // Rattrapage des jours passés (administration) : met en file un jour donné
 export async function enfilerJour(db, iso) { await prepAnnuaire(db); return enfiler(db, iso, true); }
+
+// ---------- Historique trot 2014-2025 (25/12/2026) ----------
+// Rattrapage en arrière-plan, du 31/12/2025 vers le 01/01/2014 (les années récentes d'abord), par lots bornés
+// avec point de reprise (curseur + file du jour en cours) : aucun geste de Bruno, rythme poli (au plus une
+// course toutes les 30 s via les visites publiques ; lots plus gros depuis l'Administration, page ouverte).
+// Périmètre : courses de trot des réunions françaises au programme PMU. Limite dite sur les fiches : les
+// réunions de province PMH hors programme PMU n'y sont pas, les totaux peuvent donc rester sous les chiffres
+// officiels complets pour les entraîneurs de province. Allocations officielles du programme (montantOffert
+// 1er à 5eme ; au trot 6e = 2 % et 7e = 1 % de l'allocation totale, barème déjà utilisé dans _chevaux.js),
+// ex aequo : somme des places occupées partagée. Une course n'est comptée qu'une fois : agrégats et marquage
+// de la course partent dans le même lot d'écritures.
+const HISTO_DEBUT = '2014-01-01', HISTO_FIN = '2025-12-31';
+const jourMoins1 = (iso) => new Date(Date.parse(iso + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+
+async function chargerJourHisto(db, jour) {
+  const d = pmuDate(jour);
+  const prog = await get(`${BASE}/${d}`); // pas de cache : les programmes anciens ne doivent pas gonfler pmu_cache
+  const R = ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
+  const q = [];
+  let n = 0;
+  for (const r of R) for (const c of r.courses || []) {
+    if (!/ATTELE|MONTE/.test(c.discipline || '')) continue; // trot seulement (périmètre des affiches)
+    const ordre = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((g) => (Array.isArray(g) ? g : [g]).map(Number)) : [];
+    if (!ordre.length) continue; // course annulée ou sans arrivée officielle : rien à compter
+    const allocs = [1, 2, 3, 4, 5].map((p) => +c['montantOffert' + (p === 1 ? '1er' : p + 'eme')] || 0);
+    allocs.push(+c.montantTotalOffert || +c.montantPrix || 0);
+    q.push(db.prepare('INSERT OR IGNORE INTO an_histo_courses (jour, reunion, course, ordre, allocs) VALUES (?, ?, ?, ?, ?)')
+      .bind(jour, r.numOfficiel, c.numOrdre, JSON.stringify(ordre), JSON.stringify(allocs)));
+    n++;
+  }
+  q.push(db.prepare('INSERT OR IGNORE INTO an_histo_jours (jour, etat, courses, faites, maj) VALUES (?, 0, ?, 0, ?)').bind(jour, n, Date.now()));
+  for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
+  return n;
+}
+
+async function traiterCourseHisto(db, x) {
+  const d = pmuDate(x.jour), annee = +x.jour.slice(0, 4);
+  const parts = await get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`);
+  const L = ((parts && parts.participants) || []).filter((p) => p.statut !== 'NON_PARTANT');
+  const ordre = JSON.parse(x.ordre || '[]'), allocs = JSON.parse(x.allocs || '[]');
+  const allocPlace = (r) => (r >= 1 && r <= 5 ? allocs[r - 1] || 0 : r === 6 ? Math.round((allocs[5] || 0) * 0.02) : r === 7 ? Math.round((allocs[5] || 0) * 0.01) : 0);
+  const rang = {}, gain = {}; let r = 1;
+  for (const g of ordre) { const part = g.reduce((s, _, i) => s + allocPlace(r + i), 0) / g.length; for (const num of g) { rang[num] = r; gain[num] = Math.round(part); } r += g.length; }
+  const agg = new Map();
+  const ajouter = (id, type, nom, casaque, place, alloc) => {
+    if (!id) return;
+    const a = agg.get(id) || { id, type, nom, casaque: casaque || null, partants: 0, victoires: 0, places: 0, allocations: 0 };
+    a.partants++; if (place === 1) a.victoires++; if (place >= 1 && place <= 3) a.places++; a.allocations += alloc || 0;
+    if (!a.casaque && casaque) a.casaque = casaque;
+    agg.set(id, a);
+  };
+  for (const p of L) {
+    const place = rang[p.numPmu] || 0, alloc = gain[p.numPmu] || 0;
+    const entr = String(p.entraineur || '').trim(), prop = String(p.proprietaire || '').trim();
+    const dr = String(p.driver || p.jockey || '').trim(), elv = sansCivilite(p.eleveur);
+    ajouter(entr ? slug('entraineur', entr) : null, 'entraineur', entr, null, place, alloc);
+    ajouter(dr ? slug('jockey', dr) : null, 'jockey', dr, null, place, alloc);
+    ajouter(prop && estEcurie(prop) ? slug('ecurie', prop) : null, 'ecurie', prop, p.urlCasaque || null, place, alloc);
+    ajouter(elv ? slug('eleveur', elv) : null, 'eleveur', elv, null, place, alloc);
+  }
+  const q = [];
+  for (const a of agg.values()) {
+    // fiche créée si le pro n'était pas encore connu (retraité, province…) ; les totaux an_pros restent ceux de 2026
+    q.push(db.prepare(`INSERT OR IGNORE INTO an_pros (id, type, nom, disc, casaque, premier, dernier) VALUES (?, ?, ?, 'Trot', ?, ?, ?)`)
+      .bind(a.id, a.type, a.nom, a.casaque, x.jour, x.jour));
+    q.push(db.prepare(`INSERT INTO an_agregats (pro_id, annee, disc, partants, victoires, places, allocations) VALUES (?, ?, 'Trot', ?, ?, ?, ?)
+      ON CONFLICT(pro_id, annee, disc) DO UPDATE SET partants = partants + excluded.partants, victoires = victoires + excluded.victoires,
+      places = places + excluded.places, allocations = allocations + excluded.allocations`)
+      .bind(a.id, annee, a.partants, a.victoires, a.places, a.allocations));
+  }
+  q.push(db.prepare('UPDATE an_histo_courses SET etat = 2 WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course));
+  q.push(db.prepare('UPDATE an_histo_jours SET faites = faites + 1, maj = ? WHERE jour = ?').bind(Date.now(), x.jour));
+  await db.batch(q); // un seul lot : agrégats et marquage ensemble, jamais de double compte en cas de reprise
+}
+
+export async function avancerHistorique(db, max = 1, delaiMs = 30000) {
+  await prepAnnuaire(db);
+  if (delaiMs) {
+    const dernier = +(await metaLire(db, 'histo_dernier')) || 0;
+    if (Date.now() - dernier < delaiMs) return { faites: 0, attente: true };
+    await metaEcrire(db, 'histo_dernier', Date.now());
+  }
+  let faites = 0, joursCharges = 0;
+  while (faites < max) {
+    const curseur = (await metaLire(db, 'histo_curseur')) || HISTO_FIN;
+    if (curseur < HISTO_DEBUT) return { faites, curseur, termine: true };
+    let jour = await db.prepare('SELECT jour, courses, faites FROM an_histo_jours WHERE jour = ?').bind(curseur).first();
+    if (!jour) {
+      if (++joursCharges > 3) break; // au plus quelques programmes anciens par appel (rythme poli)
+      try { await chargerJourHisto(db, curseur); } catch (e) { break; } // PMU indisponible : on reprendra au même jour
+      jour = await db.prepare('SELECT jour, courses, faites FROM an_histo_jours WHERE jour = ?').bind(curseur).first();
+      if (!jour) break;
+    }
+    const x = await db.prepare('SELECT jour, reunion, course, ordre, allocs FROM an_histo_courses WHERE jour = ? AND etat = 0 ORDER BY reunion, course LIMIT 1').bind(curseur).first();
+    if (!x) {
+      // jour terminé : on efface sa file et on recule le curseur (point de reprise)
+      await db.batch([
+        db.prepare('UPDATE an_histo_jours SET etat = 1, maj = ? WHERE jour = ?').bind(Date.now(), curseur),
+        db.prepare('DELETE FROM an_histo_courses WHERE jour = ?').bind(curseur),
+      ]);
+      await metaEcrire(db, 'histo_curseur', jourMoins1(curseur));
+      continue;
+    }
+    try { await traiterCourseHisto(db, x); faites++; }
+    catch (e) {
+      await db.prepare('UPDATE an_histo_courses SET essai = ? WHERE jour = ? AND reunion = ? AND course = ?').bind(Date.now(), x.jour, x.reunion, x.course).run();
+      break; // on ne force pas : reprise à la prochaine visite, même course
+    }
+  }
+  return { faites, curseur: (await metaLire(db, 'histo_curseur')) || HISTO_FIN, termine: false };
+}
+
+export async function etatHistorique(db) {
+  await prepAnnuaire(db);
+  const curseur = (await metaLire(db, 'histo_curseur')) || HISTO_FIN;
+  const termine = curseur < HISTO_DEBUT;
+  const n = async (sql) => { try { return (await db.prepare(sql).first()).n; } catch (e) { return 0; } };
+  const anneeCurseur = +curseur.slice(0, 4);
+  return {
+    curseur, termine, debut: HISTO_DEBUT, fin: HISTO_FIN,
+    joursTermines: await n('SELECT COUNT(*) AS n FROM an_histo_jours WHERE etat = 1'),
+    coursesFaites: await n('SELECT COALESCE(SUM(faites), 0) AS n FROM an_histo_jours'),
+    prosCouverts: await n('SELECT COUNT(DISTINCT pro_id) AS n FROM an_agregats'),
+    anneesCompletes: termine ? [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+      : Array.from({ length: Math.max(0, 2025 - anneeCurseur) }, (_, i) => 2025 - i),
+    anneeEnCours: termine ? null : anneeCurseur,
+    ecuries: await reparerEcuries(db, 0).catch(() => null),
+  };
+}
 
 // Infos fraîches d'une liste de chevaux (25/12/2026, Bruno : les fiches pros doivent être à jour) :
 // dernière course courue, prochain départ, gains et musique, lus dans les données déjà sur le site
@@ -241,12 +403,26 @@ export async function listeAnnuaire(db, type, q, tri, page, disc) {
   const ord = tri === 'nom' ? 'nom COLLATE NOCASE' : tri === 'recent' ? 'dernier DESC, victoires DESC' : 'victoires DESC, places DESC, partants DESC';
   const L = (await db.prepare(`SELECT id, nom, disc, casaque, amateur, partants, victoires, places, premier, dernier FROM an_pros WHERE type = ? AND ${sansMasque}${f}
     ORDER BY ${ord} LIMIT 50 OFFSET ?`).bind(...args, Math.max(0, (page || 0) * 50)).all()).results || [];
-  return { total: n, page: page || 0, fiches: L };
+  // écuries : totaux recomptés à la lecture tant que la réparation de fond n'est pas finie (bug « eco », 25/12/2026)
+  if (type === 'ecurie' && L.length) {
+    try {
+      await recompter(db, L.map((x) => x.id));
+      const ids = L.map((x) => x.id);
+      const R = (await db.prepare(`SELECT id, partants, victoires, places FROM an_pros WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results || [];
+      const parId = {}; R.forEach((r) => { parId[r.id] = r; });
+      L.forEach((x) => { const r = parId[x.id]; if (r) { x.partants = r.partants; x.victoires = r.victoires; x.places = r.places; } });
+    } catch (e) { /* totaux à la prochaine visite */ }
+  }
+  // étiquette honnête : les totaux des cartes sont ceux de 2026, l'historique 2014-2025 arrive fiche par fiche
+  return { total: n, page: page || 0, fiches: L, periode: '2026' };
 }
 export async function ficheAnnuaire(db, id) {
   await prepAnnuaire(db);
-  const p = await db.prepare(`SELECT * FROM an_pros WHERE id = ? AND ${sansMasque}`).bind(id).first();
+  let p = await db.prepare(`SELECT * FROM an_pros WHERE id = ? AND ${sansMasque}`).bind(id).first();
   if (!p) return null;
+  if (p.type === 'ecurie') { // totaux d'écurie recomptés à la lecture (bug « eco », 25/12/2026)
+    try { await recompter(db, [id]); p = await db.prepare(`SELECT * FROM an_pros WHERE id = ? AND ${sansMasque}`).bind(id).first() || p; } catch (e) { /* */ }
+  }
   // jockey/driver : ses montes, et les entraîneurs pour qui il monte le plus ; écurie : ses entraîneurs ; entraîneur : ses écuries
   // éleveur : les chevaux nés chez lui, et les entraîneurs qui les ont
   const col = p.type === 'ecurie' ? 'ecurie' : p.type === 'jockey' ? 'monte' : p.type === 'eleveur' ? 'elev' : 'entr', autre = p.type === 'entraineur' ? 'ecurie' : 'entr';
@@ -270,9 +446,20 @@ export async function ficheAnnuaire(db, id) {
       if (ec) { try { const r = await db.prepare('SELECT casaque FROM an_pros WHERE id = ?').bind(ec.id).first(); casaque = r && r.casaque || null; } catch (e) { /* */ } }
     }
   }
+  // Historique trot 2014-2025 (25/12/2026) : bilan par année au fur et à mesure du rattrapage, période dite
+  // honnêtement (curseur), plus la ligne 2026 au trot lue dans les partants du site (allocations non stockées).
+  let historique = null;
+  try {
+    const annees = (await db.prepare("SELECT annee, partants, victoires, places, allocations FROM an_agregats WHERE pro_id = ? AND disc = 'Trot' ORDER BY annee DESC").bind(id).all()).results || [];
+    const curseur = (await metaLire(db, 'histo_curseur')) || HISTO_FIN;
+    const a2026 = await db.prepare(`SELECT COUNT(*) AS partants, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS victoires,
+      SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS places FROM an_partants WHERE ${col} = ? AND disc = 'Trot' AND jour >= '2026-01-01'`).bind(id).first();
+    historique = { annees, curseur, termine: curseur < HISTO_DEBUT, debut: HISTO_DEBUT,
+      annee2026: a2026 && a2026.partants ? { annee: 2026, partants: a2026.partants, victoires: a2026.victoires || 0, places: a2026.places || 0, allocations: null } : null };
+  } catch (e) { /* historique à la prochaine visite */ }
   return {
-    fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier },
-    prochains: courses.filter((c) => c.place === null && c.jour >= auj).reverse(), resultats: courses.filter((c) => c.place !== null).slice(0, 30), chevaux, liens,
+    fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier, periode: '2026' },
+    prochains: courses.filter((c) => c.place === null && c.jour >= auj).reverse(), resultats: courses.filter((c) => c.place !== null).slice(0, 30), chevaux, liens, historique,
   };
 }
 
