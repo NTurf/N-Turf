@@ -341,8 +341,19 @@
     var st = { attente:'⏳ En attente du départ', gagne:'✅ Touché', perdu:'Perdu', rembourse:'Remboursé', abandon:'Course abandonnée' };
     var ligneTk = function(x, gros){
       if (!x) return '';
-      var ch = x.chevaux.map(function(n){ return '<span style="display:inline-block;min-width:34px;text-align:center;padding:6px 4px;margin:2px;border-radius:8px;background:#0D1E3D;color:#f5c542;font-weight:800;font-size:' + (gros ? 19 : 15) + 'px">' + n + '</span>'; }).join('');
-      var noms = x.chevaux.filter(function(n){ return x.noms && x.noms[n]; }).map(function(n){ return '<b>' + n + '</b> ' + E(x.noms[n]); }).join(' · ');
+      // Chaque approche affiche SA sélection, numéros et noms : Multi et Tiercé leurs 6 chevaux,
+      // 2 sur 4 ses 3 chevaux, bien visibles dans l'encadré du ticket du jour.
+      var selection = function(titre, a, repli){
+        var L = (a && a.chevaux && a.chevaux.length ? a.chevaux : repli) || [], N = (a && a.noms) || x.noms || {};
+        var ch = L.map(function(n){ return '<span style="display:inline-block;min-width:34px;text-align:center;padding:6px 4px;margin:2px;border-radius:8px;background:#0D1E3D;color:#f5c542;font-weight:800;font-size:' + (gros ? 19 : 15) + 'px">' + n + '</span>'; }).join('');
+        var noms = L.filter(function(n){ return N[n]; }).map(function(n){ return '<b>' + n + '</b> ' + E(N[n]); }).join(' · ');
+        return '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>' + titre + '</b>' +
+          '<div style="margin:6px 0">' + ch + '</div>' + (noms ? '<div><small>' + noms + '</small></div>' : '') + '</div>';
+      };
+      var selections = '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
+        selection('🎯 Multi en 4 — ses 6 chevaux', x.multi, x.chevaux) +
+        selection('🏇 Tiercé — ses 6 chevaux', x.tierce, x.chevaux) +
+        selection('🎲 2 sur 4 — ses 3 chevaux', x.deuxSurQuatre, x.chevaux.slice(0, 3)) + '</div>';
       var res = '';
       var resApproche = function(nom, a){
         if (!a || (a.statut !== 'gagne' && a.statut !== 'perdu' && a.statut !== 'rembourse')) return '';
@@ -352,7 +363,7 @@
       if (regle(x) || regle(x.tierce) || regle(x.deuxSurQuatre))
         res = '<div style="margin-top:6px">Arrivée : <b>' + (x.arrivee || []).join(' - ') + '</b></div>' + resApproche('Multi en 4', x) + resApproche('Tiercé', x.tierce) + resApproche('2 sur 4 en 3 chevaux (' + ((x.deuxSurQuatre && x.deuxSurQuatre.chevaux) || x.chevaux.slice(0, 3)).join(' - ') + ')', x.deuxSurQuatre);
       else if (x.statut === 'abandon') res = '<div style="margin-top:6px"><small>' + (x.detail || []).map(E).join(' ') + '</small></div>';
-      return '<div style="margin:8px 0"><div><b>' + fr(x.date) + ' · R' + x.r + 'C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + ' · ' + E(x.hippodrome || '') + (x.course ? ' — ' + E(x.course) : '') + '</b> · ' + (st[x.statut] || x.statut) + '</div><div style="margin:6px 0">' + ch + '</div>' + (noms ? '<div><small>' + noms + '</small></div>' : '') + res + '</div>';
+      return '<div style="margin:8px 0"><div><b>' + fr(x.date) + ' · R' + x.r + 'C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + ' · ' + E(x.hippodrome || '') + (x.course ? ' — ' + E(x.course) : '') + '</b> · ' + (st[x.statut] || x.statut) + '</div>' + selections + res + '</div>';
     };
     var h = '<section class="card" style="border:2px solid #c9a227;background:#fffdf4">' +
       '<h2 style="margin:0 0 6px">🎟️ Le ticket test de Bruno</h2>' +
@@ -362,7 +373,11 @@
       'et le <b>2 sur 4 en 3 chevaux</b> que beaucoup me demandent, les 3 premiers du classement, 3 combinaisons en Flexi 50 %, <b>' + EUR(t.coutDQ) + ' par course</b>. ' +
       'La sélection est figée avant le départ, réglée tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, le Multi et le Tiercé restaient perdants en moyenne, le tiercé combiné autour de 0,30 à 0,36 € rendu par euro misé ; le 2 sur 4 en 3 chevaux touchait 130 fois sur 264, mais ses rapports n\'étaient pas archivés, son rendement se mesurera ici, en vrai. Jouez responsable.</p>';
     if (tk) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Le ticket du ' + fr(tk.date) + '</b>' + ligneTk(tk, true) + '</div>';
-    else if (D.date < t.debut) h += '<p><b>Premier ticket le ' + fr(t.debut) + '</b>, dès que le Quinté du jour est publié. Rien de rétroactif : on part de zéro, devant tout le monde.</p>';
+    else if (D.date < t.debut) h += '<p><b>Premier ticket le ' + fr(t.debut) + '</b>, dès que le Quinté du jour est publié. Rien de rétroactif : on part de zéro, devant tout le monde.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
+      '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎯 Multi en 4 — ses 6 chevaux</b><br><small>Numéros et noms des 6 chevaux s\'afficheront ici, dès le ticket figé avant le départ.</small></div>' +
+      '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🏇 Tiercé — ses 6 chevaux</b><br><small>Les mêmes 6 chevaux, numéros et noms, affichés ici aussi.</small></div>' +
+      '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎲 2 sur 4 — ses 3 chevaux</b><br><small>Numéros et noms des 3 premiers du classement s\'afficheront ici.</small></div></div>';
     else h += '<p>Pas de ticket figé pour le ' + fr(D.date) + ' : le Quinté du jour n\'était pas encore publié avant le départ, ou la course a été abandonnée. On ne rattrape jamais après coup.</p>';
     if (t.prochain && t.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Déjà figé pour demain</b>' + ligneTk(t.prochain, false) + '</div>';
     var carteBilan = function(titre, bb){

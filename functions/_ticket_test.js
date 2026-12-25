@@ -64,14 +64,23 @@ export async function initTicketTest(db) {
   pret = true;
 }
 
-const ligne = (x) => x ? { date: x.date, r: x.r, c: x.c, hippodrome: x.hippodrome, course: x.course, heure: x.heure,
-  chevaux: JSON.parse(x.chevaux || '[]'), noms: JSON.parse(x.noms || '{}'), cout: x.cout, statut: x.statut,
-  arrivee: x.arrivee ? JSON.parse(x.arrivee) : [], gain: x.gain, detail: x.detail ? JSON.parse(x.detail) : [], cree: x.cree,
-  tierce: { cout: x.ti_cout != null ? x.ti_cout : TEST_COUT_TIERCE, statut: x.ti_statut || x.statut, gain: x.ti_gain,
-    detail: x.ti_detail ? JSON.parse(x.ti_detail) : [] },
-  deuxSurQuatre: { chevaux: JSON.parse(x.chevaux || '[]').slice(0, 3),
-    cout: x.dq_cout != null ? x.dq_cout : TEST_COUT_DQ, statut: x.dq_statut || x.statut, gain: x.dq_gain,
-    detail: x.dq_detail ? JSON.parse(x.dq_detail) : [] } } : null;
+// Chaque approche sert SA sélection (numéros + noms) : Multi et Tiercé leurs 6 chevaux,
+// 2 sur 4 ses 3 chevaux (les 3 premiers), pour que la page les affiche sans les deviner.
+const ligne = (x) => {
+  if (!x) return null;
+  const chevaux = JSON.parse(x.chevaux || '[]'), noms = JSON.parse(x.noms || '{}');
+  const nomsDe = (L) => Object.fromEntries(L.filter((n) => noms[n]).map((n) => [n, noms[n]]));
+  return { date: x.date, r: x.r, c: x.c, hippodrome: x.hippodrome, course: x.course, heure: x.heure,
+    chevaux, noms, cout: x.cout, statut: x.statut,
+    arrivee: x.arrivee ? JSON.parse(x.arrivee) : [], gain: x.gain, detail: x.detail ? JSON.parse(x.detail) : [], cree: x.cree,
+    multi: { chevaux, noms: nomsDe(chevaux), cout: x.cout, statut: x.statut, gain: x.gain,
+      detail: x.detail ? JSON.parse(x.detail) : [] },
+    tierce: { chevaux, noms: nomsDe(chevaux), cout: x.ti_cout != null ? x.ti_cout : TEST_COUT_TIERCE, statut: x.ti_statut || x.statut, gain: x.ti_gain,
+      detail: x.ti_detail ? JSON.parse(x.ti_detail) : [] },
+    deuxSurQuatre: { chevaux: chevaux.slice(0, 3), noms: nomsDe(chevaux.slice(0, 3)),
+      cout: x.dq_cout != null ? x.dq_cout : TEST_COUT_DQ, statut: x.dq_statut || x.statut, gain: x.dq_gain,
+      detail: x.dq_detail ? JSON.parse(x.dq_detail) : [] } };
+};
 
 // Fige le ticket d'un jour (aujourd'hui ou demain, avant le départ, Quinté publié par Bruno comme d'habitude).
 // Aucun geste en plus pour Bruno : la sélection vient du classement commun déjà publié avec son Quinté.
