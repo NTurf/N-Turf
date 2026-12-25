@@ -20,7 +20,7 @@ async function balancoire(db, q) {
     m = L[0];
   }
   const c = await db.prepare('SELECT capital, banque, dette, jour FROM bj_comptes WHERE user_id = ?').bind(m.id).first();
-  const paris = (await db.prepare(`SELECT p.*, COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id), 0) AS credite
+  const paris = (await db.prepare(`SELECT p.*, COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type != 'mise'), 0) AS credite
     FROM bj_paris p WHERE p.user_id = ? ORDER BY p.id DESC LIMIT 30`).bind(m.id).all()).results || [];
   const mouv = (await db.prepare('SELECT id, quand, type, montant, texte, pari_id FROM bj_mouv WHERE user_id = ? ORDER BY id DESC LIMIT 20').bind(m.id).all()).results || [];
   return { membre: m,
@@ -80,8 +80,8 @@ export async function onRequestPost({ request, env }) {
         db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(montant, cibleBal.id),
         db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte) VALUES (?, 'ajustement', ?, ?)").bind(cibleBal.id, montant, texte),
       ]);
-      const c = await db.prepare('SELECT capital FROM bj_comptes WHERE user_id = ?').bind(cibleBal.id).first();
-      return json({ ok: true, pseudo: cibleBal.pseudo, capital: r2(c.capital) });
+      const c = await db.prepare('SELECT capital, banque FROM bj_comptes WHERE user_id = ?').bind(cibleBal.id).first();
+      return json({ ok: true, pseudo: cibleBal.pseudo, capital: r2(c.capital), banque: r2(c.banque), destination: 'capital' });
     }
     // corrigerPari : le pari passe « gagné » avec le gain indiqué ; on ne crédite que la différence
     // avec ce qui a déjà été crédité pour ce pari (jamais de double crédit silencieux).
@@ -90,23 +90,32 @@ export async function onRequestPost({ request, env }) {
     const pari = await db.prepare('SELECT * FROM bj_paris WHERE id = ?').bind(parseInt(b.pari, 10)).first();
     if (!pari) return json({ erreur: 'Pari introuvable.' }, 404);
     if (pari.statut === 'annule') return json({ erreur: 'Ce pari est annulé : utilise plutôt le crédit manuel avec un motif.' }, 400);
-    const dejaL = await db.prepare('SELECT COALESCE(SUM(montant), 0) AS s FROM bj_mouv WHERE pari_id = ?').bind(pari.id).first();
+    const dejaL = await db.prepare("SELECT COALESCE(SUM(montant), 0) AS s FROM bj_mouv WHERE pari_id = ? AND type != 'mise'").bind(pari.id).first();
     const deja = r2(dejaL.s), diff = r2(gains - deja);
+    // Garde anti-double / anti-écran périmé : l'écran envoie le « déjà reçu » qu'il affichait.
+    // Si entre-temps un autre crédit est passé, on refuse au lieu de payer une seconde fois.
+    if (b.dejaCredite != null && Math.abs(r2(b.dejaCredite) - deja) > 0.001) {
+      return json({ erreur: 'Ce pari a déjà été corrigé entre-temps : déjà reçu ' + deja.toFixed(2).replace('.', ',') + ' neurones. Recharge le compte avant de recommencer, pour ne pas payer deux fois.' }, 409);
+    }
     let detail = []; try { detail = pari.detail ? JSON.parse(pari.detail) : []; } catch (e) { detail = []; }
     if (!Array.isArray(detail)) detail = [String(detail)];
     detail.push('Gain corrigé par l\'administrateur : ' + gains.toFixed(2).replace('.', ',') + ' neurones');
-    const ops = [
-      db.prepare('INSERT OR IGNORE INTO bj_comptes (user_id) VALUES (?)').bind(pari.user_id),
-      db.prepare("UPDATE bj_paris SET statut = 'gagne', gains = ?, detail = ?, regle = datetime('now') WHERE id = ?").bind(gains, JSON.stringify(detail), pari.id),
-    ];
+    let nomPari = pari.t; try { nomPari = nomJeu(JSON.parse(pari.jeu)) || pari.t; } catch (e) { /* jeu illisible : on garde le type */ }
+    // Conditions sur l'ancien état : si un double clic / un second envoi arrive après le premier,
+    // le mouvement et le crédit ne repartent pas (le pari a déjà changé de statut/gain).
+    const cond = "EXISTS (SELECT 1 FROM bj_paris WHERE id = ? AND statut = ? AND ((gains IS NULL AND ? IS NULL) OR gains = ?))";
+    const ops = [db.prepare('INSERT OR IGNORE INTO bj_comptes (user_id) VALUES (?)').bind(pari.user_id)];
     if (diff) {
-      ops.push(db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(diff, pari.user_id));
-      ops.push(db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) VALUES (?, 'ajustement', ?, ?, ?)")
-        .bind(pari.user_id, diff, `Correction du gain ${nomJeu(JSON.parse(pari.jeu)) || pari.t} ${pari.hippo || 'R' + pari.reunion} C${pari.course} du ${pari.jour} par l'administrateur`, pari.id));
+      ops.push(db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) SELECT ?, 'ajustement', ?, ?, ? WHERE " + cond)
+        .bind(pari.user_id, diff, `Correction du gain ${nomPari} ${pari.hippo || 'R' + pari.reunion} C${pari.course} du ${pari.jour} par l'administrateur : gain total dû ${gains.toFixed(2).replace('.', ',')} neurones, déjà reçu ${deja.toFixed(2).replace('.', ',')}, reste versé ${diff.toFixed(2).replace('.', ',')}`, pari.id, pari.id, pari.statut, pari.gains, pari.gains));
+      ops.push(db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ? AND ' + cond)
+        .bind(diff, pari.user_id, pari.id, pari.statut, pari.gains, pari.gains));
     }
+    ops.push(db.prepare("UPDATE bj_paris SET statut = 'gagne', gains = ?, detail = ?, regle = datetime('now') WHERE id = ? AND statut = ? AND ((gains IS NULL AND ? IS NULL) OR gains = ?)")
+      .bind(gains, JSON.stringify(detail), pari.id, pari.statut, pari.gains, pari.gains));
     await db.batch(ops);
-    const c = await db.prepare('SELECT capital FROM bj_comptes WHERE user_id = ?').bind(pari.user_id).first();
-    return json({ ok: true, pari: pari.id, gains, dejaCredite: deja, difference: diff, capital: r2(c.capital),
+    const c = await db.prepare('SELECT capital, banque FROM bj_comptes WHERE user_id = ?').bind(pari.user_id).first();
+    return json({ ok: true, pari: pari.id, mise: r2(pari.total), gains, dejaCredite: deja, difference: diff, capital: r2(c.capital), banque: r2(c.banque), destination: 'capital',
       avertissement: diff < 0 ? 'Le gain corrigé est inférieur à ce qui avait déjà été crédité : la différence a été reprise sur son capital.' : null });
   }
   const cible = await env.DB.prepare('SELECT id, role, pseudo FROM users WHERE id = ?').bind(parseInt(b.id, 10)).first();
