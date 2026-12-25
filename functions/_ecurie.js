@@ -7,7 +7,7 @@
 import { jourParis } from './_acces.js';
 import { programmeJour, famille } from './_chevaux.js';
 import { cache, get, BASE, groupesArrivee, rangDe } from './_pmu.js';
-import { calendrier, resultats, resultatsGardes, rattraper } from './_qualifs.js';
+import { calendrier, resultats, resultatsGardes, rattraper, publierFiches } from './_qualifs.js';
 
 export const CAPITAL = 50000;
 export const PARTS = 10;
@@ -247,6 +247,8 @@ export async function qualifiesRecents(db) {
     const S = cal.filter((x) => x.termine && !x.annule && x.jour >= depuis);
     const G = await resultatsGardes(db);
     try { await rattraper(db, S, G, 12); } catch (e) {}
+    // Leurs fiches Turf Pro sont mises en ligne automatiquement (25/12/2026) ; borné comme le rattrapage.
+    try { await publierFiches(db, S, G, 12); } catch (e) {}
     const par = {};
     for (const x of S) for (const c of ((G[x.id] && G[x.id].chevaux) || [])) {
       const nom = String(c.nom || '').toUpperCase().trim();
@@ -256,9 +258,16 @@ export async function qualifiesRecents(db) {
     }
     const noms = Object.keys(par), deja = new Set();
     for (let i = 0; i < noms.length; i += 80) {
-      const L = noms.slice(i, i + 80);
-      const R = (await db.prepare(`SELECT nom FROM ch_fiches WHERE pays = 'FR' AND fam = 'Trot' AND nom IN (${L.map(() => '?').join(',')})`).bind(...L).all()).results || [];
-      R.forEach((x) => deja.add(x.nom));
+      const L = noms.slice(i, i + 80), ph = L.map(() => '?').join(',');
+      // 25/12/2026 : la fiche Turf Pro du qualifié est créée automatiquement — elle ne doit pas le retirer
+      // des droits d'éleveur. On n'exclut que s'il a déjà couru (partant placé, ou carrière commencée),
+      // ou si sa fiche vient des courses sans qualification connue (ancien comportement).
+      const R = (await db.prepare(`SELECT nom, courses, qjour FROM ch_fiches WHERE pays = 'FR' AND fam = 'Trot' AND nom IN (${ph})`).bind(...L).all()).results || [];
+      R.forEach((x) => { if (!x.qjour || (+x.courses || 0) > 0) deja.add(x.nom); });
+      try {
+        const A = (await db.prepare(`SELECT DISTINCT cheval AS nom FROM an_partants WHERE place IS NOT NULL AND cheval IN (${ph})`).bind(...L).all()).results || [];
+        A.forEach((x) => deja.add(x.nom));
+      } catch (e) { /* partants pas encore là */ }
     }
     return noms.filter((n) => !deja.has(n)).map((n) => par[n]).sort((a, b) => (a.qjour < b.qjour ? 1 : -1));
   });

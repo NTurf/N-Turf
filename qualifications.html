@@ -42,7 +42,7 @@
 <body data-page="qualifications">
 <main>
 <h1>Les qualifications</h1>
-<p class="lead">Avant leur première course, les jeunes trotteurs doivent se qualifier. Voici chaque séance depuis 2025, avec les chevaux qualifiés, leurs temps et leurs origines.</p>
+<p class="lead">Avant leur première course, les jeunes trotteurs doivent se qualifier. Voici chaque séance depuis 2025, avec les chevaux qualifiés, leurs temps et leurs origines. La fiche Turf Pro de chaque poulain qualifié est mise en ligne automatiquement : touchez son nom pour la voir.</p>
 <input class="qf" id="qf" type="search" placeholder="Chercher un étalon, un cheval ou un entraîneur…">
 <select class="qf" id="qm" style="margin-bottom:6px"></select>
 <div class="qs" id="qd"></div>
@@ -61,7 +61,7 @@
   var SX = { M: 'Mâle', F: 'Femelle', H: 'Hongre' };
   function ligne(c, s){
     return '<div class="qr"><div class="qt">' + e(c.red) + '</div>' +
-      '<div class="qn"><a href="/cheval.html?nom=' + encodeURIComponent(c.nom) + '">' + e(c.nom) + '</a> <span class="qe">' + e((SX[c.sexe] || c.sexe) + ' ' + c.age + ' ans') + '</span></div>' +
+      '<div class="qn"><a href="/cheval.html?nom=' + encodeURIComponent(String(c.nom || '').toUpperCase()) + '&pays=FR&d=Trot">' + e(c.nom) + '</a> <span class="qe">' + e((SX[c.sexe] || c.sexe) + ' ' + c.age + ' ans') + '</span></div>' +
       '<div class="qo">par <a href="/etalon.html?nom=' + encodeURIComponent(c.pere) + '">' + e(cap(c.pere)) + '</a> et ' + e(cap(c.mere)) + (c.pm ? ' (' + e(cap(c.pm)) + ')' : '') + '</div>' +
       '<div class="qe">Entr. ' + e(c.entr) + (c.spec ? ' · ' + e(c.spec) : '') + (s ? ' · ' + e(s.hippo) + ', ' + e(jr(s.jour)) : '') + '</div></div>';
   }
@@ -100,7 +100,7 @@
     S = (d && d.seances) || [];
     if (d && d.erreur && !S.length) { $('qres').innerHTML = '<p class="note2">' + e(d.erreur) + '</p>'; $('qvenir').innerHTML = ''; return; }
     var fin = S.filter(function(s){ return s.termine && !s.annule; }); if (fin[0]) cur = fin[0].id;
-    if (d && d.couverture) $('qcouv').textContent = 'Source : LeTrot. ' + d.couverture.seances + ' séances depuis ' + d.couverture.depuis + ', résultats récupérés pour ' + d.couverture.avecResultats + ' séances' + (d.couverture.rattrapageRestant ? ' — les anciennes séances se complètent progressivement, revenez dans quelques jours pour tout retrouver.' : '.');
+    if (d && d.couverture) $('qcouv').textContent = 'Source : LeTrot. ' + d.couverture.seances + ' séances depuis ' + d.couverture.depuis + ', résultats récupérés pour ' + d.couverture.avecResultats + ' séances' + ((d.couverture.rattrapageRestant || d.couverture.fichesRestantes) ? ' — les anciennes séances et les fiches des poulains se complètent progressivement, revenez dans quelques jours pour tout retrouver.' : '.');
     var V = S.filter(function(s){ return !s.termine && !s.annule; }).reverse();
     $('qvenir').innerHTML = V.length ? V.map(function(s){ return '<div class="qv"><span><b>' + e(s.hippo) + '</b> · ' + e(jr(s.jour)) + ' ' + e(s.heure) + '</span><span>' + s.engages + ' engagés</span></div>'; }).join('') : '<p class="note2">Pas de séance annoncée pour l\'instant.</p>';
     aff();

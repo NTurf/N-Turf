@@ -49,7 +49,7 @@
 <main>
 <p class="acteurs-sous"><a href="/acteurs.html">Turf Pro</a> · <a id="retour" href="/chevaux.html">Les chevaux</a></p>
 <div id="z"><p class="note2">Chargement…</p></div>
-<p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie). Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
+<p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie) et, pour les jeunes trotteurs, des qualifications de LeTrot. Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
 </main>
 <script src="/site.js?v=20261221q"></script>
 <script>
@@ -84,8 +84,14 @@
     var age = [I.sexe, I.age ? I.age + ' ans' : '', I.race ? String(I.race).toLowerCase() : '', I.robe ? String(I.robe).toLowerCase() : ''].filter(Boolean).join(' · ');
     var h = '<div class="fpro chx"><div class="fc-band"><span>N-TURF · LES CHEVAUX</span></div><div class="fc-tete"><div class="t"><div class="kick">' + drp + 'Fiche du cheval · ' + (f.fam === 'Galop' ? 'Galop' : 'Trot') + '</div><div class="nom">' + E(f.nom) + (f.pays === 'FR' && window.NT_CLOCHE ? NT_CLOCHE(f.nom).replace('<svg ', '<svg style="width:24px;height:24px" ') : '') + '</div>' + (age ? '<div class="lieu">' + E(age) + '</div>' : '') + '</div>' +
       (f.casaque ? '<div class="fc-casq"><img src="' + E(f.casaque) + '" alt="Casaque portée en course" loading="lazy">casaque</div>' : '') + '</div>';
-    // Palmarès de la carrière
-    if (I.courses != null) {
+    // Qualification du jeune poulain (25/12/2026) : sa fiche existe dès la qualification, avant sa première course
+    if (f.qualification && f.qualification.jour) {
+      var Q = f.qualification;
+      h += '<div class="bloc"><h3 class="fc-h">Sa qualification</h3><p class="rec" style="margin:0">🎓 Qualifié le <b>' + fr(Q.jour) + '</b>' + (Q.hippo ? ' à <b>' + E(Q.hippo) + '</b>' : '') + (Q.red ? ' en <b>' + E(Q.red) + '</b>' : '') + (Q.spec ? ' <small>(' + E(Q.spec) + ')</small>' : '') +
+        '<br><small class="note2">' + ((I.courses || 0) > 0 ? 'Le jour où il a gagné le droit de courir.' : 'Il n\'a pas encore couru : sa fiche est en ligne dès sa qualification, sa carrière commence bientôt.') + '</small></p></div>';
+    }
+    // Palmarès de la carrière (pas de tuiles à zéro pour un poulain seulement qualifié)
+    if (I.courses != null && !(I.courses === 0 && f.qualification)) {
       var V = I.victoires || 0, P = I.places || 0, C = I.courses || 0;
       h += '<div class="bloc"><h3 class="fc-h">Sa carrière</h3><div class="fc-tuiles"><div><b>' + C + '</b>course' + (C > 1 ? 's' : '') + '</div><div><b>' + V + '</b>victoire' + (V > 1 ? 's' : '') + '</div><div><b>' + P + '</b>place' + (P > 1 ? 's' : '') + '</div>' +
         (I.gains != null ? '<div><b>' + eur(I.gains, I.devise) + '</b>gains</div>' : '') + (I.gains_an != null ? '<div><b>' + eur(I.gains_an, I.devise) + '</b>cette année</div>' : '') +

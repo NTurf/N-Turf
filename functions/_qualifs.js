@@ -1,6 +1,7 @@
 // Qualifications du trot (19/12/2026) — d'après les pages publiques de LeTrot (letrot.com/courses/qualifications).
 // Les pages contiennent leurs données en JSON dans un attribut (:program / :current-meeting) : on le lit, sans rien d'autre.
 import { cache } from './_pmu.js';
+import { prepChevaux, ficheQualifStmt } from './_chevaux.js';
 
 const BASE = 'https://www.letrot.com';
 const ENT = { '&quot;': '"', '&#039;': "'", '&#39;': "'", '&amp;': '&', '&lt;': '<', '&gt;': '>' };
@@ -61,10 +62,48 @@ async function calendrier7(db) {
 }
 
 const QUALIF_VIDE = /^0'00/;
+
+// Fiches Turf Pro des poulains qualifiés (25/12/2026, Bruno) : à chaque résultat récupéré, la fiche de chaque
+// qualifié est créée automatiquement dans ch_fiches si elle n'existe pas (voir ficheQualifStmt, qui n'écrase
+// jamais une fiche de course plus riche). Un marqueur par séance évite de refaire le travail à chaque passage.
+export async function publierSeance(db, s, r) {
+  if (!s || !r || !Array.isArray(r.chevaux) || !r.chevaux.length) return 0;
+  const cle = 'qualifs:fiche:' + s.id;
+  try { if (await db.prepare('SELECT cle FROM pmu_cache WHERE cle = ?').bind(cle).first()) return 0; } catch (e) { return 0; }
+  await prepChevaux(db);
+  const vus = new Set(), q = [];
+  for (const c of r.chevaux) {
+    const nom = String(c.nom || '').toUpperCase().trim();
+    if (!nom || vus.has(nom)) continue;
+    vus.add(nom); q.push(ficheQualifStmt(db, c, s));
+  }
+  q.push(db.prepare('INSERT INTO pmu_cache (cle, data, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET data = excluded.data, expire = excluded.expire')
+    .bind(cle, '1', Date.now() + 3650 * 86400000));
+  for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
+  return vus.size;
+}
+
+// Rattrapage des fiches pour les résultats déjà gardés avant cette fonction : borné par passage (12 séances),
+// début de l'année en cours d'abord, puis le reste dans l'ordre chronologique, comme le rattrapage des résultats.
+export async function publierFiches(db, cal, G, budget = 12) {
+  const annee = new Date().toISOString().slice(0, 4);
+  const faites = new Set();
+  try {
+    const L = (await db.prepare("SELECT cle FROM pmu_cache WHERE cle LIKE 'qualifs:fiche:%'").all()).results || [];
+    L.forEach((x) => faites.add(Number(x.cle.slice(14))));
+  } catch (e) { return { publiees: 0, restantes: 0 }; }
+  const manque = cal.filter((s) => s.termine && !s.annule && G[s.id] && !faites.has(s.id))
+    .sort((a, b) => (a.jour < b.jour ? -1 : 1));
+  const file = manque.filter((s) => s.jour >= annee + '-01-01').concat(manque.filter((s) => s.jour < annee + '-01-01')).slice(0, budget);
+  let n = 0;
+  for (const s of file) { try { n += await publierSeance(db, s, G[s.id]); } catch (e) { /* à la prochaine visite */ } }
+  return { publiees: n, restantes: manque.length - file.length };
+}
+
 // Résultats d'une séance terminée : qualifiés seulement (temps réalisé), du plus rapide au plus lent
 export async function resultats(db, s) {
   if (!s.termine || !s.url) return null;
-  return cache(db, 'qualifs:res:' + s.id, 3650 * 86400, async () => {
+  const r = await cache(db, 'qualifs:res:' + s.id, 3650 * 86400, async () => {
     const m = attrJson(await page(s.url.replace(BASE, '')), 'meeting-detail', ':current-meeting');
     const q = m && m.qualification && m.qualification.qualifResults;
     if (!q || !Array.isArray(q.results)) throw new Error('résultats illisibles');
@@ -73,6 +112,9 @@ export async function resultats(db, s) {
       red: x.reduction, spec: x.speciality && x.speciality !== '-' ? x.speciality : '', lot: x.lot }));
     return { presentes: Number(q.nbPresent) || 0, qualifies: Number(q.nbQualifie) || L.length, chevaux: L };
   });
+  // Leurs fiches Turf Pro sont mises en ligne automatiquement, sans bloquer l'affichage si ça échoue.
+  try { await publierSeance(db, s, r); } catch (e) { /* à la prochaine visite */ }
+  return r;
 }
 
 // Rattrapage historique (25/12/2026, Bruno : les qualifiés quasiment depuis le début de l'année) :

@@ -19,7 +19,9 @@ export async function prepChevaux(db) {
       gains REAL, gains_an REAL, devise TEXT, jour TEXT, PRIMARY KEY (pays, fam, nom))`),
   ]);
   // 07/12/2026 (fiche du cheval refaite) : père de la mère et casaque portée en course (urlCasaque du PMU)
-  for (const c of ['pmere TEXT', 'casaque TEXT']) { try { await db.prepare('ALTER TABLE ch_fiches ADD COLUMN ' + c).run(); } catch (e) { /* déjà là */ } }
+  // 25/12/2026 (Bruno) : qualification du jeune poulain (jour, hippodrome, réduction, spécialité) — sa fiche Turf Pro
+  // est créée dès la qualification, avant sa première course ; ces colonnes survivent aux mises à jour PMU/ATG.
+  for (const c of ['pmere TEXT', 'casaque TEXT', 'qjour TEXT', 'qhippo TEXT', 'qred TEXT', 'qspec TEXT']) { try { await db.prepare('ALTER TABLE ch_fiches ADD COLUMN ' + c).run(); } catch (e) { /* déjà là */ } }
   try { await db.prepare('CREATE INDEX IF NOT EXISTS ch_fiches_mere ON ch_fiches (pays, mere)').run(); } catch (e) { /* */ }
   // recherche par nom : un index sur le nom du cheval (France et étranger)
   try { await db.prepare('CREATE INDEX IF NOT EXISTS an_part_cheval ON an_partants (cheval)').run(); } catch (e) { /* table pas encore créée */ }
@@ -42,6 +44,32 @@ export function fichePmuStmt(db, pays, disc, p, jour) {
       +p.nombreCourses || 0, +p.nombreVictoires || 0, +p.nombrePlaces || 0,
       g.gainsCarriere != null ? Math.round(+g.gainsCarriere) / 100 : null, g.gainsAnneeEnCours != null ? Math.round(+g.gainsAnneeEnCours) / 100 : null, jour,
       p.nomPereMere || null, p.urlCasaque || null);
+}
+
+// Fiche d'un jeune poulain qualifié au trot (LeTrot, 25/12/2026, Bruno : « les fiches des jeunes poulains
+// qualifiés doivent être mises en ligne automatiquement sur Turf Pro »). Créée dès le résultat de qualification,
+// avant toute course : origines et entraîneur connus, aucune carrière ni gain inventés (courses 0, gains NULL).
+// Ne écrase jamais une fiche plus riche issue des courses : on ne remplit que les cases vides, et l'âge /
+// l'entraîneur ne sont repris que si la fiche n'a pas été rafraîchie depuis (jour <= qualification, pas encore couru).
+// La fiche PMU ultérieure (jour >=) complète ensuite normalement, qualification conservée.
+const SEXE_Q = { M: 'Mâle', F: 'Femelle', H: 'Hongre' };
+export function ficheQualifStmt(db, c, s) {
+  const nom = String(c.nom || '').toUpperCase().trim();
+  const maj = `COALESCE(ch_fiches.courses, 0) = 0 AND excluded.qjour >= COALESCE(ch_fiches.qjour, '') AND COALESCE(ch_fiches.jour, '') <= excluded.qjour`;
+  return db.prepare(`INSERT INTO ch_fiches (pays, fam, nom, sexe, age, pere, mere, entr, courses, victoires, places, gains, gains_an, devise, jour, pmere, qjour, qhippo, qred, qspec)
+    VALUES ('FR', 'Trot', ?, ?, ?, ?, ?, ?, 0, 0, 0, NULL, NULL, '€', ?, ?, ?, ?, ?, ?) ON CONFLICT(pays, fam, nom) DO UPDATE SET
+    sexe = COALESCE(ch_fiches.sexe, excluded.sexe),
+    age = CASE WHEN ${maj} THEN excluded.age ELSE ch_fiches.age END,
+    pere = COALESCE(ch_fiches.pere, excluded.pere), mere = COALESCE(ch_fiches.mere, excluded.mere),
+    pmere = COALESCE(ch_fiches.pmere, excluded.pmere),
+    entr = CASE WHEN ${maj} THEN COALESCE(excluded.entr, ch_fiches.entr) ELSE COALESCE(ch_fiches.entr, excluded.entr) END,
+    qjour = CASE WHEN excluded.qjour >= COALESCE(ch_fiches.qjour, '') THEN excluded.qjour ELSE ch_fiches.qjour END,
+    qhippo = CASE WHEN excluded.qjour >= COALESCE(ch_fiches.qjour, '') THEN excluded.qhippo ELSE ch_fiches.qhippo END,
+    qred = CASE WHEN excluded.qjour >= COALESCE(ch_fiches.qjour, '') THEN excluded.qred ELSE ch_fiches.qred END,
+    qspec = CASE WHEN excluded.qjour >= COALESCE(ch_fiches.qjour, '') THEN excluded.qspec ELSE ch_fiches.qspec END`)
+    .bind(nom, SEXE_Q[c.sexe] || c.sexe || null, +c.age || null,
+      String(c.pere || '').toUpperCase().trim() || null, String(c.mere || '').toUpperCase().trim() || null, c.entr || null,
+      s.jour, String(c.pm || '').toUpperCase().trim() || null, s.jour, s.hippo || null, c.red || null, c.spec || null);
 }
 
 // Identité et palmarès d'un partant ATG (Suède, Finlande, Norvège, Danemark) — 07/12/2026.
@@ -140,7 +168,26 @@ async function ficheFR(db, nom, fam) {
       WHERE x.cheval = ? ORDER BY x.jour DESC, x.reunion, x.course LIMIT 200`).bind(nom).all()).results || [])
     .filter((x) => !fam || famille(x.disc) === fam);
   let H = await lire();
-  if (!H.length) return null;
+  if (!H.length) {
+    // Poulain seulement qualifié, jamais couru (25/12/2026) : sa fiche Turf Pro existe quand même,
+    // créée à la qualification. Origines, entraîneur et qualification, aucune fausse carrière.
+    const noms = [...new Set([nom, nom.toUpperCase()])];
+    let id = null;
+    for (const n of noms) {
+      id = await db.prepare("SELECT * FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND nom = ?").bind(fam || 'Trot', n).first();
+      if (id) { nom = n; break; }
+    }
+    if (!id || !id.qjour) return null;
+    id = { ...id };
+    // âge donné le jour de la qualification : au trot, un an de plus chaque 1er janvier
+    if (id.age && (id.jour || '') <= id.qjour) id.age += Math.max(0, +jourParis(0).slice(0, 4) - +id.qjour.slice(0, 4));
+    let fratrie = [], entrId = null;
+    if (id.mere) { try { fratrie = (await db.prepare(`SELECT nom, fam, sexe, age, pere, courses, victoires, gains FROM ch_fiches WHERE pays = 'FR' AND mere = ? AND nom != ? ORDER BY gains DESC LIMIT 12`).bind(id.mere, nom).all()).results || []; } catch (e) { /* */ } }
+    if (id.entr) { try { const r = await db.prepare("SELECT id FROM an_pros WHERE type = 'entraineur' AND nom = ? COLLATE NOCASE ORDER BY partants DESC LIMIT 1").bind(id.entr).first(); entrId = r && r.id || null; } catch (e) { /* annuaire pas encore là */ } }
+    return { pays: 'FR', nom, fam: fam || 'Trot', identite: id, record: {}, casaque: id.casaque || null, habituel: null, fratrie,
+      qualification: { jour: id.qjour, hippo: id.qhippo, red: id.qred, spec: id.qspec },
+      pros: { entr: id.entr ? { id: entrId, nom: id.entr } : null, elev: null, ecurie: null }, prochaines: [], courses: [] };
+  }
   // détail pas encore lu (courses d'avant le 06/12/2026) : on le lit tout de suite pour ses 8 dernières courses
   const manque = H.filter((x) => x.place !== null && x.dist == null).slice(0, 8);
   if (manque.length) {
@@ -226,6 +273,7 @@ async function ficheFR(db, nom, fam) {
   }
   return {
     pays: 'FR', nom, fam: f, identite: id || null, record, casaque, habituel, fratrie,
+    qualification: id && id.qjour ? { jour: id.qjour, hippo: id.qhippo, red: id.qred, spec: id.qspec } : null,
     pros: { entr: H.find((x) => x.entr) ? { id: H.find((x) => x.entr).entr, nom: H.find((x) => x.entr).entraineur } : null,
       elev: H.find((x) => x.elev) ? { id: H.find((x) => x.elev).elev } : null, ecurie: H.find((x) => x.ecurie) ? { id: H.find((x) => x.ecurie).ecurie } : null },
     prochaines: H.filter((x) => x.place === null && x.jour >= auj).reverse().map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, r: x.reunion, c: x.course, num: x.num, jockey: x.jockey, monte: x.monte })),
@@ -301,6 +349,18 @@ export async function listeChevaux(db, pays, q, fam) {
     const k = famille(x.disc) + '|' + x.nom, o = M.get(k);
     if (!o) M.set(k, { ...x, fam: famille(x.disc) });
     else if (q) { o.n += x.n; o.v += x.v; o.p += x.p; if (x.dernier > o.dernier) o.dernier = x.dernier; }
+  }
+  // 25/12/2026 : les poulains seulement qualifiés ont une fiche mais aucun partant — la recherche les trouve aussi.
+  if (pays === 'FR' && q) {
+    try {
+      const motif = q.toUpperCase().replace(/[*?[\]]/g, '') + '*';
+      const F = (await db.prepare(`SELECT nom, fam, jour AS dernier, qjour, qhippo, courses FROM ch_fiches
+        WHERE pays = 'FR' AND nom GLOB ? ORDER BY jour DESC LIMIT 60`).bind(motif).all()).results || [];
+      for (const x of F) {
+        if (!x.nom || (fam && x.fam !== fam) || M.has(x.fam + '|' + x.nom)) continue;
+        M.set(x.fam + '|' + x.nom, { nom: x.nom, fam: x.fam, disc: x.fam, dernier: x.dernier, qjour: x.qjour, qhippo: x.qhippo, n: 0, v: 0, p: 0 });
+      }
+    } catch (e) { /* fiches pas encore créées */ }
   }
   return { pays, q, recherche: !!q, chevaux: [...M.values()].sort((a, b) => (b.dernier > a.dernier ? 1 : b.dernier < a.dernier ? -1 : 0)).slice(0, 60) };
 }

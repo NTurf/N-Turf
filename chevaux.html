@@ -24,7 +24,7 @@
 <h1>Les chevaux</h1>
 <section class="card" id="annuaire">
   <h2 id="tit">Annuaire des chevaux</h2>
-  <p class="note2">La fiche de chaque cheval vu au départ : sa carrière (courses, victoires, places, gains), ses origines, son entourage et toutes ses courses. Créée automatiquement avec les partants et les résultats officiels.</p>
+  <p class="note2">La fiche de chaque cheval vu au départ : sa carrière (courses, victoires, places, gains), ses origines, son entourage et toutes ses courses. Créée automatiquement avec les partants et les résultats officiels — et, pour les jeunes trotteurs, dès leur qualification, avant leur première course.</p>
   <div class="anrech" id="anD"></div>
   <div class="anrech"><input id="anQ" type="search" placeholder="Rechercher un cheval (le début du nom)…" style="flex:1"></div>
   <p class="note2" id="sous"></p>
@@ -50,7 +50,7 @@
   }
   function carte(x){
     return '<a class="anc" href="/cheval.html?nom=' + encodeURIComponent(x.nom) + '&pays=' + pays + '&d=' + x.fam + '"><b>' + E(x.nom) + '</b><small>' + (x.fam === 'Galop' ? 'Galop' : 'Trot') + (x.hippo ? ' · ' + E(x.hippo) : '') + '</small>' +
-      (x.n ? '<span>' + x.n + ' course' + (x.n > 1 ? 's' : '') + ' vue' + (x.n > 1 ? 's' : '') + ' · ' + x.v + ' victoire' + (x.v > 1 ? 's' : '') + ' · ' + x.p + ' fois dans les 3</span>' : '<span>Gagnant le ' + fr(x.dernier) + (x.prix ? ' · ' + E(x.prix) : '') + '</span>') +
+      (x.n ? '<span>' + x.n + ' course' + (x.n > 1 ? 's' : '') + ' vue' + (x.n > 1 ? 's' : '') + ' · ' + x.v + ' victoire' + (x.v > 1 ? 's' : '') + ' · ' + x.p + ' fois dans les 3</span>' : x.qjour ? '<span>🎓 Qualifié le ' + fr(x.qjour) + (x.qhippo ? ' à ' + E(x.qhippo) : '') + ' · pas encore couru</span>' : '<span>Gagnant le ' + fr(x.dernier) + (x.prix ? ' · ' + E(x.prix) : '') + '</span>') +
       (x.n ? '<em>Vu le ' + fr(x.dernier) + '</em>' : '') + '</a>';
   }
   function charger(){
