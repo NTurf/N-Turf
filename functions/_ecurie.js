@@ -1028,6 +1028,81 @@ export async function etatJoueur(db, uid) {
     soinsGraceFin: j.soins_vu && diffJours(j.soins_vu, jourParis(0)) < SOINS.graceJours ? jPlus(j.soins_vu, SOINS.graceJours - 1) : null };
 }
 
+// 25/12/2026 (Bruno) : la fiche publique d'une écurie. L'économie du jeu est visible pour tout un chacun :
+// solde, dette, fortune, chevaux, parts, prix d'achat, gains virtuels, comme un classement vivant.
+// Seules les données personnelles hors jeu (e-mail, mot de passe, messagerie) restent privées :
+// elles ne sont jamais lues ici. Recherche par nom d'écurie ou par pseudo du joueur.
+export async function ficheEcurie(db, q) {
+  const nom = String(q || '').trim().slice(0, 60);
+  if (!nom) return null;
+  const j = await db.prepare(`SELECT e.*, u.pseudo FROM ec_joueurs e LEFT JOIN users u ON u.id = e.uid
+    WHERE e.bloque = 0 AND (e.nom = ? COLLATE NOCASE OR u.pseudo = ? COLLATE NOCASE)
+    ORDER BY (e.nom = ? COLLATE NOCASE) DESC LIMIT 1`).bind(nom, nom, nom).first();
+  if (!j) return null;
+  const uid = j.uid;
+  const chevaux = (await db.prepare(`SELECT c.*, p.nb FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
+    WHERE p.uid = ? AND c.etat = 'actif' ORDER BY c.id`).bind(uid).all()).results || [];
+  const out = [];
+  for (const c of chevaux) {
+    const fe = await db.prepare('SELECT entr FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first();
+    let entraineur = (fe && fe.entr) || '';
+    if (!fe && c.fam === 'Trot') { const qq = await qualifieDe(db, c.nom); if (qq) entraineur = qq.entr; }
+    const dc = await db.prepare('SELECT MAX(jour) j FROM an_partants WHERE cheval = ?').bind(c.nom).first();
+    const derniere = (dc && dc.j) || null;
+    const auPre = !c.carriere && auPreLe(c, derniere, jourParis(0));
+    const r = await db.prepare("SELECT COALESCE(SUM(montant), 0) s FROM ec_mouv WHERE uid = ? AND cheval = ? AND type IN ('gain','course')").bind(uid, c.id).first();
+    const ach = await db.prepare("SELECT MIN(jour) j, COALESCE(SUM(-montant), 0) s FROM ec_mouv WHERE uid = ? AND cheval = ? AND type = 'achat'").bind(uid, c.id).first();
+    const valeur = await valeurDuJour(db, c);
+    const associes = ((await db.prepare('SELECT COUNT(*) n FROM ec_parts WHERE cheval = ?').bind(c.id).first()) || {}).n || 1;
+    const annonce = await db.prepare("SELECT prix, cree FROM ec_annonces WHERE cheval = ? AND uid = ? AND etat = 'ouverte'").bind(c.id, uid).first();
+    let prochaine = null;
+    try {
+      const pr = await db.prepare("SELECT jour, r, c, hippo, heure, prix FROM al_partants WHERE UPPER(cheval) = UPPER(?) AND jour >= ? AND np = 0 AND place IS NULL ORDER BY jour, heure LIMIT 1").bind(c.nom, jourParis(0)).first();
+      if (pr) prochaine = { jour: pr.jour, reunion: pr.r, course: pr.c, hippo: pr.hippo, heure: pr.heure, prix: pr.prix };
+    } catch (e) { /* partants pas encore lus */ }
+    out.push({ id: c.id, nom: c.nom, fam: c.fam, pays: c.pays, nb: c.nb, parts: PARTS,
+      prix: c.prix, paye: (ach && ach.s) || Math.round(c.prix * c.nb / PARTS),
+      depuis: (ach && ach.j) || c.achete, valeur, valeurPart: Math.round(valeur * c.nb / PARTS),
+      gagne: (r && r.s) || 0, entraineur, entrId: await idEntraineur(db, c.nom, entraineur),
+      pension: c.carriere ? 0 : (auPre ? PENSIONS.pre : pensionDe(c.entr)),
+      auPre: !!auPre, carriere: !!c.carriere, derniere, prochaine, associes,
+      annonce: annonce ? { prix: annonce.prix, cree: annonce.cree } : null });
+  }
+  // écuries de groupe : fondée par ce joueur, et parts détenues dans celles des autres
+  let groupe = null, gparts = [];
+  try {
+    groupe = await db.prepare('SELECT id, nom, casaque, cree, nb_parts, a_vendre, prix_part, pension_part, ouvert FROM ec_groupes WHERE uid = ?').bind(uid).first();
+    if (groupe) groupe = { ...groupe, casaque: groupe.casaque ? JSON.parse(groupe.casaque) : null };
+    gparts = ((await db.prepare(`SELECT g.nom, p.nb, p.paye, g.nb_parts, j.nom fondateur FROM ec_gparts p
+      JOIN ec_groupes g ON g.id = p.groupe JOIN ec_joueurs j ON j.uid = g.uid WHERE p.uid = ? ORDER BY g.id`).bind(uid).all()).results || []);
+  } catch (e) { /* groupes pas encore ouverts */ }
+  // droits d'éleveur détenus
+  let droits = [];
+  try {
+    droits = ((await db.prepare("SELECT fam, nom, prix, acquis, annonce FROM ec_droits WHERE uid = ? AND etat = 'actif' ORDER BY id").bind(uid).all()).results || []);
+  } catch (e) { /* */ }
+  // comptes rendus validés (publics, comme sur la fiche du cheval)
+  const recits = ((await db.prepare(`SELECT r.jour, r.reunion, r.course, r.texte, c.nom cheval, c.fam FROM ec_recits r
+    JOIN ec_chevaux c ON c.id = r.cheval WHERE r.uid = ? AND r.statut = 'valide' ORDER BY r.jour DESC, r.id DESC LIMIT 20`).bind(uid).all()).results || []);
+  // fortune et rang, comme le classement patrimoine
+  let fortune = null, rang = null, nbJoueurs = null;
+  try {
+    const C = await classements(db);
+    fortune = C.fortunes ? C.fortunes[uid] : null;
+    const i = (C.patrimoine || []).findIndex((x) => x.nom === j.nom);
+    if (i >= 0) rang = i + 1;
+  } catch (e) { /* */ }
+  if (fortune == null) fortune = j.tresor + (j.tresor_c || 0) + out.reduce((t, c) => t + c.valeurPart, 0) + gparts.reduce((t, g) => t + (g.paye || 0), 0);
+  try { nbJoueurs = ((await db.prepare('SELECT COUNT(*) n FROM ec_joueurs WHERE bloque = 0').first()) || {}).n || null; } catch (e) { /* */ }
+  const gr = gradeDe(fortune);
+  const gains = out.reduce((t, c) => t + c.gagne, 0);
+  return { nom: j.nom, pseudo: j.pseudo || null, casaque: j.casaque ? JSON.parse(j.casaque) : null, cree: j.cree,
+    tresor: j.tresor, tresorC: j.tresor_c || 0, dette: j.tresor < 0 ? -j.tresor : 0,
+    creditFin: j.tresor < 0 && j.credit ? finCredit(j.credit) : null,
+    fortune, rang, nbJoueurs, grade: { cle: gr.cle, nom: gr.nom, couleur: gr.couleur },
+    chevaux: out, gains, groupe, gparts, droits, recits };
+}
+
 // Achat : un cheval entier (10 parts) ou des parts. Le premier acheteur fixe l'entraîneur ; les suivants rejoignent le cheval.
 // 20/12/2026 (Bruno) : on n'achète pas un cheval qui a déjà couru aujourd'hui (on connaîtrait son résultat) : achat possible
 // dès le lendemain. Les achats faits le jour de l'ouverture avant cette règle restent payés (erreur de début de jeu).

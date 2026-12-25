@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, recitsAValider, validerRecit, eligiblesEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, validerRecit, eligiblesEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes } from '../../_monte.js';
@@ -43,6 +43,8 @@ export async function onRequestGet({ request, env }) {
   }
   // récits des propriétaires d'un cheval : publics (fiche du cheval)
   if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
+  // 25/12/2026 (Bruno) : fiche publique d'une écurie — l'économie du jeu est visible pour tout un chacun
+  if (url.searchParams.has('fiche')) { const f = await ficheEcurie(b.db, url.searchParams.get('fiche')); return f ? json({ fiche: f }) : json({ erreur: 'Écurie introuvable.' }, 404); }
   // 20/12/2026 (Bruno) : allocations versées le jour même, une demi-heure après la course (le bandeau appelle souvent cette adresse)
   try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) { /* repris au prochain passage */ }
   // 20/12/2026 : le fil des écuries (public) et le bandeau de Turf Manager (?fil=1&n=…&avant=id)
@@ -50,7 +52,8 @@ export async function onRequestGet({ request, env }) {
     const n = Math.max(1, Math.min(100, parseInt(url.searchParams.get('n') || '60', 10) || 60));
     let tete = null, teteT = null;
     try { const C = await classements(b.db); tete = C.patrimoine[0] || null; teteT = C.tresorerie[0] || null; } catch (e) {}
-    return json({ fil: await filLire(b.db, n, parseInt(url.searchParams.get('avant') || '0', 10) || 0),
+    let ecuries = []; try { ecuries = ((await b.db.prepare('SELECT nom FROM ec_joueurs WHERE bloque = 0 ORDER BY LENGTH(nom) DESC LIMIT 200').all()).results || []).map((x) => x.nom); } catch (e) {}
+    return json({ ecuries, fil: await filLire(b.db, n, parseInt(url.searchParams.get('avant') || '0', 10) || 0),
       tete: tete ? { nom: tete.nom, patrimoine: tete.patrimoine } : null, teteT: teteT ? { nom: teteT.nom, tresor: teteT.tresor } : null });
   }
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });

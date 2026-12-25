@@ -136,7 +136,7 @@ table.cl tr.moi td{background:#fff7e3}
   function classement(L, cols){
     if (!L.length) return '<p class="empty">Pas encore de résultat.</p>';
     return '<table class="cl"><tr><th>#</th><th>Écurie</th>' + cols.map(function(c){ return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' + L.map(function(s, i){
-      return '<tr' + (s.moi ? ' class="moi"' : '') + '><td>' + (i + 1) + '</td><td class="e">' + casaque(s.casaque, 22) + '<span>' + E(s.nom) + '</span></td>' + cols.map(function(c){ return '<td>' + c[1](s) + '</td>'; }).join('') + '</tr>';
+      return '<tr' + (s.moi ? ' class="moi"' : '') + '><td>' + (i + 1) + '</td><td class="e">' + casaque(s.casaque, 22) + '<span><a href="/ecurie-joueur.html?nom=' + encodeURIComponent(s.nom) + '" style="color:inherit;text-decoration:underline" title="Voir les chevaux de cette écurie">' + E(s.nom) + '</a></span></td>' + cols.map(function(c){ return '<td>' + c[1](s) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</table>';
   }
   function partantsHtml(c, choisi, jeu, verrou){

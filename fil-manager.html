@@ -44,7 +44,7 @@
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
-  var L = [], F = '', dernier = 0;
+  var L = [], F = '', dernier = 0, ECURIES = [];
   // « quand » est en temps universel : affiché à l'heure de Paris
   function date(q){ return new Date(q.replace(' ', 'T') + 'Z'); }
   function jourDe(d){ return d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }); }
@@ -56,6 +56,15 @@
       var nom = x.cheval.toLowerCase().replace(/(^|[\s'-])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); });
       var re = new RegExp(nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       t = t.replace(re, function(m){ return '<a href="/cheval.html?nom=' + encodeURIComponent(x.cheval) + '&pays=FR' + (x.fam ? '&d=' + x.fam : '') + '">' + m + '</a>'; });
+    }
+    // le nom d'une écurie mène à sa fiche (ses chevaux, son solde, sa fortune)
+    for (var i = 0; i < ECURIES.length; i++) {
+      var en = E(ECURIES[i]);
+      var idx = t.indexOf(en);
+      if (idx >= 0 && t.slice(Math.max(0, idx - 2), idx) !== '">') {
+        t = t.slice(0, idx) + '<a href="/ecurie-joueur.html?nom=' + encodeURIComponent(ECURIES[i]) + '" title="Voir les chevaux de cette écurie">' + en + '</a>' + t.slice(idx + en.length);
+        break;
+      }
     }
     return t + (x.detail ? '<blockquote>' + E(x.detail) + '</blockquote>' : '');
   }
@@ -73,6 +82,7 @@
   function charger(avant){
     return fetch('/api/ecurie?fil=1&n=60' + (avant ? '&avant=' + avant : ''), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
       var n = (d && d.fil) || [];
+      if (d && d.ecuries) ECURIES = d.ecuries;
       L = avant ? L.concat(n) : n;
       if (L.length) dernier = L[L.length - 1].id;
       document.getElementById('plus').style.display = n.length < 60 ? 'none' : '';
