@@ -133,7 +133,7 @@ export async function enrichirQuinte(db, d) {
   await initQuinte(db);
   const ancien = await priveLire(db, iso);
   const anciennesCotes = new Map(((ancien && ancien.chevaux) || []).filter((x) => x.cote > 0).map((x) => [x.n, x]));
-  let prive = { date: iso, marqueurs, course: (ancien && ancien.course) || null, chevaux: (ancien && ancien.chevaux) || [] };
+  let prive = { date: iso, marqueurs, saisie: d, course: (ancien && ancien.course) || null, chevaux: (ancien && ancien.chevaux) || [] };
   try {
     await preparer(db);
     const dp = pmuDate(iso);
@@ -172,7 +172,7 @@ export async function enrichirQuinte(db, d) {
         });
       }
       prive = {
-        date: iso, marqueurs, chevaux,
+        date: iso, marqueurs, saisie: d, chevaux,
         course: {
           reunion: trouve.reu.numOfficiel, course: trouve.c.numOrdre,
           hippo: (trouve.reu.hippodrome && (trouve.reu.hippodrome.libelleCourt || trouve.reu.hippodrome.libelleLong)) || '',
@@ -245,7 +245,7 @@ export async function stockerArchiveQuinte(db, d) {
   await initQuinte(db);
   const ancien = await priveLire(db, iso);
   const prive = {
-    date: iso, marqueurs,
+    date: iso, marqueurs, saisie: d,
     course: (ancien && ancien.course) || null,
     chevaux: (ancien && ancien.chevaux && ancien.chevaux.length) ? ancien.chevaux
       : (d.cotes || []).map((x) => ({ n: x.n, cote: x.cote })),
