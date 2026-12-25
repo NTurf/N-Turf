@@ -131,6 +131,20 @@
   }
   function msg(){ return MSG ? '<div class="msg ' + (MSG.ok ? 'ok' : 'ko') + '">' + h(MSG.t) + '</div>' : ''; }
 
+
+  function capaciteHtml(j){
+    var c = j.capacite; if (!c) return '';
+    var nom = function(f){ return f === 'Trot' ? 'Trot' : 'Galop (plat)'; };
+    var btn = function(f){ return '<button type="button" data-spec="' + f + '" style="flex:1;border:2px solid ' + (c.specialite === f ? '#1F3A24' : '#c9d4c5') + ';background:' + (c.specialite === f ? '#1F3A24' : '#fff') + ';color:' + (c.specialite === f ? '#fff' : '#1F3A24') + ';border-radius:12px;padding:10px;font:800 16px Barlow,Arial,sans-serif;cursor:pointer">' + (f === 'Trot' ? '🐴 Trotteurs' : '🏇 Galopeurs') + '</button>'; };
+    return '<div style="background:#fff;border:2px solid #d8e2d2;border-radius:14px;padding:14px;margin:0 0 10px">' +
+      '<div style="font:800 20px Barlow,Arial,sans-serif;color:#1F3A24">Mon écurie : 6 + 2</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
+      '<div style="flex:1;min-width:140px;background:#EEF5EA;border-radius:12px;padding:10px;text-align:center"><div style="font:800 30px Barlow,Arial,sans-serif">' + c.principale + ' / ' + c.maxPrincipale + '</div><div>' + nom(c.specialite) + '<br><b>' + c.placesPrincipale + ' place(s) libre(s)</b></div></div>' +
+      '<div style="flex:1;min-width:140px;background:#EEF3FB;border-radius:12px;padding:10px;text-align:center"><div style="font:800 30px Barlow,Arial,sans-serif">' + c.aCote + ' / ' + c.maxCote + '</div><div>À côté : ' + nom(c.cote) + '<br><b>' + c.placesCote + ' place(s) libre(s)</b></div></div></div>' +
+      '<div style="font-size:14px;margin-bottom:8px">Ma spécialité (6 chevaux), plus 2 à côté dans l’autre discipline :</div>' +
+      '<div style="display:flex;gap:8px">' + btn('Trot') + btn('Galop') + '</div></div>';
+  }
+
   function charger(){ api('').then(function(d){ D = d; dessiner(); if (ONG === 'soins') versSoins(); }).catch(function(){ R.innerHTML = '<p class="vide">Le jeu ne répond pas. Réessayez dans un instant.</p>'; }); }
 
   function dessiner(){
@@ -145,7 +159,7 @@
     var html = msg() + '<div class="ent">' + casaque(j.casaque, 52) + '<div><div class="nm">' + h(j.nom) + ' <button type="button" id="renBtn" title="Changer le nom de mon écurie" style="background:none;border:0;color:inherit;opacity:.85;font-size:15px;cursor:pointer;padding:0 2px">✏️</button></div><div id="renZ"></div><div style="font-size:13.5px;opacity:.9">Frais du mois : ' + e(j.moisFrais) + '</div>' +
       (j.grade ? '<div style="margin-top:4px"><span style="display:inline-block;background:' + j.grade.couleur + ';color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800">🐎 ' + h(j.grade.nom) + '</span> <small style="opacity:.9">fortune ' + e(j.fortune) + '</small></div>' : '') + '</div>' +
       '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b><span style="font-size:12px;opacity:.9;margin-top:4px">Concours : ' + e(j.tresorC) + '</span></div></div>' +
-      creditTxt(j) +
+      creditTxt(j) + capaciteHtml(j) +
       '<button type="button" id="galopBtn" style="display:block;width:100%;border:0;text-align:center;background:linear-gradient(135deg,#0e2a5c,#1E5BB5);color:#fff;border-radius:14px;padding:16px 12px;margin:0 0 10px;font:800 20px Barlow,Arial,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(14,42,92,.25)">🏇 Les galopeurs arrivent !<br><span style="font-size:14px;font-weight:700">Créez une écurie de galop (plat) : voir les chevaux à acheter</span></button>' +
       '<a href="/palefrenier-manager.html" style="display:block;text-align:center;text-decoration:none;background:#2E7D32;color:#fff;border-radius:14px;padding:16px 12px;margin:0 0 10px;font:800 20px Barlow,Arial,sans-serif;box-shadow:0 3px 10px rgba(31,58,36,.22)">🧑‍🌾 Palefrenier<br><span style="font-size:14px;font-weight:700">Mes soins, déléguer, exercer le métier</span></a>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><a class="btn or2" href="/tchat-manager.html" style="flex:1;text-align:center;text-decoration:none">💬 Le tchat des joueurs</a><a class="btn ghost" href="/cheval-du-jour.html#jour" style="flex:1;text-align:center;text-decoration:none">⭐ Les concours</a><a class="btn ghost" href="/montes.html" style="flex:1;text-align:center;text-decoration:none">🏇 Mes montes</a><a class="btn ghost" href="/eleveur-manager.html" style="flex:1;text-align:center;text-decoration:none">🐣 Éleveur</a><a class="btn ghost" href="/reportage-manager.html" style="flex:1 1 100%;text-align:center;text-decoration:none">📸 Écrire un reportage (10 000 fers)</a></div>' +
@@ -154,6 +168,10 @@
     R.innerHTML = html;
     R.querySelectorAll('.ongl button').forEach(function(b){ b.onclick = function(){ ONG = b.getAttribute('data-o'); MSG = null; history.replaceState(null, '', '#' + ONG); dessiner(); if (ONG === 'soins') versSoins(); }; });
     R.querySelectorAll('[data-onglet]').forEach(function(a){ a.onclick = function(ev){ ev.preventDefault(); ONG = a.getAttribute('data-onglet'); MSG = null; history.replaceState(null, '', '#' + ONG); dessiner(); versSoins(); }; });
+    R.querySelectorAll('[data-spec]').forEach(function(b){ b.onclick = function(){ b.disabled = true;
+      api('', { action: 'specialite', fam: b.getAttribute('data-spec') }).then(function(r){
+        if (r.erreur) { MSG = { ok: false, t: r.erreur }; dessiner(); return; }
+        if (r.joueur) D.joueur = r.joueur; MSG = { ok: true, t: 'Votre spécialité est enregistrée.' }; dessiner(); }); }; });
     var gb = document.getElementById('galopBtn'); if (gb) gb.onclick = function(){ FIL.fam = 'Galop'; ONG = 'marche'; history.replaceState(null, '', '#marche-galop'); dessiner(); };
     // 20/12/2026 : changer le nom de son écurie
     document.getElementById('renBtn').onclick = function(){

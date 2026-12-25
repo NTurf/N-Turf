@@ -29,7 +29,9 @@ export const CREDIT_JOURS = 90;          // crédit de l'entraîneur : 3 mois
 export const SUPPLEMENT_MOIS = 0.05;     // 5 fers par mois pour 100 fers de pension impayée
 export const finCredit = (debut) => new Date(Date.parse(debut + 'T12:00:00Z') + CREDIT_JOURS * 86400000).toISOString().slice(0, 10);
 export const PART_PROPRIO = { Trot: 0.76, Galop: 0.775 };
-export const MAX_CHEVAUX = 6;          // chevaux différents par écurie (même en parts)
+export const MAX_PRINCIPALE = 6;       // 25/12/2026 (Bruno) : 6 dans sa discipline principale
+export const MAX_COTE = 2;             // + 2 à côté dans l'autre discipline (total 8), échelons ensuite
+export const MAX_CHEVAUX = MAX_PRINCIPALE + MAX_COTE;
 export const NOM_MAX = 40;
 
 let _pret = false;
@@ -92,6 +94,7 @@ export async function prepEcurie(db) {
   // 25/12/2026 (Bruno) : soins quotidiens, qualité BON/MOYEN/MAUVAIS et bien-être (phases 1 et 2 du cahier des charges).
   // Journal de soins : une tâche = un auteur par jour (clé UNIQUE) ; l'auteur est générique pour préparer le palefrenier (phase 3).
   try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN soins_vu TEXT').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN specialite TEXT').run(); } catch (e) { /* déjà là */ }
   try { await db.prepare('ALTER TABLE ec_soins ADD COLUMN contrat INTEGER').run(); } catch (e) { /* déjà là */ }
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_soins (cheval INTEGER NOT NULL, jour TEXT NOT NULL, tache TEXT NOT NULL,
@@ -975,6 +978,35 @@ export async function associations(db, uid) {
   return out;
 }
 
+
+// 25/12/2026 (Bruno) : capacité 6 + 2. Spécialité choisie, sinon déduite de la majorité
+// (Bruno : 6 trotteurs, il peut prendre 2 galopeurs à côté). Écuries actuelles intactes.
+export async function capaciteDe(db, uid) {
+  const j = await db.prepare('SELECT specialite FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  const rows = ((await db.prepare(`SELECT c.fam, COUNT(*) n FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
+    WHERE p.uid = ? AND c.etat = 'actif' GROUP BY c.fam`).bind(uid).all()).results || []);
+  const nb = { Trot: 0, Galop: 0 }; for (const r of rows) if (r.fam in nb) nb[r.fam] = r.n;
+  const specialite = (j && (j.specialite === 'Galop' || j.specialite === 'Trot')) ? j.specialite : (nb.Galop > nb.Trot ? 'Galop' : 'Trot');
+  const cote = specialite === 'Trot' ? 'Galop' : 'Trot';
+  return { specialite, cote, nb, principale: nb[specialite], aCote: nb[cote],
+    placesPrincipale: Math.max(0, MAX_PRINCIPALE - nb[specialite]), placesCote: Math.max(0, MAX_COTE - nb[cote]),
+    total: nb.Trot + nb.Galop, maxPrincipale: MAX_PRINCIPALE, maxCote: MAX_COTE, maxTotal: MAX_CHEVAUX };
+}
+export async function erreurCapacite(db, uid, fam) {
+  const c = await capaciteDe(db, uid);
+  if (fam === c.specialite) return c.placesPrincipale > 0 ? null :
+    `Votre discipline principale est pleine : ${MAX_PRINCIPALE} ${fam === 'Trot' ? 'trotteurs' : 'galopeurs'}. Il vous reste ${c.placesCote} place(s) à côté en ${c.cote === 'Trot' ? 'trot' : 'galop'}.`;
+  return c.placesCote > 0 ? null :
+    `Vos ${MAX_COTE} places à côté en ${fam === 'Trot' ? 'trot' : 'galop'} sont pleines (6 + 2). Il vous reste ${c.placesPrincipale} place(s) dans votre discipline principale.`;
+}
+export async function choisirSpecialite(db, uid, fam) {
+  fam = fam === 'Galop' ? 'Galop' : 'Trot';
+  const c = await capaciteDe(db, uid), autre = fam === 'Trot' ? 'Galop' : 'Trot';
+  if (c.nb[autre] > MAX_COTE) return { erreur: `Impossible pour l'instant : vous avez ${c.nb[autre]} chevaux en ${autre === 'Trot' ? 'trot' : 'galop'}, plus que les ${MAX_COTE} places à côté.` };
+  await db.prepare('UPDATE ec_joueurs SET specialite = ? WHERE uid = ?').bind(fam, uid).run();
+  return { ok: true, capacite: await capaciteDe(db, uid) };
+}
+
 export async function etatJoueur(db, uid) {
   const j = await db.prepare('SELECT * FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return null;
@@ -1103,7 +1135,7 @@ export async function ficheEcurie(db, q) {
     tresor: j.tresor, tresorC: j.tresor_c || 0, dette: j.tresor < 0 ? -j.tresor : 0,
     creditFin: j.tresor < 0 && j.credit ? finCredit(j.credit) : null,
     fortune, rang, nbJoueurs, grade: { cle: gr.cle, nom: gr.nom, couleur: gr.couleur },
-    chevaux: out, gains, groupe, gparts, droits, recits };
+    chevaux: out, gains, groupe, gparts, droits, recits, capacite: await capaciteDe(db, uid) };
 }
 
 // Achat : un cheval entier (10 parts) ou des parts. Le premier acheteur fixe l'entraîneur ; les suivants rejoignent le cheval.
@@ -1134,16 +1166,15 @@ export async function acheter(db, uid, { nom, fam, parts = PARTS }) {
   const f = f0 ? await ficheAJour(db, f0) : fq;
   if (await aCouruAujourdhui(db, [f.nom])) return { erreur: MSG_COURU(f.nom) };
   let c = await db.prepare("SELECT * FROM ec_chevaux WHERE etat = 'actif' AND pays = 'FR' AND fam = ? AND nom = ?").bind(fam, f.nom).first();
-  const nbCh = ((await db.prepare("SELECT COUNT(*) n FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif'").bind(uid).first()) || {}).n || 0;
   let prix;
   if (c) {
     const dejaMoi = await db.prepare('SELECT nb FROM ec_parts WHERE cheval = ? AND uid = ?').bind(c.id, uid).first();
     const pris = ((await db.prepare('SELECT COALESCE(SUM(nb),0) n FROM ec_parts WHERE cheval = ?').bind(c.id).first()) || {}).n || 0;
     if (parts > PARTS - pris) return { erreur: `Il ne reste que ${PARTS - pris} part(s) sur ce cheval.` };
-    if (!dejaMoi && nbCh >= MAX_CHEVAUX) return { erreur: `Maximum ${MAX_CHEVAUX} chevaux par écurie.` };
+    if (!dejaMoi) { const ec = await erreurCapacite(db, uid, fam); if (ec) return { erreur: ec }; }
     prix = c.prix;
   } else {
-    if (nbCh >= MAX_CHEVAUX) return { erreur: `Maximum ${MAX_CHEVAUX} chevaux par écurie.` };
+    const ec = await erreurCapacite(db, uid, fam); if (ec) return { erreur: ec };
     prix = await prixDe(db, f);
   }
   const entr = c ? c.entr : categorie(f);
@@ -1226,7 +1257,7 @@ export async function annonces(db, uid) {
 }
 export async function acheterAnnonce(db, uid, idAnnonce) {
   const auj = jourParis(0);
-  const a = await db.prepare(`SELECT a.*, c.nom, c.etat cetat FROM ec_annonces a JOIN ec_chevaux c ON c.id = a.cheval WHERE a.id = ? AND a.etat = 'ouverte'`).bind(idAnnonce).first();
+  const a = await db.prepare(`SELECT a.*, c.nom, c.fam, c.etat cetat FROM ec_annonces a JOIN ec_chevaux c ON c.id = a.cheval WHERE a.id = ? AND a.etat = 'ouverte'`).bind(idAnnonce).first();
   if (!a || a.cetat !== 'actif') return { erreur: 'Cette annonce n\'est plus disponible.' };
   if (a.uid === uid) return { erreur: 'C\'est votre propre annonce.' };
   if (await aCouruAujourdhui(db, [a.nom])) return { erreur: MSG_COURU(a.nom) };
@@ -1238,8 +1269,7 @@ export async function acheterAnnonce(db, uid, idAnnonce) {
   if (j.tresor < 0) return { erreur: 'Trésorerie à découvert : achats bloqués tant que le crédit de l\'entraîneur n\'est pas réglé.' };
   if (a.prix > j.tresor) return { erreur: `Trésorerie insuffisante : il faut ${fmt(a.prix)} fers, vous avez ${fmt(j.tresor)} fers.` };
   const dejaMoi = await db.prepare('SELECT 1 FROM ec_parts WHERE cheval = ? AND uid = ?').bind(a.cheval, uid).first();
-  const nbCh = ((await db.prepare("SELECT COUNT(*) n FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif'").bind(uid).first()) || {}).n || 0;
-  if (!dejaMoi && nbCh >= MAX_CHEVAUX) return { erreur: `Maximum ${MAX_CHEVAUX} chevaux par écurie.` };
+  if (!dejaMoi) { const ec = await erreurCapacite(db, uid, a.fam); if (ec) return { erreur: ec }; }
   // on prend l'annonce en premier : si deux joueurs achètent en même temps, un seul passe
   const prise = await db.prepare("UPDATE ec_annonces SET etat = 'vendue' WHERE id = ? AND etat = 'ouverte'").bind(a.id).run();
   if (!prise.meta || !prise.meta.changes) return { erreur: 'Cette annonce vient d\'être prise par une autre écurie.' };

@@ -3,7 +3,7 @@ import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
 import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, validerRecit, eligiblesEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
-  CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
+  CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, MAX_PRINCIPALE, MAX_COTE, choisirSpecialite, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes } from '../../_monte.js';
 import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins } from '../../_ecurie.js';
@@ -21,7 +21,7 @@ async function base(env, request) {
   return { db: env.DB, u, testeur, acces: await accesJeu(env.DB, u, testeur), ouvert, ouverture: ouvert ? 0 : await ouvertureDe(env.DB),
     groupes: grOuv || !!(u && (u.role === 'admin' || testeur)), grOuv };
 }
-const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX, credit_jours: CREDIT_JOURS, supplement_mois: SUPPLEMENT_MOIS };
+const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX, max_principale: MAX_PRINCIPALE, max_cote: MAX_COTE, credit_jours: CREDIT_JOURS, supplement_mois: SUPPLEMENT_MOIS };
 
 export async function onRequestGet({ request, env }) {
   const b = await base(env, request); if (b.r) return b.r;
@@ -148,6 +148,8 @@ export async function onRequestPost({ request, env }) {
       : await terminerContratSoins(b.db, b.u.id, d.id);
     return json(r.erreur ? r : { ...r, palefrenier: await etatPalefrenier(b.db, b.u.id) }, r.erreur ? 400 : 200);
   }
+  const rep0 = async (r) => json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200);
+  if (d.action === 'specialite') return rep0(await choisirSpecialite(b.db, b.u.id, d.fam));
   if (d.action === 'acheter') { const r = await acheter(b.db, b.u.id, d); return json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200); }
   const rep = async (r) => json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200);
   // 20/12/2026 : « vendre » = revente immédiate à la banque, à moitié prix ; sinon annonce au prix choisi
