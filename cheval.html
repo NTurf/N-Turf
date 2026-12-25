@@ -164,11 +164,14 @@
           a.querySelector('.fl').textContent = '✓'; a.querySelector('small').textContent += ' · suivi';
         }).catch(function(){ location.href = a.href; });
     }; });
-    // Turf Manager (20/12/2026) : les récits de course écrits par ses propriétaires virtuels
+    // Turf Manager (25/12/2026, Bruno) : les comptes rendus de ses propriétaires virtuels, glissés dans sa fiche.
+    // Seuls les comptes rendus validés par N-TURF arrivent ici (filtre côté serveur) ; rien si aucun.
     if (f.pays === 'FR') fetch('/api/ecurie?recits=' + encodeURIComponent(f.nom) + '&fam=' + (f.fam || ''), { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
       if (!d || !d.recits || !d.recits.length) return;
-      var k = '<div class="bloc"><h3 class="fc-h">Raconté par ses propriétaires</h3><p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Écuries du jeu Turf Manager (propriétaires virtuels)</p>' + d.recits.map(function(x){
-        return '<div style="padding:8px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + E(x.ecurie) + '</b> · ' + x.jour.split('-').reverse().join('/') + (x.hippo ? ' · ' + E(x.hippo) : '') + (+x.place > 0 ? ' · ' + (+x.place === 1 ? '1er' : x.place + 'e') : '') + '</div><div style="white-space:pre-wrap;margin-top:4px">' + E(x.texte) + '</div></div>'; }).join('') + '</div>';
+      var k = '<div class="bloc"><h3 class="fc-h">✍️ Comptes rendus de ses propriétaires</h3><p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Écrits par ses propriétaires virtuels dans le jeu Turf Manager, validés par N-TURF</p>' + d.recits.map(function(x){
+        var course = x.jour.split('-').reverse().join('/') + (x.hippo ? ' · ' + E(x.hippo) : '') + (x.reunion ? ' · R' + x.reunion + 'C' + x.course : '') + (x.prix ? ' · ' + E(x.prix) : '') + (+x.place > 0 ? ' · ' + (+x.place === 1 ? '1er' : x.place + 'e') : '');
+        var auteur = (x.pseudo ? E(x.pseudo) : E(x.ecurie)) + (x.pseudo && x.ecurie ? ' (' + E(x.ecurie) + ')' : '');
+        return '<div style="padding:10px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + course + '</b></div><div style="white-space:pre-wrap;margin-top:4px;line-height:1.5">' + E(x.texte) + '</div><div style="font-size:13px;color:#5B6B85;margin-top:4px">— <b>' + auteur + '</b>, propriétaire virtuel Turf Manager</div></div>'; }).join('') + '</div>';
       var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
       while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
     }).catch(function(){});

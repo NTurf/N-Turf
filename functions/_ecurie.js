@@ -1224,13 +1224,18 @@ export async function validerRecit(db, id, ok) {
   await db.batch(ops);
   return { ok: true, paye };
 }
-// Récits publics d'un cheval (toutes ses périodes au jeu), les plus récents d'abord
+// Comptes rendus publics d'un cheval (25/12/2026, Bruno : ils se glissent dans la fiche du cheval,
+// c'est pour cela qu'ils doivent être rédigés proprement). UNIQUEMENT les comptes rendus validés par
+// l'administrateur : jamais ceux en attente ni les refusés. Rétroactif, toutes ses périodes au jeu,
+// les plus récents d'abord. Les reportages, eux, vivent dans le Journal (billets), pas ici : pas de doublon.
 export async function recitsCheval(db, nom, fam) {
-  const r = await db.prepare(`SELECT r.id, r.jour, r.reunion, r.course, r.texte, j.nom ecurie, j.casaque,
+  const r = await db.prepare(`SELECT r.id, r.jour, r.reunion, r.course, r.texte, j.nom ecurie, j.casaque, u.pseudo,
       (SELECT a.hippo FROM an_partants a WHERE a.cheval = c.nom AND a.jour = r.jour AND a.reunion = r.reunion AND a.course = r.course LIMIT 1) hippo,
+      (SELECT a.prix FROM an_partants a WHERE a.cheval = c.nom AND a.jour = r.jour AND a.reunion = r.reunion AND a.course = r.course LIMIT 1) prix,
       (SELECT a.place FROM an_partants a WHERE a.cheval = c.nom AND a.jour = r.jour AND a.reunion = r.reunion AND a.course = r.course LIMIT 1) place
     FROM ec_recits r JOIN ec_chevaux c ON c.id = r.cheval JOIN ec_joueurs j ON j.uid = r.uid
-    WHERE c.nom = ? AND c.fam = ? AND j.bloque = 0 AND r.statut <> 'refuse' ORDER BY r.jour DESC, r.id DESC LIMIT 30`).bind(String(nom || '').toUpperCase(), fam === 'Galop' ? 'Galop' : 'Trot').all();
+      LEFT JOIN users u ON u.id = r.uid
+    WHERE c.nom = ? AND c.fam = ? AND j.bloque = 0 AND r.statut = 'valide' ORDER BY r.jour DESC, r.id DESC LIMIT 30`).bind(String(nom || '').toUpperCase(), fam === 'Galop' ? 'Galop' : 'Trot').all();
   return (r.results || []).map((x) => ({ ...x, casaque: x.casaque ? JSON.parse(x.casaque) : null }));
 }
 
