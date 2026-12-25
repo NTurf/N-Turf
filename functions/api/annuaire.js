@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
     return json(await listeInt(db, pays, typ, String(q.get('q') || '').trim().slice(0, 40), q.get('tri'), Math.max(0, parseInt(q.get('page') || '0', 10) || 0), disc));
   }
   // consultation d'une fiche : on avance plus (résultats récents d'abord) pour la montrer à jour
-  try { await avancerAnnuaire(db, q.get('id') ? 8 : 2); } catch (e) { /* on avancera à la prochaine visite */ }
+  try { await avancerAnnuaire(db, q.get('id') ? 4 : 2); } catch (e) { /* on avancera à la prochaine visite */ }
   if (q.get('id')) {
     const f = await ficheAnnuaire(db, q.get('id'));
     return f ? json(f) : json({ erreur: 'Fiche introuvable.' }, 404);

@@ -59,7 +59,11 @@ var NTACT = (function(){
         var o = frais ? frais[cle(r[ni])] : null;
         return '<tr>' + cols.map(function(c, i){
           var ch = champs.find(function(x){ return x.i === i; });
-          return '<td>' + esc(ch && o ? ch.val(o) : (r[i] || '')) + '</td>';
+          var v = ch && o ? ch.val(o) : (r[i] || '');
+          // résumé figé du tableau (« … · dernière : 5e à … le 21/11 ») : on retire ce segment périmé,
+          // la colonne « Dernière course » à jour le remplace (fiche Régis Le Vexier, 25/12/2026)
+          if (o && o.dernier && !ch && typeof v === 'string') v = v.replace(/\s*[·•|-]\s*dernière\s*:.*$/i, '').replace(/^dernière\s*:.*$/i, '');
+          return '<td>' + esc(v) + '</td>';
         }).join('') + '</tr>';
       }).join('') + '</tbody></table>' +
       (max && t.rows.length > max ? '<p class="note2">… et ' + (t.rows.length - max) + ' autres lignes.</p>' : '');
