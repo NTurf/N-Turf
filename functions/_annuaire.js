@@ -152,12 +152,25 @@ async function recompter(db, ids) {
 // Avance l'annuaire de quelques courses. jours : les jours à mettre en file (par défaut aujourd'hui et demain).
 export async function avancerAnnuaire(db, max = 3, jours = null, compter = false) {
   await prepAnnuaire(db);
-  for (const j of jours || [jourParis(0), jourParis(1)]) { try { await enfiler(db, j, !!jours); } catch (e) { /* PMU indisponible */ } }
-  const now = Date.now();
-  // à faire : partants pas encore lus, ou course passée sans résultat (au plus une tentative toutes les 10 minutes)
-  // partants pas encore lus, ou course partie dont on attend le résultat (une tentative toutes les 10 minutes au plus)
-  const L = (await db.prepare(`SELECT jour, reunion, course, etat FROM an_courses INDEXED BY an_courses_etat WHERE etat IN (0, 1) AND (etat = 0 OR heure IS NULL OR heure < ?)
-    AND (essai IS NULL OR essai < ?) ORDER BY etat, jour DESC, reunion, course LIMIT ?`).bind(now, now - 10 * 60000, max).all()).results || [];
+  // hier aussi (25/12/2026) : un jour sans visite ne doit pas laisser un trou définitif dans les fiches
+  for (const j of jours || [jourParis(-1), jourParis(0), jourParis(1)]) { try { await enfiler(db, j, !!jours); } catch (e) { /* PMU indisponible */ } }
+  const now = Date.now(), auj = jourParis(0), recent = jourParis(-14);
+  // 25/12/2026 (Bruno : fiche de Régis Le Vexier, Milady d'As dernière course affichée le 21/11 alors qu'elle
+  // avait couru le 21/12) : l'ancien ordre (etat, jour DESC) traitait toujours les partants à venir (etat 0,
+  // aujourd'hui et demain en file à chaque visite) avant les résultats en attente (etat 1) — les arrivées
+  // récentes restaient donc bloquées des jours. Priorité désormais : 1) résultats en attente des courses
+  // parties, les plus récentes d'abord ; 2) partants des 14 derniers jours pas encore lus ; 3) aujourd'hui
+  // et demain ; 4) le reste. Une place sur `max` est réservée au plus ancien retard, pour qu'il se résorbe.
+  const dispo = `etat IN (0, 1) AND (etat = 0 OR heure IS NULL OR heure < ?) AND (essai IS NULL OR essai < ?)`;
+  const prio = `CASE WHEN etat = 1 AND jour <= '${auj}' THEN 0 WHEN etat = 0 AND jour BETWEEN '${recent}' AND '${auj}' THEN 1
+    WHEN jour >= '${auj}' THEN 2 ELSE 3 END`;
+  let L = (await db.prepare(`SELECT jour, reunion, course, etat FROM an_courses INDEXED BY an_courses_etat WHERE ${dispo}
+    ORDER BY ${prio}, jour DESC, reunion, course LIMIT ?`).bind(now, now - 10 * 60000, Math.max(1, max - 1)).all()).results || [];
+  if (max > 1) {
+    const vieux = (await db.prepare(`SELECT jour, reunion, course, etat FROM an_courses INDEXED BY an_courses_etat WHERE ${dispo}
+      ORDER BY jour ASC, reunion, course LIMIT 1`).bind(now, now - 10 * 60000).all()).results || [];
+    for (const x of vieux) if (!L.some((y) => y.jour === x.jour && y.reunion === x.reunion && y.course === x.course)) L.push(x);
+  }
   const touches = new Set();
   for (const x of L) {
     try {
@@ -187,6 +200,37 @@ export async function avancerDetails(db, max = 2) {
 // Rattrapage des jours passés (administration) : met en file un jour donné
 export async function enfilerJour(db, iso) { await prepAnnuaire(db); return enfiler(db, iso, true); }
 
+// Infos fraîches d'une liste de chevaux (25/12/2026, Bruno : les fiches pros doivent être à jour) :
+// dernière course courue, prochain départ, gains et musique, lus dans les données déjà sur le site
+// (an_partants + ch_fiches) à la consultation de la fiche — aucun appel externe, rien d'inventé.
+// Clé de retour : nom sans accents, en majuscules (le tableau d'un pro peut écrire « Milady d'As »).
+export const cleCheval = (s) => sansAccent(String(s || '').replace(/[’‘]/g, "'")).toUpperCase().replace(/\s+/g, ' ').trim();
+export async function fraisChevaux(db, noms) {
+  const out = {};
+  const cles = [...new Set((noms || []).map(cleCheval).filter((n) => n.length >= 3))].slice(0, 150);
+  if (!cles.length) return out;
+  await prepAnnuaire(db);
+  // variantes de casse (nom tel qu'écrit par le pro + majuscules du programme) pour utiliser l'index sur le nom
+  const variantes = [...new Set([...cles, ...(noms || []).map((n) => String(n || '').trim()).filter(Boolean)])].slice(0, 300);
+  const auj = jourParis(0), ph = variantes.map(() => '?').join(','), clesQ = variantes;
+  try {
+    const P = (await db.prepare(`SELECT cheval, jour, hippo, prix, place FROM an_partants WHERE cheval IN (${ph}) ORDER BY jour DESC`).bind(...clesQ).all()).results || [];
+    for (const x of P) {
+      const k = cleCheval(x.cheval), o = out[k] || (out[k] = {});
+      if (x.place !== null && x.jour <= auj && !o.dernier) { o.dernier = x.jour; o.dernierHippo = x.hippo; o.dernierPlace = x.place; }
+      if (x.place === null && x.jour >= auj && (!o.prochain || x.jour < o.prochain)) { o.prochain = x.jour; o.prochainHippo = x.hippo; o.prochainPrix = x.prix; }
+    }
+  } catch (e) { /* partants pas encore là */ }
+  try {
+    const F = (await db.prepare(`SELECT nom, musique, gains, gains_an, courses, victoires, jour FROM ch_fiches WHERE pays = 'FR' AND nom IN (${ph}) ORDER BY jour DESC`).bind(...clesQ).all()).results || [];
+    for (const x of F) {
+      const k = cleCheval(x.nom), o = out[k] || (out[k] = {});
+      if (o.gains === undefined) { o.gains = x.gains; o.gainsAn = x.gains_an; o.musique = x.musique; o.courses = x.courses; o.victoires = x.victoires; o.ficheJour = x.jour; }
+    }
+  } catch (e) { /* fiches chevaux pas encore créées */ }
+  return out;
+}
+
 // ---------- Lecture (pages publiques) ----------
 const sansMasque = 'masque = 0';
 export async function listeAnnuaire(db, type, q, tri, page, disc) {
@@ -210,6 +254,11 @@ export async function ficheAnnuaire(db, id) {
   const courses = (await db.prepare(`SELECT jour, reunion, course, num, hippo, prix, disc, cheval, place FROM an_partants WHERE ${col} = ? ORDER BY jour DESC, reunion, course LIMIT 60`).bind(id).all()).results || [];
   const liens = (await db.prepare(`SELECT a.id, a.nom, COUNT(*) AS n FROM an_partants x JOIN an_pros a ON a.id = x.${autre} WHERE x.${col} = ? AND a.masque = 0 GROUP BY a.id ORDER BY n DESC LIMIT 12`).bind(id).all()).results || [];
   const chevaux = (await db.prepare(`SELECT cheval, COUNT(*) AS n, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS v, MAX(jour) AS dernier FROM an_partants WHERE ${col} = ? GROUP BY cheval ORDER BY dernier DESC, n DESC LIMIT 40`).bind(id).all()).results || [];
+  // fraîcheur (25/12/2026) : dernière course courue (pas un engagement à venir), gains, musique, prochain départ
+  try {
+    const frais = await fraisChevaux(db, chevaux.map((c) => c.cheval));
+    for (const c of chevaux) { const o = frais[cleCheval(c.cheval)]; if (o) Object.assign(c, o); }
+  } catch (e) { /* infos fraîches à la prochaine visite */ }
   // 07/12/2026 (Bruno : « en cliquant sur M. Clin entraîneur, sa casaque n'apparaît pas ») : un entraîneur n'a pas de casaque
   // à son nom dans le programme ; on prend celle de sa propre écurie (une écurie de ses chevaux qui porte son nom de famille).
   let casaque = p.casaque || null;
