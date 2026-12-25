@@ -233,12 +233,42 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
     ? wb.replace(/<calcPr([^>]*?)\/>/, (m, a) => '<calcPr' + a.replace(/\s+fullCalcOnLoad="[^"]*"/, '') + ' fullCalcOnLoad="1"/>')
     : wb.replace('</workbook>', '<calcPr fullCalcOnLoad="1"/></workbook>'));
 
+  // Nettoyage limité aux colonnes B à L : à droite vivent ses libellés
+  // (« 2sur4 », « Multi » ligne 13, « Rang+4 : » colonne M lignes 17-18),
+  // que l'ancien nettoyage B→Z effaçait. Ne jamais les toucher.
   const rangee = (xml, ligne, vals, deCol) => {
     let out = xml;
-    for (let i = deCol; i < 26; i++) out = poserCellule(out, colNom(i) + ligne, null);
-    (vals || []).forEach((v, i) => { out = poserCellule(out, colNom(deCol + i) + ligne, v); });
+    for (let i = deCol; i < 12; i++) out = poserCellule(out, colNom(i) + ligne, null);
+    (vals || []).slice(0, 12 - deCol).forEach((v, i) => { out = poserCellule(out, colNom(deCol + i) + ligne, v); });
     return out;
   };
+
+  // Dates en jj/mm/aaaa forcé : le format intégré n° 14 dépend de la langue
+  // d'Excel (mm-jj-aa en anglais). On le remplace, dans les styles seulement,
+  // par un format personnalisé dd/mm/yyyy (et n° 22 par dd/mm/yyyy hh:mm).
+  const styles = await texte('xl/styles.xml');
+  if (styles) {
+    let s = styles;
+    const idFormat = (code, defaut) => {
+      const deja = new RegExp('<numFmt numFmtId="(\\d+)" formatCode="' + code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"\\s*/>').exec(s);
+      if (deja) return deja[1];
+      const pris = new Set([...s.matchAll(/<numFmt numFmtId="(\d+)"/g)].map((x) => +x[1]));
+      let id = defaut;
+      while (pris.has(id)) id++;
+      const ajout = '<numFmt numFmtId="' + id + '" formatCode="' + code + '"/>';
+      if (/<numFmts count="\d+">/.test(s)) {
+        s = s.replace(/<numFmts count="(\d+)">/, (m, n) => '<numFmts count="' + (+n + 1) + '">' + ajout);
+      } else if (s.includes('<fonts')) {
+        s = s.replace('<fonts', '<numFmts count="1">' + ajout + '</numFmts><fonts');
+      }
+      return String(id);
+    };
+    const idDate = idFormat('dd/mm/yyyy', 173);
+    const idDateHeure = idFormat('dd/mm/yyyy\\ hh:mm', 174);
+    s = s.replace(/numFmtId="14"/g, 'numFmtId="' + idDate + '"')
+         .replace(/numFmtId="22"/g, 'numFmtId="' + idDateHeure + '"');
+    if (s !== styles) modifiees.set('xl/styles.xml', s);
+  }
 
   // Feuille Saisie : citations, signal, croisements, cotes — aux mêmes lignes que chez lui.
   const entreeJour = saisies.get(derniere);
@@ -249,12 +279,19 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
     xml = rangee(xml, 14, m.signal, 1);
     xml = rangee(xml, 15, m.citations.doublons, 1);
     xml = rangee(xml, 16, m.citations.plus.map((x) => x.n + ' (' + x.fois + 'x)'), 1);
+    // Rang+4 à droite du libellé colonne M : on n'efface que d'anciens
+    // numéros, jamais un libellé.
+    const avant = valeursFeuille(xml, chaines);
+    const rang4 = (ligne, vals4) => {
+      (vals4 || []).forEach((v, i) => { xml = poserCellule(xml, colNom(13 + i) + ligne, v); });
+      for (let i = 13 + (vals4 || []).length; i < 26; i++) {
+        if (typeof avant.get(colNom(i) + ligne) === 'number') xml = poserCellule(xml, colNom(i) + ligne, null);
+      }
+    };
     xml = rangee(xml, 17, m.ab.liste, 1);
-    (m.ab.rang4 || []).forEach((v, i) => { xml = poserCellule(xml, colNom(13 + i) + '17', v); });
-    for (let i = 13 + (m.ab.rang4 || []).length; i < 26; i++) xml = poserCellule(xml, colNom(i) + '17', null);
+    rang4('17', m.ab.rang4);
     xml = rangee(xml, 18, m.cd.liste, 1);
-    (m.cd.rang4 || []).forEach((v, i) => { xml = poserCellule(xml, colNom(13 + i) + '18', v); });
-    for (let i = 13 + (m.cd.rang4 || []).length; i < 26; i++) xml = poserCellule(xml, colNom(i) + '18', null);
+    rang4('18', m.cd.rang4);
     // Cotes actualisées ligne 24, alignées sur ses numéros de la ligne 23.
     const vals = valeursFeuille(xml, chaines);
     const chevaux = new Map(((prive && prive.chevaux) || []).map((x) => [x.n, x]));
