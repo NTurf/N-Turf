@@ -29,6 +29,7 @@
 <nav class="tabs inner" id="ong"><a href="#" data-k="journal" class="on">Le journal du jour</a><a href="#" data-k="stats">Statistiques des contributeurs</a></nav>
 <section id="s-journal">
   <details class="card" id="cPub" hidden><summary><b>✍️ Publier un pronostic ou un ticket</b> <small id="maSig"></small></summary><div id="fPub"></div></details>
+  <div id="ticketTest"></div>
   <div id="rendu"><p class="empty">Chargement…</p></div>
   <p class="note2">Chaque publication indique son auteur. Les contributeurs autorisés publient librement ; l'administrateur peut retirer après coup une publication qui n'a pas sa place ici (elle ne compte alors plus dans les statistiques). Les pronostics et tickets sont enregistrés avant le départ et comparés aux arrivées et rapports officiels du PMU.</p>
 </section>
@@ -91,7 +92,7 @@
       if (APX) { ONG = 'Choix de Bruno'; brouillon(); }
       var iv = $('invite'); if (iv) iv.hidden = !d.visiteur;
       $('jour').innerHTML = d.jours.map(function(j){ return '<option value="' + j + '"' + (j === d.date ? ' selected' : '') + '>' + fr(j) + (j === d.aujourdhui ? ' (aujourd\'hui)' : '') + '</option>'; }).join('');
-      dessiner(); formulaire(); chargerQ();
+      dessiner(); formulaire(); chargerQ(); chargerTest();
     }).catch(function(){ $('refus').hidden = false; });
   }
   var DISC = {ATTELE:'trot attelé',MONTE:'trot monté',PLAT:'plat',HAIE:'haies',STEEPLECHASE:'steeple-chase',CROSS:'cross'};
@@ -143,6 +144,7 @@
   }
   function slugFc(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function dessiner(){
+    var tt = $('ticketTest'); if (tt) tt.hidden = ONG !== 'Choix de Bruno';
     var d = D, P0 = d.pubs.filter(function(p){ return !p.supprime; }); // les publications supprimées ne s'affichent plus, même pour l'administrateur (elles restent listées dans Administration > Ticket du jour)
     // un Ticket du jour par pronostiqueur : Bruno, Hippodrome… (un onglet chacun, on passe de l'un à l'autre)
     var sigDe = function(p){ return /bruno/i.test(p.signature || '') ? 'Choix de Bruno' : (p.signature || ''); };
@@ -324,6 +326,47 @@
       }
     }
     return h;
+  }
+
+
+  // ---------- Ticket test de Bruno (25/12/2026) : un seul ticket, règle gelée 100 courses, bilan public ----------
+  function chargerTest(){
+    if (!D) return;
+    fetch('/api/td/ticket-test?date=' + encodeURIComponent(D.date), {credentials:'same-origin', cache:'no-store'})
+      .then(function(r){ return r.json(); }).then(function(t){ if (t && !t.erreur) dessinerTest(t); }).catch(function(){});
+  }
+  function dessinerTest(t){
+    var z = $('ticketTest'); if (!z) return;
+    var b = t.bilan, tk = t.ticket;
+    var st = { attente:'⏳ En attente du départ', gagne:'✅ Touché', perdu:'Perdu', rembourse:'Remboursé', abandon:'Course abandonnée' };
+    var ligneTk = function(x, gros){
+      if (!x) return '';
+      var ch = x.chevaux.map(function(n){ return '<span style="display:inline-block;min-width:34px;text-align:center;padding:6px 4px;margin:2px;border-radius:8px;background:#0D1E3D;color:#f5c542;font-weight:800;font-size:' + (gros ? 19 : 15) + 'px">' + n + '</span>'; }).join('');
+      var noms = x.chevaux.filter(function(n){ return x.noms && x.noms[n]; }).map(function(n){ return '<b>' + n + '</b> ' + E(x.noms[n]); }).join(' · ');
+      var res = '';
+      if (x.statut === 'gagne' || x.statut === 'perdu' || x.statut === 'rembourse')
+        res = '<div style="margin-top:6px">Arrivée : <b>' + (x.arrivee || []).join(' - ') + '</b> · Rapporté <b>' + EUR(x.gain || 0) + '</b> pour ' + EUR(x.cout) + ' · net ' + netH((x.gain || 0) - x.cout) + ((x.detail || []).length ? '<br><small>' + x.detail.map(E).join(' · ') + '</small>' : '') + '</div>';
+      else if (x.statut === 'abandon') res = '<div style="margin-top:6px"><small>' + (x.detail || []).map(E).join(' ') + '</small></div>';
+      return '<div style="margin:8px 0"><div><b>' + fr(x.date) + ' · R' + x.r + 'C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + ' · ' + E(x.hippodrome || '') + (x.course ? ' — ' + E(x.course) : '') + '</b> · ' + (st[x.statut] || x.statut) + '</div><div style="margin:6px 0">' + ch + '</div>' + (noms ? '<div><small>' + noms + '</small></div>' : '') + res + '</div>';
+    };
+    var h = '<section class="card" style="border:2px solid #c9a227;background:#fffdf4">' +
+      '<h2 style="margin:0 0 6px">🎟️ Le ticket test de Bruno</h2>' +
+      '<p style="margin:0 0 8px">Un seul ticket, une règle gelée pour <b>' + t.objectif + ' courses</b>, bilan public et daté, sans tricher avec le passé. ' +
+      'Chaque jour de Quinté+ : les <b>6 premiers du classement commun</b> de mon fichier (TCR, ALGO, PERSO et le tableau), joués en <b>Multi en 4 combiné, Flexi 25 %</b> : 15 combinaisons, <b>' + EUR(t.cout) + ' par course</b>. ' +
+      'Le ticket est figé avant le départ, réglé tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, ce ticket restait perdant en moyenne. Jouez responsable.</p>';
+    if (tk) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Le ticket du ' + fr(tk.date) + '</b>' + ligneTk(tk, true) + '</div>';
+    else if (D.date < t.debut) h += '<p><b>Premier ticket le ' + fr(t.debut) + '</b>, dès que le Quinté du jour est publié. Rien de rétroactif : on part de zéro, devant tout le monde.</p>';
+    else h += '<p>Pas de ticket figé pour le ' + fr(D.date) + ' : le Quinté du jour n\'était pas encore publié avant le départ, ou la course a été abandonnée. On ne rattrape jamais après coup.</p>';
+    if (t.prochain && t.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Déjà figé pour demain</b>' + ligneTk(t.prochain, false) + '</div>';
+    h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>Le bilan du test</b> (depuis le ' + fr(t.debut) + (b.termine ? ', test terminé' : ', en cours') + ') : ' +
+      b.joues + ' course' + (b.joues > 1 ? 's' : '') + ' jouée' + (b.joues > 1 ? 's' : '') + ' sur ' + t.objectif + ' · ' + b.touches + ' touchée' + (b.touches > 1 ? 's' : '') +
+      (b.abandons ? ' · ' + b.abandons + ' abandonnée' + (b.abandons > 1 ? 's' : '') : '') +
+      '<br>Misé ' + EUR(b.mise) + ' · perçu ' + EUR(b.percu) + ' · net ' + netH(b.net) +
+      (b.rendement !== null ? ' · rendement <b>' + String(b.rendement).replace('.', ',') + ' € par euro misé</b>' : '') + '</div>';
+    var histo = (t.historique || []).filter(function(x){ return !tk || x.date !== tk.date; });
+    if (histo.length) h += '<details style="margin-top:8px"><summary><b>Historique des tickets (' + histo.length + ')</b></summary>' + histo.map(function(x){ return ligneTk(x, false); }).join('') + '</details>';
+    h += '<p class="note2" style="margin:8px 0 0">La méthode vient d\'un an de Quintés archivés dans mon fichier : le signal existe, le blocage venait de la fabrication du ticket, trop de lignes et trop de jeux en parallèle. Ici, un seul ticket, discipliné, suivi en public. Bilan à 50 puis 100 courses, sans changer la règle entre-temps.</p></section>';
+    z.innerHTML = h;
   }
 
   // ---------- Formulaire de publication (contributeurs autorisés) : 1. la course, 2. ce que je publie, 3. mon commentaire ----------

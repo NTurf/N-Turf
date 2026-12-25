@@ -2,6 +2,7 @@ import { peutBanc } from '../../_banc.js';
 import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
 import { preparer, memeHippo, cache, detailCourse } from '../../_pmu.js';
 import { prog } from '../../_jeu.js';
+import { classementCommun } from '../../_ticket_test.js';
 
 // Suivi PRIVÉ (Bruno) du 13/12/2026 : la synthèse du course par course (journaux) de la course du Quinté+,
 // jouée en 8 chevaux : Tiercé (1 €), Quarté+ (1,50 €), Quinté+ (2 €) en combiné = 56 + 105 + 112 = 273 € par jour.
@@ -36,21 +37,8 @@ export function ticket8(sel, arr, raps) {
   return { mise, gain: Math.round(gain * 100) / 100, attente, detail: Object.keys(resume).map((k) => (resume[k] > 1 ? resume[k] + ' × ' : '') + k) };
 }
 
-// classement commun du fichier N-Turf (TCR 8 + ALGO 8 + PERSO 8 + tableau LA-LD) : plus de sources d'abord, puis meilleur rang moyen
-export function classementFichier(q) {
-  const pos = new Map();
-  const ajoute = (h, r) => { h = +h; if (!(h > 0)) return; if (!pos.has(h)) pos.set(h, []); pos.get(h).push(r); };
-  const ap = q.approches || {};
-  for (const L of [(ap.TCR && ap.TCR.selection) || [], (ap.ALGO && ap.ALGO.selection) || [], q.perso || []]) {
-    const vu = new Set(); let r = 0;
-    for (const h of L) { if (r >= 8) break; if (vu.has(+h) || !(+h > 0)) continue; vu.add(+h); r++; ajoute(h, r); }
-  }
-  const tab = new Map();
-  for (const k of ['A', 'B', 'C', 'D']) { const vu = []; for (const h of (q.lignes && q.lignes[k]) || []) { if (+h > 0 && !vu.includes(+h)) vu.push(+h); } vu.forEach((h, i) => { if (!tab.has(h) || i + 1 < tab.get(h)) tab.set(h, i + 1); }); }
-  for (const [h, r] of tab) ajoute(h, r);
-  return [...pos.keys()].map((h, i) => ({ h, i, n: pos.get(h).length, m: pos.get(h).reduce((s, x) => s + x, 0) / pos.get(h).length }))
-    .sort((a, b) => b.n - a.n || a.m - b.m || a.i - b.i).map((x) => x.h);
-}
+// classement commun du fichier N-Turf : calcul partagé avec le ticket test public (_ticket_test.js)
+export const classementFichier = classementCommun;
 // sélection croisée : points selon le rang dans les journaux (8 → 1) + dans le fichier (8 → 1), les 8 meilleurs
 export function croiser(journaux, fichier) {
   const sc = new Map(), ordre = [];
