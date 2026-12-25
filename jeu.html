@@ -24,8 +24,9 @@
 <div id="app" hidden>
   <div class="cpt" id="cpt"></div>
   <div class="alerte" id="dette" hidden></div>
+  <div id="regul" hidden style="background:#e7f6ec;border:1.5px solid #1d7a3a;color:#14532d;border-radius:12px;padding:10px 14px;margin:8px 0;font-weight:700"></div>
   <div class="ong" id="ong">
-    <button type="button" data-v="prog">Les courses</button><button type="button" data-v="paris">Mes sélections</button><button type="button" data-v="compte">Compte</button><button type="button" data-v="stats">Stats</button><button type="button" data-v="regles">Règles</button>
+    <button type="button" data-v="prog">Les courses</button><button type="button" data-v="paris">Mes sélections</button><button type="button" data-v="compte">📒 Mon bilan</button><button type="button" data-v="stats">Stats</button><button type="button" data-v="regles">Règles</button>
   </div>
   <div id="vue"></div>
 </div>
@@ -115,6 +116,8 @@ function compte(c){
   $('cpt').innerHTML = '<div class="dispo">Disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 && c.joursJeu ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>';
   $('dette').hidden = !(c.dette > 0);
   $('dette').textContent = 'Attention, tu dois encore ' + N(c.dette) + ' neurones à Picsou' + (c.joursJeu ? ', en ' + jj(c.joursJeu) : '') + ' !';
+  var rg = c.regularisation, rel = $('regul');
+  if (rel) { rel.hidden = !rg; if (rg) rel.innerHTML = '✅ Régularisation N-TURF : <b>+' + N(rg.montant) + ' neurones</b> crédités sur ton capital le ' + E(rg.quand.slice(8, 10) + '/' + rg.quand.slice(5, 7)) + '.<br><small style="font-weight:400">' + E(rg.texte || '') + ' Retrouve-la dans Compte → Mes mouvements.</small>'; }
 }
 function aller(v){ VUE = v; document.querySelectorAll('#ong [data-v]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (v === 'course' ? 'prog' : v)); }); ({prog:vProg, course:vCourse, paris:vParis, compte:vCompte, stats:vStats, regles:vRegles})[v](); window.scrollTo(0, 0); }
 
@@ -482,19 +485,65 @@ function vParis(){
   }).catch(function(e){ $('lp').innerHTML = '<div class="blk">' + E(e.message) + '</div>'; });
 }
 
-// ---------- Mon compte et banque de Picsou ----------
+// ---------- Mon bilan comptable et banque de Picsou (25/12/2026, Bruno) ----------
+var BPER = 'tout', BFILTRE = 'tout', BDATA = null;
 function vCompte(){
-  $('vue').innerHTML = '<div class="blk">Chargement…</div>';
-  api('mouvements=1').then(function(d){
-    compte(d.compte); var c = d.compte;
-    var h = '<div class="blk"><h2>Mon compte</h2><div class="gr"><div>Capital disponible<b>' + N(c.capital) + '</b></div><div>Engagés (sélections en attente)<b>' + N(c.engages) + '</b></div><div>Réserve à la banque<b>' + N(c.banque) + '</b></div><div>Dette envers Picsou<b class="' + (c.dette > 0 ? 'neg' : '') + '">' + N(c.dette) + '</b>' + (c.joursJeu ? '<small>en ' + jj(c.joursJeu) + '</small>' : '') + '</div></div></div>';
-    h += '<div class="blk"><h2>🏦 La banque de Picsou</h2><p class="aide">Mets une partie de tes gains à l\'abri, reprends-les quand tu veux pour les rejouer (à tes risques et périls), et rembourse Picsou quand tu le souhaites.</p>' +
-      '<div class="bk"><input id="mt" inputmode="decimal" placeholder="Montant"> neurones</div>' +
-      '<div class="bk"><button type="button" class="btn" data-bk="banque">Placer à la banque</button><button type="button" class="btn ghost" data-bk="retrait" style="color:#0e2a5c;border-color:#0e2a5c">Retirer</button><button type="button" class="btn ghost" data-bk="rembourser" style="color:#c8102e;border-color:#c8102e">Rembourser Picsou</button></div><p class="msg" id="bkm"></p></div>';
-    h += '<div class="blk"><h2>Mes mouvements</h2>' + (d.mouvements.length ? d.mouvements.map(function(m){ return '<div class="mv"><span>' + E(m.texte || m.type) + '<br><small class="note2">' + E(m.quand.slice(8, 10) + '/' + m.quand.slice(5, 7)) + '</small></span><b class="' + (m.montant > 0 ? 'pos' : 'neg') + '">' + (m.montant > 0 ? '+' : '−') + N(Math.abs(m.montant)) + '</b></div>'; }).join('') : '<p class="note2">Pas encore de mouvement.</p>') + '</div>';
-    $('vue').innerHTML = h;
-    document.querySelectorAll('[data-bk]').forEach(function(b){ b.onclick = function(){ var m = parseFloat(String($('mt').value).replace(',', '.')); if (!(m > 0)) { $('bkm').textContent = 'Indique un montant.'; return; } post({action:b.getAttribute('data-bk'), montant:m}).then(function(){ vCompte(); }).catch(function(e){ $('bkm').textContent = e.message; }); }; });
-  }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + '</div>'; });
+  $('vue').innerHTML = '<div class="blk">Chargement de ton bilan…</div>';
+  if (PAYS) { // jeu international : compte simple, pas encore de bilan détaillé
+    api('mouvements=1').then(function(d){ compte(d.compte); var c = d.compte;
+      $('vue').innerHTML = '<div class="blk"><h2>Mon compte</h2><div class="gr"><div>Capital disponible<b>' + N(c.capital) + '</b></div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div>Dette<b>' + N(c.dette) + '</b></div></div></div>' +
+      '<div class="blk"><h2>Mes mouvements</h2>' + (d.mouvements.length ? d.mouvements.map(function(m){ return '<div class="mv"><span>' + E(m.texte || m.type) + '<br><small class="note2">' + E(m.quand.slice(8, 10) + '/' + m.quand.slice(5, 7)) + '</small></span><b class="' + (m.montant > 0 ? 'pos' : 'neg') + '">' + (m.montant > 0 ? '+' : '−') + N(Math.abs(m.montant)) + '</b></div>'; }).join('') : '<p class="note2">Pas encore de mouvement.</p>') + '</div>';
+    }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + '</div>'; });
+    return;
+  }
+  api('bilan=' + BPER).then(function(d){ BDATA = d; compte(d.compte); dessinerBilan(); })
+    .catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + '</div>'; });
+}
+function dessinerBilan(){
+  var d = BDATA, c = d.compte, so = d.solde, T = d.totaux;
+  var per = [['jour', "Aujourd'hui"], ['mois', 'Ce mois'], ['tout', 'Depuis le début']];
+  var fil = [['tout', 'Tout'], ['mise', 'Mises'], ['gain', 'Gains'], ['picsou', 'Picsou'], ['regul', 'Régularisations']];
+  var h = '<div class="blk"><h2>📒 Mon bilan comptable</h2>' +
+    '<div class="gr"><div>Capital disponible<b>' + N(so.capital) + '</b></div><div>Banque de Picsou<b>' + N(so.banque) + '</b></div>' +
+    '<div>Engagés en attente<b>' + N(so.engages) + '</b></div><div>Dette envers Picsou<b class="' + (so.dette > 0 ? 'neg' : '') + '">' + N(so.dette) + '</b></div>' +
+    '<div style="grid-column:1/-1">Total net (capital + banque + engagés − dette)<b class="' + (so.net >= 0 ? 'pos' : 'neg') + '">' + (so.net >= 0 ? '+' : '−') + N(Math.abs(so.net)) + ' neurones</b></div></div>' +
+    '<div class="jrs" style="margin-top:10px">' + per.map(function(x){ return '<button type="button" data-per="' + x[0] + '" class="' + (x[0] === BPER ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="gr">' +
+    '<div>Total misé<b>' + N(T.mise) + '</b></div><div>Gains perçus<b class="pos">+' + N(T.gains) + '</b></div>' +
+    '<div>Remboursé (paris remboursés)<b>+' + N(T.rembourse) + '</b></div><div>Régularisations N-TURF<b class="' + (T.regularisations >= 0 ? 'pos' : 'neg') + '">' + (T.regularisations >= 0 ? '+' : '−') + N(Math.abs(T.regularisations)) + '</b></div>' +
+    '<div>Prêts de Picsou<b>+' + N(T.prets) + '</b></div><div>Remboursé à Picsou<b>−' + N(T.remboursePicsou) + '</b></div>' +
+    '<div style="grid-column:1/-1">Résultat net des jeux sur la période (gains + remboursés + régularisations − mises)<b class="' + (T.resultatNet >= 0 ? 'pos' : 'neg') + '">' + (T.resultatNet >= 0 ? '+' : '−') + N(Math.abs(T.resultatNet)) + ' neurones</b></div></div>' +
+    (d.tronque ? '<p class="aide">Historique très long : les 500 derniers mouvements de la période sont montrés.</p>' : '') + '</div>';
+  h += '<div class="blk"><h2>🏦 La banque de Picsou</h2><p class="aide">Mets une partie de tes gains à l\'abri, reprends-les quand tu veux pour les rejouer (à tes risques et périls), et rembourse Picsou quand tu le souhaites.</p>' +
+    '<div class="bk"><input id="mt" inputmode="decimal" placeholder="Montant"> neurones</div>' +
+    '<div class="bk"><button type="button" class="btn" data-bk="banque">Placer à la banque</button><button type="button" class="btn ghost" data-bk="retrait" style="color:#0e2a5c;border-color:#0e2a5c">Retirer</button><button type="button" class="btn ghost" data-bk="rembourser" style="color:#c8102e;border-color:#c8102e">Rembourser Picsou</button></div><p class="msg" id="bkm"></p></div>';
+  var garde = function(m){
+    if (BFILTRE === 'tout') return true;
+    if (BFILTRE === 'mise') return m.type === 'mise' || m.type === 'annulation';
+    if (BFILTRE === 'gain') return m.type === 'gain';
+    if (BFILTRE === 'picsou') return ['pret', 'remboursement', 'banque', 'retrait'].indexOf(m.type) >= 0;
+    if (BFILTRE === 'regul') return m.type === 'ajustement' || m.type === 'correction';
+    return true;
+  };
+  var L = d.mouvements.filter(garde);
+  h += '<div class="blk"><h2>Historique complet</h2><div class="jrs">' + fil.map(function(x){ return '<button type="button" data-fil="' + x[0] + '" class="' + (x[0] === BFILTRE ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    (L.length ? L.map(function(m){
+      var regul = m.type === 'ajustement' || m.type === 'correction';
+      var pari = m.pari ? '<br><small class="note2">' + E(jfr(m.pari.jour || m.quand.slice(0, 10))) + ' · ' + E(m.pari.hippo || '') + ' R' + m.pari.r + ' C' + m.pari.c + ' · ' + E(m.pari.nom || '') + ' · mise ' + N(m.pari.mise) + (m.pari.gains != null ? ' · gain du pari ' + N(m.pari.gains) : '') + '</small>' : '';
+      return '<div class="mv"' + (regul ? ' style="background:#e7f6ec;border:1.5px solid #1d7a3a;border-radius:10px;padding:8px 10px"' : '') + '><span>' +
+        (regul && !/Régularisation/.test(m.texte || '') ? '✅ Régularisation N-TURF — ' : '') + E(m.texte || m.type) + pari +
+        '<br><small class="note2">' + E(m.quand.slice(8, 10) + '/' + m.quand.slice(5, 7) + '/' + m.quand.slice(0, 4)) + '</small></span>' +
+        '<b class="' + (m.montant > 0 ? 'pos' : 'neg') + '">' + (m.montant > 0 ? '+' : '−') + N(Math.abs(m.montant)) + '</b></div>';
+    }).join('') : '<p class="note2">Aucun mouvement dans cette catégorie sur la période.</p>') + '</div>';
+  if (d.paris.length) h += '<div class="blk"><h2>Mes paris de la période</h2>' + d.paris.map(function(p){
+    var st = {attente:'En attente', gagne:'Gagné', perdu:'Perdu', rembourse:'Remboursé'}[p.statut] || p.statut;
+    return '<div class="mv"><span>' + E(jfr(p.jour)) + ' · ' + E(p.hippo || '') + ' R' + p.r + ' C' + p.c + ' · ' + E(p.nom) + '<br><small class="note2">' + E(p.ecrit) + ' · ' + st + '</small></span>' +
+      '<span style="text-align:right"><small class="note2">misé ' + N(p.total) + '</small><br><b class="' + (p.credite > 0 ? 'pos' : '') + '">reçu ' + N(p.credite) + '</b></span></div>';
+  }).join('') + '</div>';
+  $('vue').innerHTML = h;
+  document.querySelectorAll('[data-per]').forEach(function(b){ b.onclick = function(){ BPER = b.getAttribute('data-per'); vCompte(); }; });
+  document.querySelectorAll('[data-fil]').forEach(function(b){ b.onclick = function(){ BFILTRE = b.getAttribute('data-fil'); dessinerBilan(); }; });
+  document.querySelectorAll('[data-bk]').forEach(function(b){ b.onclick = function(){ var m = parseFloat(String($('mt').value).replace(',', '.')); if (!(m > 0)) { $('bkm').textContent = 'Indique un montant.'; return; } post({action:b.getAttribute('data-bk'), montant:m}).then(function(){ vCompte(); }).catch(function(e){ $('bkm').textContent = e.message; }); }; });
 }
 // ---------- Statistiques et classements ----------
 var STK = 'general', STD = null;

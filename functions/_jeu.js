@@ -90,7 +90,12 @@ export async function compte(db, uid) {
   const e = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS t FROM bj_paris WHERE user_id = ? AND statut = 'attente'").bind(uid).first();
   // jours de jeu depuis l'arrivée dans le jeu (jours où le joueur a fait au moins une sélection) : affichés avec la dette
   const jj = await db.prepare('SELECT COUNT(DISTINCT jour) AS n FROM bj_paris WHERE user_id = ?').bind(uid).first();
-  return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), joursJeu: (jj && jj.n) || 0, engages: r2(e.t), enAttente: e.n, depuis: c.cree, budgetCourse: CREDIT };
+  // Régularisation récente par l'administrateur (25/12/2026, cas Antoine) : le joueur doit la voir
+  // en bandeau dès l'ouverture du jeu, pas seulement en fouillant ses mouvements.
+  let reg = null;
+  try { reg = await db.prepare("SELECT quand, montant, texte FROM bj_mouv WHERE user_id = ? AND type = 'ajustement' AND montant > 0 AND quand >= datetime('now', '-14 days') ORDER BY id DESC LIMIT 1").bind(uid).first(); } catch (e) { /* pas encore de mouvements */ }
+  return { capital: r2(c.capital), banque: r2(c.banque), dette: r2(c.dette), joursJeu: (jj && jj.n) || 0, engages: r2(e.t), enAttente: e.n, depuis: c.cree, budgetCourse: CREDIT,
+    regularisation: reg ? { quand: reg.quand, montant: r2(reg.montant), texte: reg.texte } : null };
 }
 
 // Total déjà engagé par le joueur sur une course (paris non annulés)

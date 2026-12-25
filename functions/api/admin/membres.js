@@ -78,7 +78,7 @@ export async function onRequestPost({ request, env }) {
       await db.batch([
         db.prepare('INSERT OR IGNORE INTO bj_comptes (user_id) VALUES (?)').bind(cibleBal.id),
         db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ?').bind(montant, cibleBal.id),
-        db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte) VALUES (?, 'ajustement', ?, ?)").bind(cibleBal.id, montant, texte),
+        db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte) VALUES (?, 'ajustement', ?, ?)").bind(cibleBal.id, montant, (montant > 0 ? '✅ Régularisation N-TURF : +' + montant.toFixed(2).replace('.', ',') + ' neurones sur ton capital — ' : 'Régularisation N-TURF : ') + texte),
       ]);
       const c = await db.prepare('SELECT capital, banque FROM bj_comptes WHERE user_id = ?').bind(cibleBal.id).first();
       return json({ ok: true, pseudo: cibleBal.pseudo, capital: r2(c.capital), banque: r2(c.banque), destination: 'capital' });
@@ -107,7 +107,7 @@ export async function onRequestPost({ request, env }) {
     const ops = [db.prepare('INSERT OR IGNORE INTO bj_comptes (user_id) VALUES (?)').bind(pari.user_id)];
     if (diff) {
       ops.push(db.prepare("INSERT INTO bj_mouv (user_id, type, montant, texte, pari_id) SELECT ?, 'ajustement', ?, ?, ? WHERE " + cond)
-        .bind(pari.user_id, diff, `Correction du gain ${nomPari} ${pari.hippo || 'R' + pari.reunion} C${pari.course} du ${pari.jour} par l'administrateur : gain total dû ${gains.toFixed(2).replace('.', ',')} neurones, déjà reçu ${deja.toFixed(2).replace('.', ',')}, reste versé ${diff.toFixed(2).replace('.', ',')}`, pari.id, pari.id, pari.statut, pari.gains, pari.gains));
+        .bind(pari.user_id, diff, `✅ Régularisation N-TURF : ${diff > 0 ? '+' : ''}${diff.toFixed(2).replace('.', ',')} neurones sur ton capital — ${nomPari} ${pari.hippo || 'R' + pari.reunion} C${pari.course} du ${pari.jour.slice(8, 10)}/${pari.jour.slice(5, 7)} : gain total dû ${gains.toFixed(2).replace('.', ',')} neurones, déjà reçu ${deja.toFixed(2).replace('.', ',')}`, pari.id, pari.id, pari.statut, pari.gains, pari.gains));
       ops.push(db.prepare('UPDATE bj_comptes SET capital = ROUND(capital + ?, 2) WHERE user_id = ? AND ' + cond)
         .bind(diff, pari.user_id, pari.id, pari.statut, pari.gains, pari.gains));
     }

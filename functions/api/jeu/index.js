@@ -148,6 +148,42 @@ export async function onRequestGet({ request, env }) {
     return json({ moi, membres, classements: classements(S), regles });
   }
 
+
+  // Bilan comptable du joueur (25/12/2026, Bruno) : tout vient de bj_mouv et bj_paris, aucun chiffre inventé.
+  // GET ?bilan=jour|mois|tout
+  if (q.get('bilan')) {
+    const per = ['jour', 'mois', 'tout'].includes(q.get('bilan')) ? q.get('bilan') : 'tout';
+    const auj = jourParis();
+    const debut = per === 'jour' ? auj : per === 'mois' ? auj.slice(0, 8) + '01' : '0000-01-01';
+    const mouv = (await db.prepare(`SELECT m.id, m.quand, m.type, m.montant, m.texte, m.pari_id,
+        p.jour AS pjour, p.reunion, p.course, p.hippo, p.t, p.statut, p.total AS pmise, p.gains AS pgains, p.jeu
+      FROM bj_mouv m LEFT JOIN bj_paris p ON p.id = m.pari_id
+      WHERE m.user_id = ? AND substr(m.quand, 1, 10) >= ? ORDER BY m.id DESC LIMIT 500`).bind(u.id, debut).all()).results || [];
+    const T = { mise: 0, gains: 0, rembourse: 0, prets: 0, remboursePicsou: 0, regularisations: 0, banqueNet: 0, annulations: 0 };
+    for (const m of mouv) {
+      const v = r2(m.montant);
+      if (m.type === 'mise') T.mise = r2(T.mise - v);
+      else if (m.type === 'gain') { if (m.statut === 'rembourse') T.rembourse = r2(T.rembourse + v); else T.gains = r2(T.gains + v); }
+      else if (m.type === 'pret') T.prets = r2(T.prets + v);
+      else if (m.type === 'remboursement') T.remboursePicsou = r2(T.remboursePicsou - v);
+      else if (m.type === 'ajustement' || m.type === 'correction') T.regularisations = r2(T.regularisations + v);
+      else if (m.type === 'banque' || m.type === 'retrait') T.banqueNet = r2(T.banqueNet - v);
+      else if (m.type === 'annulation') T.annulations = r2(T.annulations + v);
+    }
+    T.resultatNet = r2(T.gains + T.rembourse + T.annulations + T.regularisations - T.mise);
+    const paris = (await db.prepare(`SELECT p.*, COALESCE((SELECT SUM(montant) FROM bj_mouv WHERE pari_id = p.id AND type != 'mise'), 0) AS credite
+      FROM bj_paris p WHERE p.user_id = ? AND p.jour >= ? AND p.statut != 'annule' ORDER BY p.jour DESC, p.id DESC LIMIT 300`).bind(u.id, debut).all()).results || [];
+    const cpt = await compte(db, u.id);
+    return json({ periode: per, debut, compte: cpt,
+      solde: { capital: cpt.capital, banque: cpt.banque, dette: cpt.dette, engages: cpt.engages,
+        net: r2(cpt.capital + cpt.banque + cpt.engages - cpt.dette) },
+      totaux: T, nbMouvements: mouv.length, tronque: mouv.length >= 500,
+      mouvements: mouv.map((m) => { let nom = null; try { nom = m.jeu ? nomJeu(JSON.parse(m.jeu)) : null; } catch (e) { nom = m.t; }
+        return { id: m.id, quand: m.quand, type: m.type, montant: r2(m.montant), texte: m.texte,
+          pari: m.pari_id ? { id: m.pari_id, jour: m.pjour, r: m.reunion, c: m.course, hippo: m.hippo, nom: nom || m.t, statut: m.statut, mise: r2(m.pmise), gains: m.pgains == null ? null : r2(m.pgains) } : null }; }),
+      paris: paris.map((x) => ({ ...vuePari(x), credite: r2(x.credite) })) });
+  }
+
   if (q.get('mouvements')) {
     const rows = (await db.prepare('SELECT quand, type, montant, texte FROM bj_mouv WHERE user_id = ? ORDER BY id DESC LIMIT 60').bind(u.id).all()).results || [];
     return json({ mouvements: rows, compte: await compte(db, u.id) });
