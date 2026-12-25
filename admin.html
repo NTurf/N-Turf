@@ -173,7 +173,7 @@ document.getElementById('detGo').onclick = function(){
 })();
 </script>
 <script>
-var donnees = null, typeF = null;
+var donnees = null, typeF = null, fichierBrut = null;
 NTURF_MOI.then(function(m){
   if (m.connecte && m.publier) { document.getElementById('zone').hidden = false; if (m.role === 'admin') { document.getElementById('cMembres').hidden = false; document.getElementById('cBalancoire').hidden = false; document.getElementById('cConcours').hidden = false; document.getElementById('cManager').hidden = false; document.getElementById('cHisto').hidden = false; } }
   else document.getElementById('refus').hidden = false;
@@ -203,6 +203,7 @@ document.getElementById('fichier').onchange = function(){
         choisirCpc(CPC.jour ? 'jour' : 'demain');
       } else {
         typeF = 'quinte'; donnees = NT.lire(wb);
+        fichierBrut = { buf: r.result, nom: f.name };
         try { ARCH = NT.lireArchive(wb); } catch (e) { ARCH = []; }
         rendu.innerHTML = NT.afficher(donnees);
         msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Vérifie ci-dessous, puis publie.'; majBoutons(); majBoutons();
@@ -256,7 +257,11 @@ function publier(attente, b){
   b.disabled = true; m.className = 'msg'; m.textContent = attente ? 'Mise en attente…' : 'Publication…';
   var corps = donnees, archive = null;
   if (typeF === 'cpc') { archive = donnees.archive; corps = Object.assign({}, donnees); delete corps.archive; }
-  fetch('/api/admin/' + typeF + (attente ? '?attente=1' : ''), {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(corps)})
+  var envoiFichier = (typeF === 'quinte' && fichierBrut)
+    ? fetch('/api/admin/quinte-fichier', {method:'POST', headers:{'content-type':'application/octet-stream', 'x-fichier-nom': encodeURIComponent(fichierBrut.nom)}, body: fichierBrut.buf})
+        .then(function(r){ if (!r.ok) throw new Error('fichier non conservé'); })
+    : Promise.resolve();
+  envoiFichier.then(function(){ return fetch('/api/admin/' + typeF + (attente ? '?attente=1' : ''), {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(corps)}); })
     .then(function(r){ if (r.ok && archive && archive.length) return fetch('/api/admin/contenu', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'cpc_archive', data: { maj: new Date().toISOString(), courses: archive } })}).then(function(){ return r; }); return r; })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
