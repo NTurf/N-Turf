@@ -46,13 +46,14 @@ export async function onRequestPost({ request, env }) {
     if (!b.accepte) await db.prepare('UPDATE mp SET lu = 1 WHERE a = ? AND de = ?').bind(moi.id, m.id).run();
     return json({ ok: true });
   }
-  // Photo facultative (capture ou photo, réduite côté client en JPEG comme dans le salon) ;
-  // la légende texte est facultative quand une photo est jointe
+  // Photo ou capture facultative, préparée côté client. Le PNG d'une capture
+  // d'ordinateur est conservé s'il est assez léger pour garder le texte net ;
+  // sinon le client compresse en WebP ou JPEG. La légende est facultative.
   let photo = null;
   if (b.photo) {
-    if (typeof b.photo !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.photo))
-      return json({ erreur: 'Image invalide : choisis une photo ou une capture d\'écran.' }, 400);
-    if (b.photo.length > 950000) return json({ erreur: 'Image trop lourde, essaie une capture plus petite.' }, 400);
+    if (typeof b.photo !== 'string' || !/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(b.photo))
+      return json({ erreur: 'Image invalide : colle ou choisis une capture en PNG, JPG, WebP ou GIF.' }, 400);
+    if (b.photo.length > 950000) return json({ erreur: 'Image trop lourde : recadre seulement la partie utile de la capture, puis colle-la de nouveau.' }, 400);
     photo = b.photo;
   }
   if (!texte && !photo) return json({ erreur: 'Message vide.' }, 400);

@@ -21,6 +21,9 @@ textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
 #apercu{margin:8px 0}
 #apercu img{display:block;max-width:220px;max-height:220px;border-radius:8px;border:1px solid #c9d6ea}
 .barre{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#conv.glisser{outline:3px dashed #2f6fbd;outline-offset:-6px;background:#eef5ff}
+.aide-photo{margin:6px 0 0;color:var(--soft);font-size:.92em}
+#btnPhoto{font-weight:700}
 </style>
 </head>
 <body data-page="membres">
@@ -32,9 +35,10 @@ textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
 <p><a href="/messages.html">← Toutes mes conversations</a> · <a id="lienFiche" href="#">Voir sa fiche</a></p>
 <div class="fil" id="fil"></div>
 <div id="dem"></div>
-<div id="ecr"><textarea id="tx" maxlength="2000" placeholder="Ton message… (facultatif si tu joins une photo)"></textarea>
-<div id="apercu" hidden><img id="apercuImg" alt="Photo à envoyer"><p class="note2">📷 Photo prête à envoyer, visible seulement par ton correspondant. <button type="button" class="btn ghost" id="retirer">Retirer la photo</button></p></div>
-<p class="barre"><button type="button" class="btn ghost" id="btnPhoto">📷 Ajouter une photo</button><input type="file" id="fichier" accept="image/*" hidden><button type="button" class="btn" id="env">Envoyer</button> <span class="msg" id="msg"></span></p></div>
+<div id="ecr"><textarea id="tx" maxlength="2000" placeholder="Ton message… (facultatif si tu joins une photo ou une capture)"></textarea>
+<p class="aide-photo">📷 Sur ordinateur : clique dans le champ puis colle ta capture avec <b>Ctrl+V</b>, glisse le fichier sur la conversation, ou utilise le bouton ci-dessous. PNG, JPG, WebP et GIF acceptés.</p>
+<div id="apercu" hidden><img id="apercuImg" alt="Photo ou capture à envoyer"><p class="note2">📷 <span id="apercuNom">Photo prête à envoyer</span>, visible seulement par ton correspondant. <button type="button" class="btn ghost" id="retirer">Retirer</button></p></div>
+<p class="barre"><button type="button" class="btn ghost" id="btnPhoto">📷 Photo / capture d’écran</button><input type="file" id="fichier" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" hidden><button type="button" class="btn" id="env">Envoyer</button> <span class="msg" id="msg" role="status" aria-live="polite"></span></p></div>
 </section>
 </main>
 <script src="/site.js?v=20261221q"></script>
@@ -43,9 +47,9 @@ function $(i){ return document.getElementById(i); }
 function E(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function h(c){ return new Date(String(c).replace(' ', 'T') + 'Z').toLocaleString('fr-FR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}); }
 var AVEC = new URLSearchParams(location.search).get('avec');
-function post(b){ return fetch('/api/social/mp', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'Erreur'); return x; }); }); }
+function post(b){ return fetch('/api/social/mp', {method:'POST', credentials:'same-origin', cache:'no-store', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'Erreur'); return x; }); }); }
 function liste(){
-  fetch('/api/social/mp', {credentials:'same-origin'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
+  fetch('/api/social/mp', {credentials:'same-origin', cache:'no-store'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
     var L = d.conversations || [];
     $('liste').innerHTML = L.length ? L.map(function(c){
       var et = c.statut === 'attente' ? (c.parMoi ? ' <small class="note2">· demande envoyée, en attente</small>' : ' <small style="color:#e5243b;font-weight:700">· demande de contact</small>') : '';
@@ -55,7 +59,7 @@ function liste(){
 }
 function conv(){
   $('conv').hidden = false; $('lienFiche').href = '/fiche.html?p=' + encodeURIComponent(AVEC);
-  fetch('/api/social/mp?avec=' + encodeURIComponent(AVEC), {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); }).then(function(x){
+  fetch('/api/social/mp?avec=' + encodeURIComponent(AVEC), {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); }).then(function(x){
     if (!x.ok) { $('conv').hidden = true; $('refus').hidden = false; $('refus').textContent = x.d.erreur || 'Erreur.'; return; }
     var d = x.d; $('titre').textContent = 'Messages avec ' + d.pseudo;
     $('fil').innerHTML = d.messages.map(function(m){
@@ -73,43 +77,152 @@ function conv(){
     else if (c && c.statut === 'refuse') { $('dem').innerHTML = '<p class="note2">Pas de conversation possible avec ce membre.</p>'; $('ecr').hidden = true; }
   });
 }
-// Réduit une photo ou capture (1200 px, JPEG) avant l'envoi, comme dans le salon privé
-function reduire(f){ return new Promise(function(ok){
-  if (!f || !/^image\//.test(f.type || '')) return ok(null);
-  var rd = new FileReader();
-  rd.onerror = function(){ ok(null); };
-  rd.onload = function(){ var img = new Image();
-    img.onload = function(){
-      var ech = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
-      var w = Math.max(1, Math.round(img.naturalWidth * ech)), hh = Math.max(1, Math.round(img.naturalHeight * ech));
-      var c = document.createElement('canvas'); c.width = w; c.height = hh;
-      var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, hh); cx.drawImage(img, 0, 0, w, hh);
-      var q = 0.85, d = c.toDataURL('image/jpeg', q);
-      while (d.length > 900000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
-      ok(d.length > 940000 ? null : d);
+// Prépare une photo ou une capture d'ordinateur. Une capture déjà assez légère
+// est conservée telle quelle pour garder le texte net. Sinon, on essaie d'abord
+// de grandes dimensions en WebP (très lisible), puis en JPEG, en baissant
+// progressivement dimensions et qualité jusqu'à passer sous la limite serveur.
+var LIMITE_IMAGE = 900000;
+function typeImage(f){
+  var t = String((f && f.type) || '').toLowerCase();
+  if (['image/png','image/jpeg','image/webp','image/gif'].indexOf(t) >= 0) return t;
+  var n = String((f && f.name) || '').toLowerCase();
+  if (/\.png$/.test(n)) return 'image/png';
+  if (/\.jpe?g$/.test(n)) return 'image/jpeg';
+  if (/\.webp$/.test(n)) return 'image/webp';
+  if (/\.gif$/.test(n)) return 'image/gif';
+  return '';
+}
+function preparerImage(f){
+  return new Promise(function(ok, ko){
+    var type = typeImage(f);
+    if (!f || !type) return ko(new Error('Ce fichier n’est pas une image acceptée. Choisis ou colle une capture en PNG, JPG, WebP ou GIF.'));
+    var rd = new FileReader();
+    rd.onerror = function(){ ko(new Error('Le navigateur n’a pas pu lire cette image. Refais la capture, puis colle-la avec Ctrl+V.')); };
+    rd.onload = function(){
+      var img = new Image();
+      img.onerror = function(){ ko(new Error('Cette image semble illisible. Refais la capture, puis colle-la avec Ctrl+V.')); };
+      img.onload = function(){
+        var brut = String(rd.result || '');
+        // FileReader peut annoncer un type vide pour un fichier collé : on
+        // normalise l'en-tête avec le type reconnu.
+        brut = brut.replace(/^data:[^;,]*(;base64,)/, 'data:' + type + '$1');
+        if (brut.length <= LIMITE_IMAGE && Math.max(img.naturalWidth, img.naturalHeight) <= 2400) return ok(brut);
+        var dimensions = [1920, 1680, 1440, 1200, 1024, 864, 720, 600];
+        var qualites = [0.92, 0.86, 0.80, 0.72, 0.64, 0.55, 0.46];
+        var formats = ['image/webp', 'image/jpeg'];
+        for (var di = 0; di < dimensions.length; di++) {
+          var max = dimensions[di];
+          var ech = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          var w = Math.max(1, Math.round(img.naturalWidth * ech));
+          var hh = Math.max(1, Math.round(img.naturalHeight * ech));
+          var c = document.createElement('canvas'); c.width = w; c.height = hh;
+          var cx = c.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, hh);
+          cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+          cx.drawImage(img, 0, 0, w, hh);
+          for (var fi = 0; fi < formats.length; fi++) {
+            for (var qi = 0; qi < qualites.length; qi++) {
+              var d = c.toDataURL(formats[fi], qualites[qi]);
+              // Certains navigateurs ne savent pas produire du WebP et
+              // renvoient du PNG : on ignore alors ce format.
+              if (d.indexOf('data:' + formats[fi] + ';base64,') !== 0) break;
+              if (d.length <= LIMITE_IMAGE) return ok(d);
+            }
+          }
+        }
+        ko(new Error('Cette capture reste trop lourde même après compression. Recadre seulement la partie utile, puis colle-la de nouveau avec Ctrl+V.'));
+      };
+      img.src = rd.result;
     };
-    img.onerror = function(){ ok(null); };
-    img.src = rd.result;
-  };
-  rd.readAsDataURL(f);
-}); }
+    rd.readAsDataURL(f);
+  });
+}
 var PHOTO = null;
-function majApercu(){
+var PREP_EN_COURS = false;
+function majApercu(nom){
   $('apercu').hidden = !PHOTO;
-  if (PHOTO) $('apercuImg').src = PHOTO;
+  if (PHOTO) {
+    $('apercuImg').src = PHOTO;
+    $('apercuNom').textContent = nom || 'Capture prête à envoyer';
+  }
+}
+function recevoirImage(f, origine){
+  if (!f) return;
+  if ($('ecr').hidden) {
+    $('msg').className = 'msg err';
+    $('msg').textContent = 'Tu ne peux pas encore envoyer d’image dans cette conversation : la demande de contact doit d’abord être acceptée.';
+    return;
+  }
+  if (PREP_EN_COURS) return;
+  PREP_EN_COURS = true;
+  $('btnPhoto').disabled = true; $('env').disabled = true;
+  $('msg').className = 'msg';
+  $('msg').textContent = origine === 'coller' ? 'Préparation de la capture collée…' : 'Préparation de l’image…';
+  preparerImage(f).then(function(d){
+    PHOTO = d;
+    majApercu(origine === 'coller' ? 'Capture collée, prête à envoyer' : ((f.name || 'Image') + ' prête à envoyer'));
+    $('msg').className = 'msg ok';
+    $('msg').textContent = '✅ Capture prête : vérifie l’aperçu, ajoute un mot si tu veux, puis clique sur Envoyer.';
+    $('tx').focus();
+  }).catch(function(e){
+    $('msg').className = 'msg err';
+    $('msg').textContent = e.message;
+  }).then(function(){
+    PREP_EN_COURS = false;
+    $('btnPhoto').disabled = false; $('env').disabled = false;
+  });
 }
 $('btnPhoto').onclick = function(){ $('fichier').click(); };
 $('fichier').onchange = function(){
   var f = $('fichier').files[0]; $('fichier').value = '';
-  if (!f) return;
-  $('msg').className = 'msg'; $('msg').textContent = 'Préparation de la photo…';
-  reduire(f).then(function(d){
-    if (!d) { $('msg').className = 'msg err'; $('msg').textContent = 'Photo illisible ou trop lourde, essaie une autre photo ou capture.'; return; }
-    PHOTO = d; majApercu();
-    $('msg').className = 'msg ok'; $('msg').textContent = 'Photo prête : ajoute un mot si tu veux, puis Envoyer.';
-  });
+  recevoirImage(f, 'fichier');
 };
-$('retirer').onclick = function(){ PHOTO = null; majApercu(); $('msg').textContent = ''; };
+$('retirer').onclick = function(){ PHOTO = null; majApercu(); $('msg').textContent = ''; $('tx').focus(); };
+
+// Le geste habituel sur ordinateur : capture d'écran, puis Ctrl+V dans la
+// conversation. Aucun fichier enregistré n'est nécessaire.
+document.addEventListener('paste', function(e){
+  if (!AVEC || $('conv').hidden) return;
+  var dt = e.clipboardData;
+  if (!dt) return;
+  var f = null;
+  if (dt.files && dt.files.length) {
+    for (var i = 0; i < dt.files.length; i++) if (typeImage(dt.files[i])) { f = dt.files[i]; break; }
+  }
+  if (!f && dt.items) {
+    for (var j = 0; j < dt.items.length; j++) {
+      if (dt.items[j].kind === 'file' && /^image\//.test(dt.items[j].type || '')) { f = dt.items[j].getAsFile(); break; }
+    }
+  }
+  if (!f) return; // collage de texte ordinaire : on ne touche à rien
+  e.preventDefault();
+  recevoirImage(f, 'coller');
+});
+
+// Glisser-déposer du fichier de capture sur la conversation.
+['dragenter', 'dragover'].forEach(function(nom){
+  document.addEventListener(nom, function(e){
+    if (!AVEC || $('conv').hidden) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    $('conv').classList.add('glisser');
+  });
+});
+document.addEventListener('dragleave', function(e){
+  if (!e.relatedTarget) $('conv').classList.remove('glisser');
+});
+document.addEventListener('drop', function(e){
+  if (!AVEC || $('conv').hidden) return;
+  e.preventDefault();
+  $('conv').classList.remove('glisser');
+  var fichiers = e.dataTransfer && e.dataTransfer.files;
+  if (!fichiers || !fichiers.length) return;
+  for (var i = 0; i < fichiers.length; i++) {
+    if (typeImage(fichiers[i])) { recevoirImage(fichiers[i], 'deposer'); return; }
+  }
+  $('msg').className = 'msg err';
+  $('msg').textContent = 'Ce fichier n’est pas une image acceptée. Dépose une capture en PNG, JPG, WebP ou GIF.';
+});
 $('env').onclick = function(){
   var t = $('tx').value.trim(); if (!t && !PHOTO) return;
   $('env').disabled = true; $('btnPhoto').disabled = true;
@@ -117,7 +230,7 @@ $('env').onclick = function(){
   post({pseudo: AVEC, texte: t, photo: PHOTO}).then(function(r){
     $('tx').value = ''; var avaitPhoto = !!PHOTO; PHOTO = null; majApercu();
     $('msg').className = 'msg ok';
-    $('msg').textContent = r.demande ? 'Demande de contact envoyée.' : (avaitPhoto ? '✅ Photo envoyée.' : '✅ Message envoyé.');
+    $('msg').textContent = r.demande ? 'Demande de contact envoyée.' : (avaitPhoto ? '✅ Capture / photo envoyée.' : '✅ Message envoyé.');
     conv();
   }).catch(function(e){
     // rien n'est perdu : le texte et la photo restent en place pour réessayer

@@ -15,6 +15,7 @@ export async function onRequestGet({ request, env }) {
     JOIN mp ON mp.id = ph.mp_id
     WHERE ph.id = ? AND (mp.de = ? OR mp.a = ?)`).bind(id, u.id, u.id).first() : null;
   if (!p) return new Response('Introuvable', { status: 404 });
-  return new Response(octets(p.data), { headers: { 'content-type': 'image/jpeg',
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,/.exec(String(p.data || ''));
+  return new Response(octets(p.data), { headers: { 'content-type': m ? m[1] : 'image/jpeg',
     'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } });
 }
