@@ -2,6 +2,7 @@ import { json, initDb, currentUser, peutPublier, ecrireContenu, noDb } from '../
 import { BASE, norm, cache, get, preparer, trouverReunion } from '../../_pmu.js';
 import { enrichirCpc } from '../../_cpc.js';
 import { figerMarqueurs } from '../../_banc_marqueurs.js';
+import { figerChevalJour } from '../../_cheval_jour.js';
 
 // Nom d'hippodrome du PMU mis en forme : « BEAUMONT DE LOMAGNE » -> « Beaumont de Lomagne »
 function joliNom(s) {
@@ -54,6 +55,10 @@ export async function onRequestPost({ request, env }) {
   try { await figerMarqueurs(env.DB, d); } catch (e) { /* le banc les figera à son ouverture */ }
   if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true, corrections, introuvables, enrichissement }); }
   await ecrireContenu(env.DB, 'cpc', d);
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) await ecrireContenu(env.DB, 'cpc-' + d.date.split('/').reverse().join('-'), d);
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) {
+    await ecrireContenu(env.DB, 'cpc-' + d.date.split('/').reverse().join('-'), d);
+    // Cheval du jour N-TURF (repli course par course) : figé tout seul à la publication
+    try { await figerChevalJour(env.DB, d.date.split('/').reverse().join('-')); } catch (e) { /* la page Ticket le figera avant le départ */ }
+  }
   return json({ ok: true, corrections, introuvables, enrichissement });
 }

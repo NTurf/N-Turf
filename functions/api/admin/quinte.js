@@ -1,5 +1,6 @@
 import { json, initDb, currentUser, peutPublier, ecrireContenu, noDb } from '../../_auth.js';
 import { enrichirQuinte, ecartsQuinte } from '../../_quinte.js';
+import { figerChevalJour } from '../../_cheval_jour.js';
 
 // Réception du Quinté lu dans le fichier Excel (administrateur seulement).
 // 25/12/2026 : le site recalcule tout depuis les lignes A-D, aspire drivers et cotes,
@@ -24,6 +25,8 @@ export async function onRequestPost({ request, env }) {
   await ecrireContenu(env.DB, 'quinte', d);
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) {
     await ecrireContenu(env.DB, 'quinte-' + d.date.split('/').reverse().join('-'), d);
+    // Cheval du jour N-TURF : figé tout seul à la publication, si Bruno n'a rien choisi à la main
+    try { await figerChevalJour(env.DB, d.date.split('/').reverse().join('-')); } catch (e) { /* la page Ticket le figera avant le départ */ }
   }
   return json({ ok: true, quinte: resume });
 }

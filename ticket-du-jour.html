@@ -340,6 +340,26 @@
     var z = $('ticketTest'); if (!z) return;
     var b = t.bilan, tk = t.ticket;
     var st = { attente:'⏳ En attente du départ', gagne:'✅ Touché', perdu:'Perdu', rembourse:'Remboursé', abandon:'Course abandonnée' };
+    // ⭐ L'affiche du cheval du jour N-TURF (26/12/2026) : bleu marine et doré, numéro et nom
+    // en très gros, hippodrome, course, heure. Automatique si Bruno n'a rien choisi à la main,
+    // bilan séparé de son choix personnel, aucune méthode affichée, aucune promesse.
+    var cj = t.chevalJour || null;
+    var afficheCheval = function(date){
+      var k = cj && (cj.jour && cj.jour.date === date ? cj.jour : (cj.prochain && cj.prochain.date === date ? cj.prochain : null));
+      if (!k) return '';
+      var res = '';
+      if (k.statut === 'gagne' || k.statut === 'perdu' || k.statut === 'rembourse')
+        res = '<div style="margin-top:8px;font-size:15px">' + (k.rang ? (k.rang === 1 ? '🏆 1er' : k.rang + 'e') + ' · ' : '') +
+          'rapporté <b>' + EUR(k.gain || 0) + '</b> pour ' + EUR(k.cout) + ' · net ' + netH((k.gain || 0) - k.cout) +
+          ((k.arrivee || []).length ? '<br><small>Arrivée : ' + k.arrivee.join(' - ') + '</small>' : '') + '</div>';
+      return '<div style="flex:1 1 230px;border:2px solid #c9a227;border-radius:12px;padding:14px 10px;background:linear-gradient(160deg,#0D1E3D,#16305e);color:#fff;text-align:center;min-width:0">' +
+        '<div style="color:#f5c542;font-weight:800;letter-spacing:2px;font-size:14px">⭐ CHEVAL DU JOUR N-TURF</div>' +
+        '<div style="font-size:64px;line-height:1.05;font-weight:900;color:#f5c542">' + k.n + '</div>' +
+        '<div style="font-size:26px;line-height:1.15;font-weight:800;text-transform:uppercase">' + E(k.nom || ('N° ' + k.n)) + '</div>' +
+        '<div style="margin-top:6px;color:#e8ddba;font-size:15px">R' + k.r + 'C' + k.c + (k.heure ? ' · ' + hm(k.heure) : '') + (k.hippodrome ? ' · ' + E(k.hippodrome) : '') + '</div>' +
+        (k.course ? '<div style="color:#e8ddba"><small>' + E(k.course) + '</small></div>' : '') +
+        '<div style="margin-top:6px"><small>Le cheval avec le maximum de chances d\'être dans les trois · 1 € gagnant + 1 € placé, à titre d\'étude</small></div>' + res + '</div>';
+    };
     var ligneTk = function(x, gros){
       if (!x) return '';
       // Chaque approche affiche SA sélection, numéros et noms : Multi et Tiercé leurs 6 chevaux,
@@ -354,7 +374,7 @@
       var selections = '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
         selection('🎯 Multi en 4 — ses 6 chevaux', x.multi, x.chevaux) +
         selection('🏇 Tiercé — ses 6 chevaux', x.tierce, x.chevaux) +
-        selection('🎲 2 sur 4 — ses 3 chevaux', x.deuxSurQuatre, x.chevaux.slice(0, 3)) + '</div>';
+        selection('🎲 2 sur 4 — ses 3 chevaux', x.deuxSurQuatre, x.chevaux.slice(0, 3)) + afficheCheval(x.date) + '</div>';
       var res = '';
       var resApproche = function(nom, a){
         if (!a || (a.statut !== 'gagne' && a.statut !== 'perdu' && a.statut !== 'rembourse')) return '';
@@ -380,7 +400,9 @@
       '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🏇 Tiercé — ses 6 chevaux</b><br><small>Les mêmes 6 chevaux, numéros et noms, affichés ici aussi.</small></div>' +
       '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎲 2 sur 4 — ses 3 chevaux</b><br><small>Numéros et noms de mes 3 premiers chevaux s\'afficheront ici.</small></div></div>';
     else h += '<p>Pas de ticket figé pour le ' + fr(D.date) + ' : le Quinté du jour n\'était pas encore publié avant le départ, ou la course a été abandonnée. On ne rattrape jamais après coup.</p>';
+    if (!tk && cj && cj.jour) h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheCheval(cj.jour.date) + '</div>';
     if (t.prochain && t.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Déjà figé pour demain</b>' + ligneTk(t.prochain, false) + '</div>';
+    else if (cj && cj.prochain && cj.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Déjà figé pour demain</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheCheval(cj.prochain.date) + '</div></div>';
     var carteBilan = function(titre, bb){
       return '<div style="flex:1 1 240px;border:1px solid #e5d9ae;border-radius:10px;padding:10px;background:#fff"><b>' + titre + '</b><br>' +
         bb.joues + ' course' + (bb.joues > 1 ? 's' : '') + ' jouée' + (bb.joues > 1 ? 's' : '') + ' sur ' + t.objectif + ' · ' + bb.touches + ' touchée' + (bb.touches > 1 ? 's' : '') +
@@ -393,6 +415,11 @@
       carteBilan('🎯 Multi en 4 combiné · ' + EUR(t.cout) + ' / course', b) +
       carteBilan('🏇 Tiercé combiné · ' + EUR(t.coutTierce) + ' / course', t.bilanTierce || b) +
       carteBilan('🎲 2 sur 4 en 3 chevaux · ' + EUR(t.coutDQ) + ' / course', t.bilanDQ || b) +
+      (cj ? '<div style="flex:1 1 240px;border:2px solid #c9a227;border-radius:10px;padding:10px;background:#0D1E3D;color:#fff"><b style="color:#f5c542">⭐ Cheval du jour N-TURF · ' + EUR(cj.cout) + ' / jour</b><br>' +
+        cj.bilan.joues + ' jour' + (cj.bilan.joues > 1 ? 's' : '') + ' · ' + cj.bilan.dans3 + ' dans les trois · ' + cj.bilan.gagnants + ' gagnant' + (cj.bilan.gagnants > 1 ? 's' : '') +
+        '<br>Misé ' + EUR(cj.bilan.mise) + ' · perçu ' + EUR(cj.bilan.percu) + ' · net ' + netH(cj.bilan.net) +
+        (cj.bilan.rendement !== null ? '<br>Rendement <b>' + String(cj.bilan.rendement).replace('.', ',') + ' € par euro misé</b>' : '') +
+        '<br><small>Bilan séparé du choix personnel de Bruno, aucune promesse de gain.</small></div>' : '') +
       '</div></div>';
     var histo = (t.historique || []).filter(function(x){ return !tk || x.date !== tk.date; });
     if (histo.length) h += '<details style="margin-top:8px"><summary><b>Historique des tickets (' + histo.length + ')</b></summary>' + histo.map(function(x){ return ligneTk(x, false); }).join('') + '</details>';
