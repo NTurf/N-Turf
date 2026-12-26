@@ -49,6 +49,16 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 <div id="zone" hidden>
 <div style="background:#fff4e5;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#7a4b00">🔒 Page privée, en lecture seule. Merci de ne pas la divulguer.</div>
 
+<section class="card" id="secDecision" hidden style="border:3px solid #c98a00;background:#fffaf0">
+  <h2 style="font-size:1.9em;line-height:1.15;margin:4px 0 8px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Personnel, pour toi seul · 3 ou 4 chevaux par course quand les signaux concordent</p>
+  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux seulement quand les signaux concordent</b>, sinon « pas de sélection ». Figée 30 minutes avant le départ, suivi gelé, <b>verdict à 200 courses réglées</b>, aucune promesse.</p>
+  <div id="decision"><p class="sub">Chargement…</p></div>
+  <div id="bilanDecision"></div>
+  <h3 style="margin:16px 0 2px">🗄 Test d'archive : cote du matin → cote au départ</h3>
+  <p class="sub" style="margin:0 0 4px">Toutes les courses françaises stockées depuis le 01/11/2026. Une cote qui baisse dit que le cheval est joué, pas qu'il est rentable : regarde les rendements, en deux moitiés.</p>
+  <div id="testCotes"><p class="sub">Chargement…</p></div>
+</section>
+
 <section class="card">
   <h2 id="tJour">Aujourd'hui</h2>
   <p class="sub" style="margin-top:0">Chaque course de la synthèse publiée, avec ses 3 premiers et deux badges : <b>accord fort ou faible</b> des classements, <b>trot ou autre discipline</b>. Ce sont les deux seuls marqueurs validés sur 1 134 courses d'archive. Lecture immédiate : où la synthèse est solide, où elle est fragile. Rien n'est joué, aucun jeu n'est conseillé.</p>
@@ -59,15 +69,6 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 </section>
 
 
-<section class="card" id="secDecision" hidden>
-  <h2>🎯 Sélection décisionnelle · personnel</h2>
-  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux seulement quand les signaux concordent</b>, sinon « pas de sélection ». Figée 30 minutes avant le départ, suivi gelé, <b>verdict à 200 courses réglées</b>, aucune promesse.</p>
-  <div id="decision"><p class="sub">Chargement…</p></div>
-  <div id="bilanDecision"></div>
-  <h3 style="margin:16px 0 2px">🗄 Test d'archive : cote du matin → cote au départ</h3>
-  <p class="sub" style="margin:0 0 4px">Toutes les courses françaises stockées depuis le 01/11/2026. Une cote qui baisse dit que le cheval est joué, pas qu'il est rentable : regarde les rendements, en deux moitiés.</p>
-  <div id="testCotes"><p class="sub">Chargement…</p></div>
-</section>
 
 <section class="card">
   <h2>📏 Marqueurs en suivi gelé</h2>
