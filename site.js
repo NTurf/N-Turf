@@ -312,25 +312,25 @@ window.lienCheval = function(nom, pays, d){
     st2.textContent = '@media (max-width:700px){body>header{transition:transform .25s ease}body>header.nt-range{transform:translateY(-100%);box-shadow:none}header .bar{grid-template-columns:auto 1fr auto auto!important;padding:3px 8px!important;gap:6px!important}header .bar .burger{grid-column:1!important;padding:0 2px!important}.burger .bico{font-size:22px!important}.burger .blab{font-size:8px!important}header .bar .logo{grid-column:2!important;justify-self:center}.bar img.banniere{height:32px!important}header .bar .langs{grid-column:3!important;grid-row:1!important;margin:0!important}.langT{display:none!important}.langB{padding:1px 3px!important;border-width:1.5px!important}.langB img.drap{width:24px!important;height:auto!important}header .bar .who,header .bar .compte{grid-column:4!important;grid-row:1!important;font-size:10.5px!important;white-space:normal!important;text-align:right;max-width:76px;line-height:1.15}header .bar .compte .btn{padding:4px 8px!important;font-size:12px!important}.devise{padding:0 6px 2px!important}.devise b{font-size:11.5px!important;letter-spacing:.01em!important;color:#A87C06!important}.devise span{display:none!important}.compart{display:grid!important;grid-template-columns:1fr 1fr;padding:0 4px 2px!important;gap:0 4px!important}.compart>*{text-align:center;min-width:0}.compart .cpd{display:block!important}.compart .cpb{display:block!important;width:100%;font-size:15px!important;padding:3px 4px 2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compart .cpd .cpm{left:0!important;transform:none!important}.compart .cpd:nth-child(2) .cpm{left:auto!important;right:0!important}.ticker span{padding:3px 0!important;font-size:13px!important}.enligne{padding:0 8px!important}.enligne button{font-size:11px!important}}';
     document.head.appendChild(st2);
     var soc=document.createElement('style');
-    soc.textContent='header{background:#fff!important;border-bottom:3px solid var(--blue);box-shadow:0 2px 10px rgba(13,30,61,.14)}'
-    +'header .bar{display:grid!important;grid-template-columns:auto auto minmax(340px,1fr) minmax(170px,300px) auto auto;grid-template-areas:"burger logo mondes rech pays compte" "ticker ticker ticker ticker ticker ticker";align-items:center;gap:4px 10px;padding:5px 12px 0!important;background:#fff!important}'
-    +'header .bar .burger{grid-area:burger;justify-self:start}header .bar .logo{grid-area:logo;justify-self:start;display:flex;align-items:center}'
-    +'header .bar img.banniere{display:block!important;height:54px!important;width:auto}header .bar .tmlogo,header .bar .ntml{display:none!important}'
+    soc.textContent='header{background:#fff!important;border-bottom:3px solid var(--blue);box-shadow:0 2px 10px rgba(13,30,61,.14);overflow:visible}'
+    +'header .bar{display:grid!important;box-sizing:border-box;width:100%;max-width:1320px;margin:0 auto;grid-template-columns:auto minmax(150px,210px) minmax(280px,1fr) auto auto;grid-template-areas:"burger logo rech pays compte" "mondes mondes mondes mondes mondes" "ticker ticker ticker ticker ticker";align-items:center;gap:5px 14px;padding:6px 16px 0!important;background:#fff!important}'
+    +'header .bar>*{min-width:0}header .bar .sp{display:none!important}header .bar .burger{grid-area:burger;justify-self:start}header .bar .logo{grid-area:logo;justify-self:start;display:flex;align-items:center;overflow:visible}'
+    +'header .bar img.banniere{display:block!important;height:50px!important;width:auto!important;max-width:200px;object-fit:contain;object-position:left center}header .bar .tmlogo,header .bar .ntml{display:none!important}'
     +'header .devise,header .ntcr{display:none!important}'
-    +'header .bar .ntm{grid-area:mondes;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:none;margin:0;padding:0}'
-    +'header .bar .ntm a{height:42px;font-size:15px;gap:6px}header .bar .ntm a img{width:42px}'
-    +'header .bar .ntrech{grid-area:rech;padding:0!important;position:relative}header .bar .ntrech input{width:100%;box-sizing:border-box;padding:7px 12px!important;font-size:14px!important}'
-    +'header .bar .langs{grid-area:pays;flex-direction:row!important;align-items:center;gap:5px;margin:0!important;justify-self:end}'
-    +'header .bar .langT{display:block!important;font-size:10px;max-width:64px;white-space:normal;line-height:1.05;text-align:left;color:#0D1E3D!important;text-shadow:none!important}'
+    +'header .bar .ntm{grid-area:mondes;justify-self:center;width:min(760px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:none;margin:0;padding:0}'
+    +'header .bar .ntm a{height:42px;font-size:15px;gap:7px;justify-content:center}header .bar .ntm a img{width:44px}header .bar .ntm a span{white-space:nowrap}'
+    +'header .bar .ntrech{grid-area:rech;justify-self:stretch;width:100%;max-width:560px;margin:0 auto;padding:0!important;position:relative}header .bar .ntrech input{width:100%;box-sizing:border-box;padding:8px 14px!important;font-size:14px!important}'
+    +'header .bar .langs{grid-area:pays;flex-direction:row!important;align-items:center;gap:6px;margin:0!important;justify-self:end}'
+    +'header .bar .langT{display:block!important;font-size:11px;white-space:nowrap;line-height:1.1;text-align:left;color:#0D1E3D!important;text-shadow:none!important}'
     +'header .bar .compte,header .bar .who{grid-area:compte;justify-self:end;white-space:nowrap;font-size:13px}'
-    +'header .bar .ticker{grid-area:ticker;margin:2px -12px 0}header .bar .ticker span{padding:3px 0 3px 100%!important;font-size:13px!important}'
+    +'header .bar .ticker{grid-area:ticker;margin:3px -16px 0}header .bar .ticker span{padding:3px 0 3px 100%!important;font-size:13px!important}'
     +'header .enligne{padding:0 12px}header .enligne button{font-size:11px;padding:1px 0}'
-    +'@media(max-width:1100px){header .bar{grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"burger logo rech pays compte" "mondes mondes mondes mondes mondes" "ticker ticker ticker ticker ticker"}header .bar img.banniere{height:48px!important}}'
-    +'@media(max-width:700px){header .bar{grid-template-columns:auto 1fr auto auto;grid-template-areas:"burger logo pays compte" "mondes mondes mondes mondes" "rech rech rech rech" "ticker ticker ticker ticker";gap:4px 6px;padding:4px 8px 0!important}'
-    +'header .bar .logo{justify-self:center}header .bar img.banniere{height:42px!important}header .bar .langT{display:none!important}'
-    +'header .bar .ntm a{height:36px;font-size:13px;gap:4px}header .bar .ntm a img{width:26px}'
-    +'header .bar .who,header .bar .compte{font-size:11px!important;max-width:82px;white-space:normal!important;text-align:right;line-height:1.15}'
-    +'header .bar .ticker{margin:1px -8px 0}header .bar .ticker span{font-size:12.5px!important;padding:2px 0 2px 100%!important}}';
+    +'@media(max-width:1100px){header .bar{grid-template-columns:auto minmax(130px,180px) minmax(220px,1fr) auto auto;gap:5px 9px;padding:6px 10px 0!important}header .bar img.banniere{height:44px!important;max-width:170px}header .bar .langT{display:none!important}header .bar .ticker{margin:3px -10px 0}}'
+    +'@media(max-width:700px){header .bar{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"burger logo pays compte" "mondes mondes mondes mondes" "rech rech rech rech" "ticker ticker ticker ticker";gap:5px 7px;padding:5px 8px 0!important}'
+    +'header .bar .logo{justify-self:center}header .bar img.banniere{height:40px!important;max-width:155px}header .bar .langT{display:none!important}'
+    +'header .bar .ntm{width:100%}header .bar .ntm a{height:38px;font-size:13px;gap:4px}header .bar .ntm a img{width:28px}'
+    +'header .bar .ntrech{max-width:none}header .bar .who,header .bar .compte{font-size:11px!important;max-width:88px;white-space:normal!important;text-align:right;line-height:1.15}'
+    +'header .bar .ticker{margin:2px -8px 0}header .bar .ticker span{font-size:12.5px!important;padding:2px 0 2px 100%!important}}';
     document.head.appendChild(soc);
     var der = window.pageYOffset || 0, tic = false;
     window.addEventListener('scroll', function(){
