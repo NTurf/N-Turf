@@ -90,6 +90,10 @@ table.cl tr.moi td{background:#fff7e3}
   var jourLib = function(iso){ return new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
   var moisLib = function(m){ return new Date(m + '-15T12:00:00Z').toLocaleDateString(LOC, { month: 'long', year: 'numeric' }); };
   var JOUR = null, R = 0, D = null, MSG = null, OUV = {};
+  // 26/12/2026 (Bruno) : brouillons des comptes rendus, jamais effacés par un re-rendu
+  var BROUILLONS = {};
+  try { BROUILLONS = JSON.parse(localStorage.getItem('nturf-recits-monte') || '{}') || {}; } catch (e) { BROUILLONS = {}; }
+  function sauverBrouillons(){ try { localStorage.setItem('nturf-recits-monte', JSON.stringify(BROUILLONS)); } catch (e) {} }
   function casaque(c, t){
     c = c || { a: '#1E5BB5', b: '#FFD15C', m: 'uni' }; t = t || 26;
     var A = c.a, B = c.b, m = '';
@@ -168,7 +172,7 @@ table.cl tr.moi td{background:#fff7e3}
           if (m.statut === 'valide') return '<div style="border-top:1px solid #d8e2d8;padding:8px 0">' + tete + '<div class="st">✅ ' + T('Validé et publié sur la fiche du cheval', 'Approved and published on the horse page') + (m.paye ? ' · +' + D.recitPrimeMonte + ' ' + T('fers', 'horseshoes') : '') + '</div><div style="white-space:pre-wrap;margin-top:4px">' + E(m.texte || '') + '</div></div>';
           return '<div style="border-top:1px solid #d8e2d8;padding:8px 0">' + tete +
             (m.statut === 'attente' ? '<div class="st">⏳ ' + T('En attente de validation par N-TURF (modifiable)', 'Awaiting approval by N-TURF (editable)') + '</div>' : '') +
-            '<textarea data-recit-texte="' + m.monte + '" rows="3" maxlength="600" placeholder="' + T('Comment s\'est comporté le cheval ? Départ, parcours, finish, caractère…', 'How did the horse behave? Start, trip, finish, character…') + '" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #b9c9b9;border-radius:10px;font:inherit;font-size:15px">' + E(m.texte || '') + '</textarea>' +
+            '<textarea data-recit-texte="' + m.monte + '" rows="3" maxlength="600" placeholder="' + T('Comment s\'est comporté le cheval ? Départ, parcours, finish, caractère…', 'How did the horse behave? Start, trip, finish, character…') + '" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #b9c9b9;border-radius:10px;font:inherit;font-size:15px">' + E(BROUILLONS[m.monte] != null ? BROUILLONS[m.monte] : (m.texte || '')) + '</textarea>' +
             '<button type="button" data-recit="' + m.monte + '" style="margin-top:6px;border:0;background:#1F3A24;color:#fff;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;min-height:48px">' + T('Envoyer mon compte rendu', 'Send my report') + '</button></div>';
         }).join('') + '</div>';
     }
@@ -204,7 +208,7 @@ table.cl tr.moi td{background:#fff7e3}
     if (b.hasAttribute('data-r')) { R = +b.getAttribute('data-r'); OUV = {}; charger(); return; }
     if (b.hasAttribute('data-forme-alerte')) { b.disabled = true; api({ action: 'forme-alerte' }).then(function(){ charger(); }); return; }
     if (b.hasAttribute('data-recit')) { var mid = b.getAttribute('data-recit'); var ta = Z.querySelector('[data-recit-texte="' + mid + '"]'); b.disabled = true;
-      api({ action: 'recit_monte', monte: +mid, texte: ta ? ta.value : '' }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Compte rendu envoyé : validation par N-TURF, puis 500 fers (400 + 100 de surplus) et publication sur la fiche du cheval.', 'Report sent: approval by N-TURF, then 500 horseshoes (400 + 100 bonus) and publication on the horse page.') }; charger(); }); return; }
+      api({ action: 'recit_monte', monte: +mid, texte: ta ? ta.value : '' }).then(function(r){ if (!r.erreur) { delete BROUILLONS[mid]; sauverBrouillons(); } MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Compte rendu envoyé : validation par N-TURF, puis 500 fers (400 + 100 de surplus) et publication sur la fiche du cheval.', 'Report sent: approval by N-TURF, then 500 horseshoes (400 + 100 bonus) and publication on the horse page.') }; charger(); }); return; }
     if (b.hasAttribute('data-forme')) { b.disabled = true; api({ action: 'forme', tache: b.getAttribute('data-forme') }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Fait ! Votre forme monte.', 'Done! Your fitness rises.') }; charger(); }); return; }
     if (b.hasAttribute('data-rendre')) { var rc = b.getAttribute('data-rendre').split('-'); b.disabled = true;
       api({ action: 'rendre', jour: JOUR, reunion: +rc[0], course: +rc[1] }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : null; charger(); }); return; }
@@ -217,8 +221,9 @@ table.cl tr.moi td{background:#fff7e3}
     }
   });
   Z.addEventListener('toggle', function(e){ var d = e.target; if (d.matches && d.matches('details[data-k]')) OUV[d.getAttribute('data-k')] = d.open; }, true);
+  Z.addEventListener('input', function(e){ var ta = e.target; if (ta.matches && ta.matches('[data-recit-texte]')) { BROUILLONS[ta.getAttribute('data-recit-texte')] = ta.value; sauverBrouillons(); } });
   charger();
-  setInterval(function(){ if (!document.hidden && D) charger(); }, 120000);
+  setInterval(function(){ var a = document.activeElement; if (!document.hidden && D && !(a && a.matches && a.matches('[data-recit-texte]'))) charger(); }, 120000);
 })();
 </script>
 </body>
