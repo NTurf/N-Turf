@@ -59,9 +59,21 @@
       <p style="margin:6px 0"><button type="button" class="btn ghost" id="tabLire">Lire le tableau collé</button> <button type="button" class="btn ghost" id="tabVider">Retirer le tableau</button></p>
       <p class="note2" id="tabEtat"></p><div class="tabch-wrap" id="tabApercu"></div></div>
     <label class="champ">Annonces<small>Chevaux à vendre, places à l'entraînement, recherche de personnel…</small><textarea id="f_annonces" maxlength="3000"></textarea></label>
+    <label class="champ" id="lHoraires" hidden>🕐 Horaires<small>Ex. Ouverture des portes 11 h 30, première course 13 h 30. Billetterie, parking…</small><textarea id="f_horaires" maxlength="600"></textarea></label>
+    <label class="champ" id="lRestauration" hidden>🍽️ Restauration<small>Ex. Restaurant panoramique sur réservation, buvettes, food trucks les jours de réunion…</small><textarea id="f_restauration" maxlength="600"></textarea></label>
     <label class="champ">Contact (facultatif)<small>Visible par tout le monde : ne mets que ce que tu veux montrer.</small><input id="f_contact" maxlength="300"></label>
     <p><button type="button" class="btn" id="fEnr">Enregistrer</button> <a class="btn ghost" id="fVoir" href="#" target="_blank" hidden>Voir ma fiche</a></p>
     <p class="msg" id="fMsg"></p>
+  </section>
+  <section class="card dirigeant" id="jourZone" hidden>
+    <h2>📣 Annoncer une journée</h2>
+    <p class="note2">Réunion spéciale, journée des familles, fête de l'hippodrome… Date, titre, photo : N-TURF valide, puis elle paraît en gros sur votre fiche.</p>
+    <label class="champ">Date<input type="date" id="jDate"></label>
+    <label class="champ">Titre<input id="jTitre" maxlength="120" placeholder="Ex. Journée des familles, entrée gratuite"></label>
+    <label class="champ">Photo (facultatif)<input type="file" id="jPhoto" accept="image/*" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--blue);border-radius:10px"></label>
+    <p><button type="button" class="btn" id="jEnvoi">Annoncer une journée</button></p>
+    <p class="msg" id="jMsg"></p>
+    <div id="jList"></div>
   </section>
   <section class="card">
     <h2>Mes photos</h2>
@@ -76,7 +88,7 @@
 <script src="/acteurs.js?v=20261225d"></script>
 <script>
 function $(i){ return document.getElementById(i); }
-var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact'];
+var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact','horaires','restauration'];
 var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie", hippodrome: "Le mot de la société des courses", ecole: "Le mot de l'école", metier: "Le mot du professionnel" };
 var HIPS = [];
 // Demande d'un dirigeant d'hippodrome : liste des hippodromes, et hippodrome déjà choisi depuis sa fiche (?h=zonza)
@@ -122,6 +134,7 @@ function remplir(){
   var hip = F.type === 'hippodrome';
   ['f_vedette', 'f_vedetteTexte', 'f_chevaux'].forEach(function(k){ $(k).closest('label').hidden = hip; });
   $('tabZone').hidden = hip;
+  $('lHoraires').hidden = !hip; $('lRestauration').hidden = !hip; $('jourZone').hidden = !hip; montrerJournees();
   $('f_annonces').closest('label').firstChild.nodeValue = hip ? 'Événements, restauration, infos pratiques' : 'Annonces';
   if (F.attenteVerif) { $('etat').innerHTML = '<b style="color:#A87C06">⏳ Votre page est en attente de vérification par N-TURF.</b> Vous pouvez tout préparer dès maintenant (présentation, photos, chevaux, annonces) : elle paraîtra sur le site dès que nous aurons vérifié que c\'est bien vous.'; } else
   $('etat').textContent = F.masque ? 'Ta fiche a été mise en pause par N-TURF : écris-nous pour en savoir plus.' : (F.visible ? 'Ta fiche est en ligne.' : 'Ta fiche est cachée : coche la case ci-dessous pour la mettre en ligne.');
@@ -199,6 +212,27 @@ $('tabLire').onclick = function(){
   TAB = t; $('tabColle').value = ''; montrerTab();
 };
 $('tabVider').onclick = function(){ if (TAB && !confirm('Retirer le tableau des chevaux ?')) return; TAB = null; montrerTab(); };
+function montrerJournees(){
+  if (!F || F.type !== 'hippodrome') return;
+  var fmt = function(j){ var d = new Date(j.date + 'T12:00:00'); return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' — ' + j.titre; };
+  var s = '';
+  (F.journees || []).forEach(function(j){ s += '<p>✅ <b>' + NTACT.esc(fmt(j)) + '</b> <span class="note2">(en ligne)</span></p>'; });
+  (F.journeeAttente || []).forEach(function(j, i){ s += '<p>⏳ <b>' + NTACT.esc(fmt(j)) + '</b> <span class="note2">(en attente de validation par N-TURF)</span> <button type="button" class="btn ghost" data-jret="' + i + '">Retirer</button></p>'; });
+  $('jList').innerHTML = s;
+  $('jList').querySelectorAll('[data-jret]').forEach(function(b){ b.onclick = function(){ poster({ action: 'journeeRetirer', index: +b.getAttribute('data-jret') }).then(function(r){ $('jMsg').textContent = r.erreur || 'Journée retirée.'; charger(); }); }; });
+}
+$('jEnvoi').onclick = function(){
+  var envoi = function(photo){
+    poster({ action: 'journee', date: $('jDate').value, titre: $('jTitre').value, photo: photo || null }).then(function(r){
+      $('jMsg').textContent = r.erreur || (r.attente ? '✅ Envoyée ! Elle paraîtra en gros sur votre fiche dès validation par N-TURF.' : '✅ Journée en ligne sur la fiche.');
+      if (!r.erreur) { $('jTitre').value = ''; $('jPhoto').value = ''; charger(); }
+    });
+  };
+  var f = $('jPhoto').files[0];
+  if (!f) { envoi(null); return; }
+  $('jMsg').textContent = 'Envoi de la photo…';
+  alleger(f).then(envoi).catch(function(e){ $('jMsg').textContent = e.message; });
+};
 charger();
 </script>
 </body>

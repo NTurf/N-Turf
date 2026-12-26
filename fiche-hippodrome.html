@@ -44,7 +44,7 @@ Promise.all([fetch('/data/hippodromes.json', { cache: 'no-store' }).then(functio
   var cal = sa ? (sa.dates || []).map(function(x){ var a = x.split('/'), dt = new Date(sa.annee, +a[1] - 1, +a[0]); return '<span class="' + (dt < auj ? 'passee' : '') + (x === p ? ' proch' : '') + '">' + dateLongue(x, sa.annee) + '</span>'; }).join('') : '';
   var lieu = [h.ville, T(h.accroche)].filter(Boolean).join(' · ') || T(h.disciplines);
   var mail = 'mailto:n.turf.contact@gmail.com?subject=' + encodeURIComponent('Page hippodrome : ' + h.nom);
-  z.innerHTML = '<div class="fpro">' +
+  z.innerHTML = '<section class="card dirigeant" style="text-align:center"><div style="font-size:26px;letter-spacing:4px">🇫🇷 🇧🇪 🇩🇪 🇳🇱 🇸🇪 🇫🇮 🇳🇴 🇩🇰 🇮🇹</div><h2 style="font-size:24px;line-height:1.3;margin:6px 0">Directeur d\'hippodrome, votre fiche existe déjà, avec plan d\'accès.</h2><p style="font-size:17px"><b>396 hippodromes déjà référencés</b>, France et Europe. Gérez votre image, annoncez vos événements, mettez vos photos.</p><p><a class="btn" href="#invit">Je suis le dirigeant</a></p></section>' + '<div class="fpro">' +
     '<div class="photo">' + T('Photos de l\'hippodrome : à venir, fournies par la société des courses') + '</div>' +
     '<div class="tete"><div class="kick">' + T('Hippodrome') + ' · ' + (h.pays && h.pays !== 'FR' ? T({ SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', BE: 'Belgique', NL: 'Pays-Bas', HK: 'Hong Kong', DE: 'Allemagne', IT: 'Italie' }[h.pays] || '') + ' · ' : '') + E(h.region) + '</div><div class="nom">' + E(h.nom) + '</div><div class="lieu">' + E(lieu) + '</div></div>' +
     (h.presentation ? '<div class="bloc"><h3>' + T('Présentation') + '</h3><p>' + E(T(h.presentation)) + '</p></div>' : '') +
@@ -86,6 +86,15 @@ Promise.all([fetch('/data/hippodromes.json', { cache: 'no-store' }).then(functio
     var ph = f.photos || [], P = function(t){ return E(t).split(/\n{2,}/).map(function(s){ return '<p>' + s.replace(/\n/g, '<br>') + '</p>'; }).join(''); };
     if (ph.length) { var old = z.querySelector('.fpro .photo'); var img = document.createElement('img'); img.className = 'photo-une'; img.alt = h.nom; img.src = NTACT.src(ph[0]); old.replaceWith(img); }
     var s = '';
+    var aujS = new Date().toISOString().slice(0, 10);
+    var J = (f.journees || []).filter(function(j){ return j.date >= aujS; });
+    if (J.length) s += '<div class="bloc vedette"><h3>📣 Journées à venir</h3>' + J.map(function(j){
+      var dt = new Date(j.date + 'T12:00:00');
+      return '<div style="margin:10px 0">' + (j.photo ? '<img src="' + NTACT.src(j.photo) + '" alt="" style="width:100%;border-radius:10px;margin-bottom:6px">' : '') +
+        '<div style="font-size:22px;font-weight:800">' + JOURS[dt.getDay()] + ' ' + dt.getDate() + ' ' + MOIS[dt.getMonth()] + ' ' + dt.getFullYear() + '</div>' +
+        '<div style="font-size:19px">' + E(j.titre) + '</div></div>'; }).join('') + '</div>';
+    if (f.horaires) s += '<div class="bloc"><h3>🕐 Horaires</h3>' + P(f.horaires) + '</div>';
+    if (f.restauration) s += '<div class="bloc"><h3>🍽️ Restauration</h3>' + P(f.restauration) + '</div>';
     if (f.presentation) s += '<div class="bloc"><h3>Présentation par la société des courses</h3>' + P(f.presentation) + '</div>';
     if (f.mot) s += '<div class="bloc"><h3>Le mot de la société des courses</h3>' + P(f.mot) + '</div>';
     if (f.annonces) s += '<div class="bloc"><h3>Événements et infos pratiques</h3>' + P(f.annonces) + '</div>';

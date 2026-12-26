@@ -5,7 +5,16 @@ export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: '
 // Les métiers autour du cheval (19/12/2026), dans tous les pays de Turf Pro
 export const METIERS = { photographe: 'Photographe / vidéaste', marechal: 'Maréchal-ferrant', veterinaire: 'Vétérinaire équin', soins: 'Ostéopathe, dentiste, soins du cheval', transport: 'Transporteur de chevaux', sellier: 'Sellier / équipementier', preentrainement: 'Pré-entraînement / débourrage', agent: 'Agent de jockeys / courtier' };
 export const PAYS_PRO = ['FR', 'BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK', 'IT'];
-export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300, hippo: 40 };
+export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300, hippo: 40, horaires: 600, restauration: 600 };
+
+// Journées annoncées par le dirigeant d'un hippodrome (26/12/2026) : date, titre, photo.
+// journees = validées par Bruno, publiques ; journeeAttente = en attente, jamais publiques.
+export function journeesPropres(L) {
+  if (!Array.isArray(L)) return [];
+  return L.filter((j) => j && /^\d{4}-\d{2}-\d{2}$/.test(String(j.date || '')) && String(j.titre || '').trim().length >= 3)
+    .map((j) => ({ date: j.date, titre: String(j.titre).replace(/\s+/g, ' ').trim().slice(0, 120), photo: parseInt(j.photo, 10) || null }))
+    .sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 24);
+}
 // Photos : 12 pour une fiche tenue par le pro ; 40 quand N-TURF met la fiche en forme à partir de ce que le pro envoie
 export const MAX_PHOTOS = 12;
 export const MAX_PHOTOS_NTURF = 40;
@@ -107,7 +116,7 @@ export async function membreParNom(db, qui) {
 }
 
 export async function photosDe(db, ficheId) {
-  const r = await db.prepare('SELECT id FROM acteurs_photos WHERE fiche_id = ? ORDER BY ordre, id').bind(ficheId).all();
+  const r = await db.prepare('SELECT id FROM acteurs_photos WHERE fiche_id = ? AND ordre < 850 ORDER BY ordre, id').bind(ficheId).all(); // >= 850 : photo d'une journée annoncée, pas dans la galerie
   return (r.results || []).map((p) => p.id);
 }
 

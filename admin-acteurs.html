@@ -37,6 +37,11 @@ section.card p{margin:5px 0}
   <p class="note2">Le public ne voit déjà qu'une seule fiche par nom, la plus complète. Ce bouton range aussi l'administration : il garde la fiche complète et masque l'autre. Rien n'est supprimé.</p>
   <div id="dbl"></div>
 </section>
+<section class="card" id="jourZone" hidden style="border-color:var(--gold)">
+  <h2>📣 Journées d'hippodrome à valider</h2>
+  <p class="note2">Annoncées par les dirigeants : rien ne paraît sur leur fiche avant ton feu vert.</p>
+  <div id="jour"></div>
+</section>
 <section class="card" id="demandes">
   <h2>Demandes de fiche</h2>
   <p class="note2">Qui demande est écrit en gros sur chaque demande : pseudo du compte, e-mail, date. Vérifie que c'est bien la personne (coup de fil, Messenger, fiche officielle) avant d'accepter.</p>
@@ -142,6 +147,20 @@ function charger(){
         (x.user_id ? ' · compte n° ' + x.user_id : '') +
         (x.compte_cree ? ' · compte créé le ' + quand(x.compte_cree) : '');
     };
+    var jours = [];
+    d.fiches.forEach(function(f){ (f.journeeAttente || []).forEach(function(j, i){ jours.push({ f: f, j: j, i: i }); }); });
+    $('jourZone').hidden = !jours.length;
+    $('jour').innerHTML = jours.map(function(x){
+      var dt = new Date(x.j.date + 'T12:00:00');
+      return '<div style="margin:10px 0"><b style="font-size:18px">' + E(x.f.nom) + '</b> · ' + dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+        '<br><b style="font-size:17px">' + E(x.j.titre) + '</b>' +
+        (x.j.photo ? '<br><img src="/api/acteurs/photo?id=' + x.j.photo + '" alt="" style="max-width:320px;width:100%;border-radius:10px;margin:6px 0">' : '') +
+        '<br><button type="button" class="btn" data-jv="' + x.f.id + ':' + x.i + '">✅ Valider, publier en gros</button> <button type="button" class="btn ghost" data-jr="' + x.f.id + ':' + x.i + '">Refuser</button></div>';
+    }).join('');
+    $('jour').querySelectorAll('[data-jv],[data-jr]').forEach(function(b){ b.onclick = function(){
+      var p = (b.getAttribute('data-jv') || b.getAttribute('data-jr')).split(':');
+      poster({ action: b.hasAttribute('data-jv') ? 'journeeValider' : 'journeeRefuser', id: +p[0], index: +p[1] }).then(function(r){ if (r.erreur) alert(r.erreur); charger(); });
+    }; });
     $('dem').innerHTML = d.demandes.length ? d.demandes.map(function(x){
       return '<div class="charte" style="padding:12px;margin:10px 0;border:2px solid var(--gold)"><b style="font-size:18px">' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + (x.hippo ? ' (' + E(x.hippo) + ')' : '') +
         '<div style="background:#fff8e6;border:1px solid var(--gold);border-radius:8px;padding:10px;margin:8px 0;font-size:16px">' + quiDemande(x) +

@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, photosDe, membreParNom, fichesDoublons, fichesProches, annuaireListe } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, photosDe, membreParNom, fichesDoublons, fichesProches, annuaireListe, journeesPropres } from '../../_acteurs.js';
 
 // Turf Pro : demandes d'accès et fiches (administrateur seul)
 export async function onRequestGet({ request, env }) {
@@ -137,6 +137,22 @@ export async function onRequestPost({ request, env }) {
       env.DB.prepare('UPDATE acteurs_photos SET fiche_id = ? WHERE fiche_id = ?').bind(id, autreId),
       env.DB.prepare('UPDATE acteurs_fiches SET masque = 1, user_id = NULL WHERE id = ?').bind(autreId),
     ]);
+    return json({ ok: true });
+  }
+  // Journée annoncée par un dirigeant d'hippodrome : Bruno valide avant publication
+  if (b.action === 'journeeValider' || b.action === 'journeeRefuser') {
+    const f = await env.DB.prepare('SELECT * FROM acteurs_fiches WHERE id = ?').bind(id).first();
+    if (!f) return json({ erreur: 'Fiche introuvable.' }, 404);
+    const d = JSON.parse(f.data);
+    d.journees = journeesPropres(d.journees); d.journeeAttente = journeesPropres(d.journeeAttente);
+    const j = d.journeeAttente[parseInt(b.index, 10)];
+    if (!j) return json({ erreur: 'Journée introuvable (déjà traitée ?).' }, 404);
+    d.journeeAttente.splice(parseInt(b.index, 10), 1);
+    if (b.action === 'journeeValider') {
+      d.journees = journeesPropres([...d.journees, j]);
+      if (j.photo) await env.DB.prepare('UPDATE acteurs_photos SET ordre = 850 WHERE id = ? AND fiche_id = ?').bind(j.photo, id).run();
+    } else if (j.photo) await env.DB.prepare('DELETE FROM acteurs_photos WHERE id = ? AND fiche_id = ? AND ordre >= 900').bind(j.photo, id).run();
+    await env.DB.prepare('UPDATE acteurs_fiches SET data = ? WHERE id = ?').bind(JSON.stringify(d), id).run();
     return json({ ok: true });
   }
   if (b.action === 'vu') { await env.DB.prepare('UPDATE acteurs_fiches SET maj_vue = 1 WHERE id = ?').bind(id).run(); return json({ ok: true }); }

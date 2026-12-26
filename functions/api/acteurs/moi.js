@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS, MAX_PHOTOS_NTURF, annuaireListe } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS, MAX_PHOTOS_NTURF, annuaireListe, journeesPropres } from '../../_acteurs.js';
 
 // L'administrateur peut ouvrir n'importe quelle fiche (?fiche=12) pour la remplir à la place du pro (« N-TURF s'en charge »)
 async function laFiche(db, u, ficheId) {
@@ -60,11 +60,44 @@ export async function onRequestPost({ request, env }) {
     if (avant.photosFixes) d.photosFixes = avant.photosFixes;
     if (avant.attenteVerif) d.attenteVerif = 1; // en attente de vérification : seul N-TURF lève l'attente
     if (avant.annuaire) d.annuaire = annuaireListe(avant.annuaire);
+    if (avant.journees) d.journees = journeesPropres(avant.journees); // journées validées : jamais effacées par un enregistrement
+    if (avant.journeeAttente) d.journeeAttente = journeesPropres(avant.journeeAttente);
     if (avant.enPreparation && !d.presentation) d.enPreparation = 1; // mention levée dès qu'une présentation est écrite
     if (d.nom.length < 2) return json({ erreur: 'Le nom de la fiche est obligatoire.' }, 400);
     await env.DB.prepare('UPDATE acteurs_fiches SET data = ?, visible = ? WHERE id = ?').bind(JSON.stringify(d), b.visible ? 1 : 0, f.id).run();
     await signaler();
     return json({ ok: true });
+  }
+  // Annoncer une journée (dirigeant d'hippodrome) : en attente de validation par Bruno,
+  // sauf si c'est Bruno lui-même (mode N-TURF) : alors elle paraît tout de suite.
+  if (b.action === 'journee' || b.action === 'journeeRetirer') {
+    if (f.type !== 'hippodrome') return json({ erreur: 'Réservé aux dirigeants d\'hippodrome.' }, 403);
+    const d = JSON.parse(f.data);
+    d.journees = journeesPropres(d.journees); d.journeeAttente = journeesPropres(d.journeeAttente);
+    if (b.action === 'journeeRetirer') {
+      const i = parseInt(b.index, 10);
+      const j = d.journeeAttente[i];
+      if (!j) return json({ erreur: 'Journée introuvable.' }, 404);
+      if (j.photo) await env.DB.prepare('DELETE FROM acteurs_photos WHERE id = ? AND fiche_id = ? AND ordre >= 900').bind(j.photo, f.id).run();
+      d.journeeAttente.splice(i, 1);
+    } else {
+      const date = String(b.date || ''), titre = String(b.titre || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      const dt = new Date(date + 'T12:00:00Z'), auj = new Date(); auj.setUTCHours(0, 0, 0, 0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(dt) || dt < auj || dt > new Date(auj.getTime() + 730 * 864e5)) return json({ erreur: 'Choisis une date à venir.' }, 400);
+      if (titre.length < 3) return json({ erreur: 'Donne un titre à ta journée (ex. Journée des familles).' }, 400);
+      if (!parAdmin && d.journeeAttente.length >= 6) return json({ erreur: 'Tu as déjà 6 journées en attente de validation.' }, 400);
+      let photo = null;
+      if (b.photo) {
+        if (typeof b.photo !== 'string' || !b.photo.startsWith('data:image/jpeg;base64,') || b.photo.length > 1000000) return json({ erreur: 'Photo invalide ou trop lourde.' }, 400);
+        const ins = await env.DB.prepare('INSERT INTO acteurs_photos (fiche_id, data, ordre) VALUES (?, ?, ?)').bind(f.id, b.photo, parAdmin ? 850 : 900).run();
+        photo = ins.meta.last_row_id;
+      }
+      (parAdmin ? d.journees : d.journeeAttente).push({ date, titre, photo });
+      d.journees = journeesPropres(d.journees); d.journeeAttente = journeesPropres(d.journeeAttente);
+    }
+    await env.DB.prepare('UPDATE acteurs_fiches SET data = ? WHERE id = ?').bind(JSON.stringify(d), f.id).run();
+    await signaler();
+    return json({ ok: true, attente: !parAdmin });
   }
   if (b.action === 'photo') {
     if (typeof b.data !== 'string' || !b.data.startsWith('data:image/jpeg;base64,')) return json({ erreur: 'Image invalide.' }, 400);
