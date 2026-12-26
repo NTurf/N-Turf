@@ -92,8 +92,9 @@ export async function publierFiches(db, cal, G, budget = 12) {
     const L = (await db.prepare("SELECT cle FROM pmu_cache WHERE cle LIKE 'qualifs:fiche:%'").all()).results || [];
     L.forEach((x) => faites.add(Number(x.cle.slice(14))));
   } catch (e) { return { publiees: 0, restantes: 0 }; }
+  // 26/12/2026 (Bruno : trop peu de qualifiés) : les séances récentes d'abord, leurs poulains n'ont pas encore couru.
   const manque = cal.filter((s) => s.termine && !s.annule && G[s.id] && !faites.has(s.id))
-    .sort((a, b) => (a.jour < b.jour ? -1 : 1));
+    .sort((a, b) => (a.jour < b.jour ? 1 : -1));
   const file = manque.filter((s) => s.jour >= annee + '-01-01').concat(manque.filter((s) => s.jour < annee + '-01-01')).slice(0, budget);
   let n = 0;
   for (const s of file) { try { n += await publierSeance(db, s, G[s.id]); } catch (e) { /* à la prochaine visite */ } }
@@ -124,11 +125,12 @@ export async function resultats(db, s) {
 export async function rattraper(db, cal, G, budget = 12) {
   const annee = new Date().toISOString().slice(0, 4);
   const manque = cal.filter((s) => s.termine && !s.annule && !G[s.id] && s.jour >= (Number(annee) - 1) + '-01-01')
-    .sort((a, b) => (a.jour < b.jour ? -1 : 1));
-  // Priorité : début de l'année en cours, puis le reste dans l'ordre chronologique
+    .sort((a, b) => (a.jour < b.jour ? 1 : -1));
+  // 26/12/2026 (Bruno : une cinquantaine de qualifiés seulement) : priorité aux séances récentes de l'année
+  // en cours (poulains pas encore courus, disponibles en droits d'éleveur), puis le reste en remontant.
   const file = manque.filter((s) => s.jour >= annee + '-01-01').concat(manque.filter((s) => s.jour < annee + '-01-01')).slice(0, budget);
-  for (let i = 0; i < file.length; i += 4) {
-    await Promise.all(file.slice(i, i + 4).map(async (s) => { try { G[s.id] = await resultats(db, s); } catch (e) {} }));
+  for (let i = 0; i < file.length; i += 6) {
+    await Promise.all(file.slice(i, i + 6).map(async (s) => { try { G[s.id] = await resultats(db, s); } catch (e) {} }));
   }
   return { cherchees: file.length, restantes: manque.length - file.length };
 }

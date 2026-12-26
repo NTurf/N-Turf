@@ -20,10 +20,10 @@ export async function onRequestGet({ request, env }) {
   const G = await resultatsGardes(db), veut = Number(q.get('id') || 0);
   // Rattrapage historique borné : les anciennes séances sans résultats, début d'année d'abord
   let rattrapage = { cherchees: 0, restantes: 0 };
-  try { rattrapage = await rattraper(db, cal, G, 12); } catch (e) {}
+  try { rattrapage = await rattraper(db, cal, G, 36); } catch (e) {}
   // Fiches Turf Pro des qualifiés déjà gardés : création automatique bornée, comme le rattrapage des résultats
   let fiches = { publiees: 0, restantes: 0 };
-  try { fiches = await publierFiches(db, cal, G, 12); } catch (e) {}
+  try { fiches = await publierFiches(db, cal, G, 24); } catch (e) {}
   let budget = 4;
   const out = [];
   for (const s of cal) {

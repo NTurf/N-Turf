@@ -245,16 +245,16 @@ export async function prixDe(db, f) { return prixCheval(f, jeune(f) ? await orig
 // (LeTrot) qui n'ont pas encore couru. 25/12/2026 (Bruno) : quasiment depuis le début de l'année, pas seulement
 // 90 jours — les résultats anciens sont rattrapés progressivement. Fiche « comme ch_fiches », sans course ni gain.
 export async function qualifiesRecents(db) {
-  return cache(db, 'ec:qualifies:v2', 1800, async () => {
+  return cache(db, 'ec:qualifies:v3', 600, async () => {
     let cal = [];
     try { cal = await calendrier(db); } catch (e) {}
     const debutAnnee = jourParis(0).slice(0, 4) + '-01-01';
     const depuis = debutAnnee < jourParis(-90) ? debutAnnee : jourParis(-90);
     const S = cal.filter((x) => x.termine && !x.annule && x.jour >= depuis);
     const G = await resultatsGardes(db);
-    try { await rattraper(db, S, G, 12); } catch (e) {}
+    try { await rattraper(db, S, G, 36); } catch (e) {}
     // Leurs fiches Turf Pro sont mises en ligne automatiquement (25/12/2026) ; borné comme le rattrapage.
-    try { await publierFiches(db, S, G, 12); } catch (e) {}
+    try { await publierFiches(db, S, G, 24); } catch (e) {}
     const par = {};
     for (const x of S) for (const c of ((G[x.id] && G[x.id].chevaux) || [])) {
       const nom = String(c.nom || '').toUpperCase().trim();
@@ -1666,10 +1666,11 @@ async function galopsSansCourse(db) {
 }
 export async function eligiblesEleveur(db, fam, q = '') {
   fam = fam === 'Galop' ? 'Galop' : 'Trot';
-  const L = await cache(db, `ec-elig-${fam}-${jourParis(0)}`, 1800, async () => {
+  const qq0 = String(q || '').toUpperCase().trim();
+  const L = await cache(db, `ec-elig2-${fam}-${jourParis(0)}-${qq0}`, 600, async () => {
     const src = fam === 'Trot' ? await qualifiesRecents(db) : await galopsSansCourse(db);
-    // 26/12/2026 : prix calculés par lots de 20 en parallèle, plus un par un
-    const liste = src.slice(0, 120), out = [];
+    // 26/12/2026 (Bruno : trop peu de qualifiés) : recherche avant le calcul des prix, 300 affichés au lieu de 120
+    const liste = src.filter((x) => !qq0 || x.nom.includes(qq0) || String(x.pere || '').includes(qq0)).slice(0, 300), out = [];
     for (let i = 0; i < liste.length; i += 20) {
       out.push(...await Promise.all(liste.slice(i, i + 20).map(async (f) => {
         const valeur = await prixDe(db, f);
@@ -1679,8 +1680,7 @@ export async function eligiblesEleveur(db, fam, q = '') {
     return out;
   });
   const pris = new Set(((await db.prepare("SELECT nom FROM ec_droits WHERE etat = 'actif' AND fam = ?").bind(fam).all()).results || []).map((x) => x.nom));
-  const qq = String(q || '').toUpperCase().trim();
-  return (L || []).filter((x) => !pris.has(x.nom) && (!qq || x.nom.includes(qq) || x.pere.includes(qq)));
+  return (L || []).filter((x) => !pris.has(x.nom));
 }
 export async function acheterDroit(db, uid, { nom, fam }) {
   fam = fam === 'Galop' ? 'Galop' : 'Trot'; nom = String(nom || '').toUpperCase().trim();
@@ -1690,7 +1690,7 @@ export async function acheterDroit(db, uid, { nom, fam }) {
   if (j.tresor < 0) return { erreur: 'Trésorerie à découvert : achats bloqués tant que le crédit de l\'entraîneur n\'est pas réglé.' };
   const n = ((await db.prepare("SELECT COUNT(*) n FROM ec_droits WHERE uid = ? AND etat = 'actif'").bind(uid).first()) || {}).n || 0;
   if (n >= MAX_DROITS) return { erreur: `Maximum ${MAX_DROITS} chevaux en droits d'éleveur.` };
-  const x = (await eligiblesEleveur(db, fam)).find((y) => y.nom === nom);
+  const x = (await eligiblesEleveur(db, fam, nom)).find((y) => y.nom === nom);
   if (!x) return { erreur: 'Ce cheval n\'est pas (ou plus) disponible en droits d\'éleveur : il a déjà couru, ou un autre joueur a déjà ses droits.' };
   if (x.prix > j.tresor) return { erreur: `Trésorerie insuffisante : il faut ${fmt(x.prix)} fers, vous avez ${fmt(j.tresor)} fers.` };
   const auj = jourParis(0);

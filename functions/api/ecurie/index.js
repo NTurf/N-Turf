@@ -75,7 +75,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
       b.db.prepare('SELECT nom, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first(),
       eligiblesEleveur(b.db, fam, q).then((x) => { dispo = x; }).catch(() => { err = true; }),
     ]);
-    return json({ fam, dispo: dispo.slice(0, 80), erreurListe: err, ...dj, annonces: ann,
+    return json({ fam, dispo: dispo.slice(0, 300), erreurListe: err, ...dj, annonces: ann,
       regles: { max: MAX_DROITS, part: PART_DROIT, taux: TAUX_ELEVEUR, seuil: SEUIL_PERMIS }, joueur });
   }
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
