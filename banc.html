@@ -213,9 +213,12 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
     }; });
   }
   function carteCheval(ch){
+    var fc = function(c){ return String(c).replace('.', ','); };
     return '<div class="bm-ch"><b>' + ch.n + '</b><small>' + E(ch.nom || '') +
-      (ch.cote ? '<br>coté ' + String(ch.cote).replace('.', ',') + '/1' : '') +
-      (ch.baisse != null ? '<br>cote ' + (ch.baisse > 0 ? '−' + ch.baisse + ' %' : ch.baisse < 0 ? '+' + (-ch.baisse) + ' %' : 'stable') : '') +
+      (ch.coteDepart && ch.cote && ch.coteDepart !== ch.cote
+        ? '<br>cote ' + fc(ch.coteDepart) + ' ce matin → <b>' + fc(ch.cote) + '</b> maintenant'
+        : ch.cote ? '<br>coté ' + fc(ch.cote) + '/1' : '') +
+      (ch.baisse != null && ch.baisse !== 0 ? '<br>' + (ch.baisse > 0 ? '📉 −' + ch.baisse + ' %' : '📈 +' + (-ch.baisse) + ' %') : '') +
       ((ch.signaux || []).length ? '<br>' + ch.signaux.map(E).join('<br>') : '') + '</small></div>';
   }
   function rendreDecision(d){

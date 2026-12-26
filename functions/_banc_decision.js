@@ -120,13 +120,18 @@ async function signauxJour(db, iso, d) {
   return { coeurs, reperes, joueurs, photos };
 }
 
-// Règles de score, écrites d'avance (26/12/2026) :
-// synthèse 1er = 3, 2e-3e = 2, 4e-8e = 1 · ❤ = 3 · repéré = 2 ·
-// joueurs d'accord : 3 et plus = 3, 2 = 2, 1 = 1 ·
-// cote en baisse depuis la première photo du jour : 50 % et plus = 3, 25 % = 2, 10 % = 1 ;
-// cote en hausse de 25 % et plus = −2, de 10 % = −1.
-// Sélection : score de 4 au moins ET au moins deux familles de signaux différentes,
-// les 4 meilleurs ; s'il n'y en a pas au moins 3, pas de sélection.
+// Règles de score, écrites d'avance (26/12/2026, rééquilibrées le même jour avant
+// le premier figement : la première version ne sortait que les favoris, synthèse et ❤
+// suffisant à passer le seuil, et à égalité la plus petite cote gagnait).
+// Le mouvement de cote en pourcentage commande, jamais le niveau de cote :
+// baisse depuis la première photo du jour : 50 % et plus = 4, 35 % = 3, 20 % = 2, 10 % = 1 ;
+// hausse de 25 % et plus = −2, de 10 % = −1.
+// synthèse 1er = 2, 2e-3e = 1,5, 4e-8e = 0,5 · ❤ = 2 · repéré = 1,5 ·
+// joueurs d'accord : 3 et plus = 2, 2 = 1,5, 1 = 0,5.
+// Sélection : score de 3,5 au moins ET au moins deux familles de signaux différentes,
+// les 4 meilleurs, départagés par la baisse de cote, jamais par la cote la plus basse ;
+// s'il n'y en a pas au moins 3, pas de sélection. Un outsider qui baisse fort et porte
+// un autre marqueur passe donc devant un favori sans mouvement.
 function noterCourse(v, partants, sig) {
   const synthese = v.synthese, rang = new Map(synthese.map((n, i) => [n, i + 1]));
   const photos = sig.photos.get(v.reunion + '|' + v.course) || {};
@@ -138,14 +143,14 @@ function noterCourse(v, partants, sig) {
     let score = 0; const familles = new Set(), signaux = [];
     const r = rang.get(p.n);
     if (r) {
-      score += r === 1 ? 3 : r <= 3 ? 2 : r <= 8 ? 1 : 0;
+      score += r === 1 ? 2 : r <= 3 ? 1.5 : r <= 8 ? 0.5 : 0;
       if (r <= 8) { familles.add('synthese'); signaux.push((r === 1 ? '1er' : r + 'e') + ' de la synthèse'); }
     }
-    if (v.coeur.has(p.n)) { score += 3; familles.add('coeur'); signaux.push('❤ coup de cœur'); }
-    if (v.repere.has(p.n)) { score += 2; familles.add('repere'); signaux.push('repéré'); }
+    if (v.coeur.has(p.n)) { score += 2; familles.add('coeur'); signaux.push('❤ coup de cœur'); }
+    if (v.repere.has(p.n)) { score += 1.5; familles.add('repere'); signaux.push('repéré'); }
     const nj = sig.joueurs.get(v.reunion + '|' + v.course + '|' + p.n) || 0;
     if (nj) {
-      score += nj >= 3 ? 3 : nj === 2 ? 2 : 1;
+      score += nj >= 3 ? 2 : nj === 2 ? 1.5 : 0.5;
       familles.add('joueurs'); signaux.push(nj + ' joueur' + (nj > 1 ? 's' : '') + ' d’accord');
     }
     const cote = (derniere && derniere[p.n]) || p.cote || null;
@@ -155,18 +160,20 @@ function noterCourse(v, partants, sig) {
     let baisse = null;
     if (depart > 0 && cote > 0) {
       baisse = (depart - cote) / depart;
-      if (baisse >= 0.5) { score += 3; familles.add('cote'); signaux.push('cote en forte baisse'); }
-      else if (baisse >= 0.25) { score += 2; familles.add('cote'); signaux.push('cote en baisse'); }
-      else if (baisse >= 0.10) { score += 1; familles.add('cote'); signaux.push('cote en légère baisse'); }
-      else if (baisse <= -0.25) { score -= 2; signaux.push('cote en hausse'); }
-      else if (baisse <= -0.10) { score -= 1; signaux.push('cote en légère hausse'); }
+      const pct = Math.round(baisse * 100);
+      if (baisse >= 0.5) { score += 4; familles.add('cote'); signaux.push('cote en très forte baisse (−' + pct + ' %)'); }
+      else if (baisse >= 0.35) { score += 3; familles.add('cote'); signaux.push('cote en forte baisse (−' + pct + ' %)'); }
+      else if (baisse >= 0.20) { score += 2; familles.add('cote'); signaux.push('cote en baisse (−' + pct + ' %)'); }
+      else if (baisse >= 0.10) { score += 1; familles.add('cote'); signaux.push('cote en légère baisse (−' + pct + ' %)'); }
+      else if (baisse <= -0.25) { score -= 2; signaux.push('cote en hausse (+' + (-pct) + ' %)'); }
+      else if (baisse <= -0.10) { score -= 1; signaux.push('cote en légère hausse (+' + (-pct) + ' %)'); }
     }
-    notes.push({ n: p.n, nom: p.nom || '', cote, score, familles: familles.size, signaux,
+    notes.push({ n: p.n, nom: p.nom || '', cote, coteDepart: depart || null, score, familles: familles.size, signaux,
       baisse: baisse == null ? null : Math.round(baisse * 100) });
   }
-  const retenus = notes.filter((x) => x.score >= 4 && x.familles >= 2)
-    .sort((a, b) => b.score - a.score || (a.cote || 99) - (b.cote || 99) || a.n - b.n).slice(0, 4);
-  return { selection: retenus.length >= 3 ? retenus : [], notes: notes.sort((a, b) => b.score - a.score) };
+  const tri = (a, b) => b.score - a.score || (b.baisse || 0) - (a.baisse || 0) || a.n - b.n;
+  const retenus = notes.filter((x) => x.score >= 3.5 && x.familles >= 2).sort(tri).slice(0, 4);
+  return { selection: retenus.length >= 3 ? retenus : [], notes: notes.sort(tri) };
 }
 
 // Les courses de la synthèse publiée, avec leur sélection décisionnelle (aperçu avant figement,
@@ -217,8 +224,8 @@ export async function decisionDuJour(db, iso, d) {
         const note = noterCourse(v, partants, sig);
         // Les chevaux qui bougent se montrent toujours, même sans sélection :
         // plus grosses baisses de cote d'abord, puis les meilleurs signaux.
-        bougent = note.notes.filter((x) => x.baisse != null && x.baisse !== 0)
-          .sort((a, b) => b.baisse - a.baisse).slice(0, 4);
+        bougent = note.notes.filter((x) => x.baisse != null && x.baisse >= 10)
+          .sort((a, b) => b.baisse - a.baisse).slice(0, 6);
         signaux = note.notes.filter((x) => x.score > 0).slice(0, 4);
         if (!figee) selection = note.selection;
       }
