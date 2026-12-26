@@ -1,11 +1,14 @@
 // Turf Manager — le métier de jockey / driver (20/12/2026, Bruno)
 // Sur les vraies courses françaises du jour ou du lendemain, le joueur postule pour la monte d'un cheval.
-//  · un cheval = un seul jockey ou driver du jeu : le premier qui postule obtient la monte ;
-//  · une monte par course, 4 montes par jour au plus ;
-//  · jusqu'à 1 minute avant le départ ; retirable tant que la course n'est pas partie ;
+//  · plusieurs joueurs peuvent choisir le même cheval : personne ne reste sur le carreau (26/12/2026, Bruno) ;
+//  · choix en aveugle, comme un concours : on ne voit pas les choix des autres avant d'avoir joué
+//    dans la course, et une fois validé, c'est gelé — pas de changement, pas de retour en arrière ;
+//  · une monte par course et par joueur, 4 montes par jour au plus, jusqu'à 1 minute avant le départ ;
+//  · 💛 Cœur des joueurs : si au moins 3 joueurs ont choisi le même cheval, un seul cœur par course,
+//    figé 30 minutes avant le départ, affiché sur les pronostics (distinct du ❤ de Bruno) ;
 //  · payé selon la place du cheval, comme un vrai : au trot 5 % de l'allocation gagnée par le cheval (répartition
 //    76 % propriétaire, 15 % entraîneur, 5 % driver), au galop 8,5 % (jockey). L'argent va dans la trésorerie de l'écurie.
-import { cache, get, BASE, detailReunion, groupesArrivee, rangDe } from './_pmu.js';
+import { cache, get, BASE, detailReunion, groupesArrivee, rangDe, memeHippo } from './_pmu.js';
 import { jourParis } from './_acces.js';
 import { famille } from './_chevaux.js';
 import { fil, mouv, cmouv } from './_ecurie.js';
@@ -44,16 +47,35 @@ const pl = (p) => (p === 1 ? '1er' : p + 'e');
 let pret = false;
 export async function prepMonte(db) {
   if (pret) return;
-  await db.batch([
-    db.prepare(`CREATE TABLE IF NOT EXISTS ec_montes (id INTEGER PRIMARY KEY AUTOINCREMENT, cle TEXT UNIQUE NOT NULL, cle_uid TEXT UNIQUE NOT NULL,
+  await db.prepare(`CREATE TABLE IF NOT EXISTS ec_montes (id INTEGER PRIMARY KEY AUTOINCREMENT, cle TEXT NOT NULL, cle_uid TEXT UNIQUE NOT NULL,
       uid INTEGER NOT NULL, jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL, num INTEGER NOT NULL, cheval TEXT, hippo TEXT,
-      heure INTEGER, fam TEXT, statut TEXT NOT NULL DEFAULT 'attente', place INTEGER, alloc INTEGER, gain INTEGER, cree TEXT, maj TEXT)`),
-    db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_jour ON ec_montes (jour, reunion)'),
-    db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_uid ON ec_montes (uid, jour)'),
-  ]);
+      heure INTEGER, fam TEXT, statut TEXT NOT NULL DEFAULT 'attente', place INTEGER, alloc INTEGER, gain INTEGER, cree TEXT, maj TEXT)`).run();
   try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN fixe INTEGER').run(); } catch (e) { /* déjà là */ }
   // 25/12/2026 (Bruno) : discipline exacte de la course (PLAT, ATTELE, MONTE…) pour la Cravache, le Sulky et l'Étrier d'or
   try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN disc TEXT').run(); } catch (e) { /* déjà là */ }
+  // 26/12/2026 (Bruno) : plusieurs joueurs sur le même cheval — l'ancienne table rendait « cle »
+  // (jour|réunion|course|cheval) unique ; on la reconstruit sans cette unicité, données conservées.
+  // « cle_uid » reste unique : un seul choix par joueur et par course (anti-double).
+  const sch = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ec_montes'").first();
+  if (sch && /cle TEXT UNIQUE/i.test(sch.sql || '')) {
+    await db.batch([
+      db.prepare(`CREATE TABLE ec_montes_new (id INTEGER PRIMARY KEY AUTOINCREMENT, cle TEXT NOT NULL, cle_uid TEXT UNIQUE NOT NULL,
+        uid INTEGER NOT NULL, jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL, num INTEGER NOT NULL, cheval TEXT, hippo TEXT,
+        heure INTEGER, fam TEXT, statut TEXT NOT NULL DEFAULT 'attente', place INTEGER, alloc INTEGER, gain INTEGER, cree TEXT, maj TEXT, fixe INTEGER, disc TEXT)`),
+      db.prepare(`INSERT INTO ec_montes_new (id, cle, cle_uid, uid, jour, reunion, course, num, cheval, hippo, heure, fam, statut, place, alloc, gain, cree, maj, fixe, disc)
+        SELECT id, cle, cle_uid, uid, jour, reunion, course, num, cheval, hippo, heure, fam, statut, place, alloc, gain, cree, maj, fixe, disc FROM ec_montes`),
+      db.prepare('DROP TABLE ec_montes'),
+      db.prepare('ALTER TABLE ec_montes_new RENAME TO ec_montes'),
+    ]);
+  }
+  await db.batch([
+    db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_jour ON ec_montes (jour, reunion)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_uid ON ec_montes (uid, jour)'),
+    // 💛 Cœur des joueurs figé (un seul par course, cle = jour|réunion|course) ; num NULL = pas de cœur
+    db.prepare(`CREATE TABLE IF NOT EXISTS ec_coeur_joueurs (cle TEXT PRIMARY KEY, jour TEXT NOT NULL, reunion INTEGER NOT NULL,
+      course INTEGER NOT NULL, num INTEGER, cheval TEXT, hippo TEXT, heure INTEGER, joueurs INTEGER NOT NULL DEFAULT 0,
+      place INTEGER, statut TEXT NOT NULL DEFAULT 'fige', cree TEXT)`),
+  ]);
   pret = true;
 }
 
@@ -101,39 +123,25 @@ export async function postuler(db, uid, d) {
   const h = c.partants.find((x) => x.n === n);
   if (!h || h.np) return { erreur: 'Choisissez un cheval partant (pas un non-partant).' };
   const deja = await db.prepare("SELECT id, num FROM ec_montes WHERE cle_uid = ?").bind(`${iso}|${R}|${C}|${uid}`).first();
-  if (!deja) {
-    const nb = ((await db.prepare("SELECT COUNT(*) n FROM ec_montes WHERE uid = ? AND jour = ? AND statut != 'annule'").bind(uid, iso).first()) || {}).n || 0;
-    if (nb >= MAX_JOUR) return { erreur: `Vous avez déjà ${MAX_JOUR} montes ce jour-là : c'est le maximum.` };
-  }
-  const pris = await db.prepare('SELECT m.uid, j.nom FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.cle = ?').bind(`${iso}|${R}|${C}|${n}`).first();
-  if (pris && pris.uid !== uid) return { erreur: `Trop tard : ${pris.nom || 'une autre écurie'} a déjà la monte de ce cheval.` };
-  if (pris) return { ok: true };
-  // changer de cheval dans la même course : l'ancienne monte est libérée
-  if (deja) await db.prepare("DELETE FROM ec_montes WHERE id = ? AND statut = 'attente'").bind(deja.id).run();
+  // choix en aveugle et gelé (26/12/2026, Bruno) : une fois validé, pas de retour en arrière
+  if (deja) return deja.num === n ? { ok: true } : { erreur: 'Choix déjà validé dans cette course : une fois validé, c\'est gelé.' };
+  const nb = ((await db.prepare("SELECT COUNT(*) n FROM ec_montes WHERE uid = ? AND jour = ? AND statut != 'annule'").bind(uid, iso).first()) || {}).n || 0;
+  if (nb >= MAX_JOUR) return { erreur: `Vous avez déjà ${MAX_JOUR} montes ce jour-là : c'est le maximum.` };
   // le fixe est celui du niveau du joueur au moment où il obtient la monte (comme un tarif convenu)
   const niv = await niveauDe(db, uid);
   try {
     await db.prepare(`INSERT INTO ec_montes (cle, cle_uid, uid, jour, reunion, course, num, cheval, hippo, heure, fam, fixe, disc, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
       .bind(`${iso}|${R}|${C}|${n}`, `${iso}|${R}|${C}|${uid}`, uid, iso, R, C, n, h.nom, P.hippo, c.heure, c.fam, niv.fixe, c.discipline || null).run();
-  } catch (e) { return { erreur: 'Trop tard : une autre écurie vient de prendre la monte de ce cheval.' }; }
-  // 20/12/2026 (Bruno) : chaque monte annoncée dès qu'elle est prise, avec l'heure de départ (fil des écuries + bandeau)
-  try {
-    if (deja) await db.prepare('DELETE FROM ec_fil WHERE cle = ?').bind(`mpris-${iso}-${R}-${C}-${deja.num}`).run();
-    const e = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(uid).first();
-    const hh = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ') : '';
-    const quand = iso === jourParis(0) ? '' : 'demain, ';
-    await fil(db, 'monte', `🏇 ${(e && e.nom) || 'Une écurie'} prend la monte de ${capN(h.nom)} (${P.hippo} C${C}, ${quand}départ ${hh})`, { cheval: h.nom, fam: c.fam, cle: `mpris-${iso}-${R}-${C}-${n}` });
-  } catch (e) { /* l'annonce n'empêche pas la monte */ }
+  } catch (e) { return { erreur: 'Choix déjà validé dans cette course : une fois validé, c\'est gelé.' }; }
+  // choix en aveugle : aucune annonce du choix avant la course (le fil ne parle qu'après l'arrivée)
   return { ok: true };
 }
 
 export async function retirer(db, uid, d) {
-  const x = await db.prepare('SELECT id, heure, statut, num FROM ec_montes WHERE cle_uid = ? AND uid = ?').bind(`${d.jour}|${parseInt(d.reunion, 10)}|${parseInt(d.course, 10)}|${uid}`, uid).first();
+  // choix gelé (26/12/2026, Bruno) : une monte validée ne se rend plus
+  const x = await db.prepare('SELECT id FROM ec_montes WHERE cle_uid = ? AND uid = ?').bind(`${d.jour}|${parseInt(d.reunion, 10)}|${parseInt(d.course, 10)}|${uid}`, uid).first();
   if (!x) return { ok: true };
-  if (x.statut !== 'attente' || (x.heure && Date.now() > x.heure - FERME_MS)) return { erreur: 'La course est partie : la monte ne peut plus être rendue.' };
-  await db.prepare("DELETE FROM ec_montes WHERE id = ? AND statut = 'attente'").bind(x.id).run();
-  try { await db.prepare('DELETE FROM ec_fil WHERE cle = ?').bind(`mpris-${d.jour}-${parseInt(d.reunion, 10)}-${parseInt(d.course, 10)}-${x.num}`).run(); } catch (e) { /* */ }
-  return { ok: true };
+  return { erreur: 'Choix déjà validé : une fois validé, c\'est gelé.' };
 }
 
 // Paie les montes des courses courues (une demi-heure après le départ, ou jour passé). Au plus quelques courses par appel.
@@ -169,6 +177,14 @@ export async function regler(db, force = false) {
       ops.push(db.prepare("UPDATE ec_montes SET statut = 'regle', place = ?, alloc = ?, gain = ?, disc = COALESCE(disc, ?), maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(place || null, alloc, gain, k.discipline || null, m.id));
       if (place >= 1 && place <= 3 && pct > 0) annonces.push({ m, place, gain });
     }
+    // 💛 place du Cœur des joueurs de cette course, si un cœur a été figé
+    try {
+      const cj = await db.prepare('SELECT num FROM ec_coeur_joueurs WHERE cle = ? AND num IS NOT NULL').bind(`${x.jour}|${x.reunion}|${x.course}`).first();
+      if (cj) {
+        if (np.has(cj.num)) ops.push(db.prepare("UPDATE ec_coeur_joueurs SET statut = 'annule' WHERE cle = ?").bind(`${x.jour}|${x.reunion}|${x.course}`));
+        else ops.push(db.prepare("UPDATE ec_coeur_joueurs SET place = ?, statut = 'regle' WHERE cle = ?").bind(rangDe(G, cj.num) || null, `${x.jour}|${x.reunion}|${x.course}`));
+      }
+    } catch (e) { /* table pas encore créée : le cœur se figera au prochain passage */ }
     if (ops.length) await db.batch(ops);
     for (const a of annonces) {
       const e = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(a.m.uid).first();
@@ -182,7 +198,10 @@ export async function regler(db, force = false) {
 export async function etat(db, uid, iso, R) {
   const mois = iso.slice(0, 7);
   const mes = (await db.prepare('SELECT reunion, course, num, cheval, hippo, heure, fam, statut, place, gain, fixe FROM ec_montes WHERE uid = ? AND jour = ? ORDER BY heure').bind(uid, iso).all()).results || [];
-  const prises = (await db.prepare('SELECT m.course, m.num, m.uid, j.nom FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.jour = ? AND m.reunion = ?').bind(iso, R || 0).all()).results || [];
+  // choix en aveugle : les choix des autres ne se voient que dans les courses où j'ai déjà joué
+  const mesCourses = new Set(mes.filter((x) => x.reunion === (R || 0)).map((x) => x.course));
+  const prises = ((await db.prepare('SELECT m.course, m.num, m.uid, j.nom FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.jour = ? AND m.reunion = ?').bind(iso, R || 0).all()).results || [])
+    .filter((x) => x.uid === uid || mesCourses.has(x.course));
   const cl = (await db.prepare(`SELECT m.uid, j.nom, j.casaque, COUNT(*) montes, SUM(CASE WHEN m.place = 1 THEN 1 ELSE 0 END) victoires,
       SUM(CASE WHEN m.place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places, COALESCE(SUM(m.gain), 0) gains
     FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.statut = 'regle' AND m.jour >= ? AND m.jour <= ? GROUP BY m.uid
@@ -274,4 +293,58 @@ async function payerPeriodeOr(db, periode, clePeriode, auj) {
       : `🏆 ${v.x.nom || 'Une écurie'} remporte le ${v.nom} ${clePeriode} : +${fmt(v.prime)} fers`;
     await fil(db, 'monte', texte, { cle: `orf-${periode}-${clePeriode}-${v.cle}` });
   }
+}
+
+// 💛 Cœur des joueurs (26/12/2026, Bruno) : calculé sur les choix gelés des montes.
+// Un seul cœur par course, si au moins 3 joueurs ont choisi le même cheval (le plus choisi ;
+// à égalité, celui choisi en premier). Figé 30 minutes avant le départ, au premier passage
+// suivant (page des montes ou pronostics) ; ensuite il ne bouge plus, même si d'autres jouent.
+export async function figerCoeursJoueurs(db) {
+  await prepMonte(db);
+  const seuil = Date.now() + 30 * 60000;
+  const courses = (await db.prepare(`SELECT DISTINCT m.jour, m.reunion, m.course, m.hippo, m.heure FROM ec_montes m
+    WHERE m.statut != 'annule' AND m.heure IS NOT NULL AND m.heure <= ?
+      AND NOT EXISTS (SELECT 1 FROM ec_coeur_joueurs k WHERE k.cle = m.jour || '|' || m.reunion || '|' || m.course)
+    ORDER BY m.heure LIMIT 60`).bind(seuil).all()).results || [];
+  for (const c of courses) {
+    const top = await db.prepare(`SELECT num, cheval, COUNT(DISTINCT uid) joueurs, MAX(place) place FROM ec_montes
+      WHERE jour = ? AND reunion = ? AND course = ? AND statut != 'annule'
+      GROUP BY num ORDER BY joueurs DESC, MIN(cree) ASC, num ASC LIMIT 1`).bind(c.jour, c.reunion, c.course).first();
+    const coeur = top && top.joueurs >= 3 ? top : null;
+    await db.prepare(`INSERT OR IGNORE INTO ec_coeur_joueurs (cle, jour, reunion, course, num, cheval, hippo, heure, joueurs, place, statut, cree)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
+      .bind(`${c.jour}|${c.reunion}|${c.course}`, c.jour, c.reunion, c.course,
+        coeur ? coeur.num : null, coeur ? coeur.cheval : null, c.hippo, c.heure,
+        coeur ? coeur.joueurs : 0, coeur && coeur.place ? coeur.place : null,
+        coeur && coeur.place ? 'regle' : 'fige').run();
+  }
+}
+export async function bilanCoeurJoueurs(db) {
+  await prepMonte(db);
+  const b = await db.prepare(`SELECT COUNT(*) coeurs,
+      SUM(CASE WHEN place IS NOT NULL THEN 1 ELSE 0 END) courus,
+      SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) gagnants,
+      SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) dansLes3
+    FROM ec_coeur_joueurs WHERE num IS NOT NULL AND statut != 'annule'`).first();
+  return { coeurs: (b && b.coeurs) || 0, courus: (b && b.courus) || 0, gagnants: (b && b.gagnants) || 0, dansLes3: (b && b.dansLes3) || 0 };
+}
+export async function coeurJoueurCourse(db, jour, R, C) {
+  await figerCoeursJoueurs(db);
+  const k = await db.prepare('SELECT num, joueurs FROM ec_coeur_joueurs WHERE cle = ? AND num IS NOT NULL').bind(`${jour}|${R}|${C}`).first();
+  return k ? { num: k.num, joueurs: k.joueurs } : null;
+}
+// Attache le 💛 aux courses du course par course publié (même hippodrome, même numéro de course)
+export async function attacherCoeurJoueurs(db, cpc) {
+  if (!cpc || !Array.isArray(cpc.reunions)) return cpc;
+  await figerCoeursJoueurs(db);
+  const iso = /^\d{2}\/\d{2}\/\d{4}$/.test(cpc.date || '') ? cpc.date.split('/').reverse().join('-') : cpc.date;
+  const rows = (await db.prepare('SELECT course, num, joueurs, hippo FROM ec_coeur_joueurs WHERE jour = ? AND num IS NOT NULL').bind(iso).all()).results || [];
+  for (const re of cpc.reunions) for (const c of re.courses || []) {
+    const num = parseInt(String(c.course).replace(/\D/g, ''), 10);
+    const k = rows.find((x) => x.course === num && memeHippo(re.brut || re.hippodrome, x.hippo));
+    c.coeurJoueurs = k ? [k.num] : [];
+    c.coeurJoueursNb = k ? k.joueurs : 0;
+  }
+  cpc.bilanCoeurJoueurs = await bilanCoeurJoueurs(db);
+  return cpc;
 }

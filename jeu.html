@@ -331,7 +331,7 @@ function dessinerCourse(){
   var S = d.site;
   if (S && S.sel && S.sel.length) {
     var AL = {}; (S.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF de Bruno' : 'Alerte N-TURF de Bruno'; });
-    var mq = function(n){ return (AL[n] ? '<i class="eclair" title="' + AL[n] + '">⚡</i>' : '') + (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
+    var mq = function(n){ return (AL[n] ? '<i class="eclair" title="' + AL[n] + '">⚡</i>' : '') + (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + ((S.coeurJoueurs || []).indexOf(n) >= 0 ? '<i class="cc" title="Cœur des joueurs">💛</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
     h += '<div class="blk syn"><b>' + E(S.nom) + '</b>' + (S.stat ? '<p class="aide" style="margin:2px 0 0">La sélection N-TURF du jour, figée avant le départ. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>' : '') + '<div class="sel">' + S.sel.map(function(n, k){ return '<span class="ch ' + (k < 3 ? 'piv' : 'asso') + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') +
       (S.masques ? new Array(S.masques + 1).join('<span class="ch asso cad">🔒</span>') : '') + '</div>' +
       (S.hors && S.hors.length ? '<p class="aide" style="margin:6px 0 0">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>' : '') +

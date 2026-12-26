@@ -73,12 +73,12 @@ export function quinteVisiteur(q, jouer) {
 export function cpcVisiteur(d, jouer) {
   if (!d || !Array.isArray(d.reunions)) return d;
   return {
-    date: d.date, limite: true, jouer: !!jouer, reperes: [],
+    date: d.date, limite: true, jouer: !!jouer, reperes: [], bilanCoeurJoueurs: d.bilanCoeurJoueurs || null,
     reunions: d.reunions.map((re) => ({
       nom: re.nom, hippodrome: re.hippodrome, brut: re.brut, discipline: re.discipline,
       courses: (re.courses || []).map((c) => ({
         course: c.course, synthese: (c.synthese || []).slice(0, 3), masques: Math.max(0, (c.synthese || []).length - 3),
-        choix: [], notes: [], arrivee: c.arrivee || [], rapports: c.rapports || {},
+        choix: [], notes: [], coeurJoueurs: c.coeurJoueurs || [], coeurJoueursNb: c.coeurJoueursNb || 0, arrivee: c.arrivee || [], rapports: c.rapports || {},
       })),
     })),
   };

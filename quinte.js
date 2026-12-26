@@ -335,9 +335,12 @@ var NT = (function(){
     live = live || {};
     var rep = {}; (d.reperes || []).forEach(function(n){ rep[cle(n)] = 1; });
     var h = '<p class="lead">Course par course du '+esc(d.date)+'</p>';
+    var bcj = d.bilanCoeurJoueurs;
+    if (bcj && bcj.coeurs) h += '<p class="sub">💛 <b>Cœur des joueurs</b> : '+bcj.coeurs+' cœur'+(bcj.coeurs>1?'s':'')+' · '+bcj.gagnants+' gagnant'+(bcj.gagnants>1?'s':'')+' · '+bcj.dansLes3+' dans les 3'+(bcj.courus?' (sur '+bcj.courus+' couru'+(bcj.courus>1?'s':'')+')':'')+' — aucune promesse de gain.</p>';
     h += '<details class="legcpc"'+(LEG?' open':'')+'><summary>ⓘ Comment lire nos pronostics ?</summary><ul>'+
       '<li><span class="ch piv">5</span> les 3 premiers de notre synthèse, puis la suite de la synthèse en blanc</li>'+
       '<li><span class="ch">5<i class="cc">❤</i></span> coup de cœur de Bruno</li>'+
+      '<li><span class="ch">5<i class="cc">💛</i></span> Cœur des joueurs</li>'+
       '<li><span class="ch">5<i class="st">★</i></span> étoile rouge : cheval noté par Bruno</li>'+
       '<li><span class="ch">5<i class="rb">★</i></span> étoile bleue : cheval repéré (suivi des courses)</li>'+
       '<li><span class="ch">5<i class="eclair">⚡</i></span> alerte N-TURF de Bruno</li>'+
@@ -372,7 +375,7 @@ var NT = (function(){
       infos.forEach(function(x, j){
         var c = x.c, top = x.arr;
         var AL = {}; (c.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF de Bruno' : 'Alerte N-TURF de Bruno'; });
-        function marques(n){ return (AL[n]?'<i class="eclair" title="'+esc(AL[n])+'">⚡</i>':'') + (c.choix.indexOf(n)>=0?'<i class="cc">❤</i>':'') + (c.notes.indexOf(n)>=0?'<i class="st">★</i>':'') + (x.repNums.indexOf(n)>=0?'<i class="rb">★</i>':''); }
+        function marques(n){ return (AL[n]?'<i class="eclair" title="'+esc(AL[n])+'">⚡</i>':'') + (c.choix.indexOf(n)>=0?'<i class="cc">❤</i>':'') + ((c.coeurJoueurs||[]).indexOf(n)>=0?'<i class="cc" title="Cœur des joueurs">💛</i>':'') + (c.notes.indexOf(n)>=0?'<i class="st">★</i>':'') + (x.repNums.indexOf(n)>=0?'<i class="rb">★</i>':''); }
         var heure = x.lc && x.lc.heure ? new Date(x.lc.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}) : '';
         var DISC = {ATTELE:'Trot attelé', MONTE:'Trot monté', PLAT:'Plat', HAIE:'Haies', STEEPLECHASE:'Steeple-chase', CROSS:'Cross'};
         var disc = x.lc && DISC[x.lc.discipline] ? DISC[x.lc.discipline] : re.discipline;
@@ -393,7 +396,7 @@ var NT = (function(){
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
           return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>';
         }).join('')+cadenas(c.masques)+'</div>'+(c.masques ? invite() : '');
-        var hors = c.choix.concat(c.notes).concat(x.repNums).concat(Object.keys(AL).map(Number)).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
+        var hors = c.choix.concat(c.notes).concat(c.coeurJoueurs||[]).concat(x.repNums).concat(Object.keys(AL).map(Number)).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
         if (hors.length) h += '<p class="sub">Hors synthèse : '+hors.map(function(n){ return '<span class="ch bleu'+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>'; }).join('')+'</p>';
         if (top.length) h += '<div class="arrivee"><b>Arrivée'+(x.etat?' <span class="prov">(provisoire)</span>':'')+'</b> '+top.map(function(n){ return '<span class="ch'+(c.synthese.indexOf(n)>=0||hors.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+'</div>';
         // Simulation répartition simple gagnant (20 € sur les 3 premiers de la synthèse), dès les rapports officiels
@@ -416,7 +419,7 @@ var NT = (function(){
             else { if (p.poids) inf.push(String(p.poids).replace('.', ',')+' kg'); if (p.corde) inf.push('corde '+p.corde); }
             if (p.oeil) inf.push(esc(p.oeil));
             if (p.entr) inf.push('entr. '+lienPro('entraineur', p.entr));
-            return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'" data-n="'+esc(p.n)+'"><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
+            return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'" data-n="'+esc(p.n)+'"><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+((c.coeurJoueurs||[]).indexOf(p.n)>=0?'<span class="pcoeur">💛</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
               '<div class="l2">'+inf.join(' · ')+'</div>'+(p.musique?'<div class="l2 mus">'+esc(p.musique)+'</div>':'')+'<span class="spb" data-n="'+esc(p.n)+'"></span></div>';
           }).join('')+'</div></details>';
         }

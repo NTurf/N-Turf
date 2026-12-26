@@ -8,6 +8,7 @@ import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, 
 import { synthesesOuvertes, limitation } from '../../_acces.js';
 import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 import { statFr, bilanStatFr } from '../../_stat_fr.js';
+import { coeurJoueurCourse } from '../../_monte.js';
 
 // Synthèse du site sur une course de La Balançoire (05/12/2026, Bruno) : celle du course par course publié ce jour-là
 // (réunion retrouvée par son hippodrome, comme la simulation de répartition), et pour le Quinté+ la synthèse du Quinté+.
@@ -34,8 +35,10 @@ async function syntheseSite(db, jour, reunions, R, course, partants) {
       const sel = c.synthese.slice(0, 8).map(Number);
       // ⚡ alerte N-TURF (11/12/2026) : orphelin seul ou cheval cité 4e par les 2 journaux (calculé à la lecture du fichier)
       const alerte = (c.alerte || []).map((x) => ({ n: Number(x.n), t: x.t === 'o' ? 'o' : '4' })).filter((x) => x.n);
-      const hors = [...new Set(choix.concat(notes, reperes, alerte.map((x) => x.n)))].filter((n) => !sel.includes(n));
-      return { sel, nom: 'Synthèse N-TURF', choix, notes, reperes, alerte, hors };
+      let coeurJoueurs = [];
+      try { const k = await coeurJoueurCourse(db, jour, R, course.numOrdre); if (k) coeurJoueurs = [k.num]; } catch (e) { /* pas de 💛 */ }
+      const hors = [...new Set(choix.concat(notes, reperes, coeurJoueurs, alerte.map((x) => x.n)))].filter((n) => !sel.includes(n));
+      return { sel, nom: 'Synthèse N-TURF', choix, notes, reperes, alerte, coeurJoueurs, hors };
     }
   }
   return null;
@@ -99,7 +102,7 @@ export async function onRequestGet({ request, env }) {
     // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
     // 15/12/2026 : membre qui n'a pas encore joué ce jour-là : 3 premiers aussi (une course jouée ici ouvre tout)
     const lim = site ? await limitation(db, u, jour) : false;
-    if (site && lim) site = { nom: site.nom, stat: site.stat, provisoire: site.provisoire, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], hors: [] };
+    if (site && lim) site = { nom: site.nom, stat: site.stat, provisoire: site.provisoire, sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [], reperes: [], coeurJoueurs: site.coeurJoueurs || [], hors: (site.coeurJoueurs || []).filter((n) => !site.sel.slice(0, 3).includes(n)) };
     return json({ visiteur: !u, jouer: lim === 'jouer', site, paysR: (b.reu.pays && b.reu.pays.code) || 'FRA',
       jour, r: R, c: Cn, hippo, course: { ...det, rapports: undefined }, rapports: det.rapports,
       paris: parisCourse(b.c), types: TYPES, ordre: ORDRE,

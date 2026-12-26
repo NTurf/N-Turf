@@ -66,11 +66,13 @@ table.cl tr.moi td{background:#fff7e3}
 <p class="lead">Postulez pour la monte d'un vrai cheval du jour. Comme un vrai jockey ou driver, vous touchez un fixe à chaque monte, plus un pourcentage de ce que gagne le cheval. Tout est versé dans la trésorerie de votre écurie.</p>
 <div id="z"><p class="empty">Chargement…</p></div>
 <div class="bx"><h2>📜 La règle</h2><ul style="margin:0;padding-left:20px;line-height:1.5">
-<li>Sur les courses françaises d'aujourd'hui ou de demain, postulez pour la monte d'un cheval, jusqu'à 1 minute avant le départ.</li>
-<li><b>Un cheval, un seul jockey ou driver</b> : le premier qui postule obtient la monte. Une monte par course, 4 montes par jour au maximum.</li>
+<li>Sur les courses françaises d'aujourd'hui ou de demain, choisissez la monte d'un cheval, jusqu'à 1 minute avant le départ.</li>
+<li><b>Choix en aveugle, comme un concours</b> : vous ne voyez pas ce que les autres ont choisi avant d'avoir joué, et <b>une fois validé, c'est gelé</b> — pas de retour en arrière. Les choix des autres ne se voient qu'après.</li>
+<li><b>Plusieurs joueurs peuvent choisir le même cheval</b> : personne ne reste sur le carreau. Une monte par course, 4 montes par jour au maximum.</li>
+<li>💛 Si au moins 3 joueurs choisissent le même cheval, il devient le <b>Cœur des joueurs</b> de la course sur les pronostics, figé 30 minutes avant le départ.</li>
 <li>Vous touchez <b>un fixe à chaque monte courue</b>, selon votre niveau (100 à 400 fers, voir le barème en haut), <b>plus la part</b> d'un vrai jockey ou driver sur ce que gagne le cheval à sa place : <b>5 % au trot</b>, <b>8,5 % au galop</b>.</li>
 <li>Les gains arrivent dans la trésorerie de votre écurie une demi-heure après la course. Non-partant : monte annulée.</li>
-<li>Tant que la course n'est pas partie, vous pouvez rendre une monte : le cheval redevient libre pour les autres.</li>
+<li>Réfléchissez bien avant de toucher un cheval : le choix est définitif.</li>
 <li>🏆 Vos résultats comptent toute l'année dans les trois classements de montes : <a href="/podiums-manager.html#or"><b>Cravache d'or</b> (plat), <b>Sulky d'or</b> (attelé) et <b>Étrier d'or</b> (monté)</a>. Chaque mois, les trois premiers de chaque classement reçoivent <b>5 000, 3 000 et 1 500 fers</b> ; pour l'année complète, c'est dix fois plus : <b>50 000, 30 000 et 15 000 fers</b>, versés au début du mois ou de l'année suivante dans votre trésorerie de concours.</li>
 </ul></div>
 </main>
@@ -119,7 +121,7 @@ table.cl tr.moi td{background:#fff7e3}
   function resultat(m){
     if (m.statut === 'annule') return T('Non-partant ou course annulée : monte annulée.', 'Non-runner or race cancelled: ride cancelled.');
     if (m.statut === 'regle') return (m.place ? ord(m.place) : T('Non placé', 'Unplaced')) + ' · ' + (m.gain > 0 ? '<b class="plus">+' + eur(m.gain) + '</b>' : T('rien à toucher', 'nothing earned'));
-    return (m.fixe ? T('Fixe ', 'Fee ') + eur(m.fixe) + T(' + pourcentage · ', ' + percentage · ') : '') + (m.parti ? T('En course : gains versés une demi-heure après la course.', 'Racing: earnings paid half an hour after the race.') : T('Départ ', 'Start ') + hr(m.heure) + T(' · on peut encore la rendre.', ' · you can still give it up.'));
+    return (m.fixe ? T('Fixe ', 'Fee ') + eur(m.fixe) + T(' + pourcentage · ', ' + percentage · ') : '') + (m.parti ? T('En course : gains versés une demi-heure après la course.', 'Racing: earnings paid half an hour after the race.') : T('Départ ', 'Start ') + hr(m.heure) + T(' · choix gelé.', ' · choice locked.'));
   }
   function dessiner(){
     var h = MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '';
@@ -140,23 +142,25 @@ table.cl tr.moi td{background:#fff7e3}
     var nb = D.mes.filter(function(m){ return m.statut !== 'annule'; }).length;
     h += '<div class="mon"><div class="k">' + T('Mes montes', 'My rides') + ' · ' + nb + '/' + D.max + '</div>' + (D.mes.length ? D.mes.map(function(m){
       return '<div class="ml"><div style="flex:1;min-width:0"><b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b><div class="st">' + E(m.hippo) + ' · C' + m.course + ' · ' + (m.fam === 'Galop' ? T('jockey', 'jockey') : T('driver', 'driver')) + '</div><div class="res">' + resultat(m) + '</div></div>' +
-        (m.statut === 'attente' && !m.parti ? '<button type="button" class="btn ghost" data-rendre="' + m.reunion + '-' + m.course + '">' + T('Rendre', 'Give up') + '</button>' : '') + '</div>';
+        (m.statut === 'attente' && !m.parti ? '<span class="st">🔒 ' + T('gelé', 'locked') + '</span>' : '') + '</div>';
     }).join('') : '<div class="st">' + T('Aucune monte pour ce jour. Choisissez une réunion, ouvrez une course et touchez le cheval que vous voulez driver ou monter.', 'No rides for this day. Choose a meeting, open a race and tap the horse you want to drive or ride.') + '</div>') + '</div>';
+    h += '<div class="bx" style="border:2px solid #B8892A"><b>🙈 ' + T('Choix en aveugle, une fois validé, c\'est gelé.', 'Blind choice: once confirmed, it is locked.') + '</b><div class="st">' + T('Vous ne voyez pas les choix des autres avant d\'avoir joué dans la course. Plusieurs joueurs peuvent choisir le même cheval.', 'You cannot see other choices before playing in the race. Several players may choose the same horse.') + '</div></div>';
     if (D.erreurPmu) h += '<div class="bx">' + T('Le programme du PMU ne répond pas pour le moment. Réessayez dans un instant.', 'The PMU programme is not responding right now. Try again in a moment.') + '</div>';
     else if (!D.reunions.length) h += '<div class="bx">' + T('Pas encore de courses françaises au programme du PMU pour ce jour.', 'No French races on the PMU programme for this day yet.') + '</div>';
     else {
       h += '<div class="reus">' + D.reunions.map(function(r){ return '<button type="button" data-r="' + r.r + '" class="' + (r.r === D.reunion ? 'on' : '') + (r.fini ? ' fini' : '') + '">' + E(r.hippo) + '</button>'; }).join('') + '</div>';
-      var P = {}; D.prises.forEach(function(x){ P[x.course + '-' + x.num] = x; });
+      var P = {}; D.prises.forEach(function(x){ var k = x.course + '-' + x.num; if (!P[k]) P[k] = { nb: 0, moi: false, noms: [] }; P[k].nb++; if (x.moi) P[k].moi = true; else P[k].noms.push(x.nom); });
       h += D.courses.map(function(c){
         var fini = c.arrivee.length, mien = D.prises.filter(function(x){ return x.course === c.c && x.moi; })[0];
-        var o = c.ouvert && D.ecurie;
+        var o = c.ouvert && D.ecurie && !mien;
         return '<details class="crs' + (fini ? ' fini' : '') + '"' + (OUV[D.reunion + '-' + c.c] || mien ? ' open' : '') + ' data-k="' + D.reunion + '-' + c.c + '"><summary><span class="cn">C' + c.c + '</span><span class="ch">' + hr(c.heure) + '</span><span class="lb">' + E(c.libelle) + '</span>' + (mien ? '<span class="mc">🏇 ' + mien.num + '</span>' : '') + '</summary>' +
           '<div class="arr st">' + (c.fam === 'Galop' ? T('Galop · jockey : 8,5 % de ce que gagne le cheval', 'Flat/jumps · jockey: 8.5% of what the horse earns') : T('Trot · driver : 5 % de ce que gagne le cheval', 'Trot · driver: 5% of what the horse earns')) + (c.allocation ? ' · ' + T('allocation ', 'prize money ') + eur(c.allocation) : '') + '</div>' +
           (fini ? '<div class="arr">' + T('Arrivée : ', 'Result: ') + '<b>' + c.arrivee.join(' - ') + '</b></div>' : (!c.ouvert ? '<div class="arr st">' + T('Fermée : départ imminent.', 'Closed: start imminent.') + '</div>' : '')) +
           '<div class="pts">' + c.partants.map(function(p){
-            var x = P[c.c + '-' + p.n], on = x && x.moi, pris = x && !x.moi;
-            return '<button type="button" data-c="' + c.c + '" data-n="' + p.n + '" class="' + (on ? 'on' : pris ? 'pris' : p.np ? 'np' : '') + '"' + (o && !p.np && !pris ? '' : ' disabled') + '><b>' + p.n + '</b><span>' + E(titre(p.nom)) +
-              '<span class="mt">' + (pris ? '🔒 ' + E(x.nom) : on ? T('Votre monte', 'Your ride') : (p.monte ? T('En vrai : ', 'Real: ') + E(titre(p.monte)) : '')) + '</span></span></button>';
+            var x = P[c.c + '-' + p.n], on = x && x.moi;
+            var qui = x ? (on ? T('Votre monte', 'Your ride') : '') + (x.noms.length ? (on ? ' · ' : '') + x.noms.map(E).join(', ') : '') : '';
+            return '<button type="button" data-c="' + c.c + '" data-n="' + p.n + '" class="' + (on ? 'on' : p.np ? 'np' : '') + '"' + (o && !p.np ? '' : ' disabled') + '><b>' + p.n + '</b><span>' + E(titre(p.nom)) +
+              '<span class="mt">' + (qui || (p.monte ? T('En vrai : ', 'Real: ') + E(titre(p.monte)) : '')) + '</span></span></button>';
           }).join('') + '</div></details>';
       }).join('');
     }
@@ -176,7 +180,7 @@ table.cl tr.moi td{background:#fff7e3}
       if (b.classList.contains('on')) return;
       b.disabled = true;
       api({ action: 'postuler', jour: JOUR, reunion: D.reunion, course: +b.getAttribute('data-c'), cheval: +b.getAttribute('data-n') }).then(function(r){
-        MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Monte obtenue !', 'Ride secured!') }; charger();
+        MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Choix validé : c\'est gelé. Vous voyez maintenant les choix des autres dans cette course.', 'Choice locked in. You can now see the other choices in this race.') }; charger();
       });
     }
   });
