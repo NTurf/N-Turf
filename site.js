@@ -480,6 +480,24 @@ window.lienCheval = function(nom, pays, d){
       }
       if (m.analyses || /\/analyses(\.html)?$/.test(location.pathname)) lienAna.forEach(function(a){ a.style.display = ''; });
       if (m.connecte) {
+        // 26/12/2026 (Bruno) : forme driver/jockey — encadré en gros à la prochaine visite de chaque
+        // joueur, quelle que soit la page, jusqu'au clic « J'ai compris » qui mène à l'entraînement.
+        // Bonus +10 % si forme entretenue, malus −10 % si négligée, aucune pénalité avant, 14 jours de grâce.
+        if (m.formeAlerte && !NT_POPUP && document.body.getAttribute('data-page') !== 'admin') {
+          var fa = document.createElement('div');
+          fa.style.cssText = 'background:#fff7e3;border:3px solid #B8892A;border-radius:14px;padding:14px 16px;margin:0 0 14px;color:#1F3A24;font-size:16px;line-height:1.45';
+          fa.innerHTML = '<div style="font-size:21px;font-weight:900;margin:0 0 6px">💪 Nouveau : votre forme de driver / jockey compte !</div>' +
+            '<p style="margin:0 0 10px">Chaque jour : <b>entraînement physique, diète, repos</b>. Forme entretenue : <b style="color:#2E7D32">+10 %</b> sur vos gains de monte. Forme négligée : <b style="color:#c62832">−10 %</b>. Aucune pénalité avant cette alerte, puis <b>14 jours de grâce</b> sans malus.</p>' +
+            '<button type="button" id="formeAlerteOk" style="border:0;background:#1F3A24;color:#fff;border-radius:12px;padding:13px 20px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px">J\'ai compris → mon entraînement</button>';
+          var mnf = document.querySelector('main');
+          if (mnf) mnf.insertBefore(fa, mnf.firstChild); else document.body.insertBefore(fa, document.body.firstChild);
+          document.getElementById('formeAlerteOk').onclick = function(){
+            this.disabled = true;
+            fetch('/api/ecurie/montes', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'forme-alerte' }) })
+              .then(function(){ location.href = '/montes.html'; })
+              .catch(function(){ location.href = '/montes.html'; });
+          };
+        }
         // Annonce du 30/11/2026 (fiches des membres + La Balançoire) : une seule fois par membre, 1 minute à l'écran
         (function(){
           var cle = 'nt_annonce_20261130_' + String(m.pseudo || '').toLowerCase();

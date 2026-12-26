@@ -30,5 +30,17 @@ export async function onRequestGet({ request, env }) {
   // Banc d'essai (13/12/2026) : lien dans le menu de gauche pour l'administrateur et les membres qu'il a choisis
   let banc = false; try { banc = await peutBanc(env.DB, u); } catch (e) { banc = false; }
   let statut = null; try { statut = await statutDuJour(env.DB, u); } catch (e) { statut = null; }
-  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, annoncesAttente: annonces, statut, banc });
+  // 26/12/2026 (Bruno) : forme driver/jockey — chaque joueur est averti à sa prochaine visite,
+  // quelle que soit la page, tant qu'il n'a pas cliqué « J'ai compris » (forme_vu encore vide).
+  // Aucune pénalité avant cette alerte (voir _monte.js), puis 14 jours de grâce sans malus.
+  let formeAlerte = false;
+  try {
+    const j = await env.DB.prepare('SELECT forme_vu FROM ec_joueurs WHERE uid = ?').bind(u.id).first();
+    formeAlerte = !!(j && !j.forme_vu);
+  } catch (e) {
+    // colonne pas encore créée (personne n'a ouvert les montes depuis le lancement) :
+    // tout joueur Turf Manager existant doit quand même être averti
+    try { formeAlerte = !!(await env.DB.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(u.id).first()); } catch (e2) {}
+  }
+  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, annoncesAttente: annonces, statut, banc, formeAlerte });
 }
