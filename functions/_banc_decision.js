@@ -143,10 +143,16 @@ async function signauxJour(db, iso, d) {
 // hausse de 25 % et plus = −2, de 10 % = −1.
 // synthèse 1er = 2, 2e-3e = 1,5, 4e-8e = 0,5 · ❤ = 2 · repéré = 1,5 ·
 // joueurs d'accord : 3 et plus = 2, 2 = 1,5, 1 = 0,5.
-// Sélection : score de 3,5 au moins ET au moins deux familles de signaux différentes,
+// Sélection : score de 2,5 au moins ET au moins deux familles de signaux différentes,
 // les 4 meilleurs, départagés par la baisse de cote, jamais par la cote la plus basse ;
 // s'il n'y en a pas au moins 3, pas de sélection. Un outsider qui baisse fort et porte
 // un autre marqueur passe donc devant un favori sans mouvement.
+// Correction du 26/12/2026 après-midi (Bruno : « pas de sélection » partout) : le seuil
+// initial de 3,5 était cassé, presque impossible à atteindre pour 3 chevaux le même jour
+// (synthèse 2e-3e = 1,5, il fallait en plus une baisse de cote de 20 % à chacun).
+// Seuil ramené à 2,5 : synthèse du haut + baisse de 10 %, ou cœur/repéré/joueurs + synthèse.
+// Les figements déjà faits le 26/12 restent tels quels, jamais retouchés ; la correction
+// ne vaut que pour les figements suivants, et le bilan le dira.
 function noterCourse(v, partants, sig, moment = null, coteActuelle = false) {
   const synthese = v.synthese, rang = new Map(synthese.map((n, i) => [n, i + 1]));
   const photos = sig.photos.get(v.reunion + '|' + v.course) || {};
@@ -190,7 +196,7 @@ function noterCourse(v, partants, sig, moment = null, coteActuelle = false) {
       baisse: baisse == null ? null : Math.round(baisse * 100) });
   }
   const tri = (a, b) => b.score - a.score || (b.baisse || 0) - (a.baisse || 0) || a.n - b.n;
-  const retenus = notes.filter((x) => x.score >= 3.5 && x.familles >= 2).sort(tri).slice(0, 4);
+  const retenus = notes.filter((x) => x.score >= 2.5 && x.familles >= 2).sort(tri).slice(0, 4);
   return { selection: retenus.length >= 3 ? retenus : [], notes: notes.sort(tri) };
 }
 

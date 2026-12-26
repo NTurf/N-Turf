@@ -291,6 +291,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
     var b = d.bilanDecision;
     document.getElementById('bilanDecision').innerHTML = !b ? '' :
       '<h3 style="margin:16px 0 2px">📏 Suivi gelé de la sélection</h3>' +
+      '<p class="sub" style="margin:0 0 4px">Seuil corrigé le 26/12/2026 après-midi : le premier était trop dur, « pas de sélection » partout. Les figements déjà faits restent tels quels, la correction vaut pour la suite.</p>' +
       '<div class="bm-resume"><div class="bm-tuile"><b>' + b.reglees + '</b><small>courses réglées<br>verdict à ' + b.seuil + '</small></div>' +
       '<div class="bm-tuile"><b>' + b.avecSelection + '</b><small>avec sélection<br>' + b.sansSelection + ' sans sélection</small></div>' +
       '<div class="bm-tuile"><b>' + (b.avecSelection ? pct(b.gagnantDans, b.avecSelection) : '–') + '</b><small>gagnant dans la sélection</small></div>' +
