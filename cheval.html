@@ -191,6 +191,16 @@
       var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
       while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
     }).catch(function(){});
+    // Photos de photographes (26/12/2026) : validées par Bruno, signées, lien vers leur page
+    fetch('/api/acteurs/photos-cheval?nom=' + encodeURIComponent(f.nom) + '&fam=' + encodeURIComponent(f.fam || ''), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.photos || !d.photos.length) return;
+      var k = '<div class="bloc"><h3 class="fc-h">📸 En photos</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">' + d.photos.map(function(p){
+        return '<figure style="margin:0"><a href="/api/acteurs/photo?id=' + p.id + '" target="_blank"><img loading="lazy" src="/api/acteurs/photo?id=' + p.id + '" alt="' + E(f.nom) + '" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px"></a>' +
+          '<figcaption style="font-size:13px;margin-top:4px">📸 Photo de <a href="/fiche-acteur.html?id=' + p.ficheId + '"><b>' + E(p.photographe) + '</b></a></figcaption></figure>';
+      }).join('') + '</div></div>';
+      var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
+      while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+    }).catch(function(){});
     // Carnet privé (19/12/2026) : ses photos (toujours publiques) et les nouvelles que la famille a rendues publiques
     fetch('/api/carnet?cheval=' + encodeURIComponent(f.nom) + '&pays=' + f.pays, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(c){
       if (!c || !c.carnet || c.carnet.statut !== 'ouvert') return;

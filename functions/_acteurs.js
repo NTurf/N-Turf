@@ -40,6 +40,11 @@ export async function initActeurs(db) {
   for (const col of ['demandeur_pseudo TEXT', 'demandeur_email TEXT', 'origine TEXT']) {
     try { await db.prepare('ALTER TABLE acteurs_demandes ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ }
   }
+  // 26/12/2026 : photos de photographe — nom du cheval obligatoire, double affichage
+  // (sa page + fiche du cheval) après validation par Bruno (ordre >= 900 = en attente).
+  for (const col of ['cheval TEXT', 'cheval_fam TEXT']) {
+    try { await db.prepare('ALTER TABLE acteurs_photos ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ }
+  }
   pret = true;
 }
 
@@ -113,6 +118,15 @@ export async function membreParNom(db, qui) {
   const q = simple(qui); if (!q) return null;
   const r = await db.prepare('SELECT id, pseudo, email FROM users').all();
   return (r.results || []).find((u) => simple(u.pseudo) === q || simple(u.email) === q) || null;
+}
+
+// Légendes des photos de photographe validées : le nom du cheval, sous chaque photo de sa page
+export async function legendesCheval(db, ficheId) {
+  try {
+    const r = await db.prepare('SELECT id, cheval FROM acteurs_photos WHERE fiche_id = ? AND ordre < 850 AND cheval IS NOT NULL').bind(ficheId).all();
+    const o = {}; for (const p of r.results || []) o[p.id] = '🐎 ' + p.cheval;
+    return o;
+  } catch (e) { return {}; }
 }
 
 export async function photosDe(db, ficheId) {

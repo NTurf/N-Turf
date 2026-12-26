@@ -1,5 +1,5 @@
 import { json, initDb, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, photosPubliques, annuaireListe, nomComparable, journeesPropres } from '../../_acteurs.js';
+import { initActeurs, TYPES, photosPubliques, legendesCheval, annuaireListe, nomComparable, journeesPropres } from '../../_acteurs.js';
 import { fraisChevaux } from '../../_annuaire.js';
 
 // Fraîcheur des chevaux d'une fiche pro (25/12/2026, Bruno : fiche de Régis Le Vexier pas à jour) :
@@ -47,7 +47,8 @@ async function publique(env, f0) {
   // Mention sobre tant que la fiche n'a ni photo ni présentation (aucun texte inventé)
   const enPreparation = (!photos.length && !String(f.data.presentation || '').trim()) ? 1 : 0;
   const { journeeAttente, ...pub } = f.data; // journées en attente de validation : jamais publiques
-  return { id: f.id, type: f.type, maj: f.maj, ...pub, journees: journeesPropres(pub.journees), enPreparation, photos };
+  const legendes = { ...(pub.legendes || {}), ...(await legendesCheval(env.DB, f.id)) };
+  return { id: f.id, type: f.type, maj: f.maj, ...pub, legendes, journees: journeesPropres(pub.journees), enPreparation, photos };
 }
 function statiquePublique(f) {
   const photos = f.photos || [];

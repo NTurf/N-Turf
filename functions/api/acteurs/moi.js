@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
-import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS, MAX_PHOTOS_NTURF, annuaireListe, journeesPropres } from '../../_acteurs.js';
+import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS, MAX_PHOTOS_NTURF, annuaireListe, journeesPropres, nomComparable } from '../../_acteurs.js';
 
 // L'administrateur peut ouvrir n'importe quelle fiche (?fiche=12) pour la remplir à la place du pro (« N-TURF s'en charge »)
 async function laFiche(db, u, ficheId) {
@@ -7,7 +7,15 @@ async function laFiche(db, u, ficheId) {
   if (id && u.role === 'admin') return { f: await db.prepare('SELECT * FROM acteurs_fiches WHERE id = ?').bind(id).first(), parAdmin: true };
   return { f: await ficheDe(db, u.id), parAdmin: false };
 }
-const sortie = async (db, f, parAdmin) => ({ id: f.id, type: f.type, visible: !!f.visible, masque: !!f.masque, maj: f.maj, ...JSON.parse(f.data), photos: await photosDe(db, f.id), parAdmin, geree: !f.user_id, maxPhotos: (parAdmin || !f.user_id) ? MAX_PHOTOS_NTURF : MAX_PHOTOS });
+const sortie = async (db, f, parAdmin) => {
+  let photosCheval = [];
+  try {
+    const r = await db.prepare('SELECT id, cheval, cheval_fam, ordre FROM acteurs_photos WHERE fiche_id = ? AND cheval IS NOT NULL ORDER BY id DESC').bind(f.id).all();
+    photosCheval = (r.results || []).map((p) => ({ id: p.id, cheval: p.cheval, fam: p.cheval_fam, attente: p.ordre >= 900 }));
+  } catch (e) { /* colonnes pas encore là */ }
+  return { id: f.id, type: f.type, visible: !!f.visible, masque: !!f.masque, maj: f.maj, ...JSON.parse(f.data), photos: await photosDe(db, f.id), photosCheval, parAdmin, geree: !f.user_id, maxPhotos: (parAdmin || !f.user_id) ? MAX_PHOTOS_NTURF : MAX_PHOTOS };
+};
+const estPhotographe = (f) => { try { return JSON.parse(f.data).metier === 'photographe'; } catch (e) { return false; } };
 
 // Espace pro : la demande d'accès, puis la gestion de sa propre fiche
 export async function onRequestGet({ request, env }) {
@@ -99,7 +107,43 @@ export async function onRequestPost({ request, env }) {
     await signaler();
     return json({ ok: true, attente: !parAdmin });
   }
+  // Photo de photographe (26/12/2026) : nom du cheval obligatoire, choisi dans la recherche
+  // (homonymes départagés par la discipline), validation par Bruno, puis double affichage :
+  // sa page à son nom + la fiche du cheval signée. Sans cheval : refus clair.
+  if (b.action === 'photoCheval' || b.action === 'photoChevalRetirer') {
+    if (!parAdmin && !estPhotographe(f)) return json({ erreur: 'Réservé aux photographes.' }, 403);
+    if (b.action === 'photoChevalRetirer') {
+      const pid = parseInt(b.id, 10);
+      const p = await env.DB.prepare('SELECT id, ordre FROM acteurs_photos WHERE id = ? AND fiche_id = ? AND cheval IS NOT NULL').bind(pid, f.id).first();
+      if (!p) return json({ erreur: 'Photo introuvable.' }, 404);
+      await env.DB.prepare('DELETE FROM acteurs_photos WHERE id = ?').bind(pid).run();
+      await signaler();
+      return json({ ok: true });
+    }
+    const cheval = String(b.cheval || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const fam = b.fam === 'G' ? 'G' : (b.fam === 'T' ? 'T' : '');
+    if (cheval.length < 2 || !fam) return json({ erreur: '❌ Photo refusée : le nom du cheval est obligatoire. Cherche le cheval et touche son nom dans la liste.' }, 400);
+    if (typeof b.data !== 'string' || !b.data.startsWith('data:image/jpeg;base64,') || b.data.length > 1000000) return json({ erreur: 'Photo invalide ou trop lourde.' }, 400);
+    // Le cheval doit exister sur le site, dans la discipline choisie (anti-homonyme)
+    let trouve = null;
+    try {
+      const r1 = await env.DB.prepare('SELECT cheval AS nom, disc FROM an_partants WHERE cheval IS NOT NULL AND upper(cheval) = upper(?) LIMIT 20').bind(cheval).all();
+      trouve = (r1.results || []).find((x) => (/trot|ATTELE|MONTE/i.test(x.disc || '') ? 'T' : 'G') === fam) || null;
+      if (!trouve) {
+        const r2 = await env.DB.prepare("SELECT nom, fam FROM ch_fiches WHERE pays = 'FR' AND upper(nom) = upper(?) LIMIT 20").bind(cheval).all();
+        trouve = (r2.results || []).find((x) => (x.fam === 'Trot' ? 'T' : 'G') === fam) || null;
+      }
+    } catch (e) { /* annuaire pas prêt : on refuse plutôt que deviner */ }
+    if (!trouve) return json({ erreur: '❌ Cheval introuvable sur le site dans cette discipline : choisis-le dans la liste de recherche.' }, 400);
+    const att = await env.DB.prepare('SELECT COUNT(*) AS n FROM acteurs_photos WHERE fiche_id = ? AND cheval IS NOT NULL AND ordre >= 900').bind(f.id).first();
+    if (!parAdmin && att && att.n >= 12) return json({ erreur: 'Tu as déjà 12 photos en attente de validation.' }, 400);
+    const ordre = parAdmin ? (await photosDe(env.DB, f.id)).length + 1 : 900;
+    await env.DB.prepare('INSERT INTO acteurs_photos (fiche_id, data, ordre, cheval, cheval_fam) VALUES (?, ?, ?, ?, ?)').bind(f.id, b.data, ordre, String(trouve.nom).trim(), fam).run();
+    await signaler();
+    return json({ ok: true, attente: !parAdmin, cheval: String(trouve.nom).trim() });
+  }
   if (b.action === 'photo') {
+    if (!parAdmin && estPhotographe(f)) return json({ erreur: '❌ Photo refusée sans le nom du cheval : utilise « 📸 Photo d\'un cheval » ci-dessus.' }, 400);
     if (typeof b.data !== 'string' || !b.data.startsWith('data:image/jpeg;base64,')) return json({ erreur: 'Image invalide.' }, 400);
     if (b.data.length > 1000000) return json({ erreur: 'Image trop lourde.' }, 400);
     const n = (await photosDe(env.DB, f.id)).length;

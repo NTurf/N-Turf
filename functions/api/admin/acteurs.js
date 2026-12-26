@@ -41,7 +41,14 @@ export async function onRequestGet({ request, env }) {
     const repris = new Set(fiches.map((f) => f.source).filter(Boolean));
     statiques = (d.fiches || []).filter((f) => !repris.has(f.id)).map((f) => ({ id: f.id, nom: f.nom, type: f.type, pseudoPro: f.pseudoPro || '' }));
   } catch (e) { /* pas de fichier */ }
-  return json({ demandes, traitees, fiches, statiques });
+  let photosCheval = [];
+  try {
+    const r = await env.DB.prepare(`SELECT p.id, p.cheval, p.cheval_fam, p.fiche_id, f.data FROM acteurs_photos p
+      JOIN acteurs_fiches f ON f.id = p.fiche_id WHERE p.cheval IS NOT NULL AND p.ordre >= 900 ORDER BY p.id`).all();
+    photosCheval = (r.results || []).map((p) => { let nom = ''; try { nom = JSON.parse(p.data).nom || ''; } catch (e) { /* */ }
+      return { id: p.id, cheval: p.cheval, fam: p.cheval_fam, ficheId: p.fiche_id, photographe: nom }; });
+  } catch (e) { /* colonnes pas encore là */ }
+  return json({ demandes, traitees, fiches, statiques, photosCheval });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -111,6 +118,16 @@ export async function onRequestPost({ request, env }) {
     const d = nettoyer(st); d.hippo = st.hippo || ''; d.source = st.id; d.photosFixes = (st.photos || []).filter((p) => typeof p === 'string');
     await env.DB.prepare('INSERT INTO acteurs_fiches (user_id, type, data, visible, maj_vue) VALUES (?, ?, ?, 1, 1)').bind(m.id, TYPES[st.type] ? st.type : 'eleveur', JSON.stringify(d)).run();
     return json({ ok: true, pseudo: m.pseudo });
+  }
+  // Photo de photographe : Bruno valide avant le double affichage (sa page + fiche du cheval)
+  if (b.action === 'photoChevalValider' || b.action === 'photoChevalRefuser') {
+    const p = await env.DB.prepare('SELECT id, fiche_id FROM acteurs_photos WHERE id = ? AND cheval IS NOT NULL AND ordre >= 900').bind(id).first();
+    if (!p) return json({ erreur: 'Photo introuvable (déjà traitée ?).' }, 404);
+    if (b.action === 'photoChevalValider') {
+      const n = (await photosDe(env.DB, p.fiche_id)).length;
+      await env.DB.prepare('UPDATE acteurs_photos SET ordre = ? WHERE id = ?').bind(n + 1, id).run();
+    } else await env.DB.prepare('DELETE FROM acteurs_photos WHERE id = ?').bind(id).run();
+    return json({ ok: true });
   }
   const f = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE id = ?').bind(id).first();
   if (!f) return json({ erreur: 'Fiche introuvable.' }, 404);

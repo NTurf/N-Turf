@@ -42,6 +42,11 @@ section.card p{margin:5px 0}
   <p class="note2">Annoncées par les dirigeants : rien ne paraît sur leur fiche avant ton feu vert.</p>
   <div id="jour"></div>
 </section>
+<section class="card" id="photoZone" hidden style="border-color:var(--gold)">
+  <h2>📸 Photos de photographe à valider</h2>
+  <p class="note2">Nom du cheval obligatoire. Après ton feu vert : photo sur la page du photographe à son nom, et sur la fiche du cheval signée.</p>
+  <div id="photoCh"></div>
+</section>
 <section class="card" id="demandes">
   <h2>Demandes de fiche</h2>
   <p class="note2">Qui demande est écrit en gros sur chaque demande : pseudo du compte, e-mail, date. Vérifie que c'est bien la personne (coup de fil, Messenger, fiche officielle) avant d'accepter.</p>
@@ -160,6 +165,16 @@ function charger(){
     $('jour').querySelectorAll('[data-jv],[data-jr]').forEach(function(b){ b.onclick = function(){
       var p = (b.getAttribute('data-jv') || b.getAttribute('data-jr')).split(':');
       poster({ action: b.hasAttribute('data-jv') ? 'journeeValider' : 'journeeRefuser', id: +p[0], index: +p[1] }).then(function(r){ if (r.erreur) alert(r.erreur); charger(); });
+    }; });
+    var pch = d.photosCheval || [];
+    $('photoZone').hidden = !pch.length;
+    $('photoCh').innerHTML = pch.map(function(x){
+      return '<div style="margin:10px 0"><b style="font-size:18px">📸 ' + E(x.photographe) + '</b> · cheval : <b style="font-size:17px">' + E(x.cheval) + '</b> (' + (x.fam === 'G' ? 'Galop' : 'Trot') + ')' +
+        '<br><img src="/api/acteurs/photo?id=' + x.id + '" alt="" style="max-width:320px;width:100%;border-radius:10px;margin:6px 0">' +
+        '<br><button type="button" class="btn" data-pv="' + x.id + '">✅ Valider, publier aux deux endroits</button> <button type="button" class="btn ghost" data-pr="' + x.id + '">Refuser</button></div>';
+    }).join('');
+    $('photoCh').querySelectorAll('[data-pv],[data-pr]').forEach(function(b){ b.onclick = function(){
+      poster({ action: b.hasAttribute('data-pv') ? 'photoChevalValider' : 'photoChevalRefuser', id: +(b.getAttribute('data-pv') || b.getAttribute('data-pr')) }).then(function(r){ if (r.erreur) alert(r.erreur); charger(); });
     }; });
     $('dem').innerHTML = d.demandes.length ? d.demandes.map(function(x){
       return '<div class="charte" style="padding:12px;margin:10px 0;border:2px solid var(--gold)"><b style="font-size:18px">' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + (x.hippo ? ' (' + E(x.hippo) + ')' : '') +

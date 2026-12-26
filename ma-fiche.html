@@ -75,6 +75,17 @@
     <p class="msg" id="jMsg"></p>
     <div id="jList"></div>
   </section>
+  <section class="card" id="photoChZone" hidden style="border-color:var(--gold)">
+    <h2>📸 Photo d'un cheval</h2>
+    <p class="note2" style="font-size:16px">Chaque photo reste sur <b>ta page, à ton nom</b>, et paraît aussi sur la <b>fiche du cheval</b>, signée « 📸 Photo de toi ». <b>Le nom du cheval est obligatoire</b> : pas de photo acceptée sans lui. N-TURF valide, puis elle paraît aux deux endroits.</p>
+    <label class="champ">1. Cherche le cheval<input id="pcNom" placeholder="Tape le nom du cheval…" autocomplete="off"></label>
+    <div id="pcSugg"></div>
+    <p class="msg" id="pcChoisi" style="font-size:17px;font-weight:700"></p>
+    <label class="champ">2. Ta photo<input type="file" id="pcPhoto" accept="image/*" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--blue);border-radius:10px"></label>
+    <p><button type="button" class="btn" id="pcEnvoi" style="width:100%;padding:14px;font-size:16px">Envoyer la photo</button></p>
+    <p class="msg" id="pcMsg"></p>
+    <div id="pcList"></div>
+  </section>
   <section class="card">
     <h2>Mes photos</h2>
     <p class="note2">Jusqu'à <span id="phMax">12</span> photos. Tu peux en choisir plusieurs d'un coup. La première est la photo principale de ta fiche. Elles sont allégées automatiquement pour s'afficher vite sur téléphone.</p>
@@ -135,6 +146,9 @@ function remplir(){
   ['f_vedette', 'f_vedetteTexte', 'f_chevaux'].forEach(function(k){ $(k).closest('label').hidden = hip; });
   $('tabZone').hidden = hip;
   $('lHoraires').hidden = !hip; $('lRestauration').hidden = !hip; $('jourZone').hidden = !hip; montrerJournees();
+  var photo = F.metier === 'photographe';
+  $('photoChZone').hidden = !photo; montrerPhotosCheval();
+  if (photo) { $('fPh').hidden = true; $('phMax').parentNode.innerHTML = 'Tes photos de chevaux, une fois validées, paraissent ici sur ta page à ton nom, avec le nom du cheval dessous. Pour en ajouter, utilise « 📸 Photo d\'un cheval » ci-dessus : le nom du cheval est obligatoire.'; }
   $('f_annonces').closest('label').firstChild.nodeValue = hip ? 'Événements, restauration, infos pratiques' : 'Annonces';
   if (F.attenteVerif) { $('etat').innerHTML = '<b style="color:#A87C06">⏳ Votre page est en attente de vérification par N-TURF.</b> Vous pouvez tout préparer dès maintenant (présentation, photos, chevaux, annonces) : elle paraîtra sur le site dès que nous aurons vérifié que c\'est bien vous.'; } else
   $('etat').textContent = F.masque ? 'Ta fiche a été mise en pause par N-TURF : écris-nous pour en savoir plus.' : (F.visible ? 'Ta fiche est en ligne.' : 'Ta fiche est cachée : coche la case ci-dessous pour la mettre en ligne.');
@@ -232,6 +246,47 @@ $('jEnvoi').onclick = function(){
   if (!f) { envoi(null); return; }
   $('jMsg').textContent = 'Envoi de la photo…';
   alleger(f).then(envoi).catch(function(e){ $('jMsg').textContent = e.message; });
+};
+// 📸 Photographe : recherche du cheval (homonymes départagés par la discipline), envoi, suivi
+var PC = null, CHEVAUX = null;
+function sansAcc(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+$('pcNom').oninput = function(){
+  var q = sansAcc(this.value.trim()); PC = null; $('pcChoisi').textContent = '';
+  if (q.length < 2) { $('pcSugg').innerHTML = ''; return; }
+  var montrer = function(){
+    var res = (CHEVAUX || []).filter(function(c){ return sansAcc(c[0]).indexOf(q) >= 0; }).slice(0, 8);
+    $('pcSugg').innerHTML = res.length ? res.map(function(c, i){
+      return '<button type="button" class="btn ghost" data-pc="' + i + '" style="display:block;width:100%;text-align:left;margin:4px 0;padding:12px;font-size:16px">🐎 <b>' + NTACT.esc(c[0]) + '</b> · ' + (c[1] === 'G' ? 'Galop' : 'Trot') + '</button>';
+    }).join('') : '<p class="note2">Aucun cheval trouvé avec ce nom sur le site.</p>';
+    $('pcSugg').querySelectorAll('[data-pc]').forEach(function(b){ b.onclick = function(){
+      var c = res[+b.getAttribute('data-pc')]; PC = { cheval: c[0], fam: c[1] };
+      $('pcChoisi').textContent = '✅ Cheval choisi : ' + c[0] + ' (' + (c[1] === 'G' ? 'Galop' : 'Trot') + ')';
+      $('pcSugg').innerHTML = ''; $('pcNom').value = c[0];
+    }; });
+  };
+  if (CHEVAUX) montrer();
+  else fetch('/api/recherche').then(function(r){ return r.json(); }).then(function(d){ CHEVAUX = d.c || []; montrer(); }).catch(function(){ $('pcMsg').textContent = 'Recherche indisponible, réessaie.'; });
+};
+function montrerPhotosCheval(){
+  if (!F || F.metier !== 'photographe') return;
+  $('pcList').innerHTML = (F.photosCheval || []).map(function(p){
+    return '<p>' + (p.attente ? '⏳' : '✅') + ' <b>' + NTACT.esc(p.cheval) + '</b> (' + (p.fam === 'G' ? 'Galop' : 'Trot') + ') <span class="note2">' +
+      (p.attente ? '(en attente de validation par N-TURF)' : '(en ligne sur ta page et sur la fiche du cheval)') + '</span> ' +
+      '<button type="button" class="btn ghost" data-pcret="' + p.id + '">Retirer</button></p>';
+  }).join('');
+  $('pcList').querySelectorAll('[data-pcret]').forEach(function(b){ b.onclick = function(){
+    poster({ action: 'photoChevalRetirer', id: +b.getAttribute('data-pcret') }).then(function(r){ $('pcMsg').textContent = r.erreur || 'Photo retirée.'; charger(); });
+  }; });
+}
+$('pcEnvoi').onclick = function(){
+  if (!PC) { $('pcMsg').textContent = '❌ Choisis d\'abord le cheval dans la liste : le nom du cheval est obligatoire, pas de photo sans lui.'; return; }
+  var f = $('pcPhoto').files[0];
+  if (!f) { $('pcMsg').textContent = '❌ Choisis ta photo.'; return; }
+  $('pcMsg').textContent = '⏳ Envoi en cours…';
+  alleger(f).then(function(d){ return poster({ action: 'photoCheval', cheval: PC.cheval, fam: PC.fam, data: d }); }).then(function(r){
+    $('pcMsg').textContent = r.erreur || (r.attente ? '✅ Photo envoyée ! Elle paraîtra sur ta page et sur la fiche de ' + r.cheval + ' dès validation par N-TURF.' : '✅ Photo en ligne aux deux endroits.');
+    if (!r.erreur) { PC = null; $('pcNom').value = ''; $('pcChoisi').textContent = ''; $('pcPhoto').value = ''; charger(); }
+  }).catch(function(e){ $('pcMsg').textContent = e.message; });
 };
 charger();
 </script>
