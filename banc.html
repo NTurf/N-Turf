@@ -49,8 +49,9 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 <div id="zone" hidden>
 <div style="background:#fff4e5;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#7a4b00">🔒 Page privée, en lecture seule. Merci de ne pas la divulguer.</div>
 
-<section class="card" id="secDecision" hidden style="border:3px solid #c98a00;background:#fffaf0">
-  <h2 style="font-size:1.9em;line-height:1.15;margin:4px 0 8px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Personnel, pour toi seul · 3 ou 4 chevaux par course quand les signaux concordent</p>
+<div id="reunionsHaut"></div>
+<section class="card" id="secDecision" style="border:3px solid #c98a00;background:#fffaf0">
+  <h2 style="font-size:1.9em;line-height:1.15;margin:4px 0 8px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Nouvelle section du 26/12/2026 · Personnel, pour toi seul · 3 ou 4 chevaux par course quand les signaux concordent</p>
   <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux seulement quand les signaux concordent</b>, sinon « pas de sélection ». Figée 30 minutes avant le départ, suivi gelé, <b>verdict à 200 courses réglées</b>, aucune promesse.</p>
   <div id="decision"><p class="sub">Chargement…</p></div>
   <div id="bilanDecision"></div>
@@ -184,27 +185,77 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       '<td><small>' + (l.moitie1.rendementG != null ? String(l.moitie1.rendementG).replace('.', ',') : '–') + ' / ' +
       (l.moitie2.rendementG != null ? String(l.moitie2.rendementG).replace('.', ',') : '–') + '</small></td></tr>';
   }
+  function groupesReunions(courses){
+    var G = {}, K = [];
+    (courses || []).forEach(function(x){
+      var cle = (x.reuNom || '') + '|' + x.hippo;
+      if (!G[cle]) { G[cle] = { nom: x.reuNom || '', hippo: x.hippo, liste: [] }; K.push(cle); }
+      G[cle].liste.push(x);
+    });
+    return { G: G, K: K };
+  }
+  function boutonsReunions(){
+    if (!dernier) return '';
+    var gr = groupesReunions(dernier.courses), G = gr.G, K = gr.K;
+    if (K.length < 2) return '';
+    var num = function(g, i){ var m = String(g.nom || '').match(/(\d+)/); return m ? m[1] : String(i + 1); };
+    return '<div class="bm-reus" role="tablist" aria-label="Choisir une réunion">' + K.map(function(cle, i){ var g = G[cle];
+      return '<button type="button" role="tab" aria-selected="' + (cle === reuSel) + '" class="bm-reu' + (cle === reuSel ? ' actif' : '') + '" data-reu="' + E(cle) + '">R' + num(g, i) + ' ' + E(g.hippo) + ' · ' + g.liste.length + '<small>' + g.liste.length + ' course' + (g.liste.length > 1 ? 's' : '') + (cle === reuSel ? ' · affichée' : '') + '</small></button>';
+    }).join('') + '</div>';
+  }
+  function brancherReunions(){
+    document.querySelectorAll('[data-reu]').forEach(function(b){ b.onclick = function(){
+      reuSel = b.getAttribute('data-reu');
+      document.getElementById('reunionsHaut').innerHTML = boutonsReunions();
+      if (dernier) rendreDecision(dernier);
+      rendreJour();
+      brancherReunions();
+    }; });
+  }
+  function carteCheval(ch){
+    return '<div class="bm-ch"><b>' + ch.n + '</b><small>' + E(ch.nom || '') +
+      (ch.cote ? '<br>coté ' + String(ch.cote).replace('.', ',') + '/1' : '') +
+      (ch.baisse != null ? '<br>cote ' + (ch.baisse > 0 ? '−' + ch.baisse + ' %' : ch.baisse < 0 ? '+' + (-ch.baisse) + ' %' : 'stable') : '') +
+      ((ch.signaux || []).length ? '<br>' + ch.signaux.map(E).join('<br>') : '') + '</small></div>';
+  }
   function rendreDecision(d){
     var sec = document.getElementById('secDecision');
-    if (!d.decision) { sec.hidden = true; return; }
     sec.hidden = false;
+    if (!d.decision) {
+      document.getElementById('decision').innerHTML = '<p class="bm-lecture fragile">' +
+        (d.decisionReservee ? 'Cette section est réservée à Bruno, connecté avec son compte administrateur.'
+          : 'Sélection indisponible pour le moment, recharge la page dans un instant.') + '</p>';
+      document.getElementById('testCotes').innerHTML = '<p class="sub">Test réservé à Bruno.</p>';
+      return;
+    }
     var dec = d.decision;
-    var h = '<div class="bm-resume"><div class="bm-tuile solide"><b>' + dec.avecSelection + '</b><small>courses avec sélection<br>sur ' + dec.courses.length + ' publiées</small></div></div>';
-    h += dec.courses.map(function(x){
+    var h = dec.erreur ? '<p class="bm-lecture fragile">⚠ La sélection n’a pas pu se calculer : ' + E(dec.erreur) + '. Recharge la page, et si ça persiste, dis-le-moi.</p>' : '';
+    var affichees = reuSel ? dec.courses.filter(function(x){ return ((x.reuNom || '') + '|' + x.hippo) === reuSel; }) : dec.courses;
+    if (!affichees.length) affichees = dec.courses;
+    h += '<div class="bm-resume"><div class="bm-tuile solide"><b>' + dec.avecSelection + '</b><small>courses avec sélection<br>sur ' + dec.courses.length + ' publiées, réunion affichée ci-dessous</small></div></div>';
+    h += affichees.map(function(x){
       var t = '<div class="bm-c' + (x.selection.length ? ' solide' : '') + '"><div class="bm-h"><b>' +
         E(x.hippo) + ' C' + x.course + (x.heure ? ' · ' + hm(x.heure) : '') + '</b><span class="bm-badge ' +
         (x.statut === 'fige' ? 'bm-fort' : x.statut === 'regle' ? 'bm-trot' : 'bm-autre') + '">' +
         (x.statut === 'fige' ? 'figée' : x.statut === 'regle' ? 'réglée' : 'aperçu, figée 30 min avant') + '</span></div>';
       if (x.libelle) t += '<div class="sub">' + E(x.libelle) + '</div>';
       if (x.selection.length) {
-        t += '<div class="bm-top3">' + x.selection.map(function(ch){
-          return '<div class="bm-ch"><b>' + ch.n + '</b><small>' + E(ch.nom || '') +
-            (ch.cote ? '<br>coté ' + String(ch.cote).replace('.', ',') + '/1' : '') +
-            (ch.baisse != null ? '<br>cote ' + (ch.baisse > 0 ? '−' + ch.baisse + ' %' : ch.baisse < 0 ? '+' + (-ch.baisse) + ' %' : 'stable') : '') +
-            '<br>' + ch.signaux.map(E).join('<br>') + '</small></div>';
-        }).join('') + '</div>';
+        t += '<div class="bm-top3">' + x.selection.map(carteCheval).join('') + '</div>';
       } else {
         t += '<p class="bm-lecture entre">Pas de sélection : les signaux ne concordent pas assez.</p>';
+      }
+      var bougent = x.bougent || [];
+      if (bougent.length) {
+        t += '<p class="sub" style="margin:8px 0 0;font-weight:800">📈 Chevaux qui bougent (cote depuis ce matin) :</p>' +
+          '<div class="bm-top3">' + bougent.map(carteCheval).join('') + '</div>';
+      } else if ((x.signaux || []).length) {
+        t += '<p class="sub" style="margin:8px 0 0">' +
+          ((x.momentsPhotos || []).length ? 'Pas encore de mouvement de cote mesuré sur cette course.'
+            : 'Cotes de 9h pas encore prises : les mouvements apparaîtront après la première photo, voici les marqueurs disponibles.') +
+          '</p><p class="sub" style="margin:4px 0 0;font-weight:800">Meilleurs signaux pour l’instant :</p>' +
+          '<div class="bm-top3">' + x.signaux.map(carteCheval).join('') + '</div>';
+      } else {
+        t += '<p class="sub" style="margin:8px 0 0">Cotes de 9h pas encore prises et aucun marqueur disponible pour l’instant sur cette course.</p>';
       }
       if (x.arrivee && x.arrivee.length) t += '<p class="sub" style="margin:4px 0 0">Arrivée : <b>' + x.arrivee.join(' - ') + '</b></p>';
       return t + '</div>';
@@ -260,11 +311,9 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       '<div class="bm-tuile"><b>' + (r.reunions || K.length) + '</b><small>réunion' + ((r.reunions || K.length) > 1 ? 's' : '') + '<br>sur la journée</small></div>' +
       '<div class="bm-tuile solide"><b>' + solR + '</b><small>synthèses solides<br>réunion affichée (' + r.solide + ' sur la journée)</small></div>' +
       '<div class="bm-tuile fragile"><b>' + fraR + '</b><small>synthèses fragiles<br>réunion affichée (' + r.fragile + ' sur la journée)</small></div></div>';
-    document.getElementById('reunions').innerHTML = K.length > 1 ?
-      '<div class="bm-reus" role="tablist" aria-label="Choisir une réunion">' + K.map(function(cle, i){ var gr = G[cle];
-        return '<button type="button" role="tab" aria-selected="' + (cle === reuSel) + '" class="bm-reu' + (cle === reuSel ? ' actif' : '') + '" data-reu="' + E(cle) + '">R' + num(gr, i) + ' ' + E(gr.hippo) + ' · ' + gr.liste.length + '<small>' + gr.liste.length + ' course' + (gr.liste.length > 1 ? 's' : '') + (cle === reuSel ? ' · affichée' : '') + '</small></button>';
-      }).join('') + '</div>' : '';
-    document.querySelectorAll('[data-reu]').forEach(function(b){ b.onclick = function(){ reuSel = b.getAttribute('data-reu'); rendreJour(); }; });
+    document.getElementById('reunions').innerHTML = boutonsReunions();
+    document.getElementById('reunionsHaut').innerHTML = boutonsReunions();
+    brancherReunions();
     document.getElementById('courses').innerHTML =
       '<h3 style="margin:14px 0 4px">R' + num(g, idx) + ' · ' + E(g.hippo) +
       ' <small style="color:#4a5f80">— ' + g.liste.length + ' course' + (g.liste.length > 1 ? 's' : '') + '</small></h3>' +
@@ -287,8 +336,12 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       document.getElementById('tJour').textContent = (jour === auj ? 'Aujourd’hui' : jour === dem ? 'Demain' : 'Le') + ' · ' + fr(jour);
       if (jour !== jourAffiche) { reuSel = ''; jourAffiche = jour; }
       dernier = d;
-      rendreJour();
+      var gr0 = groupesReunions(d.courses);
+      if (gr0.K.indexOf(reuSel) < 0) reuSel = gr0.K[0] || '';
+      document.getElementById('reunionsHaut').innerHTML = boutonsReunions();
       rendreDecision(d);
+      rendreJour();
+      brancherReunions();
       document.getElementById('bilan').innerHTML = rendreBilan(d.bilan);
       document.getElementById('bilanQuinte').innerHTML = rendreBilanQuinte(d.bilanQuinte);
     }).catch(function(){

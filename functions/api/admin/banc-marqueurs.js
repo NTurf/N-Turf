@@ -60,11 +60,16 @@ export async function onRequestGet({ request, env }) {
   // arrivée déjà connue dans la synthèse publiée : on la montre, sans rien recalculer
   // Banc décisionnel (26/12/2026) : personnel à Bruno, jamais envoyé aux membres autorisés
   // (les comptes de joueurs en aveugle ne doivent pas fuiter). Photos et figement au passage.
-  let decision = null, bilanDec = null, testCotes = null;
+  let decision = null, bilanDec = null, testCotes = null, decisionErreur = null;
   if (u.role === 'admin') {
     try { await photographierCotes(db); } catch (e) { /* photos au prochain passage */ }
     try { await figerDecision(db); } catch (e) { /* figement au prochain passage */ }
-    try { decision = await decisionDuJour(db, iso, d); } catch (e) { decision = null; }
+    try { decision = await decisionDuJour(db, iso, d); } catch (e) {
+      // Jamais de section invisible en silence : on renvoie une vue vide + la cause,
+      // la page l'affiche en gros au lieu de cacher la Sélection décisionnelle.
+      decisionErreur = String((e && e.message) || e);
+      decision = { jour: iso, courses: [], avecSelection: 0, erreur: decisionErreur };
+    }
     try { bilanDec = await bilanDecision(db); } catch (e) { bilanDec = null; }
     try { testCotes = await testArchiveCotes(db); } catch (e) { testCotes = null; }
   }
@@ -85,6 +90,7 @@ export async function onRequestGet({ request, env }) {
       solide: courses.filter((x) => x.accord === 'fort' && x.trot).length,
       fragile: courses.filter((x) => x.accord === 'faible').length,
     },
-    bilan, bilanQuinte, decision, bilanDecision: bilanDec, testCotes,
+    bilan, bilanQuinte, decision, bilanDecision: bilanDec, testCotes, decisionErreur,
+    decisionReservee: u.role !== 'admin',
   });
 }

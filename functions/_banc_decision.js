@@ -149,9 +149,12 @@ function noterCourse(v, partants, sig) {
       familles.add('joueurs'); signaux.push(nj + ' joueur' + (nj > 1 ? 's' : '') + ' d’accord');
     }
     const cote = (derniere && derniere[p.n]) || p.cote || null;
+    // Avant la première photo (9h), la cote de référence du matin sert de point de départ :
+    // les mouvements se voient dès l'ouverture du banc, sans attendre la photo.
+    const depart = (premiere && premiere[p.n]) || p.coteRef || null;
     let baisse = null;
-    if (premiere && premiere[p.n] > 0 && cote > 0) {
-      baisse = (premiere[p.n] - cote) / premiere[p.n];
+    if (depart > 0 && cote > 0) {
+      baisse = (depart - cote) / depart;
       if (baisse >= 0.5) { score += 3; familles.add('cote'); signaux.push('cote en forte baisse'); }
       else if (baisse >= 0.25) { score += 2; familles.add('cote'); signaux.push('cote en baisse'); }
       else if (baisse >= 0.10) { score += 1; familles.add('cote'); signaux.push('cote en légère baisse'); }
@@ -199,17 +202,34 @@ export async function decisionDuJour(db, iso, d) {
       if (repF) for (const n of repF) v.repere.add(n);
       const cle = iso + '|' + (v.reunion || norm(v.hippo)) + '|' + num;
       const figee = figees.get(cle);
-      let selection = [], statut = 'apercu';
+      let selection = [], statut = 'apercu', bougent = [], signaux = [];
+      // Partants du PMU, sinon ceux de l'enrichissement publié, sinon les numéros cités :
+      // l'aide décisionnelle montre toujours les marqueurs disponibles, jamais un vide.
+      let partants = (det && det.partants && det.partants.length) ? det.partants
+        : (e.chevaux || []).map((x) => ({ n: x.n, nom: x.nom || '', cote: x.cote || null, coteRef: x.coteRef || null }));
+      if (!partants.length) {
+        const cites = [...new Set([...v.synthese, ...v.coeur, ...v.repere])];
+        partants = cites.map((n) => ({ n, nom: '', cote: null, coteRef: null }));
+      }
+      const photosCourse = (v.reunion && sig.photos.get(v.reunion + '|' + num)) || {};
+      const momentsPhotos = Object.keys(photosCourse);
+      if (partants.length) {
+        const note = noterCourse(v, partants, sig);
+        // Les chevaux qui bougent se montrent toujours, même sans sélection :
+        // plus grosses baisses de cote d'abord, puis les meilleurs signaux.
+        bougent = note.notes.filter((x) => x.baisse != null && x.baisse !== 0)
+          .sort((a, b) => b.baisse - a.baisse).slice(0, 4);
+        signaux = note.notes.filter((x) => x.score > 0).slice(0, 4);
+        if (!figee) selection = note.selection;
+      }
       if (figee) {
         try { selection = JSON.parse(figee.selection || '[]'); } catch (err) { selection = []; }
         statut = figee.statut === 'regle' ? 'regle' : 'fige';
-      } else if (det && det.partants && det.partants.length) {
-        selection = noterCourse(v, det.partants, sig).selection;
       }
       const arrivee = nums((c.resultat && c.resultat.arrivee) || c.arrivee).slice(0, 4);
       courses.push({ hippo: v.hippo, reuNom: v.reuNom, course: num, reunion: v.reunion, heure: v.heure,
         libelle: v.libelle, discipline: v.discipline, accord: v.accord,
-        selection, statut, arrivee });
+        selection, statut, arrivee, bougent, signaux, momentsPhotos });
     }
   }
   courses.sort((a, b) => (a.heure || 0) - (b.heure || 0) || a.hippo.localeCompare(b.hippo) || a.course - b.course);

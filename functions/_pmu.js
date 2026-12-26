@@ -237,6 +237,7 @@ function construire(c, parts, rapports) {
     poids: p.handicapPoids ? p.handicapPoids / 10 : (p.poidsConditionMonte ? p.poidsConditionMonte / 10 : null),
     corde: p.placeCorde || null, oeil: OEIL[p.oeilleres] || '',
     cote: p.dernierRapportDirect && p.dernierRapportDirect.rapport ? p.dernierRapportDirect.rapport : (p.dernierRapportReference && p.dernierRapportReference.rapport ? p.dernierRapportReference.rapport : null),
+    coteRef: p.dernierRapportReference && p.dernierRapportReference.rapport ? p.dernierRapportReference.rapport : null,
   })).sort((a, b) => a.n - b.n);
   const G = groupesArrivee(c), arrivee = G.flat(), ex = exAequo(G);
   return { num: C, exaequo: ex, variantes: ex.length ? variantesArrivee(G) : undefined, libelle: c.libelle || '', heure: c.heureDepart || null, discipline: c.discipline || '', distance: dist || null, specialite: c.specialite || '', allocation: c.montantPrix || null, conditions: c.conditions || '', corde: c.corde || '', categorie: c.categorieParticularite || '', partants, arrivee, definitive: rapports.length > 0, rapports };
