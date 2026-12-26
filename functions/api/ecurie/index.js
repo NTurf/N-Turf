@@ -49,7 +49,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // 25/12/2026 (Bruno) : fiche publique d'une écurie — l'économie du jeu est visible pour tout un chacun
   if (url.searchParams.has('fiche')) { const f = await ficheEcurie(b.db, url.searchParams.get('fiche')); return f ? json({ fiche: f }) : json({ erreur: 'Écurie introuvable.' }, 404); }
   // 20/12/2026 (Bruno) : allocations versées le jour même, une demi-heure après la course (le bandeau appelle souvent cette adresse)
-  try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) { /* repris au prochain passage */ }
+  if (url.searchParams.has('eleveur')) { const fond2 = (async () => { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) {} })(); if (waitUntil) waitUntil(fond2); }
+  else { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) { /* repris au prochain passage */ } }
   try { const p = avancerAnnuaire(b.db, 3).catch(() => {}); if (waitUntil) waitUntil(p); } catch (e) {} // marché à jour, sans latence d'affichage
   // 20/12/2026 : le fil des écuries (public) et le bandeau de Turf Manager (?fil=1&n=…&avant=id)
   if (url.searchParams.has('fil')) {
@@ -61,6 +62,22 @@ export async function onRequestGet({ request, env, waitUntil }) {
       tete: tete ? { nom: tete.nom, patrimoine: tete.patrimoine } : null, teteT: teteT ? { nom: teteT.nom, tresor: teteT.tresor } : null });
   }
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
+  // 26/12/2026 (Bruno : page Éleveur très lente) : servie avant les gros calculs, en parallèle,
+  // les calculs de fond partent en arrière-plan sans bloquer l'affichage.
+  if (url.searchParams.has('eleveur')) {
+    if (!b.u) return json({ erreur: 'connexion' }, 401);
+    const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', q = (url.searchParams.get('q') || '').slice(0, 30);
+    const fond = (async () => { try { await calculJour(b.db); } catch (e) {} try { await reglerMontes(b.db); } catch (e) {} })();
+    if (waitUntil) waitUntil(fond);
+    let dispo = [], err = false;
+    const [dj, ann, joueur] = await Promise.all([
+      droitsJoueur(b.db, b.u.id), annoncesDroits(b.db, b.u.id),
+      b.db.prepare('SELECT nom, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first(),
+      eligiblesEleveur(b.db, fam, q).then((x) => { dispo = x; }).catch(() => { err = true; }),
+    ]);
+    return json({ fam, dispo: dispo.slice(0, 80), erreurListe: err, ...dj, annonces: ann,
+      regles: { max: MAX_DROITS, part: PART_DROIT, taux: TAUX_ELEVEUR, seuil: SEUIL_PERMIS }, joueur });
+  }
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   // 20/12/2026 : les montes des jockeys / drivers du jeu, payées après la course
   try { await reglerMontes(b.db); } catch (e) { /* repris au prochain passage */ }
@@ -81,14 +98,6 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (url.searchParams.has('classement')) {
     const C = await classements(b.db);
     return json({ classement: C.tresorerie, patrimoine: C.patrimoine, tresorerie: C.tresorerie });
-  }
-  // 21/12/2026 : droits d'éleveur — chevaux disponibles, mes droits et primes, annonces des autres
-  if (url.searchParams.has('eleveur')) {
-    if (!b.u) return json({ erreur: 'connexion' }, 401);
-    const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', q = (url.searchParams.get('q') || '').slice(0, 30);
-    let dispo = [], err = false; try { dispo = await eligiblesEleveur(b.db, fam, q); } catch (e) { err = true; }
-    return json({ fam, dispo: dispo.slice(0, 80), erreurListe: err, ...(await droitsJoueur(b.db, b.u.id)), annonces: await annoncesDroits(b.db, b.u.id),
-      regles: { max: MAX_DROITS, part: PART_DROIT, taux: TAUX_ELEVEUR, seuil: SEUIL_PERMIS }, joueur: await b.db.prepare('SELECT nom, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first() });
   }
   if (url.searchParams.has('groupes')) {
     if (!b.groupes) return json({ groupes: false });

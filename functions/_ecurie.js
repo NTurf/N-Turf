@@ -229,10 +229,13 @@ export function prixCheval(f, o = null) {
 }
 // Origines d'un cheval d'après les chevaux connus du site
 export async function origines(db, fam, f) {
-  const o = {};
-  if (f.pere) o.pere = await db.prepare("SELECT COUNT(*) n, AVG(gains) moy, SUM(gains >= 500000) cracks FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pere = ? AND nom <> ?").bind(fam, f.pere, f.nom || '').first();
-  if (f.mere) o.freres = await db.prepare("SELECT COUNT(*) n, MAX(gains) best, SUM(gains) tot FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND mere = ? AND nom <> ?").bind(fam, f.mere, f.nom || '').first();
-  if (f.pmere) o.pm = await db.prepare("SELECT COUNT(*) n, AVG(gains) moy FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pmere = ?").bind(fam, f.pmere).first();
+  // 26/12/2026 : les trois requêtes en parallèle (page Éleveur trop lente)
+  const [pere, freres, pm] = await Promise.all([
+    f.pere ? db.prepare("SELECT COUNT(*) n, AVG(gains) moy, SUM(gains >= 500000) cracks FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pere = ? AND nom <> ?").bind(fam, f.pere, f.nom || '').first() : null,
+    f.mere ? db.prepare("SELECT COUNT(*) n, MAX(gains) best, SUM(gains) tot FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND mere = ? AND nom <> ?").bind(fam, f.mere, f.nom || '').first() : null,
+    f.pmere ? db.prepare("SELECT COUNT(*) n, AVG(gains) moy FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND pmere = ?").bind(fam, f.pmere).first() : null,
+  ]);
+  const o = {}; if (pere) o.pere = pere; if (freres) o.freres = freres; if (pm) o.pm = pm;
   return o;
 }
 const jeune = (f) => (+f.age || 9) <= 4 && (+f.courses || 0) < 8;
@@ -1665,10 +1668,13 @@ export async function eligiblesEleveur(db, fam, q = '') {
   fam = fam === 'Galop' ? 'Galop' : 'Trot';
   const L = await cache(db, `ec-elig-${fam}-${jourParis(0)}`, 1800, async () => {
     const src = fam === 'Trot' ? await qualifiesRecents(db) : await galopsSansCourse(db);
-    const out = [];
-    for (const f of src.slice(0, 120)) {
-      const valeur = await prixDe(db, f);
-      out.push({ nom: f.nom, fam, age: f.age, sexe: f.sexe || '', pere: f.pere || '', mere: f.mere || '', entr: f.entr || '', qjour: f.qjour || null, qhippo: f.qhippo || '', valeur, prix: Math.round(valeur * PART_DROIT / 10) * 10 });
+    // 26/12/2026 : prix calculés par lots de 20 en parallèle, plus un par un
+    const liste = src.slice(0, 120), out = [];
+    for (let i = 0; i < liste.length; i += 20) {
+      out.push(...await Promise.all(liste.slice(i, i + 20).map(async (f) => {
+        const valeur = await prixDe(db, f);
+        return { nom: f.nom, fam, age: f.age, sexe: f.sexe || '', pere: f.pere || '', mere: f.mere || '', entr: f.entr || '', qjour: f.qjour || null, qhippo: f.qhippo || '', valeur, prix: Math.round(valeur * PART_DROIT / 10) * 10 };
+      })));
     }
     return out;
   });
