@@ -72,7 +72,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
     // le marché sans recherche est gardé 15 minutes (calcul des prix assez lourd : fiches + allocations des dernières courses)
     const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', age = ['jeunes', 'confirmes', '2', '3', '4', '5', '6', '7p'].includes(url.searchParams.get('age')) ? url.searchParams.get('age') : '', q = (url.searchParams.get('q') || '').slice(0, 30);
     const tri = ['bas', 'haut'].includes(url.searchParams.get('tri')) ? url.searchParams.get('tri') : '';
-    const liste = q ? await marche(b.db, { fam, q, age, tri }) : await cache(b.db, `ec-marche-plat-${fam}-${age}-${tri}-${jourParis(0)}`, 900, () => marche(b.db, { fam, age, tri }));
+    let pmin = Math.max(0, parseInt(url.searchParams.get('pmin') || '0', 10) || 0), pmax = Math.max(0, parseInt(url.searchParams.get('pmax') || '0', 10) || 0);
+    if (pmin && pmax && pmin > pmax) { const t = pmin; pmin = pmax; pmax = t; }
+    const liste = (q || pmin || pmax) ? await marche(b.db, { fam, q, age, tri, pmin, pmax }) : await cache(b.db, `ec-marche-plat-${fam}-${age}-${tri}-${jourParis(0)}`, 900, () => marche(b.db, { fam, age, tri }));
     const pris = new Set(((await b.db.prepare("SELECT nom FROM ec_chevaux WHERE etat = 'actif' AND fam = ?").bind(fam).all()).results || []).map((x) => x.nom));
     return json({ chevaux: (liste || []).filter((c) => !pris.has(c.nom)), assoc: await associations(b.db, b.u.id), annonces: await annonces(b.db, b.u.id) });
   }

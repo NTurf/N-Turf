@@ -927,7 +927,7 @@ export async function calculJour(db) {
 const pl = (n) => (n === 1 ? '1er' : n + 'e');
 
 // Chevaux à vendre : les partants français vus ces 30 derniers jours (fiches à jour), non déjà achetés.
-export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = {}) {
+export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '', pmin = 0, pmax = 0 } = {}) {
   const depuis = jourParis(-90); // 20/12/2026 (Bruno) : chevaux vus en course ces 90 derniers jours (30 auparavant)
   let sql = `SELECT f.* FROM ch_fiches f WHERE f.pays = 'FR' AND f.fam = ? AND f.jour >= ?
     AND NOT EXISTS (SELECT 1 FROM ec_chevaux e WHERE e.etat = 'actif' AND e.pays = f.pays AND e.fam = f.fam AND e.nom = f.nom)`;
@@ -943,7 +943,8 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = 
   else if (age === '7p') sql += ' AND f.age >= 7';
   // 20/12/2026 (joueurs) : tri par prix — les moins chers ou les plus chers (ordre approché par les gains, puis tri exact sur le prix)
   const px = '(COALESCE(f.gains, 0) * 0.10 + COALESCE(f.gains_an, 0) * 0.45 + MAX(0, COALESCE(f.gains_an, 0) - 100000) * 1.5)';
-  sql += tri === 'bas' ? ` ORDER BY ${px} ASC LIMIT 80` : tri === 'haut' ? ` ORDER BY ${px} DESC LIMIT 80` : ' ORDER BY f.gains_an DESC LIMIT 60';
+  const lim = (pmin || pmax) ? 400 : (tri ? 80 : 60);
+  sql += tri === 'bas' ? ` ORDER BY ${px} ASC LIMIT ${lim}` : tri === 'haut' ? ` ORDER BY ${px} DESC LIMIT ${lim}` : ` ORDER BY f.gains_an DESC LIMIT ${lim}`;
   const rows0 = (await db.prepare(sql).bind(...b).all()).results || [];
   const rows = await Promise.all(rows0.map((r) => ficheAJour(db, r)));
   // poulains qualifiés qui n'ont pas encore couru (trot), en tête quand on regarde les jeunes
@@ -962,7 +963,9 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '' } = 
   }));
   if (tri === 'bas') out.sort((a, b2) => a.prix - b2.prix);
   else if (tri === 'haut') out.sort((a, b2) => b2.prix - a.prix);
-  return tri ? out.slice(0, 60) : out;
+  // 26/12/2026 (Bruno) : « je recherche un cheval de 10 000 à 30 000 fers »
+  const filtres = out.filter((c) => (!pmin || c.prix >= pmin) && (!pmax || c.prix <= pmax));
+  return (tri || pmin || pmax) ? filtres.slice(0, 60) : filtres;
 }
 
 // Chevaux déjà achetés par d'autres écuries, avec des parts encore libres (association entre joueurs)
