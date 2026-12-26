@@ -5,6 +5,10 @@
 // Sélection effective de 3 ou 4 chevaux seulement quand les signaux concordent, sinon « pas de sélection ».
 // Figée 30 minutes avant le départ, suivi gelé, verdict à 200 courses réglées, aucune retouche,
 // aucune promesse. Règles écrites ci-dessous avant le premier jour mesuré.
+// Comparaison des moments (26/12/2026) : la même sélection est aussi photographiée à 9h et à 12h,
+// puis à 30 minutes avant le départ, chacune étiquetée et bilantée séparément. Ces instantanés
+// ne retouchent jamais le suivi gelé principal : ils servent seulement à voir quel moment marche
+// le mieux, avant toute correction éventuelle décidée ensuite, à froid.
 import { BASE, get, cache, norm, memeHippo, trouverReunion, detailReunion, detailCourse } from './_pmu.js';
 import { lireContenu } from './_auth.js';
 import { prog, courseBrute, jourParis } from './_jeu.js';
@@ -12,6 +16,11 @@ import { cpcDuJour, accordDe, disciplineDe } from './_banc_marqueurs.js';
 
 export const DECISION_DEBUT = '2026-12-26';
 export const DECISION_SEUIL = 200;
+export const DECISION_MOMENTS = [
+  { id: '9h', libelle: '9h' },
+  { id: '12h', libelle: '12h' },
+  { id: '30m', libelle: '30 min avant' },
+];
 const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const numCourse = (c) => parseInt(String(c || '').replace(/\D/g, ''), 10) || 0;
@@ -36,6 +45,12 @@ export async function initDecision(db) {
       cle TEXT PRIMARY KEY, jour TEXT NOT NULL, r INTEGER, hippo TEXT, course INTEGER NOT NULL,
       heure INTEGER, selection TEXT NOT NULL DEFAULT '[]', statut TEXT NOT NULL DEFAULT 'attente',
       arrivee TEXT, rapports TEXT, cree TEXT NOT NULL DEFAULT (datetime('now')), regle TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS banc_decision_moments (
+      cle TEXT NOT NULL, moment TEXT NOT NULL, jour TEXT NOT NULL, r INTEGER, hippo TEXT,
+      course INTEGER NOT NULL, heure INTEGER, prevue INTEGER, prise INTEGER,
+      selection TEXT NOT NULL DEFAULT '[]', statut TEXT NOT NULL DEFAULT 'attente',
+      arrivee TEXT, rapports TEXT, cree TEXT NOT NULL DEFAULT (datetime('now')), regle TEXT,
+      PRIMARY KEY (cle, moment))`),
   ]);
   pret = true;
 }
@@ -132,11 +147,11 @@ async function signauxJour(db, iso, d) {
 // les 4 meilleurs, départagés par la baisse de cote, jamais par la cote la plus basse ;
 // s'il n'y en a pas au moins 3, pas de sélection. Un outsider qui baisse fort et porte
 // un autre marqueur passe donc devant un favori sans mouvement.
-function noterCourse(v, partants, sig) {
+function noterCourse(v, partants, sig, moment = null, coteActuelle = false) {
   const synthese = v.synthese, rang = new Map(synthese.map((n, i) => [n, i + 1]));
   const photos = sig.photos.get(v.reunion + '|' + v.course) || {};
-  const premiere = photos['9h'] || photos['12h'] || photos['30m'] || null;
-  const derniere = photos['5m'] || photos['30m'] || photos['12h'] || null;
+  const derniere = moment ? (photos[moment] || null)
+    : (photos['30m'] || photos['12h'] || photos['9h'] || null);
   const notes = [];
   for (const p of partants) {
     if (p.np) continue;
@@ -153,10 +168,13 @@ function noterCourse(v, partants, sig) {
       score += nj >= 3 ? 2 : nj === 2 ? 1.5 : 0.5;
       familles.add('joueurs'); signaux.push(nj + ' joueur' + (nj > 1 ? 's' : '') + ' d’accord');
     }
-    const cote = (derniere && derniere[p.n]) || p.cote || null;
-    // Avant la première photo (9h), la cote de référence du matin sert de point de départ :
-    // les mouvements se voient dès l'ouverture du banc, sans attendre la photo.
-    const depart = (premiere && premiere[p.n]) || p.coteRef || null;
+    // À un moment donné, seule la cote de ce moment compte : jamais une cote plus tardive
+    // glissée après coup dans un instantané de 9h ou de 12h. La cote actuelle ne sert que
+    // si l'instantané est pris maintenant, dans sa fenêtre, et que la photo manque encore.
+    const cote = (derniere && derniere[p.n]) || (!moment || coteActuelle ? p.cote : null) || null;
+    // Point de départ du mouvement : la cote de référence du matin, sinon la photo de 9h
+    // (sauf pour l'instantané de 9h lui-même, où elle serait à la fois départ et arrivée).
+    const depart = p.coteRef || (moment !== '9h' && photos['9h'] ? photos['9h'][p.n] : null) || null;
     let baisse = null;
     if (depart > 0 && cote > 0) {
       baisse = (depart - cote) / depart;
@@ -176,6 +194,23 @@ function noterCourse(v, partants, sig) {
   return { selection: retenus.length >= 3 ? retenus : [], notes: notes.sort(tri) };
 }
 
+// Les trois moments d'une course, avec leur fenêtre de prise : de l'heure prévue jusqu'au
+// moment suivant (ou 2 minutes avant le départ pour le dernier). Hors fenêtre, l'instantané
+// est manqué, sans rattrapage : le recalculer plus tard fausserait la comparaison.
+function momentsCourse(iso, heure) {
+  const prevues = { '9h': parisEpoch(iso, 9, 0), '12h': parisEpoch(iso, 12, 0),
+    '30m': heure ? heure - 30 * 60000 : null };
+  const ordre = DECISION_MOMENTS.map((m) => ({ ...m, prevue: prevues[m.id] }))
+    .filter((m) => m.prevue).sort((a, b) => a.prevue - b.prevue);
+  const limite = heure ? heure - 2 * 60000 : null;
+  const fin = new Map(ordre.map((m, i) => [m.id,
+    Math.min(i + 1 < ordre.length ? ordre[i + 1].prevue : Infinity,
+      limite || m.prevue + 3 * 3600000)]));
+  return DECISION_MOMENTS.map((m) => ({ ...m, prevue: prevues[m.id], fin: fin.get(m.id) || null,
+    // Une course partie avant midi n'a pas d'instantané de 12h : sans objet, pas un oubli.
+    sansObjet: !!(limite && prevues[m.id] && prevues[m.id] >= limite) }));
+}
+
 // Les courses de la synthèse publiée, avec leur sélection décisionnelle (aperçu avant figement,
 // sélection figée ensuite). Administrateur seulement : l'API ne l'envoie qu'à Bruno.
 export async function decisionDuJour(db, iso, d) {
@@ -186,6 +221,9 @@ export async function decisionDuJour(db, iso, d) {
   const reunions = (p && p.programme && p.programme.reunions) || [];
   const figees = new Map((((await db.prepare('SELECT * FROM banc_decision WHERE jour = ?').bind(iso).all()).results) || [])
     .map((x) => [x.cle, x]));
+  const instantanes = new Map((((await db.prepare('SELECT * FROM banc_decision_moments WHERE jour = ?').bind(iso).all()).results) || [])
+    .map((x) => [x.cle + '|' + x.moment, x]));
+  const maintenant = Date.now(), auj = jourParis();
   const courses = [];
   for (const re of d.reunions) {
     const reu = trouverReunion(reunions, re.brut || re.hippodrome, re.nom);
@@ -234,9 +272,30 @@ export async function decisionDuJour(db, iso, d) {
         statut = figee.statut === 'regle' ? 'regle' : 'fige';
       }
       const arrivee = nums((c.resultat && c.resultat.arrivee) || c.arrivee).slice(0, 4);
+      // Les trois moments, étiquetés : instantané stocké s'il existe, sinon à venir,
+      // en fenêtre de prise (candidat calculé avec les seules données de ce moment), ou manqué.
+      const moments = momentsCourse(iso, v.heure).map((m) => {
+        const stocke = instantanes.get(cle + '|' + m.id);
+        if (stocke) {
+          let sel = []; try { sel = JSON.parse(stocke.selection || '[]'); } catch (err) { sel = []; }
+          return { id: m.id, libelle: m.libelle, prevue: m.prevue, prise: stocke.prise || null,
+            statut: stocke.statut === 'regle' ? 'regle' : stocke.statut === 'annule' ? 'annule' : 'fige',
+            selection: sel };
+        }
+        if (m.sansObjet)
+          return { id: m.id, libelle: m.libelle, prevue: m.prevue, prise: null, statut: 'sans_objet', selection: [] };
+        if (!m.prevue || maintenant < m.prevue)
+          return { id: m.id, libelle: m.libelle, prevue: m.prevue, prise: null, statut: 'a_venir', selection: [] };
+        if (iso === auj && m.fin && maintenant < m.fin && partants.length) {
+          const candidat = noterCourse(v, partants, sig, m.id, true).selection;
+          return { id: m.id, libelle: m.libelle, prevue: m.prevue, prise: null,
+            statut: 'en_cours', selection: candidat, candidat: true };
+        }
+        return { id: m.id, libelle: m.libelle, prevue: m.prevue, prise: null, statut: 'manque', selection: [] };
+      });
       courses.push({ hippo: v.hippo, reuNom: v.reuNom, course: num, reunion: v.reunion, heure: v.heure,
         libelle: v.libelle, discipline: v.discipline, accord: v.accord,
-        selection, statut, arrivee, bougent, signaux, momentsPhotos });
+        selection, statut, arrivee, bougent, signaux, momentsPhotos, moments });
     }
   }
   courses.sort((a, b) => (a.heure || 0) - (b.heure || 0) || a.hippo.localeCompare(b.hippo) || a.course - b.course);
@@ -259,9 +318,20 @@ export async function figerDecision(db) {
   const vue = await decisionDuJour(db, iso, d);
   let n = 0;
   for (const x of vue.courses) {
-    if (x.statut !== 'apercu' || !x.heure) continue;
-    if (now < x.heure - 30 * 60000 || now > x.heure - 2 * 60000) continue;
+    if (!x.heure) continue;
     const cle = iso + '|' + (x.reunion || norm(x.hippo)) + '|' + x.course;
+    // Instantanés 9h / 12h / 30 min avant : chacun dans sa fenêtre seulement, heure réelle notée.
+    for (const m of x.moments || []) {
+      if (m.statut !== 'en_cours' || !m.candidat || now > x.heure - 2 * 60000) continue;
+      await db.prepare(`INSERT OR IGNORE INTO banc_decision_moments
+        (cle, moment, jour, r, hippo, course, heure, prevue, prise, selection)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(cle, m.id, iso, x.reunion, x.hippo, x.course, x.heure, m.prevue, now,
+          JSON.stringify(m.selection)).run();
+      n++;
+    }
+    if (x.statut !== 'apercu') continue;
+    if (now < x.heure - 30 * 60000 || now > x.heure - 2 * 60000) continue;
     await db.prepare(`INSERT OR IGNORE INTO banc_decision (cle, jour, r, hippo, course, heure, selection)
       VALUES (?, ?, ?, ?, ?, ?, ?)`)
       .bind(cle, iso, x.reunion, x.hippo, x.course, x.heure, JSON.stringify(x.selection)).run();
@@ -273,9 +343,11 @@ export async function figerDecision(db) {
 // Règlement automatique aux rapports officiels, comme les marqueurs : un rapport manquant
 // n'est jamais compté perdant. Bilan : courses figées réglées, avec sélection, gagnant dans
 // la sélection, 2 de la sélection dans les 3, rendement 1 € gagnant + 1 € placé par cheval.
-async function reglerDecision(db) {
+async function reglerDecision(db, table = 'banc_decision') {
   const auj = jourParis();
-  const L = (await db.prepare("SELECT * FROM banc_decision WHERE statut = 'attente' AND jour <= ? ORDER BY jour, heure LIMIT 40").bind(auj).all()).results || [];
+  const ou = table === 'banc_decision_moments' ? 'cle = ? AND moment = ?' : 'cle = ?';
+  const cleBind = (x) => table === 'banc_decision_moments' ? [x.cle, x.moment] : [x.cle];
+  const L = (await db.prepare(`SELECT * FROM ${table} WHERE statut = 'attente' AND jour <= ? ORDER BY jour, heure LIMIT 40`).bind(auj).all()).results || [];
   const progs = new Map();
   for (const x of L) {
     try {
@@ -283,7 +355,7 @@ async function reglerDecision(db) {
       const b = x.r ? courseBrute(progs.get(x.jour), x.r, x.course) : null;
       const arrivee = b && Array.isArray(b.c.ordreArrivee) ? b.c.ordreArrivee.flat() : [];
       if (!b || arrivee.length < 2) {
-        if (x.jour < auj) await db.prepare("UPDATE banc_decision SET statut = 'annule', regle = datetime('now') WHERE cle = ? AND statut = 'attente'").bind(x.cle).run();
+        if (x.jour < auj) await db.prepare(`UPDATE ${table} SET statut = 'annule', regle = datetime('now') WHERE ${ou} AND statut = 'attente'`).bind(...cleBind(x)).run();
         continue;
       }
       const det = await detailCourse(db, pmuDate(x.jour), x.r, b.c);
@@ -291,16 +363,13 @@ async function reglerDecision(db) {
       const arr = (det.arrivee && det.arrivee.length >= 2 ? det.arrivee : arrivee).slice(0, 4);
       const rapports = { g: rap('Gagnant'), p: [rap('Placé ' + arr[0]), rap('Placé ' + arr[1]), rap('Placé ' + arr[2])] };
       if (!rapports.g && x.jour >= auj) continue;
-      await db.prepare("UPDATE banc_decision SET statut = 'regle', arrivee = ?, rapports = ?, regle = datetime('now') WHERE cle = ? AND statut = 'attente'")
-        .bind(JSON.stringify(arr), JSON.stringify(rapports), x.cle).run();
+      await db.prepare(`UPDATE ${table} SET statut = 'regle', arrivee = ?, rapports = ?, regle = datetime('now') WHERE ${ou} AND statut = 'attente'`)
+        .bind(JSON.stringify(arr), JSON.stringify(rapports), ...cleBind(x)).run();
     } catch (e) { /* on réessaiera au prochain passage */ }
   }
 }
 
-export async function bilanDecision(db) {
-  await initDecision(db);
-  try { await reglerDecision(db); } catch (e) { /* règlement au prochain passage */ }
-  const rows = (await db.prepare('SELECT * FROM banc_decision ORDER BY jour, heure').all()).results || [];
+function metriquesDecision(rows) {
   const reglees = rows.filter((x) => x.statut === 'regle');
   const avec = reglees.filter((x) => { try { return JSON.parse(x.selection || '[]').length >= 3; } catch (e) { return false; } });
   let gagnantDans = 0, deuxDans3 = 0, mise = 0, retour = 0;
@@ -317,13 +386,24 @@ export async function bilanDecision(db) {
       if (pos >= 0 && rp.p[pos] > 0) retour += rp.p[pos];
     }
   }
-  return { debut: DECISION_DEBUT, seuil: DECISION_SEUIL,
-    figees: rows.filter((x) => x.statut !== 'annule').length,
+  return { figees: rows.filter((x) => x.statut !== 'annule').length,
     reglees: reglees.length, avecSelection: avec.length,
     sansSelection: reglees.length - avec.length,
     enAttente: rows.filter((x) => x.statut === 'attente').length,
     gagnantDans, deuxDans3,
     rendement: mise ? Math.round((retour / mise) * 1000) / 1000 : null };
+}
+
+export async function bilanDecision(db) {
+  await initDecision(db);
+  try { await reglerDecision(db); } catch (e) { /* règlement au prochain passage */ }
+  try { await reglerDecision(db, 'banc_decision_moments'); } catch (e) { /* idem */ }
+  const rows = (await db.prepare('SELECT * FROM banc_decision ORDER BY jour, heure').all()).results || [];
+  const rowsMoments = (await db.prepare('SELECT * FROM banc_decision_moments ORDER BY jour, heure').all()).results || [];
+  return { debut: DECISION_DEBUT, seuil: DECISION_SEUIL, ...metriquesDecision(rows),
+    // Bilan séparé par moment : même règle, mêmes courses, seule l'heure de la photo change.
+    moments: DECISION_MOMENTS.map((m) => ({ id: m.id, libelle: m.libelle,
+      ...metriquesDecision(rowsMoments.filter((x) => x.moment === m.id)) })) };
 }
 
 // ---------- Test d'archive : cote du matin → cote au départ ----------

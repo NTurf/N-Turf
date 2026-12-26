@@ -52,7 +52,9 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 <div id="reunionsHaut"></div>
 <section class="card" id="secDecision" style="border:3px solid #c98a00;background:#fffaf0">
   <h2 style="font-size:1.9em;line-height:1.15;margin:4px 0 8px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Nouvelle section du 26/12/2026 · Personnel, pour toi seul · 3 ou 4 chevaux par course quand les signaux concordent</p>
-  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux seulement quand les signaux concordent</b>, sinon « pas de sélection ». Figée 30 minutes avant le départ, suivi gelé, <b>verdict à 200 courses réglées</b>, aucune promesse.</p>
+  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux seulement quand les signaux concordent</b>, sinon « pas de sélection ». <b>Trois moments indiqués en gros sur chaque course : 9h, 12h, puis 30 minutes avant le départ (figée).</b>
+  Chaque moment est photographié et bilanté séparément ci-dessous, pour voir lequel marche le mieux et corriger ensuite, à froid.
+  Le suivi gelé principal reste celui de 30 minutes avant, verdict à 200 courses réglées, aucune promesse.</p>
   <div id="decision"><p class="sub">Chargement…</p></div>
   <div id="bilanDecision"></div>
   <h3 style="margin:16px 0 2px">🗄 Test d'archive : cote du matin → cote au départ</h3>
@@ -221,6 +223,27 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       (ch.baisse != null && ch.baisse !== 0 ? '<br>' + (ch.baisse > 0 ? '📉 −' + ch.baisse + ' %' : '📈 +' + (-ch.baisse) + ' %') : '') +
       ((ch.signaux || []).length ? '<br>' + ch.signaux.map(E).join('<br>') : '') + '</small></div>';
   }
+  function rendreMoments(x){
+    if (!x.moments || !x.moments.length) return '';
+    var etat = function(m){
+      if (m.statut === 'fige') return '✅ figée' + (m.prise ? ' à ' + hm(m.prise) : '');
+      if (m.statut === 'regle') return '✅ réglée' + (m.prise ? ' · prise ' + hm(m.prise) : '');
+      if (m.statut === 'en_cours') return '⏳ en cours, prévue ' + hm(m.prevue);
+      if (m.statut === 'a_venir') return '🕘 à venir · ' + hm(m.prevue);
+      if (m.statut === 'sans_objet') return '— course déjà partie';
+      if (m.statut === 'annule') return 'annulée';
+      return '⚠ manquée (aucun passage dans la fenêtre)';
+    };
+    return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">' +
+      x.moments.map(function(m){
+        var nums = (m.selection || []).map(function(ch){ return ch.n; });
+        return '<div style="border:2px solid #c98a00;border-radius:10px;padding:6px 4px;text-align:center;background:#fff">' +
+          '<div style="font-size:1.35em;font-weight:900;color:#0B3A8C;line-height:1.1">' + E(m.libelle) + '</div>' +
+          '<div style="font-size:1.25em;font-weight:900;line-height:1.25">' +
+            (nums.length ? nums.join(' · ') : (m.statut === 'a_venir' || m.statut === 'sans_objet' ? '—' : 'pas de sélection')) + '</div>' +
+          '<small>' + etat(m) + '</small></div>';
+      }).join('') + '</div>';
+  }
   function rendreDecision(d){
     var sec = document.getElementById('secDecision');
     sec.hidden = false;
@@ -242,6 +265,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
         (x.statut === 'fige' ? 'bm-fort' : x.statut === 'regle' ? 'bm-trot' : 'bm-autre') + '">' +
         (x.statut === 'fige' ? 'figée' : x.statut === 'regle' ? 'réglée' : 'aperçu, figée 30 min avant') + '</span></div>';
       if (x.libelle) t += '<div class="sub">' + E(x.libelle) + '</div>';
+      t += rendreMoments(x);
       if (x.selection.length) {
         t += '<div class="bm-top3">' + x.selection.map(carteCheval).join('') + '</div>';
       } else {
@@ -271,7 +295,18 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       '<div class="bm-tuile"><b>' + b.avecSelection + '</b><small>avec sélection<br>' + b.sansSelection + ' sans sélection</small></div>' +
       '<div class="bm-tuile"><b>' + (b.avecSelection ? pct(b.gagnantDans, b.avecSelection) : '–') + '</b><small>gagnant dans la sélection</small></div>' +
       '<div class="bm-tuile"><b>' + (b.rendement != null ? String(b.rendement).replace('.', ',') : '–') + '</b><small>rendement 1 € G + 1 € P<br>par cheval sélectionné</small></div></div>' +
-      (!b.reglees ? '<p class="sub">Aucune course réglée pour l’instant : le suivi démarre le ' + fr(b.debut) + '.</p>' : '');
+      (!b.reglees ? '<p class="sub">Aucune course réglée pour l’instant : le suivi démarre le ' + fr(b.debut) + '.</p>' : '') +
+      ((b.moments && b.moments.length) ?
+        '<h3 style="margin:14px 0 2px">🕘 Bilan par moment : 9h, 12h, 30 min avant</h3>' +
+        '<p class="sub" style="margin:0 0 4px">Même règle, mêmes courses, seule l’heure de la photo change. On compare, on ne retouche rien en douce : une correction éventuelle se décidera après, à froid.</p>' +
+        '<table class="bm-b"><tr><th>Moment</th><th>Figées</th><th>Réglées</th><th>Avec sélection</th><th>Gagnant dans la sélection</th><th>2 dans les 3</th><th>Rendement</th></tr>' +
+        b.moments.map(function(m){
+          return '<tr><td><b style="font-size:1.15em">' + E(m.libelle) + '</b></td><td>' + m.figees + '</td><td>' + m.reglees + '</td><td>' +
+            m.avecSelection + ' <small>(' + m.sansSelection + ' sans)</small></td><td>' +
+            (m.avecSelection ? pct(m.gagnantDans, m.avecSelection) + ' <small>(' + m.gagnantDans + ')</small>' : '–') + '</td><td>' +
+            (m.avecSelection ? pct(m.deuxDans3, m.avecSelection) + ' <small>(' + m.deuxDans3 + ')</small>' : '–') + '</td><td>' +
+            (m.rendement != null ? String(m.rendement).replace('.', ',') : '–') + '</td></tr>';
+        }).join('') + '</table>' : '');
     var tc = d.testCotes;
     document.getElementById('testCotes').innerHTML = !tc ? '<p class="sub">Test indisponible pour le moment.</p>' :
       '<p class="sub">' + tc.courses + ' courses, ' + tc.chevaux + ' chevaux, du ' + fr(tc.debut) + ' au ' + fr(tc.fin) +
