@@ -295,7 +295,10 @@ export async function decisionDuJour(db, iso, d) {
         try { selection = JSON.parse(figee.selection || '[]'); } catch (err) { selection = []; }
         statut = figee.statut === 'regle' ? 'regle' : 'fige';
       }
-      const arrivee = nums((c.resultat && c.resultat.arrivee) || c.arrivee).slice(0, 4);
+      let arrivee = nums((c.resultat && c.resultat.arrivee) || c.arrivee);
+      if (arrivee.length < 2 && det && det.arrivee) arrivee = nums(det.arrivee);
+      if (arrivee.length < 2 && figee && figee.arrivee) { try { arrivee = nums(JSON.parse(figee.arrivee)); } catch (err) {} }
+      arrivee = arrivee.slice(0, 5);
       // Les trois moments, étiquetés : instantané stocké s'il existe, sinon à venir,
       // en fenêtre de prise (candidat calculé avec les seules données de ce moment), ou manqué.
       const moments = momentsCourse(iso, v.heure).map((m) => {

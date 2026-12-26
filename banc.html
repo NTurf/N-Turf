@@ -36,6 +36,7 @@ table.bm-b{width:100%;border-collapse:collapse;font-size:.92em;margin:4px 0 10px
 table.bm-b td,table.bm-b th{padding:5px 4px;border-bottom:1px solid #dbe5f1;text-align:right}
 table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 .bm-dates{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bm-courses-nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bm-cbtn{min-width:52px;min-height:44px;padding:8px 10px;border:2px solid #0B3A8C;border-radius:10px;background:#fff;color:#0B3A8C;font:inherit;font-weight:900;cursor:pointer}.bm-cbtn.actif{background:#0B3A8C;color:#fff}.bm-cbtn small{display:block;font-size:.72em;font-weight:700}
 .bm-reus{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
 .bm-reu{flex:1 1 150px;min-height:52px;padding:10px 12px;border:2px solid #0B3A8C;border-radius:12px;background:#fff;color:#0B3A8C;font:inherit;font-weight:800;font-size:1.02em;cursor:pointer;text-align:center}
 .bm-reu small{display:block;font-weight:700;color:#4a5f80;font-size:.82em;margin-top:2px}
@@ -120,7 +121,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
   var hm = function(t){ return t ? new Date(t).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : ''; };
   var fr = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; };
   var pct = function(n, d){ return d ? String(Math.round(n / d * 1000) / 10).replace('.', ',') + ' %' : '–'; };
-  var jour = '', auj = '', dem = '', reuSel = '', jourAffiche = '', dernier = null;
+  var jour = '', auj = '', dem = '', reuSel = '', jourAffiche = '', dernier = null, courseDec = '', courseMarq = '';
 
   function lecture(x){
     if (x.accord === 'fort' && x.trot) return ['solide', '✅ Synthèse solide : accord fort, au trot.'];
@@ -214,9 +215,19 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       return '<button type="button" role="tab" aria-selected="' + (cle === reuSel) + '" class="bm-reu' + (cle === reuSel ? ' actif' : '') + '" data-reu="' + E(cle) + '">R' + num(g, i) + ' ' + E(g.hippo) + ' · ' + g.liste.length + '<small>' + g.liste.length + ' course' + (g.liste.length > 1 ? 's' : '') + (cle === reuSel ? ' · affichée' : '') + '</small></button>';
     }).join('') + '</div>';
   }
+  function boutonsCourses(liste, sel, attr){
+    return '<div class="bm-courses-nav" aria-label="Choisir une course">' + liste.map(function(x){
+      var cle = x.hippo + '|' + x.course;
+      return '<button type="button" class="bm-cbtn' + (cle === sel ? ' actif' : '') + '" data-' + attr + '="' + E(cle) + '">C' + x.course + '<small>' + (x.heure ? hm(x.heure) : '') + (x.arrivee && x.arrivee.length ? ' · arrivée' : '') + '</small></button>';
+    }).join('') + '</div>';
+  }
+  function brancherCourses(){
+    document.querySelectorAll('[data-cdec]').forEach(function(b){ b.onclick = function(){ courseDec = b.getAttribute('data-cdec'); if (dernier) rendreDecision(dernier); brancherCourses(); }; });
+    document.querySelectorAll('[data-cmarq]').forEach(function(b){ b.onclick = function(){ courseMarq = b.getAttribute('data-cmarq'); rendreJour(); }; });
+  }
   function brancherReunions(){
     document.querySelectorAll('[data-reu]').forEach(function(b){ b.onclick = function(){
-      reuSel = b.getAttribute('data-reu');
+      reuSel = b.getAttribute('data-reu'); courseDec = ''; courseMarq = '';
       document.getElementById('reunionsHaut').innerHTML = boutonsReunions();
       if (dernier) rendreDecision(dernier);
       rendreJour();
@@ -269,7 +280,9 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
     var affichees = reuSel ? dec.courses.filter(function(x){ return ((x.reuNom || '') + '|' + x.hippo) === reuSel; }) : dec.courses;
     if (!affichees.length) affichees = dec.courses;
     h += '<div class="bm-resume"><div class="bm-tuile solide"><b>' + dec.avecSelection + '</b><small>courses avec sélection<br>sur ' + dec.courses.length + ' publiées, réunion affichée ci-dessous</small></div></div>';
-    h += affichees.map(function(x){
+    if (!affichees.some(function(x){ return (x.hippo + '|' + x.course) === courseDec; })) courseDec = affichees.length ? affichees[0].hippo + '|' + affichees[0].course : '';
+    h += boutonsCourses(affichees, courseDec, 'cdec');
+    h += affichees.filter(function(x){ return (x.hippo + '|' + x.course) === courseDec; }).map(function(x){
       var t = '<div class="bm-c' + (x.selection.length ? ' solide' : '') + '"><div class="bm-h"><b>' +
         E(x.hippo) + ' C' + x.course + (x.heure ? ' · ' + hm(x.heure) : '') + '</b><span class="bm-badge ' +
         (x.statut === 'fige' ? 'bm-fort' : x.statut === 'regle' ? 'bm-trot' : 'bm-autre') + '">' +
@@ -296,7 +309,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       if (x.arrivee && x.arrivee.length) t += '<p class="sub" style="margin:4px 0 0">Arrivée : <b>' + x.arrivee.join(' - ') + '</b></p>';
       return t + '</div>';
     }).join('');
-    document.getElementById('decision').innerHTML = h || '<p class="sub">Synthèse pas encore publiée pour ce jour.</p>';
+    document.getElementById('decision').innerHTML = h || '<p class="sub">Synthèse pas encore publiée pour ce jour.</p>'; brancherCourses();
     var b = d.bilanDecision;
     document.getElementById('bilanDecision').innerHTML = !b ? '' :
       '<h3 style="margin:16px 0 2px">📏 Suivi gelé de la sélection</h3>' +
@@ -362,10 +375,13 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
     document.getElementById('reunions').innerHTML = boutonsReunions();
     document.getElementById('reunionsHaut').innerHTML = boutonsReunions();
     brancherReunions();
+    if (!g.liste.some(function(x){ return (x.hippo + '|' + x.course) === courseMarq; })) courseMarq = g.liste.length ? g.liste[0].hippo + '|' + g.liste[0].course : '';
     document.getElementById('courses').innerHTML =
       '<h3 style="margin:14px 0 4px">R' + num(g, idx) + ' · ' + E(g.hippo) +
       ' <small style="color:#4a5f80">— ' + g.liste.length + ' course' + (g.liste.length > 1 ? 's' : '') + '</small></h3>' +
-      g.liste.map(course).join('');
+      boutonsCourses(g.liste, courseMarq, 'cmarq') +
+      g.liste.filter(function(x){ return (x.hippo + '|' + x.course) === courseMarq; }).map(course).join('');
+    brancherCourses();
   }
   function charger(){
     var u = '/api/admin/banc-marqueurs' + (jour ? '?date=' + jour : '');

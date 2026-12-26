@@ -73,6 +73,10 @@ export async function onRequestGet({ request, env }) {
     try { bilanDec = await bilanDecision(db); } catch (e) { bilanDec = null; }
     try { testCotes = await testArchiveCotes(db); } catch (e) { testCotes = null; }
   }
+  if (decision && decision.courses) for (const x of courses) {
+    const dc = decision.courses.find((y) => y.course === x.course && y.hippo === x.hippo);
+    if (dc && dc.arrivee && dc.arrivee.length >= 2) x.arrivee = dc.arrivee;
+  }
   let bilan = null, bilanQuinte = null;
   try { bilan = await bilanMarqueurs(db); } catch (e) { bilan = null; }
   try { bilanQuinte = await bilanSuiviQuinte(db, auj); } catch (e) { bilanQuinte = null; }
