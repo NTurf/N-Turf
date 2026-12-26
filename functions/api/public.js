@@ -5,7 +5,7 @@ import { cpcAvecCoeurs } from '../_coeurs.js';
 import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, rapportsQuinte } from '../_touches_quinte.js';
 import { fabriquerTickets } from '../_tickets_tableau.js';
 import { reparerDeadHeat } from '../_reparation.js';
-import { avancerAnnuaire, avancerDetails, avancerHistorique } from '../_annuaire.js';
+import { avancerAnnuaire, avancerDetails, avancerHistorique, avancerHistoriqueGalop } from '../_annuaire.js';
 import { avancerPcif } from '../_presse_cif.js';
 import { avancerInt, preparerSyntheses } from '../_annuaire_int.js';
 import { avancerBilanInt } from '../_bilan_int.js';
@@ -89,6 +89,7 @@ export async function onRequestGet({ env, waitUntil }) {
   try { await avancerRepart(db, 1); } catch (e) {} // simulation répartition simple gagnant : au plus toutes les 5 minutes
   try { const p = (async () => { const a = await avancerAnnuaire(db, 3); if (!a.traitees) await avancerDetails(db, 1); })(); if (waitUntil) waitUntil(p); else await p; } catch (e) {} // chevaux/pros à jour chaque jour, en arrière-plan : l'affichage n'attend pas (Bruno, 25/12/2026)
   try { await avancerHistorique(db, 1); } catch (e) {} // historique trot 2014-2025 : une course ancienne à la fois, au plus toutes les 30 s (25/12/2026)
+  try { await avancerHistoriqueGalop(db, 1); } catch (e) {} // historique galop plat/obstacle 2014-2025 : même rythme, file séparée (26/12/2026)
   // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
   try { await menageCache(db); } catch (e) {}
   try { await avancerCotes(db); } catch (e) {}

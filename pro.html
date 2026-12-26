@@ -41,17 +41,22 @@
       '<div class="kick">' + drp + metier + (f.disc ? ' · ' + E(f.disc.toLowerCase()) : '') + '</div><div class="nom">' + E(f.nom) + '</div>' +
       (f.lieu ? '<div class="lieu">' + E(f.lieu) + '</div>' : '') + '<div class="lieu">Fiche automatique de l\'annuaire · données officielles des courses' + (se ? ' depuis le ' + fr(f.premier) : ' · chiffres ci-dessous : année 2026') + '</div></div>' +
       '<div class="bloc vedette"><h3>' + (se ? 'Depuis le ' + fr(f.premier) : 'En 2026') + '</h3><div class="chiffres"><div><b>' + f.victoires + '</b>victoire' + (f.victoires > 1 ? 's' : '') + '</div><div><b>' + f.places + '</b>fois dans les 3</div><div><b>' + f.partants + '</b>' + (jk ? 'monte' : 'partant') + (f.partants > 1 ? 's' : '') + '</div></div></div>';
-    // Historique trot 2014-2025 (25/12/2026) : bilan par année au fur et à mesure du rattrapage, période dite honnêtement
-    if (!se && d.historique && d.historique.annees && d.historique.annees.length) {
-      var hh = d.historique, lignes = (hh.annee2026 ? [hh.annee2026] : []).concat(hh.annees);
-      var tot = lignes.reduce(function(s, a){ return { partants: s.partants + a.partants, victoires: s.victoires + a.victoires, places: s.places + a.places, allocations: s.allocations + (a.allocations || 0) }; }, { partants: 0, victoires: 0, places: 0, allocations: 0 });
+    // Historique 2014-2025 trot, plat, obstacle (26/12/2026) : bilan par année, période dite honnêtement
+    if (!se && d.historique) {
       var eur = function(v){ return v == null ? '—' : Number(v).toLocaleString('fr-FR') + ' €'; };
-      h += '<div class="bloc"><h3>Historique au trot, année par année</h3>' +
-        '<p class="note2">Réunions françaises au programme PMU. ' + (hh.termine ? 'Historique complet de 2014 à 2025.' : 'Récupération en cours : déjà remonté jusqu\'au ' + fr(hh.curseur) + ', les années antérieures arrivent progressivement.') +
-        ' Les réunions de province hors programme PMU n\'y figurent pas : pour un professionnel de province, ces totaux peuvent rester sous ses chiffres officiels complets.</p>' +
-        '<table class="st"><tr><th>Année</th><th>Partants</th><th>Victoires</th><th>Dans les 3</th><th>Allocations</th></tr>' +
-        lignes.map(function(a){ return '<tr><td><b>' + a.annee + '</b></td><td>' + a.partants + '</td><td>' + a.victoires + '</td><td>' + a.places + '</td><td>' + eur(a.allocations) + '</td></tr>'; }).join('') +
-        '<tr><td><b>Total période couverte</b></td><td><b>' + tot.partants + '</b></td><td><b>' + tot.victoires + '</b></td><td><b>' + tot.places + '</b></td><td><b>' + eur(tot.allocations) + '</b></td></tr></table></div>';
+      var blocs = d.historique.disciplines || [{disc:'Trot', annees:d.historique.annees, curseur:d.historique.curseur, termine:d.historique.termine, annee2026:d.historique.annee2026}];
+      blocs.forEach(function(hh){
+        if (!hh.annees || !hh.annees.length) return;
+        var lignes = (hh.annee2026 ? [hh.annee2026] : []).concat(hh.annees);
+        var tot = lignes.reduce(function(s, a){ return { partants: s.partants + a.partants, victoires: s.victoires + a.victoires, places: s.places + a.places, allocations: s.allocations + (a.allocations || 0) }; }, { partants: 0, victoires: 0, places: 0, allocations: 0 });
+        var titre = hh.disc === 'Trot' ? 'Historique au trot, année par année' : hh.disc === 'Plat' ? 'Historique en plat, année par année' : 'Historique en obstacle, année par année';
+        h += '<div class="bloc"><h3>' + titre + '</h3>' +
+          '<p class="note2">Réunions françaises au programme PMU. ' + (hh.termine ? 'Historique complet de 2014 à 2025.' : 'Récupération en cours : déjà remonté jusqu\'au ' + fr(hh.curseur) + ', les années antérieures arrivent progressivement.') +
+          ' Les réunions hors programme PMU n\'y figurent pas : ces totaux peuvent rester sous les chiffres officiels complets.</p>' +
+          '<table class="st"><tr><th>Année</th><th>Partants</th><th>Victoires</th><th>Dans les 3</th><th>Allocations</th></tr>' +
+          lignes.map(function(a){ return '<tr><td><b>' + a.annee + '</b></td><td>' + a.partants + '</td><td>' + a.victoires + '</td><td>' + a.places + '</td><td>' + eur(a.allocations) + '</td></tr>'; }).join('') +
+          '<tr><td><b>Total période couverte</b></td><td><b>' + tot.partants + '</b></td><td><b>' + tot.victoires + '</b></td><td><b>' + tot.places + '</b></td><td><b>' + eur(tot.allocations) + '</b></td></tr></table></div>';
+      });
     }
     if (d.prochains.length) h += '<div class="bloc"><h3>' + (jk ? 'Prochaines montes' : 'Prochains partants') + '</h3><table class="st">' + d.prochains.map(function(c){ return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><b><a href="/cheval.html?nom=' + encodeURIComponent(c.cheval) + '&pays=' + (se ? f.pays : 'FR') + '" style="color:inherit">' + E(c.cheval) + '</a></b><small>' + E(c.hippo) + (c.reunion ? ' · R' + c.reunion + 'C' + c.course : ' · C' + c.course) + ' · ' + E(c.prix) + '</small></td></tr>'; }).join('') + '</table></div>';
     if (d.resultats.length) h += '<div class="bloc"><h3>Derniers résultats</h3><table class="st">' + d.resultats.map(function(c){ return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><b><a href="/cheval.html?nom=' + encodeURIComponent(c.cheval) + '&pays=' + (se ? f.pays : 'FR') + '" style="color:inherit">' + E(c.cheval) + '</a></b><small>' + E(c.hippo) + ' · ' + E(c.prix) + '</small></td><td>' + pl(c.place) + '</td></tr>'; }).join('') + '</table></div>';

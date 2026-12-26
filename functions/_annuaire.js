@@ -57,6 +57,11 @@ export async function prepAnnuaire(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS an_histo_courses (jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL,
       ordre TEXT, allocs TEXT, etat INTEGER NOT NULL DEFAULT 0, essai INTEGER, PRIMARY KEY (jour, reunion, course))`),
     db.prepare('CREATE TABLE IF NOT EXISTS an_meta (cle TEXT PRIMARY KEY, valeur TEXT)'),
+    // Galop 2014-2025 (26/12/2026) : file séparée du trot, plat et obstacle distingués course par course
+    db.prepare(`CREATE TABLE IF NOT EXISTS an_histo_galop_jours (jour TEXT PRIMARY KEY, etat INTEGER NOT NULL DEFAULT 0,
+      courses INTEGER NOT NULL DEFAULT 0, faites INTEGER NOT NULL DEFAULT 0, maj INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS an_histo_galop_courses (jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL,
+      disc TEXT NOT NULL, ordre TEXT, allocs TEXT, etat INTEGER NOT NULL DEFAULT 0, essai INTEGER, PRIMARY KEY (jour, reunion, course))`),
   ]);
   _pret = true;
 }
@@ -276,12 +281,12 @@ async function chargerJourHisto(db, jour) {
   return n;
 }
 
-async function traiterCourseHisto(db, x) {
+async function traiterCourseHisto(db, x, disc = 'Trot', galop = false) {
   const d = pmuDate(x.jour), annee = +x.jour.slice(0, 4);
   const parts = await get(`${BASE}/${d}/R${x.reunion}/C${x.course}/participants`);
   const L = ((parts && parts.participants) || []).filter((p) => p.statut !== 'NON_PARTANT');
   const ordre = JSON.parse(x.ordre || '[]'), allocs = JSON.parse(x.allocs || '[]');
-  const allocPlace = (r) => (r >= 1 && r <= 5 ? allocs[r - 1] || 0 : r === 6 ? Math.round((allocs[5] || 0) * 0.02) : r === 7 ? Math.round((allocs[5] || 0) * 0.01) : 0);
+  const allocPlace = (r) => (r >= 1 && r <= 5 ? allocs[r - 1] || 0 : disc === 'Trot' && r === 6 ? Math.round((allocs[5] || 0) * 0.02) : disc === 'Trot' && r === 7 ? Math.round((allocs[5] || 0) * 0.01) : 0); // galop : allocations officielles 1er à 5e seulement
   const rang = {}, gain = {}; let r = 1;
   for (const g of ordre) { const part = g.reduce((s, _, i) => s + allocPlace(r + i), 0) / g.length; for (const num of g) { rang[num] = r; gain[num] = Math.round(part); } r += g.length; }
   const agg = new Map();
@@ -304,15 +309,17 @@ async function traiterCourseHisto(db, x) {
   const q = [];
   for (const a of agg.values()) {
     // fiche créée si le pro n'était pas encore connu (retraité, province…) ; les totaux an_pros restent ceux de 2026
-    q.push(db.prepare(`INSERT OR IGNORE INTO an_pros (id, type, nom, disc, casaque, premier, dernier) VALUES (?, ?, ?, 'Trot', ?, ?, ?)`)
-      .bind(a.id, a.type, a.nom, a.casaque, x.jour, x.jour));
-    q.push(db.prepare(`INSERT INTO an_agregats (pro_id, annee, disc, partants, victoires, places, allocations) VALUES (?, ?, 'Trot', ?, ?, ?, ?)
+    q.push(db.prepare(`INSERT INTO an_pros (id, type, nom, disc, casaque, premier, dernier) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET disc = CASE WHEN instr(COALESCE(an_pros.disc, ''), excluded.disc) > 0 THEN an_pros.disc ELSE trim(COALESCE(an_pros.disc, '') || ' ' || excluded.disc) END,
+      casaque = COALESCE(an_pros.casaque, excluded.casaque), premier = MIN(an_pros.premier, excluded.premier)`)
+      .bind(a.id, a.type, a.nom, disc, a.casaque, x.jour, x.jour));
+    q.push(db.prepare(`INSERT INTO an_agregats (pro_id, annee, disc, partants, victoires, places, allocations) VALUES (?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(pro_id, annee, disc) DO UPDATE SET partants = partants + excluded.partants, victoires = victoires + excluded.victoires,
       places = places + excluded.places, allocations = allocations + excluded.allocations`)
-      .bind(a.id, annee, a.partants, a.victoires, a.places, a.allocations));
+      .bind(a.id, annee, disc, a.partants, a.victoires, a.places, a.allocations));
   }
-  q.push(db.prepare('UPDATE an_histo_courses SET etat = 2 WHERE jour = ? AND reunion = ? AND course = ?').bind(x.jour, x.reunion, x.course));
-  q.push(db.prepare('UPDATE an_histo_jours SET faites = faites + 1, maj = ? WHERE jour = ?').bind(Date.now(), x.jour));
+  q.push(db.prepare(`UPDATE ${galop ? 'an_histo_galop_courses' : 'an_histo_courses'} SET etat = 2 WHERE jour = ? AND reunion = ? AND course = ?`).bind(x.jour, x.reunion, x.course));
+  q.push(db.prepare(`UPDATE ${galop ? 'an_histo_galop_jours' : 'an_histo_jours'} SET faites = faites + 1, maj = ? WHERE jour = ?`).bind(Date.now(), x.jour));
   await db.batch(q); // un seul lot : agrégats et marquage ensemble, jamais de double compte en cas de reprise
 }
 
@@ -353,6 +360,66 @@ export async function avancerHistorique(db, max = 1, delaiMs = 30000) {
   return { faites, curseur: (await metaLire(db, 'histo_curseur')) || HISTO_FIN, termine: false };
 }
 
+
+// ---------- Historique galop 2014-2025 (26/12/2026, Bruno : même chose que les trotteurs) ----------
+// Plat et obstacle séparés dans les agrégats, curseur et file propres : le rattrapage trot n'est pas touché.
+async function chargerJourHistoGalop(db, jour) {
+  const d = pmuDate(jour);
+  const prog = await get(`${BASE}/${d}`);
+  const R = ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
+  const q = []; let n = 0;
+  for (const r of R) for (const c of r.courses || []) {
+    const disc = discDe(c.discipline);
+    if (disc !== 'Plat' && disc !== 'Obstacle') continue;
+    const ordre = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.map((g) => (Array.isArray(g) ? g : [g]).map(Number)) : [];
+    if (!ordre.length) continue;
+    const allocs = [1, 2, 3, 4, 5].map((p) => +c['montantOffert' + (p === 1 ? '1er' : p + 'eme')] || 0);
+    allocs.push(+c.montantTotalOffert || +c.montantPrix || 0);
+    q.push(db.prepare('INSERT OR IGNORE INTO an_histo_galop_courses (jour, reunion, course, disc, ordre, allocs) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(jour, r.numOfficiel, c.numOrdre, disc, JSON.stringify(ordre), JSON.stringify(allocs)));
+    n++;
+  }
+  q.push(db.prepare('INSERT OR IGNORE INTO an_histo_galop_jours (jour, etat, courses, faites, maj) VALUES (?, 0, ?, 0, ?)').bind(jour, n, Date.now()));
+  for (let i = 0; i < q.length; i += 60) await db.batch(q.slice(i, i + 60));
+  return n;
+}
+
+export async function avancerHistoriqueGalop(db, max = 1, delaiMs = 30000) {
+  await prepAnnuaire(db);
+  if (delaiMs) {
+    const dernier = +(await metaLire(db, 'histo_galop_dernier')) || 0;
+    if (Date.now() - dernier < delaiMs) return { faites: 0, attente: true };
+    await metaEcrire(db, 'histo_galop_dernier', Date.now());
+  }
+  let faites = 0, joursCharges = 0;
+  while (faites < max) {
+    const curseur = (await metaLire(db, 'histo_galop_curseur')) || HISTO_FIN;
+    if (curseur < HISTO_DEBUT) return { faites, curseur, termine: true };
+    let jour = await db.prepare('SELECT jour, courses, faites FROM an_histo_galop_jours WHERE jour = ?').bind(curseur).first();
+    if (!jour) {
+      if (++joursCharges > 3) break;
+      try { await chargerJourHistoGalop(db, curseur); } catch (e) { break; }
+      jour = await db.prepare('SELECT jour, courses, faites FROM an_histo_galop_jours WHERE jour = ?').bind(curseur).first();
+      if (!jour) break;
+    }
+    const x = await db.prepare('SELECT jour, reunion, course, disc, ordre, allocs FROM an_histo_galop_courses WHERE jour = ? AND etat = 0 ORDER BY reunion, course LIMIT 1').bind(curseur).first();
+    if (!x) {
+      await db.batch([
+        db.prepare('UPDATE an_histo_galop_jours SET etat = 1, maj = ? WHERE jour = ?').bind(Date.now(), curseur),
+        db.prepare('DELETE FROM an_histo_galop_courses WHERE jour = ?').bind(curseur),
+      ]);
+      await metaEcrire(db, 'histo_galop_curseur', jourMoins1(curseur));
+      continue;
+    }
+    try { await traiterCourseHisto(db, x, x.disc, true); faites++; }
+    catch (e) {
+      await db.prepare('UPDATE an_histo_galop_courses SET essai = ? WHERE jour = ? AND reunion = ? AND course = ?').bind(Date.now(), x.jour, x.reunion, x.course).run();
+      break;
+    }
+  }
+  return { faites, curseur: (await metaLire(db, 'histo_galop_curseur')) || HISTO_FIN, termine: false };
+}
+
 export async function etatHistorique(db) {
   await prepAnnuaire(db);
   const curseur = (await metaLire(db, 'histo_curseur')) || HISTO_FIN;
@@ -367,6 +434,13 @@ export async function etatHistorique(db) {
     anneesCompletes: termine ? [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
       : Array.from({ length: Math.max(0, 2025 - anneeCurseur) }, (_, i) => 2025 - i),
     anneeEnCours: termine ? null : anneeCurseur,
+    galop: await (async () => {
+      const cg = (await metaLire(db, 'histo_galop_curseur')) || HISTO_FIN;
+      return { curseur: cg, termine: cg < HISTO_DEBUT,
+        joursTermines: await n('SELECT COUNT(*) AS n FROM an_histo_galop_jours WHERE etat = 1'),
+        coursesFaites: await n('SELECT COALESCE(SUM(faites), 0) AS n FROM an_histo_galop_jours'),
+        prosCouverts: await n("SELECT COUNT(DISTINCT pro_id) AS n FROM an_agregats WHERE disc IN ('Plat','Obstacle')") };
+    })(),
     ecuries: await reparerEcuries(db, 0).catch(() => null),
   };
 }
@@ -459,12 +533,17 @@ export async function ficheAnnuaire(db, id) {
   // honnêtement (curseur), plus la ligne 2026 au trot lue dans les partants du site (allocations non stockées).
   let historique = null;
   try {
-    const annees = (await db.prepare("SELECT annee, partants, victoires, places, allocations FROM an_agregats WHERE pro_id = ? AND disc = 'Trot' ORDER BY annee DESC").bind(id).all()).results || [];
-    const curseur = (await metaLire(db, 'histo_curseur')) || HISTO_FIN;
-    const a2026 = await db.prepare(`SELECT COUNT(*) AS partants, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS victoires,
-      SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS places FROM an_partants WHERE ${col} = ? AND disc = 'Trot' AND jour >= '2026-01-01'`).bind(id).first();
-    historique = { annees, curseur, termine: curseur < HISTO_DEBUT, debut: HISTO_DEBUT,
-      annee2026: a2026 && a2026.partants ? { annee: 2026, partants: a2026.partants, victoires: a2026.victoires || 0, places: a2026.places || 0, allocations: null } : null };
+    const disciplines = [];
+    for (const disc of ['Trot', 'Plat', 'Obstacle']) {
+      const annees = (await db.prepare('SELECT annee, partants, victoires, places, allocations FROM an_agregats WHERE pro_id = ? AND disc = ? ORDER BY annee DESC').bind(id, disc).all()).results || [];
+      const curseur = (await metaLire(db, disc === 'Trot' ? 'histo_curseur' : 'histo_galop_curseur')) || HISTO_FIN;
+      const a2026 = await db.prepare(`SELECT COUNT(*) AS partants, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS victoires,
+        SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS places FROM an_partants WHERE ${col} = ? AND disc = ? AND jour >= '2026-01-01'`).bind(id, disc).first();
+      disciplines.push({ disc, annees, curseur, termine: curseur < HISTO_DEBUT, debut: HISTO_DEBUT,
+        annee2026: a2026 && a2026.partants ? { annee: 2026, partants: a2026.partants, victoires: a2026.victoires || 0, places: a2026.places || 0, allocations: null } : null });
+    }
+    const trotH = disciplines[0];
+    historique = { annees: trotH.annees, curseur: trotH.curseur, termine: trotH.termine, debut: HISTO_DEBUT, annee2026: trotH.annee2026, disciplines };
   } catch (e) { /* historique à la prochaine visite */ }
   return {
     fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier, periode: '2026' },

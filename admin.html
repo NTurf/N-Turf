@@ -91,7 +91,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <div class="fam"><h2 class="famt">🐴 Professionnels et annuaire</h2><div class="grille">
 <section class="card" id="cPro" style="border-color:var(--blue)"><h2>🐴 Turf Pro</h2><span class="alerte" id="badgePro" hidden></span><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Turf Pro</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
 <section class="card"><h2>✉️ Mes textes à envoyer</h2><p style="color:var(--soft)">Tes messages prêts à copier (entraîneurs, éleveurs, partenaires…), en français, suédois, finnois, norvégien et danois.</p><p><a class="btn" href="/admin-textes.html">Mes textes</a></p></section>
-<section class="card" id="cHisto" hidden style="border-color:var(--gold)"><h2>📚 Historique des pros 2014-2025</h2><p style="color:var(--soft)">Récupération en arrière-plan du bilan au trot des entraîneurs, drivers, écuries et éleveurs (réunions françaises au programme PMU), année par année, pour les fiches et les affiches. Elle avance toute seule avec les visites du site ; laisse cette page ouverte avec le bouton pour aller plus vite. Rien à faire d'autre.</p><p class="msg" id="histoMsg">Chargement…</p><p><button type="button" class="btn" id="histoGo">Avancer le rattrapage</button></p></section>
+<section class="card" id="cHisto" hidden style="border-color:var(--gold)"><h2>📚 Historique des pros 2014-2025</h2><p style="color:var(--soft)">Récupération en arrière-plan du bilan trot, plat et obstacle des entraîneurs, drivers, jockeys, écuries et éleveurs (réunions françaises au programme PMU), année par année, pour les fiches et les affiches. Elle avance toute seule avec les visites du site ; laisse cette page ouverte avec le bouton pour aller plus vite. Rien à faire d'autre.</p><p class="msg" id="histoMsg">Chargement…</p><p><button type="button" class="btn" id="histoGo">Avancer le rattrapage</button></p></section>
 <script>
 (function(){
   var b = document.getElementById('histoGo'), m = document.getElementById('histoMsg'), enCours = false;
@@ -102,6 +102,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
     m.textContent = e.termine ? '✓ Historique complet de 2014 à 2025 : ' + e.coursesFaites.toLocaleString('fr-FR') + ' courses, ' + e.prosCouverts.toLocaleString('fr-FR') + ' professionnels couverts.'
       : 'Remonté jusqu\'au ' + fr(e.curseur) + ' · ' + e.coursesFaites.toLocaleString('fr-FR') + ' courses traitées · ' + e.prosCouverts.toLocaleString('fr-FR') + ' professionnels couverts'
         + (e.anneesCompletes && e.anneesCompletes.length ? ' · années complètes : ' + e.anneesCompletes.join(', ') : ' · aucune année complète pour l\'instant')
+        + (e.galop ? ' · Galop : remonté jusqu\'au ' + fr(e.galop.curseur) + ', ' + e.galop.coursesFaites.toLocaleString('fr-FR') + ' courses plat/obstacle, ' + e.galop.prosCouverts.toLocaleString('fr-FR') + ' professionnels' : '')
         + (e.ecuries && !e.ecuries.termine ? ' · totaux d\'écuries en réparation : encore ' + e.ecuries.reste : '');
   }
   function appel(action){
@@ -117,7 +118,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
       appel('histo').then(function(d){
         if (d.erreur) { m.textContent = d.erreur; enCours = false; b.textContent = 'Avancer le rattrapage'; return; }
         dire(d.etat);
-        if (d.etat && d.etat.termine) { enCours = false; b.textContent = 'Avancer le rattrapage'; return; }
+        if (d.etat && d.etat.termine && d.etat.galop && d.etat.galop.termine) { enCours = false; b.textContent = 'Avancer le rattrapage'; return; }
         setTimeout(tour, 400);
       }).catch(function(){ setTimeout(tour, 4000); });
     })();
