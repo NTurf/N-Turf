@@ -42,6 +42,14 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 .bm-reu.actif{background:#0B3A8C;color:#fff;box-shadow:0 2px 8px rgba(11,58,140,.35)}
 .bm-reu.actif small{color:#dbe6fb}
 @media(max-width:600px){.bm-reu{flex:1 1 100%;min-height:56px;font-size:1.08em}}
+.bm-lignes{margin:4px 0;border:1px solid #dbe5f1;border-radius:8px;overflow:hidden}
+.bm-ligne{display:grid;grid-template-columns:118px 42px minmax(130px,1fr) 78px 158px minmax(180px,1.4fr);gap:8px;align-items:center;padding:5px 8px;background:#fff;border-top:1px solid #e5edf7;font-size:.92em;line-height:1.25}
+.bm-ligne:first-child{border-top:0}.bm-ligne.fort{background:#fff4d6}
+.bm-ligne .rg{font-weight:900;color:#7a4b00;white-space:nowrap}.bm-ligne .num{font-size:1.25em;font-weight:900;color:#0B3A8C;text-align:center}
+.bm-ligne .nom{font-weight:800;overflow-wrap:anywhere}.bm-ligne .fo{font-weight:900;color:#157a3a;white-space:nowrap}
+.bm-ligne .co,.bm-ligne .pq{color:#33475f}.bm-moments{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0;font-size:.9em}
+.bm-moment{flex:1 1 180px;border:1px solid #c98a00;border-radius:7px;padding:4px 7px;background:#fff;line-height:1.3}
+@media(max-width:760px){.bm-ligne{grid-template-columns:86px 36px 1fr 70px}.bm-ligne .co{grid-column:2/5}.bm-ligne .pq{grid-column:2/5}}
 @media(max-width:600px){table.bm-b{font-size:.82em}table.bm-b td,table.bm-b th{padding:4px 2px}}
 </style>
 </head>
@@ -55,9 +63,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 <div id="reunionsHaut"></div>
 <section class="card" id="secDecision" style="border:3px solid #c98a00;background:#fffaf0">
   <h2 style="font-size:1.35em;line-height:1.2;margin:4px 0 6px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Nouvelle section du 26/12/2026 · Personnel, pour toi seul · 3 ou 4 chevaux à chaque course</p>
-  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux à chaque course, classés 1er, 2e, 3e du plus fort signal au plus faible</b>. <b>Force : plus le chiffre est haut, plus le signal est fort</b> (5,5 est plus fort que 5), complétés au meilleur score si les signaux concordent peu. <b>Trois moments indiqués en gros sur chaque course : 9h, 12h, puis 30 minutes avant le départ (figée).</b>
-  Chaque moment est photographié et bilanté séparément ci-dessous, pour voir lequel marche le mieux et corriger ensuite, à froid.
-  Le suivi gelé principal reste celui de 30 minutes avant, verdict à 200 courses réglées, aucune promesse.</p>
+  <p class="sub" style="margin-top:0">Pour toi seul. <b>Force : plus le chiffre est haut, plus le signal est fort</b> (5,5 &gt; 5). Moments : <b>9h · 12h · 30 min avant</b> (figée). Verdict à 200 courses, aucune promesse.</p>
   <div id="decision"><p class="sub">Chargement…</p></div>
   <div id="bilanDecision"></div>
   <h3 style="margin:16px 0 2px">🗄 Test d'archive : cote du matin → cote au départ</h3>
@@ -219,16 +225,17 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
   }
   function carteCheval(ch, rang){
     var fc = function(c){ return String(c).replace('.', ','); };
-    var force = (ch.score != null) ? '<span class="bm-force">Force ' + fc(Math.round(ch.score * 10) / 10) + '</span>' : '';
-    return '<div class="bm-ch' + (rang === 0 ? ' fort' : '') + '">' +
-      (rang != null ? '<span class="bm-rang">' + (rang === 0 ? '⭐ 1er · plus fort signal' : (rang + 1) + 'e du signal') + '</span>' : '') +
-      '<b>' + ch.n + '</b>' + force + '<small>' + E(ch.nom || '') +
-      (ch.coteDepart && ch.cote && ch.coteDepart !== ch.cote
-        ? '<br>cote ' + fc(ch.coteDepart) + ' ce matin → <b>' + fc(ch.cote) + '</b> maintenant'
-        : ch.cote ? '<br>coté ' + fc(ch.cote) + '/1' : '') +
-      (ch.baisse != null && ch.baisse !== 0 ? '<br>' + (ch.baisse > 0 ? '📉 −' + ch.baisse + ' %' : '📈 +' + (-ch.baisse) + ' %') : '') +
-      ((ch.signaux || []).length ? '<br><b>Pourquoi :</b> ' + ch.signaux.map(E).join(' · ') : '') + '</small></div>';
+    var cote = (ch.coteDepart && ch.cote && ch.coteDepart !== ch.cote)
+      ? 'cote ' + fc(ch.coteDepart) + ' → ' + fc(ch.cote) : ch.cote ? 'coté ' + fc(ch.cote) + '/1' : '';
+    if (ch.baisse != null && ch.baisse !== 0) cote += (cote ? ' ' : '') + '(' + (ch.baisse > 0 ? '−' + ch.baisse : '+' + (-ch.baisse)) + ' %)';
+    return '<div class="bm-ligne' + (rang === 0 ? ' fort' : '') + '">' +
+      '<span class="rg">' + (rang != null ? (rang === 0 ? '⭐ 1er signal' : (rang + 1) + 'e signal') : 'signal') + '</span>' +
+      '<span class="num">' + ch.n + '</span><span class="nom">' + E(ch.nom || '') + '</span>' +
+      '<span class="fo">' + (ch.score != null ? 'Force ' + fc(Math.round(ch.score * 10) / 10) : '') + '</span>' +
+      '<span class="co">' + cote + '</span>' +
+      '<span class="pq">' + ((ch.signaux || []).length ? ch.signaux.map(E).join(' · ') : '') + '</span></div>';
   }
+  function lignes(liste, rangs){ return '<div class="bm-lignes">' + liste.map(function(ch,i){ return carteCheval(ch, rangs ? i : null); }).join('') + '</div>'; }
   function rendreMoments(x){
     if (!x.moments || !x.moments.length) return '';
     var etat = function(m){
@@ -240,14 +247,11 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       if (m.statut === 'annule') return 'annulée';
       return '⚠ manquée (aucun passage dans la fenêtre)';
     };
-    return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">' +
-      x.moments.map(function(m){
+    return '<div class="bm-moments">' + x.moments.map(function(m){
         var nums = (m.selection || []).map(function(ch){ return ch.n; });
-        return '<div style="border:2px solid #c98a00;border-radius:10px;padding:6px 4px;text-align:center;background:#fff">' +
-          '<div style="font-size:1em;font-weight:800;color:#0B3A8C;line-height:1.2">' + E(m.libelle) + '</div>' +
-          '<div style="font-size:1.05em;font-weight:800;line-height:1.25">' +
-            (nums.length ? nums.join(' · ') : (m.statut === 'a_venir' || m.statut === 'sans_objet' ? '—' : 'avant correction')) + '</div>' +
-          '<small>' + etat(m) + '</small></div>';
+        return '<span class="bm-moment"><b>' + E(m.libelle) + ' :</b> ' +
+          (nums.length ? nums.join(' · ') : (m.statut === 'a_venir' || m.statut === 'sans_objet' ? '—' : 'avant correction')) +
+          ' <small>(' + etat(m) + ')</small></span>';
       }).join('') + '</div>';
   }
   function rendreDecision(d){
@@ -275,18 +279,17 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       t += '<p class="bm-lecture solide" style="margin:8px 0 2px">🎯 ' +
         (x.selection.length ? 'Sélection ' + (x.statut === 'apercu' ? 'actuelle' : 'figée') : 'Aide actuelle, hors suivi figé avant correction') +
         ' : ' + selAffichee.map(function(ch){ return ch.n; }).join(' · ') + '</p>';
-      if (selAffichee.length) t += '<div class="bm-top3">' + selAffichee.map(function(ch,i){ return carteCheval(ch,i); }).join('') + '</div>';
+      if (selAffichee.length) t += lignes(selAffichee, true);
       t += rendreMoments(x);
       var bougent = x.bougent || [];
       if (bougent.length) {
-        t += '<p class="sub" style="margin:8px 0 0;font-weight:800">📈 Chevaux qui bougent (cote depuis ce matin) :</p>' +
-          '<div class="bm-top3">' + bougent.map(carteCheval).join('') + '</div>';
+        t += '<details style="margin:4px 0"><summary style="font-weight:800;cursor:pointer">📈 Chevaux qui bougent (' + bougent.length + ')</summary>' + lignes(bougent, true) + '</details>';
       } else if ((x.signaux || []).length) {
         t += '<p class="sub" style="margin:8px 0 0">' +
           ((x.momentsPhotos || []).length ? 'Pas encore de mouvement de cote mesuré sur cette course.'
             : 'Cotes de 9h pas encore prises : les mouvements apparaîtront après la première photo, voici les marqueurs disponibles.') +
           '</p><p class="sub" style="margin:4px 0 0;font-weight:800">Meilleurs signaux pour l’instant :</p>' +
-          '<div class="bm-top3">' + x.signaux.map(carteCheval).join('') + '</div>';
+          lignes(x.signaux, true);
       } else {
         t += '<p class="sub" style="margin:8px 0 0">Cotes de 9h pas encore prises et aucun marqueur disponible pour l’instant sur cette course.</p>';
       }
