@@ -51,8 +51,8 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 
 <div id="reunionsHaut"></div>
 <section class="card" id="secDecision" style="border:3px solid #c98a00;background:#fffaf0">
-  <h2 style="font-size:1.9em;line-height:1.15;margin:4px 0 8px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Nouvelle section du 26/12/2026 · Personnel, pour toi seul · 3 ou 4 chevaux par course quand les signaux concordent</p>
-  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux seulement quand les signaux concordent</b>, sinon « pas de sélection ». <b>Trois moments indiqués en gros sur chaque course : 9h, 12h, puis 30 minutes avant le départ (figée).</b>
+  <h2 style="font-size:1.9em;line-height:1.15;margin:4px 0 8px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Nouvelle section du 26/12/2026 · Personnel, pour toi seul · 3 ou 4 chevaux à chaque course</p>
+  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux à chaque course</b>, complétés au meilleur score si les signaux concordent peu. <b>Trois moments indiqués en gros sur chaque course : 9h, 12h, puis 30 minutes avant le départ (figée).</b>
   Chaque moment est photographié et bilanté séparément ci-dessous, pour voir lequel marche le mieux et corriger ensuite, à froid.
   Le suivi gelé principal reste celui de 30 minutes avant, verdict à 200 courses réglées, aucune promesse.</p>
   <div id="decision"><p class="sub">Chargement…</p></div>
@@ -240,7 +240,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
         return '<div style="border:2px solid #c98a00;border-radius:10px;padding:6px 4px;text-align:center;background:#fff">' +
           '<div style="font-size:1.35em;font-weight:900;color:#0B3A8C;line-height:1.1">' + E(m.libelle) + '</div>' +
           '<div style="font-size:1.25em;font-weight:900;line-height:1.25">' +
-            (nums.length ? nums.join(' · ') : (m.statut === 'a_venir' || m.statut === 'sans_objet' ? '—' : 'pas de sélection')) + '</div>' +
+            (nums.length ? nums.join(' · ') : (m.statut === 'a_venir' || m.statut === 'sans_objet' ? '—' : 'avant correction')) + '</div>' +
           '<small>' + etat(m) + '</small></div>';
       }).join('') + '</div>';
   }
@@ -265,12 +265,12 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
         (x.statut === 'fige' ? 'bm-fort' : x.statut === 'regle' ? 'bm-trot' : 'bm-autre') + '">' +
         (x.statut === 'fige' ? 'figée' : x.statut === 'regle' ? 'réglée' : 'aperçu, figée 30 min avant') + '</span></div>';
       if (x.libelle) t += '<div class="sub">' + E(x.libelle) + '</div>';
+      var selAffichee = x.selection.length ? x.selection : (x.selectionActuelle || []);
+      t += '<p class="bm-lecture solide" style="font-size:1.25em;margin:10px 0 2px">🎯 ' +
+        (x.selection.length ? 'Sélection ' + (x.statut === 'apercu' ? 'actuelle' : 'figée') : 'Aide actuelle, hors suivi figé avant correction') +
+        ' : ' + selAffichee.map(function(ch){ return ch.n; }).join(' · ') + '</p>';
+      if (selAffichee.length) t += '<div class="bm-top3">' + selAffichee.map(carteCheval).join('') + '</div>';
       t += rendreMoments(x);
-      if (x.selection.length) {
-        t += '<div class="bm-top3">' + x.selection.map(carteCheval).join('') + '</div>';
-      } else {
-        t += '<p class="bm-lecture entre">Pas de sélection : les signaux ne concordent pas assez.</p>';
-      }
       var bougent = x.bougent || [];
       if (bougent.length) {
         t += '<p class="sub" style="margin:8px 0 0;font-weight:800">📈 Chevaux qui bougent (cote depuis ce matin) :</p>' +
@@ -291,7 +291,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
     var b = d.bilanDecision;
     document.getElementById('bilanDecision').innerHTML = !b ? '' :
       '<h3 style="margin:16px 0 2px">📏 Suivi gelé de la sélection</h3>' +
-      '<p class="sub" style="margin:0 0 4px">Seuil corrigé le 26/12/2026 après-midi, testé sur les cotes réelles du jour : sélection de 3 ou 4 chevaux à chaque course, complétée au meilleur score quand les signaux concordent peu. Les figements déjà faits restent tels quels.</p>' +
+      '<p class="sub" style="margin:0 0 4px">Version corrigée le 26/12/2026 à 16h30 : aide actuelle affichée en gros à chaque course, même si le figement d’avant correction était vide. Seuil corrigé l’après-midi, testé sur les cotes réelles du jour : sélection de 3 ou 4 chevaux à chaque course, complétée au meilleur score quand les signaux concordent peu. Les figements déjà faits restent tels quels.</p>' +
       '<div class="bm-resume"><div class="bm-tuile"><b>' + b.reglees + '</b><small>courses réglées<br>verdict à ' + b.seuil + '</small></div>' +
       '<div class="bm-tuile"><b>' + b.avecSelection + '</b><small>avec sélection<br>' + b.sansSelection + ' sans sélection</small></div>' +
       '<div class="bm-tuile"><b>' + (b.avecSelection ? pct(b.gagnantDans, b.avecSelection) : '–') + '</b><small>gagnant dans la sélection</small></div>' +

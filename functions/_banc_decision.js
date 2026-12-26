@@ -269,7 +269,7 @@ export async function decisionDuJour(db, iso, d) {
       if (repF) for (const n of repF) v.repere.add(n);
       const cle = iso + '|' + (v.reunion || norm(v.hippo)) + '|' + num;
       const figee = figees.get(cle);
-      let selection = [], statut = 'apercu', bougent = [], signaux = [];
+      let selection = [], selectionActuelle = [], statut = 'apercu', bougent = [], signaux = [];
       // Partants du PMU, sinon ceux de l'enrichissement publié, sinon les numéros cités :
       // l'aide décisionnelle montre toujours les marqueurs disponibles, jamais un vide.
       let partants = (det && det.partants && det.partants.length) ? det.partants
@@ -287,6 +287,7 @@ export async function decisionDuJour(db, iso, d) {
         bougent = note.notes.filter((x) => x.baisse != null && x.baisse >= 10)
           .sort((a, b) => b.baisse - a.baisse).slice(0, 6);
         signaux = note.notes.filter((x) => x.score > 0).slice(0, 4);
+        selectionActuelle = note.selection;
         if (!figee) selection = note.selection;
       }
       if (figee) {
@@ -317,7 +318,7 @@ export async function decisionDuJour(db, iso, d) {
       });
       courses.push({ hippo: v.hippo, reuNom: v.reuNom, course: num, reunion: v.reunion, heure: v.heure,
         libelle: v.libelle, discipline: v.discipline, accord: v.accord,
-        selection, statut, arrivee, bougent, signaux, momentsPhotos, moments });
+        selection, selectionActuelle, statut, arrivee, bougent, signaux, momentsPhotos, moments });
     }
   }
   courses.sort((a, b) => (a.heure || 0) - (b.heure || 0) || a.hippo.localeCompare(b.hippo) || a.course - b.course);
