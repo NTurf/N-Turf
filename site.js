@@ -490,12 +490,22 @@ window.lienCheval = function(nom, pays, d){
     }
   }
   if (main) {
-    var p1 = document.createElement('div'); p1.className = 'pub'; p1.setAttribute('data-pub', 'haut'); p1.hidden = true; main.insertBefore(p1, main.firstChild);
-    var p2 = document.createElement('div'); p2.className = 'pub'; p2.setAttribute('data-pub', 'bas');
-    // 26/12/2026 (Bruno) : emplacement libre affiché discrètement, partenaires des métiers du cheval
+    // 26/12/2026 (Bruno) : l'emplacement partenaire se voit dès le haut de page,
+    // sur le côté droit quand l'écran d'ordinateur est assez large, jamais relégué en bas.
+    var stPub = document.createElement('style');
+    stPub.textContent = '.pub-partenaire{margin:0 0 10px;text-align:center}'
+      + '.pub-partenaire a{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#0D1E3D,#1E5BB5);border:1.5px solid #F0B429;border-radius:12px;padding:8px 14px;color:#fff;text-decoration:none;box-shadow:0 3px 12px rgba(13,30,61,.16);line-height:1.25}'
+      + '.pub-partenaire b{color:#FFD979;font-size:16px;white-space:nowrap}.pub-partenaire span{font-size:14px;font-weight:600}'
+      + '.pub-partenaire a:hover{border-color:#FFD979}'
+      + '@media(max-width:700px){.pub-partenaire{margin:0 0 8px}.pub-partenaire a{gap:2px 8px;padding:7px 10px;border-radius:10px}.pub-partenaire b{font-size:15px}.pub-partenaire span{font-size:13px}}'
+      + '@media(min-width:1750px){.pub-partenaire{position:fixed;right:18px;top:150px;width:184px;margin:0;z-index:20}.pub-partenaire a{flex-direction:column;gap:7px;padding:18px 13px}.pub-partenaire b{font-size:19px;white-space:normal}.pub-partenaire span{font-size:14.5px;line-height:1.35}}';
+    document.head.appendChild(stPub);
+    var p1 = document.createElement('div'); p1.className = 'pub pub-partenaire'; p1.setAttribute('data-pub', 'haut');
     if (!/partenariats|admin/.test(NT_CHEMIN)) {
-      p2.innerHTML = '<a href="/partenariats.html" style="display:block;border:1px dashed #F0B429;border-radius:12px;padding:10px 14px;text-decoration:none;opacity:.85"><b>🤝 Votre bannière ici</b> · Partenaire des métiers du cheval ? Échange de visibilité pour commencer</a>';
-    } else { p2.hidden = true; }
+      p1.innerHTML = '<a href="/partenariats.html" aria-label="Devenir partenaire de N-TURF"><b>🤝 Votre bannière ici</b><span>Partenaire des métiers du cheval ? Échange de visibilité pour commencer</span></a>';
+    } else { p1.hidden = true; }
+    main.insertBefore(p1, main.firstChild);
+    var p2 = document.createElement('div'); p2.className = 'pub'; p2.setAttribute('data-pub', 'bas'); p2.hidden = true;
     main.appendChild(p2);
   }
   var f = document.createElement('footer');
