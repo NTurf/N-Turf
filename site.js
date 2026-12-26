@@ -491,7 +491,12 @@ window.lienCheval = function(nom, pays, d){
   }
   if (main) {
     var p1 = document.createElement('div'); p1.className = 'pub'; p1.setAttribute('data-pub', 'haut'); p1.hidden = true; main.insertBefore(p1, main.firstChild);
-    var p2 = document.createElement('div'); p2.className = 'pub'; p2.setAttribute('data-pub', 'bas'); p2.hidden = true; main.appendChild(p2);
+    var p2 = document.createElement('div'); p2.className = 'pub'; p2.setAttribute('data-pub', 'bas');
+    // 26/12/2026 (Bruno) : emplacement libre affiché discrètement, partenaires des métiers du cheval
+    if (!/partenariats|admin/.test(NT_CHEMIN)) {
+      p2.innerHTML = '<a href="/partenariats.html" style="display:block;border:1px dashed #F0B429;border-radius:12px;padding:10px 14px;text-decoration:none;opacity:.85"><b>🤝 Votre bannière ici</b> · Partenaire des métiers du cheval ? Échange de visibilité pour commencer</a>';
+    } else { p2.hidden = true; }
+    main.appendChild(p2);
   }
   var f = document.createElement('footer');
   // Retrouvez-nous sur les réseaux (07/12/2026) : ajouter une ligne ici pour un nouveau réseau
