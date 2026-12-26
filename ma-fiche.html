@@ -61,6 +61,7 @@
     <label class="champ">Annonces<small>Chevaux à vendre, places à l'entraînement, recherche de personnel…</small><textarea id="f_annonces" maxlength="3000"></textarea></label>
     <label class="champ" id="lHoraires" hidden>🕐 Horaires<small>Ex. Ouverture des portes 11 h 30, première course 13 h 30. Billetterie, parking…</small><textarea id="f_horaires" maxlength="600"></textarea></label>
     <label class="champ" id="lRestauration" hidden>🍽️ Restauration<small>Ex. Restaurant panoramique sur réservation, buvettes, food trucks les jours de réunion…</small><textarea id="f_restauration" maxlength="600"></textarea></label>
+    <label class="champ" id="lLien" hidden>🛒 Lien vers ton site (si tu vends tes photos)<small>Visible sur ta page : les passionnés pourront voir et acheter tes photos chez toi.</small><input id="f_lien" maxlength="300" placeholder="Ex. www.mes-photos-hippiques.fr"></label>
     <label class="champ">Contact (facultatif)<small>Visible par tout le monde : ne mets que ce que tu veux montrer.</small><input id="f_contact" maxlength="300"></label>
     <p><button type="button" class="btn" id="fEnr">Enregistrer</button> <a class="btn ghost" id="fVoir" href="#" target="_blank" hidden>Voir ma fiche</a></p>
     <p class="msg" id="fMsg"></p>
@@ -96,10 +97,10 @@
 </div>
 </main>
 <script src="/site.js?v=20261221q"></script>
-<script src="/acteurs.js?v=20261225d"></script>
+<script src="/acteurs.js?v=20261226a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
-var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact','horaires','restauration'];
+var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact','horaires','restauration','lien'];
 var MOT = { eleveur: "Le mot de l'éleveur", entraineur: "Le mot de l'entraîneur", ecurie: "Le mot de l'écurie", hippodrome: "Le mot de la société des courses", ecole: "Le mot de l'école", metier: "Le mot du professionnel" };
 var HIPS = [];
 // Demande d'un dirigeant d'hippodrome : liste des hippodromes, et hippodrome déjà choisi depuis sa fiche (?h=zonza)
@@ -147,7 +148,7 @@ function remplir(){
   $('tabZone').hidden = hip;
   $('lHoraires').hidden = !hip; $('lRestauration').hidden = !hip; $('jourZone').hidden = !hip; montrerJournees();
   var photo = F.metier === 'photographe';
-  $('photoChZone').hidden = !photo; montrerPhotosCheval();
+  $('photoChZone').hidden = !photo; $('lLien').hidden = !photo; montrerPhotosCheval();
   if (photo) { $('fPh').hidden = true; $('phMax').parentNode.innerHTML = 'Tes photos de chevaux, une fois validées, paraissent ici sur ta page à ton nom, avec le nom du cheval dessous. Pour en ajouter, utilise « 📸 Photo d\'un cheval » ci-dessus : le nom du cheval est obligatoire.'; }
   $('f_annonces').closest('label').firstChild.nodeValue = hip ? 'Événements, restauration, infos pratiques' : 'Annonces';
   if (F.attenteVerif) { $('etat').innerHTML = '<b style="color:#A87C06">⏳ Votre page est en attente de vérification par N-TURF.</b> Vous pouvez tout préparer dès maintenant (présentation, photos, chevaux, annonces) : elle paraîtra sur le site dès que nous aurons vérifié que c\'est bien vous.'; } else

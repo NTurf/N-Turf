@@ -38,6 +38,7 @@ var NTACT = (function(){
     if (f.chevaux) h += '<div class="bloc"><h3>' + (f.tableau && f.tableau.rows && f.tableau.rows.length ? 'Autres chevaux' : 'Nos chevaux') + '</h3><div class="puces">' + f.chevaux.split('\n').map(function(c){ c = c.trim(); if (!c) return ''; var t = fraisTxt(fraisDe(f, c)); return '<span>' + esc(c) + (t ? '<small style="display:block;font-weight:400">' + esc(t) + '</small>' : '') + '</span>'; }).join('') + '</div></div>';
     if (ph.length > 1) h += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(id){ var lg = f.legendes && f.legendes[id]; return '<a href="' + src(id) + '" target="_blank" rel="noopener"' + (lg ? ' class="leg"' : '') + '><img src="' + src(id) + '" alt="' + esc(lg || '') + '" loading="lazy">' + (lg ? '<span>' + esc(lg) + '</span>' : '') + '</a>'; }).join('') + '</div></div>';
     h += bloc('Annonces', f.annonces);
+    if (f.lien) h += '<div class="bloc"><h3>🛒 Ses photos à la vente</h3><p style="text-align:center"><a class="btn" href="' + esc(f.lien) + '" target="_blank" rel="noopener">Voir / acheter ses photos sur son site</a></p></div>';
     h += bloc('Contact', f.contact);
     return h + '</div>';
   }

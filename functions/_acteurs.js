@@ -5,7 +5,7 @@ export const TYPES = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: '
 // Les métiers autour du cheval (19/12/2026), dans tous les pays de Turf Pro
 export const METIERS = { photographe: 'Photographe / vidéaste', marechal: 'Maréchal-ferrant', veterinaire: 'Vétérinaire équin', soins: 'Ostéopathe, dentiste, soins du cheval', transport: 'Transporteur de chevaux', sellier: 'Sellier / équipementier', preentrainement: 'Pré-entraînement / débourrage', agent: 'Agent de jockeys / courtier' };
 export const PAYS_PRO = ['FR', 'BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK', 'IT'];
-export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300, hippo: 40, horaires: 600, restauration: 600 };
+export const CHAMPS = { nom: 120, sousTitre: 120, lieu: 160, presentation: 4000, mot: 2000, vedette: 120, vedetteTexte: 600, chevaux: 3000, annonces: 3000, contact: 300, lien: 300, hippo: 40, horaires: 600, restauration: 600 };
 
 // Journées annoncées par le dirigeant d'un hippodrome (26/12/2026) : date, titre, photo.
 // journees = validées par Bruno, publiques ; journeeAttente = en attente, jamais publiques.
@@ -45,6 +45,12 @@ export async function initActeurs(db) {
   for (const col of ['cheval TEXT', 'cheval_fam TEXT']) {
     try { await db.prepare('ALTER TABLE acteurs_photos ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ }
   }
+  // 26/12/2026 : photos des passionnés (personne lambda à l'hippodrome) — cheval obligatoire,
+  // petit texte, crédit au nom de l'auteur, validation par Bruno avant publication.
+  await db.prepare(`CREATE TABLE IF NOT EXISTS photos_chevaux_membres (id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL, auteur TEXT NOT NULL, cheval TEXT NOT NULL, cheval_fam TEXT,
+    texte TEXT, data TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'attente',
+    cree TEXT NOT NULL DEFAULT (datetime('now')))`).run();
   pret = true;
 }
 
@@ -52,6 +58,8 @@ export async function initActeurs(db) {
 export function nettoyer(d) {
   const o = {};
   for (const [k, max] of Object.entries(CHAMPS)) o[k] = String((d && d[k]) || '').replace(/\r/g, '').trim().slice(0, max);
+  if (o.lien && !/^https?:\/\//i.test(o.lien)) o.lien = 'https://' + o.lien.replace(/^\/+/, '');
+  if (o.lien && !/^https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(o.lien)) o.lien = '';
   o.tableau = tableauPropre(d && d.tableau);
   return o;
 }

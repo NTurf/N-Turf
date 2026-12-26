@@ -195,12 +195,49 @@
     fetch('/api/acteurs/photos-cheval?nom=' + encodeURIComponent(f.nom) + '&fam=' + encodeURIComponent(f.fam || ''), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
       if (!d || !d.photos || !d.photos.length) return;
       var k = '<div class="bloc"><h3 class="fc-h">📸 En photos</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">' + d.photos.map(function(p){
-        return '<figure style="margin:0"><a href="/api/acteurs/photo?id=' + p.id + '" target="_blank"><img loading="lazy" src="/api/acteurs/photo?id=' + p.id + '" alt="' + E(f.nom) + '" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px"></a>' +
-          '<figcaption style="font-size:13px;margin-top:4px">📸 Photo de <a href="/fiche-acteur.html?id=' + p.ficheId + '"><b>' + E(p.photographe) + '</b></a></figcaption></figure>';
+        var credit = p.ficheId ? '<a href="/fiche-acteur.html?id=' + p.ficheId + '"><b>' + E(p.auteur) + '</b></a>' : '<b>' + E(p.auteur) + '</b>';
+        return '<figure style="margin:0"><a href="' + p.src + '" target="_blank"><img loading="lazy" src="' + p.src + '" alt="' + E(f.nom) + '" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px"></a>' +
+          '<figcaption style="font-size:13px;margin-top:4px">📸 Photo de ' + credit +
+          (p.lien ? ' · <a href="' + E(p.lien) + '" target="_blank" rel="noopener">🛒 son site</a>' : '') +
+          (p.texte ? '<br>« ' + E(p.texte) + ' »' : '') + '</figcaption></figure>';
       }).join('') + '</div></div>';
       var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
       while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
     }).catch(function(){});
+    // Le passionné poste sa photo (26/12/2026) : cheval cité obligatoire (c'est cette fiche),
+    // petit texte, crédit à son nom, validation par Bruno avant publication.
+    (function(){
+      var k = '<div class="bloc"><h3 class="fc-h">📸 Tu as photographié ' + E(f.nom) + ' ?</h3>' +
+        '<p style="margin:0 0 8px;font-size:14px">Poste ta photo avec un petit texte : elle paraîtra ici, <b>à ton nom</b>, après validation par N-TURF. Le nom du cheval, c\'est celui de cette fiche : <b>' + E(f.nom) + '</b>.</p>' +
+        '<input type="file" id="pmPhoto" accept="image/*" style="width:100%;padding:12px;border:1px dashed #1E5BB5;border-radius:10px">' +
+        '<textarea id="pmTexte" maxlength="500" placeholder="Un petit texte : où, quand, ce moment…" style="width:100%;min-height:64px;margin-top:8px;padding:10px;border:1px solid #C3D0E6;border-radius:10px"></textarea>' +
+        '<p style="margin:8px 0 0"><button type="button" class="btn" id="pmEnvoi" style="width:100%;padding:14px;font-size:16px">Envoyer ma photo de ' + E(f.nom) + '</button></p>' +
+        '<p id="pmMsg" style="margin:8px 0 0;font-weight:700"></p></div>';
+      var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
+      while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+      document.getElementById('pmEnvoi').onclick = function(){
+        var msg = document.getElementById('pmMsg'), file = document.getElementById('pmPhoto').files[0];
+        if (!file) { msg.textContent = '❌ Choisis ta photo.'; return; }
+        msg.textContent = '⏳ Envoi en cours…';
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function(){
+          var ww = Math.min(1200, img.naturalWidth), hh = Math.round(img.naturalHeight * ww / img.naturalWidth);
+          var c = document.createElement('canvas'); c.width = ww; c.height = hh;
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, ww, hh); g.drawImage(img, 0, 0, ww, hh);
+          var q = 0.82, d = c.toDataURL('image/jpeg', q);
+          while (d.length > 900000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+          URL.revokeObjectURL(url);
+          fetch('/api/acteurs/photos-cheval', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ cheval: f.nom, fam: f.fam, texte: document.getElementById('pmTexte').value, data: d }) })
+            .then(function(r){ return r.json(); }).then(function(r){
+              msg.textContent = r.erreur || '✅ Photo envoyée ! Elle paraîtra ici, à ton nom, dès validation par N-TURF.';
+              if (!r.erreur) { document.getElementById('pmPhoto').value = ''; document.getElementById('pmTexte').value = ''; }
+            }).catch(function(){ msg.textContent = 'Envoi impossible, réessaie.'; });
+        };
+        img.onerror = function(){ msg.textContent = 'Photo illisible.'; };
+        img.src = url;
+      };
+    })();
     // Carnet privé (19/12/2026) : ses photos (toujours publiques) et les nouvelles que la famille a rendues publiques
     fetch('/api/carnet?cheval=' + encodeURIComponent(f.nom) + '&pays=' + f.pays, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(c){
       if (!c || !c.carnet || c.carnet.statut !== 'ouvert') return;

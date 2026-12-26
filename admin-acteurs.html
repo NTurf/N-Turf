@@ -125,7 +125,7 @@ section.card p{margin:5px 0}
 </div>
 </main>
 <script src="/site.js?v=20261221q"></script>
-<script src="/acteurs.js?v=20261225d"></script>
+<script src="/acteurs.js?v=20261226a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome', ecole: 'École / formation', metier: 'Métier du cheval', proprietaire: 'Propriétaire (salon privé)' }, D = null;
@@ -166,15 +166,24 @@ function charger(){
       var p = (b.getAttribute('data-jv') || b.getAttribute('data-jr')).split(':');
       poster({ action: b.hasAttribute('data-jv') ? 'journeeValider' : 'journeeRefuser', id: +p[0], index: +p[1] }).then(function(r){ if (r.erreur) alert(r.erreur); charger(); });
     }; });
-    var pch = d.photosCheval || [];
-    $('photoZone').hidden = !pch.length;
+    var pch = d.photosCheval || [], pmb = d.photosMembres || [];
+    $('photoZone').hidden = !pch.length && !pmb.length;
     $('photoCh').innerHTML = pch.map(function(x){
       return '<div style="margin:10px 0"><b style="font-size:18px">📸 ' + E(x.photographe) + '</b> · cheval : <b style="font-size:17px">' + E(x.cheval) + '</b> (' + (x.fam === 'G' ? 'Galop' : 'Trot') + ')' +
         '<br><img src="/api/acteurs/photo?id=' + x.id + '" alt="" style="max-width:320px;width:100%;border-radius:10px;margin:6px 0">' +
         '<br><button type="button" class="btn" data-pv="' + x.id + '">✅ Valider, publier aux deux endroits</button> <button type="button" class="btn ghost" data-pr="' + x.id + '">Refuser</button></div>';
     }).join('');
+    $('photoCh').innerHTML += pmb.map(function(x){
+      return '<div style="margin:10px 0"><b style="font-size:18px">📸 ' + E(x.auteur) + '</b> <span class="note2">(passionné)</span> · cheval : <b style="font-size:17px">' + E(x.cheval) + '</b> (' + (x.cheval_fam === 'G' ? 'Galop' : 'Trot') + ')' +
+        (x.texte ? '<br>« ' + E(x.texte) + ' »' : '') +
+        '<br><img src="/api/acteurs/photos-cheval?photo=' + x.id + '" alt="" style="max-width:320px;width:100%;border-radius:10px;margin:6px 0">' +
+        '<br><button type="button" class="btn" data-mv="' + x.id + '">✅ Valider, publier sur la fiche du cheval</button> <button type="button" class="btn ghost" data-mr="' + x.id + '">Refuser</button></div>';
+    }).join('');
     $('photoCh').querySelectorAll('[data-pv],[data-pr]').forEach(function(b){ b.onclick = function(){
       poster({ action: b.hasAttribute('data-pv') ? 'photoChevalValider' : 'photoChevalRefuser', id: +(b.getAttribute('data-pv') || b.getAttribute('data-pr')) }).then(function(r){ if (r.erreur) alert(r.erreur); charger(); });
+    }; });
+    $('photoCh').querySelectorAll('[data-mv],[data-mr]').forEach(function(b){ b.onclick = function(){
+      poster({ action: b.hasAttribute('data-mv') ? 'photoMembreValider' : 'photoMembreRefuser', id: +(b.getAttribute('data-mv') || b.getAttribute('data-mr')) }).then(function(r){ if (r.erreur) alert(r.erreur); charger(); });
     }; });
     $('dem').innerHTML = d.demandes.length ? d.demandes.map(function(x){
       return '<div class="charte" style="padding:12px;margin:10px 0;border:2px solid var(--gold)"><b style="font-size:18px">' + E(x.nom) + '</b> · ' + E(TY[x.type] || x.type) + (x.hippo ? ' (' + E(x.hippo) + ')' : '') +

@@ -48,7 +48,12 @@ export async function onRequestGet({ request, env }) {
     photosCheval = (r.results || []).map((p) => { let nom = ''; try { nom = JSON.parse(p.data).nom || ''; } catch (e) { /* */ }
       return { id: p.id, cheval: p.cheval, fam: p.cheval_fam, ficheId: p.fiche_id, photographe: nom }; });
   } catch (e) { /* colonnes pas encore là */ }
-  return json({ demandes, traitees, fiches, statiques, photosCheval });
+  let photosMembres = [];
+  try {
+    const r = await env.DB.prepare("SELECT id, auteur, cheval, cheval_fam, texte FROM photos_chevaux_membres WHERE statut = 'attente' ORDER BY id").all();
+    photosMembres = r.results || [];
+  } catch (e) { /* table pas encore là */ }
+  return json({ demandes, traitees, fiches, statiques, photosCheval, photosMembres });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -127,6 +132,14 @@ export async function onRequestPost({ request, env }) {
       const n = (await photosDe(env.DB, p.fiche_id)).length;
       await env.DB.prepare('UPDATE acteurs_photos SET ordre = ? WHERE id = ?').bind(n + 1, id).run();
     } else await env.DB.prepare('DELETE FROM acteurs_photos WHERE id = ?').bind(id).run();
+    return json({ ok: true });
+  }
+  // Photo d'un passionné : Bruno valide avant publication sur la fiche du cheval
+  if (b.action === 'photoMembreValider' || b.action === 'photoMembreRefuser') {
+    const p = await env.DB.prepare("SELECT id FROM photos_chevaux_membres WHERE id = ? AND statut = 'attente'").bind(id).first();
+    if (!p) return json({ erreur: 'Photo introuvable (déjà traitée ?).' }, 404);
+    if (b.action === 'photoMembreValider') await env.DB.prepare("UPDATE photos_chevaux_membres SET statut = 'validee' WHERE id = ?").bind(id).run();
+    else await env.DB.prepare('DELETE FROM photos_chevaux_membres WHERE id = ?').bind(id).run();
     return json({ ok: true });
   }
   const f = await env.DB.prepare('SELECT id FROM acteurs_fiches WHERE id = ?').bind(id).first();
