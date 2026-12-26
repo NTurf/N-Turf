@@ -1661,9 +1661,40 @@ export function casaqueValide(c) {
 // atteint 1 000 000 de fers (seuil des permis). Revente des droits par annonce, au prix choisi.
 export const MAX_DROITS = 5, PART_DROIT = 0.15, TAUX_ELEVEUR = { Trot: 0.12, Galop: 0.15 };
 async function galopsSansCourse(db) {
-  // 26/12/2026 (Bruno) : galop, les 3 ans sans course
-  return ((await db.prepare(`SELECT f.* FROM ch_fiches f WHERE f.pays = 'FR' AND f.fam = 'Galop' AND f.age = 3 AND COALESCE(f.courses, 0) = 0
-    AND NOT EXISTS (SELECT 1 FROM an_partants a WHERE a.cheval = f.nom AND a.place IS NOT NULL) ORDER BY f.jour DESC LIMIT 2000`).all()).results || []);
+  // 26/12/2026 (Bruno) : galop, les 3 ans sans course — gardé 10 min (requête lourde, page Éleveur en timeout)
+  return cache(db, 'ec:galops3ans:v1', 600, async () =>
+    ((await db.prepare(`SELECT f.* FROM ch_fiches f WHERE f.pays = 'FR' AND f.fam = 'Galop' AND f.age = 3 AND COALESCE(f.courses, 0) = 0
+    AND NOT EXISTS (SELECT 1 FROM an_partants a WHERE a.cheval = f.nom AND a.place IS NOT NULL) ORDER BY f.jour DESC LIMIT 2000`).all()).results || []));
+}
+// 26/12/2026 : origines d'une liste entière en 3 requêtes groupées (avant : 3 requêtes par cheval,
+// 300 chevaux = 900 requêtes, la liste Éleveur tombait en timeout « ne répond pas »)
+async function originesLot(db, fam, liste) {
+  const par = async (col, vals, sel) => {
+    const out = {}, uniq = [...new Set(vals.filter(Boolean))];
+    for (let i = 0; i < uniq.length; i += 80) {
+      const L = uniq.slice(i, i + 80), ph = L.map(() => '?').join(',');
+      const R = ((await db.prepare(`SELECT ${col} k, ${sel} FROM ch_fiches WHERE pays = 'FR' AND fam = ? AND ${col} IN (${ph}) GROUP BY ${col}`).bind(fam, ...L).all()).results || []);
+      R.forEach((x) => { out[x.k] = x; });
+    }
+    return out;
+  };
+  const [peres, meres, pmeres] = await Promise.all([
+    par('pere', liste.map((f) => f.pere), 'COUNT(*) n, SUM(gains) tot, SUM(gains >= 500000) cracks'),
+    par('mere', liste.map((f) => f.mere), 'COUNT(*) n, MAX(gains) best, SUM(gains) tot'),
+    par('pmere', liste.map((f) => f.pmere), 'COUNT(*) n, AVG(gains) moy'),
+  ]);
+  const map = {};
+  for (const f of liste) {
+    const o = {}, g = +f.gains || 0;
+    const P = f.pere && peres[f.pere];
+    if (P) { const n = Math.max(0, P.n - 1); o.pere = { n, moy: n ? ((+P.tot || 0) - g) / n : 0, cracks: Math.max(0, (+P.cracks || 0) - (g >= 500000 ? 1 : 0)) }; }
+    const F = f.mere && meres[f.mere];
+    if (F) o.freres = { n: Math.max(0, F.n - 1), best: +F.best || 0, tot: Math.max(0, (+F.tot || 0) - g) };
+    const Q = f.pmere && pmeres[f.pmere];
+    if (Q) o.pm = { n: Q.n, moy: Q.moy };
+    map[f.nom] = o;
+  }
+  return map;
 }
 // 26/12/2026 (Bruno) : compteurs en gros sur les boutons, actualisés à chaque qualification
 export async function compteursEleveur(db) {
@@ -1677,17 +1708,15 @@ export async function compteursEleveur(db) {
 export async function eligiblesEleveur(db, fam, q = '') {
   fam = fam === 'Galop' ? 'Galop' : 'Trot';
   const qq0 = String(q || '').toUpperCase().trim();
-  const L = await cache(db, `ec-elig2-${fam}-${jourParis(0)}-${qq0}`, 600, async () => {
+  const L = await cache(db, `ec-elig3-${fam}-${jourParis(0)}-${qq0}`, 600, async () => {
     const src = fam === 'Trot' ? await qualifiesRecents(db) : await galopsSansCourse(db);
     // 26/12/2026 (Bruno : trop peu de qualifiés) : recherche avant le calcul des prix, 300 affichés au lieu de 120
-    const liste = src.filter((x) => !qq0 || x.nom.includes(qq0) || String(x.pere || '').includes(qq0)).slice(0, 300), out = [];
-    for (let i = 0; i < liste.length; i += 20) {
-      out.push(...await Promise.all(liste.slice(i, i + 20).map(async (f) => {
-        const valeur = await prixDe(db, f);
-        return { nom: f.nom, fam, age: f.age, sexe: f.sexe || '', pere: f.pere || '', mere: f.mere || '', entr: f.entr || '', qjour: f.qjour || null, qhippo: f.qhippo || '', valeur, prix: Math.round(valeur * PART_DROIT / 10) * 10 };
-      })));
-    }
-    return out;
+    const liste = src.filter((x) => !qq0 || x.nom.includes(qq0) || String(x.pere || '').includes(qq0)).slice(0, 300);
+    const orig = await originesLot(db, fam, liste.filter((f) => jeune(f))).catch(() => ({}));
+    return liste.map((f) => {
+      const valeur = prixCheval(f, jeune(f) ? (orig[f.nom] || null) : null);
+      return { nom: f.nom, fam, age: f.age, sexe: f.sexe || '', pere: f.pere || '', mere: f.mere || '', entr: f.entr || '', qjour: f.qjour || null, qhippo: f.qhippo || '', valeur, prix: Math.round(valeur * PART_DROIT / 10) * 10 };
+    });
   });
   const pris = new Set(((await db.prepare("SELECT nom FROM ec_droits WHERE etat = 'actif' AND fam = ?").bind(fam).all()).results || []).map((x) => x.nom));
   return (L || []).filter((x) => !pris.has(x.nom));
