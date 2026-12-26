@@ -52,6 +52,7 @@
 <p class="note2" style="text-align:center">Fiche automatique : données officielles des courses (programme et résultats du PMU, ou d'ATG pour la Scandinavie) et, pour les jeunes trotteurs, des qualifications de LeTrot. Les courses listées sont celles que N-TURF a enregistrées ; le palmarès complet (courses, victoires, places, gains) est celui de toute la carrière.</p>
 </main>
 <script src="/site.js?v=20261221q"></script>
+<script src="/commentaires-photo.js?v=20261226a"></script>
 <script>
 (function(){
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -199,10 +200,11 @@
         return '<figure style="margin:0"><a href="' + p.src + '" target="_blank"><img loading="lazy" src="' + p.src + '" alt="' + E(f.nom) + '" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px"></a>' +
           '<figcaption style="font-size:13px;margin-top:4px">📸 Photo de ' + credit +
           (p.lien ? ' · <a href="' + E(p.lien) + '" target="_blank" rel="noopener">🛒 son site</a>' : '') +
-          (p.texte ? '<br>« ' + E(p.texte) + ' »' : '') + '</figcaption></figure>';
+          (p.texte ? '<br>« ' + E(p.texte) + ' »' : '') + '</figcaption><div data-com-photo="' + p.type + ':' + p.id + '"></div></figure>';
       }).join('') + '</div></div>';
       var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
       while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
+      if (window.NTComPhoto) NTComPhoto.monter(z);
     }).catch(function(){});
     // Le passionné poste sa photo (26/12/2026) : cheval cité obligatoire (c'est cette fiche),
     // petit texte, crédit à son nom, validation par Bruno avant publication.

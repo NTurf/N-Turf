@@ -18,14 +18,16 @@
 <p><a class="btn ghost" id="retour" href="/acteurs.html">← Retour</a></p>
 </main>
 <script src="/site.js?v=20261221q"></script>
-<script src="/acteurs.js?v=20261226a"></script>
+<script src="/acteurs.js?v=20261226b"></script>
+<script src="/commentaires-photo.js?v=20261226a"></script>
 <script>
 var PAGES = { eleveur: '/eleveurs.html', entraineur: '/entraineurs.html', ecurie: '/ecuries.html', ecole: '/ecoles.html', metier: '/metiers.html' };
 var id = new URLSearchParams(location.search).get('id');
 fetch('/api/acteurs?id=' + encodeURIComponent(id || ''), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
   var z = document.getElementById('zone');
   if (!d.fiche) { z.innerHTML = '<section class="card"><p>' + NTACT.esc(d.erreur || 'Fiche introuvable.') + '</p></section>'; return; }
-  z.innerHTML = NTACT.fiche(d.fiche);
+  z.innerHTML = NTACT.fiche(d.fiche) + (d.fiche.metier === 'photographe' && /^\d+$/.test(String(d.fiche.id)) ? '<div class="bloc"><div data-com-photo="fiche:' + d.fiche.id + '"></div></div>' : '');
+  if (window.NTComPhoto) NTComPhoto.monter(z);
   document.title = d.fiche.nom + ' – Turf Pro – N-TURF';
   document.getElementById('rub').textContent = NTACT.TYPES[d.fiche.type] || '';
   document.getElementById('retour').href = PAGES[d.fiche.type] || '/acteurs.html';

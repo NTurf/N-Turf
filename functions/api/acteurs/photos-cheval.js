@@ -35,14 +35,14 @@ export async function onRequestGet({ request, env }) {
     photos = (r.results || [])
       .filter((p) => nomComparable(p.cheval) === cible && (!fam || !p.cheval_fam || p.cheval_fam === fam))
       .map((p) => { let d = {}; try { d = JSON.parse(p.data); } catch (e) { /* */ }
-        return { id: p.id, src: '/api/acteurs/photo?id=' + p.id, auteur: d.nom || '', ficheId: p.fiche_id, lien: d.lien || '' }; })
+        return { id: p.id, type: 'photo_pro', src: '/api/acteurs/photo?id=' + p.id, auteur: d.nom || '', ficheId: p.fiche_id, lien: d.lien || '' }; })
       .filter((p) => p.auteur);
   } catch (e) { /* colonnes pas encore là */ }
   try {
     const r = await env.DB.prepare("SELECT id, auteur, cheval, cheval_fam, texte FROM photos_chevaux_membres WHERE statut = 'validee' ORDER BY id DESC LIMIT 60").all();
     photos = photos.concat((r.results || [])
       .filter((p) => nomComparable(p.cheval) === cible && (!fam || !p.cheval_fam || p.cheval_fam === fam))
-      .map((p) => ({ id: p.id, src: '/api/acteurs/photos-cheval?photo=' + p.id, auteur: p.auteur, texte: p.texte || '' })));
+      .map((p) => ({ id: p.id, type: 'photo_membre', src: '/api/acteurs/photos-cheval?photo=' + p.id, auteur: p.auteur, texte: p.texte || '' })));
   } catch (e) { /* table pas encore là */ }
   return json({ photos });
 }

@@ -51,6 +51,11 @@ export async function initActeurs(db) {
     user_id INTEGER NOT NULL, auteur TEXT NOT NULL, cheval TEXT NOT NULL, cheval_fam TEXT,
     texte TEXT, data TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'attente',
     cree TEXT NOT NULL DEFAULT (datetime('now')))`).run();
+  // 26/12/2026 : commentaires des membres sous les photos et sur la page du photographe
+  await db.prepare(`CREATE TABLE IF NOT EXISTS commentaires_photos (id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cible_type TEXT NOT NULL, cible_id INTEGER NOT NULL, user_id INTEGER NOT NULL, auteur TEXT NOT NULL,
+    texte TEXT NOT NULL, supprime INTEGER NOT NULL DEFAULT 0,
+    cree TEXT NOT NULL DEFAULT (datetime('now')))`).run();
   pret = true;
 }
 
