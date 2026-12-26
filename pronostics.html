@@ -130,9 +130,28 @@ function chargerFanny(){
   var hm = function(t){ if (!t) return ''; var d = new Date(t); return isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris'}).replace(':', 'h'); };
   fetch('/api/membres/fanny', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
     if (d.erreur) { el.innerHTML = '<p class="note">🔒 Les repérés de Fanny sont réservés aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>'; return; }
-    var f = d.fanny;
+    var auj = new Date().toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric'});
+    var f = d.fanny && d.fanny.date === auj ? d.fanny : null;
     var tete = '<div class="mast"><img src="/banniere.png?v=3" alt="N-TURF"><div class="titre">Les Repérés</div><div class="titre2">de Fanny</div><div class="devise">Le collectif des passionnés de courses hippiques</div></div>';
-    if (!f || !f.lignes || !f.lignes.length) { el.innerHTML = '<div class="journal fj">' + tete + '<p class="vide2">Les repérés de Fanny arrivent.</p></div>'; return; }
+    var B = d.bilan;
+    var net = function(x){ return '<b class="' + (x >= 0 ? 'pos' : 'neg') + '">' + (x >= 0 ? '+' : '−') + eur(Math.abs(x)) + '</b>'; };
+    var lg = function(lib, mi, ga, cl){ return '<div class="fbl' + (cl || '') + '"><div class="fbl1">' + lib + '</div><div class="fbl2"><span>mise ' + eur(mi) + '</span><span>rapporte ' + eur(ga) + '</span><span>net ' + net(ga - mi) + '</span></div></div>'; };
+    var bloc = function(t, titre){
+      if (!t || (!t.courses && !t.attente)) return '';
+      var m = t.miseS + t.miseC, g = t.gainS + t.gainC;
+      return '<div class="fbk"><h4>' + titre + '</h4>' +
+        '<p>' + t.courses + ' course' + (t.courses > 1 ? 's' : '') + ' courue' + (t.courses > 1 ? 's' : '') + ' · ' + t.chevaux + ' chevaux joués<br>' +
+        '<b>' + t.gagnants + '</b> gagnant' + (t.gagnants > 1 ? 's' : '') + ' · <b>' + t.places + '</b> placé' + (t.places > 1 ? 's' : '') + ' · <b>' + t.couples + '</b> couplé' + (t.couples > 1 ? 's' : '') + ' gagnant' + (t.couples > 1 ? 's' : '') + '</p>' +
+        lg('Simple : 1 € gagnant + 1 € placé', t.miseS, t.gainS) + lg('Couplé gagnant : 1 € la combinaison', t.miseC, t.gainC) + lg('Total', m, g, ' tot') +
+        (t.attente ? '<p class="fatt">⏳ ' + t.attente + ' course' + (t.attente > 1 ? 's' : '') + ' en attente des rapports officiels (pas comptée' + (t.attente > 1 ? 's' : '') + ')</p>' : '') + '</div>';
+    };
+    var bilanHtml = function(avecJour){
+      if (!B || !B.total) return '';
+      var tj = avecJour ? (B.jours || []).filter(function(x){ return x.date === auj; })[0] : null;
+      var hb = bloc(tj, 'Bilan du jour') + bloc(B.total, 'Depuis le ' + B.depuis + (B.total.jours > 1 ? ' (' + B.total.jours + ' jours)' : ''));
+      return hb ? '<div class="rub">Le bilan de Fanny</div><div class="fbil">' + hb + '<p class="fnote">Masse égale : chaque cheval 1 € gagnant + 1 € placé, et le couplé gagnant en combiné sur ses chevaux de la course. Non-partant remboursé. Rapports officiels du PMU.</p></div>' : '';
+    };
+    if (!f || !f.lignes || !f.lignes.length) { el.innerHTML = '<div class="journal fj">' + tete + '<p class="vide2">Pas de repérés aujourd’hui.</p>' + bilanHtml(false) + '</div>'; return; }
     var L = f.lignes.slice().sort(function(a, b){ return a.r - b.r || a.c - b.c; });
     var G = L.filter(function(l){ return l.gagnant; }), nCg = L.filter(function(l){ return l.cg; }).length, nCour = L.filter(function(l){ return l.arrivee && l.arrivee.length; }).length;
     var h = '<div class="journal fj">' + tete + '<div class="dateline"><span>Édition du ' + E(f.date) + '</span><span>' + L.length + ' course' + (L.length > 1 ? 's' : '') + '</span></div>';
@@ -166,23 +185,7 @@ function chargerFanny(){
       });
       h += '</section>';
     });
-    var B = d.bilan, iso = f.date.split('/').reverse().join('-');
-    var net = function(x){ return '<b class="' + (x >= 0 ? 'pos' : 'neg') + '">' + (x >= 0 ? '+' : '−') + eur(Math.abs(x)) + '</b>'; };
-    var lg = function(lib, mi, ga, cl){ return '<div class="fbl' + (cl || '') + '"><div class="fbl1">' + lib + '</div><div class="fbl2"><span>mise ' + eur(mi) + '</span><span>rapporte ' + eur(ga) + '</span><span>net ' + net(ga - mi) + '</span></div></div>'; };
-    var bloc = function(t, titre){
-      if (!t || (!t.courses && !t.attente)) return '';
-      var m = t.miseS + t.miseC, g = t.gainS + t.gainC;
-      return '<div class="fbk"><h4>' + titre + '</h4>' +
-        '<p>' + t.courses + ' course' + (t.courses > 1 ? 's' : '') + ' courue' + (t.courses > 1 ? 's' : '') + ' · ' + t.chevaux + ' chevaux joués<br>' +
-        '<b>' + t.gagnants + '</b> gagnant' + (t.gagnants > 1 ? 's' : '') + ' · <b>' + t.places + '</b> placé' + (t.places > 1 ? 's' : '') + ' · <b>' + t.couples + '</b> couplé' + (t.couples > 1 ? 's' : '') + ' gagnant' + (t.couples > 1 ? 's' : '') + '</p>' +
-        lg('Simple : 1 € gagnant + 1 € placé', t.miseS, t.gainS) + lg('Couplé gagnant : 1 € la combinaison', t.miseC, t.gainC) + lg('Total', m, g, ' tot') +
-        (t.attente ? '<p class="fatt">⏳ ' + t.attente + ' course' + (t.attente > 1 ? 's' : '') + ' en attente des rapports officiels (pas comptée' + (t.attente > 1 ? 's' : '') + ')</p>' : '') + '</div>';
-    };
-    if (B && B.total) {
-      var tj = (B.jours || []).filter(function(x){ return x.date === f.date; })[0];
-      var hb = bloc(tj, 'Bilan du jour') + bloc(B.total, 'Depuis le ' + B.depuis + (B.total.jours > 1 ? ' (' + B.total.jours + ' jours)' : ''));
-      if (hb) h += '<div class="rub">Le bilan de Fanny</div><div class="fbil">' + hb + '<p class="fnote">Masse égale : chaque cheval 1 € gagnant + 1 € placé, et le couplé gagnant en combiné sur ses chevaux de la course. Non-partant remboursé. Rapports officiels du PMU.</p></div>';
-    }
+    h += bilanHtml(true);
     el.innerHTML = h + '<div class="fc-reste"></div></div>';
     // fiches cheval (11/12/2026) : le modèle commun, au-dessus de ses chevaux de chaque course
     if (window.NTFC && /^\d{2}\/\d{2}\/\d{4}$/.test(f.date || '')) NTFC.remplir(el, { qui: 'fanny', couleur: '#c2557f', jour: f.date.split('/').reverse().join('-') });
