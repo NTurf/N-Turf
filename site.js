@@ -197,7 +197,38 @@ window.lienCheval = function(nom, pays, d){
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
   var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
+  // 26/12/2026 (Bruno) : la messagerie garde l'enveloppe du monde d'où l'on vient
+  // (Turf Manager, Turf Pro ou Pronostics), onglets de gauche compris.
+  var estMessages = /^\/messages(\.html)?$/.test(NT_CHEMIN);
+  if (estMessages) {
+    var qm = new URLSearchParams(location.search), mm = qm.get('monde'), rm = qm.get('retour');
+    try {
+      if (/^[eap]$/.test(mm || '')) sessionStorage.setItem('nt_monde_messages', mm);
+      else mm = sessionStorage.getItem('nt_monde_messages');
+      if (rm && /^\/(?!\/)/.test(rm) && !/^\/messages(\.html)?([?#]|$)/.test(rm)) sessionStorage.setItem('nt_retour_messages', rm);
+      else rm = sessionStorage.getItem('nt_retour_messages');
+    } catch (e) {}
+    if (mm === 'e') { estEcurie = true; estActeurs = false; }
+    else if (mm === 'a') { estActeurs = true; estEcurie = false; }
+    else if (mm === 'p') { estEcurie = false; estActeurs = false; }
+    window.NT_RETOUR_MESSAGES = (rm && /^\/(?!\/)/.test(rm) && !/^\/messages(\.html)?([?#]|$)/.test(rm)) ? rm : '';
+  }
   var NT_MONDE = estEcurie ? 'e' : estActeurs ? 'a' : 'p';
+  // Tout lien vers la messagerie emporte le monde et l'endroit exact d'où l'on vient.
+  document.addEventListener('click', function(ev){
+    var a = ev.target.closest && ev.target.closest('a[href]'); if (!a) return;
+    var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
+    if (u.origin !== location.origin || !/^\/messages(\.html)?$/.test(u.pathname)) return;
+    if (!estMessages) {
+      var retour = NT_CHEMIN + location.search + location.hash;
+      try { sessionStorage.setItem('nt_monde_messages', NT_MONDE); sessionStorage.setItem('nt_retour_messages', retour); } catch (e) {}
+      u.searchParams.set('monde', NT_MONDE); u.searchParams.set('retour', retour);
+    } else {
+      u.searchParams.set('monde', NT_MONDE);
+      if (window.NT_RETOUR_MESSAGES) u.searchParams.set('retour', window.NT_RETOUR_MESSAGES);
+    }
+    a.href = u.pathname + u.search + u.hash;
+  }, true);
   var BT = ' <small style="font-size:.72em;font-weight:800;color:#B8892A;letter-spacing:.06em">BIENTÔT</small>';
   var ECURIE = [
     ['/ecurie.html', 'Présentation'],
@@ -598,7 +629,7 @@ window.lienCheval = function(nom, pays, d){
           NTC_VIDER(); fetch('/api/deconnexion',{method:'POST'}).then(function(){ location.href='/'; });
         };
         // Messages privés : enveloppe avec le nombre de messages non lus et de demandes de contact
-        var mpl = document.createElement('a'); mpl.href = '/messages.html';
+        var mpl = document.createElement('a'); mpl.href = '/messages.html?monde=' + NT_MONDE + (estMessages ? (window.NT_RETOUR_MESSAGES ? '&retour=' + encodeURIComponent(window.NT_RETOUR_MESSAGES) : '') : '&retour=' + encodeURIComponent(NT_CHEMIN + location.search + location.hash));
         if (/^\/messages(\.html)?$/.test(location.pathname)) { try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:/api/social/mp') === 0) localStorage.removeItem(k); }); } catch (x) {} } mpl.className = 'mpbadge'; mpl.title = 'Mes messages'; mpl.textContent = '✉';
         w.insertBefore(mpl, w.firstChild); w.insertBefore(document.createTextNode(' '), mpl.nextSibling);
         var majMp = function(){ NTC('/api/social/mp', 170, {credentials:'same-origin'}, '#' + m.pseudo).then(function(d){

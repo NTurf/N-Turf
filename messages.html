@@ -30,9 +30,10 @@ textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
 <main>
 <h1 id="titre">Mes messages</h1>
 <div id="refus" class="note" hidden>🔒 <a href="/inscription.html#connexion">Connecte-toi</a> pour voir tes messages.</div>
+<p id="retourListe" hidden><a id="retourMondeListe" href="#">← Retour où j’étais</a></p>
 <div id="liste"></div>
 <section class="card" id="conv" hidden>
-<p><a href="/messages.html">← Toutes mes conversations</a> · <a id="lienFiche" href="#">Voir sa fiche</a></p>
+<p><a id="retourMonde" href="#" hidden>← Retour où j’étais</a><span id="sepRetour" hidden> · </span><a id="toutesConv" href="/messages.html">Toutes mes conversations</a> · <a id="lienFiche" href="#">Voir sa fiche</a></p>
 <div class="fil" id="fil"></div>
 <div id="dem"></div>
 <div id="ecr"><textarea id="tx" maxlength="2000" placeholder="Ton message… (facultatif si tu joins une photo ou une capture)"></textarea>
@@ -41,19 +42,37 @@ textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
 <p class="barre"><button type="button" class="btn ghost" id="btnPhoto">📷 Photo / capture d’écran</button><input type="file" id="fichier" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" hidden><button type="button" class="btn" id="env">Envoyer</button> <span class="msg" id="msg" role="status" aria-live="polite"></span></p></div>
 </section>
 </main>
-<script src="/site.js?v=20261226l"></script>
+<script src="/site.js?v=20261226n"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function h(c){ return new Date(String(c).replace(' ', 'T') + 'Z').toLocaleString('fr-FR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}); }
-var AVEC = new URLSearchParams(location.search).get('avec');
+var QMSG = new URLSearchParams(location.search);
+var AVEC = QMSG.get('avec');
+var MONDE_MSG = /^[eap]$/.test(QMSG.get('monde') || '') ? QMSG.get('monde') : '';
+var RETOUR_MSG = QMSG.get('retour') || '';
+try {
+  if (MONDE_MSG) sessionStorage.setItem('nt_monde_messages', MONDE_MSG); else MONDE_MSG = sessionStorage.getItem('nt_monde_messages') || '';
+  if (/^\/(?!\/)/.test(RETOUR_MSG) && !/^\/messages(\.html)?([?#]|$)/.test(RETOUR_MSG)) sessionStorage.setItem('nt_retour_messages', RETOUR_MSG);
+  else RETOUR_MSG = sessionStorage.getItem('nt_retour_messages') || '';
+} catch (e) {}
+if (!/^\/(?!\/)/.test(RETOUR_MSG) || /^\/messages(\.html)?([?#]|$)/.test(RETOUR_MSG)) RETOUR_MSG = '';
+function lienMessages(pseudo){
+  var q = new URLSearchParams();
+  if (pseudo) q.set('avec', pseudo);
+  if (MONDE_MSG) q.set('monde', MONDE_MSG);
+  if (RETOUR_MSG) q.set('retour', RETOUR_MSG);
+  return '/messages.html' + (q.toString() ? '?' + q.toString() : '');
+}
+if (RETOUR_MSG) { $('retourMonde').href = RETOUR_MSG; $('retourMonde').hidden = false; $('sepRetour').hidden = false; $('retourMondeListe').href = RETOUR_MSG; $('retourListe').hidden = !!AVEC; }
+$('toutesConv').href = lienMessages();
 function post(b){ return fetch('/api/social/mp', {method:'POST', credentials:'same-origin', cache:'no-store', headers:{'content-type':'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'Erreur'); return x; }); }); }
 function liste(){
   fetch('/api/social/mp', {credentials:'same-origin', cache:'no-store'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
     var L = d.conversations || [];
     $('liste').innerHTML = L.length ? L.map(function(c){
       var et = c.statut === 'attente' ? (c.parMoi ? ' <small class="note2">· demande envoyée, en attente</small>' : ' <small style="color:#e5243b;font-weight:700">· demande de contact</small>') : '';
-      return '<a class="card cv" href="/messages.html?avec=' + encodeURIComponent(c.pseudo) + '"><b>' + E(c.pseudo) + '</b>' + et + '<span style="flex:1"></span>' + (c.nonlus && (c.statut === 'accepte' || !c.parMoi) ? '<span style="color:#e5243b;font-weight:700;font-size:13px;margin-right:6px">nouveau</span><span class="nb">' + c.nonlus + '</span>' : '') + '</a>';
+      return '<a class="card cv" href="' + lienMessages(c.pseudo) + '"><b>' + E(c.pseudo) + '</b>' + et + '<span style="flex:1"></span>' + (c.nonlus && (c.statut === 'accepte' || !c.parMoi) ? '<span style="color:#e5243b;font-weight:700;font-size:13px;margin-right:6px">nouveau</span><span class="nb">' + c.nonlus + '</span>' : '') + '</a>';
     }).join('') : '<p class="empty">Aucune conversation. Pour écrire à un membre, touche son pseudo (dans le tchat ou la liste des connectés), puis « Lui écrire ».</p>';
   }).catch(function(){ $('refus').hidden = false; });
 }
@@ -72,7 +91,7 @@ function conv(){
       $('dem').innerHTML = '<div class="note"><b>' + E(d.pseudo) + '</b> souhaite te contacter. <button type="button" class="btn" id="acc">Accepter</button> <button type="button" class="btn ghost" id="ref">Refuser</button></div>';
       $('ecr').hidden = true;
       $('acc').onclick = function(){ post({action:'repondre', pseudo: AVEC, accepte: true}).then(conv); };
-      $('ref').onclick = function(){ post({action:'repondre', pseudo: AVEC, accepte: false}).then(function(){ location.href = '/messages.html'; }); };
+      $('ref').onclick = function(){ post({action:'repondre', pseudo: AVEC, accepte: false}).then(function(){ location.href = lienMessages(); }); };
     } else if (c && c.statut === 'attente') { $('dem').innerHTML = '<p class="note2">Ta demande de contact attend sa réponse.</p>'; $('ecr').hidden = true; }
     else if (c && c.statut === 'refuse') { $('dem').innerHTML = '<p class="note2">Pas de conversation possible avec ce membre.</p>'; $('ecr').hidden = true; }
   });
