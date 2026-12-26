@@ -31,7 +31,7 @@
     return best.map(function(i){ return cand[i]; });
   }
 
-  function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '' }, rd: { txt: '', bases: [], mode: 'multi' } }); }
+  function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '' }, rd: { txt: '', bases: [], mode: 'multi', syn: [], amorce: false } }); }
 
   // ---------- Répartition ----------
   function repCalc(z, s, cotes){
@@ -68,8 +68,11 @@
     s.rd.bases = s.rd.bases.filter(function(n){ return ch.indexOf(n) >= 0; });
     var ok = ch.length >= 8 && ch.length <= 11;
     // 18/12/2026 : le clavier chiffres du téléphone n'a pas d'espace → on touche les numéros, ou on tape avec le clavier normal
-    var h = '<p class="note2">Touche de 8 à 11 chevaux (ou tape-les : 4 7 1 12… avec espaces, virgules ou tirets), puis touche 0 à 3 bases si tu veux.</p>' +
-      '<div class="oc-ch oc-pick">' + P.filter(function(p){ return !p.np; }).map(function(p){ return '<button type="button" data-rp="' + p.n + '" class="' + (ch.indexOf(p.n) >= 0 ? 'on' : '') + '">' + p.n + '</button>'; }).join('') + '</div>' +
+    // 26/12/2026 (Bruno) : la synthèse N-TURF est déjà cochée et affichée en gros, ajout/retrait libre ensuite
+    var syn = (s.rd.syn || []).filter(function(n){ return P.some(function(p){ return p.n === n && !p.np; }); });
+    var h = (syn.length ? '<div style="background:#e7f6ec;border:2px solid #1d7a3a;border-radius:10px;padding:8px 10px;margin:6px 0"><b style="font-size:1.25em">🎯 Synthèse N-TURF déjà cochée : ' + syn.join(' · ') + '</b><br><span class="note2">Ajoute ou retire les chevaux que tu veux' + (ch.length < 8 ? ' — encore ' + (8 - ch.length) + ' à ajouter pour arriver à 8' : '') + '.</span></div>' : '') +
+      '<p class="note2">Touche de 8 à 11 chevaux (ou tape-les : 4 7 1 12… avec espaces, virgules ou tirets), puis touche 0 à 3 bases si tu veux. ★ = synthèse N-TURF.</p>' +
+      '<div class="oc-ch oc-pick">' + P.filter(function(p){ return !p.np; }).map(function(p){ return '<button type="button" data-rp="' + p.n + '" class="' + (ch.indexOf(p.n) >= 0 ? 'on' : '') + '">' + p.n + (syn.indexOf(p.n) >= 0 ? '★' : '') + '</button>'; }).join('') + '</div>' +
       '<input class="oc-rdl" inputmode="text" autocomplete="off" value="' + E(s.rd.txt) + '" placeholder="n° des chevaux" style="width:100%;box-sizing:border-box">' +
       '<p class="note2" style="margin:6px 0 2px"><b>Bases</b> (touche un cheval de ta liste) :</p>' +
       '<div class="oc-ch">' + ch.map(function(n){ return '<button type="button" data-rb="' + n + '" class="' + (s.rd.bases.indexOf(n) >= 0 ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
@@ -77,8 +80,24 @@
     if (ok) {
       h += '<div class="oc-mode"><label><input type="radio" name="ocr" value="multi"' + (s.rd.mode === 'multi' ? ' checked' : '') + '> Les 4 premiers ensemble</label><label><input type="radio" name="ocr" value="q45"' + (s.rd.mode === 'q45' ? ' checked' : '') + '> 4 des 5 premiers</label></div>';
       var autres = ch.filter(function(n){ return s.rd.bases.indexOf(n) < 0; }), k = 5 - s.rd.bases.length, T = autres.length >= k ? couvrir(autres, k, s.rd.mode).map(function(t){ return s.rd.bases.concat(t.slice().sort(function(a, b){ return a - b; })); }) : null;
-      if (T) h += '<p class="note2"><b>' + T.length + ' tickets de 5</b> : ' + (s.rd.mode === 'multi' ? 'si les 4 premiers sont tous dans ta liste, ils sont ensemble sur au moins un ticket.' : 'si les 5 premiers sont dans ta liste, au moins un ticket en contient 4.') + '</p><table class="st oc-tk">' +
-        T.map(function(l, i){ return '<tr><td>' + (i + 1) + '</td>' + l.map(function(n){ return '<td' + (s.rd.bases.indexOf(n) >= 0 ? ' class="b"' : '') + '>' + n + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+      if (T) {
+        h += '<p class="note2"><b>' + T.length + ' tickets de 5</b> : ' + (s.rd.mode === 'multi' ? 'si les 4 premiers sont tous dans ta liste, ils sont ensemble sur au moins un ticket.' : 'si les 5 premiers sont dans ta liste, au moins un ticket en contient 4.') + '</p><table class="st oc-tk">' +
+          T.map(function(l, i){ return '<tr><td>' + (i + 1) + '</td>' + l.map(function(n){ return '<td' + (s.rd.bases.indexOf(n) >= 0 ? ' class="b"' : '') + '>' + n + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+        // 26/12/2026 (Bruno) : jouer tous les tickets en un seul coup, en neurones, confirmation claire avant
+        if (s.jouer) {
+          var sig = s.rd.mode + '|' + T.map(function(l){ return l.join('-'); }).join('/');
+          if (s.rd.sig !== sig) { s.rd.sig = sig; s.rd.confirme = false; s.rd.msg = ''; }
+          var prixT = 3.75, total = Math.round(T.length * prixT * 100) / 100; // Multi en 4 combiné 5 chevaux, Flexi 25 % : 5 comb. × 0,75
+          if (s.rd.msg) h += '<p class="note2" style="font-size:1.05em">' + s.rd.msg + '</p>';
+          else if (!s.rd.confirme) h += '<p style="margin:10px 0"><button type="button" class="btn" data-rj="1" style="font-size:1.1em;padding:10px 16px">🎯 Jouer ces ' + T.length + ' tickets en un coup — ' + nr(total) + ' neurones</button></p>';
+          else h += '<div style="background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:10px 0"><b style="font-size:1.2em">⚠️ Confirme avant de jouer</b><br>' +
+            T.length + ' tickets Multi en 4 combiné (5 chevaux, Flexi 25 %) à ' + nr(prixT) + ' neurones = <b style="font-size:1.2em">' + nr(total) + ' neurones</b> en un seul coup, dans La Balançoire (aucun argent réel).<br>' +
+            T.map(function(l, i){ return 'Ticket ' + (i + 1) + ' : <b>' + l.join(' · ') + '</b>'; }).join('<br>') +
+            '<p style="margin:10px 0 0"><button type="button" class="btn" data-rjoui="1" style="font-size:1.1em;padding:10px 16px">✅ Oui, je joue les ' + T.length + ' tickets (' + nr(total) + ' neurones)</button> ' +
+            '<button type="button" class="btn ghost" data-rjnon="1" style="padding:10px 16px">Non, annuler</button></p></div>';
+          s.rd.tickets = T;
+        }
+      }
     }
     z.querySelector('.oc-p').innerHTML = h;
     var inp = z.querySelector('.oc-rdl');
@@ -86,16 +105,35 @@
     z.querySelectorAll('[data-rp]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rp'), L = nums(s.rd.txt), k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else if (L.length < 11) L.push(n); s.rd.txt = L.join(' '); rdRendu(z, s, P); }; });
     z.querySelectorAll('[data-rb]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rb'), k = s.rd.bases.indexOf(n); if (k >= 0) s.rd.bases.splice(k, 1); else if (s.rd.bases.length < 3) s.rd.bases.push(n); rdRendu(z, s, P); }; });
     z.querySelectorAll('[name=ocr]').forEach(function(r){ r.onchange = function(){ s.rd.mode = r.value; rdRendu(z, s, P); }; });
+    var bj = z.querySelector('[data-rj]'); if (bj) bj.onclick = function(){ s.rd.confirme = true; rdRendu(z, s, P); };
+    var bn = z.querySelector('[data-rjnon]'); if (bn) bn.onclick = function(){ s.rd.confirme = false; rdRendu(z, s, P); };
+    var bo = z.querySelector('[data-rjoui]'); if (bo) bo.onclick = function(){
+      bo.disabled = true; bo.textContent = '⏳ Enregistrement…';
+      s.jouer(s.rd.tickets || []).then(function(){
+        s.rd.confirme = false;
+        s.rd.msg = '<span class="pos"><b>✅ ' + (s.rd.tickets || []).length + ' tickets joués en un coup.</b> Ils sont dans tes sélections sur cette course. Bonne chance !</span>';
+        rdRendu(z, s, P);
+      }).catch(function(e){
+        s.rd.confirme = false;
+        s.rd.msg = '<span class="neg"><b>❌ Pas joué : ' + E(e && e.message || 'erreur') + '</b></span>';
+        rdRendu(z, s, P);
+      });
+    };
   }
 
-  // z : élément où monter les outils ; cle : la course ; P : partants [{n, nom, cote, np}] ; choisis : chevaux déjà choisis par le joueur
-  window.NTOC = { monter: function(z, cle, P, choisis){
+  // z : élément où monter les outils ; cle : la course ; P : partants [{n, nom, cote, np}] ;
+  // choisis : chevaux déjà choisis par le joueur ; synthese : synthèse N-TURF (déjà cochée au réducteur) ;
+  // jouer : fonction(tickets) → Promise, joue tous les tickets en un coup en neurones (France seulement)
+  window.NTOC = { monter: function(z, cle, P, choisis, synthese, jouer){
     if (!z) return;
     var s = etat(cle);
+    s.jouer = jouer || null;
     if (!s.rep.lignes.length && choisis && choisis.length) s.rep.lignes = choisis.slice(0, 6);
-    if (!s.rd.txt && choisis && choisis.length >= 8) s.rd.txt = choisis.join(' ');
+    if (synthese && synthese.length) s.rd.syn = synthese.slice(0, 11);
+    if (!s.rd.amorce && s.rd.syn.length) { s.rd.txt = s.rd.syn.join(' '); s.rd.amorce = true; }
+    else if (!s.rd.txt && choisis && choisis.length >= 8) s.rd.txt = choisis.join(' ');
     z.innerHTML = '<div class="et"><span>2</span><b>Les outils</b> <small class="note2">(facultatif)</small></div><div class="oc-bar"><button type="button" data-oc="rep" class="' + (s.ouvert === 'rep' ? 'on' : '') + '">Répartition simple gagnant</button><button type="button" data-oc="rd" class="' + (s.ouvert === 'rd' ? 'on' : '') + '">Réducteur de chevaux</button></div><div class="oc-p"></div>';
-    z.querySelectorAll('[data-oc]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-oc'); s.ouvert = s.ouvert === k ? '' : k; NTOC.monter(z, cle, P, choisis); }; });
+    z.querySelectorAll('[data-oc]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-oc'); s.ouvert = s.ouvert === k ? '' : k; NTOC.monter(z, cle, P, choisis, synthese, jouer); }; });
     if (s.ouvert === 'rep') repRendu(z, s, P); else if (s.ouvert === 'rd') rdRendu(z, s, P);
   } };
 })();

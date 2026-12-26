@@ -64,7 +64,7 @@
 <script src="/site.js?v=20261226n"></script>
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/repart.js?v=20261204a"></script>
-<script src="/outils-course.js?v=20261218a"></script>
+<script src="/outils-course.js?v=20261226a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -391,7 +391,7 @@ function dessinerCourse(){
   window.scrollTo(0, sy);
   setTimeout(function(){ vue.style.minHeight = ''; }, 2500);
   brancherCourse();
-  if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS));
+  if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS), (d.site && d.site.sel) || [], PAYS ? null : jouerReducteur);
   synthese(); perfs();
 }
 // Nom du cheval : lien vers sa fiche (05/12/2026)
@@ -473,6 +473,18 @@ function slip(){
   return h;
 }
 function jeuCourant(){ var j = {t:T, formule:F, chevaux:SEL.slice(), bases:B.slice(), associes:AS.slice(), toutOrdre:TOUT, places: parPlace() ? PL.map(function(v){ return v || 'X'; }) : null, mise:miseU()}; if (T === 'MU' && !PAYS) j.en = EN; return j; }
+// Réducteur (26/12/2026, Bruno) : jouer tous les tickets de 5 en un seul coup, en neurones.
+// Chaque ticket = Multi en 4 combiné 5 chevaux, Flexi 25 % : 5 combinaisons × 0,75 = 3,75 neurones.
+function jouerReducteur(tickets){
+  if (!D || D.paris.indexOf('MU') < 0) return Promise.reject(new Error('pas de Multi proposé sur cette course'));
+  var jeux = tickets.map(function(l){ return {t:'MU', formule:'combine', en:4, chevaux:l.slice(), bases:[], associes:[], toutOrdre:false, places:null, mise:0.75}; });
+  return post({action:'parier', jour:JP, r:D.r, c:D.c, jeux:jeux}).then(function(x){
+    compte(x.compte);
+    if (x.pret > 0) MSG = '<span class="pos">🎢 Budget de la course ouvert : Picsou t\'a prêté ' + N(x.pret) + ' neurones pour revenir à 20 (dette +' + N(x.pret) + ').</span>';
+    vCourse(); // les tickets joués apparaissent dans « Mes sélections sur cette course »
+    return x;
+  });
+}
 function brancherCourse(){
   $('ret').onclick = function(e){ e.preventDefault(); location.hash = ''; aller('prog'); };
   document.querySelectorAll('[data-ac]').forEach(function(b){ b.onclick = function(){ ouvrir(JP, D.r, +b.getAttribute('data-ac')); }; });
