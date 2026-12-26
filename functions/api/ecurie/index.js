@@ -5,7 +5,7 @@ import { prepChevaux } from '../../_chevaux.js';
 import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, validerRecit, eligiblesEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, MAX_PRINCIPALE, MAX_COTE, choisirSpecialite, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
-import { regler as reglerMontes } from '../../_monte.js';
+import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsMonteCheval } from '../../_monte.js';
 import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
 import { avancerAnnuaire } from '../../_annuaire.js';
@@ -39,11 +39,13 @@ export async function onRequestGet({ request, env, waitUntil }) {
       top: ((await b.db.prepare('SELECT nom, tresor FROM ec_joueurs ORDER BY tresor DESC LIMIT 10').all()).results || []),
       // 21/12/2026 : comptes rendus à valider (400 fers) et reportages en attente (10 000 fers, validés dans le Journal)
       recits: await recitsAValider(b.db),
+      recitsMonte: await recitsMonteAValider(b.db),
       soins: await suiviSoins(b.db),
       reportages: await (async () => { try { return ((await b.db.prepare("SELECT b.id, b.titre, b.cree, u.pseudo FROM billets b JOIN users u ON u.id = b.auteur_id WHERE b.type = 'reportage' AND b.statut = 'attente' ORDER BY b.id").all()).results || []); } catch (e) { return []; } })() });
   }
   // récits des propriétaires d'un cheval : publics (fiche du cheval)
-  if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
+  if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')),
+    recitsMonte: await recitsMonteCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
   // 25/12/2026 (Bruno) : fiche publique d'une écurie — l'économie du jeu est visible pour tout un chacun
   if (url.searchParams.has('fiche')) { const f = await ficheEcurie(b.db, url.searchParams.get('fiche')); return f ? json({ fiche: f }) : json({ erreur: 'Écurie introuvable.' }, 404); }
   // 20/12/2026 (Bruno) : allocations versées le jour même, une demi-heure après la course (le bandeau appelle souvent cette adresse)
@@ -179,6 +181,11 @@ export async function onRequestPost({ request, env }) {
   if (d.action === 'recit_valider') {
     if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
     const r = await validerRecit(b.db, parseInt(d.id, 10) || 0, d.ok !== false);
+    return json(r, r.erreur ? 400 : 200);
+  }
+  if (d.action === 'recit_monte_valider') {
+    if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+    const r = await validerRecitMonte(b.db, parseInt(d.id, 10) || 0, d.ok !== false);
     return json(r, r.erreur ? 400 : 200);
   }
   if (d.action === 'virer_concours') return rep(await virerConcours(b.db, b.u.id, d.montant));

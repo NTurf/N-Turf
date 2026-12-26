@@ -320,11 +320,19 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
         ((d.recits || []).length ? d.recits.map(function(r){ return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>' + H(r.ecurie) + '</b> · ' + H(r.cheval) + ' · ' + H(String(r.jour || '').split('-').reverse().join('/')) + ' R' + H(r.reunion) + 'C' + H(r.course) +
           '<br><span style="white-space:pre-wrap">' + H(r.texte) + '</span><br><small style="color:var(--soft)">' + (r.payable ? 'Valider = 400 fers pour cette écurie' : 'Pas payé : un autre compte rendu de cette course est payé ou a été écrit avant') + '</small><br>' +
           '<button type="button" class="btn" data-rv="' + H(r.id) + '" style="margin:6px 6px 0 0">Valider</button><button type="button" class="btn ghost" data-rr="' + H(r.id) + '" style="margin-top:6px;color:#c62832;border-color:#c62832">Refuser</button></div>'; }).join('') : '<p style="color:var(--soft);margin:0">Aucun pour le moment.</p>') +
+        '<h3>🏇 Comptes rendus de monte à valider (' + (d.recitsMonte || []).length + ')</h3>' +
+        ((d.recitsMonte || []).length ? d.recitsMonte.map(function(r){ return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>' + H(r.ecurie) + '</b> (' + H(r.role) + ' virtuel) · ' + H(r.cheval) + ' · ' + H(String(r.jour || '').split('-').reverse().join('/')) + ' R' + H(r.reunion) + 'C' + H(r.course) + (r.hippo ? ' · ' + H(r.hippo) : '') + (r.place ? ' · ' + H(r.place) + 'e' : '') +
+          '<br><span style="white-space:pre-wrap">' + H(r.texte) + '</span><br><small style="color:var(--soft)">Valider = 500 fers pour ce joueur (400 + 100 de surplus) et publication sur la fiche du cheval</small><br>' +
+          '<button type="button" class="btn" data-mv="' + H(r.id) + '" style="margin:6px 6px 0 0">Valider</button><button type="button" class="btn ghost" data-mr="' + H(r.id) + '" style="margin-top:6px;color:#c62832;border-color:#c62832">Refuser</button></div>'; }).join('') : '<p style="color:var(--soft);margin:0">Aucun pour le moment.</p>') +
         '<h3>📸 Reportages en attente (' + (d.reportages || []).length + ')</h3>' +
         ((d.reportages || []).length ? d.reportages.map(function(r){ return '<div>' + H(r.titre) + ' <small>par ' + H(r.pseudo) + '</small></div>'; }).join('') + '<p style="margin:4px 0 0"><a href="/ecrire-billet.html">Les lire et les publier dans le Journal</a> (publier = 10 000 fers pour l\'auteur)</p>' : '<p style="color:var(--soft);margin:0">Aucun pour le moment.</p>');
       stats.querySelectorAll('[data-rv],[data-rr]').forEach(function(x){ x.onclick = function(){
         var ok = x.hasAttribute('data-rv'), id = +(x.getAttribute('data-rv') || x.getAttribute('data-rr')); x.disabled = true;
         fetch('/api/ecurie', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'recit_valider', id: id, ok: ok }) }).then(charger).catch(charger);
+      }; });
+      stats.querySelectorAll('[data-mv],[data-mr]').forEach(function(x){ x.onclick = function(){
+        var ok = x.hasAttribute('data-mv'), id = +(x.getAttribute('data-mv') || x.getAttribute('data-mr')); x.disabled = true;
+        fetch('/api/ecurie', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'recit_monte_valider', id: id, ok: ok }) }).then(charger).catch(charger);
       }; });
       ouv.hidden = false;
       ouv.textContent = d.ouvert ? 'Refermer le jeu (testeurs seulement)' : 'Ouvrir le jeu à tous';
