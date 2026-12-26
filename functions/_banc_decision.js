@@ -212,6 +212,7 @@ function noterCourse(v, partants, sig, moment = null, coteActuelle = false) {
       selection.push({ ...x, repli: true, signaux: [...x.signaux, 'complété au meilleur score'] });
     }
   }
+  selection.sort(tri); // classée du plus fort signal au plus faible (Bruno, 26/12/2026)
   return { selection: selection.length >= 3 ? selection : [], notes: notes.sort(tri),
     forte: retenus.length >= 3 };
 }

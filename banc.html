@@ -27,6 +27,9 @@
 .bm-ch{flex:1 1 90px;text-align:center;border:1.5px solid #c9d8ec;border-radius:10px;padding:6px 4px;background:#f7faff}
 .bm-ch b{display:block;font-size:1.7em;line-height:1.1;color:#0B3A8C}
 .bm-ch small{display:block;font-size:.78em;color:#4a5f80;overflow-wrap:anywhere}
+.bm-ch.fort{border:3px solid #c98a00;background:#fff4d6}
+.bm-force{display:block;font-size:1.45em;font-weight:900;color:#157a3a;line-height:1.15;margin:2px 0}
+.bm-rang{display:block;font-weight:900;color:#7a4b00}
 .bm-lecture{margin:8px 0 0;font-weight:800}
 .bm-lecture.solide{color:#157a3a}.bm-lecture.fragile{color:#c62832}.bm-lecture.entre{color:#4a5f80}
 table.bm-b{width:100%;border-collapse:collapse;font-size:.92em;margin:4px 0 10px}
@@ -52,7 +55,7 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 <div id="reunionsHaut"></div>
 <section class="card" id="secDecision" style="border:3px solid #c98a00;background:#fffaf0">
   <h2 style="font-size:1.9em;line-height:1.15;margin:4px 0 8px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Nouvelle section du 26/12/2026 · Personnel, pour toi seul · 3 ou 4 chevaux à chaque course</p>
-  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux à chaque course</b>, complétés au meilleur score si les signaux concordent peu. <b>Trois moments indiqués en gros sur chaque course : 9h, 12h, puis 30 minutes avant le départ (figée).</b>
+  <p class="sub" style="margin-top:0">Pour toi seul, rien n'est affiché sur le site. Par course, on croise tout : synthèse, ton ❤, les repérés, les joueurs d'accord et la cote qui bouge depuis les photos de 9h, 12h, 30 et 5 minutes avant le départ. <b>3 ou 4 chevaux à chaque course, classés du plus fort signal au plus faible, force en gros, ⭐ sur le premier</b>, complétés au meilleur score si les signaux concordent peu. <b>Trois moments indiqués en gros sur chaque course : 9h, 12h, puis 30 minutes avant le départ (figée).</b>
   Chaque moment est photographié et bilanté séparément ci-dessous, pour voir lequel marche le mieux et corriger ensuite, à froid.
   Le suivi gelé principal reste celui de 30 minutes avant, verdict à 200 courses réglées, aucune promesse.</p>
   <div id="decision"><p class="sub">Chargement…</p></div>
@@ -214,14 +217,17 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
       brancherReunions();
     }; });
   }
-  function carteCheval(ch){
+  function carteCheval(ch, rang){
     var fc = function(c){ return String(c).replace('.', ','); };
-    return '<div class="bm-ch"><b>' + ch.n + '</b><small>' + E(ch.nom || '') +
+    var force = (ch.score != null) ? '<span class="bm-force">Force ' + fc(Math.round(ch.score * 10) / 10) + '</span>' : '';
+    return '<div class="bm-ch' + (rang === 0 ? ' fort' : '') + '">' +
+      (rang != null ? '<span class="bm-rang">' + (rang === 0 ? '⭐ Plus fort signal' : 'N°' + (rang + 1) + ' du signal') + '</span>' : '') +
+      '<b>' + ch.n + '</b>' + force + '<small>' + E(ch.nom || '') +
       (ch.coteDepart && ch.cote && ch.coteDepart !== ch.cote
         ? '<br>cote ' + fc(ch.coteDepart) + ' ce matin → <b>' + fc(ch.cote) + '</b> maintenant'
         : ch.cote ? '<br>coté ' + fc(ch.cote) + '/1' : '') +
       (ch.baisse != null && ch.baisse !== 0 ? '<br>' + (ch.baisse > 0 ? '📉 −' + ch.baisse + ' %' : '📈 +' + (-ch.baisse) + ' %') : '') +
-      ((ch.signaux || []).length ? '<br>' + ch.signaux.map(E).join('<br>') : '') + '</small></div>';
+      ((ch.signaux || []).length ? '<br><b>Pourquoi :</b> ' + ch.signaux.map(E).join(' · ') : '') + '</small></div>';
   }
   function rendreMoments(x){
     if (!x.moments || !x.moments.length) return '';
@@ -265,11 +271,11 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
         (x.statut === 'fige' ? 'bm-fort' : x.statut === 'regle' ? 'bm-trot' : 'bm-autre') + '">' +
         (x.statut === 'fige' ? 'figée' : x.statut === 'regle' ? 'réglée' : 'aperçu, figée 30 min avant') + '</span></div>';
       if (x.libelle) t += '<div class="sub">' + E(x.libelle) + '</div>';
-      var selAffichee = x.selection.length ? x.selection : (x.selectionActuelle || []);
+      var selAffichee = (x.selection.length ? x.selection : (x.selectionActuelle || [])).slice().sort(function(a,b){ return (b.score||0)-(a.score||0) || (b.baisse||0)-(a.baisse||0) || a.n-b.n; });
       t += '<p class="bm-lecture solide" style="font-size:1.25em;margin:10px 0 2px">🎯 ' +
         (x.selection.length ? 'Sélection ' + (x.statut === 'apercu' ? 'actuelle' : 'figée') : 'Aide actuelle, hors suivi figé avant correction') +
         ' : ' + selAffichee.map(function(ch){ return ch.n; }).join(' · ') + '</p>';
-      if (selAffichee.length) t += '<div class="bm-top3">' + selAffichee.map(carteCheval).join('') + '</div>';
+      if (selAffichee.length) t += '<div class="bm-top3">' + selAffichee.map(function(ch,i){ return carteCheval(ch,i); }).join('') + '</div>';
       t += rendreMoments(x);
       var bougent = x.bougent || [];
       if (bougent.length) {
