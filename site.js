@@ -499,7 +499,7 @@ window.lienCheval = function(nom, pays, d){
   f.innerHTML =
     '<p class="reseaux"><b>Retrouvez-nous</b>' + RESEAUX.map(function(r){ return '<a href="' + r[1] + '" target="_blank" rel="noopener" style="background:' + r[2] + '">' + r[0] + '</a>'; }).join('') + '</p>' +
     '<p>Jeu responsable · Interdit aux mineurs<br>Joueurs Info Service : 09 74 75 13 13</p>' +
-    '<p><a href="/a-propos.html">À propos</a>·<a href="/installer.html">Installer l\'application</a>·<a href="/contact.html">Contactez-nous</a>·<a href="/plan.html">Plan du site</a>·<a href="/mentions-legales.html">Mentions légales</a>·<a href="/confidentialite.html">Confidentialité</a></p>' +
+    '<p><a href="/a-propos.html">À propos</a>·<a href="/partenariats.html">Partenariats</a>·<a href="/installer.html">Installer l\'application</a>·<a href="/contact.html">Contactez-nous</a>·<a href="/plan.html">Plan du site</a>·<a href="/mentions-legales.html">Mentions légales</a>·<a href="/confidentialite.html">Confidentialité</a></p>' +
     '<p>© N-TURF</p>';
   var stR = document.createElement('style');
   stR.textContent = 'footer .reseaux{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}footer .reseaux b{width:100%;text-align:center;font-family:\'Playfair Display\',Georgia,serif;font-size:17px;color:inherit}footer .reseaux a{color:#fff!important;text-decoration:none!important;font-weight:800;border-radius:20px;padding:7px 18px;margin:0!important;border:2px solid #F0B429}';
