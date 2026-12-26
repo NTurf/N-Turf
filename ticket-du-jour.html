@@ -92,7 +92,8 @@
       D = d; ecart = d.maintenant - Date.now(); $('zone').hidden = false;
       if (APX) { ONG = 'Choix de Bruno'; brouillon(); }
       var iv = $('invite'); if (iv) iv.hidden = !d.visiteur;
-      $('jour').innerHTML = d.jours.map(function(j){ return '<option value="' + j + '"' + (j === d.date ? ' selected' : '') + '>' + fr(j) + (j === d.aujourdhui ? ' (aujourd\'hui)' : '') + '</option>'; }).join('');
+      var demainIso = new Date(new Date(d.aujourdhui + 'T12:00:00').getTime() + 86400000).toISOString().slice(0, 10);
+      $('jour').innerHTML = d.jours.map(function(j){ return '<option value="' + j + '"' + (j === d.date ? ' selected' : '') + '>' + fr(j) + (j === d.aujourdhui ? ' (aujourd\'hui)' : j === demainIso ? ' (demain)' : '') + '</option>'; }).join('');
       dessiner(); formulaire(); chargerQ(); chargerTest();
     }).catch(function(){ $('refus').hidden = false; });
   }
@@ -393,7 +394,20 @@
       '<b>Multi en 4 combiné, Flexi 25 %</b>, 15 combinaisons, <b>' + EUR(t.cout) + ' par course</b> ; <b>Tiercé combiné, Flexi 50 %</b>, 20 combinaisons, <b>' + EUR(t.coutTierce) + ' par course</b> ; ' +
       'et le <b>2 sur 4 en 3 chevaux</b> que beaucoup me demandent, mes 3 premiers chevaux, 3 combinaisons en Flexi 50 %, <b>' + EUR(t.coutDQ) + ' par course</b>. ' +
       'La sélection est figée avant le départ, réglée tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, le Multi et le Tiercé restaient perdants en moyenne, le tiercé combiné autour de 0,30 à 0,36 € rendu par euro misé ; le 2 sur 4 en 3 chevaux touchait 130 fois sur 264, mais ses rapports n\'étaient pas archivés, son rendement se mesurera ici, en vrai. Jouez responsable.</p>';
-    if (tk) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Le ticket du ' + fr(tk.date) + '</b>' + ligneTk(tk, true) + '</div>';
+    // 26/12/2026 (Bruno) : dès que le Quinté de demain est publié, le ticket de demain passe
+    // en gros en premier, date en toutes lettres ; celui d'aujourd'hui descend dessous, en bilan.
+    var jourLong = function(iso){ return new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}); };
+    var demainTk = t.prochain && t.prochain.date > D.date ? t.prochain : null;
+    var aujTk = (t.historique || []).filter(function(x){ return x.date === t.aujourdhui; })[0] || null;
+    var blocAuj = function(x){ return '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Aujourd\'hui, ' + jourLong(x.date) + ' — le bilan du ticket</b>' + ligneTk(x, false) + '</div>'; };
+    if (demainTk) {
+      h += '<div style="border-top:2px solid #c9a227;padding-top:6px"><b style="font-size:20px">🎟️ Le ticket de demain, ' + jourLong(demainTk.date) + '</b>' + ligneTk(demainTk, true) + '</div>';
+      if (tk) h += blocAuj(tk);
+    }
+    else if (tk) {
+      h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b' + (tk.date > t.aujourdhui ? ' style="font-size:20px">🎟️ Le ticket de demain, ' + jourLong(tk.date) : '>Le ticket du ' + fr(tk.date)) + '</b>' + ligneTk(tk, true) + '</div>';
+      if (tk.date > t.aujourdhui && aujTk) h += blocAuj(aujTk);
+    }
     else if (D.date < t.debut) h += '<p><b>Premier ticket le ' + fr(t.debut) + '</b>, dès que le Quinté du jour est publié. Rien de rétroactif : on part de zéro, devant tout le monde.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
       '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎯 Multi en 4 — ses 6 chevaux</b><br><small>Numéros et noms des 6 chevaux s\'afficheront ici, dès le ticket figé avant le départ.</small></div>' +
@@ -401,8 +415,7 @@
       '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎲 2 sur 4 — ses 3 chevaux</b><br><small>Numéros et noms de mes 3 premiers chevaux s\'afficheront ici.</small></div></div>';
     else h += '<p>Pas de ticket figé pour le ' + fr(D.date) + ' : le Quinté du jour n\'était pas encore publié avant le départ, ou la course a été abandonnée. On ne rattrape jamais après coup.</p>';
     if (!tk && cj && cj.jour) h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheCheval(cj.jour.date) + '</div>';
-    if (t.prochain && t.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Déjà figé pour demain</b>' + ligneTk(t.prochain, false) + '</div>';
-    else if (cj && cj.prochain && cj.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>Déjà figé pour demain</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheCheval(cj.prochain.date) + '</div></div>';
+    if (!demainTk && cj && cj.prochain && cj.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>⭐ Déjà figé pour demain, ' + jourLong(cj.prochain.date) + '</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheCheval(cj.prochain.date) + '</div></div>';
     var carteBilan = function(titre, bb){
       return '<div style="flex:1 1 240px;border:1px solid #e5d9ae;border-radius:10px;padding:10px;background:#fff"><b>' + titre + '</b><br>' +
         bb.joues + ' course' + (bb.joues > 1 ? 's' : '') + ' jouée' + (bb.joues > 1 ? 's' : '') + ' sur ' + t.objectif + ' · ' + bb.touches + ' touchée' + (bb.touches > 1 ? 's' : '') +
@@ -421,7 +434,7 @@
         (cj.bilan.rendement !== null ? '<br>Rendement <b>' + String(cj.bilan.rendement).replace('.', ',') + ' € par euro misé</b>' : '') +
         '<br><small>Bilan séparé du choix personnel de Bruno, aucune promesse de gain.</small></div>' : '') +
       '</div></div>';
-    var histo = (t.historique || []).filter(function(x){ return !tk || x.date !== tk.date; });
+    var histo = (t.historique || []).filter(function(x){ return (!tk || x.date !== tk.date) && (!demainTk || x.date !== demainTk.date) && !(tk && tk.date > t.aujourdhui && x.date === t.aujourdhui); });
     if (histo.length) h += '<details style="margin-top:8px"><summary><b>Historique des tickets (' + histo.length + ')</b></summary>' + histo.map(function(x){ return ligneTk(x, false); }).join('') + '</details>';
     h += '<p class="note2" style="margin:8px 0 0">Après un an de Quintés suivis jour après jour, je resserre le jeu : une seule sélection, trois approches comptées séparément, suivies en public. Bilan à 50 puis 100 courses, sans changer la règle entre-temps.</p></section>';
     z.innerHTML = h;
