@@ -317,8 +317,8 @@ window.lienCheval = function(nom, pays, d){
     +'header .bar>*{min-width:0}header .bar .sp{display:none!important}header .bar .burger{grid-area:burger;justify-self:start}header .bar .logo{grid-area:logo;justify-self:start;display:flex;align-items:center;overflow:visible}'
     +'header .bar img.banniere{display:block!important;height:50px!important;width:auto!important;max-width:200px;object-fit:contain;object-position:left center}header .bar .tmlogo,header .bar .ntml{display:none!important}'
     +'header .devise,header .ntcr{display:none!important}'
-    +'header .bar .ntm{grid-area:mondes;justify-self:center;width:min(760px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:none;margin:0;padding:0}'
-    +'header .bar .ntm a{height:42px;font-size:15px;gap:7px;justify-content:center}header .bar .ntm a img{width:44px}header .bar .ntm a span{white-space:nowrap}'
+    +'header .bar .ntm{grid-area:mondes;justify-self:center;width:auto;display:flex;justify-content:center;gap:8px;max-width:100%;margin:0;padding:0}'
+    +'header .bar .ntm a{height:42px;width:auto;flex:none;font-size:15px;gap:7px;justify-content:center;padding:0 16px 0 6px;border-radius:999px}header .bar .ntm a img{width:44px}header .bar .ntm a span{white-space:nowrap}'
     +'header .bar .ntrech{grid-area:rech;justify-self:stretch;width:100%;max-width:560px;margin:0 auto;padding:0!important;position:relative}header .bar .ntrech input{width:100%;box-sizing:border-box;padding:8px 14px!important;font-size:14px!important}'
     +'header .bar .langs{grid-area:pays;flex-direction:row!important;align-items:center;gap:6px;margin:0!important;justify-self:end}'
     +'header .bar .langT{display:block!important;font-size:11px;white-space:nowrap;line-height:1.1;text-align:left;color:#0D1E3D!important;text-shadow:none!important}'
@@ -328,7 +328,7 @@ window.lienCheval = function(nom, pays, d){
     +'@media(max-width:1100px){header .bar{grid-template-columns:auto minmax(130px,180px) minmax(220px,1fr) auto auto;gap:5px 9px;padding:6px 10px 0!important}header .bar img.banniere{height:44px!important;max-width:170px}header .bar .langT{display:none!important}header .bar .ticker{margin:3px -10px 0}}'
     +'@media(max-width:700px){header .bar{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"burger logo pays compte" "mondes mondes mondes mondes" "rech rech rech rech" "ticker ticker ticker ticker";gap:5px 7px;padding:5px 8px 0!important}'
     +'header .bar .logo{justify-self:center}header .bar img.banniere{height:40px!important;max-width:155px}header .bar .langT{display:none!important}'
-    +'header .bar .ntm{width:100%}header .bar .ntm a{height:38px;font-size:13px;gap:4px}header .bar .ntm a img{width:28px}'
+    +'header .bar .ntm{width:auto;max-width:100%;gap:5px}header .bar .ntm a{height:38px;font-size:12.5px;gap:4px;padding:0 9px 0 3px}header .bar .ntm a img{width:24px}'
     +'header .bar .ntrech{max-width:none}header .bar .who,header .bar .compte{font-size:11px!important;max-width:88px;white-space:normal!important;text-align:right;line-height:1.15}'
     +'header .bar .ticker{margin:2px -8px 0}header .bar .ticker span{font-size:12.5px!important;padding:2px 0 2px 100%!important}}';
     document.head.appendChild(soc);
