@@ -70,13 +70,14 @@ table.cl tr.moi td{background:#fff7e3}
 <li><b>Choix en aveugle, comme un concours</b> : vous ne voyez pas ce que les autres ont choisi avant d'avoir joué, et <b>une fois validé, c'est gelé</b> — pas de retour en arrière. Les choix des autres ne se voient qu'après.</li>
 <li><b>Plusieurs joueurs peuvent choisir le même cheval</b> : personne ne reste sur le carreau. Une monte par course, 4 montes par jour au maximum.</li>
 <li>💛 Si au moins 3 joueurs choisissent le même cheval, il devient le <b>Cœur des joueurs</b> de la course sur les pronostics, figé 30 minutes avant le départ.</li>
+<li><b>Votre forme de driver / jockey</b> : chaque jour, entraînement physique, diète et repos. Forme au top : <b>+10 %</b> sur vos gains de monte. Forme négligée : <b>−10 %</b>, jamais plus. Aucune pénalité avant l'alerte de première connexion, puis 14 jours de grâce sans malus.</li>
 <li>Vous touchez <b>un fixe à chaque monte courue</b>, selon votre niveau (100 à 400 fers, voir le barème en haut), <b>plus la part</b> d'un vrai jockey ou driver sur ce que gagne le cheval à sa place : <b>5 % au trot</b>, <b>8,5 % au galop</b>.</li>
 <li>Les gains arrivent dans la trésorerie de votre écurie une demi-heure après la course. Non-partant : monte annulée.</li>
 <li>Réfléchissez bien avant de toucher un cheval : le choix est définitif.</li>
 <li>🏆 Vos résultats comptent toute l'année dans les trois classements de montes : <a href="/podiums-manager.html#or"><b>Cravache d'or</b> (plat), <b>Sulky d'or</b> (attelé) et <b>Étrier d'or</b> (monté)</a>. Chaque mois, les trois premiers de chaque classement reçoivent <b>5 000, 3 000 et 1 500 fers</b> ; pour l'année complète, c'est dix fois plus : <b>50 000, 30 000 et 15 000 fers</b>, versés au début du mois ou de l'année suivante dans votre trésorerie de concours.</li>
 </ul></div>
 </main>
-<script src="/site.js?v=20261225e"></script>
+<script src="/site.js?v=20261226a"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -120,7 +121,7 @@ table.cl tr.moi td{background:#fff7e3}
   }
   function resultat(m){
     if (m.statut === 'annule') return T('Non-partant ou course annulée : monte annulée.', 'Non-runner or race cancelled: ride cancelled.');
-    if (m.statut === 'regle') return (m.place ? ord(m.place) : T('Non placé', 'Unplaced')) + ' · ' + (m.gain > 0 ? '<b class="plus">+' + eur(m.gain) + '</b>' : T('rien à toucher', 'nothing earned'));
+    if (m.statut === 'regle') return (m.place ? ord(m.place) : T('Non placé', 'Unplaced')) + ' · ' + (m.gain > 0 ? '<b class="plus">+' + eur(m.gain) + '</b>' : T('rien à toucher', 'nothing earned')) + (m.forme ? ' <span class="st">(' + T('forme ', 'fitness ') + (m.forme > 0 ? '+' : '') + Math.round(m.forme * 100) + ' %)</span>' : '');
     return (m.fixe ? T('Fixe ', 'Fee ') + eur(m.fixe) + T(' + pourcentage · ', ' + percentage · ') : '') + (m.parti ? T('En course : gains versés une demi-heure après la course.', 'Racing: earnings paid half an hour after the race.') : T('Départ ', 'Start ') + hr(m.heure) + T(' · choix gelé.', ' · choice locked.'));
   }
   function dessiner(){
@@ -136,6 +137,20 @@ table.cl tr.moi td{background:#fff7e3}
       '<p style="margin:8px 0 0;font-size:14px">' + T('Vos 30 derniers jours : ', 'Your last 30 days: ') + '<b>' + nv.montes + '</b> ' + T('monte', 'ride') + (nv.montes > 1 ? 's' : '') + ', <b>' + nv.victoires + '</b> ' + T('victoire', 'win') + (nv.victoires > 1 ? 's' : '') + '.' +
       (sv ? ' ' + T('Pour passer ', 'To move up to ') + sv.ico + ' ' + E(sv.nom) + ' (' + eur(sv.fixe) + ') : ' + [sv.manque.montes ? sv.manque.montes + T(' monte', ' ride') + (sv.manque.montes > 1 ? 's' : '') : '', sv.manque.vic ? sv.manque.vic + T(' victoire', ' win') + (sv.manque.vic > 1 ? 's' : '') : ''].filter(Boolean).join(T(' et ', ' and ')) + T(' de plus.', ' more.') : ' ' + T('Vous êtes au plus haut niveau !', 'You are at the top level!')) +
       ' ' + T('Le niveau est revu chaque jour : sans résultats, on redescend.', 'The level is reviewed every day: without results, you go back down.') + '</p></div>';
+    // 26/12/2026 (Bruno) : métier driver/jockey, jauge de forme en gros
+    var fm = D.forme || {};
+    var pctF = fm.score == null ? 0 : Math.round(fm.score * 100);
+    var coulF = fm.coef > 0 ? '#2E7D32' : fm.coef < 0 ? '#c62832' : '#B8892A';
+    h += '<div class="bx" style="border:2px solid ' + coulF + '"><h2 style="margin:0 0 2px">💪 ' + T('Ma forme de driver / jockey', 'My driver / jockey fitness') + '</h2>' +
+      (fm.alerte ? '<p style="margin:0 0 8px;font-size:15px"><b>' + T('Nouveau : votre entraînement compte !', 'New: your training counts!') + '</b> ' + T('Chaque jour : entraînement physique, diète, repos. Forme au top : +10 % sur vos gains de monte. Négligée : −10 %. Aucune pénalité avant cette alerte, puis 14 jours de grâce sans malus.', 'Every day: physical training, diet, rest. Top fitness: +10% on ride earnings. Neglected: −10%. No penalty before this alert, then 14 days grace with no malus.') + '</p><button type="button" data-forme-alerte="1" style="border:0;background:#1F3A24;color:#fff;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer">' + T('J\'ai compris', 'Got it') + '</button>'
+      : '<div style="font-size:34px;font-weight:900;color:' + coulF + ';line-height:1.1">' + pctF + ' % · ' + E(fm.label || '') + (fm.coef ? ' · ' + (fm.coef > 0 ? '+' : '') + Math.round(fm.coef * 100) + ' %' : '') + '</div>' +
+        '<div style="height:16px;background:#eef2ec;border-radius:999px;overflow:hidden;margin:6px 0"><div style="height:100%;width:' + pctF + '%;background:' + coulF + '"></div></div>' +
+        '<div class="st">' + E(fm.raison || '') + (fm.grace ? ' · ' + T('grâce en cours : pas de malus', 'grace period: no malus') : '') + '</div>') +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">' +
+      [['entrainement','🏃',T('Entraînement','Training')],['diete','🥗',T('Diète','Diet')],['repos','😴',T('Repos','Rest')]].map(function(x){
+        var fait = (fm.fait || []).indexOf(x[0]) >= 0;
+        return '<button type="button" data-forme="' + x[0] + '"' + (fait ? ' disabled' : '') + ' style="border:2px solid ' + (fait ? '#2E7D32' : '#1F3A24') + ';background:' + (fait ? '#e7f4e8' : '#fff') + ';color:#1F3A24;border-radius:12px;padding:12px 4px;font-size:15px;font-weight:800;cursor:pointer;min-height:52px">' + x[1] + ' ' + x[2] + (fait ? ' ✅' : '') + '</button>';
+      }).join('') + '</div></div>';
     h += '<div class="jrs">' + D.jours.map(function(j, i){ return '<button type="button" data-jr="' + j + '"' + (j === D.jour ? ' class="on"' : '') + '>' + (i === 0 ? T('Aujourd\'hui', 'Today') : T('Demain', 'Tomorrow')) + ' · ' + E(jourLib(j)) + '</button>'; }).join('') + '</div>';
     if (!D.ecurie) h += '<div class="bx">🐎 ' + T('Créez d\'abord votre écurie : vos gains de jockey ou de driver iront dans sa trésorerie.', 'First create your stable: your jockey or driver earnings go into its cash.') + ' <a href="/mon-ecurie.html">' + T('Créer mon écurie', 'Create my stable') + '</a></div>';
     // mes montes du jour
@@ -174,6 +189,8 @@ table.cl tr.moi td{background:#fff7e3}
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-jr')) { JOUR = b.getAttribute('data-jr'); R = 0; OUV = {}; charger(); return; }
     if (b.hasAttribute('data-r')) { R = +b.getAttribute('data-r'); OUV = {}; charger(); return; }
+    if (b.hasAttribute('data-forme-alerte')) { b.disabled = true; api({ action: 'forme-alerte' }).then(function(){ charger(); }); return; }
+    if (b.hasAttribute('data-forme')) { b.disabled = true; api({ action: 'forme', tache: b.getAttribute('data-forme') }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Fait ! Votre forme monte.', 'Done! Your fitness rises.') }; charger(); }); return; }
     if (b.hasAttribute('data-rendre')) { var rc = b.getAttribute('data-rendre').split('-'); b.disabled = true;
       api({ action: 'rendre', jour: JOUR, reunion: +rc[0], course: +rc[1] }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : null; charger(); }); return; }
     if (b.hasAttribute('data-n')) {

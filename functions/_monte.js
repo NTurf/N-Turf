@@ -44,6 +44,50 @@ const capN = (s) => String(s || '').toLowerCase().replace(/(^|[\s'-])([a-zà-ÿ]
 const fmt = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
 const pl = (p) => (p === 1 ? '1er' : p + 'e');
 
+// 26/12/2026 (Bruno) : métier driver/jockey — entraînement, diète, repos quotidiens, jauge de forme.
+// Forme au top (≥ 80 % sur 7 jours) : +10 % sur les gains de monte. Négligée (< 40 %) : −10 %, jamais brutal.
+// Aucune pénalité avant l'alerte de première connexion ; grâce de 14 jours ensuite (pas de malus).
+export const FORME = { taches: ['entrainement', 'diete', 'repos'], fenetre: 7, top: 0.8, neglige: 0.4, bonus: 0.10, malus: -0.10, graceJours: 14 };
+const jourPlus = (iso, n) => { const t = new Date(iso + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const diffJ = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);
+export async function formeDe(db, uid, jourCourse) {
+  await prepMonte(db);
+  const neutre = (raison) => ({ score: null, coef: 0, label: 'Neutre', raison, fait: [], alerte: false });
+  const meta = await db.prepare("SELECT valeur FROM ec_meta WHERE cle = 'forme_lancement'").first();
+  const lancement = (meta && meta.valeur) || jourParis(0);
+  if (jourCourse < lancement) return neutre('avant le lancement de la forme');
+  const j = await db.prepare('SELECT forme_vu FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  const auj = jourParis(0);
+  const fait = ((await db.prepare('SELECT tache FROM ec_forme_monte WHERE uid = ? AND jour = ?').bind(uid, auj).all()).results || []).map((x) => x.tache);
+  if (!j || !j.forme_vu) return { ...neutre('pas encore averti'), fait, alerte: true };
+  if (jourCourse < j.forme_vu) return { ...neutre('avant l\'alerte'), fait };
+  let debut = jourPlus(jourCourse, -(FORME.fenetre - 1));
+  if (debut < j.forme_vu) debut = j.forme_vu;
+  if (debut < lancement) debut = lancement;
+  const jours = Math.max(1, diffJ(debut, jourCourse) + 1);
+  const n = ((await db.prepare('SELECT COUNT(*) n FROM ec_forme_monte WHERE uid = ? AND jour >= ? AND jour <= ?').bind(uid, debut, jourCourse).first()) || {}).n || 0;
+  const score = n / (jours * FORME.taches.length);
+  let coef = score >= FORME.top ? FORME.bonus : score < FORME.neglige ? FORME.malus : 0;
+  let label = coef > 0 ? 'Au top' : coef < 0 ? 'Négligée' : 'Correcte';
+  let raison = `forme ${Math.round(score * 100)} % sur ${jours} jour${jours > 1 ? 's' : ''}`;
+  if (coef < 0 && diffJ(j.forme_vu, jourCourse) < FORME.graceJours) { coef = 0; label = 'Correcte'; raison = 'période de grâce après l\'alerte : pas de malus'; }
+  return { score, coef, label, raison, fait, alerte: false, grace: diffJ(j.forme_vu, auj) < FORME.graceJours };
+}
+export async function faireForme(db, uid, d) {
+  await prepMonte(db);
+  if (!(await db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(uid).first())) return { erreur: 'Créez d\'abord votre écurie.' };
+  const auj = jourParis(0);
+  if (d.action === 'forme-alerte') {
+    await db.prepare('UPDATE ec_joueurs SET forme_vu = ? WHERE uid = ? AND forme_vu IS NULL').bind(auj, uid).run();
+    return { ok: true, forme: await formeDe(db, uid, auj) };
+  }
+  const t = String(d.tache || '');
+  if (!FORME.taches.includes(t)) return { erreur: 'Tâche inconnue.' };
+  await db.prepare('UPDATE ec_joueurs SET forme_vu = ? WHERE uid = ? AND forme_vu IS NULL').bind(auj, uid).run();
+  await db.prepare("INSERT OR IGNORE INTO ec_forme_monte (uid, jour, tache, heure) VALUES (?, ?, ?, datetime('now'))").bind(uid, auj, t).run();
+  return { ok: true, forme: await formeDe(db, uid, auj) };
+}
+
 let pret = false;
 export async function prepMonte(db) {
   if (pret) return;
@@ -53,6 +97,8 @@ export async function prepMonte(db) {
   try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN fixe INTEGER').run(); } catch (e) { /* déjà là */ }
   // 25/12/2026 (Bruno) : discipline exacte de la course (PLAT, ATTELE, MONTE…) pour la Cravache, le Sulky et l'Étrier d'or
   try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN disc TEXT').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN forme REAL').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN forme_vu TEXT').run(); } catch (e) { /* déjà là */ }
   // 26/12/2026 (Bruno) : plusieurs joueurs sur le même cheval — l'ancienne table rendait « cle »
   // (jour|réunion|course|cheval) unique ; on la reconstruit sans cette unicité, données conservées.
   // « cle_uid » reste unique : un seul choix par joueur et par course (anti-double).
@@ -68,10 +114,13 @@ export async function prepMonte(db) {
       db.prepare('ALTER TABLE ec_montes_new RENAME TO ec_montes'),
     ]);
   }
+  await db.prepare('CREATE TABLE IF NOT EXISTS ec_meta (cle TEXT PRIMARY KEY, valeur TEXT)').run();
   await db.batch([
     db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_jour ON ec_montes (jour, reunion)'),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_uid ON ec_montes (uid, jour)'),
     // 💛 Cœur des joueurs figé (un seul par course, cle = jour|réunion|course) ; num NULL = pas de cœur
+    db.prepare(`CREATE TABLE IF NOT EXISTS ec_forme_monte (uid INTEGER NOT NULL, jour TEXT NOT NULL, tache TEXT NOT NULL, heure TEXT, PRIMARY KEY (uid, jour, tache))`),
+    db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('forme_lancement', ?)").bind(jourParis(0)),
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_coeur_joueurs (cle TEXT PRIMARY KEY, jour TEXT NOT NULL, reunion INTEGER NOT NULL,
       course INTEGER NOT NULL, num INTEGER, cheval TEXT, hippo TEXT, heure INTEGER, joueurs INTEGER NOT NULL DEFAULT 0,
       place INTEGER, statut TEXT NOT NULL DEFAULT 'fige', cree TEXT)`),
@@ -172,9 +221,12 @@ export async function regler(db, force = false) {
     for (const m of rows) {
       if (np.has(m.num)) { ops.push(db.prepare("UPDATE ec_montes SET statut = 'annule', maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(m.id)); continue; }
       const place = rangDe(G, m.num), alloc = place ? allocPlace(k, place, m.fam) : 0;
-      const pct = Math.round(alloc * (PART[m.fam] || PART.Trot)), fixe = m.fixe == null ? NIVEAUX[NIVEAUX.length - 1].fixe : m.fixe, gain = fixe + pct;
-      if (gain > 0) ops.push(...mouv(db, m.uid, x.jour, 'monte', gain, `Monte de ${capN(m.cheval)} (${place ? pl(place) : 'non placé'}, ${m.hippo} C${m.course}) : fixe ${fmt(fixe)} fers${pct ? ' + ' + fmt(pct) + ' fers' : ''}`, null, 'monte-' + m.id));
-      ops.push(db.prepare("UPDATE ec_montes SET statut = 'regle', place = ?, alloc = ?, gain = ?, disc = COALESCE(disc, ?), maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(place || null, alloc, gain, k.discipline || null, m.id));
+      const pct = Math.round(alloc * (PART[m.fam] || PART.Trot)), fixe = m.fixe == null ? NIVEAUX[NIVEAUX.length - 1].fixe : m.fixe;
+      const fm = await formeDe(db, m.uid, x.jour);
+      const gain = Math.round((fixe + pct) * (1 + fm.coef));
+      const fmTxt = fm.coef ? ` · Forme ${fm.label} : ${fm.coef > 0 ? '+' : ''}${Math.round(fm.coef * 100)} %` : '';
+      if (gain > 0) ops.push(...mouv(db, m.uid, x.jour, 'monte', gain, `Monte de ${capN(m.cheval)} (${place ? pl(place) : 'non placé'}, ${m.hippo} C${m.course}) : fixe ${fmt(fixe)} fers${pct ? ' + ' + fmt(pct) + ' fers' : ''}${fmTxt}`, null, 'monte-' + m.id));
+      ops.push(db.prepare("UPDATE ec_montes SET statut = 'regle', place = ?, alloc = ?, gain = ?, forme = ?, disc = COALESCE(disc, ?), maj = datetime('now') WHERE id = ? AND statut = 'attente'").bind(place || null, alloc, gain, fm.coef, k.discipline || null, m.id));
       if (place >= 1 && place <= 3 && pct > 0) annonces.push({ m, place, gain });
     }
     // 💛 place du Cœur des joueurs de cette course, si un cœur a été figé
@@ -197,7 +249,7 @@ export async function regler(db, force = false) {
 // Ce qu'affiche la page : mes montes du jour, les montes prises dans la réunion, le classement du mois
 export async function etat(db, uid, iso, R) {
   const mois = iso.slice(0, 7);
-  const mes = (await db.prepare('SELECT reunion, course, num, cheval, hippo, heure, fam, statut, place, gain, fixe FROM ec_montes WHERE uid = ? AND jour = ? ORDER BY heure').bind(uid, iso).all()).results || [];
+  const mes = (await db.prepare('SELECT reunion, course, num, cheval, hippo, heure, fam, statut, place, gain, fixe, forme FROM ec_montes WHERE uid = ? AND jour = ? ORDER BY heure').bind(uid, iso).all()).results || [];
   // choix en aveugle : les choix des autres ne se voient que dans les courses où j'ai déjà joué
   const mesCourses = new Set(mes.filter((x) => x.reunion === (R || 0)).map((x) => x.course));
   const prises = ((await db.prepare('SELECT m.course, m.num, m.uid, j.nom FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.jour = ? AND m.reunion = ?').bind(iso, R || 0).all()).results || [])
@@ -208,6 +260,7 @@ export async function etat(db, uid, iso, R) {
     ORDER BY gains DESC, victoires DESC, places DESC LIMIT 100`).bind(mois + '-01', mois + '-31').all()).results || [];
   const NV = await stats30(db, cl.map((x) => x.uid).concat([uid]));
   return {
+    forme: await formeDe(db, uid, jourParis(0)),
     mois, max: MAX_JOUR, niveau: NV.get(uid), niveaux: NIVEAUX.map((x) => ({ nom: x.nom, ico: x.ico, fixe: x.fixe, vic: x.vic })), minMontes: MIN_MONTES,
     mes: mes.map((x) => ({ ...x, parti: !!(x.heure && Date.now() > x.heure - FERME_MS) })),
     prises: prises.map((x) => ({ course: x.course, num: x.num, nom: x.nom || 'Une écurie', moi: x.uid === uid })),

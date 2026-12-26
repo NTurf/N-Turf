@@ -210,7 +210,7 @@ window.lienCheval = function(nom, pays, d){
     ['/tchat-manager.html', '💬 Le tchat Turf Manager'],
     ['/palefrenier-manager.html', '🧑‍🌾 Palefrenier'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
-    ['/montes.html', '🏇 Jockey et driver : mes montes'],
+    ['/montes.html', '🏇 Driver / jockey : montes et forme'],
     ['/eleveur-manager.html', '🐣 Éleveur : mes droits d\'éleveur'],
     ['/metiers-manager.html', '📜 Permis d\'entraîner et d\'élever'],
     ['/reportage-manager.html', '📸 Écrire un reportage'],
