@@ -1661,8 +1661,18 @@ export function casaqueValide(c) {
 // atteint 1 000 000 de fers (seuil des permis). Revente des droits par annonce, au prix choisi.
 export const MAX_DROITS = 5, PART_DROIT = 0.15, TAUX_ELEVEUR = { Trot: 0.12, Galop: 0.15 };
 async function galopsSansCourse(db) {
-  return ((await db.prepare(`SELECT f.* FROM ch_fiches f WHERE f.pays = 'FR' AND f.fam = 'Galop' AND f.age BETWEEN 2 AND 3 AND COALESCE(f.courses, 0) = 0
-    AND NOT EXISTS (SELECT 1 FROM an_partants a WHERE a.cheval = f.nom AND a.place IS NOT NULL) ORDER BY f.jour DESC LIMIT 250`).all()).results || []);
+  // 26/12/2026 (Bruno) : galop, les 3 ans sans course
+  return ((await db.prepare(`SELECT f.* FROM ch_fiches f WHERE f.pays = 'FR' AND f.fam = 'Galop' AND f.age = 3 AND COALESCE(f.courses, 0) = 0
+    AND NOT EXISTS (SELECT 1 FROM an_partants a WHERE a.cheval = f.nom AND a.place IS NOT NULL) ORDER BY f.jour DESC LIMIT 2000`).all()).results || []);
+}
+// 26/12/2026 (Bruno) : compteurs en gros sur les boutons, actualisés à chaque qualification
+export async function compteursEleveur(db) {
+  const [trot, galop, prisT, prisG] = await Promise.all([
+    qualifiesRecents(db).catch(() => []), galopsSansCourse(db).catch(() => []),
+    db.prepare("SELECT nom FROM ec_droits WHERE etat = 'actif' AND fam = 'Trot'").all().then((r) => new Set((r.results || []).map((x) => x.nom))).catch(() => new Set()),
+    db.prepare("SELECT nom FROM ec_droits WHERE etat = 'actif' AND fam = 'Galop'").all().then((r) => new Set((r.results || []).map((x) => x.nom))).catch(() => new Set()),
+  ]);
+  return { trot: trot.filter((x) => !prisT.has(x.nom)).length, galop: galop.filter((x) => !prisG.has(x.nom)).length };
 }
 export async function eligiblesEleveur(db, fam, q = '') {
   fam = fam === 'Galop' ? 'Galop' : 'Trot';

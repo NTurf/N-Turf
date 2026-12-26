@@ -50,7 +50,7 @@ export async function calendrier(db) {
 }
 
 async function calendrier7(db) {
-  return cache(db, 'qualifs:cal2', 1200, async () => {
+  return cache(db, 'qualifs:cal2', 600, async () => {
     const L = [];
     for (const p of ['/courses/qualifications/precedents-jours', '/courses/qualifications/prochains-jours']) {
       const j = attrJson(await page(p), 'program-qualification', ':program');

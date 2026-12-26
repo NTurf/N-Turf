@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, validerRecit, eligiblesEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, validerRecit, eligiblesEleveur, compteursEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, MAX_PRINCIPALE, MAX_COTE, choisirSpecialite, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsMonteCheval } from '../../_monte.js';
@@ -69,13 +69,14 @@ export async function onRequestGet({ request, env, waitUntil }) {
     const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', q = (url.searchParams.get('q') || '').slice(0, 30);
     const fond = (async () => { try { await calculJour(b.db); } catch (e) {} try { await reglerMontes(b.db); } catch (e) {} })();
     if (waitUntil) waitUntil(fond);
-    let dispo = [], err = false;
+    let dispo = [], err = false, compteurs = { trot: 0, galop: 0 };
     const [dj, ann, joueur] = await Promise.all([
       droitsJoueur(b.db, b.u.id), annoncesDroits(b.db, b.u.id),
       b.db.prepare('SELECT nom, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first(),
       eligiblesEleveur(b.db, fam, q).then((x) => { dispo = x; }).catch(() => { err = true; }),
+      compteursEleveur(b.db).then((x) => { compteurs = x; }).catch(() => {}),
     ]);
-    return json({ fam, dispo: dispo.slice(0, 300), erreurListe: err, ...dj, annonces: ann,
+    return json({ fam, dispo: dispo.slice(0, 300), compteurs, erreurListe: err, ...dj, annonces: ann,
       regles: { max: MAX_DROITS, part: PART_DROIT, taux: TAUX_ELEVEUR, seuil: SEUIL_PERMIS }, joueur });
   }
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
