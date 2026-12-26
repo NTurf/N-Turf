@@ -177,7 +177,9 @@ function noterCourse(v, partants, sig, moment = null, coteActuelle = false) {
     // À un moment donné, seule la cote de ce moment compte : jamais une cote plus tardive
     // glissée après coup dans un instantané de 9h ou de 12h. La cote actuelle ne sert que
     // si l'instantané est pris maintenant, dans sa fenêtre, et que la photo manque encore.
-    const cote = (derniere && derniere[p.n]) || (!moment || coteActuelle ? p.cote : null) || null;
+    // Aperçu / figement principal : cote actuelle, jamais la vieille photo de 9h ou 12h
+    // (sinon le mouvement de l'après-midi était invisible et « pas de sélection » partout).
+    const cote = (!moment ? (p.cote || (derniere && derniere[p.n])) : ((derniere && derniere[p.n]) || (coteActuelle ? p.cote : null))) || null;
     // Point de départ du mouvement : la cote de référence du matin, sinon la photo de 9h
     // (sauf pour l'instantané de 9h lui-même, où elle serait à la fois départ et arrivée).
     const depart = p.coteRef || (moment !== '9h' && photos['9h'] ? photos['9h'][p.n] : null) || null;
@@ -196,8 +198,22 @@ function noterCourse(v, partants, sig, moment = null, coteActuelle = false) {
       baisse: baisse == null ? null : Math.round(baisse * 100) });
   }
   const tri = (a, b) => b.score - a.score || (b.baisse || 0) - (a.baisse || 0) || a.n - b.n;
-  const retenus = notes.filter((x) => x.score >= 2.5 && x.familles >= 2).sort(tri).slice(0, 4);
-  return { selection: retenus.length >= 3 ? retenus : [], notes: notes.sort(tri) };
+  // Seuil 1,5 (26/12/2026, 2e correction, testée sur les cotes réelles du jour :
+  // à 2,5, 8 courses sur 25 au mieux, 0 sur les 11 restantes ; à 1,5, 12 sur 25).
+  // S'il manque des chevaux concordants, on complète à 3 au meilleur score, marqué
+  // « complété » : Bruno a toujours une aide de 3 ou 4 chevaux, jamais un vide,
+  // et le bilan distingue les concordances fortes des complétées.
+  const retenus = notes.filter((x) => x.score >= 1.5 && x.familles >= 2).sort(tri).slice(0, 4);
+  const selection = [...retenus];
+  if (selection.length < 3) {
+    for (const x of [...notes].sort(tri)) {
+      if (selection.length >= 3) break;
+      if (x.score <= 0 || selection.some((y) => y.n === x.n)) continue;
+      selection.push({ ...x, repli: true, signaux: [...x.signaux, 'complété au meilleur score'] });
+    }
+  }
+  return { selection: selection.length >= 3 ? selection : [], notes: notes.sort(tri),
+    forte: retenus.length >= 3 };
 }
 
 // Les trois moments d'une course, avec leur fenêtre de prise : de l'heure prévue jusqu'au
