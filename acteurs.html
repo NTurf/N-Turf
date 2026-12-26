@@ -30,7 +30,12 @@
 .cc-hero .paysbar{position:relative;z-index:2}
 .cc-hero .paysbar img{position:static;width:24px;height:16px;object-fit:cover}
 .cc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,20,43,.90) 0%,rgba(8,20,43,.52) 52%,rgba(8,20,43,.05) 82%),linear-gradient(90deg,rgba(8,20,43,.45),rgba(8,20,43,0) 60%)}
-.cc-hero-in{position:relative;z-index:1;max-width:640px;padding:170px 28px 46px}
+.cc-hero-in{position:relative;z-index:1;max-width:760px;padding:120px 28px 42px}
+.cc-metiers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 24px;max-width:720px}
+.cc-metiers a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:13px 8px;border:2px solid rgba(240,180,41,.9);border-radius:16px;background:rgba(8,20,43,.72);color:#fff;text-decoration:none;font-size:19px;font-weight:800;line-height:1.1;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.cc-metiers a span{font-size:26px;line-height:1}
+.cc-metiers a:active,.cc-metiers a:focus{background:#F0B429;color:#0D1E3D}
+body[data-page="acteurs"] section.card{scroll-margin-top:18px}
 .cc-kicker{margin:0 0 14px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#F0B429}
 .cc-hero h1{margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-size:54px;font-weight:700;line-height:1.05;letter-spacing:.005em;color:#fff;text-wrap:balance}
 .cc-filet{width:72px;height:2px;margin:22px 0;background:linear-gradient(90deg,#F0B429,rgba(240,180,41,0))}
@@ -61,15 +66,17 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
 .cc-adr{font-size:19px;font-weight:800;color:var(--blue)}
 @media (min-width:900px){
   .cc-hero{margin:-10px -16px 34px;border-radius:0 0 22px 22px}
-  .cc-hero-in{padding:230px 56px 56px}
+  .cc-hero-in{padding:150px 56px 52px}
   body[data-page="acteurs"] section.card{padding:34px 38px 30px;margin:28px 0}
 }
 @media (max-width:600px){
   .cc-hero{margin:-16px -16px 24px}
   .cc-hero>img.cc-photo{object-position:58% 42%}
   .cc-hero::after{background:linear-gradient(0deg,rgba(8,20,43,.92) 0%,rgba(8,20,43,.55) 58%,rgba(8,20,43,.12) 100%)}
-  .cc-hero-in{padding:210px 22px 32px}
-  .cc-hero h1{font-size:39px}
+  .cc-hero-in{padding:104px 18px 30px}
+  .cc-hero h1{font-size:37px}
+  .cc-metiers{grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 20px}
+  .cc-metiers a{min-height:70px;font-size:18px}
   .cc-promesse{font-size:20px}
   .cc-hero .lead{font-size:15.5px}
   body[data-page="acteurs"] section.card{padding:24px 20px 20px;margin:20px 0}
@@ -86,13 +93,19 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
     <h1>Les Coulisses des Courses</h1>
     <div class="cc-filet" aria-hidden="true"></div>
     <p class="cc-promesse">Plusieurs disciplines, un seul monde : trot et galop, votre écurie, votre vitrine, vos propriétaires, en toute confidentialité.</p>
+    <nav class="cc-metiers" aria-label="Choisir votre métier">
+      <a href="#entraineur"><span aria-hidden="true">🐎</span>Entraîneur</a>
+      <a href="#hippodrome"><span aria-hidden="true">🏟️</span>Hippodrome</a>
+      <a href="#eleveur"><span aria-hidden="true">🌱</span>Éleveur</a>
+      <a href="#proprietaire"><span aria-hidden="true">🏆</span>Propriétaire</a>
+    </nav>
     <p class="lead">Entraîneur de trot ou de galop, français, suédois, finlandais, allemand… : la fiche de votre cheval est déjà créée sur N-TURF — plus de 3 200 trotteurs et plus de 3 300 galopeurs référencés — et normalement votre propre fiche d'entraîneur, voire de driver ou de jockey, l'est aussi. Il ne vous reste qu'à la nourrir — vos photos, votre mot, les nouvelles de vos chevaux — et à garder vos échanges avec vos propriétaires entre vous seulement. C'est gratuit, et nous vous aidons à la compléter et à la valider.</p>
     <p style="margin:0"><a class="btn" href="/espace-pro.html">Je veux ma fiche</a></p>
     <p class="cc-note">Gratuite, sans engagement. Ici, on parle des chevaux et du métier.</p>
   </div>
 </header>
 
-<section class="card">
+<section class="card" id="entraineur">
   <h2>À quoi ressemble votre fiche ?</h2>
   <p>Voici un exemple, avec un nom inventé pour la démonstration. La vôtre racontera votre histoire, avec vos photos et vos chevaux.</p>
   <div class="cc-exemple">
@@ -125,7 +138,7 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
   <p class="cc-cta"><a class="btn" href="/espace-pro.html">Je veux ma fiche</a></p>
 </section>
 
-<section class="card">
+<section class="card" id="proprietaire">
   <h2>Votre salon privé : vos propriétaires, entre vous seulement</h2>
   <p>Le plus beau, c'est ce que le public ne voit pas. Chaque entraîneur, écurie, éleveur ou propriétaire validé peut ouvrir un <b>salon privé</b> : sa « famille » des courses, sur invitation. Un propriétaire peut inviter son entraîneur, un entraîneur invite ses propriétaires : chacun accepte ou refuse, toujours.</p>
   <ul class="regl">
@@ -137,7 +150,7 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
   </ul>
 </section>
 
-<section class="card">
+<section class="card" id="eleveur">
   <h2>L'histoire de votre cheval, de la naissance à la course</h2>
   <p>Un cheval change de propriétaire, change d'entraîneur, mais son histoire, elle, continue. Sur N-TURF, l'éleveur peut publier la photo du poulain à sa naissance, puis chaque propriétaire et chaque entraîneur ajoute ses étapes, datées et signées. Elles rejoignent la section <b>« Son histoire »</b> de la fiche publique du cheval.</p>
   <div class="cc-etapes">
@@ -195,7 +208,7 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
   </div>
 </section>
 
-<section class="card dirigeant">
+<section class="card dirigeant" id="hippodrome">
   <h2 style="font-size:26px;line-height:1.25">🏟️ Directeur d'hippodrome, votre fiche existe déjà, avec plan d'accès.</h2>
   <p style="font-size:19px"><b>396 hippodromes déjà référencés</b>, en France et en Europe. Gérez votre image, annoncez vos événements, mettez vos photos.</p>
   <p style="font-size:26px;letter-spacing:4px;margin:6px 0">🇫🇷 🇧🇪 🇩🇪 🇳🇱 🇸🇪 🇫🇮 🇳🇴 🇩🇰 🇮🇹</p>
