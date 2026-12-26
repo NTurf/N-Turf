@@ -3,6 +3,7 @@ import { peutBanc } from '../../_banc.js';
 import { cpcDuJour, coursesDe, figerMarqueurs, bilanMarqueurs, MARQUEURS_DEBUT } from '../../_banc_marqueurs.js';
 import { jourParis } from '../../_jeu.js';
 import { bilanSuiviQuinte } from '../../_quinte.js';
+import { photographierCotes, figerDecision, decisionDuJour, bilanDecision, testArchiveCotes } from '../../_banc_decision.js';
 
 // Banc d'essai refait (25/12/2026) : courses du jour publié avec leurs badges + suivi gelé des marqueurs.
 // Réservé à Bruno et aux membres autorisés (lecture seule), comme avant. Aucun nom de source, jamais.
@@ -57,6 +58,16 @@ export async function onRequestGet({ request, env }) {
     return { publie: !!parJour[j], courses: cs.length, reunions: new Set(cs.map((x) => (x.reuNom || '') + '|' + x.hippo)).size };
   };
   // arrivée déjà connue dans la synthèse publiée : on la montre, sans rien recalculer
+  // Banc décisionnel (26/12/2026) : personnel à Bruno, jamais envoyé aux membres autorisés
+  // (les comptes de joueurs en aveugle ne doivent pas fuiter). Photos et figement au passage.
+  let decision = null, bilanDec = null, testCotes = null;
+  if (u.role === 'admin') {
+    try { await photographierCotes(db); } catch (e) { /* photos au prochain passage */ }
+    try { await figerDecision(db); } catch (e) { /* figement au prochain passage */ }
+    try { decision = await decisionDuJour(db, iso, d); } catch (e) { decision = null; }
+    try { bilanDec = await bilanDecision(db); } catch (e) { bilanDec = null; }
+    try { testCotes = await testArchiveCotes(db); } catch (e) { testCotes = null; }
+  }
   let bilan = null, bilanQuinte = null;
   try { bilan = await bilanMarqueurs(db); } catch (e) { bilan = null; }
   try { bilanQuinte = await bilanSuiviQuinte(db, auj); } catch (e) { bilanQuinte = null; }
@@ -74,6 +85,6 @@ export async function onRequestGet({ request, env }) {
       solide: courses.filter((x) => x.accord === 'fort' && x.trot).length,
       fragile: courses.filter((x) => x.accord === 'faible').length,
     },
-    bilan, bilanQuinte,
+    bilan, bilanQuinte, decision, bilanDecision: bilanDec, testCotes,
   });
 }

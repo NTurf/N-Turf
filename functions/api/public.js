@@ -13,6 +13,7 @@ import { avancerRepart, lignesBandeau } from '../_repart.js';
 import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
 import { preparerStatFr, avancerStatFr } from '../_stat_fr.js';
 import { avancerCotes } from '../_etude_cotes.js';
+import { photographierCotes, figerDecision } from '../_banc_decision.js';
 import { avancerTest } from '../_test_jeux.js';
 import { extrasResultats, ticketsQuinte } from '../_td.js';
 
@@ -91,6 +92,10 @@ export async function onRequestGet({ env, waitUntil }) {
   // annuaires étrangers (05/12/2026) : un pays à la fois, à tour de rôle chaque minute, une course par visite (quota Cloudflare)
   try { await menageCache(db); } catch (e) {}
   try { await avancerCotes(db); } catch (e) {}
+  // Banc décisionnel privé (26/12/2026) : photos de cote à heures fixes et figement 30 min
+  // avant le départ, aux visites du site ; rien n'en sort dans la réponse publique.
+  try { await photographierCotes(db); } catch (e) {}
+  try { await figerDecision(db); } catch (e) {}
   try { await avancerTest(db); } catch (e) {} // banc d'essai des jeux conseillés (administrateur) : conseils figés avant le départ, au plus toutes les 2 minutes // étude Jouer/Passer du Multi (12/12/2026) : cotes PMU du 01/11 au 11/12, une seule fois, au plus toutes les 15 s
   try { await avancerPcif(db); } catch (e) {} // étude Presse · Coef · Indice du Quinté+ : au plus toutes les 10 minutes (06/12/2026)
   { const P5 = ['SE', 'FI', 'NO', 'DK', 'BE', 'DE', 'NL', 'HK'][Math.floor(Date.now() / 60000) % 8];

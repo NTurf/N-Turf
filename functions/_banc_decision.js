@@ -1,0 +1,404 @@
+// Banc d'essai décisionnel (26/12/2026, Bruno) : à titre personnel, jamais affiché publiquement.
+// Croise tous les signaux disponibles par course — synthèse publiée, ❤ de Bruno, repérés de Fanny,
+// choix des joueurs (montes en aveugle, comptés seulement ici, côté administrateur) et mouvements
+// de cote photographiés à heures fixes (9h, 12h, 30 et 5 minutes avant le départ, aux visites du site).
+// Sélection effective de 3 ou 4 chevaux seulement quand les signaux concordent, sinon « pas de sélection ».
+// Figée 30 minutes avant le départ, suivi gelé, verdict à 200 courses réglées, aucune retouche,
+// aucune promesse. Règles écrites ci-dessous avant le premier jour mesuré.
+import { BASE, get, cache, norm, memeHippo, trouverReunion, detailReunion, detailCourse } from './_pmu.js';
+import { lireContenu } from './_auth.js';
+import { prog, courseBrute, jourParis } from './_jeu.js';
+import { cpcDuJour, accordDe, disciplineDe } from './_banc_marqueurs.js';
+
+export const DECISION_DEBUT = '2026-12-26';
+export const DECISION_SEUIL = 200;
+const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
+const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
+const numCourse = (c) => parseInt(String(c || '').replace(/\D/g, ''), 10) || 0;
+const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
+
+// L'heure de Paris (9h, 12h) en millisecondes, quel que soit le fuseau du serveur.
+function parisEpoch(iso, h, m) {
+  const d = new Date(iso + 'T' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':00Z');
+  const paris = new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Paris' }));
+  const utc = new Date(d.toLocaleString('en-US', { timeZone: 'UTC' }));
+  return d.getTime() + (utc - paris);
+}
+
+let pret = false;
+export async function initDecision(db) {
+  if (pret) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS banc_cotes_photos (
+      jour TEXT NOT NULL, r INTEGER NOT NULL, c INTEGER NOT NULL, moment TEXT NOT NULL,
+      cotes TEXT NOT NULL, prise INTEGER NOT NULL, PRIMARY KEY (jour, r, c, moment))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS banc_decision (
+      cle TEXT PRIMARY KEY, jour TEXT NOT NULL, r INTEGER, hippo TEXT, course INTEGER NOT NULL,
+      heure INTEGER, selection TEXT NOT NULL DEFAULT '[]', statut TEXT NOT NULL DEFAULT 'attente',
+      arrivee TEXT, rapports TEXT, cree TEXT NOT NULL DEFAULT (datetime('now')), regle TEXT)`),
+  ]);
+  pret = true;
+}
+
+// ---------- Photos de cote à heures fixes ----------
+// Aux visites du site (pas d'horloge automatique) : dès qu'un moment est passé et que la course
+// n'est pas partie, on photographie les cotes directes de la course. Au plus 8 courses par passage,
+// les départs les plus proches d'abord, au plus un passage par minute et par instance.
+let _dernierPhoto = 0;
+export async function photographierCotes(db) {
+  if (Date.now() - _dernierPhoto < 60000) return 0;
+  _dernierPhoto = Date.now();
+  await initDecision(db);
+  const iso = jourParis(), now = Date.now();
+  const p = await cache(db, 'prog-' + pmuDate(iso), 120, () => get(`${BASE}/${pmuDate(iso)}`));
+  const reunions = ((p && p.programme && p.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
+  const dues = [];
+  for (const re of reunions) for (const c of re.courses || []) {
+    const heure = c.heureDepart || 0;
+    if (!heure || now >= heure - 60000) continue; // jamais après le départ
+    const moments = [['9h', parisEpoch(iso, 9, 0)], ['12h', parisEpoch(iso, 12, 0)],
+      ['30m', heure - 30 * 60000], ['5m', heure - 5 * 60000]];
+    for (const [moment, quand] of moments) if (now >= quand) dues.push({ r: re.numOfficiel, c: c.numOrdre, moment, heure });
+  }
+  if (!dues.length) return 0;
+  const deja = new Set((((await db.prepare('SELECT r, c, moment FROM banc_cotes_photos WHERE jour = ?').bind(iso).all()).results) || [])
+    .map((x) => x.r + '|' + x.c + '|' + x.moment));
+  const aFaire = dues.filter((x) => !deja.has(x.r + '|' + x.c + '|' + x.moment))
+    .sort((a, b) => a.heure - b.heure).slice(0, 8);
+  let prises = 0;
+  for (const x of aFaire) {
+    try {
+      const D = await get(`${BASE}/${pmuDate(iso)}/R${x.r}/C${x.c}/participants`);
+      const cotes = {};
+      for (const pa of (D && D.participants) || []) {
+        if (pa.statut && pa.statut !== 'PARTANT') continue;
+        const cote = (pa.dernierRapportDirect && pa.dernierRapportDirect.rapport)
+          || (pa.dernierRapportReference && pa.dernierRapportReference.rapport) || null;
+        if (cote > 0) cotes[pa.numPmu] = cote;
+      }
+      if (!Object.keys(cotes).length) continue;
+      await db.prepare('INSERT OR IGNORE INTO banc_cotes_photos (jour, r, c, moment, cotes, prise) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(iso, x.r, x.c, x.moment, JSON.stringify(cotes), now).run();
+      prises++;
+    } catch (e) { /* on réessaiera au prochain passage, avant le départ */ }
+  }
+  return prises;
+}
+
+// ---------- Signaux d'une journée publiée ----------
+async function signauxJour(db, iso, d) {
+  // ❤ de Bruno (fichier + Administration) et repérés de Fanny, pour ce jour seulement
+  const coeurs = new Map(), reperes = new Map();
+  try {
+    const co = await lireContenu(db, 'coeurs-' + iso) || await lireContenu(db, 'coeurs');
+    if (co && isoDe(co.date) === iso) for (const l of co.lignes || [])
+      coeurs.set(norm(l.h) + '|' + l.c, new Set(nums(l.ch)));
+  } catch (e) { /* pas de cœurs ce jour */ }
+  try {
+    const f = await lireContenu(db, 'fanny-' + iso) || await lireContenu(db, 'fanny');
+    if (f && isoDe(f.date) === iso) for (const l of f.lignes || [])
+      reperes.set(l.r + '|' + l.c, new Set(nums(l.ch)));
+  } catch (e) { /* pas de repérés ce jour */ }
+  // Choix des joueurs : comptés par cheval, jamais montrés ailleurs qu'ici (administrateur)
+  const joueurs = new Map();
+  try {
+    const rows = (await db.prepare(
+      'SELECT reunion, course, num, COUNT(*) AS n FROM ec_montes WHERE jour = ? GROUP BY reunion, course, num')
+      .bind(iso).all()).results || [];
+    for (const x of rows) joueurs.set(x.reunion + '|' + x.course + '|' + x.num, x.n);
+  } catch (e) { /* montes pas encore créées */ }
+  // Photos de cote du jour
+  const photos = new Map();
+  try {
+    const rows = (await db.prepare('SELECT r, c, moment, cotes FROM banc_cotes_photos WHERE jour = ?').bind(iso).all()).results || [];
+    for (const x of rows) {
+      const k = x.r + '|' + x.c;
+      if (!photos.has(k)) photos.set(k, {});
+      try { photos.get(k)[x.moment] = JSON.parse(x.cotes); } catch (e) { /* photo illisible */ }
+    }
+  } catch (e) { /* pas encore de photos */ }
+  return { coeurs, reperes, joueurs, photos };
+}
+
+// Règles de score, écrites d'avance (26/12/2026) :
+// synthèse 1er = 3, 2e-3e = 2, 4e-8e = 1 · ❤ = 3 · repéré = 2 ·
+// joueurs d'accord : 3 et plus = 3, 2 = 2, 1 = 1 ·
+// cote en baisse depuis la première photo du jour : 50 % et plus = 3, 25 % = 2, 10 % = 1 ;
+// cote en hausse de 25 % et plus = −2, de 10 % = −1.
+// Sélection : score de 4 au moins ET au moins deux familles de signaux différentes,
+// les 4 meilleurs ; s'il n'y en a pas au moins 3, pas de sélection.
+function noterCourse(v, partants, sig) {
+  const synthese = v.synthese, rang = new Map(synthese.map((n, i) => [n, i + 1]));
+  const photos = sig.photos.get(v.reunion + '|' + v.course) || {};
+  const premiere = photos['9h'] || photos['12h'] || photos['30m'] || null;
+  const derniere = photos['5m'] || photos['30m'] || photos['12h'] || null;
+  const notes = [];
+  for (const p of partants) {
+    if (p.np) continue;
+    let score = 0; const familles = new Set(), signaux = [];
+    const r = rang.get(p.n);
+    if (r) {
+      score += r === 1 ? 3 : r <= 3 ? 2 : r <= 8 ? 1 : 0;
+      if (r <= 8) { familles.add('synthese'); signaux.push((r === 1 ? '1er' : r + 'e') + ' de la synthèse'); }
+    }
+    if (v.coeur.has(p.n)) { score += 3; familles.add('coeur'); signaux.push('❤ coup de cœur'); }
+    if (v.repere.has(p.n)) { score += 2; familles.add('repere'); signaux.push('repéré'); }
+    const nj = sig.joueurs.get(v.reunion + '|' + v.course + '|' + p.n) || 0;
+    if (nj) {
+      score += nj >= 3 ? 3 : nj === 2 ? 2 : 1;
+      familles.add('joueurs'); signaux.push(nj + ' joueur' + (nj > 1 ? 's' : '') + ' d’accord');
+    }
+    const cote = (derniere && derniere[p.n]) || p.cote || null;
+    let baisse = null;
+    if (premiere && premiere[p.n] > 0 && cote > 0) {
+      baisse = (premiere[p.n] - cote) / premiere[p.n];
+      if (baisse >= 0.5) { score += 3; familles.add('cote'); signaux.push('cote en forte baisse'); }
+      else if (baisse >= 0.25) { score += 2; familles.add('cote'); signaux.push('cote en baisse'); }
+      else if (baisse >= 0.10) { score += 1; familles.add('cote'); signaux.push('cote en légère baisse'); }
+      else if (baisse <= -0.25) { score -= 2; signaux.push('cote en hausse'); }
+      else if (baisse <= -0.10) { score -= 1; signaux.push('cote en légère hausse'); }
+    }
+    notes.push({ n: p.n, nom: p.nom || '', cote, score, familles: familles.size, signaux,
+      baisse: baisse == null ? null : Math.round(baisse * 100) });
+  }
+  const retenus = notes.filter((x) => x.score >= 4 && x.familles >= 2)
+    .sort((a, b) => b.score - a.score || (a.cote || 99) - (b.cote || 99) || a.n - b.n).slice(0, 4);
+  return { selection: retenus.length >= 3 ? retenus : [], notes: notes.sort((a, b) => b.score - a.score) };
+}
+
+// Les courses de la synthèse publiée, avec leur sélection décisionnelle (aperçu avant figement,
+// sélection figée ensuite). Administrateur seulement : l'API ne l'envoie qu'à Bruno.
+export async function decisionDuJour(db, iso, d) {
+  await initDecision(db);
+  if (!d || !Array.isArray(d.reunions)) return { jour: iso, courses: [] };
+  const sig = await signauxJour(db, iso, d);
+  const p = await cache(db, 'prog-' + pmuDate(iso), 120, () => get(`${BASE}/${pmuDate(iso)}`));
+  const reunions = (p && p.programme && p.programme.reunions) || [];
+  const figees = new Map((((await db.prepare('SELECT * FROM banc_decision WHERE jour = ?').bind(iso).all()).results) || [])
+    .map((x) => [x.cle, x]));
+  const courses = [];
+  for (const re of d.reunions) {
+    const reu = trouverReunion(reunions, re.brut || re.hippodrome, re.nom);
+    let details = [];
+    if (reu) { try { details = await detailReunion(db, pmuDate(iso), reu); } catch (e) { details = []; } }
+    for (const c of re.courses || []) {
+      const num = numCourse(c.course);
+      const det = details.find((x) => x.num === num);
+      const e = c.enrichissement || {};
+      const v = {
+        hippo: re.hippodrome || re.brut || '', reuNom: re.nom || '', course: num,
+        reunion: (e.course && e.course.reunion) || (reu && reu.numOfficiel) || null,
+        heure: (e.course && e.course.heure) || (det && det.heure) || null,
+        libelle: (e.course && e.course.libelle) || (det && det.libelle) || '',
+        discipline: disciplineDe(c), accord: accordDe(c),
+        synthese: nums(c.synthese),
+        coeur: new Set([...nums(c.choix), ...((sig.coeurs.get(norm(re.hippodrome || re.brut) + '|' + num)) || [])]),
+        repere: new Set([...nums(c.notes)]),
+      };
+      const repF = v.reunion ? sig.reperes.get(v.reunion + '|' + num) : null;
+      if (repF) for (const n of repF) v.repere.add(n);
+      const cle = iso + '|' + (v.reunion || norm(v.hippo)) + '|' + num;
+      const figee = figees.get(cle);
+      let selection = [], statut = 'apercu';
+      if (figee) {
+        try { selection = JSON.parse(figee.selection || '[]'); } catch (err) { selection = []; }
+        statut = figee.statut === 'regle' ? 'regle' : 'fige';
+      } else if (det && det.partants && det.partants.length) {
+        selection = noterCourse(v, det.partants, sig).selection;
+      }
+      const arrivee = nums((c.resultat && c.resultat.arrivee) || c.arrivee).slice(0, 4);
+      courses.push({ hippo: v.hippo, reuNom: v.reuNom, course: num, reunion: v.reunion, heure: v.heure,
+        libelle: v.libelle, discipline: v.discipline, accord: v.accord,
+        selection, statut, arrivee });
+    }
+  }
+  courses.sort((a, b) => (a.heure || 0) - (b.heure || 0) || a.hippo.localeCompare(b.hippo) || a.course - b.course);
+  return { jour: iso, debut: DECISION_DEBUT, seuil: DECISION_SEUIL, courses,
+    avecSelection: courses.filter((x) => x.selection.length).length };
+}
+
+// Figement automatique : 30 minutes avant le départ (fenêtre jusqu'à 2 minutes avant, aux visites
+// du site et à l'ouverture du banc). Après le départ, rien n'est figé : course manquée, sans rattrapage.
+let _dernierFige = 0;
+export async function figerDecision(db) {
+  if (Date.now() - _dernierFige < 120000) return 0;
+  _dernierFige = Date.now();
+  await initDecision(db);
+  const iso = jourParis();
+  if (iso < DECISION_DEBUT) return 0;
+  const d = await cpcDuJour(db, iso);
+  if (!d) return 0;
+  const now = Date.now();
+  const vue = await decisionDuJour(db, iso, d);
+  let n = 0;
+  for (const x of vue.courses) {
+    if (x.statut !== 'apercu' || !x.heure) continue;
+    if (now < x.heure - 30 * 60000 || now > x.heure - 2 * 60000) continue;
+    const cle = iso + '|' + (x.reunion || norm(x.hippo)) + '|' + x.course;
+    await db.prepare(`INSERT OR IGNORE INTO banc_decision (cle, jour, r, hippo, course, heure, selection)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .bind(cle, iso, x.reunion, x.hippo, x.course, x.heure, JSON.stringify(x.selection)).run();
+    n++;
+  }
+  return n;
+}
+
+// Règlement automatique aux rapports officiels, comme les marqueurs : un rapport manquant
+// n'est jamais compté perdant. Bilan : courses figées réglées, avec sélection, gagnant dans
+// la sélection, 2 de la sélection dans les 3, rendement 1 € gagnant + 1 € placé par cheval.
+async function reglerDecision(db) {
+  const auj = jourParis();
+  const L = (await db.prepare("SELECT * FROM banc_decision WHERE statut = 'attente' AND jour <= ? ORDER BY jour, heure LIMIT 40").bind(auj).all()).results || [];
+  const progs = new Map();
+  for (const x of L) {
+    try {
+      if (!progs.has(x.jour)) progs.set(x.jour, await prog(db, x.jour));
+      const b = x.r ? courseBrute(progs.get(x.jour), x.r, x.course) : null;
+      const arrivee = b && Array.isArray(b.c.ordreArrivee) ? b.c.ordreArrivee.flat() : [];
+      if (!b || arrivee.length < 2) {
+        if (x.jour < auj) await db.prepare("UPDATE banc_decision SET statut = 'annule', regle = datetime('now') WHERE cle = ? AND statut = 'attente'").bind(x.cle).run();
+        continue;
+      }
+      const det = await detailCourse(db, pmuDate(x.jour), x.r, b.c);
+      const rap = (nom) => { const r = (det.rapports || []).find((y) => y.nom === nom); return r ? r.euros : null; };
+      const arr = (det.arrivee && det.arrivee.length >= 2 ? det.arrivee : arrivee).slice(0, 4);
+      const rapports = { g: rap('Gagnant'), p: [rap('Placé ' + arr[0]), rap('Placé ' + arr[1]), rap('Placé ' + arr[2])] };
+      if (!rapports.g && x.jour >= auj) continue;
+      await db.prepare("UPDATE banc_decision SET statut = 'regle', arrivee = ?, rapports = ?, regle = datetime('now') WHERE cle = ? AND statut = 'attente'")
+        .bind(JSON.stringify(arr), JSON.stringify(rapports), x.cle).run();
+    } catch (e) { /* on réessaiera au prochain passage */ }
+  }
+}
+
+export async function bilanDecision(db) {
+  await initDecision(db);
+  try { await reglerDecision(db); } catch (e) { /* règlement au prochain passage */ }
+  const rows = (await db.prepare('SELECT * FROM banc_decision ORDER BY jour, heure').all()).results || [];
+  const reglees = rows.filter((x) => x.statut === 'regle');
+  const avec = reglees.filter((x) => { try { return JSON.parse(x.selection || '[]').length >= 3; } catch (e) { return false; } });
+  let gagnantDans = 0, deuxDans3 = 0, mise = 0, retour = 0;
+  for (const x of avec) {
+    const sel = JSON.parse(x.selection).map((y) => y.n);
+    const arr = JSON.parse(x.arrivee || '[]');
+    if (sel.includes(arr[0])) gagnantDans++;
+    if (sel.filter((n) => arr.slice(0, 3).includes(n)).length >= 2) deuxDans3++;
+    const rp = JSON.parse(x.rapports || 'null');
+    if (rp && rp.g > 0 && rp.p && rp.p[0] > 0) for (const n of sel) {
+      mise += 2;
+      if (arr[0] === n) retour += rp.g;
+      const pos = arr.slice(0, 3).indexOf(n);
+      if (pos >= 0 && rp.p[pos] > 0) retour += rp.p[pos];
+    }
+  }
+  return { debut: DECISION_DEBUT, seuil: DECISION_SEUIL,
+    figees: rows.filter((x) => x.statut !== 'annule').length,
+    reglees: reglees.length, avecSelection: avec.length,
+    sansSelection: reglees.length - avec.length,
+    enAttente: rows.filter((x) => x.statut === 'attente').length,
+    gagnantDans, deuxDans3,
+    rendement: mise ? Math.round((retour / mise) * 1000) / 1000 : null };
+}
+
+// ---------- Test d'archive : cote du matin → cote au départ ----------
+// Toutes les courses françaises stockées depuis le 01/11/2026 (cote de référence du matin,
+// cote directe au départ, place, rapports). Par tranche de baisse, en deux moitiés,
+// et croisé avec la synthèse (3 premiers), le ❤ et les repérés quand ils sont connus.
+// Calculé une fois puis gardé 6 heures ; visible seulement dans le banc privé.
+function bilanChevaux(L) {
+  const b = { n: L.length, victoires: 0, top3: 0, miseG: 0, retG: 0, miseP: 0, retP: 0 };
+  for (const x of L) {
+    if (x.place === 1) b.victoires++;
+    if (x.place >= 1 && x.place <= 3) b.top3++;
+    if (x.rapG > 0) { b.miseG++; if (x.place === 1) b.retG += x.rapG; }
+    if (x.rapP && x.rapP[0] > 0) {
+      b.miseP++;
+      if (x.place >= 1 && x.place <= 3 && x.rapP[x.place - 1] > 0) b.retP += x.rapP[x.place - 1];
+    }
+  }
+  return { n: b.n, victoires: b.victoires, top3: b.top3,
+    rendementG: b.miseG ? Math.round((b.retG / b.miseG) * 1000) / 1000 : null,
+    rendementP: b.miseP ? Math.round((b.retP / b.miseP) * 1000) / 1000 : null };
+}
+
+export async function testArchiveCotes(db) {
+  return cache(db, 'banc-test-cotes-v1', 6 * 3600, async () => {
+    const hier = jourParis(-1);
+    const rows = (await db.prepare(
+      "SELECT jour, r, c, hippo, cotes, rap FROM etude_cotes WHERE jour >= '2026-11-01' AND jour <= ? AND v = 2 ORDER BY jour")
+      .bind(hier).all()).results || [];
+    // Signaux connus par jour : synthèse 3 premiers, ❤, repérés
+    const synthese = new Map(), coeurs = new Map(), reperes = new Map();
+    try {
+      const C = (await db.prepare(
+        "SELECT cle, data FROM contenu WHERE cle LIKE 'cpc-2026-%' OR cle LIKE 'coeurs-2026-%' OR cle LIKE 'fanny-2026-%'").all()).results || [];
+      for (const row of C) {
+        let d; try { d = JSON.parse(row.data); } catch (e) { continue; }
+        const iso = isoDe(d && d.date); if (!iso || iso < '2026-11-01') continue;
+        if (row.cle.startsWith('cpc-')) for (const re of d.reunions || []) for (const c of re.courses || []) {
+          const k = iso + '|' + numCourse(c.course);
+          if (!synthese.has(k)) synthese.set(k, []);
+          synthese.get(k).push({ hippo: re.hippodrome || re.brut || '', top3: new Set(nums(c.synthese).slice(0, 3)) });
+        }
+        else if (row.cle.startsWith('coeurs-')) for (const l of d.lignes || []) {
+          const k = iso + '|' + l.c;
+          if (!coeurs.has(k)) coeurs.set(k, []);
+          coeurs.get(k).push({ hippo: l.h || '', ch: new Set(nums(l.ch)) });
+        }
+        else if (row.cle.startsWith('fanny-')) for (const l of d.lignes || [])
+          reperes.set(iso + '|' + l.r + '|' + l.c, new Set(nums(l.ch)));
+      }
+    } catch (e) { /* signaux partiels : le test des cotes reste valable */ }
+    const chevaux = [];
+    let courses = 0;
+    for (const x of rows) {
+      let cotes, rap;
+      try { cotes = JSON.parse(x.cotes || '{}'); rap = JSON.parse(x.rap || '[]'); } catch (e) { continue; }
+      const rapDe = (nom) => { const r = (rap || []).find((y) => y.nom === nom); return r ? r.euros : null; };
+      const arr = Object.entries(cotes).filter(([, v]) => v[2] >= 1 && v[2] <= 3)
+        .sort((a, b) => a[1][2] - b[1][2]).map(([n]) => Number(n));
+      const rapG = rapDe('Gagnant');
+      const rapP = arr.length >= 3 ? [rapDe('Placé ' + arr[0]), rapDe('Placé ' + arr[1]), rapDe('Placé ' + arr[2])] : null;
+      // rapprochement hippodrome tolérant aux noms courts/longs
+      const trouve = (map) => (map.get(x.jour + '|' + x.c) || []).find((v) => memeHippo(v.hippo, x.hippo)) || null;
+      const syn = trouve(synthese), coe = trouve(coeurs);
+      const rep = reperes.get(x.jour + '|' + x.r + '|' + x.c) || null;
+      let lu = false;
+      for (const [n, v] of Object.entries(cotes)) {
+        const direct = v[0], ref = v[1], place = v[2] || 0;
+        if (!(direct > 0) || !(ref > 0) || !place) continue;
+        lu = true;
+        chevaux.push({ jour: x.jour, baisse: (ref - direct) / ref, place, rapG, rapP,
+          syn: syn ? syn.top3.has(Number(n)) : null,
+          coeur: coe ? coe.ch.has(Number(n)) : null,
+          repere: rep ? rep.has(Number(n)) : null });
+      }
+      if (lu) courses++;
+    }
+    const jours = [...new Set(chevaux.map((x) => x.jour))].sort();
+    const milieu = jours.length ? jours[Math.floor(jours.length / 2)] : null;
+    const tranches = [
+      ['Cote en hausse de plus de 10 %', (b) => b < -0.10],
+      ['Cote stable (−10 % à +10 %)', (b) => b >= -0.10 && b < 0.10],
+      ['Baisse de 10 à 25 %', (b) => b >= 0.10 && b < 0.25],
+      ['Baisse de 25 à 50 %', (b) => b >= 0.25 && b < 0.50],
+      ['Baisse de plus de 50 %', (b) => b >= 0.50],
+    ].map(([libelle, f]) => {
+      const L = chevaux.filter((x) => f(x.baisse));
+      return { libelle, ...bilanChevaux(L),
+        moitie1: bilanChevaux(L.filter((x) => x.jour < milieu)),
+        moitie2: bilanChevaux(L.filter((x) => x.jour >= milieu)) };
+    });
+    const forte = chevaux.filter((x) => x.baisse >= 0.25);
+    const croise = (libelle, cle) => {
+      const connus = forte.filter((x) => x[cle] != null);
+      return { libelle, coursesConnues: connus.length,
+        avec: bilanChevaux(connus.filter((x) => x[cle])),
+        sans: bilanChevaux(connus.filter((x) => !x[cle])) };
+    };
+    return { debut: '2026-11-01', fin: hier, courses, chevaux: chevaux.length, milieu,
+      tranches,
+      croises: [croise('Baisse de 25 % et plus, dans les 3 premiers de la synthèse', 'syn'),
+        croise('Baisse de 25 % et plus, coup de cœur ❤', 'coeur'),
+        croise('Baisse de 25 % et plus, repéré', 'repere')] };
+  });
+}
