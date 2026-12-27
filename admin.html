@@ -48,14 +48,14 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <div class="fam"><h2 class="famt">🏇 Pronostics et course par course</h2><div class="grille">
 <section class="card" id="cMaj" style="border:2px solid var(--gold)">
 <h2>Mettre à jour le site</h2>
-<p style="color:var(--soft)">Vase communicant : fichier rempli → il nourrit le site quand tu appuies sur « Publier ». Saisie vide → le site le remplit avec les courses saisies ici, puis tu cliques « Exporter ». Rien n'est publié sans ton geste.</p>
+<p style="color:var(--soft)">Vase communicant : fichier rempli → il nourrit le site quand tu appuies sur « Publier ». Saisie vide → le site le remplit avec toutes les courses saisies ici, déjà calculées (TCR, ALGO, synthèses, tickets), même après une semaine ou un mois sans ordinateur, sans recliquer CALCULER jour par jour. Puis tu cliques « Exporter ». Rien n'est publié sans ton geste.</p>
 <input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p id="msg" class="msg"></p>
 <p><a class="btn ghost" id="exportQuinte" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
 </section>
 <section class="card" id="cQuinteTel" style="border:2px solid var(--gold);grid-column:1/-1">
 <h2>📱 Quinté téléphone (sans ton fichier)</h2>
-<p style="color:var(--soft)">Remplis le tableau sur ton téléphone, appuie sur « Calculer » : TCR, ALGO et synthèse comme dans ton fichier. La course est enregistrée, et quand tu déposes ton fichier ici puis l'exportes, elle sera dedans.</p>
+<p style="color:var(--soft)">Remplis le tableau sur ton téléphone, appuie sur « Calculer » : TCR, ALGO et synthèse comme dans ton fichier. Chaque course est enregistrée, et quand tu déposes ton fichier ici puis l'exportes, toutes tes journées reviennent dedans déjà calculées, tickets compris.</p>
 <p><a class="btn" href="/admin-quinte-telephone.html">📱 Ouvrir le Quinté téléphone</a></p>
 </section>
 <section class="card" id="cQuinteHisto" style="border:2px solid var(--gold);grid-column:1/-1">
@@ -243,7 +243,7 @@ document.getElementById('fichier').onchange = function(){
             if (saisieVide) {
               exp.className = 'btn';
               msg.className = 'msg ok';
-              msg.textContent = '✓ Fichier reçu. Ta Saisie est vide : rien n\'est publié. Clique maintenant sur « Exporter le fichier Quinté corrigé » juste en dessous : ton fichier reviendra rempli avec les courses saisies sur le site.';
+              msg.textContent = '✓ Fichier reçu. Ta Saisie est vide : rien n\'est publié. Clique maintenant sur « Exporter le fichier Quinté corrigé » juste en dessous : ton fichier reviendra rempli avec toutes les courses saisies sur le site, déjà calculées (TCR, ALGO, synthèses, tickets), sans recliquer CALCULER.';
               if (ARCH.length) envoyerArchive().then(function(n){
                 if (n !== null) msg.textContent += ' Archive du fichier bien reçue par le site (' + n.courses + ' course(s)).';
               }).catch(function(){});

@@ -4,6 +4,12 @@
 // endroits : citations/signal/croisements de la feuille Saisie, cotes (ligne 24),
 // drivers si une ligne driver existe déjà, colonnes corrigées de l'Archive.
 // Tout le reste du classeur est recopié octet pour octet.
+// 27/12/2026 : les journées saisies sur le site reviennent DÉJÀ calculées
+// (TCR, ALGO, synthèses, classement commun, 5 tickets), une semaine ou un
+// mois plus tard, sans recliquer CALCULER jour par jour : Archive ligne par
+// ligne, feuille « Calculs site » récapitulative, et dernière journée dans
+// Saisie / 5 Tickets / Algorithme / Synthese Tickets / Tickets.
+import { completerCalculQuinte, classementCommunQuinte, cinqTicketsQuinte } from './_quinte_calcul.js';
 
 export async function initQuinteFichier(db) {
   await db.batch([
@@ -94,7 +100,14 @@ function lireZip(bytes) {
 async function ecrireZip(entrees, modifiees) {
   const enc = new TextEncoder(), morceaux = [], central = [];
   let offset = 0;
-  for (const e of entrees) {
+  // Parties nouvelles (feuille « Calculs site » la première fois) : ajoutées
+  // au classeur, tout le reste recopié tel quel, macros comprises.
+  const connues = new Set(entrees.map((e) => e.nom));
+  const toutes = [...entrees];
+  for (const nom of modifiees.keys()) {
+    if (!connues.has(nom)) toutes.push({ nom, methode: 8, heure: 0, date: 0, crc: 0, taille: 0, attrs: 0, comp: new Uint8Array() });
+  }
+  for (const e of toutes) {
     let comp = e.comp, methode = e.methode, crc = e.crc, taille = e.taille;
     if (modifiees.has(e.nom)) {
       const brut = enc.encode(modifiees.get(e.nom));
@@ -118,8 +131,8 @@ async function ecrireZip(entrees, modifiees) {
   }
   const tailleCentral = central.reduce((s, x) => s + x.length, 0);
   const fin = new DataView(new ArrayBuffer(22));
-  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, entrees.length, true);
-  fin.setUint16(10, entrees.length, true); fin.setUint32(12, tailleCentral, true);
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, toutes.length, true);
+  fin.setUint16(10, toutes.length, true); fin.setUint32(12, tailleCentral, true);
   fin.setUint32(16, offset, true);
   const tout = [...morceaux, ...central, new Uint8Array(fin.buffer)];
   const out = new Uint8Array(tout.reduce((s, x) => s + x.length, 0));
@@ -133,12 +146,14 @@ const COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 export const colNom = (i) => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = COLS[m] + s; i = Math.floor((i - 1) / 26); } return s; };
 const colIdx = (ref) => { let n = 0; for (const ch of /^[A-Z]+/.exec(ref)[0]) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
 
-function poserCellule(xml, ref, valeur) {
+function poserCellule(xml, ref, valeur, forcer) {
   const re = new RegExp('<c r="' + ref + '"([^>]*?)(/>|>([\\s\\S]*?)</c>)');
   const m = re.exec(xml);
   const contenu = (ancien) => {
     const f = ancien && /<f[^>]*>[\s\S]*?<\/f>|<f[^>]*\/>/.exec(ancien);
-    const formule = f ? f[0] : '';
+    // forcer : la valeur du site remplace la formule (date de Saisie, sinon
+    // =TODAY() changerait de jour à l'ouverture une semaine plus tard).
+    const formule = f && !forcer ? f[0] : '';
     if (valeur === null || valeur === undefined || valeur === '') return formule;
     if (typeof valeur === 'number') return formule + '<v>' + valeur + '</v>';
     return formule + '<is><t xml:space="preserve">' + escXml(valeur) + '</t></is>';
@@ -281,7 +296,7 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
     if (entreeJour.d && entreeJour.d.source === 'telephone') {
       const d = entreeJour.d;
       const serial = Math.round((Date.parse(derniere + 'T00:00:00Z') / 86400000) + 25569);
-      xml = poserCellule(xml, 'B1', serial);
+      xml = poserCellule(xml, 'B1', serial, true);
       if (d.discipline) xml = poserCellule(xml, 'E1', d.discipline);
       if (d.partants) xml = poserCellule(xml, 'E2', d.partants);
       const ecrireLigne = (ligne, vals) => {
@@ -298,6 +313,39 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
         xml = poserCellule(xml, colNom(n) + '24', cotes.get(n) ?? null);
         if (midi.size) xml = poserCellule(xml, colNom(n) + '25', midi.get(n) ?? null);
       }
+      // Déjà calculé, comme après son bouton CALCULER : classement TCR
+      // (ligne 21), scores TCR (ligne 26), synthèse combinée et simple du
+      // matin (colonne Z). Bruno n'a rien à recliquer.
+      completerCalculQuinte(d);
+      const calc = d.calcul || {};
+      const fr = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+      for (let i = 1; i <= 20; i++) {
+        xml = poserCellule(xml, colNom(i) + '20', i <= 13 ? i : null);
+        xml = poserCellule(xml, colNom(i) + '21', (calc.tcr || [])[i - 1] ? calc.tcr[i - 1].n : null);
+        xml = poserCellule(xml, colNom(i) + '26', (calc.tcr || [])[i - 1] ? fr(calc.tcr[i - 1].score) : null);
+        xml = poserCellule(xml, colNom(i) + '27', null);
+      }
+      const combinee = (calc.combinee || []).map((x) => x.n);
+      xml = poserCellule(xml, 'Z23', (d.discipline || '') + '|' + (d.partants || ''));
+      xml = poserCellule(xml, 'Z25', combinee.join(' - '));
+      const parCote = [...cotes.entries()].filter(([, v]) => v > 0).sort((a, b) => a[1] - b[1]);
+      if (parCote.length >= 3) {
+        xml = poserCellule(xml, 'Z26', 'GAGNANT = ' + parCote[0][0] + ' (cote ' + fr(parCote[0][1]) +
+          ')   |   PLACE = ' + parCote[1][0] + ' (cote ' + fr(parCote[1][1]) +
+          ')   |   PLACE = ' + parCote[2][0] + ' (cote ' + fr(parCote[2][1]) + ')');
+      }
+      if (combinee.length >= 3) {
+        const [a, b, c] = combinee;
+        xml = poserCellule(xml, 'Z27', 'Champ (3) : ' + a + ' - ' + b + ' - ' + c +
+          ' | Paires : ' + a + '-' + b + ' / ' + a + '-' + c + ' / ' + b + '-' + c);
+      }
+      // Anciennes lignes mise réduite d'une autre journée : effacées plutôt
+      // que fausses. Les tickets calculés du jour sont dans « 5 Tickets »
+      // et, pour toutes les journées du site, dans « Calculs site ».
+      for (const ligne of [30, 31]) {
+        for (let i = 0; i < 20; i++) xml = poserCellule(xml, colNom(i) + ligne, null);
+      }
+      xml = poserCellule(xml, 'A30', 'Tickets calculés sur le site : voir « 5 Tickets » et « Calculs site »');
     }
     xml = rangee(xml, 13, m.citations.une, 1);
     xml = rangee(xml, 14, m.signal, 1);
@@ -339,6 +387,180 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
     modifiees.set(feuilles.get('Saisie'), xml);
   }
 
+  // Dernière journée saisie sur le site, déjà calculée dans ses feuilles :
+  // 5 Tickets, Algorithme, Synthese Tickets, Tickets. Même calcul que le
+  // fichier, aux mêmes cases, sans cliquer CALCULER.
+  const jourSite = entreeJour && entreeJour.d && entreeJour.d.source === 'telephone' ? entreeJour : null;
+  if (jourSite) {
+    const d = completerCalculQuinte(jourSite.d);
+    const calc = d.calcul || {};
+    const dateFr = derniere.split('-').reverse().join('/');
+    const fr = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+    const cinq = cinqTicketsQuinte(d);
+    const poserFeuille = async (nom, remplir) => {
+      if (!feuilles.get(nom)) return;
+      let x = await texte(feuilles.get(nom));
+      x = remplir(x);
+      modifiees.set(feuilles.get(nom), x);
+    };
+    await poserFeuille('5 Tickets', (x) => {
+      x = poserCellule(x, 'A1', 'LES 5 TICKETS DU QUINTE - ' + dateFr);
+      x = poserCellule(x, 'X1', Math.round((Date.parse(derniere + 'T00:00:00Z') / 86400000) + 25569), true);
+      for (let i = 0; i < 12; i++) {
+        x = poserCellule(x, colNom(24 + i) + '2', cinq.commun[i] ?? null);
+        x = poserCellule(x, colNom(i) + '4', i < 9 ? i + 1 : null);
+        x = poserCellule(x, colNom(i) + '5', cinq.commun[i] ?? null);
+      }
+      cinq.tickets.forEach((t, i) => {
+        const ligne = 8 + i;
+        x = poserCellule(x, 'A' + ligne, i + 1);
+        x = poserCellule(x, 'B' + ligne, t.jeu);
+        x = poserCellule(x, 'C' + ligne, t.chevaux);
+        x = poserCellule(x, 'D' + ligne, t.combinaisons);
+        x = poserCellule(x, 'E' + ligne, t.mise);
+      });
+      x = poserCellule(x, 'D13', 'TOTAL');
+      x = poserCellule(x, 'E13', cinq.total);
+      return x;
+    });
+    await poserFeuille('Algorithme', (x) => {
+      x = poserCellule(x, 'A1', 'ALGORITHME INDEPENDANT v5 - ' + dateFr + ' - ' + (d.discipline || ''));
+      const algo = calc.algo || [];
+      const sel = Math.min(8, algo.length);
+      x = poserCellule(x, 'A11', 'CLASSEMENT ALGORITHMIQUE - ' + sel + ' SELECTIONNES (rangs 1-' + sel +
+        ') + ' + Math.max(0, algo.length - sel) + ' COMPLEMENTAIRES / ' + algo.length + ' TOTAL');
+      for (let i = 0; i < 20; i++) {
+        const ligne = 13 + i, a = algo[i];
+        x = poserCellule(x, 'A' + ligne, a ? i + 1 : null);
+        x = poserCellule(x, 'B' + ligne, a ? a.n : null);
+        x = poserCellule(x, 'C' + ligne, a ? fr(a.score) : null);
+        x = poserCellule(x, 'D' + ligne, a ? a.lignes + '/5' : null);
+        x = poserCellule(x, 'E' + ligne, a ? (a.detail || '') : null);
+      }
+      return x;
+    });
+    await poserFeuille('Synthese Tickets', (x) => {
+      const tcr = (calc.tcr || []).slice(0, 7).map((v) => v.n);
+      const algo = (calc.algo || []).map((v) => v.n);
+      x = poserCellule(x, 'A1', 'SYNTHESE TCR + ALGO - ' + dateFr);
+      x = poserCellule(x, 'A4', 'TCR :');
+      x = poserCellule(x, 'A5', 'ALGO :');
+      for (let i = 0; i < 16; i++) {
+        x = poserCellule(x, colNom(1 + i) + '4', tcr[i] ?? null);
+        x = poserCellule(x, colNom(1 + i) + '5', algo[i] ?? null);
+        x = poserCellule(x, colNom(i) + '9', (calc.basique || [])[i] ?? null);
+      }
+      x = poserCellule(x, 'A8', 'SYNTHESE BASIQUE (consensus strict) - ' + (calc.basique || []).length + ' chevaux');
+      x = poserCellule(x, 'A12', 'SYNTHESE AGRESSIVE (consensus + divergences) - ' + (calc.agressive || []).length + ' chevaux');
+      for (let i = 0; i < 24; i++) {
+        const a = (calc.agressive || [])[i];
+        x = poserCellule(x, 'A' + (14 + i), a ? a.n : null);
+        x = poserCellule(x, 'B' + (14 + i), a ? a.source : null);
+      }
+      return x;
+    });
+    await poserFeuille('Tickets', (x) => {
+      const combinee = (calc.combinee || []).map((v) => v.n);
+      const cotes = new Map((d.cotes || []).map((c) => [c.n, c.cote]));
+      const parCote = [...cotes.entries()].filter(([, v]) => v > 0).sort((a, b) => a[1] - b[1]);
+      x = poserCellule(x, 'A4', 'PRONOS MATIN : ' + combinee.join(' - '));
+      x = poserCellule(x, 'A5', 'Gagnants potentiels : ' + combinee.slice(0, 3).join(' - '));
+      x = poserCellule(x, 'A6', 'Places potentielles : ' + combinee.slice(3, 6).join(' - '));
+      x = poserCellule(x, 'A7', 'Outsiders : ' + combinee.slice(6).join(' - '));
+      if (combinee.length >= 3) {
+        const [a, b, c] = combinee;
+        x = poserCellule(x, 'A12', 'COUPLE MATIN : Champ (3) : ' + a + ' - ' + b + ' - ' + c +
+          ' | Paires : ' + a + '-' + b + ' / ' + a + '-' + c + ' / ' + b + '-' + c);
+      }
+      // Lignes mise réduite de l'ancienne journée effacées plutôt que fausses :
+      // les tickets calculés sont dans « 5 Tickets » / « Calculs site ».
+      for (let ligne = 16; ligne <= 26; ligne++) x = poserCellule(x, 'A' + ligne, null);
+      x = poserCellule(x, 'A16', 'Tickets calculés sur le site : voir « 5 Tickets » et « Calculs site »');
+      x = poserCellule(x, 'A27', null);
+      x = poserCellule(x, 'A32', dateFr + '   -   calculé sur le site, sans cliquer CALCULER');
+      if (parCote.length >= 3) {
+        x = poserCellule(x, 'A35', 'SIMPLE MATIN : GAGNANT = ' + parCote[0][0] + ' (cote ' + fr(parCote[0][1]) +
+          ')   |   PLACE = ' + parCote[1][0] + ' (cote ' + fr(parCote[1][1]) +
+          ')   |   PLACE = ' + parCote[2][0] + ' (cote ' + fr(parCote[2][1]) + ')');
+      }
+      return x;
+    });
+  }
+
+  // Feuille « Calculs site » : une ligne par journée saisie sur le site,
+  // toutes déjà calculées (TCR, ALGO, synthèses, classement commun,
+  // 5 tickets, arrivée et rapports quand connus). Semaine ou mois sans
+  // ordinateur : tout est là, rien à recliquer jour par jour.
+  {
+    const joursSite = [...saisies.entries()]
+      .filter(([, e]) => e.d && e.d.source === 'telephone')
+      .sort(([a], [b]) => a.localeCompare(b));
+    if (joursSite.length) {
+      const entetes = ['Date', 'Discipline', 'Partants', 'TCR', 'Scores TCR', 'ALGO', 'Scores ALGO',
+        'Synthèse', 'Synthèse basique', 'Synthèse agressive', 'Synthèse combinée', 'Classement commun',
+        'Ticket 1 Tiercé ordre', 'Ticket 2 Tiercé illogique', 'Ticket 3 Multi en 4',
+        'Ticket 4 Quarté', 'Ticket 5 Quinté', 'Arrivée', 'Rapports'];
+      const lignesXml = [];
+      const celluleXml = (ref, v) => v === null || v === undefined || v === '' ? ''
+        : typeof v === 'number' ? '<c r="' + ref + '"><v>' + v + '</v></c>'
+        : '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + escXml(v) + '</t></is></c>';
+      lignesXml.push('<row r="1">' + entetes.map((h, i) => celluleXml(colNom(i) + '1', h)).join('') + '</row>');
+      joursSite.forEach(([iso, e], idx) => {
+        const d = completerCalculQuinte(e.d);
+        const calc = d.calcul || {};
+        const cinq = cinqTicketsQuinte(d);
+        const rap = Object.entries(e.rapports || {})
+          .filter(([, v]) => v > 0).map(([k, v]) => k + ' ' + v).join(' | ');
+        const vals = [
+          iso.split('-').reverse().join('/'), d.discipline || '', d.partants || '',
+          (calc.tcr || []).map((v) => v.n).join('-'),
+          (calc.tcr || []).map((v) => String(Math.round(v.score * 10) / 10).replace('.', ',')).join(' '),
+          (calc.algo || []).map((v) => v.n).join('-'),
+          (calc.algo || []).map((v) => String(v.score).replace('.', ',')).join(' '),
+          (d.synthese || []).join('-'),
+          (calc.basique || []).join('-'),
+          (calc.agressive || []).map((v) => v.n + '(' + v.source + ')').join(' '),
+          (calc.combinee || []).map((v) => v.n).join('-'),
+          cinq.commun.join('-'),
+          ...cinq.tickets.map((t) => t.chevaux),
+          (e.arrivee || []).join('-'), rap,
+        ];
+        const r = idx + 2;
+        lignesXml.push('<row r="' + r + '">' + vals.map((v, i) => celluleXml(colNom(i) + r, v)).join('') + '</row>');
+      });
+      const largeurs = [12, 12, 10, 26, 30, 26, 34, 20, 20, 42, 26, 24, 44, 30, 24, 22, 24, 16, 60];
+      const feuilleXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        '<cols>' + largeurs.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+        '<sheetData>' + lignesXml.join('') + '</sheetData></worksheet>';
+      if (feuilles.get('Calculs site')) {
+        modifiees.set(feuilles.get('Calculs site'), feuilleXml);
+      } else {
+        const pris = new Set(entrees.map((e) => e.nom));
+        let num = 1;
+        while (pris.has('xl/worksheets/sheet' + num + '.xml')) num++;
+        const chemin = 'xl/worksheets/sheet' + num + '.xml';
+        const idsRel = [...rels.matchAll(/Id="rId(\d+)"/g)].map((m) => +m[1]);
+        const rid = 'rId' + (Math.max(0, ...idsRel) + 1);
+        const idsFeuille = [...wb.matchAll(/<sheet[^>]+sheetId="(\d+)"/g)].map((m) => +m[1]);
+        const sheetId = Math.max(0, ...idsFeuille) + 1;
+        modifiees.set(chemin, feuilleXml);
+        const wbAvant = modifiees.get('xl/workbook.xml') || wb;
+        modifiees.set('xl/workbook.xml', wbAvant.replace('</sheets>',
+          '<sheet name="Calculs site" sheetId="' + sheetId + '" r:id="' + rid + '"/></sheets>'));
+        modifiees.set('xl/_rels/workbook.xml.rels', rels.replace('</Relationships>',
+          '<Relationship Id="' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + num + '.xml"/></Relationships>'));
+        const types = await texte('[Content_Types].xml');
+        if (types && !types.includes('/' + chemin)) {
+          modifiees.set('[Content_Types].xml', types.replace('</Types>',
+            '<Override PartName="/' + chemin + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'));
+        }
+      }
+    }
+  }
+
   // Feuille Archive : colonnes corrigées existantes, ligne par ligne, par date.
   if (feuilles.get('Archive')) {
     let xml = await texte(feuilles.get('Archive'));
@@ -369,15 +591,52 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
       let derniereLigne = 1;
       for (const ref of vals.keys()) derniereLigne = Math.max(derniereLigne, +/\d+$/.exec(ref)[0]);
       const parDate = new Map([...lignes.entries()].map(([l, iso]) => [iso, l]));
-      for (const [iso, e] of saisies) {
-        if (!e.d || e.d.source !== 'telephone') continue;
+      // Numéro de course suivant, pour les journées ajoutées dans l'ordre.
+      let prochainNumero = 0;
+      const colNumero = entetes.get('NbreCourse');
+      if (colNumero !== undefined) {
+        for (const [ref, v] of vals) {
+          if (colIdx(ref) === colNumero && typeof v === 'number') prochainNumero = Math.max(prochainNumero, v);
+        }
+      }
+      const joursSiteArchive = [...saisies.entries()]
+        .filter(([, e]) => e.d && e.d.source === 'telephone')
+        .sort(([a], [b]) => a.localeCompare(b));
+      for (const [iso, e] of joursSiteArchive) {
         let ligne = parDate.get(iso);
         const colLA1 = entetes.get('LA1');
         const dejaRemplie = ligne && colLA1 !== undefined &&
           typeof vals.get(colNom(colLA1) + ligne) === 'number';
-        if (dejaRemplie) continue;
         if (!ligne) { ligne = ++derniereLigne; lignes.set(ligne, iso); parDate.set(iso, ligne); }
-        const d = e.d;
+        const d = completerCalculQuinte(e.d);
+        // Ligne déjà remplie par un export précédent ou par Bruno : son
+        // tableau n'est pas réécrit, mais le calcul, l'arrivée et les
+        // rapports sont complétés quand même (semaine/mois sans ordinateur).
+        if (dejaRemplie) {
+          const serieCalculee = (prefixe, valsSerie) =>
+            (valsSerie || []).forEach((v, i) => pose(ligne, prefixe + (i + 1), v));
+          serieCalculee('Synthese', d.synthese);
+          serieCalculee('TCR_', d.approches && d.approches.TCR && d.approches.TCR.selection);
+          serieCalculee('Algo_', d.approches && d.approches.ALGO && d.approches.ALGO.selection);
+          serieCalculee('Multi', [...((d.approches && d.approches.TCR && d.approches.TCR.selection) || [])]
+            .slice(0, 7).sort((a, b) => a - b));
+          (e.arrivee || []).slice(0, 5).forEach((v, i) => pose(ligne, 'Arrivee' + (i + 1), v));
+          const rapEntetes = {
+            'Simple gagnant': 'Rap_SG', 'Simple placé 1er': 'Rap_SP', 'Simple placé 2e': 'Rap_SP2',
+            'Simple placé 3e': 'Rap_SP3', 'Couplé gagnant': 'Rap_CG', 'Couplé placé 1-2': 'Rap_CG2',
+            'Couplé placé 1-3': 'Rap_CG3', 'Couplé placé 2-3': 'Rap_CG4', 'Tiercé ordre': 'Rap_CP1',
+            'Tiercé désordre': 'Rap_CP2', 'Quarté ordre': 'Rap_CP3', 'Quarté désordre': 'Rap_CP4',
+            'Quinté ordre': 'Rap_CP5', 'Quinté désordre': 'Rap_CP6', '2 sur 4': 'Rap_CP7',
+            'Multi': 'Rap_CP8', 'Quarté bonus 3': 'Bonus3_Quarte', 'Quinté bonus 4': 'Bonus4_Quinte',
+            'Quinté bonus 3': 'Bonus3_Quinte',
+          };
+          for (const [nom, entete] of Object.entries(rapEntetes)) {
+            if (e.rapports && e.rapports[nom] > 0) pose(ligne, entete, e.rapports[nom]);
+          }
+          for (const c of d.cotes || []) pose(ligne, 'Cote_Matin_' + c.n, c.cote);
+          for (const c of (d.calcul && d.calcul.cotesMidi) || []) pose(ligne, 'Cote_Midi_' + c.n, c.cote);
+          continue;
+        }
         pose(ligne, 'Date', Math.round((Date.parse(iso + 'T00:00:00Z') / 86400000) + 25569));
         // Même format de date que la ligne au-dessus (sinon numéro de série).
         if (colDate !== undefined && ligne > 2) {
@@ -394,6 +653,24 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
         serie('Pondere', d.pondere); serie('Synthese', d.synthese); serie('Perso', d.perso);
         serie('TCR_', d.approches && d.approches.TCR && d.approches.TCR.selection);
         serie('Algo_', d.approches && d.approches.ALGO && d.approches.ALGO.selection);
+        // Déjà calculé : Multi = les 7 premiers du TCR en numéros croissants
+        // (comme dans son Archive), arrivée et rapports si la course est courue.
+        serie('Multi', [...((d.approches && d.approches.TCR && d.approches.TCR.selection) || [])]
+          .slice(0, 7).sort((a, b) => a - b));
+        if (prochainNumero > 0) pose(ligne, 'NbreCourse', ++prochainNumero);
+        (e.arrivee || []).slice(0, 5).forEach((v, i) => pose(ligne, 'Arrivee' + (i + 1), v));
+        const rapEntetes = {
+          'Simple gagnant': 'Rap_SG', 'Simple placé 1er': 'Rap_SP', 'Simple placé 2e': 'Rap_SP2',
+          'Simple placé 3e': 'Rap_SP3', 'Couplé gagnant': 'Rap_CG', 'Couplé placé 1-2': 'Rap_CG2',
+          'Couplé placé 1-3': 'Rap_CG3', 'Couplé placé 2-3': 'Rap_CG4', 'Tiercé ordre': 'Rap_CP1',
+          'Tiercé désordre': 'Rap_CP2', 'Quarté ordre': 'Rap_CP3', 'Quarté désordre': 'Rap_CP4',
+          'Quinté ordre': 'Rap_CP5', 'Quinté désordre': 'Rap_CP6', '2 sur 4': 'Rap_CP7',
+          'Multi': 'Rap_CP8', 'Quarté bonus 3': 'Bonus3_Quarte', 'Quinté bonus 4': 'Bonus4_Quinte',
+          'Quinté bonus 3': 'Bonus3_Quinte',
+        };
+        for (const [nom, entete] of Object.entries(rapEntetes)) {
+          if (e.rapports && e.rapports[nom] > 0) pose(ligne, entete, e.rapports[nom]);
+        }
         for (const c of d.cotes || []) pose(ligne, 'Cote_Matin_' + c.n, c.cote);
         for (const c of (d.calcul && d.calcul.cotesMidi) || []) pose(ligne, 'Cote_Midi_' + c.n, c.cote);
       }
@@ -415,6 +692,57 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
       }
       modifiees.set(feuilles.get('Archive'), xml);
     }
+  }
+
+  // Archive Synthese : une ligne par journée du site, basique et agressive
+  // déjà calculées, arrivée quand elle est connue. Ligne existante complétée,
+  // jamais doublée.
+  if (feuilles.get('Archive Synthese')) {
+    let xml = await texte(feuilles.get('Archive Synthese'));
+    const vals = valeursFeuille(xml, chaines);
+    const parSerial = new Map();
+    let derniereLigne = 1;
+    for (const [ref, v] of vals) {
+      const ligne = +/\d+$/.exec(ref)[0];
+      derniereLigne = Math.max(derniereLigne, ligne);
+      if (/^A\d+$/.test(ref) && ligne > 1 && typeof v === 'number') parSerial.set(Math.round(v), ligne);
+    }
+    const joursSite = [...saisies.entries()]
+      .filter(([, e]) => e.d && e.d.source === 'telephone')
+      .sort(([a], [b]) => a.localeCompare(b));
+    for (const [iso, e] of joursSite) {
+      const d = completerCalculQuinte(e.d);
+      const calc = d.calcul || {};
+      const serial = Math.round((Date.parse(iso + 'T00:00:00Z') / 86400000) + 25569);
+      let ligne = parSerial.get(serial);
+      if (!ligne) { ligne = ++derniereLigne; parSerial.set(serial, ligne); }
+      xml = poserCellule(xml, 'A' + ligne, serial, true);
+      // Même format de date que la ligne au-dessus (sinon numéro de série).
+      if (ligne > 2) {
+        const styleAvant = new RegExp('<c r="A' + (ligne - 1) + '"[^>]*?\\ss="(\\d+)"').exec(xml);
+        if (styleAvant && !new RegExp('<c r="A' + ligne + '"[^>]*?\\ss="').test(xml)) {
+          xml = xml.replace('<c r="A' + ligne + '"', '<c r="A' + ligne + '" s="' + styleAvant[1] + '"');
+        }
+      }
+      if (d.discipline) xml = poserCellule(xml, 'B' + ligne, d.discipline);
+      xml = poserCellule(xml, 'C' + ligne,
+        'SYNTHESE BASIQUE (consensus strict) - ' + (calc.basique || []).length + ' chevaux : ' +
+        (calc.basique || []).join('-'));
+      xml = poserCellule(xml, 'D' + ligne,
+        'Cheval(Source),' + (calc.agressive || []).map((v) => v.n + '(' + v.source + ')').join(','));
+      (e.arrivee || []).slice(0, 5).forEach((v, i) => {
+        xml = poserCellule(xml, colNom(4 + i) + ligne, v);
+      });
+      const tcrSeul = (calc.agressive || []).filter((v) => v.source === 'TCR seul');
+      const algoSeul = (calc.agressive || []).filter((v) => v.source === 'Algo seul');
+      xml = poserCellule(xml, 'K' + ligne, tcrSeul.length);
+      xml = poserCellule(xml, 'M' + ligne, algoSeul.length);
+      if ((e.arrivee || []).length >= 3) {
+        xml = poserCellule(xml, 'L' + ligne, tcrSeul.some((v) => e.arrivee.slice(0, 3).includes(v.n)) ? 1 : 0);
+        xml = poserCellule(xml, 'N' + ligne, algoSeul.some((v) => e.arrivee.slice(0, 3).includes(v.n)) ? 1 : 0);
+      }
+    }
+    if (joursSite.length) modifiees.set(feuilles.get('Archive Synthese'), xml);
   }
 
   return ecrireZip(entrees, modifiees);

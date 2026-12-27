@@ -38,20 +38,110 @@ const AC = [29.5, 17.0, 11.4, 10.2, 9.1, 0, 0, 0];
 function calculerALGO(A, B, C, D, P) {
   const lignes = [A, B, C, D, P];
   const chevaux = uniq(lignes.flat());
+  const fr = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
   const out = chevaux.map((h) => {
     const ps = lignes.map((l) => pos(l, h));
     const rg = ps[0];
     let s = 0, nl = 0;
+    const detail = [];
     ps.forEach((p, i) => {
       if (!p) return;
       nl++;
-      if (i < 4) s += STC[p - 1] + (rg ? FP[rg - 1] * 0.45 + AC[rg - 1] * 0.1 : 0);
-      else s += [90, 80, 70, 60, 50, 40, 30, 20][p - 1];
+      if (i < 4) {
+        s += STC[p - 1] + (rg ? FP[rg - 1] * 0.45 + AC[rg - 1] * 0.1 : 0);
+        detail.push('L' + (i + 1) + 'C' + p + '(Col=' + Math.round(STC[p - 1]) +
+          ' FP=' + fr(rg ? FP[rg - 1] * 0.45 : 0) + ' AC=' + fr(rg ? AC[rg - 1] * 0.1 : 0) + ')');
+      } else {
+        const pts = [90, 80, 70, 60, 50, 40, 30, 20][p - 1];
+        s += pts;
+        detail.push('L5-Pondere(rang' + p + '=' + pts + ')');
+      }
     });
     s *= nl >= 3 ? 1.1 : nl === 2 ? 1 : 0.75;
-    return { n: h, score: Math.round(s * 10) / 10, lignes: nl };
+    detail.push('[' + nl + 'L' + (nl >= 3 ? '+10%' : nl === 2 ? '+0%' : '-25%') + ']');
+    return { n: h, score: Math.round(s * 10) / 10, lignes: nl, detail: detail.join(' ') };
   });
   return triStable(out).slice(0, 16);
+}
+
+// Classement commun du fichier (feuille « 5 Tickets ») : TCR 8 + ALGO 8 +
+// PERSO 8 + tableau A-D (meilleur rang), plus de sources d'abord, puis
+// meilleur rang moyen. Même règle que le ticket test du site.
+export function classementCommunQuinte(d) {
+  const positions = new Map();
+  const ajoute = (h, r) => {
+    h = +h;
+    if (!(h > 0)) return;
+    if (!positions.has(h)) positions.set(h, []);
+    positions.get(h).push(r);
+  };
+  const ap = (d && d.approches) || {};
+  for (const liste of [(ap.TCR && ap.TCR.selection) || [], (ap.ALGO && ap.ALGO.selection) || [], (d && d.perso) || []]) {
+    const vu = new Set(); let r = 0;
+    for (const h of liste) {
+      if (r >= 8) break;
+      if (vu.has(+h) || !(+h > 0)) continue;
+      vu.add(+h); r++; ajoute(h, r);
+    }
+  }
+  const tableau = new Map();
+  for (const k of ['A', 'B', 'C', 'D']) {
+    const vu = [];
+    for (const h of ((d && d.lignes && d.lignes[k]) || [])) if (+h > 0 && !vu.includes(+h)) vu.push(+h);
+    vu.forEach((h, i) => { if (!tableau.has(h) || i + 1 < tableau.get(h)) tableau.set(h, i + 1); });
+  }
+  for (const [h, r] of tableau) ajoute(h, r);
+  return [...positions.keys()]
+    .map((h, i) => ({ h, i, n: positions.get(h).length,
+      m: positions.get(h).reduce((s, x) => s + x, 0) / positions.get(h).length }))
+    .sort((a, b) => b.n - a.n || a.m - b.m || a.i - b.i)
+    .map((x) => x.h);
+}
+
+// Les 5 tickets du fichier, règle fixe du 12/12/2026, depuis le classement commun.
+export function cinqTicketsQuinte(d) {
+  const commun = classementCommunQuinte(d);
+  const c = commun.slice(0, 9);
+  const txt = (a) => a.filter(Boolean).join('-');
+  return {
+    commun,
+    tickets: [
+      { jeu: 'Tierce ORDRE champ libre',
+        chevaux: '1er : ' + txt(c.slice(0, 2)) + '  /  2e : ' + txt(c.slice(0, 4)) + '  /  3e : ' + txt(c.slice(0, 6)),
+        combinaisons: 24, mise: '24,00 EUR' },
+      { jeu: 'Tierce illogique (combine)',
+        chevaux: 'Base ' + (c[0] || '') + '  +  ' + txt(c.slice(4, 8)),
+        combinaisons: 6, mise: '6,00 EUR' },
+      { jeu: 'Multi en 4 joue avec 6 chevaux', chevaux: txt(c.slice(0, 6)), combinaisons: 15, mise: '45,00 EUR' },
+      { jeu: 'Quarte combine (5 chevaux)', chevaux: txt(c.slice(0, 5)), combinaisons: 5, mise: '7,50 EUR' },
+      { jeu: 'Quinte combine (6 chevaux)',
+        chevaux: txt([...c.slice(0, 4), c[6], c[8]]), combinaisons: 6, mise: '12,00 EUR' },
+    ],
+    total: '94,50 EUR',
+  };
+}
+
+// Complète une saisie du site avec le calcul du fichier si elle ne l'a pas
+// encore (ancienne saisie, saisie publiée, archive relue) : TCR, ALGO,
+// synthèse, basique/agressive/combinée. Les lignes saisies ne changent pas.
+export function completerCalculQuinte(d) {
+  if (!d || !d.lignes || !nums(d.lignes.A).length || !nums(d.lignes.C).length) return d;
+  if (d.calcul && d.calcul.tcr && d.calcul.algo && d.calcul.combinee) return d;
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date
+    : String(d.date || '').split('/').reverse().join('-');
+  try {
+    const calcule = calculerQuinteTelephone({
+      date: iso, discipline: d.discipline, partants: d.partants,
+      A: d.lignes.A, B: d.lignes.B, C: d.lignes.C, D: d.lignes.D,
+      pondere: d.pondere, perso: d.perso, cotes: d.cotes,
+      cotesMidi: (d.calcul && d.calcul.cotesMidi) || d.cotesMidi || [],
+      nonPartants: (d.calcul && d.calcul.nonPartants) || d.nonPartants || [],
+    });
+    d.calcul = calcule.calcul;
+    if (!d.approches || !d.approches.TCR || !d.approches.ALGO) d.approches = calcule.approches;
+    if (!nums(d.synthese).length) d.synthese = calcule.synthese;
+  } catch (e) { /* saisie incomplète : on rend ce qu'on a, sans inventer */ }
+  return d;
 }
 
 // Synthèse combinée (CalculerScoreSynthese) : TCR, ALGO, Pondéré, Perso, cote.
@@ -141,6 +231,8 @@ export async function enregistrerQuinteTelephone(db, iso, d, etat) {
 }
 export async function listerQuinteTelephone(db) {
   await initQuinteTelephone(db);
-  const rows = ((await db.prepare('SELECT date, data, etat, maj FROM quinte_telephone ORDER BY date DESC LIMIT 60').all()).results) || [];
+  // Une semaine, un mois ou plus sans ordinateur : toutes les journées
+  // saisies sur le site doivent revenir dans le fichier, pas seulement 60.
+  const rows = ((await db.prepare('SELECT date, data, etat, maj FROM quinte_telephone ORDER BY date DESC LIMIT 1000').all()).results) || [];
   return rows.map((r) => ({ date: r.date, etat: r.etat, maj: r.maj, d: JSON.parse(r.data) }));
 }

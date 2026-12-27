@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, peutPublier, noDb } from '../../_auth.js';
 import { initQuinte, recalculerQuinte } from '../../_quinte.js';
 import { lireQuinteFichier, corrigerClasseur } from '../../_quinte_fichier.js';
-import { listerQuinteTelephone } from '../../_quinte_calcul.js';
+import { listerQuinteTelephone, completerCalculQuinte } from '../../_quinte_calcul.js';
 
 // Export du fichier Quinté corrigé (Administration seulement), 25/12/2026 :
 // c'est SON fichier .xlsm, à l'identique — mêmes feuilles, même mise en page,
@@ -44,10 +44,76 @@ export async function onRequestGet({ request, env }) {
       if (!deja || deja.source === 'telephone') saisiesBrutes.set(c.date, c.d);
     }
   } catch (e) { /* pas encore de course téléphone */ }
+  // Arrivées et rapports des journées déjà courues, quand le site les connaît
+  // (suivi privé, historique aspiré) : Bruno peut revenir après une semaine
+  // ou un mois, chaque journée revient calculée ET réglée dans l'Archive,
+  // sans recliquer CALCULER jour par jour.
+  const resultats = new Map();
+  try {
+    const rows = ((await env.DB.prepare(
+      "SELECT date, arrivee, rapports FROM quinte_suivi WHERE arrivee IS NOT NULL").all()).results) || [];
+    for (const r of rows) {
+      try {
+        const arrivee = nums(JSON.parse(r.arrivee || '[]'));
+        const rap = JSON.parse(r.rapports || 'null');
+        const rapports = {};
+        if (rap && rap.g > 0) rapports['Simple gagnant'] = rap.g;
+        (rap && rap.p || []).forEach((v, i) => { if (v > 0) rapports['Simple placé ' + ['1er', '2e', '3e'][i]] = v; });
+        if (arrivee.length) resultats.set(r.date, { arrivee, rapports });
+      } catch (e) { /* ligne illisible ignorée */ }
+    }
+  } catch (e) { /* suivi absent */ }
+  try {
+    const rows = ((await env.DB.prepare(
+      "SELECT jour, arrivee, rapports FROM qh_courses WHERE quinte = 1 AND arrivee IS NOT NULL").all()).results) || [];
+    for (const r of rows) {
+      try {
+        const arrivee = nums(JSON.parse(r.arrivee || '[]'));
+        if (!arrivee.length) continue;
+        const rapports = {};
+        for (const x of JSON.parse(r.rapports || '[]')) {
+          if (!(x.euros > 0)) continue;
+          const type = String(x.type || '').replace(/^E_/, '');
+          const lib = String(x.libelle || '').toLowerCase();
+          const comb = nums(String(x.combinaison || '').split(/[^0-9]+/));
+          const meme = (a) => comb.length === a.length && comb.every((n, i) => n === a[i]);
+          const set = (nom) => { if (rapports[nom] === undefined) rapports[nom] = x.euros; };
+          if (type === 'SIMPLE_GAGNANT') set('Simple gagnant');
+          else if (type === 'SIMPLE_PLACE') {
+            const i = arrivee.slice(0, 3).indexOf(comb[0]);
+            if (i >= 0) set('Simple placé ' + ['1er', '2e', '3e'][i]);
+          } else if (type === 'COUPLE_GAGNANT' && meme(arrivee.slice(0, 2))) set('Couplé gagnant');
+          else if (type === 'COUPLE_PLACE') {
+            if (meme(arrivee.slice(0, 2))) set('Couplé placé 1-2');
+            else if (meme([arrivee[0], arrivee[2]])) set('Couplé placé 1-3');
+            else if (meme(arrivee.slice(1, 3))) set('Couplé placé 2-3');
+          } else if (type === 'TIERCE') set(/d[ée]sordre/.test(lib) ? 'Tiercé désordre' : 'Tiercé ordre');
+          else if (type === 'QUARTE_PLUS') {
+            if (/bonus/.test(lib)) set('Quarté bonus 3');
+            else set(/d[ée]sordre/.test(lib) ? 'Quarté désordre' : 'Quarté ordre');
+          } else if (type === 'QUINTE_PLUS') {
+            if (/bonus\s*4/.test(lib)) set('Quinté bonus 4');
+            else if (/bonus/.test(lib)) set('Quinté bonus 3');
+            else set(/d[ée]sordre/.test(lib) ? 'Quinté désordre' : 'Quinté ordre');
+          } else if (type === 'DEUX_SUR_QUATRE') set('2 sur 4');
+          else if (/MULTI/.test(type) && /multi\D*4\b|4\s*chevaux/.test(lib)) set('Multi');
+        }
+        const deja = resultats.get(r.jour);
+        resultats.set(r.jour, { arrivee, rapports: { ...(deja && deja.rapports), ...rapports } });
+      } catch (e) { /* ligne illisible ignorée */ }
+    }
+  } catch (e) { /* historique absent */ }
   const saisies = new Map();
   for (const [iso, d] of saisiesBrutes) {
+    completerCalculQuinte(d);
+    const prive = priveParDate.get(iso) || null;
+    const res = resultats.get(iso) || null;
+    const arrivee = nums(d.arrivee).length ? nums(d.arrivee)
+      : nums(prive && prive.arrivee).length ? nums(prive.arrivee)
+      : (res && res.arrivee) || [];
+    const rapports = { ...(res && res.rapports), ...(prive && prive.rapports), ...(d.rapports || {}) };
     saisies.set(iso, {
-      d, prive: priveParDate.get(iso) || null,
+      d, prive, arrivee, rapports,
       marqueurs: recalculerQuinte(JSON.parse(JSON.stringify(d))),
     });
   }
