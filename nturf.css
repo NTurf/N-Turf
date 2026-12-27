@@ -921,3 +921,57 @@ section.card.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
 .fpro .vedette p{color:#EAF1FB}
 /* Alerte ⚡ N-TURF (11/12/2026) : en bas à droite de la case */
 .ch i.eclair{color:#f0a500;top:auto;bottom:-10px;right:-8px}
+
+/* 27/12/2026 (Bruno) : style classieux des Coulisses, uniforme sur tout le site.
+   Fond bleu marine profond, doré, blocs blancs. Surcouche globale : elle prime
+   sur les anciennes ambiances par monde injectées par site.js. */
+body,body.nt-m-a,body.nt-m-e,body.nt-m-p{
+  --navy:#0D1E3D!important;--dark:#1A2F58!important;--blue:#1E5BB5!important;--blue2:#2470D4!important;
+  --gold:#F0B429!important;--gold-t:#A87C06!important;--bg:#0A1830!important;--txt:#0D1E3D!important;
+  --soft:#33496E!important;--mute:#5A6B85!important;--card:#FFFFFF!important;--line:#D9C58A!important;
+  --navy2:#F3F6FC!important;
+  background:radial-gradient(1100px 520px at 50% -120px,#21406E 0%,#0D1E3D 55%,#071222 100%) fixed #0D1E3D!important;
+  color:#EAF0FA}
+main{color:#EAF0FA}
+main>h1{color:#fff}main>h2,main>h3{color:#F0B429}
+main>.lead,main>p{color:#DCE8FA}
+main>p a,main>.lead a{color:#FFD979}
+footer{color:#B9C6DE!important}footer a{color:#F6E7C3!important}
+/* En-tête : socle blanc conservé, liseré doré */
+header{border-bottom:3px solid #F0B429!important}
+/* Menu latéral marine et doré, comme les Coulisses */
+.sidenav{background:linear-gradient(180deg,#12264A,#0A1830)!important;border-right:2px solid #C9960C!important}
+.comptitre,.navh{color:#F0B429!important}
+.mainnav a,.mainnav a span,.mainnav a small{color:#EAF0FA!important}
+.mainnav a:hover,.mainnav a:hover span,.mainnav a:hover small{background:rgba(240,180,41,.12)!important;color:#fff!important}
+.mainnav a.on,.mainnav a.on span,.mainnav a.on small{color:#0D1E3D!important;background:linear-gradient(90deg,#F0B429,#FFD979)!important;border-left-color:#fff!important;font-weight:800}
+/* Blocs blancs bord doré, texte marine lisible */
+section.card,details.card,.card{background:linear-gradient(180deg,#fff,#FDFBF4);border:1px solid #E3C878;border-top:3px solid #C9960C;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.38);color:#0D1E3D}
+section.card h1,section.card h2,section.card h3,details.card h2,details.card h3,.card h2,.card h3{color:#0D1E3D}
+section.card p,details.card p,.card p{color:#24365A}
+section.card .lead,details.card .lead,.card .lead{color:#33496E}
+section.card a,details.card a,.card a{color:#1E5BB5}
+section.card .btn,details.card .btn,.card .btn{color:#0D1E3D}
+.porte,.apercu,.anc,.hipl,.formules>div{background:linear-gradient(180deg,#fff,#FDFBF4);border:1px solid #E3C878;border-top:3px solid #C9960C;box-shadow:0 10px 26px rgba(0,0,0,.32);color:#0D1E3D}
+.porte b,.apercu h3,.sep-jeu{color:#0D1E3D}.porte span,.apercu p{color:#33496E}.porte em{color:#A87C06}
+.sep-jeu{border-top-color:#C9960C;color:#F0B429}
+.tile{border:1.5px solid #C9960C;box-shadow:0 10px 26px rgba(0,0,0,.32)}
+/* Tableaux : fond blanc, tiennent dans le cadre */
+table{background:#fff;color:#0D1E3D;max-width:100%}
+section.card table,details.card table,.card table{background:transparent}
+th{color:#0D1E3D}
+.tabch th{background:#0D1E3D;color:#F6E7C3}
+@media(max-width:640px){.tabch tbody tr{border-color:#E3C878}}
+/* Formulaires et boutons lisibles sur fond marine comme sur blanc */
+input,select,textarea{background:#fff;color:#0D1E3D;border:1.5px solid #C9960C}
+.btn{background:linear-gradient(135deg,#C9960C,#F0B429);color:#0D1E3D}
+.btn.ghost{background:rgba(255,255,255,.08);color:#F6E7C3;border:1.5px solid #C9960C}
+header .btn.ghost,section.card .btn.ghost,details.card .btn.ghost,.card .btn.ghost{background:#fff;color:#0D1E3D;border-color:#0D1E3D}
+.paysbar a{background:rgba(255,255,255,.08)!important;border-color:#C9960C!important;color:#F6E7C3!important}
+.paysbar a.on,.paysbar a[aria-current]{background:#F0B429!important;color:#0D1E3D!important}
+section.card .paysbar a,details.card .paysbar a,.card .paysbar a{background:#fff!important;color:#0D1E3D!important}
+section.card .paysbar a.on,.card .paysbar a.on{background:#F0B429!important}
+.regs a{background:rgba(255,255,255,.08);border-color:#C9960C;color:#F6E7C3}
+section.card .regs a,.card .regs a{background:#fff;color:#1E5BB5}
+.note{background:#FFF8E8;border-left:3px solid #F0B429;color:#33496E}
+.empty,.note2{color:#B9C6DE}section.card .empty,.card .empty,section.card .note2,.card .note2{color:#5A6B85}

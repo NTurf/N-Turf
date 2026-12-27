@@ -176,14 +176,14 @@ function page(titreP, desc, canon, corps, ld) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261212a">${STYLE}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+<link rel="stylesheet" href="/nturf.css?v=20261227classieux">${STYLE}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body data-page="arrivees">
 <main>
 ${corps}
 <section class="card"><h2>Envie d'aller plus loin ?</h2><p>Les membres voient chaque jour la synthèse complète, les tickets, les études, les concours et le Tchat. L'inscription est gratuite.</p><p><a class="btn" href="/inscription.html">S'inscrire gratuitement</a></p></section>
 <p class="note">Jeu responsable : les paris sont interdits aux mineurs. Jouer comporte des risques (endettement, dépendance) : appelez le 09 74 75 13 13 (Joueurs Info Service, appel non surtaxé). Les pronostics publiés sont des avis et ne garantissent aucun gain.</p>
 </main>
-<script src="/site.js?v=20261226n"></script>
+<script src="/site.js?v=20261226o"></script>
 </body>
 </html>`;
 }
