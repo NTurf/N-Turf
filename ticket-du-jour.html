@@ -389,11 +389,12 @@
     };
     var h = '<section class="card" style="border:2px solid #c9a227;background:#fffdf4">' +
       '<h2 style="margin:0 0 6px">🎟️ Le ticket test de Bruno</h2>' +
-      '<p style="margin:0 0 8px">Une seule sélection, une règle gelée pour <b>' + t.objectif + ' courses</b>, bilan public et daté, sans tricher avec le passé. ' +
+      '<details style="margin:0 0 8px"><summary style="display:inline-block;cursor:pointer;padding:7px 12px;border:1px solid #c9a227;border-radius:8px;background:#fff;color:#0D1E3D;font-weight:700">❓ Comment ça marche</summary>' +
+      '<p style="margin:8px 0 0">Une seule sélection, une règle gelée pour <b>' + t.objectif + ' courses</b>, bilan public et daté, sans tricher avec le passé. ' +
       'Chaque jour de Quinté+ : <b>ma sélection de 6 chevaux</b>, comptabilisée dans mes trois approches, bilans séparés : ' +
       '<b>Multi en 4 combiné, Flexi 25 %</b>, 15 combinaisons, <b>' + EUR(t.cout) + ' par course</b> ; <b>Tiercé combiné, Flexi 50 %</b>, 20 combinaisons, <b>' + EUR(t.coutTierce) + ' par course</b> ; ' +
       'et le <b>2 sur 4 en 3 chevaux</b> que beaucoup me demandent, mes 3 premiers chevaux, 3 combinaisons en Flexi 50 %, <b>' + EUR(t.coutDQ) + ' par course</b>. ' +
-      'La sélection est figée avant le départ, réglée tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, le Multi et le Tiercé restaient perdants en moyenne, le tiercé combiné autour de 0,30 à 0,36 € rendu par euro misé ; le 2 sur 4 en 3 chevaux touchait 130 fois sur 264, mais ses rapports n\'étaient pas archivés, son rendement se mesurera ici, en vrai. Jouez responsable.</p>';
+      'La sélection est figée avant le départ, réglée tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, le Multi et le Tiercé restaient perdants en moyenne, le tiercé combiné autour de 0,30 à 0,36 € rendu par euro misé ; le 2 sur 4 en 3 chevaux touchait 130 fois sur 264, mais ses rapports n\'étaient pas archivés, son rendement se mesurera ici, en vrai. Jouez responsable.</p></details>';
     // 26/12/2026 (Bruno) : demain ou aujourd'hui en gros seulement. Dès que demain est
     // publié, aujourd'hui et tous les tickets passés partent dans l'archive repliée,
     // fermée par défaut, pour ne pas polluer la page au fil des semaines.
