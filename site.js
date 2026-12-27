@@ -953,26 +953,27 @@ window.NT_PARTAGER = function(url, titre, bouton){
   }, true);
 })();
 
-/* Gazette du Turf N-TURF (27/12/2026, Bruno) : à l'arrivée du membre connecté,
+/* La Gazette de N-TURF (27/12/2026, Bruno) : à l'arrivée du membre connecté,
    les trois journaux du jour, il lit ou il ferme, une seule fois par jour. */
 (function(){
-  if (window.NT_POPUP || /admin|\/journal(\/|$)/.test(location.pathname)) return;
+  if (window.NT_POPUP || /admin|\/(journal|gazette)(\/|$)/.test(location.pathname)) return;
   var jour = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
   function afficher(m){
     if (!m || !m.connecte) return;
     var cle = 'nt_gazette_' + jour + '_' + String(m.pseudo || '').toLowerCase();
     try { if (localStorage.getItem(cle)) return; } catch (e) { return; }
     var v = document.createElement('div');
-    v.setAttribute('role','dialog'); v.setAttribute('aria-label','Gazette du Turf N-TURF');
+    v.setAttribute('role','dialog'); v.setAttribute('aria-label','La Gazette de N-TURF');
     v.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(8,20,45,.62);display:flex;align-items:center;justify-content:center;padding:16px';
     var dateJour = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Europe/Paris' });
     v.innerHTML = '<div style="background:#fffdf6;color:#0D1E3D;max-width:980px;width:100%;max-height:92vh;overflow:auto;border:3px solid #0D1E3D;padding:18px 20px 20px;font-size:16px;line-height:1.45;box-shadow:0 18px 50px rgba(0,0,0,.35)">' +
-      '<div class="gazette-mast" style="margin-top:0"><div class="gm-date"><span>N-TURF</span><span>' + dateJour + '</span><span>Gratuit</span></div><h1>📰 Gazette du Turf</h1><div class="gm-devise">Trois journaux, un seul monde : la passion du cheval, avant tout.</div></div>' +
+      '<div class="gazette-mast" style="margin-top:0"><div class="gm-date"><span>N-TURF</span><span>' + dateJour + '</span><span>Gratuit</span></div><h1>📰 La Gazette de N-TURF</h1><div class="gm-devise">Un seul journal, trois visions : la passion du cheval, avant tout.</div></div>' +
       '<div class="gazette-front" style="margin:0 0 14px">' +
-      '<a class="gazette-card" href="/journal?j=pronos" data-gazette><small>🏇 Journal des Courses</small><h2>Qui tiendra son rang aujourd’hui ?</h2><p>Favoris du matin réunion par réunion, Quinté+, ticket et cheval du jour. Hier, l’arrivée a parlé.</p><strong>Lire le journal →</strong></a>' +
-      '<a class="gazette-card pro" href="/journal?j=pro" data-gazette><small>🐴 Journal des Pros</small><h2>Les professionnels en pleine lumière</h2><p>Entraîneurs, drivers, jockeys, éleveurs et chevaux en vue, hier et aujourd’hui.</p><strong>Lire le journal →</strong></a>' +
-      '<a class="gazette-card manager" href="/journal?j=manager" data-gazette><small>🐎 Journal des Écuries</small><h2>Qui prendra la tête des écuries ?</h2><p>Montes des joueurs, cœurs des joueurs, trésoreries et vie de Turf Manager.</p><strong>Lire le journal →</strong></a>' +
+      '<a class="gazette-card" href="/gazette#p2" data-gazette><small>🏇 Journal des Courses</small><h2>Qui tiendra son rang aujourd’hui ?</h2><p>Favoris du matin réunion par réunion, Quinté+, ticket et cheval du jour. Hier, l’arrivée a parlé.</p><strong>Lire le journal →</strong></a>' +
+      '<a class="gazette-card pro" href="/gazette#p3" data-gazette><small>🐴 Journal des Pros</small><h2>Les professionnels en pleine lumière</h2><p>Entraîneurs, drivers, jockeys, éleveurs et chevaux en vue, hier et aujourd’hui.</p><strong>Lire le journal →</strong></a>' +
+      '<a class="gazette-card manager" href="/gazette#p4" data-gazette><small>🐎 Journal des Écuries</small><h2>Qui prendra la tête des écuries ?</h2><p>Montes des joueurs, cœurs des joueurs, trésoreries et vie de Turf Manager.</p><strong>Lire le journal →</strong></a>' +
       '</div>' +
+      '<a href="/gazette" data-gazette style="display:block;margin:0 auto 10px;max-width:420px;text-align:center;border:2px solid #A87C06;background:#A87C06;color:#fff;padding:13px 22px;font-size:17px;font-weight:900;text-decoration:none;min-height:52px">📰 Feuilleter la Gazette</a>' +
       '<button type="button" id="gazetteFerme" style="display:block;margin:0 auto;border:2px solid #0D1E3D;background:#0D1E3D;color:#fff;padding:13px 22px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px">Fermer, je lirai plus tard</button>' +
       '</div>';
     document.body.appendChild(v);

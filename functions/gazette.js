@@ -243,13 +243,13 @@ export async function onRequestGet({ env }) {
     <div class="gz-sommaire-bande"><span>🏇 Courses · page 2</span><span>🐴 Pros · page 3</span><span>🐎 Écuries · page 4</span><span>🖨 Imprimable à la maison</span></div>`;
 
   const une = `<div class="gz-feuille">
-    ${bandeau('📰 Gazette du Turf', 1)}
+    ${bandeau('📰 La Gazette de N-TURF', 1)}
     <div class="gz-front">${VISIONS.map((v) => {
       const b = parType[v.type];
       return `<a class="gazette-card ${v.classe}" href="#p${v.page}" data-gz="${v.page - 1}"><small>${v.nom} · page ${v.page}</small><h2>${esc(b ? titreUne(b) : v.nom.replace(/^[^ ]+ /, ''))}</h2><p>${v.accroche}</p><strong>Tourner la page →</strong></a>`;
     }).join('')}</div>
     ${coursesUne ? `<div class="gz-reunion" style="margin-top:4px"><strong style="font-size:21px">Le programme du jour, réunion par réunion</strong><span class="gz-reunion-note">Toutes les réunions en page 2</span></div>${coursesUne}` : '<p style="font-family:Georgia,serif;font-size:17px;text-align:center">Le programme du jour arrive dans la matinée.</p>'}
-    <div class="gz-pied"><span>Gazette du Turf N-TURF</span><span>Page 1 · La une</span></div>
+    <div class="gz-pied"><span>La Gazette de N-TURF</span><span>Page 1 · La une</span></div>
   </div>`;
 
   const pagesVisions = VISIONS.map((v) => {
@@ -262,7 +262,7 @@ export async function onRequestGet({ env }) {
     return `<div class="gz-feuille">
       ${bandeau(v.nom, v.page)}
       ${dense}
-      <div class="gz-pied"><span>Gazette du Turf N-TURF — ${esc(date)}</span><span>Page ${v.page} / 4</span></div>
+      <div class="gz-pied"><span>La Gazette de N-TURF — ${esc(date)}</span><span>Page ${v.page} / 4</span></div>
     </div>`;
   });
 
@@ -289,22 +289,22 @@ export async function onRequestGet({ env }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gazette du Turf N-TURF — le journal du jour, à feuilleter et imprimer</title>
-<meta name="description" content="La Gazette du Turf N-TURF : un seul journal, trois visions — courses et pronostics, professionnels, écuries Turf Manager. Tableaux des partants course par course, à feuilleter chaque matin et à imprimer à la maison.">
+<title>La Gazette de N-TURF — le journal du jour, à feuilleter et imprimer</title>
+<meta name="description" content="La Gazette de N-TURF : un seul journal, trois visions — courses et pronostics, professionnels, écuries Turf Manager. Tableaux des partants course par course, à feuilleter chaque matin et à imprimer à la maison.">
 <link rel="canonical" href="https://n-turf.net/gazette">
-<meta property="og:title" content="Gazette du Turf N-TURF">
+<meta property="og:title" content="La Gazette de N-TURF">
 <meta property="og:description" content="Un seul journal, trois visions : la passion du cheval, avant tout.">
 <meta property="og:image" content="https://n-turf.net/banniere.png">
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette5">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette6">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette5"></script>
+<script src="/site.js?v=20261227gazette6"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
