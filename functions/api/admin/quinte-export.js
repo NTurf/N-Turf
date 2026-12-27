@@ -1,6 +1,7 @@
 import { json, initDb, currentUser, peutPublier, noDb } from '../../_auth.js';
 import { initQuinte, recalculerQuinte } from '../../_quinte.js';
 import { lireQuinteFichier, corrigerClasseur } from '../../_quinte_fichier.js';
+import { listerQuinteTelephone } from '../../_quinte_calcul.js';
 
 // Export du fichier Quinté corrigé (Administration seulement), 25/12/2026 :
 // c'est SON fichier .xlsm, à l'identique — mêmes feuilles, même mise en page,
@@ -35,6 +36,14 @@ export async function onRequestGet({ request, env }) {
     }
   } catch (e) { /* contenu absent : on retombe sur le privé */ }
   for (const [iso, p] of priveParDate) if (!saisiesBrutes.has(iso) && p.saisie) saisiesBrutes.set(iso, p.saisie);
+  // Courses saisies au téléphone : elles entrent dans le fichier maître,
+  // sauf si le fichier contient déjà cette date (le maître gagne).
+  try {
+    for (const c of await listerQuinteTelephone(env.DB)) {
+      const deja = saisiesBrutes.get(c.date);
+      if (!deja || deja.source === 'telephone') saisiesBrutes.set(c.date, c.d);
+    }
+  } catch (e) { /* pas encore de course téléphone */ }
   const saisies = new Map();
   for (const [iso, d] of saisiesBrutes) {
     saisies.set(iso, {

@@ -275,6 +275,30 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
   if (entreeJour && feuilles.get('Saisie')) {
     let xml = await texte(feuilles.get('Saisie'));
     const m = entreeJour.marqueurs, prive = entreeJour.prive;
+    // Course saisie au téléphone (27/12/2026) : on remplit aussi le tableau
+    // lui-même, aux mêmes cases que chez Bruno, pour qu'il retrouve sa course
+    // dans son fichier. Une course venue du fichier n'est jamais réécrite.
+    if (entreeJour.d && entreeJour.d.source === 'telephone') {
+      const d = entreeJour.d;
+      const serial = Math.round((Date.parse(derniere + 'T00:00:00Z') / 86400000) + 25569);
+      xml = poserCellule(xml, 'B1', serial);
+      if (d.discipline) xml = poserCellule(xml, 'E1', d.discipline);
+      if (d.partants) xml = poserCellule(xml, 'E2', d.partants);
+      const ecrireLigne = (ligne, vals) => {
+        for (let i = 1; i <= 8; i++) xml = poserCellule(xml, colNom(i) + ligne, (vals || [])[i - 1] ?? null);
+      };
+      ecrireLigne(4, d.lignes.A); ecrireLigne(5, d.lignes.B);
+      ecrireLigne(6, d.lignes.C); ecrireLigne(7, d.lignes.D);
+      ecrireLigne(9, d.pondere); ecrireLigne(10, d.synthese); ecrireLigne(11, d.perso);
+      const cotes = new Map((d.cotes || []).map((c) => [c.n, c.cote]));
+      const midi = new Map(((d.calcul && d.calcul.cotesMidi) || []).map((c) => [c.n, c.cote]));
+      const nb = Math.max(d.partants || 0, ...cotes.keys(), 0);
+      for (let n = 1; n <= Math.min(nb, 20); n++) {
+        xml = poserCellule(xml, colNom(n) + '23', n);
+        xml = poserCellule(xml, colNom(n) + '24', cotes.get(n) ?? null);
+        if (midi.size) xml = poserCellule(xml, colNom(n) + '25', midi.get(n) ?? null);
+      }
+    }
     xml = rangee(xml, 13, m.citations.une, 1);
     xml = rangee(xml, 14, m.signal, 1);
     xml = rangee(xml, 15, m.citations.doublons, 1);
@@ -339,6 +363,40 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
           xml = poserCellule(xml, colNom(c) + ligne, valeur);
         }
       };
+      // Courses du téléphone absentes de l'Archive : on les ajoute en bas,
+      // mêmes colonnes que chez Bruno. Si la ligne existe déjà avec son
+      // tableau, le fichier maître gagne : on ne touche qu'aux corrections.
+      let derniereLigne = 1;
+      for (const ref of vals.keys()) derniereLigne = Math.max(derniereLigne, +/\d+$/.exec(ref)[0]);
+      const parDate = new Map([...lignes.entries()].map(([l, iso]) => [iso, l]));
+      for (const [iso, e] of saisies) {
+        if (!e.d || e.d.source !== 'telephone') continue;
+        let ligne = parDate.get(iso);
+        const colLA1 = entetes.get('LA1');
+        const dejaRemplie = ligne && colLA1 !== undefined &&
+          typeof vals.get(colNom(colLA1) + ligne) === 'number';
+        if (dejaRemplie) continue;
+        if (!ligne) { ligne = ++derniereLigne; lignes.set(ligne, iso); parDate.set(iso, ligne); }
+        const d = e.d;
+        pose(ligne, 'Date', Math.round((Date.parse(iso + 'T00:00:00Z') / 86400000) + 25569));
+        // Même format de date que la ligne au-dessus (sinon numéro de série).
+        if (colDate !== undefined && ligne > 2) {
+          const refDate = colNom(colDate) + ligne, refAvant = colNom(colDate) + (ligne - 1);
+          const styleAvant = new RegExp('<c r="' + refAvant + '"[^>]*?\\ss="(\\d+)"').exec(xml);
+          if (styleAvant && !new RegExp('<c r="' + refDate + '"[^>]*?\\ss="').test(xml)) {
+            xml = xml.replace('<c r="' + refDate + '"', '<c r="' + refDate + '" s="' + styleAvant[1] + '"');
+          }
+        }
+        pose(ligne, 'Discipline', d.discipline);
+        pose(ligne, 'Nb_Partants', d.partants);
+        const serie = (prefixe, valsSerie) => (valsSerie || []).forEach((v, i) => pose(ligne, prefixe + (i + 1), v));
+        serie('LA', d.lignes.A); serie('LB', d.lignes.B); serie('LC', d.lignes.C); serie('LD', d.lignes.D);
+        serie('Pondere', d.pondere); serie('Synthese', d.synthese); serie('Perso', d.perso);
+        serie('TCR_', d.approches && d.approches.TCR && d.approches.TCR.selection);
+        serie('Algo_', d.approches && d.approches.ALGO && d.approches.ALGO.selection);
+        for (const c of d.cotes || []) pose(ligne, 'Cote_Matin_' + c.n, c.cote);
+        for (const c of (d.calcul && d.calcul.cotesMidi) || []) pose(ligne, 'Cote_Midi_' + c.n, c.cote);
+      }
       for (const [ligne, iso] of lignes) {
         const e = saisies.get(iso);
         if (!e) continue;

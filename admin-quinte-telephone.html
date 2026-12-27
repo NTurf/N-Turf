@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quinté téléphone – Administration N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<style>
+main{max-width:760px}
+.ligne{display:grid;grid-template-columns:86px repeat(8,1fr);gap:5px;align-items:center;margin:7px 0}
+.ligne b{font-size:15px}
+.ligne input,.cotes input{width:100%;min-width:0;padding:11px 2px;font-size:18px;font-weight:700;text-align:center;border-radius:8px}
+.cotes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cotes label{font-size:13px;text-align:center}
+.cotes input{font-size:16px;padding:9px 2px}
+.haut{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.haut label{font-size:14px;font-weight:700}
+.haut input,.haut select{width:100%;padding:11px;font-size:17px;border-radius:8px;margin-top:3px}
+.res{font-size:21px;font-weight:800;line-height:1.5;word-break:break-word}
+.res small{font-size:14px;font-weight:600;color:var(--soft)}
+.gros{width:100%;padding:15px;font-size:19px;margin-top:8px}
+</style>
+</head>
+<body data-page="admin">
+<main>
+<h1>📱 Quinté téléphone</h1>
+<p><a href="/admin.html">← Retour à l'Administration</a></p>
+<div id="refus" class="note" hidden>🔒 Réservé à l'administration. <a href="/inscription.html#connexion">Se connecter</a></div>
+<div id="zone" hidden>
+<section class="card">
+<p class="sub">Sans ton fichier : remplis le tableau, appuie sur <b>Calculer</b>. Même travail que le fichier : TCR, ALGO, synthèse. Quand tu récupères ton fichier, dépose-le dans l'Administration puis exporte-le : les courses du téléphone seront dedans.</p>
+<div class="haut">
+<label>Date<input type="date" id="date"></label>
+<label>Discipline<select id="discipline"><option>Trot</option><option>Plat</option><option>Obstacle</option></select></label>
+<label>Partants<input type="number" id="partants" min="4" max="30" inputmode="numeric" placeholder="16"></label>
+<label>Non-partants<input type="text" id="nonPartants" inputmode="numeric" placeholder="ex : 4, 11"></label>
+</div>
+<div id="lignes"></div>
+<h3>Cotes du matin (si tu les as)</h3>
+<div class="cotes" id="cotes"></div>
+<button class="btn gros" id="calculer" type="button">🧮 Calculer et enregistrer</button>
+<p class="msg" id="msg"></p>
+<div id="resultat"></div>
+<div id="publierZone" hidden>
+<button class="valider gros" id="publier" type="button">Publier sur le site</button>
+<button class="btn ghost gros" id="attente" type="button">Mettre en attente</button>
+</div>
+</section>
+<section class="card">
+<h2>Courses du téléphone</h2>
+<div id="liste"><p class="empty">Chargement…</p></div>
+<p><a class="btn ghost" href="/api/admin/quinte-export">⬇ Exporter mon fichier Quinté (avec ces courses)</a></p>
+</section>
+</div>
+</main>
+<script src="/site.js?v=20261227cgazette9"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var LIGNES = [['A','Ligne A'],['B','Ligne B'],['C','Ligne C'],['D','Ligne D'],['pondere','Pondéré'],['perso','Perso']];
+  document.getElementById('lignes').innerHTML = LIGNES.map(function(l){
+    var cases = '';
+    for (var i = 0; i < 8; i++) cases += '<input inputmode="numeric" data-ligne="' + l[0] + '" aria-label="' + l[1] + ' ' + (i + 1) + '">';
+    return '<div class="ligne"><b>' + l[1] + '</b>' + cases + '</div>';
+  }).join('');
+  var ch = '';
+  for (var n = 1; n <= 20; n++) ch += '<label>N°' + n + '<input inputmode="decimal" data-cote="' + n + '"></label>';
+  document.getElementById('cotes').innerHTML = ch;
+  var auj = new Date(); auj = auj.getFullYear() + '-' + ('0' + (auj.getMonth() + 1)).slice(-2) + '-' + ('0' + auj.getDate()).slice(-2);
+  document.getElementById('date').value = auj;
+
+  function saisie(){
+    var s = { date: document.getElementById('date').value,
+      discipline: document.getElementById('discipline').value,
+      partants: +document.getElementById('partants').value || null,
+      nonPartants: document.getElementById('nonPartants').value.split(/[^0-9]+/).map(Number).filter(Boolean),
+      cotes: [] };
+    LIGNES.forEach(function(l){
+      s[l[0]] = [].map.call(document.querySelectorAll('[data-ligne="' + l[0] + '"]'), function(i){ return +i.value || 0; }).filter(Boolean);
+    });
+    [].forEach.call(document.querySelectorAll('[data-cote]'), function(i){
+      var v = parseFloat(String(i.value).replace(',', '.'));
+      if (v > 0) s.cotes.push({ n: +i.getAttribute('data-cote'), cote: v });
+    });
+    return s;
+  }
+  function remplir(d){
+    document.getElementById('date').value = d.date.split('/').reverse().join('-');
+    document.getElementById('discipline').value = d.discipline || 'Trot';
+    document.getElementById('partants').value = d.partants || '';
+    document.getElementById('nonPartants').value = ((d.calcul && d.calcul.nonPartants) || []).join(', ');
+    var vals = { A: d.lignes.A, B: d.lignes.B, C: d.lignes.C, D: d.lignes.D, pondere: d.pondere, perso: d.perso };
+    LIGNES.forEach(function(l){
+      [].forEach.call(document.querySelectorAll('[data-ligne="' + l[0] + '"]'), function(inp, i){ inp.value = (vals[l[0]] || [])[i] || ''; });
+    });
+    [].forEach.call(document.querySelectorAll('[data-cote]'), function(inp){
+      var c = (d.cotes || []).find(function(x){ return x.n === +inp.getAttribute('data-cote'); });
+      inp.value = c ? String(c.cote).replace('.', ',') : '';
+    });
+    montrer(d);
+  }
+  function ligneRes(titre, liste){
+    return '<p class="res">' + titre + ' : ' + liste.map(function(x){ return x.n; }).join(' - ') +
+      '<br><small>' + liste.map(function(x){ return x.n + ' (' + String(x.score).replace('.', ',') + ')'; }).join(' · ') + '</small></p>';
+  }
+  function montrer(d){
+    var c = d.calcul || {};
+    document.getElementById('resultat').innerHTML =
+      ligneRes('🏆 TCR', c.tcr || []) + ligneRes('🤖 ALGO', c.algo || []) +
+      '<p class="res">✅ Synthèse : ' + (c.basique || []).join(' - ') + '</p>' +
+      ligneRes('🎯 Synthèse complète', (c.combinee || []).slice(0, 10)) +
+      '<p>Cités 1 fois : <b>' + (d.citations.une.join(', ') || '—') + '</b> · Doublons : <b>' + (d.citations.doublons.join(', ') || '—') +
+      '</b> · 3x ou plus : <b>' + (d.citations.plus.map(function(x){ return x.n + ' (' + x.fois + 'x)'; }).join(', ') || '—') + '</b></p>' +
+      '<p>LA-LB : <b>' + d.communs.ab.join(' - ') + '</b> · Rang+4 : <b>' + (d.communs.abR4.join(', ') || '—') + '</b><br>' +
+      'LC-LD : <b>' + d.communs.cd.join(' - ') + '</b> · Rang+4 : <b>' + (d.communs.cdR4.join(', ') || '—') + '</b></p>';
+    document.getElementById('publierZone').hidden = false;
+  }
+  function envoyer(action){
+    var msg = document.getElementById('msg'); msg.textContent = 'Calcul…'; msg.className = 'msg';
+    return fetch('/api/admin/quinte-telephone', { method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: action, saisie: saisie() }) })
+      .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.erreur || 'Erreur'); return d; }); })
+      .then(function(d){
+        montrer(d.d);
+        msg.className = 'msg ok';
+        msg.textContent = action === 'publier' ? '✓ Publié sur le site, et gardé pour ton fichier.'
+          : action === 'attente' ? '✓ En attente, et gardé pour ton fichier.'
+          : '✓ Calculé et enregistré. Il partira dans ton fichier à l\'export.';
+        charger();
+      })
+      .catch(function(e){ msg.className = 'msg err'; msg.textContent = '⚠ ' + e.message; });
+  }
+  document.getElementById('calculer').onclick = function(){ envoyer('enregistrer'); };
+  document.getElementById('publier').onclick = function(){ envoyer('publier'); };
+  document.getElementById('attente').onclick = function(){ envoyer('attente'); };
+
+  function charger(){
+    fetch('/api/admin/quinte-telephone', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(d){
+        document.getElementById('zone').hidden = false;
+        var L = d.courses || [];
+        document.getElementById('liste').innerHTML = L.length ? L.map(function(c, i){
+          return '<p><button type="button" class="btn ghost" data-i="' + i + '">' + E(c.d.date) + '</button> ' +
+            E(c.etat === 'publie' ? 'publiée' : c.etat === 'attente' ? 'en attente' : 'enregistrée') +
+            ' · TCR ' + E((c.d.synthese || []).slice(0, 6).join('-')) + '</p>';
+        }).join('') : '<p class="empty">Aucune course du téléphone pour l\'instant.</p>';
+        [].forEach.call(document.querySelectorAll('#liste [data-i]'), function(b){
+          b.onclick = function(){ remplir(L[+b.getAttribute('data-i')].d); window.scrollTo(0, 0); };
+        });
+      })
+      .catch(function(){ document.getElementById('refus').hidden = false; });
+  }
+  charger();
+})();
+</script>
+</body>
+</html>
