@@ -27,6 +27,13 @@ main>h1{font-size:28px;margin:4px 0 2px}
 .grille .btn{padding:7px 11px;font-size:14px;min-height:40px;display:inline-flex;align-items:center;margin:2px 2px 2px 0}
 .grille .valider{padding:10px;font-size:16px}
 #cMaj,#apercu,#cCtrl,#cAttente,#cManager,#cHisto{grid-column:1/-1}
+.etape{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}
+.etape:first-of-type{border-top:0;margin-top:4px}
+.etape h3{font-size:17px;margin:0 0 6px}
+.etape p{font-size:14.5px;line-height:1.5;margin:5px 0}
+.sel8{font-size:22px;font-weight:900;line-height:1.45}
+.sel8 small{font-size:14px;font-weight:600;color:var(--soft)}
+.liens2{font-size:14.5px;line-height:1.9}
 .alerte{display:inline-block;background:#c62832;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;margin:0 0 6px}
 @media(max-width:640px){
   main{padding:8px 10px 20px}
@@ -47,40 +54,52 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <div id="zone" hidden>
 <div class="fam"><h2 class="famt">🏇 Pronostics et course par course</h2><div class="grille">
 <section class="card" id="cMaj" style="border:2px solid var(--gold)">
-<h2>Mettre à jour le site</h2>
-<p style="color:var(--soft)">Vase communicant : fichier rempli → il nourrit le site quand tu appuies sur « Publier ». Saisie vide → le site le remplit avec toutes les courses saisies ici, déjà calculées (TCR, ALGO, synthèses, tickets), même après une semaine ou un mois sans ordinateur, sans recliquer CALCULER jour par jour. Puis tu cliques « Exporter ». Rien n'est publié sans ton geste.</p>
+<h2>🏆 Mon Quinté — tout au même endroit</h2>
+<p style="color:var(--soft)">Tout ton Quinté est réuni ici, dans l'ordre, sans aller chercher ailleurs : ton fichier, la publication d'aujourd'hui ou de demain, ta sélection de demain en 8 chevaux, puis l'export de ton fichier. Rien n'est publié sans ton geste.</p>
+<div class="etape">
+<h3>Étape 1 — Dépose ton fichier</h3>
+<p>Dépose ton fichier Quinté ou ton fichier course par course ci-dessous. Si ton fichier est rempli, il nourrira le site quand tu appuieras sur « Publier » à l'étape 2. Si sa feuille de saisie est vide, le site le remplira avec toutes les courses que tu as saisies ici, déjà calculées, et tu le récupéreras à l'étape 4.</p>
 <input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p id="msg" class="msg"></p>
-<p><a class="btn ghost" id="exportQuinte" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
-</section>
-<section class="card" id="cQuinteTel" style="border:2px solid var(--gold);grid-column:1/-1">
-<h2>📱 Quinté téléphone (sans ton fichier)</h2>
-<p style="color:var(--soft)">Remplis le tableau sur ton téléphone, appuie sur « Calculer » : TCR, ALGO et synthèse comme dans ton fichier. Chaque course est enregistrée, et quand tu déposes ton fichier ici puis l'exportes, toutes tes journées reviennent dedans déjà calculées, tickets compris.</p>
-<p><a class="btn" href="/admin-quinte-telephone.html">📱 Ouvrir le Quinté téléphone</a></p>
-</section>
-<section class="card" id="cQuinteHisto" style="border:2px solid var(--gold);grid-column:1/-1">
-<h2>🔒 Quinté historique privé — toutes les courses depuis 2014</h2>
-<p style="color:var(--soft)">Pour toi seul : toutes les courses enregistrées depuis 2014, chaque Quinté+ en entier (partants, arrivée, déferrages, cotes, tous les rapports), analyses privées et export CSV. Ton fichier maître n'est pas touché.</p>
-<p><a class="btn" href="/admin-quinte-historique.html">🔒 Ouvrir le Quinté historique privé</a></p>
-</section>
-<section class="card" id="cCpcHisto" style="border:2px solid var(--gold);grid-column:1/-1">
-<h2>🔒 Course par course historique privé — test du jour</h2>
-<p style="color:var(--soft)">Pour toi seul : tes courses course par course déjà enregistrées croisées avec l'historique depuis 2014. Test Vincennes aujourd'hui : ta synthèse, le banc d'essai et la sélection affinée historique comparés course par course.</p>
-<p><a class="btn" href="/admin-cpc-historique.html?v=20261227cpc5">🔒 Ouvrir le course par course historique privé</a></p>
-</section>
-<section class="card" id="apercu" hidden>
+</div>
+<div class="etape">
+<h3>Étape 2 — Publie, aujourd'hui ou demain</h3>
+<p>Après le dépôt de ton fichier, l'aperçu de ce que verront les membres apparaît ici même, avec les boutons pour publier tout de suite ou pour mettre la journée de demain en attente.</p>
+<div id="apercu" hidden>
 <h2>Ce que verront les membres</h2>
 <div id="rendu"></div>
 <p id="infoDate" class="note2"></p>
 <p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="publier">Publier maintenant</button><button class="btn ghost" id="publierAttente">Mettre en attente (je basculerai moi-même)</button></p>
 <p id="msg2" class="msg"></p>
-</section>
-<section class="card" id="cAttente" hidden style="border-color:var(--gold)">
+</div>
+<div id="cAttente" hidden>
 <h2>Journée en attente</h2>
 <p id="attenteTxt"></p>
 <p><button class="valider" id="basculer" type="button">Basculer le site sur cette journée</button></p>
 <p id="msgB" class="msg"></p>
+</div>
+</div>
+<div class="etape">
+<h3>Étape 3 — Ta sélection Quinté de demain, en 8 chevaux</h3>
+<div id="selDemain"><p>Je charge ta sélection de demain…</p></div>
+</div>
+<div class="etape">
+<h3>Étape 4 — Récupère ton fichier rempli</h3>
+<p>Quand tu as déposé ton fichier à l'étape 1, appuie sur le bouton ci-dessous : ton fichier revient rempli avec toutes les journées saisies sur le site, déjà calculées, même après une semaine ou un mois sans ordinateur, sans recliquer CALCULER jour par jour.</p>
+<p><a class="btn ghost" id="exportQuinte" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
+</div>
+<div class="etape">
+<h3>Et aussi, toujours depuis ici</h3>
+<p class="liens2">Sans ton fichier, tu peux remplir ton tableau sur ton téléphone : <a href="/admin-quinte-telephone.html">ouvrir le Quinté téléphone</a>.<br>
+Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a href="/admin-quinte-historique.html">ouvrir le Quinté historique privé</a>.<br>
+Pour comparer tes courses course par course avec l'historique, affinée en 5 chevaux : <a href="/admin-cpc-historique.html?v=20261227cpc5">ouvrir le course par course historique privé</a>.</p>
+</div>
 </section>
+
+
+
+
+
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
 <section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
 <section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
@@ -290,7 +309,7 @@ function absorberCpc(){
     var div = document.createElement('div'); div.style.marginTop = '6px';
     div.innerHTML = '✓ Fichier absorbé : ' + faits.join(' et ') + ' enregistré(s) en privé, rien n\'est publié. ' +
       'Ta sélection affinée est prête tout seule, demain compris (Quinté en 8 chevaux, course par course en 5) : ' +
-      '<a href="/admin-cpc-historique.html?v=20261227cpc5">voir le course par course historique privé</a> (bouton Demain). ' +
+      'elle est affichée à l\'étape 3 ci-dessous, sur cette même page. ' +
       'Publier reste ton geste, ci-dessous, quand tu le décides.';
     msg.appendChild(div);
   }).catch(function(){
@@ -445,6 +464,77 @@ NTURF_MOI.then(function(m){
   fetch('/api/admin/membres', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){ if (d) badge('badgeMdp', (d.demandes || []).length, 'mot de passe oublié'); }).catch(function(){});
 });
+</script>
+
+<script>
+// Mon Quinté, étape 3 (27/12/2026) : la sélection de demain affichée ici même,
+// dans l'Administration, sans labyrinthe. Deux choses, dites en phrases complètes :
+// la course de demain saisie sur le site (avec son bouton Publier), et la
+// sélection affinée historique de demain en 8 chevaux. Administrateur seulement :
+// les deux réponses sont fermées aux visiteurs (403), rien ne fuit.
+(function(){
+  var zone = document.getElementById('selDemain');
+  if (!zone) return;
+  var E = function(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var jourParis = function(delta){ return new Date(Date.now() + (delta || 0) * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
+  var demain = jourParis(1);
+  var demainFr = demain.split('-').reverse().join('/');
+  function api(url, opt){
+    return fetch(url, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opt || {}))
+      .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.erreur || 'Erreur'); return d; }); });
+  }
+  var saisieDemain = null;
+  function publierDemain(b){
+    if (!saisieDemain) return;
+    b.disabled = true; b.textContent = 'Publication de demain…';
+    api('/api/admin/quinte-telephone', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'publier', saisie: saisieDemain }) })
+      .then(function(){
+        zone.querySelector('#selDemainMsg').textContent = '✓ Ta course de demain est publiée en attente : le site garde la journée en cours, et tu basculeras quand elle sera finie, à l\'étape 2 ci-dessus.';
+        charger();
+      })
+      .catch(function(e){ b.disabled = false; b.textContent = 'Publier demain (en attente)';
+        zone.querySelector('#selDemainMsg').textContent = '⚠️ ' + e.message; });
+  }
+  function charger(){
+    var pTel = api('/api/admin/quinte-telephone').then(function(d){
+      var c = (d.courses || []).find(function(x){ return x.date === demain; });
+      if (!c) return '<p>Tu n\'as pas encore saisi ta course de demain (' + demainFr + ') sur le site. Tu peux la saisir dans le Quinté téléphone, juste en dessous, ou déposer ton fichier à l\'étape 1.</p>';
+      var dd = c.d || {};
+      saisieDemain = { date: demain, discipline: dd.discipline || 'Trot', partants: dd.partants || null,
+        nonPartants: (dd.calcul && dd.calcul.nonPartants) || [],
+        A: (dd.lignes || {}).A || [], B: (dd.lignes || {}).B || [], C: (dd.lignes || {}).C || [], D: (dd.lignes || {}).D || [],
+        pondere: dd.pondere || [], perso: dd.perso || [], cotes: dd.cotes || [] };
+      var etat = c.etat === 'publie' ? 'elle est déjà publiée' : c.etat === 'attente' ? 'elle est en attente, prête à basculer quand la journée en cours sera finie' : 'elle est enregistrée, pas encore publiée';
+      var synth = (dd.synthese || []).slice(0, 8).join(' - ');
+      return '<p>Ta course de demain, le ' + demainFr + ', est bien là : ' + etat + '.' +
+        (synth ? '<br>Ta synthèse : <b>' + E(synth) + '</b>.' : '') + '</p>' +
+        (c.etat === 'publie' ? '' : '<p><button type="button" class="valider" id="publierDemain" style="width:auto;padding:12px 20px;font-size:17px">Publier demain (en attente)</button></p>');
+    }).catch(function(){ return ''; });
+    var pAff = api('/api/admin/cpc-historique?vue=test&jour=' + demain + '&hippo=Vincennes').then(function(d){
+      var q = (d.courses || []).find(function(c){ return c.quinte; });
+      if (!q) return '<p>Ta sélection affinée historique de demain n\'est pas encore prête : dépose ton fichier course par course à l\'étape 1, aujourd\'hui et demain sont absorbés tout seuls, et ta sélection en 8 chevaux s\'affichera ici, sans publier.</p>';
+      var heure = q.heure ? new Date(q.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
+      var liste = (q.affinee || []).slice(0, 8).map(function(x){
+        var mv = x.mouvement > 0 ? ' ▲ monté de ta synthèse n°' + x.rangSynthese
+          : x.mouvement < 0 ? ' ▼ rétrogradé de ta synthèse n°' + x.rangSynthese : '';
+        return x.n + (x.nom ? ' <small>' + E(x.nom) + E(mv) + '</small>' : (mv ? ' <small>' + E(mv.trim()) + '</small>' : ''));
+      }).join('<br>');
+      return '<p>Voici ta sélection affinée historique pour le Quinté de demain' +
+        (d.hippo ? ' à ' + E(d.hippo) : '') + (heure ? ', départ à ' + heure : '') +
+        (q.prix ? ' (' + E(q.prix) + ')' : '') + ', en 8 chevaux, dans l\'ordre des priorités du calcul :</p>' +
+        '<p class="sel8">' + liste + '</p>' +
+        (q.histConnu ? '<p>Historique connu pour ' + q.histConnu.chevaux + ' chevaux cités sur ' + q.histConnu.cites + '.</p>' : '');
+    }).catch(function(){ return ''; });
+    Promise.all([pTel, pAff]).then(function(r){
+      zone.innerHTML = (r[0] + r[1]) || '<p>Ta sélection de demain se chargera ici dès que tu seras connecté en administrateur.</p>';
+      zone.innerHTML += '<p class="msg" id="selDemainMsg"></p>';
+      var b = document.getElementById('publierDemain');
+      if (b) b.onclick = function(){ publierDemain(b); };
+    });
+  }
+  NTURF_MOI.then(function(m){ if (m && m.connecte && m.publier) charger(); else zone.innerHTML = ''; });
+})();
 </script>
 </body>
 </html>
