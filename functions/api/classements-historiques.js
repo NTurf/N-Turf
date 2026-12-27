@@ -1,17 +1,16 @@
-import { json, initDb, noDb } from '../_auth.js';
-import { prepAnnuaire } from '../_annuaire.js';
+import { json, noDb } from '../_auth.js';
 
 // Classements historiques publics (27/12/2026) : entraîneurs, drivers/jockeys et éleveurs
 // depuis les agrégats 2014-2025 ; hippodromes depuis les courses connues du site, période dite.
 const TYPES = ['entraineur', 'jockey', 'eleveur', 'hippodrome'];
 const TRIS = { victoires: 'victoires', places: 'places', allocations: 'allocations' };
+const MEMO = new Map();
 const cle = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   const db = env.DB;
-  await initDb(db);
-  await prepAnnuaire(db);
+  // tables déjà créées par l'annuaire : aucun DDL ici, réponse rapide
   const q = new URL(request.url).searchParams;
   const type = TYPES.includes(q.get('type')) ? q.get('type') : 'entraineur';
   const disc = q.get('disc') === 'Galop' ? 'Galop' : 'Trot';
@@ -21,6 +20,9 @@ export async function onRequestGet({ request, env }) {
   const tri = TRIS[q.get('tri')] || 'victoires';
   const ph = discs.map(() => '?').join(',');
   const cache = { 'cache-control': 'public, max-age=300, s-maxage=3600' };
+  const cleMemo = [type,disc,annee||'',tri].join('|');
+  const memo = MEMO.get(cleMemo);
+  if (memo && Date.now() - memo.t < 3600000) return json(memo.d, 200, cache);
 
   if (type === 'hippodrome') {
     const filtreAnnee = annee ? " AND substr(jour, 1, 4) = ?" : '';
@@ -48,8 +50,10 @@ export async function onRequestGet({ request, env }) {
       const h = parCle.get(cle(r.nom));
       return { ...r, nom: h ? h.nom : r.nom, ville: h ? h.ville || '' : '', lien: h ? '/fiche-hippodrome.html?id=' + encodeURIComponent(h.id) : null };
     });
-    return json({ type, disc, annee, tri, periode: periode || null, lignes,
-      note: 'Hippodromes : courses françaises connues du site, période affichée. L’historique 2014-2025 par hippodrome n’est pas encore constitué.' }, 200, cache);
+    const reponse = { type, disc, annee, tri, periode: periode || null, lignes,
+      note: 'Hippodromes : courses françaises connues du site, période affichée. L’historique 2014-2025 par hippodrome n’est pas encore constitué.' };
+    MEMO.set(cleMemo, { t: Date.now(), d: reponse });
+    return json(reponse, 200, cache);
   }
 
   const filtreAnnee = annee ? ' AND a.annee = ?' : '';
@@ -63,6 +67,8 @@ export async function onRequestGet({ request, env }) {
     ORDER BY ${tri} DESC, victoires DESC, places DESC, allocations DESC, partants DESC
     LIMIT 50`).bind(...args).all();
   const lignes = ((rows && rows.results) || []).map((r) => ({ ...r, lien: '/pro.html?id=' + encodeURIComponent(r.id) }));
-  return json({ type, disc, annee, tri, periode: { debut: annee ? annee + '-01-01' : '2014-01-01', fin: annee ? annee + '-12-31' : '2025-12-31' }, lignes,
-    note: 'Réunions françaises au programme PMU, historique complet de 2014 à 2025. Les réunions hors programme PMU n’y figurent pas.' }, 200, cache);
+  const reponse = { type, disc, annee, tri, periode: { debut: annee ? annee + '-01-01' : '2014-01-01', fin: annee ? annee + '-12-31' : '2025-12-31' }, lignes,
+    note: 'Réunions françaises au programme PMU, historique complet de 2014 à 2025. Les réunions hors programme PMU n’y figurent pas.' };
+  MEMO.set(cleMemo, { t: Date.now(), d: reponse });
+  return json(reponse, 200, cache);
 }
