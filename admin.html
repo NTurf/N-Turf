@@ -26,7 +26,14 @@ main>h1{font-size:28px;margin:4px 0 2px}
 .grille section.card>p:last-child{margin-top:auto;padding-top:6px}
 .grille .btn{padding:7px 11px;font-size:14px;min-height:40px;display:inline-flex;align-items:center;margin:2px 2px 2px 0}
 .grille .valider{padding:10px;font-size:16px}
-#cMaj,#apercu,#cCtrl,#cAttente,#cManager,#cHisto{grid-column:1/-1}
+#cMaj,#cCpc,#apercu,#cCtrl,#cAttente,#cManager,#cHisto{grid-column:1/-1}
+.cpcJours{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.cpcCourses{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.cpcCourse{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cpcCourse h4{font-size:16px;margin:0 0 4px;line-height:1.35}
+.cpcResume{font-size:27px;font-weight:900;line-height:1.25;margin:4px 0 7px;word-break:break-word}
+.cpcListe{display:grid;grid-template-columns:1fr;gap:5px}
+.cpcReunion{font-size:19px;margin:14px 0 4px}
 .etape{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}
 .etape:first-of-type{border-top:0;margin-top:4px}
 .etape h3{font-size:17px;margin:0 0 6px}
@@ -60,6 +67,8 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
   .selResume{font-size:25px}
   .selListe{grid-template-columns:1fr;gap:5px}
   .selCheval{font-size:15.5px;padding:5px 8px}
+  .cpcCourses{grid-template-columns:1fr;gap:8px}
+  .cpcResume{font-size:25px}
 }
 </style>
 </head>
@@ -114,8 +123,7 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <h3>Et aussi, toujours depuis ici</h3>
 <details class="explMq"><summary>Ouvrir les autres pages, en phrases complètes</summary>
 <p class="liens2">Sans ton fichier, tu peux remplir ton tableau sur ton téléphone : <a href="/admin-quinte-telephone.html">ouvrir le Quinté téléphone</a>.<br>
-Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a href="/admin-quinte-historique.html">ouvrir le Quinté historique privé</a>.<br>
-Pour comparer tes courses course par course avec l'historique, affinée en 5 chevaux : <a href="/admin-cpc-historique.html?v=20261227cpc6">ouvrir le course par course historique privé</a>.</p>
+Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a href="/admin-quinte-historique.html">ouvrir le Quinté historique privé</a>.</p>
 </details>
 </div>
 </section>
@@ -123,6 +131,20 @@ Pour comparer tes courses course par course avec l'historique, affinée en 5 che
 
 
 
+
+<section class="card" id="cCpc" style="border:2px solid var(--gold)">
+<h2>🏇 Mon course par course — tout au même endroit</h2>
+<p style="color:var(--soft)">Ton course par course est réuni ici, bien séparé de « Mon Quinté » : ta nouvelle synthèse affinée en 5 chevaux pour chaque course, calculée avec tes courses enregistrées et l'historique depuis 2014. Elle est visible par toi seul dans l'Administration, et rien n'est publié sans ton geste.</p>
+<div class="cpcJours">
+<button type="button" class="btn ghost" id="cpcAuj">Aujourd'hui</button>
+<button type="button" class="btn" id="cpcDemain">Demain</button>
+</div>
+<div id="cpcZone"><p>Je charge ta nouvelle synthèse course par course…</p></div>
+<details class="explMq"><summary>Comment ça marche, en phrases complètes</summary>
+<p>Quand tu déposes ton fichier course par course à l'étape 1 de « Mon Quinté », aujourd'hui et demain sont enregistrés en privé tout seuls, sans publier. Ta nouvelle synthèse en 5 chevaux s'affiche alors ici, course par course, dans l'ordre des priorités du calcul. Sur téléphone, chaque course tient dans une carte, les 5 chevaux en gros d'un seul coup d'œil, et les explications restent repliées derrière « Pourquoi cet ordre ? » jusqu'à ce que tu choisisses de les ouvrir. Sur ordinateur, les courses se mettent en deux colonnes dans le cadre.</p>
+<p>Pour le détail complet, la comparaison avec ta synthèse et le bilan gelé : <a href="/admin-cpc-historique.html?v=20261227cpc6">ouvrir le course par course historique privé</a>.</p>
+</details>
+</section>
 
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
 <section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
@@ -332,9 +354,10 @@ function absorberCpc(){
   suite.then(function(){
     var div = document.createElement('div'); div.style.marginTop = '6px';
     div.innerHTML = '✓ Fichier absorbé : ' + faits.join(' et ') + ' enregistré(s) en privé, rien n\'est publié. ' +
-      'Ta sélection affinée est prête tout seule, demain compris (Quinté en 8 chevaux, course par course en 5) : ' +
-      'elle est affichée à l\'étape 3 ci-dessous, sur cette même page. ' +
+      'Ta nouvelle synthèse course par course en 5 chevaux est prête tout seule, demain compris : ' +
+      'elle est affichée juste en dessous, dans le bloc « Mon course par course », bien séparé de « Mon Quinté ». ' +
       'Publier reste ton geste, ci-dessous, quand tu le décides.';
+    if (window.chargerMonCpc) window.chargerMonCpc(true);
     msg.appendChild(div);
   }).catch(function(){
     var div = document.createElement('div'); div.style.cssText = 'margin-top:6px;color:#c8102e;font-weight:bold';
@@ -584,6 +607,86 @@ NTURF_MOI.then(function(m){
     });
   }
   NTURF_MOI.then(function(m){ if (m && m.connecte && m.publier) charger(); else zone.innerHTML = ''; });
+})();
+</script>
+<script>
+// Mon course par course (27/12/2026) : bloc séparé de « Mon Quinté », dans
+// l'Administration. La nouvelle synthèse affinée en 5 chevaux s'affiche ici,
+// course par course, téléphone et ordinateur, explications repliées.
+// Administrateur seulement : l'interface est fermée aux visiteurs (403).
+(function(){
+  var zone = document.getElementById('cpcZone');
+  if (!zone) return;
+  var E = function(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var jourParis = function(delta){ return new Date(Date.now() + (delta || 0) * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
+  var fr = function(j){ return j ? j.split('-').reverse().join('/') : ''; };
+  function api(jour, hippo){
+    return fetch('/api/admin/cpc-historique?vue=test&jour=' + encodeURIComponent(jour) +
+      '&hippo=' + encodeURIComponent(hippo || ''), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.erreur || 'Erreur'); return d; }); });
+  }
+  function courseHtml(c){
+    var sel = (c.affinee || []).slice(0, c.tailleAffinee || 5);
+    var heure = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
+    var liste = sel.map(function(x, i){
+      var mv = x.mouvement > 0 ? '▲ monté de ta synthèse n°' + x.rangSynthese
+        : x.mouvement < 0 ? '▼ rétrogradé de ta synthèse n°' + x.rangSynthese
+        : !x.rangSynthese ? '▲ entré dans les 5, il n\'était pas dans ta synthèse' : '';
+      return '<div class="selCheval">' + (i + 1) + '. <b>' + x.n + '</b>' +
+        (x.nom ? ' ' + E(x.nom) : '') + (mv ? '<br><small>' + E(mv) + '</small>' : '') + '</div>';
+    }).join('');
+    var raisons = sel.map(function(x, i){
+      if (!(x.raisons || []).length) return '';
+      return '<p class="raison"><b>' + (i + 1) + '. ' + x.n + (x.nom ? ' ' + E(x.nom) : '') + '</b> — ' +
+        E(x.raisons.join(' · ')) + '</p>';
+    }).join('');
+    return '<div class="cpcCourse"><h4>Course ' + c.course + (heure ? ' · ' + heure : '') +
+      (c.prix ? ' · ' + E(c.prix) : '') + '</h4>' +
+      '<p class="cpcResume">' + E(sel.map(function(x){ return x.n; }).join(' - ')) + '</p>' +
+      '<div class="cpcListe">' + liste + '</div>' +
+      (c.arrivee && c.arrivee.length ? '<p>Arrivée : <b>' + E(c.arrivee.join(' - ')) + '</b></p>' : '') +
+      '<details class="pourquoi"><summary>Pourquoi cet ordre ? Les explications, cheval par cheval</summary>' + raisons +
+      (c.histConnu ? '<p>Historique connu pour ' + c.histConnu.chevaux + ' chevaux cités sur ' + c.histConnu.cites +
+        ' (' + c.histConnu.courses + ' course(s) détaillée(s) retrouvée(s)).</p>' : '') +
+      '</details></div>';
+  }
+  function reunionHtml(d){
+    return '<h3 class="cpcReunion">' + E(d.hippo || '') + ' — ' + (d.courses || []).length + ' course(s)</h3>' +
+      '<div class="cpcCourses">' + (d.courses || []).map(courseHtml).join('') + '</div>';
+  }
+  var jourAffiche = null;
+  function charger(jour, repli){
+    jourAffiche = jour;
+    document.getElementById('cpcAuj').className = 'btn' + (jour === jourParis(0) ? '' : ' ghost');
+    document.getElementById('cpcDemain').className = 'btn' + (jour === jourParis(1) ? '' : ' ghost');
+    zone.innerHTML = '<p>Je charge ta nouvelle synthèse du ' + fr(jour) + '…</p>';
+    return api(jour, '').then(function(d){
+      if (!d.courses || !d.courses.length) {
+        if (repli && jour !== jourParis(0)) return charger(jourParis(0), false).then(function(){
+          zone.insertAdjacentHTML('afterbegin', '<p>Demain n\'est pas encore absorbé : je te montre aujourd\'hui en attendant. Dépose ton fichier course par course à l\'étape 1 de « Mon Quinté », et demain s\'affichera ici tout seul, sans publier.</p>');
+        });
+        zone.innerHTML = '<p>' + E(d.message || 'Ton fichier course par course n\'est pas encore absorbé pour ce jour. Dépose-le à l\'étape 1 de « Mon Quinté » : aujourd\'hui et demain seront enregistrés en privé tout seuls, et ta nouvelle synthèse en 5 chevaux s\'affichera ici, sans publier.') + '</p>';
+        return;
+      }
+      var reunions = (d.reunions && d.reunions.length) ? d.reunions : [d.hippo];
+      var autres = reunions.filter(function(h){ return h && h !== d.hippo; });
+      return Promise.all(autres.map(function(h){ return api(jour, h).catch(function(){ return null; }); }))
+        .then(function(reste){
+          var toutes = [d].concat(reste.filter(function(x){ return x && x.courses && x.courses.length; }));
+          zone.innerHTML = '<p>Ta nouvelle synthèse du <b>' + fr(jour) + '</b>, en <b>5 chevaux</b> par course, dans l\'ordre des priorités du calcul :</p>' +
+            toutes.map(reunionHtml).join('');
+        });
+    }).catch(function(){
+      zone.innerHTML = '<p>Cette synthèse est réservée à l\'administrateur, pour toi seul.</p>';
+    });
+  }
+  document.getElementById('cpcAuj').onclick = function(){ charger(jourParis(0), false); };
+  document.getElementById('cpcDemain').onclick = function(){ charger(jourParis(1), false); };
+  window.chargerMonCpc = function(){ charger(jourParis(1), true); };
+  NTURF_MOI.then(function(m){
+    if (m && m.connecte && m.role === 'admin') charger(jourParis(1), true);
+    else zone.innerHTML = '<p>Cette synthèse est réservée à l\'administrateur, pour toi seul.</p>';
+  });
 })();
 </script>
 </body>
