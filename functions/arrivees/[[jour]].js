@@ -176,7 +176,7 @@ function page(titreP, desc, canon, corps, ld) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227clair">${STYLE}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+<link rel="stylesheet" href="/nturf.css?v=20261227tchat">${STYLE}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body data-page="arrivees">
 <main>
 ${corps}

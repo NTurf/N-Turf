@@ -1029,3 +1029,47 @@ footer{color:#5A6B85!important}footer a{color:#1E5BB5!important}
 .pill.on{background:#1E5BB5;color:#fff}
 .sep-jeu{color:#0D1E3D}
 section.card,details.card,.card,.porte,.apercu,.anc,.hipl,.formules>div{box-shadow:0 8px 22px rgba(13,30,61,.14)}
+
+/* 27/12/2026 (Bruno) : tchats aux couleurs de leur monde.
+   Pronostics doré, Turf Manager vert profond, Coulisses bleu marine. */
+body,body.nt-m-p{--chat:#A87C06;--chat2:#C9960C;--chat-bg:#F6E7C3;--chat-pale:#FFF8E8;--chat-txt:#0D1E3D}
+body.nt-m-e{--chat:#1E4D2E;--chat2:#2F6B45;--chat-bg:#C9DCC2;--chat-pale:#EFF4EA;--chat-txt:#122E1E}
+body.nt-m-a{--chat:#1A2F58;--chat2:#1E5BB5;--chat-bg:#C6D7F2;--chat-pale:#EEF3FB;--chat-txt:#0D1E3D}
+.chatpage .charte{background:var(--chat-pale);color:var(--chat-txt);border:1px solid var(--chat-bg)}
+.chatpage .charte summary{color:var(--chat)}
+.chatpage .fil{border:1.5px solid var(--chat)}
+.chatpage .cm{background:var(--chat-pale);color:var(--chat-txt)}
+.chatpage .cm.moi{background:var(--chat-bg)}
+.chatpage .ct b{color:var(--chat)}
+.chatpage .ct b.modo{color:#d8232f}
+.chatpage nav.tabs a{background:#fff;color:var(--chat-txt);border:1.5px solid var(--chat)}
+.chatpage nav.tabs a.on{background:var(--chat);color:#fff;border-color:var(--chat)}
+.chatpage .cmenu button,.chatpage .sigb button{background:#fff;border-color:var(--chat);color:var(--chat)}
+.chatpage .envoi textarea,.chatpage .cf-env textarea{border-color:var(--chat);background:#fff;color:var(--chat-txt)}
+.chatpage .cq{border-left-color:var(--chat);background:var(--chat-pale)}
+.chatpage .crep{color:var(--chat)}
+.chatpage .repbar{border-left-color:var(--chat);background:var(--chat-pale);color:var(--chat-txt)}
+.chatpage .smi:hover{background:var(--chat-bg)}
+@media(min-width:900px){
+  .forum .fr{background:var(--chat-bg);border-left-color:var(--chat)}
+  .forum .fr.frep{background:var(--chat-pale);border-left-color:var(--chat-bg)}
+  .forum .ftx,.forum .fdt{color:var(--chat-txt)}
+  .forum .fsub{color:var(--chat2)}
+  .forum .fplus{background:var(--chat)}
+  .forum .fps{color:var(--chat)}
+  .forum .fps.modo{color:#d8232f}
+  .forum .frep .fps,.forum .frep .fdt{background:var(--chat-bg)}
+}
+.forum .frbox{border-color:var(--chat)}
+.forum .frh{color:var(--chat)}
+.forum .frbox textarea{border-color:var(--chat-bg)}
+.fpager button{border-color:var(--chat-bg);color:var(--chat)}
+.fpager button.on{background:var(--chat);border-color:var(--chat);color:#fff}
+.cf-bulle{background:linear-gradient(135deg,var(--chat),var(--chat2))}
+.cf-fen{border-color:var(--chat)}
+.cf-tete{background:linear-gradient(135deg,var(--chat),var(--chat2))}
+.cf-fil{background:var(--chat-pale)}
+.cf-fil .cm{border-color:var(--chat-bg);color:var(--chat-txt)}
+.cf-fil .cm.moi{background:var(--chat-bg)}
+.cf-fil .ct b{color:var(--chat)}
+.cf-fil .ct b.modo{color:#d8232f}
