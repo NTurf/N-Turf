@@ -1,11 +1,15 @@
-// GAZETTE DU TURF N-TURF (27/12/2026, Bruno) : UN seul journal, trois visions
-// (Courses doré, Pros bleu marine, Écuries vert profond), à feuilleter page par
-// page et à imprimer à la maison. Contenu = les trois journaux automatiques du
-// jour déjà publiés dans le Journal (données réelles du site, aucune méthode,
-// aucune source, aucune promesse). Page 1 : la une. Pages 2-4 : chaque vision.
-import { initDb } from './_auth.js';
+// GAZETTE DU TURF N-TURF (27/12/2026, Bruno) : UN seul journal, trois visions,
+// en pages DENSES façon journal papier : bandeau de réunion, chaque course en
+// tableau des partants + encadré « La conclusion N-TURF » à droite, tout lisible
+// sans descendre des écrans. Nos données, nos couleurs, nos textes uniquement :
+// programme et partants du site, 3 premiers de la synthèse (ce qui est public),
+// favoris du matin. Aucune méthode, aucune source, aucune promesse.
+import { initDb, lireContenu } from './_auth.js';
 import { prepJournal, billetsPublies, lienBillet } from './_journal.js';
 import { assurerRecapJournal } from './_recap_journal.js';
+import { prog } from './_jeu.js';
+import { detailReunion, memeHippo } from './_pmu.js';
+import { jourParis } from './_acces.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -14,6 +18,8 @@ const dateLongue = () => {
   const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Paris' }));
   return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
 };
+const heure = (ms) => ms ? new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(ms)).replace(':', 'h') : '';
+const coteFr = (x) => x > 0 ? String(Math.round(x * 10) / 10).replace('.', ',') : '—';
 const titreUne = (b) => {
   const m = String((b && b.texte) || '').match(/<h2>([\s\S]*?)<\/h2>/);
   return m ? m[1].replace(/<[^>]+>/g, '') : (b ? b.titre.replace(/^[^—]+—\s*/, '') : '');
@@ -25,13 +31,72 @@ const VISIONS = [
   { type: 'recap-manager', classe: 'manager', nom: '🐎 Le Journal des Écuries', accroche: 'Montes des joueurs, cœurs des joueurs, trésoreries et vie de Turf Manager.', page: 4 },
 ];
 
+// ── Page Courses dense : réunion par réunion, course par course ──
+async function pageCourses(db) {
+  const auj = jourParis();
+  const dp = auj.slice(8, 10) + auj.slice(5, 7) + auj.slice(0, 4);
+  const [p, cpc] = await Promise.all([
+    prog(db, auj).catch(() => null),
+    lireContenu(db, 'cpc-' + auj).catch(() => null),
+  ]);
+  const reunions = ((p && p.programme && p.programme.reunions) || [])
+    .filter((r) => r.pays && r.pays.code === 'FRA').slice(0, 3);
+  if (!reunions.length) return { tout: '', une: '' };
+  const syntheseDe = (hippo, num) => {
+    for (const re of (cpc && cpc.reunions) || []) {
+      if (!memeHippo(re.hippodrome || re.brut, hippo)) continue;
+      const c = (re.courses || []).find((x) => parseInt(String(x.course || '').replace(/\D/g, ''), 10) === num);
+      if (c) return (c.synthese || []).map(Number).filter((n) => n > 0).slice(0, 3);
+    }
+    return [];
+  };
+  const blocs = [];
+  for (const re of reunions) {
+    const hippo = (re.hippodrome && (re.hippodrome.libelleCourt || re.hippodrome.libelleLong)) || ('R' + re.numOfficiel);
+    let details = [];
+    try { details = await detailReunion(db, dp, re); } catch (e) { details = []; }
+    const discs = [...new Set((re.courses || []).map((c) => c.discipline).filter(Boolean))].join(' · ');
+    blocs.push(`<div class="gz-reunion"><span class="gz-reunion-r">R${re.numOfficiel}</span><strong>${esc(hippo)}</strong><span>${esc(discs.toLowerCase())} · ${(re.courses || []).length} courses</span><span class="gz-reunion-note">Nos 3 premiers et le favori du matin, course par course</span></div>`);
+    for (const c of re.courses || []) {
+      const det = details.find((x) => x.num === c.numOrdre);
+      const partants = ((det && det.partants) || []).filter((x) => !x.np);
+      const quinte = (c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS');
+      const syn = syntheseDe(hippo, c.numOrdre);
+      const parCote = [...partants].filter((x) => x.coteRef > 0).sort((a, b) => a.coteRef - b.coteRef);
+      const fav = parCote[0];
+      const bases = syn.length ? syn : parCote.slice(0, 3).map((x) => x.n);
+      const outsiders = parCote.filter((x) => !bases.includes(x.n)).slice(0, 3);
+      const nomDe = (n) => { const x = partants.find((y) => y.n === n); return x ? esc(x.nom) : ''; };
+      const arrivee = (det && det.arrivee) || [];
+      const lignes = partants.map((x) => `<tr${bases.includes(x.n) ? ' class="gz-base"' : ''}><td class="gz-n">${x.n}</td><td class="gz-cheval">${esc(x.nom)}${x.fer ? ' <span class="gz-fer">' + esc(x.fer) + '</span>' : ''}${x.oeil ? ' <span class="gz-fer">œill.</span>' : ''}</td><td>${x.age || ''}${x.sexe ? ' ' + esc(x.sexe) : ''}</td><td class="gz-monte">${esc(x.monte || '')}</td><td class="gz-entr">${esc(x.entr || '')}</td><td class="gz-mus">${esc(x.musique || '')}</td><td class="gz-cote">${coteFr(x.coteRef)}</td></tr>`).join('');
+      blocs.push(`<section class="gz-course">
+        <header class="gz-course-tete"><span class="gz-course-num">${c.numOrdre}<small>${heure(c.heureDepart)}</small></span>
+        <div><h3>${esc(c.libelle || ('Course ' + c.numOrdre))}${quinte ? ' <span class="gz-quinte">Quinté+</span>' : ''}</h3>
+        <p>${esc((c.discipline || '').toLowerCase())}${det && det.distance ? ' · ' + det.distance + ' m' : ''}${det && det.allocation ? ' · ' + Number(det.allocation).toLocaleString('fr-FR') + ' €' : ''} · ${partants.length} partants${arrivee.length ? ' · <b>arrivée ' + arrivee.slice(0, 5).join('-') + '</b>' : ''}</p></div>
+        ${fav ? `<div class="gz-fav">Favori du matin<b>${fav.n} ${esc(fav.nom)}</b><span>cote ${coteFr(fav.coteRef)} — tiendra-t-il son rang ?</span></div>` : ''}</header>
+        <div class="gz-course-corps">
+          <table class="gz-table"><thead><tr><th>N°</th><th>Cheval</th><th>Âge</th><th>Driver / jockey</th><th class="gz-entr">Entraîneur</th><th class="gz-mus">Musique</th><th>Cote matin</th></tr></thead><tbody>${lignes || '<tr><td colspan="7">Partants à venir dans la matinée.</td></tr>'}</tbody></table>
+          <aside class="gz-conclusion"><h4>La conclusion<br>N-TURF</h4>
+            <p class="gz-conc-titre">Nos 3 premiers</p>
+            <ol>${bases.map((n) => `<li><b>${n}</b> ${nomDe(n)}</li>`).join('') || '<li>À venir</li>'}</ol>
+            ${outsiders.length ? `<p class="gz-conc-titre">À surveiller</p><ul>${outsiders.map((x) => `<li><b>${x.n}</b> ${esc(x.nom)}</li>`).join('')}</ul>` : ''}
+            <p class="gz-conc-note">Sélection figée avant le départ, bilan en toute transparence, aucune promesse.</p>
+          </aside>
+        </div>
+      </section>`);
+    }
+  }
+  const tout = blocs.join('\n');
+  return { tout, une: blocs.slice(0, 1 + ((reunions[0].courses || []).length)).join('\n') };
+}
+
 const CSS = `
-.gz-barre{position:sticky;bottom:10px;z-index:50;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:16px auto 6px;max-width:1120px}
-.gz-barre button,.gz-barre a{border:2px solid #0D1E3D;background:#0D1E3D;color:#fff;font-weight:900;font-size:16px;padding:12px 18px;cursor:pointer;text-decoration:none;min-height:52px}
+.gz-barre{position:sticky;bottom:10px;z-index:50;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px auto 6px;max-width:1240px}
+.gz-barre button{border:2px solid #0D1E3D;background:#0D1E3D;color:#fff;font-weight:900;font-size:16px;padding:12px 18px;cursor:pointer;min-height:52px}
 .gz-barre button[disabled]{opacity:.35;cursor:default}
 .gz-barre .gz-num{background:#fff;color:#0D1E3D;cursor:default}
 .gz-barre .gz-print{background:#A87C06;border-color:#A87C06}
-.gz-onglets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.gz-onglets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .gz-onglets button{font-weight:900;padding:10px 14px;border:2px solid #0D1E3D;background:#fff;color:#0D1E3D;cursor:pointer;font-size:15px;min-height:48px}
 .gz-onglets button.on{background:#0D1E3D;color:#fff}
 .gz-onglets button.on.pronos{background:#A87C06;border-color:#A87C06}
@@ -40,8 +105,80 @@ const CSS = `
 .gz-page{display:none}
 .gz-page.on{display:block;animation:gzTourne .35s ease}
 @keyframes gzTourne{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-.gz-feuille{background:#fffdf6;border:1px solid #D8C58A;box-shadow:0 14px 34px rgba(13,30,61,.16);padding:20px 22px 26px;margin:0 auto;max-width:1120px}
-.gz-pied{display:flex;justify-content:space-between;border-top:3px double #0D1E3D;margin-top:20px;padding-top:8px;font-family:Georgia,serif;font-style:italic;color:#33496E;font-size:14px}
+.gazette-page{max-width:1240px}
+.gz-feuille{background:#fffdf6;border:1px solid #D8C58A;box-shadow:0 14px 34px rgba(13,30,61,.16);padding:12px 14px 16px;margin:0 auto;max-width:1240px;color:#0D1E3D}
+.gz-pied{display:flex;justify-content:space-between;border-top:3px double #0D1E3D;margin-top:12px;padding-top:6px;font-family:Georgia,serif;font-style:italic;color:#33496E;font-size:13px}
+/* Bandeau journal */
+.gz-bandeau{background:linear-gradient(90deg,#0D1E3D 55%,#A87C06);color:#fff;display:flex;align-items:center;gap:18px;padding:10px 16px;flex-wrap:wrap}
+.gz-bandeau h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4.6vw,46px);line-height:1;margin:0;color:#fff}
+.gz-bandeau .gz-bandeau-date{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+.gz-bandeau .gz-bandeau-devise{font-family:Georgia,serif;font-style:italic;font-size:16px;margin-left:auto;text-align:right}
+.gz-sommaire-bande{display:flex;gap:0;background:#F0B429;color:#0D1E3D;font-weight:900;font-size:14px;flex-wrap:wrap}
+.gz-sommaire-bande span{padding:6px 14px;border-right:1px solid rgba(13,30,61,.3)}
+/* Une dense */
+.gz-front{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.gz-front .gazette-card{padding:12px 14px;box-shadow:none}
+.gz-front .gazette-card h2{font-size:24px;margin:5px 0}
+.gz-front .gazette-card p{font-size:14px;line-height:1.4;margin:4px 0}
+/* Réunion et courses, façon page de journal */
+.gz-reunion{display:flex;align-items:center;gap:14px;background:#1E5BB5;color:#fff;padding:7px 14px;margin:14px 0 8px;flex-wrap:wrap}
+.gz-reunion-r{background:#fff;color:#1E5BB5;font-weight:900;font-size:20px;padding:2px 12px;border-radius:3px}
+.gz-reunion strong{font-family:'Playfair Display',Georgia,serif;font-size:26px}
+.gz-reunion span{font-weight:700}
+.gz-reunion-note{margin-left:auto;font-size:13px;font-style:italic}
+.gz-course{border:1.5px solid #0D1E3D;margin:0 0 10px;background:#fff}
+.gz-course-tete{display:flex;align-items:stretch;gap:12px;border-bottom:1.5px solid #0D1E3D;background:#FFF8E8}
+.gz-course-num{background:#0D1E3D;color:#F0B429;font-weight:900;font-size:30px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 14px;min-width:74px}
+.gz-course-num small{color:#fff;font-size:14px;margin-top:3px}
+.gz-course-tete h3{font-family:'Playfair Display',Georgia,serif;font-size:23px;margin:6px 0 2px;color:#0D1E3D}
+.gz-course-tete p{margin:0 0 7px;font-size:13.5px;color:#33496E;font-weight:700}
+.gz-quinte{background:#C8102E;color:#fff;font-family:Arial,sans-serif;font-size:14px;font-weight:900;padding:2px 10px;border-radius:3px;vertical-align:middle}
+.gz-fav{margin-left:auto;text-align:right;padding:7px 14px 7px 0;font-size:13px;color:#33496E;max-width:300px}
+.gz-fav b{display:block;font-size:17px;color:#0D1E3D}
+.gz-course-corps{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.gz-table{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.25}
+.gz-table th{background:#0D1E3D;color:#fff;text-align:left;padding:4px 7px;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.gz-table td{padding:3px 7px;border-bottom:1px solid #E4E8F0;vertical-align:top}
+.gz-table tr:nth-child(even) td{background:#F6F8FC}
+.gz-table tr.gz-base td{background:#FFF3D6}
+.gz-n{font-weight:900;font-size:14px;text-align:center}
+.gz-cheval{font-weight:800;text-transform:uppercase}
+.gz-fer{color:#A87C06;font-weight:800;font-size:11px}
+.gz-mus{font-family:ui-monospace,monospace;font-size:11.5px;white-space:nowrap}
+.gz-cote{font-weight:900;text-align:right}
+.gz-conclusion{background:#EEF3FB;border-left:1.5px solid #0D1E3D;padding:9px 12px;font-size:13.5px}
+.gz-conclusion h4{margin:0 0 7px;background:#1E5BB5;color:#fff;text-align:center;font-size:16px;line-height:1.2;padding:6px 4px;border-radius:3px}
+.gz-conc-titre{font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em;color:#A87C06;margin:8px 0 3px}
+.gz-conclusion ol,.gz-conclusion ul{margin:0;padding-left:20px;line-height:1.45}
+.gz-conc-note{font-size:11.5px;font-style:italic;color:#33496E;margin:9px 0 0}
+/* Journaux Pros et Écuries : même densité */
+.gz-dense .gazette-une{grid-template-columns:minmax(0,1.7fr) minmax(200px,.7fr);gap:14px;padding:14px;box-shadow:none}
+.gz-dense .gazette-une h2{font-size:clamp(26px,3.6vw,40px);margin:4px 0 7px}
+.gz-dense .gazette-chapo{font-size:16.5px;line-height:1.4}
+.gz-dense .gazette-photo img{min-height:150px;max-height:210px}
+.gz-dense .gazette-sommaire{margin:9px 0}
+.gz-dense .gazette-sommaire a{padding:8px 12px;font-size:14px}
+.gz-dense .gazette-cols{gap:10px}
+.gz-dense .gazette-rubrique{padding:12px 14px;box-shadow:none;font-size:13.5px}
+.gz-dense .gazette-rubrique>h3{font-size:22px;margin-bottom:7px}
+.gz-dense .gazette-rubrique p{line-height:1.42;margin:6px 0}
+.gz-dense .gazette-rubrique ul{line-height:1.4;margin:5px 0}
+.gz-dense .gazette-rubrique li{margin:3px 0}
+.gz-dense .gazette-encadre{padding:11px 14px;margin:10px 0;font-size:13.5px}
+.gz-dense .gazette-encadre h3,.gz-dense .gazette-encadre h4{font-size:20px;margin-bottom:5px}
+.gz-dense .gazette-chiffres div{padding:8px 4px}
+.gz-dense .gazette-chiffres b{font-size:28px}
+@media(max-width:820px){
+  .gz-front{grid-template-columns:1fr}
+  .gz-course-corps{grid-template-columns:minmax(0,1fr) 132px}
+  .gz-table .gz-entr,.gz-table .gz-mus{display:none}
+  .gz-table{font-size:11.5px}.gz-table td,.gz-table th{padding:3px 4px}
+  .gz-fav{display:none}
+  .gz-course-tete h3{font-size:18px}
+  .gz-reunion-note{display:none}
+  .gz-dense .gazette-une{grid-template-columns:1fr}
+  .gz-bandeau .gz-bandeau-devise{margin-left:0;text-align:left}
+}
 @media print{
   header,nav,footer,.gz-barre,.gz-onglets,#chatflot,.chatflot,.banniere-partenaire{display:none!important}
   body{background:#fff!important}
@@ -49,8 +186,9 @@ const CSS = `
   .gz-page{display:block!important;page-break-after:always;break-after:page}
   .gz-page:last-of-type{page-break-after:auto;break-after:auto}
   .gz-feuille{box-shadow:none;border:0;max-width:none;padding:0}
+  .gz-course{break-inside:avoid}
   a{color:#0D1E3D!important;text-decoration:none!important}
-  @page{margin:12mm}
+  @page{margin:10mm}
 }`;
 
 const JS = `
@@ -89,39 +227,41 @@ const JS = `
 
 export async function onRequestGet({ env }) {
   const html = (s, code = 200) => new Response(s, { status: code, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=120' } });
-  let billets = [];
+  let billets = [], courses = '', coursesUne = '';
   if (env.DB) {
     try {
       await initDb(env.DB); await prepJournal(env.DB);
       await assurerRecapJournal(env.DB);
       billets = await billetsPublies(env.DB);
+      const pc = await pageCourses(env.DB).catch(() => null); courses = (pc && pc.tout) || ''; coursesUne = (pc && pc.une) || '';
     } catch (e) { billets = []; }
   }
   const parType = {};
   for (const v of VISIONS) parType[v.type] = billets.find((b) => b.type === v.type) || null;
   const date = dateLongue();
+  const bandeau = (titre, page) => `<div class="gz-bandeau"><div><div class="gz-bandeau-date">N-TURF · ${esc(date)} · Gratuit</div><h1>${titre}</h1></div><div class="gz-bandeau-devise">Un seul journal, trois visions :<br>la passion du cheval, avant tout.${page ? '<br>Page ' + page + ' / 4' : ''}</div></div>
+    <div class="gz-sommaire-bande"><span>🏇 Courses · page 2</span><span>🐴 Pros · page 3</span><span>🐎 Écuries · page 4</span><span>🖨 Imprimable à la maison</span></div>`;
 
   const une = `<div class="gz-feuille">
-    <div class="gazette-mast" style="margin-top:0"><div class="gm-date"><span>N-TURF</span><span>${esc(date)}</span><span>Gratuit</span></div>
-    <h1>📰 Gazette du Turf</h1>
-    <div class="gm-devise">Un seul journal, trois visions : la passion du cheval, avant tout.</div></div>
-    <div class="gazette-front">${VISIONS.map((v) => {
+    ${bandeau('📰 Gazette du Turf', 1)}
+    <div class="gz-front">${VISIONS.map((v) => {
       const b = parType[v.type];
       return `<a class="gazette-card ${v.classe}" href="#p${v.page}" data-gz="${v.page - 1}"><small>${v.nom} · page ${v.page}</small><h2>${esc(b ? titreUne(b) : v.nom.replace(/^[^ ]+ /, ''))}</h2><p>${v.accroche}</p><strong>Tourner la page →</strong></a>`;
     }).join('')}</div>
-    <p style="font-family:Georgia,serif;font-size:18px;line-height:1.55;color:#24365C;text-align:center">Pronostics, professionnels et écuries réunis dans un même journal, chaque matin. Feuilletez avec les boutons, les flèches du clavier ou le doigt — et imprimez-le à la maison si vous voulez le garder sous la main.</p>
+    ${coursesUne ? `<div class="gz-reunion" style="margin-top:4px"><strong style="font-size:21px">Le programme du jour, réunion par réunion</strong><span class="gz-reunion-note">Toutes les réunions en page 2</span></div>${coursesUne}` : '<p style="font-family:Georgia,serif;font-size:17px;text-align:center">Le programme du jour arrive dans la matinée.</p>'}
     <div class="gz-pied"><span>Gazette du Turf N-TURF</span><span>Page 1 · La une</span></div>
   </div>`;
 
   const pagesVisions = VISIONS.map((v) => {
     const b = parType[v.type];
-    const corps = b
-      ? `<article class="billet"><div class="txt">${b.texte}</div></article><p class="gazette-signature"><a href="${lienBillet(b)}">Ce journal dans le Journal N-TURF →</a></p>`
-      : `<section class="card"><p class="empty">Ce journal arrive dans la matinée, revenez dans un instant.</p></section>`;
+    const dense = v.type === 'recap' && courses
+      ? courses + (b ? `<p class="gazette-signature"><a href="${lienBillet(b)}">Le Journal des Courses complet dans le Journal N-TURF →</a></p>` : '')
+      : b
+        ? `<div class="gz-dense"><article class="billet"><div class="txt">${b.texte}</div></article></div><p class="gazette-signature"><a href="${lienBillet(b)}">Ce journal dans le Journal N-TURF →</a></p>`
+        : `<section class="card"><p class="empty">Ce journal arrive dans la matinée, revenez dans un instant.</p></section>`;
     return `<div class="gz-feuille">
-      <div class="gazette-mast" style="margin-top:0"><div class="gm-date"><span>Gazette du Turf</span><span>${esc(date)}</span><span>Page ${v.page}</span></div>
-      <h1 style="font-size:clamp(30px,5vw,48px)">${v.nom}</h1></div>
-      ${corps}
+      ${bandeau(v.nom, v.page)}
+      ${dense}
       <div class="gz-pied"><span>Gazette du Turf N-TURF — ${esc(date)}</span><span>Page ${v.page} / 4</span></div>
     </div>`;
   });
@@ -150,7 +290,7 @@ export async function onRequestGet({ env }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gazette du Turf N-TURF — le journal du jour, à feuilleter et imprimer</title>
-<meta name="description" content="La Gazette du Turf N-TURF : un seul journal, trois visions — courses et pronostics, professionnels, écuries Turf Manager. À feuilleter chaque matin et à imprimer à la maison.">
+<meta name="description" content="La Gazette du Turf N-TURF : un seul journal, trois visions — courses et pronostics, professionnels, écuries Turf Manager. Tableaux des partants course par course, à feuilleter chaque matin et à imprimer à la maison.">
 <link rel="canonical" href="https://n-turf.net/gazette">
 <meta property="og:title" content="Gazette du Turf N-TURF">
 <meta property="og:description" content="Un seul journal, trois visions : la passion du cheval, avant tout.">
@@ -158,13 +298,13 @@ export async function onRequestGet({ env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
-<style>.billet .txt{line-height:1.6;overflow-wrap:anywhere}${CSS}</style></head>
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette5">
+<style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette4"></script>
+<script src="/site.js?v=20261227gazette5"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
