@@ -34,7 +34,8 @@ details summary{cursor:pointer;font-weight:700}
 <div id="zone" hidden>
 <section class="card">
 <p class="sub">Pour toi seul, comme le Quinté historique privé, mais pour le <b>course par course</b> : tes courses déjà enregistrées croisées avec <b>tout l'historique aspiré depuis 2014</b> (partants, arrivées, déferrages, corde au galop, terrain, drivers/jockeys). Ci-dessous, le test du jour compare course par course ta <b>synthèse publiée</b>, la <b>sélection du banc d'essai</b> et la <b>sélection affinée historique</b>. Rien de public, ta synthèse publique n'est pas touchée, aucune promesse : une journée ne vaut pas verdict.</p>
-<p class="sub"><b>Réglage du 27/12/2026 :</b> avant, l'affinée se calquait sur ta synthèse, l'historique ne pesait presque rien. Maintenant la synthèse est resserrée et <b>l'historique commande</b> : ferrure/déferrage, driver/jockey, hippodrome, distance, terrain et corde au galop, en positif <b>et en négatif</b>. Un 4e ou 5e de ta synthèse peut monter dans les 3, une base fragile peut en sortir. Chaque course vue avant son arrivée est <b>gelée telle quelle</b> (synthèse, banc, affinée) : rien n'est retouché après coup, verdict à <b>200 courses réglées</b>.</p>
+<p class="sub"><b>Réglage v3 du 27/12/2026 (corrigé après ton constat « exactement pareil ») :</b> la version d'avant ne lisait que les Quinté+ détaillés, donc la plupart des chevaux du jour n'avaient <b>aucun historique connu</b> et l'affinée recopiait ta synthèse. Maintenant elle lit <b>toutes les courses récentes enregistrées</b> (partants, places, ferrure/déferrage, driver/jockey, hippodrome, distance, terrain), plus les anciens Quinté+ détaillés sans doublon, et en secours la <b>carrière et la musique</b> de chaque cheval. La synthèse est resserrée, <b>l'historique commande</b>, en positif <b>et en négatif</b> : un 4e ou 5e peut monter dans les 3 (▲), une base fragile peut en sortir (▼). Chaque course vue avant son arrivée est <b>gelée telle quelle</b> ; les courses gelées sous l'ancien réglage et pas encore courues ont été regelées v3 avant l'arrivée, celles déjà courues restent hors bilan. Verdict à <b>200 courses réglées</b> en v3.</p>
+<p class="sub"><b>Version de la page : v3 · 27/12/2026.</b> Si tu ne vois pas cette ligne, ferme complètement la page et rouvre-la depuis l'Administration.</p>
 <div class="chiffres" id="chiffres"><section class="card"><div class="gros">…</div><small>chargement</small></section></div>
 <p class="msg" id="msg"></p>
 </section>
@@ -88,6 +89,15 @@ details summary{cursor:pointer;font-weight:700}
       return '<span class="num">' + x.n + '</span> ' + E(x.nom || '');
     }).join('<br>');
   }
+  function selAffinee(L){
+    if (!L || !L.length) return '—';
+    return L.slice(0, 3).map(function(x){
+      var mv = x.mouvement > 0 ? ' <b>▲</b> (synthèse n°' + x.rangSynthese + ')'
+        : x.mouvement < 0 ? ' <b>▼</b> (synthèse n°' + x.rangSynthese + ')' : '';
+      return '<span class="num">' + x.n + '</span> ' + E(x.nom || '') + mv +
+        ' <small>' + String(x.pts).replace('.', ',') + ' pts</small>';
+    }).join('<br>');
+  }
   function verdict(v){
     if (!v) return '';
     return '<br><small>' + (v.gagnantDans3 ? '✓ gagnant dans les 3' : 'gagnant hors des 3') +
@@ -111,10 +121,11 @@ details summary{cursor:pointer;font-weight:700}
         m.className = 'msg ok';
         m.textContent = d.hippo + ' · ' + fr(d.jour) + ' · ' + b.total + ' courses, ' + b.finies + ' arrivée(s) connue(s).';
         var bf = d.bilanFige || {};
-        var gel = '<p><b>Comparaison gelée depuis le 27/12/2026 :</b> ' + (bf.reglees || 0) +
+        var gel = '<p><b>Comparaison gelée v3 depuis le 27/12/2026 :</b> ' + (bf.reglees || 0) +
           ' course(s) réglée(s), ' + (bf.enAttente || 0) + ' en attente d’arrivée · gagnant dans les 3 — synthèse : <b>' +
           ((bf.synthese || {}).gagnantDans3 || 0) + '</b> · banc : <b>' + ((bf.banc || {}).gagnantDans3 || 0) +
-          '</b> · affinée : <b>' + ((bf.affinee || {}).gagnantDans3 || 0) + '</b>. Verdict à 200 courses réglées, aucune retouche en route.</p>';
+          '</b> · affinée : <b>' + ((bf.affinee || {}).gagnantDans3 || 0) + '</b>. Verdict à 200 courses réglées en v3, aucune retouche en route.' +
+          (bf.anciensReglages ? ' (' + bf.anciensReglages + ' course(s) de l’ancien réglage hors bilan.)' : '') + '</p>';
         document.getElementById('bilan').innerHTML = gel + (b.finies
           ? '<p><b>Sur les courses finies :</b> synthèse gagnant dans les 3 : <b>' + b.synthese.gagnantDans3 + '/' + b.finies +
             '</b> · banc d’essai : <b>' + b.banc.gagnantDans3 + '/' + b.finies +
@@ -128,7 +139,10 @@ details summary{cursor:pointer;font-weight:700}
               (c.terrain ? '<br>🌧 ' + E(c.terrain) : '') + '</td>' +
               '<td>' + sel(c.synthese) + verdict(c.verdict && c.verdict.synthese) + '</td>' +
               '<td>' + sel(c.banc, 4) + verdict(c.verdict && c.verdict.banc) + '</td>' +
-              '<td>' + sel(c.affinee) + (c.figee ? '<br><small>🧊 gelée avant l’arrivée</small>' : (c.arrivee.length ? '<br><small>test après coup, hors bilan gelé</small>' : '')) + verdict(c.verdict && c.verdict.affinee) +
+              '<td>' + selAffinee(c.affinee) +
+              (c.histConnu ? '<br><small>historique connu : ' + c.histConnu.chevaux + '/' + c.histConnu.cites +
+                ' chevaux cités · ' + c.histConnu.courses + ' course(s) détaillée(s)</small>' : '') +
+              (c.figee ? '<br><small>🧊 gelée avant l’arrivée (' + E(c.figee.reglage || '') + ')</small>' : (c.arrivee.length ? '<br><small>test après coup, hors bilan gelé</small>' : '')) + verdict(c.verdict && c.verdict.affinee) +
               '<details><summary>Pourquoi cet ordre</summary>' +
               c.affinee.map(function(x){
                 var mv = x.mouvement > 0 ? ' ▲ monté de ta synthèse n°' + x.rangSynthese

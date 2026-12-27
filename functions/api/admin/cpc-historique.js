@@ -4,6 +4,7 @@ import { bilanCpc } from '../../_cpc.js';
 import { selectionAffinee, terrainCat, REGLAGE_AFFINE } from '../../_cpc_affine.js';
 import { prepQuinteHisto, etatQuinteHisto, terrainDe, jourParis } from '../../_quinte_histo.js';
 import { decisionDuJour } from '../../_banc_decision.js';
+import { slug } from '../../_annuaire.js';
 
 // Interface privée course par course historique (27/12/2026) : administrateur
 // seul. Même idée que le Quinté historique privé, pour le course par course :
@@ -34,8 +35,13 @@ async function cpcDuJour(db, jour) {
   return null;
 }
 
-// Ce que l'historique détaillé (qh_partants, Quinté+ et courses cliquées)
-// connaît des chevaux cités, avant le jour du test uniquement.
+// Ce que l'historique détaillé connaît des chevaux cités, avant le jour du
+// test uniquement. Réglage v3 (27/12/2026) : TOUTES les courses récentes
+// enregistrées (an_partants : partants, places, ferrure, driver/jockey,
+// hippodrome, distance, terrain) + les anciens Quinté+ détaillés
+// (qh_partants) d'avant cette période, sans doublon. La v2 ne lisait que
+// les Quinté+ : la plupart des chevaux n'avaient aucun historique connu et
+// l'affinée recopiait la synthèse (constat de Bruno).
 async function historiqueChevaux(db, jour, hippo, reunion, contexteParCourse) {
   const parNum = {};
   const chevaux = [];
@@ -51,17 +57,37 @@ async function historiqueChevaux(db, jour, hippo, reunion, contexteParCourse) {
   if (!noms.length) return parNum;
   const marques = noms.map(() => '?').join(',');
   let lignes = [];
+  // 1) Toutes les courses récentes enregistrées (annuaire des partants).
+  let debutRecent = null;
   try {
-    lignes = ((await db.prepare(
-      `SELECT UPPER(p.nom) AS nom, c.hippo, c.dist, c.terrain, p.monte, p.fer, p.corde,
+    await db.prepare('CREATE INDEX IF NOT EXISTS an_part_cheval ON an_partants (cheval, jour)').run();
+    const m = await db.prepare('SELECT MIN(jour) AS d FROM an_partants').first();
+    debutRecent = (m && m.d) || null;
+    lignes.push(...(((await db.prepare(
+      `SELECT UPPER(cheval) AS nom, hippo, dist, piste AS terrain, monte AS monteId,
+         NULL AS monteNom, fer, NULL AS cordePlace,
+         COUNT(*) AS courses,
+         SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS victoires,
+         SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS top3
+       FROM an_partants
+       WHERE UPPER(cheval) IN (${marques}) AND jour < ? AND place IS NOT NULL
+       GROUP BY UPPER(cheval), hippo, dist, piste, monte, fer`).bind(...noms, jour).all()).results) || []));
+  } catch (e) { /* annuaire pas encore là : le secours carrière/musique prendra le relais */ }
+  // 2) Anciens Quinté+ détaillés, seulement avant la période récente
+  // (sinon la même course serait comptée deux fois).
+  try {
+    lignes.push(...(((await db.prepare(
+      `SELECT UPPER(p.nom) AS nom, c.hippo, c.dist, c.terrain, NULL AS monteId,
+         p.monte AS monteNom, p.fer, p.corde AS cordePlace,
          COUNT(*) AS courses,
          SUM(CASE WHEN p.place = 1 THEN 1 ELSE 0 END) AS victoires,
          SUM(CASE WHEN p.place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS top3
        FROM qh_partants p JOIN qh_courses c
          ON c.jour = p.jour AND c.reunion = p.reunion AND c.course = p.course
        WHERE UPPER(p.nom) IN (${marques}) AND p.jour < ? AND p.np = 0
-       GROUP BY UPPER(p.nom), c.hippo, c.dist, c.terrain, p.monte, p.fer, p.corde`).bind(...noms, jour).all()).results) || [];
-  } catch (e) { lignes = []; }
+       GROUP BY UPPER(p.nom), c.hippo, c.dist, c.terrain, p.monte, p.fer, p.corde`)
+      .bind(...noms, debutRecent && debutRecent < jour ? debutRecent : jour).all()).results) || []));
+  } catch (e) { /* pas d'ancien détail */ }
   for (const x of chevaux) {
     const h = { courses: 0, victoires: 0, top3: 0,
       monteCourses: 0, monteTop3: 0, monteGagne: false,
@@ -72,7 +98,8 @@ async function historiqueChevaux(db, jour, hippo, reunion, contexteParCourse) {
     const tranche = (corde) => (!corde ? 0 : corde <= 3 ? 1 : corde <= 6 ? 2 : 3);
     for (const l of lignes.filter((y) => y.nom === x.nom.toUpperCase())) {
       h.courses += l.courses; h.victoires += l.victoires; h.top3 += l.top3;
-      if (x.monte && l.monte && l.monte.toUpperCase() === x.monte.toUpperCase()) {
+      if (x.monte && ((l.monteId && l.monteId === slug('jockey', x.monte)) ||
+          (l.monteNom && l.monteNom.toUpperCase() === x.monte.toUpperCase()))) {
         h.monteCourses += l.courses; h.monteTop3 += l.top3;
         if (l.victoires) h.monteGagne = true;
       }
@@ -89,7 +116,7 @@ async function historiqueChevaux(db, jour, hippo, reunion, contexteParCourse) {
       if (x.terrain && terrainCat(l.terrain) === x.terrain) {
         h.terrainCourses += l.courses; h.terrainTop3 += l.top3;
       }
-      if (x.corde && tranche(l.corde) === tranche(x.corde)) {
+      if (x.corde && l.cordePlace && tranche(l.cordePlace) === tranche(x.corde)) {
         h.cordeCourses += l.courses; h.cordeTop3 += l.top3;
       }
     }
@@ -124,11 +151,14 @@ async function figeesDuJour(db, jour, hippo) {
   return m;
 }
 async function bilanFige(db) {
-  const out = { reglees: 0, enAttente: 0, synthese: { gagnantDans3: 0, dans3: 0 },
+  const out = { reglees: 0, enAttente: 0, anciensReglages: 0, synthese: { gagnantDans3: 0, dans3: 0 },
     banc: { gagnantDans3: 0, dans3: 0 }, affinee: { gagnantDans3: 0, dans3: 0 } };
   try {
-    const r = await db.prepare('SELECT synthese, banc, affinee, arrivee FROM cpc_affine_figee').all();
+    const r = await db.prepare('SELECT synthese, banc, affinee, arrivee, reglage FROM cpc_affine_figee').all();
     for (const l of (r && r.results) || []) {
+      // Seul le réglage en cours compte pour le verdict à 200 ; les courses
+      // gelées sous un ancien réglage (source incomplète) sont hors bilan.
+      if (l.reglage !== REGLAGE_AFFINE) { out.anciensReglages++; continue; }
       const arr = nums(JSON.parse(l.arrivee || '[]'));
       if (arr.length < 3) { out.enAttente++; continue; }
       out.reglees++;
@@ -209,18 +239,27 @@ export async function onRequestGet({ request, env }) {
       let arrivee = nums((c.resultat && c.resultat.arrivee) || c.arrivee);
       if (arrivee.length < 3) arrivee = nums(p.arrivee);
       if (arrivee.length < 3 && b) arrivee = nums(b.arrivee);
-      // Gel : avant l'arrivée seulement, une seule fois, jamais retouché.
+      // Gel : avant l'arrivée seulement. Exception transparente du
+      // 27/12/2026 : une course gelée sous l'ancien réglage (historique
+      // incomplet) et pas encore courue est regelée au réglage en cours,
+      // toujours avant l'arrivée ; une course déjà courue n'est jamais
+      // retouchée et reste hors bilan du nouveau réglage.
       let figee = figees.get(num) || null;
-      if (!figee && arrivee.length < 3 && affinee.length) {
-        figee = { course: num, reglage: REGLAGE_AFFINE, figee_le: Date.now(),
+      const aRegeler = figee && figee.reglage !== REGLAGE_AFFINE && !figee.arrivee;
+      if ((!figee || aRegeler) && arrivee.length < 3 && affinee.length) {
+        const hippoFigee = (figee && figee.hippo) || reunion.hippodrome || reunion.brut;
+        figee = { course: num, hippo: hippoFigee, reglage: REGLAGE_AFFINE, figee_le: Date.now(),
           synthese: JSON.stringify(synthese.map((x) => x.n)),
           banc: JSON.stringify(bancSel.map((x) => x.n)),
           affinee: JSON.stringify(affinee.map((x) => x.n)), arrivee: null };
         try {
-          await db.prepare(`INSERT OR IGNORE INTO cpc_affine_figee
+          await db.prepare(`INSERT INTO cpc_affine_figee
             (jour, hippo, course, synthese, banc, affinee, reglage, figee_le)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-            .bind(jour, reunion.hippodrome || reunion.brut, num, figee.synthese,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(jour, hippo, course) DO UPDATE SET synthese = excluded.synthese,
+              banc = excluded.banc, affinee = excluded.affinee, reglage = excluded.reglage,
+              figee_le = excluded.figee_le WHERE cpc_affine_figee.arrivee IS NULL`)
+            .bind(jour, figee.hippo, num, figee.synthese,
               figee.banc, figee.affinee, figee.reglage, figee.figee_le).run();
         } catch (e) { figee = null; }
       }
@@ -244,6 +283,9 @@ export async function onRequestGet({ request, env }) {
         heure: p.heure || (c.enrichissement && c.enrichissement.course && c.enrichissement.course.heure) || null,
         terrain: p.terrain || '', piste: p.piste || '',
         synthese, affinee, banc: bancSel, bancStatut: b ? b.statut : null,
+        histConnu: { chevaux: affinee.filter((x) => x.histCourses > 0 || x.carriereCourses >= 3).length,
+          cites: affinee.length,
+          courses: affinee.reduce((s, x) => s + (x.histCourses || 0), 0) },
         arrivee: arrivee.slice(0, 5),
         figee: figee ? { le: figee.figee_le, reglage: figee.reglage,
           synthese: selVerdict.synthese, banc: selVerdict.banc, affinee: selVerdict.affinee } : null,
