@@ -69,11 +69,11 @@ async function favorisMatin(db, auj, pAuj) {
       if (!fav) return '';
       const cote = String(fav.coteRef).replace('.', ',');
       const prix = cible.libelle ? esc(cible.libelle) : 'la C' + cible.numOrdre;
-      return `<li><b>R${re.numOfficiel} ${esc(hippoDe(re))}</b> — dans ${cible.libelle ? 'le ' : ''}${prix} (C${cible.numOrdre}${cible.heureDepart ? ', départ ' + heure(cible.heureDepart) : ''}), le favori du matin est le <b>${fav.n}</b> ${lienCheval(fav.nom, det.discipline)}, cote ${cote}. <b>Remportera-t-il ${cible.libelle ? 'le ' + prix : 'cette course'} ?</b> Réponse à l'arrivée, rien n'est joué d'avance.</li>`;
+      return `<li><b>R${re.numOfficiel} ${esc(hippoDe(re))}</b> — dans ${cible.libelle ? 'le ' : ''}${prix} (C${cible.numOrdre}${cible.heureDepart ? ', départ ' + heure(cible.heureDepart) : ''}), le favori du matin est le <b>${fav.n}</b> ${lienCheval(fav.nom, /ATTELE|MONTE|trot/i.test(det.discipline||'') ? 'Trot' : 'Galop')}, cote ${cote}. <b>Remportera-t-il ${cible.libelle ? 'le ' + prix : 'cette course'} ?</b> Réponse à l'arrivée, rien n'est joué d'avance.</li>`;
     } catch (e) { return ''; }
   }));
   const ok = lignes.filter(Boolean);
-  return ok.length ? `<h4>⭐ Les favoris du matin, réunion par réunion</h4><ul>${ok.join('')}</ul>` : '';
+  return ok.length ? `<h4>⭐ Les favoris du matin, réunion par réunion</h4><ul>${ok.join('')}</ul><!-- favoris-v2 -->` : '';
 }
 
 async function texteRecap(db, auj, hier) {
@@ -113,7 +113,7 @@ async function texteRecap(db, auj, hier) {
     }).join('') + '</ul>');
   } else L.push(`<p>Programme du jour pas encore connu au moment de cette note, il se complète dans la matinée.</p>`);
   const favMatin = await favorisMatin(db, auj, pAuj).catch(() => '');
-  L.push(favMatin || '<!-- favoris du matin : aucun pour le moment -->');
+  L.push(favMatin || '<!-- favoris du matin : aucun pour le moment --><!-- favoris-v2 -->');
   const qCible = quinteBrut(pAuj);
   if (qCible) {
     const top3 = ((qAuj && qAuj.synthese) || []).slice(0, 3).map(Number).filter((n) => n > 0);
@@ -195,7 +195,7 @@ export async function assurerRecapJournal(db) {
     for (const j of journaux) {
       const deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
       // Rafraîchissement forcé si le Journal des Courses du jour n'a pas encore les favoris du matin
-      const manqueFavoris = j.type === 'recap' && deja && !String(deja.texte || '').includes('favoris du matin');
+      const manqueFavoris = j.type === 'recap' && deja && !String(deja.texte || '').includes('favoris-v2');
       if (deja && !manqueFavoris && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
       const texte = await j.texte();
       if (deja) {
