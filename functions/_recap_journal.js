@@ -51,6 +51,31 @@ const statutTicket = (a, nom) => !a || a.statut === 'attente' ? `${nom} : en att
   : a.gain > 0 ? `${nom} : <b>${eur(a.gain)}</b> perçus pour ${eur(a.cout)}`
   : `${nom} : perdu (${eur(a.cout)})`;
 
+// Favori du matin par réunion (27/12/2026, Bruno) : dans la plus belle course à venir
+// de chaque réunion française (le Quinté+ s'il y en a un), le cheval à la plus petite
+// cote de référence du matin, avec la question accroche. Aucune promesse.
+async function favorisMatin(db, auj, pAuj) {
+  const reus = ((pAuj && pAuj.programme && pAuj.programme.reunions) || [])
+    .filter((r) => r.pays && r.pays.code === 'FRA').slice(0, 4);
+  const lignes = await Promise.all(reus.map(async (re) => {
+    const aVenir = (re.courses || []).filter((c) => !arriveeDe(c).length && (!c.heureDepart || c.heureDepart > Date.now()));
+    if (!aVenir.length) return '';
+    const cible = aVenir.find((c) => (c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS'))
+      || [...aVenir].sort((a, b) => (b.montantPrix || 0) - (a.montantPrix || 0))[0];
+    try {
+      const det = await detailCourse(db, pmuDate(auj), re.numOfficiel, cible);
+      const fav = (det.partants || []).filter((x) => !x.np && x.coteRef > 0)
+        .sort((a, b) => a.coteRef - b.coteRef)[0];
+      if (!fav) return '';
+      const cote = String(fav.coteRef).replace('.', ',');
+      const prix = cible.libelle ? esc(cible.libelle) : 'la C' + cible.numOrdre;
+      return `<li><b>R${re.numOfficiel} ${esc(hippoDe(re))}</b> — dans ${cible.libelle ? 'le ' : ''}${prix} (C${cible.numOrdre}${cible.heureDepart ? ', départ ' + heure(cible.heureDepart) : ''}), le favori du matin est le <b>${fav.n}</b> ${lienCheval(fav.nom, det.discipline)}, cote ${cote}. <b>Remportera-t-il ${cible.libelle ? 'le ' + prix : 'cette course'} ?</b> Réponse à l'arrivée, rien n'est joué d'avance.</li>`;
+    } catch (e) { return ''; }
+  }));
+  const ok = lignes.filter(Boolean);
+  return ok.length ? `<h4>⭐ Les favoris du matin, réunion par réunion</h4><ul>${ok.join('')}</ul>` : '';
+}
+
 async function texteRecap(db, auj, hier) {
   const [pHier, pAuj, tt, cdj, qAuj] = await Promise.all([
     prog(db, hier).catch(() => null), prog(db, auj).catch(() => null),
@@ -87,6 +112,8 @@ async function texteRecap(db, auj, hier) {
       return `<li><b>${esc(r.hippo)}</b> : ${r.courses.length} courses${r.debut && isFinite(r.debut) ? ', première à ' + heure(r.debut) : ''}${discs ? ' (' + esc(discs.toLowerCase()) + ')' : ''}</li>`;
     }).join('') + '</ul>');
   } else L.push(`<p>Programme du jour pas encore connu au moment de cette note, il se complète dans la matinée.</p>`);
+  const favMatin = await favorisMatin(db, auj, pAuj).catch(() => '');
+  L.push(favMatin || '<!-- favoris du matin : aucun pour le moment -->');
   const qCible = quinteBrut(pAuj);
   if (qCible) {
     const top3 = ((qAuj && qAuj.synthese) || []).slice(0, 3).map(Number).filter((n) => n > 0);
@@ -167,7 +194,9 @@ export async function assurerRecapJournal(db) {
     let premier = null;
     for (const j of journaux) {
       const deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
-      if (deja && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
+      // Rafraîchissement forcé si le Journal des Courses du jour n'a pas encore les favoris du matin
+      const manqueFavoris = j.type === 'recap' && deja && !String(deja.texte || '').includes('favoris du matin');
+      if (deja && !manqueFavoris && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
       const texte = await j.texte();
       if (deja) {
         await db.prepare("UPDATE billets SET titre = ?, texte = ?, type = ?, modifie = datetime('now') WHERE id = ?").bind(j.titre, texte, j.type, deja.id).run();
