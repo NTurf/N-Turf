@@ -103,7 +103,53 @@ async function pageCourses(db) {
     const [cls, mot] = taux >= 0.35 ? ['gz-verte', 'en forme'] : taux >= 0.2 ? ['gz-orange', 'forme moyenne'] : ['gz-rouge', 'froid'];
     return `<span class="gz-forme" title="Entraîneur ${mot} : ${r.victoires} victoire${r.victoires > 1 ? 's' : ''}, ${r.places} dans les 3, ${r.partants} partants ${r.periode}">${pastille(cls)}🐎</span> `;
   };
-  const blocs = [`<p class="gz-legende">⚡ <b>Cheval repéré N-TURF</b> · casaque portée en course · forme de l’entraîneur : <span class="gz-pastille gz-verte"></span>🐎 en forme · <span class="gz-pastille gz-orange"></span>🐎 moyen · <span class="gz-pastille gz-rouge"></span>🐎 froid · <span class="gz-pastille gz-grise"></span>🐎 pas assez de recul</p>`];
+  // Petit compartiment hippodrome / photographe (27/12/2026, Bruno) : leur place
+  // dans le journal, en petit — annonce validée de l'hippodrome du jour, photos
+  // validées (crédit toujours, cheval nommé), et ce qui se dit sur les partants
+  // (analyses du jour). Rien d'inventé : sans donnée, une invitation à prendre la place.
+  const coinHippo = async () => {
+    const hipposJour = reunions.map((re) => (re.hippodrome && (re.hippodrome.libelleCourt || re.hippodrome.libelleLong)) || ('R' + re.numOfficiel));
+    const nomsPartants = new Set([...detailsParReunion.values()].flatMap((ds) => ds.flatMap((d) => (d.partants || []).map((x) => String(x.nom || '').toUpperCase()))));
+    const court = (s, n) => { const t = String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+    const lignes = [];
+    try {
+      const r = await db.prepare("SELECT data FROM acteurs_fiches WHERE type = 'hippodrome' AND visible = 1 AND masque = 0 LIMIT 60").all();
+      for (const f of r.results || []) {
+        let d = {}; try { d = JSON.parse(f.data); } catch (e) { continue; }
+        if (!hipposJour.some((h) => memeHippo(d.nom || d.hippo, h))) continue;
+        const j = (Array.isArray(d.journees) ? d.journees : []).filter((x) => x && x.date >= auj && x.titre).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+        const mot = court(d.annonces || d.mot || '', 200);
+        lignes.push(`<li>🏟 <b>${esc(d.nom || '')}</b>${j ? ' — ' + esc(j.titre) + (j.date === auj ? ' <b>aujourd’hui</b>' : ' le ' + j.date.split('-').reverse().join('/')) : ''}${mot ? ' · ' + esc(mot) : ''} <a href="/acteurs.html">Sa fiche →</a></li>`);
+      }
+    } catch (e) { /* pas encore de fiche hippodrome validée */ }
+    const photos = [];
+    try {
+      const r = await db.prepare(`SELECT p.id, p.cheval, f.data FROM acteurs_photos p JOIN acteurs_fiches f ON f.id = p.fiche_id
+        WHERE p.cheval IS NOT NULL AND p.ordre < 850 AND f.visible = 1 AND f.masque = 0 ORDER BY p.id DESC LIMIT 30`).all();
+      for (const p of r.results || []) { let d = {}; try { d = JSON.parse(p.data); } catch (e) { /* */ }
+        if (d.nom) photos.push({ src: '/api/acteurs/photo?id=' + p.id, cheval: p.cheval, auteur: d.nom, texte: '' }); }
+    } catch (e) { /* */ }
+    try {
+      const r = await db.prepare("SELECT id, auteur, cheval, texte FROM photos_chevaux_membres WHERE statut = 'validee' ORDER BY id DESC LIMIT 30").all();
+      for (const p of r.results || []) photos.push({ src: '/api/acteurs/photos-cheval?photo=' + p.id, cheval: p.cheval, auteur: p.auteur, texte: p.texte || '' });
+    } catch (e) { /* */ }
+    photos.sort((a, b) => (nomsPartants.has(String(b.cheval).toUpperCase()) ? 1 : 0) - (nomsPartants.has(String(a.cheval).toUpperCase()) ? 1 : 0));
+    const vignettes = photos.slice(0, 4).map((p) => `<figure class="gz-coin-photo"><img src="${esc(p.src)}" alt="${esc(p.cheval)}" loading="lazy"><figcaption><b>${esc(p.cheval)}</b>${nomsPartants.has(String(p.cheval).toUpperCase()) ? ' · partant du jour' : ''}<br>📸 ${esc(p.auteur)}${p.texte ? '<br>' + esc(court(p.texte, 90)) : ''}</figcaption></figure>`).join('');
+    const analyses = [];
+    try {
+      const r = await db.prepare('SELECT auteur, hippo, course, texte FROM analyses WHERE jour = ? ORDER BY hippo, CAST(course AS INTEGER), id LIMIT 8').bind(auj).all();
+      for (const a of r.results || []) analyses.push(`<li>✍️ <b>${esc(a.auteur)}</b> — ${esc(a.hippo)} C${esc(a.course)} : ${esc(court(a.texte, 220))} <a href="/analyses.html">Lire →</a></li>`);
+    } catch (e) { /* pas d'analyse du jour */ }
+    return `<aside class="gz-coin">
+      <h3>📸 Le coin de l’hippodrome et du photographe</h3>
+      <p class="gz-coin-note">Leur petit compartiment dans la Gazette : l’annonce de l’hippodrome, la photo du cheval avec le nom de son auteur, et ce qui se dit sur les partants.</p>
+      ${lignes.length ? `<ul>${lignes.join('')}</ul>` : `<p>🏟 <b>${esc(hipposJour.join(' · '))}</b> : directeur d’hippodrome, votre journée spéciale a sa place ici, avec votre photo. <a href="/acteurs.html">Prendre ma place →</a></p>`}
+      ${vignettes ? `<div class="gz-coin-photos">${vignettes}</div>` : '<p>📸 Photographe pro ou passionné : postez votre photo avec le nom du cheval, elle paraît ici et sur sa fiche, crédit toujours à votre nom. <a href="/acteurs.html">Poster ma photo →</a></p>'}
+      ${analyses.length ? `<p class="gz-conc-titre">Ce qui se dit sur les partants</p><ul>${analyses.join('')}</ul>` : ''}
+    </aside>`;
+  };
+  const blocs = [`<p class="gz-legende">⚡ <b>Cheval repéré N-TURF</b> · casaque portée en course · forme de l’entraîneur : <span class="gz-pastille gz-verte"></span>🐎 en forme · <span class="gz-pastille gz-orange"></span>🐎 moyen · <span class="gz-pastille gz-rouge"></span>🐎 froid · <span class="gz-pastille gz-grise"></span>🐎 pas assez de recul</p>`,
+    await coinHippo().catch(() => '')];
   for (const re of reunions) {
     const hippo = (re.hippodrome && (re.hippodrome.libelleCourt || re.hippodrome.libelleLong)) || ('R' + re.numOfficiel);
     const details = detailsParReunion.get(re.numOfficiel) || [];
@@ -201,6 +247,14 @@ const CSS = `
 .gz-repere{color:#A87C06;font-size:15px}
 .gz-forme{white-space:nowrap;font-size:12px}.gz-pastille{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid #0D1E3D;vertical-align:-2px;margin-right:2px}.gz-verte{background:#1E9E4A}.gz-orange{background:#F28C13}.gz-rouge{background:#D92626}.gz-grise{background:#9AA7B8}
 .gz-legende{font-size:13px;font-weight:700;color:#33496E;margin:8px 0 0}
+.gz-coin{border:2px solid #1A2F58;background:#EEF3FB;padding:10px 14px;margin:10px 0 4px;font-size:13.5px;line-height:1.42}
+.gz-coin h3{margin:0 0 4px;font-family:'Playfair Display',Georgia,serif;font-size:21px;color:#1A2F58}
+.gz-coin-note{font-style:italic;color:#33496E;margin:0 0 7px}
+.gz-coin p{margin:6px 0}.gz-coin ul{margin:5px 0;padding-left:19px}.gz-coin li{margin:3px 0}
+.gz-coin-photos{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 2px}
+.gz-coin-photo{margin:0;width:150px}
+.gz-coin-photo img{width:150px;height:100px;object-fit:cover;border:1.5px solid #1A2F58;display:block}
+.gz-coin-photo figcaption{font-size:11.5px;line-height:1.3;margin-top:3px;color:#33496E}
 .gz-mus{font-family:ui-monospace,monospace;font-size:11.5px;white-space:nowrap}
 .gz-cote{font-weight:900;text-align:right}
 .gz-conclusion{background:#EEF3FB;border-left:1.5px solid #0D1E3D;padding:9px 12px;font-size:13.5px}
@@ -363,13 +417,13 @@ export async function onRequestGet({ env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette11">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette12">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette11"></script>
+<script src="/site.js?v=20261227gazette12"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
