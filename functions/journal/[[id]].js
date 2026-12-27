@@ -1,5 +1,6 @@
 import { initDb } from '../_auth.js';
 import { prepJournal, billetsPublies, lienBillet, extrait } from '../_journal.js';
+import { assurerRecapJournal } from '../_recap_journal.js';
 
 // Le Journal N-TURF, public : /journal (tous les billets) et /journal/12-titre (un billet)
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -40,6 +41,7 @@ export async function onRequestGet({ env, params }) {
   const html = (s, code = 200) => new Response(s, { status: code, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=120' } });
   if (!env.DB) return html(page('Le Journal N-TURF', '', '/journal', '<p class="empty">Indisponible pour le moment.</p>'), 503);
   await initDb(env.DB); await prepJournal(env.DB);
+  await assurerRecapJournal(env.DB); // note quotidienne automatique (27/12/2026, Bruno)
   const p = Array.isArray(params.id) ? params.id : (params.id ? [params.id] : []);
   const L = await billetsPublies(env.DB);
 

@@ -11,7 +11,9 @@ export async function prepJournal(db) {
   ]);
   // 21/12/2026 (Bruno) : les reportages des joueurs de Turf Manager paraissent aussi dans le Journal (type 'reportage'),
   // payés 10 000 fers à l'auteur quand l'administrateur les publie ; photo d'illustration pour l'accueil
-  for (const col of ['type TEXT', 'photo INTEGER', 'paye INTEGER NOT NULL DEFAULT 0']) { try { await db.prepare('ALTER TABLE billets ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
+  for (const col of ['type TEXT', 'photo INTEGER', 'paye INTEGER NOT NULL DEFAULT 0', 'recap_jour TEXT']) { try { await db.prepare('ALTER TABLE billets ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
+  // 27/12/2026 (Bruno) : récapitulatif quotidien automatique, un seul billet par jour
+  try { await db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS billets_recap_jour ON billets (recap_jour) WHERE recap_jour IS NOT NULL').run(); } catch (e) { /* déjà là */ }
   await db.prepare('CREATE TABLE IF NOT EXISTS billet_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, billet INTEGER, uid INTEGER NOT NULL, data TEXT NOT NULL, cree TEXT NOT NULL DEFAULT (datetime(\'now\')))').run();
   // 25/12/2026 (Bruno) : les notes du Journal ressortent sur la fiche des chevaux cités (index automatique, voir plus bas)
   await db.batch([
