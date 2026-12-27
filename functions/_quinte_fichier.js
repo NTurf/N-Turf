@@ -103,9 +103,10 @@ async function ecrireZip(entrees, modifiees) {
   // Parties nouvelles (feuille « Calculs site » la première fois) : ajoutées
   // au classeur, tout le reste recopié tel quel, macros comprises.
   const connues = new Set(entrees.map((e) => e.nom));
-  const toutes = [...entrees];
+  // Valeur null = partie retirée du classeur (xl/calcChain.xml, voir plus bas).
+  const toutes = entrees.filter((e) => modifiees.get(e.nom) !== null);
   for (const nom of modifiees.keys()) {
-    if (!connues.has(nom)) toutes.push({ nom, methode: 8, heure: 0, date: 0, crc: 0, taille: 0, attrs: 0, comp: new Uint8Array() });
+    if (!connues.has(nom) && modifiees.get(nom) !== null) toutes.push({ nom, methode: 8, heure: 0, date: 0, crc: 0, taille: 0, attrs: 0, comp: new Uint8Array() });
   }
   for (const e of toutes) {
     let comp = e.comp, methode = e.methode, crc = e.crc, taille = e.taille;
@@ -147,6 +148,17 @@ export const colNom = (i) => { let s = ''; i++; while (i > 0) { const m = (i - 1
 const colIdx = (ref) => { let n = 0; for (const ch of /^[A-Z]+/.exec(ref)[0]) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
 
 function poserCellule(xml, ref, valeur, forcer) {
+  // Jamais de valeur dans une plage fusionnée hors sa case de tête : Excel
+  // ouvre alors le fichier en « Réparations » (feuille Algorithme, diagnostic
+  // fusionné A24:F24 écrasé par le classement le 27/12/2026).
+  const iFusions = xml.indexOf('<mergeCells');
+  if (iFusions >= 0) {
+    const ligneRef = +/\d+$/.exec(ref)[0], colRef = colIdx(ref);
+    for (const f of xml.slice(iFusions).matchAll(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)) {
+      if (colRef >= colIdx(f[1] + '1') && colRef <= colIdx(f[3] + '1') &&
+          ligneRef >= +f[2] && ligneRef <= +f[4] && ref !== f[1] + f[2]) return xml;
+    }
+  }
   const re = new RegExp('<c r="' + ref + '"([^>]*?)(/>|>([\\s\\S]*?)</c>)');
   const m = re.exec(xml);
   const contenu = (ancien) => {
@@ -156,11 +168,16 @@ function poserCellule(xml, ref, valeur, forcer) {
     const formule = f && !forcer ? f[0] : '';
     if (valeur === null || valeur === undefined || valeur === '') return formule;
     if (typeof valeur === 'number') return formule + '<v>' + valeur + '</v>';
-    return formule + '<is><t xml:space="preserve">' + escXml(valeur) + '</t></is>';
+    // Formule conservée + texte : résultat en cache t="str", jamais inlineStr
+    // (invalide avec une formule, Excel répare le fichier).
+    if (formule) return formule + '<v>' + escXml(valeur) + '</v>';
+    return '<is><t xml:space="preserve">' + escXml(valeur) + '</t></is>';
   };
   if (m) {
     let attrs = m[1].replace(/\s+t="[^"]*"/, '');
-    if (typeof valeur === 'string' && valeur !== '') attrs += ' t="inlineStr"';
+    if (typeof valeur === 'string' && valeur !== '') {
+      attrs += /<f[\s>]/.test(m[3] || '') && !forcer ? ' t="str"' : ' t="inlineStr"';
+    }
     const dedans = contenu(m[3] || '');
     const neuve = dedans ? '<c r="' + ref + '"' + attrs + '>' + dedans + '</c>' : '<c r="' + ref + '"' + attrs + '/>';
     return xml.slice(0, m.index) + neuve + xml.slice(m.index + m[0].length);
@@ -181,9 +198,13 @@ function poserCellule(xml, ref, valeur, forcer) {
       const apres = xml.indexOf('>', debut) + 1;
       return xml.slice(0, apres) + rangee + xml.slice(apres);
     }
-    const finRangee = xml.indexOf('</row>', avant.index);
-    const autoFermante = xml.indexOf('/>', avant.index);
-    const pos = (finRangee >= 0 && (autoFermante < 0 || finRangee < autoFermante)) ? finRangee + 6 : autoFermante + 2;
+    // Fin réelle de la rangée précédente : sa balise ouvrante peut être
+    // auto-fermante, sinon c'est son </row>. (Chercher le premier '/>'
+    // insérait la nouvelle rangée dans une cellule auto-fermante.)
+    const finOuverture = xml.indexOf('>', avant.index);
+    const pos = xml[finOuverture - 1] === '/'
+      ? finOuverture + 1
+      : xml.indexOf('</row>', finOuverture) + 6;
     return xml.slice(0, pos) + rangee + xml.slice(pos);
   }
   if (ml[2] === '/>') {
@@ -429,8 +450,14 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
       const sel = Math.min(8, algo.length);
       x = poserCellule(x, 'A11', 'CLASSEMENT ALGORITHMIQUE - ' + sel + ' SELECTIONNES (rangs 1-' + sel +
         ') + ' + Math.max(0, algo.length - sel) + ' COMPLEMENTAIRES / ' + algo.length + ' TOTAL');
-      for (let i = 0; i < 20; i++) {
-        const ligne = 13 + i, a = algo[i];
+      // Le diagnostic de Bruno vit sous le classement, en cellules fusionnées
+      // (A24:F24, A26:F26) : on s'arrête avant, sans écraser ses libellés.
+      // Le classement complet reste dans « Calculs site ».
+      const fusions = [...x.matchAll(/<mergeCell ref="[A-Z]+(\d+):/g)]
+        .map((f) => +f[1]).filter((r) => r > 12);
+      const derniereLigne = Math.min(32, fusions.length ? Math.min(...fusions) - 1 : 32);
+      for (let ligne = 13; ligne <= derniereLigne; ligne++) {
+        const i = ligne - 13, a = algo[i];
         x = poserCellule(x, 'A' + ligne, a ? i + 1 : null);
         x = poserCellule(x, 'B' + ligne, a ? a.n : null);
         x = poserCellule(x, 'C' + ligne, a ? fr(a.score) : null);
@@ -743,6 +770,22 @@ export async function corrigerClasseur(bytes, saisies, derniere) {
       }
     }
     if (joursSite.length) modifiees.set(feuilles.get('Archive Synthese'), xml);
+  }
+
+  // Chaîne de calcul d'origine retirée : des cellules ont changé et le
+  // classeur recalcule à l'ouverture (fullCalcOnLoad). La garder faisait
+  // ouvrir Excel en « Réparations » (formule calcChain supprimée).
+  // Excel la régénère tout seul à l'enregistrement.
+  if (parNom.has('xl/calcChain.xml')) {
+    modifiees.set('xl/calcChain.xml', null);
+    const relsFinal = modifiees.get('xl/_rels/workbook.xml.rels') || rels;
+    modifiees.set('xl/_rels/workbook.xml.rels',
+      relsFinal.replace(/<Relationship[^>]+Target="calcChain\.xml"[^>]*\/>/, ''));
+    const typesFinal = modifiees.get('[Content_Types].xml') || await texte('[Content_Types].xml');
+    if (typesFinal) {
+      modifiees.set('[Content_Types].xml',
+        typesFinal.replace(/<Override PartName="\/xl\/calcChain\.xml"[^>]*\/>/, ''));
+    }
   }
 
   return ecrireZip(entrees, modifiees);
