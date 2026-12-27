@@ -34,6 +34,7 @@ details summary{cursor:pointer;font-weight:700}
 <div id="zone" hidden>
 <section class="card">
 <p class="sub">Pour toi seul, comme le Quinté historique privé, mais pour le <b>course par course</b> : tes courses déjà enregistrées croisées avec <b>tout l'historique aspiré depuis 2014</b> (partants, arrivées, déferrages, corde au galop, terrain, drivers/jockeys). Ci-dessous, le test du jour compare course par course ta <b>synthèse publiée</b>, la <b>sélection du banc d'essai</b> et la <b>sélection affinée historique</b>. Rien de public, ta synthèse publique n'est pas touchée, aucune promesse : une journée ne vaut pas verdict.</p>
+<p class="sub"><b>Réglage du 27/12/2026 :</b> avant, l'affinée se calquait sur ta synthèse, l'historique ne pesait presque rien. Maintenant la synthèse est resserrée et <b>l'historique commande</b> : ferrure/déferrage, driver/jockey, hippodrome, distance, terrain et corde au galop, en positif <b>et en négatif</b>. Un 4e ou 5e de ta synthèse peut monter dans les 3, une base fragile peut en sortir. Chaque course vue avant son arrivée est <b>gelée telle quelle</b> (synthèse, banc, affinée) : rien n'est retouché après coup, verdict à <b>200 courses réglées</b>.</p>
 <div class="chiffres" id="chiffres"><section class="card"><div class="gros">…</div><small>chargement</small></section></div>
 <p class="msg" id="msg"></p>
 </section>
@@ -109,11 +110,16 @@ details summary{cursor:pointer;font-weight:700}
         var b = d.bilan;
         m.className = 'msg ok';
         m.textContent = d.hippo + ' · ' + fr(d.jour) + ' · ' + b.total + ' courses, ' + b.finies + ' arrivée(s) connue(s).';
-        document.getElementById('bilan').innerHTML = b.finies
+        var bf = d.bilanFige || {};
+        var gel = '<p><b>Comparaison gelée depuis le 27/12/2026 :</b> ' + (bf.reglees || 0) +
+          ' course(s) réglée(s), ' + (bf.enAttente || 0) + ' en attente d’arrivée · gagnant dans les 3 — synthèse : <b>' +
+          ((bf.synthese || {}).gagnantDans3 || 0) + '</b> · banc : <b>' + ((bf.banc || {}).gagnantDans3 || 0) +
+          '</b> · affinée : <b>' + ((bf.affinee || {}).gagnantDans3 || 0) + '</b>. Verdict à 200 courses réglées, aucune retouche en route.</p>';
+        document.getElementById('bilan').innerHTML = gel + (b.finies
           ? '<p><b>Sur les courses finies :</b> synthèse gagnant dans les 3 : <b>' + b.synthese.gagnantDans3 + '/' + b.finies +
             '</b> · banc d’essai : <b>' + b.banc.gagnantDans3 + '/' + b.finies +
             '</b> · affinée historique : <b>' + b.affinee.gagnantDans3 + '/' + b.finies + '</b>. Une journée ne vaut pas verdict.</p>'
-          : '<p class="empty">Courses pas encore courues : la comparaison se remplira avec les arrivées.</p>';
+          : '<p class="empty">Courses pas encore courues : la comparaison se remplira avec les arrivées.</p>');
         document.getElementById('courses').innerHTML =
           '<table><thead><tr><th>Course</th><th>Ta synthèse (3 premiers)</th><th>Banc d’essai</th><th>Affinée historique</th><th>Arrivée</th></tr></thead><tbody>' +
           d.courses.map(function(c){
@@ -122,10 +128,12 @@ details summary{cursor:pointer;font-weight:700}
               (c.terrain ? '<br>🌧 ' + E(c.terrain) : '') + '</td>' +
               '<td>' + sel(c.synthese) + verdict(c.verdict && c.verdict.synthese) + '</td>' +
               '<td>' + sel(c.banc, 4) + verdict(c.verdict && c.verdict.banc) + '</td>' +
-              '<td>' + sel(c.affinee) + verdict(c.verdict && c.verdict.affinee) +
+              '<td>' + sel(c.affinee) + (c.figee ? '<br><small>🧊 gelée avant l’arrivée</small>' : (c.arrivee.length ? '<br><small>test après coup, hors bilan gelé</small>' : '')) + verdict(c.verdict && c.verdict.affinee) +
               '<details><summary>Pourquoi cet ordre</summary>' +
               c.affinee.map(function(x){
-                return '<div><b>' + x.n + ' ' + E(x.nom || '') + '</b> · ' + String(x.pts).replace('.', ',') + ' pts<br><small>' +
+                var mv = x.mouvement > 0 ? ' ▲ monté de ta synthèse n°' + x.rangSynthese
+                  : x.mouvement < 0 ? ' ▼ rétrogradé de ta synthèse n°' + x.rangSynthese : '';
+                return '<div><b>' + x.n + ' ' + E(x.nom || '') + '</b> · ' + String(x.pts).replace('.', ',') + ' pts' + E(mv) + '<br><small>' +
                   E((x.raisons || []).join(' · ')) + '</small></div>';
               }).join('') + '</details></td>' +
               '<td>' + (c.arrivee.length ? '<b>' + E(c.arrivee.join(' - ')) + '</b>' : 'à venir') + '</td></tr>';

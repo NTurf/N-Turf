@@ -1,45 +1,111 @@
-// Course par course historique privé (27/12/2026) : sélection affinée de test.
-// Croise la synthèse déjà publiée (tes deux classements, règle gelée) avec
-// l'historique aspiré depuis 2014 (ferrure/déferrage, corde au galop, driver
-// déjà gagnant avec le cheval, résultats du cheval, hippodrome).
+// Course par course historique privé (27/12/2026, réglage v2) : sélection
+// affinée de test. La v1 se calquait sur la synthèse (30/27/24 pts, historique
+// quelques points) : elle ne pouvait presque jamais changer l'ordre.
+// Réglage v2, gelé le 27/12/2026 : synthèse resserrée (12 → 3 pts), historique
+// dominant, signaux négatifs compris — un 4e/5e de la synthèse avec un vrai
+// historique peut monter dans les 3, une base fragile (ferrure, driver,
+// hippodrome, terrain, corde ou distance jamais placés) peut en sortir.
 // Privé administrateur seul : rien ici ne change la synthèse publique,
-// aucun nom de source, aucune promesse — un test, mesuré course par course.
+// aucun nom de source, aucune promesse — un test, mesuré course par course,
+// comparaison gelée avant l'arrivée, verdict à 200 courses réglées.
+export const REGLAGE_AFFINE = 'v2-27-12-2026';
 const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
+const r1 = (x) => Math.round(x * 10) / 10;
+const signe = (x) => (x > 0 ? '+' : '') + String(r1(x)).replace('.', ',');
+
+// Catégorie de terrain (galop/haies) depuis le libellé PMU, pour comparer
+// avec les terrains déjà courus par le cheval.
+export function terrainCat(t) {
+  const s = String(t || '').toLowerCase();
+  if (/très lourd|tres lourd/.test(s)) return 'très lourd';
+  if (/lourd/.test(s)) return 'lourd';
+  if (/collant/.test(s)) return 'collant';
+  if (/souple/.test(s)) return 'souple';
+  if (/léger|leger/.test(s)) return 'léger';
+  if (/bon/.test(s)) return 'bon';
+  if (/ferme/.test(s)) return 'ferme';
+  return '';
+}
+
+// Taux dans les 3 « prudent » : un petit échantillon ne doit pas écraser tout.
+const taux = (top3, courses) => (top3 + 1) / (courses + 4);
 
 // Note un cheval cité. hist = ce que l'historique détaillé connaît de lui
-// (peut être vide tant que le rattrapage depuis 2014 n'est pas fini).
+// avant le jour du test (peut être vide tant que le rattrapage n'est pas fini).
 export function noterChevalCpc(x) {
   let pts = 0; const raisons = [];
+  const ajoute = (p, texte) => { if (p) { pts += p; raisons.push(texte + ' (' + signe(p) + ')'); } };
   const r = x.rangSynthese || 9;
-  pts += Math.max(6, 30 - (r - 1) * 3);
-  raisons.push('synthèse n°' + r);
-  if (x.rangA && x.rangB) { pts += 6; raisons.push('cité par tes deux classements'); }
+  const base = [12, 10, 8.5, 7, 6, 5, 4, 3][r - 1] || 3;
+  ajoute(base, 'synthèse n°' + r);
+  if (x.rangA && x.rangB) ajoute(2, 'cité par tes deux classements');
   const meilleur = Math.min(x.rangA || 9, x.rangB || 9);
-  if (meilleur === 1) { pts += 4; raisons.push('premier d’un classement'); }
-  else if (meilleur === 2) { pts += 2; raisons.push('deuxième d’un classement'); }
-  if (x.coeur) { pts += 3; raisons.push('ton coup de cœur ❤'); }
-  if (x.disc === 'Trot' && x.fer) {
-    if (x.fer === 'D4') { pts += 4; raisons.push('déferré des 4'); }
-    else if (x.fer === 'DA' || x.fer === 'DP') { pts += 2; raisons.push('déferré ' + x.fer); }
-  }
-  if (x.disc !== 'Trot' && x.corde) {
-    if (x.corde <= 3) { pts += 3; raisons.push('corde ' + x.corde); }
-    else if (x.corde <= 6) { pts += 1.5; raisons.push('corde ' + x.corde); }
-  }
+  if (meilleur === 1) ajoute(2, 'premier d’un classement');
+  else if (meilleur === 2) ajoute(1, 'deuxième d’un classement');
+  if (x.coeur) ajoute(2, 'ton coup de cœur ❤');
+
   const h = x.hist || {};
-  if (h.victoires) { pts += Math.min(6, h.victoires * 2); raisons.push(h.victoires + ' victoire(s) dans l’historique'); }
-  if (h.courses >= 3 && h.top3) {
-    pts += Math.round((h.top3 / h.courses) * 60) / 10;
-    raisons.push(h.top3 + '/' + h.courses + ' dans les 3 (historique)');
+  // Historique global du cheval : le gros du réglage.
+  if (h.courses >= 3) {
+    ajoute(r1(taux(h.top3, h.courses) * 16 - 5),
+      h.top3 + '/' + h.courses + ' dans les 3 (historique)');
+  } else if (h.courses > 0) {
+    ajoute(r1(taux(h.top3, h.courses) * 6 - 2),
+      h.top3 + '/' + h.courses + ' dans les 3 (historique, peu de courses connues)');
+  } else {
+    raisons.push('historique pas encore connu (rattrapage en cours)');
   }
-  if (h.monteGagne) { pts += 5; raisons.push('driver/jockey déjà gagnant avec lui'); }
-  if (h.ferGagne) { pts += 3; raisons.push('déjà gagnant avec cette ferrure'); }
-  if (h.hippoTop3) { pts += 2; raisons.push('déjà dans les 3 sur cet hippodrome'); }
-  return { pts: Math.round(pts * 10) / 10, raisons };
+  if (h.victoires) ajoute(Math.min(4, h.victoires * 1.5), h.victoires + ' victoire(s) dans l’historique');
+
+  // Driver / jockey avec ce cheval.
+  if (h.monteGagne) ajoute(5, 'driver/jockey déjà gagnant avec lui');
+  else if (h.monteTop3) ajoute(2.5, 'driver/jockey déjà dans les 3 avec lui');
+  else if (h.monteCourses >= 3) ajoute(-3, 'driver/jockey jamais dans les 3 avec lui (' + h.monteCourses + ' courses)');
+
+  // Ferrure / déferrage (trot surtout).
+  if (x.disc === 'Trot' && x.fer) {
+    if (h.ferGagne) ajoute(4, 'déjà gagnant avec cette ferrure (' + x.fer + ')');
+    else if (h.ferTop3) ajoute(2, 'déjà dans les 3 avec cette ferrure (' + x.fer + ')');
+    else if (h.ferCourses >= 3) ajoute(-3.5, 'jamais dans les 3 avec cette ferrure (' + x.fer + ', ' + h.ferCourses + ' courses)');
+    if (x.fer === 'D4') ajoute(2.5, 'déferré des 4');
+    else if (/DA|DP/.test(x.fer)) ajoute(1.5, 'déferré ' + x.fer);
+  }
+
+  // Hippodrome du jour.
+  if (h.hippoVictoires) ajoute(3, 'déjà gagnant sur cet hippodrome');
+  else if (h.hippoTop3) ajoute(2, 'déjà dans les 3 sur cet hippodrome');
+  else if (h.hippoCourses >= 3) ajoute(-3, 'jamais dans les 3 sur cet hippodrome (' + h.hippoCourses + ' courses)');
+
+  // Distance proche de celle du jour.
+  if (h.distCourses >= 3) {
+    ajoute(r1(taux(h.distTop3, h.distCourses) * 8 - 2.5),
+      h.distTop3 + '/' + h.distCourses + ' dans les 3 sur distance proche');
+  } else if (h.distTop3) ajoute(1.5, 'déjà dans les 3 sur distance proche');
+
+  // Terrain du jour (galop/haies).
+  if (x.disc !== 'Trot' && x.terrainCat) {
+    if (h.terrainCourses >= 3) {
+      ajoute(r1(taux(h.terrainTop3, h.terrainCourses) * 8 - 2.5),
+        h.terrainTop3 + '/' + h.terrainCourses + ' dans les 3 sur terrain ' + x.terrainCat);
+    } else if (h.terrainTop3) ajoute(1.5, 'déjà dans les 3 sur terrain ' + x.terrainCat);
+  }
+
+  // Corde au galop : tranche du jour et historique dans la même tranche.
+  if (x.disc !== 'Trot' && x.corde) {
+    if (x.corde <= 3) ajoute(2, 'corde ' + x.corde);
+    else if (x.corde <= 6) ajoute(1, 'corde ' + x.corde);
+    else if (x.corde >= 9) ajoute(-2, 'corde ' + x.corde + ' (extérieur)');
+    else ajoute(-1, 'corde ' + x.corde);
+    if (h.cordeCourses >= 3 && !h.cordeTop3) ajoute(-2.5, 'jamais dans les 3 dans cette tranche de corde');
+    else if (h.cordeTop3) ajoute(1.5, 'déjà dans les 3 dans cette tranche de corde');
+  }
+  if (x.disc === 'Trot' && x.recul) ajoute(-1.5, 'rend ' + x.recul + ' m');
+  return { pts: r1(pts), raisons };
 }
 
 // Sélection affinée d'une course : les chevaux cités, reclassés par la note.
-export function selectionAffinee(course, histParNum) {
+// contexte = { terrain } du jour (galop/haies), pour l'historique terrain.
+export function selectionAffinee(course, histParNum, contexte) {
   const synthese = nums(course.synthese);
   const j = course.sources || course.journaux || {};
   const A = nums(j.a || j.parisTurf), B = nums(j.b || j.zeturf);
@@ -48,16 +114,20 @@ export function selectionAffinee(course, histParNum) {
   const discBrute = (course.enrichissement && course.enrichissement.course && course.enrichissement.course.discipline) || course.discipline || '';
   const disc = /ATTELE|MONTE|trot/i.test(discBrute) ? 'Trot' : /HAIE|STEEPLE|CROSS|obstacle/i.test(discBrute) ? 'Obstacle' : 'Plat';
   const cites = [...new Set([...synthese, ...coeur])];
-  return cites.map((n) => {
+  const classee = cites.map((n) => {
     const e = enrich.get(n) || {};
+    const rangSynthese = synthese.indexOf(n) + 1 || null;
     const note = noterChevalCpc({
-      rangSynthese: synthese.indexOf(n) + 1 || 9,
+      rangSynthese: rangSynthese || 9,
       rangA: A.indexOf(n) + 1 || 0, rangB: B.indexOf(n) + 1 || 0,
       coeur: coeur.includes(n), disc, fer: e.fer || '', corde: e.corde || null,
+      recul: e.recul || 0, terrainCat: terrainCat(contexte && contexte.terrain),
       hist: (histParNum && histParNum[n]) || {},
     });
     return { n, nom: e.nom || '', cote: e.cote || null, fer: e.fer || '', corde: e.corde || null,
-      monte: e.monte || '', entr: e.entr || '', rangSynthese: synthese.indexOf(n) + 1 || null,
+      monte: e.monte || '', entr: e.entr || '', rangSynthese,
       coeur: coeur.includes(n), ...note };
   }).sort((a, b) => b.pts - a.pts || (a.rangSynthese || 9) - (b.rangSynthese || 9) || a.n - b.n);
+  classee.forEach((x, i) => { x.rangAffine = i + 1; x.mouvement = x.rangSynthese ? x.rangSynthese - x.rangAffine : null; });
+  return classee;
 }

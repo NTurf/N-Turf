@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
 import { BASE, cache, get, memeHippo, trouverReunion, arriveeDe } from '../../_pmu.js';
 import { bilanCpc } from '../../_cpc.js';
-import { selectionAffinee } from '../../_cpc_affine.js';
+import { selectionAffinee, terrainCat, REGLAGE_AFFINE } from '../../_cpc_affine.js';
 import { prepQuinteHisto, etatQuinteHisto, terrainDe, jourParis } from '../../_quinte_histo.js';
 import { decisionDuJour } from '../../_banc_decision.js';
 
@@ -36,12 +36,15 @@ async function cpcDuJour(db, jour) {
 
 // Ce que l'historique détaillé (qh_partants, Quinté+ et courses cliquées)
 // connaît des chevaux cités, avant le jour du test uniquement.
-async function historiqueChevaux(db, jour, hippo, reunion) {
+async function historiqueChevaux(db, jour, hippo, reunion, contexteParCourse) {
   const parNum = {};
   const chevaux = [];
   for (const c of reunion.courses || []) {
     for (const e of ((c.enrichissement && c.enrichissement.chevaux) || [])) {
-      if (e.nom) chevaux.push({ course: numCourse(c.course), n: e.n, nom: e.nom, monte: e.monte || '', fer: e.fer || '' });
+      if (e.nom) chevaux.push({ course: numCourse(c.course), n: e.n, nom: e.nom, monte: e.monte || '', fer: e.fer || '',
+        corde: e.corde || null,
+        dist: (c.enrichissement && c.enrichissement.course && c.enrichissement.course.distance) || null,
+        terrain: terrainCat((contexteParCourse && contexteParCourse[numCourse(c.course)] || {}).terrain) });
     }
   }
   const noms = [...new Set(chevaux.map((x) => x.nom.toUpperCase()))];
@@ -50,22 +53,45 @@ async function historiqueChevaux(db, jour, hippo, reunion) {
   let lignes = [];
   try {
     lignes = ((await db.prepare(
-      `SELECT UPPER(p.nom) AS nom, c.hippo, p.monte, p.fer,
+      `SELECT UPPER(p.nom) AS nom, c.hippo, c.dist, c.terrain, p.monte, p.fer, p.corde,
          COUNT(*) AS courses,
          SUM(CASE WHEN p.place = 1 THEN 1 ELSE 0 END) AS victoires,
          SUM(CASE WHEN p.place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS top3
        FROM qh_partants p JOIN qh_courses c
          ON c.jour = p.jour AND c.reunion = p.reunion AND c.course = p.course
        WHERE UPPER(p.nom) IN (${marques}) AND p.jour < ? AND p.np = 0
-       GROUP BY UPPER(p.nom), c.hippo, p.monte, p.fer`).bind(...noms, jour).all()).results) || [];
+       GROUP BY UPPER(p.nom), c.hippo, c.dist, c.terrain, p.monte, p.fer, p.corde`).bind(...noms, jour).all()).results) || [];
   } catch (e) { lignes = []; }
   for (const x of chevaux) {
-    const h = { courses: 0, victoires: 0, top3: 0, monteGagne: false, ferGagne: false, hippoTop3: 0 };
+    const h = { courses: 0, victoires: 0, top3: 0,
+      monteCourses: 0, monteTop3: 0, monteGagne: false,
+      ferCourses: 0, ferTop3: 0, ferGagne: false,
+      hippoCourses: 0, hippoTop3: 0, hippoVictoires: 0,
+      distCourses: 0, distTop3: 0, terrainCourses: 0, terrainTop3: 0,
+      cordeCourses: 0, cordeTop3: 0 };
+    const tranche = (corde) => (!corde ? 0 : corde <= 3 ? 1 : corde <= 6 ? 2 : 3);
     for (const l of lignes.filter((y) => y.nom === x.nom.toUpperCase())) {
       h.courses += l.courses; h.victoires += l.victoires; h.top3 += l.top3;
-      if (l.victoires && x.monte && l.monte && l.monte.toUpperCase() === x.monte.toUpperCase()) h.monteGagne = true;
-      if (l.victoires && x.fer && l.fer === x.fer) h.ferGagne = true;
-      if (memeHippo(l.hippo, hippo)) h.hippoTop3 += l.top3;
+      if (x.monte && l.monte && l.monte.toUpperCase() === x.monte.toUpperCase()) {
+        h.monteCourses += l.courses; h.monteTop3 += l.top3;
+        if (l.victoires) h.monteGagne = true;
+      }
+      if (x.fer && l.fer === x.fer) {
+        h.ferCourses += l.courses; h.ferTop3 += l.top3;
+        if (l.victoires) h.ferGagne = true;
+      }
+      if (memeHippo(l.hippo, hippo)) {
+        h.hippoCourses += l.courses; h.hippoTop3 += l.top3; h.hippoVictoires += l.victoires;
+      }
+      if (x.dist && l.dist && Math.abs(l.dist - x.dist) <= 200) {
+        h.distCourses += l.courses; h.distTop3 += l.top3;
+      }
+      if (x.terrain && terrainCat(l.terrain) === x.terrain) {
+        h.terrainCourses += l.courses; h.terrainTop3 += l.top3;
+      }
+      if (x.corde && tranche(l.corde) === tranche(x.corde)) {
+        h.cordeCourses += l.courses; h.cordeTop3 += l.top3;
+      }
     }
     (parNum[x.course] = parNum[x.course] || {})[x.n] = h;
   }
@@ -77,6 +103,43 @@ const bilan3 = (sel, arrivee) => {
   const top3 = sel.slice(0, 3), arr3 = arrivee.slice(0, 3);
   return { gagnantDans3: top3.includes(arrivee[0]), dans3: top3.filter((n) => arr3.includes(n)).length };
 };
+
+
+// Comparaison gelée (réglage v2, 27/12/2026) : la première fois qu'une course
+// est vue AVANT son arrivée, synthèse, banc et affinée sont figés tels quels.
+// Après l'arrivée, on ne crée rien rétroactivement et on ne retouche jamais
+// une sélection gelée : seul le résultat vient s'y ajouter. Verdict à 200.
+async function prepFige(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS cpc_affine_figee (
+    jour TEXT NOT NULL, hippo TEXT NOT NULL, course INTEGER NOT NULL,
+    synthese TEXT, banc TEXT, affinee TEXT, reglage TEXT,
+    figee_le INTEGER, arrivee TEXT, PRIMARY KEY (jour, hippo, course))`).run();
+}
+async function figeesDuJour(db, jour, hippo) {
+  const m = new Map();
+  try {
+    const r = await db.prepare('SELECT * FROM cpc_affine_figee WHERE jour = ?').bind(jour).all();
+    for (const l of (r && r.results) || []) if (memeHippo(l.hippo, hippo)) m.set(l.course, l);
+  } catch (e) { /* table pas encore là */ }
+  return m;
+}
+async function bilanFige(db) {
+  const out = { reglees: 0, enAttente: 0, synthese: { gagnantDans3: 0, dans3: 0 },
+    banc: { gagnantDans3: 0, dans3: 0 }, affinee: { gagnantDans3: 0, dans3: 0 } };
+  try {
+    const r = await db.prepare('SELECT synthese, banc, affinee, arrivee FROM cpc_affine_figee').all();
+    for (const l of (r && r.results) || []) {
+      const arr = nums(JSON.parse(l.arrivee || '[]'));
+      if (arr.length < 3) { out.enAttente++; continue; }
+      out.reglees++;
+      for (const cle of ['synthese', 'banc', 'affinee']) {
+        const b = bilan3(nums(JSON.parse(l[cle] || '[]')), arr);
+        if (b) { if (b.gagnantDans3) out[cle].gagnantDans3++; out[cle].dans3 += b.dans3; }
+      }
+    }
+  } catch (e) { /* rien de gelé pour l'instant */ }
+  return out;
+}
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
@@ -128,37 +191,76 @@ export async function onRequestGet({ request, env }) {
       }
     } catch (e) { banc = new Map(); }
 
-    const hist = await historiqueChevaux(db, jour, hippo, reunion);
-    const courses = (reunion.courses || []).map((c) => {
+    const contexte = {};
+    for (const [num, p] of pmu) contexte[num] = { terrain: p.terrain || '' };
+    const hist = await historiqueChevaux(db, jour, hippo, reunion, contexte);
+    await prepFige(db).catch(() => {});
+    const figees = await figeesDuJour(db, jour, reunion.hippodrome || reunion.brut);
+    const courses = [];
+    for (const c of (reunion.courses || [])) {
       const num = numCourse(c.course);
       const p = pmu.get(num) || {};
       const enrich = new Map(((c.enrichissement && c.enrichissement.chevaux) || []).map((x) => [x.n, x]));
       const synthese = nums(c.synthese).map((n) => ({ n, nom: (enrich.get(n) || {}).nom || '' }));
-      const affinee = selectionAffinee(c, hist[num] || {});
+      const affinee = selectionAffinee(c, hist[num] || {}, contexte[num] || {});
       const b = banc.get(num);
       const bancSel = ((b && (b.selection.length ? b.selection : b.selectionActuelle)) || [])
         .map((x) => ({ n: x.n, nom: x.nom || (enrich.get(x.n) || {}).nom || '', signaux: x.signaux || [] }));
       let arrivee = nums((c.resultat && c.resultat.arrivee) || c.arrivee);
       if (arrivee.length < 3) arrivee = nums(p.arrivee);
       if (arrivee.length < 3 && b) arrivee = nums(b.arrivee);
-      return {
+      // Gel : avant l'arrivée seulement, une seule fois, jamais retouché.
+      let figee = figees.get(num) || null;
+      if (!figee && arrivee.length < 3 && affinee.length) {
+        figee = { course: num, reglage: REGLAGE_AFFINE, figee_le: Date.now(),
+          synthese: JSON.stringify(synthese.map((x) => x.n)),
+          banc: JSON.stringify(bancSel.map((x) => x.n)),
+          affinee: JSON.stringify(affinee.map((x) => x.n)), arrivee: null };
+        try {
+          await db.prepare(`INSERT OR IGNORE INTO cpc_affine_figee
+            (jour, hippo, course, synthese, banc, affinee, reglage, figee_le)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+            .bind(jour, reunion.hippodrome || reunion.brut, num, figee.synthese,
+              figee.banc, figee.affinee, figee.reglage, figee.figee_le).run();
+        } catch (e) { figee = null; }
+      }
+      if (figee && arrivee.length >= 3 && !figee.arrivee) {
+        figee.arrivee = JSON.stringify(arrivee.slice(0, 5));
+        try {
+          await db.prepare('UPDATE cpc_affine_figee SET arrivee = ? WHERE jour = ? AND hippo = ? AND course = ?')
+            .bind(figee.arrivee, jour, figee.hippo || reunion.hippodrome || reunion.brut, num).run();
+        } catch (e) { /* le bilan cumulé attendra la prochaine visite */ }
+      }
+      // Verdict sur les sélections gelées quand elles existent, sinon test
+      // après coup (affiché comme tel, jamais compté dans le bilan gelé).
+      const selVerdict = figee ? {
+        synthese: nums(JSON.parse(figee.synthese || '[]')),
+        banc: nums(JSON.parse(figee.banc || '[]')),
+        affinee: nums(JSON.parse(figee.affinee || '[]')),
+      } : { synthese: synthese.map((x) => x.n), banc: bancSel.map((x) => x.n),
+            affinee: affinee.map((x) => x.n) };
+      courses.push({
         course: num, prix: p.prix || (c.enrichissement && c.enrichissement.course && c.enrichissement.course.libelle) || '',
         heure: p.heure || (c.enrichissement && c.enrichissement.course && c.enrichissement.course.heure) || null,
         terrain: p.terrain || '', piste: p.piste || '',
         synthese, affinee, banc: bancSel, bancStatut: b ? b.statut : null,
         arrivee: arrivee.slice(0, 5),
+        figee: figee ? { le: figee.figee_le, reglage: figee.reglage,
+          synthese: selVerdict.synthese, banc: selVerdict.banc, affinee: selVerdict.affinee } : null,
         verdict: arrivee.length >= 3 ? {
-          synthese: bilan3(synthese.map((x) => x.n), arrivee),
-          banc: bilan3(bancSel.map((x) => x.n), arrivee),
-          affinee: bilan3(affinee.map((x) => x.n), arrivee),
+          synthese: bilan3(selVerdict.synthese, arrivee),
+          banc: bilan3(selVerdict.banc, arrivee),
+          affinee: bilan3(selVerdict.affinee, arrivee),
         } : null,
-      };
-    }).sort((a, b) => a.course - b.course);
+      });
+    }
+    courses.sort((a, b) => a.course - b.course);
 
     const finies = courses.filter((c) => c.verdict);
     const total = (cle) => finies.reduce((s, c) => s + ((c.verdict[cle] && c.verdict[cle].gagnantDans3) ? 1 : 0), 0);
     const total3 = (cle) => finies.reduce((s, c) => s + ((c.verdict[cle] && c.verdict[cle].dans3) || 0), 0);
     return json({ ok: true, jour, hippo: reunion.hippodrome || reunion.brut, courses,
+      reglage: REGLAGE_AFFINE, bilanFige: await bilanFige(db),
       bilan: { finies: finies.length, total: courses.length,
         synthese: { gagnantDans3: total('synthese'), dans3: total3('synthese') },
         banc: { gagnantDans3: total('banc'), dans3: total3('banc') },
