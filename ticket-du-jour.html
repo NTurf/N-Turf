@@ -343,8 +343,8 @@
     var st = { attente:'⏳ En attente du départ', gagne:'✅ Touché', perdu:'Perdu', rembourse:'Remboursé', abandon:'Course abandonnée' };
     // ⭐ Les deux affiches, bien séparées (27/12/2026, Bruno) : le cheval du Quinté,
     // dans la course du Quinté+ seulement, au milieu du ticket test ; et le vrai
-    // cheval du jour, un seul cheval dans n'importe quelle réunion, cote 5 contre 1
-    // minimum, en tête du ticket test. Bilans séparés, aucune méthode affichée,
+    // cheval du jour, un seul cheval dans n'importe quelle réunion, en tête du
+    // ticket test. Bilans séparés, aucune méthode ni règle interne affichée,
     // aucune promesse. Téléphone : chaque affiche prend toute la largeur, numéro
     // et nom en très gros au premier coup d'œil ; ordinateur : côte à côte.
     var cj = t.chevalJour || null;
@@ -374,7 +374,7 @@
     };
     var afficheVraiJour = function(date){
       return afficheCheval(vj, date, '🌟 CHEVAL DU JOUR N-TURF',
-        'Un seul cheval du jour, dans n\'importe quelle réunion, susceptible de faire l\'arrivée, cote 5 contre 1 minimum · 1 € gagnant + 1 € placé, à titre d\'étude',
+        'Un seul cheval du jour, dans n\'importe quelle réunion, susceptible de faire l\'arrivée · 1 € gagnant + 1 € placé, à titre d\'étude',
         'linear-gradient(160deg,#123524,#1d5c3d)', '#c9a227', '#ffd968');
     };
     var ligneTk = function(x, gros){
@@ -415,8 +415,8 @@
     var vraiDate = vj && vj.jour && vj.jour.date === D.date ? D.date : (vj && vj.prochain ? vj.prochain.date : null);
     if (vraiDate) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour' + (vraiDate > D.date ? ' de demain, ' + new Date(vraiDate + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : '') + '</b>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheVraiJour(vraiDate) + '</div></div>';
-    else if (vj && D.date >= vj.debut) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Pas encore figé pour le ' + fr(D.date) + ' : il arrive dès la publication des courses du jour, un seul cheval dans n\'importe quelle réunion, cote 5 contre 1 minimum. On ne rattrape jamais après le départ.</p></div>';
-    else if (vj) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Premier vrai cheval du jour le ' + fr(vj.debut) + ' : un seul cheval, dans n\'importe quelle réunion, susceptible de faire l\'arrivée, cote 5 contre 1 minimum. Rien de rétroactif.</p></div>';
+    else if (vj && D.date >= vj.debut) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Pas encore figé pour le ' + fr(D.date) + ' : il arrive dès la publication des courses du jour, un seul cheval dans n\'importe quelle réunion. On ne rattrape jamais après le départ.</p></div>';
+    else if (vj) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Premier vrai cheval du jour le ' + fr(vj.debut) + ' : un seul cheval, dans n\'importe quelle réunion, susceptible de faire l\'arrivée. Rien de rétroactif.</p></div>';
     // 26/12/2026 (Bruno) : demain ou aujourd'hui en gros seulement. Dès que demain est
     // publié, aujourd'hui et tous les tickets passés partent dans l'archive repliée,
     // fermée par défaut, pour ne pas polluer la page au fil des semaines.
@@ -457,7 +457,7 @@
         vj.bilan.joues + ' jour' + (vj.bilan.joues > 1 ? 's' : '') + ' · ' + vj.bilan.dans3 + ' dans les trois · ' + vj.bilan.gagnants + ' gagnant' + (vj.bilan.gagnants > 1 ? 's' : '') +
         '<br>Misé ' + EUR(vj.bilan.mise) + ' · perçu ' + EUR(vj.bilan.percu) + ' · net ' + netH(vj.bilan.net) +
         (vj.bilan.rendement !== null ? '<br>Rendement <b>' + String(vj.bilan.rendement).replace('.', ',') + ' € par euro misé</b>' : '') +
-        '<br><small>Toutes réunions, cote 5 contre 1 minimum. Bilan séparé du cheval du Quinté, aucune promesse de gain.</small></div>' : '') +
+        '<br><small>Toutes réunions. Bilan séparé du cheval du Quinté, aucune promesse de gain.</small></div>' : '') +
       '</div></div>';
     var dateAffichee = demainTk ? demainTk.date : (tk && tk.date >= t.aujourdhui ? tk.date : null);
     var histo = (t.historique || []).filter(function(x){ return x.date !== dateAffichee; });
