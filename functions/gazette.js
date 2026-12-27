@@ -81,11 +81,15 @@ async function pageCourses(db) {
     const ids = [...new Set([...detailsParReunion.values()].flatMap((ds) => ds.flatMap((d) => (d.partants || []).map((x) => x.entr ? slug('entraineur', x.entr) : null))).filter(Boolean))];
     if (ids.length) {
       const depuis = new Date(Date.parse(auj + 'T12:00:00Z') - 90 * 86400000).toISOString().slice(0, 10);
-      const rows = (await db.prepare(`SELECT entr, COUNT(*) partants, SUM(CASE WHEN place=1 THEN 1 ELSE 0 END) victoires, SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places FROM an_partants WHERE entr IN (${ids.map(() => '?').join(',')}) AND jour >= ? AND jour < ? AND place IS NOT NULL GROUP BY entr`).bind(...ids, depuis, auj).all()).results || [];
+      const rows = [];
+      for (let i = 0; i < ids.length; i += 80) { const lot = ids.slice(i, i + 80);
+        rows.push(...((await db.prepare(`SELECT entr, COUNT(*) partants, SUM(CASE WHEN place=1 THEN 1 ELSE 0 END) victoires, SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places FROM an_partants WHERE entr IN (${lot.map(() => '?').join(',')}) AND jour >= ? AND jour < ? AND place IS NOT NULL GROUP BY entr`).bind(...lot, depuis, auj).all()).results || [])); }
       for (const r of rows) formeEntr.set(r.entr, { ...r, periode: 'ces 90 derniers jours' });
       const manquants = ids.filter((id) => !formeEntr.has(id) || formeEntr.get(id).partants < 5);
       if (manquants.length) {
-        const agg = (await db.prepare(`SELECT pro_id entr, SUM(partants) partants, SUM(victoires) victoires, SUM(places) places FROM an_agregats WHERE pro_id IN (${manquants.map(() => '?').join(',')}) AND annee >= 2024 GROUP BY pro_id`).bind(...manquants).all()).results || [];
+        const agg = [];
+        for (let i = 0; i < manquants.length; i += 80) { const lot = manquants.slice(i, i + 80);
+          agg.push(...((await db.prepare(`SELECT pro_id entr, SUM(partants) partants, SUM(victoires) victoires, SUM(places) places FROM an_agregats WHERE pro_id IN (${lot.map(() => '?').join(',')}) AND annee >= 2024 GROUP BY pro_id`).bind(...lot).all()).results || [])); }
         for (const r of agg) if (r.partants >= 5) formeEntr.set(r.entr, { ...r, periode: 'en 2024-2025' });
       }
     }
@@ -352,13 +356,13 @@ export async function onRequestGet({ env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette7">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette8">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette7"></script>
+<script src="/site.js?v=20261227gazette8"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
