@@ -9,6 +9,7 @@ import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsM
 import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins, changerContratSoins } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
 import { avancerAnnuaire } from '../../_annuaire.js';
+import { commentairesAValider, validerCommentaireTM } from '../../_commentaires_tm.js';
 
 // Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
 async function base(env, request) {
@@ -40,6 +41,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
       // 21/12/2026 : comptes rendus à valider (400 fers) et reportages en attente (10 000 fers, validés dans le Journal)
       recits: await recitsAValider(b.db),
       recitsMonte: await recitsMonteAValider(b.db),
+      commentaires: await commentairesAValider(b.db),
       soins: await suiviSoins(b.db),
       reportages: await (async () => { try { return ((await b.db.prepare("SELECT b.id, b.titre, b.cree, u.pseudo FROM billets b JOIN users u ON u.id = b.auteur_id WHERE b.type = 'reportage' AND b.statut = 'attente' ORDER BY b.id").all()).results || []); } catch (e) { return []; } })() });
   }
@@ -199,6 +201,11 @@ export async function onRequestPost({ request, env }) {
   if (d.action === 'recit_monte_valider') {
     if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
     const r = await validerRecitMonte(b.db, parseInt(d.id, 10) || 0, d.ok !== false);
+    return json(r, r.erreur ? 400 : 200);
+  }
+  if (d.action === 'commentaire_valider') {
+    if (b.u.role !== 'admin') return json({ erreur: 'Réservé à l\'administrateur.' }, 403);
+    const r = await validerCommentaireTM(b.db, parseInt(d.id, 10) || 0, d.ok !== false);
     return json(r, r.erreur ? 400 : 200);
   }
   if (d.action === 'virer_concours') return rep(await virerConcours(b.db, b.u.id, d.montant));

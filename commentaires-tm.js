@@ -1,0 +1,91 @@
+// Commentaires Turf Manager (27/12/2026, Bruno) : commenter la course de ses chevaux
+// et toutes les sélections publiées. Usage :
+//   <div data-com-tm="selection-cpc:2026-12-28|1|4" data-com-libelle="Sélection R1C4 du 28/12/2026"></div>
+// puis NTComTM.monter() après l'affichage. Commentaire court, validation par Bruno,
+// prime en fers après validation. Compact : téléphone comme ordinateur, rien à
+// descendre sans fin, les commentaires validés d'abord, le formulaire en dessous.
+var NTComTM = (function () {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function dateFr(s) {
+    if (!s) return '';
+    var p = String(s).slice(0, 16).split(/[T ]/), j = (p[0] || '').split('-');
+    return j.length === 3 ? j[2] + '/' + j[1] + '/' + j[0] : String(s);
+  }
+  function etat(c) {
+    if (!c.moi) return '';
+    if (c.statut === 'valide') return c.paye ? ' · ✅ validé, prime en fers versée' : ' · ✅ validé';
+    if (c.statut === 'refuse') return ' · ✖ refusé par Bruno';
+    return ' · ⏳ en attente de validation par Bruno';
+  }
+  function ligne(c) {
+    return '<div data-com-id="' + c.id + '" style="padding:6px 0;border-top:1px solid #E3EAF5;text-align:left">' +
+      '<div style="font-size:13px;color:#5B6B85"><b>' + esc(c.ecurie || c.auteur) + '</b>' +
+      (c.ecurie && c.auteur ? ' (' + esc(c.auteur) + ')' : '') + ' · ' + esc(dateFr(c.cree)) + esc(etat(c)) +
+      (c.peutSupprimer ? ' <button type="button" data-com-suppr="' + c.id + '" title="Supprimer ce commentaire" style="border:0;background:none;cursor:pointer;font-size:13px;padding:4px">🗑️</button>' : '') + '</div>' +
+      '<div style="white-space:pre-wrap;line-height:1.45">' + esc(c.texte) + '</div></div>';
+  }
+  function monter(racine) {
+    var zones = Array.prototype.slice.call((racine || document).querySelectorAll('[data-com-tm]:not([data-com-fait])'));
+    if (!zones.length) return;
+    zones.forEach(function (z) { z.setAttribute('data-com-fait', '1'); });
+    var cibles = zones.map(function (z) { return z.getAttribute('data-com-tm'); });
+    fetch('/api/commentaires-tm?cibles=' + encodeURIComponent(cibles.join(',')), { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        var par = {};
+        (d.commentaires || []).forEach(function (c) { (par[c.cible] = par[c.cible] || []).push(c); });
+        zones.forEach(function (z) {
+          var cle = z.getAttribute('data-com-tm'), liste = par[cle] || [];
+          var mien = liste.filter(function (c) { return c.moi && c.statut !== 'refuse'; })[0];
+          var titre = z.getAttribute('data-com-titre') || '💬 Commentaires des joueurs';
+          z.innerHTML = '<div style="margin-top:10px;border-top:2px solid #CFE0C3;padding-top:8px">' +
+            '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + '</div>' +
+            '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left">Un commentaire court, au moins ' + (d.mots || 5) + ' mots. Après validation par Bruno, il est visible par tous et tu reçois <b>' + (d.prime || 50) + ' fers</b> en compensation, une fois par course ou par sélection.</p>' +
+            '<div data-com-liste>' + (liste.length ? liste.map(ligne).join('') : '<p style="margin:4px 0;font-size:13px;color:#5B6B85;text-align:left">Aucun commentaire validé pour le moment. À toi de commencer.</p>') + '</div>' +
+            (!d.connecte
+              ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left"><a href="/compte.html">Connecte-toi</a> pour commenter et recevoir la prime en fers.</p>'
+              : !d.ecurie
+                ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left">Crée d\'abord ton écurie dans <a href="/mon-ecurie.html">Turf Manager</a> : la prime du commentaire est versée en fers, sur ton compte du jeu.</p>'
+                : mien && mien.paye
+                  ? '<p style="margin:6px 0 0;font-size:13.5px;font-weight:700;text-align:left">✅ Ton commentaire est validé et ta prime en fers est versée.</p>'
+                  : '<div style="margin-top:7px"><textarea maxlength="500" rows="2" data-com-texte placeholder="Ton commentaire, en quelques mots…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #C3D0E6;border-radius:10px;font:inherit">' + esc(mien ? mien.texte : '') + '</textarea>' +
+                    '<button type="button" class="btn" data-com-envoyer style="margin-top:6px;padding:10px 16px;min-height:44px">' + (mien ? 'Corriger mon commentaire' : 'Envoyer mon commentaire') + '</button>' +
+                    '<p data-com-msg style="margin:5px 0 0;font-size:13.5px;font-weight:700;text-align:left"></p></div>') +
+            '</div>';
+          brancher(z, cle);
+        });
+      }).catch(function () { /* commentaires indisponibles : la page reste lisible */ });
+  }
+  function brancher(z, cle) {
+    z.addEventListener('click', function (ev) {
+      var suppr = ev.target.closest && ev.target.closest('[data-com-suppr]');
+      if (suppr) {
+        if (!confirm('Supprimer ce commentaire ?')) return;
+        fetch('/api/commentaires-tm', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'supprimer', id: +suppr.getAttribute('data-com-suppr') }) })
+          .then(function (r) { return r.json(); }).then(function (r) {
+            if (r.erreur) { alert(r.erreur); return; }
+            var l = z.querySelector('[data-com-id="' + r.supprime + '"]'); if (l) l.remove();
+          }).catch(function () { alert('Suppression impossible, réessaie.'); });
+        return;
+      }
+      if (!ev.target.closest || !ev.target.closest('[data-com-envoyer]')) return;
+      var inp = z.querySelector('[data-com-texte]'), msg = z.querySelector('[data-com-msg]'), btn = ev.target.closest('[data-com-envoyer]');
+      var texte = inp.value.trim();
+      btn.disabled = true; msg.textContent = '⏳ Envoi…';
+      fetch('/api/commentaires-tm', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ cible: cle, libelle: z.getAttribute('data-com-libelle') || cle, texte: texte }) })
+        .then(function (r) { return r.json(); }).then(function (r) {
+          btn.disabled = false;
+          if (r.erreur) { msg.textContent = '❌ ' + r.erreur; return; }
+          msg.textContent = '✅ Merci ! Ton commentaire attend la validation de Bruno. Une fois validé, il sera visible par tous et tu recevras ta prime en fers.';
+          var liste = z.querySelector('[data-com-liste]');
+          if (r.commentaire) {
+            var ancien = liste.querySelector('[data-com-id="' + r.commentaire.id + '"]');
+            if (ancien) ancien.outerHTML = ligne(r.commentaire);
+            else { if (liste.querySelector('p')) liste.innerHTML = ''; liste.insertAdjacentHTML('beforeend', ligne(r.commentaire)); }
+          }
+        }).catch(function () { btn.disabled = false; msg.textContent = 'Envoi impossible, réessaie.'; });
+    });
+  }
+  return { monter: monter };
+})();

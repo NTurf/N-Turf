@@ -92,6 +92,7 @@
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
 <script src="/site.js?v=20261227cgazette9"></script>
+<script src="/commentaires-tm.js?v=20261227com1"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '', tri: '', pmin: '', pmax: '' }, MSG = null;
@@ -355,6 +356,7 @@
         '<div class="px"><small>Gains pour vous</small><b class="' + (c.gagne > 0 ? 'plus' : '') + '">' + e(c.gagne) + '</b></div></div>'; }).join('') + '</div>';
     var parId = {}; j.chevaux.forEach(function(c){ parId[c.id] = c; });
     brancherSoins(P);
+    if (window.NTComTM) NTComTM.monter(P);
     P.querySelectorAll('[data-aller-soins]').forEach(function(b){ b.onclick = function(){ ONG = 'soins'; MSG = null; history.replaceState(null, '', '#soins'); dessiner(); versSoins(); }; });
     // Formule du cheval (20/12/2026) : pension classique ou carrière de course
     P.querySelectorAll('[data-fo]').forEach(function(b){ b.onclick = function(){
@@ -405,7 +407,8 @@
       var mien = (x.recits || []).some(function(r){ return r.moi; });
       return '<div class="k">' + dt(x.jour) + ' · ' + h(titre(x.hippo || '')) + ' · ' + (+x.place > 0 ? (+x.place === 1 ? '1er' : x.place + 'e') : 'non placé') + ' · ' +
         '<button type="button" class="lien" data-rc="' + c.id + '" data-i="' + i + '">' + (mien ? 'Modifier mon récit' : 'Raconter la course') + '</button>' +
-        (x.recits || []).map(function(r){ return '<div class="rc"><small>' + h(r.ecurie) + (r.moi ? ' · ' + (r.paye ? '✅ validé, 400 fers versés' : r.statut === 'valide' ? '✅ validé (un autre compte rendu de cette course a été payé)' : r.statut === 'refuse' ? '✖ refusé' : '⏳ en attente de validation') : '') + '</small>' + h(r.texte) + '</div>'; }).join('') + '<div class="rcz"></div></div>'; }).join('') + '</div>';
+        (x.recits || []).map(function(r){ return '<div class="rc"><small>' + h(r.ecurie) + (r.moi ? ' · ' + (r.paye ? '✅ validé, 400 fers versés' : r.statut === 'valide' ? '✅ validé (un autre compte rendu de cette course a été payé)' : r.statut === 'refuse' ? '✖ refusé' : '⏳ en attente de validation') : '') + '</small>' + h(r.texte) + '</div>'; }).join('') + '<div class="rcz"></div>' +
+        '<div data-com-tm="course-cheval:' + c.fam + '|' + h(c.nom) + '|' + x.jour + '|' + x.reunion + '|' + x.course + '" data-com-titre="💬 Commenter cette course" data-com-libelle="Course de ' + h(titre(c.nom)) + ' le ' + dt(x.jour) + ' à ' + h(titre(x.hippo || '')) + ' (R' + x.reunion + 'C' + x.course + ')"></div></div>'; }).join('') + '</div>';
   }
 
   function marche(P){

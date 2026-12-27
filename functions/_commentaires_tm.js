@@ -1,0 +1,143 @@
+// Commentaires Turf Manager (27/12/2026, Bruno) : commenter la course de ses chevaux
+// et toutes les sélections publiées. Commentaire court (5 mots minimum, 500 caractères
+// au plus), en attente de validation par Bruno, puis visible par tous. Prime en fers
+// en compensation : 50 fers après validation, un seul commentaire payé par joueur et
+// par cible (course d'un cheval ou sélection), jamais payé deux fois (clé unique).
+import { jourParis } from './_acces.js';
+import { mouv, mots } from './_ecurie.js';
+
+export const COM_PRIME = 50;
+export const COM_MOTS = 5;
+export const COM_MAX = 500;
+
+let _pret = false;
+export async function prepCommentairesTM(db) {
+  if (_pret) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS ec_commentaires (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, cible TEXT NOT NULL, libelle TEXT NOT NULL,
+      uid INTEGER NOT NULL, auteur TEXT NOT NULL, ecurie TEXT, texte TEXT NOT NULL,
+      statut TEXT NOT NULL DEFAULT 'attente', paye INTEGER NOT NULL DEFAULT 0,
+      cree TEXT NOT NULL DEFAULT (datetime('now')), valide TEXT)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS ec_commentaires_cible ON ec_commentaires (cible, statut, id)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS ec_commentaires_uid ON ec_commentaires (uid, cible)'),
+    // un seul commentaire vivant par joueur et par cible : on corrige le sien, on n'empile pas
+    db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS ec_commentaires_un ON ec_commentaires (uid, cible) WHERE statut <> 'refuse'"),
+  ]);
+  _pret = true;
+}
+
+// Cibles acceptées, rien d'autre (pas de cible inventée pour multiplier les primes) :
+// - course-cheval:Trot|NOM|AAAA-MM-JJ|R|C  (la course d'un de ses chevaux, propriétaire seulement)
+// - selection-cpc:AAAA-MM-JJ|R|C          (synthèse course par course d'une course)
+// - selection-quinte:AAAA-MM-JJ           (sélection Quinté+ du jour)
+// - selection-ticket:AAAA-MM-JJ           (ticket test de Bruno)
+// - selection-cheval-jour:AAAA-MM-JJ      (vrai cheval du jour)
+// - selection-cheval-quinte:AAAA-MM-JJ    (cheval du Quinté)
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+export function cibleValide(cible) {
+  cible = String(cible || '').trim().slice(0, 160);
+  let m = cible.match(/^course-cheval:(Trot|Galop)\|([^|]{2,60})\|(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
+  if (m) return { cible: `course-cheval:${m[1]}|${m[2].toUpperCase()}|${m[3]}|${+m[4]}|${+m[5]}`,
+    type: 'course-cheval', fam: m[1], nom: m[2].toUpperCase(), jour: m[3], r: +m[4], c: +m[5] };
+  m = cible.match(/^selection-cpc:(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
+  if (m) return { cible: `selection-cpc:${m[1]}|${+m[2]}|${+m[3]}`, type: 'selection-cpc', jour: m[1], r: +m[2], c: +m[3] };
+  m = cible.match(/^selection-(quinte|ticket|cheval-jour|cheval-quinte):(\d{4}-\d{2}-\d{2})$/);
+  if (m) return { cible: `selection-${m[1]}:${m[2]}`, type: 'selection-' + m[1], jour: m[2] };
+  return null;
+}
+function jourOk(jour) {
+  if (!JOUR.test(jour)) return false;
+  // aujourd'hui et demain toujours acceptés (règle du site), passé récent pour commenter après la course
+  return jour >= jourParis(-60) && jour <= jourParis(1);
+}
+const propre = (x, u) => ({
+  id: x.id, cible: x.cible, auteur: x.auteur, ecurie: x.ecurie, texte: x.texte,
+  statut: x.statut, paye: !!x.paye, cree: x.cree, moi: !!(u && u.id === x.uid),
+  peutSupprimer: !!(u && (u.role === 'admin' || u.moderateur || u.id === x.uid)),
+});
+
+// Lecture : les validés pour tout le monde ; l'auteur voit aussi le sien en attente ou refusé.
+export async function commentairesTM(db, cibles, u) {
+  await prepCommentairesTM(db);
+  const liste = [...new Set((cibles || []).map((c) => { const v = cibleValide(c); return v ? v.cible : null; }).filter(Boolean))].slice(0, 80);
+  if (!liste.length) return [];
+  const q = liste.map(() => '?').join(',');
+  const r = await db.prepare(`SELECT * FROM ec_commentaires WHERE cible IN (${q})
+    AND (statut = 'valide' OR (? IS NOT NULL AND uid = ?)) ORDER BY cree ASC, id ASC LIMIT 800`)
+    .bind(...liste, u ? u.id : null, u ? u.id : null).all();
+  return (r.results || []).map((x) => propre(x, u));
+}
+
+export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
+  await prepCommentairesTM(db);
+  const v = cibleValide(cible);
+  if (!v || !jourOk(v.jour)) return { erreur: 'Commentaire impossible sur cette course ou cette sélection.' };
+  texte = String(texte || '').replace(/\s+/g, ' ').trim().slice(0, COM_MAX);
+  if (mots(texte) < COM_MOTS) return { erreur: `Ton commentaire doit faire au moins ${COM_MOTS} mots (il en fait ${mots(texte)}).` };
+  if ((texte.match(/https?:\/\//gi) || []).length > 1) return { erreur: 'Un seul lien par commentaire, merci.' };
+  // la prime est en fers Turf Manager : il faut une écurie pour la recevoir
+  const j = await db.prepare('SELECT nom, bloque FROM ec_joueurs WHERE uid = ?').bind(u.id).first();
+  if (!j) return { erreur: 'Crée d\'abord ton écurie Turf Manager : la prime du commentaire est versée en fers, sur ton compte du jeu.' };
+  if (j.bloque) return { erreur: 'Écurie suspendue. Contacte N-TURF.' };
+  if (v.type === 'course-cheval') {
+    // seulement la course d'un de ses chevaux, courue depuis son achat (comme le compte rendu)
+    const c = await db.prepare(`SELECT c.id, c.achete FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
+      WHERE p.uid = ? AND c.fam = ? AND c.nom = ?`).bind(u.id, v.fam, v.nom).first();
+    if (!c) return { erreur: 'Ce cheval n\'est pas dans ton écurie : tu peux commenter la course de tes chevaux, et toutes les sélections.' };
+    let x = null;
+    try { x = await db.prepare('SELECT 1 FROM an_partants WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND place IS NOT NULL AND jour >= ?')
+      .bind(v.nom, v.jour, v.r, v.c, c.achete).first(); } catch (e) { /* partants pas encore lus */ }
+    if (!x) return { erreur: 'Course introuvable, ou pas encore courue depuis ton achat.' };
+  }
+  const deja = await db.prepare("SELECT * FROM ec_commentaires WHERE uid = ? AND cible = ? AND statut <> 'refuse'").bind(u.id, v.cible).first();
+  if (deja && deja.paye) return { erreur: 'Ton commentaire a déjà été validé et payé : il ne peut plus être modifié.' };
+  // anti-spam : au plus 5 commentaires par heure et par joueur
+  const rythme = await db.prepare("SELECT COUNT(*) n FROM ec_commentaires WHERE uid = ? AND cree > datetime('now', '-1 hour')").bind(u.id).first();
+  if (!deja && rythme && rythme.n >= 5) return { erreur: 'Doucement : trop de commentaires d\'un coup, réessaie dans un moment.' };
+  libelle = String(libelle || '').replace(/\s+/g, ' ').trim().slice(0, 160) || v.cible;
+  if (deja) {
+    await db.prepare("UPDATE ec_commentaires SET texte = ?, libelle = ?, ecurie = ?, statut = 'attente', cree = datetime('now') WHERE id = ?")
+      .bind(texte, libelle, j.nom, deja.id).run();
+  } else {
+    await db.prepare('INSERT INTO ec_commentaires (cible, libelle, uid, auteur, ecurie, texte) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(v.cible, libelle, u.id, u.pseudo, j.nom, texte).run();
+  }
+  const x = await db.prepare("SELECT * FROM ec_commentaires WHERE uid = ? AND cible = ? AND statut <> 'refuse'").bind(u.id, v.cible).first();
+  return { ok: true, commentaire: x ? propre(x, u) : null, prime: COM_PRIME };
+}
+
+export async function supprimerCommentaireTM(db, u, id) {
+  await prepCommentairesTM(db);
+  const x = await db.prepare('SELECT * FROM ec_commentaires WHERE id = ?').bind(parseInt(id, 10) || 0).first();
+  if (!x) return { erreur: 'Commentaire introuvable.' };
+  if (!(u.role === 'admin' || u.moderateur || u.id === x.uid)) return { erreur: 'Tu ne peux pas supprimer ce commentaire.' };
+  if (x.paye && u.id === x.uid && u.role !== 'admin') return { erreur: 'Commentaire validé et payé : demande à Bruno si tu veux le retirer.' };
+  await db.prepare('DELETE FROM ec_commentaires WHERE id = ?').bind(x.id).run();
+  return { ok: true, supprime: x.id };
+}
+
+// Administration : la file de validation, dans le tableau de bord Turf Manager.
+export async function commentairesAValider(db) {
+  await prepCommentairesTM(db);
+  const r = await db.prepare(`SELECT c.*, j.nom ecurie_actuelle FROM ec_commentaires c
+    LEFT JOIN ec_joueurs j ON j.uid = c.uid WHERE c.statut = 'attente' ORDER BY c.id LIMIT 80`).all();
+  return (r.results || []).map((x) => ({ id: x.id, cible: x.cible, libelle: x.libelle, auteur: x.auteur,
+    ecurie: x.ecurie_actuelle || x.ecurie, texte: x.texte, cree: x.cree, prime: COM_PRIME }));
+}
+
+export async function validerCommentaireTM(db, id, ok) {
+  await prepCommentairesTM(db);
+  const x = await db.prepare('SELECT * FROM ec_commentaires WHERE id = ?').bind(parseInt(id, 10) || 0).first();
+  if (!x) return { erreur: 'Commentaire introuvable.' };
+  if (!ok) { await db.prepare("UPDATE ec_commentaires SET statut = 'refuse' WHERE id = ?").bind(x.id).run(); return { ok: true }; }
+  if (x.statut === 'valide') return { ok: true, paye: !!x.paye };
+  const j = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(x.uid).first();
+  const ops = [db.prepare("UPDATE ec_commentaires SET statut = 'valide', paye = ?, valide = datetime('now') WHERE id = ? AND statut = 'attente'")
+    .bind(j ? 1 : 0, x.id)];
+  // prime en fers, une seule fois : la clé unique du mouvement empêche tout double paiement
+  if (j) ops.push(...mouv(db, x.uid, jourParis(0), 'commentaire', COM_PRIME,
+    `Commentaire validé · ${x.libelle}`, null, `com-${x.uid}-${x.cible}`));
+  await db.batch(ops);
+  return { ok: true, paye: !!j, prime: j ? COM_PRIME : 0 };
+}
