@@ -1005,3 +1005,27 @@ body.nt-m-e .paysbar a,body.nt-m-e .pays a,body.nt-m-e #pays button,body.nt-m-e 
 body.nt-m-e .paysbar a.on,body.nt-m-e .pays a.on,body.nt-m-e #pays button.on,body.nt-m-e .langL button.on{background:#1E4D2E!important;color:#fff!important;border-color:#1E4D2E!important}
 body.nt-m-a .paysbar a,body.nt-m-a .pays a,body.nt-m-a #pays button,body.nt-m-a .langL button{border-color:#1A2F58!important}
 body.nt-m-a .paysbar a.on,body.nt-m-a .pays a.on,body.nt-m-a #pays button.on,body.nt-m-a .langL button.on{background:#1A2F58!important;color:#fff!important;border-color:#1A2F58!important}
+
+/* 27/12/2026 (Bruno) : bleu marine trop sombre en fond de page, textes foncés
+   invisibles dessus. Fond de page clair et classieux, texte marine lisible
+   partout ; menu latéral et accents des trois mondes conservés. */
+body,body.nt-m-p,body.nt-m-e,body.nt-m-a{--bg:#F4F1E8!important;color:#0D1E3D!important;
+  background:linear-gradient(180deg,#FBF8F0 0%,#F4F1E8 320px,#EDE8DA 100%) fixed #F4F1E8!important}
+body.nt-m-e{background:linear-gradient(180deg,#F7FAF4 0%,#EFF4EA 320px,#E2EBDD 100%) fixed #EFF4EA!important}
+body.nt-m-a{background:linear-gradient(180deg,#F8FAFD 0%,#EEF3FB 320px,#E1EAF6 100%) fixed #EEF3FB!important}
+main{color:#0D1E3D}
+main>h1,main h1{color:#0D1E3D}
+main>h2,main>h3{color:#8A6408}
+body.nt-m-e main>h2,body.nt-m-e main>h3{color:#1E4D2E}
+body.nt-m-a main>h2,body.nt-m-a main>h3{color:#1A2F58}
+main>.lead,main>p,.lead{color:#33496E}
+main>p a,main>.lead a{color:#1E5BB5}
+footer{color:#5A6B85!important}footer a{color:#1E5BB5!important}
+.paysbar>span{color:#0D1E3D!important;text-shadow:none!important}
+.empty,.note2,.sub,.lock{color:#5A6B85}
+.regs a{background:#fff;border-color:#C9960C;color:#1E5BB5}
+.btn.ghost{background:#fff;color:#0D1E3D}
+.pill{background:#fff;border-color:#1E5BB5;color:#1E5BB5}
+.pill.on{background:#1E5BB5;color:#fff}
+.sep-jeu{color:#0D1E3D}
+section.card,details.card,.card,.porte,.apercu,.anc,.hipl,.formules>div{box-shadow:0 8px 22px rgba(13,30,61,.14)}
