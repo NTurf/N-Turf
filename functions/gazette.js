@@ -181,27 +181,43 @@ async function pageCourses(db, membre) {
     const propre = (t) => String(t || '').replace(/[\u200b\u200c\u200d\ufeff]/g, '').trim();
     const texteCheval = (t) => propre(t).replace(/^\d{1,2}\s*[—–\-.)]\s*[^:(]{1,40}(\([^)]*\))?\s*:\s*/, '');
     const texteFiche = (t) => propre(String(t || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li)>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n'));
+    // Gazette (27/12/2026, Bruno) : seulement son AVIS. Les longs textes du
+    // haut, le scénario et les listes Pour/Contre lassent le lecteur : on ne
+    // garde que le verdict de chaque partant, et sa phrase d'accroche.
+    const sansEmoji = (t) => propre(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+    const avisDe = (texte) => {
+      const lignes = String(texte || '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
+      let verdict = '', accroche = '';
+      for (const l of lignes) {
+        const v = l.match(/verdict\s*:\s*(.+)$/i);
+        if (v && !verdict) verdict = sansEmoji(v[1]);
+        const p = l.match(/punchline\s*:\s*(.+)$/i);
+        if (p && !accroche) accroche = sansEmoji(p[1]).replace(/^[«"“]\s*/, '').replace(/\s*[»"”]$/, '');
+      }
+      return { verdict, accroche };
+    };
     const parN = new Map();
-    for (const x of (h && h.chevaux) || []) if (x && x.n) parN.set(Number(x.n), { n: Number(x.n), nom: x.nom || '', np: !!x.np, texte: texteCheval(x.texte) });
+    for (const x of (h && h.chevaux) || []) if (x && x.n) parN.set(Number(x.n), { n: Number(x.n), nom: x.nom || '', np: !!x.np, brut: texteCheval(x.texte) });
     const STATUT = { base: 'Base', chance: 'Chance', outsider: 'Outsider', ecarte: 'Écarté' };
+    const AVIS_STATUT = { Base: 'À retenir en priorité.', Chance: 'Une vraie chance.', Outsider: 'Outsider à surveiller.', 'Écarté': 'Écarté.' };
     for (const f of fiches) {
-      const morceaux = [texteFiche(f.com), f.pour ? 'Pour : ' + texteFiche(f.pour) : '', f.contre ? 'Contre : ' + texteFiche(f.contre) : ''].filter(Boolean);
-      const ancien = parN.get(Number(f.n)) || { n: Number(f.n), nom: '', texte: '' };
-      parN.set(Number(f.n), { ...ancien, nom: f.nom || ancien.nom, statut: STATUT[f.statut] || '', texte: morceaux.join('\n') || ancien.texte });
+      const ancien = parN.get(Number(f.n)) || { n: Number(f.n), nom: '', brut: '' };
+      parN.set(Number(f.n), { ...ancien, nom: f.nom || ancien.nom, statut: STATUT[f.statut] || ancien.statut || '', brut: [texteFiche(f.com), ancien.brut].filter(Boolean).join('\n') });
     }
-    const chevaux = [...parN.values()].filter((x) => x.texte).sort((a, b) => a.n - b.n);
-    if (!chevaux.length && !(h && (h.prono || []).length) && !propre(h && h.intro))
-      return `<aside class="gz-hippo">${tete}<p>L’analyse du Quinté+ arrive dans la matinée, ici même, partant par partant.</p></aside>`;
-    const intro = propre(h && h.intro).split(/\n+/).map((x) => x.trim())
-      .filter((x) => x && !/flash\s*quint|page\s*\d+\s*\/\s*\d+|\bR\d+\s*C\d+\b/i.test(x)).join('\n');
+    const chevaux = [...parN.values()].map((x) => {
+      const { verdict, accroche } = avisDe(x.brut);
+      return { ...x, verdict: verdict || AVIS_STATUT[x.statut] || '', accroche };
+    }).filter((x) => x.verdict || x.accroche).sort((a, b) => a.n - b.n);
+    if (!chevaux.length && !(h && (h.prono || []).length))
+      return `<aside class="gz-hippo">${tete}<p>Son avis sur le Quinté+ arrive dans la matinée, ici même, partant par partant.</p></aside>`;
     const dateFr = iso ? iso.split('-').reverse().join('/') : '';
+    const classeStatut = (s) => s === 'Base' ? 'base' : s === 'Chance' ? 'chance' : s === 'Outsider' ? 'outsider' : s === 'Écarté' ? 'ecarte' : '';
     return `<aside class="gz-hippo">${tete}
       <p class="gz-hippo-course"><b>Quinté+${iso === demain ? ' de demain' : iso && iso < auj ? ' du ' + esc(dateFr) : ''}</b>${c.hippo ? ' · ' + esc(c.hippo) : ''}${c.libelle ? ' · ' + esc(c.libelle) : ''}${c.r && c.c ? ' · R' + c.r + 'C' + c.c : ''}</p>
       ${(h && h.prono || []).length ? `<p class="gz-hippo-prono"><span>Son pronostic</span>${h.prono.map((n) => `<b>${esc(n)}</b>`).join('')}</p>` : ''}
-      ${intro ? `<div class="gz-hippo-intro">${intro.split(/\n+/).map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
-      <p class="gz-conc-titre">Ce qu’il dit sur chaque partant</p>
-      <div class="gz-hippo-grille">${chevaux.map((x) => `<article class="gz-hippo-cheval"><h4><b>${esc(x.n)}</b> ${esc(x.nom || '')}${x.statut ? ` <span>${esc(x.statut)}</span>` : ''}${x.np ? ' <i>non-partant</i>' : ''}</h4><p>${esc(x.texte)}</p></article>`).join('') || '<p>Les commentaires arrivent.</p>'}</div>
-      <p class="gz-hippo-sig">— Hippodrome</p></aside>`;
+      <p class="gz-conc-titre">Son avis, partant par partant</p>
+      <div class="gz-hippo-grille">${chevaux.map((x) => `<article class="gz-hippo-cheval ${classeStatut(x.statut)}"><h4><b>${esc(x.n)}</b><span class="gz-hippo-nom">${esc(x.nom || '')}</span>${x.statut ? `<span class="gz-hippo-statut">${esc(x.statut)}</span>` : ''}${x.np ? '<i>non-partant</i>' : ''}</h4>${x.verdict ? `<p class="gz-hippo-verdict">${esc(x.verdict)}</p>` : ''}${x.accroche ? `<p class="gz-hippo-accroche">« ${esc(x.accroche)} »</p>` : ''}</article>`).join('') || '<p>Son avis arrive.</p>'}</div>
+      <p class="gz-hippo-sig">— Hippodrome · <a href="/hippodrome.html">son analyse complète →</a></p></aside>`;
   };
   const legende = `<p class="gz-legende">⚡ <b>Cheval repéré N-TURF</b> · casaque portée en course · forme de l’entraîneur : <span class="gz-pastille gz-verte"></span>🐎 en forme · <span class="gz-pastille gz-orange"></span>🐎 moyen · <span class="gz-pastille gz-rouge"></span>🐎 froid · <span class="gz-pastille gz-grise"></span>🐎 pas assez de recul</p>`;
   const coin = await coinHippo().catch(() => '');
@@ -317,13 +333,16 @@ const CSS = `
 .gz-hippo p{margin:6px 0}.gz-hippo-course{font-weight:700}
 .gz-hippo-prono{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.gz-hippo-prono span{font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em;color:#A87C06;margin-right:4px}
 .gz-hippo-prono b{min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid #1E5BB5;color:#1E5BB5;font-size:19px;border-radius:7px}
-.gz-hippo-intro{font-family:Georgia,serif;font-size:14.5px}
-.gz-hippo-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}
-.gz-hippo-cheval{border-top:1px solid #E3D3A0;padding:5px 0}
-.gz-hippo-cheval h4{margin:0;font-weight:800;text-transform:uppercase;font-size:12.5px}
-.gz-hippo-cheval h4 b{color:#A87C06;font-size:16px;margin-right:3px}
-.gz-hippo-cheval h4 span{color:#1E5BB5}
-.gz-hippo-cheval p{white-space:pre-line;margin:4px 0 2px;font-size:13px}
+.gz-hippo-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gz-hippo-cheval{background:#fff;border:1px solid #E3D3A0;border-left:5px solid #A87C06;padding:8px 11px}
+.gz-hippo-cheval.base{border-left-color:#1E9E4A}.gz-hippo-cheval.chance{border-left-color:#1E5BB5}.gz-hippo-cheval.outsider{border-left-color:#F28C13}.gz-hippo-cheval.ecarte{border-left-color:#9AA7B8;opacity:.82}
+.gz-hippo-cheval h4{margin:0;display:flex;align-items:center;gap:7px;font-weight:800;text-transform:uppercase;font-size:13px}
+.gz-hippo-cheval h4 b{background:#0D1E3D;color:#F0B429;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;border-radius:50%}
+.gz-hippo-nom{flex:1}
+.gz-hippo-statut{color:#1E5BB5;font-size:11.5px;letter-spacing:.05em}
+.gz-hippo-cheval.base .gz-hippo-statut{color:#177A3A}.gz-hippo-cheval.outsider .gz-hippo-statut{color:#C26A00}.gz-hippo-cheval.ecarte .gz-hippo-statut{color:#5A6B84}
+.gz-hippo-verdict{margin:6px 0 2px;font-size:14px;font-weight:700;line-height:1.35;color:#0D1E3D}
+.gz-hippo-accroche{margin:2px 0 0;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#33496E}
 .gz-hippo-sig{text-align:right;font-family:Georgia,serif;font-style:italic}
 @media(max-width:820px){.gz-hippo-grille{grid-template-columns:1fr}}
 .gz-mus{font-family:ui-monospace,monospace;font-size:11.5px;white-space:nowrap}
@@ -489,13 +508,13 @@ export async function onRequestGet({ request, env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette15">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette16">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette15"></script>
+<script src="/site.js?v=20261227gazette16"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
