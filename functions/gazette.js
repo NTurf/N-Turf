@@ -441,8 +441,8 @@ export async function onRequestGet({ request, env }) {
   const parType = {};
   for (const v of VISIONS) parType[v.type] = billets.find((b) => b.type === v.type) || null;
   const date = dateLongue();
-  const bandeau = (titre, page) => `<div class="gz-bandeau"><div><div class="gz-bandeau-date">N-TURF · ${esc(date)} · Gratuit</div><h1>${titre}</h1></div><div class="gz-bandeau-devise">Un seul journal, trois visions :<br>la passion du cheval, avant tout.${page ? '<br>Page ' + page + ' / 5' : ''}</div></div>
-    <div class="gz-sommaire-bande"><span>🏇 Courses · page 2</span><span>🐴 Pros · page 3</span><span>🐎 Écuries · page 4</span><span>📒 Bilan N-TURF · page 5</span><span>🖨 Imprimable à la maison</span></div>`;
+  const bandeau = (titre, page) => `<div class="gz-bandeau"><div><div class="gz-bandeau-date">N-TURF · ${esc(date)} · Gratuit</div><h1>${titre}</h1></div><div class="gz-bandeau-devise">Un seul journal, trois visions :<br>la passion du cheval, avant tout.${page ? '<br>Page ' + page + ' / 6' : ''}</div></div>
+    <div class="gz-sommaire-bande"><span>🏇 Courses · page 2</span><span>🐴 Pros · page 3</span><span>🐎 Écuries · page 4</span><span>📒 Bilan N-TURF · page 5</span><span>📝 Notes d’hier · page 6</span><span>🖨 Imprimable à la maison</span></div>`;
 
   const une = `<div class="gz-feuille">
     ${bandeau('📰 La Gazette de N-TURF', 1)}
@@ -466,9 +466,27 @@ export async function onRequestGet({ request, env }) {
     return `<div class="gz-feuille">
       ${bandeau(v.nom, v.page)}
       ${dense}
-      <div class="gz-pied"><span>La Gazette de N-TURF — ${esc(date)}</span><span>Page ${v.page} / 5</span></div>
+      <div class="gz-pied"><span>La Gazette de N-TURF — ${esc(date)}</span><span>Page ${v.page} / 6</span></div>
     </div>`;
   });
+
+  // Notes d'hier en DERNIÈRE page (27/12/2026, Bruno) : le récapitulatif
+  // course par course de la veille, bien visible au sommaire et en onglet.
+  const hierIso = new Date(Date.parse(jourParis() + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  const hierFr = hierIso.split('-').reverse().join('-');
+  const hierFr2 = hierIso.split('-').reverse().join('/');
+  const notesHier = billets.filter((b) => /notes/i.test(b.titre || ''))
+    .sort((a, b) => {
+      const score = (x) => ((x.titre || '').includes(hierFr) || (x.titre || '').includes(hierFr2) ? 4 : 0)
+        + (/récapitulatif complet/i.test(x.titre || '') ? 2 : 0) + (/vincennes/i.test(x.titre || '') ? 1 : 0);
+      return score(b) - score(a) || b.id - a.id;
+    })[0] || null;
+  const pageNotes = `<div class="gz-feuille">
+      ${bandeau('📝 Les notes d’hier', 6)}
+      ${notesHier ? `<div class="gz-dense"><article class="billet"><h2 style="font-family:'Playfair Display',Georgia,serif;color:#0D1E3D;font-size:30px;margin:10px 0 4px">${esc(notesHier.titre)}</h2><p class="note2">Par ${esc(notesHier.auteur || 'N-TURF')} · récapitulatif course par course de la veille</p><div class="txt">${notesHier.texte}</div></article></div><p class="gazette-signature"><a href="${lienBillet(notesHier)}">Ces notes dans le Journal N-TURF →</a></p>`
+        : '<aside class="gazette-encadre"><h3>📝 Les notes d’hier</h3><p>Le récapitulatif course par course de la veille arrive chaque matin, ici, en dernière page de la Gazette.</p></aside>'}
+      <div class="gz-pied"><span>La Gazette de N-TURF — ${esc(date)}</span><span>Page 6 / 6 · Les notes d’hier</span></div>
+    </div>`;
 
   const corps = `<div class="gazette-page" id="gzDebut">
     <nav class="gz-onglets" aria-label="Sommaire de la Gazette">
@@ -477,17 +495,19 @@ export async function onRequestGet({ request, env }) {
       <button type="button" class="pro">🐴 Pros</button>
       <button type="button" class="manager">🐎 Écuries</button>
       <button type="button" class="pronos">📒 Bilan</button>
+      <button type="button" class="pronos">📝 Notes d’hier</button>
     </nav>
     <section class="gz-page">${une}</section>
     ${pagesVisions.map((p) => `<section class="gz-page">${p}</section>`).join('\n')}
     <section class="gz-page"><div class="gz-feuille">
       ${bandeau('📒 Le bilan N-TURF', 5)}
       <div class="gz-dense">${bilanExtrait || '<aside class="gazette-encadre" id="gaz-encadre"><h3>📒 Le bilan N-TURF d’hier</h3><p>Le bilan se prépare, revenez dans un instant : ticket test, cheval du jour, notes, repérés et podium du concours Quinté+.</p></aside>'}</div>
-      <div class="gz-pied"><span>La Gazette de N-TURF — ${esc(date)}</span><span>Page 5 / 5 · Le bilan</span></div>
+      <div class="gz-pied"><span>La Gazette de N-TURF — ${esc(date)}</span><span>Page 5 / 6 · Le bilan</span></div>
     </div></section>
+    <section class="gz-page">${pageNotes}</section>
     <div class="gz-barre">
       <button type="button" id="gzPrec">◀ Page précédente</button>
-      <button type="button" class="gz-num" id="gzNum" disabled>Page 1 / 5</button>
+      <button type="button" class="gz-num" id="gzNum" disabled>Page 1 / 6</button>
       <button type="button" id="gzSuiv">Page suivante ▶</button>
       <button type="button" class="gz-print" id="gzPrint">🖨 Imprimer / PDF</button>
     </div>
@@ -508,13 +528,13 @@ export async function onRequestGet({ request, env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette17">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette18">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227cgazette17"></script>
+<script src="/site.js?v=20261227cgazette18"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
