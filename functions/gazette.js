@@ -73,27 +73,33 @@ async function pageCourses(db) {
     try { detailsParReunion.set(re.numOfficiel, await detailReunion(db, dp, re)); }
     catch (e) { detailsParReunion.set(re.numOfficiel, []); }
   }
-  // Forme de l'entraîneur (27/12/2026, Bruno) : 🟢🐎 en forme, 🟠🐎 moyen,
-  // 🔴🐎 froid, d'après ses résultats des 30 derniers jours sur le site
-  // (part dans les 3, au moins 5 partants ; sinon ⚪🐎 pas assez de recul).
+  // Forme de l'entraîneur (27/12/2026, Bruno) : pastille CSS bien visible
+  // verte / orange / rouge (l'émoticône se lisait blanche), d'après ses
+  // résultats des 90 derniers jours ; à défaut de recul, historique 2024-2025.
   const formeEntr = new Map();
   try {
     const ids = [...new Set([...detailsParReunion.values()].flatMap((ds) => ds.flatMap((d) => (d.partants || []).map((x) => x.entr ? slug('entraineur', x.entr) : null))).filter(Boolean))];
     if (ids.length) {
-      const depuis = new Date(Date.parse(auj + 'T12:00:00Z') - 30 * 86400000).toISOString().slice(0, 10);
+      const depuis = new Date(Date.parse(auj + 'T12:00:00Z') - 90 * 86400000).toISOString().slice(0, 10);
       const rows = (await db.prepare(`SELECT entr, COUNT(*) partants, SUM(CASE WHEN place=1 THEN 1 ELSE 0 END) victoires, SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places FROM an_partants WHERE entr IN (${ids.map(() => '?').join(',')}) AND jour >= ? AND jour < ? AND place IS NOT NULL GROUP BY entr`).bind(...ids, depuis, auj).all()).results || [];
-      for (const r of rows) formeEntr.set(r.entr, r);
+      for (const r of rows) formeEntr.set(r.entr, { ...r, periode: 'ces 90 derniers jours' });
+      const manquants = ids.filter((id) => !formeEntr.has(id) || formeEntr.get(id).partants < 5);
+      if (manquants.length) {
+        const agg = (await db.prepare(`SELECT pro_id entr, SUM(partants) partants, SUM(victoires) victoires, SUM(places) places FROM an_agregats WHERE pro_id IN (${manquants.map(() => '?').join(',')}) AND annee >= 2024 GROUP BY pro_id`).bind(...manquants).all()).results || [];
+        for (const r of agg) if (r.partants >= 5) formeEntr.set(r.entr, { ...r, periode: 'en 2024-2025' });
+      }
     }
-  } catch (e) { /* forme indisponible : pas d'émoticône inventée */ }
+  } catch (e) { /* forme indisponible : pastille grise, rien d'inventé */ }
+  const pastille = (cls) => `<span class="gz-pastille ${cls}"></span>`;
   const formeDe = (nom) => {
     if (!nom) return '';
     const r = formeEntr.get(slug('entraineur', nom));
-    if (!r || r.partants < 5) return `<span class="gz-forme" title="Forme entraîneur : pas assez de partants ces 30 derniers jours">⚪🐎</span> `;
+    if (!r || r.partants < 3) return `<span class="gz-forme" title="Forme entraîneur : pas assez de recul">${pastille('gz-grise')}🐎</span> `;
     const taux = r.places / r.partants;
-    const [ico, mot] = taux >= 0.35 ? ['🟢🐎', 'en forme'] : taux >= 0.2 ? ['🟠🐎', 'forme moyenne'] : ['🔴🐎', 'froid'];
-    return `<span class="gz-forme" title="Entraîneur ${mot} : ${r.victoires} victoire${r.victoires > 1 ? 's' : ''}, ${r.places} dans les 3, ${r.partants} partants ces 30 derniers jours">${ico}</span> `;
+    const [cls, mot] = taux >= 0.35 ? ['gz-verte', 'en forme'] : taux >= 0.2 ? ['gz-orange', 'forme moyenne'] : ['gz-rouge', 'froid'];
+    return `<span class="gz-forme" title="Entraîneur ${mot} : ${r.victoires} victoire${r.victoires > 1 ? 's' : ''}, ${r.places} dans les 3, ${r.partants} partants ${r.periode}">${pastille(cls)}🐎</span> `;
   };
-  const blocs = [`<p class="gz-legende">⚡ <b>Cheval repéré N-TURF</b> · casaque portée en course · forme de l’entraîneur sur 30 jours : 🟢🐎 en forme · 🟠🐎 moyen · 🔴🐎 froid · ⚪🐎 pas assez de recul</p>`];
+  const blocs = [`<p class="gz-legende">⚡ <b>Cheval repéré N-TURF</b> · casaque portée en course · forme de l’entraîneur : <span class="gz-pastille gz-verte"></span>🐎 en forme · <span class="gz-pastille gz-orange"></span>🐎 moyen · <span class="gz-pastille gz-rouge"></span>🐎 froid · <span class="gz-pastille gz-grise"></span>🐎 pas assez de recul</p>`];
   for (const re of reunions) {
     const hippo = (re.hippodrome && (re.hippodrome.libelleCourt || re.hippodrome.libelleLong)) || ('R' + re.numOfficiel);
     const details = detailsParReunion.get(re.numOfficiel) || [];
@@ -189,7 +195,7 @@ const CSS = `
 .gz-fer{color:#A87C06;font-weight:800;font-size:11px}
 .gz-casaque{height:24px;width:auto;vertical-align:middle;margin-right:5px}
 .gz-repere{color:#A87C06;font-size:15px}
-.gz-forme{white-space:nowrap;font-size:12px}
+.gz-forme{white-space:nowrap;font-size:12px}.gz-pastille{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid #0D1E3D;vertical-align:-2px;margin-right:2px}.gz-verte{background:#1E9E4A}.gz-orange{background:#F28C13}.gz-rouge{background:#D92626}.gz-grise{background:#9AA7B8}
 .gz-legende{font-size:13px;font-weight:700;color:#33496E;margin:8px 0 0}
 .gz-mus{font-family:ui-monospace,monospace;font-size:11.5px;white-space:nowrap}
 .gz-cote{font-weight:900;text-align:right}
@@ -346,13 +352,13 @@ export async function onRequestGet({ env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette6">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette7">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette6"></script>
+<script src="/site.js?v=20261227gazette7"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
