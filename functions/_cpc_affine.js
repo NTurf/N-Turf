@@ -16,7 +16,8 @@
 // comparaison gelée avant l'arrivée, verdict à 200 courses réglées.
 export const REGLAGE_AFFINE = 'v3-27-12-2026';
 // Ordre des priorités du calcul (demande de Bruno le 27/12/2026), du plus
-// fort au plus faible. La sélection affinée sort en 8 chevaux minimum.
+// fort au plus faible. Deux affinages (Bruno, 27/12/2026) : Quinté en
+// 8 chevaux, course par course en 5 chevaux.
 export const PRIORITES_AFFINE = [
   '1. Historique du cheval : courses dans les 3 et victoires depuis 2014',
   '2. Ta synthèse : rang du cheval dans ton classement',
@@ -157,9 +158,10 @@ export function selectionAffinee(course, histParNum, contexte) {
   const enrich = new Map(((course.enrichissement && course.enrichissement.chevaux) || []).map((c) => [c.n, c]));
   const discBrute = (course.enrichissement && course.enrichissement.course && course.enrichissement.course.discipline) || course.discipline || '';
   const disc = /ATTELE|MONTE|trot/i.test(discBrute) ? 'Trot' : /HAIE|STEEPLE|CROSS|obstacle/i.test(discBrute) ? 'Obstacle' : 'Plat';
-  // Sélection en 8 chevaux minimum (Bruno, 27/12/2026) : on classe tous les
-  // chevaux cités par le fichier (synthèse, tes classements, coup de cœur,
-  // choix et notes), pas seulement les premiers de la synthèse.
+  // On classe tous les chevaux cités par le fichier (synthèse, tes
+  // classements, coup de cœur, choix et notes), pas seulement les premiers
+  // de la synthèse. La taille affichée/gelée est décidée par l'appelant :
+  // 8 sur la course Quinté, 5 sur les autres courses du course par course.
   const C = nums(j.c || j.geny);
   const cites = [...new Set([...synthese, ...A, ...B, ...C, ...coeur,
     ...nums(course.choix), ...nums(course.notes)])];

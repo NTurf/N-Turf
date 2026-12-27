@@ -39,8 +39,9 @@ export async function onRequestPost({ request, env }) {
   const attente = new URL(request.url).searchParams.get('attente') === '1';
   // ?prive=1 : fichier absorbé dès le dépôt (27/12/2026). La journée (aujourd'hui
   // comme demain, feuille Saisie Demain) est enregistrée en privé, sans rien
-  // publier : la sélection affinée en 8 chevaux sort tout seule dans le course
-  // par course historique privé, sans geste en plus pour Bruno.
+  // publier : la sélection affinée sort tout seule dans le course par course
+  // historique privé (Quinté en 8 chevaux, autres courses en 5), sans geste
+  // en plus pour Bruno.
   const prive = new URL(request.url).searchParams.get('prive') === '1';
   if (!env.DB) return noDb();
   await initDb(env.DB);

@@ -66,7 +66,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <section class="card" id="cCpcHisto" style="border:2px solid var(--gold);grid-column:1/-1">
 <h2>🔒 Course par course historique privé — test du jour</h2>
 <p style="color:var(--soft)">Pour toi seul : tes courses course par course déjà enregistrées croisées avec l'historique depuis 2014. Test Vincennes aujourd'hui : ta synthèse, le banc d'essai et la sélection affinée historique comparés course par course.</p>
-<p><a class="btn" href="/admin-cpc-historique.html?v=20261227cpc8">🔒 Ouvrir le course par course historique privé</a></p>
+<p><a class="btn" href="/admin-cpc-historique.html?v=20261227cpc5">🔒 Ouvrir le course par course historique privé</a></p>
 </section>
 <section class="card" id="apercu" hidden>
 <h2>Ce que verront les membres</h2>
@@ -221,8 +221,8 @@ document.getElementById('fichier').onchange = function(){
         choisirCpc(CPC.jour ? 'jour' : 'demain');
         // Fichier absorbé dès le dépôt (27/12/2026) : aujourd'hui ET demain
         // sont enregistrés en privé tout seuls, sans publier. La sélection
-        // affinée en 8 chevaux sort automatiquement dans le course par
-        // course historique privé, demain compris.
+        // affinée sort automatiquement dans le course par course historique
+        // privé (Quinté en 8 chevaux, autres courses en 5), demain compris.
         absorberCpc();
       } else {
         // Vase communicant (27/12/2026) : le fichier maître est conservé dès le
@@ -289,8 +289,8 @@ function absorberCpc(){
   suite.then(function(){
     var div = document.createElement('div'); div.style.marginTop = '6px';
     div.innerHTML = '✓ Fichier absorbé : ' + faits.join(' et ') + ' enregistré(s) en privé, rien n\'est publié. ' +
-      'Ta sélection affinée en 8 chevaux est prête tout seule, demain compris : ' +
-      '<a href="/admin-cpc-historique.html?v=20261227cpc8">voir le course par course historique privé</a> (bouton Demain). ' +
+      'Ta sélection affinée est prête tout seule, demain compris (Quinté en 8 chevaux, course par course en 5) : ' +
+      '<a href="/admin-cpc-historique.html?v=20261227cpc5">voir le course par course historique privé</a> (bouton Demain). ' +
       'Publier reste ton geste, ci-dessous, quand tu le décides.';
     msg.appendChild(div);
   }).catch(function(){
