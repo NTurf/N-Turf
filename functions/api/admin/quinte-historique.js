@@ -67,7 +67,7 @@ export async function onRequestGet({ request, env }) {
   if (vue === 'export') {
     // CSV privé des partants Quinté+ détaillés (pour travailler hors site)
     const L = ((await db.prepare(
-      `SELECT p.jour, c.hippo, c.prix, c.disc, c.spec, c.dist, p.num, p.nom, p.place, p.np, p.age, p.sexe,
+      `SELECT p.jour, c.hippo, c.prix, c.disc, c.spec, c.dist, c.corde AS sens_corde, p.num, p.nom, p.place, p.np, p.age, p.sexe,
               p.musique, p.monte, p.entr, p.ecurie, p.elev, p.fer, p.oeil, p.corde, p.recul, p.poids,
               p.cote, p.cote_ref, p.gains, p.nb_courses, p.nb_victoires, p.nb_places, c.arrivee
        FROM qh_partants p JOIN qh_courses c

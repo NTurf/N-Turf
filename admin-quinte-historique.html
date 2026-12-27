@@ -97,6 +97,7 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
     document.getElementById('chiffres').innerHTML = [
       [N(e.courses), 'courses enregistrées'], [N(e.quintes), 'Quinté+ complets'],
       [N(e.partants), 'partants détaillés'], [N(e.avecFerrure), 'avec ferrure / déferrage'],
+      [N(e.avecCorde), 'avec numéro de corde (galop)'],
       [N(e.joursFaits) + ' / ' + N(e.totalJours), 'jours depuis 2014 (' + pct + ' %)'],
       [fr(e.premierJour) + ' → ' + fr(e.dernierJour), 'période en base']
     ].map(function(x){ return '<section class="card"><div class="gros">' + E(x[0]) + '</div><small>' + E(x[1]) + '</small></section>'; }).join('');
@@ -153,6 +154,9 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
       .then(function(d){
         var a = d.analyses;
         z.innerHTML = tableau('Ferrure / déferrage', a.ferrure) + tableau('Numéro', a.numero) +
+          tableau('Numéro de corde au galop (tranches)', a.corde) +
+          tableau('Numéro de corde au galop (par numéro)', a.cordeNum) +
+          tableau('Sens de la corde', a.sensCorde) +
           tableau('Cote', a.cote) + tableau('Recul', a.recul) + tableau('Œillères', a.oeilleres);
       }).catch(function(e){ z.innerHTML = '<p class="msg err">⚠ ' + E(e.message) + '</p>'; });
   };
@@ -192,6 +196,7 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
           (c.quinte ? ' ⭐ Quinté+' : '') + ' — ' + (c.prix || '');
         document.getElementById('dArr').innerHTML = 'Arrivée : <b>' + E((c.arrivee || []).join(' - ')) + '</b> · ' +
           E(c.disc) + ' ' + E(c.spec || '') + (c.dist ? ' · ' + c.dist + ' m' : '') +
+          (c.corde === 'G' ? ' · corde à gauche' : c.corde === 'D' ? ' · corde à droite' : '') +
           (c.allocation ? ' · ' + N(c.allocation) + ' €' : '');
         document.getElementById('dPartants').innerHTML =
           '<table><thead><tr><th>N°</th><th>Cheval</th><th>Place</th><th>Ferrure</th><th>Cote</th><th>Musique</th><th>Driver / jockey</th><th>Entraîneur</th><th>Gains</th></tr></thead><tbody>' +

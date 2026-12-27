@@ -186,6 +186,7 @@ export async function etatQuinteHisto(db) {
     details: await n('SELECT COUNT(*) AS n FROM qh_courses WHERE detail = 1'),
     partants: await n('SELECT COUNT(*) AS n FROM qh_partants'),
     avecFerrure: await n("SELECT COUNT(*) AS n FROM qh_partants WHERE fer != ''"),
+    avecCorde: await n('SELECT COUNT(*) AS n FROM qh_partants WHERE corde IS NOT NULL'),
     avecRapports: await n("SELECT COUNT(*) AS n FROM qh_courses WHERE rapports IS NOT NULL AND rapports != '[]'"),
     premierJour: (await db.prepare('SELECT MIN(jour) AS j FROM qh_courses').first() || {}).j || null,
     dernierJour: (await db.prepare('SELECT MAX(jour) AS j FROM qh_courses').first() || {}).j || null,
@@ -193,7 +194,9 @@ export async function etatQuinteHisto(db) {
   };
 }
 
-// Analyses privées sur les Quinté+ détaillés : ferrure, numéro, cote, recul, œillères.
+// Analyses privées sur les Quinté+ détaillés : ferrure, numéro, cote, recul,
+// œillères, et numéro de corde au galop (place à la corde de chaque partant,
+// plus sens de la corde de la course) — important pour les arrivées au galop.
 export async function analysesQuinteHisto(db, disc = '') {
   await prepQuinteHisto(db);
   const filtre = disc ? ' AND c.disc = ?' : '';
@@ -215,5 +218,11 @@ export async function analysesQuinteHisto(db, disc = '') {
       WHEN p.cote < 20 THEN '12 à 20' WHEN p.cote < 40 THEN '20 à 40' ELSE '40 +' END`),
     recul: await agg("CASE WHEN p.recul > 0 THEN 'Au recul' ELSE 'Au premier échelon' END"),
     oeilleres: await agg("CASE WHEN p.oeil != '' THEN 'Avec œillères' ELSE 'Sans œillères' END"),
+    corde: await agg(`CASE WHEN p.corde <= 3 THEN 'Corde 1 à 3' WHEN p.corde <= 6 THEN 'Corde 4 à 6'
+      WHEN p.corde <= 9 THEN 'Corde 7 à 9' WHEN p.corde <= 12 THEN 'Corde 10 à 12'
+      ELSE 'Corde 13 et +' END`, 'AND p.corde IS NOT NULL'),
+    cordeNum: await agg('p.corde', 'AND p.corde IS NOT NULL'),
+    sensCorde: await agg(`CASE WHEN c.corde = 'G' THEN 'Corde à gauche'
+      WHEN c.corde = 'D' THEN 'Corde à droite' ELSE 'Sens non indiqué' END`),
   };
 }
