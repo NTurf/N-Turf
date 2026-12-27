@@ -31,6 +31,7 @@
 .cc-hero .paysbar img{position:static;width:24px;height:16px;object-fit:cover}
 .cc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,20,43,.90) 0%,rgba(8,20,43,.52) 52%,rgba(8,20,43,.05) 82%),linear-gradient(90deg,rgba(8,20,43,.45),rgba(8,20,43,0) 60%)}
 .cc-hero-in{position:relative;z-index:1;max-width:760px;padding:120px 28px 42px}
+.cc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 22px;max-width:900px}.cc-stats div{background:rgba(8,20,43,.72);border:2px solid rgba(240,180,41,.9);border-radius:16px;padding:14px 8px;text-align:center}.cc-stats b{display:block;font-size:30px;line-height:1;color:#F0B429}.cc-stats span{font-size:14px;font-weight:700}@media(max-width:600px){.cc-stats{grid-template-columns:1fr 1fr}.cc-stats b{font-size:26px}}
 .cc-metiers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0 24px;max-width:900px}
 .cc-metiers a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:13px 8px;border:2px solid rgba(240,180,41,.9);border-radius:16px;background:rgba(8,20,43,.72);color:#fff;text-decoration:none;font-size:19px;font-weight:800;line-height:1.1;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .cc-metiers a span{font-size:26px;line-height:1}
@@ -100,7 +101,8 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
       <a href="#proprietaire"><span aria-hidden="true">🏆</span>Propriétaire</a>
       <a href="#photographe"><span aria-hidden="true">📸</span>Photographe</a>
     </nav>
-    <p class="lead">Entraîneur de trot ou de galop, français, suédois, finlandais, allemand… : la fiche de votre cheval est déjà créée sur N-TURF — plus de 3 200 trotteurs et plus de 3 300 galopeurs référencés — et normalement votre propre fiche d'entraîneur, voire de driver ou de jockey, l'est aussi. Il ne vous reste qu'à la nourrir — vos photos, votre mot, les nouvelles de vos chevaux — et à garder vos échanges avec vos propriétaires entre vous seulement. C'est gratuit, et nous vous aidons à la compléter et à la valider.</p>
+    <div class="cc-stats" aria-label="Historique N-TURF"><div><b>86 510</b><span>courses<br>Historique 2014-2025</span></div><div><b>39 423</b><span>professionnels couverts</span></div><div><b>6 500+</b><span>fiches de chevaux</span></div><div><b>396</b><span>hippodromes référencés</span></div></div>
+    <p class="lead">Entraîneur de trot ou de galop, français, suédois, finlandais, allemand… : la fiche de votre cheval est déjà créée sur N-TURF — plus de 6 500 fiches de chevaux et plus de 2 400 fiches d'entraîneurs déjà créées, historique complet de 2014 à 2025, année par année, sur chaque fiche — et normalement votre propre fiche d'entraîneur, voire de driver ou de jockey, l'est aussi. Il ne vous reste qu'à la nourrir — vos photos, votre mot, les nouvelles de vos chevaux — et à garder vos échanges avec vos propriétaires entre vous seulement. C'est gratuit, et nous vous aidons à la compléter et à la valider.</p>
     <p style="margin:0"><a class="btn" href="/espace-pro.html">Je veux ma fiche</a></p>
     <p class="cc-note">Gratuite, sans engagement. Ici, on parle des chevaux et du métier.</p>
   </div>

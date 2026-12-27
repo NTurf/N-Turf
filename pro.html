@@ -49,8 +49,8 @@
         if (!hh.annees || !hh.annees.length) return;
         var lignes = (hh.annee2026 ? [hh.annee2026] : []).concat(hh.annees);
         var tot = lignes.reduce(function(s, a){ return { partants: s.partants + a.partants, victoires: s.victoires + a.victoires, places: s.places + a.places, allocations: s.allocations + (a.allocations || 0) }; }, { partants: 0, victoires: 0, places: 0, allocations: 0 });
-        var titre = hh.disc === 'Trot' ? 'Historique au trot, année par année' : hh.disc === 'Plat' ? 'Historique en plat, année par année' : 'Historique en obstacle, année par année';
-        h += '<div class="bloc"><h3>' + titre + '</h3>' +
+        var titre = '📚 Historique 2014-2025 · ' + (hh.disc === 'Trot' ? 'trot' : hh.disc === 'Plat' ? 'plat' : 'obstacle') + ', année par année';
+        h += '<div class="bloc vedette"><h3>' + titre + '</h3><div class="chiffres"><div><b>' + tot.victoires + '</b>victoires</div><div><b>' + tot.places + '</b>fois dans les 3</div><div><b>' + tot.partants + '</b>' + (jk ? 'montes' : 'partants') + '</div><div><b>' + eur(tot.allocations) + '</b>allocations</div></div>' +
           '<p class="note2">Réunions françaises au programme PMU. ' + (hh.termine ? 'Historique complet de 2014 à 2025.' : 'Récupération en cours : déjà remonté jusqu\'au ' + fr(hh.curseur) + ', les années antérieures arrivent progressivement.') +
           ' Les réunions hors programme PMU n\'y figurent pas : ces totaux peuvent rester sous les chiffres officiels complets.</p>' +
           '<table class="st"><tr><th>Année</th><th>Partants</th><th>Victoires</th><th>Dans les 3</th><th>Allocations</th></tr>' +
