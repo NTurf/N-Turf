@@ -74,26 +74,31 @@
   }
   function tris(){
     var hip=etat.type==='hippodrome';
-    tri.innerHTML=hip?'<option value="victoires">Courses</option><option value="places">Réunions</option><option value="allocations">Partants</option>'
+    if(hip){if(etat.tri==='victoires')etat.tri='courses';if(etat.tri==='places')etat.tri='reunions';}
+    else if(['courses','reunions','partants'].indexOf(etat.tri)>=0)etat.tri='victoires';
+    tri.innerHTML=hip?'<option value="courses">Courses</option><option value="reunions">Réunions</option><option value="partants">Partants déclarés</option><option value="allocations">Allocations</option>'
       :'<option value="victoires">Victoires</option><option value="places">Places dans les 3</option><option value="allocations">Allocations</option>';
     tri.value=etat.tri;
   }
-  function charger(){
+  var minuteur=null;
+  function charger(silencieux){
+    if(minuteur){clearTimeout(minuteur);minuteur=null;}
     boutons('types',TYPES,'type');boutons('discs',[['Trot','🐎 Trot'],['Galop','🏇 Galop']],'disc');tris();
     var p=new URLSearchParams({type:etat.type,disc:etat.disc,tri:etat.tri});if(etat.annee)p.set('annee',etat.annee);
     history.replaceState(null,'','?'+p);
-    document.getElementById('liste').innerHTML='<p class="empty">Chargement du classement…</p>';
-    fetch('/api/classements-historiques?'+p).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    if(!silencieux)document.getElementById('liste').innerHTML='<p class="empty">Chargement du classement…</p>';
+    fetch('/api/classements-historiques?'+p,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      if(d.type==='hippodrome'&&d.avancement&&!d.avancement.termine)minuteur=setTimeout(function(){charger(true)},1000);
       var hip=d.type==='hippodrome',nom=(TYPES.find(function(x){return x[0]===d.type})||[])[1]||'';
       document.getElementById('titre').textContent=nom+' · '+d.disc+(d.annee?' · '+d.annee:' · total');
       document.getElementById('periode').textContent=d.periode&&d.periode.debut?'Période : '+fr(d.periode.debut)+' au '+fr(d.periode.fin):'';
       document.getElementById('note').textContent=d.note||'';
-      if(!d.lignes||!d.lignes.length){document.getElementById('liste').innerHTML='<p class="empty">Aucun classement pour ce choix. Essayez le total ou une autre année.</p>';return}
-      var cols=hip?['Courses','Réunions','Partants']:['Victoires','Dans les 3','Allocations','Partants'];
+      if(!d.lignes||!d.lignes.length){document.getElementById('liste').innerHTML='<p class="empty">'+(hip&&d.avancement&&!d.avancement.termine?'Rattrapage en cours, le classement arrive…':'Aucun classement pour ce choix. Essayez le total ou une autre année.')+'</p>';return}
+      var cols=hip?['Courses','Réunions','Partants déclarés','Allocations']:['Victoires','Dans les 3','Allocations','Partants'];
       var html='<table class="ch-table"><thead><tr><th>Rang</th><th>Nom</th>'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr></thead><tbody>';
       html+=d.lignes.map(function(x,i){
         var nomHtml=(x.casaque?'<img class="ch-casq" src="'+E(x.casaque)+'" alt="" loading="lazy">':'')+(x.lien?'<a href="'+E(x.lien)+'">'+E(x.nom)+'</a>':'<b>'+E(x.nom)+'</b>')+(x.ville?' <small>'+E(x.ville)+'</small>':'')+(x.amateur?' <small>amateur</small>':'');
-        var vals=hip?[N(x.courses),N(x.reunions),N(x.partants)]:[N(x.victoires),N(x.places),EUR(x.allocations),N(x.partants)];
+        var vals=hip?[N(x.courses),N(x.reunions),N(x.partants),EUR(x.allocations)]:[N(x.victoires),N(x.places),EUR(x.allocations),N(x.partants)];
         return '<tr><td>'+(i+1)+'</td><td>'+nomHtml+'</td>'+vals.map(function(v,j){return '<td data-l="'+cols[j]+'"><b>'+v+'</b></td>'}).join('')+'</tr>';
       }).join('')+'</tbody></table>';
       document.getElementById('liste').innerHTML=html;

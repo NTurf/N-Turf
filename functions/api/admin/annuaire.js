@@ -2,6 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer } from '../../_pmu.js';
 import { prepAnnuaire, enfilerJour, avancerAnnuaire, avancerDetails, avancerHistorique, avancerHistoriqueGalop, etatHistorique, reparerEcuries } from '../../_annuaire.js';
 import { PAYS, prepInt, enfilerJourInt, avancerInt } from '../../_annuaire_int.js';
+import { avancerHistoriqueHippodromes, etatHistoriqueHippodromes } from '../../_hippo_histo.js';
 
 // Administration de l'annuaire : rattrapage des jours passés, avancement, masquer / remettre une fiche
 // POST {action:'jour', jour:'AAAA-MM-JJ'} · {action:'avancer'} · {action:'masquer', id, masque:1|0}
@@ -45,9 +46,10 @@ export async function onRequestPost({ request, env }) {
   // historique trot et galop 2014-2025 (25/12/2026) : avancement par lots depuis l'Administration, état pour Bruno
   if (b.action === 'histo') {
     const r = await avancerHistorique(db, 8, 0); const g = await avancerHistoriqueGalop(db, 8, 0);
-    return json({ ok: true, ...r, galopFaites: g.faites, etat: await etatHistorique(db) });
+    const h = await avancerHistoriqueHippodromes(db, 31, 0);
+    return json({ ok: true, ...r, galopFaites: g.faites, hippodromes: h, etat: { ...(await etatHistorique(db)), hippodromes: h } });
   }
-  if (b.action === 'histo-etat') return json({ ok: true, etat: await etatHistorique(db) });
+  if (b.action === 'histo-etat') return json({ ok: true, etat: { ...(await etatHistorique(db)), hippodromes: await etatHistoriqueHippodromes(db) } });
   if (b.action === 'recompter-ecuries') return json({ ok: true, ...(await reparerEcuries(db, 300)) });
   if (b.action === 'masquer') {
     await db.prepare('UPDATE an_pros SET masque = ? WHERE id = ?').bind(b.masque ? 1 : 0, String(b.id || '')).run();

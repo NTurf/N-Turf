@@ -1,10 +1,14 @@
 import { json, noDb } from '../_auth.js';
+import { avancerHistoriqueHippodromes } from '../_hippo_histo.js';
 
-// Classements historiques publics (27/12/2026) : entraîneurs, drivers/jockeys et éleveurs
-// depuis les agrégats 2014-2025 ; hippodromes depuis les courses connues du site, période dite.
+// Classements historiques publics (27/12/2026) : entraîneurs, drivers/jockeys, éleveurs et
+// hippodromes depuis les agrégats 2014-2025. Le rattrapage des hippodromes avance par lots
+// aux visites de cette page ; la mention de limite ne disparaît qu'une fois le total vérifié.
 const TYPES = ['entraineur', 'jockey', 'eleveur', 'hippodrome'];
 const TRIS = { victoires: 'victoires', places: 'places', allocations: 'allocations' };
+const TRIS_HIPPO = { victoires: 'courses', places: 'reunions', courses: 'courses', reunions: 'reunions', partants: 'partants', allocations: 'allocations' };
 const MEMO = new Map();
+let _fichesHippo = null;
 const cle = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 export async function onRequestGet({ request, env }) {
@@ -17,44 +21,60 @@ export async function onRequestGet({ request, env }) {
   const discs = disc === 'Trot' ? ['Trot'] : ['Plat', 'Obstacle'];
   const anneeBrute = parseInt(q.get('annee') || '', 10);
   const annee = anneeBrute >= 2014 && anneeBrute <= 2025 ? anneeBrute : null;
-  const tri = TRIS[q.get('tri')] || 'victoires';
+  const tri = type === 'hippodrome' ? (TRIS_HIPPO[q.get('tri')] || 'courses') : (TRIS[q.get('tri')] || 'victoires');
   const ph = discs.map(() => '?').join(',');
   const cache = { 'cache-control': 'public, max-age=300, s-maxage=3600' };
   const cleMemo = [type,disc,annee||'',tri].join('|');
-  const memo = MEMO.get(cleMemo);
-  if (memo && Date.now() - memo.t < 3600000) return json(memo.d, 200, cache);
 
   if (type === 'hippodrome') {
-    const filtreAnnee = annee ? " AND substr(jour, 1, 4) = ?" : '';
-    const args = [...discs, ...(annee ? [String(annee)] : [])];
-    const ordre = tri === 'places' ? 'reunions DESC, courses DESC' : tri === 'allocations' ? 'partants DESC, courses DESC' : 'courses DESC, partants DESC';
-    const [rows, periode] = await Promise.all([
-      db.prepare(`SELECT hippo AS nom,
-          COUNT(DISTINCT jour || '-' || reunion || '-' || course) AS courses,
-          COUNT(DISTINCT jour || '-' || reunion) AS reunions,
-          COUNT(*) AS partants
-        FROM an_partants
-        WHERE hippo IS NOT NULL AND hippo <> '' AND place IS NOT NULL AND disc IN (${ph})${filtreAnnee}
-        GROUP BY hippo ORDER BY ${ordre} LIMIT 50`).bind(...args).all(),
-      db.prepare(`SELECT MIN(jour) AS debut, MAX(jour) AS fin FROM an_partants
-        WHERE hippo IS NOT NULL AND hippo <> '' AND place IS NOT NULL AND disc IN (${ph})${filtreAnnee}`).bind(...args).first(),
-    ]);
-    let fiches = [];
+    let avancement = null;
+    try { avancement = await avancerHistoriqueHippodromes(db, 31, 0); } catch (e) { /* rattrapage à la prochaine visite */ }
+    const termine = !!(avancement && avancement.termine);
+    const memo = MEMO.get(cleMemo);
+    if (termine && memo && Date.now() - memo.t < 3600000) return json(memo.d, 200, cache);
+    const filtreAnnee = annee ? ' AND annee = ?' : '';
+    const args = [...discs, ...(annee ? [annee] : [])];
+    let rows = { results: [] };
     try {
-      const data = await (await env.ASSETS.fetch(new URL('/data/hippodromes.json', request.url))).json();
-      fiches = (data.hippodromes || []).filter((h) => (h.pays || 'FR') === 'FR');
-    } catch (e) { /* liens à la prochaine visite */ }
+      rows = await db.prepare(`SELECT hippo AS nom, SUM(courses) AS courses, SUM(reunions) AS reunions,
+          SUM(partants) AS partants, SUM(allocations) AS allocations
+        FROM an_hippo_agregats WHERE disc IN (${ph})${filtreAnnee} GROUP BY hippo`).bind(...args).all();
+    } catch (e) { /* agrégats à la prochaine visite */ }
+    if (!_fichesHippo) {
+      try {
+        const data = await (await env.ASSETS.fetch(new URL('/data/hippodromes.json', request.url))).json();
+        _fichesHippo = (data.hippodromes || []).filter((h) => (h.pays || 'FR') === 'FR');
+      } catch (e) { /* liens à la prochaine visite */ }
+    }
     const parCle = new Map();
-    for (const h of fiches) for (const v of [h.pmu, h.nom, h.ville, h.id]) if (v && !parCle.has(cle(v))) parCle.set(cle(v), h);
-    const lignes = ((rows && rows.results) || []).map((r) => {
+    for (const h of (_fichesHippo || [])) for (const v of [h.pmu, h.nom, h.ville, h.id]) if (v && !parCle.has(cle(v))) parCle.set(cle(v), h);
+    // Les écritures PMU d'un même hippodrome peuvent varier selon les années : on les réunit sur sa fiche.
+    const parHippo = new Map();
+    for (const r of ((rows && rows.results) || [])) {
       const h = parCle.get(cle(r.nom));
-      return { ...r, nom: h ? h.nom : r.nom, ville: h ? h.ville || '' : '', lien: h ? '/fiche-hippodrome.html?id=' + encodeURIComponent(h.id) : null };
-    });
-    const reponse = { type, disc, annee, tri, periode: periode || null, lignes,
-      note: 'Hippodromes : courses françaises connues du site, période affichée. L’historique 2014-2025 par hippodrome n’est pas encore constitué.' };
-    MEMO.set(cleMemo, { t: Date.now(), d: reponse });
-    return json(reponse, 200, cache);
+      const k = h ? h.id : cle(r.nom);
+      const x = parHippo.get(k) || { nom: h ? h.nom : r.nom, ville: h ? h.ville || '' : '',
+        lien: h ? '/fiche-hippodrome.html?id=' + encodeURIComponent(h.id) : null,
+        courses: 0, reunions: 0, partants: 0, allocations: 0 };
+      x.courses += +r.courses || 0; x.reunions += +r.reunions || 0;
+      x.partants += +r.partants || 0; x.allocations += +r.allocations || 0;
+      parHippo.set(k, x);
+    }
+    const lignes = [...parHippo.values()]
+      .sort((a, b) => (b[tri] - a[tri]) || (b.courses - a.courses) || (b.reunions - a.reunions) || (b.allocations - a.allocations) || (b.partants - a.partants))
+      .slice(0, 50);
+    const reponse = { type, disc, annee, tri, avancement,
+      periode: termine ? { debut: annee ? annee + '-01-01' : '2014-01-01', fin: annee ? annee + '-12-31' : '2025-12-31' } : null,
+      lignes,
+      note: termine
+        ? 'Réunions françaises au programme PMU, historique complet de 2014 à 2025. Partants déclarés au programme. Les réunions hors programme PMU n’y figurent pas.'
+        : 'Hippodromes : rattrapage 2014-2025 en cours' + (avancement ? ', ' + Number(avancement.faites || 0).toLocaleString('fr-FR') + ' / ' + Number(avancement.totalJours || 4383).toLocaleString('fr-FR') + ' jours et ' + Number(avancement.courses || 0).toLocaleString('fr-FR') + ' courses traités' : '') + '. Le classement se complète automatiquement, laissez cette page ouverte.' };
+    if (termine) MEMO.set(cleMemo, { t: Date.now(), d: reponse });
+    return json(reponse, 200, termine ? cache : { 'cache-control': 'no-store' });
   }
+
+  const memo = MEMO.get(cleMemo);
+  if (memo && Date.now() - memo.t < 3600000) return json(memo.d, 200, cache);
 
   const filtreAnnee = annee ? ' AND a.annee = ?' : '';
   const args = [type, ...discs, ...(annee ? [annee] : [])];
