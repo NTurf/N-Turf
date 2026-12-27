@@ -133,7 +133,7 @@ table.cl tr.moi td{background:#fff7e3}
     MSG = null;
     // 20/12/2026 (Bruno) : le barème annoncé clairement en tête de page
     var nv = D.niveau, sv = nv.suivant;
-    h += '<div class="bx" style="border:2px solid #1F3A24"><h2 style="margin:0 0 4px">💶 ' + T('Comment vous êtes payé', 'How you are paid') + '</h2>' +
+    var payHtml = '<div class="bx" style="border:2px solid #1F3A24"><h2 style="margin:0 0 4px">💶 ' + T('Comment vous êtes payé', 'How you are paid') + '</h2>' +
       '<p style="margin:0 0 8px;font-size:14.5px">' + T('À chaque monte courue : <b>un fixe</b> selon votre niveau, <b>plus un pourcentage</b> de ce que gagne le cheval à sa place (<b>5 % au trot</b>, <b>8,5 % au galop</b>), comme un vrai jockey ou driver.', 'For each ride run: <b>a fixed fee</b> depending on your level, <b>plus a percentage</b> of what the horse wins for its placing (<b>5% in trotting</b>, <b>8.5% in galloping</b>), just like a real jockey or driver.') + '</p>' +
       '<table class="cl"><tr><th style="text-align:left">' + T('Niveau', 'Level') + '</th><th>' + T('Fixe par monte', 'Fee per ride') + '</th><th>' + T('Il faut (30 derniers jours)', 'Required (last 30 days)') + '</th></tr>' +
       D.niveaux.map(function(x){ var moi = x.nom === nv.nom; return '<tr' + (moi ? ' class="moi"' : '') + '><td style="text-align:left">' + x.ico + ' <b>' + E(T(x.nom, { 'Crack': 'Crack', 'Premier plan': 'Top rider', 'Confirmé': 'Established', 'Apprenti': 'Apprentice' }[x.nom] || x.nom)) + '</b>' + (moi ? ' ← ' + T('vous', 'you') : '') + '</td><td><b>' + eur(x.fixe) + '</b></td><td>' +
@@ -145,7 +145,7 @@ table.cl tr.moi td{background:#fff7e3}
     var fm = D.forme || {};
     var pctF = fm.score == null ? 0 : Math.round(fm.score * 100);
     var coulF = fm.coef > 0 ? '#1E4D2E' : fm.coef < 0 ? '#c62832' : '#B8892A';
-    h += '<div class="bx" style="border:2px solid ' + coulF + '"><h2 style="margin:0 0 2px">💪 ' + T('Ma forme de driver / jockey', 'My driver / jockey fitness') + '</h2>' +
+    var formeHtml = '<div class="bx" style="border:2px solid ' + coulF + '"><h2 style="margin:0 0 2px">💪 ' + T('Ma forme de driver / jockey', 'My driver / jockey fitness') + '</h2>' +
       (fm.alerte ? '<p style="margin:0 0 8px;font-size:15px"><b>' + T('Nouveau : votre entraînement compte !', 'New: your training counts!') + '</b> ' + T('Chaque jour : entraînement physique, diète, repos. Forme au top : +10 % sur vos gains de monte. Négligée : −10 %. Aucune pénalité avant cette alerte, puis 14 jours de grâce sans malus.', 'Every day: physical training, diet, rest. Top fitness: +10% on ride earnings. Neglected: −10%. No penalty before this alert, then 14 days grace with no malus.') + '</p><button type="button" data-forme-alerte="1" style="border:0;background:#1F3A24;color:#fff;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer">' + T('J\'ai compris', 'Got it') + '</button>'
       : '<div style="font-size:34px;font-weight:900;color:' + coulF + ';line-height:1.1">' + pctF + ' % · ' + E(fm.label || '') + (fm.coef ? ' · ' + (fm.coef > 0 ? '+' : '') + Math.round(fm.coef * 100) + ' %' : '') + '</div>' +
         '<div style="height:16px;background:#eef2ec;border-radius:999px;overflow:hidden;margin:6px 0"><div style="height:100%;width:' + pctF + '%;background:' + coulF + '"></div></div>' +
@@ -159,13 +159,14 @@ table.cl tr.moi td{background:#fff7e3}
     if (!D.ecurie) h += '<div class="bx">🐎 ' + T('Créez d\'abord votre écurie : vos gains de jockey ou de driver iront dans sa trésorerie.', 'First create your stable: your jockey or driver earnings go into its cash.') + ' <a href="/mon-ecurie.html">' + T('Créer mon écurie', 'Create my stable') + '</a></div>';
     // mes montes du jour
     var nb = D.mes.filter(function(m){ return m.statut !== 'annule'; }).length;
-    h += '<div class="mon"><div class="k">' + T('Mes montes', 'My rides') + ' · ' + nb + '/' + D.max + '</div>' + (D.mes.length ? D.mes.map(function(m){
+    var mesHtml = '<div class="mon"><div class="k">' + T('Mes montes', 'My rides') + ' · ' + nb + '/' + D.max + '</div>' + (D.mes.length ? D.mes.map(function(m){
       return '<div class="ml"><div style="flex:1;min-width:0"><b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b><div class="st">' + E(m.hippo) + ' · C' + m.course + ' · ' + (m.fam === 'Galop' ? T('jockey', 'jockey') : T('driver', 'driver')) + '</div><div class="res">' + resultat(m) + '</div></div>' +
         (m.statut === 'attente' && !m.parti ? '<span class="st">🔒 ' + T('gelé', 'locked') + '</span>' : '') + '</div>';
     }).join('') : '<div class="st">' + T('Aucune monte pour ce jour. Choisissez une réunion, ouvrez une course et touchez le cheval que vous voulez driver ou monter.', 'No rides for this day. Choose a meeting, open a race and tap the horse you want to drive or ride.') + '</div>') + '</div>';
     // 26/12/2026 (Bruno) : compte rendu de monte, comme le propriétaire — 20 mots, validation, 400 fers, fiche du cheval
+    var recitsHtml = '';
     if (D.recitsMonte && D.recitsMonte.length) {
-      h += '<div class="bx" style="border:2px solid #1E4D2E"><h2 style="margin:0 0 4px">✍️ ' + T('Mes comptes rendus de monte', 'My ride reports') + '</h2>' +
+      recitsHtml = '<div class="bx" style="border:2px solid #1E4D2E"><h2 style="margin:0 0 4px">✍️ ' + T('Mes comptes rendus de monte', 'My ride reports') + '</h2>' +
         '<p style="margin:0 0 8px;font-size:15.5px">' + T('Après une monte, racontez comment s\'est comporté votre cheval (' + D.recitMots + ' mots minimum) : après validation par N-TURF, <b>' + D.recitPrime + ' fers + ' + D.recitSurplus + ' fers de surplus = ' + D.recitPrimeMonte + ' fers</b> et votre texte sur la fiche du cheval.', 'After a ride, tell how your horse behaved (' + D.recitMots + ' words minimum): once approved by N-TURF, <b>' + D.recitPrime + ' + ' + D.recitSurplus + ' bonus = ' + D.recitPrimeMonte + ' horseshoes</b> and your text on the horse page.') + '</p>' +
         D.recitsMonte.map(function(m){
           var tete = '<b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b> <span class="st">' + E(String(m.jour || '').split('-').reverse().join('/')) + (m.hippo ? ' · ' + E(m.hippo) : '') + ' · R' + m.reunion + 'C' + m.course + (m.place ? ' · ' + ord(m.place) : ' · ' + T('non placé', 'unplaced')) + '</span>';
@@ -177,16 +178,18 @@ table.cl tr.moi td{background:#fff7e3}
             (ETAT_RECIT[m.monte] && ETAT_RECIT[m.monte].msg ? '<div role="status" style="margin-top:8px;padding:12px;border-radius:10px;font-size:15.5px;font-weight:700;background:' + (ETAT_RECIT[m.monte].ok ? '#e7f4e8' : '#fdeaea') + ';color:' + (ETAT_RECIT[m.monte].ok ? '#1F3A24' : '#8e1f28') + ';border:2px solid ' + (ETAT_RECIT[m.monte].ok ? '#1E4D2E' : '#c62832') + '">' + E(ETAT_RECIT[m.monte].msg) + '</div>' : '') + '</div>';
         }).join('') + '</div>';
     }
+    h += '<h2 style="font-size:24px;margin:4px 0 8px;color:#1F3A24">🏇 ' + T('Choisir mes montes', 'Choose my rides') + '</h2>';
     h += '<div class="bx" style="border:2px solid #B8892A"><b>🙈 ' + T('Choix en aveugle, une fois validé, c\'est gelé.', 'Blind choice: once confirmed, it is locked.') + '</b><div class="st">' + T('Vous ne voyez pas les choix des autres avant d\'avoir joué dans la course. Plusieurs joueurs peuvent choisir le même cheval.', 'You cannot see other choices before playing in the race. Several players may choose the same horse.') + '</div></div>';
     if (D.erreurPmu) h += '<div class="bx">' + T('Le programme du PMU ne répond pas pour le moment. Réessayez dans un instant.', 'The PMU programme is not responding right now. Try again in a moment.') + '</div>';
     else if (!D.reunions.length) h += '<div class="bx">' + T('Pas encore de courses françaises au programme du PMU pour ce jour.', 'No French races on the PMU programme for this day yet.') + '</div>';
     else {
       h += '<div class="reus">' + D.reunions.map(function(r){ return '<button type="button" data-r="' + r.r + '" class="' + (r.r === D.reunion ? 'on' : '') + (r.fini ? ' fini' : '') + '">' + E(r.hippo) + '</button>'; }).join('') + '</div>';
       var P = {}; D.prises.forEach(function(x){ var k = x.course + '-' + x.num; if (!P[k]) P[k] = { nb: 0, moi: false, noms: [] }; P[k].nb++; if (x.moi) P[k].moi = true; else P[k].noms.push(x.nom); });
+      var premiereOuverte = null; D.courses.forEach(function(c){ if (premiereOuverte == null && c.ouvert) premiereOuverte = c.c; });
       h += D.courses.map(function(c){
         var fini = c.arrivee.length, mien = D.prises.filter(function(x){ return x.course === c.c && x.moi; })[0];
         var o = c.ouvert && D.ecurie && !mien;
-        return '<details class="crs' + (fini ? ' fini' : '') + '"' + (OUV[D.reunion + '-' + c.c] || mien ? ' open' : '') + ' data-k="' + D.reunion + '-' + c.c + '"><summary><span class="cn">C' + c.c + '</span><span class="ch">' + hr(c.heure) + '</span><span class="lb">' + E(c.libelle) + '</span>' + (mien ? '<span class="mc">🏇 ' + mien.num + '</span>' : '') + '</summary>' +
+        return '<details class="crs' + (fini ? ' fini' : '') + '"' + (OUV[D.reunion + '-' + c.c] || mien || (c.c === premiereOuverte && !Object.keys(OUV).length) ? ' open' : '') + ' data-k="' + D.reunion + '-' + c.c + '"><summary><span class="cn">C' + c.c + '</span><span class="ch">' + hr(c.heure) + '</span><span class="lb">' + E(c.libelle) + '</span>' + (mien ? '<span class="mc">🏇 ' + mien.num + '</span>' : '') + '</summary>' +
           '<div class="arr st">' + (c.fam === 'Galop' ? T('Galop · jockey : 8,5 % de ce que gagne le cheval', 'Flat/jumps · jockey: 8.5% of what the horse earns') : T('Trot · driver : 5 % de ce que gagne le cheval', 'Trot · driver: 5% of what the horse earns')) + (c.allocation ? ' · ' + T('allocation ', 'prize money ') + eur(c.allocation) : '') + '</div>' +
           (fini ? '<div class="arr">' + T('Arrivée : ', 'Result: ') + '<b>' + c.arrivee.join(' - ') + '</b></div>' : (!c.ouvert ? '<div class="arr st">' + T('Fermée : départ imminent.', 'Closed: start imminent.') + '</div>' : '')) +
           '<div class="pts">' + c.partants.map(function(p){
@@ -197,6 +200,7 @@ table.cl tr.moi td{background:#fff7e3}
           }).join('') + '</div></details>';
       }).join('');
     }
+    h += mesHtml + formeHtml + payHtml + recitsHtml;
     h += '<div class="bx"><h2>🏆 ' + T('Classement des jockeys et drivers · ', 'Jockeys and drivers ranking · ') + E(moisLib(D.mois)) + '</h2>' + (D.classement.length ? '<table class="cl"><tr><th>#</th><th>' + T('Écurie', 'Stable') + '</th><th>' + T('Niveau', 'Level') + '</th><th>' + T('Gains', 'Earnings') + '</th><th>' + T('Victoires', 'Wins') + '</th><th>' + T('Podiums', 'Top 3') + '</th><th>' + T('Montes', 'Rides') + '</th></tr>' +
       D.classement.map(function(s, i){ return '<tr' + (s.moi ? ' class="moi"' : '') + '><td>' + (i + 1) + '</td><td class="e">' + casaque(s.casaque, 22) + '<span>' + E(s.nom) + '</span></td><td style="white-space:normal;font-size:12.5px">' + E(s.niveau || '') + '</td><td><b>' + eur(s.gains) + '</b></td><td>' + s.victoires + '</td><td>' + s.places + '</td><td>' + s.montes + '</td></tr>'; }).join('') + '</table>'
       : '<p class="empty">' + T('Pas encore de résultat ce mois-ci.', 'No results yet this month.') + '</p>') + '</div>';
