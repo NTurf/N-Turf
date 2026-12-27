@@ -12,8 +12,8 @@ import { slug } from '../../_annuaire.js';
 // croisées avec l'historique aspiré depuis 2014, et un test du jour
 // (Vincennes par défaut) comparant, course par course :
 // synthèse publiée · sélection du banc d'essai · sélection affinée historique
-// (deux affinages, Bruno le 27/12/2026 : Quinté en 8 chevaux, course par
-// course en 5 chevaux).
+// (affinage course par course en 5 chevaux ; la sélection Quinté en
+// 8 chevaux est séparée, dans la rubrique Quinté, données Quinté seulement).
 // Rien de public, aucun nom de source, la synthèse publique n'est pas touchée.
 async function admin(request, env) {
   if (!env.DB) return null;
@@ -195,7 +195,7 @@ async function bilanFige(db) {
           if (b.gagnantDans) out.affineeQuinte8.gagnantDans8++;
           out.affineeQuinte8.dansLes3 += b.dansLes3; out.affineeQuinte8.dansLes5 += b.dansLes5; }
       }
-      if (l.quinte === 0 && l.taille === 5) {
+      if (l.taille === 5) {
         const b = bilanSel(nums(JSON.parse(l.affinee || '[]')), arr, 5);
         if (b) { out.affineeCpc5.reglees++;
           if (b.gagnantDans) out.affineeCpc5.gagnantDans5++;
@@ -229,7 +229,7 @@ export async function onRequestGet({ request, env }) {
     const hippo = String(u.searchParams.get('hippo') || 'Vincennes').slice(0, 40);
     const d = await cpcDuJour(db, jour);
     if (!d) return json({ ok: true, jour, hippo, courses: [], priorites: PRIORITES_AFFINE,
-      message: 'Ton fichier n’est pas encore absorbé pour ce jour. Dépose-le dans l’Administration : aujourd’hui et demain sont enregistrés en privé tout seuls, et la sélection affinée sort ici sans publier (Quinté en 8 chevaux, course par course en 5).' });
+      message: 'Ton fichier n’est pas encore absorbé pour ce jour. Dépose-le dans l’Administration : aujourd’hui et demain sont enregistrés en privé tout seuls, et la sélection affinée course par course en 5 chevaux sort ici sans publier. La sélection Quinté en 8 chevaux, elle, est dans « Mon Quinté », avec les seules données Quinté.' });
     // Hippodrome demandé absent ce jour-là (ex. Vincennes demain) : on montre
     // automatiquement la première réunion du fichier, au lieu de rien.
     let reunion = (d.reunions || []).find((re) => memeHippo(re.hippodrome || re.brut, hippo));
@@ -279,10 +279,12 @@ export async function onRequestGet({ request, env }) {
       const enrich = new Map(((c.enrichissement && c.enrichissement.chevaux) || []).map((x) => [x.n, x]));
       const synthese = nums(c.synthese).map((n) => ({ n, nom: (enrich.get(n) || {}).nom || '' }));
       const affinee = selectionAffinee(c, hist[num] || {}, contexte[num] || {});
-      // Deux affinages (Bruno, 27/12/2026) : la rubrique Quinté en
-      // 8 chevaux, le course par course en 5 chevaux.
+      // Séparation nette (Bruno, 27/12/2026) : ici, course par course,
+      // l'affinée est en 5 chevaux sur toutes les courses, Quinté+ comprise.
+      // La sélection Quinté en 8 chevaux vit dans la rubrique Quinté
+      // (« Mon Quinté », données Quinté seulement), pas ici.
       const quinte = !!(p.quinte || quintesQh.has(num));
-      let tailleAffinee = quinte ? 8 : 5;
+      let tailleAffinee = 5;
       const b = banc.get(num);
       const bancSel = ((b && (b.selection.length ? b.selection : b.selectionActuelle)) || [])
         .map((x) => ({ n: x.n, nom: x.nom || (enrich.get(x.n) || {}).nom || '', signaux: x.signaux || [] }));

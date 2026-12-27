@@ -2,6 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { BASE, get } from '../../_pmu.js';
 import { prepQuinteHisto, avancerQuinteHisto, aspirerJour, aspirerDetail,
   etatQuinteHisto, analysesQuinteHisto, jourParis } from '../../_quinte_histo.js';
+import { selectionQuinteAffine } from '../../_quinte_affine.js';
 
 // Interface privée Quinté / historique complet (27/12/2026) : administrateur
 // seul. Toutes les courses depuis 2014, détail Quinté+ d'office, détail des
@@ -19,6 +20,16 @@ export async function onRequestGet({ request, env }) {
   if (!(await admin(request, env))) return refus();
   const db = env.DB, u = new URL(request.url), vue = u.searchParams.get('vue') || 'etat';
   if (vue === 'etat') return json({ ok: true, etat: await etatQuinteHisto(db) });
+  if (vue === 'selection') {
+    // Sélection Quinté affinée en 8 chevaux (27/12/2026) : données Quinté
+    // du site seulement, jamais le fichier course par course. Bruno n'a
+    // rien à redéposer si sa course du jour demandé est déjà saisie ou
+    // publiée sur le site.
+    const jour = /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('jour') || '')
+      ? u.searchParams.get('jour') : jourParis(1);
+    if (jour < jourParis(0)) return json({ erreur: 'La sélection Quinté affinée se calcule pour aujourd’hui ou demain.' }, 400);
+    return json(await selectionQuinteAffine(db, jour));
+  }
   if (vue === 'analyses') {
     const disc = ['Trot', 'Plat', 'Obstacle'].includes(u.searchParams.get('disc')) ? u.searchParams.get('disc') : '';
     return json({ ok: true, analyses: await analysesQuinteHisto(db, disc) });

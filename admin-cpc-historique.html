@@ -35,9 +35,9 @@ details summary{cursor:pointer;font-weight:700}
 <section class="card">
 <p class="sub">Pour toi seul, comme le Quinté historique privé, mais pour le <b>course par course</b> : tes courses déjà enregistrées croisées avec <b>tout l'historique aspiré depuis 2014</b> (partants, arrivées, déferrages, corde au galop, terrain, drivers/jockeys). Ci-dessous, le test du jour compare course par course ta <b>synthèse publiée</b>, la <b>sélection du banc d'essai</b> et la <b>sélection affinée historique</b>. Rien de public, ta synthèse publique n'est pas touchée, aucune promesse : une journée ne vaut pas verdict.</p>
 <p class="sub"><b>Réglage v3 du 27/12/2026 (corrigé après ton constat « exactement pareil ») :</b> la version d'avant ne lisait que les Quinté+ détaillés, donc la plupart des chevaux du jour n'avaient <b>aucun historique connu</b> et l'affinée recopiait ta synthèse. Maintenant elle lit <b>toutes les courses récentes enregistrées</b> (partants, places, ferrure/déferrage, driver/jockey, hippodrome, distance, terrain), plus les anciens Quinté+ détaillés sans doublon, et en secours la <b>carrière et la musique</b> de chaque cheval. La synthèse est resserrée, <b>l'historique commande</b>, en positif <b>et en négatif</b> : un 4e ou 5e peut monter dans les 3 (▲), une base fragile peut en sortir (▼). Chaque course vue avant son arrivée est <b>gelée telle quelle</b> ; les courses gelées sous l'ancien réglage et pas encore courues ont été regelées v3 avant l'arrivée, celles déjà courues restent hors bilan. Verdict à <b>200 courses réglées</b> en v3.</p>
-<p class="sub"><b>Deux affinages</b> (ta demande du 27/12) : <b>Quinté en 8 chevaux</b>, <b>course par course en 5 chevaux</b>. Tous les chevaux cités par ton fichier sont classés, les premiers forment la sélection. <b>Fichier absorbé = sélection automatique :</b> dès que tu déposes ton fichier course par course dans l'Administration, aujourd'hui et demain (feuille Saisie Demain) sont enregistrés en privé tout seuls, sans publier, et la sélection sort ici, bouton Demain compris. Si l'hippodrome demandé n'est pas au programme du jour, la première réunion de ton fichier s'affiche automatiquement.</p>
+<p class="sub"><b>Deux affinages bien séparés</b> (ta demande du 27/12) : ici, <b>course par course en 5 chevaux</b> sur toutes les courses. La <b>sélection Quinté en 8 chevaux</b> est dans « Mon Quinté », calculée uniquement avec les données Quinté du site, sans ce fichier. Tous les chevaux cités par ton fichier sont classés, les premiers forment la sélection. <b>Fichier absorbé = sélection automatique :</b> dès que tu déposes ton fichier course par course dans l'Administration, aujourd'hui et demain (feuille Saisie Demain) sont enregistrés en privé tout seuls, sans publier, et la sélection sort ici, bouton Demain compris. Si l'hippodrome demandé n'est pas au programme du jour, la première réunion de ton fichier s'affiche automatiquement.</p>
 <p class="sub"><b>Ordre des priorités du calcul, du plus fort au plus faible :</b> 1. Historique du cheval (dans les 3 et victoires depuis 2014) · 2. Ta synthèse (rang) · 3. Driver/jockey avec lui · 4. Forme récente (musique, carrière) · 5. Ferrure/déferrage · 6. Hippodrome du jour · 7. Distance proche · 8. Terrain, corde au galop, recul au trot. Le détail des points est sous « Pourquoi cet ordre », course par course.</p>
-<p class="sub"><b>Version de la page : v5 · Quinté en 8 chevaux · course par course en 5 chevaux · demain automatique · 27/12/2026.</b> Si tu ne vois pas cette ligne, ferme complètement la page et rouvre-la depuis l'Administration.</p>
+<p class="sub"><b>Version de la page : v6 · course par course en 5 chevaux · sélection Quinté en 8 chevaux dans « Mon Quinté », données Quinté seulement · 27/12/2026.</b> Si tu ne vois pas cette ligne, ferme complètement la page et rouvre-la depuis l'Administration.</p>
 <div class="chiffres" id="chiffres"><section class="card"><div class="gros">…</div><small>chargement</small></section></div>
 <p class="msg" id="msg"></p>
 </section>
@@ -136,7 +136,7 @@ details summary{cursor:pointer;font-weight:700}
           ((bf.affineeQuinte8 && bf.affineeQuinte8.reglees)
             ? ' <b>Quinté en 8 :</b> ' + bf.affineeQuinte8.reglees + ' course(s) réglée(s), gagnant dans nos 8 : <b>' +
               bf.affineeQuinte8.gagnantDans8 + '</b>, ' + bf.affineeQuinte8.dansLes3 + ' de nos 8 dans les 3 au total.'
-            : ' <b>Quinté en 8 :</b> bilan à partir des prochaines courses Quinté gelées en 8.') +
+            : ' <b>Quinté en 8 :</b> bilan dans « Mon Quinté », avec les seules données Quinté.') +
           ((bf.affineeCpc5 && bf.affineeCpc5.reglees)
             ? ' <b>Course par course en 5 :</b> ' + bf.affineeCpc5.reglees + ' course(s) réglée(s), gagnant dans nos 5 : <b>' +
               bf.affineeCpc5.gagnantDans5 + '</b>, ' + bf.affineeCpc5.dansLes3 + ' de nos 5 dans les 3 au total.'
@@ -148,14 +148,14 @@ details summary{cursor:pointer;font-weight:700}
             '</b> · affinée historique : <b>' + b.affinee.gagnantDans3 + '/' + b.finies + '</b>. Une journée ne vaut pas verdict.</p>'
           : '<p class="empty">Courses pas encore courues : la comparaison se remplira avec les arrivées.</p>');
         document.getElementById('courses').innerHTML =
-          '<table><thead><tr><th>Course</th><th>Ta synthèse (8 premiers)</th><th>Banc d’essai</th><th>Affinée historique (Quinté 8 · course par course 5)</th><th>Arrivée</th></tr></thead><tbody>' +
+          '<table><thead><tr><th>Course</th><th>Ta synthèse (8 premiers)</th><th>Banc d’essai</th><th>Affinée historique course par course (5 chevaux)</th><th>Arrivée</th></tr></thead><tbody>' +
           d.courses.map(function(c){
             var heure = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
             return '<tr><td><b>C' + c.course + '</b>' + (c.quinte ? '<br><b>⭐ Quinté+</b>' : '') + (heure ? '<br>' + heure : '') + '<br>' + E(c.prix || '') +
               (c.terrain ? '<br>🌧 ' + E(c.terrain) : '') + '</td>' +
               '<td>' + sel(c.synthese, 8) + verdict(c.verdict && c.verdict.synthese) + '</td>' +
               '<td>' + sel(c.banc, 4) + verdict(c.verdict && c.verdict.banc) + '</td>' +
-              '<td>' + (c.quinte ? '<b>⭐ Quinté · affinée en ' + (c.tailleAffinee || 8) + ' chevaux</b><br>' : '<b>Course par course · affinée en ' + (c.tailleAffinee || 5) + ' chevaux</b><br>') + selAffinee(c.affinee, c.tailleAffinee) +
+              '<td>' + (c.quinte ? '<b>⭐ Course Quinté+ · affinée course par course en ' + (c.tailleAffinee || 5) + ' chevaux</b><br>' : '<b>Course par course · affinée en ' + (c.tailleAffinee || 5) + ' chevaux</b><br>') + selAffinee(c.affinee, c.tailleAffinee) +
               (c.histConnu ? '<br><small>historique connu : ' + c.histConnu.chevaux + '/' + c.histConnu.cites +
                 ' chevaux cités · ' + c.histConnu.courses + ' course(s) détaillée(s)</small>' : '') +
               (c.figee ? '<br><small>🧊 gelée avant l’arrivée (' + E(c.figee.reglage || '') + ')</small>' : (c.arrivee.length ? '<br><small>test après coup, hors bilan gelé</small>' : '')) + verdictAffinee(c.verdict && c.verdict.affinee) +

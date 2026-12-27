@@ -92,7 +92,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <h3>Et aussi, toujours depuis ici</h3>
 <p class="liens2">Sans ton fichier, tu peux remplir ton tableau sur ton téléphone : <a href="/admin-quinte-telephone.html">ouvrir le Quinté téléphone</a>.<br>
 Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a href="/admin-quinte-historique.html">ouvrir le Quinté historique privé</a>.<br>
-Pour comparer tes courses course par course avec l'historique, affinée en 5 chevaux : <a href="/admin-cpc-historique.html?v=20261227cpc5">ouvrir le course par course historique privé</a>.</p>
+Pour comparer tes courses course par course avec l'historique, affinée en 5 chevaux : <a href="/admin-cpc-historique.html?v=20261227cpc6">ouvrir le course par course historique privé</a>.</p>
 </div>
 </section>
 
@@ -470,8 +470,12 @@ NTURF_MOI.then(function(m){
 // Mon Quinté, étape 3 (27/12/2026) : la sélection de demain affichée ici même,
 // dans l'Administration, sans labyrinthe. Deux choses, dites en phrases complètes :
 // la course de demain saisie sur le site (avec son bouton Publier), et la
-// sélection affinée historique de demain en 8 chevaux. Administrateur seulement :
-// les deux réponses sont fermées aux visiteurs (403), rien ne fuit.
+// sélection Quinté affinée de demain en 8 chevaux, calculée uniquement avec
+// les données Quinté déjà sur le site (sa synthèse de demain et l'historique
+// des Quinté+ depuis 2014). Le Quinté est une chose, le course par course en
+// est une autre : aucune donnée du fichier course par course n'intervient ici,
+// et Bruno n'a rien à redéposer. Administrateur seulement : les deux réponses
+// sont fermées aux visiteurs (403), rien ne fuit.
 (function(){
   var zone = document.getElementById('selDemain');
   if (!zone) return;
@@ -511,20 +515,28 @@ NTURF_MOI.then(function(m){
         (synth ? '<br>Ta synthèse : <b>' + E(synth) + '</b>.' : '') + '</p>' +
         (c.etat === 'publie' ? '' : '<p><button type="button" class="valider" id="publierDemain" style="width:auto;padding:12px 20px;font-size:17px">Publier demain (en attente)</button></p>');
     }).catch(function(){ return ''; });
-    var pAff = api('/api/admin/cpc-historique?vue=test&jour=' + demain + '&hippo=Vincennes').then(function(d){
-      var q = (d.courses || []).find(function(c){ return c.quinte; });
-      if (!q) return '<p>Ta sélection affinée historique de demain n\'est pas encore prête : dépose ton fichier course par course à l\'étape 1, aujourd\'hui et demain sont absorbés tout seuls, et ta sélection en 8 chevaux s\'affichera ici, sans publier.</p>';
-      var heure = q.heure ? new Date(q.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
-      var liste = (q.affinee || []).slice(0, 8).map(function(x){
+    var pAff = api('/api/admin/quinte-historique?vue=selection&jour=' + demain).then(function(d){
+      if (!d.selection || !d.selection.length) {
+        return '<p>' + E(d.message || 'Ta sélection Quinté de demain en 8 chevaux sortira ici dès que ta course de demain sera saisie sur le site, avec les seules données Quinté du site.') + '</p>';
+      }
+      var heure = d.heure ? new Date(d.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
+      var liste = d.selection.slice(0, 8).map(function(x, i){
         var mv = x.mouvement > 0 ? ' ▲ monté de ta synthèse n°' + x.rangSynthese
-          : x.mouvement < 0 ? ' ▼ rétrogradé de ta synthèse n°' + x.rangSynthese : '';
-        return x.n + (x.nom ? ' <small>' + E(x.nom) + E(mv) + '</small>' : (mv ? ' <small>' + E(mv.trim()) + '</small>' : ''));
+          : x.mouvement < 0 ? ' ▼ rétrogradé de ta synthèse n°' + x.rangSynthese
+          : !x.rangSynthese ? ' ▲ entré dans les 8, il n\'était pas dans ta synthèse' : '';
+        var raisons = (x.raisons || []).length ? '<br><small>' + E(x.raisons.join(' · ')) + '</small>' : '';
+        return (i + 1) + '. ' + x.n + (x.nom ? ' <small>' + E(x.nom) + E(mv) + '</small>' : (mv ? ' <small>' + E(mv.trim()) + '</small>' : '')) + raisons;
       }).join('<br>');
-      return '<p>Voici ta sélection affinée historique pour le Quinté de demain' +
+      return '<p>Voici ta sélection Quinté affinée pour demain' +
         (d.hippo ? ' à ' + E(d.hippo) : '') + (heure ? ', départ à ' + heure : '') +
-        (q.prix ? ' (' + E(q.prix) + ')' : '') + ', en 8 chevaux, dans l\'ordre des priorités du calcul :</p>' +
+        (d.prix ? ' (' + E(d.prix) + ')' : '') + ', en 8 chevaux, dans l\'ordre des priorités du calcul. ' +
+        'Elle est calculée uniquement avec tes données Quinté déjà sur le site : ta synthèse de demain et l\'historique des Quinté+ depuis 2014. ' +
+        'Le course par course n\'intervient pas, et tu n\'as rien eu à redéposer.</p>' +
         '<p class="sel8">' + liste + '</p>' +
-        (q.histConnu ? '<p>Historique connu pour ' + q.histConnu.chevaux + ' chevaux cités sur ' + q.histConnu.cites + '.</p>' : '');
+        (d.histConnu ? '<p>Historique Quinté+ connu pour ' + d.histConnu.chevaux + ' chevaux de la sélection sur ' + d.histConnu.cites +
+          ' (' + d.histConnu.courses + ' courses Quinté+ retrouvées depuis 2014).</p>' : '') +
+        (d.message ? '<p>' + E(d.message) + '</p>' : '') +
+        ((d.priorites || []).length ? '<p>Ordre des priorités du calcul :<br>' + d.priorites.map(E).join('<br>') + '</p>' : '');
     }).catch(function(){ return ''; });
     Promise.all([pTel, pAff]).then(function(r){
       zone.innerHTML = (r[0] + r[1]) || '<p>Ta sélection de demain se chargera ici dès que tu seras connecté en administrateur.</p>';
