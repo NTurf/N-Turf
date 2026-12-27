@@ -163,7 +163,7 @@ table.cl tr.moi td{background:#fff7e3}
       return '<div class="ml"><div style="flex:1;min-width:0"><b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b><div class="st">' + E(m.hippo) + ' · C' + m.course + ' · ' + (m.fam === 'Galop' ? T('jockey', 'jockey') : T('driver', 'driver')) + '</div><div class="res">' + resultat(m) + '</div></div>' +
         (m.statut === 'attente' && !m.parti ? '<span class="st">🔒 ' + T('gelé', 'locked') + '</span>' : '') + '</div>';
     }).join('') : '<div class="st">' + T('Aucune monte pour ce jour. Choisissez une réunion, ouvrez une course et touchez le cheval que vous voulez driver ou monter.', 'No rides for this day. Choose a meeting, open a race and tap the horse you want to drive or ride.') + '</div>') + '</div>';
-    // 26/12/2026 (Bruno) : compte rendu de monte, comme le propriétaire — 20 mots, validation, 400 fers, fiche du cheval
+    // 26/12/2026 (Bruno) : compte rendu de monte, comme le propriétaire — 15 mots, validation, 400 fers, fiche du cheval
     var recitsHtml = '';
     if (D.recitsMonte && D.recitsMonte.length) {
       recitsHtml = '<div class="bx" style="border:2px solid #1E4D2E"><h2 style="margin:0 0 4px">✍️ ' + T('Mes comptes rendus de monte', 'My ride reports') + '</h2>' +

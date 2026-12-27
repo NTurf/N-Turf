@@ -391,7 +391,7 @@
     P.querySelectorAll('[data-rc]').forEach(function(b){ b.onclick = function(){
       var k = b.closest('.k'), z = k.querySelector('.rcz'); if (z.innerHTML) { z.innerHTML = ''; return; }
       var c = parId[b.getAttribute('data-rc')], x = c.courses[+b.getAttribute('data-i')], mien = (x.recits || []).filter(function(r){ return r.moi; })[0];
-      z.innerHTML = '<textarea maxlength="600" placeholder="Racontez la course de votre cheval : au moins 20 mots, 600 caractères au plus">' + h(mien ? mien.texte : '') + '</textarea><small style="display:block;color:#6b756d;margin-top:4px">400 fers après validation par N-TURF. Un seul compte rendu payé par cheval et par course : le premier écrit.</small><button type="button" class="btn or2" style="margin-top:6px;padding:7px 12px;font-size:14px">Publier mon récit</button><div class="rM"></div>';
+      z.innerHTML = '<textarea maxlength="600" placeholder="Racontez la course de votre cheval : au moins 15 mots, 600 caractères au plus">' + h(mien ? mien.texte : '') + '</textarea><small style="display:block;color:#6b756d;margin-top:4px">400 fers après validation par N-TURF. Un seul compte rendu payé par cheval et par course : le premier écrit.</small><button type="button" class="btn or2" style="margin-top:6px;padding:7px 12px;font-size:14px">Publier mon récit</button><div class="rM"></div>';
       z.querySelector('button').onclick = function(){ var g = this; g.disabled = true;
         api('', { action: 'recit', cheval: c.id, jour: x.jour, reunion: x.reunion, course: x.course, texte: z.querySelector('textarea').value }).then(function(r){
           if (r.erreur) { g.disabled = false; z.querySelector('.rM').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; return; }

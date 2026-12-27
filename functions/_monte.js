@@ -122,7 +122,7 @@ export async function prepMonte(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_forme_monte (uid INTEGER NOT NULL, jour TEXT NOT NULL, tache TEXT NOT NULL, heure TEXT, PRIMARY KEY (uid, jour, tache))`),
     db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('forme_lancement', ?)").bind(jourParis(0)),
     // 26/12/2026 (Bruno) : compte rendu du driver/jockey virtuel après sa monte réglée,
-    // comme celui du propriétaire : 20 mots minimum, validation Bruno, 400 fers, fiche cheval.
+    // comme celui du propriétaire : 15 mots minimum, validation Bruno, 400 fers, fiche cheval.
     // Un seul par joueur et par monte (monte UNIQUE = anti-double joueur/cheval/course).
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_recits_monte (id INTEGER PRIMARY KEY AUTOINCREMENT, monte INTEGER NOT NULL UNIQUE,
       uid INTEGER NOT NULL, jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL, num INTEGER,
@@ -416,7 +416,7 @@ export async function attacherCoeurJoueurs(db, cpc) {
 export const RECIT_MONTE_SURPLUS = 100; // Bruno : 400 fers comme le propriétaire + 100 de surplus
 // ===== Compte rendu de monte (26/12/2026, Bruno) =====
 // Après une monte réglée, le driver/jockey virtuel raconte comment s'est comporté son cheval.
-// Même règle que le propriétaire : 20 mots minimum, validation par Bruno dans l'Administration,
+// Même règle que le propriétaire : 15 mots minimum, validation par Bruno dans l'Administration,
 // 400 fers après validation, affiché sur la fiche du cheval (section distincte, seuls les validés).
 export async function ecrireRecitMonte(db, uid, d) {
   await prepMonte(db);
