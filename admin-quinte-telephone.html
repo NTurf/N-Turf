@@ -127,8 +127,8 @@ main{max-width:760px}
       .then(function(d){
         montrer(d.d);
         msg.className = 'msg ok';
-        msg.textContent = action === 'publier' ? '✓ Publié sur le site, et gardé pour ton fichier.'
-          : action === 'attente' ? '✓ En attente, et gardé pour ton fichier.'
+        msg.textContent = d.action === 'publier' ? '✓ Publié sur le site, et gardé pour ton fichier.'
+          : d.action === 'attente' ? '✓ Publié pour demain, en attente : le site garde la journée en cours. Bascule dans l\'Administration quand elle sera finie.'
           : '✓ Calculé et enregistré. Il partira dans ton fichier à l\'export.';
         charger();
       })
@@ -147,10 +147,14 @@ main{max-width:760px}
         document.getElementById('liste').innerHTML = L.length ? L.map(function(c, i){
           return '<p><button type="button" class="btn ghost" data-i="' + i + '">' + E(c.d.date) + '</button> ' +
             E(c.etat === 'publie' ? 'publiée' : c.etat === 'attente' ? 'en attente' : 'enregistrée') +
-            ' · TCR ' + E((c.d.synthese || []).slice(0, 6).join('-')) + '</p>';
+            ' · TCR ' + E((c.d.synthese || []).slice(0, 6).join('-')) +
+            (c.etat === 'publie' ? '' : ' <button type="button" class="valider" data-publier="' + i + '" style="width:auto;padding:10px 18px;font-size:16px;vertical-align:middle">' + (c.d.date.split('/').reverse().join('-') > auj ? 'Publier demain (en attente)' : 'Publier') + '</button>') + '</p>';
         }).join('') : '<p class="empty">Aucune course du téléphone pour l\'instant.</p>';
         [].forEach.call(document.querySelectorAll('#liste [data-i]'), function(b){
           b.onclick = function(){ remplir(L[+b.getAttribute('data-i')].d); window.scrollTo(0, 0); };
+        });
+        [].forEach.call(document.querySelectorAll('#liste [data-publier]'), function(b){
+          b.onclick = function(){ remplir(L[+b.getAttribute('data-publier')].d); envoyer('publier'); window.scrollTo(0, 0); };
         });
       })
       .catch(function(){ document.getElementById('refus').hidden = false; });

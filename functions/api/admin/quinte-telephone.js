@@ -27,7 +27,11 @@ export async function onRequestPost({ request, env }) {
   try { d = calculerQuinteTelephone(corps && corps.saisie); }
   catch (e) { return json({ erreur: e.message }, 400); }
   const iso = d.date.split('/').reverse().join('-');
-  const action = corps.action || 'enregistrer'; // enregistrer | attente | publier
+  let action = corps.action || 'enregistrer'; // enregistrer | attente | publier
+  // Publier une journée à venir ne doit jamais écraser le Quinté du jour :
+  // elle part en attente, Bruno basculera quand la journée en cours sera finie.
+  const auj = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+  if (action === 'publier' && iso > auj) action = 'attente';
   await enregistrerQuinteTelephone(env.DB, iso, d, action === 'publier' ? 'publie' : action);
   let resume = null;
   if (action === 'publier' || action === 'attente') {
