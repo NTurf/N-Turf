@@ -35,6 +35,7 @@ export async function prepAnnuaire(db) {
   // éleveurs (04/12/2026) : colonne ajoutée ; à la première fois, les courses déjà lues sont relues
   try { await db.prepare('ALTER TABLE an_partants ADD COLUMN elev TEXT').run(); neuf = true; } catch (e) { /* déjà là */ }
   await db.prepare('CREATE INDEX IF NOT EXISTS an_part_elev ON an_partants (elev, jour)').run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS an_part_hippo ON an_partants (hippo, disc, jour)').run();
   // les courses à lire se trouvent par l'index (sans relire toute la file à chaque visite)
   await db.prepare('CREATE INDEX IF NOT EXISTS an_courses_etat ON an_courses (etat, essai)').run();
   if (neuf) await db.prepare('UPDATE an_courses SET etat = 0, essai = NULL').run();
@@ -57,6 +58,7 @@ export async function prepAnnuaire(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS an_histo_courses (jour TEXT NOT NULL, reunion INTEGER NOT NULL, course INTEGER NOT NULL,
       ordre TEXT, allocs TEXT, etat INTEGER NOT NULL DEFAULT 0, essai INTEGER, PRIMARY KEY (jour, reunion, course))`),
     db.prepare('CREATE TABLE IF NOT EXISTS an_meta (cle TEXT PRIMARY KEY, valeur TEXT)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS an_agregats_disc_annee ON an_agregats (disc, annee, victoires)'),
     // Galop 2014-2025 (26/12/2026) : file séparée du trot, plat et obstacle distingués course par course
     db.prepare(`CREATE TABLE IF NOT EXISTS an_histo_galop_jours (jour TEXT PRIMARY KEY, etat INTEGER NOT NULL DEFAULT 0,
       courses INTEGER NOT NULL DEFAULT 0, faites INTEGER NOT NULL DEFAULT 0, maj INTEGER)`),

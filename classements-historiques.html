@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classements historiques 2014-2025 – N-TURF</title>
+<meta name="description" content="Entraîneurs, drivers, jockeys, éleveurs et hippodromes : les classements historiques N-TURF, trot et galop, victoires, places et allocations, de 2014 à 2025.">
+<meta property="og:title" content="Classements historiques 2014-2025 – N-TURF">
+<meta property="og:description" content="86 510 courses et 39 423 professionnels couverts : les grands classements du trot et du galop, année par année.">
+<meta property="og:image" content="https://n-turf.net/banniere.png">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261225b">
+<link rel="canonical" href="https://n-turf.net/classements-historiques">
+<style>
+.ch-hero{background:#0D1E3D;color:#fff;border-radius:18px;padding:22px 18px;text-align:center;margin-bottom:16px}
+.ch-hero h1{margin:0 0 8px;font-size:34px;line-height:1.1}.ch-hero p{margin:0 auto 16px;max-width:760px}
+.ch-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:900px;margin:0 auto}
+.ch-stats div{border:2px solid rgba(240,180,41,.9);border-radius:14px;padding:12px 6px}.ch-stats b{display:block;font-size:28px;color:#F0B429;line-height:1}.ch-stats span{font-size:13px;font-weight:700}
+.ch-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.ch-tabs button,.ch-filtres select{font:inherit;font-weight:800;border:2px solid #1E5BB5;border-radius:999px;padding:10px 16px;background:#fff;color:#0D1E3D;cursor:pointer}
+.ch-tabs button.on{background:#0B3A8C;border-color:#0B3A8C;color:#fff}
+.ch-filtres{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:0 0 14px}
+.ch-filtres label{font-weight:800}.ch-filtres select{border-radius:12px;padding:9px 12px}
+.ch-table{width:100%;border-collapse:collapse;background:#fff}.ch-table th,.ch-table td{padding:11px 10px;border-bottom:1px solid #E1E8F4;text-align:right;white-space:nowrap}
+.ch-table th{background:#0D1E3D;color:#fff}.ch-table th:nth-child(2),.ch-table td:nth-child(2){text-align:left;white-space:normal}
+.ch-table td:first-child{font-size:20px;font-weight:900;color:#C9960C;text-align:center}.ch-table a{font-weight:800;color:#0D1E3D}
+.ch-casq{width:34px;height:26px;object-fit:contain;vertical-align:middle;margin-right:8px}.ch-note{font-size:14px;color:#52627A;text-align:center}
+@media(max-width:700px){.ch-hero h1{font-size:28px}.ch-stats{grid-template-columns:1fr 1fr}.ch-table thead{display:none}.ch-table,.ch-table tbody,.ch-table tr,.ch-table td{display:block;width:100%}
+.ch-table tr{border:1px solid #D8E1F0;border-radius:14px;margin:0 0 10px;padding:10px}.ch-table td{border:0;padding:4px 6px;text-align:left;white-space:normal}
+.ch-table td:first-child{text-align:left}.ch-table td[data-l]::before{content:attr(data-l) " : ";font-weight:800;color:#52627A}}
+</style>
+</head>
+<body data-page="acteurs">
+<main>
+<section class="ch-hero">
+  <h1>🏆 Classements historiques</h1>
+  <p>Les grands noms du trot et du galop, de 2014 à 2025. Cliquez un nom pour ouvrir sa fiche complète, année par année.</p>
+  <div class="ch-stats"><div><b>86 510</b><span>courses</span></div><div><b>39 423</b><span>professionnels</span></div><div><b>2014-2025</b><span>historique complet</span></div><div><b>396</b><span>hippodromes</span></div></div>
+</section>
+<nav class="ch-tabs" id="types" aria-label="Choisir le classement"></nav>
+<nav class="ch-tabs" id="discs" aria-label="Choisir la discipline"></nav>
+<div class="ch-filtres">
+  <label>Année <select id="annee"></select></label>
+  <label>Trier par <select id="tri"></select></label>
+</div>
+<section class="card">
+  <h2 id="titre" style="text-align:center;margin-top:0">Chargement…</h2>
+  <p class="ch-note" id="periode"></p>
+  <div id="liste"><p class="empty">Chargement du classement…</p></div>
+  <p class="ch-note" id="note"></p>
+</section>
+<p style="text-align:center"><a class="btn ghost" href="/acteurs.html">← Les Coulisses des Courses</a></p>
+</main>
+<script src="/site.js?v=20261226p"></script>
+<script>
+(function(){
+  var TYPES=[['entraineur','🐎 Entraîneurs'],['jockey','🏇 Drivers et jockeys'],['eleveur','🌱 Éleveurs'],['hippodrome','🏟️ Hippodromes']];
+  var q=new URLSearchParams(location.search);
+  var etat={type:TYPES.some(function(x){return x[0]===q.get('type')})?q.get('type'):'entraineur',
+    disc:q.get('disc')==='Galop'?'Galop':'Trot',annee:q.get('annee')||'',tri:q.get('tri')||'victoires'};
+  function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function N(v){return Number(v||0).toLocaleString('fr-FR')}
+  function EUR(v){return N(v)+' €'}
+  function fr(j){return j?j.slice(8,10)+'/'+j.slice(5,7)+'/'+j.slice(0,4):''}
+  var annee=document.getElementById('annee'),tri=document.getElementById('tri');
+  annee.innerHTML='<option value="">Total 2014-2025</option>'+Array.from({length:12},function(_,i){var a=2025-i;return '<option value="'+a+'">'+a+'</option>'}).join('');
+  annee.value=etat.annee;
+  function boutons(id,items,cle){
+    document.getElementById(id).innerHTML=items.map(function(x){return '<button type="button" data-v="'+x[0]+'" class="'+(etat[cle]===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('');
+    document.querySelectorAll('#'+id+' button').forEach(function(b){b.onclick=function(){etat[cle]=b.dataset.v;charger()}});
+  }
+  function tris(){
+    var hip=etat.type==='hippodrome';
+    tri.innerHTML=hip?'<option value="victoires">Courses</option><option value="places">Réunions</option><option value="allocations">Partants</option>'
+      :'<option value="victoires">Victoires</option><option value="places">Places dans les 3</option><option value="allocations">Allocations</option>';
+    tri.value=etat.tri;
+  }
+  function charger(){
+    boutons('types',TYPES,'type');boutons('discs',[['Trot','🐎 Trot'],['Galop','🏇 Galop']],'disc');tris();
+    var p=new URLSearchParams({type:etat.type,disc:etat.disc,tri:etat.tri});if(etat.annee)p.set('annee',etat.annee);
+    history.replaceState(null,'','?'+p);
+    document.getElementById('liste').innerHTML='<p class="empty">Chargement du classement…</p>';
+    fetch('/api/classements-historiques?'+p).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      var hip=d.type==='hippodrome',nom=(TYPES.find(function(x){return x[0]===d.type})||[])[1]||'';
+      document.getElementById('titre').textContent=nom+' · '+d.disc+(d.annee?' · '+d.annee:' · total');
+      document.getElementById('periode').textContent=d.periode&&d.periode.debut?'Période : '+fr(d.periode.debut)+' au '+fr(d.periode.fin):'';
+      document.getElementById('note').textContent=d.note||'';
+      if(!d.lignes||!d.lignes.length){document.getElementById('liste').innerHTML='<p class="empty">Aucun classement pour ce choix. Essayez le total ou une autre année.</p>';return}
+      var cols=hip?['Courses','Réunions','Partants']:['Victoires','Dans les 3','Allocations','Partants'];
+      var html='<table class="ch-table"><thead><tr><th>Rang</th><th>Nom</th>'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr></thead><tbody>';
+      html+=d.lignes.map(function(x,i){
+        var nomHtml=(x.casaque?'<img class="ch-casq" src="'+E(x.casaque)+'" alt="" loading="lazy">':'')+(x.lien?'<a href="'+E(x.lien)+'">'+E(x.nom)+'</a>':'<b>'+E(x.nom)+'</b>')+(x.ville?' <small>'+E(x.ville)+'</small>':'')+(x.amateur?' <small>amateur</small>':'');
+        var vals=hip?[N(x.courses),N(x.reunions),N(x.partants)]:[N(x.victoires),N(x.places),EUR(x.allocations),N(x.partants)];
+        return '<tr><td>'+(i+1)+'</td><td>'+nomHtml+'</td>'+vals.map(function(v,j){return '<td data-l="'+cols[j]+'"><b>'+v+'</b></td>'}).join('')+'</tr>';
+      }).join('')+'</tbody></table>';
+      document.getElementById('liste').innerHTML=html;
+    }).catch(function(){document.getElementById('liste').innerHTML='<p class="empty">Classement indisponible pour le moment. Réessayez dans un instant.</p>'});
+  }
+  annee.onchange=function(){etat.annee=annee.value;charger()};
+  tri.onchange=function(){etat.tri=tri.value;charger()};
+  charger();
+})();
+</script>
+</body>
+</html>
