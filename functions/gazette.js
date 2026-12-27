@@ -10,6 +10,7 @@ import { assurerRecapJournal } from './_recap_journal.js';
 import { prog } from './_jeu.js';
 import { detailReunion, memeHippo } from './_pmu.js';
 import { jourParis } from './_acces.js';
+import { slug } from './_annuaire.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -35,26 +36,67 @@ const VISIONS = [
 async function pageCourses(db) {
   const auj = jourParis();
   const dp = auj.slice(8, 10) + auj.slice(5, 7) + auj.slice(0, 4);
-  const [p, cpc] = await Promise.all([
+  const [p, cpc, fanny] = await Promise.all([
     prog(db, auj).catch(() => null),
     lireContenu(db, 'cpc-' + auj).catch(() => null),
+    lireContenu(db, 'fanny-' + auj).catch(() => null).then((f) => f || lireContenu(db, 'fanny').catch(() => null)),
   ]);
+  // ⚡ Cheval repéré N-TURF (27/12/2026, Bruno) : repérés publiés du jour
+  // (notes du course par course + repérés de Fanny), rien d'autre.
+  const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : d || '');
+  const reperesFanny = new Map();
+  if (fanny && isoDe(fanny.date) === auj) for (const l of fanny.lignes || [])
+    reperesFanny.set(l.r + '|' + l.c, new Set((l.ch || []).map(Number).filter((n) => n > 0)));
   const reunions = ((p && p.programme && p.programme.reunions) || [])
     .filter((r) => r.pays && r.pays.code === 'FRA').slice(0, 3);
   if (!reunions.length) return { tout: '', une: '' };
-  const syntheseDe = (hippo, num) => {
+  const courseCpc = (hippo, num) => {
     for (const re of (cpc && cpc.reunions) || []) {
       if (!memeHippo(re.hippodrome || re.brut, hippo)) continue;
       const c = (re.courses || []).find((x) => parseInt(String(x.course || '').replace(/\D/g, ''), 10) === num);
-      if (c) return (c.synthese || []).map(Number).filter((n) => n > 0).slice(0, 3);
+      if (c) return c;
     }
-    return [];
+    return null;
   };
-  const blocs = [];
+  const syntheseDe = (hippo, num) => {
+    const c = courseCpc(hippo, num);
+    return c ? (c.synthese || []).map(Number).filter((n) => n > 0).slice(0, 3) : [];
+  };
+  const reperesDe = (hippo, num, rNum) => {
+    const c = courseCpc(hippo, num);
+    const set = new Set(c ? (c.notes || []).map(Number).filter((n) => n > 0) : []);
+    for (const n of reperesFanny.get(rNum + '|' + num) || []) set.add(n);
+    return set;
+  };
+  const detailsParReunion = new Map();
+  for (const re of reunions) {
+    try { detailsParReunion.set(re.numOfficiel, await detailReunion(db, dp, re)); }
+    catch (e) { detailsParReunion.set(re.numOfficiel, []); }
+  }
+  // Forme de l'entraîneur (27/12/2026, Bruno) : 🟢🐎 en forme, 🟠🐎 moyen,
+  // 🔴🐎 froid, d'après ses résultats des 30 derniers jours sur le site
+  // (part dans les 3, au moins 5 partants ; sinon ⚪🐎 pas assez de recul).
+  const formeEntr = new Map();
+  try {
+    const ids = [...new Set([...detailsParReunion.values()].flatMap((ds) => ds.flatMap((d) => (d.partants || []).map((x) => x.entr ? slug('entraineur', x.entr) : null))).filter(Boolean))];
+    if (ids.length) {
+      const depuis = new Date(Date.parse(auj + 'T12:00:00Z') - 30 * 86400000).toISOString().slice(0, 10);
+      const rows = (await db.prepare(`SELECT entr, COUNT(*) partants, SUM(CASE WHEN place=1 THEN 1 ELSE 0 END) victoires, SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places FROM an_partants WHERE entr IN (${ids.map(() => '?').join(',')}) AND jour >= ? AND jour < ? AND place IS NOT NULL GROUP BY entr`).bind(...ids, depuis, auj).all()).results || [];
+      for (const r of rows) formeEntr.set(r.entr, r);
+    }
+  } catch (e) { /* forme indisponible : pas d'émoticône inventée */ }
+  const formeDe = (nom) => {
+    if (!nom) return '';
+    const r = formeEntr.get(slug('entraineur', nom));
+    if (!r || r.partants < 5) return `<span class="gz-forme" title="Forme entraîneur : pas assez de partants ces 30 derniers jours">⚪🐎</span> `;
+    const taux = r.places / r.partants;
+    const [ico, mot] = taux >= 0.35 ? ['🟢🐎', 'en forme'] : taux >= 0.2 ? ['🟠🐎', 'forme moyenne'] : ['🔴🐎', 'froid'];
+    return `<span class="gz-forme" title="Entraîneur ${mot} : ${r.victoires} victoire${r.victoires > 1 ? 's' : ''}, ${r.places} dans les 3, ${r.partants} partants ces 30 derniers jours">${ico}</span> `;
+  };
+  const blocs = [`<p class="gz-legende">⚡ <b>Cheval repéré N-TURF</b> · casaque portée en course · forme de l’entraîneur sur 30 jours : 🟢🐎 en forme · 🟠🐎 moyen · 🔴🐎 froid · ⚪🐎 pas assez de recul</p>`];
   for (const re of reunions) {
     const hippo = (re.hippodrome && (re.hippodrome.libelleCourt || re.hippodrome.libelleLong)) || ('R' + re.numOfficiel);
-    let details = [];
-    try { details = await detailReunion(db, dp, re); } catch (e) { details = []; }
+    const details = detailsParReunion.get(re.numOfficiel) || [];
     const discs = [...new Set((re.courses || []).map((c) => c.discipline).filter(Boolean))].join(' · ');
     blocs.push(`<div class="gz-reunion"><span class="gz-reunion-r">R${re.numOfficiel}</span><strong>${esc(hippo)}</strong><span>${esc(discs.toLowerCase())} · ${(re.courses || []).length} courses</span><span class="gz-reunion-note">Nos 3 premiers et le favori du matin, course par course</span></div>`);
     for (const c of re.courses || []) {
@@ -68,7 +110,8 @@ async function pageCourses(db) {
       const outsiders = parCote.filter((x) => !bases.includes(x.n)).slice(0, 3);
       const nomDe = (n) => { const x = partants.find((y) => y.n === n); return x ? esc(x.nom) : ''; };
       const arrivee = (det && det.arrivee) || [];
-      const lignes = partants.map((x) => `<tr${bases.includes(x.n) ? ' class="gz-base"' : ''}><td class="gz-n">${x.n}</td><td class="gz-cheval">${esc(x.nom)}${x.fer ? ' <span class="gz-fer">' + esc(x.fer) + '</span>' : ''}${x.oeil ? ' <span class="gz-fer">œill.</span>' : ''}</td><td>${x.age || ''}${x.sexe ? ' ' + esc(x.sexe) : ''}</td><td class="gz-monte">${esc(x.monte || '')}</td><td class="gz-entr">${esc(x.entr || '')}</td><td class="gz-mus">${esc(x.musique || '')}</td><td class="gz-cote">${coteFr(x.coteRef)}</td></tr>`).join('');
+      const reperes = reperesDe(hippo, c.numOrdre, re.numOfficiel);
+      const lignes = partants.map((x) => `<tr${bases.includes(x.n) ? ' class="gz-base"' : ''}><td class="gz-n">${x.n}</td><td class="gz-cheval">${x.casaque ? `<img class="gz-casaque" src="${esc(x.casaque)}" alt="Casaque" loading="lazy">` : ''}${reperes.has(x.n) ? '<span class="gz-repere" title="Cheval repéré N-TURF">⚡</span> ' : ''}${esc(x.nom)}${x.fer ? ' <span class="gz-fer">' + esc(x.fer) + '</span>' : ''}${x.oeil ? ' <span class="gz-fer">œill.</span>' : ''}</td><td>${x.age || ''}${x.sexe ? ' ' + esc(x.sexe) : ''}</td><td class="gz-monte">${esc(x.monte || '')}</td><td class="gz-entr">${formeDe(x.entr)}${esc(x.entr || '')}</td><td class="gz-mus">${esc(x.musique || '')}</td><td class="gz-cote">${coteFr(x.coteRef)}</td></tr>`).join('');
       blocs.push(`<section class="gz-course">
         <header class="gz-course-tete"><span class="gz-course-num">${c.numOrdre}<small>${heure(c.heureDepart)}</small></span>
         <div><h3>${esc(c.libelle || ('Course ' + c.numOrdre))}${quinte ? ' <span class="gz-quinte">Quinté+</span>' : ''}</h3>
@@ -87,7 +130,7 @@ async function pageCourses(db) {
     }
   }
   const tout = blocs.join('\n');
-  return { tout, une: blocs.slice(0, 1 + ((reunions[0].courses || []).length)).join('\n') };
+  return { tout, une: blocs.slice(0, 2 + ((reunions[0].courses || []).length)).join('\n') };
 }
 
 const CSS = `
@@ -144,6 +187,10 @@ const CSS = `
 .gz-n{font-weight:900;font-size:14px;text-align:center}
 .gz-cheval{font-weight:800;text-transform:uppercase}
 .gz-fer{color:#A87C06;font-weight:800;font-size:11px}
+.gz-casaque{height:24px;width:auto;vertical-align:middle;margin-right:5px}
+.gz-repere{color:#A87C06;font-size:15px}
+.gz-forme{white-space:nowrap;font-size:12px}
+.gz-legende{font-size:13px;font-weight:700;color:#33496E;margin:8px 0 0}
 .gz-mus{font-family:ui-monospace,monospace;font-size:11.5px;white-space:nowrap}
 .gz-cote{font-weight:900;text-align:right}
 .gz-conclusion{background:#EEF3FB;border-left:1.5px solid #0D1E3D;padding:9px 12px;font-size:13.5px}
