@@ -2,6 +2,7 @@ import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
 import { cpcAvecCoeurs } from '../../_coeurs.js';
 import { extrasResultats } from '../../_td.js';
 import { quinteVisiteur, cpcVisiteur, cpcPublic, coursesVisiteur, limitation } from '../../_acces.js';
+import { completerScoreQuinte } from '../../_quinte.js';
 
 // Archives : la liste des jours, ou tout ce qui a été donné un jour précis (?jour=2026-11-22)
 export async function onRequestGet({ request, env }) {
@@ -25,6 +26,9 @@ export async function onRequestGet({ request, env }) {
   const quinte = await lireContenu(env.DB, 'quinte-' + jour), cpc = await cpcAvecCoeurs(env.DB, 'cpc-' + jour, 'coeurs-' + jour), crs = courses.filter((c) => iso(c.d) === jour);
   // 15/12/2026 : membre qui n'a joué ni aujourd'hui ni ce jour-là = 3 premiers, comme un visiteur
   const lim = await limitation(env.DB, u, jour), J = lim === 'jouer';
+  // Cases colorées comme le jour même, même pour une journée saisie sur le site
+  // sans la page Score du fichier (27/12/2026).
+  if (!lim && quinte) await completerScoreQuinte(env.DB, quinte);
   return json({
     jour, visiteur: V, jouer: J,
     quinte: lim ? quinteVisiteur(quinte, J) : quinte,

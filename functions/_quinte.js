@@ -123,11 +123,40 @@ async function historiqueDriver(db, iso, nom, monte) {
   } catch (e) { return { dejaGagnant: null, changement: null }; }
 }
 
+// Cases colorées des lignes A-D (27/12/2026) : elles viennent du classement de la
+// page « Score » du fichier de Bruno, lu à l'import du fichier. Une journée saisie
+// sur le site (Quinté téléphone) n'a pas cette page : on reprend alors le dernier
+// classement Score connu, celui de la dernière journée publiée depuis le fichier,
+// pour que les cases restent colorées comme avant. Rien n'est inventé : sans aucun
+// Score connu, les cases restent blanches.
+const scoreValide = (s) => Array.isArray(s) && s.length >= 5
+  && s.slice(0, 5).every((p) => p && ['A', 'B', 'C', 'D'].every((L) => Array.isArray(p[L]) && p[L].length >= 8));
+export async function completerScoreQuinte(db, d) {
+  if (!db || !d || scoreValide(d.score)) return d;
+  const iso = isoDe(d.date);
+  try {
+    const rows = ((await db.prepare(
+      "SELECT cle, data FROM contenu WHERE cle LIKE 'quinte-____-__-__'"
+      + (iso ? ' AND cle <= ?' : '') + ' ORDER BY cle DESC LIMIT 120')
+      .bind(...(iso ? ['quinte-' + iso] : [])).all()).results) || [];
+    for (const r of rows) {
+      let q; try { q = JSON.parse(r.data); } catch (e) { continue; }
+      if (scoreValide(q && q.score)) {
+        d.score = q.score;
+        if (q.scoreCourses) d.scoreCourses = q.scoreCourses;
+        break;
+      }
+    }
+  } catch (e) { /* pas de Score connu : cases blanches, comme avant l'import du fichier */ }
+  return d;
+}
+
 // Enrichissement aspiré : la course Quinté+ du programme, partants complets, cotes
 // rafraîchies avant le départ et jamais réécrites après (on reprend la cote figée).
 export async function enrichirQuinte(db, d) {
   const marqueurs = recalculerQuinte(d);
   const iso = isoDe(d && d.date);
+  await completerScoreQuinte(db, d);
   const resume = { courses: 1, marqueurs: 1, ecarts: 0, drivers: 0, cotes: 0, enrichi: false, suivi: false };
   if (!iso) return { marqueurs, prive: null, resume };
   await initQuinte(db);
