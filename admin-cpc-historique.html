@@ -35,8 +35,9 @@ details summary{cursor:pointer;font-weight:700}
 <section class="card">
 <p class="sub">Pour toi seul, comme le Quinté historique privé, mais pour le <b>course par course</b> : tes courses déjà enregistrées croisées avec <b>tout l'historique aspiré depuis 2014</b> (partants, arrivées, déferrages, corde au galop, terrain, drivers/jockeys). Ci-dessous, le test du jour compare course par course ta <b>synthèse publiée</b>, la <b>sélection du banc d'essai</b> et la <b>sélection affinée historique</b>. Rien de public, ta synthèse publique n'est pas touchée, aucune promesse : une journée ne vaut pas verdict.</p>
 <p class="sub"><b>Réglage v3 du 27/12/2026 (corrigé après ton constat « exactement pareil ») :</b> la version d'avant ne lisait que les Quinté+ détaillés, donc la plupart des chevaux du jour n'avaient <b>aucun historique connu</b> et l'affinée recopiait ta synthèse. Maintenant elle lit <b>toutes les courses récentes enregistrées</b> (partants, places, ferrure/déferrage, driver/jockey, hippodrome, distance, terrain), plus les anciens Quinté+ détaillés sans doublon, et en secours la <b>carrière et la musique</b> de chaque cheval. La synthèse est resserrée, <b>l'historique commande</b>, en positif <b>et en négatif</b> : un 4e ou 5e peut monter dans les 3 (▲), une base fragile peut en sortir (▼). Chaque course vue avant son arrivée est <b>gelée telle quelle</b> ; les courses gelées sous l'ancien réglage et pas encore courues ont été regelées v3 avant l'arrivée, celles déjà courues restent hors bilan. Verdict à <b>200 courses réglées</b> en v3.</p>
-<p class="sub"><b>Affinée : 3 chevaux, et 5 chevaux sur la course Quinté+</b> (ta demande du 27/12 : pour le Quinté, il en faut cinq). Le classement affinée ne change pas, seule la taille de la sélection change sur cette course ; son bilan Quinté est compté à part, sur les 5 premiers, à partir des courses gelées en 5.</p>
-<p class="sub"><b>Version de la page : v3 · affinée Quinté en 5 · 27/12/2026.</b> Si tu ne vois pas cette ligne, ferme complètement la page et rouvre-la depuis l'Administration.</p>
+<p class="sub"><b>Affinée : 8 chevaux minimum, partout, Quinté+ compris</b> (ta demande du 27/12). Tous les chevaux cités par ton fichier sont classés, les 8 premiers forment la sélection. <b>Fichier absorbé = sélection automatique :</b> dès que tu déposes ton fichier course par course dans l'Administration, aujourd'hui et demain (feuille Saisie Demain) sont enregistrés en privé tout seuls, sans publier, et la sélection sort ici, bouton Demain compris. Si l'hippodrome demandé n'est pas au programme du jour, la première réunion de ton fichier s'affiche automatiquement.</p>
+<p class="sub"><b>Ordre des priorités du calcul, du plus fort au plus faible :</b> 1. Historique du cheval (dans les 3 et victoires depuis 2014) · 2. Ta synthèse (rang) · 3. Driver/jockey avec lui · 4. Forme récente (musique, carrière) · 5. Ferrure/déferrage · 6. Hippodrome du jour · 7. Distance proche · 8. Terrain, corde au galop, recul au trot. Le détail des points est sous « Pourquoi cet ordre », course par course.</p>
+<p class="sub"><b>Version de la page : v4 · affinée en 8 chevaux · demain automatique · 27/12/2026.</b> Si tu ne vois pas cette ligne, ferme complètement la page et rouvre-la depuis l'Administration.</p>
 <div class="chiffres" id="chiffres"><section class="card"><div class="gros">…</div><small>chargement</small></section></div>
 <p class="msg" id="msg"></p>
 </section>
@@ -92,7 +93,7 @@ details summary{cursor:pointer;font-weight:700}
   }
   function selAffinee(L, taille){
     if (!L || !L.length) return '—';
-    return L.slice(0, taille === 5 ? 5 : 3).map(function(x){
+    return L.slice(0, taille || 8).map(function(x){
       var mv = x.mouvement > 0 ? ' <b>▲</b> (synthèse n°' + x.rangSynthese + ')'
         : x.mouvement < 0 ? ' <b>▼</b> (synthèse n°' + x.rangSynthese + ')' : '';
       return '<span class="num">' + x.n + '</span> ' + E(x.nom || '') + mv +
@@ -106,9 +107,9 @@ details summary{cursor:pointer;font-weight:700}
   }
   function verdictAffinee(v){
     if (!v) return '';
-    var t = v.taille === 5 ? 5 : 3;
-    return '<br><small>' + (v.gagnantDans ? '✓ gagnant dans les ' + t : 'gagnant hors des ' + t) +
-      ' · ' + v.dans + ' de nos ' + t + ' dans les ' + t + '</small>';
+    var t = v.taille || 8;
+    return '<br><small>' + (v.gagnantDans ? '✓ gagnant dans nos ' + t : 'gagnant hors de nos ' + t) +
+      ' · ' + v.dansLes3 + ' de nos ' + t + ' dans les 3 · ' + v.dansLes5 + ' dans les 5</small>';
   }
   function test(){
     var jour = document.getElementById('jour').value || jourParis(0);
@@ -126,16 +127,16 @@ details summary{cursor:pointer;font-weight:700}
         }
         var b = d.bilan;
         m.className = 'msg ok';
-        m.textContent = d.hippo + ' · ' + fr(d.jour) + ' · ' + b.total + ' courses, ' + b.finies + ' arrivée(s) connue(s).';
+        m.textContent = d.hippo + ' · ' + fr(d.jour) + ' · ' + b.total + ' courses, ' + b.finies + ' arrivée(s) connue(s).' + (d.hippoAuto ? ' (première réunion de ton fichier, affichée automatiquement)' : '') + (d.reunions && d.reunions.length > 1 ? ' Réunions du jour : ' + d.reunions.join(' · ') + '.' : '');
         var bf = d.bilanFige || {};
         var gel = '<p><b>Comparaison gelée v3 depuis le 27/12/2026 :</b> ' + (bf.reglees || 0) +
           ' course(s) réglée(s), ' + (bf.enAttente || 0) + ' en attente d’arrivée · gagnant dans les 3 — synthèse : <b>' +
           ((bf.synthese || {}).gagnantDans3 || 0) + '</b> · banc : <b>' + ((bf.banc || {}).gagnantDans3 || 0) +
           '</b> · affinée : <b>' + ((bf.affinee || {}).gagnantDans3 || 0) + '</b>. Verdict à 200 courses réglées en v3, aucune retouche en route.' +
-          ((bf.affineeQuinte && bf.affineeQuinte.reglees)
-            ? ' <b>Quinté affinée en 5 :</b> ' + bf.affineeQuinte.reglees + ' course(s) réglée(s), gagnant dans les 5 : <b>' +
-              bf.affineeQuinte.gagnantDans5 + '</b>, ' + bf.affineeQuinte.dans5 + ' de nos 5 dans les 5 au total.'
-            : ' <b>Quinté affinée en 5 :</b> bilan à partir des prochaines courses Quinté gelées en 5.') +
+          ((bf.affinee8 && bf.affinee8.reglees)
+            ? ' <b>Affinée en 8 :</b> ' + bf.affinee8.reglees + ' course(s) réglée(s), gagnant dans nos 8 : <b>' +
+              bf.affinee8.gagnantDans8 + '</b>, ' + bf.affinee8.dansLes3 + ' de nos 8 dans les 3 au total.'
+            : ' <b>Affinée en 8 :</b> bilan à partir des prochaines courses gelées en 8.') +
           (bf.anciensReglages ? ' (' + bf.anciensReglages + ' course(s) de l’ancien réglage hors bilan.)' : '') + '</p>';
         document.getElementById('bilan').innerHTML = gel + (b.finies
           ? '<p><b>Sur les courses finies :</b> synthèse gagnant dans les 3 : <b>' + b.synthese.gagnantDans3 + '/' + b.finies +
@@ -143,14 +144,14 @@ details summary{cursor:pointer;font-weight:700}
             '</b> · affinée historique : <b>' + b.affinee.gagnantDans3 + '/' + b.finies + '</b>. Une journée ne vaut pas verdict.</p>'
           : '<p class="empty">Courses pas encore courues : la comparaison se remplira avec les arrivées.</p>');
         document.getElementById('courses').innerHTML =
-          '<table><thead><tr><th>Course</th><th>Ta synthèse (3 premiers)</th><th>Banc d’essai</th><th>Affinée historique (3 · Quinté 5)</th><th>Arrivée</th></tr></thead><tbody>' +
+          '<table><thead><tr><th>Course</th><th>Ta synthèse (8 premiers)</th><th>Banc d’essai</th><th>Affinée historique (8 chevaux minimum)</th><th>Arrivée</th></tr></thead><tbody>' +
           d.courses.map(function(c){
             var heure = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
             return '<tr><td><b>C' + c.course + '</b>' + (c.quinte ? '<br><b>⭐ Quinté+</b>' : '') + (heure ? '<br>' + heure : '') + '<br>' + E(c.prix || '') +
               (c.terrain ? '<br>🌧 ' + E(c.terrain) : '') + '</td>' +
-              '<td>' + sel(c.synthese) + verdict(c.verdict && c.verdict.synthese) + '</td>' +
+              '<td>' + sel(c.synthese, 8) + verdict(c.verdict && c.verdict.synthese) + '</td>' +
               '<td>' + sel(c.banc, 4) + verdict(c.verdict && c.verdict.banc) + '</td>' +
-              '<td>' + (c.quinte ? '<b>Affinée en 5 chevaux</b><br>' : '') + selAffinee(c.affinee, c.tailleAffinee) +
+              '<td>' + (c.quinte ? '<b>⭐ Quinté+ · affinée en 8 chevaux</b><br>' : '<b>Affinée en 8 chevaux</b><br>') + selAffinee(c.affinee, c.tailleAffinee) +
               (c.histConnu ? '<br><small>historique connu : ' + c.histConnu.chevaux + '/' + c.histConnu.cites +
                 ' chevaux cités · ' + c.histConnu.courses + ' course(s) détaillée(s)</small>' : '') +
               (c.figee ? '<br><small>🧊 gelée avant l’arrivée (' + E(c.figee.reglage || '') + ')</small>' : (c.arrivee.length ? '<br><small>test après coup, hors bilan gelé</small>' : '')) + verdictAffinee(c.verdict && c.verdict.affinee) +

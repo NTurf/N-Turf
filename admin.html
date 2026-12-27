@@ -66,7 +66,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <section class="card" id="cCpcHisto" style="border:2px solid var(--gold);grid-column:1/-1">
 <h2>🔒 Course par course historique privé — test du jour</h2>
 <p style="color:var(--soft)">Pour toi seul : tes courses course par course déjà enregistrées croisées avec l'historique depuis 2014. Test Vincennes aujourd'hui : ta synthèse, le banc d'essai et la sélection affinée historique comparés course par course.</p>
-<p><a class="btn" href="/admin-cpc-historique.html?v=20261227cpc4">🔒 Ouvrir le course par course historique privé</a></p>
+<p><a class="btn" href="/admin-cpc-historique.html?v=20261227cpc8">🔒 Ouvrir le course par course historique privé</a></p>
 </section>
 <section class="card" id="apercu" hidden>
 <h2>Ce que verront les membres</h2>
@@ -219,6 +219,11 @@ document.getElementById('fichier').onchange = function(){
         if (!CPC.jour && !CPC.demain) throw new Error('Aucune réunion remplie dans Saisie Journaux ni dans Saisie Demain.');
         if (CPC.demain && CPC.jour && CPC.jour.archive) CPC.demain.archive = CPC.jour.archive;
         choisirCpc(CPC.jour ? 'jour' : 'demain');
+        // Fichier absorbé dès le dépôt (27/12/2026) : aujourd'hui ET demain
+        // sont enregistrés en privé tout seuls, sans publier. La sélection
+        // affinée en 8 chevaux sort automatiquement dans le course par
+        // course historique privé, demain compris.
+        absorberCpc();
       } else {
         // Vase communicant (27/12/2026) : le fichier maître est conservé dès le
         // dépôt, même si sa feuille Saisie est vide (course saisie sur le site).
@@ -270,6 +275,30 @@ document.getElementById('fichier').onchange = function(){
   r.readAsArrayBuffer(f);
 };
 var ARCH = [], CPC = {};
+function absorberCpc(){
+  var jours = [CPC.jour, CPC.demain].filter(Boolean);
+  var msg = document.getElementById('msg');
+  var suite = Promise.resolve(), faits = [];
+  jours.forEach(function(d){
+    suite = suite.then(function(){
+      var corps = Object.assign({}, d); delete corps.archive;
+      return fetch('/api/admin/cpc?prive=1', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(corps)})
+        .then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'absorption'); faits.push(d.date); }); });
+    });
+  });
+  suite.then(function(){
+    var div = document.createElement('div'); div.style.marginTop = '6px';
+    div.innerHTML = '✓ Fichier absorbé : ' + faits.join(' et ') + ' enregistré(s) en privé, rien n\'est publié. ' +
+      'Ta sélection affinée en 8 chevaux est prête tout seule, demain compris : ' +
+      '<a href="/admin-cpc-historique.html?v=20261227cpc8">voir le course par course historique privé</a> (bouton Demain). ' +
+      'Publier reste ton geste, ci-dessous, quand tu le décides.';
+    msg.appendChild(div);
+  }).catch(function(){
+    var div = document.createElement('div'); div.style.cssText = 'margin-top:6px;color:#c8102e;font-weight:bold';
+    div.textContent = '⚠️ Le fichier n\'a pas pu être absorbé en privé : réessaie le dépôt. Rien n\'est publié.';
+    msg.appendChild(div);
+  });
+}
 // Fichier course par course : on publie soit la journée en cours, soit celle de demain (mise en attente)
 function choisirCpc(quoi){
   donnees = CPC[quoi];

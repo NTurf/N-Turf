@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, noDb, lireContenu } from '../../_auth.js';
 import { BASE, cache, get, memeHippo, trouverReunion, arriveeDe } from '../../_pmu.js';
 import { bilanCpc } from '../../_cpc.js';
-import { selectionAffinee, terrainCat, REGLAGE_AFFINE } from '../../_cpc_affine.js';
+import { selectionAffinee, terrainCat, REGLAGE_AFFINE, PRIORITES_AFFINE } from '../../_cpc_affine.js';
 import { prepQuinteHisto, etatQuinteHisto, terrainDe, jourParis } from '../../_quinte_histo.js';
 import { decisionDuJour } from '../../_banc_decision.js';
 import { slug } from '../../_annuaire.js';
@@ -12,7 +12,7 @@ import { slug } from '../../_annuaire.js';
 // croisées avec l'historique aspiré depuis 2014, et un test du jour
 // (Vincennes par défaut) comparant, course par course :
 // synthèse publiée · sélection du banc d'essai · sélection affinée historique
-// (3 chevaux, 5 sur la course Quinté+ — demande de Bruno le 27/12/2026).
+// (8 chevaux minimum partout — demande de Bruno le 27/12/2026).
 // Rien de public, aucun nom de source, la synthèse publique n'est pas touchée.
 async function admin(request, env) {
   if (!env.DB) return null;
@@ -27,7 +27,7 @@ const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const numCourse = (c) => parseInt(String(c || '').replace(/\D/g, ''), 10) || 0;
 
 async function cpcDuJour(db, jour) {
-  for (const cle of ['cpc-' + jour, 'cpc', 'cpc_attente']) {
+  for (const cle of ['cpc_prive-' + jour, 'cpc-' + jour, 'cpc', 'cpc_attente']) {
     try {
       const d = await lireContenu(db, cle);
       if (d && Array.isArray(d.reunions) && isoDe(d.date) === jour) return d;
@@ -128,11 +128,13 @@ async function historiqueChevaux(db, jour, hippo, reunion, contexteParCourse) {
 
 const bilanSel = (sel, arrivee, taille) => {
   if (!arrivee || arrivee.length < 3 || !sel.length) return null;
-  const t = taille === 5 ? 5 : 3;
+  const t = taille || 3;
   const top = sel.slice(0, t), arr = arrivee.slice(0, t);
   const top3 = sel.slice(0, 3), arr3 = arrivee.slice(0, 3);
   return { taille: t, gagnantDans: top.includes(arrivee[0]),
     dans: top.filter((n) => arr.includes(n)).length,
+    dansLes3: top.filter((n) => arr3.includes(n)).length,
+    dansLes5: top.filter((n) => arrivee.slice(0, 5).includes(n)).length,
     gagnantDans3: top3.includes(arrivee[0]),
     dans3: top3.filter((n) => arr3.includes(n)).length };
 };
@@ -165,7 +167,8 @@ async function figeesDuJour(db, jour, hippo) {
 async function bilanFige(db) {
   const out = { reglees: 0, enAttente: 0, anciensReglages: 0, synthese: { gagnantDans3: 0, dans3: 0 },
     banc: { gagnantDans3: 0, dans3: 0 }, affinee: { gagnantDans3: 0, dans3: 0 },
-    affineeQuinte: { reglees: 0, gagnantDans5: 0, dans5: 0 } };
+    affineeQuinte: { reglees: 0, gagnantDans5: 0, dans5: 0 },
+    affinee8: { reglees: 0, gagnantDans8: 0, dansLes3: 0, dansLes5: 0 } };
   try {
     const r = await db.prepare('SELECT synthese, banc, affinee, arrivee, reglage, taille FROM cpc_affine_figee').all();
     for (const l of (r && r.results) || []) {
@@ -186,6 +189,13 @@ async function bilanFige(db) {
         if (b) { out.affineeQuinte.reglees++;
           if (b.gagnantDans) out.affineeQuinte.gagnantDans5++;
           out.affineeQuinte.dans5 += b.dans; }
+      }
+      // Bilan affinée en 8 chevaux minimum (à partir du 27/12/2026).
+      if (l.taille === 8) {
+        const b = bilanSel(nums(JSON.parse(l.affinee || '[]')), arr, 8);
+        if (b) { out.affinee8.reglees++;
+          if (b.gagnantDans) out.affinee8.gagnantDans8++;
+          out.affinee8.dansLes3 += b.dansLes3; out.affinee8.dansLes5 += b.dansLes5; }
       }
     }
   } catch (e) { /* rien de gelé pour l'instant */ }
@@ -214,12 +224,15 @@ export async function onRequestGet({ request, env }) {
       ? u.searchParams.get('jour') : jourParis(0);
     const hippo = String(u.searchParams.get('hippo') || 'Vincennes').slice(0, 40);
     const d = await cpcDuJour(db, jour);
-    if (!d) return json({ ok: true, jour, hippo, courses: [],
-      message: 'Pas de course par course publié pour ce jour. Publie ton fichier comme d’habitude, le test se fera tout seul.' });
-    const reunion = (d.reunions || []).find((re) => memeHippo(re.hippodrome || re.brut, hippo));
-    if (!reunion) return json({ ok: true, jour, hippo, courses: [],
-      reunions: (d.reunions || []).map((re) => re.hippodrome || re.brut),
-      message: 'Cette réunion n’est pas dans ton course par course du jour.' });
+    if (!d) return json({ ok: true, jour, hippo, courses: [], priorites: PRIORITES_AFFINE,
+      message: 'Ton fichier n’est pas encore absorbé pour ce jour. Dépose-le dans l’Administration : aujourd’hui et demain sont enregistrés en privé tout seuls, et la sélection en 8 chevaux sort ici sans publier.' });
+    // Hippodrome demandé absent ce jour-là (ex. Vincennes demain) : on montre
+    // automatiquement la première réunion du fichier, au lieu de rien.
+    let reunion = (d.reunions || []).find((re) => memeHippo(re.hippodrome || re.brut, hippo));
+    let hippoAuto = false;
+    if (!reunion && (d.reunions || []).length) { reunion = d.reunions[0]; hippoAuto = true; }
+    if (!reunion) return json({ ok: true, jour, hippo, courses: [], priorites: PRIORITES_AFFINE,
+      message: 'Aucune réunion dans ton course par course du jour.' });
 
     // programme PMU du jour : arrivées, prix, terrain (galop/haies)
     let pmu = new Map();
@@ -262,10 +275,10 @@ export async function onRequestGet({ request, env }) {
       const enrich = new Map(((c.enrichissement && c.enrichissement.chevaux) || []).map((x) => [x.n, x]));
       const synthese = nums(c.synthese).map((n) => ({ n, nom: (enrich.get(n) || {}).nom || '' }));
       const affinee = selectionAffinee(c, hist[num] || {}, contexte[num] || {});
-      // Affinée : 5 chevaux sur la course Quinté+, 3 sur les autres
-      // (Bruno, 27/12/2026 : « pour le Quinté il en aurait fallu cinq »).
+      // Affinée : 8 chevaux minimum, partout, Quinté+ compris
+      // (Bruno, 27/12/2026 : « la sélection minimum en huit chevaux »).
       const quinte = !!(p.quinte || quintesQh.has(num));
-      const tailleAffinee = quinte ? 5 : 3;
+      const tailleAffinee = 8;
       const b = banc.get(num);
       const bancSel = ((b && (b.selection.length ? b.selection : b.selectionActuelle)) || [])
         .map((x) => ({ n: x.n, nom: x.nom || (enrich.get(x.n) || {}).nom || '', signaux: x.signaux || [] }));
@@ -300,7 +313,7 @@ export async function onRequestGet({ request, env }) {
         } catch (e) { figee = null; }
       }
       if (figee && arrivee.length >= 3 && !figee.arrivee) {
-        figee.arrivee = JSON.stringify(arrivee.slice(0, 5));
+        figee.arrivee = JSON.stringify(arrivee.slice(0, 8));
         try {
           await db.prepare('UPDATE cpc_affine_figee SET arrivee = ? WHERE jour = ? AND hippo = ? AND course = ?')
             .bind(figee.arrivee, jour, figee.hippo || reunion.hippodrome || reunion.brut, num).run();
@@ -322,7 +335,7 @@ export async function onRequestGet({ request, env }) {
         histConnu: { chevaux: affinee.filter((x) => x.histCourses > 0 || x.carriereCourses >= 3).length,
           cites: affinee.length,
           courses: affinee.reduce((s, x) => s + (x.histCourses || 0), 0) },
-        arrivee: arrivee.slice(0, 5),
+        arrivee: arrivee.slice(0, 8),
         figee: figee ? { le: figee.figee_le, reglage: figee.reglage, taille: figee.taille || 3,
           synthese: selVerdict.synthese, banc: selVerdict.banc, affinee: selVerdict.affinee } : null,
         verdict: arrivee.length >= 3 ? {
@@ -337,7 +350,9 @@ export async function onRequestGet({ request, env }) {
     const finies = courses.filter((c) => c.verdict);
     const total = (cle) => finies.reduce((s, c) => s + ((c.verdict[cle] && c.verdict[cle].gagnantDans3) ? 1 : 0), 0);
     const total3 = (cle) => finies.reduce((s, c) => s + ((c.verdict[cle] && c.verdict[cle].dans3) || 0), 0);
-    return json({ ok: true, jour, hippo: reunion.hippodrome || reunion.brut, courses,
+    return json({ ok: true, jour, hippo: reunion.hippodrome || reunion.brut, hippoAuto,
+      reunions: (d.reunions || []).map((re) => re.hippodrome || re.brut),
+      priorites: PRIORITES_AFFINE, courses,
       reglage: REGLAGE_AFFINE, bilanFige: await bilanFige(db),
       bilan: { finies: finies.length, total: courses.length,
         synthese: { gagnantDans3: total('synthese'), dans3: total3('synthese') },

@@ -15,6 +15,18 @@
 // aucun nom de source, aucune promesse — un test, mesuré course par course,
 // comparaison gelée avant l'arrivée, verdict à 200 courses réglées.
 export const REGLAGE_AFFINE = 'v3-27-12-2026';
+// Ordre des priorités du calcul (demande de Bruno le 27/12/2026), du plus
+// fort au plus faible. La sélection affinée sort en 8 chevaux minimum.
+export const PRIORITES_AFFINE = [
+  '1. Historique du cheval : courses dans les 3 et victoires depuis 2014',
+  '2. Ta synthèse : rang du cheval dans ton classement',
+  '3. Driver / jockey : déjà gagnant ou placé avec lui, ou jamais',
+  '4. Forme récente : musique et carrière en secours',
+  '5. Ferrure / déferrage : déjà gagnant ou placé ainsi, déferré des 4',
+  '6. Hippodrome du jour : déjà gagnant ou placé ici, ou jamais',
+  '7. Distance proche de celle du jour',
+  '8. Terrain, corde au galop et recul au trot',
+];
 const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
 const r1 = (x) => Math.round(x * 10) / 10;
 const signe = (x) => (x > 0 ? '+' : '') + String(r1(x)).replace('.', ',');
@@ -145,7 +157,12 @@ export function selectionAffinee(course, histParNum, contexte) {
   const enrich = new Map(((course.enrichissement && course.enrichissement.chevaux) || []).map((c) => [c.n, c]));
   const discBrute = (course.enrichissement && course.enrichissement.course && course.enrichissement.course.discipline) || course.discipline || '';
   const disc = /ATTELE|MONTE|trot/i.test(discBrute) ? 'Trot' : /HAIE|STEEPLE|CROSS|obstacle/i.test(discBrute) ? 'Obstacle' : 'Plat';
-  const cites = [...new Set([...synthese, ...coeur])];
+  // Sélection en 8 chevaux minimum (Bruno, 27/12/2026) : on classe tous les
+  // chevaux cités par le fichier (synthèse, tes classements, coup de cœur,
+  // choix et notes), pas seulement les premiers de la synthèse.
+  const C = nums(j.c || j.geny);
+  const cites = [...new Set([...synthese, ...A, ...B, ...C, ...coeur,
+    ...nums(course.choix), ...nums(course.notes)])];
   const classee = cites.map((n) => {
     const e = enrich.get(n) || {};
     const rangSynthese = synthese.indexOf(n) + 1 || null;

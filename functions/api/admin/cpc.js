@@ -37,6 +37,11 @@ async function corrigerNoms(db, d, introuvables = []) {
 export async function onRequestPost({ request, env }) {
   // ?attente=1 : journée du lendemain préparée à l'avance, publiée seulement quand Bruno bascule
   const attente = new URL(request.url).searchParams.get('attente') === '1';
+  // ?prive=1 : fichier absorbé dès le dépôt (27/12/2026). La journée (aujourd'hui
+  // comme demain, feuille Saisie Demain) est enregistrée en privé, sans rien
+  // publier : la sélection affinée en 8 chevaux sort tout seule dans le course
+  // par course historique privé, sans geste en plus pour Bruno.
+  const prive = new URL(request.url).searchParams.get('prive') === '1';
   if (!env.DB) return noDb();
   await initDb(env.DB);
   const u = await currentUser(env.DB, request);
@@ -53,6 +58,12 @@ export async function onRequestPost({ request, env }) {
   try { enrichissement = await enrichirCpc(env.DB, d); } catch (e) { enrichissement = { enrichies: 0, cotes: 0 }; }
   // Banc d'essai : les marqueurs du suivi gelé se figent à la publication, avant le départ, sans geste en plus
   try { await figerMarqueurs(env.DB, d); } catch (e) { /* le banc les figera à son ouverture */ }
+  if (prive) {
+    const iso = /^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '') ? d.date.split('/').reverse().join('-') : '';
+    if (!iso) return json({ erreur: 'Date du fichier illisible.' }, 400);
+    await ecrireContenu(env.DB, 'cpc_prive-' + iso, d);
+    return json({ ok: true, prive: true, date: d.date, corrections, introuvables, enrichissement });
+  }
   if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true, corrections, introuvables, enrichissement }); }
   await ecrireContenu(env.DB, 'cpc', d);
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) {
