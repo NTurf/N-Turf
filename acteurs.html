@@ -12,7 +12,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227coulisses3">
+<link rel="stylesheet" href="/nturf.css?v=20261227coulisses4">
 <!--seo-langues-->
 <link rel="canonical" href="https://n-turf.net/acteurs">
 <link rel="alternate" hreflang="fr" href="https://n-turf.net/acteurs">
@@ -117,6 +117,24 @@ details.card.cc-bloc[open]>summary::after{content:"－"}
 details.card.cc-bloc[open]>summary{border-bottom:1px solid #E3C878;background:#FFFDF6}
 .cc-corps{padding:8px 16px 10px}
 @media(max-width:600px){.cc-sommaire a{padding:6px 10px;font-size:13.5px}details.card.cc-bloc>summary{padding:10px 12px}details.card.cc-bloc>summary .cc-titre{font-size:17.5px}.cc-corps{padding:7px 12px 9px}}
+
+/* 27/12/2026 : classieux, fond bleu marine doré blanc (Bruno : fond terne) */
+body[data-page="acteurs"].nt-m-a{--navy:#0D1E3D;--dark:#1A2F58;--blue:#1E5BB5;--blue2:#2470D4;--gold:#F0B429;--bg:#0A1830;--line:#D9C58A;--soft:#33496E;--mute:#5A6B85;background:radial-gradient(1100px 520px at 50% -120px,#21406E 0%,#0D1E3D 55%,#071222 100%) fixed #0D1E3D}
+body[data-page="acteurs"].nt-m-a .sidenav{background:linear-gradient(180deg,#12264A,#0A1830);border-right:2px solid #C9960C}
+body[data-page="acteurs"].nt-m-a .comptitre,body[data-page="acteurs"].nt-m-a .navh{color:#F0B429}
+body[data-page="acteurs"].nt-m-a .mainnav a{color:#EAF0FA}
+body[data-page="acteurs"].nt-m-a .mainnav a:hover{background:rgba(240,180,41,.12);color:#fff}
+body[data-page="acteurs"].nt-m-a .mainnav a.on{color:#0D1E3D;background:linear-gradient(90deg,#F0B429,#FFD979);border-left-color:#fff;font-weight:800}
+body[data-page="acteurs"] .cc-hero{box-shadow:0 18px 44px rgba(0,0,0,.45);border-bottom:3px solid #F0B429}
+body[data-page="acteurs"] .cc-sommaire a{background:rgba(255,255,255,.06);color:#F6E7C3;border-color:#C9960C;box-shadow:0 4px 14px rgba(0,0,0,.30)}
+body[data-page="acteurs"] .cc-sommaire a:hover{background:#F0B429;color:#0D1E3D}
+body[data-page="acteurs"] details.card.cc-bloc{background:linear-gradient(180deg,#fff,#FDFBF4);border:1px solid #E3C878;border-top:3px solid #C9960C;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.38)}
+body[data-page="acteurs"] details.card.cc-bloc.dirigeant{background:linear-gradient(180deg,#fff,#F3F7FD);border-color:#1E5BB5;border-top-color:#F0B429}
+body[data-page="acteurs"] details.card.cc-bloc>summary .cc-titre{color:#0D1E3D}
+body[data-page="acteurs"] details.card.cc-bloc[open]>summary{background:linear-gradient(90deg,#FFF8E8,#fff);border-bottom:1px solid #E3C878}
+body[data-page="acteurs"] .paysbar a{background:rgba(255,255,255,.08)!important;border-color:#C9960C!important;color:#F6E7C3!important}
+body[data-page="acteurs"] .paysbar a.on,body[data-page="acteurs"] .paysbar a[aria-current]{background:#F0B429!important;color:#0D1E3D!important}
+body[data-page="acteurs"] footer{color:#B9C6DE}body[data-page="acteurs"] footer a{color:#F6E7C3}
 </style>
 </head>
 <body data-page="acteurs">
@@ -276,7 +294,7 @@ details.card.cc-bloc[open]>summary{border-bottom:1px solid #E3C878;background:#F
   </ul>
 </div></details>
 </main>
-<script src="/site.js?v=20261227coulisses3"></script>
+<script src="/site.js?v=20261227coulisses4"></script>
 <script>
 /* Le choix du pays est inséré par site.js après le premier h1, qui est celui du héro :
    on le replace juste sous le héro, à sa place habituelle (25/12/2026). */
