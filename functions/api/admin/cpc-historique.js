@@ -11,7 +11,8 @@ import { slug } from '../../_annuaire.js';
 // les courses déjà enregistrées (archive du fichier + synthèses publiées)
 // croisées avec l'historique aspiré depuis 2014, et un test du jour
 // (Vincennes par défaut) comparant, course par course :
-// synthèse publiée · sélection du banc d'essai · sélection affinée historique.
+// synthèse publiée · sélection du banc d'essai · sélection affinée historique
+// (3 chevaux, 5 sur la course Quinté+ — demande de Bruno le 27/12/2026).
 // Rien de public, aucun nom de source, la synthèse publique n'est pas touchée.
 async function admin(request, env) {
   if (!env.DB) return null;
@@ -125,11 +126,17 @@ async function historiqueChevaux(db, jour, hippo, reunion, contexteParCourse) {
   return parNum;
 }
 
-const bilan3 = (sel, arrivee) => {
+const bilanSel = (sel, arrivee, taille) => {
   if (!arrivee || arrivee.length < 3 || !sel.length) return null;
+  const t = taille === 5 ? 5 : 3;
+  const top = sel.slice(0, t), arr = arrivee.slice(0, t);
   const top3 = sel.slice(0, 3), arr3 = arrivee.slice(0, 3);
-  return { gagnantDans3: top3.includes(arrivee[0]), dans3: top3.filter((n) => arr3.includes(n)).length };
+  return { taille: t, gagnantDans: top.includes(arrivee[0]),
+    dans: top.filter((n) => arr.includes(n)).length,
+    gagnantDans3: top3.includes(arrivee[0]),
+    dans3: top3.filter((n) => arr3.includes(n)).length };
 };
+const bilan3 = (sel, arrivee) => bilanSel(sel, arrivee, 3);
 
 
 // Comparaison gelée (réglage v2, 27/12/2026) : la première fois qu'une course
@@ -140,7 +147,12 @@ async function prepFige(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS cpc_affine_figee (
     jour TEXT NOT NULL, hippo TEXT NOT NULL, course INTEGER NOT NULL,
     synthese TEXT, banc TEXT, affinee TEXT, reglage TEXT,
-    figee_le INTEGER, arrivee TEXT, PRIMARY KEY (jour, hippo, course))`).run();
+    figee_le INTEGER, arrivee TEXT, taille INTEGER,
+    PRIMARY KEY (jour, hippo, course))`).run();
+  // taille de l'affinée gelée : 5 sur la course Quinté+, 3 sinon
+  // (27/12/2026). Les lignes gelées avant n'ont pas de taille : comptées en 3,
+  // comme elles ont été gelées — on ne réécrit pas le passé.
+  try { await db.prepare('ALTER TABLE cpc_affine_figee ADD COLUMN taille INTEGER').run(); } catch (e) { /* déjà là */ }
 }
 async function figeesDuJour(db, jour, hippo) {
   const m = new Map();
@@ -152,9 +164,10 @@ async function figeesDuJour(db, jour, hippo) {
 }
 async function bilanFige(db) {
   const out = { reglees: 0, enAttente: 0, anciensReglages: 0, synthese: { gagnantDans3: 0, dans3: 0 },
-    banc: { gagnantDans3: 0, dans3: 0 }, affinee: { gagnantDans3: 0, dans3: 0 } };
+    banc: { gagnantDans3: 0, dans3: 0 }, affinee: { gagnantDans3: 0, dans3: 0 },
+    affineeQuinte: { reglees: 0, gagnantDans5: 0, dans5: 0 } };
   try {
-    const r = await db.prepare('SELECT synthese, banc, affinee, arrivee, reglage FROM cpc_affine_figee').all();
+    const r = await db.prepare('SELECT synthese, banc, affinee, arrivee, reglage, taille FROM cpc_affine_figee').all();
     for (const l of (r && r.results) || []) {
       // Seul le réglage en cours compte pour le verdict à 200 ; les courses
       // gelées sous un ancien réglage (source incomplète) sont hors bilan.
@@ -165,6 +178,14 @@ async function bilanFige(db) {
       for (const cle of ['synthese', 'banc', 'affinee']) {
         const b = bilan3(nums(JSON.parse(l[cle] || '[]')), arr);
         if (b) { if (b.gagnantDans3) out[cle].gagnantDans3++; out[cle].dans3 += b.dans3; }
+      }
+      // Bilan Quinté séparé : seulement les courses gelées en taille 5
+      // (à partir du 27/12/2026), mesurées sur les 5 premiers.
+      if (l.taille === 5) {
+        const b = bilanSel(nums(JSON.parse(l.affinee || '[]')), arr, 5);
+        if (b) { out.affineeQuinte.reglees++;
+          if (b.gagnantDans) out.affineeQuinte.gagnantDans5++;
+          out.affineeQuinte.dans5 += b.dans; }
       }
     }
   } catch (e) { /* rien de gelé pour l'instant */ }
@@ -208,6 +229,7 @@ export async function onRequestGet({ request, env }) {
         reunion.hippodrome || reunion.brut, reunion.nom);
       for (const c of (reu && reu.courses) || []) {
         pmu.set(c.numOrdre, { prix: c.libelle || '', heure: c.heureDepart || null,
+          quinte: (c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS'),
           arrivee: arriveeDe(c), ...terrainDe(c) });
       }
     } catch (e) { pmu = new Map(); }
@@ -221,6 +243,13 @@ export async function onRequestGet({ request, env }) {
       }
     } catch (e) { banc = new Map(); }
 
+    // Secours Quinté+ : l'historique aspiré sait aussi quelle course est le
+    // Quinté+ du jour, si le programme PMU ne répond pas.
+    const quintesQh = new Set();
+    try {
+      const r = await db.prepare('SELECT course, hippo FROM qh_courses WHERE jour = ? AND quinte = 1').bind(jour).all();
+      for (const l of (r && r.results) || []) if (memeHippo(l.hippo, hippo)) quintesQh.add(l.course);
+    } catch (e) { /* historique pas encore aspiré pour ce jour */ }
     const contexte = {};
     for (const [num, p] of pmu) contexte[num] = { terrain: p.terrain || '' };
     const hist = await historiqueChevaux(db, jour, hippo, reunion, contexte);
@@ -233,6 +262,10 @@ export async function onRequestGet({ request, env }) {
       const enrich = new Map(((c.enrichissement && c.enrichissement.chevaux) || []).map((x) => [x.n, x]));
       const synthese = nums(c.synthese).map((n) => ({ n, nom: (enrich.get(n) || {}).nom || '' }));
       const affinee = selectionAffinee(c, hist[num] || {}, contexte[num] || {});
+      // Affinée : 5 chevaux sur la course Quinté+, 3 sur les autres
+      // (Bruno, 27/12/2026 : « pour le Quinté il en aurait fallu cinq »).
+      const quinte = !!(p.quinte || quintesQh.has(num));
+      const tailleAffinee = quinte ? 5 : 3;
       const b = banc.get(num);
       const bancSel = ((b && (b.selection.length ? b.selection : b.selectionActuelle)) || [])
         .map((x) => ({ n: x.n, nom: x.nom || (enrich.get(x.n) || {}).nom || '', signaux: x.signaux || [] }));
@@ -245,22 +278,25 @@ export async function onRequestGet({ request, env }) {
       // toujours avant l'arrivée ; une course déjà courue n'est jamais
       // retouchée et reste hors bilan du nouveau réglage.
       let figee = figees.get(num) || null;
-      const aRegeler = figee && figee.reglage !== REGLAGE_AFFINE && !figee.arrivee;
+      const aRegeler = figee && !figee.arrivee &&
+        (figee.reglage !== REGLAGE_AFFINE || (figee.taille || 3) !== tailleAffinee);
       if ((!figee || aRegeler) && arrivee.length < 3 && affinee.length) {
         const hippoFigee = (figee && figee.hippo) || reunion.hippodrome || reunion.brut;
         figee = { course: num, hippo: hippoFigee, reglage: REGLAGE_AFFINE, figee_le: Date.now(),
+          taille: tailleAffinee,
           synthese: JSON.stringify(synthese.map((x) => x.n)),
           banc: JSON.stringify(bancSel.map((x) => x.n)),
           affinee: JSON.stringify(affinee.map((x) => x.n)), arrivee: null };
         try {
           await db.prepare(`INSERT INTO cpc_affine_figee
-            (jour, hippo, course, synthese, banc, affinee, reglage, figee_le)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (jour, hippo, course, synthese, banc, affinee, reglage, figee_le, taille)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(jour, hippo, course) DO UPDATE SET synthese = excluded.synthese,
               banc = excluded.banc, affinee = excluded.affinee, reglage = excluded.reglage,
-              figee_le = excluded.figee_le WHERE cpc_affine_figee.arrivee IS NULL`)
+              figee_le = excluded.figee_le, taille = excluded.taille
+              WHERE cpc_affine_figee.arrivee IS NULL`)
             .bind(jour, figee.hippo, num, figee.synthese,
-              figee.banc, figee.affinee, figee.reglage, figee.figee_le).run();
+              figee.banc, figee.affinee, figee.reglage, figee.figee_le, figee.taille).run();
         } catch (e) { figee = null; }
       }
       if (figee && arrivee.length >= 3 && !figee.arrivee) {
@@ -282,17 +318,17 @@ export async function onRequestGet({ request, env }) {
         course: num, prix: p.prix || (c.enrichissement && c.enrichissement.course && c.enrichissement.course.libelle) || '',
         heure: p.heure || (c.enrichissement && c.enrichissement.course && c.enrichissement.course.heure) || null,
         terrain: p.terrain || '', piste: p.piste || '',
-        synthese, affinee, banc: bancSel, bancStatut: b ? b.statut : null,
+        synthese, affinee, quinte, tailleAffinee, banc: bancSel, bancStatut: b ? b.statut : null,
         histConnu: { chevaux: affinee.filter((x) => x.histCourses > 0 || x.carriereCourses >= 3).length,
           cites: affinee.length,
           courses: affinee.reduce((s, x) => s + (x.histCourses || 0), 0) },
         arrivee: arrivee.slice(0, 5),
-        figee: figee ? { le: figee.figee_le, reglage: figee.reglage,
+        figee: figee ? { le: figee.figee_le, reglage: figee.reglage, taille: figee.taille || 3,
           synthese: selVerdict.synthese, banc: selVerdict.banc, affinee: selVerdict.affinee } : null,
         verdict: arrivee.length >= 3 ? {
           synthese: bilan3(selVerdict.synthese, arrivee),
           banc: bilan3(selVerdict.banc, arrivee),
-          affinee: bilan3(selVerdict.affinee, arrivee),
+          affinee: bilanSel(selVerdict.affinee, arrivee, tailleAffinee),
         } : null,
       });
     }
