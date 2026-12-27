@@ -22,6 +22,13 @@ main>h1{font-size:28px;margin:4px 0 2px}
 .sommaire{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
 .sommaire button{cursor:pointer;font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:8px 14px;border:1px solid var(--gold);border-radius:999px;background:#fff;color:#0D1E3D}
 .sommaire button.actif{background:var(--gold);color:#14213d}
+/* Bouton retour au sommaire (27/12/2026, demande de Bruno) : dans chaque
+   catégorie ouverte, en haut il reste visible pendant qu'on descend, et un
+   second attend en bas de la catégorie. Même bouton téléphone et ordinateur,
+   assez grand pour le doigt, pour ne plus être coincé dans une catégorie. */
+.retourSommaire{display:inline-flex;align-items:center;cursor:pointer;font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:8px 16px;margin:0 0 10px;border:1px solid var(--gold);border-radius:999px;background:#0D1E3D;color:#fff;box-shadow:0 2px 8px rgba(13,30,61,.25)}
+.retourSommaire.haut{position:sticky;top:8px;z-index:5}
+.retourSommaire.bas{margin:12px 0 12px}
 details.fam{margin:10px 0 0;border:1px solid #E3C878;border-radius:12px;background:#fff;padding:0 12px}
 details.fam>summary.famt{cursor:pointer;font-size:18px;font-weight:800;margin:0;padding:13px 2px;list-style-position:outside}
 details.fam[open]>summary.famt{border-bottom:2px solid var(--gold);margin-bottom:10px}
@@ -77,6 +84,7 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
   main>h1{font-size:24px}
   details.fam>summary.famt{font-size:16.5px;padding:12px 2px}
   .sommaire button{font-size:14.5px;padding:8px 11px;min-height:42px}
+  .retourSommaire{font-size:14.5px;padding:8px 14px;min-height:44px}
   details.fam{padding:0 9px}
   .grille{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
   .grille section.card{padding:10px}
@@ -99,7 +107,7 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <h1>Administration</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
-<nav class="sommaire" aria-label="Sommaire de l'Administration">
+<nav class="sommaire" id="sommaireAdmin" tabindex="-1" aria-label="Sommaire de l'Administration">
 <button type="button" data-cible="famQuinte" class="actif">🏆 Mon Quinté</button>
 <button type="button" data-cible="famCpc">🏇 Mon course par course</button>
 <button type="button" data-cible="famPronos">📰 Autres pronostics</button>
@@ -265,6 +273,31 @@ document.getElementById('detGo').onclick = function(){
 (function(){
   var parties = Array.prototype.slice.call(document.querySelectorAll('details.fam'));
   var boutons = Array.prototype.slice.call(document.querySelectorAll('.sommaire button'));
+  var sommaire = document.getElementById('sommaireAdmin');
+  // Bouton retour dans chaque catégorie : en haut, il reste visible pendant
+  // qu'on descend dans la catégorie ; en bas, un second bouton attend à la
+  // fin. Un appui replie la catégorie et ramène au sommaire, en haut.
+  function retourSommaire(){
+    parties.forEach(function(q){ q.open = false; });
+    marquer();
+    if (sommaire) {
+      sommaire.scrollIntoView({behavior:'smooth', block:'start'});
+      setTimeout(function(){ sommaire.focus({preventScroll:true}); }, 450);
+    }
+  }
+  parties.forEach(function(p){
+    var grille = p.querySelector('.grille');
+    if (!grille) return;
+    ['haut','bas'].forEach(function(position){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'retourSommaire ' + position;
+      b.textContent = '⬆ Retour au sommaire de l\'Administration';
+      b.onclick = retourSommaire;
+      if (position === 'haut') p.insertBefore(b, grille);
+      else p.appendChild(b);
+    });
+  });
   function marquer(){
     boutons.forEach(function(b){
       var p = document.getElementById(b.getAttribute('data-cible'));
