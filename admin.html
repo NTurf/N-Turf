@@ -48,10 +48,10 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <div class="fam"><h2 class="famt">🏇 Pronostics et course par course</h2><div class="grille">
 <section class="card" id="cMaj" style="border:2px solid var(--gold)">
 <h2>Mettre à jour le site</h2>
-<p style="color:var(--soft)">Choisis ton fichier N-Turf (Quinté) ou ton fichier course par course : le site reconnaît lequel c'est, le lit, puis te montre le résultat. Rien n'est publié tant que tu n'as pas appuyé sur « Publier ».</p>
+<p style="color:var(--soft)">Vase communicant : fichier rempli → il nourrit le site quand tu appuies sur « Publier ». Saisie vide → le site le remplit avec les courses saisies ici, puis tu cliques « Exporter ». Rien n'est publié sans ton geste.</p>
 <input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p id="msg" class="msg"></p>
-<p><a class="btn ghost" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
+<p><a class="btn ghost" id="exportQuinte" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
 </section>
 <section class="card" id="cQuinteTel" style="border:2px solid var(--gold);grid-column:1/-1">
 <h2>📱 Quinté téléphone (sans ton fichier)</h2>
@@ -220,11 +220,46 @@ document.getElementById('fichier').onchange = function(){
         if (CPC.demain && CPC.jour && CPC.jour.archive) CPC.demain.archive = CPC.jour.archive;
         choisirCpc(CPC.jour ? 'jour' : 'demain');
       } else {
-        typeF = 'quinte'; donnees = NT.lire(wb);
+        // Vase communicant (27/12/2026) : le fichier maître est conservé dès le
+        // dépôt, même si sa feuille Saisie est vide (course saisie sur le site).
+        // Saisie vide = rien à publier : on le garde, puis « Exporter » le rend
+        // rempli. Saisie remplie = aperçu habituel, publication par son geste.
+        typeF = 'quinte';
         fichierBrut = { buf: r.result, nom: f.name };
         try { ARCH = NT.lireArchive(wb); } catch (e) { ARCH = []; }
-        rendu.innerHTML = NT.afficher(donnees);
-        msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Vérifie ci-dessous, puis publie.'; majBoutons(); majBoutons();
+        var saisieVide = false;
+        try { donnees = NT.lire(wb); }
+        catch (e) {
+          if (!wb.Sheets['Saisie']) throw e;
+          saisieVide = true; donnees = null;
+        }
+        var exp = document.getElementById('exportQuinte');
+        exp.style.pointerEvents = 'none'; exp.style.opacity = '.55';
+        msg.className = 'msg'; msg.textContent = 'Fichier reçu, je le conserve…';
+        fetch('/api/admin/quinte-fichier', {method:'POST', headers:{'content-type':'application/octet-stream', 'x-fichier-nom': encodeURIComponent(fichierBrut.nom)}, body: fichierBrut.buf})
+          .then(function(rep){ if (!rep.ok) throw new Error('conservation'); })
+          .then(function(){
+            exp.style.pointerEvents = ''; exp.style.opacity = '';
+            if (saisieVide) {
+              exp.className = 'btn';
+              msg.className = 'msg ok';
+              msg.textContent = '✓ Fichier reçu. Ta Saisie est vide : rien n\'est publié. Clique maintenant sur « Exporter le fichier Quinté corrigé » juste en dessous : ton fichier reviendra rempli avec les courses saisies sur le site.';
+              if (ARCH.length) envoyerArchive().then(function(n){
+                if (n !== null) msg.textContent += ' Archive du fichier bien reçue par le site (' + n.courses + ' course(s)).';
+              }).catch(function(){});
+              return;
+            }
+            rendu.innerHTML = NT.afficher(donnees);
+            msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Vérifie ci-dessous, puis publie. Il est aussi conservé : « Exporter » te le rendra corrigé et complété par le site.';
+            majBoutons();
+            document.getElementById('apercu').hidden = false; document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
+            document.getElementById('msg2').textContent = ''; document.getElementById('publier').disabled = false;
+          })
+          .catch(function(){
+            exp.style.pointerEvents = ''; exp.style.opacity = '';
+            msg.className = 'msg err'; msg.textContent = 'Ton fichier n\'a pas pu être conservé par le site : réessaie le dépôt.';
+          });
+        return;
       }
       document.getElementById('apercu').hidden = false; document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
       document.getElementById('msg2').textContent = ''; document.getElementById('publier').disabled = false;
