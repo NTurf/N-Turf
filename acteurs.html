@@ -12,7 +12,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261212a">
+<link rel="stylesheet" href="/nturf.css?v=20261227coulisses2">
 <!--seo-langues-->
 <link rel="canonical" href="https://n-turf.net/acteurs">
 <link rel="alternate" hreflang="fr" href="https://n-turf.net/acteurs">
@@ -29,11 +29,11 @@
 /* Le choix du pays (site.js) s'insère après le h1, donc dans le héro : ses drapeaux ne doivent jamais hériter du plein cadre de la photo (25/12/2026, drapeau italien géant sur le texte) */
 .cc-hero .paysbar{position:relative;z-index:2}
 .cc-hero .paysbar img{position:static;width:24px;height:16px;object-fit:cover}
-.cc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,20,43,.90) 0%,rgba(8,20,43,.52) 52%,rgba(8,20,43,.05) 82%),linear-gradient(90deg,rgba(8,20,43,.45),rgba(8,20,43,0) 60%)}
+.cc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,20,43,.58) 0%,rgba(8,20,43,.22) 52%,rgba(8,20,43,0) 82%),linear-gradient(90deg,rgba(8,20,43,.22),rgba(8,20,43,0) 60%)}
 .cc-hero-in{position:relative;z-index:1;max-width:900px;padding:24px 28px 22px}
-.cc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px;max-width:900px}.cc-stats div{background:rgba(8,20,43,.34);backdrop-filter:blur(2px);text-shadow:0 1px 6px rgba(0,0,0,.85);border:2px solid rgba(240,180,41,.9);border-radius:12px;padding:8px 6px;text-align:center}.cc-stats b{display:block;font-size:26px;line-height:1.1;color:#F0B429}.cc-stats span{font-size:13.5px;font-weight:700;line-height:1.25}@media(max-width:600px){.cc-stats{grid-template-columns:repeat(4,1fr);gap:5px}.cc-stats b{font-size:19px}.cc-stats span{font-size:11.5px}}
+.cc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px;max-width:900px}.cc-stats div{background:rgba(255,255,255,.10);backdrop-filter:blur(1px);text-shadow:0 1px 6px rgba(0,0,0,.85);border:2px solid rgba(240,180,41,.9);border-radius:12px;padding:8px 6px;text-align:center}.cc-stats b{display:block;font-size:26px;line-height:1.1;color:#F0B429}.cc-stats span{font-size:13.5px;font-weight:700;line-height:1.25}@media(max-width:600px){.cc-stats{grid-template-columns:repeat(4,1fr);gap:5px}.cc-stats b{font-size:19px}.cc-stats span{font-size:11.5px}}
 .cc-metiers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 12px;max-width:900px}
-.cc-metiers a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:8px 6px;border:2px solid rgba(240,180,41,.9);border-radius:16px;background:rgba(8,20,43,.34);backdrop-filter:blur(2px);text-shadow:0 1px 6px rgba(0,0,0,.85);color:#fff;text-decoration:none;font-size:17px;font-weight:800;line-height:1.1;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.cc-metiers a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:8px 6px;border:2px solid rgba(240,180,41,.9);border-radius:16px;background:rgba(255,255,255,.10);backdrop-filter:blur(1px);text-shadow:0 1px 6px rgba(0,0,0,.85);color:#fff;text-decoration:none;font-size:17px;font-weight:800;line-height:1.1;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .cc-metiers a span{font-size:20px;line-height:1}
 .cc-metiers a:active,.cc-metiers a:focus{background:#F0B429;color:#0D1E3D}
 body[data-page="acteurs"] section.card{scroll-margin-top:18px}
@@ -77,7 +77,7 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
 @media (max-width:600px){
   .cc-hero{margin:-16px -16px 14px}
   .cc-hero>img.cc-photo{object-position:58% 42%}
-  .cc-hero::after{background:linear-gradient(0deg,rgba(8,20,43,.92) 0%,rgba(8,20,43,.55) 58%,rgba(8,20,43,.12) 100%)}
+  .cc-hero::after{background:linear-gradient(0deg,rgba(8,20,43,.62) 0%,rgba(8,20,43,.25) 58%,rgba(8,20,43,0) 100%)}
   .cc-hero-in{padding:18px 14px 16px}
   .cc-hero h1{font-size:31px}
   .cc-metiers{grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0}
@@ -88,6 +88,17 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
   body[data-page="acteurs"] section.card h2{font-size:19.5px!important}
   .cc-exemple{padding:2px 8px 4px}.cc-exemple .fpro .nom{font-size:22px}
 }
+/* 27/12/2026 : dessous nettement compact, demande Bruno */
+body[data-page="acteurs"] section.card{padding:10px 14px 8px!important;margin:7px 0!important;border-radius:12px}
+body[data-page="acteurs"] section.card h2{font-size:19px!important;margin:0 0 6px!important;padding-bottom:5px!important}
+body[data-page="acteurs"] section.card p{font-size:14.5px!important;line-height:1.42!important;margin:5px 0!important}
+body[data-page="acteurs"] .regl{font-size:14px!important;line-height:1.42!important;margin:5px 0!important}body[data-page="acteurs"] .regl li{margin:2px 0!important}
+.cc-exemple{padding:0 8px 2px!important;margin:6px 0!important}.cc-exemple .fpro{margin:5px 0!important}.cc-exemple .fpro .tete{padding:7px 10px 5px!important}.cc-exemple .fpro .nom{font-size:20px!important}.cc-exemple .fpro .bloc{padding:6px 10px!important}.cc-exemple .fpro .bloc h3{font-size:15px!important;margin:0 0 2px!important}.cc-exemple .fpro .bloc p{font-size:13.5px!important;line-height:1.4!important}
+.cc-etapes{gap:6px!important;margin-top:6px!important}.cc-etapes div{padding:8px 9px!important}.cc-etapes b{font-size:15px!important}.cc-etapes span{font-size:13px!important;line-height:1.4!important}
+body[data-page="acteurs"] .rubs{gap:6px!important}body[data-page="acteurs"] .rub{padding:8px 9px!important}body[data-page="acteurs"] .rub b{font-size:15px!important}body[data-page="acteurs"] .rub span{font-size:13px!important;line-height:1.4!important}
+.cc-final .formules{gap:6px!important}.cc-final .formules>div{padding:8px 9px!important}
+.cc-cta{margin:7px 0 1px!important}
+@media(max-width:600px){body[data-page="acteurs"] section.card{padding:9px 10px 7px!important;margin:6px 0!important}body[data-page="acteurs"] section.card h2{font-size:18px!important}}
 </style>
 </head>
 <body data-page="acteurs">
@@ -257,7 +268,7 @@ body[data-page="acteurs"] .rub b{font-family:'Playfair Display',Georgia,serif;fo
   </ul>
 </section>
 </main>
-<script src="/site.js?v=20261226p"></script>
+<script src="/site.js?v=20261227coulisses2"></script>
 <script>
 /* Le choix du pays est inséré par site.js après le premier h1, qui est celui du héro :
    on le replace juste sous le héro, à sa place habituelle (25/12/2026). */
