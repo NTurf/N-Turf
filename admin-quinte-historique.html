@@ -36,7 +36,7 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
 <div id="refus" class="note" hidden>🔒 Réservé à l'administrateur, pour toi seul. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
 <section class="card">
-<p class="sub"><b>Toutes les courses depuis 2014</b> sont enregistrées ici, en privé. Chaque Quinté+ est aspiré en entier : partants, arrivée, <b>déferrages</b>, cotes et <b>tous les rapports</b>. Pour une autre course, clique dessus : son détail complet se charge et reste enregistré. Ton fichier maître n'est pas touché.</p>
+<p class="sub"><b>Toutes les courses depuis 2014</b> sont enregistrées ici, en privé. Chaque Quinté+ est aspiré en entier : partants, arrivée, <b>déferrages</b>, cotes, <b>tous les rapports</b> et, au galop et en haies, l'<b>état du terrain</b> (lourd, collant, souple…). Pour une autre course, clique dessus : son détail complet se charge et reste enregistré. Ton fichier maître n'est pas touché.</p>
 <div class="chiffres" id="chiffres"></div>
 <div class="barre"><i id="prog"></i></div>
 <p class="msg" id="msg">Chargement…</p>
@@ -98,6 +98,7 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
       [N(e.courses), 'courses enregistrées'], [N(e.quintes), 'Quinté+ complets'],
       [N(e.partants), 'partants détaillés'], [N(e.avecFerrure), 'avec ferrure / déferrage'],
       [N(e.avecCorde), 'avec numéro de corde (galop)'],
+      [N(e.avecTerrain), 'courses avec terrain (galop/haies)'],
       [N(e.joursFaits) + ' / ' + N(e.totalJours), 'jours depuis 2014 (' + pct + ' %)'],
       [fr(e.premierJour) + ' → ' + fr(e.dernierJour), 'période en base']
     ].map(function(x){ return '<section class="card"><div class="gros">' + E(x[0]) + '</div><small>' + E(x[1]) + '</small></section>'; }).join('');
@@ -106,7 +107,8 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
     m.textContent = pct >= 100
       ? '✓ Toutes les courses depuis 2014 sont enregistrées, Quinté+ détaillés compris.'
       : 'Rattrapage remonté jusqu’au ' + fr(e.curseur) + ' · ' + N(e.courses) + ' courses · ' + N(e.quintes) + ' Quinté+ complets'
-        + (e.joursErreur ? ' · ' + e.joursErreur + ' jour(s) à reprendre' : '');
+        + (e.joursErreur ? ' · ' + e.joursErreur + ' jour(s) à reprendre' : '')
+        + (e.terrainJoursRestants ? ' · terrain à compléter sur ' + N(e.terrainJoursRestants) + ' jour(s) déjà aspirés (sans recommencer)' : '');
   }
   function api(url, opt){
     return fetch(url, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opt || {}))
@@ -157,6 +159,9 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
           tableau('Numéro de corde au galop (tranches)', a.corde) +
           tableau('Numéro de corde au galop (par numéro)', a.cordeNum) +
           tableau('Sens de la corde', a.sensCorde) +
+          tableau('État du terrain (galop/haies)', a.terrain) +
+          tableau('Pénétromètre', a.terrainVal) +
+          tableau('Piste', a.piste) +
           tableau('Cote', a.cote) + tableau('Recul', a.recul) + tableau('Œillères', a.oeilleres);
       }).catch(function(e){ z.innerHTML = '<p class="msg err">⚠ ' + E(e.message) + '</p>'; });
   };
@@ -175,7 +180,7 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
             return '<tr class="course" data-j="' + E(c.jour) + '" data-r="' + c.reunion + '" data-c="' + c.course + '">' +
               '<td>' + fr(c.jour) + '<br>R' + c.reunion + 'C' + c.course + '</td>' +
               '<td><b>' + E(c.hippo) + '</b>' + (c.quinte ? ' ⭐ Quinté+' : '') + '<br>' + E(c.prix) + '</td>' +
-              '<td>' + E(c.disc) + '<br>' + E(c.spec || '') + (c.dist ? ' · ' + c.dist + ' m' : '') + '</td>' +
+              '<td>' + E(c.disc) + '<br>' + E(c.spec || '') + (c.dist ? ' · ' + c.dist + ' m' : '') + (c.terrain ? '<br>🌧 ' + E(c.terrain) : '') + '</td>' +
               '<td><b>' + E((c.arrivee || []).slice(0, 5).join(' - ')) + '</b></td>' +
               '<td>' + (c.detail ? '✓ ' + (c.partants_nb || '') + ' partants' : 'à charger') + '</td></tr>';
           }).join('') + '</tbody></table>'
@@ -197,6 +202,7 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertic
         document.getElementById('dArr').innerHTML = 'Arrivée : <b>' + E((c.arrivee || []).join(' - ')) + '</b> · ' +
           E(c.disc) + ' ' + E(c.spec || '') + (c.dist ? ' · ' + c.dist + ' m' : '') +
           (c.corde === 'G' ? ' · corde à gauche' : c.corde === 'D' ? ' · corde à droite' : '') +
+          (c.piste ? ' · piste ' + E(c.piste) : '') + (c.terrain ? ' · 🌧 terrain : <b>' + E(c.terrain) + '</b>' : '') +
           (c.allocation ? ' · ' + N(c.allocation) + ' €' : '');
         document.getElementById('dPartants').innerHTML =
           '<table><thead><tr><th>N°</th><th>Cheval</th><th>Place</th><th>Ferrure</th><th>Cote</th><th>Musique</th><th>Driver / jockey</th><th>Entraîneur</th><th>Gains</th></tr></thead><tbody>' +

@@ -11,6 +11,19 @@ export const QH_DEBUT = '2014-01-01';
 const FER = { DEFERRE_ANTERIEURS_POSTERIEURS: 'D4', DEFERRE_ANTERIEURS: 'DA', DEFERRE_POSTERIEURS: 'DP', PROTEGE_ANTERIEURS_POSTERIEURS: 'P4', PROTEGE_ANTERIEURS: 'PA', PROTEGE_POSTERIEURS: 'PP', PROTEGE_ANTERIEURS_DEFERRE_POSTERIEURS: 'PA DP', DEFERRE_ANTERIEURS_PROTEGE_POSTERIEURS: 'DA PP' };
 const OEIL = { OEILLERES_CLASSIQUE: 'Œillères', OEILLERES_AUSTRALIENNES: 'Œill. australiennes' };
 const SPEC = { ATTELE: 'Attelé', MONTE: 'Monté', PLAT: 'Plat', HAIES: 'Haies', STEEPLECHASE: 'Steeple', CROSS: 'Cross' };
+const PISTE = { HERBE: 'Herbe', GAZON: 'Herbe', SABLE: 'Sable', CENDREE: 'Cendrée', PSF: 'PSF', FIBRE: 'Fibre', MACHEFER: 'Mâchefer', POUZZOLANE: 'Pouzzolane' };
+// État du terrain (galop plat et obstacle/haies, demande de Bruno 27/12/2026) :
+// pénétromètre PMU, intitulé officiel (lourd, collant, souple, PSF standard…)
+// + commentaire éventuel, et valeur chiffrée quand l'intitulé la porte.
+export function terrainDe(c) {
+  const pen = (c && c.penetrometre) || {};
+  const intitule = String(pen.intitule || '').replace(/\s+/g, ' ').trim();
+  const commentaire = String(pen.commentaire || '').replace(/\s+/g, ' ').trim();
+  const terrain = [intitule, commentaire].filter(Boolean).join(' · ');
+  const m = terrain.match(/(\d+)[,.](\d+)/);
+  return { piste: c && c.typePiste ? (PISTE[c.typePiste] || String(c.typePiste).toLowerCase()) : '',
+    terrain, terrainVal: m ? parseFloat(m[1] + '.' + m[2]) : null };
+}
 
 let _pret = false;
 export async function prepQuinteHisto(db) {
@@ -34,6 +47,12 @@ export async function prepQuinteHisto(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS qh_part_nom ON qh_partants (nom, jour)'),
     db.prepare('CREATE TABLE IF NOT EXISTS qh_meta (cle TEXT PRIMARY KEY, valeur TEXT)'),
   ]);
+  // terrain galop/haies ajouté après coup : colonnes sur la table existante,
+  // sans toucher au curseur ni aux jours déjà aspirés (2022/2023 déjà faits).
+  for (const col of ['piste TEXT', 'terrain TEXT', 'terrain_val REAL']) {
+    try { await db.prepare('ALTER TABLE qh_courses ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ }
+  }
+  try { await db.prepare('CREATE INDEX IF NOT EXISTS qh_courses_terrain ON qh_courses (disc, terrain)').run(); } catch (e) { /* */ }
   _pret = true;
 }
 
@@ -97,8 +116,9 @@ export async function aspirerDetail(db, jour, reunion, course, c) {
       +p.nombreCourses || null, +p.nombreVictoires || null, +p.nombrePlaces || null,
       +p.reductionKilometrique || null));
   }
-  q.push(db.prepare('UPDATE qh_courses SET detail = 1, rapports = ?, partants_nb = ? WHERE jour = ? AND reunion = ? AND course = ?')
-    .bind(JSON.stringify(rapports), L.filter((p) => p.statut !== 'NON_PARTANT').length, jour, reunion, course));
+  const t = terrainDe(c);
+  q.push(db.prepare('UPDATE qh_courses SET detail = 1, rapports = ?, partants_nb = ?, piste = ?, terrain = ?, terrain_val = ? WHERE jour = ? AND reunion = ? AND course = ?')
+    .bind(JSON.stringify(rapports), L.filter((p) => p.statut !== 'NON_PARTANT').length, t.piste, t.terrain, t.terrainVal, jour, reunion, course));
   for (let i = 0; i < q.length; i += 50) await db.batch(q.slice(i, i + 50));
   return { partants: L.length, rapports: rapports.length };
 }
@@ -118,18 +138,20 @@ export async function aspirerJour(db, jour) {
       if (!G.length) continue; // annulée / sans arrivée officielle
       const quinte = estQuinte(c) ? 1 : 0;
       courses++; if (quinte) quintes.push({ r: r.numOfficiel, c });
+      const t = terrainDe(c);
       q.push(db.prepare(`INSERT INTO qh_courses
-        (jour, reunion, course, hippo, prix, disc, spec, dist, corde, allocation, heure, quinte, arrivee, groupes)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        (jour, reunion, course, hippo, prix, disc, spec, dist, corde, allocation, heure, quinte, arrivee, groupes, piste, terrain, terrain_val)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(jour, reunion, course) DO UPDATE SET hippo = excluded.hippo, prix = excluded.prix,
           disc = excluded.disc, spec = excluded.spec, dist = excluded.dist, corde = excluded.corde,
           allocation = excluded.allocation, heure = excluded.heure, quinte = excluded.quinte,
-          arrivee = excluded.arrivee, groupes = excluded.groupes`).bind(
+          arrivee = excluded.arrivee, groupes = excluded.groupes,
+          piste = excluded.piste, terrain = excluded.terrain, terrain_val = excluded.terrain_val`).bind(
         jour, r.numOfficiel, c.numOrdre, hippo, c.libelle || '', discDe(c.discipline),
         SPEC[c.discipline] || c.discipline || '', +c.distance || null,
         c.corde === 'CORDE_GAUCHE' ? 'G' : c.corde === 'CORDE_DROITE' ? 'D' : '',
         +c.montantPrix || +c.montantTotalOffert || null, c.heureDepart || null, quinte,
-        JSON.stringify(G.flat()), JSON.stringify(G)));
+        JSON.stringify(G.flat()), JSON.stringify(G), t.piste, t.terrain, t.terrainVal));
     }
   }
   q.push(db.prepare(`INSERT INTO qh_jours (jour, etat, courses, quintes, maj) VALUES (?, 1, ?, ?, ?)
@@ -141,6 +163,34 @@ export async function aspirerJour(db, jour) {
     try { await aspirerDetail(db, jour, x.r, x.c.numOrdre, x.c); details++; } catch (e) { /* reprise au clic */ }
   }
   return { jour, courses, quintes: quintes.length, details };
+}
+
+// Complète le terrain des courses galop/haies DÉJÀ en base (rattrapage déjà
+// remonté en 2022/2023 : on ne recommence rien). Un programme PMU par jour,
+// aucune relecture des partants ni des rapports, curseur intact. Terrain
+// absent au PMU = '' (vérifié, pas à reprendre), NULL = pas encore complété.
+export async function completerTerrain(db, maxJours = 4) {
+  await prepQuinteHisto(db);
+  const jours = ((await db.prepare(
+    `SELECT DISTINCT jour FROM qh_courses WHERE terrain IS NULL AND disc IN ('Plat','Obstacle')
+     ORDER BY jour DESC LIMIT ?`).bind(maxJours).all()).results) || [];
+  let maj = 0;
+  for (const { jour } of jours) {
+    const prog = await get(`${BASE}/${pmuDate(jour)}`);
+    const q = [];
+    for (const r of ((prog && prog.programme && prog.programme.reunions) || []).filter((x) => x.pays && x.pays.code === 'FRA')) {
+      for (const c of r.courses || []) {
+        const t = terrainDe(c);
+        q.push(db.prepare('UPDATE qh_courses SET piste = ?, terrain = ?, terrain_val = ? WHERE jour = ? AND reunion = ? AND course = ?')
+          .bind(t.piste, t.terrain, t.terrainVal, jour, r.numOfficiel, c.numOrdre));
+      }
+    }
+    // courses du jour absentes du programme relu : marquées vérifiées, pas de boucle
+    q.push(db.prepare("UPDATE qh_courses SET terrain = '' WHERE jour = ? AND terrain IS NULL").bind(jour));
+    for (let i = 0; i < q.length; i += 50) await db.batch(q.slice(i, i + 50));
+    maj++;
+  }
+  return maj;
 }
 
 // Rattrapage borné, du plus récent vers 2014, point de reprise en base.
@@ -166,7 +216,10 @@ export async function avancerQuinteHisto(db, maxJours = 8) {
     jours++; curseur = jourMoins(curseur, 1);
     await metaEcrire(db, 'curseur', curseur);
   }
-  return { jours, courses, quintes, curseur, termine: curseur < QH_DEBUT };
+  // en parallèle, sans recommencer : terrain des jours déjà aspirés
+  let terrainJours = 0;
+  try { terrainJours = await completerTerrain(db, 4); } catch (e) { /* repris au prochain passage */ }
+  return { jours, courses, quintes, curseur, terrainJours, termine: curseur < QH_DEBUT };
 }
 
 export async function etatQuinteHisto(db) {
@@ -187,6 +240,8 @@ export async function etatQuinteHisto(db) {
     partants: await n('SELECT COUNT(*) AS n FROM qh_partants'),
     avecFerrure: await n("SELECT COUNT(*) AS n FROM qh_partants WHERE fer != ''"),
     avecCorde: await n('SELECT COUNT(*) AS n FROM qh_partants WHERE corde IS NOT NULL'),
+    avecTerrain: await n("SELECT COUNT(*) AS n FROM qh_courses WHERE terrain IS NOT NULL AND terrain != ''"),
+    terrainJoursRestants: await n("SELECT COUNT(DISTINCT jour) AS n FROM qh_courses WHERE terrain IS NULL AND disc IN ('Plat','Obstacle')"),
     avecRapports: await n("SELECT COUNT(*) AS n FROM qh_courses WHERE rapports IS NOT NULL AND rapports != '[]'"),
     premierJour: (await db.prepare('SELECT MIN(jour) AS j FROM qh_courses').first() || {}).j || null,
     dernierJour: (await db.prepare('SELECT MAX(jour) AS j FROM qh_courses').first() || {}).j || null,
@@ -224,5 +279,12 @@ export async function analysesQuinteHisto(db, disc = '') {
     cordeNum: await agg('p.corde', 'AND p.corde IS NOT NULL'),
     sensCorde: await agg(`CASE WHEN c.corde = 'G' THEN 'Corde à gauche'
       WHEN c.corde = 'D' THEN 'Corde à droite' ELSE 'Sens non indiqué' END`),
+    terrain: await agg("c.terrain", "AND c.terrain IS NOT NULL AND c.terrain != ''"),
+    terrainVal: await agg(`CASE WHEN c.terrain_val < 2.5 THEN 'Pénétromètre < 2,5'
+      WHEN c.terrain_val < 3.5 THEN 'Pénétromètre 2,5 à 3,5'
+      WHEN c.terrain_val < 4.5 THEN 'Pénétromètre 3,5 à 4,5'
+      WHEN c.terrain_val < 5.5 THEN 'Pénétromètre 4,5 à 5,5'
+      ELSE 'Pénétromètre 5,5 et +' END`, 'AND c.terrain_val IS NOT NULL'),
+    piste: await agg("c.piste", "AND c.piste IS NOT NULL AND c.piste != ''"),
   };
 }

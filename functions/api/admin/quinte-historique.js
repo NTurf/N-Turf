@@ -37,7 +37,7 @@ export async function onRequestGet({ request, env }) {
     const where = ou.length ? 'WHERE ' + ou.join(' AND ') : '';
     const total = (await db.prepare(`SELECT COUNT(*) AS n FROM qh_courses ${where}`).bind(...args).first()).n;
     const courses = ((await db.prepare(
-      `SELECT jour, reunion, course, hippo, prix, disc, spec, dist, quinte, arrivee, detail, partants_nb
+      `SELECT jour, reunion, course, hippo, prix, disc, spec, dist, piste, terrain, quinte, arrivee, detail, partants_nb
        FROM qh_courses ${where} ORDER BY jour DESC, reunion, course LIMIT 50 OFFSET ?`)
       .bind(...args, page * 50).all()).results) || [];
     return json({ ok: true, total, page, courses: courses.map((c) => ({ ...c, arrivee: JSON.parse(c.arrivee || '[]') })) });
@@ -67,7 +67,7 @@ export async function onRequestGet({ request, env }) {
   if (vue === 'export') {
     // CSV privé des partants Quinté+ détaillés (pour travailler hors site)
     const L = ((await db.prepare(
-      `SELECT p.jour, c.hippo, c.prix, c.disc, c.spec, c.dist, c.corde AS sens_corde, p.num, p.nom, p.place, p.np, p.age, p.sexe,
+      `SELECT p.jour, c.hippo, c.prix, c.disc, c.spec, c.dist, c.piste, c.terrain, c.terrain_val, c.corde AS sens_corde, p.num, p.nom, p.place, p.np, p.age, p.sexe,
               p.musique, p.monte, p.entr, p.ecurie, p.elev, p.fer, p.oeil, p.corde, p.recul, p.poids,
               p.cote, p.cote_ref, p.gains, p.nb_courses, p.nb_victoires, p.nb_places, c.arrivee
        FROM qh_partants p JOIN qh_courses c
