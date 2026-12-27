@@ -23,7 +23,7 @@ function page(titre, desc, canon, corps, type = 'website') {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette3">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
 <style>.billet .txt{line-height:1.6;overflow-wrap:anywhere}.billet .par{color:var(--soft);font-size:14px;margin:-4px 0 10px}.blist h2{margin-bottom:2px}.blist h2 a{text-decoration:none}</style></head>
 <body data-page="journal">
 <main>
@@ -31,7 +31,7 @@ ${corps}
 <p class="note2" id="ecrire" hidden><a href="/ecrire-billet.html">✍ Écrire un billet</a></p>
 <section class="card"><h2>Vous aussi, racontez les courses</h2><p>Pronostiqueur, passionné, lad, éleveur, entraîneur : vous pouvez écrire dans le Journal N-TURF. <a href="/rejoindre.html">Contactez-nous</a>. L'inscription au site est gratuite.</p><p><a class="btn" href="/inscription.html">S'inscrire gratuitement</a></p></section>
 </main>
-<script src="/site.js?v=20261227gazette3"></script>
+<script src="/site.js?v=20261227gazette4"></script>
 <script>fetch('/api/journal',{credentials:'same-origin'}).then(function(r){ if (r.ok) document.getElementById('ecrire').hidden = false; }).catch(function(){});</script>
 </body>
 </html>`;
@@ -47,7 +47,7 @@ export async function onRequestGet({ env, params, request }) {
   const j = new URL(request.url).searchParams.get('j');
   const types = { pronos:['recap'], pro:['recap-pro'], manager:['recap-manager','reportage'] }[j];
   const L = types ? tous.filter((b)=>types.includes(b.type)) : tous;
-  const boutons = `<nav class="gazette-nav"><a class="pronos" href="/journal?j=pronos">🏇 Journal des Courses</a><a class="pro" href="/journal?j=pro">🐴 Journal des Pros</a><a class="manager" href="/journal?j=manager">🐎 Journal des Écuries</a><a href="/journal">Tous les billets</a></nav>`;
+  const boutons = `<nav class="gazette-nav"><a class="pronos" href="/journal?j=pronos">🏇 Journal des Courses</a><a class="pro" href="/journal?j=pro">🐴 Journal des Pros</a><a class="manager" href="/journal?j=manager">🐎 Journal des Écuries</a><a href="/journal">Tous les billets</a><a href="/gazette">📰 Feuilleter / imprimer la Gazette</a></nav>`;
   const masthead = (sous) => `<div class="gazette-mast"><div class="gm-date"><span>N-TURF</span><span>Édition du jour</span><span>Gratuit</span></div><h1>Gazette du Turf</h1><div class="gm-devise">${sous}</div></div>`;
   const meta = { recap:['','🏇 Journal des Courses','Favoris, Quinté+ et arrivées'], 'recap-pro':['pro','🐴 Journal des Pros','Entraîneurs et drivers en vue'], 'recap-manager':['manager','🐎 Journal des Écuries','La vie de Turf Manager'] };
   const titreUne = (b) => { const m = String(b.texte||'').match(/<h2>([\s\S]*?)<\/h2>/); return m ? m[1].replace(/<[^>]+>/g,'') : b.titre.replace(/^[^—]+—\s*/,''); };
