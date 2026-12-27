@@ -145,9 +145,9 @@ async function pageCourses(db) {
 
 const CSS = `
 .gz-barre{position:sticky;bottom:10px;z-index:50;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px auto 6px;max-width:1240px}
-.gz-barre button{border:2px solid #0D1E3D;background:#0D1E3D;color:#fff;font-weight:900;font-size:16px;padding:12px 18px;cursor:pointer;min-height:52px}
-.gz-barre button[disabled]{opacity:.35;cursor:default}
-.gz-barre .gz-num{background:#fff;color:#0D1E3D;cursor:default}
+.gz-barre button{border:2px solid #0D1E3D;background:#0D1E3D;color:#fff;font-weight:900;font-size:16px;padding:12px 18px;cursor:pointer;min-height:52px;opacity:1!important;pointer-events:auto;box-shadow:0 4px 14px rgba(13,30,61,.35)}
+.gz-barre button[disabled]{opacity:1!important;background:#5A6B84;border-color:#5A6B84;color:#fff;cursor:default}
+.gz-barre .gz-num{background:#fff!important;color:#0D1E3D;cursor:default;opacity:1!important}
 .gz-barre .gz-print{background:#A87C06;border-color:#A87C06}
 .gz-onglets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .gz-onglets button{font-weight:900;padding:10px 14px;border:2px solid #0D1E3D;background:#fff;color:#0D1E3D;cursor:pointer;font-size:15px;min-height:48px}
@@ -363,13 +363,13 @@ export async function onRequestGet({ env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette10">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette11">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette10"></script>
+<script src="/site.js?v=20261227gazette11"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
