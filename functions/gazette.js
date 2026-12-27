@@ -301,8 +301,9 @@ export async function onRequestGet({ env }) {
 
   const pagesVisions = VISIONS.map((v) => {
     const b = parType[v.type];
+    const bilan = b ? (String(b.texte || '').match(/<!--bilan-nturf-->([\s\S]*?)<!--\/bilan-nturf-->/) || [])[1] || '' : '';
     const dense = v.type === 'recap' && courses
-      ? courses + (b ? `<p class="gazette-signature"><a href="${lienBillet(b)}">Le Journal des Courses complet dans le Journal N-TURF →</a></p>` : '')
+      ? courses + bilan + (b ? `<p class="gazette-signature"><a href="${lienBillet(b)}">Le Journal des Courses complet dans le Journal N-TURF →</a></p>` : '')
       : b
         ? `<div class="gz-dense"><article class="billet"><div class="txt">${b.texte}</div></article></div><p class="gazette-signature"><a href="${lienBillet(b)}">Ce journal dans le Journal N-TURF →</a></p>`
         : `<section class="card"><p class="empty">Ce journal arrive dans la matinée, revenez dans un instant.</p></section>`;
