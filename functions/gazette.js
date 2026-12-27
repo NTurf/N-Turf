@@ -206,7 +206,8 @@ async function pageCourses(db, membre) {
     }
     const chevaux = [...parN.values()].map((x) => {
       const { verdict, accroche } = avisDe(x.brut);
-      return { ...x, verdict: verdict || AVIS_STATUT[x.statut] || '', accroche };
+      const v = (verdict || AVIS_STATUT[x.statut] || '').replace(/^(base|chance|outsider|écarté|coup de cœur)\s*[—–:-]\s*/i, '');
+      return { ...x, verdict: v ? v.charAt(0).toUpperCase() + v.slice(1) : '', accroche };
     }).filter((x) => x.verdict || x.accroche).sort((a, b) => a.n - b.n);
     if (!chevaux.length && !(h && (h.prono || []).length))
       return `<aside class="gz-hippo">${tete}<p>Son avis sur le Quinté+ arrive dans la matinée, ici même, partant par partant.</p></aside>`;
@@ -216,7 +217,7 @@ async function pageCourses(db, membre) {
       <p class="gz-hippo-course"><b>Quinté+${iso === demain ? ' de demain' : iso && iso < auj ? ' du ' + esc(dateFr) : ''}</b>${c.hippo ? ' · ' + esc(c.hippo) : ''}${c.libelle ? ' · ' + esc(c.libelle) : ''}${c.r && c.c ? ' · R' + c.r + 'C' + c.c : ''}</p>
       ${(h && h.prono || []).length ? `<p class="gz-hippo-prono"><span>Son pronostic</span>${h.prono.map((n) => `<b>${esc(n)}</b>`).join('')}</p>` : ''}
       <p class="gz-conc-titre">Son avis, partant par partant</p>
-      <div class="gz-hippo-grille">${chevaux.map((x) => `<article class="gz-hippo-cheval ${classeStatut(x.statut)}"><h4><b>${esc(x.n)}</b><span class="gz-hippo-nom">${esc(x.nom || '')}</span>${x.statut ? `<span class="gz-hippo-statut">${esc(x.statut)}</span>` : ''}${x.np ? '<i>non-partant</i>' : ''}</h4>${x.verdict ? `<p class="gz-hippo-verdict">${esc(x.verdict)}</p>` : ''}${x.accroche ? `<p class="gz-hippo-accroche">« ${esc(x.accroche)} »</p>` : ''}</article>`).join('') || '<p>Son avis arrive.</p>'}</div>
+      <table class="gz-hippo-table"><thead><tr><th>N°</th><th>Cheval</th><th>Son avis</th><th>Verdict</th></tr></thead><tbody>${chevaux.map((x) => `<tr class="${classeStatut(x.statut)}"><td class="gz-hippo-n">${esc(x.n)}</td><td class="gz-hippo-nom">${esc(x.nom || '')}${x.np ? ' <i>non-partant</i>' : ''}</td><td><span class="gz-hippo-statut">${esc(x.statut || '—')}</span></td><td class="gz-hippo-verdict">${esc(x.verdict || '')}</td></tr>`).join('') || '<tr><td colspan="4">Son avis arrive.</td></tr>'}</tbody></table>
       <p class="gz-hippo-sig">— Hippodrome · <a href="/hippodrome.html">son analyse complète →</a></p></aside>`;
   };
   const legende = `<p class="gz-legende">⚡ <b>Cheval repéré N-TURF</b> · casaque portée en course · forme de l’entraîneur : <span class="gz-pastille gz-verte"></span>🐎 en forme · <span class="gz-pastille gz-orange"></span>🐎 moyen · <span class="gz-pastille gz-rouge"></span>🐎 froid · <span class="gz-pastille gz-grise"></span>🐎 pas assez de recul</p>`;
@@ -333,18 +334,17 @@ const CSS = `
 .gz-hippo p{margin:6px 0}.gz-hippo-course{font-weight:700}
 .gz-hippo-prono{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.gz-hippo-prono span{font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.06em;color:#A87C06;margin-right:4px}
 .gz-hippo-prono b{min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid #1E5BB5;color:#1E5BB5;font-size:19px;border-radius:7px}
-.gz-hippo-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.gz-hippo-cheval{background:#fff;border:1px solid #E3D3A0;border-left:5px solid #A87C06;padding:8px 11px}
-.gz-hippo-cheval.base{border-left-color:#1E9E4A}.gz-hippo-cheval.chance{border-left-color:#1E5BB5}.gz-hippo-cheval.outsider{border-left-color:#F28C13}.gz-hippo-cheval.ecarte{border-left-color:#9AA7B8;opacity:.82}
-.gz-hippo-cheval h4{margin:0;display:flex;align-items:center;gap:7px;font-weight:800;text-transform:uppercase;font-size:13px}
-.gz-hippo-cheval h4 b{background:#0D1E3D;color:#F0B429;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;border-radius:50%}
-.gz-hippo-nom{flex:1}
-.gz-hippo-statut{color:#1E5BB5;font-size:11.5px;letter-spacing:.05em}
-.gz-hippo-cheval.base .gz-hippo-statut{color:#177A3A}.gz-hippo-cheval.outsider .gz-hippo-statut{color:#C26A00}.gz-hippo-cheval.ecarte .gz-hippo-statut{color:#5A6B84}
-.gz-hippo-verdict{margin:6px 0 2px;font-size:14px;font-weight:700;line-height:1.35;color:#0D1E3D}
-.gz-hippo-accroche{margin:2px 0 0;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#33496E}
-.gz-hippo-sig{text-align:right;font-family:Georgia,serif;font-style:italic}
-@media(max-width:820px){.gz-hippo-grille{grid-template-columns:1fr}}
+.gz-hippo-table{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
+.gz-hippo-table th{background:#0D1E3D;color:#fff;text-align:left;padding:6px 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.gz-hippo-table td{padding:6px 9px;border-bottom:1px solid #EDE3C4;vertical-align:middle}
+.gz-hippo-table tr:nth-child(even) td{background:#FFFDF4}
+.gz-hippo-table tr.base td:first-child{box-shadow:inset 5px 0 #1E9E4A}.gz-hippo-table tr.chance td:first-child{box-shadow:inset 5px 0 #1E5BB5}.gz-hippo-table tr.outsider td:first-child{box-shadow:inset 5px 0 #F28C13}.gz-hippo-table tr.ecarte{opacity:.75}.gz-hippo-table tr.ecarte td:first-child{box-shadow:inset 5px 0 #9AA7B8}
+.gz-hippo-n{font-weight:900;font-size:17px;color:#A87C06;text-align:center;width:44px}
+.gz-hippo-nom{font-weight:800;text-transform:uppercase;white-space:nowrap}
+.gz-hippo-statut{font-weight:900;text-transform:uppercase;font-size:11.5px;letter-spacing:.05em;color:#1E5BB5;white-space:nowrap}
+.gz-hippo-table tr.base .gz-hippo-statut{color:#177A3A}.gz-hippo-table tr.outsider .gz-hippo-statut{color:#C26A00}.gz-hippo-table tr.ecarte .gz-hippo-statut{color:#5A6B84}
+.gz-hippo-verdict{font-weight:600;color:#0D1E3D}
+@media(max-width:820px){.gz-hippo-nom{white-space:normal}.gz-hippo-table{font-size:12.5px}.gz-hippo-table td,.gz-hippo-table th{padding:5px 6px}}
 .gz-mus{font-family:ui-monospace,monospace;font-size:11.5px;white-space:nowrap}
 .gz-cote{font-weight:900;text-align:right}
 .gz-conclusion{background:#EEF3FB;border-left:1.5px solid #0D1E3D;padding:9px 12px;font-size:13.5px}
@@ -508,13 +508,13 @@ export async function onRequestGet({ request, env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette16">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette17">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette16"></script>
+<script src="/site.js?v=20261227gazette17"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
