@@ -1,5 +1,14 @@
 {
   "version": 1,
-  "include": ["/api/*", "/arrivees", "/arrivees/*", "/journal", "/journal/*", "/sitemap-arrivees.xml", "/etudes-img/*"],
+  "include": [
+    "/api/*",
+    "/arrivees",
+    "/arrivees/*",
+    "/journal",
+    "/journal/*",
+    "/sitemap-arrivees.xml",
+    "/etudes-img/*",
+    "/gazette"
+  ],
   "exclude": []
 }
