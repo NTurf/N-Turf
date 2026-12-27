@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quinté historique privé – Administration N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<style>
+main{max-width:1180px}
+.gros{font-size:34px;font-weight:900;line-height:1.1}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chiffres .card{margin:0;text-align:center}
+.chiffres small{color:var(--soft);font-weight:700}
+.barre{height:16px;border-radius:999px;background:var(--navy2);overflow:hidden;margin:8px 0}
+.barre i{display:block;height:100%;background:var(--gold);width:0}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.filtres label{font-size:13px;font-weight:700}
+.filtres input,.filtres select{display:block;padding:10px;font-size:16px;border-radius:8px;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.course{cursor:pointer}
+.course:hover td{background:var(--navy2)}
+.rap{display:flex;flex-wrap:wrap;gap:6px}
+.rap span{border:1px solid var(--gold);border-radius:999px;padding:3px 9px;font-size:13px}
+@media(max-width:700px){.gros{font-size:27px}table{font-size:12.5px}th,td{padding:5px 4px}}
+</style>
+</head>
+<body data-page="admin">
+<main>
+<h1>🔒 Quinté historique privé</h1>
+<p><a href="/admin.html">← Retour à l'Administration</a></p>
+<div id="refus" class="note" hidden>🔒 Réservé à l'administrateur, pour toi seul. <a href="/inscription.html#connexion">Se connecter</a></div>
+<div id="zone" hidden>
+<section class="card">
+<p class="sub"><b>Toutes les courses depuis 2014</b> sont enregistrées ici, en privé. Chaque Quinté+ est aspiré en entier : partants, arrivée, <b>déferrages</b>, cotes et <b>tous les rapports</b>. Pour une autre course, clique dessus : son détail complet se charge et reste enregistré. Ton fichier maître n'est pas touché.</p>
+<div class="chiffres" id="chiffres"></div>
+<div class="barre"><i id="prog"></i></div>
+<p class="msg" id="msg">Chargement…</p>
+<p>
+<button class="btn" id="go" type="button">▶ Lancer / continuer le rattrapage depuis 2014</button>
+<button class="btn ghost" id="stop" type="button" hidden>⏸ Pause</button>
+<button class="btn ghost" id="recent" type="button">↻ Mettre à jour les 14 derniers jours</button>
+<a class="btn ghost" href="/api/admin/quinte-historique?vue=export">⬇ Exporter les Quinté+ en CSV</a>
+</p>
+<p class="sub">Laisse cette page ouverte : le rattrapage avance tout seul, jour après jour, du plus récent vers 2014. Tu peux fermer et revenir, il reprend où il s'est arrêté.</p>
+</section>
+
+<section class="card">
+<h2>📊 Analyses Quinté+ (privées)</h2>
+<div class="filtres">
+<label>Discipline<select id="aDisc"><option value="">Toutes</option><option>Trot</option><option>Plat</option><option>Obstacle</option></select></label>
+<button class="btn" id="aGo" type="button">Calculer</button>
+</div>
+<div id="analyses"><p class="empty">Appuie sur « Calculer » quand des Quinté+ sont aspirés.</p></div>
+</section>
+
+<section class="card">
+<h2>🏇 Les courses enregistrées</h2>
+<div class="filtres">
+<label>Année<input id="fAnnee" inputmode="numeric" placeholder="2025" size="6"></label>
+<label>Discipline<select id="fDisc"><option value="">Toutes</option><option>Trot</option><option>Plat</option><option>Obstacle</option></select></label>
+<label>Recherche<input id="fQ" placeholder="hippodrome, prix, date"></label>
+<label><input type="checkbox" id="fQuinte" checked> Quinté+ seulement</label>
+<button class="btn" id="fGo" type="button">Chercher</button>
+</div>
+<p class="msg" id="cMsg"></p>
+<div id="courses"></div>
+<p><button class="btn ghost" id="prec" type="button">← Précédentes</button>
+<button class="btn ghost" id="suiv" type="button">Suivantes →</button></p>
+</section>
+
+<section class="card" id="detail" hidden>
+<h2 id="dTitre"></h2>
+<p id="dArr"></p>
+<div id="dPartants"></div>
+<h3>Tous les rapports</h3>
+<div class="rap" id="dRapports"></div>
+</section>
+</div>
+</main>
+<script src="/site.js?v=20261227cgazette9"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>\"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var N = function(x){ return (+x || 0).toLocaleString('fr-FR'); };
+  var fr = function(j){ return j ? j.split('-').reverse().join('/') : '—'; };
+  var page = 0, enCours = false;
+
+  function dire(e){
+    if (!e) return;
+    var pct = e.totalJours ? Math.min(100, Math.round(e.joursFaits * 100 / e.totalJours)) : 0;
+    document.getElementById('prog').style.width = pct + '%';
+    document.getElementById('chiffres').innerHTML = [
+      [N(e.courses), 'courses enregistrées'], [N(e.quintes), 'Quinté+ complets'],
+      [N(e.partants), 'partants détaillés'], [N(e.avecFerrure), 'avec ferrure / déferrage'],
+      [N(e.joursFaits) + ' / ' + N(e.totalJours), 'jours depuis 2014 (' + pct + ' %)'],
+      [fr(e.premierJour) + ' → ' + fr(e.dernierJour), 'période en base']
+    ].map(function(x){ return '<section class="card"><div class="gros">' + E(x[0]) + '</div><small>' + E(x[1]) + '</small></section>'; }).join('');
+    var m = document.getElementById('msg');
+    m.className = 'msg' + (pct >= 100 ? ' ok' : '');
+    m.textContent = pct >= 100
+      ? '✓ Toutes les courses depuis 2014 sont enregistrées, Quinté+ détaillés compris.'
+      : 'Rattrapage remonté jusqu’au ' + fr(e.curseur) + ' · ' + N(e.courses) + ' courses · ' + N(e.quintes) + ' Quinté+ complets'
+        + (e.joursErreur ? ' · ' + e.joursErreur + ' jour(s) à reprendre' : '');
+  }
+  function api(url, opt){
+    return fetch(url, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opt || {}))
+      .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.erreur || 'Erreur'); return d; }); });
+  }
+  function etat(){
+    return api('/api/admin/quinte-historique?vue=etat').then(function(d){
+      document.getElementById('zone').hidden = false; dire(d.etat); return d.etat;
+    }).catch(function(){ document.getElementById('refus').hidden = false; });
+  }
+  function boucle(){
+    if (!enCours) return;
+    api('/api/admin/quinte-historique', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'avancer' }) })
+      .then(function(d){ dire(d.etat); if (d.termine) { enCours = false; boutons(); charger(); } else setTimeout(boucle, 400); })
+      .catch(function(e){ enCours = false; boutons();
+        var m = document.getElementById('msg'); m.className = 'msg err'; m.textContent = '⚠ ' + e.message + ' — relance quand tu veux, rien n’est perdu.'; });
+  }
+  function boutons(){
+    document.getElementById('go').hidden = enCours;
+    document.getElementById('stop').hidden = !enCours;
+  }
+  document.getElementById('go').onclick = function(){ enCours = true; boutons(); boucle(); };
+  document.getElementById('stop').onclick = function(){ enCours = false; boutons(); charger(); };
+  document.getElementById('recent').onclick = function(){
+    var m = document.getElementById('msg'); m.textContent = 'Mise à jour des 14 derniers jours…';
+    api('/api/admin/quinte-historique', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'recent' }) })
+      .then(function(d){ dire(d.etat); charger(); })
+      .catch(function(e){ m.className = 'msg err'; m.textContent = '⚠ ' + e.message; });
+  };
+
+  function tableau(titre, L){
+    if (!L || !L.length) return '<h3>' + E(titre) + '</h3><p class="empty">Pas encore de données.</p>';
+    return '<h3>' + E(titre) + '</h3><table><thead><tr><th></th><th>Partants</th><th>Victoires</th><th>Dans les 3</th><th>Dans les 5</th></tr></thead><tbody>' +
+      L.map(function(x){
+        var pc = function(v){ return x.n ? ' (' + (Math.round(v * 1000 / x.n) / 10).toString().replace('.', ',') + ' %)' : ''; };
+        return '<tr><td><b>' + E(x.cle) + '</b></td><td>' + N(x.n) + '</td><td>' + N(x.v) + pc(x.v) +
+          '</td><td>' + N(x.top3) + pc(x.top3) + '</td><td>' + N(x.top5) + pc(x.top5) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  document.getElementById('aGo').onclick = function(){
+    var z = document.getElementById('analyses'); z.innerHTML = '<p class="empty">Calcul…</p>';
+    api('/api/admin/quinte-historique?vue=analyses&disc=' + encodeURIComponent(document.getElementById('aDisc').value))
+      .then(function(d){
+        var a = d.analyses;
+        z.innerHTML = tableau('Ferrure / déferrage', a.ferrure) + tableau('Numéro', a.numero) +
+          tableau('Cote', a.cote) + tableau('Recul', a.recul) + tableau('Œillères', a.oeilleres);
+      }).catch(function(e){ z.innerHTML = '<p class="msg err">⚠ ' + E(e.message) + '</p>'; });
+  };
+
+  function charger(){
+    var p = new URLSearchParams({ vue: 'courses', page: page,
+      annee: document.getElementById('fAnnee').value.trim(),
+      disc: document.getElementById('fDisc').value,
+      q: document.getElementById('fQ').value.trim(),
+      quinte: document.getElementById('fQuinte').checked ? '1' : '0' });
+    api('/api/admin/quinte-historique?' + p.toString()).then(function(d){
+      document.getElementById('cMsg').textContent = N(d.total) + ' course(s) — clique une ligne pour le détail complet.';
+      document.getElementById('courses').innerHTML = d.courses.length
+        ? '<table><thead><tr><th>Date</th><th>Course</th><th>Discipline</th><th>Arrivée</th><th>Détail</th></tr></thead><tbody>' +
+          d.courses.map(function(c){
+            return '<tr class="course" data-j="' + E(c.jour) + '" data-r="' + c.reunion + '" data-c="' + c.course + '">' +
+              '<td>' + fr(c.jour) + '<br>R' + c.reunion + 'C' + c.course + '</td>' +
+              '<td><b>' + E(c.hippo) + '</b>' + (c.quinte ? ' ⭐ Quinté+' : '') + '<br>' + E(c.prix) + '</td>' +
+              '<td>' + E(c.disc) + '<br>' + E(c.spec || '') + (c.dist ? ' · ' + c.dist + ' m' : '') + '</td>' +
+              '<td><b>' + E((c.arrivee || []).slice(0, 5).join(' - ')) + '</b></td>' +
+              '<td>' + (c.detail ? '✓ ' + (c.partants_nb || '') + ' partants' : 'à charger') + '</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<p class="empty">Aucune course pour ce filtre. Lance le rattrapage ci-dessus.</p>';
+      [].forEach.call(document.querySelectorAll('.course'), function(tr){
+        tr.onclick = function(){ detail(tr.getAttribute('data-j'), tr.getAttribute('data-r'), tr.getAttribute('data-c')); };
+      });
+    }).catch(function(e){ document.getElementById('cMsg').textContent = '⚠ ' + e.message; });
+  }
+  function detail(jour, reunion, course){
+    var z = document.getElementById('detail'); z.hidden = false;
+    document.getElementById('dTitre').textContent = 'Chargement du détail…';
+    z.scrollIntoView({ behavior: 'smooth' });
+    api('/api/admin/quinte-historique?vue=course&jour=' + jour + '&reunion=' + reunion + '&course=' + course)
+      .then(function(d){
+        var c = d.course;
+        document.getElementById('dTitre').textContent = fr(c.jour) + ' · ' + c.hippo + ' R' + c.reunion + 'C' + c.course +
+          (c.quinte ? ' ⭐ Quinté+' : '') + ' — ' + (c.prix || '');
+        document.getElementById('dArr').innerHTML = 'Arrivée : <b>' + E((c.arrivee || []).join(' - ')) + '</b> · ' +
+          E(c.disc) + ' ' + E(c.spec || '') + (c.dist ? ' · ' + c.dist + ' m' : '') +
+          (c.allocation ? ' · ' + N(c.allocation) + ' €' : '');
+        document.getElementById('dPartants').innerHTML =
+          '<table><thead><tr><th>N°</th><th>Cheval</th><th>Place</th><th>Ferrure</th><th>Cote</th><th>Musique</th><th>Driver / jockey</th><th>Entraîneur</th><th>Gains</th></tr></thead><tbody>' +
+          d.partants.map(function(p){
+            return '<tr><td><b>' + p.num + '</b></td><td><b>' + E(p.nom) + '</b>' + (p.np ? ' (non-partant)' : '') +
+              '<br><small>' + E((p.age || '') + (p.sexe || '')) + (p.oeil ? ' · ' + E(p.oeil) : '') +
+              (p.recul ? ' · recul ' + p.recul + ' m' : '') + (p.corde ? ' · corde ' + p.corde : '') + '</small></td>' +
+              '<td>' + (p.place || '—') + '</td><td><b>' + E(p.fer || '—') + '</b></td>' +
+              '<td>' + (p.cote ? String(p.cote).replace('.', ',') : '—') + '</td><td>' + E(p.musique || '') + '</td>' +
+              '<td>' + E(p.monte || '') + '</td><td>' + E(p.entr || '') + '</td>' +
+              '<td>' + (p.gains ? N(p.gains) + ' €' : '—') + '</td></tr>';
+          }).join('') + '</tbody></table>';
+        document.getElementById('dRapports').innerHTML = (c.rapports || []).length
+          ? c.rapports.map(function(r){
+              return '<span>' + E([r.type, r.libelle, r.combinaison].filter(Boolean).join(' · ')) +
+                ' : <b>' + String(r.euros).replace('.', ',') + ' €</b></span>';
+            }).join('')
+          : '<span>Rapports pas encore aspirés pour cette course.</span>';
+        charger();
+      }).catch(function(e){ document.getElementById('dTitre').textContent = '⚠ ' + e.message; });
+  }
+  document.getElementById('fGo').onclick = function(){ page = 0; charger(); };
+  document.getElementById('prec').onclick = function(){ if (page > 0) { page--; charger(); } };
+  document.getElementById('suiv').onclick = function(){ page++; charger(); };
+  etat().then(function(e){ if (e) charger(); });
+})();
+</script>
+</body>
+</html>
