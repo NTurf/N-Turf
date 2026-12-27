@@ -965,14 +965,16 @@ window.NT_PARTAGER = function(url, titre, bouton){
     var v = document.createElement('div');
     v.setAttribute('role','dialog'); v.setAttribute('aria-label','Gazette du Turf N-TURF');
     v.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(8,20,45,.62);display:flex;align-items:center;justify-content:center;padding:16px';
-    v.innerHTML = '<div style="background:#fffdf6;color:#0D1E3D;max-width:520px;width:100%;border-radius:16px;border:3px solid #F0B429;overflow:hidden;font-size:16px;line-height:1.45;box-shadow:0 18px 50px rgba(0,0,0,.35)">' +
-      '<div style="background:#0D1E3D;color:#F0B429;padding:14px 18px;text-align:center"><div style="font:900 30px \'Barlow Condensed\',Arial,sans-serif;letter-spacing:.04em">📰 Gazette du Turf</div><div style="color:#fff;font-weight:700">N-TURF · vos trois journaux du jour</div></div>' +
-      '<div style="padding:16px;display:grid;gap:10px">' +
-      '<a href="/journal?j=pronos" data-gazette style="display:block;text-decoration:none;color:#0D1E3D;background:#fff7e3;border:2px solid #F0B429;border-radius:12px;padding:13px 15px"><b style="font-size:19px">🏇 Le Journal des Courses</b><br>Résultats d\'hier, favoris du matin réunion par réunion, Quinté+, ticket et cheval du jour.</a>' +
-      '<a href="/journal?j=pro" data-gazette style="display:block;text-decoration:none;color:#0D1E3D;background:#eef3fb;border:2px solid #0D1E3D;border-radius:12px;padding:13px 15px"><b style="font-size:19px">🐴 Le Journal des Pros</b><br>Entraîneurs, drivers, jockeys, éleveurs et chevaux en vue.</a>' +
-      '<a href="/journal?j=manager" data-gazette style="display:block;text-decoration:none;color:#17351f;background:#edf6ee;border:2px solid #1E4D2E;border-radius:12px;padding:13px 15px"><b style="font-size:19px">🐎 Le Journal des Écuries</b><br>Écuries, montes, cœurs des joueurs et vie de Turf Manager.</a>' +
-      '<button type="button" id="gazetteFerme" style="border:0;background:#0D1E3D;color:#fff;border-radius:12px;padding:13px 20px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px">Fermer, je lirai plus tard</button>' +
-      '</div></div>';
+    var dateJour = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Europe/Paris' });
+    v.innerHTML = '<div style="background:#fffdf6;color:#0D1E3D;max-width:980px;width:100%;max-height:92vh;overflow:auto;border:3px solid #0D1E3D;padding:18px 20px 20px;font-size:16px;line-height:1.45;box-shadow:0 18px 50px rgba(0,0,0,.35)">' +
+      '<div class="gazette-mast" style="margin-top:0"><div class="gm-date"><span>N-TURF</span><span>' + dateJour + '</span><span>Gratuit</span></div><h1>📰 Gazette du Turf</h1><div class="gm-devise">Trois journaux, un seul monde : la passion du cheval, avant tout.</div></div>' +
+      '<div class="gazette-front" style="margin:0 0 14px">' +
+      '<a class="gazette-card" href="/journal?j=pronos" data-gazette><small>🏇 Journal des Courses</small><h2>Qui tiendra son rang aujourd’hui ?</h2><p>Favoris du matin réunion par réunion, Quinté+, ticket et cheval du jour. Hier, l’arrivée a parlé.</p><strong>Lire le journal →</strong></a>' +
+      '<a class="gazette-card pro" href="/journal?j=pro" data-gazette><small>🐴 Journal des Pros</small><h2>Les professionnels en pleine lumière</h2><p>Entraîneurs, drivers, jockeys, éleveurs et chevaux en vue, hier et aujourd’hui.</p><strong>Lire le journal →</strong></a>' +
+      '<a class="gazette-card manager" href="/journal?j=manager" data-gazette><small>🐎 Journal des Écuries</small><h2>Qui prendra la tête des écuries ?</h2><p>Montes des joueurs, cœurs des joueurs, trésoreries et vie de Turf Manager.</p><strong>Lire le journal →</strong></a>' +
+      '</div>' +
+      '<button type="button" id="gazetteFerme" style="display:block;margin:0 auto;border:2px solid #0D1E3D;background:#0D1E3D;color:#fff;padding:13px 22px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px">Fermer, je lirai plus tard</button>' +
+      '</div>';
     document.body.appendChild(v);
     function fermer(){ try { localStorage.setItem(cle,'1'); } catch(e){} if (v.parentNode) v.parentNode.removeChild(v); }
     document.getElementById('gazetteFerme').onclick = fermer;

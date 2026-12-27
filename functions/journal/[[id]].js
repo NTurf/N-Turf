@@ -23,7 +23,7 @@ function page(titre, desc, canon, corps, type = 'website') {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227tchat">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette3">
 <style>.billet .txt{line-height:1.6;overflow-wrap:anywhere}.billet .par{color:var(--soft);font-size:14px;margin:-4px 0 10px}.blist h2{margin-bottom:2px}.blist h2 a{text-decoration:none}</style></head>
 <body data-page="journal">
 <main>
@@ -31,7 +31,7 @@ ${corps}
 <p class="note2" id="ecrire" hidden><a href="/ecrire-billet.html">✍ Écrire un billet</a></p>
 <section class="card"><h2>Vous aussi, racontez les courses</h2><p>Pronostiqueur, passionné, lad, éleveur, entraîneur : vous pouvez écrire dans le Journal N-TURF. <a href="/rejoindre.html">Contactez-nous</a>. L'inscription au site est gratuite.</p><p><a class="btn" href="/inscription.html">S'inscrire gratuitement</a></p></section>
 </main>
-<script src="/site.js?v=20261227gazette"></script>
+<script src="/site.js?v=20261227gazette3"></script>
 <script>fetch('/api/journal',{credentials:'same-origin'}).then(function(r){ if (r.ok) document.getElementById('ecrire').hidden = false; }).catch(function(){});</script>
 </body>
 </html>`;
@@ -47,20 +47,28 @@ export async function onRequestGet({ env, params, request }) {
   const j = new URL(request.url).searchParams.get('j');
   const types = { pronos:['recap'], pro:['recap-pro'], manager:['recap-manager','reportage'] }[j];
   const L = types ? tous.filter((b)=>types.includes(b.type)) : tous;
-  const boutons = `<p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/journal?j=pronos">🏇 Journal des Courses</a><a class="btn" href="/journal?j=pro">🐴 Journal des Pros</a><a class="btn" href="/journal?j=manager">🐎 Journal des Écuries</a><a class="btn ghost" href="/journal">Tous les billets</a></p>`;
+  const boutons = `<nav class="gazette-nav"><a class="pronos" href="/journal?j=pronos">🏇 Journal des Courses</a><a class="pro" href="/journal?j=pro">🐴 Journal des Pros</a><a class="manager" href="/journal?j=manager">🐎 Journal des Écuries</a><a href="/journal">Tous les billets</a></nav>`;
+  const masthead = (sous) => `<div class="gazette-mast"><div class="gm-date"><span>N-TURF</span><span>Édition du jour</span><span>Gratuit</span></div><h1>Gazette du Turf</h1><div class="gm-devise">${sous}</div></div>`;
+  const meta = { recap:['','🏇 Journal des Courses','Favoris, Quinté+ et arrivées'], 'recap-pro':['pro','🐴 Journal des Pros','Entraîneurs et drivers en vue'], 'recap-manager':['manager','🐎 Journal des Écuries','La vie de Turf Manager'] };
+  const titreUne = (b) => { const m = String(b.texte||'').match(/<h2>([\s\S]*?)<\/h2>/); return m ? m[1].replace(/<[^>]+>/g,'') : b.titre.replace(/^[^—]+—\s*/,''); };
 
   if (!p.length) {
-    const corps = `<h1>Le Journal N-TURF</h1>
+    const unes = ['recap','recap-pro','recap-manager'].map((t) => L.find((b) => b.type === t)).filter(Boolean);
+    const reste = L.filter((b) => !unes.includes(b));
+    const corps = `<div class="gazette-page">${masthead('Trois journaux, un seul monde : la passion du cheval, avant tout.')}
 ${boutons}
-<p class="lead">Les billets des passionnés de courses hippiques : humeur, humour, explications des jeux, vie des écuries et des hippodromes.</p>
-${L.length ? L.map((b) => `<section class="card blist"><h2><a href="${lienBillet(b)}">${esc(b.titre)}</a></h2><p class="note2">Par ${esc(b.auteur)} · ${date(b.publie_le)}</p><p>${esc(extrait(b.texte))}</p><p><a href="${lienBillet(b)}">Lire la suite</a></p></section>`).join('') : '<section class="card"><p class="empty">Les premiers billets arrivent bientôt.</p></section>'}`;
+${unes.length ? `<div class="gazette-front">${unes.map((b) => { const m = meta[b.type]; return `<a class="gazette-card ${m[0]}" href="${lienBillet(b)}"><small>${m[1]}</small><h2>${esc(titreUne(b))}</h2><p>${m[2]} — ${date(b.publie_le)}.</p><strong>Lire le journal →</strong></a>`; }).join('')}</div>` : ''}
+${reste.length ? `<h2 style="font-family:'Playfair Display',Georgia,serif;color:#0D1E3D;font-size:34px">Les billets des passionnés</h2><div class="gazette-cols">${reste.map((b) => `<section class="gazette-rubrique"><h3><a href="${lienBillet(b)}" style="color:#0D1E3D;text-decoration:none">${esc(b.titre)}</a></h3><p class="note2">Par ${esc(b.auteur)} · ${date(b.publie_le)}</p><p>${esc(extrait(b.texte))}</p><p><a href="${lienBillet(b)}">Lire la suite →</a></p></section>`).join('')}</div>` : (unes.length ? '' : '<section class="card"><p class="empty">Les premiers billets arrivent bientôt.</p></section>')}
+</div>`;
     return html(page('Le Journal N-TURF – billets des passionnés de courses hippiques', 'Billets d\'humeur, d\'humour et d\'explication sur les courses hippiques, les jeux PMU et la vie des hippodromes, écrits par les passionnés du collectif N-TURF.', '/journal', corps));
   }
 
   const id = parseInt(String(p[0]), 10);
   const b = tous.find((x) => x.id === id);
   if (!b || p.length > 1) return html(page('Billet introuvable – Le Journal N-TURF', '', '/journal', '<h1>Billet introuvable</h1><p><a href="/journal">Voir tous les billets</a></p>'), 404);
-  const corps = `<article class="card billet"><h1>${esc(b.titre)}</h1><p class="par">Par ${esc(b.auteur)} · ${date(b.publie_le)}</p><div class="txt">${b.texte}</div></article>
-<p><a class="btn ghost" href="/journal">Tous les billets du Journal</a></p>`;
+  const estJournal = ['recap','recap-pro','recap-manager'].includes(b.type);
+  const corps = estJournal
+    ? `<div class="gazette-page">${masthead(esc(b.titre))}${boutons}<article class="billet"><div class="txt">${b.texte}</div></article><p class="gazette-signature">Gazette du Turf N-TURF — ${date(b.publie_le)}</p></div>`
+    : `<article class="card billet"><h1>${esc(b.titre)}</h1><p class="par">Par ${esc(b.auteur)} · ${date(b.publie_le)}</p><div class="txt">${b.texte}</div></article><p><a class="btn ghost" href="/journal">Tous les billets du Journal</a></p>`;
   return html(page(`${b.titre} – Le Journal N-TURF`, extrait(b.texte, 155), lienBillet(b), corps, 'article'));
 }
