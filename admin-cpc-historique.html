@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course par course historique privé – Administration N-TURF</title>
+<meta name="theme-color" content="#0D1E3D">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<style>
+main{max-width:1180px}
+.gros{font-size:34px;font-weight:900;line-height:1.1}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chiffres .card{margin:0;text-align:center}
+.chiffres small{color:var(--soft);font-weight:700}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.filtres label{font-size:13px;font-weight:700}
+.filtres input{display:block;padding:10px;font-size:16px;border-radius:8px;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.num{font-size:19px;font-weight:900}
+details{margin-top:6px}
+details summary{cursor:pointer;font-weight:700}
+@media(max-width:700px){.gros{font-size:27px}table{font-size:12.5px}th,td{padding:5px 4px}}
+</style>
+</head>
+<body data-page="admin">
+<main>
+<h1>🔒 Course par course historique privé</h1>
+<p><a href="/admin.html">← Retour à l'Administration</a></p>
+<div id="refus" class="note" hidden>🔒 Réservé à l'administrateur, pour toi seul. <a href="/inscription.html#connexion">Se connecter</a></div>
+<div id="zone" hidden>
+<section class="card">
+<p class="sub">Pour toi seul, comme le Quinté historique privé, mais pour le <b>course par course</b> : tes courses déjà enregistrées croisées avec <b>tout l'historique aspiré depuis 2014</b> (partants, arrivées, déferrages, corde au galop, terrain, drivers/jockeys). Ci-dessous, le test du jour compare course par course ta <b>synthèse publiée</b>, la <b>sélection du banc d'essai</b> et la <b>sélection affinée historique</b>. Rien de public, ta synthèse publique n'est pas touchée, aucune promesse : une journée ne vaut pas verdict.</p>
+<div class="chiffres" id="chiffres"><section class="card"><div class="gros">…</div><small>chargement</small></section></div>
+<p class="msg" id="msg"></p>
+</section>
+
+<section class="card">
+<h2>🏇 Test du jour</h2>
+<div class="filtres">
+<label>Jour<input id="jour" type="date"></label>
+<label>Hippodrome<input id="hippo" value="Vincennes"></label>
+<button class="btn" id="go" type="button">Comparer</button>
+<button class="btn ghost" id="auj" type="button">Aujourd'hui</button>
+<button class="btn ghost" id="demain" type="button">Demain</button>
+</div>
+<p class="msg" id="tMsg">Chargement du test…</p>
+<div id="bilan"></div>
+<div id="courses"></div>
+</section>
+</div>
+</main>
+<script src="/site.js?v=20261227cgazette9"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>\"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var N = function(x){ return (+x || 0).toLocaleString('fr-FR'); };
+  var fr = function(j){ return j ? j.split('-').reverse().join('/') : '—'; };
+  var jourParis = function(delta){ return new Date(Date.now() + (delta || 0) * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
+  function api(url){
+    return fetch(url, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.erreur || 'Erreur'); return d; }); });
+  }
+  function etat(){
+    return api('/api/admin/cpc-historique?vue=etat').then(function(d){
+      document.getElementById('zone').hidden = false;
+      var a = d.archive || {}, h = d.histo || {};
+      var trot = (a.parDiscipline && a.parDiscipline.Trot) || {};
+      document.getElementById('chiffres').innerHTML = [
+        [N(a.courses), 'courses course par course enregistrées'],
+        [fr(a.depuis) + ' → ' + fr(a.jusqua), 'archive de ton fichier'],
+        [trot.courses ? Math.round(trot.gagnantDans3 * 100 / trot.courses) + ' %' : '—', 'gagnant dans tes 3 premiers (trot)'],
+        [N(h.courses), 'courses historiques depuis 2014'],
+        [N(h.partants), 'partants détaillés (ferrure, corde, terrain)'],
+        [fr(h.curseur), 'rattrapage historique remonté jusqu’au']
+      ].map(function(x){ return '<section class="card"><div class="gros">' + E(x[0]) + '</div><small>' + E(x[1]) + '</small></section>'; }).join('');
+      document.getElementById('msg').textContent =
+        'L’historique détaillé se complète tout seul (page Quinté historique privé ouverte = plus vite) : plus il avance, plus la sélection affinée connaît les chevaux.';
+    }).catch(function(){ document.getElementById('refus').hidden = false; });
+  }
+  function sel(L, max){
+    if (!L || !L.length) return '—';
+    return L.slice(0, max || 3).map(function(x){
+      return '<span class="num">' + x.n + '</span> ' + E(x.nom || '');
+    }).join('<br>');
+  }
+  function verdict(v){
+    if (!v) return '';
+    return '<br><small>' + (v.gagnantDans3 ? '✓ gagnant dans les 3' : 'gagnant hors des 3') +
+      ' · ' + v.dans3 + ' de nos 3 dans les 3</small>';
+  }
+  function test(){
+    var jour = document.getElementById('jour').value || jourParis(0);
+    var hippo = document.getElementById('hippo').value.trim() || 'Vincennes';
+    var m = document.getElementById('tMsg'); m.textContent = 'Comparaison en cours…';
+    api('/api/admin/cpc-historique?vue=test&jour=' + encodeURIComponent(jour) + '&hippo=' + encodeURIComponent(hippo))
+      .then(function(d){
+        document.getElementById('zone').hidden = false;
+        if (!d.courses.length) {
+          m.textContent = d.message || 'Rien à comparer.';
+          document.getElementById('bilan').innerHTML = '';
+          document.getElementById('courses').innerHTML = d.reunions
+            ? '<p class="empty">Réunions de ton course par course ce jour-là : ' + E(d.reunions.join(' · ')) + '</p>' : '';
+          return;
+        }
+        var b = d.bilan;
+        m.className = 'msg ok';
+        m.textContent = d.hippo + ' · ' + fr(d.jour) + ' · ' + b.total + ' courses, ' + b.finies + ' arrivée(s) connue(s).';
+        document.getElementById('bilan').innerHTML = b.finies
+          ? '<p><b>Sur les courses finies :</b> synthèse gagnant dans les 3 : <b>' + b.synthese.gagnantDans3 + '/' + b.finies +
+            '</b> · banc d’essai : <b>' + b.banc.gagnantDans3 + '/' + b.finies +
+            '</b> · affinée historique : <b>' + b.affinee.gagnantDans3 + '/' + b.finies + '</b>. Une journée ne vaut pas verdict.</p>'
+          : '<p class="empty">Courses pas encore courues : la comparaison se remplira avec les arrivées.</p>';
+        document.getElementById('courses').innerHTML =
+          '<table><thead><tr><th>Course</th><th>Ta synthèse (3 premiers)</th><th>Banc d’essai</th><th>Affinée historique</th><th>Arrivée</th></tr></thead><tbody>' +
+          d.courses.map(function(c){
+            var heure = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
+            return '<tr><td><b>C' + c.course + '</b>' + (heure ? '<br>' + heure : '') + '<br>' + E(c.prix || '') +
+              (c.terrain ? '<br>🌧 ' + E(c.terrain) : '') + '</td>' +
+              '<td>' + sel(c.synthese) + verdict(c.verdict && c.verdict.synthese) + '</td>' +
+              '<td>' + sel(c.banc, 4) + verdict(c.verdict && c.verdict.banc) + '</td>' +
+              '<td>' + sel(c.affinee) + verdict(c.verdict && c.verdict.affinee) +
+              '<details><summary>Pourquoi cet ordre</summary>' +
+              c.affinee.map(function(x){
+                return '<div><b>' + x.n + ' ' + E(x.nom || '') + '</b> · ' + String(x.pts).replace('.', ',') + ' pts<br><small>' +
+                  E((x.raisons || []).join(' · ')) + '</small></div>';
+              }).join('') + '</details></td>' +
+              '<td>' + (c.arrivee.length ? '<b>' + E(c.arrivee.join(' - ')) + '</b>' : 'à venir') + '</td></tr>';
+          }).join('') + '</tbody></table>';
+      }).catch(function(e){ m.className = 'msg err'; m.textContent = '⚠ ' + e.message; });
+  }
+  document.getElementById('jour').value = jourParis(0);
+  document.getElementById('go').onclick = test;
+  document.getElementById('auj').onclick = function(){ document.getElementById('jour').value = jourParis(0); test(); };
+  document.getElementById('demain').onclick = function(){ document.getElementById('jour').value = jourParis(1); test(); };
+  etat(); test();
+})();
+</script>
+</body>
+</html>
