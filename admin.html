@@ -56,10 +56,18 @@ details.fam>.grille{padding-bottom:12px}
 .cpcCs button.actif small{color:#14213d}
 .cpcCourse{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
 .cpcCourse h4{font-size:16px;margin:0;line-height:1.35}
-.cpcResume{font-size:26px;font-weight:900;line-height:1.25;margin:2px 0 4px;word-break:break-word}
-.cpcLigne{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15.5px;line-height:1.3;padding:2px 0;border-top:1px solid var(--line)}
+/* Confrontation des trois possibilités (27/12/2026, demande de Bruno) :
+   ta synthèse, le banc d'essai et la nouvelle synthèse restent sur le même
+   écran pour la course ouverte, sans aller à droite et à gauche. */
+.cpcConfront{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.cpcPossibilite{border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
+.cpcPossibilite.nouvelle{border:2px solid var(--gold)}
+.cpcPossibilite h5{font-size:15px;line-height:1.25;margin:0 0 3px}
+.cpcResume{font-size:23px;font-weight:900;line-height:1.25;margin:2px 0 4px;word-break:break-word}
+.cpcLigne{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15px;line-height:1.3;padding:2px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .cpcLigne b{font-size:17px}
 .cpcLigne small{color:var(--soft);font-size:13px}
+.cpcVerdict{font-size:13.5px;line-height:1.35;margin:6px 0 0}
 .etape{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}
 .etape:first-of-type{border-top:0;margin-top:4px}
 .etape h3{font-size:17px;margin:0 0 6px}
@@ -97,8 +105,15 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
   .selListe{grid-template-columns:1fr;gap:5px}
   .selCheval{font-size:15.5px;padding:5px 8px}
   .cpcCs{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
-  .cpcResume{font-size:24px}
   .cpcCourse{padding:7px 9px}
+  .cpcConfront{gap:5px}
+  .cpcPossibilite{padding:6px}
+  .cpcPossibilite h5{font-size:13.5px}
+  .cpcResume{font-size:19px}
+  .cpcLigne{display:block;font-size:13px;line-height:1.25;padding:3px 0}
+  .cpcLigne b{font-size:16px}
+  .cpcLigne small{display:block;font-size:11.5px;line-height:1.25}
+  .cpcVerdict{font-size:12px}
 }
 </style>
 </head>
@@ -167,17 +182,17 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 </div>
 </section>
 </div></details>
-<details class="fam" id="famCpc"><summary class="famt">🏇 Mon course par course — nouvelle synthèse en 5 chevaux</summary><div class="grille">
+<details class="fam" id="famCpc"><summary class="famt">🏇 Mon course par course — confrontation des trois possibilités</summary><div class="grille">
 <section class="card" id="cCpc" style="border:2px solid var(--gold)">
 <h2>🏇 Mon course par course — tout au même endroit</h2>
-<p style="color:var(--soft)">Ta nouvelle synthèse en 5 chevaux par course, pour toi seul. Rien n'est publié sans ton geste.</p>
+<p style="color:var(--soft)">Pour chaque course, tu confrontes sur le même écran ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux. C'est pour toi seul, et rien n'est publié sans ton geste.</p>
 <div class="cpcJours">
 <button type="button" class="btn ghost" id="cpcAuj">Aujourd'hui</button>
 <button type="button" class="btn" id="cpcDemain">Demain</button>
 </div>
 <div id="cpcZone"><p>Je charge ta nouvelle synthèse course par course…</p></div>
 <details class="explMq"><summary>Comment ça marche, en phrases complètes</summary>
-<p>Quand tu déposes ton fichier course par course à l'étape 1 de « Mon Quinté », aujourd'hui et demain sont enregistrés en privé tout seuls, sans publier. Ta nouvelle synthèse en 5 chevaux s'affiche alors ici, dans l'ordre des priorités du calcul : un onglet par réunion, puis les boutons C1, C2 et la suite, et une seule course ouverte à la fois, pour ne plus descendre sans fin. C'est la même présentation compacte sur téléphone et sur ordinateur, et les explications restent repliées derrière « Pourquoi cet ordre ? » jusqu'à ce que tu choisisses de les ouvrir.</p>
+<p>Quand tu déposes ton fichier course par course à l'étape 1 de « Mon Quinté », aujourd'hui et demain sont enregistrés en privé tout seuls, sans publier. Tu choisis ici un onglet par réunion, puis les boutons C1, C2 et la suite. Une seule course est ouverte à la fois, et ses trois possibilités restent côte à côte sur le même écran : ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux, dans l'ordre des priorités du calcul. C'est la même présentation compacte sur téléphone et sur ordinateur, et les explications restent repliées derrière « Pourquoi cet ordre ? » jusqu'à ce que tu choisisses de les ouvrir.</p>
 <p>Pour le détail complet, la comparaison avec ta synthèse et le bilan gelé : <a href="/admin-cpc-historique.html?v=20261227cpc6">ouvrir le course par course historique privé</a>.</p>
 </details>
 </section>
@@ -723,15 +738,40 @@ NTURF_MOI.then(function(m){
       .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.erreur || 'Erreur'); return d; }); });
   }
   function courseHtml(c){
-    var sel = (c.affinee || []).slice(0, c.tailleAffinee || 5);
+    var taille = c.tailleAffinee || 5;
+    var synthese = (c.synthese || []).slice(0, 8);
+    var banc = (c.banc || []).slice(0, 4);
+    var sel = (c.affinee || []).slice(0, taille);
     var heure = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
-    var liste = sel.map(function(x, i){
-      var mv = x.mouvement > 0 ? '▲ monté de ta synthèse n°' + x.rangSynthese
-        : x.mouvement < 0 ? '▼ rétrogradé de ta synthèse n°' + x.rangSynthese
-        : !x.rangSynthese ? '▲ entré dans les 5, il n\'était pas dans ta synthèse' : '';
-      return '<div class="cpcLigne">' + (i + 1) + '. <b>' + x.n + '</b>' +
-        (x.nom ? ' ' + E(x.nom) : '') + (mv ? ' <small>' + E(mv) + '</small>' : '') + '</div>';
-    }).join('');
+    function verdict(v, nouvelle){
+      if (!v) return '';
+      if (nouvelle) return '<p class="cpcVerdict">' + (v.gagnantDans
+        ? 'Le gagnant était dans nos ' + (v.taille || taille) + ' chevaux.'
+        : 'Le gagnant n\'était pas dans nos ' + (v.taille || taille) + ' chevaux.') +
+        ' Nous avions ' + v.dansLes3 + ' cheval(aux) dans les trois premiers et ' +
+        v.dansLes5 + ' dans les cinq premiers.</p>';
+      return '<p class="cpcVerdict">' + (v.gagnantDans3
+        ? 'Le gagnant était dans les trois premiers.'
+        : 'Le gagnant n\'était pas dans les trois premiers.') +
+        ' Nous avions ' + v.dans3 + ' cheval(aux) dans les trois premiers.</p>';
+    }
+    function possibilite(titre, liste, phraseVide, verdictHtml, nouvelle){
+      var lignes = liste.map(function(x, i){
+        var mv = '';
+        if (nouvelle) {
+          mv = x.mouvement > 0 ? '▲ monté de ta synthèse n°' + x.rangSynthese
+            : x.mouvement < 0 ? '▼ rétrogradé de ta synthèse n°' + x.rangSynthese
+            : !x.rangSynthese ? '▲ entré dans les ' + taille + ', il n\'était pas dans ta synthèse' : '';
+        }
+        return '<div class="cpcLigne">' + (i + 1) + '. <b>' + x.n + '</b>' +
+          (x.nom ? ' ' + E(x.nom) : '') + (mv ? ' <small>' + E(mv) + '</small>' : '') + '</div>';
+      }).join('');
+      return '<section class="cpcPossibilite' + (nouvelle ? ' nouvelle' : '') + '"><h5>' + E(titre) + '</h5>' +
+        (liste.length
+          ? '<p class="cpcResume">' + E(liste.map(function(x){ return x.n; }).join(' - ')) + '</p>' + lignes
+          : '<p>' + E(phraseVide) + '</p>') +
+        verdictHtml + '</section>';
+    }
     var raisons = sel.map(function(x, i){
       if (!(x.raisons || []).length) return '';
       return '<p class="raison"><b>' + (i + 1) + '. ' + x.n + (x.nom ? ' ' + E(x.nom) : '') + '</b> — ' +
@@ -739,8 +779,20 @@ NTURF_MOI.then(function(m){
     }).join('');
     return '<div class="cpcCourse"><h4>C' + c.course + (heure ? ' · ' + heure : '') +
       (c.prix ? ' · ' + E(c.prix) : '') + '</h4>' +
-      '<p class="cpcResume">' + E(sel.map(function(x){ return x.n; }).join(' - ')) + '</p>' +
-      liste +
+      '<p>Voici la confrontation des trois possibilités pour cette course, sur le même écran.</p>' +
+      '<div class="cpcConfront">' +
+      possibilite('Ta synthèse, les huit premiers', synthese,
+        'Ta synthèse n\'est pas encore disponible pour cette course.',
+        verdict(c.verdict && c.verdict.synthese, false), false) +
+      possibilite('Le banc d\'essai', banc,
+        'Le banc d\'essai n\'a pas encore de sélection pour cette course.',
+        verdict(c.verdict && c.verdict.banc, false), false) +
+      possibilite('La nouvelle synthèse en ' + taille + ' chevaux', sel,
+        'La nouvelle synthèse n\'est pas encore disponible pour cette course.',
+        verdict(c.verdict && c.verdict.affinee, true), true) +
+      '</div>' +
+      (sel.length && sel.length < taille
+        ? '<p>La nouvelle synthèse ne compte que ' + sel.length + ' chevaux pour cette course, parce que ton fichier n\'en cite pas davantage.</p>' : '') +
       (c.arrivee && c.arrivee.length ? '<p>Arrivée : <b>' + E(c.arrivee.join(' - ')) + '</b></p>' : '') +
       '<details class="pourquoi"><summary>Pourquoi cet ordre ? Les explications, cheval par cheval</summary>' + raisons +
       (c.histConnu ? '<p>Historique connu pour ' + c.histConnu.chevaux + ' chevaux cités sur ' + c.histConnu.cites +
@@ -764,7 +816,7 @@ NTURF_MOI.then(function(m){
         '" data-course="' + i + '"><b>C' + c.course + '</b><small>' +
         E(sel.map(function(x){ return x.n; }).join('-')) + '</small></button>';
     }).join('');
-    zone.innerHTML = '<p>Ta nouvelle synthèse du <b>' + fr(jourEnCours) + '</b>, en <b>5 chevaux</b> par course, dans l\'ordre des priorités du calcul. Choisis ta réunion, puis ta course :</p>' +
+    zone.innerHTML = '<p>Confrontation des trois possibilités du <b>' + fr(jourEnCours) + '</b> : ta synthèse, le banc d\'essai et la nouvelle synthèse en <b>5 chevaux</b> par course, dans l\'ordre des priorités du calcul. Choisis ta réunion, puis ta course :</p>' +
       '<div class="cpcTabs">' + onglets + '</div>' +
       '<div class="cpcCs">' + boutons + '</div>' +
       (courses[courseActive] ? courseHtml(courses[courseActive]) : '');
