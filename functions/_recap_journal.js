@@ -216,11 +216,9 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
   for (const re of (cpc && cpc.reunions) || []) for (const course of re.courses || []) {
     const num = parseInt(String(course.course || '').replace(/\D/g, ''), 10);
     let arr = (course.resultat && course.resultat.arrivee) || course.arrivee || [];
-    if (!arr.length) {
-      const reu = reusBrutes.find((r) => memeHippo((r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '', re.hippodrome || re.brut));
-      const brute = reu && (reu.courses || []).find((x) => x.numOrdre === num);
-      arr = brute ? arriveeDe(brute) : [];
-    }
+    const reu = reusBrutes.find((r) => memeHippo((r.hippodrome && (r.hippodrome.libelleCourt || r.hippodrome.libelleLong)) || '', re.hippodrome || re.brut));
+    const brute = reu && (reu.courses || []).find((x) => x.numOrdre === num);
+    if (!arr.length) arr = brute ? arriveeDe(brute) : [];
     if (arr.length < 3) continue;
     cpcCourses++;
     const top3 = (course.synthese || []).map(Number).filter((n) => n > 0).slice(0, 3);
@@ -229,8 +227,18 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     const infos = {};
     for (const x of (course.enrichissement && course.enrichissement.chevaux) || []) infos[x.n] = x;
     for (const n of [...new Set([...(course.notes || []), ...(course.choix || [])].map(Number).filter((x) => x > 0))])
-      reperesCpc.push({ n, nom: (infos[n] && infos[n].nom) || '', cote: (infos[n] && infos[n].cote) || null, hippo: re.hippodrome || re.brut || '', course: num, place: arr.indexOf(n) + 1 || null });
+      reperesCpc.push({ n, nom: (infos[n] && infos[n].nom) || '', cote: (infos[n] && infos[n].cote) || null, hippo: re.hippodrome || re.brut || '', course: num, place: arr.indexOf(n) + 1 || null, reu, brute });
   }
+  // Cote des repérés N-TURF affichés (gagnant/placés) : si la cote figée à la
+  // publication manque, repli sur la cote officielle du partant (27/12/2026, Bruno).
+  const sansCote = reperesCpc.filter((x) => !(x.cote > 0) && x.place >= 1 && x.place <= 3 && x.reu && x.brute);
+  await Promise.all(sansCote.map(async (x) => {
+    try {
+      const det = await detailCourse(db, pmuDate(hier), x.reu.numOfficiel, x.brute);
+      const p = (det.partants || []).find((y) => y.n === x.n);
+      if (p) { x.cote = p.cote || p.coteRef || null; if (!x.nom) x.nom = p.nom || ''; }
+    } catch (e) { /* cote indisponible : rien d'inventé */ }
+  }));
   const reperesHtml = (titre, liste) => {
     if (!liste.length) return '';
     const g = liste.filter((x) => x.place === 1), pl = liste.filter((x) => x.place >= 2 && x.place <= 3);
@@ -276,7 +284,7 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     + `<div class="gazette-chiffres"><div><b>${b ? b.joues + ' / ' + tt.objectif : '—'}</b><span>ticket test, courses</span></div><div><b>${b ? eur(b.net) : '—'}</b><span>Multi en 4, net</span></div><div><b>${c ? c.dans3 + ' / ' + c.regles : '—'}</b><span>cheval du jour dans les 3</span></div></div>`
     + `<ul>${ligne('Ticket test, Multi en 4', tt && tt.bilan)}${ligne('Ticket test, Tiercé', tt && tt.bilanTierce)}${ligne('Ticket test, 2 sur 4', tt && tt.bilanDQ)}`
     + (c ? `<li><b>Cheval du jour N-TURF</b> : ${c.regles} réglé${c.regles > 1 ? 's' : ''}, ${c.gagnants} gagnant${c.gagnants > 1 ? 's' : ''}, ${c.dans3} dans les 3, misé ${eur(c.mise)}, perçu ${eur(c.percu)}, <b>net ${eur(c.net)}</b></li>` : '')
-    + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v7 -->`;
+    + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v8 -->`;
 }
 
 async function textePro(db, auj, hier) {
@@ -303,7 +311,7 @@ async function textePro(db, auj, hier) {
   return uneJournal('pro', '🐴 Le Journal des Pros', uneTitre, 'Entraîneurs, drivers, jockeys, éleveurs et chevaux : les résultats d’hier, les forces en présence aujourd’hui, et les fiches qui n’attendent plus que vous.', '/img/coulisses-coucher.svg', 'Dans les coulisses, là où se préparent les victoires.')
     + sommaireJournal('Ceux qui ont gagné', 'Ceux qui partent', 'La mémoire N-TURF')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','pro',`Hier, ils ont fait la journée`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','pro',`Aujourd’hui, les forces en présence`, A.join('\n'))}</div>`
-    + `<aside class="gazette-encadre pro" id="gaz-encadre"><h3>La mémoire N-TURF, 2014-2025</h3>${chiffres}<p><a href="/classements-historiques.html">Classements historiques</a> · <a href="/acteurs.html">Les Coulisses des Courses</a></p></aside><!-- gazette-v7 -->`;
+    + `<aside class="gazette-encadre pro" id="gaz-encadre"><h3>La mémoire N-TURF, 2014-2025</h3>${chiffres}<p><a href="/classements-historiques.html">Classements historiques</a> · <a href="/acteurs.html">Les Coulisses des Courses</a></p></aside><!-- gazette-v8 -->`;
 }
 
 async function texteManager(db, auj, hier) {
@@ -335,7 +343,7 @@ async function texteManager(db, auj, hier) {
   return uneJournal('manager', '🐎 Le Journal des Écuries', uneTitre, 'Montes des joueurs, cœurs des joueurs, trésoreries et vie des écuries : le journal de Turf Manager, jeu gratuit, aucun argent réel.', '/img/ecurie-piste.jpg', 'À l’écurie comme en piste, chaque journée compte.')
     + sommaireJournal('Montes et cœurs', 'Écuries en tête', 'Les chiffres du jeu')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','manager',`Hier, les joueurs ont parlé`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','manager',`Aujourd’hui, qui prendra la tête ?`, A.join('\n'))}</div>`
-    + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v7 -->`;
+    + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v8 -->`;
 }
 
 // Crée ou rafraîchit les trois journaux du jour. Silencieux en cas d'échec.
@@ -354,7 +362,7 @@ export async function assurerRecapJournal(db) {
     for (const j of journaux) {
       const deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
       // Rafraîchissement forcé si le Journal des Courses du jour n'a pas encore les favoris du matin
-      const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v7');
+      const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v8');
       if (deja && !manqueFavoris && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
       const texte = await j.texte();
       if (deja) {
