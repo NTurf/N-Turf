@@ -12,7 +12,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227coulisses2">
+<link rel="stylesheet" href="/nturf.css?v=20261227coulisses3">
 <!--seo-langues-->
 <link rel="canonical" href="https://n-turf.net/acteurs">
 <link rel="alternate" hreflang="fr" href="https://n-turf.net/acteurs">
@@ -99,6 +99,24 @@ body[data-page="acteurs"] .rubs{gap:6px!important}body[data-page="acteurs"] .rub
 .cc-final .formules{gap:6px!important}.cc-final .formules>div{padding:8px 9px!important}
 .cc-cta{margin:7px 0 1px!important}
 @media(max-width:600px){body[data-page="acteurs"] section.card{padding:9px 10px 7px!important;margin:6px 0!important}body[data-page="acteurs"] section.card h2{font-size:18px!important}}
+
+/* 27/12/2026 : sommaire + blocs repliés, vision d'ensemble (Bruno) */
+.cc-sommaire{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.cc-sommaire a{padding:7px 13px;border:2px solid #C9960C;border-radius:999px;background:#FFF8E8;color:#0D1E3D;font-weight:800;font-size:14.5px;text-decoration:none}
+.cc-sommaire a:active,.cc-sommaire a:focus{background:#F0B429}
+details.card.cc-bloc{background:#fff;border:1px solid #D8E1F0;border-radius:12px;margin:7px 0;box-shadow:0 6px 20px rgba(13,30,61,.06);padding:0!important;overflow:hidden;scroll-margin-top:18px}
+details.card.cc-bloc.dirigeant{border:2px solid var(--blue);background:#F3F7FD}
+details.card.cc-bloc p{font-size:14.5px;line-height:1.42;margin:5px 0}
+details.card.cc-bloc .regl{font-size:14px;line-height:1.42;margin:5px 0;padding-left:18px}details.card.cc-bloc .regl li{margin:2px 0}
+details.card.cc-bloc>summary{list-style:none;cursor:pointer;padding:11px 16px;display:flex;align-items:center;gap:10px}
+details.card.cc-bloc>summary::-webkit-details-marker{display:none}
+details.card.cc-bloc>summary .cc-titre{font-family:'Playfair Display',Georgia,serif;font-size:19px;font-weight:700;color:#0D1E3D;line-height:1.2}
+details.card.cc-bloc>summary small{display:block;font-family:inherit;font-size:13.5px;font-weight:600;color:#5A6B85;margin-top:2px}
+details.card.cc-bloc>summary::after{content:"＋";margin-left:auto;font-size:20px;font-weight:800;color:#C9960C;flex:none}
+details.card.cc-bloc[open]>summary::after{content:"－"}
+details.card.cc-bloc[open]>summary{border-bottom:1px solid #E3C878;background:#FFFDF6}
+.cc-corps{padding:8px 16px 10px}
+@media(max-width:600px){.cc-sommaire a{padding:6px 10px;font-size:13.5px}details.card.cc-bloc>summary{padding:10px 12px}details.card.cc-bloc>summary .cc-titre{font-size:17.5px}.cc-corps{padding:7px 12px 9px}}
 </style>
 </head>
 <body data-page="acteurs">
@@ -123,9 +141,11 @@ body[data-page="acteurs"] .rubs{gap:6px!important}body[data-page="acteurs"] .rub
     <p class="cc-note">Gratuite, sans engagement. Ici, on parle des chevaux et du métier.</p>
   </div>
 </header>
+<nav class="cc-sommaire" aria-label="Sommaire des Coulisses">
+<a href="#entraineur">🐎 Votre fiche</a><a href="#proprietaire">🏆 Salon privé</a><a href="#eleveur">🌱 Histoire du cheval</a><a href="#outils">🛠️ Outils</a><a href="#annuaire">📖 Annuaire</a><a href="#hippodrome">🏟️ Hippodrome</a><a href="#photographe">📸 Photographe</a><a href="#partenariats">🤝 Partenaire</a>
+</nav>
 
-<section class="card" id="entraineur">
-  <h2>À quoi ressemble votre fiche ?</h2>
+<details class="card cc-bloc" id="entraineur"><summary><span><span class="cc-titre">À quoi ressemble votre fiche ?</span><small>Exemple, chevaux, photos : ce que voit le visiteur.</small></span></summary><div class="cc-corps">
   <p>Voici un exemple, avec un nom inventé pour la démonstration. La vôtre racontera votre histoire, avec vos photos et vos chevaux.</p>
   <div class="cc-exemple">
     <div class="fpro">
@@ -155,10 +175,9 @@ body[data-page="acteurs"] .rubs{gap:6px!important}body[data-page="acteurs"] .rub
     <li><b>Vous préférez la gérer vous-même ?</b> Vous demandez votre accès dans l'Espace pro pour reprendre votre fiche déjà créée, et elle paraît dès que nous avons vérifié que c'est bien vous.</li>
   </ul>
   <p class="cc-cta"><a class="btn" href="/espace-pro.html">Je veux ma fiche</a></p>
-</section>
+</div></details>
 
-<section class="card" id="proprietaire">
-  <h2>Votre salon privé : vos propriétaires, entre vous seulement</h2>
+<details class="card cc-bloc" id="proprietaire"><summary><span><span class="cc-titre">Votre salon privé : vos propriétaires, entre vous seulement</span><small>Journal de famille, fils privés, photos au choix.</small></span></summary><div class="cc-corps">
   <p>Le plus beau, c'est ce que le public ne voit pas. Chaque entraîneur, écurie, éleveur ou propriétaire validé peut ouvrir un <b>salon privé</b> : sa « famille » des courses, sur invitation. Un propriétaire peut inviter son entraîneur, un entraîneur invite ses propriétaires : chacun accepte ou refuse, toujours.</p>
   <ul class="regl">
     <li><b>Le journal de la famille</b> : une discussion commune, lue par tous les membres du salon, invisible pour tout le monde d'autre. Les nouvelles du cheval au quotidien, sans être dérangé.</li>
@@ -167,10 +186,9 @@ body[data-page="acteurs"] .rubs{gap:6px!important}body[data-page="acteurs"] .rub
     <li><b>Aucun accès administrateur</b> au contenu des salons, photos privées comprises.</li>
     <li><b>Un garde-fou</b> : personne ne peut se déclarer entraîneur ou propriétaire tout seul. Chaque ouverture de salon est validée par N-TURF.</li>
   </ul>
-</section>
+</div></details>
 
-<section class="card" id="eleveur">
-  <h2>L'histoire de votre cheval, de la naissance à la course</h2>
+<details class="card cc-bloc" id="eleveur"><summary><span><span class="cc-titre">L'histoire de votre cheval, de la naissance à la course</span><small>De la naissance à la course, signée étape par étape.</small></span></summary><div class="cc-corps">
   <p>Un cheval change de propriétaire, change d'entraîneur, mais son histoire, elle, continue. Sur N-TURF, l'éleveur peut publier la photo du poulain à sa naissance, puis chaque propriétaire et chaque entraîneur ajoute ses étapes, datées et signées. Elles rejoignent la section <b>« Son histoire »</b> de la fiche publique du cheval.</p>
   <div class="cc-etapes">
     <div><b>La naissance</b><span>L'éleveur publie la première photo du poulain.</span></div>
@@ -179,27 +197,24 @@ body[data-page="acteurs"] .rubs{gap:6px!important}body[data-page="acteurs"] .rub
     <div><b>La continuité</b><span>Nouveau propriétaire, nouvel entraîneur : l'histoire publique du cheval reste, le privé des autres salons ne se voit jamais.</span></div>
   </div>
   <p style="margin-top:12px">C'est cette continuité, offerte aux passionnés comme aux professionnels, qui fait la différence : derrière chaque cheval, on découvre les femmes et les hommes qui le font.</p>
-</section>
+</div></details>
 
-<section class="card">
-  <h2>Des outils pensés pour votre métier</h2>
+<details class="card cc-bloc" id="outils"><summary><span><span class="cc-titre">Des outils pensés pour votre métier</span><small>Engagements, croisement, annuaire, fiches chevaux.</small></span></summary><div class="cc-corps">
   <div class="rubs">
     <a class="rub" href="/engagements.html"><b>Simulateur d'engagements</b><span>Pour l'entraîneur et le propriétaire : tapez le nom d'un cheval, voici les courses des 6 prochaines semaines dont il remplit les conditions (âge, sexe, gains).</span><em>Essayer l'outil →</em></a>
     <a class="rub" href="/croisement.html"><b>Croisement virtuel</b><span>Pour l'éleveur : un étalon, une jument, et ce que les courses disent de ce mariage. Produits, affinités, pedigree connu. Des faits, jamais une promesse.</span><em>Essayer l'outil →</em></a>
     <a class="rub" href="#annuaire"><b>L'annuaire des professionnels</b><span>Éleveurs, entraîneurs, écuries de propriétaires, jockeys et drivers, hippodromes : votre fiche au milieu de tout le monde des courses.</span><em>Voir l'annuaire ci-dessous ↓</em></a>
     <a class="rub" href="/chevaux.html"><b>Les fiches chevaux</b><span>La fiche de chaque cheval : carrière, résultats, origines, entourage, et « Son histoire » nourrie par son éleveur, ses propriétaires et ses entraîneurs.</span><em>Chercher un cheval →</em></a>
   </div>
-</section>
+</div></details>
 
-<section class="card">
-  <h2>Plusieurs disciplines, un seul monde</h2>
+<details class="card cc-bloc" id="disciplines"><summary><span><span class="cc-titre">Plusieurs disciplines, un seul monde</span><small>Trot et galop, France et Europe.</small></span></summary><div class="cc-corps">
   <p>Trot et galop réunis : N-TURF suit les courses bien au-delà de la France, avec des fiches trotteurs et galopeurs déjà établies dans chaque pays, et les fiches de leurs entraîneurs, drivers et jockeys, et des versions du site en suédois, finnois, norvégien et danois.</p>
   <ul class="cc-pays"><li>France</li><li>Belgique</li><li>Allemagne</li><li>Pays-Bas</li><li>Suède</li><li>Finlande</li><li>Norvège</li><li>Danemark</li></ul>
   <p>Où que soit votre écurie, chaque entraîneur et chaque propriétaire peut venir nourrir sa page, montrer l'évolution de son cheval au quotidien et suivre sa carrière, dans son pays comme à l'étranger.</p>
-</section>
+</div></details>
 
-<section class="card cc-final">
-  <h2>Votre fiche existe déjà, il ne reste qu'à la nourrir</h2>
+<details class="card cc-bloc cc-final" id="final"><summary><span><span class="cc-titre">Votre fiche existe déjà, il ne reste qu'à la nourrir</span><small>Deux formules gratuites, au choix.</small></span></summary><div class="cc-corps">
   <p>Nous vous aidons à la compléter et à la valider. Deux formules, au choix, toutes les deux gratuites :</p>
   <div class="formules">
     <div><b>Nous nous en chargeons</b><span>Envoyez-nous vos photos et quelques lignes sur vous : nous complétons votre fiche déjà créée, vous relisez, et c'est en ligne.</span></div>
@@ -208,14 +223,12 @@ body[data-page="acteurs"] .rubs{gap:6px!important}body[data-page="acteurs"] .rub
   <p class="cc-cta"><a class="btn" href="/espace-pro.html">Je veux ma fiche</a></p>
   <p class="adr cc-adr">n.turf.contact@gmail.com</p>
   <p class="note2">Vos fichiers par e-mail, par Messenger ou par WhatsApp : comme cela vous arrange. Votre fiche est gratuite, vos textes et photos ne sont publiés qu'avec votre accord, et vous pouvez la faire retirer à tout moment.</p>
-</section>
+</div></details>
 
-<section class="card" id="annuaire">
-  <h2>L'annuaire des professionnels</h2>
+<details class="card cc-bloc" id="annuaire"><summary><span><span class="cc-titre">L'annuaire des professionnels</span><small>Tout le monde des courses, trot et galop.</small></span></summary><div class="cc-corps">
   <p>Éleveurs, entraîneurs de trot et de galop, écuries de propriétaires, jockeys et drivers, hippodromes : retrouvez tout le monde des courses, onglets Trot et Galop, et votre fiche au milieu d'eux.</p>
-</section>
-<section class="card">
-  <h2>Les rubriques de l'annuaire</h2>
+</div></details>
+<details class="card cc-bloc" id="rubriques"><summary><span><span class="cc-titre">Les rubriques de l'annuaire</span><small>Chevaux, éleveurs, entraîneurs, hippodromes…</small></span></summary><div class="cc-corps">
   <div class="rubs">
     <a class="rub" href="/chevaux.html" style="border-color:#1E5BB5"><b>🐎 Les chevaux</b><span>La fiche de chaque cheval : carrière, victoires, places, gains, origines, entourage et toutes ses courses.</span><em>Chercher un cheval →</em></a>
     <a class="rub" href="/eleveurs.html"><b>Éleveurs</b><span>Votre élevage, vos souches, vos produits et leurs résultats, vos chevaux à vendre.</span><em>Voir un exemple →</em></a>
@@ -225,54 +238,53 @@ body[data-page="acteurs"] .rubs{gap:6px!important}body[data-page="acteurs"] .rub
     <a class="rub" href="/annonces.html"><b>Petites annonces</b><span>Chevaux à vendre ou à louer, saillies, emploi, matériel et services. Gratuites, vérifiées par N-TURF.</span><em>Voir les annonces ›</em></a>
     <a class="rub" href="/jockeys.html"><b>Jockeys et drivers</b><span>Professionnels et amateurs : montes, victoires et résultats officiels, mis à jour chaque jour.</span><em>Voir l'annuaire ›</em></a>
   </div>
-</section>
+</div></details>
 
-<section class="card dirigeant" id="hippodrome">
-  <h2 style="font-size:26px;line-height:1.25">🏟️ Directeur d'hippodrome, votre fiche existe déjà, avec plan d'accès.</h2>
+<details class="card cc-bloc dirigeant" id="hippodrome"><summary><span><span class="cc-titre">🏟️ Directeur d'hippodrome, votre fiche existe déjà, avec plan d'accès.</span><small>396 fiches, journées spéciales, vos photos.</small></span></summary><div class="cc-corps">
   <p style="font-size:19px"><b>396 hippodromes déjà référencés</b>, en France et en Europe. Gérez votre image, annoncez vos événements, mettez vos photos.</p>
   <p style="font-size:26px;letter-spacing:4px;margin:6px 0">🇫🇷 🇧🇪 🇩🇪 🇳🇱 🇸🇪 🇫🇮 🇳🇴 🇩🇰 🇮🇹</p>
   <p>Réunions, journées spéciales, horaires, restauration, organigramme de votre société des courses : vous nourrissez votre page, nous la validons, elle paraît en gros sur votre fiche. C'est gratuit.</p>
   <p><a class="btn" href="/hippodromes.html">Trouver mon hippodrome</a></p>
-</section>
+</div></details>
 
-<section class="card" id="photographe">
-  <h2 style="font-size:26px;line-height:1.25">📸 Photographe, vos photos nourrissent les fiches des chevaux.</h2>
+<details class="card cc-bloc" id="photographe"><summary><span><span class="cc-titre">📸 Photographe, vos photos nourrissent les fiches des chevaux.</span><small>Votre page + la fiche du cheval, signée.</small></span></summary><div class="cc-corps">
   <p style="font-size:19px">Chaque photo reste sur <b>votre page, à votre nom</b> — et, automatiquement, elle paraît aussi sur la <b>fiche du cheval</b>, signée « 📸 Photo de vous », avec un lien vers votre page. Double impact.</p>
   <p><b>Le nom du cheval est obligatoire</b> : pas de photo acceptée sans le nom du cheval cité. Vous le choisissez dans la recherche, nous validons, et la photo paraît aux deux endroits.</p>
   <p><a class="btn" href="/espace-pro.html?type=metier&amp;metier=photographe">Je suis photographe, je veux ma page</a></p>
   <p><b>Et si vous êtes simplement passionné</b>, de passage sur un hippodrome : depuis la fiche du cheval, vous pouvez poster votre photo avec un petit texte. Le nom du cheval est obligatoire, le crédit reste à votre nom, et nous validons avant publication.</p>
-</section>
+</div></details>
 
-<section class="card" id="partenariats">
-  <h2 style="font-size:26px;line-height:1.25">🤝 Partenaire des métiers du cheval ?</h2>
+<details class="card cc-bloc" id="partenariats"><summary><span><span class="cc-titre">🤝 Partenaire des métiers du cheval ?</span><small>Bannière, clic boutique, échange de visibilité.</small></span></summary><div class="cc-corps">
   <p style="font-size:19px">Hippodrome, sellerie, casques, vêtements, alimentation, transport : votre bannière sur N-TURF, un clic vers votre boutique. <b>Échange de visibilité pour commencer.</b></p>
   <p><a class="btn" href="/partenariats.html">Devenir partenaire</a></p>
-</section>
+</div></details>
 
-<section class="card">
-  <h2>Ce que votre page peut contenir</h2>
+<details class="card cc-bloc" id="contenu"><summary><span><span class="cc-titre">Ce que votre page peut contenir</span><small>Présentation, chevaux, partants, annonces.</small></span></summary><div class="cc-corps">
   <ul class="regl">
     <li><b>Votre présentation</b> : votre histoire, votre région, vos photos.</li>
     <li><b>Vos chevaux et leurs résultats</b>, repris des résultats officiels des courses.</li>
     <li><b>Vos prochains partants</b>, pour que nos membres vous suivent sur l'hippodrome.</li>
     <li><b>Vos annonces</b> : chevaux à vendre, places à l'entraînement, recherche de personnel.</li>
   </ul>
-</section>
+</div></details>
 
-<section class="card">
-  <h2>Vous gardez la main</h2>
+<details class="card cc-bloc" id="main"><summary><span><span class="cc-titre">Vous gardez la main</span><small>Votre accord, retrait à tout moment.</small></span></summary><div class="cc-corps">
   <ul class="regl">
     <li><b>Vous écrivez vous-même</b> sur votre page, ou vous nous envoyez vos textes et vos photos : nous les mettons en ligne pour vous.</li>
     <li><b>Vos textes et vos photos ne sont publiés qu'avec votre accord</b>. L'annuaire automatique ne reprend que les données officielles publiques des courses (partants, résultats).</li>
     <li><b>Vous pouvez faire retirer votre page</b> à tout moment, sur simple demande.</li>
   </ul>
-</section>
+</div></details>
 </main>
-<script src="/site.js?v=20261227coulisses2"></script>
+<script src="/site.js?v=20261227coulisses3"></script>
 <script>
 /* Le choix du pays est inséré par site.js après le premier h1, qui est celui du héro :
    on le replace juste sous le héro, à sa place habituelle (25/12/2026). */
 (function(){var pb=document.querySelector('.cc-hero .paysbar'),hero=document.querySelector('.cc-hero');if(pb&&hero)hero.insertAdjacentElement('afterend',pb);})();
+</script>
+
+<script>
+(function(){function ouvrir(){var id=location.hash.slice(1),el=id&&document.getElementById(id);if(el&&el.tagName==='DETAILS'){document.querySelectorAll('details.cc-bloc[open]').forEach(function(d){if(d!==el)d.removeAttribute('open')});el.open=true;setTimeout(function(){el.scrollIntoView({block:'start'})},30);}}window.addEventListener('hashchange',ouvrir);ouvrir();})();
 </script>
 </body>
 </html>
