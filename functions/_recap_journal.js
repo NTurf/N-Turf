@@ -21,6 +21,7 @@ const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const dateLongue = (iso) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })
   .format(new Date(iso + 'T12:00:00Z'));
 const heure = (ms) => ms ? new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(ms)).replace(':', 'h') : '';
+const coteFr = (x) => x > 0 ? String(Math.round(x * 10) / 10).replace('.', ',') : '';
 const arriveeDe = (c) => Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])) : [];
 
 // La course Quinté+ d'un programme brut, ou null
@@ -225,16 +226,16 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     const top3 = (course.synthese || []).map(Number).filter((n) => n > 0).slice(0, 3);
     if (top3.includes(arr[0])) cpcGagnantDans3++;
     if (arr.slice(0, 3).filter((n) => top3.includes(n)).length >= 2) cpcDeuxDans3++;
-    const noms = {};
-    for (const x of (course.enrichissement && course.enrichissement.chevaux) || []) noms[x.n] = x.nom;
+    const infos = {};
+    for (const x of (course.enrichissement && course.enrichissement.chevaux) || []) infos[x.n] = x;
     for (const n of [...new Set([...(course.notes || []), ...(course.choix || [])].map(Number).filter((x) => x > 0))])
-      reperesCpc.push({ n, nom: noms[n] || '', hippo: re.hippodrome || re.brut || '', course: num, place: arr.indexOf(n) + 1 || null });
+      reperesCpc.push({ n, nom: (infos[n] && infos[n].nom) || '', cote: (infos[n] && infos[n].cote) || null, hippo: re.hippodrome || re.brut || '', course: num, place: arr.indexOf(n) + 1 || null });
   }
   const reperesHtml = (titre, liste) => {
     if (!liste.length) return '';
     const g = liste.filter((x) => x.place === 1), pl = liste.filter((x) => x.place >= 2 && x.place <= 3);
-    const noms = (L) => L.map((x) => `<b>${x.n}</b> ${esc(x.nom)} (${esc(x.hippo)} C${x.course})`).join(' · ');
-    return `<li><b>${titre}</b> : ${liste.length} cheval${liste.length > 1 ? 'aux' : ''} repéré${liste.length > 1 ? 's' : ''}, ${g.length} gagnant${g.length > 1 ? 's' : ''}, ${pl.length} placé${pl.length > 1 ? 's' : ''}${g.length ? ' — gagnant' + (g.length > 1 ? 's' : '') + ' : ' + noms(g) : ''}${pl.length ? ' — placé' + (pl.length > 1 ? 's' : '') + ' : ' + noms(pl) : ''}.</li>`;
+    const noms = (L) => L.map((x) => `<b>${x.n}</b> ${esc(x.nom)} (${esc(x.hippo)} C${x.course}${x.cote > 0 ? ', cote ' + coteFr(x.cote) : ''})`).join(' · ');
+    return `<li><b>${titre}</b> : ${liste.length} ${liste.length > 1 ? 'chevaux' : 'cheval'} repéré${liste.length > 1 ? 's' : ''}, ${g.length} gagnant${g.length > 1 ? 's' : ''}, ${pl.length} placé${pl.length > 1 ? 's' : ''}${g.length ? ' — gagnant' + (g.length > 1 ? 's' : '') + ' : ' + noms(g) : ''}${pl.length ? ' — placé' + (pl.length > 1 ? 's' : '') + ' : ' + noms(pl) : ''}.</li>`;
   };
 
   // Repérés de Fanny d'hier, avec arrivées
@@ -244,7 +245,7 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     try {
       const f = await resultatsFanny(db, fannyBrut);
       for (const l of f.lignes || []) for (const n of l.ch || [])
-        reperesFanny.push({ n, nom: (l.noms && l.noms[n]) || '', hippo: 'R' + l.r, course: l.c, place: (l.arrivee || []).indexOf(n) + 1 || null });
+        reperesFanny.push({ n, nom: (l.noms && l.noms[n]) || '', cote: (l.cotes && l.cotes[n]) || null, hippo: 'R' + l.r, course: l.c, place: (l.arrivee || []).indexOf(n) + 1 || null });
     } catch (e) { /* repérés de Fanny indisponibles */ }
   }
 
@@ -275,7 +276,7 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     + `<div class="gazette-chiffres"><div><b>${b ? b.joues + ' / ' + tt.objectif : '—'}</b><span>ticket test, courses</span></div><div><b>${b ? eur(b.net) : '—'}</b><span>Multi en 4, net</span></div><div><b>${c ? c.dans3 + ' / ' + c.regles : '—'}</b><span>cheval du jour dans les 3</span></div></div>`
     + `<ul>${ligne('Ticket test, Multi en 4', tt && tt.bilan)}${ligne('Ticket test, Tiercé', tt && tt.bilanTierce)}${ligne('Ticket test, 2 sur 4', tt && tt.bilanDQ)}`
     + (c ? `<li><b>Cheval du jour N-TURF</b> : ${c.regles} réglé${c.regles > 1 ? 's' : ''}, ${c.gagnants} gagnant${c.gagnants > 1 ? 's' : ''}, ${c.dans3} dans les 3, misé ${eur(c.mise)}, perçu ${eur(c.percu)}, <b>net ${eur(c.net)}</b></li>` : '')
-    + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v6 -->`;
+    + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v7 -->`;
 }
 
 async function textePro(db, auj, hier) {
@@ -302,7 +303,7 @@ async function textePro(db, auj, hier) {
   return uneJournal('pro', '🐴 Le Journal des Pros', uneTitre, 'Entraîneurs, drivers, jockeys, éleveurs et chevaux : les résultats d’hier, les forces en présence aujourd’hui, et les fiches qui n’attendent plus que vous.', '/img/coulisses-coucher.svg', 'Dans les coulisses, là où se préparent les victoires.')
     + sommaireJournal('Ceux qui ont gagné', 'Ceux qui partent', 'La mémoire N-TURF')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','pro',`Hier, ils ont fait la journée`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','pro',`Aujourd’hui, les forces en présence`, A.join('\n'))}</div>`
-    + `<aside class="gazette-encadre pro" id="gaz-encadre"><h3>La mémoire N-TURF, 2014-2025</h3>${chiffres}<p><a href="/classements-historiques.html">Classements historiques</a> · <a href="/acteurs.html">Les Coulisses des Courses</a></p></aside><!-- gazette-v6 -->`;
+    + `<aside class="gazette-encadre pro" id="gaz-encadre"><h3>La mémoire N-TURF, 2014-2025</h3>${chiffres}<p><a href="/classements-historiques.html">Classements historiques</a> · <a href="/acteurs.html">Les Coulisses des Courses</a></p></aside><!-- gazette-v7 -->`;
 }
 
 async function texteManager(db, auj, hier) {
@@ -322,7 +323,7 @@ async function texteManager(db, auj, hier) {
   if(coeurs.length) H.push(`<p><b>💛 Cœurs des joueurs :</b> `+coeurs.map(x=>`${lienCheval(x.cheval)} (${esc(x.hippo||'')}, ${x.joueurs} joueurs d'accord${x.place?', '+x.place+'e':''})`).join(' · ')+`.</p>`);
 
   if(joueurs) A.push(`<p><b>${nb(joueurs.n)} écuries</b> dans le jeu, trésoreries réunies ${nb(joueurs.tresor)} fers.</p>`);
-  if(top.length) A.push(`<p><b>Trésoreries en tête :</b> `+top.map(x=>`<a href="/ecurie-joueur.html?nom=${encodeURIComponent(x.nom)}">${esc(x.nom)}</a> (${nb(x.tresor)} fers, ${x.chevaux} cheval${x.chevaux>1?'aux':''})`).join(' · ')+`.</p>`);
+  if(top.length) A.push(`<p><b>Trésoreries en tête :</b> `+top.map(x=>`<a href="/ecurie-joueur.html?nom=${encodeURIComponent(x.nom)}">${esc(x.nom)}</a> (${nb(x.tresor)} fers, ${x.chevaux} ${x.chevaux>1?'chevaux':'cheval'})`).join(' · ')+`.</p>`);
   if(chevaux.length) A.push(`<p><b>Chevaux des écuries :</b> `+chevaux.map(x=>`${lienCheval(x.nom,x.fam)} (${x.proprietaires} propriétaire${x.proprietaires>1?'s':''})`).join(' · ')+`.</p>`);
   const ma=montesAuj[0]; if(ma) A.push(`<p><b>Montes du jour :</b> ${nb(ma.n)} choix gelés par ${nb(ma.joueurs)} joueur${ma.joueurs>1?'s':''}, en aveugle jusqu'au départ.</p>`);
   if(fil.length) A.push(`<p><b>Le fil des écuries :</b></p><ul>`+fil.map(x=>`<li>${esc(x.texte)}${x.cheval?' — '+lienCheval(x.cheval,x.fam):''}</li>`).join('')+'</ul>');
@@ -334,7 +335,7 @@ async function texteManager(db, auj, hier) {
   return uneJournal('manager', '🐎 Le Journal des Écuries', uneTitre, 'Montes des joueurs, cœurs des joueurs, trésoreries et vie des écuries : le journal de Turf Manager, jeu gratuit, aucun argent réel.', '/img/ecurie-piste.jpg', 'À l’écurie comme en piste, chaque journée compte.')
     + sommaireJournal('Montes et cœurs', 'Écuries en tête', 'Les chiffres du jeu')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','manager',`Hier, les joueurs ont parlé`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','manager',`Aujourd’hui, qui prendra la tête ?`, A.join('\n'))}</div>`
-    + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v6 -->`;
+    + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v7 -->`;
 }
 
 // Crée ou rafraîchit les trois journaux du jour. Silencieux en cas d'échec.
@@ -353,7 +354,7 @@ export async function assurerRecapJournal(db) {
     for (const j of journaux) {
       const deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
       // Rafraîchissement forcé si le Journal des Courses du jour n'a pas encore les favoris du matin
-      const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v6');
+      const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v7');
       if (deja && !manqueFavoris && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
       const texte = await j.texte();
       if (deja) {

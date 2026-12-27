@@ -21,11 +21,12 @@ export async function resultatsFanny(db, f) {
   let M = new Map();
   try { M = await lotCache(db, items); } catch (e) {}
   const lignes = infos.map(({ l, c }) => {
-    const x = { ...l, arrivee: [], gagnant: null, cg: null, noms: {}, heure: (c && c.heureDepart) || null, libelle: (c && c.libelle) || '' };
+    const x = { ...l, arrivee: [], gagnant: null, cg: null, noms: {}, cotes: {}, heure: (c && c.heureDepart) || null, libelle: (c && c.libelle) || '' };
     const P = (M.get(`part-${d}-R${l.r}C${l.c}`) || {}).participants || [];
     for (const p of P) {
       if (!l.ch.includes(p.numPmu)) continue;
       x.noms[p.numPmu] = p.nom || '';
+      x.cotes[p.numPmu] = (p.dernierRapportDirect && p.dernierRapportDirect.rapport) || (p.dernierRapportReference && p.dernierRapportReference.rapport) || null;
       if (p.statut === 'NON_PARTANT') (x.np = x.np || []).push(p.numPmu);
     }
     const a = arr(c);
