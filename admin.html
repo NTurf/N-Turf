@@ -15,11 +15,19 @@
 main{max-width:1180px;padding:10px 16px 24px}
 main>h1{font-size:28px;margin:4px 0 2px}
 #zone [hidden]{display:none!important}
-.fam{margin:16px 0 0}
-.fam:first-child{margin-top:6px}
-.famt{font-size:19px;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--gold)}
+/* Sommaire et parties repliées (27/12/2026, demande de Bruno, en une fois) :
+   en haut, un bouton par partie ; une seule partie ouverte à la fois, les
+   autres tiennent en une ligne. Même présentation téléphone et ordinateur,
+   pour ne plus descendre six kilomètres en perdant le fil. */
+.sommaire{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.sommaire button{cursor:pointer;font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:8px 14px;border:1px solid var(--gold);border-radius:999px;background:#fff;color:#0D1E3D}
+.sommaire button.actif{background:var(--gold);color:#14213d}
+details.fam{margin:10px 0 0;border:1px solid #E3C878;border-radius:12px;background:#fff;padding:0 12px}
+details.fam>summary.famt{cursor:pointer;font-size:18px;font-weight:800;margin:0;padding:13px 2px;list-style-position:outside}
+details.fam[open]>summary.famt{border-bottom:2px solid var(--gold);margin-bottom:10px}
+details.fam>.grille{padding-bottom:12px}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
-.grille section.card{margin:0;padding:12px;display:flex;flex-direction:column}
+.grille section.card{margin:0;padding:10px 12px;display:flex;flex-direction:column}
 .grille section.card h2{font-size:16px;margin:0 0 6px;line-height:1.25}
 .grille section.card p{margin:4px 0;font-size:14px}
 .grille section.card>p[style*="--soft"]{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -42,7 +50,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
 .cpcCourse{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
 .cpcCourse h4{font-size:16px;margin:0;line-height:1.35}
 .cpcResume{font-size:26px;font-weight:900;line-height:1.25;margin:2px 0 4px;word-break:break-word}
-.cpcLigne{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15.5px;line-height:1.35;padding:3px 0;border-top:1px solid var(--line)}
+.cpcLigne{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15.5px;line-height:1.3;padding:2px 0;border-top:1px solid var(--line)}
 .cpcLigne b{font-size:17px}
 .cpcLigne small{color:var(--soft);font-size:13px}
 .etape{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}
@@ -56,7 +64,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
    descendre et remonter en perdant le fil. */
 .selResume{font-size:30px;font-weight:900;line-height:1.3;margin:6px 0 8px;word-break:break-word}
 .selListe{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:6px 0}
-.selCheval{font-size:16px;line-height:1.35;padding:6px 9px;border:1px solid var(--line);border-radius:8px}
+.selCheval{font-size:16px;line-height:1.3;padding:4px 9px;border:1px solid var(--line);border-radius:8px}
 .selCheval b{font-size:19px}
 .selCheval small{color:var(--soft);font-size:13px}
 details.pourquoi,details.explMq{margin:6px 0}
@@ -67,7 +75,9 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 @media(max-width:640px){
   main{padding:8px 10px 20px}
   main>h1{font-size:24px}
-  .famt{font-size:17px}
+  details.fam>summary.famt{font-size:16.5px;padding:12px 2px}
+  .sommaire button{font-size:14.5px;padding:8px 11px;min-height:42px}
+  details.fam{padding:0 9px}
   .grille{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
   .grille section.card{padding:10px}
   .grille section.card h2{font-size:15px}
@@ -89,10 +99,19 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <h1>Administration</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
-<div class="fam"><h2 class="famt">🏇 Pronostics et course par course</h2><div class="grille">
+<nav class="sommaire" aria-label="Sommaire de l'Administration">
+<button type="button" data-cible="famQuinte" class="actif">🏆 Mon Quinté</button>
+<button type="button" data-cible="famCpc">🏇 Mon course par course</button>
+<button type="button" data-cible="famPronos">📰 Autres pronostics</button>
+<button type="button" data-cible="famManager">🐎 Turf Manager</button>
+<button type="button" data-cible="famPros">🐴 Professionnels</button>
+<button type="button" data-cible="famMembres">👥 Membres</button>
+<button type="button" data-cible="famOutils">🛠️ Outils</button>
+</nav>
+<details class="fam" id="famQuinte" open><summary class="famt">🏆 Mon Quinté — sélection, fichier, publication</summary><div class="grille">
 <section class="card" id="cMaj" style="border:2px solid var(--gold)">
 <h2>🏆 Mon Quinté — tout au même endroit</h2>
-<p style="color:var(--soft)">Tout ton Quinté est réuni ici : ta sélection de demain en premier, puis ton fichier, la publication et l'export. Rien n'est publié sans ton geste.</p>
+<p style="color:var(--soft)">Ta sélection de demain, ton fichier, la publication et l'export. Rien n'est publié sans ton geste.</p>
 <div class="etape">
 <h3>⭐ Ta sélection Quinté de demain, en 8 chevaux</h3>
 <div id="selDemain"><p>Je charge ta sélection de demain…</p></div>
@@ -139,14 +158,11 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 </details>
 </div>
 </section>
-
-
-
-
-
+</div></details>
+<details class="fam" id="famCpc"><summary class="famt">🏇 Mon course par course — nouvelle synthèse en 5 chevaux</summary><div class="grille">
 <section class="card" id="cCpc" style="border:2px solid var(--gold)">
 <h2>🏇 Mon course par course — tout au même endroit</h2>
-<p style="color:var(--soft)">Ton course par course est réuni ici, bien séparé de « Mon Quinté » : ta nouvelle synthèse affinée en 5 chevaux pour chaque course, calculée avec tes courses enregistrées et l'historique depuis 2014. Elle est visible par toi seul dans l'Administration, et rien n'est publié sans ton geste.</p>
+<p style="color:var(--soft)">Ta nouvelle synthèse en 5 chevaux par course, pour toi seul. Rien n'est publié sans ton geste.</p>
 <div class="cpcJours">
 <button type="button" class="btn ghost" id="cpcAuj">Aujourd'hui</button>
 <button type="button" class="btn" id="cpcDemain">Demain</button>
@@ -157,7 +173,8 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <p>Pour le détail complet, la comparaison avec ta synthèse et le bilan gelé : <a href="/admin-cpc-historique.html?v=20261227cpc6">ouvrir le course par course historique privé</a>.</p>
 </details>
 </section>
-
+</div></details>
+<details class="fam" id="famPronos"><summary class="famt">📰 Autres pronostics — tickets, fiches, analyses, études</summary><div class="grille">
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
 <section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
 <section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
@@ -170,8 +187,8 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <section class="card"><h2>Études</h2><p style="color:var(--soft)">Publie les images d'étude (Quinté+, Réunion 1, outsiders, trotteurs) pour les membres.</p><p><a class="btn" href="/admin-etudes.html">Études du jour</a> <a class="btn ghost" href="/admin-etudes.html?demain=1">Préparer demain</a></p></section>
 <section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
 <section class="card"><h2>Compléter mon fichier course par course</h2><p style="color:var(--soft)">Le soir : dépose ton fichier, le site y met les arrivées et les rapports du PMU et te le rend, prêt à archiver.</p><p><a class="btn" href="/admin-cpc-completer.html">Compléter mon fichier</a></p></section>
-</div></div>
-<div class="fam"><h2 class="famt">🐎 Turf Manager et La Balançoire</h2><div class="grille">
+</div></details>
+<details class="fam" id="famManager"><summary class="famt">🐎 Turf Manager et La Balançoire</summary><div class="grille">
 <section class="card" id="cManager" hidden style="border-color:var(--blue)">
 <h2>🐎 Turf Manager</h2>
 <p style="color:var(--soft)">Tableau de bord du jeu, sans quitter l'Administration : comptes rendus à valider (400 fers), reportages en attente et ouverture du jeu.</p>
@@ -179,8 +196,8 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <p><button type="button" class="btn" id="managerOuv" hidden></button></p>
 </section>
 <section class="card" id="cBalancoire" hidden style="border:2px solid var(--gold)"><h2>🎢 La Balançoire — créditer un membre</h2><p style="color:var(--soft)">Un gain qui n'apparaît pas sur le compte d'un joueur ? Cherche son pseudo, règle sa course, corrige son gain ou crédite-le à la main, avec un motif. Tout est tracé dans ses mouvements.</p><p><a class="btn" href="/admin-membres.html#balancoire">🎢 Ouvrir l'outil Balançoire</a></p></section>
-</div></div>
-<div class="fam"><h2 class="famt">🐴 Professionnels et annuaire</h2><div class="grille">
+</div></details>
+<details class="fam" id="famPros"><summary class="famt">🐴 Professionnels et annuaire</summary><div class="grille">
 <section class="card" id="cPro" style="border-color:var(--blue)"><h2>🐴 Coulisses des Courses</h2><span class="alerte" id="badgePro" hidden></span><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Coulisses des Courses</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
 <section class="card"><h2>✉️ Mes textes à envoyer</h2><p style="color:var(--soft)">Tes messages prêts à copier (entraîneurs, éleveurs, partenaires…), en français, suédois, finnois, norvégien et danois.</p><p><a class="btn" href="/admin-textes.html">Mes textes</a></p></section>
 <section class="card" id="cHisto" hidden style="border-color:var(--gold)"><h2>📚 Historique 2014-2025</h2><p style="color:var(--soft)">Récupération en arrière-plan du bilan trot, plat et obstacle des entraîneurs, drivers, jockeys, écuries, éleveurs et hippodromes (réunions françaises au programme PMU), année par année, pour les fiches, les affiches et les classements. Elle avance toute seule avec les visites du site ; laisse cette page ouverte avec le bouton pour aller plus vite. Rien à faire d'autre.</p><p class="msg" id="histoMsg">Chargement…</p><p><button type="button" class="btn" id="histoGo">Avancer le rattrapage</button></p></section>
@@ -219,12 +236,12 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
   };
 })();
 </script>
-</div></div>
-<div class="fam"><h2 class="famt">👥 Membres et communauté</h2><div class="grille">
+</div></details>
+<details class="fam" id="famMembres"><summary class="famt">👥 Membres et communauté</summary><div class="grille">
 <section class="card" id="cMembres" hidden><h2>Membres et droits</h2><span class="alerte" id="badgeMdp" hidden></span><p style="color:var(--soft)">Donne le rôle de modérateur ou l'accès à l'Administration aux membres de ton choix.</p><p><a class="btn" href="/admin-membres.html">Gérer les membres</a></p></section>
 <section class="card"><h2>Le Journal N-TURF</h2><p style="color:var(--soft)">Écris tes billets et valide ceux des rédacteurs (droit « Rédacteur » à donner dans Membres).</p><p><a class="btn" href="/ecrire-billet.html">Ouvrir le Journal</a></p></section>
-</div></div>
-<div class="fam"><h2 class="famt">🛠️ Outils et historique</h2><div class="grille">
+</div></details>
+<details class="fam" id="famOutils"><summary class="famt">🛠️ Outils et historique</summary><div class="grille">
 <section class="card" style="border-color:var(--gold)"><h2>⏱ Chronos et détail des courses</h2><p style="color:var(--soft)">Complète les courses déjà enregistrées (depuis janvier) : chronos, ferrures, distance, corde, piste. Utile pour la fiche des chevaux et le chrono de l'outil de stats. Laisse la page ouverte jusqu'à « Terminé ».</p><p><button type="button" class="btn" id="detGo">Compléter le détail des courses</button></p><p class="msg" id="detMsg"></p></section>
 <script>
 document.getElementById('detGo').onclick = function(){
@@ -240,9 +257,47 @@ document.getElementById('detGo').onclick = function(){
 };
 </script>
 <section class="card" style="border-color:var(--gold)"><h2>Historique des tickets (une seule fois)</h2><p style="color:var(--soft)">Reprend dans le site les tickets de l'ancienne page (bilan du 17 au 21/11, puis 22 et 23/11). L'historique du course par course, lui, se met tout seul quand tu publies ton fichier course par course.</p><p><a class="btn" href="/admin-import-historique.html">Importer l&#39;historique des tickets</a></p></section>
-</div></div>
+</div></details>
 </div>
 </main>
+<script>
+// Sommaire de l'Administration : une seule partie ouverte à la fois.
+(function(){
+  var parties = Array.prototype.slice.call(document.querySelectorAll('details.fam'));
+  var boutons = Array.prototype.slice.call(document.querySelectorAll('.sommaire button'));
+  function marquer(){
+    boutons.forEach(function(b){
+      var p = document.getElementById(b.getAttribute('data-cible'));
+      b.classList.toggle('actif', !!(p && p.open));
+    });
+  }
+  parties.forEach(function(p){
+    p.addEventListener('toggle', function(){
+      if (p.open) parties.forEach(function(q){ if (q !== p) q.open = false; });
+      marquer();
+    });
+  });
+  boutons.forEach(function(b){
+    b.onclick = function(){
+      var p = document.getElementById(b.getAttribute('data-cible'));
+      if (!p) return;
+      p.open = true; marquer();
+      p.scrollIntoView({behavior:'smooth', block:'start'});
+    };
+  });
+  // Demandes en attente : l'alerte se voit aussi sur le bouton du sommaire.
+  [['badgePro','famPros'],['badgeMdp','famMembres']].forEach(function(paire){
+    var badge = document.getElementById(paire[0]);
+    var bouton = boutons.filter(function(b){ return b.getAttribute('data-cible') === paire[1]; })[0];
+    if (!badge || !bouton) return;
+    var texte = bouton.textContent;
+    new MutationObserver(function(){
+      bouton.textContent = texte + (badge.hidden ? '' : ' ⚠');
+    }).observe(badge, {attributes:true, attributeFilter:['hidden']});
+  });
+  marquer();
+})();
+</script>
 <script src="/site.js?v=20261227cgazette9"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/repart.js?v=20261204a"></script>
@@ -538,11 +593,8 @@ NTURF_MOI.then(function(m){
 (function(){
   var zone = document.getElementById('selDemain');
   if (!zone) return;
-  // Ordinateur : les explications des étapes sont ouvertes, il y a la place.
-  // Téléphone : elles restent repliées, la sélection tient au premier écran.
-  if (window.matchMedia && window.matchMedia('(min-width:641px)').matches) {
-    document.querySelectorAll('details.explMq').forEach(function(d){ d.open = true; });
-  }
+  // Les explications restent repliées partout, téléphone comme ordinateur :
+  // la sélection tient au premier écran, on ouvre seulement si on le choisit.
   var E = function(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var jourParis = function(delta){ return new Date(Date.now() + (delta || 0) * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
   var demain = jourParis(1);
