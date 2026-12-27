@@ -63,7 +63,7 @@ async function calendrier7(db) {
 
 const QUALIF_VIDE = /^0'00/;
 
-// Fiches Turf Pro des poulains qualifiés (25/12/2026, Bruno) : à chaque résultat récupéré, la fiche de chaque
+// Fiches Coulisses des Courses des poulains qualifiés (25/12/2026, Bruno) : à chaque résultat récupéré, la fiche de chaque
 // qualifié est créée automatiquement dans ch_fiches si elle n'existe pas (voir ficheQualifStmt, qui n'écrase
 // jamais une fiche de course plus riche). Un marqueur par séance évite de refaire le travail à chaque passage.
 export async function publierSeance(db, s, r) {
@@ -113,7 +113,7 @@ export async function resultats(db, s) {
       red: x.reduction, spec: x.speciality && x.speciality !== '-' ? x.speciality : '', lot: x.lot }));
     return { presentes: Number(q.nbPresent) || 0, qualifies: Number(q.nbQualifie) || L.length, chevaux: L };
   });
-  // Leurs fiches Turf Pro sont mises en ligne automatiquement, sans bloquer l'affichage si ça échoue.
+  // Leurs fiches Coulisses des Courses sont mises en ligne automatiquement, sans bloquer l'affichage si ça échoue.
   try { await publierSeance(db, s, r); } catch (e) { /* à la prochaine visite */ }
   return r;
 }

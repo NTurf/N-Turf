@@ -91,12 +91,12 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261227gazette9"></script>
+<script src="/site.js?v=20261227cgazette9"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '', tri: '', pmin: '', pmax: '' }, MSG = null;
   var ENT = { elite: 'Élite', national: 'Bon niveau national', province: 'Courses de province', jeune: 'Jeune / débutant', gros: 'Gros entraîneur', moyen: 'Moyen entraîneur', petit: 'Petit entraîneur', pre: 'Au repos au pré' };
-  // 20/12/2026 : le nom de l'entraîneur ouvre sa fiche Turf Pro
+  // 20/12/2026 : le nom de l'entraîneur ouvre sa fiche Coulisses des Courses
   var chez = function(n, id){ return n ? 'Chez ' + (id ? '<a href="/pro.html?id=' + encodeURIComponent(id) + '" style="color:inherit;font-weight:700;text-decoration:underline">' + h(titre(n)) + '</a>' : h(titre(n))) + ' · ' : ''; };
   var e = function(n){ return Math.round(n || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' fers'; };
   var h = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };

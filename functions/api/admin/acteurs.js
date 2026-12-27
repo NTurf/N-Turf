@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { initActeurs, TYPES, nettoyer, photosDe, membreParNom, fichesDoublons, fichesProches, annuaireListe, journeesPropres } from '../../_acteurs.js';
 
-// Turf Pro : demandes d'accès et fiches (administrateur seul)
+// Coulisses des Courses : demandes d'accès et fiches (administrateur seul)
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB); await initActeurs(env.DB);

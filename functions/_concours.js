@@ -43,7 +43,7 @@ export async function rattraper(db, auj) {
     for (const x of L.slice(0, 3)) { try { await calculerSiPret(db, x.date); } catch (e) {} }
   } catch (e) {}
 }
-// Deux salles, un seul moteur : 'pro' = Turf Pronostics (concours_pronos), 'tm' = Turf Manager (concours_pronos_tm)
+// Deux salles, un seul moteur : 'pro' = Coulisses des Coursesnostics (concours_pronos), 'tm' = Turf Manager (concours_pronos_tm)
 export const tablePronos = (salle) => (salle === 'tm' ? 'concours_pronos_tm' : 'concours_pronos');
 // Turf Manager : pour jouer le concours, il faut posséder un cheval (ou des parts), ou des parts d'une écurie de groupe
 export async function joueurTM(db, u) {

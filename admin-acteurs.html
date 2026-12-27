@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Turf Pro (administration) – N-TURF</title>
+<title>Coulisses des Courses (administration) – N-TURF</title>
 <meta name="theme-color" content="#0D1E3D">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -28,7 +28,7 @@ section.card p{margin:5px 0}
 </head>
 <body data-page="admin">
 <main>
-<h1>Turf Pro</h1>
+<h1>Coulisses des Courses</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur.</div>
 <div id="zone" hidden>
 <p class="msg" id="dblMsg" style="font-size:17px;font-weight:700"></p>
@@ -124,8 +124,8 @@ section.card p{margin:5px 0}
 <p class="msg" id="msg"></p>
 </div>
 </main>
-<script src="/site.js?v=20261227gazette9"></script>
-<script src="/acteurs.js?v=20261226b"></script>
+<script src="/site.js?v=20261227cgazette9"></script>
+<script src="/acteurs.js?v=20261227cb"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var E = NTACT.esc, TY = { eleveur: 'Éleveur', entraineur: 'Entraîneur', jockey: 'Jockey / driver', ecurie: 'Écurie de propriétaires', hippodrome: 'Hippodrome', ecole: 'École / formation', metier: 'Métier du cheval', proprietaire: 'Propriétaire (salon privé)' }, D = null;
@@ -244,7 +244,7 @@ function action(b){
   if (a === 'confierStatique') {
     var qui = b.getAttribute('data-pro') || prompt('Pseudo ou e-mail du compte N-TURF du pro :');
     if (!qui || !confirm('Confier « ' + b.parentNode.querySelector('b').textContent + ' » à ' + qui + ' ? Il pourra la modifier depuis « Ma fiche ».')) return;
-    poster({ action: 'confierStatique', sid: b.getAttribute('data-sid'), membre: qui }).then(function(r){ $('msg').textContent = r.erreur || ('Fiche confiée à ' + r.pseudo + ' : il la retrouve dans « Ma fiche » (menu Turf Pro → Espace pro).'); charger(); });
+    poster({ action: 'confierStatique', sid: b.getAttribute('data-sid'), membre: qui }).then(function(r){ $('msg').textContent = r.erreur || ('Fiche confiée à ' + r.pseudo + ' : il la retrouve dans « Ma fiche » (menu Coulisses des Courses → Espace pro).'); charger(); });
     return;
   }
   if (a === 'invFiche') {

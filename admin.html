@@ -89,7 +89,7 @@ main>h1{font-size:28px;margin:4px 0 2px}
 <section class="card" id="cBalancoire" hidden style="border:2px solid var(--gold)"><h2>🎢 La Balançoire — créditer un membre</h2><p style="color:var(--soft)">Un gain qui n'apparaît pas sur le compte d'un joueur ? Cherche son pseudo, règle sa course, corrige son gain ou crédite-le à la main, avec un motif. Tout est tracé dans ses mouvements.</p><p><a class="btn" href="/admin-membres.html#balancoire">🎢 Ouvrir l'outil Balançoire</a></p></section>
 </div></div>
 <div class="fam"><h2 class="famt">🐴 Professionnels et annuaire</h2><div class="grille">
-<section class="card" id="cPro" style="border-color:var(--blue)"><h2>🐴 Turf Pro</h2><span class="alerte" id="badgePro" hidden></span><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Turf Pro</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
+<section class="card" id="cPro" style="border-color:var(--blue)"><h2>🐴 Coulisses des Courses</h2><span class="alerte" id="badgePro" hidden></span><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Coulisses des Courses</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
 <section class="card"><h2>✉️ Mes textes à envoyer</h2><p style="color:var(--soft)">Tes messages prêts à copier (entraîneurs, éleveurs, partenaires…), en français, suédois, finnois, norvégien et danois.</p><p><a class="btn" href="/admin-textes.html">Mes textes</a></p></section>
 <section class="card" id="cHisto" hidden style="border-color:var(--gold)"><h2>📚 Historique des pros 2014-2025</h2><p style="color:var(--soft)">Récupération en arrière-plan du bilan trot, plat et obstacle des entraîneurs, drivers, jockeys, écuries et éleveurs (réunions françaises au programme PMU), année par année, pour les fiches et les affiches. Elle avance toute seule avec les visites du site ; laisse cette page ouverte avec le bouton pour aller plus vite. Rien à faire d'autre.</p><p class="msg" id="histoMsg">Chargement…</p><p><button type="button" class="btn" id="histoGo">Avancer le rattrapage</button></p></section>
 <script>
@@ -149,11 +149,11 @@ document.getElementById('detGo').onclick = function(){
 </div></div>
 </div>
 </main>
-<script src="/site.js?v=20261227gazette9"></script>
+<script src="/site.js?v=20261227cgazette9"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261226a"></script>
+<script src="/quinte.js?v=20261227ca"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -355,7 +355,7 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
 })();
 </script>
 <script>
-// Alertes en un coup d'œil sur les cartes Turf Pro et Membres (25/12/2026)
+// Alertes en un coup d'œil sur les cartes Coulisses des Courses et Membres (25/12/2026)
 NTURF_MOI.then(function(m){
   if (!m || !m.connecte || m.role !== 'admin') return;
   function badge(id, n, quoi){ if (!n) return; var e = document.getElementById(id); e.textContent = '⚠ ' + n + ' ' + quoi + (n > 1 ? 's' : '') + ' en attente'; e.hidden = false; }

@@ -254,7 +254,7 @@ export async function qualifiesRecents(db) {
     const S = cal.filter((x) => x.termine && !x.annule && x.jour >= depuis);
     const G = await resultatsGardes(db);
     try { await rattraper(db, S, G, 36); } catch (e) {}
-    // Leurs fiches Turf Pro sont mises en ligne automatiquement (25/12/2026) ; borné comme le rattrapage.
+    // Leurs fiches Coulisses des Courses sont mises en ligne automatiquement (25/12/2026) ; borné comme le rattrapage.
     try { await publierFiches(db, S, G, 24); } catch (e) {}
     const par = {};
     for (const x of S) for (const c of ((G[x.id] && G[x.id].chevaux) || [])) {
@@ -266,7 +266,7 @@ export async function qualifiesRecents(db) {
     const noms = Object.keys(par), deja = new Set();
     for (let i = 0; i < noms.length; i += 80) {
       const L = noms.slice(i, i + 80), ph = L.map(() => '?').join(',');
-      // 25/12/2026 : la fiche Turf Pro du qualifié est créée automatiquement — elle ne doit pas le retirer
+      // 25/12/2026 : la fiche Coulisses des Courses du qualifié est créée automatiquement — elle ne doit pas le retirer
       // des droits d'éleveur. On n'exclut que s'il a déjà couru (partant placé, ou carrière commencée),
       // ou si sa fiche vient des courses sans qualification connue (ancien comportement).
       const R = (await db.prepare(`SELECT nom, courses, qjour FROM ch_fiches WHERE pays = 'FR' AND fam = 'Trot' AND nom IN (${ph})`).bind(...L).all()).results || [];
@@ -279,7 +279,7 @@ export async function qualifiesRecents(db) {
     return noms.filter((n) => !deja.has(n)).map((n) => par[n]).sort((a, b) => (a.qjour < b.qjour ? 1 : -1));
   });
 }
-// 20/12/2026 (Bruno : « que ce soit vraiment professionnel jusqu'au bout ») : la fiche Turf Pro de l'entraîneur du cheval.
+// 20/12/2026 (Bruno : « que ce soit vraiment professionnel jusqu'au bout ») : la fiche Coulisses des Courses de l'entraîneur du cheval.
 // D'abord l'entraîneur de sa dernière course, sinon celui qui porte ce nom dans l'annuaire.
 export async function idEntraineur(db, cheval, nom) {
   try {

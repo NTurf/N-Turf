@@ -39,7 +39,7 @@ window.NT_RELIER = function(racine){
     if (c) a.setAttribute('href', c + m[2]);
   });
 };
-// Langue et pays (05/12/2026) : 🇫🇷 Français / 🇸🇪 Svenska / 🇫🇮 Suomi pour tout le site ; pays de l'annuaire de Turf Pro (France / Suède / Finlande).
+// Langue et pays (05/12/2026) : 🇫🇷 Français / 🇸🇪 Svenska / 🇫🇮 Suomi pour tout le site ; pays de l'annuaire des Coulisses des Courses (France / Suède / Finlande).
 // Les deux se choisissent séparément (un Suédois peut lire l'annuaire français en suédois) et sont gardés dans le navigateur.
 (function(){
   var q = new URLSearchParams(location.search), L = 'fr', P = 'FR';
@@ -142,7 +142,7 @@ window.lienCheval = function(nom, pays, d){
 (function(){
   var page = document.body.getAttribute('data-page') || '';
   // Barre de navigation principale
-  // Deux compartiments : les Pronostics et Turf Pro
+  // Deux compartiments : les Pronostics et Coulisses des Courses
   // Organigramme voulu par Bruno (04/12/2026), regroupé le 05/12/2026 : la France d'un côté, l'étranger de l'autre.
   // Le groupe du pays choisi (drapeau en haut à droite) passe en premier : un Suédois voit d'abord l'étranger.
   var FRANCE = [
@@ -200,7 +200,7 @@ window.lienCheval = function(nom, pays, d){
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
   var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
   // 26/12/2026 (Bruno) : la messagerie garde l'enveloppe du monde d'où l'on vient
-  // (Turf Manager, Turf Pro ou Pronostics), onglets de gauche compris.
+  // (Turf Manager, Coulisses des Courses ou Pronostics), onglets de gauche compris.
   var estMessages = /^\/messages(\.html)?$/.test(NT_CHEMIN);
   if (estMessages) {
     var qm = new URLSearchParams(location.search), mm = qm.get('monde'), rm = qm.get('retour');
@@ -297,12 +297,12 @@ window.lienCheval = function(nom, pays, d){
     '<nav class="compart" id="compart">' +
       '<a class="cpb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
       '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea && !estEcurie ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
-      '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Turf Pro ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
+      '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Coulisses des Courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
       '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +
     (estAccueil ? '' : (function(){ var m = NT_MONDE;
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
-        '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Turf Pro</span></a>' +
+        '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>' +
         '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
         '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/img/turf-manager-logo.webp?v=2" alt="" class="lg tm"><span>Turf Manager</span></a></nav>' +
         (m === 'p' ? '<div class="ntcr"><a id="cpbCrea" href="/lives.html"' + (estCrea ? ' class="on"' : '') + '>Créateurs de contenu</a></div>' : ''); })()) +
@@ -326,7 +326,7 @@ window.lienCheval = function(nom, pays, d){
     h.appendChild(qnav);
   }
   // 20/12/2026 (Bruno) : le logo Turf Manager (vert et or) en bannière du monde Turf Manager
-  if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<img class="tmlogo" src="/img/turf-manager-logo.webp?v=2" alt="Turf Manager – Devenez propriétaire, gérez vos chevaux, vivez votre passion">' : '<span class="ntml">Turf Pro<small>L\'espace des professionnels des courses</small></span>'); }
+  if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<img class="tmlogo" src="/img/turf-manager-logo.webp?v=2" alt="Turf Manager – Devenez propriétaire, gérez vos chevaux, vivez votre passion">' : '<span class="ntml">Coulisses des Courses<small>L\'espace des professionnels des courses</small></span>'); }
   // Choix de la langue (drapeaux de l'en-tête)
   var stl = document.createElement('style');
   stl.textContent = '.langs{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin:0 6px}header .bar .langs{grid-column:3;grid-row:1;justify-self:end}.langT{font-size:10.5px;font-weight:700;color:#0D1E3D;margin-top:2px;white-space:nowrap;line-height:1.1;text-align:center}@media (max-width:420px){.langT{font-size:9.5px;white-space:normal;max-width:76px}}.langH{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6B7A99;padding:6px 8px 2px}.langB{display:inline-flex;align-items:center;gap:3px;background:none;border:2px solid #F0B429;border-radius:8px;padding:3px 4px;cursor:pointer}.langB i{font-style:normal;font-size:12px;color:#0D1E3D}.langL{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid #C3D0E6;border-radius:10px;box-shadow:0 8px 20px rgba(13,30,61,.2);padding:4px;display:flex;flex-direction:column;min-width:140px}.langL[hidden]{display:none}.langL button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;font-weight:700;color:#0D1E3D;text-align:left}.langL button.on{background:#EEF3FB}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}' +
@@ -401,7 +401,7 @@ window.lienCheval = function(nom, pays, d){
   // Menu en barre latérale à gauche (toujours visible sur ordinateur, tiroir sur téléphone)
   var side = document.createElement('aside');
   side.className = 'sidenav'; side.id = 'sidenav';
-  side.innerHTML = '<div class="comptitre">' + (estEcurie ? 'Turf Manager' : estActeurs ? 'Turf Pro' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
+  side.innerHTML = '<div class="comptitre">' + (estEcurie ? 'Turf Manager' : estActeurs ? 'Coulisses des Courses' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
   document.body.insertBefore(side, h.nextSibling);
   var voile = document.createElement('div'); voile.className = 'voile'; document.body.appendChild(voile);
   document.body.classList.add('avec-side');
@@ -454,7 +454,7 @@ window.lienCheval = function(nom, pays, d){
 
   // Emplacements réservés aux futures publicités (vides et invisibles pour l'instant)
   var main = document.querySelector('main');
-  // Turf Pro : alerte de la dernière séance de qualification (19/12/2026), visible 2 jours
+  // Coulisses des Courses : alerte de la dernière séance de qualification (19/12/2026), visible 2 jours
   if (NT_MONDE === 'a' && main && !/^\/qualifications(\.html)?$/.test(NT_CHEMIN)) {
     fetch('/api/qualifications?resume=1', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
       var q = d && d.derniere; if (!q || !q.qualifies) return;
@@ -465,7 +465,7 @@ window.lienCheval = function(nom, pays, d){
       main.insertBefore(a, main.firstChild);
     }).catch(function(){});
   }
-  // Turf Pro : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
+  // Coulisses des Courses : choix du pays (05/12/2026), chaque pays a son annuaire, jamais mélangé avec la France
   if (estActeurs && main && !/^\/(ma-fiche|fiche-acteur|annonce|deposer-annonce|famille|carnet)(\.html)?$/.test(NT_CHEMIN)) {
     var pb = document.createElement('div'); pb.className = 'paysbar'; pb.setAttribute('translate', 'no');
     var lib = { sv: { t: 'Land:', DE: 'Tyskland', NL: 'Nederländerna', HK: 'Hongkong', FR: 'Frankrike', SE: 'Sverige', FI: 'Finland', NO: 'Norge', DK: 'Danmark', BE: 'Belgien', IT: 'Italien' }, fi: { t: 'Maa:', DE: 'Saksa', NL: 'Alankomaat', HK: 'Hongkong', FR: 'Ranska', SE: 'Ruotsi', FI: 'Suomi', NO: 'Norja', DK: 'Tanska', BE: 'Belgia', IT: 'Italia' },
@@ -474,7 +474,7 @@ window.lienCheval = function(nom, pays, d){
     var h1 = main.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', pb); else main.insertBefore(pb, main.firstChild);
     // Italie (19/12/2026) : ouverte aux pros (pages, métiers, annonces) ; annuaire et fiches des chevaux pas encore
     if (NT_PAYS === 'IT') {
-      var itAnn = main.querySelector('#annuaire'), itMsg = 'L\'Italie vient d\'ouvrir sur Turf Pro : les professionnels italiens peuvent déjà créer leur page. Les fiches des chevaux italiens sont là, l\'annuaire des pros italiens arrive bientôt.';
+      var itAnn = main.querySelector('#annuaire'), itMsg = 'L\'Italie vient d\'ouvrir dans les Coulisses des Courses : les professionnels italiens peuvent déjà créer leur page. Les fiches des chevaux italiens sont là, l\'annuaire des pros italiens arrive bientôt.';
       if (/^\/(chevaux|cheval)(\.html)?$/.test(NT_CHEMIN)) { var itN = new URLSearchParams(location.search).get('nom'); location.replace((window.NT_LANG_URL ? '/' + NT_LANG_URL : '') + '/cheval-it' + (itN ? '?q=' + encodeURIComponent(itN) : '')); return; }
       var itBloc = function(){ var c = document.createElement('section'); c.className = 'card'; c.innerHTML = '<p style="text-align:center;font-weight:700">' + itMsg + '</p><p style="text-align:center"><a class="btn" href="/espace-pro.html">Créer ma page</a></p>'; return c; };
       if (itAnn) { itAnn.style.display = 'none'; itAnn.insertAdjacentElement('afterend', itBloc()); }
@@ -529,7 +529,7 @@ window.lienCheval = function(nom, pays, d){
   // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
   var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
-  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261221m'; document.body.appendChild(tsv); }
+  if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261227c'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
@@ -628,10 +628,10 @@ window.lienCheval = function(nom, pays, d){
         if (m.publier && NT_MONDE === 'p') { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; la.style.fontWeight = '800'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
         if (m.demandesMdp && !/admin-membres/.test(location.pathname)) { var mn = document.querySelector('main'); if (mn) { var dm = document.createElement('a'); dm.href = '/admin-membres.html#demandes'; dm.style.cssText = 'display:block;background:#c62832;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dm.textContent = '🔑 ' + m.demandesMdp + ' demande' + (m.demandesMdp > 1 ? 's' : '') + ' de mot de passe oublié — toucher pour répondre'; mn.insertBefore(dm, mn.firstChild); } }
-        // Administrateur : Turf Pro, nouvelles demandes de fiche ou fiches mises à jour
+        // Administrateur : Coulisses des Courses, nouvelles demandes de fiche ou fiches mises à jour
         if ((m.acteursDemandes || m.acteursMajs) && !/admin-acteurs/.test(location.pathname)) { var mna = document.querySelector('main'); if (mna) { var da = document.createElement('a'); da.href = '/admin-acteurs.html'; da.style.cssText = 'display:block;background:#1E5BB5;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none';
           var t = []; if (m.acteursDemandes) t.push(m.acteursDemandes + (m.acteursDemandes > 1 ? ' demandes de fiche' : ' demande de fiche')); if (m.acteursMajs) t.push(m.acteursMajs + (m.acteursMajs > 1 ? ' fiches mises à jour' : ' fiche mise à jour'));
-          da.textContent = '🐴 Turf Pro : ' + t.join(' · ') + ' → voir'; mna.insertBefore(da, mna.firstChild); } }
+          da.textContent = '🐴 Coulisses des Courses : ' + t.join(' · ') + ' → voir'; mna.insertBefore(da, mna.firstChild); } }
         // Administrateur : petites annonces à valider (05/12/2026)
         if (m.annoncesAttente && !/admin-annonces/.test(location.pathname)) { var mnp = document.querySelector('main'); if (mnp) { var dp = document.createElement('a'); dp.href = '/admin-annonces.html'; dp.style.cssText = 'display:block;background:#c98a00;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dp.textContent = '📢 ' + m.annoncesAttente + (m.annoncesAttente > 1 ? ' petites annonces à valider' : ' petite annonce à valider') + ' → voir'; mnp.insertBefore(dp, mnp.firstChild); } }
         // Alertes de départ des courses, sur toutes les pages

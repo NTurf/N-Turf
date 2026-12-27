@@ -19,7 +19,7 @@ LANGUES = ['sv', 'fi', 'no', 'da']           # le français reste à la racine
 # '' = accueil. À garder identique à NT_PAGES_LANGUES dans site.js
 PAGES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours',
          'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite', 'metiers',
-         # 20/12/2026 : tout Turf Pro (Bruno : « que tout soit carré »)
+         # 20/12/2026 : tout Coulisses des Courses (Bruno : « que tout soit carré »)
          'chevaux', 'cheval', 'famille', 'etalons', 'etalon', 'croisement', 'engagements', 'ecoles', 'qualifications',
          'cheval-it', 'jockeys', 'pro', 'fiche-acteur', 'annonces', 'annonce', 'mentions-legales']
 SANS_HREFLANG_TETE = {'fiche-hippodrome', 'cheval', 'etalon', 'pro', 'fiche-acteur', 'annonce', 'famille'}    # adresse avec ?id= : les correspondances sont dans le sitemap

@@ -2,7 +2,7 @@ import { json, initDb, noDb } from '../_auth.js';
 import { preparer } from '../_pmu.js';
 import { prepChevaux } from '../_chevaux.js';
 
-// Croisement virtuel (Turf Pro, 19/12/2026, Bruno : « on construit comme ça et on recherche ensuite ce qui manque »).
+// Croisement virtuel (Coulisses des Courses, 19/12/2026, Bruno : « on construit comme ça et on recherche ensuite ce qui manque »).
 // Public. Ne prédit rien : montre seulement des faits passés tirés des chevaux vus sur nos courses (ch_fiches).
 //   GET ?d=Trot|Galop&etalon=X&jument=Y
 //   GET ?d=…&juments=début → suggestions de noms de juments (mères connues)

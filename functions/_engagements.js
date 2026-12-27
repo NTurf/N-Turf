@@ -1,4 +1,4 @@
-// Simulateur d'engagements (Turf Pro + Turf Manager, 19/12/2026, Bruno : « notre propre simulateur, comme les entraîneurs »).
+// Simulateur d'engagements (Coulisses des Courses + Turf Manager, 19/12/2026, Bruno : « notre propre simulateur, comme les entraîneurs »).
 // Les courses reviennent presque à l'identique chaque année (même prix, même hippodrome, même période, mêmes conditions).
 // On reconstruit donc le calendrier des semaines à venir à partir des courses françaises de l'an dernier, même jour de la semaine
 // (date - 364 jours), lues dans le programme du PMU, et on garde leurs conditions (âge, sexe, gains) pour dire à quelles courses

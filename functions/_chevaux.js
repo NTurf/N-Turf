@@ -19,7 +19,7 @@ export async function prepChevaux(db) {
       gains REAL, gains_an REAL, devise TEXT, jour TEXT, PRIMARY KEY (pays, fam, nom))`),
   ]);
   // 07/12/2026 (fiche du cheval refaite) : père de la mère et casaque portée en course (urlCasaque du PMU)
-  // 25/12/2026 (Bruno) : qualification du jeune poulain (jour, hippodrome, réduction, spécialité) — sa fiche Turf Pro
+  // 25/12/2026 (Bruno) : qualification du jeune poulain (jour, hippodrome, réduction, spécialité) — sa fiche Coulisses des Courses
   // est créée dès la qualification, avant sa première course ; ces colonnes survivent aux mises à jour PMU/ATG.
   for (const c of ['pmere TEXT', 'casaque TEXT', 'qjour TEXT', 'qhippo TEXT', 'qred TEXT', 'qspec TEXT']) { try { await db.prepare('ALTER TABLE ch_fiches ADD COLUMN ' + c).run(); } catch (e) { /* déjà là */ } }
   try { await db.prepare('CREATE INDEX IF NOT EXISTS ch_fiches_mere ON ch_fiches (pays, mere)').run(); } catch (e) { /* */ }
@@ -47,7 +47,7 @@ export function fichePmuStmt(db, pays, disc, p, jour) {
 }
 
 // Fiche d'un jeune poulain qualifié au trot (LeTrot, 25/12/2026, Bruno : « les fiches des jeunes poulains
-// qualifiés doivent être mises en ligne automatiquement sur Turf Pro »). Créée dès le résultat de qualification,
+// qualifiés doivent être mises en ligne automatiquement dans les Coulisses des Courses »). Créée dès le résultat de qualification,
 // avant toute course : origines et entraîneur connus, aucune carrière ni gain inventés (courses 0, gains NULL).
 // Ne écrase jamais une fiche plus riche issue des courses : on ne remplit que les cases vides, et l'âge /
 // l'entraîneur ne sont repris que si la fiche n'a pas été rafraîchie depuis (jour <= qualification, pas encore couru).
@@ -169,7 +169,7 @@ async function ficheFR(db, nom, fam) {
     .filter((x) => !fam || famille(x.disc) === fam);
   let H = await lire();
   if (!H.length) {
-    // Poulain seulement qualifié, jamais couru (25/12/2026) : sa fiche Turf Pro existe quand même,
+    // Poulain seulement qualifié, jamais couru (25/12/2026) : sa fiche Coulisses des Courses existe quand même,
     // créée à la qualification. Origines, entraîneur et qualification, aucune fausse carrière.
     const noms = [...new Set([nom, nom.toUpperCase()])];
     let id = null;

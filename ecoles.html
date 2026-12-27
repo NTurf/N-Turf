@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Se former aux métiers des courses : les écoles – Turf Pro</title>
+<title>Se former aux métiers des courses : les écoles – Coulisses des Courses</title>
 <meta name="description" content="Les écoles des courses hippiques AFASEC : Gouvieux, Grosbois, Graignes, Cabriès, Mont-de-Marsan. Formations de lad, cavalier d'entraînement, jockey, driver, dès 14 ans, en alternance.">
 <meta name="theme-color" content="#3A2615">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
 <style>
-/* Croisement virtuel (Turf Pro, 19/12/2026). Faits passés seulement, jamais une prédiction. */
+/* Croisement virtuel (Coulisses des Courses, 19/12/2026). Faits passés seulement, jamais une prédiction. */
 .cx{max-width:820px;margin:0 auto;font-family:Barlow,Arial,sans-serif;color:#3A2615}
 .cx h1{font:700 30px/1.1 'Playfair Display',Georgia,serif;margin:6px 0 4px}
 .cx .kick{font-size:12px;letter-spacing:.2em;font-weight:700;color:#B8892A;text-transform:uppercase}
@@ -51,7 +51,7 @@
 <body data-page="ecoles">
 <main>
 <div class="cx">
-  <div class="kick">Turf Pro · se former</div>
+  <div class="kick">Coulisses des Courses · se former</div>
   <h1>Les écoles des courses hippiques</h1>
   <p style="margin:0 0 12px;font-size:15.5px;line-height:1.5">Derrière chaque cheval de course, il y a une équipe : lads, cavaliers d'entraînement, jockeys, drivers, entraîneurs. En France, ces métiers s'apprennent à l'<b>AFASEC</b>, l'école des courses hippiques, qui forme les futurs professionnels du trot et du galop dans <b>5 campus</b>.</p>
   <div id="ecFiches"></div>
@@ -76,14 +76,14 @@
   <div class="info">Vous êtes une école, un centre de formation ou un formateur (entraîneur, driver, jockey) ? <a href="/espace-pro.html?type=ecole"><b>Prenez la main sur votre page</b></a> : photos, actualités, portes ouvertes, formations, liens vers vos réseaux (TikTok, Instagram…). Gratuit, vous la modifiez quand vous voulez. Informations reprises de sources publiques : vérifiez les détails à jour sur le site de l'AFASEC.</div>
 </div>
 </main>
-<script src="/site.js?v=20261227gazette9"></script>
+<script src="/site.js?v=20261227cgazette9"></script>
 <script>
 // Pages des écoles gérées par elles-mêmes (Espace pro, type « École / formation ») : en tête de la rubrique, avec leur photo
 fetch('/api/acteurs?type=ecole', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
   var L = (d && (d.fiches || d.acteurs || d.liste)) || [];
   if (!L.length) return;
   var e = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  document.getElementById('ecFiches').innerHTML = '<div class="kick" style="margin:0 0 6px">Les écoles présentes sur Turf Pro</div>' + L.map(function(f){
+  document.getElementById('ecFiches').innerHTML = '<div class="kick" style="margin:0 0 6px">Les écoles présentes dans les Coulisses des Courses</div>' + L.map(function(f){
     var x = f.data || f, ph = (f.photos && f.photos[0]) || x.photo || '';
     return '<a class="carte" href="/fiche-acteur.html?id=' + encodeURIComponent(f.id) + '" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit">' +
       (ph ? '<img src="' + e(ph.url || ph) + '" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none">' : '') +
