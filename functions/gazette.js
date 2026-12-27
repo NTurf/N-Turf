@@ -157,7 +157,7 @@ async function pageCourses(db, membre) {
     const h = await lireContenu(db, 'hippo_quinte').catch(() => null);
     const iso = h && /^\d{2}\/\d{2}\/\d{4}$/.test(h.date || '') ? h.date.split('/').reverse().join('-') : '';
     const demain = new Date(Date.parse(auj + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
-    if (!h || h.type !== 'journal' || iso < auj || iso > demain)
+    if (!h || h.type !== 'journal' || !iso || iso > demain)
       return `<aside class="gz-hippo">${tete}<p>L’analyse du Quinté+ arrive dans la matinée. <a href="/hippodrome.html">Sa page →</a></p></aside>`;
     const propre = (t) => String(t || '').replace(/[\u200b\u200c\u200d\ufeff]/g, '').trim();
     const texteCheval = (t) => propre(t).replace(/^\d{1,2}\s*[—–\-.)]\s*[^:(]{1,40}(\([^)]*\))?\s*:\s*/, '');
@@ -166,11 +166,11 @@ async function pageCourses(db, membre) {
     const c = h.course || {};
     const chevaux = (h.chevaux || []).filter((x) => x && x.texte).sort((a, b) => a.n - b.n);
     return `<aside class="gz-hippo">${tete}
-      <p class="gz-hippo-course"><b>Quinté+${iso === demain ? ' de demain' : ''}</b>${c.hippo ? ' · ' + esc(c.hippo) : ''}${c.libelle ? ' · ' + esc(c.libelle) : ''}${c.r && c.c ? ' · R' + c.r + 'C' + c.c : ''} <a href="/hippodrome.html">L’analyse complète →</a></p>
+      <p class="gz-hippo-course"><b>Quinté+${iso === demain ? ' de demain' : iso < auj ? ' du ' + esc(h.date) : ''}</b>${c.hippo ? ' · ' + esc(c.hippo) : ''}${c.libelle ? ' · ' + esc(c.libelle) : ''}${c.r && c.c ? ' · R' + c.r + 'C' + c.c : ''} <a href="/hippodrome.html">L’analyse complète →</a></p>
       ${(h.prono || []).length ? `<p class="gz-hippo-prono"><span>Son pronostic</span>${h.prono.map((n) => `<b>${esc(n)}</b>`).join('')}</p>` : ''}
       ${intro ? `<p class="gz-hippo-intro">${esc(intro.length > 420 ? intro.slice(0, 419) + '…' : intro)}</p>` : ''}
-      <p class="gz-conc-titre">Ce qu’il dit sur chaque partant — touchez un cheval</p>
-      <div class="gz-hippo-grille">${chevaux.map((x) => `<details><summary><b>${esc(x.n)}</b> ${esc(x.nom || '')}${x.np ? ' <i>non-partant</i>' : ''}</summary><p>${esc(texteCheval(x.texte))}</p></details>`).join('') || '<p>Les commentaires arrivent.</p>'}</div>
+      <p class="gz-conc-titre">Ce qu’il dit sur chaque partant</p>
+      <div class="gz-hippo-grille">${chevaux.map((x) => `<details open><summary><b>${esc(x.n)}</b> ${esc(x.nom || '')}${x.np ? ' <i>non-partant</i>' : ''}</summary><p>${esc(texteCheval(x.texte))}</p></details>`).join('') || '<p>Les commentaires arrivent.</p>'}</div>
       <p class="gz-hippo-sig">— Hippodrome</p></aside>`;
   };
   const legende = `<p class="gz-legende">⚡ <b>Cheval repéré N-TURF</b> · casaque portée en course · forme de l’entraîneur : <span class="gz-pastille gz-verte"></span>🐎 en forme · <span class="gz-pastille gz-orange"></span>🐎 moyen · <span class="gz-pastille gz-rouge"></span>🐎 froid · <span class="gz-pastille gz-grise"></span>🐎 pas assez de recul</p>`;
@@ -213,7 +213,7 @@ async function pageCourses(db, membre) {
     }
   }
   const tout = blocs.join('\n');
-  return { tout, une: [blocs[0], blocs[2], ...blocs.slice(3, 4 + ((reunions[0].courses || []).length))].join('\n') };
+  return { tout, une: [blocs[0], blocs[1], blocs[2], ...blocs.slice(3, 4 + ((reunions[0].courses || []).length))].join('\n') };
 }
 
 const CSS = `
@@ -458,13 +458,13 @@ export async function onRequestGet({ request, env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette13">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette14">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261227gazette13"></script>
+<script src="/site.js?v=20261227gazette14"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
