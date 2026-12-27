@@ -9,14 +9,14 @@
 <link rel="canonical" href="https://n-turf.net/montes">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227pays">
+<link rel="stylesheet" href="/nturf.css?v=20261227mondes">
 <style>
 .ong{display:flex;gap:6px;margin:8px 0 10px}
 .ong button{flex:1;border:2px solid #1F3A24;background:#fff;color:#1F3A24;border-radius:12px;padding:10px 6px;font-size:15px;font-weight:800;cursor:pointer}
 .ong button.on{background:#1F3A24;color:#fff}
 .jrs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
-.jrs button{border:1px solid #2E7D32;background:#fff;color:#1F3A24;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}
-.jrs button.on{background:#2E7D32;color:#fff}
+.jrs button{border:1px solid #1E4D2E;background:#fff;color:#1F3A24;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.jrs button.on{background:#1E4D2E;color:#fff}
 .bx{background:#fff;border:1px solid #d9e3d6;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}
 .bx h2{font-size:18px;margin:0 0 6px;color:#1F3A24}
 .mon{background:#f2f7f0;border:2px solid #B8892A;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}
@@ -38,7 +38,7 @@
 .pts button.np{text-decoration:line-through}
 .arr{padding:0 12px 10px;font-size:14px}
 .res{font-size:14px;margin-top:4px}
-.plus{color:#2E7D32;font-weight:800}.moins{color:#c62832;font-weight:800}
+.plus{color:#1E4D2E;font-weight:800}.moins{color:#c62832;font-weight:800}
 table.cl{width:100%;border-collapse:collapse;font-size:14px}
 table.cl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#6b756d;text-align:right;padding:4px 4px;font-weight:700}
 table.cl th:nth-child(2){text-align:left}
@@ -144,7 +144,7 @@ table.cl tr.moi td{background:#fff7e3}
     // 26/12/2026 (Bruno) : métier driver/jockey, jauge de forme en gros
     var fm = D.forme || {};
     var pctF = fm.score == null ? 0 : Math.round(fm.score * 100);
-    var coulF = fm.coef > 0 ? '#2E7D32' : fm.coef < 0 ? '#c62832' : '#B8892A';
+    var coulF = fm.coef > 0 ? '#1E4D2E' : fm.coef < 0 ? '#c62832' : '#B8892A';
     h += '<div class="bx" style="border:2px solid ' + coulF + '"><h2 style="margin:0 0 2px">💪 ' + T('Ma forme de driver / jockey', 'My driver / jockey fitness') + '</h2>' +
       (fm.alerte ? '<p style="margin:0 0 8px;font-size:15px"><b>' + T('Nouveau : votre entraînement compte !', 'New: your training counts!') + '</b> ' + T('Chaque jour : entraînement physique, diète, repos. Forme au top : +10 % sur vos gains de monte. Négligée : −10 %. Aucune pénalité avant cette alerte, puis 14 jours de grâce sans malus.', 'Every day: physical training, diet, rest. Top fitness: +10% on ride earnings. Neglected: −10%. No penalty before this alert, then 14 days grace with no malus.') + '</p><button type="button" data-forme-alerte="1" style="border:0;background:#1F3A24;color:#fff;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer">' + T('J\'ai compris', 'Got it') + '</button>'
       : '<div style="font-size:34px;font-weight:900;color:' + coulF + ';line-height:1.1">' + pctF + ' % · ' + E(fm.label || '') + (fm.coef ? ' · ' + (fm.coef > 0 ? '+' : '') + Math.round(fm.coef * 100) + ' %' : '') + '</div>' +
@@ -153,7 +153,7 @@ table.cl tr.moi td{background:#fff7e3}
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">' +
       [['entrainement','🏃',T('Entraînement','Training')],['diete','🥗',T('Diète','Diet')],['repos','😴',T('Repos','Rest')]].map(function(x){
         var fait = (fm.fait || []).indexOf(x[0]) >= 0;
-        return '<button type="button" data-forme="' + x[0] + '"' + (fait ? ' disabled' : '') + ' style="border:2px solid ' + (fait ? '#2E7D32' : '#1F3A24') + ';background:' + (fait ? '#e7f4e8' : '#fff') + ';color:#1F3A24;border-radius:12px;padding:12px 4px;font-size:15px;font-weight:800;cursor:pointer;min-height:52px">' + x[1] + ' ' + x[2] + (fait ? ' ✅' : '') + '</button>';
+        return '<button type="button" data-forme="' + x[0] + '"' + (fait ? ' disabled' : '') + ' style="border:2px solid ' + (fait ? '#1E4D2E' : '#1F3A24') + ';background:' + (fait ? '#e7f4e8' : '#fff') + ';color:#1F3A24;border-radius:12px;padding:12px 4px;font-size:15px;font-weight:800;cursor:pointer;min-height:52px">' + x[1] + ' ' + x[2] + (fait ? ' ✅' : '') + '</button>';
       }).join('') + '</div></div>';
     h += '<div class="jrs">' + D.jours.map(function(j, i){ return '<button type="button" data-jr="' + j + '"' + (j === D.jour ? ' class="on"' : '') + '>' + (i === 0 ? T('Aujourd\'hui', 'Today') : T('Demain', 'Tomorrow')) + ' · ' + E(jourLib(j)) + '</button>'; }).join('') + '</div>';
     if (!D.ecurie) h += '<div class="bx">🐎 ' + T('Créez d\'abord votre écurie : vos gains de jockey ou de driver iront dans sa trésorerie.', 'First create your stable: your jockey or driver earnings go into its cash.') + ' <a href="/mon-ecurie.html">' + T('Créer mon écurie', 'Create my stable') + '</a></div>';
@@ -165,7 +165,7 @@ table.cl tr.moi td{background:#fff7e3}
     }).join('') : '<div class="st">' + T('Aucune monte pour ce jour. Choisissez une réunion, ouvrez une course et touchez le cheval que vous voulez driver ou monter.', 'No rides for this day. Choose a meeting, open a race and tap the horse you want to drive or ride.') + '</div>') + '</div>';
     // 26/12/2026 (Bruno) : compte rendu de monte, comme le propriétaire — 20 mots, validation, 400 fers, fiche du cheval
     if (D.recitsMonte && D.recitsMonte.length) {
-      h += '<div class="bx" style="border:2px solid #2E7D32"><h2 style="margin:0 0 4px">✍️ ' + T('Mes comptes rendus de monte', 'My ride reports') + '</h2>' +
+      h += '<div class="bx" style="border:2px solid #1E4D2E"><h2 style="margin:0 0 4px">✍️ ' + T('Mes comptes rendus de monte', 'My ride reports') + '</h2>' +
         '<p style="margin:0 0 8px;font-size:15.5px">' + T('Après une monte, racontez comment s\'est comporté votre cheval (' + D.recitMots + ' mots minimum) : après validation par N-TURF, <b>' + D.recitPrime + ' fers + ' + D.recitSurplus + ' fers de surplus = ' + D.recitPrimeMonte + ' fers</b> et votre texte sur la fiche du cheval.', 'After a ride, tell how your horse behaved (' + D.recitMots + ' words minimum): once approved by N-TURF, <b>' + D.recitPrime + ' + ' + D.recitSurplus + ' bonus = ' + D.recitPrimeMonte + ' horseshoes</b> and your text on the horse page.') + '</p>' +
         D.recitsMonte.map(function(m){
           var tete = '<b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b> <span class="st">' + E(String(m.jour || '').split('-').reverse().join('/')) + (m.hippo ? ' · ' + E(m.hippo) : '') + ' · R' + m.reunion + 'C' + m.course + (m.place ? ' · ' + ord(m.place) : ' · ' + T('non placé', 'unplaced')) + '</span>';
@@ -174,7 +174,7 @@ table.cl tr.moi td{background:#fff7e3}
             (m.statut === 'attente' ? '<div class="st">⏳ ' + T('En attente de validation par N-TURF (modifiable)', 'Awaiting approval by N-TURF (editable)') + '</div>' : '') +
             '<textarea data-recit-texte="' + m.monte + '" rows="3" maxlength="600" placeholder="' + T('Comment s\'est comporté le cheval ? Départ, parcours, finish, caractère…', 'How did the horse behave? Start, trip, finish, character…') + '" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #b9c9b9;border-radius:10px;font:inherit;font-size:15px">' + E(BROUILLONS[m.monte] != null ? BROUILLONS[m.monte] : (m.texte || '')) + '</textarea>' +
             '<button type="button" data-recit="' + m.monte + '"' + (ETAT_RECIT[m.monte] && ETAT_RECIT[m.monte].envoi ? ' disabled' : '') + ' style="margin-top:6px;border:0;background:#1F3A24;color:#fff;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;min-height:48px">' + (ETAT_RECIT[m.monte] && ETAT_RECIT[m.monte].envoi ? T('⏳ Envoi en cours…', '⏳ Sending…') : T('Envoyer mon compte rendu', 'Send my report')) + '</button>' +
-            (ETAT_RECIT[m.monte] && ETAT_RECIT[m.monte].msg ? '<div role="status" style="margin-top:8px;padding:12px;border-radius:10px;font-size:15.5px;font-weight:700;background:' + (ETAT_RECIT[m.monte].ok ? '#e7f4e8' : '#fdeaea') + ';color:' + (ETAT_RECIT[m.monte].ok ? '#1F3A24' : '#8e1f28') + ';border:2px solid ' + (ETAT_RECIT[m.monte].ok ? '#2E7D32' : '#c62832') + '">' + E(ETAT_RECIT[m.monte].msg) + '</div>' : '') + '</div>';
+            (ETAT_RECIT[m.monte] && ETAT_RECIT[m.monte].msg ? '<div role="status" style="margin-top:8px;padding:12px;border-radius:10px;font-size:15.5px;font-weight:700;background:' + (ETAT_RECIT[m.monte].ok ? '#e7f4e8' : '#fdeaea') + ';color:' + (ETAT_RECIT[m.monte].ok ? '#1F3A24' : '#8e1f28') + ';border:2px solid ' + (ETAT_RECIT[m.monte].ok ? '#1E4D2E' : '#c62832') + '">' + E(ETAT_RECIT[m.monte].msg) + '</div>' : '') + '</div>';
         }).join('') + '</div>';
     }
     h += '<div class="bx" style="border:2px solid #B8892A"><b>🙈 ' + T('Choix en aveugle, une fois validé, c\'est gelé.', 'Blind choice: once confirmed, it is locked.') + '</b><div class="st">' + T('Vous ne voyez pas les choix des autres avant d\'avoir joué dans la course. Plusieurs joueurs peuvent choisir le même cheval.', 'You cannot see other choices before playing in the race. Several players may choose the same horse.') + '</div></div>';

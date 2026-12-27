@@ -980,3 +980,28 @@ section.card .paysbar>span,details.card .paysbar>span,.card .paysbar>span{color:
 section.card .regs a,.card .regs a{background:#fff;color:#1E5BB5}
 .note{background:#FFF8E8;border-left:3px solid #F0B429;color:#33496E}
 .empty,.note2{color:#B9C6DE}section.card .empty,.card .empty,section.card .note2,.card .note2{color:#5A6B85}
+
+/* 27/12/2026 (Bruno) : base commune classieuse, identité propre à chaque monde.
+   Pronostics doré, Turf Manager vert profond (pas criard), Coulisses bleu marine. */
+body.nt-m-p{--accent:#C9960C;--accent2:#F0B429;--accent-txt:#0D1E3D;--fond1:#21406E;--fond2:#0D1E3D;--fond3:#071222;--menu1:#12264A;--menu2:#0A1830;--carte-bord:#E3C878;--carte-top:#C9960C}
+body.nt-m-e{--accent:#1E4D2E;--accent2:#2F6B45;--accent-txt:#FFFFFF;--fond1:#1E4D2E;--fond2:#122E1E;--fond3:#081A10;--menu1:#163824;--menu2:#0B2114;--carte-bord:#B9CDB4;--carte-top:#1E4D2E;--blue:#1E4D2E!important;--blue2:#2F6B45!important;--gold:#B8892A!important;--line:#B9CDB4!important}
+body.nt-m-a{--accent:#1A2F58;--accent2:#1E5BB5;--accent-txt:#FFFFFF;--fond1:#1A2F58;--fond2:#0D1E3D;--fond3:#050F22;--menu1:#0D1E3D;--menu2:#050F22;--carte-bord:#9FB6D9;--carte-top:#1A2F58;--blue:#1E5BB5!important;--blue2:#2470D4!important}
+body.nt-m-p,body.nt-m-e,body.nt-m-a{background:radial-gradient(1100px 520px at 50% -120px,var(--fond1) 0%,var(--fond2) 55%,var(--fond3) 100%) fixed var(--fond2)!important}
+header{border-bottom:3px solid var(--accent2,#F0B429)!important}
+.sidenav{background:linear-gradient(180deg,var(--menu1,#12264A),var(--menu2,#0A1830))!important;border-right:2px solid var(--accent2,#C9960C)!important}
+.comptitre,.navh{color:var(--accent2,#F0B429)!important}
+body.nt-m-e .comptitre,body.nt-m-e .navh{color:#D8C58A!important}
+.mainnav a.on,.mainnav a.on span,.mainnav a.on small{background:linear-gradient(90deg,var(--accent,#C9960C),var(--accent2,#FFD979))!important;color:var(--accent-txt,#0D1E3D)!important}
+main>h2,main>h3{color:var(--accent2,#F0B429)}
+body.nt-m-e main>h2,body.nt-m-e main>h3{color:#D8C58A}
+section.card,details.card,.card,.porte,.apercu,.anc,.hipl,.formules>div{border-color:var(--carte-bord,#E3C878);border-top:3px solid var(--carte-top,#C9960C)}
+.tile{border-color:var(--carte-top,#C9960C)}
+input,select,textarea{border-color:var(--carte-top,#C9960C)}
+.btn{background:linear-gradient(135deg,var(--accent,#C9960C),var(--accent2,#F0B429));color:var(--accent-txt,#0D1E3D)}
+.btn.ghost{border-color:var(--accent2,#C9960C)}
+header .ntm a.on{border-color:var(--accent2,#B8892A)!important;box-shadow:inset 0 -3px 0 var(--accent2,#B8892A)}
+body.nt-m-e .ntm a img.lg.tm{background:radial-gradient(ellipse at center,#2F6B45,#122E1E)!important}
+body.nt-m-e .paysbar a,body.nt-m-e .pays a,body.nt-m-e #pays button,body.nt-m-e .langL button{border-color:#1E4D2E!important}
+body.nt-m-e .paysbar a.on,body.nt-m-e .pays a.on,body.nt-m-e #pays button.on,body.nt-m-e .langL button.on{background:#1E4D2E!important;color:#fff!important;border-color:#1E4D2E!important}
+body.nt-m-a .paysbar a,body.nt-m-a .pays a,body.nt-m-a #pays button,body.nt-m-a .langL button{border-color:#1A2F58!important}
+body.nt-m-a .paysbar a.on,body.nt-m-a .pays a.on,body.nt-m-a #pays button.on,body.nt-m-a .langL button.on{background:#1A2F58!important;color:#fff!important;border-color:#1A2F58!important}

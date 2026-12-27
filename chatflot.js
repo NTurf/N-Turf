@@ -12,7 +12,7 @@
   var heure = function (t) { var d = new Date(t); return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
 
   if (TM && !document.getElementById('cfTmCss')) { var st = document.createElement('style'); st.id = 'cfTmCss';
-    st.textContent = '.cf-bulle.cf-tm{background:linear-gradient(135deg,#1F3A24,#2E7D32)}.cf-tm .cf-tete{background:linear-gradient(135deg,#1F3A24,#2E7D32)}.cf-tm .cf-titre{color:#FFD979}.cf-fen .cf-ecu{color:#B8892A!important;font-weight:700}'; document.head.appendChild(st); }
+    st.textContent = '.cf-bulle.cf-tm{background:linear-gradient(135deg,#1F3A24,#1E4D2E)}.cf-tm .cf-tete{background:linear-gradient(135deg,#1F3A24,#1E4D2E)}.cf-tm .cf-titre{color:#FFD979}.cf-fen .cf-ecu{color:#B8892A!important;font-weight:700}'; document.head.appendChild(st); }
   var bulle = document.createElement('button');
   bulle.type = 'button'; bulle.className = 'cf-bulle'; bulle.setAttribute('aria-label', 'Ouvrir le tchat');
   bulle.innerHTML = '💬<span class="cf-nb" hidden></span>';
