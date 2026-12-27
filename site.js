@@ -952,3 +952,33 @@ window.NT_PARTAGER = function(url, titre, bouton){
     if (ouvrir(new URL(a.href, location.href).href)) e.preventDefault();
   }, true);
 })();
+
+/* Gazette du Turf N-TURF (27/12/2026, Bruno) : à l'arrivée du membre connecté,
+   les trois journaux du jour, il lit ou il ferme, une seule fois par jour. */
+(function(){
+  if (window.NT_POPUP || /admin|\/journal(\/|$)/.test(location.pathname)) return;
+  var jour = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+  function afficher(m){
+    if (!m || !m.connecte) return;
+    var cle = 'nt_gazette_' + jour + '_' + String(m.pseudo || '').toLowerCase();
+    try { if (localStorage.getItem(cle)) return; } catch (e) { return; }
+    var v = document.createElement('div');
+    v.setAttribute('role','dialog'); v.setAttribute('aria-label','Gazette du Turf N-TURF');
+    v.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(8,20,45,.62);display:flex;align-items:center;justify-content:center;padding:16px';
+    v.innerHTML = '<div style="background:#fffdf6;color:#0D1E3D;max-width:520px;width:100%;border-radius:16px;border:3px solid #F0B429;overflow:hidden;font-size:16px;line-height:1.45;box-shadow:0 18px 50px rgba(0,0,0,.35)">' +
+      '<div style="background:#0D1E3D;color:#F0B429;padding:14px 18px;text-align:center"><div style="font:900 30px \'Barlow Condensed\',Arial,sans-serif;letter-spacing:.04em">📰 Gazette du Turf</div><div style="color:#fff;font-weight:700">N-TURF · vos trois journaux du jour</div></div>' +
+      '<div style="padding:16px;display:grid;gap:10px">' +
+      '<a href="/journal?j=pronos" data-gazette style="display:block;text-decoration:none;color:#0D1E3D;background:#fff7e3;border:2px solid #F0B429;border-radius:12px;padding:13px 15px"><b style="font-size:19px">🏇 Le Journal des Courses</b><br>Résultats d\'hier, Quinté+, ticket et cheval du jour.</a>' +
+      '<a href="/journal?j=pro" data-gazette style="display:block;text-decoration:none;color:#0D1E3D;background:#eef3fb;border:2px solid #0D1E3D;border-radius:12px;padding:13px 15px"><b style="font-size:19px">🐴 Le Journal des Pros</b><br>Entraîneurs, drivers, jockeys, éleveurs et chevaux en vue.</a>' +
+      '<a href="/journal?j=manager" data-gazette style="display:block;text-decoration:none;color:#17351f;background:#edf6ee;border:2px solid #1E4D2E;border-radius:12px;padding:13px 15px"><b style="font-size:19px">🐎 Le Journal des Écuries</b><br>Écuries, montes, cœurs des joueurs et vie de Turf Manager.</a>' +
+      '<button type="button" id="gazetteFerme" style="border:0;background:#0D1E3D;color:#fff;border-radius:12px;padding:13px 20px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px">Fermer, je lirai plus tard</button>' +
+      '</div></div>';
+    document.body.appendChild(v);
+    function fermer(){ try { localStorage.setItem(cle,'1'); } catch(e){} if (v.parentNode) v.parentNode.removeChild(v); }
+    document.getElementById('gazetteFerme').onclick = fermer;
+    v.querySelectorAll('[data-gazette]').forEach(function(a){ a.addEventListener('click', function(){ try { localStorage.setItem(cle,'1'); } catch(e){} }); });
+    v.addEventListener('click', function(e){ if (e.target === v) fermer(); });
+    document.addEventListener('keydown', function esc(e){ if (e.key === 'Escape') { fermer(); document.removeEventListener('keydown', esc); } });
+  }
+  if (window.NTURF_MOI) window.NTURF_MOI.then(afficher).catch(function(){});
+})();
