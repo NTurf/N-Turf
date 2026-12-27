@@ -1,14 +1,20 @@
-// CHEVAL DU JOUR N-TURF (26/12/2026, Bruno) : dans le Ticket de Bruno, en plus des trois
-// approches du ticket test. Critère de Bruno : le cheval ayant le maximum de chances
-// d'être dans les trois. Sans manipulation : si Bruno n'a rien choisi à la main
-// (extras.cheval des tickets du jour), le site remplit tout seul à sa publication
-// habituelle, figé avant le départ, jamais modifié ensuite, bilan séparé de son
-// choix personnel (1 € gagnant + 1 € placé, comme son cheval du jour manuel).
-// Candidat interne le plus solide mesuré dans les 3 (archive 264 courses, jamais
-// affiché publiquement, aucune promesse) ; repli course par course les jours sans
-// Quinté utilisable : 1er de la synthèse, accord fort et trot d'abord.
-// Si Bruno choisit ensuite à la main avant le départ, son choix remplace l'automatique
-// (ligne « remplace », hors bilan) : le choix personnel de Bruno prime toujours.
+// DEUX CHEVAUX N-TURF, BIEN SÉPARÉS (27/12/2026, Bruno) :
+// 1) Le CHEVAL DU QUINTÉ : dans la course du Quinté+ seulement, en plus des trois
+//    approches du ticket test. Critère : le cheval ayant le maximum de chances
+//    d'être dans les trois. Figé avant le départ, jamais modifié ensuite, bilan
+//    séparé (1 € gagnant + 1 € placé). Candidat interne le plus solide mesuré
+//    dans les 3 (archive 264 courses, jamais affiché publiquement, aucune promesse).
+//    Table historique td_cheval_jour conservée : le bilan commencé le 26/12 continue.
+// 2) Le VRAI CHEVAL DU JOUR : un seul cheval par jour, dans n'importe quelle
+//    réunion et n'importe quelle course (hors course du Quinté+, pour ne pas le
+//    confondre avec le cheval du Quinté), susceptible de faire l'arrivée, avec
+//    une cote d'au moins 5 contre 1 relevée au moment où il est figé. Choisi
+//    parmi les 3 premiers de la synthèse N-TURF publiée de chaque course :
+//    rang dans la synthèse, accord des classements et discipline départagent,
+//    une cote entre 5 et 12 est préférée à un très gros outsider. Figé avant
+//    le départ, jamais modifié ensuite, bilan séparé, aucune promesse.
+// Le choix personnel de Bruno (extras.cheval) reste le sien, à part : il ne
+// remplace ni l'un ni l'autre.
 import { lireContenu } from './_auth.js';
 import { detailCourse } from './_pmu.js';
 import { prog, courseBrute, jourParis } from './_jeu.js';
@@ -16,8 +22,10 @@ import { recalculerQuinte } from './_quinte.js';
 import { classementCommun } from './_ticket_test.js';
 import { cpcDuJour, coursesDe } from './_banc_marqueurs.js';
 
-export const CDJ_DEBUT = '2026-12-26'; // rien de rétroactif
-export const CDJ_COUT = 2; // 1 € gagnant + 1 € placé
+export const CDJ_DEBUT = '2026-12-26'; // cheval du Quinté : rien de rétroactif
+export const VCDJ_DEBUT = '2026-12-28'; // vrai cheval du jour : premier jour plein, rien de rétroactif
+export const CDJ_COUT = 2; // 1 € gagnant + 1 € placé, pour chacun des deux chevaux
+export const VCDJ_COTE_MIN = 5; // cote minimum du vrai cheval du jour : 5 contre 1
 const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 
@@ -28,16 +36,11 @@ export async function initChevalJour(db) {
     hippodrome TEXT, course TEXT, heure INTEGER, n INTEGER, nom TEXT,
     statut TEXT NOT NULL DEFAULT 'attente', rang INTEGER, arrivee TEXT, gain REAL, detail TEXT,
     cree TEXT NOT NULL DEFAULT (datetime('now')), regle TEXT)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS td_vrai_cheval_jour (date TEXT PRIMARY KEY, r INTEGER, c INTEGER,
+    hippodrome TEXT, course TEXT, heure INTEGER, n INTEGER, nom TEXT, cote REAL,
+    statut TEXT NOT NULL DEFAULT 'attente', rang INTEGER, arrivee TEXT, gain REAL, detail TEXT,
+    cree TEXT NOT NULL DEFAULT (datetime('now')), regle TEXT)`).run();
   pret = true;
-}
-
-// Le choix personnel de Bruno ce jour-là (saisi à la main avec ses tickets), ou null.
-async function choixManuel(db, iso) {
-  try {
-    const t = await lireContenu(db, 'tickets-' + iso);
-    const k = t && t.extras && t.extras.cheval;
-    return k && +k.n > 0 ? k : null;
-  } catch (e) { return null; }
 }
 
 // Candidat depuis le Quinté publié par Bruno : le plus solide mesuré dans les 3 d'abord.
@@ -65,56 +68,105 @@ async function candidatQuinte(db, iso) {
     course: c.libelle || '', heure: c.heureDepart, n, nom: parNum.get(n).nom || '' };
 }
 
-// Repli course par course : 1er de la synthèse publiée, accord fort et trot d'abord,
-// course pas encore partie. Aucun geste pour Bruno : sa publication habituelle suffit.
-async function candidatCpc(db, iso) {
+// Vrai cheval du jour : parmi les 3 premiers de la synthèse N-TURF publiée de
+// chaque course du jour, toutes réunions, hors course du Quinté+, course pas
+// encore partie, cote d'au moins 5 contre 1 relevée au moment du choix.
+// Le rang dans la synthèse commande d'abord (susceptible de faire l'arrivée),
+// l'accord fort et le trot départagent, une cote de 5 à 12 est préférée.
+async function candidatVraiJour(db, iso) {
   const d = await cpcDuJour(db, iso);
   if (!d) return null;
+  const p = await prog(db, iso).catch(() => null);
+  if (!p) return null; // sans programme, on ne risque pas de retomber sur le Quinté : on réessaiera
+  let quinte = null;
+  for (const re of (p.programme && p.programme.reunions) || []) for (const c of re.courses || [])
+    if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) quinte = { r: re.numOfficiel, c: c.numOrdre };
   const maintenant = Date.now();
-  const L = coursesDe(d).filter((v) => v.reunion && v.heure && maintenant <= v.heure - 5 * 60000 && v.top3.length && v.top3[0].n);
-  if (!L.length) return null;
-  L.sort((a, b) => ((b.accord === 'fort') - (a.accord === 'fort')) || ((b.trot) - (a.trot)) || a.heure - b.heure);
-  const v = L[0];
-  return { r: v.reunion, c: v.course, hippodrome: v.hippo, course: v.libelle, heure: v.heure, n: v.top3[0].n, nom: v.top3[0].nom || '' };
+  const candidats = [];
+  for (const v of coursesDe(d)) {
+    if (!v.reunion || !v.heure || maintenant > v.heure - 5 * 60000) continue; // jamais après le départ
+    if (quinte && v.reunion === quinte.r && v.course === quinte.c) continue; // pas la course du Quinté
+    v.top3.forEach((x, rang) => {
+      if (!x.n) return;
+      const cote = Number(x.cote) || 0;
+      if (cote > 0 && cote < VCDJ_COTE_MIN) return; // cote connue sous 5 : écarté tout de suite
+      let score = [30, 24, 18][rang] || 0;
+      if (v.accord === 'fort') score += 12;
+      if (v.trot) score += 8;
+      if (cote >= 5 && cote <= 8) score += 10;
+      else if (cote > 8 && cote <= 12) score += 6;
+      else if (cote > 12 && cote <= 20) score += 2;
+      else if (cote > 20) score -= 6;
+      candidats.push({ v, x, rang, cote: cote || null, score });
+    });
+  }
+  candidats.sort((a, b) => b.score - a.score || (a.cote || 99) - (b.cote || 99) || a.v.heure - b.v.heure);
+  // Vérification sur les partants officiels, dans l'ordre du classement :
+  // pas non-partant, et cote relevée au moins 5 contre 1.
+  for (const cand of candidats.slice(0, 12)) {
+    const { v, x } = cand;
+    let cote = cand.cote, nom = x.nom || '';
+    try {
+      const brut = courseBrute(p, v.reunion, v.course);
+      if (!brut) continue;
+      const det = await detailCourse(db, pmuDate(iso), v.reunion, brut.c);
+      const partant = (det.partants || []).find((y) => y.n === x.n);
+      if (!partant || partant.np) continue;
+      nom = partant.nom || nom;
+      const coteOfficielle = Number(partant.cote) || Number(partant.coteRef) || 0;
+      if (coteOfficielle > 0) cote = coteOfficielle;
+    } catch (e) { /* partants officiels indisponibles : on garde la cote de la synthèse publiée */ }
+    if (!(cote >= VCDJ_COTE_MIN)) continue;
+    return { r: v.reunion, c: v.course, hippodrome: v.hippo, course: v.libelle, heure: v.heure, n: x.n, nom, cote: Math.round(cote * 10) / 10 };
+  }
+  return null; // aucun cheval à 5 contre 1 susceptible de faire l'arrivée ce jour-là : pas de cheval du jour, sans rattrapage
 }
 
-// Fige le cheval du jour automatique d'un jour (aujourd'hui ou demain), avant le départ.
-async function figer(db, iso) {
+// Fige le cheval du Quinté d'un jour (aujourd'hui ou demain), avant le départ.
+async function figerQuinte(db, iso) {
   if (iso < CDJ_DEBUT) return;
-  const deja = await db.prepare('SELECT date, statut, heure FROM td_cheval_jour WHERE date = ?').bind(iso).first();
-  if (await choixManuel(db, iso)) {
-    // le choix personnel de Bruno prime : l'automatique pas encore réglé sort du bilan
-    if (deja && deja.statut === 'attente')
-      await db.prepare("UPDATE td_cheval_jour SET statut = 'remplace' WHERE date = ? AND statut = 'attente'").bind(iso).run();
-    return;
-  }
+  const deja = await db.prepare('SELECT date FROM td_cheval_jour WHERE date = ?').bind(iso).first();
   if (deja) return;
-  const cand = (await candidatQuinte(db, iso).catch(() => null)) || (await candidatCpc(db, iso).catch(() => null));
-  if (!cand) return; // rien de publié avant le départ : pas de cheval du jour ce jour-là, sans rattrapage
+  const cand = await candidatQuinte(db, iso).catch(() => null);
+  if (!cand) return; // Quinté pas encore publié avant le départ : pas de cheval du Quinté ce jour-là, sans rattrapage
   await db.prepare(`INSERT OR IGNORE INTO td_cheval_jour (date, r, c, hippodrome, course, heure, n, nom, statut)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'attente')`)
     .bind(iso, cand.r, cand.c, cand.hippodrome, cand.course, cand.heure, cand.n, cand.nom).run();
 }
 
-// Figement à la publication habituelle de Bruno (Quinté, course par course, bascule).
+// Fige le vrai cheval du jour d'un jour (aujourd'hui ou demain), avant le départ.
+async function figerVraiJour(db, iso) {
+  if (iso < VCDJ_DEBUT) return;
+  const deja = await db.prepare('SELECT date FROM td_vrai_cheval_jour WHERE date = ?').bind(iso).first();
+  if (deja) return;
+  const cand = await candidatVraiJour(db, iso).catch(() => null);
+  if (!cand) return;
+  await db.prepare(`INSERT OR IGNORE INTO td_vrai_cheval_jour (date, r, c, hippodrome, course, heure, n, nom, cote, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'attente')`)
+    .bind(iso, cand.r, cand.c, cand.hippodrome, cand.course, cand.heure, cand.n, cand.nom, cand.cote).run();
+}
+
+// Figement à la publication habituelle de Bruno (Quinté, course par course, bascule) :
+// les deux chevaux sont figés, chacun de son côté.
 export async function figerChevalJour(db, iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return;
   await initChevalJour(db);
-  await figer(db, iso);
+  await figerQuinte(db, iso).catch(() => {});
+  await figerVraiJour(db, iso).catch(() => {});
 }
 
 // Règle les chevaux du jour en attente, aux rapports officiels. Anti-double sur le statut.
 // Une combinaison gagnante sans rapport n'est jamais comptée perdante (règle n° 3).
-async function regler(db) {
+async function regler(db, table) {
   const auj = jourParis();
-  const L = (await db.prepare("SELECT * FROM td_cheval_jour WHERE statut = 'attente' AND date <= ? ORDER BY date LIMIT 10").bind(auj).all()).results || [];
+  const L = (await db.prepare(`SELECT * FROM ${table} WHERE statut = 'attente' AND date <= ? ORDER BY date LIMIT 10`).bind(auj).all()).results || [];
   for (const x of L) {
     try {
       const p = await prog(db, x.date);
       const b = courseBrute(p, x.r, x.c);
       const arrivee = b && Array.isArray(b.c.ordreArrivee) ? b.c.ordreArrivee.flat() : [];
       if (!b || !arrivee.length) {
-        if (x.date < auj) await db.prepare("UPDATE td_cheval_jour SET statut = 'rembourse', gain = ?, detail = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'")
+        if (x.date < auj) await db.prepare(`UPDATE ${table} SET statut = 'rembourse', gain = ?, detail = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'`)
           .bind(CDJ_COUT, JSON.stringify(['Course annulée ou reportée : remboursé.']), x.date).run();
         continue;
       }
@@ -122,13 +174,13 @@ async function regler(db) {
       const partant = (det.partants || []).find((y) => y.n === x.n);
       const arrivee5 = JSON.stringify((det.arrivee || []).slice(0, 5));
       if (partant && partant.np) {
-        await db.prepare("UPDATE td_cheval_jour SET statut = 'rembourse', gain = ?, arrivee = ?, detail = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'")
+        await db.prepare(`UPDATE ${table} SET statut = 'rembourse', gain = ?, arrivee = ?, detail = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'`)
           .bind(CDJ_COUT, arrivee5, JSON.stringify(['Non-partant : remboursé.']), x.date).run();
         continue;
       }
       const raps = det.rapports || [];
       if (!raps.length) {
-        if (x.date < auj) await db.prepare("UPDATE td_cheval_jour SET statut = 'rembourse', gain = ?, arrivee = ?, detail = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'")
+        if (x.date < auj) await db.prepare(`UPDATE ${table} SET statut = 'rembourse', gain = ?, arrivee = ?, detail = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'`)
           .bind(CDJ_COUT, arrivee5, JSON.stringify(['Rapport jamais publié par le PMU : remboursé.']), x.date).run();
         continue;
       }
@@ -142,7 +194,7 @@ async function regler(db) {
       if ((rang === 1 && !g) || (rang >= 2 && rang <= 3 && !pl)) continue; // rapport en attente, on réessaiera
       const gain = r2(g + pl);
       const statut = gain > 0 ? 'gagne' : 'perdu';
-      await db.prepare("UPDATE td_cheval_jour SET statut = ?, rang = ?, arrivee = ?, gain = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'")
+      await db.prepare(`UPDATE ${table} SET statut = ?, rang = ?, arrivee = ?, gain = ?, regle = datetime('now') WHERE date = ? AND statut = 'attente'`)
         .bind(statut, rang || null, arrivee5, gain, x.date).run();
     } catch (e) { /* on réessaiera au prochain passage */ }
   }
@@ -150,24 +202,18 @@ async function regler(db) {
 
 const ligne = (x) => x && x.statut !== 'remplace' ? {
   date: x.date, r: x.r, c: x.c, hippodrome: x.hippodrome, course: x.course, heure: x.heure,
-  n: x.n, nom: x.nom, statut: x.statut, rang: x.rang,
+  n: x.n, nom: x.nom, cote: x.cote || null, statut: x.statut, rang: x.rang,
   arrivee: x.arrivee ? JSON.parse(x.arrivee) : [], gain: x.gain, cout: CDJ_COUT,
   detail: x.detail ? JSON.parse(x.detail) : [],
 } : null;
 
-// Le cheval du jour automatique complet : celui du jour demandé, demain si déjà figé, bilan séparé.
-export async function chevalJourAuto(db, iso) {
-  await initChevalJour(db);
-  const auj = jourParis(), demain = jourParis(1);
-  for (const j of [auj, demain]) { try { await figer(db, j); } catch (e) { /* pas encore publié */ } }
-  try { await regler(db); } catch (e) { /* idem */ }
-  const rows = (await db.prepare('SELECT * FROM td_cheval_jour ORDER BY date DESC LIMIT 120').all()).results || [];
+function blocCheval(rows, iso, demain, debut) {
   const histo = rows.map(ligne).filter(Boolean);
   const regles = histo.filter((x) => x.statut !== 'attente');
   const mise = r2(regles.length * CDJ_COUT);
   const percu = r2(regles.reduce((s, x) => s + (x.gain || 0), 0));
   return {
-    debut: CDJ_DEBUT, cout: CDJ_COUT,
+    debut, cout: CDJ_COUT,
     jour: histo.find((x) => x.date === iso) || null,
     prochain: histo.find((x) => x.date === demain) || null,
     bilan: { joues: histo.length, regles: regles.length,
@@ -177,4 +223,25 @@ export async function chevalJourAuto(db, iso) {
       rendement: mise > 0 ? Math.round(percu / mise * 100) / 100 : null },
     historique: histo,
   };
+}
+
+// Les deux chevaux automatiques complets : cheval du Quinté et vrai cheval du
+// jour, chacun avec son jour demandé, demain si déjà figé, et son bilan séparé.
+// Les champs jour/prochain/bilan/historique à la racine restent ceux du cheval
+// du Quinté, pour les anciens affichages.
+export async function chevalJourAuto(db, iso) {
+  await initChevalJour(db);
+  const auj = jourParis(), demain = jourParis(1);
+  for (const j of [auj, demain]) {
+    try { await figerQuinte(db, j); } catch (e) { /* pas encore publié */ }
+    try { await figerVraiJour(db, j); } catch (e) { /* idem */ }
+  }
+  try { await regler(db, 'td_cheval_jour'); } catch (e) { /* idem */ }
+  try { await regler(db, 'td_vrai_cheval_jour'); } catch (e) { /* idem */ }
+  const rowsQ = (await db.prepare('SELECT * FROM td_cheval_jour ORDER BY date DESC LIMIT 120').all()).results || [];
+  const rowsV = (await db.prepare('SELECT * FROM td_vrai_cheval_jour ORDER BY date DESC LIMIT 120').all()).results || [];
+  const quinte = blocCheval(rowsQ, iso, demain, CDJ_DEBUT);
+  const vrai = blocCheval(rowsV, iso, demain, VCDJ_DEBUT);
+  vrai.coteMin = VCDJ_COTE_MIN;
+  return { ...quinte, quinte, vrai };
 }

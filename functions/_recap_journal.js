@@ -1,9 +1,9 @@
 // RÉCAPITULATIF QUOTIDIEN DU JOURNAL (27/12/2026, Bruno) : une note automatique chaque jour
 // dans le Journal N-TURF — résultats de la veille, courses du jour, Quinté+, ticket test et
-// cheval du jour. Aucune méthode, aucune source, aucune promesse : seulement ce qui est déjà
+// cheval du Quinté et vrai cheval du jour. Aucune méthode, aucune source, aucune promesse : seulement ce qui est déjà
 // public sur le site (arrivées officielles, 3 premiers de la synthèse, sélection du ticket).
 // Créée à la première visite du jour (Journal ou accueil), rafraîchie au plus toutes les
-// 30 minutes pendant la journée (le Quinté ou le cheval du jour publiés après coup y entrent),
+// 30 minutes pendant la journée (le Quinté ou les chevaux publiés après coup y entrent),
 // un seul billet par jour (colonne recap_jour), jamais de doublon.
 import { lireContenu } from './_auth.js';
 import { prepJournal, indexerEnAttente, lienBillet, extrait } from './_journal.js';
@@ -137,7 +137,9 @@ async function texteRecap(db, auj, hier) {
   const tHier = tt && (tt.historique || []).find((t) => t.date === hier);
   if (tHier) H.push(`<p><b>Ticket test</b> d'hier (${esc(tHier.hippodrome)} ${esc(tHier.course)}) : ${statutTicket(tHier.multi, 'Multi en 4')} ; ${statutTicket(tHier.tierce, 'Tiercé')} ; ${statutTicket(tHier.deuxSurQuatre, '2 sur 4')}.</p>`);
   const cHier = cdj && (cdj.historique || []).find((x) => x.date === hier);
-  if (cHier) H.push(`<p><b>Cheval du jour</b> d'hier : le <b>${cHier.n}</b> ${esc(cHier.nom)} (${esc(cHier.hippodrome)}), ${cHier.statut === 'attente' ? 'résultat en attente' : cHier.statut === 'rembourse' ? 'remboursé' : cHier.rang === 1 ? 'gagnant' : cHier.rang >= 2 && cHier.rang <= 3 ? cHier.rang + 'e, placé' : 'hors des trois premiers'}${cHier.gain != null && cHier.statut !== 'attente' ? ` — ${eur(cHier.gain)} pour ${eur(cHier.cout)}` : ''}.</p>`);
+  if (cHier) H.push(`<p><b>Cheval du Quinté</b> d'hier : le <b>${cHier.n}</b> ${esc(cHier.nom)} (${esc(cHier.hippodrome)}), ${cHier.statut === 'attente' ? 'résultat en attente' : cHier.statut === 'rembourse' ? 'remboursé' : cHier.rang === 1 ? 'gagnant' : cHier.rang >= 2 && cHier.rang <= 3 ? cHier.rang + 'e, placé' : 'hors des trois premiers'}${cHier.gain != null && cHier.statut !== 'attente' ? ` — ${eur(cHier.gain)} pour ${eur(cHier.cout)}` : ''}.</p>`);
+  const vHier = cdj && cdj.vrai && (cdj.vrai.historique || []).find((x) => x.date === hier);
+  if (vHier) H.push(`<p><b>Cheval du jour</b> d'hier : le <b>${vHier.n}</b> ${esc(vHier.nom)} (${esc(vHier.hippodrome)}${vHier.cote ? ', cote ' + coteFr(vHier.cote) + ' contre 1 au moment du choix' : ''}), ${vHier.statut === 'attente' ? 'résultat en attente' : vHier.statut === 'rembourse' ? 'remboursé' : vHier.rang === 1 ? 'gagnant' : vHier.rang >= 2 && vHier.rang <= 3 ? vHier.rang + 'e, placé' : 'hors des trois premiers'}${vHier.gain != null && vHier.statut !== 'attente' ? ` — ${eur(vHier.gain)} pour ${eur(vHier.cout)}` : ''}.</p>`);
   if (tt && tt.bilan) H.push(`<p>Ticket test, bilan à ce jour : ${tt.bilan.joues} course${tt.bilan.joues > 1 ? 's' : ''} sur ${tt.objectif}, Multi ${eur(tt.bilan.net)} net, Tiercé ${eur(tt.bilanTierce.net)} net, 2 sur 4 ${eur(tt.bilanDQ.net)} net. Étude à titre d'exemple, aucun argent réel, aucune promesse de gain.</p>`);
 
   // ── Aujourd'hui ──
@@ -161,12 +163,15 @@ async function texteRecap(db, auj, hier) {
     A.push(`<p><b>Ticket test</b> du jour, sa sélection de 6 chevaux : ${tAuj.chevaux.map((n) => `<b>${n}</b>${tAuj.noms && tAuj.noms[n] ? ' ' + esc(tAuj.noms[n]) : ''}`).join(' · ')}. <a href="/ticket-du-jour.html">Voir le ticket de Bruno</a></p>`);
   else A.push(`<p><b>Ticket test</b> du jour : sélection à venir, dès la publication du Quinté+. <a href="/ticket-du-jour.html">Voir le ticket de Bruno</a></p>`);
   const cAuj = cdj && cdj.jour;
-  if (cAuj) A.push(`<p>⭐ <b>Cheval du jour N-TURF</b> : le <b>${cAuj.n}</b> ${esc(cAuj.nom)}, ${esc(cAuj.hippodrome)}${cAuj.heure ? ', départ ' + heure(cAuj.heure) : ''}.</p>`);
-  else A.push(`<p>⭐ <b>Cheval du jour N-TURF</b> : à venir dans la matinée.</p>`);
+  if (cAuj) A.push(`<p>⭐ <b>Cheval du Quinté N-TURF</b> : le <b>${cAuj.n}</b> ${esc(cAuj.nom)}, ${esc(cAuj.hippodrome)}${cAuj.heure ? ', départ ' + heure(cAuj.heure) : ''}.</p>`);
+  else A.push(`<p>⭐ <b>Cheval du Quinté N-TURF</b> : à venir dans la matinée.</p>`);
+  const vAuj = cdj && cdj.vrai && cdj.vrai.jour;
+  if (vAuj) A.push(`<p>🌟 <b>Cheval du jour N-TURF</b> : le <b>${vAuj.n}</b> ${esc(vAuj.nom)}, ${esc(vAuj.hippodrome)} R${vAuj.r}C${vAuj.c}${vAuj.heure ? ', départ ' + heure(vAuj.heure) : ''}${vAuj.cote ? ', cote ' + coteFr(vAuj.cote) + ' contre 1 au moment du choix' : ''}. Un seul cheval du jour, dans n'importe quelle réunion, cote 5 contre 1 minimum.</p>`);
+  else if (cdj && cdj.vrai && auj >= cdj.vrai.debut) A.push(`<p>🌟 <b>Cheval du jour N-TURF</b> : à venir dès la publication des courses du jour, un seul cheval dans n'importe quelle réunion, cote 5 contre 1 minimum.</p>`);
   const uneTitre = qCible ? `${esc(hippoDe(qCible.re))} tient la une` : 'Les courses du jour tiennent la une';
-  const uneChapo = qCible ? `Le Quinté+${qCible.c.libelle ? ' — ' + esc(qCible.c.libelle) : ''}${qCible.c.heureDepart ? ', départ ' + heure(qCible.c.heureDepart) : ''}, les favoris du matin et le cheval du jour : tout ce qu’il faut savoir avant le départ.` : 'Résultats d’hier, favoris du matin, ticket et cheval du jour : tout ce qu’il faut savoir avant le départ.';
+  const uneChapo = qCible ? `Le Quinté+${qCible.c.libelle ? ' — ' + esc(qCible.c.libelle) : ''}${qCible.c.heureDepart ? ', départ ' + heure(qCible.c.heureDepart) : ''}, les favoris du matin, le cheval du Quinté et le cheval du jour : tout ce qu’il faut savoir avant le départ.` : 'Résultats d’hier, favoris du matin, ticket et cheval du jour : tout ce qu’il faut savoir avant le départ.';
   return uneJournal('', '🏇 Le Journal des Courses', uneTitre, uneChapo, '/img/accueil-coucher.jpg', 'La journée commence à l’écurie, avant les partants et les arrivées.')
-    + sommaireJournal('L’arrivée a parlé', 'Favoris et Quinté+', 'Ticket et cheval du jour')
+    + sommaireJournal('L’arrivée a parlé', 'Favoris et Quinté+', 'Ticket, cheval du Quinté et cheval du jour')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','',`Hier, l’arrivée a parlé`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','',`Aujourd’hui, place aux favoris`, A.join('\n'))}</div>`
     + await bilanNTurf(db, hier, tt, cdj, pHier);
 }
@@ -174,12 +179,13 @@ async function texteRecap(db, auj, hier) {
 // Bilan N-TURF en fin de journal (27/12/2026, Bruno) : d'abord la journée
 // d'hier en entier — ticket, cheval du jour, synthèse, notes et repérés,
 // podium du concours Quinté+ (les trois premiers membres, jamais les robots) —
-// puis le bilan depuis le début. Chiffres en gros, aucune promesse.
+// cheval du Quinté et vrai cheval du jour, puis le bilan depuis le début. Chiffres en gros, aucune promesse.
 async function bilanNTurf(db, hier, tt, cdj, pHier) {
   const ligne = (nom, b) => b ? `<li><b>${nom}</b> : ${b.touches} trouvé${b.touches > 1 ? 's' : ''} sur ${b.regles} course${b.regles > 1 ? 's' : ''} réglée${b.regles > 1 ? 's' : ''}, misé ${eur(b.mise)}, perçu ${eur(b.percu)}, <b>net ${eur(b.net)}</b>${b.rendement != null ? ', rendement ' + String(b.rendement).replace('.', ',') + ' € par euro' : ''}</li>` : '';
-  const b = tt && tt.bilan, c = cdj && cdj.bilan;
+  const b = tt && tt.bilan, c = cdj && cdj.bilan, v = cdj && cdj.vrai && cdj.vrai.bilan;
   const tHier = tt && (tt.historique || []).find((t) => t.date === hier);
   const cHier = cdj && (cdj.historique || []).find((x) => x.date === hier);
+  const vHier = cdj && cdj.vrai && (cdj.vrai.historique || []).find((x) => x.date === hier);
   const approches = tHier ? [tHier.multi, tHier.tierce, tHier.deuxSurQuatre].filter(Boolean) : [];
   const reglees = approches.filter((a) => a.statut !== 'attente' && a.statut !== 'abandon');
   const netHier = reglees.length ? Math.round(reglees.reduce((s, a) => s + (a.gain || 0) - (a.cout || 0), 0) * 100) / 100 : null;
@@ -274,11 +280,12 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
   } catch (e) { /* notes indisponibles */ }
 
   return `<!--bilan-nturf--><aside class="gazette-encadre" id="gaz-encadre"><h3>📒 Le bilan N-TURF d’hier</h3>`
-    + `<div class="gazette-chiffres"><div><b>${netHier != null ? eur(netHier) : '—'}</b><span>ticket test hier, net</span></div><div><b>${cHier ? (cHier.rang === 1 ? '1er' : cHier.rang ? cHier.rang + 'e' : '—') : '—'}</b><span>cheval du jour hier</span></div><div><b>${podium[0] ? esc(podium[0].pseudo) : '—'}</b><span>gagnant du concours Quinté+</span></div></div>`
+    + `<div class="gazette-chiffres"><div><b>${netHier != null ? eur(netHier) : '—'}</b><span>ticket test hier, net</span></div><div><b>${cHier ? (cHier.rang === 1 ? '1er' : cHier.rang ? cHier.rang + 'e' : '—') : '—'}</b><span>cheval du Quinté hier</span></div><div><b>${podium[0] ? esc(podium[0].pseudo) : '—'}</b><span>gagnant du concours Quinté+</span></div></div>`
     + podiumHtml
     + `<ul>`
     + (tHier ? `<li><b>Ticket test</b> (${esc(tHier.hippodrome)} ${esc(tHier.course)}) : ${statutTicket(tHier.multi, 'Multi en 4')} ; ${statutTicket(tHier.tierce, 'Tiercé')} ; ${statutTicket(tHier.deuxSurQuatre, '2 sur 4')}.</li>` : '<li><b>Ticket test</b> : pas de ticket réglé hier.</li>')
-    + (cHier ? `<li><b>Cheval du jour</b> : le <b>${cHier.n}</b> ${esc(cHier.nom)} (${esc(cHier.hippodrome)}), ${cHier.statut === 'attente' ? 'résultat en attente' : cHier.statut === 'rembourse' ? 'remboursé' : cHier.rang === 1 ? 'gagnant' : cHier.rang >= 2 && cHier.rang <= 3 ? cHier.rang + 'e, placé' : 'hors des trois premiers'}${cHier.gain != null && cHier.statut !== 'attente' ? ` — ${eur(cHier.gain)} pour ${eur(cHier.cout)}` : ''}.</li>` : '')
+    + (cHier ? `<li><b>Cheval du Quinté</b> : le <b>${cHier.n}</b> ${esc(cHier.nom)} (${esc(cHier.hippodrome)}), ${cHier.statut === 'attente' ? 'résultat en attente' : cHier.statut === 'rembourse' ? 'remboursé' : cHier.rang === 1 ? 'gagnant' : cHier.rang >= 2 && cHier.rang <= 3 ? cHier.rang + 'e, placé' : 'hors des trois premiers'}${cHier.gain != null && cHier.statut !== 'attente' ? ` — ${eur(cHier.gain)} pour ${eur(cHier.cout)}` : ''}.</li>` : '')
+    + (vHier ? `<li><b>Cheval du jour</b> : le <b>${vHier.n}</b> ${esc(vHier.nom)} (${esc(vHier.hippodrome)}${vHier.cote ? ', cote ' + coteFr(vHier.cote) + ' contre 1 au moment du choix' : ''}), ${vHier.statut === 'attente' ? 'résultat en attente' : vHier.statut === 'rembourse' ? 'remboursé' : vHier.rang === 1 ? 'gagnant' : vHier.rang >= 2 && vHier.rang <= 3 ? vHier.rang + 'e, placé' : 'hors des trois premiers'}${vHier.gain != null && vHier.statut !== 'attente' ? ` — ${eur(vHier.gain)} pour ${eur(vHier.cout)}` : ''}.</li>` : '')
     + synHtml
     + (cpcCourses ? `<li><b>🎯 Répartition gagnante, course par course</b> : <b>${cpcGagnantDans3} gagnant${cpcGagnantDans3 > 1 ? 's' : ''} trouvé${cpcGagnantDans3 > 1 ? 's' : ''} dans nos 3 premiers</b> sur ${cpcCourses} courses ; <b>${cpcMulti4} Multi en 4 trouvé${cpcMulti4 > 1 ? 's' : ''}</b> (les 4 premiers dans notre synthèse${cpcMultiLieux.length ? ' : ' + cpcMultiLieux.map(esc).join(' · ') : ''}) ; 2 de nos 3 premiers dans les 3 : ${cpcDeuxDans3} fois.</li>`
       + `<li><b>Le gagnant était</b> : notre 1er ${repartition[0]} fois · notre 2e ${repartition[1]} fois · notre 3e ${repartition[2]} fois · dans nos 4e à 6e ${repartition[3]} fois · au-delà ou hors synthèse ${repartition[4]} fois.</li>` : '')
@@ -287,9 +294,10 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     + reperesHtml('⚡ Repérés de Fanny', reperesFanny)
     + `</ul>`
     + `<h4>Depuis le début, en toute transparence</h4>`
-    + `<div class="gazette-chiffres"><div><b>${b ? b.joues + ' / ' + tt.objectif : '—'}</b><span>ticket test, courses</span></div><div><b>${b ? eur(b.net) : '—'}</b><span>Multi en 4, net</span></div><div><b>${c ? c.dans3 + ' / ' + c.regles : '—'}</b><span>cheval du jour dans les 3</span></div></div>`
+    + `<div class="gazette-chiffres"><div><b>${b ? b.joues + ' / ' + tt.objectif : '—'}</b><span>ticket test, courses</span></div><div><b>${b ? eur(b.net) : '—'}</b><span>Multi en 4, net</span></div><div><b>${c ? c.dans3 + ' / ' + c.regles : '—'}</b><span>cheval du Quinté dans les 3</span></div></div>`
     + `<ul>${ligne('Ticket test, Multi en 4', tt && tt.bilan)}${ligne('Ticket test, Tiercé', tt && tt.bilanTierce)}${ligne('Ticket test, 2 sur 4', tt && tt.bilanDQ)}`
-    + (c ? `<li><b>Cheval du jour N-TURF</b> : ${c.regles} réglé${c.regles > 1 ? 's' : ''}, ${c.gagnants} gagnant${c.gagnants > 1 ? 's' : ''}, ${c.dans3} dans les 3, misé ${eur(c.mise)}, perçu ${eur(c.percu)}, <b>net ${eur(c.net)}</b></li>` : '')
+    + (c ? `<li><b>Cheval du Quinté N-TURF</b> : ${c.regles} réglé${c.regles > 1 ? 's' : ''}, ${c.gagnants} gagnant${c.gagnants > 1 ? 's' : ''}, ${c.dans3} dans les 3, misé ${eur(c.mise)}, perçu ${eur(c.percu)}, <b>net ${eur(c.net)}</b></li>` : '')
+    + (v ? `<li><b>Cheval du jour N-TURF</b> : ${v.regles} réglé${v.regles > 1 ? 's' : ''}, ${v.gagnants} gagnant${v.gagnants > 1 ? 's' : ''}, ${v.dans3} dans les 3, misé ${eur(v.mise)}, perçu ${eur(v.percu)}, <b>net ${eur(v.net)}</b> (toutes réunions, cote 5 contre 1 minimum)</li>` : '')
     + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v10 -->`;
 }
 

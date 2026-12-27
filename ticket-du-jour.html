@@ -126,16 +126,16 @@
   function brancherOnglets(){
     $('rendu').querySelectorAll('.ong').forEach(function(b){ b.onclick = function(){ ONG = b.getAttribute('data-sig'); if (!DEH) { try { localStorage.setItem('tdOnglet', ONG); } catch (e) {} } dessiner(); }; });
   }
-  // Bilan du Ticket de Bruno : cheval du jour (1 € gagnant + 1 € placé), reports, tickets sur d'autres courses — du mois et depuis le début
+  // Bilan du Ticket de Bruno : cheval de Bruno (1 € gagnant + 1 € placé), reports, tickets sur d'autres courses — du mois et depuis le début
   function bilanBr(b){
     if (!b || !(b.cheval.tout.n || b.reports.tout.n || b.autres.tout.n)) return '';
     var nt = function(x){ var n = x.gains - x.mises; return '<b class="' + (n >= 0 ? 'pos' : 'neg') + '">' + (n >= 0 ? '+' : '−') + EUR(Math.abs(n)) + '</b>'; };
     var ligne = function(titre, x, cdj){ return x.n ? '<tr><td>' + titre + '</td><td>' + x.n + (cdj ? '<br><small>' + x.gagnants + ' gagn. · ' + x.places + ' placés</small>' : '<br><small>' + x.gagnants + ' gagnant' + (x.gagnants > 1 ? 's' : '') + '</small>') + '</td><td>' + EUR(x.mises) + '</td><td>' + EUR(x.gains) + '</td><td>' + nt(x) + '</td></tr>' : ''; };
-    var bloc = function(lab, k){ var h = ligne('❤ Cheval du jour', b.cheval[k], true) + ligne('🔁 Reports', b.reports[k]) + ligne('🎟️ Autres courses', b.autres[k]); return h ? '<tr><th colspan="5" style="text-align:left;padding-top:6px">' + lab + '</th></tr>' + h : ''; };
+    var bloc = function(lab, k){ var h = ligne('❤ Cheval de Bruno', b.cheval[k], true) + ligne('🔁 Reports', b.reports[k]) + ligne('🎟️ Autres courses', b.autres[k]); return h ? '<tr><th colspan="5" style="text-align:left;padding-top:6px">' + lab + '</th></tr>' + h : ''; };
     var mois = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     return '<div class="rub">Le bilan du Ticket de Bruno</div><div class="case" style="font-family:Arial,sans-serif;font-size:14px"><table style="width:100%;border-collapse:collapse"><tr><th></th><th>Joués</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>' +
       bloc('Ce mois-ci (' + mois + ')', 'mois') + bloc('Depuis le début' + (b.depuis ? ' (' + fr(b.depuis) + ')' : ''), 'tout') + '</table>' +
-      '<p class="note2" style="margin:6px 0 0">Cheval du jour : 1 € gagnant + 1 € placé (2 € par jour). Rapports officiels du PMU. Les tickets du Quinté+ ont leur bilan dans l\'onglet Statistiques.' + (b.enCours ? ' Calcul des journées précédentes en cours…' : '') + '</p></div>';
+      '<p class="note2" style="margin:6px 0 0">Cheval de Bruno : 1 € gagnant + 1 € placé (2 € par jour). Rapports officiels du PMU. Les tickets du Quinté+ ont leur bilan dans l\'onglet Statistiques.' + (b.enCours ? ' Calcul des journées précédentes en cours…' : '') + '</p></div>';
   }
   // numéros cités dans une publication (pour afficher leur fiche cheval)
   function numsDe(p){
@@ -173,7 +173,7 @@
       h += '<div class="rub">À la une</div><div class="une' + ((K ? 1 : 0) + C.length > 1 ? ' g2' : '') + '">';
       if (K) {
         var rk = K.resultat;
-        h += '<div class="encadre" data-ed="k-0"><div class="lab">❤ Le cheval du jour</div><div class="pari">' + ({ G: 'Simple gagnant · 1 €', P: 'Simple placé · 1 €' }[K.pari] || 'Simple gagnant-placé · 1 € gagnant + 1 € placé') + '</div>' + (K.r && K.c ? '' : '<div class="cnum">' + K.n + '</div><div class="cnom">' + (K.nom && window.lienCheval ? lienCheval(K.nom) : E(K.nom || 'N° ' + K.n)) + '</div>') + '<div class="ccrs">R' + K.r + 'C' + K.c + (K.heure ? ' · ' + hm(K.heure) : '') + (K.hippodrome ? ' · ' + E(K.hippodrome) : '') + (K.libelle ? ' — ' + E(K.libelle) : '') + '</div>' + (TXG(K.texte) ? '<div class="edito eqt" style="text-align:left">' + TXG(K.texte) + '</div>' : '') +
+        h += '<div class="encadre" data-ed="k-0"><div class="lab">❤ Le cheval de Bruno</div><div class="pari">' + ({ G: 'Simple gagnant · 1 €', P: 'Simple placé · 1 €' }[K.pari] || 'Simple gagnant-placé · 1 € gagnant + 1 € placé') + '</div>' + (K.r && K.c ? '' : '<div class="cnum">' + K.n + '</div><div class="cnom">' + (K.nom && window.lienCheval ? lienCheval(K.nom) : E(K.nom || 'N° ' + K.n)) + '</div>') + '<div class="ccrs">R' + K.r + 'C' + K.c + (K.heure ? ' · ' + hm(K.heure) : '') + (K.hippodrome ? ' · ' + E(K.hippodrome) : '') + (K.libelle ? ' — ' + E(K.libelle) : '') + '</div>' + (TXG(K.texte) ? '<div class="edito eqt" style="text-align:left">' + TXG(K.texte) + '</div>' : '') +
           // fiche pronostic du cheval du jour faite d'office (12/12/2026) : son commentaire en devient le texte
           (K.r && K.c ? '<div class="fc-zone" data-k="' + K.r + '-' + K.c + '" data-n="' + K.n + '"' + (K.commentaire ? ' data-com="' + E(K.commentaire) + '"' : '') + ' style="margin-top:8px;text-align:left"></div>' : (K.commentaire ? '<p class="com" style="font-style:italic;margin:6px 0 0">« ' + E(K.commentaire) + ' »</p>' : '')) +
           (rk ? '<div class="res" style="margin-top:6px;font-family:Arial,sans-serif">' + (rk.np ? 'Non partant : remboursé' : (rk.rang === 1 ? '<span class="pos">GAGNANT !</span>' : rk.place ? '<span class="pos">Placé ' + rk.rang + 'e</span>' : (rk.rang ? rk.rang + 'e' : 'Non placé')) + ' · 1 € gagnant + 1 € placé : rapporte <b>' + EUR(rk.gagne + rk.place) + '</b> pour 2,00 € · net ' + netH(rk.gagne + rk.place - 2)) + '</div>'
@@ -341,25 +341,41 @@
     var z = $('ticketTest'); if (!z) return;
     var b = t.bilan, tk = t.ticket;
     var st = { attente:'⏳ En attente du départ', gagne:'✅ Touché', perdu:'Perdu', rembourse:'Remboursé', abandon:'Course abandonnée' };
-    // ⭐ L'affiche du cheval du jour N-TURF (26/12/2026) : bleu marine et doré, numéro et nom
-    // en très gros, hippodrome, course, heure. Automatique si Bruno n'a rien choisi à la main,
-    // bilan séparé de son choix personnel, aucune méthode affichée, aucune promesse.
+    // ⭐ Les deux affiches, bien séparées (27/12/2026, Bruno) : le cheval du Quinté,
+    // dans la course du Quinté+ seulement, au milieu du ticket test ; et le vrai
+    // cheval du jour, un seul cheval dans n'importe quelle réunion, cote 5 contre 1
+    // minimum, en tête du ticket test. Bilans séparés, aucune méthode affichée,
+    // aucune promesse. Téléphone : chaque affiche prend toute la largeur, numéro
+    // et nom en très gros au premier coup d'œil ; ordinateur : côte à côte.
     var cj = t.chevalJour || null;
-    var afficheCheval = function(date){
-      var k = cj && (cj.jour && cj.jour.date === date ? cj.jour : (cj.prochain && cj.prochain.date === date ? cj.prochain : null));
+    var vj = t.vraiChevalJour || (cj && cj.vrai) || null;
+    var coteTxt = function(c){ return c ? String(Math.round(c * 10) / 10).replace('.', ',') : ''; };
+    var afficheCheval = function(bloc, date, titre, sousTitre, fond, bord, accent){
+      var k = bloc && (bloc.jour && bloc.jour.date === date ? bloc.jour : (bloc.prochain && bloc.prochain.date === date ? bloc.prochain : null));
       if (!k) return '';
       var res = '';
       if (k.statut === 'gagne' || k.statut === 'perdu' || k.statut === 'rembourse')
         res = '<div style="margin-top:8px;font-size:15px">' + (k.rang ? (k.rang === 1 ? '🏆 1er' : k.rang + 'e') + ' · ' : '') +
           'rapporté <b>' + EUR(k.gain || 0) + '</b> pour ' + EUR(k.cout) + ' · net ' + netH((k.gain || 0) - k.cout) +
           ((k.arrivee || []).length ? '<br><small>Arrivée : ' + k.arrivee.join(' - ') + '</small>' : '') + '</div>';
-      return '<div style="flex:1 1 230px;border:2px solid #c9a227;border-radius:12px;padding:14px 10px;background:linear-gradient(160deg,#0D1E3D,#16305e);color:#fff;text-align:center;min-width:0">' +
-        '<div style="color:#f5c542;font-weight:800;letter-spacing:2px;font-size:14px">⭐ CHEVAL DU JOUR N-TURF</div>' +
-        '<div style="font-size:64px;line-height:1.05;font-weight:900;color:#f5c542">' + k.n + '</div>' +
+      return '<div style="flex:1 1 230px;border:2px solid ' + bord + ';border-radius:12px;padding:14px 10px;background:' + fond + ';color:#fff;text-align:center;min-width:0">' +
+        '<div style="color:' + accent + ';font-weight:800;letter-spacing:2px;font-size:14px">' + titre + '</div>' +
+        '<div style="font-size:64px;line-height:1.05;font-weight:900;color:' + accent + '">' + k.n + '</div>' +
         '<div style="font-size:26px;line-height:1.15;font-weight:800;text-transform:uppercase">' + E(k.nom || ('N° ' + k.n)) + '</div>' +
         '<div style="margin-top:6px;color:#e8ddba;font-size:15px">R' + k.r + 'C' + k.c + (k.heure ? ' · ' + hm(k.heure) : '') + (k.hippodrome ? ' · ' + E(k.hippodrome) : '') + '</div>' +
         (k.course ? '<div style="color:#e8ddba"><small>' + E(k.course) + '</small></div>' : '') +
-        '<div style="margin-top:6px"><small>Le cheval avec le maximum de chances d\'être dans les trois · 1 € gagnant + 1 € placé, à titre d\'étude</small></div>' + res + '</div>';
+        (k.cote ? '<div style="margin-top:4px;font-size:16px">Cote relevée au moment du choix : <b>' + coteTxt(k.cote) + ' contre 1</b></div>' : '') +
+        '<div style="margin-top:6px"><small>' + sousTitre + '</small></div>' + res + '</div>';
+    };
+    var afficheQuinte = function(date){
+      return afficheCheval(cj, date, '⭐ CHEVAL DU QUINTÉ N-TURF',
+        'Dans la course du Quinté+ seulement : le cheval avec le maximum de chances d\'être dans les trois · 1 € gagnant + 1 € placé, à titre d\'étude',
+        'linear-gradient(160deg,#0D1E3D,#16305e)', '#c9a227', '#f5c542');
+    };
+    var afficheVraiJour = function(date){
+      return afficheCheval(vj, date, '🌟 CHEVAL DU JOUR N-TURF',
+        'Un seul cheval du jour, dans n\'importe quelle réunion, susceptible de faire l\'arrivée, cote 5 contre 1 minimum · 1 € gagnant + 1 € placé, à titre d\'étude',
+        'linear-gradient(160deg,#123524,#1d5c3d)', '#c9a227', '#ffd968');
     };
     var ligneTk = function(x, gros){
       if (!x) return '';
@@ -375,7 +391,7 @@
       var selections = '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
         selection('🎯 Multi en 4 — ses 6 chevaux', x.multi, x.chevaux) +
         selection('🏇 Tiercé — ses 6 chevaux', x.tierce, x.chevaux) +
-        selection('🎲 2 sur 4 — ses 3 chevaux', x.deuxSurQuatre, x.chevaux.slice(0, 3)) + afficheCheval(x.date) + '</div>';
+        selection('🎲 2 sur 4 — ses 3 chevaux', x.deuxSurQuatre, x.chevaux.slice(0, 3)) + afficheQuinte(x.date) + '</div>';
       var res = '';
       var resApproche = function(nom, a){
         if (!a || (a.statut !== 'gagne' && a.statut !== 'perdu' && a.statut !== 'rembourse')) return '';
@@ -395,6 +411,12 @@
       '<b>Multi en 4 combiné, Flexi 25 %</b>, 15 combinaisons, <b>' + EUR(t.cout) + ' par course</b> ; <b>Tiercé combiné, Flexi 50 %</b>, 20 combinaisons, <b>' + EUR(t.coutTierce) + ' par course</b> ; ' +
       'et le <b>2 sur 4 en 3 chevaux</b> que beaucoup me demandent, mes 3 premiers chevaux, 3 combinaisons en Flexi 50 %, <b>' + EUR(t.coutDQ) + ' par course</b>. ' +
       'La sélection est figée avant le départ, réglée tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, le Multi et le Tiercé restaient perdants en moyenne, le tiercé combiné autour de 0,30 à 0,36 € rendu par euro misé ; le 2 sur 4 en 3 chevaux touchait 130 fois sur 264, mais ses rapports n\'étaient pas archivés, son rendement se mesurera ici, en vrai. Jouez responsable.</p></details>';
+    // Le vrai cheval du jour en tête : celui du jour affiché, sinon celui de demain déjà figé.
+    var vraiDate = vj && vj.jour && vj.jour.date === D.date ? D.date : (vj && vj.prochain ? vj.prochain.date : null);
+    if (vraiDate) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour' + (vraiDate > D.date ? ' de demain, ' + new Date(vraiDate + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : '') + '</b>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheVraiJour(vraiDate) + '</div></div>';
+    else if (vj && D.date >= vj.debut) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Pas encore figé pour le ' + fr(D.date) + ' : il arrive dès la publication des courses du jour, un seul cheval dans n\'importe quelle réunion, cote 5 contre 1 minimum. On ne rattrape jamais après le départ.</p></div>';
+    else if (vj) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Premier vrai cheval du jour le ' + fr(vj.debut) + ' : un seul cheval, dans n\'importe quelle réunion, susceptible de faire l\'arrivée, cote 5 contre 1 minimum. Rien de rétroactif.</p></div>';
     // 26/12/2026 (Bruno) : demain ou aujourd'hui en gros seulement. Dès que demain est
     // publié, aujourd'hui et tous les tickets passés partent dans l'archive repliée,
     // fermée par défaut, pour ne pas polluer la page au fil des semaines.
@@ -412,8 +434,8 @@
       '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🏇 Tiercé — ses 6 chevaux</b><br><small>Les mêmes 6 chevaux, numéros et noms, affichés ici aussi.</small></div>' +
       '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>🎲 2 sur 4 — ses 3 chevaux</b><br><small>Numéros et noms de mes 3 premiers chevaux s\'afficheront ici.</small></div></div>';
     else h += '<p>Pas de ticket figé pour le ' + fr(D.date) + ' : le Quinté du jour n\'était pas encore publié avant le départ, ou la course a été abandonnée. On ne rattrape jamais après coup.</p>';
-    if (!tk && cj && cj.jour) h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheCheval(cj.jour.date) + '</div>';
-    if (!demainTk && cj && cj.prochain && cj.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>⭐ Déjà figé pour demain, ' + jourLong(cj.prochain.date) + '</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheCheval(cj.prochain.date) + '</div></div>';
+    if (!tk && cj && cj.jour) h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheQuinte(cj.jour.date) + '</div>';
+    if (!demainTk && cj && cj.prochain && cj.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>⭐ Cheval du Quinté déjà figé pour demain, ' + jourLong(cj.prochain.date) + '</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheQuinte(cj.prochain.date) + '</div></div>';
     var carteBilan = function(titre, bb){
       return '<div style="flex:1 1 240px;border:1px solid #e5d9ae;border-radius:10px;padding:10px;background:#fff"><b>' + titre + '</b><br>' +
         bb.joues + ' course' + (bb.joues > 1 ? 's' : '') + ' jouée' + (bb.joues > 1 ? 's' : '') + ' sur ' + t.objectif + ' · ' + bb.touches + ' touchée' + (bb.touches > 1 ? 's' : '') +
@@ -426,11 +448,16 @@
       carteBilan('🎯 Multi en 4 combiné · ' + EUR(t.cout) + ' / course', b) +
       carteBilan('🏇 Tiercé combiné · ' + EUR(t.coutTierce) + ' / course', t.bilanTierce || b) +
       carteBilan('🎲 2 sur 4 en 3 chevaux · ' + EUR(t.coutDQ) + ' / course', t.bilanDQ || b) +
-      (cj ? '<div style="flex:1 1 240px;border:2px solid #c9a227;border-radius:10px;padding:10px;background:#0D1E3D;color:#fff"><b style="color:#f5c542">⭐ Cheval du jour N-TURF · ' + EUR(cj.cout) + ' / jour</b><br>' +
+      (cj ? '<div style="flex:1 1 240px;border:2px solid #c9a227;border-radius:10px;padding:10px;background:#0D1E3D;color:#fff"><b style="color:#f5c542">⭐ Cheval du Quinté N-TURF · ' + EUR(cj.cout) + ' / jour</b><br>' +
         cj.bilan.joues + ' jour' + (cj.bilan.joues > 1 ? 's' : '') + ' · ' + cj.bilan.dans3 + ' dans les trois · ' + cj.bilan.gagnants + ' gagnant' + (cj.bilan.gagnants > 1 ? 's' : '') +
         '<br>Misé ' + EUR(cj.bilan.mise) + ' · perçu ' + EUR(cj.bilan.percu) + ' · net ' + netH(cj.bilan.net) +
         (cj.bilan.rendement !== null ? '<br>Rendement <b>' + String(cj.bilan.rendement).replace('.', ',') + ' € par euro misé</b>' : '') +
-        '<br><small>Bilan séparé du choix personnel de Bruno, aucune promesse de gain.</small></div>' : '') +
+        '<br><small>Bilan séparé, aucune promesse de gain.</small></div>' : '') +
+      (vj ? '<div style="flex:1 1 240px;border:2px solid #c9a227;border-radius:10px;padding:10px;background:#123524;color:#fff"><b style="color:#ffd968">🌟 Cheval du jour N-TURF · ' + EUR(vj.cout) + ' / jour</b><br>' +
+        vj.bilan.joues + ' jour' + (vj.bilan.joues > 1 ? 's' : '') + ' · ' + vj.bilan.dans3 + ' dans les trois · ' + vj.bilan.gagnants + ' gagnant' + (vj.bilan.gagnants > 1 ? 's' : '') +
+        '<br>Misé ' + EUR(vj.bilan.mise) + ' · perçu ' + EUR(vj.bilan.percu) + ' · net ' + netH(vj.bilan.net) +
+        (vj.bilan.rendement !== null ? '<br>Rendement <b>' + String(vj.bilan.rendement).replace('.', ',') + ' € par euro misé</b>' : '') +
+        '<br><small>Toutes réunions, cote 5 contre 1 minimum. Bilan séparé du cheval du Quinté, aucune promesse de gain.</small></div>' : '') +
       '</div></div>';
     var dateAffichee = demainTk ? demainTk.date : (tk && tk.date >= t.aujourdhui ? tk.date : null);
     var histo = (t.historique || []).filter(function(x){ return x.date !== dateAffichee; });

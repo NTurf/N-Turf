@@ -5,8 +5,8 @@ import { jourParis } from '../../_jeu.js';
 
 // Ticket test de Bruno : public, en lecture seule. Le ticket du jour est figé avant le départ
 // depuis le classement commun déjà publié, puis réglé tout seul aux rapports officiels.
-// Le cheval du jour N-TURF (automatique si Bruno n'a rien choisi à la main) voyage avec,
-// bilan séparé, sans toucher au ticket test gelé 100 courses.
+// Le cheval du Quinté et le vrai cheval du jour (toutes réunions, cote 5 contre 1
+// minimum) voyagent avec, bilans séparés, sans toucher au ticket test gelé 100 courses.
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB);
@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env }) {
   const iso = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : jourParis();
   try {
     const t = await ticketTest(env.DB, iso);
-    try { t.chevalJour = await chevalJourAuto(env.DB, iso); } catch (e) { t.chevalJour = null; }
+    try { t.chevalJour = await chevalJourAuto(env.DB, iso); t.vraiChevalJour = t.chevalJour.vrai || null; } catch (e) { t.chevalJour = null; t.vraiChevalJour = null; }
     return json(t);
   }
   catch (e) { return json({ erreur: 'Ticket test indisponible pour le moment.' }, 502); }
