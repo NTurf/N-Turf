@@ -37,23 +37,28 @@ ${corps}
 </html>`;
 }
 
-export async function onRequestGet({ env, params }) {
+export async function onRequestGet({ env, params, request }) {
   const html = (s, code = 200) => new Response(s, { status: code, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=120' } });
   if (!env.DB) return html(page('Le Journal N-TURF', '', '/journal', '<p class="empty">Indisponible pour le moment.</p>'), 503);
   await initDb(env.DB); await prepJournal(env.DB);
   await assurerRecapJournal(env.DB); // note quotidienne automatique (27/12/2026, Bruno)
   const p = Array.isArray(params.id) ? params.id : (params.id ? [params.id] : []);
-  const L = await billetsPublies(env.DB);
+  const tous = await billetsPublies(env.DB);
+  const j = new URL(request.url).searchParams.get('j');
+  const types = { pronos:['recap'], pro:['recap-pro'], manager:['recap-manager','reportage'] }[j];
+  const L = types ? tous.filter((b)=>types.includes(b.type)) : tous;
+  const boutons = `<p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/journal?j=pronos">🏇 Journal des Courses</a><a class="btn" href="/journal?j=pro">🐴 Journal des Pros</a><a class="btn" href="/journal?j=manager">🐎 Journal des Écuries</a><a class="btn ghost" href="/journal">Tous les billets</a></p>`;
 
   if (!p.length) {
     const corps = `<h1>Le Journal N-TURF</h1>
+${boutons}
 <p class="lead">Les billets des passionnés de courses hippiques : humeur, humour, explications des jeux, vie des écuries et des hippodromes.</p>
 ${L.length ? L.map((b) => `<section class="card blist"><h2><a href="${lienBillet(b)}">${esc(b.titre)}</a></h2><p class="note2">Par ${esc(b.auteur)} · ${date(b.publie_le)}</p><p>${esc(extrait(b.texte))}</p><p><a href="${lienBillet(b)}">Lire la suite</a></p></section>`).join('') : '<section class="card"><p class="empty">Les premiers billets arrivent bientôt.</p></section>'}`;
     return html(page('Le Journal N-TURF – billets des passionnés de courses hippiques', 'Billets d\'humeur, d\'humour et d\'explication sur les courses hippiques, les jeux PMU et la vie des hippodromes, écrits par les passionnés du collectif N-TURF.', '/journal', corps));
   }
 
   const id = parseInt(String(p[0]), 10);
-  const b = L.find((x) => x.id === id);
+  const b = tous.find((x) => x.id === id);
   if (!b || p.length > 1) return html(page('Billet introuvable – Le Journal N-TURF', '', '/journal', '<h1>Billet introuvable</h1><p><a href="/journal">Voir tous les billets</a></p>'), 404);
   const corps = `<article class="card billet"><h1>${esc(b.titre)}</h1><p class="par">Par ${esc(b.auteur)} · ${date(b.publie_le)}</p><div class="txt">${b.texte}</div></article>
 <p><a class="btn ghost" href="/journal">Tous les billets du Journal</a></p>`;
