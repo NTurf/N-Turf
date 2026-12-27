@@ -292,6 +292,13 @@
       t += so.qualite ? '<span class="q" style="display:inline-block;border-radius:999px;padding:4px 11px;font-weight:800;color:#fff;background:' + QCOUL[so.qualite] + '">Soins ' + so.qualite + ' : ' + (so.coef > 0 ? '+' : '') + Math.round(so.coef * 100) + ' %</span>'
         : '<span class="q" style="display:inline-block;border-radius:999px;padding:4px 11px;font-weight:800;color:#fff;background:#6b756d">Soins neutres pour l’instant</span>';
       t += '<div style="margin-top:10px;font-size:16px">Bien-être : <b>' + so.bienEtre + ' %</b><div class="jauge" style="height:10px;background:#E3EBD8;border-radius:99px;overflow:hidden;margin:4px 0 2px"><i style="display:block;height:100%;background:#1E4D2E;width:' + so.bienEtre + '%"></i></div></div>';
+      if (so.manques && so.manques.length) {
+        t += '<div style="background:#fdecec;border:2px solid #b3261e;border-radius:12px;padding:12px;margin:10px 0;font-size:16px;line-height:1.45">'
+          + '<b style="color:#b3261e;font-size:18px">⚠️ Soins manqués par ton palefrenier : ' + so.manques.length + ' tournée' + (so.manques.length>1?'s':'')
+          + (so.joursManques>1?' sur '+so.joursManques+' jours':'') + '</b><br>'
+          + so.manques.map(function(m){return dt(m.jour)+' · '+(m.tournee==='matin'?'matin':'soir')+' non terminé ('+m.nb+'/'+m.total+') · '+h(m.palefrenierNom);}).join('<br>')
+          + '<br><b>Ces tournées ne sont pas payées et ton cheval n’est pas pénalisé.</b> Fais les soins toi-même ci-dessous, ou reprends la main / change de palefrenier dans l’onglet Palefrenier.</div>';
+      }
       t += '<div class="etats">' + etatSoin(so.matin.fait, 'Matin ' + (so.matin.fait ? 'fait' : so.matin.nb + '/' + so.matin.total)) +
         etatSoin(so.soir.fait, 'Soir ' + (so.soir.fait ? 'fait' : so.soir.nb + '/' + so.soir.total)) +
         (so.auPre ? etatSoin(true, 'Au pré') : etatSoin(so.nettoyage.fait, 'Box ' + (so.nettoyage.fait ? 'nettoyé' : 'à nettoyer'))) +

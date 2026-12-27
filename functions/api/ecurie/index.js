@@ -6,7 +6,7 @@ import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, assoc
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, MAX_PRINCIPALE, MAX_COTE, choisirSpecialite, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsMonteCheval } from '../../_monte.js';
-import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins } from '../../_ecurie.js';
+import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins, changerContratSoins } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
 import { avancerAnnuaire } from '../../_annuaire.js';
 
@@ -157,10 +157,11 @@ export async function onRequestPost({ request, env }) {
     await fil(b.db, 'ecurie', `🆕 Nouvelle écurie : ${nom}`);
     return json({ ok: true, joueur: await etatJoueur(b.db, b.u.id) });
   }
-  if (['palefrenier_inscrire', 'palefrenier_retirer', 'contrat_soins_creer', 'contrat_soins_terminer'].includes(d.action)) {
+  if (['palefrenier_inscrire', 'palefrenier_retirer', 'contrat_soins_creer', 'contrat_soins_terminer', 'contrat_soins_changer'].includes(d.action)) {
     const r = d.action === 'palefrenier_inscrire' ? await inscrirePalefrenier(b.db, b.u.id, d)
       : d.action === 'palefrenier_retirer' ? await retirerPalefrenier(b.db, b.u.id)
       : d.action === 'contrat_soins_creer' ? await creerContratSoins(b.db, b.u.id, d)
+      : d.action === 'contrat_soins_changer' ? await changerContratSoins(b.db, b.u.id, d)
       : await terminerContratSoins(b.db, b.u.id, d.id);
     return json(r.erreur ? r : { ...r, palefrenier: await etatPalefrenier(b.db, b.u.id) }, r.erreur ? 400 : 200);
   }

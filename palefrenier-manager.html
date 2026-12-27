@@ -66,6 +66,7 @@
       <li>Le contrat peut couvrir le matin, le soir et/ou le nettoyage hebdomadaire. Chaque partie peut le résilier à tout moment, avec effet immédiat pour la suite.</li>
       <li>Un palefrenier suit au maximum <b>12 chevaux</b>, pour garder la qualité. On ne peut pas être son propre palefrenier rémunéré.</li>
       <li>Les soins du palefrenier comptent dans la qualité des 7 jours avant la course, comme ceux du propriétaire.</li>
+      <li><b>Palefrenier absent ?</b> Les tournées manquées s’affichent en rouge chez le propriétaire : jamais payées, et neutralisées pour le cheval, qui n’est pas pénalisé. Le propriétaire peut reprendre la main ou changer de palefrenier en un geste.</li>
       <li>Si le propriétaire est à découvert, le palefrenier est quand même payé et la dette du propriétaire augmente, dans le crédit existant.</li>
     </ul>
   </section>
@@ -90,6 +91,15 @@
       return '<div class="ligne"><span>'+E(x.jour.split('-').reverse().join('/'))+' · '+E(noms[x.tournee]||x.tournee)+(x.delegue?' · délégué':'')+'</span><b>'+E(x.auteur)+'</b></div>';
     }).join('')+'</details>';
   }
+  function alerteManques(c){
+    var so=c.soins||{};if(!so.manques||!so.manques.length)return '';
+    var noms={matin:'matin',soir:'soir'};
+    return '<div style="background:#fdecec;border:2px solid #b3261e;border-radius:12px;padding:12px;margin:10px 0;font-size:16px;line-height:1.45">'
+      +'<b style="color:#b3261e;font-size:18px">⚠️ Soins manqués : '+so.manques.length+' tournée'+(so.manques.length>1?'s':'')
+      +(so.joursManques>1?' sur '+so.joursManques+' jours':'')+'</b><br>'
+      +so.manques.map(function(m){return E(m.jour.split('-').reverse().join('/'))+' · '+noms[m.tournee]+' non terminé ('+m.nb+'/'+m.total+') · '+E(m.palefrenierNom);}).join('<br>')
+      +'<br><b>Ces tournées ne sont pas payées et ton cheval n’est pas pénalisé.</b> Tu peux faire les soins toi-même ci-dessus, reprendre la main ou changer de palefrenier ci-dessous.</div>';
+  }
   function boutons(c,delegue){
     var so=c.soins;if(!so)return '<p class="st">État des soins indisponible pour le moment.</p>';
     if(so.carriere)return '<p><b>L’entraîneur assure les soins</b> en carrière 70/30 : qualité BON d’office.</p>';
@@ -107,6 +117,7 @@
     var h='<article class="cheval"><h3>'+E(T(c.nom))+'</h3><div class="st">'+E(c.fam||'')+' · Responsable des soins : <b>'+E(resp)+'</b>'+(delegue?' · Propriétaire : <b>'+E(c.proprietaireNom)+'</b>':'')+'</div>';
     if(so.qualite)h+='<div class="st" style="margin-top:5px">Qualité de la semaine : <b>'+E(so.qualite)+' '+(so.coef>0?'+':'')+Math.round(so.coef*100)+' %</b> · Bien-être : <b>'+so.bienEtre+' %</b></div>';
     h+='<div class="etat">'+etat(so.matin&&so.matin.fait,'Matin')+etat(so.soir&&so.soir.fait,'Soir')+etat(so.nettoyage&&so.nettoyage.fait,'Box')+etat(so.carotte,'Carotte')+'</div>';
+    if(!delegue)h+=alerteManques(c);
     h+=boutons(c,delegue)+journal(so);
     if(delegue)h+='<p style="margin:12px 0 0"><button type="button" class="btn danger" data-fin="'+c.contratId+'">Résilier ce contrat</button></p>';
     return h+'</article>';
@@ -117,8 +128,15 @@
     if(so.contrat){
       return '<div class="cheval"><h3>'+E(T(c.nom))+'</h3><p>🧑‍🌾 Confié à <b>'+E(so.contrat.palefrenierNom)+'</b> depuis le '+E(so.contrat.debut.split('-').reverse().join('/'))+' : '+
         [so.contrat.matin?'matin':null,so.contrat.soir?'soir':null,so.contrat.nettoyage?'nettoyage':null].filter(Boolean).join(', ')+'.</p>'+
-        '<p class="st">Coût si tout est fait : <b>'+F(((so.contrat.matin?1:0)+(so.contrat.soir?1:0))*D.tarifs.tournee)+' par jour</b>'+(so.contrat.nettoyage?' + '+F(D.tarifs.nettoyage)+' par semaine':'')+'.</p>'+
-        '<button type="button" class="btn danger" data-fin="'+so.contrat.id+'">Résilier le contrat</button></div>';
+        '<p class="st">Coût si tout est fait : <b>'+F(((so.contrat.matin?1:0)+(so.contrat.soir?1:0))*D.tarifs.tournee)+' par jour</b>'+(so.contrat.nettoyage?' + '+F(D.tarifs.nettoyage)+' par semaine':'')+'. Soins non faits : jamais payés.</p>'
+        +alerteManques(c)
+        +'<button type="button" class="btn danger" data-fin="'+so.contrat.id+'">✋ Reprendre la main (résilier)</button>'
+        +(function(){var dispo=D.palefreniers.filter(function(p){return !p.moi&&!p.complet&&p.uid!==so.contrat.palefrenier;});
+          if(!dispo.length)return '<p class="st">Aucun autre palefrenier disponible pour changer pour le moment.</p>';
+          return '<div style="margin-top:12px"><label>Changer de palefrenier (mêmes tournées)</label><select id="chg-'+c.id+'">'
+            +dispo.map(function(p){return '<option value="'+p.uid+'">'+E(p.nom)+' — '+p.chevaux+' cheval'+(p.chevaux>1?'aux':'')+' en charge</option>';}).join('')
+            +'</select> <button type="button" class="btn" data-changer="'+so.contrat.id+'" data-ch="'+c.id+'">Changer de palefrenier</button></div>';})()
+        +'</div>';
     }
     var dispo=D.palefreniers.filter(function(p){return !p.moi&&!p.complet;});
     if(!dispo.length)return '<div class="cheval"><h3>'+E(T(c.nom))+'</h3><p class="st">Aucun palefrenier disponible pour le moment. Tu assures les soins toi-même.</p></div>';
@@ -185,9 +203,15 @@
         matin:document.getElementById('m-'+id).checked,soir:document.getElementById('s-'+id).checked,
         nettoyage:document.getElementById('n-'+id).checked}).then(function(r){fin(r,'Contrat de palefrenier commencé.');});return;
     }
+    if(b.hasAttribute('data-changer')){
+      if(!confirm('Changer de palefrenier ? L’ancien contrat se termine, le nouveau commence tout de suite, mêmes tournées.'))return;
+      b.disabled=true;api('',{action:'contrat_soins_changer',id:+b.getAttribute('data-changer'),
+        palefrenier:+document.getElementById('chg-'+b.getAttribute('data-ch')).value})
+        .then(function(r){fin(r,'Palefrenier changé. Les soins manqués ne sont pas payés.');});return;
+    }
     if(b.hasAttribute('data-fin')){
       if(!confirm('Résilier ce contrat de palefrenier ? Effet immédiat pour les tournées à venir.'))return;
-      b.disabled=true;api('',{action:'contrat_soins_terminer',id:+b.getAttribute('data-fin')}).then(function(r){fin(r,'Contrat résilié.');});return;
+      b.disabled=true;api('',{action:'contrat_soins_terminer',id:+b.getAttribute('data-fin')}).then(function(r){fin(r,'Contrat résilié : tu as repris la main sur les soins.');});return;
     }
     if(b.id==='inscrire'){b.disabled=true;api('',{action:'palefrenier_inscrire',presentation:document.getElementById('pres').value,disponibilite:document.getElementById('dispo').value}).then(function(r){fin(r,'Ta fiche de palefrenier est en ligne.');});return;}
     if(b.id==='retirer'){

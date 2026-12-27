@@ -111,6 +111,7 @@ export async function prepEcurie(db) {
     db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS ec_contrats_soins_actif ON ec_contrats_soins (cheval) WHERE fin IS NULL"),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_contrats_soins_pf ON ec_contrats_soins (palefrenier, fin)'),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_contrats_soins_prop ON ec_contrats_soins (proprietaire, fin)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS ec_contrats_soins_cheval ON ec_contrats_soins (cheval, debut)'),
     // le lancement des soins = premier passage après la publication : aucune course d'avant n'est touchée
     db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('soins_lancement', ?)").bind(jourParis(0)),
   ]);
@@ -446,24 +447,67 @@ export async function contratSoinsActif(db, cheval) {
 const couvertureContrat = (k, tournee) => !!k && (tournee === 'matin' ? !!k.matin : tournee === 'soir' ? !!k.soir : tournee === 'semaine' ? !!k.nettoyage : false);
 // Points de soins d'un cheval sur [debut, fin] inclus : tournées (moyenne des tâches de la tournée) + nettoyage.
 // auPre : une seule tournée attendue par jour (la meilleure des deux) et pas de nettoyage exigé.
-async function pointsSoins(db, cheval, debut, fin, { auPre = false, nettoyage = true } = {}) {
+async function pointsSoins(db, cheval, debut, fin, { auPre = false, nettoyage = true, exclure = null } = {}) {
   const rows = (await db.prepare("SELECT jour, tache, credit FROM ec_soins WHERE cheval = ? AND jour >= ? AND jour <= ? AND tache <> 'carotte'")
     .bind(cheval, debut, fin).all()).results || [];
   const par = {};
   for (const r of rows) { const t = TACHES_SOINS[r.tache]; if (!t) continue; (par[r.jour] = par[r.jour] || {})[r.tache] = r.credit; }
   const jours = diffJours(debut, fin) + 1;
-  let pts = 0, joursSoignes = 0;
+  let pts = 0, joursSoignes = 0, max = 0;
   for (let i = 0; i < jours; i++) {
     const j = jPlus(debut, i), d = par[j] || {};
     const tournee = (nom) => { const L = SOINS.taches[nom]; const f = L.filter(([cle]) => d[cle] != null); return f.length ? f.reduce((s, [cle]) => s + d[cle], 0) / L.length : 0; };
-    const m = tournee('matin'), s = tournee('soir');
-    const p = auPre ? Math.max(m, s) : m + s;
+    // tournée déléguée manquée par le palefrenier : neutralisée, ni point ni pénalité pour le cheval
+    const vals = ['matin', 'soir'].filter((n) => !(exclure && exclure.has(j + '|' + n))).map(tournee);
+    const p = auPre ? Math.max(0, ...vals) : vals.reduce((a, b) => a + b, 0);
+    max += auPre ? (vals.length ? 1 : 0) : vals.length;
     pts += p; if (p > 0) joursSoignes++;
   }
   let nettoye = false;
-  if (nettoyage && !auPre) { nettoye = rows.some((r) => r.tache === 'nettoyage'); if (nettoye) pts += 1; }
-  const max = jours * (auPre ? 1 : 2) + (nettoyage && !auPre ? 1 : 0);
+  if (nettoyage && !auPre) {
+    nettoye = rows.some((r) => r.tache === 'nettoyage');
+    if (nettoye) { pts += 1; max += 1; }
+    else if (!(exclure && exclure.has('nettoyage'))) max += 1;
+  }
   return { pts: Math.round(pts * 100) / 100, max, score: max ? pts / max : 0, joursSoignes, nettoye };
+}
+// 27/12/2026 (Bruno, question d'un joueur) : palefrenier absent deux jours. Tournées couvertes par un
+// contrat et non terminées (par personne) : listées pour le propriétaire, jamais payées (règlement
+// seulement à tournée terminée) et neutralisées dans qualité/bien-être — le cheval n'est pas pénalisé
+// pour l'absence de son palefrenier, sans pour autant gagner de points. Jour de résiliation exclu :
+// le propriétaire a repris la main. Aujourd'hui, seule une tranche déjà passée compte comme manquée.
+async function manquesDelegues(db, cheval, debut, fin) {
+  const vide = { liste: [], exclure: new Set(), nettoyageDelegue: false };
+  let contrats = [];
+  try {
+    contrats = (await db.prepare(`SELECT k.*, j.nom palefrenierNom FROM ec_contrats_soins k
+      JOIN ec_joueurs j ON j.uid = k.palefrenier
+      WHERE k.cheval = ? AND k.debut <= ? AND (k.fin IS NULL OR k.fin > ?) ORDER BY k.debut`)
+      .bind(cheval, fin, debut).all()).results || [];
+  } catch (e) { return vide; }
+  if (!contrats.length) return vide;
+  const rows = (await db.prepare("SELECT jour, tache FROM ec_soins WHERE cheval = ? AND jour >= ? AND jour <= ? AND tache <> 'carotte'")
+    .bind(cheval, debut, fin).all()).results || [];
+  const faites = new Set(rows.map((r) => r.jour + '|' + r.tache));
+  const auj = jourParis(0), h = heureParis(), liste = [], exclure = new Set();
+  let nettoyageDelegue = false;
+  for (let i = 0, jours = diffJours(debut, fin) + 1; i < jours; i++) {
+    const jour = jPlus(debut, i);
+    const actifs = contrats.filter((k) => k.debut <= jour && (!k.fin || jour < k.fin));
+    if (actifs.some((k) => k.nettoyage)) nettoyageDelegue = true;
+    for (const nom of ['matin', 'soir']) {
+      const k = actifs.find((x) => x[nom]);
+      if (!k) continue;
+      if (jour === auj && (nom === 'matin' ? h < 12 : h < 23)) continue; // tranche pas encore passée
+      const L = SOINS.taches[nom], nb = L.filter(([cle]) => faites.has(jour + '|' + cle)).length;
+      if (nb < L.length) {
+        liste.push({ jour, tournee: nom, nb, total: L.length, palefrenierNom: k.palefrenierNom });
+        exclure.add(jour + '|' + nom);
+      }
+    }
+  }
+  if (nettoyageDelegue && !rows.some((r) => r.tache === 'nettoyage')) exclure.add('nettoyage');
+  return { liste, exclure, nettoyageDelegue };
 }
 // Qualité applicable à une course courue le jour « jourCourse » : { qualite: 'BON'|'MOYEN'|'MAUVAIS'|null, coef, raison, score }
 // null = neutre, aucun coefficient. Jamais de rétroactivité.
@@ -481,9 +525,12 @@ export async function qualiteSoins(db, c, jourCourse, parts = null) {
   const ref = prec && prec.j && prec.j > c.achete ? prec.j : c.achete;
   if (diffJours(ref, jourCourse) >= PRE_JOURS) return neutre('course de reprise après le pré');
   const debut = jPlus(jourCourse, -SOINS.fenetre), fin = jPlus(jourCourse, -1);
-  const p = await pointsSoins(db, c.id, debut, fin);
+  const manques = await manquesDelegues(db, c.id, debut, fin);
+  const p = await pointsSoins(db, c.id, debut, fin, { exclure: manques.exclure });
+  if (!p.max) return neutre('soins délégués manqués par le palefrenier : cheval non pénalisé');
   let q = p.score >= SOINS.bon ? 'BON' : p.score < SOINS.mauvais ? 'MAUVAIS' : 'MOYEN';
-  let raison = `soins ${q} sur les 7 jours avant la course (${Math.round(p.score * 100)} %)`;
+  let raison = `soins ${q} sur les 7 jours avant la course (${Math.round(p.score * 100)} %)` +
+    (manques.liste.length ? ` · ${manques.liste.length} tournée(s) déléguée(s) manquée(s) neutralisée(s), cheval non pénalisé` : '');
   if (q === 'MAUVAIS' && diffJours(j.soins_vu, jourCourse) < SOINS.graceJours) { q = 'MOYEN'; raison = 'période de grâce après l\'alerte : plancher MOYEN'; }
   return { qualite: q, coef: SOINS.coef[q], raison, score: p.score, pts: p.pts, max: p.max };
 }
@@ -514,7 +561,10 @@ export async function etatSoins(db, c, uid, parts = null) {
   if (c.achete > debutBE) debutBE = c.achete;
   if (j && j.soins_vu && j.soins_vu > debutBE) debutBE = j.soins_vu;
   const auPre = !c.carriere && auPreLe(c, c.derniere || null, auj);
-  const be = c.carriere ? { score: 1 } : await pointsSoins(db, c.id, debutBE, auj, { auPre, nettoyage: false });
+  const manquesBE = c.carriere ? { exclure: new Set() } : await manquesDelegues(db, c.id, debutBE, auj);
+  const be = c.carriere ? { score: 1 } : await pointsSoins(db, c.id, debutBE, auj, { auPre, nettoyage: false, exclure: manquesBE.exclure });
+  // alerte propriétaire : tournées déléguées manquées des 3 derniers jours (tranche passée pour aujourd'hui)
+  const manques = c.carriere ? [] : (await manquesDelegues(db, c.id, jPlus(auj, -2), auj)).liste;
   const journal = [];
   const vus = new Set();
   for (const r of rows) {
@@ -539,6 +589,7 @@ export async function etatSoins(db, c, uid, parts = null) {
     carotte: !!duJour.carotte,
     qualite: q.qualite, coef: q.coef, qualiteRaison: q.raison, scoreSemaine: q.score,
     bienEtre: Math.round((be.score || 0) * 100), journal,
+    manques, joursManques: new Set(manques.map((m) => m.jour)).size,
   };
 }
 // Règlement d'une prestation déléguée terminée. Le paiement est unique par cheval/jour/tournée :
@@ -727,6 +778,33 @@ export async function terminerContratSoins(db, uid, id) {
   if (k.proprietaire !== uid && k.palefrenier !== uid && (!c || (await responsableSoins(db, c)) !== uid))
     return { erreur: 'Ce contrat ne vous concerne pas.' };
   await db.prepare('UPDATE ec_contrats_soins SET fin = ? WHERE id = ? AND fin IS NULL').bind(jourParis(0), k.id).run();
+  return { ok: true };
+}
+// Changer de palefrenier en un geste (27/12/2026) : ancien contrat terminé, nouveau commencé le même
+// jour avec la même couverture. Les tournées manquées de l'ancien ne sont pas payées et restent neutralisées.
+export async function changerContratSoins(db, uid, d = {}) {
+  const k = await db.prepare('SELECT * FROM ec_contrats_soins WHERE id = ? AND fin IS NULL').bind(parseInt(d.id, 10) || 0).first();
+  if (!k) return { erreur: 'Contrat introuvable ou déjà terminé.' };
+  const c = await db.prepare('SELECT * FROM ec_chevaux WHERE id = ?').bind(k.cheval).first();
+  if (!c || (k.proprietaire !== uid && (await responsableSoins(db, c)) !== uid))
+    return { erreur: 'Seul le propriétaire peut changer de palefrenier.' };
+  const pf = parseInt(d.palefrenier, 10) || 0;
+  if (pf === uid) return { erreur: 'Vous ne pouvez pas être votre propre palefrenier rémunéré.' };
+  if (pf === k.palefrenier) return { erreur: 'C\'est déjà votre palefrenier pour ce cheval.' };
+  const profil = await db.prepare(`SELECT p.*, j.bloque FROM ec_palefreniers p JOIN ec_joueurs j ON j.uid = p.uid
+    WHERE p.uid = ? AND p.actif = 1`).bind(pf).first();
+  if (!profil || profil.bloque) return { erreur: 'Ce palefrenier n\'est plus disponible.' };
+  const enCharge = ((await db.prepare(`SELECT COUNT(DISTINCT k2.cheval) n FROM ec_contrats_soins k2
+    JOIN ec_chevaux c2 ON c2.id = k2.cheval WHERE k2.palefrenier = ? AND k2.fin IS NULL AND c2.etat = 'actif' AND c2.carriere = 0`)
+    .bind(pf).first()) || {}).n || 0;
+  if (enCharge >= PALEFRENIER.maxChevaux) return { erreur: `Ce palefrenier suit déjà ${PALEFRENIER.maxChevaux} chevaux : c'est le maximum pour garder la qualité.` };
+  const auj = jourParis(0);
+  await db.batch([
+    db.prepare('UPDATE ec_contrats_soins SET fin = ? WHERE id = ? AND fin IS NULL').bind(auj, k.id),
+    db.prepare(`INSERT INTO ec_contrats_soins
+      (cheval, proprietaire, palefrenier, matin, soir, nettoyage, debut, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(k.cheval, uid, pf, k.matin, k.soir, k.nettoyage, auj, auj),
+  ]);
   return { ok: true };
 }
 async function chevalAvecSoins(db, c, uid, extra = {}) {
