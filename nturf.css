@@ -967,10 +967,15 @@ input,select,textarea{background:#fff;color:#0D1E3D;border:1.5px solid #C9960C}
 .btn{background:linear-gradient(135deg,#C9960C,#F0B429);color:#0D1E3D}
 .btn.ghost{background:rgba(255,255,255,.08);color:#F6E7C3;border:1.5px solid #C9960C}
 header .btn.ghost,section.card .btn.ghost,details.card .btn.ghost,.card .btn.ghost{background:#fff;color:#0D1E3D;border-color:#0D1E3D}
-.paysbar a{background:rgba(255,255,255,.08)!important;border-color:#C9960C!important;color:#F6E7C3!important}
-.paysbar a.on,.paysbar a[aria-current]{background:#F0B429!important;color:#0D1E3D!important}
-section.card .paysbar a,details.card .paysbar a,.card .paysbar a{background:#fff!important;color:#0D1E3D!important}
-section.card .paysbar a.on,.card .paysbar a.on{background:#F0B429!important}
+/* Boutons pays (27/12/2026, Bruno) : rectangulaires, fond blanc, texte marine bien lisible, partout */
+.paysbar>span{color:#fff!important;font-weight:800!important;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+section.card .paysbar>span,details.card .paysbar>span,.card .paysbar>span{color:#0D1E3D!important;text-shadow:none}
+.paysbar a,.pays a,#bjPays>*,#pays button,#fPays a,#fPays button,.cc-pays li,.langL button{background:#fff!important;color:#0D1E3D!important;border:2px solid #C9960C!important;border-radius:3px!important;font-weight:800!important;text-shadow:none!important;box-shadow:0 2px 8px rgba(0,0,0,.18)!important}
+.paysbar a.on,.paysbar a[aria-current],.pays a.on,#pays button.on,#fPays a.on,#fPays button.on,.cc-pays li:first-child,.langL button.on{background:#F0B429!important;color:#0D1E3D!important;border-color:#F0B429!important}
+.paysbar a:hover,.paysbar a:focus,.pays a:hover,.pays a:focus,#bjPays>*:hover,#bjPays>*:focus,#pays button:hover,#pays button:focus,#fPays a:hover,#fPays a:focus,#fPays button:hover,#fPays button:focus,.langL button:hover,.langL button:focus{background:#FFF3D6!important;color:#0D1E3D!important}
+.pays a span{color:inherit!important}
+.paysbar a img.drap,.pays a img,#bjPays img.drap,#pays button img.drap,#fPays img.drap,.langL button img.drap{border-radius:2px!important}
+@media(max-width:700px){.paysbar a,#bjPays>*{border-radius:3px!important;font-size:12.5px!important;font-weight:800!important}.pays a{border-radius:3px!important}}
 .regs a{background:rgba(255,255,255,.08);border-color:#C9960C;color:#F6E7C3}
 section.card .regs a,.card .regs a{background:#fff;color:#1E5BB5}
 .note{background:#FFF8E8;border-left:3px solid #F0B429;color:#33496E}
