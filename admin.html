@@ -28,12 +28,23 @@ main>h1{font-size:28px;margin:4px 0 2px}
 .grille .valider{padding:10px;font-size:16px}
 #cMaj,#cCpc,#apercu,#cCtrl,#cAttente,#cManager,#cHisto{grid-column:1/-1}
 .cpcJours{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.cpcCourses{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
-.cpcCourse{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.cpcCourse h4{font-size:16px;margin:0 0 4px;line-height:1.35}
-.cpcResume{font-size:27px;font-weight:900;line-height:1.25;margin:4px 0 7px;word-break:break-word}
-.cpcListe{display:grid;grid-template-columns:1fr;gap:5px}
-.cpcReunion{font-size:19px;margin:14px 0 4px}
+/* Mon course par course compact (27/12/2026, demande de Bruno) : un onglet
+   par réunion, puis les boutons C1, C2… ; une seule course ouverte à la fois,
+   pour ne plus descendre sans fin, sur téléphone comme sur ordinateur. */
+.cpcTabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cpcTabs .btn{padding:7px 13px;font-size:15px;min-height:40px}
+.cpcCs{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin:6px 0}
+.cpcCs button{cursor:pointer;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;font:inherit;line-height:1.25}
+.cpcCs button b{font-size:16px}
+.cpcCs button small{display:block;font-size:13px;font-weight:700;color:var(--soft)}
+.cpcCs button.actif{background:var(--gold);border-color:var(--gold);color:#14213d}
+.cpcCs button.actif small{color:#14213d}
+.cpcCourse{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.cpcCourse h4{font-size:16px;margin:0;line-height:1.35}
+.cpcResume{font-size:26px;font-weight:900;line-height:1.25;margin:2px 0 4px;word-break:break-word}
+.cpcLigne{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15.5px;line-height:1.35;padding:3px 0;border-top:1px solid var(--line)}
+.cpcLigne b{font-size:17px}
+.cpcLigne small{color:var(--soft);font-size:13px}
 .etape{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}
 .etape:first-of-type{border-top:0;margin-top:4px}
 .etape h3{font-size:17px;margin:0 0 6px}
@@ -67,8 +78,9 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
   .selResume{font-size:25px}
   .selListe{grid-template-columns:1fr;gap:5px}
   .selCheval{font-size:15.5px;padding:5px 8px}
-  .cpcCourses{grid-template-columns:1fr;gap:8px}
-  .cpcResume{font-size:25px}
+  .cpcCs{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
+  .cpcResume{font-size:24px}
+  .cpcCourse{padding:7px 9px}
 }
 </style>
 </head>
@@ -141,7 +153,7 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 </div>
 <div id="cpcZone"><p>Je charge ta nouvelle synthèse course par course…</p></div>
 <details class="explMq"><summary>Comment ça marche, en phrases complètes</summary>
-<p>Quand tu déposes ton fichier course par course à l'étape 1 de « Mon Quinté », aujourd'hui et demain sont enregistrés en privé tout seuls, sans publier. Ta nouvelle synthèse en 5 chevaux s'affiche alors ici, course par course, dans l'ordre des priorités du calcul. Sur téléphone, chaque course tient dans une carte, les 5 chevaux en gros d'un seul coup d'œil, et les explications restent repliées derrière « Pourquoi cet ordre ? » jusqu'à ce que tu choisisses de les ouvrir. Sur ordinateur, les courses se mettent en deux colonnes dans le cadre.</p>
+<p>Quand tu déposes ton fichier course par course à l'étape 1 de « Mon Quinté », aujourd'hui et demain sont enregistrés en privé tout seuls, sans publier. Ta nouvelle synthèse en 5 chevaux s'affiche alors ici, dans l'ordre des priorités du calcul : un onglet par réunion, puis les boutons C1, C2 et la suite, et une seule course ouverte à la fois, pour ne plus descendre sans fin. C'est la même présentation compacte sur téléphone et sur ordinateur, et les explications restent repliées derrière « Pourquoi cet ordre ? » jusqu'à ce que tu choisisses de les ouvrir.</p>
 <p>Pour le détail complet, la comparaison avec ta synthèse et le bilan gelé : <a href="/admin-cpc-historique.html?v=20261227cpc6">ouvrir le course par course historique privé</a>.</p>
 </details>
 </section>
@@ -632,27 +644,51 @@ NTURF_MOI.then(function(m){
       var mv = x.mouvement > 0 ? '▲ monté de ta synthèse n°' + x.rangSynthese
         : x.mouvement < 0 ? '▼ rétrogradé de ta synthèse n°' + x.rangSynthese
         : !x.rangSynthese ? '▲ entré dans les 5, il n\'était pas dans ta synthèse' : '';
-      return '<div class="selCheval">' + (i + 1) + '. <b>' + x.n + '</b>' +
-        (x.nom ? ' ' + E(x.nom) : '') + (mv ? '<br><small>' + E(mv) + '</small>' : '') + '</div>';
+      return '<div class="cpcLigne">' + (i + 1) + '. <b>' + x.n + '</b>' +
+        (x.nom ? ' ' + E(x.nom) : '') + (mv ? ' <small>' + E(mv) + '</small>' : '') + '</div>';
     }).join('');
     var raisons = sel.map(function(x, i){
       if (!(x.raisons || []).length) return '';
       return '<p class="raison"><b>' + (i + 1) + '. ' + x.n + (x.nom ? ' ' + E(x.nom) : '') + '</b> — ' +
         E(x.raisons.join(' · ')) + '</p>';
     }).join('');
-    return '<div class="cpcCourse"><h4>Course ' + c.course + (heure ? ' · ' + heure : '') +
+    return '<div class="cpcCourse"><h4>C' + c.course + (heure ? ' · ' + heure : '') +
       (c.prix ? ' · ' + E(c.prix) : '') + '</h4>' +
       '<p class="cpcResume">' + E(sel.map(function(x){ return x.n; }).join(' - ')) + '</p>' +
-      '<div class="cpcListe">' + liste + '</div>' +
+      liste +
       (c.arrivee && c.arrivee.length ? '<p>Arrivée : <b>' + E(c.arrivee.join(' - ')) + '</b></p>' : '') +
       '<details class="pourquoi"><summary>Pourquoi cet ordre ? Les explications, cheval par cheval</summary>' + raisons +
       (c.histConnu ? '<p>Historique connu pour ' + c.histConnu.chevaux + ' chevaux cités sur ' + c.histConnu.cites +
         ' (' + c.histConnu.courses + ' course(s) détaillée(s) retrouvée(s)).</p>' : '') +
       '</details></div>';
   }
-  function reunionHtml(d){
-    return '<h3 class="cpcReunion">' + E(d.hippo || '') + ' — ' + (d.courses || []).length + ' course(s)</h3>' +
-      '<div class="cpcCourses">' + (d.courses || []).map(courseHtml).join('') + '</div>';
+  // Un onglet par réunion, puis C1, C2… : une seule course ouverte à la fois.
+  var toutesReunions = [], reunionActive = 0, courseActive = 0, jourEnCours = null;
+  function afficher(){
+    var d = toutesReunions[reunionActive];
+    if (!d) return;
+    var courses = d.courses || [];
+    if (courseActive >= courses.length) courseActive = 0;
+    var onglets = toutesReunions.map(function(r, i){
+      return '<button type="button" class="btn' + (i === reunionActive ? '' : ' ghost') +
+        '" data-reunion="' + i + '">' + E(r.hippo || 'Réunion') + '</button>';
+    }).join('');
+    var boutons = courses.map(function(c, i){
+      var sel = (c.affinee || []).slice(0, c.tailleAffinee || 5);
+      return '<button type="button" class="' + (i === courseActive ? 'actif' : '') +
+        '" data-course="' + i + '"><b>C' + c.course + '</b><small>' +
+        E(sel.map(function(x){ return x.n; }).join('-')) + '</small></button>';
+    }).join('');
+    zone.innerHTML = '<p>Ta nouvelle synthèse du <b>' + fr(jourEnCours) + '</b>, en <b>5 chevaux</b> par course, dans l\'ordre des priorités du calcul. Choisis ta réunion, puis ta course :</p>' +
+      '<div class="cpcTabs">' + onglets + '</div>' +
+      '<div class="cpcCs">' + boutons + '</div>' +
+      (courses[courseActive] ? courseHtml(courses[courseActive]) : '');
+    zone.querySelectorAll('[data-reunion]').forEach(function(b){
+      b.onclick = function(){ reunionActive = +b.getAttribute('data-reunion'); courseActive = 0; afficher(); };
+    });
+    zone.querySelectorAll('[data-course]').forEach(function(b){
+      b.onclick = function(){ courseActive = +b.getAttribute('data-course'); afficher(); };
+    });
   }
   var jourAffiche = null;
   function charger(jour, repli){
@@ -672,9 +708,9 @@ NTURF_MOI.then(function(m){
       var autres = reunions.filter(function(h){ return h && h !== d.hippo; });
       return Promise.all(autres.map(function(h){ return api(jour, h).catch(function(){ return null; }); }))
         .then(function(reste){
-          var toutes = [d].concat(reste.filter(function(x){ return x && x.courses && x.courses.length; }));
-          zone.innerHTML = '<p>Ta nouvelle synthèse du <b>' + fr(jour) + '</b>, en <b>5 chevaux</b> par course, dans l\'ordre des priorités du calcul :</p>' +
-            toutes.map(reunionHtml).join('');
+          toutesReunions = [d].concat(reste.filter(function(x){ return x && x.courses && x.courses.length; }));
+          reunionActive = 0; courseActive = 0; jourEnCours = jour;
+          afficher();
         });
     }).catch(function(){
       zone.innerHTML = '<p>Cette synthèse est réservée à l\'administrateur, pour toi seul.</p>';
