@@ -102,7 +102,13 @@ export async function onRequestGet({ request, env }) {
     const hist = (await db.prepare(`SELECT jour, COUNT(*) AS n, SUM(CASE WHEN statut = 'calcule' THEN mise ELSE 0 END) AS mise, SUM(CASE WHEN statut = 'calcule' THEN gains ELSE 0 END) AS gains,
       SUM(CASE WHEN statut = 'attente' THEN 1 ELSE 0 END) AS att FROM fm_pubs WHERE user_id = ? GROUP BY jour ORDER BY jour DESC LIMIT 90`).bind(m.id).all()).results || [];
     let jour = isoOk(q.get('jour')) ? q.get('jour') : null;
-    if (!jour) jour = hist.find((h) => h.jour <= jourFr(1)) ? hist.find((h) => h.jour <= jourFr(1)).jour : jourFr();
+    // 28/12/2026 (Bruno) : la fiche s'ouvre sur les nouvelles parutions, jamais sur un ancien jour.
+    // Aujourd'hui en premier ; demain seulement si rien aujourd'hui mais déjà des pronos pour demain.
+    // Les anciennes parutions restent dans l'historique replié, à ouvrir au choix.
+    if (!jour) {
+      const joursPublies = new Set(hist.map((h) => h.jour));
+      jour = !joursPublies.has(jourFr()) && joursPublies.has(jourFr(1)) ? jourFr(1) : jourFr();
+    }
     const sel = () => db.prepare('SELECT * FROM fm_pubs WHERE user_id = ? AND jour = ? ORDER BY heure, reunion, course').bind(m.id, jour).all();
     let rows = (await sel()).results || [];
     // une course courue dont le résultat n'est pas encore calculé : on le calcule tout de suite

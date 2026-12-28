@@ -86,11 +86,11 @@
   </details>
 </section>
 
-<section class="card" id="hist" hidden>
-  <h2>Historique</h2>
-  <p class="note2" style="margin:0 0 6px">Les jours publiés, avec le bilan de chaque jour (mise et net, aux vrais rapports PMU).</p>
+<details class="card" id="hist" hidden>
+  <summary style="cursor:pointer;font-size:20px;font-weight:900;color:#0e2a5c;padding:6px 0;min-height:44px">📁 Historique · anciennes parutions <span id="histN"></span></summary>
+  <p class="note2" style="margin:0 0 6px">Les jours déjà publiés, du plus récent au plus ancien, avec le bilan de chaque jour (mise et net, aux vrais rapports PMU). Touche un jour pour le rouvrir.</p>
   <div class="hist" id="histL"></div>
-</section>
+</details>
 <p class="note2 indep">ℹ️ Pronostiqueur indépendant : il ne fait pas partie de l'équipe N-TURF, qui fournit seulement la plateforme de publication et d'archivage. Ses résultats ne sont pas garantis par N-TURF ; ses statistiques sont calculées automatiquement aux vrais rapports PMU, ses spécialités sont celles qu'il déclare.</p>
 <p><a href="/fiches-membres.html">← Toute la Vitrine des pronostiqueurs</a></p>
 </main>
@@ -99,7 +99,7 @@
 <script src="/fcedit.js?v=20261211b"></script>
 <script src="/tickets.js?v=20261217b"></script>
 <script src="/fcpave.js?v=20261216a"></script>
-<script src="/vitfiche.js?v=20261228video1"></script>
+<script src="/vitfiche.js?v=20261228ancien1"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -167,12 +167,18 @@ function dessinerVideos(){
   if (actuel) sel.value = actuel;
   $('vidJourZone').hidden = $('vidCategorie').value === 'presentation';
   var L = D.mesVideos || [];
-  $('mesVideos').innerHTML = '<h3 style="margin:16px 0 8px">Mes vidéos envoyées</h3>' + (L.length ? L.map(function(v){
+  var videoItem = function(v){
     return '<div style="display:flex;gap:10px;align-items:flex-start;border-top:1px solid #d5deec;padding:10px 0">' +
       (v.couverture ? '<img src="' + E(v.couverture) + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#0D1E3D;flex:0 0 auto">' : '<span style="width:92px;aspect-ratio:16/9;border-radius:9px;background:#0D1E3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 auto">🎬</span>') +
       '<div style="min-width:0;flex:1"><b>' + E(v.titre) + '</b><br><small>' + E(v.plateformeNom) + ' · ' + (v.categorie === 'presentation' ? 'Présentation toujours visible' : 'Vidéo du ' + frc(v.jour)) + '</small><br>' + statutVideo(v) +
       '<br><a href="' + E(v.url) + '" target="_blank" rel="noopener noreferrer">Voir la vidéo ↗</a> · <button type="button" data-vidsup="' + v.id + '" style="border:0;background:none;color:#b3121f;font:inherit;font-weight:700;cursor:pointer;padding:4px 0">Retirer</button></div></div>';
-  }).join('') : '<p class="note2">Tu n’as pas encore envoyé de vidéo.</p>');
+  };
+  // 28/12/2026 (Bruno) : les vidéos récentes en premier, les anciennes repliées
+  $('mesVideos').innerHTML = '<h3 style="margin:16px 0 8px">Mes vidéos envoyées</h3>' + (L.length
+    ? L.slice(0, 3).map(videoItem).join('') + (L.length > 3
+      ? '<details><summary style="cursor:pointer;font-weight:800;color:#0e2a5c;padding:10px 0;min-height:44px">📁 Mes vidéos plus anciennes (' + (L.length - 3) + '), à ouvrir au choix</summary>' + L.slice(3).map(videoItem).join('') + '</details>'
+      : '')
+    : '<p class="note2">Tu n’as pas encore envoyé de vidéo.</p>');
   document.querySelectorAll('[data-vidsup]').forEach(function(b){
     b.onclick = function(){
       if (!confirmer(b)) return;
@@ -219,6 +225,8 @@ function dessiner(){
   // historique
   if (d.historique.length) {
     $('hist').hidden = false;
+    $('histN').textContent = '(' + d.historique.length + ' jour' + (d.historique.length > 1 ? 's' : '') + ', à ouvrir au choix)';
+    if (location.hash === '#hist') $('hist').open = true;
     $('histL').innerHTML = d.historique.map(function(x){ return '<a href="#" data-hj="' + x.jour + '" class="' + (x.jour === d.jour ? 'on' : '') + '">' + frc(x.jour).slice(0, 5) + ' · ' + x.n + ' pub.' + (x.mise ? ' · mise ' + Fe(x.mise) + ' · <span class="' + cl(x.net) + '">' + Fn(x.net) + '</span>' : '') + '</a>'; }).join('');
     document.querySelectorAll('[data-hj]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); JOUR = a.getAttribute('data-hj'); charger(); window.scrollTo(0, 0); }; });
   }

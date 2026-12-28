@@ -122,7 +122,7 @@ function html(d, o){
     jourBand(d) + '<div class="fbil"><span>Mois : ' + bil(d.mois) + '</span><span>Depuis le début : ' + bil(d.tout) + '</span><a href="#hist">Historique ›</a></div>' + videosHtml(d, moi);
   var J = [[-1,'Hier'],[0,'Aujourd\'hui'],[1,'Demain']];
   if (!o.lecture) h += '<div class="pills" style="padding:8px 14px 0">' + J.map(function(x){ var j = iso(x[0]); return '<button type="button" class="pill' + (j === d.jour ? ' on' : '') + '" data-jr="' + j + '">' + x[1] + '</button>'; }).join('') + '</div>';
-  if (!d.pubs.length && !d.mot && !(d.videos || []).length) h += '<div class="fpub"><p class="empty" style="margin:0">' + (moi ? 'Tu n\'as rien publié ce jour-là.' : 'Pas de publication ce jour-là.') + '</p></div>';
+  if (!d.pubs.length && !d.mot && !(d.videos || []).length) h += '<div class="fpub"><p class="empty" style="margin:0">' + (moi ? 'Tu n\'as rien publié ce jour-là.' : 'Pas de publication ce jour-là.') + (!o.lecture && (d.historique || []).length ? ' Tes anciennes parutions sont dans l\'historique replié plus bas, à ouvrir au choix.' : '') + '</p></div>';
   // 05/12/2026 : comme les Repérés de Fanny et le Ticket de Bruno — une rubrique par hippodrome, courses dans l'ordre des départs
   // 18/12/2026 (maquette validée par Bruno) : un « mini-site » — réunions en boutons, courses en raccourcis, une course à l'écran
   var PS = d.pubs.slice().sort(function(a, b){ return (a.r || 99) - (b.r || 99) || (a.heure || 0) - (b.heure || 0) || a.c - b.c; }), HIPS = [];

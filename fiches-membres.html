@@ -32,11 +32,11 @@
   <nav class="tabs inner" id="ongC"><a href="#" data-k="jour" class="on">Du jour</a><a href="#" data-k="semaine">De la semaine</a><a href="#" data-k="mois">Du mois</a></nav>
   <div id="clasL"><p class="note2">Chargement…</p></div>
 </section>
-<section class="card" id="tous" hidden>
-  <h2>Tous les pronostiqueurs</h2>
-  <p class="note2">Tous ceux qui ont déjà publié, du plus récent au plus ancien. Touche un en-tête pour ouvrir sa fiche, son historique et ses statistiques.</p>
+<details class="card" id="tous" hidden>
+  <summary style="cursor:pointer;font-size:20px;font-weight:900;color:#0e2a5c;padding:6px 0;min-height:44px">📁 Tous les pronostiqueurs, y compris les anciennes parutions</summary>
+  <p class="note2">Tous ceux qui ont déjà publié, du plus récent au plus ancien. Les pronos du jour sont en haut de la page ; ceci est l’archive, à ouvrir au choix. Touche un en-tête pour ouvrir sa fiche du jour, son historique replié et ses statistiques.</p>
   <div class="vit" id="liste"></div>
-</section>
+</details>
 <section class="card">
   <h2>Comment ça marche</h2>
   <p style="margin:0 0 6px"><b>Tout le monde peut lire la Vitrine, sans inscription.</b> Pour publier ta propre fiche, il suffit d'un compte N-TURF gratuit.</p>
@@ -49,7 +49,7 @@
 <script src="/vitrine.js?v=20261204a"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/tickets.js?v=20261217b"></script>
-<script src="/vitfiche.js?v=20261228video1"></script>
+<script src="/vitfiche.js?v=20261228ancien1"></script>
 <script>
 // La vidéo : un simple lien qui l'ouvre
 document.getElementById('vidL').onclick = function(e){ e.preventDefault(); var z = document.getElementById('vidZ'); z.hidden = !z.hidden; if (!z.hidden) { try { document.getElementById('vidV').play(); } catch (er) {} } };
