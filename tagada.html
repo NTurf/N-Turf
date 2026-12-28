@@ -13,12 +13,12 @@
 <style>
 body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
 .tg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.tg-wrap{position:relative;max-width:560px;margin:0 auto}
-.tg-filtres{position:absolute;z-index:5;top:10px;left:10px;right:10px;display:flex;gap:7px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.tg-wrap{position:relative;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+.tg-filtres{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 7px;scrollbar-width:none}
 .tg-filtres::-webkit-scrollbar{display:none}
-.tg-filtres button{flex:0 0 auto;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.85);background:rgba(13,30,61,.72);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.tg-filtres button{flex:0 0 auto;min-height:36px;padding:6px 13px;border-radius:999px;border:1.5px solid #C9A227;background:#fff;color:#0D1E3D;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
 .tg-filtres button.on{background:#F0B429;border-color:#F0B429;color:#0D1E3D}
-.tg-fil{height:calc(100dvh - 190px);min-height:520px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:18px;background:#0D1E3D;box-shadow:0 8px 28px rgba(13,30,61,.28);overscroll-behavior:contain}
+.tg-fil{height:calc(100dvh - 260px);min-height:460px;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;touch-action:pan-y;border-radius:18px;background:#000;box-shadow:0 8px 28px rgba(13,30,61,.28);overscroll-behavior:contain}
 .tg-carte{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#0D1E3D;color:#fff}
 .tg-media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#1E5BB5 0,#0D1E3D 68%)}
 .tg-media img,.tg-media video,.tg-media iframe{width:100%;height:100%;border:0;display:block}
@@ -28,22 +28,17 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
 .tg-couv img{width:100%;height:100%;object-fit:cover;display:block}
 .tg-couv .tg-fond{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:76px}
 .tg-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;background:rgba(13,30,61,.9);color:#fff;font-size:32px;padding-left:5px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
-.tg-voile{position:absolute;left:0;right:0;bottom:0;padding:64px 16px 96px;background:linear-gradient(transparent,rgba(6,17,38,.92) 45%);pointer-events:none}
+.tg-voile{position:absolute;left:0;right:64px;bottom:0;padding:34px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .tg-voile a,.tg-voile button{pointer-events:auto}
-.tg-badge{display:inline-block;padding:4px 11px;border-radius:999px;background:#F0B429;color:#0D1E3D;font-size:13.5px;font-weight:900}
-.tg-qui{margin:9px 0 2px;font-size:19px;font-weight:900;line-height:1.25}
+.tg-qui{margin:0;font-size:15px;font-weight:900;line-height:1.3}
 .tg-qui a{color:#fff}
-.tg-titre{margin:2px 0 4px;font-size:23px;font-weight:900;line-height:1.2}
-.tg-desc{margin:0 0 10px;font-size:15.5px;line-height:1.45;color:#EAF0FA}
-.tg-actions{display:flex;flex-wrap:wrap;gap:8px}
-.tg-actions a,.tg-actions button{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:999px;border:1.5px solid #fff;background:rgba(13,30,61,.72);color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
-.tg-actions a.plein{background:#F0B429;border-color:#F0B429;color:#0D1E3D}
-.tg-compteur{position:absolute;right:12px;top:12px;padding:4px 11px;border-radius:999px;background:rgba(13,30,61,.82);color:#fff;font-weight:800;font-size:13.5px}
+.tg-titre{margin:1px 0 0;font-size:15.5px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tg-son{position:absolute;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
 .tg-etat{padding:44px 20px;text-align:center;color:#fff;font-size:17px;line-height:1.55}
 .tg-etat a{color:#F0B429;font-weight:900}
-.tg-plus{position:absolute;z-index:40;left:50%;bottom:16px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:10px 22px;border-radius:999px;background:#F0B429;color:#0D1E3D;font-size:19px;font-weight:900;text-decoration:none;box-shadow:0 8px 24px rgba(13,30,61,.4);border:2px solid #fff}
+.tg-plus{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:50px;margin-top:9px;padding:8px 24px;border-radius:999px;background:#F0B429;color:#0D1E3D;font-size:18px;font-weight:900;text-decoration:none;box-shadow:0 6px 18px rgba(13,30,61,.3);border:2px solid #fff}
 .tg-plus span{font-size:30px;line-height:1}
-@media(max-width:640px){body[data-page="tagada"] main{padding:4px 4px 0}.tg-fil{border-radius:14px;min-height:480px}.tg-plus{bottom:12px}}
+@media(max-width:640px){body[data-page="tagada"] main{padding:4px 4px 0}.tg-fil{border-radius:14px;min-height:420px}}
 </style>
 </head>
 <body data-page="tagada">
@@ -110,18 +105,12 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
   }
   function carte(v, i, total) {
     var son = v.type !== 'photo' && DIRECT[v.plateforme]
-      ? '<button type="button" data-tg-son>🔇 Son</button>' : '';
+      ? '<button type="button" class="tg-son" data-tg-son aria-label="Mettre ou couper le son" title="Son">🔇</button>' : '';
     return '<article class="tg-carte">' + mediaHtml(v) +
       '<div class="tg-voile">' +
-        '<span class="tg-badge">' + (v.type === 'photo' ? '📷 Photo' : '🎬 Vidéo') + ' · ' + E(CONTEXTES[v.contexte] || 'N-TURF') + '</span>' +
-        '<p class="tg-qui"><a href="' + lienOrigine(v) + '">' + E(qui(v)) + '</a>' +
-          (dateFr(v) ? ' <small>· ' + dateFr(v) + '</small>' : '') + '</p>' +
-        '<h2 class="tg-titre">' + E(v.titre) + '</h2>' +
-        (v.description ? '<p class="tg-desc">' + E(v.description) + '</p>' : '') +
-        '<div class="tg-actions">' + son +
-          '<a class="plein" href="' + lienOrigine(v) + '">Voir sa fiche</a>' +
-        '</div>' +
-      '</div></article>';
+        '<p class="tg-qui"><a href="' + lienOrigine(v) + '" title="Voir sa fiche">' + E(qui(v)) + '</a></p>' +
+        (v.titre ? '<h2 class="tg-titre">' + E(v.titre) + '</h2>' : '') +
+      '</div>' + son + '</article>';
   }
   function visibles() {
     return TOUS.filter(function (v) {
@@ -148,7 +137,7 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
         var v = b.closest('.tg-carte').querySelector('video');
         if (!v) return;
         v.muted = !v.muted;
-        b.textContent = v.muted ? '🔇 Son' : '🔊 Son coupé';
+        b.textContent = v.muted ? '🔇' : '🔊';
         if (!v.muted) v.play().catch(function () {});
       });
     });
@@ -196,7 +185,7 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
   });
   function hauteur() {
     var haut = fil.getBoundingClientRect().top;
-    fil.style.height = Math.max(480, window.innerHeight - haut - 8) + 'px';
+    fil.style.height = Math.max(420, window.innerHeight - haut - 72) + 'px';
   }
   hauteur();
   window.addEventListener('resize', hauteur);
