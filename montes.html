@@ -78,6 +78,7 @@ table.cl tr.moi td{background:#fff7e3}
 </ul></div>
 </main>
 <script src="/site.js?v=20261227cgazette9"></script>
+<script src="/commentaires-tm.js?v=20261228tm2"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -161,7 +162,8 @@ table.cl tr.moi td{background:#fff7e3}
     var nb = D.mes.filter(function(m){ return m.statut !== 'annule'; }).length;
     var mesHtml = '<div class="mon"><div class="k">' + T('Mes montes', 'My rides') + ' · ' + nb + '/' + D.max + '</div>' + (D.mes.length ? D.mes.map(function(m){
       return '<div class="ml"><div style="flex:1;min-width:0"><b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b><div class="st">' + E(m.hippo) + ' · C' + m.course + ' · ' + (m.fam === 'Galop' ? T('jockey', 'jockey') : T('driver', 'driver')) + '</div><div class="res">' + resultat(m) + '</div></div>' +
-        (m.statut === 'attente' && !m.parti ? '<span class="st">🔒 ' + T('gelé', 'locked') + '</span>' : '') + '</div>';
+        (m.statut === 'attente' && !m.parti ? '<span class="st">🔒 ' + T('gelé', 'locked') + '</span>' : '') + '</div>' +
+        (m.statut !== 'annule' ? '<div data-com-tm="monte:' + D.jour + '|' + m.reunion + '|' + m.course + '" data-com-titre="💬 Commenter ma monte" data-com-libelle="Ma monte sur ' + E(titre(m.cheval)) + ' à ' + E(m.hippo) + ' R' + m.reunion + 'C' + m.course + '"></div>' : '');
     }).join('') : '<div class="st">' + T('Aucune monte pour ce jour. Choisissez une réunion, ouvrez une course et touchez le cheval que vous voulez driver ou monter.', 'No rides for this day. Choose a meeting, open a race and tap the horse you want to drive or ride.') + '</div>') + '</div>';
     // 26/12/2026 (Bruno) : compte rendu de monte, comme le propriétaire — 15 mots, validation, 400 fers, fiche du cheval
     var recitsHtml = '';
@@ -205,6 +207,7 @@ table.cl tr.moi td{background:#fff7e3}
       D.classement.map(function(s, i){ return '<tr' + (s.moi ? ' class="moi"' : '') + '><td>' + (i + 1) + '</td><td class="e">' + casaque(s.casaque, 22) + '<span>' + E(s.nom) + '</span></td><td style="white-space:normal;font-size:12.5px">' + E(s.niveau || '') + '</td><td><b>' + eur(s.gains) + '</b></td><td>' + s.victoires + '</td><td>' + s.places + '</td><td>' + s.montes + '</td></tr>'; }).join('') + '</table>'
       : '<p class="empty">' + T('Pas encore de résultat ce mois-ci.', 'No results yet this month.') + '</p>') + '</div>';
     document.getElementById('z').innerHTML = h;
+    if (window.NTComTM) NTComTM.monter(document.getElementById('z'));
   }
   var Z = document.getElementById('z');
   Z.addEventListener('click', function(e){

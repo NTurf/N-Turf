@@ -37,6 +37,7 @@
     <p class="msg" id="msg"></p>
   </section>
   <section class="card" id="cResultat" hidden></section>
+  <section class="card" id="cCommentaire" hidden></section>
   <section class="card" id="cSynth" hidden></section>
   <section class="card" id="cTous" hidden></section>
   <section class="card" id="cGrilles" hidden><h2>🧪 Analyse des grilles</h2><p class="sub">Les grilles de 5 à 8 chevaux comparées sur tous les Quinté+ du concours : ce qu'elles coûtent, ce qu'elles rapportent, le net, la couverture des arrivées, les rangs qui arrivent ensemble, et le contrôle sur des courses non utilisées. Méthode par méthode (TCR, ALGO, joueurs…).</p><p><a class="btn" href="/analyse-grilles.html">Ouvrir l'analyse des grilles</a></p><p class="note2">Réservée aux joueurs qui ont validé leur pronostic du jour.</p></section>
@@ -76,6 +77,7 @@
 </section>
 </main>
 <script src="/site.js?v=20261227cgazette9"></script>
+<script src="/commentaires-tm.js?v=20261228tm2"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -141,6 +143,9 @@
       if (!D.moi && !c.calcule) document.getElementById('pgrid').innerHTML = '';
     }
     dessinerResultat();
+    var zc = document.getElementById('cCommentaire');
+    if (D.moi) { zc.hidden = false; zc.innerHTML = '<div data-com-tm="concours-tm:' + D.date + '" data-com-titre="💬 Commenter mes chevaux du concours" data-com-libelle="Mes chevaux sélectionnés dans le concours Turf Manager du ' + D.dateFr + '"></div>'; if (window.NTComTM) NTComTM.monter(zc); }
+    else { zc.hidden = true; zc.innerHTML = ''; }
   }
 
   function dessinerResultat(){

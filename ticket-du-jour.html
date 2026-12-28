@@ -42,7 +42,6 @@
 <script src="/tickets.js?v=20261217b"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/fcedit.js?v=20261211b"></script>
-<script src="/commentaires-tm.js?v=20261227com1"></script>
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); };
@@ -415,8 +414,7 @@
     // Le vrai cheval du jour en tête : celui du jour affiché, sinon celui de demain déjà figé.
     var vraiDate = vj && vj.jour && vj.jour.date === D.date ? D.date : (vj && vj.prochain ? vj.prochain.date : null);
     if (vraiDate) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour' + (vraiDate > D.date ? ' de demain, ' + new Date(vraiDate + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : '') + '</b>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheVraiJour(vraiDate) + '</div>' +
-      '<div data-com-tm="selection-cheval-jour:' + vraiDate + '" data-com-titre="💬 Commenter le cheval du jour" data-com-libelle="Cheval du jour du ' + fr(vraiDate) + '"></div></div>';
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheVraiJour(vraiDate) + '</div>';
     else if (vj && D.date >= vj.debut) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Pas encore figé pour le ' + fr(D.date) + ' : il arrive dès la publication des courses du jour, un seul cheval dans n\'importe quelle réunion. On ne rattrape jamais après le départ.</p></div>';
     else if (vj) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Premier vrai cheval du jour le ' + fr(vj.debut) + ' : un seul cheval, dans n\'importe quelle réunion, susceptible de faire l\'arrivée. Rien de rétroactif.</p></div>';
     // 26/12/2026 (Bruno) : demain ou aujourd'hui en gros seulement. Dès que demain est
@@ -438,9 +436,6 @@
     else h += '<p>Pas de ticket figé pour le ' + fr(D.date) + ' : le Quinté du jour n\'était pas encore publié avant le départ, ou la course a été abandonnée. On ne rattrape jamais après coup.</p>';
     if (!tk && cj && cj.jour) h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheQuinte(cj.jour.date) + '</div>';
     if (!demainTk && cj && cj.prochain && cj.prochain.date !== D.date) h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b>⭐ Cheval du Quinté déjà figé pour demain, ' + jourLong(cj.prochain.date) + '</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheQuinte(cj.prochain.date) + '</div></div>';
-    var dateTk = demainTk ? demainTk.date : (tk ? tk.date : null);
-    if (dateTk) h += '<div data-com-tm="selection-ticket:' + dateTk + '" data-com-titre="💬 Commenter cette sélection" data-com-libelle="Ticket test de Bruno du ' + fr(dateTk) + '"></div>' +
-      '<div data-com-tm="selection-cheval-quinte:' + dateTk + '" data-com-titre="💬 Commenter le cheval du Quinté" data-com-libelle="Cheval du Quinté du ' + fr(dateTk) + '"></div>';
     var carteBilan = function(titre, bb){
       return '<div style="flex:1 1 240px;border:1px solid #e5d9ae;border-radius:10px;padding:10px;background:#fff"><b>' + titre + '</b><br>' +
         bb.joues + ' course' + (bb.joues > 1 ? 's' : '') + ' jouée' + (bb.joues > 1 ? 's' : '') + ' sur ' + t.objectif + ' · ' + bb.touches + ' touchée' + (bb.touches > 1 ? 's' : '') +
@@ -469,7 +464,6 @@
     if (histo.length) h += '<details style="margin-top:10px;border:1px solid #e5d9ae;border-radius:10px;padding:10px;background:#fff"><summary style="cursor:pointer"><b>📁 Archive des tickets (' + histo.length + ')</b> — bilan résumé : ' + b.joues + ' course' + (b.joues > 1 ? 's' : '') + ' jouée' + (b.joues > 1 ? 's' : '') + ', net Multi ' + netH(b.net) + ', Tiercé ' + netH((t.bilanTierce || b).net) + ', 2 sur 4 ' + netH((t.bilanDQ || b).net) + ' <small>(cliquer pour déplier)</small></summary>' + histo.map(function(x){ return ligneTk(x, false); }).join('') + '</details>';
     h += '<p class="note2" style="margin:8px 0 0">Après un an de Quintés suivis jour après jour, je resserre le jeu : une seule sélection, trois approches comptées séparément, suivies en public. Bilan à 50 puis 100 courses, sans changer la règle entre-temps.</p></section>';
     z.innerHTML = h;
-    if (window.NTComTM) NTComTM.monter(z);
   }
 
   // ---------- Formulaire de publication (contributeurs autorisés) : 1. la course, 2. ce que je publie, 3. mon commentaire ----------

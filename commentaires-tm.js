@@ -1,6 +1,6 @@
 // Commentaires Turf Manager (27/12/2026, Bruno) : commenter la course de ses chevaux
-// et toutes les sélections publiées. Usage :
-//   <div data-com-tm="selection-cpc:2026-12-28|1|4" data-com-libelle="Sélection R1C4 du 28/12/2026"></div>
+// ses montes et ses chevaux du concours Turf Manager seulement. Usage :
+//   <div data-com-tm="concours-tm:2026-12-28" data-com-libelle="Mes chevaux du concours Turf Manager du 28/12/2026"></div>
 // puis NTComTM.monter() après l'affichage. Commentaire court, validation par Bruno,
 // prime en fers après validation. Compact : téléphone comme ordinateur, rien à
 // descendre sans fin, les commentaires validés d'abord, le formulaire en dessous.
@@ -39,7 +39,7 @@ var NTComTM = (function () {
           var titre = z.getAttribute('data-com-titre') || '💬 Commentaires des joueurs';
           z.innerHTML = '<div style="margin-top:10px;border-top:2px solid #CFE0C3;padding-top:8px">' +
             '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + '</div>' +
-            '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left">Un commentaire court, au moins ' + (d.mots || 5) + ' mots. Après validation par Bruno, il est visible par tous et tu reçois <b>' + (d.prime || 50) + ' fers</b> en compensation, une fois par course ou par sélection.</p>' +
+            '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left">Un commentaire court, au moins ' + (d.mots || 5) + ' mots. Après validation par Bruno, il est visible par tous et tu reçois <b>' + (d.prime || 50) + ' fers</b> en compensation, une fois par course, par monte ou par concours.</p>' +
             '<div data-com-liste>' + (liste.length ? liste.map(ligne).join('') : '<p style="margin:4px 0;font-size:13px;color:#5B6B85;text-align:left">Aucun commentaire validé pour le moment. À toi de commencer.</p>') + '</div>' +
             (!d.connecte
               ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left"><a href="/compte.html">Connecte-toi</a> pour commenter et recevoir la prime en fers.</p>'

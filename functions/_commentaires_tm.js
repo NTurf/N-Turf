@@ -1,5 +1,5 @@
-// Commentaires Turf Manager (27/12/2026, Bruno) : commenter la course de ses chevaux
-// et toutes les sélections publiées. Commentaire court (5 mots minimum, 500 caractères
+// Commentaires Turf Manager seulement (28/12/2026, Bruno) : commenter la course de ses chevaux,
+// ses montes et ses chevaux sélectionnés dans le concours Turf Manager. Rien sur les pronostics. Commentaire court (5 mots minimum, 500 caractères
 // au plus), en attente de validation par Bruno, puis visible par tous. Prime en fers
 // en compensation : 50 fers après validation, un seul commentaire payé par joueur et
 // par cible (course d'un cheval ou sélection), jamais payé deux fois (clé unique).
@@ -29,21 +29,18 @@ export async function prepCommentairesTM(db) {
 
 // Cibles acceptées, rien d'autre (pas de cible inventée pour multiplier les primes) :
 // - course-cheval:Trot|NOM|AAAA-MM-JJ|R|C  (la course d'un de ses chevaux, propriétaire seulement)
-// - selection-cpc:AAAA-MM-JJ|R|C          (synthèse course par course d'une course)
-// - selection-quinte:AAAA-MM-JJ           (sélection Quinté+ du jour)
-// - selection-ticket:AAAA-MM-JJ           (ticket test de Bruno)
-// - selection-cheval-jour:AAAA-MM-JJ      (vrai cheval du jour)
-// - selection-cheval-quinte:AAAA-MM-JJ    (cheval du Quinté)
+// - concours-tm:AAAA-MM-JJ               (ses chevaux sélectionnés dans le concours Turf Manager)
+// - monte:AAAA-MM-JJ|R|C                 (le cheval qu'il a choisi en monte)
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 export function cibleValide(cible) {
   cible = String(cible || '').trim().slice(0, 160);
   let m = cible.match(/^course-cheval:(Trot|Galop)\|([^|]{2,60})\|(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
   if (m) return { cible: `course-cheval:${m[1]}|${m[2].toUpperCase()}|${m[3]}|${+m[4]}|${+m[5]}`,
     type: 'course-cheval', fam: m[1], nom: m[2].toUpperCase(), jour: m[3], r: +m[4], c: +m[5] };
-  m = cible.match(/^selection-cpc:(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
-  if (m) return { cible: `selection-cpc:${m[1]}|${+m[2]}|${+m[3]}`, type: 'selection-cpc', jour: m[1], r: +m[2], c: +m[3] };
-  m = cible.match(/^selection-(quinte|ticket|cheval-jour|cheval-quinte):(\d{4}-\d{2}-\d{2})$/);
-  if (m) return { cible: `selection-${m[1]}:${m[2]}`, type: 'selection-' + m[1], jour: m[2] };
+  m = cible.match(/^concours-tm:(\d{4}-\d{2}-\d{2})$/);
+  if (m) return { cible: `concours-tm:${m[1]}`, type: 'concours-tm', jour: m[1] };
+  m = cible.match(/^monte:(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
+  if (m) return { cible: `monte:${m[1]}|${+m[2]}|${+m[3]}`, type: 'monte', jour: m[1], r: +m[2], c: +m[3] };
   return null;
 }
 function jourOk(jour) {
@@ -72,7 +69,7 @@ export async function commentairesTM(db, cibles, u) {
 export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
   await prepCommentairesTM(db);
   const v = cibleValide(cible);
-  if (!v || !jourOk(v.jour)) return { erreur: 'Commentaire impossible sur cette course ou cette sélection.' };
+  if (!v || !jourOk(v.jour)) return { erreur: 'Commentaire impossible ici : les commentaires sont réservés à Turf Manager.' };
   texte = String(texte || '').replace(/\s+/g, ' ').trim().slice(0, COM_MAX);
   if (mots(texte) < COM_MOTS) return { erreur: `Ton commentaire doit faire au moins ${COM_MOTS} mots (il en fait ${mots(texte)}).` };
   if ((texte.match(/https?:\/\//gi) || []).length > 1) return { erreur: 'Un seul lien par commentaire, merci.' };
@@ -84,11 +81,21 @@ export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
     // seulement la course d'un de ses chevaux, courue depuis son achat (comme le compte rendu)
     const c = await db.prepare(`SELECT c.id, c.achete FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
       WHERE p.uid = ? AND c.fam = ? AND c.nom = ?`).bind(u.id, v.fam, v.nom).first();
-    if (!c) return { erreur: 'Ce cheval n\'est pas dans ton écurie : tu peux commenter la course de tes chevaux, et toutes les sélections.' };
+    if (!c) return { erreur: 'Ce cheval n\'est pas dans ton écurie : tu peux commenter la course de tes chevaux, tes montes et tes chevaux du concours Turf Manager.' };
     let x = null;
     try { x = await db.prepare('SELECT 1 FROM an_partants WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND place IS NOT NULL AND jour >= ?')
       .bind(v.nom, v.jour, v.r, v.c, c.achete).first(); } catch (e) { /* partants pas encore lus */ }
     if (!x) return { erreur: 'Course introuvable, ou pas encore courue depuis ton achat.' };
+  }
+  if (v.type === 'concours-tm') {
+    let x = null;
+    try { x = await db.prepare('SELECT 1 FROM concours_pronos_tm WHERE user_id = ? AND date = ?').bind(u.id, v.jour).first(); } catch (e) {}
+    if (!x) return { erreur: 'Valide d\'abord tes chevaux dans le concours Turf Manager, puis commente ta sélection.' };
+  }
+  if (v.type === 'monte') {
+    let x = null;
+    try { x = await db.prepare("SELECT 1 FROM ec_montes WHERE uid = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule'").bind(u.id, v.jour, v.r, v.c).first(); } catch (e) {}
+    if (!x) return { erreur: 'Choisis d\'abord ton cheval en monte dans Turf Manager, puis commente ta monte.' };
   }
   const deja = await db.prepare("SELECT * FROM ec_commentaires WHERE uid = ? AND cible = ? AND statut <> 'refuse'").bind(u.id, v.cible).first();
   if (deja && deja.paye) return { erreur: 'Ton commentaire a déjà été validé et payé : il ne peut plus être modifié.' };
