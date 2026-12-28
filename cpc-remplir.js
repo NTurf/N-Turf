@@ -35,7 +35,33 @@
     }
     if (!reunions.length) throw new Error("Aucune course saisie trouvée dans « Saisie Journaux » : vérifie que c'est bien ton fichier course par course du jour, avec les chevaux des journaux remplis.");
     if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date)) throw new Error('La date des réunions est illisible dans ton fichier (case date à côté de « RÉUNION 1 »).');
-    return { date: date, reunions: reunions };
+    // 28/12/2026 : on dit en toutes lettres ce que contient « Saisie Demain »
+    // (date = Saisie + 1 jour, hippodromes) et on n'y touche jamais : les
+    // pronos de demain insérés par Bruno restent exactement tels quels.
+    var demain = null;
+    try {
+      var wb2 = XLSX.read(buf, { type: 'array', bookVBA: false, cellFormula: false, sheets: ['Saisie Demain'] });
+      var wd = wb2.Sheets['Saisie Demain'];
+      if (wd) {
+        var hippos = [], saisie = false;
+        for (var r2 = 1; r2 <= 400; r2++) {
+          var a2 = wd['A' + r2] ? wd['A' + r2].v : null;
+          if (!(a2 && /^RÉUNION/i.test(String(a2)))) continue;
+          var g2 = wd['G' + r2] ? String(wd['G' + r2].v || '').trim() : '';
+          if (g2) hippos.push(g2);
+          for (var k2 = 0; k2 < 10 && !saisie; k2++) {
+            var b2 = r2 + 2 + k2 * 8;
+            for (var y2 = b2; y2 <= b2 + 3 && !saisie; y2++) for (var x2 = 2; x2 <= 9; x2++) {
+              var c2 = wd[COLS[x2] + y2];
+              if (c2 && typeof c2.v === 'number') { saisie = true; break; }
+            }
+          }
+        }
+        var p = date.split('/'), dd = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0] + 1));
+        demain = { date: ('0' + dd.getUTCDate()).slice(-2) + '/' + ('0' + (dd.getUTCMonth() + 1)).slice(-2) + '/' + dd.getUTCFullYear(), hippodromes: hippos, saisie: saisie };
+      }
+    } catch (e) { demain = null; }
+    return { date: date, reunions: reunions, demain: demain };
   }
 
   // 2. Écrit une case dans le XML de la feuille, en gardant son style

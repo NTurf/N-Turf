@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, peutPublier, ecrireContenu, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, peutPublier, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
 import { BASE, norm, cache, get, preparer, trouverReunion } from '../../_pmu.js';
 import { enrichirCpc } from '../../_cpc.js';
 import { figerMarqueurs } from '../../_banc_marqueurs.js';
@@ -59,28 +59,49 @@ export async function onRequestPost({ request, env }) {
   try { enrichissement = await enrichirCpc(env.DB, d); } catch (e) { enrichissement = { enrichies: 0, cotes: 0 }; }
   // Banc d'essai : les marqueurs du suivi gelé se figent à la publication, avant le départ, sans geste en plus
   try { await figerMarqueurs(env.DB, d); } catch (e) { /* le banc les figera à son ouverture */ }
+  // 28/12/2026 au soir (Bruno : « il y a encore la journée d'hier dedans, les
+  // pronos de demain sont dans demain, j'avais inséré les pronos pour demain
+  // et il n'y a plus rien ») : hier, aujourd'hui et demain ne se mélangent
+  // plus jamais. Une journée passée ne publie rien et n'écrase ni la journée
+  // en cours ni celle en attente ; une journée en attente plus récente n'est
+  // jamais remplacée par une plus ancienne ; demain seulement part en
+  // attente, après-demain reste en privé jusqu'à la veille.
+  const isoDate = /^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '') ? d.date.split('/').reverse().join('-') : '';
+  if (!isoDate) return json({ erreur: 'Date du fichier illisible : rien n\'a été publié ni mis en attente.' }, 400);
+  const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+  const dem = new Date(Date.now() + 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
   if (prive) {
-    const iso = /^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '') ? d.date.split('/').reverse().join('-') : '';
-    if (!iso) return json({ erreur: 'Date du fichier illisible.' }, 400);
+    const iso = isoDate;
     await ecrireContenu(env.DB, 'cpc_prive-' + iso, d);
-    // 28/12/2026 (Bruno : pronos insérés la veille, absents le lendemain) :
-    // déposer le fichier suffit. Aujourd'hui se publie tout de suite, demain
+    // Déposer le fichier suffit : aujourd'hui se publie tout de suite, demain
     // se met en attente tout seul et basculera demain matin sans geste en plus.
-    const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
-    const dem = new Date(Date.now() + 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
-    let publie = false, attenteAuto = false;
-    if (iso === auj) {
+    let publie = false, attenteAuto = false, passe = false, futur = false, attenteGardee = false;
+    if (iso < auj) {
+      passe = true; // journée d'hier encore dans le fichier : archive privée seulement
+      await ecrireContenu(env.DB, 'cpc-' + iso, d);
+    } else if (iso === auj) {
       await ecrireContenu(env.DB, 'cpc', d);
       await ecrireContenu(env.DB, 'cpc-' + iso, d);
       try { await figerChevalJour(env.DB, iso); } catch (e) { /* la page Ticket le figera avant le départ */ }
       publie = true;
     } else if (iso === dem) {
-      await ecrireContenu(env.DB, 'cpc_attente', d);
-      attenteAuto = true;
-    }
-    return json({ ok: true, prive: true, publie, attenteAuto, date: d.date, corrections, introuvables, enrichissement });
+      const deja = await lireContenu(env.DB, 'cpc_attente');
+      const dejaIso = deja && /^\d{2}\/\d{2}\/\d{4}$/.test(deja.date || '') ? deja.date.split('/').reverse().join('-') : '';
+      if (dejaIso && dejaIso > iso) attenteGardee = true; // on ne recule jamais
+      else { await ecrireContenu(env.DB, 'cpc_attente', d); attenteAuto = true; }
+    } else futur = true;
+    return json({ ok: true, prive: true, publie, attenteAuto, passe, futur, attenteGardee, date: d.date, corrections, introuvables, enrichissement });
   }
-  if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true, corrections, introuvables, enrichissement }); }
+  if (attente) {
+    if (isoDate <= auj) return json({ erreur: 'Cette journée du ' + d.date + ' n\'est pas demain : elle ne peut pas partir en attente, sinon le site basculerait sur une journée déjà passée. Rien n\'a été modifié.' }, 400);
+    const deja = await lireContenu(env.DB, 'cpc_attente');
+    const dejaIso = deja && /^\d{2}\/\d{2}\/\d{4}$/.test(deja.date || '') ? deja.date.split('/').reverse().join('-') : '';
+    if (dejaIso && dejaIso > isoDate) return json({ erreur: 'Une journée plus récente (' + deja.date + ') attend déjà : elle est gardée, rien n\'a été écrasé.' }, 400);
+    await ecrireContenu(env.DB, 'cpc_attente', d);
+    return json({ ok: true, attente: true, corrections, introuvables, enrichissement });
+  }
+  if (isoDate < auj) return json({ erreur: 'Cette journée du ' + d.date + ' est déjà passée : elle ne sera pas republiée par-dessus la journée en cours. Rien n\'a été modifié.' }, 400);
+  if (isoDate > auj) return json({ erreur: 'Cette journée du ' + d.date + ' est à venir : mets-la en attente, elle basculera le matin même. Rien n\'a été publié tout de suite.' }, 400);
   await ecrireContenu(env.DB, 'cpc', d);
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) {
     await ecrireContenu(env.DB, 'cpc-' + d.date.split('/').reverse().join('-'), d);

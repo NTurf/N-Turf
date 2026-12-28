@@ -44,6 +44,18 @@ export async function onRequestPost({ request, env }) {
   for (const k of (seule || LISTE)) {
     const d = await lireContenu(db, k + '_attente');
     if (!d) continue;
+    // 28/12/2026 : une journée course par course en attente déjà passée ne
+    // bascule jamais par-dessus la journée en cours ; elle est retirée de
+    // l'attente, l'archive datée reste.
+    if (k === 'cpc') {
+      const isoAtt = isoDe(d.date);
+      const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+      if (isoAtt && isoAtt < auj) {
+        await ecrireContenu(db, 'cpc-' + isoAtt, d);
+        await db.prepare('DELETE FROM contenu WHERE cle = ?').bind(k + '_attente').run();
+        continue;
+      }
+    }
     if (k.startsWith('hippo_')) {
       // les images préparées remplacent celles du jour
       const g = k.slice(6);
