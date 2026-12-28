@@ -235,8 +235,8 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
   return {
     ok: true, statut, plateformeNom: nomPlateforme(v.plateforme), titre,
     message: statut === 'valide'
-      ? 'Ta vidéo est publiée dans Tagada.'
-      : 'Ta vidéo est envoyée. Elle apparaîtra dans Tagada après validation par Bruno.',
+      ? 'Ta vidéo est publiée dans TA-GA-DADA.'
+      : 'Ta vidéo est envoyée. Elle apparaîtra dans TA-GA-DADA après validation par Bruno.',
   };
 }
 
@@ -383,7 +383,7 @@ export async function soumettreMediaDirect(db, u, b, opts) {
       categorie, jour, statut, statut, type, contexte, ficheId)
     .run();
   const ou = contexte === 'coulisses' ? 'sur ta fiche des Coulisses des Courses'
-    : contexte === 'fanny' ? 'dans les Repérés de Fanny' : 'dans Tagada';
+    : contexte === 'fanny' ? 'dans les Repérés de Fanny' : 'dans TA-GA-DADA';
   return {
     ok: true, statut, type, plateformeNom: nomPlateforme(v.plateforme), titre,
     message: statut === 'valide'
@@ -420,10 +420,10 @@ export async function mesMediasContexte(db, userId, contexte, ficheId) {
   return rows.map(vueMedia);
 }
 
-// Tagada de N-TURF (28/12/2026, idée de Bruno) : le défilement de toutes les
+// TA-GA-DADA de N-TURF (28/12/2026, idée de Bruno) : le défilement de toutes les
 // vidéos et photos validées, des uns et des autres, les plus récentes en
 // premier. Rien en attente ni de refusé, rien d'un membre banni.
-export async function mediasTagada(db, limite) {
+export async function mediasTaGaDada(db, limite) {
   const n = Math.min(80, Math.max(1, +limite || 60));
   const rows = (await db.prepare(
     `SELECT v.*, u.pseudo, af.data AS fiche_data FROM fm_videos v

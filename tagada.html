@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tagada de N-TURF – les vidéos et photos de tout le monde</title>
-<meta name="description" content="Tagada de N-TURF : fais défiler les vidéos et les photos des membres, des pronostiqueurs, des professionnels et de Fanny, les unes après les autres.">
+<title>TA-GA-DADA de N-TURF – les vidéos et photos de tout le monde</title>
+<meta name="description" content="TA-GA-DADA de N-TURF : fais défiler les vidéos et les photos des membres, des pronostiqueurs, des professionnels et de Fanny, les unes après les autres.">
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
@@ -38,7 +38,7 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
 .tg-etat a{color:#F0B429;font-weight:900}
 .tg-plus{position:absolute;z-index:7;left:50%;bottom:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:8px 26px;border-radius:999px;background:#F0B429;color:#0D1E3D;font-size:18px;font-weight:900;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.42);border:2px solid #fff;white-space:nowrap}
 .tg-plus span{font-size:30px;line-height:1}
-/* Téléphone (28/12/2026, Bruno) : Tagada plein écran, seule l'enveloppe du site
+/* Téléphone (28/12/2026, Bruno) : TA-GA-DADA plein écran, seule l'enveloppe du site
    qui reste visible est le bouton du menu, en haut à gauche, par-dessus la vidéo.
    Logo, mondes, recherche, bandeau, bannière partenaire, pied de page et bulle
    de tchat disparaissent de cette page sur téléphone. */
@@ -69,9 +69,9 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
 </head>
 <body data-page="tagada">
 <main>
-<h1 class="tg-sr">🐎 Tagada de N-TURF</h1>
+<h1 class="tg-sr">🐎 TA-GA-DADA de N-TURF</h1>
 <div class="tg-wrap">
-<nav class="tg-filtres" aria-label="Choisir ce que Tagada montre">
+<nav class="tg-filtres" aria-label="Choisir ce que TA-GA-DADA montre">
   <button type="button" class="on" data-f="tout">Tout</button>
   <button type="button" data-f="video">🎬 Vidéos</button>
   <button type="button" data-f="photo">📷 Photos</button>
@@ -79,13 +79,13 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
   <button type="button" data-f="coulisses">Coulisses</button>
   <button type="button" data-f="fanny">Fanny</button>
 </nav>
-<section class="tg-fil" id="tgFil" aria-label="Défilement Tagada de N-TURF">
-  <div class="tg-etat">Chargement de Tagada…</div>
+<section class="tg-fil" id="tgFil" aria-label="Défilement TA-GA-DADA de N-TURF">
+  <div class="tg-etat">Chargement de TA-GA-DADA…</div>
 </section>
 <a class="tg-plus" href="/fiche-pronos.html#video" aria-label="Ajouter ma vidéo ou ma photo" title="Ajouter ma vidéo ou ma photo"><span aria-hidden="true">+</span> Ajouter</a>
 </div>
 </main>
-<script src="/site.js?v=20261228tagada3"></script>
+<script src="/site.js?v=20261228tagadada1"></script>
 <script>
 (function () {
   var fil = document.getElementById('tgFil');
@@ -192,7 +192,7 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
     var L = visibles();
     if (!L.length) {
       fil.innerHTML = '<div class="tg-etat"><p style="font-size:52px;margin:0">🐎</p>' +
-        '<p><b>Tagada attend sa première vidéo ou sa première photo.</b></p>' +
+        '<p><b>TA-GA-DADA attend sa première vidéo ou sa première photo.</b></p>' +
         
         '</div>';
       return;
@@ -219,7 +219,7 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
     .then(function (r) { return r.json(); })
     .then(function (d) { TOUS = d.medias || []; afficher(); })
     .catch(function () {
-      fil.innerHTML = '<div class="tg-etat"><p><b>Tagada n’a pas pu charger les vidéos et les photos.</b></p>' +
+      fil.innerHTML = '<div class="tg-etat"><p><b>TA-GA-DADA n’a pas pu charger les vidéos et les photos.</b></p>' +
         '<p>Recharge la page dans un instant.</p></div>';
     });
 })();
