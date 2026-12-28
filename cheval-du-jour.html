@@ -48,6 +48,12 @@ table.cl tr.moi td{background:#fff7e3}
 .st{font-size:12px;color:#6b756d}
 .msgz{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:14px}
 .msgz.ok{background:#e7f4e8;color:#1F3A24}.msgz.ko{background:#fdeaea;color:#8e1f28}
+.comchip{border:1.5px solid #CFE0C3;background:#F2F7F0;border-radius:999px;padding:10px 13px;font-size:15px;font-weight:700;min-height:44px;cursor:pointer;color:#1F3A24;font:inherit}
+.comchip.fait{background:#1E7A34;border-color:#14532D;color:#fff}
+.comchip.afaire{background:#FFF3D6;border-color:#E8A33D;color:#1F3A24}
+.comchip.on{outline:3px solid #C9A227;outline-offset:1px}
+.comchip .etat{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.25)}
+.comchip.afaire .etat{background:#FFE3AE;color:#7A4A00}
 </style>
 </head>
 <body data-page="ecurie">
@@ -60,7 +66,7 @@ table.cl tr.moi td{background:#fff7e3}
 <div class="bx" id="regles"></div>
 </main>
 <script src="/site.js?v=20261228grosscore"></script>
-<script src="/commentaires-tm.js?v=20261228tm3"></script>
+<script src="/commentaires-tm.js?v=20261228tm4"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -230,12 +236,23 @@ table.cl tr.moi td{background:#fff7e3}
     if (COMCLE === cle) return; // meme jour : ne pas effacer un commentaire en cours d'ecriture
     COMCLE = cle; zc.hidden = false;
     zc.innerHTML = '<h2>💬 Commenter mes chevaux sélectionnés</h2>' +
-      '<p class="st" style="margin:0"><b>1. Touchez le cheval que vous voulez commenter.</b> Son nom s\'affichera en gros, puis vous écrirez votre commentaire sur ce cheval précis, et pas sur un autre. Pour commenter ceux d\'hier, ou retrouver tous vos commentaires, ouvrez <a href="/mes-commentaires.html"><b>Mes commentaires</b></a> dans le menu Turf Manager.</p>' +
+      '<p class="st" style="margin:0"><b>1. Touchez le cheval que vous voulez commenter.</b> Son nom s\'affichera en gros, puis vous écrirez votre commentaire sur ce cheval précis, et pas sur un autre. <b>✅ En vert : commentaire déjà fait. ✍️ En orange : commentaire encore à faire.</b> Pour commenter ceux d\'hier, ou retrouver tous vos commentaires, ouvrez <a href="/mes-commentaires.html"><b>Mes commentaires</b></a> dans le menu Turf Manager.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">' + D.moi.courses.map(function(x){
-        return '<button type="button" class="btn ghost" data-choisir-cheval data-course="' + x.course + '" data-numero="' + x.cheval + '" data-nom="' + E(String(x.nomCheval || '').toUpperCase()) + '" style="min-height:44px">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nomCheval)) + '</button>';
+        var cleB = 'un-par-course-cheval:' + D.jour + '|' + x.course + '|' + x.cheval + '|' + String(x.nomCheval || '').toUpperCase();
+        return '<button type="button" class="comchip" data-choisir-cheval data-com-cible="' + E(cleB) + '" data-course="' + x.course + '" data-numero="' + x.cheval + '" data-nom="' + E(String(x.nomCheval || '').toUpperCase()) + '">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nomCheval)) + ' <span class="etat" data-com-etat>💬 commentaire</span></button>';
       }).join('') + '</div><div data-zone-cheval><p class="st" style="margin:8px 0 0">Aucun cheval choisi pour le moment : touchez un nom ci-dessus pour ouvrir son commentaire.</p></div>';
+    // la marque fait / à faire de chaque cheval, sans avoir à ouvrir chaque case
+    var cibles = D.moi.courses.map(function(x){ return 'un-par-course-cheval:' + D.jour + '|' + x.course + '|' + x.cheval + '|' + String(x.nomCheval || '').toUpperCase(); });
+    fetch('/api/commentaires-tm?cibles=' + encodeURIComponent(cibles.join(',')), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function(r){ return r.json(); }).then(function(d){
+        if (!window.NTComTM) return;
+        var miens = {};
+        (d.commentaires || []).forEach(function(c){ if (c.moi && (!miens[c.cible] || miens[c.cible] === 'refuse')) miens[c.cible] = c.statut; });
+        cibles.forEach(function(cleB){ NTComTM.marquerCible(cleB, miens[cleB] || null); });
+      }).catch(function(){ /* marque indisponible : les boutons restent utilisables */ });
     zc.onclick = function(ev){
       var b = ev.target.closest && ev.target.closest('[data-choisir-cheval]'); if (!b) return;
+      zc.querySelectorAll('[data-choisir-cheval]').forEach(function(x){ x.classList.toggle('on', x === b); });
       var zone = zc.querySelector('[data-zone-cheval]'), nom = titre(b.getAttribute('data-nom'));
       var lib = 'C' + b.getAttribute('data-course') + ' · ' + b.getAttribute('data-numero') + ' ' + nom + ' (' + D.jour.split('-').reverse().join('/') + ')';
       var cle2 = 'un-par-course-cheval:' + D.jour + '|' + b.getAttribute('data-course') + '|' + b.getAttribute('data-numero') + '|' + b.getAttribute('data-nom');

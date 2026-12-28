@@ -17,8 +17,36 @@ var NTComTM = (function () {
     if (c.statut === 'refuse') return ' · ✖ refusé par Bruno';
     return ' · ⏳ en attente de validation par Bruno';
   }
+  // Marque claire demandée par Bruno (28/12/2026) : on doit voir d'un coup d'œil
+  // si le commentaire est déjà fait ou encore à faire, sans ouvrir la case.
+  function badge(mien, connecte, ecurie) {
+    var base = 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;vertical-align:middle';
+    if (mien && mien.statut === 'valide')
+      return '<span data-com-badge style="' + base + ';background:#1E7A34;color:#fff">✅ Commentaire fait' + (mien.paye ? ' · validé, prime versée' : ' · validé') + '</span>';
+    if (mien && mien.statut === 'refuse')
+      return '<span data-com-badge style="' + base + ';background:#FDEAEA;color:#8E1F28;border:1.5px solid #E5A3AB">✖ Commentaire refusé · à refaire</span>';
+    if (mien)
+      return '<span data-com-badge style="' + base + ';background:#1E7A34;color:#fff">✅ Commentaire fait · en attente de validation</span>';
+    if (connecte && ecurie)
+      return '<span data-com-badge style="' + base + ';background:#FFF3D6;color:#7A4A00;border:1.5px solid #E8A33D">✍️ Commentaire à faire</span>';
+    return '';
+  }
+  // Met à jour les boutons des chevaux (Mes commentaires, Un cheval par course) :
+  // vert « ✅ fait » quand le commentaire existe, orange « ✍️ à faire » sinon.
+  function marquerCible(cle, statut) {
+    document.querySelectorAll('[data-com-cible]').forEach(function (b) {
+      if (b.getAttribute('data-com-cible') !== cle) return;
+      var fait = statut === 'valide' || statut === 'attente';
+      b.classList.toggle('fait', fait);
+      b.classList.toggle('afaire', !fait);
+      var e = b.querySelector('[data-com-etat]');
+      if (e) e.textContent = statut === 'valide' ? '✅ commentaire fait'
+        : statut === 'attente' ? '✅ commentaire fait · en attente'
+        : statut === 'refuse' ? '✖ commentaire à refaire' : '✍️ commentaire à faire';
+    });
+  }
   function ligne(c) {
-    return '<div data-com-id="' + c.id + '" style="padding:6px 0;border-top:1px solid #E3EAF5;text-align:left">' +
+    return '<div data-com-id="' + c.id + '"' + (c.moi ? ' data-com-moi="1"' : '') + ' style="padding:6px 0;border-top:1px solid #E3EAF5;text-align:left">' +
       '<div style="font-size:13px;color:#5B6B85"><b>' + esc(c.ecurie || c.auteur) + '</b>' +
       (c.ecurie && c.auteur ? ' (' + esc(c.auteur) + ')' : '') + ' · ' + esc(dateFr(c.cree)) + esc(etat(c)) +
       (c.peutSupprimer ? ' <button type="button" data-com-suppr="' + c.id + '" title="Supprimer ce commentaire" style="border:0;background:none;cursor:pointer;font-size:13px;padding:4px">🗑️</button>' : '') + '</div>' +
@@ -36,10 +64,11 @@ var NTComTM = (function () {
         zones.forEach(function (z) {
           var cle = z.getAttribute('data-com-tm'), liste = par[cle] || [];
           var mien = liste.filter(function (c) { return c.moi && c.statut !== 'refuse'; })[0];
+          var mienTous = mien || liste.filter(function (c) { return c.moi; })[0];
           var titre = z.getAttribute('data-com-titre') || '💬 Commentaires des joueurs';
           var cheval = z.getAttribute('data-com-cheval') || '';
           z.innerHTML = '<div style="margin-top:10px;border-top:2px solid #CFE0C3;padding-top:8px">' +
-            '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + '</div>' +
+            '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + ' ' + badge(mienTous, d.connecte, d.ecurie) + '</div>' +
             (cheval ? '<div style="margin:7px 0 2px;padding:10px 12px;border:2px solid #CFE0C3;border-radius:12px;background:#F2F7F0;text-align:left;font-size:17px">Vous commentez : <b style="font-size:20px">' + esc(cheval) + '</b></div>' : '') +
             '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left">Un commentaire court, au moins ' + (d.mots || 5) + ' mots. Après validation par Bruno, il est visible par tous et tu reçois <b>' + (d.prime || 50) + ' fers</b> en compensation, une fois par course, par monte ou par concours.</p>' +
             '<div data-com-liste>' + (liste.length ? liste.map(ligne).join('') : '<p style="margin:4px 0;font-size:13px;color:#5B6B85;text-align:left">Aucun commentaire validé pour le moment. À toi de commencer.</p>') + '</div>' +
@@ -53,6 +82,7 @@ var NTComTM = (function () {
                     '<button type="button" class="btn" data-com-envoyer style="margin-top:6px;padding:10px 16px;min-height:44px">' + (mien ? 'Corriger mon commentaire' : 'Envoyer mon commentaire') + '</button>' +
                     '<p data-com-msg style="margin:5px 0 0;font-size:13.5px;font-weight:700;text-align:left"></p></div>') +
             '</div>';
+          if (mienTous) marquerCible(cle, mienTous.statut);
           brancher(z, cle);
         });
       }).catch(function () { /* commentaires indisponibles : la page reste lisible */ });
@@ -66,7 +96,14 @@ var NTComTM = (function () {
           body: JSON.stringify({ action: 'supprimer', id: +suppr.getAttribute('data-com-suppr') }) })
           .then(function (r) { return r.json(); }).then(function (r) {
             if (r.erreur) { alert(r.erreur); return; }
-            var l = z.querySelector('[data-com-id="' + r.supprime + '"]'); if (l) l.remove();
+            var l = z.querySelector('[data-com-id="' + r.supprime + '"]');
+            var etaitMien = l && l.getAttribute('data-com-moi');
+            if (l) l.remove();
+            if (etaitMien) {
+              marquerCible(cle, null);
+              var bg = z.querySelector('[data-com-badge]');
+              if (bg) bg.outerHTML = badge(null, true, true);
+            }
           }).catch(function () { alert('Suppression impossible, réessaie.'); });
         return;
       }
@@ -81,6 +118,10 @@ var NTComTM = (function () {
           if (r.erreur) { msg.textContent = '❌ ' + r.erreur; return; }
           var lib = z.getAttribute('data-com-libelle') || '';
           msg.textContent = '✅ Merci ! Ton commentaire' + (lib ? ' sur ' + lib : '') + ' attend la validation de Bruno. Une fois validé, il sera visible par tous et tu recevras ta prime en fers.';
+          marquerCible(cle, 'attente');
+          var bg2 = z.querySelector('[data-com-badge]');
+          if (bg2) bg2.outerHTML = badge({ statut: 'attente' }, true, true);
+          btn.textContent = 'Corriger mon commentaire';
           var liste = z.querySelector('[data-com-liste]');
           if (r.commentaire) {
             var ancien = liste.querySelector('[data-com-id="' + r.commentaire.id + '"]');
@@ -90,5 +131,5 @@ var NTComTM = (function () {
         }).catch(function () { btn.disabled = false; msg.textContent = 'Envoi impossible, réessaie.'; });
     });
   }
-  return { monter: monter };
+  return { monter: monter, marquerCible: marquerCible };
 })();

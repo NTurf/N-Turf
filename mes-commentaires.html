@@ -16,7 +16,12 @@
 .st{font-size:13px;color:#5B6B85;line-height:1.45}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .chip{border:1.5px solid #CFE0C3;background:#F2F7F0;border-radius:999px;padding:10px 13px;font-size:15px;font-weight:700;min-height:44px;cursor:pointer;color:#1F3A24;font:inherit}
-.chip.on{background:#1F3A24;color:#fff;border-color:#1F3A24}
+.chip.fait{background:#1E7A34;border-color:#14532D;color:#fff}
+.chip.afaire{background:#FFF3D6;border-color:#E8A33D;color:#1F3A24}
+.chip.on{outline:3px solid #C9A227;outline-offset:1px}
+.chip .etat{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.25)}
+.chip.afaire .etat{background:#FFE3AE;color:#7A4A00}
+.chip.fait .plus{color:#D9F5DF}.chip.fait .moins{color:#FFD9D9}
 .liens{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
 @media(min-width:700px){.liens{grid-template-columns:1fr 1fr}}
 .liens a{display:block;border:1.5px solid #CFE0C3;border-radius:12px;padding:11px 12px;color:#1F3A24;text-decoration:none;font-weight:800;background:#FBFDF8;min-height:44px;box-sizing:border-box}
@@ -45,7 +50,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261228grosscore"></script>
-<script src="/commentaires-tm.js?v=20261228tm3"></script>
+<script src="/commentaires-tm.js?v=20261228tm4"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -61,15 +66,19 @@
     }
     return 'en attente du résultat';
   }
+  var FAITS = {};
   function blocJour(sel, quand){
     var h = '<div class="bx"><h2>🎯 Un cheval par course — ' + quand + ' (' + E(jourLong(sel.jour)) + ')</h2>';
     if (!sel.chevaux.length) {
       return h + '<p class="st" style="margin:0">Vous n\'aviez pas de chevaux sélectionnés ' + (quand === 'hier' ? 'hier' : quand === 'aujourd\'hui' ? 'aujourd\'hui pour le moment' : 'demain pour le moment') +
         '. <a href="/cheval-du-jour.html#course">Choisir mes chevaux dans Un cheval par course</a>, puis revenez ici pour les commenter.</p></div>';
     }
-    h += '<p class="st" style="margin:0"><b>1. Touchez le cheval que vous voulez commenter.</b> Son nom s\'affichera en gros, puis vous écrirez votre commentaire sur ce cheval précis, et pas sur un autre.</p>' +
+    h += '<p class="st" style="margin:0"><b>1. Touchez le cheval que vous voulez commenter.</b> Son nom s\'affichera en gros, puis vous écrirez votre commentaire sur ce cheval précis, et pas sur un autre. <b>✅ En vert : commentaire déjà fait. ✍️ En orange : commentaire encore à faire.</b></p>' +
       '<div class="chips">' + sel.chevaux.map(function(x){
-        return '<button type="button" class="chip" data-choisir-cheval data-jour="' + sel.jour + '" data-course="' + x.course + '" data-numero="' + x.cheval + '" data-nom="' + E(String(x.nom || '').toUpperCase()) + '">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nom)) + ' <small>(' + resultat(x) + ')</small></button>';
+        var cle = 'un-par-course-cheval:' + sel.jour + '|' + x.course + '|' + x.cheval + '|' + String(x.nom || '').toUpperCase();
+        var st = FAITS[cle], fait = st === 'valide' || st === 'attente';
+        var etat = st === 'valide' ? '✅ commentaire fait' : st === 'attente' ? '✅ commentaire fait · en attente' : st === 'refuse' ? '✖ commentaire à refaire' : '✍️ commentaire à faire';
+        return '<button type="button" class="chip ' + (fait ? 'fait' : 'afaire') + '" data-choisir-cheval data-com-cible="' + E(cle) + '" data-jour="' + sel.jour + '" data-course="' + x.course + '" data-numero="' + x.cheval + '" data-nom="' + E(String(x.nom || '').toUpperCase()) + '">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nom)) + ' <small>(' + resultat(x) + ')</small> <span class="etat" data-com-etat>' + etat + '</span></button>';
       }).join('') + '</div>' +
       '<div data-zone-cheval><p class="st" style="margin:8px 0 0">Aucun cheval choisi pour le moment : touchez un nom ci-dessus pour ouvrir son commentaire.</p></div></div>';
     return h;
@@ -86,6 +95,7 @@
         z.innerHTML = '<div class="bx">🔒 Connectez-vous à N-TURF pour voir vos chevaux sélectionnés et vos commentaires. <a href="/inscription.html#connexion">Se connecter</a> ou <a href="/inscription.html">s\'inscrire</a> (gratuit).</div>';
         return;
       }
+      (d.mesCommentaires || []).forEach(function(c){ if (!FAITS[c.cible] || FAITS[c.cible] === 'refuse') FAITS[c.cible] = c.statut; });
       var sels = d.selectionsUnParCourse || [], quand = ['hier', 'aujourd\'hui', 'demain'];
       var h = sels.map(function(sel, i){ return (i === 2 && !sel.chevaux.length) ? '' : blocJour(sel, quand[i]); }).join('');
       var miens = d.mesCommentaires || [];
