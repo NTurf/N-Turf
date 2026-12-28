@@ -20,6 +20,18 @@
   Cache-Control: no-cache, must-revalidate
   CDN-Cache-Control: no-store
   Cloudflare-CDN-Cache-Control: no-store
+/ta-ga-dada
+  Cache-Control: no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+/ta-ga-dada.html
+  Cache-Control: no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+/sw.js
+  Cache-Control: no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
 /
   Cache-Control: no-cache
 /fonts/*

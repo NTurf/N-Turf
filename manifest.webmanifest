@@ -3,7 +3,7 @@
   "name": "TA-GA-DADA de N-TURF",
   "short_name": "TA-GA-DADA",
   "description": "TA-GA-DADA, le visuel réservé au monde hippique : les vidéos et les photos des membres, des pronostiqueurs, des professionnels et de Fanny, à faire défiler plein écran, chez N-TURF. La barre du bas mène ensuite à tout le site.",
-  "start_url": "/ta-ga-dada?source=application",
+  "start_url": "/ta-ga-dada?source=application&v=20261228boutons",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
