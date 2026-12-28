@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tagada de N-TURF – les vidéos et photos de tout le monde</title>
+<meta name="description" content="Tagada de N-TURF : fais défiler les vidéos et les photos des membres, des pronostiqueurs, des professionnels et de Fanny, les unes après les autres.">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<style>
+.tg-tete{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 8px}
+.tg-tete h1{margin:0;font-size:34px;line-height:1.05;color:#0D1E3D}
+.tg-tete .btn{margin-left:auto;text-align:center}
+.tg-sous{margin:0 0 10px;font-size:16.5px;line-height:1.45;color:#334155}
+.tg-filtres{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.tg-filtres::-webkit-scrollbar{display:none}
+.tg-filtres button{flex:0 0 auto;min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid #0D1E3D;background:#fff;color:#0D1E3D;font:inherit;font-weight:800;cursor:pointer}
+.tg-filtres button.on{background:#0D1E3D;color:#F0B429}
+.tg-fil{height:min(76dvh,780px);min-height:500px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:18px;background:#0D1E3D;box-shadow:0 8px 28px rgba(13,30,61,.28);overscroll-behavior:contain}
+.tg-carte{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#0D1E3D;color:#fff}
+.tg-media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#1E5BB5 0,#0D1E3D 68%)}
+.tg-media img,.tg-media video,.tg-media iframe{width:100%;height:100%;border:0;display:block}
+.tg-media img{object-fit:contain}
+.tg-media video{object-fit:contain;background:#000}
+.tg-couv{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.tg-couv img{width:100%;height:100%;object-fit:cover;display:block}
+.tg-couv .tg-fond{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:76px}
+.tg-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;background:rgba(13,30,61,.9);color:#fff;font-size:32px;padding-left:5px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.tg-voile{position:absolute;left:0;right:0;bottom:0;padding:64px 16px 16px;background:linear-gradient(transparent,rgba(6,17,38,.92) 45%);pointer-events:none}
+.tg-voile a,.tg-voile button{pointer-events:auto}
+.tg-badge{display:inline-block;padding:4px 11px;border-radius:999px;background:#F0B429;color:#0D1E3D;font-size:13.5px;font-weight:900}
+.tg-qui{margin:9px 0 2px;font-size:19px;font-weight:900;line-height:1.25}
+.tg-qui a{color:#fff}
+.tg-titre{margin:2px 0 4px;font-size:23px;font-weight:900;line-height:1.2}
+.tg-desc{margin:0 0 10px;font-size:15.5px;line-height:1.45;color:#EAF0FA}
+.tg-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tg-actions a,.tg-actions button{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:999px;border:1.5px solid #fff;background:rgba(13,30,61,.72);color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.tg-actions a.plein{background:#F0B429;border-color:#F0B429;color:#0D1E3D}
+.tg-compteur{position:absolute;right:12px;top:12px;padding:4px 11px;border-radius:999px;background:rgba(13,30,61,.82);color:#fff;font-weight:800;font-size:13.5px}
+.tg-etat{padding:44px 20px;text-align:center;color:#fff;font-size:17px;line-height:1.55}
+.tg-etat a{color:#F0B429;font-weight:900}
+.tg-aide{margin:10px 2px 0;font-size:15px;line-height:1.5;color:#334155}
+@media(min-width:760px){
+  .tg-fil{max-width:560px;margin:0 auto}
+  .tg-tete,.tg-sous,.tg-filtres,.tg-aide{max-width:560px;margin-left:auto;margin-right:auto}
+  .tg-sous,.tg-aide{margin-bottom:10px}
+}
+</style>
+</head>
+<body data-page="tagada">
+<main>
+<div class="tg-tete">
+  <h1>🐎 Tagada de N-TURF</h1>
+  <a class="btn" href="/fiche-pronos.html#video">🎬📷 Ajouter ma vidéo ou ma photo</a>
+</div>
+<p class="tg-sous"><b>Les vidéos et les photos de tout le monde, les unes après les autres.</b> Fais défiler vers le bas : pronostiqueurs de la Vitrine, professionnels des Coulisses des Courses et Repérés de Fanny, tout le monde se retrouve ici.</p>
+<nav class="tg-filtres" aria-label="Choisir ce que Tagada montre">
+  <button type="button" class="on" data-f="tout">Tout</button>
+  <button type="button" data-f="video">🎬 Vidéos</button>
+  <button type="button" data-f="photo">📷 Photos</button>
+  <button type="button" data-f="vitrine">Vitrine</button>
+  <button type="button" data-f="coulisses">Coulisses</button>
+  <button type="button" data-f="fanny">Fanny</button>
+</nav>
+<section class="tg-fil" id="tgFil" aria-label="Défilement Tagada de N-TURF">
+  <div class="tg-etat">Chargement de Tagada…</div>
+</section>
+<p class="tg-aide">Une vidéo démarre toute seule, sans le son, quand elle arrive à l'écran. Touche le bouton « Son » pour l'entendre, et touche la vidéo pour la mettre en pause ou la relancer. Chaque envoi paraît ici seulement après validation par Bruno.</p>
+</main>
+<script src="/site.js?v=20261228tagada1"></script>
+<script>
+(function () {
+  var fil = document.getElementById('tgFil');
+  var TOUS = [], filtre = 'tout';
+  var DIRECT = { catbox: 1, quax: 1, pixeldrain: 1 };
+  var CONTEXTES = {
+    vitrine: 'Vitrine des pronostiqueurs',
+    coulisses: 'Coulisses des Courses',
+    fanny: 'Repérés de Fanny'
+  };
+  function E(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function lienOrigine(v) {
+    if (v.contexte === 'coulisses' && v.ficheId) return '/fiche-acteur.html?id=' + encodeURIComponent(v.ficheId);
+    if (v.contexte === 'fanny') return '/pronostics.html#fanny';
+    return '/fiche-pronos.html?p=' + encodeURIComponent(v.pseudo || '');
+  }
+  function qui(v) {
+    if (v.contexte === 'coulisses') return v.ficheNom || v.pseudo || 'Professionnel N-TURF';
+    if (v.contexte === 'fanny') return 'Fanny';
+    return v.pseudo || 'Membre N-TURF';
+  }
+  function dateFr(v) {
+    var d = String(v.valideLe || v.cree || '').slice(0, 10).split('-');
+    return d.length === 3 ? d[2] + '/' + d[1] + '/' + d[0] : '';
+  }
+  function mediaHtml(v) {
+    if (v.type === 'photo') {
+      return '<div class="tg-media"><img src="' + E(v.embedUrl) + '" alt="' + E(v.titre) + '" loading="lazy"></div>';
+    }
+    if (DIRECT[v.plateforme]) {
+      return '<div class="tg-media"><video data-tg-video src="' + E(v.embedUrl) + '"' +
+        (v.couverture ? ' poster="' + E(v.couverture) + '"' : '') +
+        ' muted loop playsinline preload="none" aria-label="' + E(v.titre) + '"></video></div>';
+    }
+    return '<div class="tg-media"><button type="button" class="tg-couv" data-tg-embed="' + E(v.embedUrl) + '"' +
+      ' aria-label="Lire la vidéo : ' + E(v.titre) + '">' +
+      (v.couverture ? '<img src="' + E(v.couverture) + '" alt="" loading="lazy">' : '<span class="tg-fond">🎬</span>') +
+      '<span class="tg-play" aria-hidden="true">▶</span></button></div>';
+  }
+  function carte(v, i, total) {
+    var son = v.type !== 'photo' && DIRECT[v.plateforme]
+      ? '<button type="button" data-tg-son>🔇 Son</button>' : '';
+    return '<article class="tg-carte">' + mediaHtml(v) +
+      '<span class="tg-compteur">' + (i + 1) + ' / ' + total + '</span>' +
+      '<div class="tg-voile">' +
+        '<span class="tg-badge">' + (v.type === 'photo' ? '📷 Photo' : '🎬 Vidéo') + ' · ' + E(CONTEXTES[v.contexte] || 'N-TURF') + '</span>' +
+        '<p class="tg-qui"><a href="' + lienOrigine(v) + '">' + E(qui(v)) + '</a>' +
+          (dateFr(v) ? ' <small>· ' + dateFr(v) + '</small>' : '') + '</p>' +
+        '<h2 class="tg-titre">' + E(v.titre) + '</h2>' +
+        (v.description ? '<p class="tg-desc">' + E(v.description) + '</p>' : '') +
+        '<div class="tg-actions">' + son +
+          '<a class="plein" href="' + lienOrigine(v) + '">Voir sa fiche</a>' +
+          '<a href="/fiche-pronos.html#video">Ajouter la mienne</a>' +
+        '</div>' +
+      '</div></article>';
+  }
+  function visibles() {
+    return TOUS.filter(function (v) {
+      if (filtre === 'tout') return true;
+      if (filtre === 'video' || filtre === 'photo') return v.type === filtre;
+      return v.contexte === filtre;
+    });
+  }
+  var observateur = null;
+  function brancher() {
+    if (observateur) observateur.disconnect();
+    fil.querySelectorAll('[data-tg-embed]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = b.getAttribute('data-tg-embed');
+        f.title = b.getAttribute('aria-label') || 'Vidéo';
+        f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        b.parentNode.replaceChild(f, b);
+      });
+    });
+    fil.querySelectorAll('[data-tg-son]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.closest('.tg-carte').querySelector('video');
+        if (!v) return;
+        v.muted = !v.muted;
+        b.textContent = v.muted ? '🔇 Son' : '🔊 Son coupé';
+        if (!v.muted) v.play().catch(function () {});
+      });
+    });
+    fil.querySelectorAll('video[data-tg-video]').forEach(function (v) {
+      v.addEventListener('click', function () {
+        if (v.paused) v.play().catch(function () {}); else v.pause();
+      });
+    });
+    if ('IntersectionObserver' in window) {
+      observateur = new IntersectionObserver(function (entrees) {
+        entrees.forEach(function (e) {
+          var v = e.target.querySelector('video[data-tg-video]');
+          if (!v) return;
+          if (e.isIntersecting && e.intersectionRatio >= 0.55) {
+            v.preload = 'auto';
+            v.play().catch(function () {});
+          } else {
+            v.pause();
+          }
+        });
+      }, { root: fil, threshold: [0, 0.55, 1] });
+      fil.querySelectorAll('.tg-carte').forEach(function (c) { observateur.observe(c); });
+    }
+  }
+  function afficher() {
+    var L = visibles();
+    if (!L.length) {
+      fil.innerHTML = '<div class="tg-etat"><p style="font-size:52px;margin:0">🐎</p>' +
+        '<p><b>Tagada attend sa première vidéo ou sa première photo.</b></p>' +
+        '<p>Envoie la tienne directement depuis ton téléphone : elle paraîtra ici après validation par Bruno, et tout le monde pourra la faire défiler.</p>' +
+        '<p><a href="/fiche-pronos.html#video">🎬📷 Ajouter ma vidéo ou ma photo</a></p></div>';
+      return;
+    }
+    fil.innerHTML = L.map(function (v, i) { return carte(v, i, L.length); }).join('');
+    fil.scrollTop = 0;
+    brancher();
+  }
+  document.querySelectorAll('.tg-filtres button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tg-filtres button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      filtre = b.getAttribute('data-f');
+      afficher();
+    });
+  });
+  fetch('/api/tagada', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { TOUS = d.medias || []; afficher(); })
+    .catch(function () {
+      fil.innerHTML = '<div class="tg-etat"><p><b>Tagada n’a pas pu charger les vidéos et les photos.</b></p>' +
+        '<p>Recharge la page dans un instant. En attendant, la <a href="/fiches-membres.html">Vitrine des pronostiqueurs</a> reste ouverte.</p></div>';
+    });
+})();
+</script>
+</body>
+</html>

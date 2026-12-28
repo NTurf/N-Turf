@@ -420,6 +420,25 @@ export async function mesMediasContexte(db, userId, contexte, ficheId) {
   return rows.map(vueMedia);
 }
 
+// Tagada de N-TURF (28/12/2026, idée de Bruno) : le défilement de toutes les
+// vidéos et photos validées, des uns et des autres, les plus récentes en
+// premier. Rien en attente ni de refusé, rien d'un membre banni.
+export async function mediasTagada(db, limite) {
+  const n = Math.min(80, Math.max(1, +limite || 60));
+  const rows = (await db.prepare(
+    `SELECT v.*, u.pseudo, af.data AS fiche_data FROM fm_videos v
+     JOIN users u ON u.id = v.user_id
+     LEFT JOIN acteurs_fiches af ON af.id = v.fiche_id
+     WHERE v.statut = 'valide' AND u.banni = 0
+     ORDER BY COALESCE(v.valide_le, v.cree) DESC, v.id DESC LIMIT ?`
+  ).bind(n).all()).results || [];
+  return rows.map((r) => {
+    let ficheNom = null;
+    try { ficheNom = JSON.parse(r.fiche_data || '{}').nom || null; } catch (e) { /* fiche illisible */ }
+    return { ...vueMedia(r), pseudo: r.pseudo, ficheNom, valideLe: r.valide_le || r.cree };
+  });
+}
+
 export async function retirerVideo(db, u, id) {
   const r = await db.prepare('SELECT id, user_id FROM fm_videos WHERE id = ?').bind(+id || 0).first();
   if (!r) return { erreur: 'Vidéo introuvable.' };
