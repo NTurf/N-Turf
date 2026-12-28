@@ -141,21 +141,51 @@
     if (f.prochaines && f.prochaines.length) h += '<div class="bloc"><h3 class="fc-h">Sa prochaine course</h3><table class="st">' + f.prochaines.map(function(c){
       var lien = f.pays === 'FR' && c.r ? '/jeu.html#course/' + c.jour + '/' + c.r + '/' + c.c : '/programme.html?pays=' + f.pays;
       return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><a href="' + lien + '"><b>' + E(c.hippo) + (c.r ? ' · R' + c.r : '') + 'C' + c.c + '</b></a><small>' + E(c.prix || '') + ' · n° ' + c.num + (c.jockey ? ' · ' + E(c.jockey) : '') + '</small></td></tr>'; }).join('') + '</table></div>';
-    // Commentaire de ses 5 dernières courses (28/12/2026, Bruno) : pour les partants du jour,
-    // comment il a couru récemment, en phrases complètes, à partir de ses courses enregistrées.
+    // Commentaire détaillé de ses 5 dernières courses (28/12/2026, Bruno) :
+    // comment il a couru — parcours, effort, fin de course, ce qu'il faut
+    // retenir — pas seulement premier, deuxième, troisième. La note détaillée
+    // vient du site (c.note) ; à défaut, les faits officiels de la course.
     if (f.courses && f.courses.length) {
-      var com5 = f.courses.slice(0, 5).map(function(c){
-        var res = c.place === 1 ? 's\'impose' : c.place === 2 ? 'prend la deuxième place' : c.place === 3 ? 'prend la troisième place'
-          : c.place > 3 ? 'termine ' + c.place + 'e' : c.statut ? 'est ' + statut(c.statut) : 'ne fait pas l\'arrivée';
-        var suite = c.place === 1 ? ' Une course à retenir.' : (c.place >= 2 && c.place <= 3) ? ' Il était dans le coup.' :
-          (c.cote && c.cote <= 4 && !(c.place >= 1 && c.place <= 3)) ? ' Battu alors qu\'il était joué : à reprendre avec prudence.' : '';
-        return '<div style="padding:8px 0;border-top:1px solid #C3D0E6"><b>' + fr(c.jour) + ' · ' + E(c.hippo) + '</b>' +
-          (c.prix ? ' · ' + E(c.prix) : '') + '<div style="margin-top:3px;line-height:1.5">' + E(f.nom) + ' ' + res +
-          (c.jockey ? ' avec ' + E(c.jockey) : '') + (c.cote ? ', à la cote de ' + String(c.cote).replace('.', ',') + ' contre 1' : '') +
-          (c.fer ? ', ferrure ' + E(c.fer) : '') + (c.rk ? ', en ' + rk(c.rk) : '') + '.' + suite + '</div></div>';
+      var cinq = f.courses.slice(0, 5);
+      var ferTxt = function(c){ return c.fer === 'D4' ? 'déferré des quatre pieds' : c.fer === 'DA' ? 'déferré des antérieurs'
+        : c.fer === 'DP' ? 'déferré des postérieurs' : c.fer === 'PA DP' ? 'plaqué devant, déferré derrière'
+        : c.fer === 'DA PP' ? 'déferré devant, protégé derrière' : c.fer ? 'ferrure ' + c.fer : ''; };
+      var v5 = cinq.filter(function(c){ return c.place === 1; }).length;
+      var p5 = cinq.filter(function(c){ return c.place >= 2 && c.place <= 3; }).length;
+      var tendance = cinq.length + ' dernière' + (cinq.length > 1 ? 's' : '') + ' sortie' + (cinq.length > 1 ? 's' : '') + ' connue' + (cinq.length > 1 ? 's' : '') + ' : '
+        + (v5 ? v5 + ' victoire' + (v5 > 1 ? 's' : '') : 'pas de victoire')
+        + (p5 ? ', ' + p5 + ' fois dans les trois premiers' : '')
+        + (cinq[0].place === 1 ? '. Il reste sur une victoire.' : cinq[0].place >= 2 && cinq[0].place <= 3 ? '. Il reste sur une place.' : '.');
+      var com5 = cinq.map(function(c){
+        var res = c.place === 1 ? '1er' : c.place > 1 ? c.place + 'e' : c.statut ? statut(c.statut) : 'non placé';
+        var cond = [c.spec, c.dist ? mil(c.dist) + ' m' + (c.recul ? ' (+' + c.recul + ' m de recul)' : '') : '',
+          c.partants ? c.partants + ' partants' : '', c.corde ? 'corde ' + (c.corde === 'G' ? 'à gauche' : c.corde === 'D' ? 'à droite' : E(c.corde)) : '',
+          c.piste ? E(c.piste) : ''].filter(Boolean).join(' · ');
+        var faits = [c.jockey ? 'avec ' + E(c.jockey) : '', ferTxt(c) ? E(ferTxt(c)) : '',
+          c.cote ? 'cote ' + String(c.cote).replace('.', ',') + ' contre 1' : '',
+          c.rk ? 'réduction kilométrique ' + rk(c.rk) : ''].filter(Boolean).join(', ');
+        var corps;
+        if (c.note) corps = E(c.note);
+        else {
+          var suite = c.place === 1 ? ' Une course à retenir.'
+            : (c.place >= 2 && c.place <= 3) ? ' Il était dans le coup jusqu\'au bout.'
+            : (c.cote && c.cote <= 3.5) ? ' Battu alors qu\'il était très joué : à reprendre avec prudence.'
+            : (c.place >= 4 && c.place <= 5) ? ' Pas loin des premiers, sans faire l\'arrivée.'
+            : ' Loin des premiers ce jour-là.';
+          corps = E(f.nom) + ' termine ' + res + (c.partants ? ' sur ' + c.partants + ' partants' : '') + '.' + suite
+            + ' <span style="color:#5B6B85">Note de parcours pas encore lisible pour cette sortie.</span>';
+        }
+        return '<div style="padding:10px 0;border-top:1px solid #C3D0E6">'
+          + '<div><b>' + fr(c.jour) + ' · ' + E(c.hippo) + '</b>' + (c.prix ? ' · ' + E(c.prix) : '')
+          + ' — <b>' + res + '</b>' + (c.partants && c.place ? ' sur ' + c.partants : '') + '</div>'
+          + (cond ? '<div style="font-size:13px;color:#5B6B85;margin-top:2px">' + cond + '</div>' : '')
+          + '<div style="margin-top:4px;line-height:1.55">' + corps + '</div>'
+          + (faits ? '<div style="font-size:13px;color:#5B6B85;margin-top:3px">' + faits + '.</div>' : '')
+          + '</div>';
       }).join('');
-      h += '<div class="bloc"><h3 class="fc-h">📝 Commentaire de ses 5 dernières courses</h3>' +
-        '<p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Comment ' + E(f.nom) + ' a couru lors de ses cinq dernières sorties connues</p>' + com5 + '</div>';
+      h += '<div class="bloc"><h3 class="fc-h">📝 Commentaire de ses 5 dernières courses</h3>'
+        + '<p style="margin:0 0 6px;font-size:14px;color:#0D1E3D"><b>' + tendance + '</b></p>'
+        + '<p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Pour chaque sortie : le parcours, l\'effort, la fin de course, et ce qu\'il faut retenir.</p>' + com5 + '</div>';
     }
     // Ses courses
     if (f.courses && f.courses.length) {

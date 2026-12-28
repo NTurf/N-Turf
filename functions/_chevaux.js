@@ -3,6 +3,7 @@
 // France, ai_partants pour l'étranger) ; l'identité et le palmarès complet (courses, victoires, places, gains, origines)
 // viennent du programme officiel (PMU, ou ATG pour la Scandinavie), gardés dans ch_fiches à chaque lecture d'une course.
 import { cache, get, BASE } from './_pmu.js';
+import { assurerNotesCheval } from './_notes_course.js';
 
 const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
@@ -164,6 +165,7 @@ async function perfsPmu(db, x, nom) {
 async function ficheFR(db, nom, fam) {
   const lire = async () => ((await db.prepare(`SELECT x.jour, x.reunion, x.course, x.num, x.hippo, x.prix, x.disc, x.place, x.entr, x.monte, x.elev, x.ecurie,
       x.dist, x.spec, x.corde, x.piste, x.fer, x.rk, x.tps, x.recul,
+      (SELECT COUNT(*) FROM an_partants y WHERE y.jour = x.jour AND y.reunion = x.reunion AND y.course = x.course AND y.place IS NOT NULL) AS nb_partants,
       e.nom AS entraineur, m.nom AS jockey FROM an_partants x LEFT JOIN an_pros e ON e.id = x.entr LEFT JOIN an_pros m ON m.id = x.monte
       WHERE x.cheval = ? ORDER BY x.jour DESC, x.reunion, x.course LIMIT 200`).bind(nom).all()).results || [])
     .filter((x) => !fam || famille(x.disc) === fam);
@@ -238,7 +240,7 @@ async function ficheFR(db, nom, fam) {
   const avant = pmu.filter((k) => !nos.some((x) => x.jour === k.jour));
   pmu.forEach((k) => { const x = nos.find((y) => y.jour === k.jour); if (x && !x.rk && k.rk) x.rk = k.rk; });
   const courses = nos.map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, r: x.reunion, c: x.course, num: x.num, place: x.place, disc: x.disc, jockey: x.jockey, monte: x.monte, entraineur: x.entraineur, entr: x.entr,
-    spec: x.spec, dist: x.dist, corde: x.corde, piste: x.piste, fer: x.fer, rk: x.rk, recul: x.recul }))
+    spec: x.spec, dist: x.dist, corde: x.corde, piste: x.piste, fer: x.fer, rk: x.rk, recul: x.recul, partants: x.nb_partants || null }))
     .concat(avant.map((k) => ({ jour: k.jour, hippo: k.hippo, prix: k.prix, place: k.place, statut: k.statut, jockey: k.jockey, spec: k.spec, dist: k.dist, corde: k.corde, rk: k.rk, partants: k.partants, pmu: true })))
     .sort((a, b) => (a.jour < b.jour ? 1 : a.jour > b.jour ? -1 : 0));
   // 12/12/2026 (Bruno) : la cote au départ de chaque course, gardée par le site depuis le 01/11/2026 (table etude_cotes)
@@ -255,6 +257,9 @@ async function ficheFR(db, nom, fam) {
       }
     }
   } catch (e) { /* cotes pas encore enregistrées */ }
+  // 28/12/2026 (Bruno) : le commentaire détaillé de ses 5 dernières courses —
+  // parcours, effort, fin de course — lu et gardé par course, jamais inventé.
+  await assurerNotesCheval(db, nom, courses).catch(() => {});
   // meilleure réduction kilométrique connue (trot), par attelé et par monté
   const record = {};
   courses.forEach((x) => { if (x.rk && x.spec && (!record[x.spec] || x.rk < record[x.spec].rk)) record[x.spec] = { rk: x.rk, jour: x.jour, hippo: x.hippo, dist: x.dist }; });
