@@ -1,6 +1,7 @@
 import { json, initDb, noDb, currentUser } from '../_auth.js';
 import { prepEcurie } from '../_ecurie.js';
-import { commentairesTM, ecrireCommentaireTM, supprimerCommentaireTM, COM_PRIME, COM_MOTS } from '../_commentaires_tm.js';
+import { commentairesTM, ecrireCommentaireTM, supprimerCommentaireTM, mesCommentairesTM, mesSelectionsUnParCourse, COM_PRIME, COM_MOTS } from '../_commentaires_tm.js';
+import { jourParis } from '../_acces.js';
 
 // Commentaires Turf Manager seulement (28/12/2026, Bruno) : course de ses chevaux,
 // ses montes et ses chevaux du concours Turf Manager. Rien sur les pronostics. Lecture publique des commentaires validés ; écriture pour les
@@ -13,8 +14,17 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(env.DB, request);
   let ecurie = null;
   if (u) { try { ecurie = ((await env.DB.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(u.id).first()) || {}).nom || null; } catch (e) { /* pas encore d'écurie */ } }
-  return json({ commentaires: await commentairesTM(env.DB, cibles, u),
-    connecte: !!u, pseudo: u ? u.pseudo : null, ecurie, prime: COM_PRIME, mots: COM_MOTS });
+  const rep = { commentaires: await commentairesTM(env.DB, cibles, u),
+    connecte: !!u, pseudo: u ? u.pseudo : null, ecurie, prime: COM_PRIME, mots: COM_MOTS };
+  // Page « Mes commentaires » : ses commentaires déjà écrits et ses chevaux
+  // sélectionnés dans « Un cheval par course », hier, aujourd'hui et demain.
+  if (q.get('mes') === '1' && u) {
+    const jours = [jourParis(-1), jourParis(0), jourParis(1)];
+    rep.jours = { hier: jours[0], aujourdhui: jours[1], demain: jours[2] };
+    rep.mesCommentaires = await mesCommentairesTM(env.DB, u);
+    rep.selectionsUnParCourse = await mesSelectionsUnParCourse(env.DB, u.id, jours);
+  }
+  return json(rep);
 }
 
 export async function onRequestPost({ request, env }) {

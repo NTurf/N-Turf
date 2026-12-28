@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes commentaires – Turf Manager</title>
+<meta name="description" content="Turf Manager : retrouvez vos commentaires et commentez vos chevaux sélectionnés dans Un cheval par course, hier comme aujourd'hui. Prime en fers après validation.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="canonical" href="https://n-turf.net/mes-commentaires">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<style>
+.bx{background:#fff;border:1px solid #d9e3d6;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}
+.bx h2{font-size:18px;margin:0 0 6px;color:#1F3A24}
+.st{font-size:13px;color:#5B6B85;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.chip{border:1px solid #CFE0C3;background:#F2F7F0;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700}
+.liens{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+@media(min-width:700px){.liens{grid-template-columns:1fr 1fr}}
+.liens a{display:block;border:1.5px solid #CFE0C3;border-radius:12px;padding:11px 12px;color:#1F3A24;text-decoration:none;font-weight:800;background:#FBFDF8;min-height:44px;box-sizing:border-box}
+.liens a small{display:block;font-weight:400;color:#5B6B85;margin-top:2px;line-height:1.4}
+.mien{padding:8px 0;border-top:1px solid #E3EAF5}
+.mien:first-of-type{border-top:0}
+.mien .lib{font-weight:800}
+.mien .txt{white-space:pre-wrap;line-height:1.45;margin-top:2px}
+.plus{color:#1E4D2E;font-weight:800}.moins{color:#c62832;font-weight:800}
+</style>
+</head>
+<body data-page="ecurie">
+<main>
+<h1>💬 Mes commentaires</h1>
+<p class="lead">Tout au même endroit, sans chercher : commentez vos chevaux sélectionnés dans <b>Un cheval par course</b>, ceux d'hier comme ceux d'aujourd'hui, et retrouvez vos commentaires déjà écrits. Après validation par Bruno, chaque commentaire vous rapporte une prime en fers, une seule fois par jour de concours.</p>
+<div id="z"><p class="empty">Chargement…</p></div>
+<div class="bx">
+<h2>Les autres endroits où commenter</h2>
+<p class="st" style="margin:0">Chaque commentaire validé rapporte la même prime en fers, une seule fois par course, par monte ou par concours.</p>
+<div class="liens">
+<a href="/mon-ecurie.html#chevaux">🐎 La course de mes chevaux<small>Dans Mon écurie, sous chaque course courue par un de vos chevaux.</small></a>
+<a href="/montes.html">🏇 Mes montes<small>Sous chaque cheval que vous avez choisi en monte, driver ou jockey.</small></a>
+<a href="/concours-manager.html">🏆 Mes chevaux du Concours Quinté+<small>Sous votre sélection du concours, une fois vos chevaux validés.</small></a>
+<a href="/cheval-du-jour.html#course">🎯 Un cheval par course<small>Choisir vos chevaux du jour ou de demain, puis les commenter ici ou sur la page du concours.</small></a>
+</div>
+</div>
+</main>
+<script src="/site.js?v=20261228com1"></script>
+<script src="/commentaires-tm.js?v=20261228tm2"></script>
+<script>
+(function(){
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var titre = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
+  var jourFr = function(iso){ return iso ? iso.split('-').reverse().join('/') : ''; };
+  var jourLong = function(iso){ return iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : ''; };
+  var ord = function(n){ return n + (n === 1 ? 'er' : 'e'); };
+  function resultat(x){
+    if (x.statut === 'annule') return 'annulé';
+    if (x.statut === 'regle') {
+      var net = (x.gain || 0) - (x.mise || 0);
+      return (x.place ? ord(x.place) : 'non placé') + (x.mise != null ? ' · <span class="' + (net > 0 ? 'plus' : net < 0 ? 'moins' : '') + '">' + (net > 0 ? '+' : '') + net + ' fers</span>' : '');
+    }
+    return 'en attente du résultat';
+  }
+  function blocJour(sel, quand){
+    var h = '<div class="bx"><h2>🎯 Un cheval par course — ' + quand + ' (' + E(jourLong(sel.jour)) + ')</h2>';
+    if (!sel.chevaux.length) {
+      return h + '<p class="st" style="margin:0">Vous n\'aviez pas de chevaux sélectionnés ' + (quand === 'hier' ? 'hier' : quand === 'aujourd\'hui' ? 'aujourd\'hui pour le moment' : 'demain pour le moment') +
+        '. <a href="/cheval-du-jour.html#course">Choisir mes chevaux dans Un cheval par course</a>, puis revenez ici pour les commenter.</p></div>';
+    }
+    h += '<p class="st" style="margin:0">Vos ' + sel.chevaux.length + ' cheva' + (sel.chevaux.length > 1 ? 'ux' : 'l') + ' sélectionné' + (sel.chevaux.length > 1 ? 's' : '') + ' ' + quand + ' : racontez leur course, ce que vous avez vu, ce que vous retenez.</p>' +
+      '<div class="chips">' + sel.chevaux.map(function(x){
+        return '<span class="chip">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nom)) + ' <small>(' + resultat(x) + ')</small></span>';
+      }).join('') + '</div>' +
+      '<div data-com-tm="un-par-course:' + sel.jour + '" data-com-titre="💬 Commenter mes chevaux d\'un cheval par course (' + quand + ')" data-com-libelle="Mes chevaux sélectionnés dans Un cheval par course du ' + jourFr(sel.jour) + '"></div></div>';
+    return h;
+  }
+  function statut(c){
+    if (c.statut === 'valide') return c.paye ? '✅ validé, prime en fers versée' : '✅ validé';
+    if (c.statut === 'refuse') return '✖ refusé par Bruno';
+    return '⏳ en attente de validation par Bruno';
+  }
+  fetch('/api/commentaires-tm?mes=1', { credentials: 'same-origin', cache: 'no-store' })
+    .then(function(r){ return r.json(); }).then(function(d){
+      var z = document.getElementById('z');
+      if (!d.connecte) {
+        z.innerHTML = '<div class="bx">🔒 Connectez-vous à N-TURF pour voir vos chevaux sélectionnés et vos commentaires. <a href="/inscription.html#connexion">Se connecter</a> ou <a href="/inscription.html">s\'inscrire</a> (gratuit).</div>';
+        return;
+      }
+      var sels = d.selectionsUnParCourse || [], quand = ['hier', 'aujourd\'hui', 'demain'];
+      var h = sels.map(function(sel, i){ return (i === 2 && !sel.chevaux.length) ? '' : blocJour(sel, quand[i]); }).join('');
+      var miens = d.mesCommentaires || [];
+      h += '<div class="bx"><h2>📝 Mes commentaires déjà écrits</h2>' + (miens.length
+        ? miens.map(function(c){
+            return '<div class="mien"><div class="lib">' + E(c.libelle) + '</div><div class="st">' + E(jourFr(String(c.cree || '').slice(0, 10))) + ' · ' + statut(c) + '</div><div class="txt">' + E(c.texte) + '</div></div>';
+          }).join('')
+        : '<p class="st" style="margin:0">Aucun commentaire écrit pour le moment. Commencez par vos chevaux d\'hier ou d\'aujourd\'hui, juste au-dessus.</p>') + '</div>';
+      z.innerHTML = h;
+      if (window.NTComTM) NTComTM.monter(z);
+    }).catch(function(){
+      document.getElementById('z').innerHTML = '<div class="bx">Vos commentaires ne répondent pas pour le moment. Réessayez dans un instant.</div>';
+    });
+})();
+</script>
+</body>
+</html>

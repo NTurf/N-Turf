@@ -68,7 +68,7 @@ function pronoLu(){
 function pronoInfo(){
   var r = pronoLu(), z = $('pronoInfo');
   if (r.err) { z.style.color = '#c62832'; z.textContent = r.err; return; }
-  z.style.color = ''; z.textContent = r.n.length ? r.n.length + ' cheval' + (r.n.length > 1 ? 'x' : '') + ' : ' + r.n.map(function(v){ var p = P.filter(function(x){ return x.n === v; })[0]; return v + (p ? ' ' + p.nom : ''); }).join(' · ') : '';
+  z.style.color = ''; z.textContent = r.n.length ? r.n.length + ' cheva' + (r.n.length > 1 ? 'ux' : 'l') + ' : ' + r.n.map(function(v){ var p = P.filter(function(x){ return x.n === v; })[0]; return v + (p ? ' ' + p.nom : ''); }).join(' · ') : '';
 }
 function api(u){ return fetch(u, {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }); }
 NTURF_MOI.then(function(m){

@@ -446,7 +446,7 @@
           return ligne({ nom: x.nom, fam: x.fam, prix: x.prix, assoc: x }); }).join('') + '</div>';
         html += '<div class="carte">' + ((d.chevaux || []).length ? d.chevaux.map(function(c){ return ligne(c); }).join('') : '<p class="vide">Aucun cheval trouvé.</p>') + '</div>' +
           '<p style="font-size:12.5px;color:#6b756d">Prix calculé chaque jour d\'après les vrais gains du cheval, son âge et sa forme de l\'année ; pour un jeune, d\'après ses origines (père, mère, frères et sœurs). Partants français vus ces 90 derniers jours et poulains qualifiés au trot ces 3 derniers mois.</p>';
-        var nb = (d.chevaux || []).length + an.length + as.length, pn = document.getElementById('pNb'); if (pn) pn.textContent = (FIL.pmin || FIL.pmax) ? nb + ' cheval' + (nb > 1 ? 's' : '') + ' trouvé' + (nb > 1 ? 's' : '') + ' dans votre budget' : '';
+        var nb = (d.chevaux || []).length + an.length + as.length, pn = document.getElementById('pNb'); if (pn) pn.textContent = (FIL.pmin || FIL.pmax) ? nb + ' cheva' + (nb > 1 ? 'ux' : 'l') + ' trouvé' + (nb > 1 ? 's' : '') + ' dans votre budget' : '';
         L.innerHTML = html;
         L.querySelectorAll('[data-b]').forEach(function(b){ b.onclick = function(){ achat(b); }; });
         L.querySelectorAll('[data-an]').forEach(function(b){ b.onclick = function(){

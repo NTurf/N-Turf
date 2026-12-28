@@ -71,7 +71,7 @@
     </ul>
   </section>
 </main>
-<script src="/site.js?v=20261227cgazette9"></script>
+<script src="/site.js?v=20261228com1"></script>
 <script>
 (function(){
   var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -134,14 +134,14 @@
         +(function(){var dispo=D.palefreniers.filter(function(p){return !p.moi&&!p.complet&&p.uid!==so.contrat.palefrenier;});
           if(!dispo.length)return '<p class="st">Aucun autre palefrenier disponible pour changer pour le moment.</p>';
           return '<div style="margin-top:12px"><label>Changer de palefrenier (mêmes tournées)</label><select id="chg-'+c.id+'">'
-            +dispo.map(function(p){return '<option value="'+p.uid+'">'+E(p.nom)+' — '+p.chevaux+' cheval'+(p.chevaux>1?'aux':'')+' en charge</option>';}).join('')
+            +dispo.map(function(p){return '<option value="'+p.uid+'">'+E(p.nom)+' — '+p.chevaux+' cheva'+(p.chevaux>1?'ux':'l')+' en charge</option>';}).join('')
             +'</select> <button type="button" class="btn" data-changer="'+so.contrat.id+'" data-ch="'+c.id+'">Changer de palefrenier</button></div>';})()
         +'</div>';
     }
     var dispo=D.palefreniers.filter(function(p){return !p.moi&&!p.complet;});
     if(!dispo.length)return '<div class="cheval"><h3>'+E(T(c.nom))+'</h3><p class="st">Aucun palefrenier disponible pour le moment. Tu assures les soins toi-même.</p></div>';
     return '<div class="cheval"><h3>'+E(T(c.nom))+'</h3><label>Choisir un palefrenier</label><select id="pf-'+c.id+'">'+
-      dispo.map(function(p){return '<option value="'+p.uid+'">'+E(p.nom)+' — '+p.chevaux+' cheval'+(p.chevaux>1?'aux':'')+' en charge'+(p.bienEtreMoyen!=null?' · bien-être moyen '+p.bienEtreMoyen+' %':'')+'</option>';}).join('')+'</select>'+
+      dispo.map(function(p){return '<option value="'+p.uid+'">'+E(p.nom)+' — '+p.chevaux+' cheva'+(p.chevaux>1?'ux':'l')+' en charge'+(p.bienEtreMoyen!=null?' · bien-être moyen '+p.bienEtreMoyen+' %':'')+'</option>';}).join('')+'</select>'+
       '<div class="choix"><label><input type="checkbox" id="m-'+c.id+'" checked> Matin · '+F(D.tarifs.tournee)+'</label>'+
       '<label><input type="checkbox" id="s-'+c.id+'" checked> Soir · '+F(D.tarifs.tournee)+'</label>'+
       '<label><input type="checkbox" id="n-'+c.id+'" checked> Nettoyage · '+F(D.tarifs.nettoyage)+'/semaine</label></div>'+
@@ -179,7 +179,7 @@
     h+='<section class="bx"><h2>🧑‍🌾 Les palefreniers</h2>'+(D.palefreniers.length?D.palefreniers.map(function(p){
       return '<div class="profil"><h3>'+E(p.nom)+(p.moi?' <span class="st">(toi)</span>':'')+'</h3>'+
         (p.presentation?'<p style="margin:4px 0">'+E(p.presentation)+'</p>':'')+
-        '<div class="st">'+(p.disponibilite?'Disponibilité : '+E(p.disponibilite)+' · ':'')+p.chevaux+' cheval'+(p.chevaux>1?'aux':'')+' en charge'+
+        '<div class="st">'+(p.disponibilite?'Disponibilité : '+E(p.disponibilite)+' · ':'')+p.chevaux+' cheva'+(p.chevaux>1?'ux':'l')+' en charge'+
         (p.bienEtreMoyen!=null?' · bien-être moyen des chevaux suivis : <b>'+p.bienEtreMoyen+' %</b>':'')+(p.complet?' · <b>complet</b>':'')+'</div></div>';
     }).join(''):'<p class="st">Personne n’est encore inscrit. Le premier palefrenier de Turf Manager, ce peut être toi.</p>')+'</section>';
     document.getElementById('z').innerHTML=h;

@@ -56,9 +56,11 @@ table.cl tr.moi td{background:#fff7e3}
 <p class="lead">Entre écuries de Turf Manager, sur la réunion 1 de chaque jour. Mises et gains en fers à cheval, avec les vrais rapports du PMU, et un multiplicateur qui grimpe à chaque réussite. <a href="/podiums-manager.html">🏆 Les podiums du mois</a></p>
 <div class="ong" id="ong"><button type="button" data-o="jour" class="on">⭐ Le cheval du jour</button><button type="button" data-o="course">🎯 Un cheval par course</button></div>
 <div id="z"><p class="empty">Chargement…</p></div>
+<div class="bx" id="zcom" hidden></div>
 <div class="bx" id="regles"></div>
 </main>
-<script src="/site.js?v=20261227cgazette9"></script>
+<script src="/site.js?v=20261228com1"></script>
+<script src="/commentaires-tm.js?v=20261228tm2"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -127,7 +129,7 @@ table.cl tr.moi td{background:#fff7e3}
     var L = Object.keys(SEL).map(function(k){ return { course: +k, cheval: SEL[k] }; });
     api({ action: 'choisir', jeu: 'course', jour: JOUR, choix: L }).then(function(r){
       if (!r.erreur) SEL = {};
-      MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Validé : ', 'Confirmed: ') + L.length + T(' cheval' + (L.length > 1 ? 'aux' : '') + ', mise de ', ' horse(s), stake ') + r.mise + ' fers.' }; charger();
+      MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Validé : ', 'Confirmed: ') + L.length + T(' cheva' + (L.length > 1 ? 'ux' : 'l') + ', mise de ', ' horse(s), stake ') + r.mise + ' fers.' }; charger();
     });
   }
   function retirer(jeu, c){
@@ -220,9 +222,22 @@ table.cl tr.moi td{background:#fff7e3}
       ? '<h2>📜 La règle du cheval du jour</h2><ul style="margin:0;padding-left:20px;line-height:1.5"><li>Chaque jour, choisissez <b>un seul cheval</b> dans la réunion 1, jusqu\'à <b>1 heure avant le départ</b> de sa course. <b>Mise : 30 fers.</b> Une fois validé, votre choix est définitif.</li><li><b>Gain</b> : 1er = rapport simple gagnant × 30 fers ; 2e = rapport simple placé × 20 ; 3e = rapport simple placé × 10. Exemple : gagnant à 5,00 € → 150 fers.</li><li><b>Multiplicateur</b>, de jour en jour et sans plafond : après une victoire × 2, puis × 3, × 4… ; chaque 2e ou 3e place ajoute + 0,5 ; un cheval hors des 3 premiers fait repartir au gain normal. Exemple : victoire (gain normal), victoire (× 2), 2e (× 3), puis le lendemain × 3,5. Un jour non joué ne change rien.</li>' + commun + '</ul>'
       : '<h2>📜 La règle d\'un cheval par course</h2><ul style="margin:0;padding-left:20px;line-height:1.5"><li>Dans la réunion 1, choisissez <b>un cheval, et un seul</b>, dans chaque course que vous voulez jouer, <b>au moins 4 courses</b> la première fois de la journée (validées ensemble), puis d\'autres courses si vous le voulez. Choix jusqu\'à <b>1 heure avant le départ</b> de chaque course, définitifs.</li><li><b>Mise : 10 fers par course</b> (80 fers pour 8 courses).</li><li><b>Gain</b> : 1er = rapport gagnant × 15 fers ; 2e = rapport placé × 10 ; 3e = rapport placé × 5.</li><li><b>Multiplicateur de course en course</b>, même règle que le cheval du jour : 1er, 2e, 1er, 3e donne gain normal, × 2, × 2,5, × 3,5. Remis à zéro chaque jour.</li><li>Classement du jour et cumul du mois : gains moins mises, en fers.</li>' + commun + '</ul>';
   }
+  var COMCLE = null;
+  function majCommentaire(){
+    var zc = document.getElementById('zcom');
+    if (ONG !== 'course' || !D || !D.moi.courses.length) { zc.hidden = true; zc.innerHTML = ''; COMCLE = null; return; }
+    var cle = 'un-par-course:' + D.jour;
+    if (COMCLE === cle) return; // meme jour : ne pas effacer un commentaire en cours d'ecriture
+    COMCLE = cle; zc.hidden = false;
+    zc.innerHTML = '<h2>💬 Commenter mes chevaux sélectionnés</h2>' +
+      '<p class="st" style="margin:0">Racontez la course de vos chevaux d\'un cheval par course du ' + E(jourLib(D.jour)) + '. Pour commenter ceux d\'hier, ou retrouver tous vos commentaires, ouvrez <a href="/mes-commentaires.html"><b>Mes commentaires</b></a> dans le menu Turf Manager.</p>' +
+      '<div data-com-tm="' + cle + '" data-com-titre="💬 Commenter mes chevaux d\'un cheval par course" data-com-libelle="Mes chevaux sélectionnés dans Un cheval par course du ' + D.jour.split('-').reverse().join('/') + '"></div>';
+    if (window.NTComTM) NTComTM.monter(zc);
+  }
   function dessiner(){
     [].forEach.call(document.querySelectorAll('#ong button'), function(b){ b.classList.toggle('on', b.getAttribute('data-o') === ONG); });
     document.getElementById('z').innerHTML = ONG === 'jour' ? dessinerJour() : dessinerCourse();
+    majCommentaire();
     regles();
     MSG = null;
   }

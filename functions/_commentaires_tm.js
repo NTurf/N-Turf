@@ -30,6 +30,7 @@ export async function prepCommentairesTM(db) {
 // Cibles acceptées, rien d'autre (pas de cible inventée pour multiplier les primes) :
 // - course-cheval:Trot|NOM|AAAA-MM-JJ|R|C  (la course d'un de ses chevaux, propriétaire seulement)
 // - concours-tm:AAAA-MM-JJ               (ses chevaux sélectionnés dans le concours Turf Manager)
+// - un-par-course:AAAA-MM-JJ            (ses chevaux sélectionnés dans « Un cheval par course », hier compris)
 // - monte:AAAA-MM-JJ|R|C                 (le cheval qu'il a choisi en monte)
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 export function cibleValide(cible) {
@@ -39,6 +40,8 @@ export function cibleValide(cible) {
     type: 'course-cheval', fam: m[1], nom: m[2].toUpperCase(), jour: m[3], r: +m[4], c: +m[5] };
   m = cible.match(/^concours-tm:(\d{4}-\d{2}-\d{2})$/);
   if (m) return { cible: `concours-tm:${m[1]}`, type: 'concours-tm', jour: m[1] };
+  m = cible.match(/^un-par-course:(\d{4}-\d{2}-\d{2})$/);
+  if (m) return { cible: `un-par-course:${m[1]}`, type: 'un-par-course', jour: m[1] };
   m = cible.match(/^monte:(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
   if (m) return { cible: `monte:${m[1]}|${+m[2]}|${+m[3]}`, type: 'monte', jour: m[1], r: +m[2], c: +m[3] };
   return null;
@@ -91,6 +94,11 @@ export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
     let x = null;
     try { x = await db.prepare('SELECT 1 FROM concours_pronos_tm WHERE user_id = ? AND date = ?').bind(u.id, v.jour).first(); } catch (e) {}
     if (!x) return { erreur: 'Valide d\'abord tes chevaux dans le concours Turf Manager, puis commente ta sélection.' };
+  }
+  if (v.type === 'un-par-course') {
+    let x = null;
+    try { x = await db.prepare("SELECT 1 FROM ec_cdj WHERE uid = ? AND jeu = 'course' AND jour = ?").bind(u.id, v.jour).first(); } catch (e) {}
+    if (!x) return { erreur: 'Valide d\'abord tes chevaux dans « Un cheval par course », puis commente ta sélection.' };
   }
   if (v.type === 'monte') {
     let x = null;
@@ -147,4 +155,25 @@ export async function validerCommentaireTM(db, id, ok) {
     `Commentaire validé · ${x.libelle}`, null, `com-${x.uid}-${x.cible}`));
   await db.batch(ops);
   return { ok: true, paye: !!j, prime: j ? COM_PRIME : 0 };
+}
+
+// Page « Mes commentaires » (28/12/2026, Bruno) : retrouver ses commentaires et
+// commenter ses chevaux sélectionnés dans « Un cheval par course », hier compris,
+// sans avoir à chercher dans les pages du concours.
+export async function mesCommentairesTM(db, u) {
+  await prepCommentairesTM(db);
+  const r = await db.prepare('SELECT * FROM ec_commentaires WHERE uid = ? ORDER BY cree DESC, id DESC LIMIT 50').bind(u.id).all();
+  return (r.results || []).map((x) => ({ ...propre(x, u), libelle: x.libelle }));
+}
+export async function mesSelectionsUnParCourse(db, uid, jours) {
+  const par = {};
+  for (const j of jours) par[j] = [];
+  try {
+    const q = jours.map(() => '?').join(',');
+    const r = await db.prepare(`SELECT jour, course, cheval, nom, statut, place, gain, mise FROM ec_cdj
+      WHERE uid = ? AND jeu = 'course' AND jour IN (${q}) ORDER BY jour, course`).bind(uid, ...jours).all();
+    for (const x of (r.results || [])) if (par[x.jour]) par[x.jour].push(
+      { course: x.course, cheval: x.cheval, nom: x.nom, statut: x.statut, place: x.place, gain: x.gain, mise: x.mise });
+  } catch (e) { /* table pas encore créée : aucune sélection */ }
+  return jours.map((jour) => ({ jour, chevaux: par[jour] }));
 }
