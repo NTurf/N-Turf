@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
   const out = [];
   for (const re of b.reunions || []) {
     // 19/12/2026 : règle n° 2 — « Cagnes-sur-Mer » du fichier contre « CAGNES/MER » du PMU : la simple inclusion ne les rapprochait pas
-    const pr = trouverReunion(reunionsPmu, re.brut);
+    const pr = trouverReunion(reunionsPmu, re.brut, re.nom || re.numReunion);
     const res = { brut: re.brut, trouve: !!pr, courses: [] };
     if (pr) for (const num of re.courses || []) {
       const c = (pr.courses || []).find((k) => k.numOrdre === num);
@@ -53,7 +53,10 @@ export async function onRequestPost({ request, env }) {
       if (arr.length < 3) { res.courses.push({ num, etat: c ? 'pas encore courue' : 'pas au programme du PMU' }); continue; }
       let blocs = null;
       try { blocs = await cache(db, `rap-${d}-R${pr.numOfficiel}C${num}`, 120, () => get(`${BASE}/${d}/R${pr.numOfficiel}/C${num}/rapports-definitifs`)); } catch (e) { blocs = null; }
-      if (!Array.isArray(blocs) || !blocs.length) { res.courses.push({ num, arrivee: arr.slice(0, 4), etat: 'rapports pas encore publiés' }); continue; }
+      // L'arrivée connue est écrite tout de suite, même si les rapports
+      // ne sont pas encore publiés : un rapport manquant ne bloque plus
+      // toute la journée, on redépose le fichier plus tard pour le reste.
+      if (!Array.isArray(blocs) || !blocs.length) { res.courses.push({ num, arrivee: arr.slice(0, 4), etat: 'arrivee' }); continue; }
       res.courses.push({ num, arrivee: arr.slice(0, 4), rapports: rapportsFichier(blocs, arr), etat: 'ok' });
     }
     out.push(res);

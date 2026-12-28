@@ -136,6 +136,15 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <p>Quand tu as déposé ton fichier à l'étape 1, appuie sur le bouton ci-dessous : ton fichier revient rempli avec toutes les journées saisies sur le site, déjà calculées, même après une semaine ou un mois sans ordinateur, sans recliquer CALCULER jour par jour.</p>
 </details>
 <p><a class="btn ghost" id="exportQuinte" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
+<div style="border:2px solid var(--gold);border-radius:12px;padding:14px;margin-top:14px">
+<h3 style="margin-top:0">🌙 Le soir — absorber les arrivées du course par course, puis basculer sur demain</h3>
+<p>Ce n'est pas le dépôt de l'étape 1, qui publie les pronostics. Ici, le soir, tu déposes ton fichier course par course du jour : le site écrit dans ton fichier, pour chaque course, l'arrivée et les rapports officiels du PMU, puis il te rend le même fichier, macros, couleurs et formules intactes. Tu l'enregistres à la place de l'ancien, tu l'ouvres, tu archives avec ton bouton habituel, et tu peux basculer sur la journée de demain déjà préparée dans ton fichier.</p>
+<input type="file" id="fichierCpcSoir" accept=".xlsm,.xlsx" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
+<p class="msg" id="msgCpcSoir"></p>
+<div id="bilanCpcSoir"></div>
+<p id="zoneDlCpcSoir" hidden><a class="btn" id="dlCpcSoir" style="display:block;text-align:center;text-decoration:none">⬇ Télécharger mon fichier course par course complété</a></p>
+<p class="note2" id="apresCpcSoir" hidden>Enregistre-le sur ton ordinateur à la place de l'ancien, ouvre-le, archive avec ton bouton habituel, puis bascule sur la journée de demain. Si une course dit « rapports pas encore publiés », son arrivée est quand même écrite : redépose le fichier un peu plus tard et le site complétera les rapports, sans rien refaire d'autre.</p>
+</div>
 </div>
 <div class="etape">
 <h3>Et aussi, toujours depuis ici</h3>
@@ -164,7 +173,7 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <section class="card"><h2>Analyses</h2><p style="color:var(--soft)">Colle les analyses des pronostiqueurs (L'Oeil du Trot, Turfiste.com, Fanny) et donne-leur le droit d'écrire eux-mêmes.</p><p><a class="btn" href="/ecrire-analyse.html">Écrire / gérer les analyses</a></p></section>
 <section class="card"><h2>Études</h2><p style="color:var(--soft)">Publie les images d'étude (Quinté+, Réunion 1, outsiders, trotteurs) pour les membres.</p><p><a class="btn" href="/admin-etudes.html">Études du jour</a> <a class="btn ghost" href="/admin-etudes.html?demain=1">Préparer demain</a></p></section>
 <section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
-<section class="card"><h2>Compléter mon fichier course par course</h2><p style="color:var(--soft)">Le soir : dépose ton fichier, le site y met les arrivées et les rapports du PMU et te le rend, prêt à archiver.</p><p><a class="btn" href="/admin-cpc-completer.html">Compléter mon fichier</a></p></section>
+<section class="card"><h2>🌙 Absorber les arrivées du course par course</h2><p style="color:var(--soft)">Le soir : dépose ton fichier course par course du jour, le site y met les arrivées et les rapports du PMU et te le rend, prêt à archiver puis à basculer sur demain. Le même geste est aussi dans « Mon Quinté », étape 3, là où tu déposes tes fichiers.</p><p><a class="btn" href="/admin-cpc-completer.html">Absorber les arrivées</a></p></section>
 </div></details>
 <details class="fam" id="famManager"><summary class="famt">🐎 Turf Manager et La Balançoire</summary><div class="grille">
 <section class="card" id="cManager" hidden style="border-color:var(--blue)">
@@ -306,6 +315,52 @@ document.getElementById('detGo').onclick = function(){
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/quinte.js?v=20261228pq1"></script>
+<script src="/vendor/jszip.min.js"></script>
+<script src="/cpc-remplir.js?v=20261228cpcsoir"></script>
+<script>
+// Le soir (28/12/2026) : absorber les arrivées du course par course depuis
+// la carte principale, au même endroit que le fichier Quinté. L'étape 1
+// publie les pronostics ; ici on complète le fichier du jour pour archiver
+// et basculer sur demain. Quinté et course par course restent séparés.
+(function(){
+  var inp = document.getElementById('fichierCpcSoir'); if (!inp) return;
+  var E = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  inp.onchange = function(){
+    var f = this.files[0]; if (!f) return;
+    var m = document.getElementById('msgCpcSoir');
+    m.className = 'msg'; m.textContent = 'Lecture de ton fichier course par course…';
+    document.getElementById('bilanCpcSoir').innerHTML = '';
+    document.getElementById('zoneDlCpcSoir').hidden = true;
+    document.getElementById('apresCpcSoir').hidden = true;
+    f.arrayBuffer().then(function(buf){
+      var plan = CPCR.structure(XLSX, new Uint8Array(buf));
+      m.textContent = 'Recherche des arrivées et des rapports du ' + plan.date + ' au PMU…';
+      return fetch('/api/admin/cpc-remplir', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
+        body: JSON.stringify({ date: plan.date, reunions: plan.reunions.map(function(r){ return { brut: r.brut, nom: r.nom, numReunion: r.numReunion, courses: r.courses.map(function(c){ return c.num; }) }; }) })})
+        .then(function(r){ return r.json(); }).then(function(d){
+          if (d.erreur) throw new Error(d.erreur);
+          return CPCR.completer(XLSX, JSZip, buf, d, plan);
+        }).then(function(res){
+          var faites = res.bilan.filter(function(x){ return x.arrivee; }).length;
+          var completes = res.bilan.filter(function(x){ return x.etat === 'ok'; }).length;
+          var parH = {};
+          res.bilan.forEach(function(x){ (parH[x.reunion] = parH[x.reunion] || []).push(x); });
+          document.getElementById('bilanCpcSoir').innerHTML = Object.keys(parH).map(function(h){
+            return '<h3>' + E(h) + '</h3><table class="st">' + parH[h].map(function(x){
+              return '<tr><td>C' + x.course + '</td><td>' + (x.arrivee ? '✓ ' + x.arrivee.join(' - ') + (x.etat === 'ok' ? '' : ' <span style="color:var(--mute)">(' + E(x.etat) + ')</span>') : '<span style="color:var(--mute)">' + E(x.etat) + '</span>') + '</td></tr>';
+            }).join('') + '</table>';
+          }).join('');
+          if (!faites) { m.className = 'msg err'; m.textContent = "Aucune arrivée à absorber pour l'instant : regarde le détail ci-dessus, course par course. Rien n'a été modifié dans ton fichier."; return; }
+          m.className = 'msg ok';
+          m.textContent = '✓ ' + faites + ' arrivée' + (faites > 1 ? 's' : '') + ' absorbée' + (faites > 1 ? 's' : '') + ' dans ton fichier, dont ' + completes + ' course' + (completes > 1 ? 's' : '') + ' avec les rapports complets. Télécharge ton fichier complété ci-dessous.';
+          var a = document.getElementById('dlCpcSoir'); a.href = URL.createObjectURL(res.fichier); a.download = f.name;
+          document.getElementById('zoneDlCpcSoir').hidden = false;
+          document.getElementById('apresCpcSoir').hidden = false;
+        });
+    }).catch(function(e){ m.className = 'msg err'; m.textContent = e.message || 'Erreur.'; });
+  };
+})();
+</script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };

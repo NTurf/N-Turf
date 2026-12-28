@@ -19,7 +19,7 @@
         if (d.t === 'n') { var x = new Date(Math.round((d.v - 25569) * 86400000) + 12 * 3600000); date = ('0' + x.getUTCDate()).slice(-2) + '/' + ('0' + (x.getUTCMonth() + 1)).slice(-2) + '/' + x.getUTCFullYear(); }
         else if (d.w || d.v) date = String(d.w || d.v);
       }
-      var re = { nom: String(a), brut: String(v('G' + r) || '').trim(), courses: [] };
+      var re = { nom: String(a), numReunion: parseInt(String(a).replace(/\D/g, ''), 10) || null, brut: String(v('G' + r) || '').trim(), courses: [] };
       for (var k = 0; k < 10; k++) {
         var b = r + 2 + k * 8, lab = v('A' + b);
         if (!lab) continue;
@@ -29,9 +29,12 @@
         for (var y = b; y <= b + 3 && !saisie; y++) for (var x = 2; x <= 9; x++) if (typeof v(COLS[x] + y) === 'number') { saisie = true; break; }
         if (num && saisie) re.courses.push({ num: num, ligneArr: b + 5, ligneRap: b + 7 });
       }
-      if (re.brut && re.courses.length) reunions.push(re);
+      // Une réunion saisie sans nom d'hippodrome en G n'est plus jetée en
+      // silence : le serveur la retrouvera par son numéro de réunion.
+      if (re.courses.length) reunions.push(re);
     }
-    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date)) throw new Error('La date de la réunion 1 est illisible dans ton fichier.');
+    if (!reunions.length) throw new Error("Aucune course saisie trouvée dans « Saisie Journaux » : vérifie que c'est bien ton fichier course par course du jour, avec les chevaux des journaux remplis.");
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date)) throw new Error('La date des réunions est illisible dans ton fichier (case date à côté de « RÉUNION 1 »).');
     return { date: date, reunions: reunions };
   }
 
@@ -80,10 +83,11 @@
       var dr = (donnees.reunions || [])[i] || { courses: [] };
       re.courses.forEach(function (c) {
         var dc = (dr.courses || []).filter(function (x) { return x.num === c.num; })[0];
-        if (!dc || dc.etat !== 'ok') { bilan.push({ reunion: re.brut, course: c.num, etat: dc ? dc.etat : (dr.trouve === false ? 'hippodrome introuvable au PMU' : 'pas au programme du PMU') }); return; }
+        var nomRe = re.brut || re.nom;
+        if (!dc || (dc.etat !== 'ok' && dc.etat !== 'arrivee')) { bilan.push({ reunion: nomRe, course: c.num, etat: dc ? dc.etat : (dr.trouve === false ? 'hippodrome introuvable au PMU' : 'pas au programme du PMU') }); return; }
         dc.arrivee.slice(0, 4).forEach(function (n, k) { xml = ecrire(xml, COLS[2 + k] + c.ligneArr, n); });
-        dc.rapports.forEach(function (v, k) { if (v !== null && v !== undefined) xml = ecrire(xml, COLS[2 + k] + c.ligneRap, v); });
-        bilan.push({ reunion: re.brut, course: c.num, etat: 'ok', arrivee: dc.arrivee.slice(0, 4) });
+        if (dc.etat === 'ok') (dc.rapports || []).forEach(function (v, k) { if (v !== null && v !== undefined) xml = ecrire(xml, COLS[2 + k] + c.ligneRap, v); });
+        bilan.push({ reunion: nomRe, course: c.num, etat: dc.etat === 'ok' ? 'ok' : 'arrivée écrite, rapports pas encore publiés', arrivee: dc.arrivee.slice(0, 4) });
       });
     });
     zip.file(chemin, xml);

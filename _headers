@@ -8,6 +8,18 @@
   Cloudflare-CDN-Cache-Control: no-store
 /*.html
   Cache-Control: no-cache
+/admin.html
+  Cache-Control: no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+/admin-cpc-completer.html
+  Cache-Control: no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+/admin-cpc-completer
+  Cache-Control: no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
 /admin-cpc-historique.html
   Cache-Control: no-store, must-revalidate
   CDN-Cache-Control: no-store
