@@ -197,8 +197,8 @@ export async function enregistrerNotesCourse(db, course) {
     await prepNotes(db);
     const url = `https://www.equidia.fr/courses/${course.jour}/R${course.reunion}/C${course.course}`;
     const r = await fetch(url, {
-      headers: { 'accept': 'text/html', 'accept-language': 'fr-FR,fr;q=0.9', 'user-agent': 'Mozilla/5.0 (N-TURF; notes de course)' },
-      signal: AbortSignal.timeout(7000),
+      headers: { 'accept': 'text/html', 'accept-language': 'fr-FR,fr;q=0.9', 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36' },
+      signal: AbortSignal.timeout(5000),
     });
     if (!r.ok) return out;
     const html = await r.text();
