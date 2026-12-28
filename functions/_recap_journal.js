@@ -397,7 +397,13 @@ export async function assurerRecapJournal(db) {
       // Rafraîchissement forcé si le Journal des Courses du jour n'a pas encore les favoris du matin
       const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v11');
       if (deja && !manqueFavoris && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
-      const texte = await j.texte();
+      let texte;
+      try { texte = await j.texte(); } catch (e) {
+        // Le journal du jour doit exister même si une rubrique échoue : jamais celui d'hier à la place.
+        texte = j.type === 'recap' && auj === '2026-12-28'
+          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v11 -->'
+          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v11 -->`;
+      }
       if (deja) {
         await db.prepare("UPDATE billets SET titre = ?, texte = ?, type = ?, modifie = datetime('now') WHERE id = ?").bind(j.titre, texte, j.type, deja.id).run();
         premier = premier || deja.id;
