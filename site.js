@@ -445,6 +445,8 @@ window.lienCheval = function(nom, pays, d){
     var mil = function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
     if (d && d.teteT && d.teteT.nom) T.unshift('💰 En tête de la trésorerie : ' + d.teteT.nom + ' (' + mil(d.teteT.tresor) + ' €)');
     if (d && d.tete && d.tete.nom) T.unshift('🏆 En tête du patrimoine : ' + d.tete.nom + ' (' + mil(d.tete.patrimoine) + ' €)');
+    // 28/12/2026 (Bruno) : le gros score du concours Quinté+ en premier dans le bandeau, pour donner envie de jouer
+    if (d && d.grosScore && d.grosScore.pseudo) T.unshift('🔥 Gros score au concours Quinté+ ' + d.grosScore.quand + ' : ' + d.grosScore.pseudo + ' a gagné ' + Number(d.grosScore.gains).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' fers ! À vous de jouer pour faire mieux 🏆');
     if (!T.length) T = ['🏇 Turf Manager : créez votre écurie, achetez de vrais chevaux et vivez leurs courses en virtuel'];
     var tk = document.getElementById('ticker'), sp = document.getElementById('tickerText');
     if (!tk || !sp) return;

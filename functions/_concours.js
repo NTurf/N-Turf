@@ -405,6 +405,21 @@ export async function dernierJourCalcule(db) {
   return r ? r.date : null;
 }
 
+// 28/12/2026 (Bruno) : un gros score au concours Quinté+ doit se voir dans le bandeau, pour donner envie aux
+// autres de jouer. Automatique chaque jour : dès 1 000 fers gagnés par un joueur (robots exclus), le meilleur
+// score du dernier jour calculé est annoncé le jour même, puis le lendemain comme score d'hier, et pas plus loin.
+export const SEUIL_GROS_SCORE = 1000;
+export async function grosScoreJour(db, salle = 'pro') {
+  const dj = await dernierJourCalcule(db);
+  if (!dj) return null;
+  const auj = parisJour(), hier = ajoute(auj, -1);
+  if (dj !== auj && dj !== hier) return null;
+  const L = (await classementJour(db, dj, salle)).filter((x) => !x.robot && x.gains >= SEUIL_GROS_SCORE)
+    .sort((a, b) => b.gains - a.gains || a.pseudo.localeCompare(b.pseudo));
+  if (!L.length) return null;
+  return { date: dj, quand: dj === auj ? "aujourd'hui" : 'hier', pseudo: L[0].pseudo, gains: L[0].gains, net: L[0].net };
+}
+
 // ---------- Corrections exceptionnelles de l'administrateur (toujours tracées) ----------
 let _pret_initCorrections = false;
 export async function initCorrections(db) {

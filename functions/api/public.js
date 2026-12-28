@@ -12,7 +12,7 @@ import { avancerPcif } from '../_presse_cif.js';
 import { avancerInt, preparerSyntheses } from '../_annuaire_int.js';
 import { avancerBilanInt } from '../_bilan_int.js';
 import { avancerRepart, lignesBandeau } from '../_repart.js';
-import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, isoVersFr } from '../_concours.js';
+import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, grosScoreJour, isoVersFr } from '../_concours.js';
 import { preparerStatFr, avancerStatFr } from '../_stat_fr.js';
 import { avancerCotes } from '../_etude_cotes.js';
 import { photographierCotes, figerDecision } from '../_banc_decision.js';
@@ -190,6 +190,10 @@ export async function onRequestGet({ env, waitUntil }) {
           const L = (await classementJour(db, dj)).filter((x) => !x.robot);
           if (L.length) b.push(`Concours Quinté+ du ${isoVersFr(dj)} : ` + L.slice(0, 3).map((x, i) => `${i + 1}${i ? 'e' : 'er'} ${x.pseudo} (${x.net >= 0 ? '+' : ''}${eur(x.net).replace(' €', ' fers')})`).join(', '));
         }
+        // 28/12/2026 (Bruno) : un gros score au concours Quinté+ en tête du bandeau, pour donner envie de jouer,
+        // automatique chaque jour (dès 1 000 fers gagnés, le jour même puis le lendemain comme score d'hier)
+        const gs = await grosScoreJour(db, 'pro');
+        if (gs) b.unshift(`!!🔥 GROS SCORE au concours Quinté+ ${gs.quand} : ${gs.pseudo} a gagné ${eur(gs.gains).replace(',00', '').replace(' €', ' fers')} ! À vous de jouer pour faire mieux !`);
       } catch (e) {}
       // Repérés de Fanny : ses gagnants et ses couplés gagnants du jour
       try {

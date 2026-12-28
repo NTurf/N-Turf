@@ -10,6 +10,7 @@ import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, i
 import { avancer as avancerPartants } from '../../_alertes.js';
 import { avancerAnnuaire } from '../../_annuaire.js';
 import { commentairesAValider, validerCommentaireTM } from '../../_commentaires_tm.js';
+import { initConcours, calculerSiPret, parisJour, grosScoreJour } from '../../_concours.js';
 
 // Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
 async function base(env, request) {
@@ -59,8 +60,11 @@ export async function onRequestGet({ request, env, waitUntil }) {
     const n = Math.max(1, Math.min(100, parseInt(url.searchParams.get('n') || '60', 10) || 60));
     let tete = null, teteT = null;
     try { const C = await classements(b.db); tete = C.patrimoine[0] || null; teteT = C.tresorerie[0] || null; } catch (e) {}
+    // 28/12/2026 (Bruno) : le gros score du concours Quinté+ Turf Manager dans le bandeau, automatique chaque jour
+    let grosScore = null;
+    try { await initConcours(b.db); await calculerSiPret(b.db, parisJour()); grosScore = await grosScoreJour(b.db, 'tm'); } catch (e) {}
     let ecuries = []; try { ecuries = ((await b.db.prepare('SELECT nom FROM ec_joueurs WHERE bloque = 0 ORDER BY LENGTH(nom) DESC LIMIT 200').all()).results || []).map((x) => x.nom); } catch (e) {}
-    return json({ ecuries, fil: await filLire(b.db, n, parseInt(url.searchParams.get('avant') || '0', 10) || 0),
+    return json({ ecuries, fil: await filLire(b.db, n, parseInt(url.searchParams.get('avant') || '0', 10) || 0), grosScore,
       tete: tete ? { nom: tete.nom, patrimoine: tete.patrimoine } : null, teteT: teteT ? { nom: teteT.nom, tresor: teteT.tresor } : null });
   }
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
