@@ -28,17 +28,43 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
 .tg-couv img{width:100%;height:100%;object-fit:cover;display:block}
 .tg-couv .tg-fond{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:76px}
 .tg-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;background:rgba(13,30,61,.9);color:#fff;font-size:32px;padding-left:5px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
-.tg-voile{position:absolute;left:0;right:64px;bottom:0;padding:34px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.tg-voile{position:absolute;left:0;right:64px;bottom:72px;padding:26px 14px 4px;background:linear-gradient(transparent,rgba(0,0,0,.5));pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85)}
 .tg-voile a,.tg-voile button{pointer-events:auto}
-.tg-qui{margin:0;font-size:15px;font-weight:900;line-height:1.3}
-.tg-qui a{color:#fff}
-.tg-titre{margin:1px 0 0;font-size:15.5px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tg-son{position:absolute;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
+.tg-qui{margin:0;font-size:13.5px;font-weight:800;line-height:1.25;opacity:.94}
+.tg-qui a{color:#fff;text-decoration:none}
+.tg-titre{margin:1px 0 0;color:#fff;font-size:13.5px;font-weight:600;line-height:1.25;opacity:.88;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.tg-son{position:absolute;right:12px;bottom:82px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(0,0,0,.45);color:#fff;font-size:19px;cursor:pointer}
 .tg-etat{padding:44px 20px;text-align:center;color:#fff;font-size:17px;line-height:1.55}
 .tg-etat a{color:#F0B429;font-weight:900}
-.tg-plus{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:50px;margin-top:9px;padding:8px 24px;border-radius:999px;background:#F0B429;color:#0D1E3D;font-size:18px;font-weight:900;text-decoration:none;box-shadow:0 6px 18px rgba(13,30,61,.3);border:2px solid #fff}
+.tg-plus{position:absolute;z-index:7;left:50%;bottom:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:8px 26px;border-radius:999px;background:#F0B429;color:#0D1E3D;font-size:18px;font-weight:900;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.42);border:2px solid #fff;white-space:nowrap}
 .tg-plus span{font-size:30px;line-height:1}
-@media(max-width:640px){body[data-page="tagada"] main{padding:4px 4px 0}.tg-fil{border-radius:14px;min-height:420px}}
+/* Téléphone (28/12/2026, Bruno) : Tagada plein écran, seule l'enveloppe du site
+   qui reste visible est le bouton du menu, en haut à gauche, par-dessus la vidéo.
+   Logo, mondes, recherche, bandeau, bannière partenaire, pied de page et bulle
+   de tchat disparaissent de cette page sur téléphone. */
+@media(max-width:899px){
+  body[data-page="tagada"]{overflow:hidden;background:#000}
+  body[data-page="tagada"]>header{position:fixed!important;top:8px;left:8px;z-index:40;width:auto;background:transparent!important;border:0!important;box-shadow:none!important}
+  body[data-page="tagada"]>header .bar{display:block!important;padding:0!important;background:transparent!important}
+  body[data-page="tagada"]>header .bar>*:not(.burger),
+  body[data-page="tagada"]>header .devise,
+  body[data-page="tagada"]>header .compart,
+  body[data-page="tagada"]>header .enligne{display:none!important}
+  body[data-page="tagada"]>header .burger{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:48px;height:48px;padding:4px!important;border-radius:50%!important;background:rgba(13,30,61,.72)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.75)!important}
+  body[data-page="tagada"]>header .burger .bico{font-size:22px!important;line-height:1}
+  body[data-page="tagada"]>header .burger .blab{font-size:8px!important;font-weight:800;text-transform:uppercase;line-height:1.1}
+  body[data-page="tagada"] main{max-width:none!important;margin:0!important;padding:0!important}
+  body[data-page="tagada"] .pub-partenaire,
+  body[data-page="tagada"]>footer,
+  body[data-page="tagada"] .cf-bulle,
+  body[data-page="tagada"] .cf-fen{display:none!important}
+  .tg-wrap{max-width:none;width:100%;height:100dvh}
+  .tg-filtres{position:absolute;z-index:6;top:10px;left:64px;right:6px;padding:4px 2px 6px}
+  .tg-filtres button{min-height:34px;padding:5px 12px;background:rgba(255,255,255,.92);font-size:13.5px}
+  .tg-filtres button.on{background:#F0B429}
+  .tg-fil{height:100dvh!important;min-height:0;border-radius:0;box-shadow:none}
+  .tg-plus{bottom:calc(14px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body data-page="tagada">
@@ -185,7 +211,7 @@ body[data-page="tagada"] main{max-width:none;padding:6px 8px 0}
   });
   function hauteur() {
     var haut = fil.getBoundingClientRect().top;
-    fil.style.height = Math.max(420, window.innerHeight - haut - 72) + 'px';
+    fil.style.height = Math.max(420, window.innerHeight - haut - 8) + 'px';
   }
   hauteur();
   window.addEventListener('resize', hauteur);
