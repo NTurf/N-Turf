@@ -1,0 +1,67 @@
+{
+  "background_color": "#0D1E3D",
+  "categories": [
+    "entertainment",
+    "sports",
+    "social"
+  ],
+  "description": "TA-GA-DADA, le visuel réservé au monde hippique : les vidéos et les photos des membres, des pronostiqueurs, des professionnels et de Fanny, à faire défiler comme sur TikTok, chez N-TURF.",
+  "dir": "ltr",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/icone-ta-ga-dada.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-nturf-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-nturf-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/ta-ga-dada",
+  "lang": "fr",
+  "name": "TA-GA-DADA de N-TURF",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "TA-GA-DADA",
+  "shortcuts": [
+    {
+      "description": "Envoyer une vidéo ou une photo dans TA-GA-DADA, directement depuis le téléphone",
+      "icons": [
+        {
+          "src": "/icone-ta-ga-dada.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ],
+      "name": "Ajouter ma vidéo ou ma photo",
+      "short_name": "Ajouter",
+      "url": "/fiche-pronos.html#video"
+    },
+    {
+      "description": "Ouvrir l'accueil de N-TURF",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icone-nturf-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Accueil N-TURF",
+      "short_name": "N-TURF",
+      "url": "/"
+    }
+  ],
+  "start_url": "/ta-ga-dada?source=application",
+  "theme_color": "#0D1E3D"
+}

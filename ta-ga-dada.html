@@ -6,9 +6,16 @@
 <title>TA-GA-DADA de N-TURF – les vidéos et photos de tout le monde</title>
 <meta name="description" content="TA-GA-DADA de N-TURF : fais défiler les vidéos et les photos des membres, des pronostiqueurs, des professionnels et de Fanny, les unes après les autres.">
 <meta name="theme-color" content="#0D1E3D">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="icon" href="/icone-nturf-192.png">
+<!-- 28/12/2026 (Bruno) : TA-GA-DADA comme une application, en dehors du site tout en
+     restant intégrée dedans : manifeste propre, icône propre sur l'écran d'accueil du
+     téléphone, ouverture directe sur le défilement, sans passer par le site. -->
+<link rel="manifest" href="/manifest-ta-ga-dada.webmanifest">
+<link rel="icon" href="/icone-ta-ga-dada.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TA-GA-DADA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
 <style>
 body[data-page="tagada"] main{max-width:none;padding:0 8px}
@@ -40,7 +47,17 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
 .tg-rail .tg-ico{font-size:34px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}
 .tg-rail button.aime .tg-ico{color:#FF3B5C}
 .tg-avatar .tg-rond{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#F0B429;color:#0D1E3D;font-size:21px;font-weight:900;border:2px solid #fff}
-.tg-son .tg-ico{font-size:24px!important}
+/* 28/12/2026 (Bruno) : le bouton son bien visible, gros rond bleu marine bord doré,
+   écrit « Son » dessous, impossible à manquer sur téléphone comme sur ordinateur. */
+.tg-rail button.tg-son{width:56px;height:56px;border-radius:50%;background:rgba(13,30,61,.82);border:2.5px solid #F0B429;justify-content:center;gap:0;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.tg-rail button.tg-son .tg-ico{font-size:25px!important}
+.tg-rail button.tg-son .tg-son-mot{font-size:10.5px;font-weight:900;line-height:1.1;color:#FFD979}
+.tg-rail button.tg-son.actif{background:#F0B429}
+.tg-rail button.tg-son.actif .tg-son-mot{color:#0D1E3D}
+.tg-installer{position:absolute;z-index:9;top:52px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(13,30,61,.92);border:2px solid #F0B429;border-radius:999px;padding:4px 6px 4px 16px;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap}
+.tg-installer[hidden]{display:none}
+.tg-installer button{background:none;border:0;color:#fff;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;padding:6px 2px}
+.tg-installer .tg-installer-x{color:#FFD979;font-size:16px;padding:6px 8px}
 .tg-barre{position:relative;z-index:8;display:flex;align-items:stretch;justify-content:space-around;background:#0D1E3D;border-radius:0 0 18px 18px;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .tg-barre a,.tg-barre button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:1;background:none;border:0;color:#fff;font:inherit;font-size:11.5px;font-weight:700;text-decoration:none;cursor:pointer;padding:2px 0}
 .tg-barre .tg-bico{font-size:23px;line-height:1.1}
@@ -85,6 +102,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   .tg-filtres{position:absolute;z-index:6;top:10px;left:64px;right:6px;padding:4px 2px 6px}
   .tg-filtres button{min-height:34px;padding:5px 12px;background:rgba(255,255,255,.92);font-size:13.5px}
   .tg-filtres button.on{background:#F0B429}
+  .tg-installer{top:58px}
   .tg-wrap{width:100%}
   .tg-fil{height:calc(100dvh - 64px)!important;min-height:0;border-radius:0;box-shadow:none}
   .tg-barre{position:fixed;left:0;right:0;bottom:0;border-radius:0}
@@ -105,6 +123,10 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   <button type="button" data-f="coulisses">Coulisses</button>
   <button type="button" data-f="fanny">Fanny</button>
 </nav>
+<div class="tg-installer" id="tgInstaller" hidden>
+  <button type="button" id="tgInstallerBtn">📲 Mettre TA-GA-DADA sur mon téléphone</button>
+  <button type="button" class="tg-installer-x" id="tgInstallerX" aria-label="Ne plus proposer l'installation">✕</button>
+</div>
 <section class="tg-fil" id="tgFil" aria-label="Défilement TA-GA-DADA de N-TURF">
   <div class="tg-etat">Chargement de TA-GA-DADA…</div>
 </section>
@@ -177,7 +199,8 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   function carte(v, i, total) {
     var nom = qui(v);
     var son = v.type !== 'photo' && DIRECT[v.plateforme]
-      ? '<button type="button" class="tg-son" data-tg-son aria-label="Mettre ou couper le son" title="Son"><span class="tg-ico">🔇</span></button>' : '';
+      ? '<button type="button" class="tg-son" data-tg-son aria-label="Mettre ou couper le son" title="Son">' +
+        '<span class="tg-ico" aria-hidden="true">🔇</span><span class="tg-son-mot">Son</span></button>' : '';
     return '<article class="tg-carte" data-media="' + v.id + '">' + mediaHtml(v) +
       '<div class="tg-voile">' +
         '<p class="tg-qui"><a href="' + lienOrigine(v) + '" title="Voir sa fiche">' + E(nom) + '</a></p>' +
@@ -187,6 +210,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
       '<div class="tg-rail">' +
         '<a class="tg-avatar" href="' + lienOrigine(v) + '" title="Voir sa fiche" aria-label="Voir la fiche de ' + E(nom) + '">' +
           '<span class="tg-rond" aria-hidden="true">' + E(nom.slice(0, 1).toUpperCase()) + '</span></a>' +
+        son +
         '<button type="button" data-tg-like class="' + (v.aime ? 'aime' : '') + '" aria-label="J’aime">' +
           '<span class="tg-ico" aria-hidden="true">' + (v.aime ? '❤️' : '🤍') + '</span>' +
           '<span data-tg-likes>' + nombre(v.likes) + '</span></button>' +
@@ -200,7 +224,6 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
             '<span class="tg-ico" aria-hidden="true">🗑️</span><span>Retirer</span></button>'
           : '<button type="button" class="tg-petit" data-tg-signaler aria-label="Signaler cet envoi">' +
             '<span class="tg-ico" aria-hidden="true">⚑</span><span>Signaler</span></button>') +
-        son +
       '</div></article>';
   }
   var toastTimer = null;
@@ -323,6 +346,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
         if (!v) return;
         v.muted = !v.muted;
         b.querySelector('.tg-ico').textContent = v.muted ? '🔇' : '🔊';
+        b.classList.toggle('actif', !v.muted);
         if (!v.muted) v.play().catch(function () {});
       });
     });
@@ -422,6 +446,51 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
       if (b) ouvrirCommentaires(b);
     }).catch(function () { toast('Ça n’a pas marché, réessaie.'); });
   });
+  // 28/12/2026 (Bruno) : TA-GA-DADA comme une application sur le téléphone.
+  // Le bouton s'affiche tant que l'application n'est pas installée : un appui
+  // l'installe quand le téléphone le permet, sinon le chemin est expliqué en
+  // toutes lettres. Fermé d'un toucher, il ne revient pas avant deux semaines.
+  (function () {
+    var zone = document.getElementById('tgInstaller');
+    var bouton = document.getElementById('tgInstallerBtn');
+    var installe = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (installe) return;
+    try {
+      var refuse = +localStorage.getItem('tg_install_refuse') || 0;
+      if (Date.now() - refuse < 14 * 24 * 3600 * 1000) return;
+    } catch (e) {}
+    var ua = navigator.userAgent;
+    var ios = /iphone|ipad|ipod/i.test(ua);
+    var android = /android/i.test(ua);
+    var invite = null;
+    function montrer() { zone.hidden = false; }
+    if (ios || android) montrer();
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); invite = e; montrer();
+    });
+    window.addEventListener('appinstalled', function () { zone.hidden = true; });
+    document.getElementById('tgInstallerX').addEventListener('click', function () {
+      zone.hidden = true;
+      try { localStorage.setItem('tg_install_refuse', String(Date.now())); } catch (e) {}
+    });
+    bouton.addEventListener('click', function () {
+      var e = invite || window.NTURF_INSTALL;
+      if (e && e.prompt) {
+        e.prompt();
+        e.userChoice.then(function (c) {
+          if (c.outcome === 'accepted') zone.hidden = true;
+          invite = null; window.NTURF_INSTALL = null;
+        }).catch(function () {});
+        return;
+      }
+      if (ios) {
+        toast('Partager ⬆️ puis « Sur l’écran d’accueil »');
+        alert('Pour mettre TA-GA-DADA sur ton téléphone :\n\n1. Appuie sur Partager, le carré avec une flèche vers le haut, en bas de Safari.\n2. Descends et choisis « Sur l’écran d’accueil ».\n3. Appuie sur Ajouter.\n\nL’icône TA-GA-DADA arrive sur ton écran d’accueil et ouvre directement le défilement, sans passer par le site.');
+        return;
+      }
+      alert('Pour mettre TA-GA-DADA sur ton téléphone :\n\n1. Appuie sur les 3 petits points ⋮ en haut à droite de Chrome.\n2. Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».\n3. Confirme.\n\nL’icône TA-GA-DADA arrive sur ton écran d’accueil et ouvre directement le défilement, sans passer par le site.');
+    });
+  })();
   fetch('/api/tagada', { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0D1E3D"/>
+  <circle cx="256" cy="215" r="190" fill="#14335F"/>
+  <path d="M 123 310 A 140 140 0 1 1 389 310" fill="none" stroke="#F0B429" stroke-width="62" stroke-linecap="butt"/>
+  <g fill="#0D1E3D">
+    <circle cx="135" cy="285" r="9"/><circle cx="128" cy="200" r="9"/>
+    <circle cx="185" cy="115" r="9"/><circle cx="256" cy="75" r="9"/>
+    <circle cx="330" cy="115" r="9"/><circle cx="385" cy="200" r="9"/>
+    <circle cx="378" cy="285" r="9"/>
+  </g>
+  <text x="256" y="438" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="57" font-weight="bold" fill="#FFFFFF">TA-GA-DADA</text>
+  <text x="256" y="482" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" fill="#F0B429">N-TURF</text>
+</svg>
