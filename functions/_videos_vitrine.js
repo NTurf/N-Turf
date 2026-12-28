@@ -214,7 +214,7 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
     }
     const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = \'vitrine\'').bind(u.id).first();
     if (total && total.n >= 30) {
-      return { erreur: 'Ta vitrine garde trente vidéos au maximum. Retire une ancienne vidéo pour en ajouter une nouvelle.' };
+      return { erreur: 'Ton espace Tagada garde trente vidéos au maximum. Retire une ancienne vidéo pour en ajouter une nouvelle.' };
     }
   }
   const titre = propreTexte(b.titre, 90) || v.titrePlateforme ||
@@ -235,8 +235,8 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
   return {
     ok: true, statut, plateformeNom: nomPlateforme(v.plateforme), titre,
     message: statut === 'valide'
-      ? 'Ta vidéo est publiée dans ta vitrine.'
-      : 'Ta vidéo est envoyée. Elle apparaîtra dans ta vitrine après validation par Bruno.',
+      ? 'Ta vidéo est publiée dans Tagada.'
+      : 'Ta vidéo est envoyée. Elle apparaîtra dans Tagada après validation par Bruno.',
   };
 }
 
@@ -383,7 +383,7 @@ export async function soumettreMediaDirect(db, u, b, opts) {
       categorie, jour, statut, statut, type, contexte, ficheId)
     .run();
   const ou = contexte === 'coulisses' ? 'sur ta fiche des Coulisses des Courses'
-    : contexte === 'fanny' ? 'dans les Repérés de Fanny' : 'dans ta vitrine';
+    : contexte === 'fanny' ? 'dans les Repérés de Fanny' : 'dans Tagada';
   return {
     ok: true, statut, type, plateformeNom: nomPlateforme(v.plateforme), titre,
     message: statut === 'valide'

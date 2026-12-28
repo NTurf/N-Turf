@@ -172,7 +172,7 @@ var NT = (function(){
     if (live && live.arrivee.length && (live.definitive || !arr.length)) { ex = live.exaequo || []; variantes = live.variantes || null; arr = jusqua(live.arrivee, ex, 5); etat = live.definitive ? '' : 'provisoire'; if (live.rapports.length) raps = live.rapports; }
     var noms = {}; if (live) live.partants.forEach(function(p){ noms[p.n] = p; });
     var heure = live && live.heure ? new Date(live.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}) : '';
-    var h = '<p class="lead">Quinté+ du '+esc(q.date)+(live && live.libelle ? ' · '+esc(live.libelle) : '')+(heure?' · '+heure:'')+(q.partants?' · '+esc(q.partants)+' partants':'')+'</p>';
+    var h = '<p class="lead pq-course">Quinté+ du '+esc(q.date)+(live && live.libelle ? ' · '+esc(live.libelle) : '')+(heure?' · '+heure:'')+(q.partants?' · '+esc(q.partants)+' partants':'')+'</p>';
     if (arr.length){
       h += '<div class="arrivee"><b>Arrivée'+(etat?' <span class="prov">(provisoire)</span>':'')+'</b> '+arr.map(function(n){
         // rouge seulement sur un cheval cité dans nos lignes ou classements, jamais sur un cheval non cité
@@ -184,14 +184,20 @@ var NT = (function(){
       JOUER = !!q.jouer;
       if (partie === 'saisie') return JOUER ? msgJouer() : '<p class="note2">🔒 Le tableau de saisie est réservé aux membres. <a href="/inscription.html">Inscription gratuite</a></p>';
       // visiteur : les 3 premiers de la synthèse N-TURF, le reste caché
-      h += '<h3>Synthèse N-TURF</h3>' + (q.synthese && q.synthese.length ? '<div class="sel">'+q.synthese.map(function(n){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+cadenas(q.masques)+'</div>' : '<p class="empty">La synthèse arrive.</p>');
+      h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2>' + (q.synthese && q.synthese.length ? '<div class="sel pq-gros">'+q.synthese.map(function(n){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+cadenas(q.masques)+'</div>' : '<p class="empty">La synthèse arrive.</p>') + '</section>';
       h += JOUER ? msgJouer() : '<p class="note2">🔒 Le tableau de saisie, les classements, les approches (TCR, ALGO…), les études et la sélection complète sont réservés aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>';
       if (raps.length) h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
       return h;
     }
     var mc = meilleuresCases(q);
+    if (!partie && q.synthese && q.synthese.length) {
+      h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2><div class="sel pq-gros">' +
+        q.synthese.map(function(n){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('') + '</div>';
+      if (q.perso && q.perso.length) h += '<p class="pq-perso"><b>Pronos Perso</b> ' + q.perso.map(function(n){ return '<span class="ch'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('') + '</p>';
+      h += '</section>';
+    }
     if (partie !== 'quinte') {
-    h += '<h3>Lignes et classements</h3><table class="saisie">';
+    h += '<h3 class="pq-titre" id="pq-lignes">Lignes et classements</h3><div class="pq-tableau"><table class="saisie">';
     ['A','B','C','D'].forEach(function(L){
       var a = q.lignes[L] || []; if (!a.length) return;
       h += '<tr class="lig"><th>Ligne '+L+'</th>'+a.map(function(n, k){
@@ -204,35 +210,45 @@ var NT = (function(){
       if (!r[1] || !r[1].length) return;
       h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n){ return '<td'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</td>'; }).join('')+'</tr>';
     });
-    h += '</table>';
+    h += '</table></div>';
     h += cpcQuinte(q.date, arr);
     if (TCL.length && !etat) h += '<div style="border:2px solid #c8102e;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff5f5"><b style="color:#c8102e">🎯 Ce qu\'ont touché nos classements</b>'+TCL.map(function(t){ return '<div style="margin-top:4px"><b>'+esc(t.titre)+'</b> : '+t.touches.map(function(x){ return x.jeu+' '+(x.ordre ? 'dans l\'ordre' : 'dans le désordre')+(x.euros ? ' <b>'+euros(x.euros)+'</b> pour 1 €' : ''); }).join(' · ')+'</div>'; }).join('')+'</div>';
     if (mc.parPlace.length){
+      h += '<details class="pq-details" id="pq-couleurs"><summary>Les cases en couleur et les chevaux par place, à ouvrir au choix</summary>';
       h += '<p class="note2">Les cases en couleur sont les 3 qui donnent le plus souvent chaque place (la plus foncée = la meilleure) :</p><p class="legende">'+
         ['1er','2e','3e','4e','5e'].map(function(t, p){ return TEINTES[p].map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+' le '+t; }).join(' &nbsp; ')+'</p>';
-      h += '<p class="note2">Les chevaux par place, du meilleur au moins bon (3 au moins) :</p><table class="parplace">'+mc.parPlace.map(function(a, p){ return '<tr><th>'+['1er','2e','3e','4e','5e'][p]+'</th><td>'+a.map(function(n){ return '<b'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</b>'; }).join(' ')+'</td></tr>'; }).join('')+'</table>';
+      h += '<p class="note2">Les chevaux par place, du meilleur au moins bon (3 au moins) :</p><table class="parplace">'+mc.parPlace.map(function(a, p){ return '<tr><th>'+['1er','2e','3e','4e','5e'][p]+'</th><td>'+a.map(function(n){ return '<b'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</b>'; }).join(' ')+'</td></tr>'; }).join('')+'</table></details>';
     }
     }
     if (partie === 'saisie') return h;
-    Object.keys(q.approches || {}).forEach(function(k){
-      var a = q.approches[k];
-      h += '<h3>'+k+'</h3><div class="sel">'+a.selection.map(function(n,i){ return chip(n, arr, i===0?'piv':''); }).join('')+'</div>';
-    });
+    var approches = Object.keys(q.approches || {});
+    if (approches.length) {
+      h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3><div class="pq-approches">';
+      approches.forEach(function(k){
+        var a = q.approches[k];
+        h += '<section class="pq-approche"><h4>'+k+'</h4><div class="sel">'+a.selection.map(function(n,i){ return chip(n, arr, i===0?'piv':''); }).join('')+'</div></section>';
+      });
+      h += '</div>';
+    }
+    if (q.citations || q.communs) h += '<details class="pq-details" id="pq-citations"><summary>Citations et lignes en commun, à ouvrir au choix</summary>';
     if (q.citations){
       var c = q.citations;
-      h += '<h3>Citations</h3><table class="infos">'+ligneNums('Cités 1 fois', c.une)+ligneNums('Doublons (2 fois)', c.doublons)+'</table>';
+      h += '<h3 class="pq-titre">Citations</h3><table class="infos">'+ligneNums('Cités 1 fois', c.une)+ligneNums('Doublons (2 fois)', c.doublons)+'</table>';
       if (c.plus.length) h += '<p class="sub">3 fois ou plus</p><table class="infos fois"><tr><th>Cheval</th>'+c.plus.map(function(x){ return '<td><b>'+x.n+'</b></td>'; }).join('')+'</tr><tr><th>Fois</th>'+c.plus.map(function(x){ return '<td>'+x.fois+'x</td>'; }).join('')+'</tr></table>';
     }
     if (q.communs){
       var m = q.communs;
-      h += '<h3>Lignes en commun</h3><table class="infos">'+ligneNums('A et B (les 2)', m.ab)+ligneNums('A et B · Rang+4', m.abR4)+ligneNums('C et D (les 2)', m.cd)+ligneNums('C et D · Rang+4', m.cdR4)+ligneNums('Tiercé champ réduit', m.tierce)+'</table>';
+      h += '<h3 class="pq-titre">Lignes en commun</h3><table class="infos">'+ligneNums('A et B (les 2)', m.ab)+ligneNums('A et B · Rang+4', m.abR4)+ligneNums('C et D (les 2)', m.cd)+ligneNums('C et D · Rang+4', m.cdR4)+ligneNums('Tiercé champ réduit', m.tierce)+'</table>';
     }
+    if (q.citations || q.communs) h += '</details>';
+    if ((q.cotes && q.cotes.length) || raps.length) h += '<div class="pq-duo" id="pq-cotes">';
     if (q.cotes && q.cotes.length){
-      h += '<h3>Cotes du matin</h3><table class="rap cotes">'+q.cotes.map(function(c){ var p = noms[c.n]; return '<tr'+(p && p.np ? ' class="np"' : '')+'><td><b>'+c.n+'</b> '+(p ? (window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'') : '')+'</td><td>'+esc(c.cote)+'</td></tr>'; }).join('')+'</table>';
+      h += '<section class="pq-bloc"><h3 class="pq-titre">Cotes du matin</h3><table class="rap cotes">'+q.cotes.map(function(c){ var p = noms[c.n]; return '<tr'+(p && p.np ? ' class="np"' : '')+'><td><b>'+c.n+'</b> '+(p ? (window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'') : '')+'</td><td>'+esc(c.cote)+'</td></tr>'; }).join('')+'</table></section>';
     }
     if (raps.length){
-      h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
+      h += '<section class="pq-bloc"><h3 class="pq-titre">Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table></section>';
     }
+    if ((q.cotes && q.cotes.length) || raps.length) h += '</div>';
     return h;
   }
   function chargerQuinte(q, fin){

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vitrine des pronostiqueurs – N-TURF</title>
+<title>Tagada de N-TURF · fiche du pronostiqueur – N-TURF</title>
 <meta name="theme-color" content="#0D1E3D">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -53,13 +53,13 @@
 
 <section class="card" id="video" hidden>
   <details id="videoDetails">
-    <summary style="cursor:pointer;font-size:20px;font-weight:900;color:#0e2a5c;padding:4px 0">🎬📷 Ma vidéo ou ma photo dans ma vitrine</summary>
-    <p style="line-height:1.55">Tu n’as pas envie d’écrire ? Envoie ta vidéo ou ta photo directement depuis ton téléphone. Tu choisis le fichier, le site l’envoie chez un hébergeur gratuit extérieur qui fabrique le lien tout seul, et tu n’as aucun lien à copier. Pour une vidéo, l’image de couverture est fabriquée automatiquement, comme une préface. Ton envoi apparaîtra dans ta vitrine après validation par Bruno.</p>
+    <summary style="cursor:pointer;font-size:20px;font-weight:900;color:#0e2a5c;padding:4px 0">🎬📷 Ma vidéo ou ma photo dans Tagada</summary>
+    <p style="line-height:1.55">Tu n’as pas envie d’écrire ? Envoie ta vidéo ou ta photo directement depuis ton téléphone. Tu choisis le fichier, le site l’envoie chez un hébergeur gratuit extérieur qui fabrique le lien tout seul, et tu n’as aucun lien à copier. Pour une vidéo, l’image de couverture est fabriquée automatiquement, comme une préface. Ton envoi apparaîtra dans Tagada après validation par Bruno.</p>
     <div class="frm" style="display:grid;gap:10px">
       <label>Ce que tu envoies
         <select id="vidCategorie" style="width:100%;min-height:46px;font-size:16px">
           <option value="jour">Ma vidéo ou ma photo du jour</option>
-          <option value="presentation">Ma présentation, toujours visible dans ma vitrine</option>
+          <option value="presentation">Ma présentation, toujours visible dans Tagada</option>
         </select>
       </label>
       <label id="vidJourZone">Le jour de ton envoi
@@ -69,7 +69,7 @@
         <input id="vidFichier" type="file" accept="video/*,image/*" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
       </label>
       <div id="vidApercu"></div>
-      <label>Titre affiché dans ta vitrine <small>(facultatif)</small>
+      <label>Titre affiché dans Tagada <small>(facultatif)</small>
         <input id="vidTitre" maxlength="90" placeholder="Ex. : Mon analyse du Quinté+ en vidéo" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
       </label>
       <label>Petit mot sous la vidéo ou la photo <small>(facultatif)</small>
@@ -80,7 +80,7 @@
     <p class="msg" id="vidMsgDirect" role="status"></p>
     <details style="margin-top:14px;border-top:1px solid #d5deec;padding-top:10px">
       <summary style="cursor:pointer;font-weight:800;color:#0e2a5c;padding:8px 0;min-height:44px">Ma vidéo est déjà sur TikTok, YouTube, Vimeo ou Dailymotion</summary>
-      <p style="line-height:1.55">Dans ce cas seulement, colle ici le lien de ta vidéo. Elle reste hébergée chez la plateforme, avec son image de couverture, et elle apparaîtra dans ta vitrine après validation par Bruno.</p>
+      <p style="line-height:1.55">Dans ce cas seulement, colle ici le lien de ta vidéo. Elle reste hébergée chez la plateforme, avec son image de couverture, et elle apparaîtra dans Tagada après validation par Bruno.</p>
       <div class="frm" style="display:grid;gap:10px">
         <label>Lien de ta vidéo
           <input id="vidLien" type="url" inputmode="url" autocomplete="off" placeholder="Colle ici le lien TikTok, YouTube, Vimeo ou Dailymotion" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
@@ -99,7 +99,7 @@
   <div class="hist" id="histL"></div>
 </details>
 <p class="note2 indep">ℹ️ Pronostiqueur indépendant : il ne fait pas partie de l'équipe N-TURF, qui fournit seulement la plateforme de publication et d'archivage. Ses résultats ne sont pas garantis par N-TURF ; ses statistiques sont calculées automatiquement aux vrais rapports PMU, ses spécialités sont celles qu'il déclare.</p>
-<p><a href="/fiches-membres.html">← Toute la Vitrine des pronostiqueurs</a></p>
+<p><a href="/fiches-membres.html">← Tagada · tous les pronostiqueurs</a></p>
 </main>
 <script src="/site.js?v=20261227cgazette9"></script>
 <script src="/fc.js?v=20261216a"></script>
@@ -160,7 +160,7 @@ function ouvrirVideo(){
   setTimeout(function(){ $('video').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
 }
 function statutVideo(v){
-  if (v.statut === 'valide') return '<span style="color:#13702f;font-weight:800">✓ Publiée dans ta vitrine</span>';
+  if (v.statut === 'valide') return '<span style="color:#13702f;font-weight:800">✓ Publiée dans Tagada</span>';
   if (v.statut === 'refuse') return '<span style="color:#b3121f;font-weight:800">Refusée par Bruno</span>';
   return '<span style="color:#8a6100;font-weight:800">⏳ En attente de validation par Bruno</span>';
 }
@@ -191,7 +191,7 @@ function dessinerVideos(){
     b.onclick = function(){
       if (!confirmer(b)) return;
       b.disabled = true;
-      post({ action: 'video_supprimer', id: +b.getAttribute('data-vidsup') }).then(function(){ okMsg('✓ Retiré de ta vitrine.'); charger(); })
+      post({ action: 'video_supprimer', id: +b.getAttribute('data-vidsup') }).then(function(){ okMsg('✓ Retiré de Tagada.'); charger(); })
         .catch(function(er){ b.disabled = false; $('vidMsg').textContent = er.message; });
     };
   });

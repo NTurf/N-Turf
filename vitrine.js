@@ -15,12 +15,12 @@
   if (!zone) return;
   var titre = zone.getAttribute('data-titre') !== 'non';
   Promise.all([iso(0), iso(1)].map(function(j){ return fetch('/api/fiches?vitrine=' + j, {credentials:'same-origin'}).then(function(r){ return r.json(); }); })).then(function(t){
-    var a = t[0], d = t[1], h = titre ? '<h2 style="margin:0 0 4px">Vitrine des pronostiqueurs · les fiches du jour</h2>' : '';
+    var a = t[0], d = t[1], h = titre ? '<h2 style="margin:0 0 4px">🐎 Tagada de N-TURF · les fiches du jour</h2>' : '';
     a.membres = a.membres || []; d.membres = d.membres || [];
     function bloc(x, jour, quand){ return '<div class="vit">' + x.membres.map(function(m){ return NT_ENTETE(m, jour, m.n + ' publication' + (m.n > 1 ? 's' : '') + ' ' + quand); }).join('') + '</div>'; }
     h += a.membres.length ? bloc(a, a.jour, 'aujourd\'hui') : '<p class="vit-vide">Pas encore de fiche publiée aujourd\'hui. Sois le premier !</p>';
     if (d.membres.length) h += '<div class="vit-t">Déjà publiées pour demain</div>' + bloc(d, d.jour, 'demain');
-    h += '<p style="margin:8px 0 0">' + (a.connecte ? '<a class="btn" href="/fiche-pronos.html?p=' + encodeURIComponent(a.moiPseudo) + '#publier">Publier ma fiche</a> ' : '<a class="btn" href="/inscription.html">Inscris-toi pour publier ta fiche</a> ') + '<a class="btn ghost" href="/fiches-membres.html">Toute la vitrine</a></p>';
+    h += '<p style="margin:8px 0 0">' + (a.connecte ? '<a class="btn" href="/fiche-pronos.html?p=' + encodeURIComponent(a.moiPseudo) + '#publier">Publier ma fiche</a> ' : '<a class="btn" href="/inscription.html">Inscris-toi pour publier ta fiche</a> ') + '<a class="btn ghost" href="/fiches-membres.html">🐎 Tagada · tous les pronostiqueurs</a></p>';
     zone.innerHTML = h;
   }).catch(function(){ zone.hidden = true; });
 })();

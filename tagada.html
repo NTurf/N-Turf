@@ -56,12 +56,12 @@
   <h1>🐎 Tagada de N-TURF</h1>
   <a class="btn" href="/fiche-pronos.html#video">🎬📷 Ajouter ma vidéo ou ma photo</a>
 </div>
-<p class="tg-sous"><b>Les vidéos et les photos de tout le monde, les unes après les autres.</b> Fais défiler vers le bas : pronostiqueurs de la Vitrine, professionnels des Coulisses des Courses et Repérés de Fanny, tout le monde se retrouve ici.</p>
+<p class="tg-sous"><b>Les vidéos et les photos de tout le monde, les unes après les autres.</b> Fais défiler vers le bas : pronostiqueurs de Tagada, professionnels des Coulisses des Courses et Repérés de Fanny, tout le monde se retrouve ici.</p>
 <nav class="tg-filtres" aria-label="Choisir ce que Tagada montre">
   <button type="button" class="on" data-f="tout">Tout</button>
   <button type="button" data-f="video">🎬 Vidéos</button>
   <button type="button" data-f="photo">📷 Photos</button>
-  <button type="button" data-f="vitrine">Vitrine</button>
+  <button type="button" data-f="vitrine">Pronostiqueurs</button>
   <button type="button" data-f="coulisses">Coulisses</button>
   <button type="button" data-f="fanny">Fanny</button>
 </nav>
@@ -70,14 +70,14 @@
 </section>
 <p class="tg-aide">Une vidéo démarre toute seule, sans le son, quand elle arrive à l'écran. Touche le bouton « Son » pour l'entendre, et touche la vidéo pour la mettre en pause ou la relancer. Chaque envoi paraît ici seulement après validation par Bruno.</p>
 </main>
-<script src="/site.js?v=20261228tagada1"></script>
+<script src="/site.js?v=20261228tagada2"></script>
 <script>
 (function () {
   var fil = document.getElementById('tgFil');
   var TOUS = [], filtre = 'tout';
   var DIRECT = { catbox: 1, quax: 1, pixeldrain: 1 };
   var CONTEXTES = {
-    vitrine: 'Vitrine des pronostiqueurs',
+    vitrine: 'Tagada · les pronostiqueurs',
     coulisses: 'Coulisses des Courses',
     fanny: 'Repérés de Fanny'
   };
@@ -207,7 +207,7 @@
     .then(function (d) { TOUS = d.medias || []; afficher(); })
     .catch(function () {
       fil.innerHTML = '<div class="tg-etat"><p><b>Tagada n’a pas pu charger les vidéos et les photos.</b></p>' +
-        '<p>Recharge la page dans un instant. En attendant, la <a href="/fiches-membres.html">Vitrine des pronostiqueurs</a> reste ouverte.</p></div>';
+        '<p>Recharge la page dans un instant. En attendant, <a href="/fiches-membres.html">Tagada · les pronostiqueurs</a> reste ouvert.</p></div>';
     });
 })();
 </script>

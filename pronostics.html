@@ -76,28 +76,78 @@ body:not(.vue-fanny) .ch.piv{background:linear-gradient(135deg,#C9960C,#F0B429);
 body:not(.vue-fanny) table.saisie td{border:1.5px solid #1A2F58}
 body:not(.vue-fanny) .btn.ghost{background:#fff;color:#0D1E3D;border:1.5px solid #0D1E3D}
 body:not(.vue-fanny) footer{color:#7586A3!important}footer a{color:#3B5078!important}
+
+/* 28/12/2026 (Bruno) : Pronos Quinté+ à la nouvelle ergonomie classieuse,
+   bleu N-TURF et doré gardés, synthèse en gros au premier écran,
+   sommaire en haut, explications repliées, téléphone et ordinateur. */
+body:not(.vue-fanny) main>h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:4px 0 6px}
+.pq-sous{font-size:17px;line-height:1.45;color:#3B5078;margin:0 0 12px;max-width:760px}
+body:not(.vue-fanny) nav.tabs a{background:#fff;color:#0D1E3D;border:1.5px solid #C9960C;min-height:44px;display:inline-flex;align-items:center}
+body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color:#0D1E3D}
+.pq-sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pq-sommaire button{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid #AFC3E2;background:#fff;color:#0D1E3D;font:inherit;font-weight:800;cursor:pointer}
+.pq-sommaire button:hover{background:#EAF0FA;border-color:#1E5BB5}
+#sQ{border-top:6px solid #C9960C!important;padding:18px}
+.pq-course{font-size:19px;font-weight:800;color:#0D1E3D!important;background:#EAF0FA;border-left:6px solid #C9960C;border-radius:10px;padding:11px 14px;margin:0 0 14px}
+.pq-hero{background:linear-gradient(135deg,#0D1E3D,#1E5BB5);border-radius:18px;padding:18px;margin:0 0 18px;color:#fff;box-shadow:0 8px 24px rgba(13,30,61,.22)}
+.pq-hero h2{color:#F0B429!important;margin:0 0 12px;font-size:28px}
+.pq-gros{display:flex;flex-wrap:wrap;gap:8px}
+.pq-gros .ch{min-width:54px;height:54px;font-size:27px;font-weight:900;border-radius:14px;background:linear-gradient(135deg,#C9960C,#F0B429)!important;border-color:#C9960C!important;color:#0D1E3D!important;margin:0}
+.pq-gros .ch.hit{background:#f9dadd!important;border-color:#e6a1a8!important;color:#8e1f28!important}
+.pq-gros .ch.lock{background:#fff!important;border-color:#fff!important;font-size:20px}
+.pq-perso{margin:14px 0 0;color:#fff!important;font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pq-perso .ch{min-width:38px;height:38px;font-size:18px;font-weight:800;background:#fff!important;color:#0D1E3D!important;margin:0}
+.pq-titre{font-size:24px;margin:20px 0 10px;padding-left:12px;border-left:6px solid #C9960C}
+.pq-tableau{border:1.5px solid #1A2F58;border-radius:14px;overflow:hidden;background:#fff}
+.pq-tableau table.saisie{font-size:18px}
+.pq-tableau table.saisie th{width:150px;font-size:15px;padding:9px 10px}
+.pq-tableau table.saisie td{padding:9px 0}
+.pq-details{border:1.5px solid #AFC3E2;border-radius:14px;background:#fff;padding:4px 16px 12px;margin:14px 0}
+.pq-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:18px;font-weight:900;color:#0D1E3D;padding:6px 0}
+.pq-approches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pq-approche{background:#EAF0FA;border:1.5px solid #AFC3E2;border-top:5px solid #C9960C;border-radius:14px;padding:14px}
+.pq-approche h4{margin:0 0 10px;font-size:20px;color:#0D1E3D}
+.pq-approche .ch{min-width:38px;height:38px;font-size:18px;font-weight:800}
+.pq-duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.pq-bloc{min-width:0}
+@media(max-width:760px){
+  #sQ{padding:14px 12px}
+  .pq-gros .ch{min-width:44px;height:44px;font-size:22px;border-radius:12px}
+  .pq-tableau table.saisie{font-size:16px}
+  .pq-tableau table.saisie th{width:82px;font-size:13px;padding:8px 6px}
+  .pq-approches,.pq-duo{grid-template-columns:1fr}
+  .pq-sommaire button{flex:1 1 42%}
+}
 </style>
 </head>
 <body data-page="membres">
 <main>
 <h1>Pronostics</h1>
+<p class="pq-sous" id="sousQ">La synthèse du Quinté+ en gros, dès le premier écran. Le tableau complet, les approches, les cotes et les rapports sont juste en dessous, dans l’ordre du sommaire.</p>
 <!-- 12/12/2026 (Bruno) : plus d'encart Vitrine sur les pages Pronos Quinté+ et Repérés de Fanny (il reste sur l'accueil et la page Vitrine) -->
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="inviteV" class="note" hidden>👋 Tu visites N-TURF sans compte : tu vois les 3 premiers chevaux de chaque synthèse. <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les sélections complètes, le tableau du Quinté+, les études et participer au concours et à La Balançoire. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
 <nav class="tabs" id="liensQ" style="padding:0 0 10px;flex-wrap:wrap"><a href="#" class="on">Quinté+</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/hippodrome.html#quinte">Pronos Hippodrome du Quinté+</a></nav>
-<nav class="tabs" id="liensC" style="padding:0 0 10px;flex-wrap:wrap;display:none"><a href="#" class="on">Course par course</a><a href="/fiches-membres.html">📰 Vitrine des pronostiqueurs</a><a href="/jeu.html">🎯 La Balançoire</a><a href="/etudes.html#etout">Outsiders du jour</a></nav>
+<nav class="tabs" id="liensC" style="padding:0 0 10px;flex-wrap:wrap;display:none"><a href="#" class="on">Course par course</a><a href="/fiches-membres.html">🐎 Tagada · les pronostiqueurs</a><a href="/jeu.html">🎯 La Balançoire</a><a href="/etudes.html#etout">Outsiders du jour</a></nav>
+<nav class="pq-sommaire" id="sommaireQ" aria-label="Sommaire des Pronos Quinté+">
+<button type="button" data-cible="pq-synthese">Synthèse</button>
+<button type="button" data-cible="pq-lignes">Lignes et classements</button>
+<button type="button" data-cible="pq-approches">Les approches</button>
+<button type="button" data-cible="pq-citations">Citations</button>
+<button type="button" data-cible="pq-cotes">Cotes et rapports</button>
+</nav>
 <span id="oQ" hidden></span><span id="oC" hidden></span><span id="oF" hidden></span>
 <section class="card" id="sQ"><div id="rendu"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="sC" hidden><div id="renduC"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="sF" hidden><div id="renduF"><p class="empty">Chargement…</p></div></section>
 </div>
 </main>
-<script src="/site.js?v=20261228survol1"></script>
-<script src="/vitrine.js?v=20261204a"></script>
+<script src="/site.js?v=20261228tagada2"></script>
+<script src="/vitrine.js?v=20261228tagada2"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261227ca"></script>
+<script src="/quinte.js?v=20261228pq1"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct1"></script>
 <script>
@@ -108,8 +158,9 @@ fetch('/api/membres/quinte', {credentials:'same-origin'})
     document.getElementById('zone').hidden = false;
     if (x.d.visiteur) document.getElementById('inviteV').hidden = false;
     var q = x.d.quinte, elQ = document.getElementById('rendu');
-    elQ.innerHTML = NT.afficher(q);
-    function majQ(){ NT.chargerQuinte(q, function(l){ if (l) elQ.innerHTML = NT.afficher(q, l); }); }
+    function majSommaire(){ document.querySelectorAll('#sommaireQ button').forEach(function(b){ b.style.display = document.getElementById(b.getAttribute('data-cible')) ? '' : 'none'; }); }
+    elQ.innerHTML = NT.afficher(q); majSommaire();
+    function majQ(){ NT.chargerQuinte(q, function(l){ if (l) { elQ.innerHTML = NT.afficher(q, l); majSommaire(); } }); }
     majQ(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) majQ(); }, 60000);
     return fetch('/api/membres/cpc', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
       var el = document.getElementById('renduC'), cpc = d.cpc;
@@ -131,6 +182,8 @@ function onglet(k){
   // (display et non hidden : la classe .tabs force l'affichage)
   document.getElementById('liensQ').style.display = k === 'Q' ? '' : 'none';
   document.getElementById('liensC').style.display = k === 'C' ? '' : 'none';
+  document.getElementById('sommaireQ').style.display = k === 'Q' ? '' : 'none';
+  document.getElementById('sousQ').style.display = k === 'Q' ? '' : 'none';
   document.querySelector('main h1').textContent = k === 'C' ? 'Pronos course par course' : k === 'F' ? 'Repérés de Fanny' : 'Pronos Quinté+';
   if (k === 'F') chargerFanny();
 }
@@ -140,6 +193,7 @@ function depuisHash(){ if (location.hash === '#cpc') { location.replace('/jeu.ht
 document.getElementById('oQ').onclick = function(e){ e.preventDefault(); location.hash = 'quinte'; };
 document.getElementById('oC').onclick = function(e){ e.preventDefault(); location.hash = 'cpc'; };
 document.getElementById('oF').onclick = function(e){ e.preventDefault(); location.hash = 'fanny'; };
+document.querySelectorAll('#sommaireQ button').forEach(function(b){ b.onclick = function(){ var x = document.getElementById(b.getAttribute('data-cible')); if (x) { if (x.tagName === 'DETAILS') x.open = true; x.scrollIntoView({behavior:'smooth', block:'start'}); } }; });
 depuisHash();
 window.addEventListener('hashchange', depuisHash);
 
