@@ -61,10 +61,11 @@
   <div id="vue"></div>
 </div>
 </main>
-<script src="/site.js?v=20261227cgazette9"></script>
+<script src="/site.js?v=20261228disc1"></script>
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/outils-course.js?v=20261226a"></script>
+<script src="/discussion-course.js?v=20261228a"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -337,6 +338,8 @@ function dessinerCourse(){
       (S.hors && S.hors.length ? '<p class="aide" style="margin:6px 0 0">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>' : '') +
       (S.masques ? (d.jouer ? '<div style="background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:8px 10px;margin:6px 0 0"><b>🔒 Tu vois les 3 premiers.</b> Joue cette course ci-dessous, ou ton <a href="/concours.html">Quinté+ au concours</a> : toute la synthèse s\'ouvre aussitôt pour la journée.</div>' : '<p class="aide" style="margin:6px 0 0">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir toute la synthèse, les coups de cœur et les chevaux repérés.</p>') : '') + pick5Texte(S, c, d) + '</div>';
   } else h += '<div class="blk syn"><b>Synthèse N-TURF</b><p class="aide" style="margin:4px 0 0">' + (VIS ? 'Pas de synthèse publiée sur cette course.' : 'La synthèse arrive.') + '</p></div>';
+  // Mini discussion de la course (28/12/2026, Bruno) : avant ou après, immédiate, sans fer
+  h += '<div class="blk" id="discCourse"></div>';
   // 2. Synthèse des membres et étude « 5 dernières perfs »
   h += '<div class="blk" id="synm" hidden></div><div id="perfs"></div>';
   // 3. Après la course : rapports officiels et répartition 20 € sur les 3 premiers de la synthèse
@@ -392,6 +395,7 @@ function dessinerCourse(){
   setTimeout(function(){ vue.style.minHeight = ''; }, 2500);
   brancherCourse();
   if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS), (d.site && d.site.sel) || [], PAYS ? null : jouerReducteur);
+  if (window.NTDiscussion && $('discCourse')) NTDiscussion.monter($('discCourse'), {pays:PAYS || 'FR', jour:JP, reunion:d.r, course:d.c}, (d.hippo || '') + ' R' + d.r + 'C' + d.c + ' · ' + (c.libelle || ''));
   synthese(); perfs();
 }
 // Nom du cheval : lien vers sa fiche (05/12/2026)

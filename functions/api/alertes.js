@@ -5,6 +5,7 @@
 import { json, initDb, currentUser, noDb } from '../_auth.js';
 import { preparer } from '../_pmu.js';
 import { initAlertes, avancer, hitsDuSuivi, alertesDe, nonVus, cleDe, jourParis, TYPES, MAX_SUIVIS } from '../_alertes.js';
+import { alertesDiscussion, discussionVue } from '../_discussion_course.js';
 
 async function suivisDe(db, uid) {
   return ((await db.prepare('SELECT id, type, nom FROM al_suivis WHERE user_id = ? ORDER BY type, nom').bind(uid).all()).results || []).map((s) => ({ ...s, typeNom: TYPES[s.type] }));
@@ -27,11 +28,16 @@ export async function onRequestGet({ request, env }) {
   }
   if (q.get('n')) {
     const s = await db.prepare('SELECT COUNT(*) AS n FROM al_suivis WHERE user_id = ?').bind(u.id).first();
-    return json({ connecte: true, n: await nonVus(db, u.id), suivis: (s && s.n) || 0 });
+    // Bruno et les modérateurs : la cloche prévient aussi des nouveaux messages
+    // des mini discussions de course, sans validation à faire.
+    let disc = 0; try { disc = (await alertesDiscussion(db, u)).n; } catch (e) { /* discussion pas encore créée */ }
+    return json({ connecte: true, n: (await nonVus(db, u.id)) + disc, discussions: disc, suivis: (s && s.n) || 0 });
   }
   const alertes = await alertesDe(db, u.id);
   await db.prepare('UPDATE al_hits SET vu = 1 WHERE user_id = ? AND vu = 0').bind(u.id).run();
-  return json({ connecte: true, suivis: await suivisDe(db, u.id), alertes, types: TYPES });
+  let discussions = [];
+  try { discussions = (await alertesDiscussion(db, u)).messages; await discussionVue(db, u); } catch (e) { /* discussion pas encore créée */ }
+  return json({ connecte: true, suivis: await suivisDe(db, u.id), alertes, discussions, types: TYPES });
 }
 
 export async function onRequestPost({ request, env }) {

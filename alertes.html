@@ -39,7 +39,7 @@
 <h1>Mes alertes</h1>
 <div id="z"><p class="note2">Chargement…</p></div>
 </main>
-<script src="/site.js?v=20261227cgazette9"></script>
+<script src="/site.js?v=20261228disc1"></script>
 <script>
 (function(){
   var Z = document.getElementById('z');
@@ -95,9 +95,22 @@
     var futurs = ordre.filter(function(j){ return j >= iso(0); }).sort(), passes = ordre.filter(function(j){ return j < iso(0); });
     return '<section class="card"><h2 style="margin-top:0">Mes alertes</h2>' + futurs.concat(passes).map(function(j){ return '<div class="al-j">' + titreJour(j) + '</div>' + J[j].map(carte).join(''); }).join('') + '</section>';
   }
+  function listeDiscussions(M){
+    if (!M || !M.length) return '';
+    return '<section class="card"><h2 style="margin-top:0">💬 Mini discussions des courses</h2>' +
+      '<p class="note2" style="margin-top:0">Les derniers messages des membres, avant ou après les courses. Ils paraissent tout de suite, sans validation à faire et sans fer à gagner. La cloche te prévient quand un nouveau message arrive.</p>' +
+      M.map(function(m){
+        var lien = '/jeu.html' + (m.pays && m.pays !== 'FR' ? '?pays=' + encodeURIComponent(m.pays) : '') + '#course/' + m.jour + '/' + m.reunion + '/' + m.course;
+        return '<div class="al-a' + (m.nouveau ? ' nv' : '') + '"><div class="t"><b>' + e(m.auteur) + (m.nouveau ? '<span class="al-new">nouveau</span>' : '') + '</b>' +
+          '<span class="al-pl">R' + m.reunion + 'C' + m.course + '</span></div>' +
+          '<div class="h"><a href="' + lien + '"><b>' + e(m.libelle || ('Course du ' + m.jour.split('-').reverse().join('/'))) + '</b></a> · ' + e(m.jour.split('-').reverse().join('/')) + '</div>' +
+          '<div class="r" style="white-space:pre-wrap">' + e(m.texte) + '</div>' +
+          (m.signalements ? '<div class="res" style="color:#c62832">⚠ Signalé ' + m.signalements + ' fois</div>' : '') + '</div>';
+      }).join('') + '</section>';
+  }
   function afficher(d){
     SUIVIS = d.suivis || [];
-    Z.innerHTML = formulaire() + listeSuivis() + listeAlertes(d.alertes || []);
+    Z.innerHTML = listeDiscussions(d.discussions || []) + formulaire() + listeSuivis() + listeAlertes(d.alertes || []);
     document.getElementById('alOk').onclick = function(){
       var m = document.getElementById('alMsg'), nom = document.getElementById('alN').value.trim();
       if (!nom) { m.textContent = 'Écrivez le nom.'; return; }
