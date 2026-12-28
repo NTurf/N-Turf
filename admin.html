@@ -316,7 +316,7 @@ document.getElementById('detGo').onclick = function(){
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/quinte.js?v=20261228pq1"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261228cpcordre"></script>
+<script src="/cpc-remplir.js?v=20261228cpcmaj2"></script>
 <script>
 // Le soir (28/12/2026) : absorber les arrivées du course par course depuis
 // la carte principale, au même endroit que le fichier Quinté. L'étape 1
@@ -333,14 +333,13 @@ document.getElementById('detGo').onclick = function(){
     document.getElementById('zoneDlCpcSoir').hidden = true;
     document.getElementById('apresCpcSoir').hidden = true;
     f.arrayBuffer().then(function(buf){
-      var plan = CPCR.structure(XLSX, new Uint8Array(buf));
-      m.textContent = 'Recherche des arrivées et des rapports du ' + plan.date + ' au PMU…';
-      return fetch('/api/admin/cpc-remplir', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
-        body: JSON.stringify({ date: plan.date, reunions: plan.reunions.map(function(r){ return { brut: r.brut, nom: r.nom, numReunion: r.numReunion, courses: r.courses.map(function(c){ return c.num; }) }; }) })})
-        .then(function(r){ return r.json(); }).then(function(d){
-          if (d.erreur) throw new Error(d.erreur);
-          return CPCR.completer(XLSX, JSZip, buf, d, plan);
-        }).then(function(res){
+      m.textContent = 'Recherche des arrivées et des rapports au PMU…';
+      return CPCR.mettreAJour(XLSX, JSZip, buf, function(date, reunions){
+        return fetch('/api/admin/cpc-remplir', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
+          body: JSON.stringify({ date: date, reunions: reunions })})
+          .then(function(r){ return r.json(); }).then(function(d){ if (d.erreur) throw new Error(d.erreur); return d; });
+      }).then(function(res){
+          var plan = res.plan;
           var faites = res.bilan.filter(function(x){ return x.arrivee; }).length;
           var completes = res.bilan.filter(function(x){ return x.etat === 'ok'; }).length;
           var parH = {};
@@ -354,7 +353,8 @@ document.getElementById('detGo').onclick = function(){
           m.className = 'msg ok';
           m.textContent = '✓ ' + faites + ' arrivée' + (faites > 1 ? 's' : '') + ' absorbée' + (faites > 1 ? 's' : '') + ' dans ton fichier, dont ' + completes + ' course' + (completes > 1 ? 's' : '') + ' avec les rapports complets. Télécharge ton fichier complété ci-dessous.';
           var a = document.getElementById('dlCpcSoir'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + plan.date.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm');
-          if (plan.demain) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
+          if (res.demainAbsorbe) m.textContent += ' Ta bascule n\'avait pas été faite : la journée du ' + plan.demain.date + ' de ta feuille Saisie Demain a aussi été mise à jour, arrivées et rapports, dans la même feuille. Archive d\'abord la journée du ' + plan.date + ', puis bascule, puis archive la journée du ' + plan.demain.date + '.';
+          else if (plan.demain) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
           document.getElementById('zoneDlCpcSoir').hidden = false;
           document.getElementById('apresCpcSoir').hidden = false;
         });

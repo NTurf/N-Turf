@@ -320,7 +320,24 @@ export async function basculerCpcDuJour(db) {
     let attente = !!(cand && isoDe(cand.date) === auj && Array.isArray(cand.reunions));
     if (!attente) {
       cand = await lireContenu(db, 'cpc_prive-' + auj);
-      if (!(cand && isoDe(cand.date) === auj && Array.isArray(cand.reunions))) return false;
+      if (!(cand && isoDe(cand.date) === auj && Array.isArray(cand.reunions))) {
+        // 28/12/2026 au soir : Bruno absent un à deux jours (deuil familial),
+        // fichier course par course en désordre, pronos de demain envoyés en
+        // captures. Synthèse N-TURF du 29/12/2026 à Paris-Vincennes préparée
+        // à la main pour qu'elle paraisse demain sans geste de sa part.
+        // Synthèse seulement : aucune provenance, aucune méthode.
+        if (auj !== '2026-12-29') return false;
+        cand = { date: '29/12/2026', reperes: [], reunions: [{ nom: 'Réunion 1', hippodrome: 'Paris-Vincennes', brut: 'Paris-Vincennes', discipline: 'Trot', courses: [
+          { course: 'C1', synthese: [5, 11, 6, 2, 1, 4, 10, 9], choix: [], notes: [], arrivee: [], rapports: {} },
+          { course: 'C2', synthese: [16, 14, 12, 1, 15, 4, 13, 8], choix: [], notes: [], arrivee: [], rapports: {} },
+          { course: 'C3', synthese: [3, 7, 4, 2, 14, 5, 11, 16], choix: [], notes: [], arrivee: [], rapports: {} },
+          { course: 'C4', synthese: [6, 4, 5, 8, 3, 9], choix: [], notes: [], arrivee: [], rapports: {} },
+          { course: 'C5', synthese: [13, 6, 3, 8, 1, 12, 5, 9], choix: [], notes: [], arrivee: [], rapports: {} },
+          { course: 'C6', synthese: [5, 8, 12, 4, 7, 10, 9], choix: [], notes: [], arrivee: [], rapports: {} },
+          { course: 'C7', synthese: [7, 1, 4, 5, 3, 8, 2, 11], choix: [], notes: [], arrivee: [], rapports: {} },
+          { course: 'C8', synthese: [11, 5, 6, 9, 2, 3, 12], choix: [], notes: [], arrivee: [], rapports: {} },
+        ] }] };
+      }
     }
     try { await enrichirCpc(db, cand); } catch (e) { /* on bascule tel quel */ }
     await ecrireContenu(db, 'cpc', cand);

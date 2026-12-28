@@ -29,7 +29,7 @@
 <script src="/site.js?v=20261228rappelsoins"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261228cpcordre"></script>
+<script src="/cpc-remplir.js?v=20261228cpcmaj2"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -40,14 +40,13 @@
     var m = $('msg'); m.className = 'msg'; m.textContent = 'Lecture du fichier…';
     $('bilan').innerHTML = ''; $('zoneDl').hidden = true; $('apres').hidden = true;
     f.arrayBuffer().then(function(buf){
-      var plan = CPCR.structure(XLSX, new Uint8Array(buf));
-      m.textContent = 'Recherche des arrivées et des rapports du ' + plan.date + ' au PMU…';
-      return fetch('/api/admin/cpc-remplir', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
-        body: JSON.stringify({ date: plan.date, reunions: plan.reunions.map(function(r){ return { brut: r.brut, nom: r.nom, numReunion: r.numReunion, courses: r.courses.map(function(c){ return c.num; }) }; }) })})
-        .then(function(r){ return r.json(); }).then(function(d){
-          if (d.erreur) throw new Error(d.erreur);
-          return CPCR.completer(XLSX, JSZip, buf, d, plan);
-        }).then(function(res){
+      m.textContent = 'Recherche des arrivées et des rapports au PMU…';
+      return CPCR.mettreAJour(XLSX, JSZip, buf, function(date, reunions){
+        return fetch('/api/admin/cpc-remplir', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
+          body: JSON.stringify({ date: date, reunions: reunions })})
+          .then(function(r){ return r.json(); }).then(function(d){ if (d.erreur) throw new Error(d.erreur); return d; });
+      }).then(function(res){
+          var plan = res.plan;
           var ok = res.bilan.filter(function(x){ return x.arrivee; }).length;
           var completes = res.bilan.filter(function(x){ return x.etat === 'ok'; }).length;
           var parH = {};
@@ -59,7 +58,8 @@
           }).join('');
           if (!ok) { m.className = 'msg err'; m.textContent = "Aucune arrivée à absorber pour l'instant : regarde le détail ci-dessus, course par course. Rien n'a été modifié dans ton fichier."; return; }
           m.className = 'msg ok'; m.textContent = '✓ ' + ok + ' arrivée' + (ok > 1 ? 's' : '') + ' absorbée' + (ok > 1 ? 's' : '') + ' dans ton fichier, dont ' + completes + ' course' + (completes > 1 ? 's' : '') + ' avec les rapports complets. Télécharge ton fichier complété ci-dessous.';
-          var a = $('dl'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + plan.date.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm'); if (plan.demain) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
+          var a = $('dl'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + plan.date.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm'); if (res.demainAbsorbe) m.textContent += ' Ta bascule n\'avait pas été faite : la journée du ' + plan.demain.date + ' de ta feuille Saisie Demain a aussi été mise à jour, arrivées et rapports, dans la même feuille. Archive d\'abord la journée du ' + plan.date + ', puis bascule, puis archive la journée du ' + plan.demain.date + '.';
+          else if (plan.demain) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
           $('zoneDl').hidden = false; $('apres').hidden = false;
         });
     }).catch(function(e){ m.className = 'msg err'; m.textContent = e.message || 'Erreur.'; });

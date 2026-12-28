@@ -43,22 +43,25 @@
       var wb2 = XLSX.read(buf, { type: 'array', bookVBA: false, cellFormula: false, sheets: ['Saisie Demain'] });
       var wd = wb2.Sheets['Saisie Demain'];
       if (wd) {
-        var hippos = [], saisie = false;
+        var hippos = [], saisie = false, reunionsD = [];
+        var vd = function (a) { var c = wd[a]; return c ? c.v : null; };
         for (var r2 = 1; r2 <= 400; r2++) {
-          var a2 = wd['A' + r2] ? wd['A' + r2].v : null;
+          var a2 = vd('A' + r2);
           if (!(a2 && /^RÉUNION/i.test(String(a2)))) continue;
-          var g2 = wd['G' + r2] ? String(wd['G' + r2].v || '').trim() : '';
+          var g2 = String(vd('G' + r2) || '').trim();
           if (g2) hippos.push(g2);
-          for (var k2 = 0; k2 < 10 && !saisie; k2++) {
-            var b2 = r2 + 2 + k2 * 8;
-            for (var y2 = b2; y2 <= b2 + 3 && !saisie; y2++) for (var x2 = 2; x2 <= 9; x2++) {
-              var c2 = wd[COLS[x2] + y2];
-              if (c2 && typeof c2.v === 'number') { saisie = true; break; }
-            }
+          var reD = { nom: String(a2), numReunion: parseInt(String(a2).replace(/\D/g, ''), 10) || null, brut: g2, courses: [] };
+          for (var k2 = 0; k2 < 10; k2++) {
+            var b2 = r2 + 2 + k2 * 8, lab2 = vd('A' + b2);
+            if (!lab2) continue;
+            var num2 = parseInt(String(lab2).replace(/\D/g, ''), 10), saisieC = false;
+            for (var y2 = b2; y2 <= b2 + 3 && !saisieC; y2++) for (var x2 = 2; x2 <= 9; x2++) if (typeof vd(COLS[x2] + y2) === 'number') { saisieC = true; break; }
+            if (num2 && saisieC) { reD.courses.push({ num: num2, ligneArr: b2 + 5, ligneRap: b2 + 7 }); saisie = true; }
           }
+          if (reD.courses.length) reunionsD.push(reD);
         }
         var p = date.split('/'), dd = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0] + 1));
-        demain = { date: ('0' + dd.getUTCDate()).slice(-2) + '/' + ('0' + (dd.getUTCMonth() + 1)).slice(-2) + '/' + dd.getUTCFullYear(), hippodromes: hippos, saisie: saisie };
+        demain = { date: ('0' + dd.getUTCDate()).slice(-2) + '/' + ('0' + (dd.getUTCMonth() + 1)).slice(-2) + '/' + dd.getUTCFullYear(), hippodromes: hippos, saisie: saisie, reunions: reunionsD };
       }
     } catch (e) { demain = null; }
     return { date: date, reunions: reunions, demain: demain };
@@ -94,38 +97,97 @@
     return xml.slice(0, finOuv) + corps + xml.slice(finRow);
   }
 
-  // 3. Ouvre le fichier, remplit les cases, recalcule à l'ouverture dans Excel
+  // 3. Ouvre le fichier, remplit les cases, recalcule à l'ouverture dans Excel.
+  // donnees : { reunions } pour « Saisie Journaux » seul, ou
+  // { jour: { reunions }, demain: { reunions } } quand la bascule n'a pas été
+  // faite (28/12/2026 : Saisie Journaux = hier, Saisie Demain = aujourd'hui,
+  // les mises à jour du jour n'étaient jamais absorbées). On absorbe alors
+  // les deux journées courues, chacune dans sa feuille, sans mélanger les dates.
   async function completer(XLSX, JSZip, buf, donnees, plan) {
     var zip = await JSZip.loadAsync(buf);
     var wbx = await zip.file('xl/workbook.xml').async('string');
     var rels = await zip.file('xl/_rels/workbook.xml.rels').async('string');
-    var ms = /<sheet [^>]*name="Saisie Journaux"[^>]*r:id="([^"]+)"/.exec(wbx);
-    if (!ms) throw new Error('Feuille « Saisie Journaux » introuvable.');
-    var mr = new RegExp('<Relationship [^>]*Id="' + ms[1] + '"[^>]*Target="([^"]+)"').exec(rels) || new RegExp('<Relationship [^>]*Target="([^"]+)"[^>]*Id="' + ms[1] + '"').exec(rels);
-    var chemin = 'xl/' + mr[1].replace(/^\/?xl\//, '').replace(/^\//, '');
-    var xml = await zip.file(chemin).async('string');
+    var cheminFeuille = function (nom) {
+      var ms = new RegExp('<sheet [^>]*name="' + nom + '"[^>]*r:id="([^"]+)"').exec(wbx);
+      if (!ms) throw new Error('Feuille « ' + nom + ' » introuvable.');
+      var mr = new RegExp('<Relationship [^>]*Id="' + ms[1] + '"[^>]*Target="([^"]+)"').exec(rels) || new RegExp('<Relationship [^>]*Target="([^"]+)"[^>]*Id="' + ms[1] + '"').exec(rels);
+      return 'xl/' + mr[1].replace(/^\/?xl\//, '').replace(/^\//, '');
+    };
     var bilan = [];
-    plan.reunions.forEach(function (re, i) {
-      var dr = (donnees.reunions || [])[i] || { courses: [] };
-      re.courses.forEach(function (c) {
-        var dc = (dr.courses || []).filter(function (x) { return x.num === c.num; })[0];
-        var nomRe = re.brut || re.nom;
-        if (!dc || (dc.etat !== 'ok' && dc.etat !== 'arrivee')) { bilan.push({ reunion: nomRe, course: c.num, etat: dc ? dc.etat : (dr.trouve === false ? 'hippodrome introuvable au PMU' : 'pas au programme du PMU') }); return; }
-        dc.arrivee.slice(0, 4).forEach(function (n, k) { xml = ecrire(xml, COLS[2 + k] + c.ligneArr, n); });
-        if (dc.etat === 'ok') (dc.rapports || []).forEach(function (v, k) { if (v !== null && v !== undefined) xml = ecrire(xml, COLS[2 + k] + c.ligneRap, v); });
-        bilan.push({ reunion: nomRe, course: c.num, etat: dc.etat === 'ok' ? 'ok' : 'arrivée écrite, rapports pas encore publiés', arrivee: dc.arrivee.slice(0, 4) });
+    var feuilles = [{ nom: 'Saisie Journaux', date: plan.date, plan: plan.reunions, donnees: (donnees.jour || donnees).reunions || [] }];
+    if (donnees.demain && plan.demain && plan.demain.reunions && plan.demain.reunions.length)
+      feuilles.push({ nom: 'Saisie Demain', date: plan.demain.date, plan: plan.demain.reunions, donnees: donnees.demain.reunions || [] });
+    for (var fi = 0; fi < feuilles.length; fi++) {
+      var F = feuilles[fi], chemin = cheminFeuille(F.nom);
+      var xml = await zip.file(chemin).async('string');
+      F.plan.forEach(function (re, i) {
+        var dr = F.donnees[i] || { courses: [] };
+        re.courses.forEach(function (c) {
+          var dc = (dr.courses || []).filter(function (x) { return x.num === c.num; })[0];
+          var nomRe = (re.brut || re.nom) + ' · ' + F.date;
+          if (!dc || (dc.etat !== 'ok' && dc.etat !== 'arrivee')) { bilan.push({ reunion: nomRe, course: c.num, etat: dc ? dc.etat : (dr.trouve === false ? 'hippodrome introuvable au PMU' : 'pas au programme du PMU') }); return; }
+          dc.arrivee.slice(0, 4).forEach(function (n, k) { xml = ecrire(xml, COLS[2 + k] + c.ligneArr, n); });
+          if (dc.etat === 'ok') (dc.rapports || []).forEach(function (v, k) {
+            // un rapport absent efface l'ancienne valeur : jamais un vieux rapport gardé par erreur
+            xml = (v === null || v === undefined) ? effacer(xml, COLS[2 + k] + c.ligneRap) : ecrire(xml, COLS[2 + k] + c.ligneRap, v);
+          });
+          bilan.push({ reunion: nomRe, course: c.num, etat: dc.etat === 'ok' ? 'ok' : 'arrivée écrite, rapports pas encore publiés', arrivee: dc.arrivee.slice(0, 4) });
+        });
       });
-    });
-    zip.file(chemin, xml);
+      zip.file(chemin, xml);
+    }
     // Excel recalcule toutes les formules à l'ouverture (synthèses, bilans…)
     if (/<calcPr[^>]*fullCalcOnLoad=/.test(wbx)) wbx = wbx.replace(/fullCalcOnLoad="[^"]*"/, 'fullCalcOnLoad="1"');
     else if (/<calcPr/.test(wbx)) wbx = wbx.replace(/<calcPr/, '<calcPr fullCalcOnLoad="1"');
     else wbx = wbx.replace('</workbook>', '<calcPr fullCalcOnLoad="1"/></workbook>');
     zip.file('xl/workbook.xml', wbx);
+    // La liste de calcul d'Excel (calcChain) décrit l'ancien fichier : gardée
+    // telle quelle après nos écritures, elle faisait ouvrir le fichier en
+    // « Réparations » (fichier dit corrompu). On la retire, comme pour
+    // l'export Quinté ; Excel la refait tout seul à l'ouverture.
+    if (zip.file('xl/calcChain.xml')) {
+      zip.remove('xl/calcChain.xml');
+      var rels2 = rels.replace(/<Relationship[^>]+Target="calcChain\.xml"[^>]*\/>/, '');
+      if (rels2 !== rels) zip.file('xl/_rels/workbook.xml.rels', rels2);
+      var ct = await zip.file('[Content_Types].xml').async('string');
+      var ct2 = ct.replace(/<Override PartName="\/xl\/calcChain\.xml"[^>]*\/>/, '');
+      if (ct2 !== ct) zip.file('[Content_Types].xml', ct2);
+    }
     var sortie = await zip.generateAsync({ type: typeof window === 'undefined' ? 'nodebuffer' : 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.ms-excel.sheet.macroEnabled.12' });
     return { fichier: sortie, bilan: bilan };
   }
 
-  var api = { structure: structure, completer: completer, ecrire: ecrire };
+  // Efface une case en gardant son style (rapport absent : pas de vieux rapport)
+  function effacer(xml, ref) {
+    var reCell = new RegExp('<c r="' + ref + '"([^>]*?)(/>|>[\\s\\S]*?</c>)');
+    var mc = reCell.exec(xml);
+    if (!mc) return xml;
+    var attrs = mc[1].replace(/\s+t="[^"]*"/, '');
+    return xml.slice(0, mc.index) + '<c r="' + ref + '"' + attrs + '/>' + xml.slice(mc.index + mc[0].length);
+  }
+
+  // Mise à jour complète en un seul dépôt : absorbe Saisie Journaux, et aussi
+  // Saisie Demain si sa journée est déjà courue (bascule pas faite). Une
+  // journée de demain encore à venir n'est jamais touchée.
+  // demander(date, reunions) -> promesse des arrivées/rapports du serveur.
+  async function mettreAJour(XLSX, JSZip, buf, demander) {
+    var plan = structure(XLSX, new Uint8Array(buf));
+    var auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+    var iso = function (d) { return d.split('/').reverse().join('-'); };
+    var demande = function (date, reunions) {
+      return demander(date, reunions.map(function (r) { return { brut: r.brut, nom: r.nom, numReunion: r.numReunion, courses: r.courses.map(function (c) { return c.num; }) }; }));
+    };
+    var jour = await demande(plan.date, plan.reunions);
+    var donnees = { jour: jour }, demainAbsorbe = false;
+    if (plan.demain && plan.demain.saisie && iso(plan.demain.date) <= auj) {
+      donnees.demain = await demande(plan.demain.date, plan.demain.reunions);
+      demainAbsorbe = true;
+    }
+    var res = await completer(XLSX, JSZip, buf, donnees, plan);
+    res.plan = plan; res.demainAbsorbe = demainAbsorbe;
+    return res;
+  }
+
+  var api = { structure: structure, completer: completer, ecrire: ecrire, effacer: effacer, mettreAJour: mettreAJour };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.CPCR = api;
 })(this);
