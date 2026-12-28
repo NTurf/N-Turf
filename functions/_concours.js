@@ -420,6 +420,30 @@ export async function grosScoreJour(db, salle = 'pro') {
   return { date: dj, quand: dj === auj ? "aujourd'hui" : 'hier', pseudo: L[0].pseudo, gains: L[0].gains, net: L[0].net };
 }
 
+// 28/12/2026 (Bruno) : flash spécial sur la page des pronostics quand Bruno fait mieux que TCR et ALGO
+// au concours Quinté+ du jour (son meilleur score, Turf Manager ou pronostics, contre les deux joueurs
+// du site). Automatique, le jour même puis le lendemain, et seulement si c'est vrai : aucun flash sinon.
+// On annonce le résultat, jamais la méthode ni la provenance des pronostics.
+export async function flashBrunoJour(db) {
+  const dj = await dernierJourCalcule(db);
+  if (!dj) return null;
+  const auj = parisJour(), hier = ajoute(auj, -1);
+  if (dj !== auj && dj !== hier) return null;
+  const robots = (await db.prepare(`SELECT u.pseudo, p.gains FROM concours_pronos p JOIN users u ON u.id = p.user_id
+    WHERE p.date = ? AND u.role = 'robot' AND u.pseudo IN ('TCR', 'ALGO')`).bind(dj).all()).results || [];
+  const tcr = robots.find((r) => r.pseudo === 'TCR'), algo = robots.find((r) => r.pseudo === 'ALGO');
+  if (!tcr || !algo) return null;
+  let bruno = 0;
+  for (const T of ['concours_pronos_tm', 'concours_pronos']) {
+    const r = await db.prepare(`SELECT MAX(p.gains) AS g FROM ${T} p JOIN users u ON u.id = p.user_id
+      WHERE p.date = ? AND u.role = 'admin'`).bind(dj).first();
+    if (r && r.g != null) bruno = Math.max(bruno, r2(r.g));
+  }
+  const gTcr = r2(tcr.gains || 0), gAlgo = r2(algo.gains || 0);
+  if (!(bruno > gTcr && bruno > gAlgo)) return null;
+  return { date: dj, quand: dj === auj ? "aujourd'hui" : 'hier', gains: bruno, tcr: gTcr, algo: gAlgo };
+}
+
 // ---------- Corrections exceptionnelles de l'administrateur (toujours tracées) ----------
 let _pret_initCorrections = false;
 export async function initCorrections(db) {

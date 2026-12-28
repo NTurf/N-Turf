@@ -12,7 +12,7 @@ import { avancerPcif } from '../_presse_cif.js';
 import { avancerInt, preparerSyntheses } from '../_annuaire_int.js';
 import { avancerBilanInt } from '../_bilan_int.js';
 import { avancerRepart, lignesBandeau } from '../_repart.js';
-import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, grosScoreJour, isoVersFr } from '../_concours.js';
+import { initConcours, calculerSiPret, courseDuJour, parisJour, rattraper, dernierJourCalcule, classementJour, grosScoreJour, flashBrunoJour, isoVersFr } from '../_concours.js';
 import { preparerStatFr, avancerStatFr } from '../_stat_fr.js';
 import { avancerCotes } from '../_etude_cotes.js';
 import { photographierCotes, figerDecision } from '../_banc_decision.js';
@@ -194,6 +194,10 @@ export async function onRequestGet({ env, waitUntil }) {
         // automatique chaque jour (dès 1 000 fers gagnés, le jour même puis le lendemain comme score d'hier)
         const gs = await grosScoreJour(db, 'pro');
         if (gs) b.unshift(`!!🔥 GROS SCORE au concours Quinté+ ${gs.quand} : ${gs.pseudo} a gagné ${eur(gs.gains).replace(',00', '').replace(' €', ' fers')} ! À vous de jouer pour faire mieux !`);
+        // 28/12/2026 (Bruno) : flash spécial quand Bruno fait mieux que TCR et ALGO, pour faire bisquer
+        // les autres et les pousser à jouer. Le résultat seulement, jamais la méthode ni la provenance.
+        const fb = await flashBrunoJour(db);
+        if (fb) b.unshift(`!!⚡ FLASH SPÉCIAL : Bruno fait mieux que TCR et ALGO ${fb.quand} ! ${eur(fb.gains).replace(',00', '').replace(' €', ' fers')} gagnés au concours Quinté+, contre ${eur(fb.tcr).replace(',00', '').replace(' €', ' fers')} pour TCR et ${eur(fb.algo).replace(',00', '').replace(' €', ' fers')} pour ALGO. À vous de jouer pour faire mieux !`);
       } catch (e) {}
       // Repérés de Fanny : ses gagnants et ses couplés gagnants du jour
       try {
@@ -234,9 +238,12 @@ export async function onRequestGet({ env, waitUntil }) {
     });
   } catch (e) { bandeau = ['N-TURF : pronostics Quinté+ et course par course, mises et résultats en toute transparence']; }
 
-  if (!q) return json({ quinte: null, bandeau, arrivees, reunionsJour, dateCpc, cites });
+  // Flash spécial de la page des pronostics (28/12/2026) : calculé à chaque appel, jamais périmé
+  let flashBruno = null;
+  try { await initConcours(db); flashBruno = await flashBrunoJour(db); } catch (e) {}
+  if (!q) return json({ quinte: null, bandeau, flashBruno, arrivees, reunionsJour, dateCpc, cites });
   return json({
     quinte: { date: q.date, discipline: q.discipline, partants: q.partants, top3: (q.synthese || []).slice(0, 3), arrivee: q.arrivee || [] },
-    bandeau, arrivees, reunionsJour, dateCpc, cites, maj: q.maj,
+    bandeau, flashBruno, arrivees, reunionsJour, dateCpc, cites, maj: q.maj,
   });
 }

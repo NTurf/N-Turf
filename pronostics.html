@@ -74,6 +74,11 @@ body:not(.vue-fanny) .btn.ghost{background:#fff;color:#0D1E3D;border:1.5px solid
    sommaire en haut, explications repliées, téléphone et ordinateur. */
 body:not(.vue-fanny) main>h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:4px 0 6px}
 .pq-sous{font-size:17px;line-height:1.45;color:#3B5078;margin:0 0 12px;max-width:760px}
+/* 28/12/2026 (Bruno) : flash spécial quand Bruno fait mieux que TCR et ALGO, en gros au premier écran */
+.pq-flash{background:linear-gradient(135deg,#7A0C14,#C8102E);color:#fff;border:2px solid #F0B429;border-radius:14px;padding:14px 16px;margin:0 0 14px;font-size:19px;line-height:1.4;box-shadow:0 8px 24px rgba(200,16,46,.28)}
+.pq-flash b{color:#F0B429}
+.pq-flash a{color:#fff;font-weight:900}
+@media(max-width:760px){.pq-flash{font-size:17px;padding:12px 13px}}
 body:not(.vue-fanny) nav.tabs a{background:#fff;color:#0D1E3D;border:1.5px solid #C9960C;min-height:44px;display:inline-flex;align-items:center}
 body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color:#0D1E3D}
 .pq-sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
@@ -116,6 +121,7 @@ body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color
 <main>
 <h1>Pronostics</h1>
 <p class="pq-sous" id="sousQ">La synthèse du Quinté+ en gros, dès le premier écran. Le tableau complet, les approches, les cotes et les rapports sont juste en dessous, dans l’ordre du sommaire.</p>
+<div class="pq-flash" id="flashBruno" hidden></div>
 <!-- 12/12/2026 (Bruno) : plus d'encart Vitrine sur les pages Pronos Quinté+ et Repérés de Fanny (il reste sur l'accueil et la page Vitrine) -->
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="inviteV" class="note" hidden>👋 Tu visites N-TURF sans compte : tu vois les 3 premiers chevaux de chaque synthèse. <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les sélections complètes, le tableau du Quinté+, les études et participer au concours et à La Balançoire. <a href="/inscription.html#connexion">Se connecter</a></div>
@@ -143,6 +149,18 @@ body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
+// 28/12/2026 (Bruno) : flash spécial en gros quand Bruno fait mieux que TCR et ALGO au concours Quinté+.
+// Le résultat seulement, jamais la méthode ni la provenance des pronostics, aucune promesse de gain.
+(function(){
+  var fmt = function(v){ return Number(v).toLocaleString('fr-FR', {minimumFractionDigits:0, maximumFractionDigits:2}); };
+  var charger = window.NTC ? NTC('/api/public', 90) : fetch('/api/public').then(function(r){ return r.json(); });
+  charger.then(function(d){
+    var f = d && d.flashBruno, el = document.getElementById('flashBruno');
+    if (!f || !el) return;
+    el.innerHTML = '⚡ <b>FLASH SPÉCIAL :</b> Bruno fait mieux que TCR et ALGO ' + f.quand + ' ! <b>' + fmt(f.gains) + ' fers</b> gagnés au concours Quinté+, contre ' + fmt(f.tcr) + ' fers pour TCR et ' + fmt(f.algo) + ' fers pour ALGO. <a href="/concours.html">À vous de jouer pour faire mieux !</a>';
+    el.hidden = false;
+  }).catch(function(){});
+})();
 fetch('/api/membres/quinte', {credentials:'same-origin'})
   .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
   .then(function(x){
@@ -176,6 +194,7 @@ function onglet(k){
   document.getElementById('liensC').style.display = k === 'C' ? '' : 'none';
   document.getElementById('sommaireQ').style.display = k === 'Q' ? '' : 'none';
   document.getElementById('sousQ').style.display = k === 'Q' ? '' : 'none';
+  document.getElementById('flashBruno').style.display = k === 'Q' ? '' : 'none';
   document.querySelector('main h1').textContent = k === 'C' ? 'Pronos course par course' : k === 'F' ? 'Repérés de Fanny' : 'Pronos Quinté+';
   if (k === 'F') chargerFanny();
 }
