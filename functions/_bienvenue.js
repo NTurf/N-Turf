@@ -7,7 +7,7 @@ Ton compte est créé. Pour te reconnecter, il te suffit de ton pseudo (ou de to
 
 Pour bien commencer :
 1. Joue le Concours Quinté+ (gratuit) ou une course à La Balançoire, dans Course par course : ça te débloque les synthèses du jour (synthèse des membres, synthèse du concours…). C'est à refaire chaque jour.
-2. Publie tes pronos dans Tagada, avec les pronostiqueurs : ta fiche, ton historique et tes résultats aux vrais rapports PMU.
+2. Publie tes pronos avec les pronostiqueurs : ta fiche, ton historique et tes résultats aux vrais rapports PMU.
 3. Viens discuter sur le Tchat avec les autres passionnés.
 4. Installe N-TURF sur ton téléphone comme une application (page « Installer l'application », en bas du site).
 

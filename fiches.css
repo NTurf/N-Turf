@@ -114,3 +114,10 @@
 .fvtxt{padding:10px 12px 12px}.fvtxt small{color:#5b6b85;font-weight:700}.fvtxt h3{margin:2px 0 5px;font-size:18px;line-height:1.25;color:#0D1E3D}.fvtxt p{margin:0 0 7px;font-size:14.5px;line-height:1.45;color:#334155}.fvtxt a{font-weight:700}
 .fvnote{margin:9px 0 0;color:#5b6b85;font-size:13px}
 @media(max-width:640px){.fvideos{padding:11px 10px 9px}.fvgrid{grid-template-columns:1fr}.fvcard{max-width:430px;width:100%;margin:0 auto}.fvcard.vertical .fvcover{aspect-ratio:4/5}}
+/* 28/12/2026 : boutons du classement des pronostiqueurs lisibles.
+   La règle générale des liens dans une carte rendait « De la semaine » et
+   « Du mois » bleus sur fond bleu. */
+#ongC{gap:8px}
+#ongC a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;background:#fff;color:#0B3A8C;border:1.5px solid #1E5BB5;font-size:16px;font-weight:800;text-decoration:none}
+#ongC a.on{background:#0B3A8C;color:#fff;border-color:#0B3A8C;box-shadow:inset 0 -3px 0 #F0B429}
+@media(max-width:640px){#ongC a{flex:1 1 0;padding:9px 6px}}

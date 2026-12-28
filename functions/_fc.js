@@ -81,6 +81,6 @@ export async function espaces(db, u) {
   else if (sig && u.publier) ajout('td:' + slugSig(sig), 'Ticket ' + sig.replace(/^choix\s+/i, 'de '));
   if (adm || u.hippo) ajout('td:hippodrome', 'Hippodrome');
   if (adm || u.fanny) ajout('fanny', 'Repérés de Fanny');
-  ajout('v:' + u.id, 'Ma fiche Tagada');
+  ajout('v:' + u.id, 'Ma fiche pronostiqueur');
   return L;
 }

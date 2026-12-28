@@ -214,7 +214,7 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
     }
     const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = \'vitrine\'').bind(u.id).first();
     if (total && total.n >= 30) {
-      return { erreur: 'Ton espace Tagada garde trente vidéos au maximum. Retire une ancienne vidéo pour en ajouter une nouvelle.' };
+      return { erreur: 'Ton espace vidéo garde trente vidéos au maximum. Retire une ancienne vidéo pour en ajouter une nouvelle.' };
     }
   }
   const titre = propreTexte(b.titre, 90) || v.titrePlateforme ||
