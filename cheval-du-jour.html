@@ -60,7 +60,7 @@ table.cl tr.moi td{background:#fff7e3}
 <div class="bx" id="regles"></div>
 </main>
 <script src="/site.js?v=20261228tagadada2"></script>
-<script src="/commentaires-tm.js?v=20261228tm2"></script>
+<script src="/commentaires-tm.js?v=20261228tm3"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -226,13 +226,22 @@ table.cl tr.moi td{background:#fff7e3}
   function majCommentaire(){
     var zc = document.getElementById('zcom');
     if (ONG !== 'course' || !D || !D.moi.courses.length) { zc.hidden = true; zc.innerHTML = ''; COMCLE = null; return; }
-    var cle = 'un-par-course:' + D.jour;
+    var cle = 'un-par-course:' + D.jour + ':' + D.moi.courses.map(function(x){ return x.course + '-' + x.cheval; }).join(',');
     if (COMCLE === cle) return; // meme jour : ne pas effacer un commentaire en cours d'ecriture
     COMCLE = cle; zc.hidden = false;
     zc.innerHTML = '<h2>💬 Commenter mes chevaux sélectionnés</h2>' +
-      '<p class="st" style="margin:0">Racontez la course de vos chevaux d\'un cheval par course du ' + E(jourLib(D.jour)) + '. Pour commenter ceux d\'hier, ou retrouver tous vos commentaires, ouvrez <a href="/mes-commentaires.html"><b>Mes commentaires</b></a> dans le menu Turf Manager.</p>' +
-      '<div data-com-tm="' + cle + '" data-com-titre="💬 Commenter mes chevaux d\'un cheval par course" data-com-libelle="Mes chevaux sélectionnés dans Un cheval par course du ' + D.jour.split('-').reverse().join('/') + '"></div>';
-    if (window.NTComTM) NTComTM.monter(zc);
+      '<p class="st" style="margin:0"><b>1. Touchez le cheval que vous voulez commenter.</b> Son nom s\'affichera en gros, puis vous écrirez votre commentaire sur ce cheval précis, et pas sur un autre. Pour commenter ceux d\'hier, ou retrouver tous vos commentaires, ouvrez <a href="/mes-commentaires.html"><b>Mes commentaires</b></a> dans le menu Turf Manager.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">' + D.moi.courses.map(function(x){
+        return '<button type="button" class="btn ghost" data-choisir-cheval data-course="' + x.course + '" data-numero="' + x.cheval + '" data-nom="' + E(String(x.nomCheval || '').toUpperCase()) + '" style="min-height:44px">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nomCheval)) + '</button>';
+      }).join('') + '</div><div data-zone-cheval><p class="st" style="margin:8px 0 0">Aucun cheval choisi pour le moment : touchez un nom ci-dessus pour ouvrir son commentaire.</p></div>';
+    zc.onclick = function(ev){
+      var b = ev.target.closest && ev.target.closest('[data-choisir-cheval]'); if (!b) return;
+      var zone = zc.querySelector('[data-zone-cheval]'), nom = titre(b.getAttribute('data-nom'));
+      var lib = 'C' + b.getAttribute('data-course') + ' · ' + b.getAttribute('data-numero') + ' ' + nom + ' (' + D.jour.split('-').reverse().join('/') + ')';
+      var cle2 = 'un-par-course-cheval:' + D.jour + '|' + b.getAttribute('data-course') + '|' + b.getAttribute('data-numero') + '|' + b.getAttribute('data-nom');
+      zone.innerHTML = '<div data-com-tm="' + E(cle2) + '" data-com-cheval="' + E(lib) + '" data-com-titre="💬 Commenter ce cheval" data-com-libelle="' + E(lib) + '"></div>';
+      if (window.NTComTM) NTComTM.monter(zone);
+    };
   }
   function dessiner(){
     [].forEach.call(document.querySelectorAll('#ong button'), function(b){ b.classList.toggle('on', b.getAttribute('data-o') === ONG); });

@@ -30,7 +30,8 @@ export async function prepCommentairesTM(db) {
 // Cibles acceptées, rien d'autre (pas de cible inventée pour multiplier les primes) :
 // - course-cheval:Trot|NOM|AAAA-MM-JJ|R|C  (la course d'un de ses chevaux, propriétaire seulement)
 // - concours-tm:AAAA-MM-JJ               (ses chevaux sélectionnés dans le concours Turf Manager)
-// - un-par-course:AAAA-MM-JJ            (ses chevaux sélectionnés dans « Un cheval par course », hier compris)
+// - un-par-course:AAAA-MM-JJ            (ancien : sélection du jour entière, lecture seulement)
+// - un-par-course-cheval:AAAA-MM-JJ|C|N|NOM (un cheval précis d'« Un cheval par course », hier compris)
 // - monte:AAAA-MM-JJ|R|C                 (le cheval qu'il a choisi en monte)
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 export function cibleValide(cible) {
@@ -42,6 +43,9 @@ export function cibleValide(cible) {
   if (m) return { cible: `concours-tm:${m[1]}`, type: 'concours-tm', jour: m[1] };
   m = cible.match(/^un-par-course:(\d{4}-\d{2}-\d{2})$/);
   if (m) return { cible: `un-par-course:${m[1]}`, type: 'un-par-course', jour: m[1] };
+  m = cible.match(/^un-par-course-cheval:(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})\|([^|]{2,60})$/);
+  if (m) return { cible: `un-par-course-cheval:${m[1]}|${+m[2]}|${+m[3]}|${m[4].toUpperCase()}`,
+    type: 'un-par-course-cheval', jour: m[1], course: +m[2], cheval: +m[3], nom: m[4].toUpperCase() };
   m = cible.match(/^monte:(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
   if (m) return { cible: `monte:${m[1]}|${+m[2]}|${+m[3]}`, type: 'monte', jour: m[1], r: +m[2], c: +m[3] };
   return null;
@@ -96,9 +100,14 @@ export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
     if (!x) return { erreur: 'Valide d\'abord tes chevaux dans le concours Turf Manager, puis commente ta sélection.' };
   }
   if (v.type === 'un-par-course') {
+    return { erreur: 'Choisis d\'abord le cheval précis à commenter, en touchant son nom, puis écris ton commentaire.' };
+  }
+  if (v.type === 'un-par-course-cheval') {
     let x = null;
-    try { x = await db.prepare("SELECT 1 FROM ec_cdj WHERE uid = ? AND jeu = 'course' AND jour = ?").bind(u.id, v.jour).first(); } catch (e) {}
-    if (!x) return { erreur: 'Valide d\'abord tes chevaux dans « Un cheval par course », puis commente ta sélection.' };
+    try { x = await db.prepare("SELECT nom FROM ec_cdj WHERE uid = ? AND jeu = 'course' AND jour = ? AND course = ? AND cheval = ?")
+      .bind(u.id, v.jour, v.course, v.cheval).first(); } catch (e) {}
+    if (!x || String(x.nom || '').toUpperCase() !== v.nom)
+      return { erreur: 'Ce cheval ne fait pas partie de ta sélection « Un cheval par course » de ce jour-là : touche le bon cheval dans la liste, puis commente.' };
   }
   if (v.type === 'monte') {
     let x = null;
@@ -107,9 +116,9 @@ export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
   }
   const deja = await db.prepare("SELECT * FROM ec_commentaires WHERE uid = ? AND cible = ? AND statut <> 'refuse'").bind(u.id, v.cible).first();
   if (deja && deja.paye) return { erreur: 'Ton commentaire a déjà été validé et payé : il ne peut plus être modifié.' };
-  // anti-spam : au plus 5 commentaires par heure et par joueur
+  // anti-spam : au plus 12 commentaires par heure et par joueur (un par cheval possible)
   const rythme = await db.prepare("SELECT COUNT(*) n FROM ec_commentaires WHERE uid = ? AND cree > datetime('now', '-1 hour')").bind(u.id).first();
-  if (!deja && rythme && rythme.n >= 5) return { erreur: 'Doucement : trop de commentaires d\'un coup, réessaie dans un moment.' };
+  if (!deja && rythme && rythme.n >= 12) return { erreur: 'Doucement : trop de commentaires d\'un coup, réessaie dans un moment.' };
   libelle = String(libelle || '').replace(/\s+/g, ' ').trim().slice(0, 160) || v.cible;
   if (deja) {
     await db.prepare("UPDATE ec_commentaires SET texte = ?, libelle = ?, ecurie = ?, statut = 'attente', cree = datetime('now') WHERE id = ?")

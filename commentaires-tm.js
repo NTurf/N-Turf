@@ -37,8 +37,10 @@ var NTComTM = (function () {
           var cle = z.getAttribute('data-com-tm'), liste = par[cle] || [];
           var mien = liste.filter(function (c) { return c.moi && c.statut !== 'refuse'; })[0];
           var titre = z.getAttribute('data-com-titre') || '💬 Commentaires des joueurs';
+          var cheval = z.getAttribute('data-com-cheval') || '';
           z.innerHTML = '<div style="margin-top:10px;border-top:2px solid #CFE0C3;padding-top:8px">' +
             '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + '</div>' +
+            (cheval ? '<div style="margin:7px 0 2px;padding:10px 12px;border:2px solid #CFE0C3;border-radius:12px;background:#F2F7F0;text-align:left;font-size:17px">Vous commentez : <b style="font-size:20px">' + esc(cheval) + '</b></div>' : '') +
             '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left">Un commentaire court, au moins ' + (d.mots || 5) + ' mots. Après validation par Bruno, il est visible par tous et tu reçois <b>' + (d.prime || 50) + ' fers</b> en compensation, une fois par course, par monte ou par concours.</p>' +
             '<div data-com-liste>' + (liste.length ? liste.map(ligne).join('') : '<p style="margin:4px 0;font-size:13px;color:#5B6B85;text-align:left">Aucun commentaire validé pour le moment. À toi de commencer.</p>') + '</div>' +
             (!d.connecte
@@ -47,7 +49,7 @@ var NTComTM = (function () {
                 ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left">Crée d\'abord ton écurie dans <a href="/mon-ecurie.html">Turf Manager</a> : la prime du commentaire est versée en fers, sur ton compte du jeu.</p>'
                 : mien && mien.paye
                   ? '<p style="margin:6px 0 0;font-size:13.5px;font-weight:700;text-align:left">✅ Ton commentaire est validé et ta prime en fers est versée.</p>'
-                  : '<div style="margin-top:7px"><textarea maxlength="500" rows="2" data-com-texte placeholder="Ton commentaire, en quelques mots…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #C3D0E6;border-radius:10px;font:inherit">' + esc(mien ? mien.texte : '') + '</textarea>' +
+                  : '<div style="margin-top:7px"><textarea maxlength="500" rows="2" data-com-texte placeholder="' + (cheval ? 'Ton commentaire sur ' + esc(cheval) + '…' : 'Ton commentaire, en quelques mots…') + '" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #C3D0E6;border-radius:10px;font:inherit">' + esc(mien ? mien.texte : '') + '</textarea>' +
                     '<button type="button" class="btn" data-com-envoyer style="margin-top:6px;padding:10px 16px;min-height:44px">' + (mien ? 'Corriger mon commentaire' : 'Envoyer mon commentaire') + '</button>' +
                     '<p data-com-msg style="margin:5px 0 0;font-size:13.5px;font-weight:700;text-align:left"></p></div>') +
             '</div>';
@@ -77,7 +79,8 @@ var NTComTM = (function () {
         .then(function (r) { return r.json(); }).then(function (r) {
           btn.disabled = false;
           if (r.erreur) { msg.textContent = '❌ ' + r.erreur; return; }
-          msg.textContent = '✅ Merci ! Ton commentaire attend la validation de Bruno. Une fois validé, il sera visible par tous et tu recevras ta prime en fers.';
+          var lib = z.getAttribute('data-com-libelle') || '';
+          msg.textContent = '✅ Merci ! Ton commentaire' + (lib ? ' sur ' + lib : '') + ' attend la validation de Bruno. Une fois validé, il sera visible par tous et tu recevras ta prime en fers.';
           var liste = z.querySelector('[data-com-liste]');
           if (r.commentaire) {
             var ancien = liste.querySelector('[data-com-id="' + r.commentaire.id + '"]');

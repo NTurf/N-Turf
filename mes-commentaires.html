@@ -15,7 +15,8 @@
 .bx h2{font-size:18px;margin:0 0 6px;color:#1F3A24}
 .st{font-size:13px;color:#5B6B85;line-height:1.45}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
-.chip{border:1px solid #CFE0C3;background:#F2F7F0;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700}
+.chip{border:1.5px solid #CFE0C3;background:#F2F7F0;border-radius:999px;padding:10px 13px;font-size:15px;font-weight:700;min-height:44px;cursor:pointer;color:#1F3A24;font:inherit}
+.chip.on{background:#1F3A24;color:#fff;border-color:#1F3A24}
 .liens{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
 @media(min-width:700px){.liens{grid-template-columns:1fr 1fr}}
 .liens a{display:block;border:1.5px solid #CFE0C3;border-radius:12px;padding:11px 12px;color:#1F3A24;text-decoration:none;font-weight:800;background:#FBFDF8;min-height:44px;box-sizing:border-box}
@@ -30,7 +31,7 @@
 <body data-page="ecurie">
 <main>
 <h1>💬 Mes commentaires</h1>
-<p class="lead">Tout au même endroit, sans chercher : commentez vos chevaux sélectionnés dans <b>Un cheval par course</b>, ceux d'hier comme ceux d'aujourd'hui, et retrouvez vos commentaires déjà écrits. Après validation par Bruno, chaque commentaire vous rapporte une prime en fers, une seule fois par jour de concours.</p>
+<p class="lead">Tout au même endroit, sans chercher : commentez vos chevaux sélectionnés dans <b>Un cheval par course</b>, ceux d'hier comme ceux d'aujourd'hui, et retrouvez vos commentaires déjà écrits. Après validation par Bruno, chaque commentaire vous rapporte une prime en fers, une seule fois par cheval commenté.</p>
 <div id="z"><p class="empty">Chargement…</p></div>
 <div class="bx">
 <h2>Les autres endroits où commenter</h2>
@@ -44,7 +45,7 @@
 </div>
 </main>
 <script src="/site.js?v=20261228tagadada2"></script>
-<script src="/commentaires-tm.js?v=20261228tm2"></script>
+<script src="/commentaires-tm.js?v=20261228tm3"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -66,11 +67,11 @@
       return h + '<p class="st" style="margin:0">Vous n\'aviez pas de chevaux sélectionnés ' + (quand === 'hier' ? 'hier' : quand === 'aujourd\'hui' ? 'aujourd\'hui pour le moment' : 'demain pour le moment') +
         '. <a href="/cheval-du-jour.html#course">Choisir mes chevaux dans Un cheval par course</a>, puis revenez ici pour les commenter.</p></div>';
     }
-    h += '<p class="st" style="margin:0">Vos ' + sel.chevaux.length + ' cheva' + (sel.chevaux.length > 1 ? 'ux' : 'l') + ' sélectionné' + (sel.chevaux.length > 1 ? 's' : '') + ' ' + quand + ' : racontez leur course, ce que vous avez vu, ce que vous retenez.</p>' +
+    h += '<p class="st" style="margin:0"><b>1. Touchez le cheval que vous voulez commenter.</b> Son nom s\'affichera en gros, puis vous écrirez votre commentaire sur ce cheval précis, et pas sur un autre.</p>' +
       '<div class="chips">' + sel.chevaux.map(function(x){
-        return '<span class="chip">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nom)) + ' <small>(' + resultat(x) + ')</small></span>';
+        return '<button type="button" class="chip" data-choisir-cheval data-jour="' + sel.jour + '" data-course="' + x.course + '" data-numero="' + x.cheval + '" data-nom="' + E(String(x.nom || '').toUpperCase()) + '">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nom)) + ' <small>(' + resultat(x) + ')</small></button>';
       }).join('') + '</div>' +
-      '<div data-com-tm="un-par-course:' + sel.jour + '" data-com-titre="💬 Commenter mes chevaux d\'un cheval par course (' + quand + ')" data-com-libelle="Mes chevaux sélectionnés dans Un cheval par course du ' + jourFr(sel.jour) + '"></div></div>';
+      '<div data-zone-cheval><p class="st" style="margin:8px 0 0">Aucun cheval choisi pour le moment : touchez un nom ci-dessus pour ouvrir son commentaire.</p></div></div>';
     return h;
   }
   function statut(c){
@@ -94,7 +95,16 @@
           }).join('')
         : '<p class="st" style="margin:0">Aucun commentaire écrit pour le moment. Commencez par vos chevaux d\'hier ou d\'aujourd\'hui, juste au-dessus.</p>') + '</div>';
       z.innerHTML = h;
-      if (window.NTComTM) NTComTM.monter(z);
+      z.addEventListener('click', function(ev){
+        var b = ev.target.closest && ev.target.closest('[data-choisir-cheval]'); if (!b) return;
+        var bloc = b.closest('.bx'), zone = bloc.querySelector('[data-zone-cheval]');
+        bloc.querySelectorAll('[data-choisir-cheval]').forEach(function(x){ x.classList.toggle('on', x === b); });
+        var nom = titre(b.getAttribute('data-nom')), cle = 'un-par-course-cheval:' + b.getAttribute('data-jour') + '|' + b.getAttribute('data-course') + '|' + b.getAttribute('data-numero') + '|' + b.getAttribute('data-nom');
+        var lib = 'C' + b.getAttribute('data-course') + ' · ' + b.getAttribute('data-numero') + ' ' + nom + ' (' + jourFr(b.getAttribute('data-jour')) + ')';
+        zone.innerHTML = '<div data-com-tm="' + E(cle) + '" data-com-cheval="' + E(lib) + '" data-com-titre="💬 Commenter ce cheval" data-com-libelle="' + E(lib) + '"></div>';
+        if (window.NTComTM) NTComTM.monter(zone);
+        zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     }).catch(function(){
       document.getElementById('z').innerHTML = '<div class="bx">Vos commentaires ne répondent pas pour le moment. Réessayez dans un instant.</div>';
     });
