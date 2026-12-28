@@ -42,5 +42,51 @@ export async function onRequestGet({ request, env }) {
     // tout joueur Turf Manager existant doit quand même être averti
     try { formeAlerte = !!(await env.DB.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(u.id).first()); } catch (e2) {}
   }
-  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, annoncesAttente: annonces, statut, banc, formeAlerte });
+  // 28/12/2026 (Bruno) : rappel quotidien Turf Manager — « Avez-vous pensé à nourrir vos chevaux
+  // et à entretenir votre forme de jockey ? » Seulement s'il reste vraiment quelque chose à faire
+  // aujourd'hui : chevaux dont le joueur assure les soins (tournée du matin, tournée du soir à partir
+  // de 16h, carotte, nettoyage du box s'il est dû) et/ou forme de driver/jockey incomplète.
+  let rappelTM = null;
+  try {
+    const joueur = await env.DB.prepare('SELECT forme_vu FROM ec_joueurs WHERE uid = ?').bind(u.id).first();
+    if (joueur) {
+      const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+      const h = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }).slice(0, 2) % 24;
+      const matin = ['box', 'foin_m', 'ration_m', 'brossage', 'pieds'];
+      const soir = ['foin_s', 'ration_s', 'attention'];
+      const chevaux = (await env.DB.prepare(`SELECT c.id, c.groupe FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
+        WHERE p.uid = ? AND c.etat = 'actif' AND c.carriere = 0`).bind(u.id).all()).results || [];
+      let nbChevaux = 0, nbMatin = 0, nbSoir = 0, nbCarotte = 0, nbNettoyage = 0;
+      for (const c of chevaux) {
+        // responsable des soins : fondateur du groupe, sinon plus gros détenteur de parts
+        let resp = null;
+        if (c.groupe) { const g = await env.DB.prepare('SELECT uid FROM ec_groupes WHERE id = ?').bind(c.groupe).first(); if (g) resp = g.uid; }
+        if (!resp) {
+          const parts = (await env.DB.prepare('SELECT uid, nb FROM ec_parts WHERE cheval = ?').bind(c.id).all()).results || [];
+          resp = parts.slice().sort((a, b) => b.nb - a.nb || a.uid - b.uid)[0]?.uid || null;
+        }
+        if (resp !== u.id) continue;
+        const faites = new Set(((await env.DB.prepare('SELECT tache FROM ec_soins WHERE cheval = ? AND jour = ?').bind(c.id, auj).all()).results || []).map((r) => r.tache));
+        const matinAFaire = matin.some((t) => !faites.has(t));
+        const soirAFaire = h >= 16 && soir.some((t) => !faites.has(t));
+        const carotteAFaire = !faites.has('carotte');
+        const derNet = await env.DB.prepare("SELECT jour FROM ec_soins WHERE cheval = ? AND tache = 'nettoyage' ORDER BY jour DESC LIMIT 1").bind(c.id).first();
+        const nettoyageAFaire = !derNet || (Date.parse(auj + 'T12:00:00Z') - Date.parse(derNet.jour + 'T12:00:00Z')) / 86400000 >= 7;
+        if (matinAFaire) nbMatin++;
+        if (soirAFaire) nbSoir++;
+        if (carotteAFaire) nbCarotte++;
+        if (nettoyageAFaire) nbNettoyage++;
+        if (matinAFaire || soirAFaire || carotteAFaire || nettoyageAFaire) nbChevaux++;
+      }
+      let formeAFaire = false, formeNb = 0;
+      if (joueur.forme_vu) {
+        try {
+          formeNb = ((await env.DB.prepare('SELECT COUNT(*) n FROM ec_forme_monte WHERE uid = ? AND jour = ?').bind(u.id, auj).first()) || {}).n || 0;
+          formeAFaire = formeNb < 3;
+        } catch (e) { formeAFaire = false; }
+      }
+      if (nbChevaux || formeAFaire) rappelTM = { chevaux: nbChevaux, matin: nbMatin, soir: nbSoir, carotte: nbCarotte, nettoyage: nbNettoyage, forme: formeAFaire, formeNb };
+    }
+  } catch (e) { rappelTM = null; }
+  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, annoncesAttente: annonces, statut, banc, formeAlerte, rappelTM });
 }

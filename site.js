@@ -577,6 +577,44 @@ window.lienCheval = function(nom, pays, d){
               .catch(function(){ location.href = '/montes.html'; });
           };
         }
+        // 28/12/2026 (Bruno) : rappel quotidien Turf Manager — « Avez-vous pensé à nourrir vos
+        // chevaux et à entretenir votre forme de jockey ? » Seulement s'il reste quelque chose à
+        // faire aujourd'hui (calculé côté serveur dans /api/moi), fermable pour la journée.
+        if (m.rappelTM && !NT_POPUP && document.body.getAttribute('data-page') !== 'admin') {
+          var rt = m.rappelTM;
+          var surEcurie = /^\/(mon-ecurie|palefrenier-manager)(\.html)?$/.test(location.pathname);
+          var surMontes = /^\/montes(\.html)?$/.test(location.pathname);
+          var chevauxRappel = rt.chevaux && !surEcurie;
+          var formeRappel = rt.forme && !surMontes;
+          var jourRappel = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+          var cleRappel = 'nt_rappel_tm_' + jourRappel + '_' + String(m.pseudo || '').toLowerCase();
+          var dejaFerme = false;
+          try { dejaFerme = !!localStorage.getItem(cleRappel); } catch (e) {}
+          if ((chevauxRappel || formeRappel) && !dejaFerme) {
+            var titreRappel = chevauxRappel && formeRappel
+              ? 'Avez-vous pensé à nourrir vos chevaux et à entretenir votre forme de jockey ?'
+              : chevauxRappel ? 'Avez-vous pensé à nourrir vos chevaux ?'
+              : 'Avez-vous pensé à entretenir votre forme de jockey ?';
+            var detailRappel = [];
+            if (chevauxRappel) detailRappel.push('🐴 <b>' + rt.chevaux + ' cheval' + (rt.chevaux > 1 ? 'aux' : '') + '</b> à nourrir et à soigner aujourd’hui' +
+              ' (' + [rt.matin ? 'matin : ' + rt.matin : '', rt.soir ? 'soir : ' + rt.soir : '', rt.carotte ? 'carotte : ' + rt.carotte : '', rt.nettoyage ? 'nettoyage du box : ' + rt.nettoyage : ''].filter(Boolean).join(' · ') + '). Un seul clic fait toute l’écurie.');
+            if (formeRappel) detailRappel.push('💪 Votre forme de driver / jockey : <b>' + (rt.formeNb || 0) + ' sur 3</b> fait aujourd’hui (entraînement, diète, repos).');
+            var rb = document.createElement('div');
+            rb.style.cssText = 'background:#F1F8EC;border:3px solid #1E4D2E;border-radius:14px;padding:14px 16px;margin:0 0 14px;color:#1F3A24;font-size:16px;line-height:1.45';
+            rb.innerHTML = '<div style="font-size:21px;font-weight:900;margin:0 0 6px">⏰ ' + titreRappel + '</div>' +
+              '<p style="margin:0 0 10px">' + detailRappel.join('<br>') + '</p>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              (chevauxRappel ? '<a href="/mon-ecurie.html#soins" style="display:inline-block;background:#1F3A24;color:#fff;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:800;text-decoration:none;min-height:52px;box-sizing:border-box">🐴 Nourrir toute mon écurie</a>' : '') +
+              (formeRappel ? '<a href="/montes.html" style="display:inline-block;background:#B8892A;color:#fff;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:800;text-decoration:none;min-height:52px;box-sizing:border-box">💪 Entretenir ma forme</a>' : '') +
+              '<button type="button" id="rappelTmPlusTard" style="border:2px solid #1F3A24;background:#fff;color:#1F3A24;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;min-height:52px">Plus tard</button></div>';
+            var mnr = document.querySelector('main');
+            if (mnr) mnr.insertBefore(rb, mnr.firstChild); else document.body.insertBefore(rb, document.body.firstChild);
+            document.getElementById('rappelTmPlusTard').onclick = function(){
+              try { localStorage.setItem(cleRappel, '1'); } catch (e) {}
+              rb.remove();
+            };
+          }
+        }
         // Annonce du 30/11/2026 (fiches des membres + La Balançoire) : une seule fois par membre, 1 minute à l'écran
         (function(){
           var cle = 'nt_annonce_20261130_' + String(m.pseudo || '').toLowerCase();

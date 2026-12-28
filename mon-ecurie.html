@@ -78,6 +78,14 @@
 .me .toutecurie{background:#1F3A24;color:#fff;border-radius:16px;padding:14px;margin:0 0 12px}
 .me .toutecurie .grosbtn{background:#FFD979;color:#1F3A24}
 .me .toutecurie .grosbtn:disabled{background:#4F6B52;color:#DDE8D8}
+.me .tabsoins{width:100%;border-collapse:collapse;background:#fff;color:#1f2a22;border-radius:12px;overflow:hidden;font-size:15px;margin:10px 0}
+.me .tabsoins th,.me .tabsoins td{padding:9px 6px;text-align:center;border-bottom:1px solid #E3EBD8}
+.me .tabsoins th{background:#EEF5EA;color:#1F3A24;font-size:13.5px}
+.me .tabsoins td.nom{text-align:left;font-weight:800;color:#1F3A24}
+.me .tabsoins .fait{color:#1E4D2E;font-weight:900}
+.me .tabsoins .afaire{color:#B45309;font-weight:900}
+.me .tabsoins .sans{color:#8a958a}
+@media(max-width:480px){.me .tabsoins{font-size:13.5px}.me .tabsoins th,.me .tabsoins td{padding:8px 3px}.me .tabsoins th{font-size:12px}}
 .me .soinsvue details{margin-top:10px;font-size:15px;line-height:1.6}
 .me .soinsvue summary{cursor:pointer;font-weight:800;color:#1E4D2E;padding:6px 0}
 .me .palefrenier{background:#FBF6E8;border:1.5px dashed #B8892A;border-radius:16px;padding:14px;font-size:15.5px;line-height:1.45}
@@ -91,7 +99,7 @@
 <p style="max-width:720px;margin:0 auto 10px;padding:9px 12px;border-radius:10px;background:#FFF6DC;border:1px solid #E0C46C;color:#5A4410;font:600 14px Barlow,Arial,sans-serif;text-align:center">🧪 <b>Version d'essai</b> : Turf Manager vient d'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.</p>
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
-<script src="/site.js?v=20261228grosscore"></script>
+<script src="/site.js?v=20261228rappelsoins"></script>
 <script src="/commentaires-tm.js?v=20261228tm4"></script>
 <script>
 (function(){
@@ -264,6 +272,9 @@
       soin({ action: 'soins', cheval: b.getAttribute('data-ch'), tache: b.getAttribute('data-tache') }, b); }; });
     P.querySelectorAll('[data-soin-ecurie]').forEach(function(b){ b.onclick = function(){
       soin({ action: 'soins', ecurie: true, tournee: b.getAttribute('data-soin-ecurie') }, b); }; });
+    P.querySelectorAll('[data-soin-tout]').forEach(function(b){ b.onclick = function(){
+      b.textContent = '⏳ Je nourris et je soigne toute l’écurie…';
+      soin({ action: 'soins', ecurie: true, tournee: 'tout' }, b); }; });
   }
   function etatSoin(ok, texte){ return '<span class="etat' + (ok ? ' ok' : '') + '">' + (ok ? '✅ ' : '⏳ ') + texte + '</span>'; }
   function vueSoins(P, j){
@@ -279,12 +290,29 @@
       (j.soinsGraceFin ? '<div class="msg ok">🧹 <b>Période de grâce jusqu’au ' + dt(j.soinsGraceFin) + '</b> : pas de −30 % d’ici là, le temps de prendre le rythme.</div>' : '') +
       '<div class="carte"><h2 class="pf" style="color:#1F3A24;font-size:28px;margin:0 0 6px">🧹 Mes soins</h2>' +
       '<p class="intro">Ici, tu nourris et tu soignes tes chevaux. <b>Un toucher suffit pour chaque tournée.</b><br>Matin 6h–12h · Soir 16h–23h · Nettoyage complet du box une fois par semaine.</p></div>';
-    if (resp.length > 1) {
-      html += '<div class="toutecurie"><div style="font:800 20px Barlow,Arial,sans-serif;margin-bottom:4px">Soigner toute l’écurie</div>' +
-        '<div style="font-size:15px;opacity:.92">Le plus simple quand tu as plusieurs chevaux.</div>' +
-        '<button type="button" class="grosbtn" data-soin-ecurie="matin"' + (matinAFaire ? '' : ' disabled') + '>' + (matinAFaire ? '🌅 Nourrir et soigner toute l’écurie ce matin (' + matinAFaire + ')' : '✅ Matin fait pour toute l’écurie') + '</button>' +
-        '<button type="button" class="grosbtn" data-soin-ecurie="soir"' + (soirAFaire ? '' : ' disabled') + '>' + (soirAFaire ? '🌇 Tournée du soir pour toute l’écurie (' + soirAFaire + ')' : '✅ Soir fait pour toute l’écurie') + '</button></div>';
-    }
+    // 28/12/2026 (Bruno) : un tableau clair de toute l'écurie et un seul clic pour tout faire.
+    var heureParis = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }).slice(0, 2) % 24;
+    var carotteAFaire = resp.filter(function(c){ return !c.soins.carotte; }).length;
+    var nettoyageAFaire = resp.filter(function(c){ return !c.soins.auPre && !c.soins.nettoyage.fait; }).length;
+    var toutAFaire = matinAFaire + (heureParis >= 16 ? soirAFaire : 0) + carotteAFaire + nettoyageAFaire;
+    var cellule = function(ok, texte){ return '<td class="' + (ok ? 'fait' : 'afaire') + '">' + (ok ? '✅ ' : '✍️ ') + texte + '</td>'; };
+    html += '<div class="toutecurie"><div style="font:800 22px Barlow,Arial,sans-serif;margin-bottom:4px">🐴 Toute mon écurie en un clic</div>' +
+      '<div style="font-size:15.5px;line-height:1.45;opacity:.95">Le tableau montre ce qui est fait et ce qui reste à faire pour chaque cheval. <b>Un seul clic</b> nourrit et soigne toute l’écurie : tournée du matin, carotte, nettoyage du box s’il est dû' + (heureParis >= 16 ? ', et tournée du soir' : ' (la tournée du soir se fera à partir de 16h)') + '.</div>' +
+      '<table class="tabsoins"><tr><th style="text-align:left">Cheval</th><th>Matin</th><th>Soir</th><th>Carotte</th><th>Box</th></tr>' +
+      j.chevaux.map(function(c){
+        var so = c.soins;
+        if (!so) return '<tr><td class="nom">' + h(titre(c.nom)) + '</td><td class="sans" colspan="4">Soins bientôt</td></tr>';
+        if (so.carriere) return '<tr><td class="nom">' + h(titre(c.nom)) + '</td><td class="sans" colspan="4">Entraîneur 70/30 : soins assurés</td></tr>';
+        if (!so.responsable) return '<tr><td class="nom">' + h(titre(c.nom)) + '</td>' + cellule(so.matin.fait, so.matin.fait ? 'Fait' : 'À faire') + cellule(so.soir.fait, so.soir.fait ? 'Fait' : 'À faire') + cellule(so.carotte, so.carotte ? 'Donnée' : 'À donner') + (so.auPre ? '<td class="sans">Au pré</td>' : cellule(so.nettoyage.fait, so.nettoyage.fait ? 'Nettoyé' : 'À nettoyer')) + '</tr>';
+        return '<tr><td class="nom">' + h(titre(c.nom)) + '</td>' + cellule(so.matin.fait, so.matin.fait ? 'Fait' : 'À faire') + cellule(so.soir.fait, so.soir.fait ? 'Fait' : 'À faire') + cellule(so.carotte, so.carotte ? 'Donnée' : 'À donner') + (so.auPre ? '<td class="sans">Au pré</td>' : cellule(so.nettoyage.fait, so.nettoyage.fait ? 'Nettoyé' : 'À nettoyer')) + '</tr>';
+      }).join('') + '</table>' +
+      (resp.length
+        ? '<button type="button" class="grosbtn" data-soin-tout="1"' + (toutAFaire ? '' : ' disabled') + '>' + (toutAFaire ? '✅ Tout faire pour toute l’écurie en un clic' : '✅ Tout est fait pour toute l’écurie') + '</button>' +
+          '<div style="font-size:14.5px;opacity:.92;text-align:center">' + (toutAFaire
+            ? 'Il reste : ' + [matinAFaire ? 'matin pour ' + matinAFaire + ' cheval' + (matinAFaire > 1 ? 'aux' : '') : '', heureParis >= 16 && soirAFaire ? 'soir pour ' + soirAFaire + ' cheval' + (soirAFaire > 1 ? 'aux' : '') : '', carotteAFaire ? 'carotte pour ' + carotteAFaire + ' cheval' + (carotteAFaire > 1 ? 'aux' : '') : '', nettoyageAFaire ? 'nettoyage pour ' + nettoyageAFaire + ' cheval' + (nettoyageAFaire > 1 ? 'aux' : '') : ''].filter(Boolean).join(' · ') + '.'
+            : heureParis < 16 && soirAFaire ? 'Il ne restera que la tournée du soir, à partir de 16h.' : 'Rien d’autre à faire aujourd’hui.') + '</div>'
+        : '<div style="font-size:15px">Les soins de tes chevaux sont assurés par ton palefrenier ou par l’entraîneur : tu n’as rien à cocher.</div>') +
+      '</div>';
     html += j.chevaux.map(function(c){
       var so = c.soins;
       if (!so) return '<article class="chevalsoin"><h3 class="nomsoin">' + h(titre(c.nom)) + '</h3><p>Les soins arrivent bientôt pour ce cheval.</p></article>';

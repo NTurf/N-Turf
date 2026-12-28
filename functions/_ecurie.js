@@ -651,7 +651,12 @@ export async function faireSoins(db, uid, { cheval = null, tournee = null, tache
     if (!c) return { erreur: 'Cheval introuvable.' };
     cibles = [c];
   }
-  const taches = tache ? [tache] : (SOINS.taches[tournee] || []).map(([cle]) => cle);
+  // 28/12/2026 (Bruno) : « tout » = tout ce qui est à faire maintenant pour toute l'écurie en un clic :
+  // tournée du matin, carotte et nettoyage du box s'il est dû, plus la tournée du soir à partir de 16h
+  // (on ne fait pas la tournée du soir le matin). Les soins déjà faits ne sont jamais refaits.
+  const taches = tache ? [tache]
+    : tournee === 'tout' ? [...SOINS.taches.matin.map(([cle]) => cle), ...(h >= 16 ? SOINS.taches.soir.map(([cle]) => cle) : []), 'nettoyage', 'carotte']
+    : (SOINS.taches[tournee] || []).map(([cle]) => cle);
   if (!taches.length || taches.some((t) => !TACHES_SOINS[t])) return { erreur: 'Soin inconnu.' };
   const ops = [], touchees = [], dejaFaits = [];
   for (const c of cibles) {
@@ -666,19 +671,23 @@ export async function faireSoins(db, uid, { cheval = null, tournee = null, tache
     const associe = taches.every((t) => t === 'carotte') &&
       (!!(await db.prepare('SELECT 1 FROM ec_parts WHERE cheval = ? AND uid = ?').bind(c.id, uid).first()) ||
        !!(c.groupe && await db.prepare('SELECT 1 FROM ec_gparts WHERE groupe = ? AND uid = ?').bind(c.groupe, uid).first()));
-    const autorise = (t) => estResp || associe || (estPalefrenier &&
+    const autorise = (t) => c.carriere ? t === 'carotte' && (estResp || associe || estPalefrenier)
+      : estResp || associe || (estPalefrenier &&
       (t === 'carotte' || couvertureContrat(contrat, TACHES_SOINS[t].tournee)));
-    if (!taches.every(autorise)) {
+    // En un clic « tout », on ne fait que les soins autorisés pour ce cheval (un palefrenier ne fait
+    // que les tournées couvertes par son contrat) ; un soin demandé seul et non autorisé reste refusé.
+    const tachesCheval = taches.filter(autorise);
+    if (!tachesCheval.length) {
       if (ecurie || charge) continue;
       return { erreur: estPalefrenier
         ? 'Ce soin n\'est pas couvert par votre contrat de palefrenier pour ce cheval.'
         : 'Ce n\'est pas vous qui assurez les soins de ce cheval. Le responsable peut les déléguer à un palefrenier depuis l\'onglet Palefrenier.' };
     }
     const existantes = (await db.prepare(`SELECT s.tache, j.nom auteurNom FROM ec_soins s
-      LEFT JOIN ec_joueurs j ON j.uid = s.auteur WHERE s.cheval = ? AND s.jour = ? AND s.tache IN (${taches.map(() => '?').join(',')})`)
-      .bind(c.id, auj, ...taches).all()).results || [];
+      LEFT JOIN ec_joueurs j ON j.uid = s.auteur WHERE s.cheval = ? AND s.jour = ? AND s.tache IN (${tachesCheval.map(() => '?').join(',')})`)
+      .bind(c.id, auj, ...tachesCheval).all()).results || [];
     const faites = new Map(existantes.map((r) => [r.tache, r.auteurNom]));
-    if (taches.includes('nettoyage') && !faites.has('nettoyage')) {
+    if (tachesCheval.includes('nettoyage') && !faites.has('nettoyage')) {
       const recent = await db.prepare(`SELECT s.jour, j.nom auteurNom FROM ec_soins s
         LEFT JOIN ec_joueurs j ON j.uid = s.auteur
         WHERE s.cheval = ? AND s.tache = 'nettoyage' AND s.jour >= ? ORDER BY s.jour DESC LIMIT 1`)
@@ -686,7 +695,7 @@ export async function faireSoins(db, uid, { cheval = null, tournee = null, tache
       if (recent) faites.set('nettoyage', recent.auteurNom || 'Une écurie');
     }
     let nouvelles = 0;
-    for (const t of taches) {
+    for (const t of tachesCheval) {
       if (faites.has(t)) {
         dejaFaits.push({ cheval: c.nom, tache: TACHES_SOINS[t].nom, auteur: faites.get(t) || 'Une écurie' });
         continue;

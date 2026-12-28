@@ -71,7 +71,7 @@
     </ul>
   </section>
 </main>
-<script src="/site.js?v=20261228grosscore"></script>
+<script src="/site.js?v=20261228rappelsoins"></script>
 <script>
 (function(){
   var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -155,6 +155,7 @@
     }else{
       h+='<section class="bx"><h2>🐎 Mes soins</h2><p class="st">Écurie <b>'+E(D.joueur.nom)+'</b> · Trésorerie : <b>'+F(D.joueur.tresor)+'</b>'+(D.joueur.tresor<0?' · <b class="moins">à découvert : les soins délégués faits par ton palefrenier augmenteront ta dette</b>':'')+'</p>';
       if(D.joueur.soinsGraceFin)h+='<div class="msg ok">Période de grâce jusqu’au '+E(D.joueur.soinsGraceFin.split('-').reverse().join('/'))+' : pas de −30 % d’ici là.</div>';
+      if(D.mesChevaux.length)h+='<button type="button" class="gros" data-ecurie-tout="1">✅ Tout faire pour toute mon écurie en un clic</button><p class="st">Un seul clic : tournée du matin, carotte, nettoyage du box s’il est dû, et tournée du soir à partir de 16h. Le tableau complet est dans Mon écurie, onglet Soins.</p>';
       h+=D.mesChevaux.length?D.mesChevaux.map(function(c){return carteCheval(c,false);}).join(''):'<p class="st">Tu n’as pas encore de cheval dont tu assures les soins.</p>';
       h+='</section>';
       h+='<section class="bx"><h2>🤝 Déléguer à un palefrenier</h2><p class="st">Choisis qui s’occupe de chaque cheval, et pour quelles tournées. Tu gardes la main : journal visible, contrat résiliable à tout moment.</p>'+
@@ -162,7 +163,7 @@
       h+='<section class="bx"><h2>🧑‍🌾 Mon métier de palefrenier</h2>';
       if(D.monProfil){
         h+='<p>Tu es inscrit comme palefrenier. Chevaux en charge : <b>'+D.enCharge.length+' / '+D.tarifs.maxChevaux+'</b><br>Gains du métier : <b class="plus">'+F(D.gains.mois)+'</b> ce mois-ci · <b>'+F(D.gains.total)+'</b> au total.</p>';
-        if(D.enCharge.length>1)h+='<button type="button" class="gros" data-charge="matin">🌅 Faire le matin pour tous mes chevaux en charge</button><button type="button" class="gros soir" data-charge="soir">🌇 Faire le soir pour tous mes chevaux en charge</button>';
+        if(D.enCharge.length)h+='<button type="button" class="gros" data-charge="tout">✅ Tout faire pour tous mes chevaux en charge, en un clic</button><p class="st">Seules les tournées couvertes par chaque contrat sont faites, et payées seulement quand elles sont terminées.</p>';
         h+=D.enCharge.length?D.enCharge.map(function(c){return carteCheval(c,true);}).join(''):'<p class="st">Aucun propriétaire ne t’a encore confié de cheval. Ta fiche est visible ci-dessous.</p>';
       }else{
         h+='<p>Tu aimes t’occuper des chevaux ? Inscris-toi : les propriétaires pourront te confier leurs tournées. <b>6 chevaux suivis = environ 180 fers par jour</b>, plus les nettoyages.</p>';
@@ -194,6 +195,7 @@
         fin(r,pay?'Soin terminé : '+pay+' versés.':'Soin enregistré.');
       });return;
     }
+    if(b.hasAttribute('data-ecurie-tout')){b.disabled=true;b.textContent='⏳ Je nourris et je soigne toute l’écurie…';api('',{action:'soins',ecurie:true,tournee:'tout'}).then(function(r){fin(r,'Toute l’écurie est nourrie et soignée.');});return;}
     if(b.hasAttribute('data-charge')){b.disabled=true;api('',{action:'soins',charge:true,tournee:b.getAttribute('data-charge')}).then(function(r){
       var total=(r.paiements||[]).reduce(function(s,p){return s+p.montant;},0);
       fin(r,total?'Tournées terminées : '+F(total)+' gagnés.':'Tournées enregistrées.');});return;}
