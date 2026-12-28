@@ -52,6 +52,54 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 .bm-moment{flex:1 1 180px;border:1px solid #c98a00;border-radius:7px;padding:4px 7px;background:#fff;line-height:1.3}
 @media(max-width:760px){.bm-ligne{grid-template-columns:86px 36px 1fr 70px}.bm-ligne .co{grid-column:2/5}.bm-ligne .pq{grid-column:2/5}}
 @media(max-width:600px){table.bm-b{font-size:.82em}table.bm-b td,table.bm-b th{padding:4px 2px}}
+/* Confrontation des trois possibilités (déplacée de l'Administration le
+   28/12/2026, demande de Bruno) : même présentation qu'avant, ta synthèse,
+   le banc d'essai et la nouvelle synthèse en 5 chevaux côte à côte, un
+   onglet par réunion puis C1, C2…, une seule course ouverte à la fois.
+   Administrateur seulement : les membres autorisés du Banc d'essai ne la
+   voient pas, et l'interface de données leur est fermée (403). */
+.cpcJours{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+/* Mon course par course compact (27/12/2026, demande de Bruno) : un onglet
+   par réunion, puis les boutons C1, C2… ; une seule course ouverte à la fois,
+   pour ne plus descendre sans fin, sur téléphone comme sur ordinateur. */
+.cpcTabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cpcTabs .btn{padding:7px 13px;font-size:15px;min-height:40px}
+.cpcCs{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin:6px 0}
+.cpcCs button{cursor:pointer;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;font:inherit;line-height:1.25}
+.cpcCs button b{font-size:16px}
+.cpcCs button small{display:block;font-size:13px;font-weight:700;color:var(--soft)}
+.cpcCs button.actif{background:var(--gold);border-color:var(--gold);color:#14213d}
+.cpcCs button.actif small{color:#14213d}
+.cpcCourse{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.cpcCourse h4{font-size:16px;margin:0;line-height:1.35}
+/* Confrontation des trois possibilités (27/12/2026, demande de Bruno) :
+   ta synthèse, le banc d'essai et la nouvelle synthèse restent sur le même
+   écran pour la course ouverte, sans aller à droite et à gauche. */
+.cpcConfront{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.cpcPossibilite{border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
+.cpcPossibilite.nouvelle{border:2px solid var(--gold)}
+.cpcPossibilite h5{font-size:15px;line-height:1.25;margin:0 0 3px}
+.cpcResume{font-size:23px;font-weight:900;line-height:1.25;margin:2px 0 4px;word-break:break-word}
+.cpcLigne{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15px;line-height:1.3;padding:2px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.cpcLigne b{font-size:17px}
+.cpcLigne small{color:var(--soft);font-size:13px}
+.cpcVerdict{font-size:13.5px;line-height:1.35;margin:6px 0 0}
+details.pourquoi,details.explMq{margin:6px 0}
+details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:15px}
+.raison{font-size:14px;line-height:1.5;margin:7px 0}
+.cpcJours .btn{min-height:44px}
+@media(max-width:640px){
+  .cpcCs{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
+  .cpcCourse{padding:7px 9px}
+  .cpcConfront{gap:5px}
+  .cpcPossibilite{padding:6px}
+  .cpcPossibilite h5{font-size:13.5px}
+  .cpcResume{font-size:19px}
+  .cpcLigne{display:block;font-size:13px;line-height:1.25;padding:3px 0}
+  .cpcLigne b{font-size:16px}
+  .cpcLigne small{display:block;font-size:11.5px;line-height:1.25}
+  .cpcVerdict{font-size:12px}
+}
 </style>
 </head>
 <body data-page="membres">
@@ -60,6 +108,20 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
 <div id="refus" class="note" hidden>🔒 Réservé à Bruno et aux membres autorisés.</div>
 <div id="zone" hidden>
 <div style="background:#fff4e5;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#7a4b00">🔒 Page privée, en lecture seule. Merci de ne pas la divulguer.</div>
+
+<section class="card" id="secConfront" hidden style="border:2px solid var(--gold)">
+  <h2 style="font-size:1.35em;line-height:1.2;margin:4px 0 6px;color:#0B3A8C">🏇 Confrontation des trois possibilités · course par course</h2>
+  <p class="sub" style="margin-top:0">Pour chaque course, tu confrontes sur le même écran ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux. C'est pour toi seul : les membres autorisés du Banc d'essai ne voient pas cette partie. Tes pronos du jour sont publiés sur le site dès que tu déposes ton fichier dans l'Administration, et ceux de demain se publieront tout seuls demain matin.</p>
+  <div class="cpcJours">
+  <button type="button" class="btn ghost" id="cpcAuj">Aujourd'hui</button>
+  <button type="button" class="btn" id="cpcDemain">Demain</button>
+  </div>
+  <div id="cpcZone"><p>Je charge ta nouvelle synthèse course par course…</p></div>
+  <details class="explMq"><summary>Comment ça marche, en phrases complètes</summary>
+  <p>Quand tu déposes ton fichier course par course à l'étape 1 de « Mon Quinté », dans l'Administration, tes pronos d'aujourd'hui sont publiés sur le site tout de suite, et ceux de demain sont mis en attente tout seuls : ils se publieront demain matin, sans geste en plus de ta part. Tu choisis ici un onglet par réunion, puis les boutons C1, C2 et la suite. Une seule course est ouverte à la fois, et ses trois possibilités restent côte à côte sur le même écran : ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux, dans l'ordre des priorités du calcul. C'est la même présentation compacte sur téléphone et sur ordinateur, et les explications restent repliées derrière « Pourquoi cet ordre ? » jusqu'à ce que tu choisisses de les ouvrir.</p>
+  <p>Pour le détail complet, la comparaison avec ta synthèse et le bilan gelé : <a href="/admin-cpc-historique.html?v=20261227cpc6">ouvrir le course par course historique privé</a>.</p>
+  </details>
+</section>
 
 <div id="reunionsHaut"></div>
 <section class="card" id="secDecision" style="border:3px solid #c98a00;background:#fffaf0">
@@ -437,6 +499,148 @@ table.bm-b td:first-child,table.bm-b th:first-child{text-align:left}
   document.getElementById('accAjout').onclick = function(){ envoyerAcces({ pseudo: document.getElementById('accPseudo').value }); };
   fetch('/api/admin/banc-acces', { credentials: 'same-origin', cache: 'no-store' })
     .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) rendreAcces(d); }).catch(function(){});
+})();
+</script>
+<script>
+// Confrontation des trois possibilités (déplacée de l'Administration dans le
+// Banc d'essai le 28/12/2026, demande de Bruno). Même présentation qu'avant.
+// course par course, téléphone et ordinateur, explications repliées.
+// Administrateur seulement : l'interface est fermée aux visiteurs (403).
+(function(){
+  var zone = document.getElementById('cpcZone');
+  if (!zone) return;
+  var E = function(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var jourParis = function(delta){ return new Date(Date.now() + (delta || 0) * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
+  var fr = function(j){ return j ? j.split('-').reverse().join('/') : ''; };
+  function api(jour, hippo){
+    return fetch('/api/admin/cpc-historique?vue=test&jour=' + encodeURIComponent(jour) +
+      '&hippo=' + encodeURIComponent(hippo || ''), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.erreur || 'Erreur'); return d; }); });
+  }
+  function courseHtml(c){
+    var taille = c.tailleAffinee || 5;
+    var synthese = (c.synthese || []).slice(0, 8);
+    var banc = (c.banc || []).slice(0, 4);
+    var sel = (c.affinee || []).slice(0, taille);
+    var heure = c.heure ? new Date(c.heure).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
+    function verdict(v, nouvelle){
+      if (!v) return '';
+      if (nouvelle) return '<p class="cpcVerdict">' + (v.gagnantDans
+        ? 'Le gagnant était dans nos ' + (v.taille || taille) + ' chevaux.'
+        : 'Le gagnant n\'était pas dans nos ' + (v.taille || taille) + ' chevaux.') +
+        ' Nous avions ' + v.dansLes3 + ' chevaux dans les trois premiers et ' +
+        v.dansLes5 + ' dans les cinq premiers.</p>';
+      return '<p class="cpcVerdict">' + (v.gagnantDans3
+        ? 'Le gagnant était dans les trois premiers.'
+        : 'Le gagnant n\'était pas dans les trois premiers.') +
+        ' Nous avions ' + v.dans3 + ' chevaux dans les trois premiers.</p>';
+    }
+    function possibilite(titre, liste, phraseVide, verdictHtml, nouvelle){
+      var lignes = liste.map(function(x, i){
+        var mv = '';
+        if (nouvelle) {
+          mv = x.mouvement > 0 ? '▲ monté de ta synthèse n°' + x.rangSynthese
+            : x.mouvement < 0 ? '▼ rétrogradé de ta synthèse n°' + x.rangSynthese
+            : !x.rangSynthese ? '▲ entré dans les ' + taille + ', il n\'était pas dans ta synthèse' : '';
+        }
+        return '<div class="cpcLigne">' + (i + 1) + '. <b>' + x.n + '</b>' +
+          (x.nom ? ' ' + E(x.nom) : '') + (mv ? ' <small>' + E(mv) + '</small>' : '') + '</div>';
+      }).join('');
+      return '<section class="cpcPossibilite' + (nouvelle ? ' nouvelle' : '') + '"><h5>' + E(titre) + '</h5>' +
+        (liste.length
+          ? '<p class="cpcResume">' + E(liste.map(function(x){ return x.n; }).join(' - ')) + '</p>' + lignes
+          : '<p>' + E(phraseVide) + '</p>') +
+        verdictHtml + '</section>';
+    }
+    var raisons = sel.map(function(x, i){
+      if (!(x.raisons || []).length) return '';
+      return '<p class="raison"><b>' + (i + 1) + '. ' + x.n + (x.nom ? ' ' + E(x.nom) : '') + '</b> — ' +
+        E(x.raisons.join(' · ')) + '</p>';
+    }).join('');
+    return '<div class="cpcCourse"><h4>C' + c.course + (heure ? ' · ' + heure : '') +
+      (c.prix ? ' · ' + E(c.prix) : '') + '</h4>' +
+      '<p>Voici la confrontation des trois possibilités pour cette course, sur le même écran.</p>' +
+      '<div class="cpcConfront">' +
+      possibilite('Ta synthèse, les huit premiers', synthese,
+        'Ta synthèse n\'est pas encore disponible pour cette course.',
+        verdict(c.verdict && c.verdict.synthese, false), false) +
+      possibilite('Le banc d\'essai', banc,
+        'Le banc d\'essai n\'a pas encore de sélection pour cette course.',
+        verdict(c.verdict && c.verdict.banc, false), false) +
+      possibilite('La nouvelle synthèse en ' + taille + ' chevaux', sel,
+        'La nouvelle synthèse n\'est pas encore disponible pour cette course.',
+        verdict(c.verdict && c.verdict.affinee, true), true) +
+      '</div>' +
+      (sel.length && sel.length < taille
+        ? '<p>La nouvelle synthèse ne compte que ' + sel.length + ' chevaux pour cette course, parce que ton fichier n\'en cite pas davantage.</p>' : '') +
+      (c.arrivee && c.arrivee.length ? '<p>Arrivée : <b>' + E(c.arrivee.join(' - ')) + '</b></p>' : '') +
+      '<details class="pourquoi"><summary>Pourquoi cet ordre ? Les explications, cheval par cheval</summary>' + raisons +
+      (c.histConnu ? '<p>Historique connu pour ' + c.histConnu.chevaux + ' chevaux cités sur ' + c.histConnu.cites +
+        ' (' + c.histConnu.courses + ' course(s) détaillée(s) retrouvée(s)).</p>' : '') +
+      '</details></div>';
+  }
+  // Un onglet par réunion, puis C1, C2… : une seule course ouverte à la fois.
+  var toutesReunions = [], reunionActive = 0, courseActive = 0, jourEnCours = null;
+  function afficher(){
+    var d = toutesReunions[reunionActive];
+    if (!d) return;
+    var courses = d.courses || [];
+    if (courseActive >= courses.length) courseActive = 0;
+    var onglets = toutesReunions.map(function(r, i){
+      return '<button type="button" class="btn' + (i === reunionActive ? '' : ' ghost') +
+        '" data-reunion="' + i + '">' + E(r.hippo || 'Réunion') + '</button>';
+    }).join('');
+    var boutons = courses.map(function(c, i){
+      var sel = (c.affinee || []).slice(0, c.tailleAffinee || 5);
+      return '<button type="button" class="' + (i === courseActive ? 'actif' : '') +
+        '" data-course="' + i + '"><b>C' + c.course + '</b><small>' +
+        E(sel.map(function(x){ return x.n; }).join('-')) + '</small></button>';
+    }).join('');
+    zone.innerHTML = '<p>Confrontation des trois possibilités du <b>' + fr(jourEnCours) + '</b> : ta synthèse, le banc d\'essai et la nouvelle synthèse en <b>5 chevaux</b> par course, dans l\'ordre des priorités du calcul. Choisis ta réunion, puis ta course :</p>' +
+      '<div class="cpcTabs">' + onglets + '</div>' +
+      '<div class="cpcCs">' + boutons + '</div>' +
+      (courses[courseActive] ? courseHtml(courses[courseActive]) : '');
+    zone.querySelectorAll('[data-reunion]').forEach(function(b){
+      b.onclick = function(){ reunionActive = +b.getAttribute('data-reunion'); courseActive = 0; afficher(); };
+    });
+    zone.querySelectorAll('[data-course]').forEach(function(b){
+      b.onclick = function(){ courseActive = +b.getAttribute('data-course'); afficher(); };
+    });
+  }
+  var jourAffiche = null;
+  function charger(jour, repli){
+    jourAffiche = jour;
+    document.getElementById('cpcAuj').className = 'btn' + (jour === jourParis(0) ? '' : ' ghost');
+    document.getElementById('cpcDemain').className = 'btn' + (jour === jourParis(1) ? '' : ' ghost');
+    zone.innerHTML = '<p>Je charge ta nouvelle synthèse du ' + fr(jour) + '…</p>';
+    return api(jour, '').then(function(d){
+      if (!d.courses || !d.courses.length) {
+        if (repli && jour !== jourParis(0)) return charger(jourParis(0), false).then(function(){
+          zone.insertAdjacentHTML('afterbegin', '<p>Demain n\'est pas encore absorbé : je te montre aujourd\'hui en attendant. Dépose ton fichier course par course à l\'étape 1 de « Mon Quinté », et demain s\'affichera ici tout seul, sans publier.</p>');
+        });
+        zone.innerHTML = '<p>' + E(d.message || 'Ton fichier course par course n\'est pas encore absorbé pour ce jour. Dépose-le à l\'étape 1 de « Mon Quinté », dans l\'Administration : aujourd\'hui et demain seront enregistrés en privé tout seuls, et ta nouvelle synthèse en 5 chevaux s\'affichera ici, sans publier.') + '</p>';
+        return;
+      }
+      var reunions = (d.reunions && d.reunions.length) ? d.reunions : [d.hippo];
+      var autres = reunions.filter(function(h){ return h && h !== d.hippo; });
+      return Promise.all(autres.map(function(h){ return api(jour, h).catch(function(){ return null; }); }))
+        .then(function(reste){
+          toutesReunions = [d].concat(reste.filter(function(x){ return x && x.courses && x.courses.length; }));
+          reunionActive = 0; courseActive = 0; jourEnCours = jour;
+          afficher();
+        });
+    }).catch(function(){
+      zone.innerHTML = '<p>Cette synthèse est réservée à l\'administrateur, pour toi seul.</p>';
+    });
+  }
+  document.getElementById('cpcAuj').onclick = function(){ charger(jourParis(0), false); };
+  document.getElementById('cpcDemain').onclick = function(){ charger(jourParis(1), false); };
+  NTURF_MOI.then(function(m){
+    if (m && m.connecte && m.role === 'admin') {
+      document.getElementById('secConfront').hidden = false;
+      charger(jourParis(1), true);
+    }
+  });
 })();
 </script>
 </body>
