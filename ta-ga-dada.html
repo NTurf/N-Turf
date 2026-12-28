@@ -36,22 +36,25 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
 .tg-couv img{width:100%;height:100%;object-fit:cover;display:block}
 .tg-couv .tg-fond{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:76px}
 .tg-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;background:rgba(13,30,61,.9);color:#fff;font-size:32px;padding-left:5px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
-.tg-voile{position:absolute;left:0;right:84px;bottom:16px;padding:26px 14px 4px;background:linear-gradient(transparent,rgba(0,0,0,.5));pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.tg-voile{position:absolute;left:0;right:62px;bottom:14px;padding:26px 14px 4px;background:linear-gradient(transparent,rgba(0,0,0,.5));pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85)}
 .tg-voile a,.tg-voile button{pointer-events:auto}
 .tg-qui{margin:0;font-size:13.5px;font-weight:800;line-height:1.25;opacity:.94}
 .tg-qui a{color:#fff;text-decoration:none}
 .tg-titre{margin:1px 0 0;color:#fff;font-size:13.5px;font-weight:600;line-height:1.25;opacity:.88;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.tg-rail{position:absolute;right:10px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:13px;z-index:5}
-.tg-rail button.tg-petit .tg-ico{font-size:23px}
-.tg-rail button,.tg-rail a.tg-avatar{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:none;text-shadow:0 1px 4px rgba(0,0,0,.9);padding:0}
-.tg-rail .tg-ico{font-size:34px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}
+/* 28/12/2026 (Bruno) : colonne de droite plus petite et discrète, pour ne plus
+   cacher la vidéo ou la photo, sur téléphone comme sur ordinateur. Les zones
+   à toucher restent assez grandes, c'est seulement le dessin qui rapetisse. */
+.tg-rail{position:absolute;right:7px;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:5}
+.tg-rail button.tg-petit .tg-ico{font-size:18px}
+.tg-rail button,.tg-rail a.tg-avatar{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:40px;background:none;border:0;color:#fff;font:inherit;font-size:11px;font-weight:800;cursor:pointer;text-decoration:none;text-shadow:0 1px 4px rgba(0,0,0,.9);padding:2px 0}
+.tg-rail .tg-ico{font-size:26px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}
 .tg-rail button.aime .tg-ico{color:#FF3B5C}
-.tg-avatar .tg-rond{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#F0B429;color:#0D1E3D;font-size:21px;font-weight:900;border:2px solid #fff}
-/* 28/12/2026 (Bruno) : le bouton son bien visible, gros rond bleu marine bord doré,
-   écrit « Son » dessous, impossible à manquer sur téléphone comme sur ordinateur. */
-.tg-rail button.tg-son{width:56px;height:56px;border-radius:50%;background:rgba(13,30,61,.82);border:2.5px solid #F0B429;justify-content:center;gap:0;box-shadow:0 3px 12px rgba(0,0,0,.45)}
-.tg-rail button.tg-son .tg-ico{font-size:25px!important}
-.tg-rail button.tg-son .tg-son-mot{font-size:10.5px;font-weight:900;line-height:1.1;color:#FFD979}
+.tg-avatar .tg-rond{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#F0B429;color:#0D1E3D;font-size:17px;font-weight:900;border:1.5px solid #fff}
+/* Le bouton son reste facile à trouver, rond bleu marine bord doré et écrit
+   « Son » dessous, mais en plus petit pour ne pas parasiter l'image. */
+.tg-rail button.tg-son{width:42px;height:42px;min-width:42px;border-radius:50%;background:rgba(13,30,61,.82);border:2px solid #F0B429;justify-content:center;gap:0;padding:0;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.tg-rail button.tg-son .tg-ico{font-size:19px!important}
+.tg-rail button.tg-son .tg-son-mot{font-size:9px;font-weight:900;line-height:1.1;color:#FFD979}
 .tg-rail button.tg-son.actif{background:#F0B429}
 .tg-rail button.tg-son.actif .tg-son-mot{color:#0D1E3D}
 .tg-installer{position:absolute;z-index:9;top:52px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(13,30,61,.92);border:2px solid #F0B429;border-radius:999px;padding:4px 6px 4px 16px;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap}
