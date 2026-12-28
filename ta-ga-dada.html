@@ -104,8 +104,10 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   body[data-page="tagada"]>header .burger .blab{font-size:8px!important;font-weight:800;text-transform:uppercase;line-height:1.1}
   body[data-page="tagada"] main{max-width:none!important;margin:0!important;padding:0!important}
   .tg-wrap{max-width:none;width:100%;height:100dvh}
-  .tg-filtres{position:absolute;z-index:6;top:10px;left:64px;right:6px;padding:4px 2px 6px}
-  .tg-filtres button{min-height:34px;padding:5px 12px;background:rgba(255,255,255,.92);font-size:13.5px}
+  /* Boutons du haut plus petits et discrets sur téléphone (28/12/2026, Bruno) :
+     ils ne doivent pas parasiter l'image, l'écriture reste lisible. */
+  .tg-filtres{position:absolute;z-index:6;top:14px;left:62px;right:6px;gap:4px;padding:2px 2px 4px}
+  .tg-filtres button{min-height:29px;padding:3px 9px;border-width:1px;background:rgba(255,255,255,.92);font-size:12px;font-weight:700}
   .tg-filtres button.on{background:#F0B429}
   .tg-installer{top:58px}
   .tg-wrap{width:100%}
