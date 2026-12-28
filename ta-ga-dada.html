@@ -7,9 +7,11 @@
 <meta name="description" content="TA-GA-DADA de N-TURF : fais défiler les vidéos et les photos des membres, des pronostiqueurs, des professionnels et de Fanny, les unes après les autres.">
 <meta name="theme-color" content="#0D1E3D">
 <!-- 28/12/2026 (Bruno) : TA-GA-DADA comme une application, en dehors du site tout en
-     restant intégrée dedans : manifeste propre, icône propre sur l'écran d'accueil du
-     téléphone, ouverture directe sur le défilement, sans passer par le site. -->
-<link rel="manifest" href="/manifest-ta-ga-dada.webmanifest?v=2">
+     restant intégrée dedans. Meme application que celle deja installee sur le
+     telephone (manifeste principal, meme identite) : son icone devient
+     TA-GA-DADA toute seule, sans desinstaller ni passer par Chrome, et elle
+     ouvre directement le défilement. La barre du bas mene ensuite au site. -->
+<link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-ta-ga-dada/192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/icone-ta-ga-dada/180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -134,7 +136,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   <div class="tg-etat">Chargement de TA-GA-DADA…</div>
 </section>
 <nav class="tg-barre" aria-label="Barre TA-GA-DADA">
-  <a href="/"><span class="tg-bico" aria-hidden="true">🏠</span>Accueil</a>
+  <a href="/?accueil=1"><span class="tg-bico" aria-hidden="true">🏠</span>Accueil</a>
   <button type="button" class="actif" id="tgHaut"><span class="tg-bico" aria-hidden="true">🐎</span>TA-GA-DADA</button>
   <a class="tg-plus2" href="/fiche-pronos.html#video" aria-label="Ajouter ma vidéo ou ma photo" title="Ajouter ma vidéo ou ma photo">+</a>
   <a href="/messages.html"><span class="tg-bico" aria-hidden="true">💬</span>Messages</a>
