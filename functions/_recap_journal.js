@@ -375,7 +375,7 @@ async function assurerNotesHier(db, admin, hier) {
     const dateFr = hier.split('-').reverse().join('/');
     const deja = await db.prepare("SELECT id, texte FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC LIMIT 1")
       .bind('%notes du ' + dateFr + '%').first();
-    if (deja && String(deja.texte || '').includes('<!--notes-v3-->')) return deja.id;
+    if (deja && String(deja.texte || '').includes('<!--notes-v4-->')) return deja.id;
     const p = await prog(db, hier).catch(() => null);
     const reunions = ((p && p.programme && p.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
     if (!reunions.length) return null;
@@ -402,22 +402,27 @@ async function assurerNotesHier(db, admin, hier) {
         })),
       }).catch(() => ({}));
       const favori = (det.partants || []).filter((x) => !x.np && x.cote > 0).sort((a, b) => a.cote - b.cote)[0];
-      const ligneCheval = (n, rang) => {
+      // Présentation visuelle (28/12/2026, Bruno) : chaque cheval dans un
+      // mini-encadré, rang en pastille, nom en gras, commentaire dessous.
+      const ligneCheval = (n, rang, mention) => {
         const x = par(n);
-        const tete = rang === 1 ? '1er' : rang ? rang + 'e' : 'Disqualifié';
-        const contexte = [x.monte ? 'avec ' + esc(x.monte) : '', ferTxt(x).replace(/^, /, ''),
-          x.cote ? 'cote ' + coteFr(x.cote) + ' contre 1' : ''].filter(Boolean).join(', ');
+        const tete = rang === 1 ? '1er' : rang ? rang + 'e' : 'Disq.';
+        const contexte = [mention || '', x.monte ? 'avec ' + esc(x.monte) : '', ferTxt(x).replace(/^, /, ''),
+          x.cote ? 'cote ' + coteFr(x.cote) + ' contre 1' : ''].filter(Boolean).join(' · ');
         const note = notes[n];
-        return `<p style="margin:6px 0"><b>${tete} — ${esc(nomP(det, n))} (n° ${n})</b>${contexte ? ' <span style="color:#5B6B85">(' + contexte + ')</span>' : ''}<br>`
+        const classe = rang === 1 ? ' gagnant' : rang ? '' : ' disqualifie';
+        return `<article class="notes-cheval${classe}"><div class="notes-cheval-tete"><span class="notes-rang">${tete}</span>`
+          + `<div><div class="notes-cheval-nom">${esc(nomP(det, n))} <span class="notes-cheval-num">n° ${n}</span></div>`
+          + (contexte ? `<div class="notes-cheval-contexte">${contexte}</div>` : '') + '</div></div>'
+          + `<p class="notes-cheval-texte">`
           + (note ? esc(note) : rang === 1 ? 'S\'impose dans cette course.'
             : rang ? 'Termine à cette place, sans note de parcours lisible pour cette sortie.'
-            : 'Disqualifié pour allure irrégulière.') + '</p>';
+            : 'Disqualifié pour allure irrégulière.') + '</p></article>';
       };
       const lignes = arr.slice(0, 5).map((n, i) => ligneCheval(n, i + 1));
       // le favori battu hors des cinq premiers mérite aussi son explication
       if (favori && !arr.slice(0, 5).includes(favori.n) && !disq.includes(favori.n))
-        lignes.push(ligneCheval(favori.n, arr.indexOf(favori.n) >= 0 ? arr.indexOf(favori.n) + 1 : null)
-          .replace('</b>', ' — le favori battu</b>'));
+        lignes.push(ligneCheval(favori.n, arr.indexOf(favori.n) >= 0 ? arr.indexOf(favori.n) + 1 : null, 'Le favori battu'));
       for (const n of disq) if (!arr.slice(0, 5).includes(n)) lignes.push(ligneCheval(n, null));
       const aRetenir = [];
       if (/TENOR DE BAUNE/i.test(det.libelle || ''))
@@ -427,12 +432,17 @@ async function assurerNotesHier(db, admin, hier) {
       const outsider = arr.slice(0, 3).map(par).filter((x) => x.cote >= 15)[0];
       if (outsider) aRetenir.push(`À retenir aussi : <b>${esc(outsider.nom)}</b>, ${arr.indexOf(outsider.n) + 1}e à la cote de ${coteFr(outsider.cote)} contre 1.`);
       const spec = /MONTE/i.test(det.discipline || det.specialite || '') ? 'Monté' : /ATTELE/i.test(det.discipline || det.specialite || '') ? 'Attelé' : esc(det.discipline || '');
-      return (`<p style="margin:14px 0 2px"><b>${c.numOrdre}${c.numOrdre === 1 ? 'ère' : 'e'} - ${esc(det.libelle || '')}</b><br>${spec}${det.distance ? ' - ' + det.distance + 'm' : ''}${det.allocation ? ' - ' + nb(det.allocation) + ' €' : ''} - ${(det.partants || []).filter((x) => !x.np).length} Partants<br>Arrivée : <b>${arr.slice(0, 7).join(' - ')}</b></p>`
-        + lignes.join('')
-        + (aRetenir.length ? `<p style="margin:6px 0"><b>Ce qu'il faut retenir :</b> ${aRetenir.join(' ')}</p>` : ''));
+      // Chaque course dans son encadré, le prix en gras en tête (28/12/2026, Bruno).
+      return (`<section class="notes-course"><div class="notes-course-tete">`
+        + `<h3 class="notes-course-titre">${c.numOrdre}${c.numOrdre === 1 ? 'ère' : 'e'} — ${esc(det.libelle || '')}</h3>`
+        + `<div class="notes-course-meta">${spec}${det.distance ? ' · ' + det.distance + ' m' : ''}${det.allocation ? ' · ' + nb(det.allocation) + ' €' : ''} · ${(det.partants || []).filter((x) => !x.np).length} partants</div>`
+        + `<div class="notes-arrivee">Arrivée : <b>${arr.slice(0, 7).join(' - ')}</b></div></div>`
+        + `<div class="notes-chevaux">${lignes.join('')}</div>`
+        + (aRetenir.length ? `<div class="notes-retenir"><b>Ce qu'il faut retenir :</b> ${aRetenir.join(' ')}</div>` : '')
+        + '</section>');
     }))).filter(Boolean);
     if (!blocs.length) return null;
-    const texte = `<!--notes-v3--><p>Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
+    const texte = `<!--notes-v4--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
     if (deja && String(deja.texte || '').includes('Le compte rendu N-TURF')) {
       await db.prepare("UPDATE billets SET titre = ?, texte = ?, modifie = datetime('now') WHERE id = ?").bind(titre, texte, deja.id).run();
       return deja.id;

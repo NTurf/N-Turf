@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<link rel="stylesheet" href="/nturf.css?v=20261228notes1">
 <style>
 .chx .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .chx .chiffres div{background:#EEF3FA;border-radius:12px;padding:10px;text-align:center;color:#3B5078;font-size:13px}
@@ -175,13 +175,20 @@
           corps = E(f.nom) + ' termine ' + res + (c.partants ? ' sur ' + c.partants + ' partants' : '') + '.' + suite
             + ' <span style="color:#5B6B85">Note de parcours pas encore lisible pour cette sortie.</span>';
         }
-        return '<div style="padding:10px 0;border-top:1px solid #C3D0E6">'
-          + '<div><b>' + fr(c.jour) + ' · ' + E(c.hippo) + '</b>' + (c.prix ? ' · ' + E(c.prix) : '')
-          + ' — <b>' + res + '</b>' + (c.partants && c.place ? ' sur ' + c.partants : '') + '</div>'
-          + (cond ? '<div style="font-size:13px;color:#5B6B85;margin-top:2px">' + cond + '</div>' : '')
-          + '<div style="margin-top:4px;line-height:1.55">' + corps + '</div>'
-          + (faits ? '<div style="font-size:13px;color:#5B6B85;margin-top:3px">' + faits + '.</div>' : '')
-          + '</div>';
+        // Même présentation que la Gazette (28/12/2026, Bruno) : la course
+        // dans un encadré, le prix en gras, le commentaire en mini-encadré.
+        var classe = c.place === 1 ? ' gagnant' : (!c.place && c.statut) ? ' disqualifie' : '';
+        var rang = c.place === 1 ? '1er' : c.place > 1 ? c.place + 'e' : '—';
+        return '<section class="notes-course fiche"><div class="notes-course-tete">'
+          + '<h4 class="notes-course-titre">' + fr(c.jour) + ' · ' + E(c.hippo) + (c.prix ? ' — ' + E(c.prix) : '') + '</h4>'
+          + (cond ? '<div class="notes-course-meta">' + cond + '</div>' : '')
+          + '<div class="notes-arrivee">Résultat : <b>' + res + (c.partants && c.place ? ' sur ' + c.partants : '') + '</b></div></div>'
+          + '<div class="notes-chevaux"><article class="notes-cheval' + classe + '">'
+          + '<div class="notes-cheval-tete"><span class="notes-rang">' + rang + '</span>'
+          + '<div><div class="notes-cheval-nom">' + E(f.nom) + '</div>'
+          + (faits ? '<div class="notes-cheval-contexte">' + faits + '.</div>' : '') + '</div></div>'
+          + '<p class="notes-cheval-texte">' + corps + '</p>'
+          + '</article></div></section>';
       }).join('');
       h += '<div class="bloc"><h3 class="fc-h">📝 Commentaire de ses 5 dernières courses</h3>'
         + '<p style="margin:0 0 6px;font-size:14px;color:#0D1E3D"><b>' + tendance + '</b></p>'
