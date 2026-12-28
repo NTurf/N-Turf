@@ -141,6 +141,22 @@
     if (f.prochaines && f.prochaines.length) h += '<div class="bloc"><h3 class="fc-h">Sa prochaine course</h3><table class="st">' + f.prochaines.map(function(c){
       var lien = f.pays === 'FR' && c.r ? '/jeu.html#course/' + c.jour + '/' + c.r + '/' + c.c : '/programme.html?pays=' + f.pays;
       return '<tr><td>' + fr(c.jour).slice(0, 5) + '</td><td><a href="' + lien + '"><b>' + E(c.hippo) + (c.r ? ' · R' + c.r : '') + 'C' + c.c + '</b></a><small>' + E(c.prix || '') + ' · n° ' + c.num + (c.jockey ? ' · ' + E(c.jockey) : '') + '</small></td></tr>'; }).join('') + '</table></div>';
+    // Commentaire de ses 5 dernières courses (28/12/2026, Bruno) : pour les partants du jour,
+    // comment il a couru récemment, en phrases complètes, à partir de ses courses enregistrées.
+    if (f.courses && f.courses.length) {
+      var com5 = f.courses.slice(0, 5).map(function(c){
+        var res = c.place === 1 ? 's\'impose' : c.place === 2 ? 'prend la deuxième place' : c.place === 3 ? 'prend la troisième place'
+          : c.place > 3 ? 'termine ' + c.place + 'e' : c.statut ? 'est ' + statut(c.statut) : 'ne fait pas l\'arrivée';
+        var suite = c.place === 1 ? ' Une course à retenir.' : (c.place >= 2 && c.place <= 3) ? ' Il était dans le coup.' :
+          (c.cote && c.cote <= 4 && !(c.place >= 1 && c.place <= 3)) ? ' Battu alors qu\'il était joué : à reprendre avec prudence.' : '';
+        return '<div style="padding:8px 0;border-top:1px solid #C3D0E6"><b>' + fr(c.jour) + ' · ' + E(c.hippo) + '</b>' +
+          (c.prix ? ' · ' + E(c.prix) : '') + '<div style="margin-top:3px;line-height:1.5">' + E(f.nom) + ' ' + res +
+          (c.jockey ? ' avec ' + E(c.jockey) : '') + (c.cote ? ', à la cote de ' + String(c.cote).replace('.', ',') + ' contre 1' : '') +
+          (c.fer ? ', ferrure ' + E(c.fer) : '') + (c.rk ? ', en ' + rk(c.rk) : '') + '.' + suite + '</div></div>';
+      }).join('');
+      h += '<div class="bloc"><h3 class="fc-h">📝 Commentaire de ses 5 dernières courses</h3>' +
+        '<p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Comment ' + E(f.nom) + ' a couru lors de ses cinq dernières sorties connues</p>' + com5 + '</div>';
+    }
     // Ses courses
     if (f.courses && f.courses.length) {
       var nos = f.courses.filter(function(c){ return !c.pmu; }), avant = f.courses.length - nos.length;

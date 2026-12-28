@@ -475,12 +475,10 @@ export async function onRequestGet({ request, env }) {
   const hierIso = new Date(Date.parse(jourParis() + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
   const hierFr = hierIso.split('-').reverse().join('-');
   const hierFr2 = hierIso.split('-').reverse().join('/');
-  const notesHier = billets.filter((b) => /notes/i.test(b.titre || ''))
-    .sort((a, b) => {
-      const score = (x) => ((x.titre || '').includes(hierFr) || (x.titre || '').includes(hierFr2) ? 4 : 0)
-        + (/récapitulatif complet/i.test(x.titre || '') ? 2 : 0) + (/vincennes/i.test(x.titre || '') ? 1 : 0);
-      return score(b) - score(a) || b.id - a.id;
-    })[0] || null;
+  // Seulement les notes de la veille (28/12/2026, Bruno) : jamais celles d'avant-hier à la place.
+  const notesHier = billets.filter((b) => /notes/i.test(b.titre || '')
+      && ((b.titre || '').includes(hierFr) || (b.titre || '').includes(hierFr2)))
+    .sort((a, b) => ((/récapitulatif complet/i.test(b.titre || '') ? 1 : 0) - (/récapitulatif complet/i.test(a.titre || '') ? 1 : 0)) || b.id - a.id)[0] || null;
   const pageNotes = `<div class="gz-feuille">
       ${bandeau('📝 Les notes d’hier', 6)}
       ${notesHier ? `<div class="gz-dense"><article class="billet"><h2 style="font-family:'Playfair Display',Georgia,serif;color:#0D1E3D;font-size:30px;margin:10px 0 4px">${esc(notesHier.titre)}</h2><p class="note2">Par ${esc(notesHier.auteur || 'N-TURF')} · récapitulatif course par course de la veille</p><div class="txt">${notesHier.texte}</div></article></div><p class="gazette-signature"><a href="${lienBillet(notesHier)}">Ces notes dans le Journal N-TURF →</a></p>`
