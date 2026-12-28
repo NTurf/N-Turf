@@ -137,7 +137,7 @@ function bilanJour(L, D) {
 }
 
 const STYLE = `<style>
-.fil{font-size:14px;color:var(--soft);margin:12px 0 4px}.fil a{color:var(--blue);text-decoration:none}
+.filariane{font-size:14px;color:var(--soft);margin:12px 0 4px}.filariane a{color:var(--blue);text-decoration:none}
 .bilan{background:#F3F6FC;border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:16px}
 section.reu h2{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:6px;margin:0 0 4px;font-size:22px}
 section.reu .hp{color:var(--soft);font-size:14px;margin:0 0 6px}
@@ -155,10 +155,20 @@ table.tarr small{color:var(--soft)}
 .selnt b{display:inline-block;min-width:24px;text-align:center;border:1px solid var(--blue);border-radius:5px;color:var(--blue)}.selnt b.ok{background:#C62828;border-color:#C62828;color:#fff}
 table.rap caption{text-align:left;font-weight:700;color:var(--blue);padding:4px 0;font-size:14px}
 table.rap small{color:var(--soft)}
-ul.jours{columns:2;padding-left:18px}ul.jours li{margin:3px 0}ul.jours a{color:var(--blue)}
-h2.mois{color:var(--blue);font-size:19px;margin:14px 0 4px}
+details.annee{border:1.5px solid #C9960C;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
+details.annee>summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:24px;font-weight:900;color:#0D1E3D;background:linear-gradient(180deg,#FFF8E1,#FDFBF4);display:flex;justify-content:space-between;align-items:center;min-height:56px}
+details.annee>summary::-webkit-details-marker,details.moisd>summary::-webkit-details-marker{display:none}
+details.annee>summary::after,details.moisd>summary::after{content:'▾';font-size:22px;color:#8A6408}
+details.annee:not([open])>summary::after,details.moisd:not([open])>summary::after{content:'▸'}
+details.annee>summary small{font-size:14px;font-weight:700;color:var(--soft)}
+details.moisd{border-top:1px solid var(--line)}
+details.moisd>summary{cursor:pointer;list-style:none;padding:12px 16px;font-size:19px;font-weight:800;color:var(--blue);display:flex;justify-content:space-between;align-items:center;min-height:50px}
+details.moisd>summary small{font-size:13.5px;font-weight:700;color:var(--soft)}
+.jours{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:4px 14px 16px}
+.jours a{display:flex;align-items:center;min-height:48px;padding:9px 13px;border:1.5px solid #C9D6EA;border-radius:10px;background:#F8FAFD;color:#0D1E3D;font-weight:700;text-decoration:none}
+.jours a:hover{border-color:#C9960C;background:#FFF8E1}
 .note{font-size:13px;color:var(--mute)}
-@media (max-width:520px){ul.jours{columns:1}table.tarr th:nth-child(5),table.tarr td:nth-child(5){display:none}}
+@media (max-width:520px){.jours{grid-template-columns:1fr}table.tarr th:nth-child(5),table.tarr td:nth-child(5){display:none}}
 </style>`;
 
 function page(titreP, desc, canon, corps, ld) {
@@ -216,15 +226,20 @@ export async function onRequestGet({ request, env, params }) {
   await initDb(env.DB);
   const { arch, jours } = await joursDisponibles(env.DB);
   const p = Array.isArray(params.jour) ? params.jour : (params.jour ? [params.jour] : []);
-  const fil = (x) => `<p class="fil"><a href="/">Accueil N-TURF</a> › ${x ? `<a href="/arrivees">Arrivées et rapports</a> › ${esc(x)}` : 'Arrivées et rapports'}</p>`;
+  const fil = (x) => `<p class="filariane"><a href="/">Accueil N-TURF</a> › ${x ? `<a href="/arrivees">Arrivées et rapports</a> › ${esc(x)}` : 'Arrivées et rapports'}</p>`;
 
   if (!p.length) {
-    const parMois = {};
-    jours.forEach((j) => { const k = j.slice(0, 7); (parMois[k] = parMois[k] || []).push(j); });
-    const listes = Object.keys(parMois).map((k) => { const [a, m] = k.split('-').map(Number); return `<h2 class="mois">${MOIS[m - 1].charAt(0).toUpperCase() + MOIS[m - 1].slice(1)} ${a}</h2><ul class="jours">${parMois[k].map((j) => `<li><a href="/arrivees/${j}">${frLong(j).replace(/^./, (x) => x.toUpperCase())}</a></li>`).join('')}</ul>`; }).join('');
+    const parAnnee = {};
+    jours.forEach((j) => { const a = j.slice(0, 4), k = j.slice(0, 7); ((parAnnee[a] = parAnnee[a] || {})[k] = parAnnee[a][k] || []).push(j); });
+    const listes = Object.keys(parAnnee).sort().reverse().map((a, ia) => {
+      const mois = Object.keys(parAnnee[a]).sort().reverse();
+      const nb = mois.reduce((n, k) => n + parAnnee[a][k].length, 0);
+      const blocs = mois.map((k, im) => { const m = Number(k.slice(5, 7)); return `<details class="moisd"${ia === 0 && im === 0 ? ' open' : ''}><summary>${MOIS[m - 1].charAt(0).toUpperCase() + MOIS[m - 1].slice(1)} <small>${parAnnee[a][k].length} jour${parAnnee[a][k].length > 1 ? 's' : ''}</small></summary><div class="jours">${parAnnee[a][k].map((j) => `<a href="/arrivees/${j}">${frLong(j).replace(/^./, (x) => x.toUpperCase())}</a>`).join('')}</div></details>`; }).join('');
+      return `<details class="annee"${ia === 0 ? ' open' : ''}><summary>${a} <small>${nb} jour${nb > 1 ? 's' : ''}</small></summary>${blocs}</details>`;
+    }).join('');
     const corps = `${fil('')}<h1>Arrivées et rapports PMU, jour par jour</h1>
-<p class="lead">Le compte rendu de chaque course suivie par N-TURF : arrivée officielle, chevaux, drivers et jockeys, entraîneurs, rapports PMU, et ce qu'avait annoncé notre synthèse. Rien n'est effacé : c'est notre transparence.</p>
-<section class="card">${jours.length ? listes : '<p class="empty">Les premières archives arrivent bientôt.</p>'}</section>`;
+<p class="lead">Choisis une année, puis un mois, puis une date : arrivée officielle, chevaux, drivers et jockeys, entraîneurs et rapports PMU de chaque course suivie par N-TURF.</p>
+${jours.length ? listes : '<section class="card"><p class="empty">Les premières archives arrivent bientôt.</p></section>'}`;
     return html(page('Arrivées et rapports PMU, jour par jour – N-TURF', 'Comptes rendus des courses suivies par N-TURF (trot et galop) : arrivées officielles, chevaux, drivers, jockeys, entraîneurs, rapports PMU et bilan de la synthèse N-TURF, jour par jour.', '/arrivees', corps));
   }
 
