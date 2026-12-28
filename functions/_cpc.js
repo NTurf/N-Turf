@@ -305,3 +305,27 @@ export async function bilanCpc(db) {
     rattachees, chevauxRattaches,
   };
 }
+
+// Bascule automatique du course par course (28/12/2026, Bruno : pronos insérés
+// la veille, absents du site le lendemain matin). La journée préparée la veille
+// (mise en attente, ou absorbée en privé depuis le fichier) devient la journée
+// publiée dès le premier passage du jour, sans geste en plus. On ne publie
+// jamais une journée passée, et on ne remplace jamais une journée déjà à jour.
+export async function basculerCpcDuJour(db) {
+  try {
+    const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+    const pub = await lireContenu(db, 'cpc');
+    if (pub && isoDe(pub.date) >= auj) return false;
+    let cand = await lireContenu(db, 'cpc_attente');
+    let attente = !!(cand && isoDe(cand.date) === auj && Array.isArray(cand.reunions));
+    if (!attente) {
+      cand = await lireContenu(db, 'cpc_prive-' + auj);
+      if (!(cand && isoDe(cand.date) === auj && Array.isArray(cand.reunions))) return false;
+    }
+    try { await enrichirCpc(db, cand); } catch (e) { /* on bascule tel quel */ }
+    await ecrireContenu(db, 'cpc', cand);
+    await ecrireContenu(db, 'cpc-' + auj, cand);
+    if (attente) await db.prepare('DELETE FROM contenu WHERE cle = ?').bind('cpc_attente').run();
+    return true;
+  } catch (e) { return false; }
+}

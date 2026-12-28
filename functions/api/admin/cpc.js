@@ -63,7 +63,22 @@ export async function onRequestPost({ request, env }) {
     const iso = /^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '') ? d.date.split('/').reverse().join('-') : '';
     if (!iso) return json({ erreur: 'Date du fichier illisible.' }, 400);
     await ecrireContenu(env.DB, 'cpc_prive-' + iso, d);
-    return json({ ok: true, prive: true, date: d.date, corrections, introuvables, enrichissement });
+    // 28/12/2026 (Bruno : pronos insérés la veille, absents le lendemain) :
+    // déposer le fichier suffit. Aujourd'hui se publie tout de suite, demain
+    // se met en attente tout seul et basculera demain matin sans geste en plus.
+    const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+    const dem = new Date(Date.now() + 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+    let publie = false, attenteAuto = false;
+    if (iso === auj) {
+      await ecrireContenu(env.DB, 'cpc', d);
+      await ecrireContenu(env.DB, 'cpc-' + iso, d);
+      try { await figerChevalJour(env.DB, iso); } catch (e) { /* la page Ticket le figera avant le départ */ }
+      publie = true;
+    } else if (iso === dem) {
+      await ecrireContenu(env.DB, 'cpc_attente', d);
+      attenteAuto = true;
+    }
+    return json({ ok: true, prive: true, publie, attenteAuto, date: d.date, corrections, introuvables, enrichissement });
   }
   if (attente) { await ecrireContenu(env.DB, 'cpc_attente', d); return json({ ok: true, attente: true, corrections, introuvables, enrichissement }); }
   await ecrireContenu(env.DB, 'cpc', d);

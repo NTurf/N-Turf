@@ -185,14 +185,14 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <details class="fam" id="famCpc"><summary class="famt">🏇 Mon course par course — confrontation des trois possibilités</summary><div class="grille">
 <section class="card" id="cCpc" style="border:2px solid var(--gold)">
 <h2>🏇 Mon course par course — tout au même endroit</h2>
-<p style="color:var(--soft)">Pour chaque course, tu confrontes sur le même écran ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux. C'est pour toi seul, et rien n'est publié sans ton geste.</p>
+<p style="color:var(--soft)">Pour chaque course, tu confrontes sur le même écran ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux. C'est pour toi seul. Tes pronos du jour sont publiés sur le site dès que tu déposes ton fichier, et ceux de demain se publieront tout seuls demain matin.</p>
 <div class="cpcJours">
 <button type="button" class="btn ghost" id="cpcAuj">Aujourd'hui</button>
 <button type="button" class="btn" id="cpcDemain">Demain</button>
 </div>
 <div id="cpcZone"><p>Je charge ta nouvelle synthèse course par course…</p></div>
 <details class="explMq"><summary>Comment ça marche, en phrases complètes</summary>
-<p>Quand tu déposes ton fichier course par course à l'étape 1 de « Mon Quinté », aujourd'hui et demain sont enregistrés en privé tout seuls, sans publier. Tu choisis ici un onglet par réunion, puis les boutons C1, C2 et la suite. Une seule course est ouverte à la fois, et ses trois possibilités restent côte à côte sur le même écran : ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux, dans l'ordre des priorités du calcul. C'est la même présentation compacte sur téléphone et sur ordinateur, et les explications restent repliées derrière « Pourquoi cet ordre ? » jusqu'à ce que tu choisisses de les ouvrir.</p>
+<p>Quand tu déposes ton fichier course par course à l'étape 1 de « Mon Quinté », tes pronos d'aujourd'hui sont publiés sur le site tout de suite, et ceux de demain sont mis en attente tout seuls : ils se publieront demain matin, sans geste en plus de ta part. Tu choisis ici un onglet par réunion, puis les boutons C1, C2 et la suite. Une seule course est ouverte à la fois, et ses trois possibilités restent côte à côte sur le même écran : ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux, dans l'ordre des priorités du calcul. C'est la même présentation compacte sur téléphone et sur ordinateur, et les explications restent repliées derrière « Pourquoi cet ordre ? » jusqu'à ce que tu choisisses de les ouvrir.</p>
 <p>Pour le détail complet, la comparaison avec ta synthèse et le bilan gelé : <a href="/admin-cpc-historique.html?v=20261227cpc6">ouvrir le course par course historique privé</a>.</p>
 </details>
 </section>
@@ -463,15 +463,14 @@ function absorberCpc(){
     suite = suite.then(function(){
       var corps = Object.assign({}, d); delete corps.archive;
       return fetch('/api/admin/cpc?prive=1', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(corps)})
-        .then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'absorption'); faits.push(d.date); }); });
+        .then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'absorption'); faits.push(d.date + (x.publie ? ' : pronos publiés sur le site' : x.attenteAuto ? ' : pronos prêts, ils se publieront tout seuls demain matin' : ' : enregistré en privé')); }); });
     });
   });
   suite.then(function(){
     var div = document.createElement('div'); div.style.marginTop = '6px';
-    div.innerHTML = '✓ Fichier absorbé : ' + faits.join(' et ') + ' enregistré(s) en privé, rien n\'est publié. ' +
+    div.innerHTML = '✓ Fichier absorbé : ' + faits.join(' · ') + '. ' +
       'Ta nouvelle synthèse course par course en 5 chevaux est prête tout seule, demain compris : ' +
-      'elle est affichée juste en dessous, dans le bloc « Mon course par course », bien séparé de « Mon Quinté ». ' +
-      'Publier reste ton geste, ci-dessous, quand tu le décides.';
+      'elle est affichée juste en dessous, dans le bloc « Mon course par course », bien séparé de « Mon Quinté ».';
     if (window.chargerMonCpc) window.chargerMonCpc(true);
     msg.appendChild(div);
   }).catch(function(){

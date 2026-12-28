@@ -2,6 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer, detailCourse, trouverReunion, norm } from '../../_pmu.js';
 import { lireContenu } from '../../_auth.js';
 import { fusionCoeurs } from '../../_coeurs.js';
+import { basculerCpcDuJour } from '../../_cpc.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, nomJeu, regler, jourParis, syntheseJour, bilanJoueur, vuePari, budgetCourse, etatBudgetCourse, engagesCourse, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
@@ -70,6 +71,7 @@ export async function onRequestGet({ request, env }) {
   // Course par course (05/12/2026) : le programme et la course se consultent sans inscription (visiteur : 3 premiers de la synthèse, pas de jeu)
   const { err, db, u } = await base(env, request, !!(q.get('programme') || q.get('course') || q.get('statfr'))); if (err) return err;
   try { await regler(db); } catch (e) { /* on réessaiera */ }
+  try { await basculerCpcDuJour(db); } catch (e) { /* bascule au prochain passage */ }
 
   if (q.get('compte')) return json({ pseudo: u.pseudo, compte: await compte(db, u.id), regles: { credit: CREDIT, miseMin: MISE_MIN, cloture: CLOTURE / 60000 } });
 

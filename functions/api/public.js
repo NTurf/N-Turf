@@ -2,6 +2,7 @@ import { json, initDb, lireContenu, noDb } from '../_auth.js';
 import { BASE, norm, cache, get, preparer, lireRapports, trouverReunion, detailCourse, exAequo, menageCache, rapportsPick5, pick5Synthese } from '../_pmu.js';
 import { resultatsFanny } from '../_fanny.js';
 import { cpcAvecCoeurs } from '../_coeurs.js';
+import { basculerCpcDuJour } from '../_cpc.js';
 import { touchesClassements, texteTouches, touchesTicket, texteTouchesTicket, rapportsQuinte } from '../_touches_quinte.js';
 import { fabriquerTickets } from '../_tickets_tableau.js';
 import { reparerDeadHeat } from '../_reparation.js';
@@ -108,6 +109,7 @@ export async function onRequestGet({ env, waitUntil }) {
     try { await preparerStatFr(db, 1); } catch (e) {} // pronostic statistique des courses françaises (05/12/2026)
     try { await avancerStatFr(db, 1); } catch (e) {} // et son bilan après l'arrivée
   }
+  try { await basculerCpcDuJour(db); } catch (e) { /* bascule au prochain passage */ }
   const q = await lireContenu(db, 'quinte');
   const cpc = await cpcAvecCoeurs(db, 'cpc', 'coeurs');
   const arrivees = [];
