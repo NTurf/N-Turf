@@ -67,7 +67,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
 .tg-barre a,.tg-barre button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:1;background:none;border:0;color:#fff;font:inherit;font-size:11.5px;font-weight:700;text-decoration:none;cursor:pointer;padding:2px 0}
 .tg-barre .tg-bico{font-size:23px;line-height:1.1}
 .tg-barre .actif{color:#F0B429}
-.tg-barre a.tg-plus2{flex:0 0 auto;align-self:center;width:58px;height:42px;border-radius:13px;background:#F0B429;color:#0D1E3D;font-size:32px;font-weight:900;line-height:1;box-shadow:3px 0 0 #1E5BB5,-3px 0 0 #FF3B5C}
+.tg-barre .tg-plus2{flex:0 0 auto;align-self:center;width:58px;height:42px;border:0;border-radius:13px;background:#F0B429;color:#0D1E3D;font-size:32px;font-weight:900;line-height:1;box-shadow:3px 0 0 #1E5BB5,-3px 0 0 #FF3B5C;cursor:pointer}
 .tg-feuille{position:absolute;z-index:20;left:0;right:0;bottom:64px;max-height:64%;display:flex;flex-direction:column;background:#fff;color:#0D1E3D;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.45)}
 .tg-feuille[hidden]{display:none}
 .tg-feuille-tete{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;font-size:16px;font-weight:900}
@@ -86,6 +86,67 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
 .tg-toast[hidden]{display:none}
 .tg-etat{padding:44px 20px;text-align:center;color:#fff;font-size:17px;line-height:1.55}
 .tg-etat a{color:#F0B429;font-weight:900}
+/* Filmer et petit montage ludique gratuit (28/12/2026, Bruno) : caméra intégrée,
+   aperçu, couper début/fin, texte, autocollant, son, couverture, publier. */
+.tg-ajout{position:fixed;z-index:60;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);padding:14px}
+.tg-ajout[hidden]{display:none}
+.tg-ajout-carte{width:min(520px,100%);max-height:94dvh;overflow-y:auto;background:#fff;color:#0D1E3D;border-radius:24px;padding:20px;box-shadow:0 18px 55px rgba(0,0,0,.45)}
+.tg-ajout-carte h2{margin:0 44px 6px 0;font-size:25px;line-height:1.15}
+.tg-ajout-carte p{line-height:1.5}
+.tg-ajout-fermer{float:right;width:44px;height:44px;border:0;border-radius:50%;background:#EDF2FA;color:#0D1E3D;font-size:22px;cursor:pointer}
+.tg-choix{display:grid;gap:10px;margin-top:16px}
+.tg-choix button,.tg-choix a{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;padding:15px 16px;border:2px solid #D7E1F0;border-radius:17px;background:#fff;color:#0D1E3D;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.tg-choix .tg-gros-ico{font-size:31px;line-height:1}
+.tg-choix b{display:block;font-size:18px}.tg-choix small{display:block;margin-top:2px;color:#52647C;font-size:14px;line-height:1.35}
+.tg-choix .tg-choix-filmer{background:#F0B429;border-color:#F0B429}
+.tg-camera{position:fixed;z-index:70;inset:0;background:#000;color:#fff;display:flex;flex-direction:column}
+.tg-camera[hidden]{display:none}
+.tg-camera-zone{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+.tg-camera-zone video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.tg-camera-zone video.tg-miroir{transform:scaleX(-1)}
+.tg-camera-haut{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 28px;background:linear-gradient(rgba(0,0,0,.65),transparent)}
+.tg-camera-haut b{font-size:18px;text-shadow:0 2px 8px #000}
+.tg-camera-rond{width:48px;height:48px;flex:0 0 auto;border:1.5px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(13,30,61,.72);color:#fff;font-size:22px;cursor:pointer}
+.tg-camera-temps{position:absolute;z-index:3;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.62);font-weight:900;font-variant-numeric:tabular-nums}
+.tg-camera-bas{display:flex;align-items:center;justify-content:space-around;gap:14px;padding:16px 18px calc(18px + env(safe-area-inset-bottom));background:#0D1E3D}
+.tg-camera-bas button{font:inherit;cursor:pointer}
+.tg-camera-secondaire{min-width:92px;min-height:50px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;background:transparent;color:#fff;font-weight:800;padding:9px 13px}
+.tg-enregistrer{width:82px;height:82px;flex:0 0 auto;border:6px solid #fff;border-radius:50%;background:#FF3B5C;color:#fff;font-size:13px;font-weight:900;box-shadow:0 5px 22px rgba(0,0,0,.45)}
+.tg-enregistrer.en-cours{border-radius:24px;background:#fff;color:#C9183A}
+.tg-camera-msg{position:absolute;z-index:4;left:16px;right:16px;bottom:18px;padding:13px 16px;border-radius:16px;background:rgba(13,30,61,.94);color:#fff;line-height:1.45;text-align:center}
+.tg-camera-msg[hidden]{display:none}
+.tg-camera-msg button{margin-top:10px;border:0;border-radius:999px;background:#F0B429;color:#0D1E3D;font:inherit;font-weight:900;padding:11px 17px;cursor:pointer}
+.tg-montage{position:fixed;z-index:70;inset:0;background:#F7F3E8;color:#0D1E3D;overflow-y:auto}
+.tg-montage[hidden]{display:none}
+.tg-montage-in{width:min(620px,100%);margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}
+.tg-montage h2{margin:4px 48px 4px 0;font-size:27px}
+.tg-montage .tg-sous{margin:0 0 14px;color:#52647C;line-height:1.45}
+.tg-apercu-wrap{position:relative;width:min(430px,100%);margin:0 auto;aspect-ratio:9/16;max-height:58dvh;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 12px 34px rgba(13,30,61,.28)}
+.tg-apercu-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+.tg-apercu-texte{position:absolute;left:14px;right:14px;bottom:54px;text-align:center;color:#fff;font-size:clamp(22px,6vw,34px);font-weight:900;line-height:1.15;text-shadow:0 3px 12px #000;overflow-wrap:anywhere;pointer-events:none}
+.tg-apercu-sticker{position:absolute;right:16px;top:16px;font-size:58px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));pointer-events:none}
+.tg-outils{display:grid;gap:12px;margin-top:16px}
+.tg-outil{background:#fff;border:1.5px solid #E0D7BE;border-radius:18px;padding:14px}
+.tg-outil label{display:block;font-weight:900;margin-bottom:8px}
+.tg-outil input[type=text],.tg-outil textarea{width:100%;box-sizing:border-box;border:1.5px solid #C9D4E6;border-radius:13px;padding:12px;font:inherit;font-size:16px}
+.tg-outil input[type=range]{width:100%;accent-color:#C9A227;min-height:34px}
+.tg-deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tg-valeur{color:#52647C;font-size:14px;font-weight:700}
+.tg-stickers{display:flex;flex-wrap:wrap;gap:8px}
+.tg-stickers button{min-width:52px;min-height:50px;border:2px solid #D7E1F0;border-radius:15px;background:#fff;font-size:25px;cursor:pointer}
+.tg-stickers button.on{border-color:#F0B429;background:#FFF3CF}
+.tg-bascule{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:900}
+.tg-bascule input{width:28px;height:28px;accent-color:#C9A227}
+.tg-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:16px}
+.tg-actions button{min-height:56px;border-radius:999px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;padding:12px}
+.tg-actions .tg-refaire{border:2px solid #0D1E3D;background:#fff;color:#0D1E3D}
+.tg-actions .tg-publier{border:0;background:#F0B429;color:#0D1E3D}
+.tg-actions button:disabled{opacity:.55;cursor:wait}
+.tg-montage-msg{min-height:24px;line-height:1.45;font-weight:800;text-align:center}
+.tg-progress{height:12px;border-radius:999px;background:#E7ECF5;overflow:hidden}
+.tg-progress i{display:block;height:100%;width:0;background:#F0B429;transition:width .25s}
+@media(min-width:900px){.tg-ajout{align-items:center}.tg-apercu-wrap{max-height:62dvh}}
+@media(max-width:520px){.tg-deux{grid-template-columns:1fr}.tg-camera-secondaire{min-width:78px;padding:9px 8px}}
 
 /* Téléphone (28/12/2026, Bruno) : TA-GA-DADA plein écran, seule l'enveloppe du site
    qui reste visible est le bouton du menu, en haut à gauche, par-dessus la vidéo.
@@ -143,7 +204,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
 <nav class="tg-barre" aria-label="Barre TA-GA-DADA">
   <a href="/?accueil=1"><span class="tg-bico" aria-hidden="true">🏠</span>Accueil</a>
   <button type="button" class="actif" id="tgHaut"><span class="tg-bico" aria-hidden="true">🐎</span>TA-GA-DADA</button>
-  <a class="tg-plus2" href="/fiche-pronos.html#video" aria-label="Ajouter ma vidéo ou ma photo" title="Ajouter ma vidéo ou ma photo">+</a>
+  <button type="button" class="tg-plus2" id="tgPlus" aria-label="Filmer ou ajouter ma vidéo ou ma photo" title="Filmer ou ajouter">+</button>
   <a href="/messages.html"><span class="tg-bico" aria-hidden="true">💬</span>Messages</a>
   <a href="/compte.html"><span class="tg-bico" aria-hidden="true">👤</span>Profil</a>
 </nav>
@@ -158,10 +219,102 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   <p class="tg-com-connexion" id="tgComConnexion" hidden>Connecte-toi pour commenter :
     <a href="/compte.html">mon compte</a> · <a href="/inscription.html">je m’inscris, c’est gratuit</a></p>
 </section>
+<section class="tg-ajout" id="tgAjout" hidden aria-label="Ajouter dans TA-GA-DADA">
+  <div class="tg-ajout-carte">
+    <button type="button" class="tg-ajout-fermer" id="tgAjoutFermer" aria-label="Fermer">✕</button>
+    <h2>À toi de jouer 🐎</h2>
+    <p>Filme maintenant et publie de suite, ou choisis une vidéo ou une photo déjà sur ton téléphone. C’est gratuit, et rien n’est filmé avant que tu touches le bouton.</p>
+    <div class="tg-choix">
+      <button type="button" class="tg-choix-filmer" id="tgFilmer">
+        <span class="tg-gros-ico" aria-hidden="true">🎥</span>
+        <span><b>Filmer maintenant</b><small>Caméra avant ou arrière, jusqu’à 60 secondes, puis petit montage ludique avant de publier.</small></span>
+      </button>
+      <a href="/fiche-pronos.html#video">
+        <span class="tg-gros-ico" aria-hidden="true">🎬📷</span>
+        <span><b>Choisir une vidéo ou une photo</b><small>Depuis ton téléphone, comme avant, publiée tout de suite dans TA-GA-DADA.</small></span>
+      </a>
+    </div>
+    <p id="tgAjoutConnexion" hidden><b>Connecte-toi pour publier :</b> <a href="/compte.html">mon compte</a> · <a href="/inscription.html">je m’inscris, c’est gratuit</a></p>
+  </div>
+</section>
+<section class="tg-camera" id="tgCamera" hidden aria-label="Filmer pour TA-GA-DADA">
+  <div class="tg-camera-zone">
+    <video id="tgCameraVideo" autoplay muted playsinline></video>
+    <div class="tg-camera-haut">
+      <button type="button" class="tg-camera-rond" id="tgCameraFermer" aria-label="Fermer la caméra">✕</button>
+      <b>🎥 Filmer pour TA-GA-DADA</b>
+      <button type="button" class="tg-camera-rond" id="tgCameraTourner" aria-label="Changer de caméra">🔄</button>
+    </div>
+    <div class="tg-camera-temps" id="tgCameraTemps">0:00 / 1:00</div>
+    <div class="tg-camera-msg" id="tgCameraMsg" hidden></div>
+  </div>
+  <div class="tg-camera-bas">
+    <button type="button" class="tg-camera-secondaire" id="tgCameraPhoto">Appareil photo</button>
+    <button type="button" class="tg-enregistrer" id="tgEnregistrer">Filmer</button>
+    <button type="button" class="tg-camera-secondaire" id="tgCameraAnnuler">Annuler</button>
+  </div>
+  <input id="tgCaptureFichier" type="file" accept="video/*" capture="environment" hidden>
+</section>
+<section class="tg-montage" id="tgMontage" hidden aria-label="Petit montage avant publication">
+  <div class="tg-montage-in">
+    <button type="button" class="tg-ajout-fermer" id="tgMontageFermer" aria-label="Fermer le montage">✕</button>
+    <h2>Petit montage ludique ✨</h2>
+    <p class="tg-sous">Coupe le début ou la fin, ajoute un texte ou un autocollant, choisis ta couverture, puis publie. Tout se fait gratuitement sur ton téléphone.</p>
+    <div class="tg-apercu-wrap">
+      <video id="tgApercu" controls playsinline preload="metadata"></video>
+      <div class="tg-apercu-sticker" id="tgApercuSticker" aria-hidden="true"></div>
+      <div class="tg-apercu-texte" id="tgApercuTexte"></div>
+    </div>
+    <div class="tg-outils">
+      <div class="tg-outil tg-deux">
+        <div><label for="tgCoupeDebut">Couper le début <span class="tg-valeur" id="tgCoupeDebutVal"></span></label>
+          <input id="tgCoupeDebut" type="range" min="0" max="0" step="0.1" value="0"></div>
+        <div><label for="tgCoupeFin">Couper la fin <span class="tg-valeur" id="tgCoupeFinVal"></span></label>
+          <input id="tgCoupeFin" type="range" min="0" max="0" step="0.1" value="0"></div>
+      </div>
+      <div class="tg-outil">
+        <label for="tgTexteVideo">Texte sur la vidéo <small>(facultatif)</small></label>
+        <input id="tgTexteVideo" type="text" maxlength="60" placeholder="Ex. : Mon cheval ce matin 🐎">
+      </div>
+      <div class="tg-outil">
+        <label>Autocollant</label>
+        <div class="tg-stickers" id="tgStickers">
+          <button type="button" class="on" data-sticker="" aria-label="Aucun autocollant">∅</button>
+          <button type="button" data-sticker="🐎" aria-label="Cheval">🐎</button>
+          <button type="button" data-sticker="❤️" aria-label="Cœur">❤️</button>
+          <button type="button" data-sticker="⭐" aria-label="Étoile">⭐</button>
+          <button type="button" data-sticker="🏆" aria-label="Trophée">🏆</button>
+          <button type="button" data-sticker="🍀" aria-label="Trèfle">🍀</button>
+        </div>
+      </div>
+      <div class="tg-outil tg-deux">
+        <div><label for="tgCouvertureTemps">Image de couverture <span class="tg-valeur" id="tgCouvertureVal"></span></label>
+          <input id="tgCouvertureTemps" type="range" min="0" max="0" step="0.1" value="0">
+          <small>Déplace le curseur : l’aperçu montre l’image choisie.</small></div>
+        <label class="tg-bascule" for="tgCouperSon">Couper le son
+          <input id="tgCouperSon" type="checkbox"></label>
+      </div>
+      <div class="tg-outil">
+        <label for="tgTitreFilm">Titre dans TA-GA-DADA <small>(facultatif)</small></label>
+        <input id="tgTitreFilm" type="text" maxlength="90" placeholder="Ex. : Au bord de la piste ce matin">
+        <label for="tgMotFilm" style="margin-top:12px">Petit mot <small>(facultatif)</small></label>
+        <textarea id="tgMotFilm" maxlength="240" rows="2" placeholder="Dis un petit mot aux passionnés…"></textarea>
+      </div>
+    </div>
+    <p class="tg-montage-msg" id="tgMontageMsg" role="status"></p>
+    <div class="tg-progress" id="tgMontageProgress" hidden><i></i></div>
+    <div class="tg-actions">
+      <button type="button" class="tg-refaire" id="tgRefaire">↩ Recommencer</button>
+      <button type="button" class="tg-publier" id="tgPublierFilm">Publier de suite</button>
+    </div>
+    <p style="text-align:center"><button type="button" id="tgSupprimerFilm" style="border:0;background:none;color:#B00020;font:inherit;font-weight:800;cursor:pointer;padding:10px">Supprimer cette vidéo</button></p>
+  </div>
+</section>
 <div class="tg-toast" id="tgToast" hidden role="status"></div>
 </div>
 </main>
 <script src="/site.js?v=20261228tagadada2"></script>
+<script src="/media-direct.js?v=20261228filmer1"></script>
 <script>
 (function () {
   var fil = document.getElementById('tgFil');
@@ -407,9 +560,8 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
     var L = visibles();
     if (!L.length) {
       fil.innerHTML = '<div class="tg-etat"><p style="font-size:52px;margin:0">🐎</p>' +
-        '<p><b>TA-GA-DADA attend sa première vidéo ou sa première photo.</b></p>' +
-        
-        '</div>';
+         '<p><b>TA-GA-DADA attend sa première vidéo ou sa première photo.</b></p>' +
+        '<p>Touche le + en bas pour filmer maintenant ou choisir un fichier sur ton téléphone.</p></div>';
       return;
     }
     fil.innerHTML = L.map(function (v, i) { return carte(v, i, L.length); }).join('');
@@ -503,6 +655,452 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
       alert('Pour mettre TA-GA-DADA sur ton téléphone :\n\n1. Appuie sur les 3 petits points ⋮ en haut à droite de Chrome.\n2. Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».\n3. Confirme.\n\nL’icône TA-GA-DADA arrive sur ton écran d’accueil et ouvre directement le défilement, sans passer par le site.');
     });
   })();
+  // 28/12/2026 (Bruno) : filmer directement dans TA-GA-DADA, puis petit montage
+  // ludique gratuit sur le téléphone. Pas de direct, pas de CapCut, aucun coût
+  // par vidéo : aperçu, publier, recommencer ou supprimer.
+  (function () {
+    function id(x) { return document.getElementById(x); }
+    var ajout = id('tgAjout'), camera = id('tgCamera'), montage = id('tgMontage');
+    var videoCamera = id('tgCameraVideo'), apercu = id('tgApercu');
+    var flux = null, enregistreur = null, morceaux = [], debutEnregistrement = 0, minuteur = null;
+    var face = 'environment', blobFilm = null, urlFilm = '', dureeFilm = 0, sticker = '';
+    var publicationEnCours = false;
+    function secondes(n) {
+      n = Math.max(0, Math.round(+n || 0));
+      return Math.floor(n / 60) + ':' + ('0' + (n % 60)).slice(-2);
+    }
+    function jourParis() {
+      return new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+    }
+    function pauseFil() {
+      fil.querySelectorAll('video').forEach(function (v) { v.pause(); });
+    }
+    function ouvrirAjout() {
+      pauseFil();
+      id('tgAjoutConnexion').hidden = CONNECTE;
+      ajout.hidden = false;
+    }
+    function fermerAjout() { ajout.hidden = true; }
+    function arreterFlux() {
+      if (flux) flux.getTracks().forEach(function (p) { p.stop(); });
+      flux = null; videoCamera.srcObject = null;
+    }
+    function messageCamera(texte, secours) {
+      var z = id('tgCameraMsg');
+      z.innerHTML = E(texte) + (secours ? '<br><button type="button" id="tgCameraSecours">Utiliser l’appareil photo du téléphone</button>' : '');
+      z.hidden = !texte;
+      var b = id('tgCameraSecours');
+      if (b) b.onclick = function () { id('tgCaptureFichier').click(); };
+    }
+    function typeEnregistrement() {
+      if (!window.MediaRecorder) return '';
+      var types = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus', 'video/webm'];
+      for (var i = 0; i < types.length; i++) {
+        try { if (MediaRecorder.isTypeSupported(types[i])) return types[i]; } catch (e) {}
+      }
+      return '';
+    }
+    function demarrerCamera() {
+      fermerAjout(); montage.hidden = true; camera.hidden = false; pauseFil();
+      id('tgCameraTemps').textContent = '0:00 / 1:00';
+      id('tgEnregistrer').textContent = 'Filmer';
+      id('tgEnregistrer').classList.remove('en-cours');
+      messageCamera('');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        messageCamera('La caméra intégrée n’est pas disponible sur ce téléphone ou ce navigateur. Tu peux filmer avec l’appareil photo du téléphone, puis publier de suite.', true);
+        return;
+      }
+      arreterFlux();
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: face }, width: { ideal: 720 }, height: { ideal: 1280 },
+          aspectRatio: { ideal: 0.5625 }, frameRate: { ideal: 30, max: 30 } },
+        audio: { echoCancellation: true, noiseSuppression: true }
+      }).then(function (s) {
+        flux = s; videoCamera.srcObject = s;
+        videoCamera.classList.toggle('tg-miroir', face === 'user');
+        return videoCamera.play();
+      }).catch(function (e) {
+        var refus = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+        messageCamera(refus
+          ? 'La caméra ou le micro a été refusé. Autorise-les dans le navigateur, ou filme avec l’appareil photo du téléphone.'
+          : 'La caméra n’a pas pu démarrer sur cet appareil. Tu peux filmer avec l’appareil photo du téléphone, puis publier de suite.', true);
+      });
+    }
+    function fermerCamera() {
+      if (enregistreur && enregistreur.state !== 'inactive') {
+        enregistreur.onstop = null;
+        try { enregistreur.stop(); } catch (e) {}
+      }
+      enregistreur = null; clearInterval(minuteur); arreterFlux(); camera.hidden = true;
+    }
+    function dureeVideo(v, secours) {
+      return new Promise(function (resolve) {
+        var fini = false;
+        function terminer() {
+          if (fini) return; fini = true;
+          resolve(isFinite(v.duration) && v.duration > 0 ? v.duration : secours || 0);
+        }
+        v.onloadedmetadata = function () {
+          if (isFinite(v.duration) && v.duration > 0) { terminer(); return; }
+          // Certaines vidéos du navigateur annoncent une durée infinie au départ.
+          v.ondurationchange = function () {
+            if (isFinite(v.duration) && v.duration > 0) { v.currentTime = 0; terminer(); }
+          };
+          try { v.currentTime = 10000000; } catch (e) { terminer(); }
+          setTimeout(terminer, 2500);
+        };
+        v.onerror = terminer;
+        setTimeout(terminer, 5000);
+      });
+    }
+    function majMontage() {
+      var debut = +id('tgCoupeDebut').value, fin = +id('tgCoupeFin').value;
+      if (fin - debut < 0.5) {
+        if (document.activeElement === id('tgCoupeDebut')) {
+          debut = Math.max(0, fin - 0.5); id('tgCoupeDebut').value = debut;
+        } else {
+          fin = Math.min(dureeFilm, debut + 0.5); id('tgCoupeFin').value = fin;
+        }
+      }
+      id('tgCoupeDebutVal').textContent = '· commence à ' + secondes(debut);
+      id('tgCoupeFinVal').textContent = '· finit à ' + secondes(fin) + ' (' + secondes(fin - debut) + ' gardées)';
+      id('tgCouvertureVal').textContent = '· à ' + secondes(+id('tgCouvertureTemps').value);
+      id('tgApercuTexte').textContent = id('tgTexteVideo').value.trim();
+      id('tgApercuSticker').textContent = sticker;
+      apercu.muted = id('tgCouperSon').checked;
+    }
+    function ouvrirMontage(blob, dureeSecours) {
+      blobFilm = blob;
+      if (urlFilm) URL.revokeObjectURL(urlFilm);
+      urlFilm = URL.createObjectURL(blob);
+      camera.hidden = true; ajout.hidden = true; montage.hidden = false;
+      id('tgMontageMsg').textContent = 'Chargement de ton aperçu…';
+      apercu.src = urlFilm;
+      dureeVideo(apercu, dureeSecours).then(function (d) {
+        dureeFilm = Math.max(0.5, d || dureeSecours || 0.5);
+        ['tgCoupeDebut', 'tgCoupeFin', 'tgCouvertureTemps'].forEach(function (x) {
+          id(x).max = dureeFilm.toFixed(1);
+        });
+        id('tgCoupeDebut').value = 0;
+        id('tgCoupeFin').value = Math.min(dureeFilm, 60).toFixed(1);
+        id('tgCouvertureTemps').value = Math.min(0.6, dureeFilm / 3).toFixed(1);
+        id('tgTexteVideo').value = ''; id('tgTitreFilm').value = ''; id('tgMotFilm').value = '';
+        id('tgCouperSon').checked = false; sticker = '';
+        id('tgStickers').querySelectorAll('button').forEach(function (b) {
+          b.classList.toggle('on', !b.getAttribute('data-sticker'));
+        });
+        apercu.currentTime = Math.min(0.1, dureeFilm / 10);
+        id('tgMontageMsg').textContent = dureeFilm > 60
+          ? 'Ta vidéo fait plus d’une minute : les 60 premières secondes sont gardées, tu peux déplacer la coupe.'
+          : '';
+        majMontage();
+        montage.scrollTop = 0;
+      });
+    }
+    function arreterEnregistrement() {
+      if (!enregistreur || enregistreur.state === 'inactive') return;
+      clearInterval(minuteur);
+      id('tgEnregistrer').disabled = true;
+      enregistreur.stop();
+    }
+    function basculerEnregistrement() {
+      if (enregistreur && enregistreur.state === 'recording') { arreterEnregistrement(); return; }
+      if (!flux) { demarrerCamera(); return; }
+      morceaux = [];
+      var type = typeEnregistrement();
+      try {
+        enregistreur = new MediaRecorder(flux, type ? { mimeType: type, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 } : undefined);
+      } catch (e) {
+        messageCamera('Ce téléphone ne sait pas enregistrer depuis le navigateur. Filme avec son appareil photo, puis publie de suite.', true);
+        return;
+      }
+      enregistreur.ondataavailable = function (e) { if (e.data && e.data.size) morceaux.push(e.data); };
+      enregistreur.onerror = function () {
+        messageCamera('L’enregistrement a été interrompu. Réessaie, ou filme avec l’appareil photo du téléphone.', true);
+      };
+      enregistreur.onstop = function () {
+        var duree = Math.min(60, (Date.now() - debutEnregistrement) / 1000);
+        var blob = new Blob(morceaux, { type: enregistreur.mimeType || type || 'video/webm' });
+        enregistreur = null; id('tgEnregistrer').disabled = false;
+        arreterFlux();
+        if (blob.size < 1000) {
+          messageCamera('La vidéo est trop courte ou vide. Filme quelques secondes, puis touche Arrêter.', true);
+          return;
+        }
+        ouvrirMontage(blob, duree);
+      };
+      debutEnregistrement = Date.now();
+      enregistreur.start(250);
+      id('tgEnregistrer').textContent = 'Arrêter';
+      id('tgEnregistrer').classList.add('en-cours');
+      minuteur = setInterval(function () {
+        var ecoule = (Date.now() - debutEnregistrement) / 1000;
+        id('tgCameraTemps').textContent = secondes(ecoule) + ' / 1:00';
+        if (ecoule >= 60) arreterEnregistrement();
+      }, 200);
+    }
+    function chercherVideo(v, temps) {
+      return new Promise(function (resolve) {
+        var fini = false;
+        function terminer() { if (!fini) { fini = true; resolve(); } }
+        v.onseeked = terminer;
+        try { v.currentTime = Math.max(0, Math.min(temps, Math.max(0, dureeFilm - 0.05))); }
+        catch (e) { terminer(); }
+        setTimeout(terminer, 1800);
+      });
+    }
+    function capturerCouverture() {
+      var temps = +id('tgCouvertureTemps').value;
+      return chercherVideo(apercu, temps).then(function () {
+        try {
+          var k = Math.min(1, 640 / Math.max(apercu.videoWidth || 640, 1));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round((apercu.videoWidth || 640) * k));
+          c.height = Math.max(1, Math.round((apercu.videoHeight || 360) * k));
+          c.getContext('2d').drawImage(apercu, 0, 0, c.width, c.height);
+          return c.toDataURL('image/jpeg', 0.74);
+        } catch (e) { return null; }
+      });
+    }
+    function dessinerTexte(ctx, texte) {
+      if (!texte) return;
+      ctx.save();
+      ctx.font = '900 54px Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+      var mots = texte.split(/\s+/), lignes = [], ligne = '';
+      mots.forEach(function (mot) {
+        var essai = ligne ? ligne + ' ' + mot : mot;
+        if (ctx.measureText(essai).width > 620 && ligne) { lignes.push(ligne); ligne = mot; }
+        else ligne = essai;
+      });
+      if (ligne) lignes.push(ligne);
+      lignes = lignes.slice(0, 3);
+      ctx.fillStyle = '#fff';
+      lignes.forEach(function (l, i) {
+        ctx.fillText(l, 360, 1280 - 150 - (lignes.length - 1 - i) * 64, 640);
+      });
+      ctx.restore();
+    }
+    function appliquerMontage(debut, fin, texte, couperSon, progression) {
+      return new Promise(function (resolve, reject) {
+        var source = document.createElement('video');
+        source.src = urlFilm; source.playsInline = true; source.preload = 'auto';
+        var canvas = document.createElement('canvas');
+        canvas.width = 720; canvas.height = 1280;
+        if (!canvas.captureStream || !window.MediaRecorder) {
+          reject(new Error('Ce téléphone ne sait pas appliquer le montage. Enlève le texte, l’autocollant et les coupes pour publier la vidéo telle quelle, ou réessaie sur un téléphone récent.'));
+          return;
+        }
+        var ctx = canvas.getContext('2d');
+        var fluxSortie = canvas.captureStream(30);
+        var audioCtx = null;
+        if (!couperSon) {
+          try {
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) throw new Error('audio');
+            audioCtx = new AudioCtx();
+            var entree = audioCtx.createMediaElementSource(source);
+            var sortie = audioCtx.createMediaStreamDestination();
+            entree.connect(sortie);
+            sortie.stream.getAudioTracks().forEach(function (p) { fluxSortie.addTrack(p); });
+          } catch (e) {
+            reject(new Error('Ce téléphone ne sait pas garder le son pendant le montage. Coche « Couper le son », ou enlève les coupes et le texte pour publier avec le son.'));
+            return;
+          }
+        }
+        var type = typeEnregistrement(), morceauxMontage = [], rec;
+        try {
+          rec = new MediaRecorder(fluxSortie, type ? { mimeType: type, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 } : undefined);
+        } catch (e) {
+          reject(new Error('Ce téléphone ne sait pas préparer la vidéo montée. Publie-la telle quelle ou réessaie sur un téléphone récent.'));
+          return;
+        }
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) morceauxMontage.push(e.data); };
+        rec.onerror = function () { reject(new Error('Le montage a été interrompu sur ce téléphone. Réessaie.')); };
+        rec.onstop = function () {
+          source.pause();
+          if (audioCtx) audioCtx.close().catch(function () {});
+          var blob = new Blob(morceauxMontage, { type: rec.mimeType || type || 'video/webm' });
+          if (blob.size < 1000) reject(new Error('La vidéo montée est vide. Réessaie.'));
+          else resolve(blob);
+        };
+        function dessiner() {
+          var vw = source.videoWidth || 720, vh = source.videoHeight || 1280;
+          var k = Math.max(720 / vw, 1280 / vh);
+          var w = vw * k, h = vh * k;
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 720, 1280);
+          ctx.drawImage(source, (720 - w) / 2, (1280 - h) / 2, w, h);
+          if (sticker) {
+            ctx.save(); ctx.font = '92px Arial'; ctx.textAlign = 'right';
+            ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 14;
+            ctx.fillText(sticker, 690, 118); ctx.restore();
+          }
+          dessinerTexte(ctx, texte);
+          if (!source.paused && !source.ended) requestAnimationFrame(dessiner);
+        }
+        source.onloadedmetadata = function () {
+          chercherVideo(source, debut).then(function () {
+            if (audioCtx && audioCtx.resume) audioCtx.resume();
+            rec.start(250); dessiner();
+            var depart = Date.now(), duree = Math.max(0.5, fin - debut);
+            var suivi = setInterval(function () {
+              var fait = Math.min(1, (Date.now() - depart) / (duree * 1000));
+              if (progression) progression(Math.round(fait * 100));
+              if (fait >= 1 || source.currentTime >= fin) {
+                clearInterval(suivi);
+                if (rec.state !== 'inactive') rec.stop();
+              }
+            }, 200);
+            source.play().catch(function () {
+              clearInterval(suivi);
+              if (rec.state !== 'inactive') { rec.onstop = null; rec.stop(); }
+              reject(new Error('La lecture pour le montage a été refusée. Touche l’aperçu une fois, puis publie à nouveau.'));
+            });
+          });
+        };
+        source.onerror = function () { reject(new Error('La vidéo filmée est illisible sur ce téléphone. Recommence.')); };
+      });
+    }
+    function progressionMontage(pct, texte) {
+      var z = id('tgMontageProgress');
+      z.hidden = false; z.querySelector('i').style.width = Math.max(0, Math.min(100, pct)) + '%';
+      if (texte) id('tgMontageMsg').textContent = texte;
+    }
+    function rechargerFil() {
+      return fetch('/api/tagada', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (d) {
+          TOUS = d.medias || []; CONNECTE = !!d.connecte; MOI = d.moi || null; ADMIN = !!d.admin;
+          filtre = 'tout';
+          document.querySelectorAll('.tg-filtres button').forEach(function (x) {
+            x.classList.toggle('on', x.getAttribute('data-f') === 'tout');
+          });
+          afficher();
+        }).catch(function () {});
+    }
+    function publier() {
+      if (publicationEnCours || !blobFilm) return;
+      if (!CONNECTE) { id('tgMontageMsg').textContent = 'Connecte-toi pour publier dans TA-GA-DADA.'; return; }
+      if (!window.NTMedia) { id('tgMontageMsg').textContent = 'L’envoi n’est pas prêt. Recharge la page.'; return; }
+      var debut = +id('tgCoupeDebut').value, fin = +id('tgCoupeFin').value;
+      var texte = id('tgTexteVideo').value.trim(), couperSon = id('tgCouperSon').checked;
+      var monte = debut > 0.05 || fin < dureeFilm - 0.05 || texte || sticker || couperSon;
+      publicationEnCours = true;
+      id('tgPublierFilm').disabled = true; id('tgRefaire').disabled = true;
+      apercu.pause();
+      progressionMontage(2, monte ? 'Préparation du petit montage sur ton téléphone…' : 'Préparation de ta vidéo…');
+      capturerCouverture().then(function (couverture) {
+        var preparation = monte
+          ? appliquerMontage(debut, fin, texte, couperSon, function (pct) {
+              progressionMontage(2 + pct * 0.33, 'Préparation du petit montage sur ton téléphone : ' + pct + ' %. Garde cette page ouverte.');
+            })
+          : Promise.resolve(blobFilm);
+        return preparation.then(function (blob) {
+          var ext = /mp4/.test(blob.type) ? 'mp4' : /quicktime|mov/.test(blob.type) ? 'mov' : 'webm';
+          var fichier;
+          try { fichier = new File([blob], 'ta-ga-dada-' + Date.now() + '.' + ext, { type: blob.type || 'video/' + ext }); }
+          catch (e) { fichier = blob; fichier.name = 'ta-ga-dada-' + Date.now() + '.' + ext; }
+          progressionMontage(36, 'Envoi de ta vidéo, garde cette page ouverte…');
+          return NTMedia.envoyer(fichier, function (pct) {
+            progressionMontage(36 + pct * 0.59, 'Envoi de ta vidéo : ' + pct + ' %. Garde cette page ouverte.');
+          }).then(function (m) {
+            progressionMontage(97, 'Publication dans TA-GA-DADA…');
+            return fetch('/api/fiches', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ action: 'media_direct', type: 'video', url: m.url, ext: m.ext,
+                couverture: couverture || m.couverture, titre: id('tgTitreFilm').value,
+                description: id('tgMotFilm').value, categorie: 'jour', jour: jourParis() })
+            }).then(function (r) {
+              return r.json().then(function (d) {
+                if (!r.ok || d.erreur) throw new Error(d.erreur || 'La publication n’a pas marché.');
+                return d;
+              });
+            });
+          });
+        });
+      }).then(function (d) {
+        progressionMontage(100, 'C’est publié tout de suite dans TA-GA-DADA 🎉');
+        return rechargerFil().then(function () {
+          setTimeout(function () {
+            montage.hidden = true; id('tgMontageProgress').hidden = true;
+            toast('🎉 ' + (d.message || 'C’est publié tout de suite dans TA-GA-DADA.'));
+          }, 650);
+        });
+      }).catch(function (e) {
+        id('tgMontageMsg').textContent = e && e.message ? e.message : 'La publication n’a pas marché. Réessaie.';
+        id('tgMontageProgress').hidden = true;
+      }).then(function () {
+        publicationEnCours = false;
+        id('tgPublierFilm').disabled = false; id('tgRefaire').disabled = false;
+      });
+    }
+    function fermerMontage() {
+      if (publicationEnCours) return;
+      apercu.pause(); montage.hidden = true;
+    }
+    id('tgPlus').onclick = ouvrirAjout;
+    window.__tgOuvrirAjout = ouvrirAjout;
+    id('tgAjoutFermer').onclick = fermerAjout;
+    ajout.addEventListener('click', function (e) { if (e.target === ajout) fermerAjout(); });
+    id('tgFilmer').onclick = function () {
+      if (!CONNECTE) {
+        id('tgAjoutConnexion').hidden = false;
+        toast('Connecte-toi pour filmer et publier 🎥');
+        return;
+      }
+      demarrerCamera();
+    };
+    id('tgCameraFermer').onclick = fermerCamera;
+    id('tgCameraAnnuler').onclick = fermerCamera;
+    id('tgCameraTourner').onclick = function () {
+      if (enregistreur && enregistreur.state === 'recording') return;
+      face = face === 'environment' ? 'user' : 'environment';
+      demarrerCamera();
+    };
+    id('tgCameraPhoto').onclick = function () { id('tgCaptureFichier').click(); };
+    id('tgEnregistrer').onclick = basculerEnregistrement;
+    id('tgCaptureFichier').onchange = function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (!f) return;
+      fermerCamera();
+      ouvrirMontage(f, 0);
+    };
+    ['tgCoupeDebut', 'tgCoupeFin'].forEach(function (x) {
+      id(x).addEventListener('input', function () {
+        majMontage(); apercu.currentTime = +id('tgCoupeDebut').value;
+      });
+    });
+    id('tgCouvertureTemps').addEventListener('input', function () {
+      majMontage(); apercu.currentTime = +this.value;
+    });
+    id('tgTexteVideo').addEventListener('input', majMontage);
+    id('tgCouperSon').addEventListener('change', majMontage);
+    id('tgStickers').querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        sticker = b.getAttribute('data-sticker') || '';
+        id('tgStickers').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        majMontage();
+      };
+    });
+    apercu.addEventListener('timeupdate', function () {
+      if (!montage.hidden && apercu.currentTime >= +id('tgCoupeFin').value) {
+        apercu.pause(); apercu.currentTime = +id('tgCoupeDebut').value;
+      }
+    });
+    id('tgPublierFilm').onclick = publier;
+    id('tgRefaire').onclick = function () { fermerMontage(); demarrerCamera(); };
+    id('tgMontageFermer').onclick = fermerMontage;
+    id('tgSupprimerFilm').onclick = function () {
+      if (publicationEnCours) return;
+      fermerMontage(); blobFilm = null;
+      if (urlFilm) URL.revokeObjectURL(urlFilm);
+      urlFilm = ''; toast('Vidéo supprimée, rien n’a été publié.');
+    };
+    window.addEventListener('pagehide', arreterFlux);
+  })();
   fetch('/api/tagada', { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
@@ -513,6 +1111,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
         if (i > 0) TOUS.unshift(TOUS.splice(i, 1)[0]);
       }
       afficher();
+      if (new URLSearchParams(location.search).get('filmer') === '1' && window.__tgOuvrirAjout) window.__tgOuvrirAjout();
     })
     .catch(function () {
       fil.innerHTML = '<div class="tg-etat"><p><b>TA-GA-DADA n’a pas pu charger les vidéos et les photos.</b></p>' +

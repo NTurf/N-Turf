@@ -42,7 +42,7 @@
   "short_name": "TA-GA-DADA",
   "shortcuts": [
     {
-      "description": "Envoyer une vidéo ou une photo dans TA-GA-DADA, directement depuis le téléphone",
+      "description": "Filmer maintenant, petit montage ludique, puis publier de suite dans TA-GA-DADA",
       "icons": [
         {
           "src": "/icone-ta-ga-dada/192.png",
@@ -50,9 +50,9 @@
           "type": "image/png"
         }
       ],
-      "name": "Ajouter ma vidéo ou ma photo",
-      "short_name": "Ajouter",
-      "url": "/fiche-pronos.html#video"
+      "name": "Filmer pour TA-GA-DADA",
+      "short_name": "Filmer",
+      "url": "/ta-ga-dada?filmer=1"
     },
     {
       "description": "Ouvrir l'accueil de N-TURF",
