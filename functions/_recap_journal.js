@@ -393,7 +393,17 @@ export async function assurerRecapJournal(db) {
     ];
     let premier = null;
     for (const j of journaux) {
-      const deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
+      let deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
+      if (!deja) {
+        // D'abord le journal du jour, tout de suite, puis il se complète : jamais celui d'hier à la place.
+        const secours = j.type === 'recap' && auj === '2026-12-28'
+          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v11 -->'
+          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v11 -->`;
+        const r0 = await db.prepare(`INSERT OR IGNORE INTO billets (titre, texte, auteur_id, statut, type, recap_jour, publie_le, modifie)
+          VALUES (?, ?, ?, 'publie', ?, ?, datetime('now'), datetime('now', '-31 minutes'))`).bind(j.titre, secours, admin.id, j.type, j.cle).run();
+        deja = { id: (r0.meta && r0.meta.last_row_id) || null, texte: secours, modifie: null };
+        if (!deja.id) deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
+      }
       // Rafraîchissement forcé si le Journal des Courses du jour n'a pas encore les favoris du matin
       const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v11');
       if (deja && !manqueFavoris && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
