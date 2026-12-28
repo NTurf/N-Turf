@@ -4,6 +4,7 @@ import { prepPm, coursePm } from '../../_pm.js';
 import { prepFiches, controler, verifierFiches, calculerCourse, bilans, statsPronostiqueur, classementVitrine, MINIMA, TYPES_F, EN_EUROS, SPECIALITES, coursePmInt, calculerCourseInt, programmeFiches, paysDeR, PAYS_CODE, JEUX_FR, JEUX_INT } from '../../_fiches.js';
 import { avancerInt } from '../../_annuaire_int.js';
 import { nettoyer } from '../../_fc.js';
+import { prepVideosVitrine, videosPourFiche, soumettreVideo, retirerVideo } from '../../_videos_vitrine.js';
 
 // Vitrine des pronostiqueurs (ex-fiches des membres) : lecture ouverte à tous, publication réservée aux membres (04/12/2026)
 // GET ?vitrine=AAAA-MM-JJ            : en-têtes des pronostiqueurs qui ont publié ce jour-là
@@ -14,12 +15,14 @@ import { nettoyer } from '../../_fc.js';
 // GET ?programme=1&pays=SE&jour=…    : programme d'un pays étranger (ATG) pour le formulaire (05/12/2026)
 // Courses étrangères : r = pays × 1000 + numéro d'hippodrome ATG (Suède 1, Finlande 2, Norvège 3, Danemark 4)
 // POST {action:'supprimer', id}  · {action:'devise', devise} · {action:'profil', presentation, specialites:[…]}
+// POST {action:'video', lien, titre, description, categorie:'presentation'|'jour', jour} : vidéo extérieure, validation Bruno
+// POST {action:'video_supprimer', id} : retirer sa propre vidéo
 const isoOk = (j) => /^\d{4}-\d{2}-\d{2}$/.test(j || '');
 const jourFr = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 
 async function base(env, request) {
   if (!env.DB) return { err: noDb() };
-  const db = env.DB; await initDb(db); await preparer(db); await prepPm(db); await prepFiches(db);
+  const db = env.DB; await initDb(db); await preparer(db); await prepPm(db); await prepFiches(db); await prepVideosVitrine(db);
   const u = await currentUser(db, request);
   return { db, u };
 }
@@ -130,11 +133,13 @@ export async function onRequestGet({ request, env }) {
     const prof = pf[m.id] || { devise: '', specialites: [], theme: lireTheme('') };
     const mt = await db.prepare('SELECT reunion, hippo, titre, texte FROM fm_mots WHERE user_id = ? AND jour = ?').bind(m.id, jour).first();
     const stats = await statsPronostiqueur(db, m.id);
+    const vid = await videosPourFiche(db, m.id, jour, soi);
     const R2 = (x) => Math.round((x || 0) * 100) / 100;
     return json({
       pseudo: m.pseudo, moi: soi, modo: !!u && (u.role === 'admin' || !!u.moderateur), devise: prof.devise, specialites: prof.specialites, listeSpe: SPECIALITES, theme: prof.theme || lireTheme(''), themes: { couleurs: THEMES, cadres: CADRES, fonds: FONDS },
       mot: mt && mt.texte ? { reunion: mt.reunion || null, hippo: mt.hippo || '', titre: mt.titre || '', texte: mt.texte } : null, inscrit: m.created_at, jour, connecte: !!u,
       mois: bm[m.id] || null, tout: bt[m.id] || null, stats, pubs, types: TYPES_F, enEuros: EN_EUROS,
+      videos: vid.videos, mesVideos: vid.mesVideos,
       historique: hist.map((h) => ({ jour: h.jour, n: h.n, mise: R2(h.mise), net: R2((h.gains || 0) - (h.mise || 0)), attente: h.att })),
       moiPseudo: u ? u.pseudo : null,
     });
@@ -147,6 +152,17 @@ export async function onRequestPost({ request, env }) {
   if (!u) return json({ erreur: 'Connectez-vous pour publier.' }, 401);
   let b = {}; try { b = await request.json(); } catch (e) { return json({ erreur: 'Requête invalide.' }, 400); }
   const admin = u.role === 'admin';
+
+  // Vidéo extérieure dans sa vitrine (28/12/2026) : lien TikTok, YouTube, Vimeo
+  // ou Dailymotion, couverture automatique, validation par Bruno avant parution.
+  if (b.action === 'video') {
+    const r = await soumettreVideo(db, u, b, admin ? [b.jour] : [jourFr(0), jourFr(1)]);
+    return r.erreur ? json(r, 400) : json(r);
+  }
+  if (b.action === 'video_supprimer') {
+    const r = await retirerVideo(db, u, b.id);
+    return r.erreur ? json(r, 404) : json(r);
+  }
 
   // présentation courte (200 caractères) et spécialités déclarées
   if (b.action === 'profil') {

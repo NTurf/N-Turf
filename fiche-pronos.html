@@ -10,7 +10,7 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
 <style>#publier [hidden]{display:none!important}#vCadre .frm{text-align:left;font-family:Arial,sans-serif;margin:8px 0}</style>
-<link rel="stylesheet" href="/fiches.css?v=20261218a">
+<link rel="stylesheet" href="/fiches.css?v=20261228video1">
 <link rel="stylesheet" href="/journal.css?v=20261218a">
 <style>
 /* 12/12/2026 : même pavé de publication que la page Tickets du jour de Bruno */
@@ -50,6 +50,42 @@
   <p class="msg" id="vMsg"></p>
 </section>
 
+
+<section class="card" id="video" hidden>
+  <details id="videoDetails">
+    <summary style="cursor:pointer;font-size:20px;font-weight:900;color:#0e2a5c;padding:4px 0">🎬 Ma vidéo dans ma vitrine</summary>
+    <p style="line-height:1.55">Tu n’as pas envie d’écrire ? Mets ta vidéo ici. Elle reste hébergée chez TikTok, YouTube, Vimeo ou Dailymotion : N-TURF ne l’héberge pas. Tu colles seulement son lien, l’image de couverture arrive toute seule, comme une préface, et ta vidéo apparaîtra dans ta vitrine après validation par Bruno.</p>
+    <ol style="line-height:1.6;padding-left:22px">
+      <li>Publie d’abord ta vidéo sur TikTok, YouTube, Vimeo ou Dailymotion.</li>
+      <li>Appuie sur Partager, puis sur Copier le lien.</li>
+      <li>Colle le lien ci-dessous et envoie-le en validation.</li>
+    </ol>
+    <div class="frm" style="display:grid;gap:10px">
+      <label>Ce que montre ta vidéo
+        <select id="vidCategorie" style="width:100%;min-height:46px;font-size:16px">
+          <option value="jour">Ma vidéo du jour</option>
+          <option value="presentation">Ma présentation, toujours visible dans ma vitrine</option>
+        </select>
+      </label>
+      <label id="vidJourZone">Le jour de ta vidéo
+        <select id="vidJour" style="width:100%;min-height:46px;font-size:16px"></select>
+      </label>
+      <label>Lien de ta vidéo
+        <input id="vidLien" type="url" inputmode="url" autocomplete="off" placeholder="Colle ici le lien TikTok, YouTube, Vimeo ou Dailymotion" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
+      </label>
+      <label>Titre affiché dans ta vitrine <small>(facultatif)</small>
+        <input id="vidTitre" maxlength="90" placeholder="Ex. : Mon analyse du Quinté+ en vidéo" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
+      </label>
+      <label>Petit mot sous la vidéo <small>(facultatif)</small>
+        <textarea id="vidDescription" maxlength="240" rows="3" placeholder="Ex. : Je vous explique mes chevaux du jour, sans promesse de gain." style="width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px"></textarea>
+      </label>
+    </div>
+    <p><button type="button" class="btn" id="vidEnvoyer">Envoyer ma vidéo en validation</button></p>
+    <p class="msg" id="vidMsg" role="status"></p>
+    <div id="mesVideos"></div>
+  </details>
+</section>
+
 <section class="card" id="hist" hidden>
   <h2>Historique</h2>
   <p class="note2" style="margin:0 0 6px">Les jours publiés, avec le bilan de chaque jour (mise et net, aux vrais rapports PMU).</p>
@@ -63,7 +99,7 @@
 <script src="/fcedit.js?v=20261211b"></script>
 <script src="/tickets.js?v=20261217b"></script>
 <script src="/fcpave.js?v=20261216a"></script>
-<script src="/vitfiche.js?v=20261218a"></script>
+<script src="/vitfiche.js?v=20261228video1"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -89,6 +125,7 @@ function charger(){
     history.replaceState(null, '', '/fiche-pronos.html?p=' + encodeURIComponent(D.pseudo) + '&jour=' + JOUR + location.hash);
     dessiner();
     if (D.moi && location.hash === '#publier' && !FORM_PRET) ouvrirPub();
+    if (D.moi && location.hash === '#video') ouvrirVideo();
   }).catch(function(){ $('refus').hidden = false; $('refus').textContent = 'Fiche indisponible pour le moment.'; });
 }
 // 16/12/2026 : le pronostiqueur voit d'abord sa fiche telle que les autres la voient ; l'éditeur s'ouvre par le bouton « Publier / modifier »
@@ -107,10 +144,51 @@ function fermerPub(){ $('publier').hidden = true; if (location.hash === '#publie
 function txtSimple(t){ return E(t).replace(/&amp;nbsp;/g, ' ').replace(/\n/g, '<br>'); }
 // Statistiques réelles par type de jeu (calculées aux vrais rapports PMU), à distinguer des spécialités déclarées
 function frj(j){ return j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : ''; }
+
+function ouvrirVideo(){
+  if (!D || !D.moi) return;
+  $('video').hidden = false;
+  $('videoDetails').open = true;
+  setTimeout(function(){ $('video').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+}
+function statutVideo(v){
+  if (v.statut === 'valide') return '<span style="color:#13702f;font-weight:800">✓ Publiée dans ta vitrine</span>';
+  if (v.statut === 'refuse') return '<span style="color:#b3121f;font-weight:800">Refusée par Bruno</span>';
+  return '<span style="color:#8a6100;font-weight:800">⏳ En attente de validation par Bruno</span>';
+}
+function dessinerVideos(){
+  var zone = $('video'); if (!zone) return;
+  zone.hidden = !(D && D.moi);
+  if (!D || !D.moi) return;
+  var sel = $('vidJour'), actuel = sel.value;
+  sel.innerHTML = [[0,'Aujourd’hui'],[1,'Demain']].map(function(x){
+    var j = iso(x[0]); return '<option value="' + j + '">' + x[1] + ' · ' + frc(j) + '</option>';
+  }).join('');
+  if (actuel) sel.value = actuel;
+  $('vidJourZone').hidden = $('vidCategorie').value === 'presentation';
+  var L = D.mesVideos || [];
+  $('mesVideos').innerHTML = '<h3 style="margin:16px 0 8px">Mes vidéos envoyées</h3>' + (L.length ? L.map(function(v){
+    return '<div style="display:flex;gap:10px;align-items:flex-start;border-top:1px solid #d5deec;padding:10px 0">' +
+      (v.couverture ? '<img src="' + E(v.couverture) + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#0D1E3D;flex:0 0 auto">' : '<span style="width:92px;aspect-ratio:16/9;border-radius:9px;background:#0D1E3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 auto">🎬</span>') +
+      '<div style="min-width:0;flex:1"><b>' + E(v.titre) + '</b><br><small>' + E(v.plateformeNom) + ' · ' + (v.categorie === 'presentation' ? 'Présentation toujours visible' : 'Vidéo du ' + frc(v.jour)) + '</small><br>' + statutVideo(v) +
+      '<br><a href="' + E(v.url) + '" target="_blank" rel="noopener noreferrer">Voir la vidéo ↗</a> · <button type="button" data-vidsup="' + v.id + '" style="border:0;background:none;color:#b3121f;font:inherit;font-weight:700;cursor:pointer;padding:4px 0">Retirer</button></div></div>';
+  }).join('') : '<p class="note2">Tu n’as pas encore envoyé de vidéo.</p>');
+  document.querySelectorAll('[data-vidsup]').forEach(function(b){
+    b.onclick = function(){
+      if (!confirmer(b)) return;
+      b.disabled = true;
+      post({ action: 'video_supprimer', id: +b.getAttribute('data-vidsup') }).then(function(){ okMsg('✓ Vidéo retirée de ta vitrine.'); charger(); })
+        .catch(function(er){ b.disabled = false; $('vidMsg').textContent = er.message; });
+    };
+  });
+}
+
 function dessiner(){
   var d = D;
   $('fiche').innerHTML = NTVF.html(d);
   if ($('opPub')) $('opPub').onclick = ouvrirPub;
+  if ($('opVideo')) $('opVideo').onclick = ouvrirVideo;
+  dessinerVideos();
   // fiches cheval (11/12/2026) : le modèle commun, sous chaque jeu (le commentaire d'un cheval joué seul en devient le texte)
   NTVF.apres($('fiche'), d);
   document.querySelectorAll('[data-ed]').forEach(function(b){ b.onclick = function(){ var t = b.getAttribute('data-ed').split('-'); corriger(+t[0], +t[1], +t[2]); }; });
@@ -398,6 +476,19 @@ $('vPub').onclick = function(){
     CUR = []; N2 = 0; $('vTxt').innerHTML = ''; setConf(0); TK = { pari: '', formule: 'combine', ch: '', as: '', mise: '' }; if (FBX) FBX.vider(); JOUR = FJ; charger(); cadre();
     fermerPub(); okMsg(ed ? '✓ Modifié. Le voici dans ta fiche.' : '✓ Publié. Le voici dans ta fiche, tel que les membres le voient.');
   }).catch(function(e){ bt.disabled = false; vMsg(e.message); });
+};
+document.getElementById('vidCategorie').onchange = function(){ $('vidJourZone').hidden = this.value === 'presentation'; };
+document.getElementById('vidEnvoyer').onclick = function(){
+  var b = this, lien = $('vidLien').value.trim();
+  if (!lien) { $('vidMsg').textContent = 'Colle d’abord le lien de ta vidéo.'; $('vidLien').focus(); return; }
+  b.disabled = true; b.textContent = 'Envoi en validation…'; $('vidMsg').textContent = '';
+  post({ action: 'video', lien: lien, titre: $('vidTitre').value, description: $('vidDescription').value,
+    categorie: $('vidCategorie').value, jour: $('vidJour').value }).then(function(r){
+      $('vidLien').value = ''; $('vidTitre').value = ''; $('vidDescription').value = '';
+      okMsg('✓ ' + r.message);
+      charger();
+    }).catch(function(er){ $('vidMsg').textContent = er.message; })
+    .then(function(){ b.disabled = false; b.textContent = 'Envoyer ma vidéo en validation'; });
 };
 charger();
 </script>

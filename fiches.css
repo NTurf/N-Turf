@@ -94,3 +94,23 @@
 .fe .fpn button{flex:1;border:1.5px solid #9fbbe0;border-radius:12px;background:#fff;color:#0B3A8C;font:800 16px 'Barlow Condensed',Arial,sans-serif;padding:9px;cursor:pointer}
 .fe .fpn button.nx{background:#0B3A8C;color:#fff;border-color:#0B3A8C}
 .fe .fpn span{flex:1}
+
+/* Vidéos extérieures de la vitrine (28/12/2026) : couverture en préface,
+   lecture au clic seulement, téléphone et ordinateur. */
+.fvideos{padding:12px 14px 10px;border-top:3px double var(--fc,#0e2a5c);background:#fff}
+.fvideos h2{margin:0 0 10px;font:900 21px Georgia,serif;color:var(--fc,#0e2a5c)}
+.fvatt{margin:0 0 10px;padding:8px 10px;border:1px solid #E3C878;border-radius:10px;background:#fff8df;color:#5c4300;font-size:14px}
+.fvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.fvcard{overflow:hidden;border:1.5px solid #c3d0e6;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(13,30,61,.08)}
+.fvcover{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#0D1E3D;cursor:pointer;overflow:hidden}
+.fvcard.vertical .fvcover{aspect-ratio:4/5;max-height:460px}
+.fvcover img{width:100%;height:100%;display:block;object-fit:cover}
+.fvfond{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:54px;background:linear-gradient(135deg,#0B3A8C,#1E5BB5)}
+.fvplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:rgba(13,30,61,.88);color:#fff;font-size:27px;padding-left:4px;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+.fvcover:hover .fvplay,.fvcover:focus-visible .fvplay{background:#F0B429;color:#0D1E3D}
+.fvplat{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:999px;background:rgba(13,30,61,.9);color:#fff;font:800 13px Arial,sans-serif}
+.fvframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.fvcard.vertical .fvframe{aspect-ratio:4/5;max-height:560px}
+.fvtxt{padding:10px 12px 12px}.fvtxt small{color:#5b6b85;font-weight:700}.fvtxt h3{margin:2px 0 5px;font-size:18px;line-height:1.25;color:#0D1E3D}.fvtxt p{margin:0 0 7px;font-size:14.5px;line-height:1.45;color:#334155}.fvtxt a{font-weight:700}
+.fvnote{margin:9px 0 0;color:#5b6b85;font-size:13px}
+@media(max-width:640px){.fvideos{padding:11px 10px 9px}.fvgrid{grid-template-columns:1fr}.fvcard{max-width:430px;width:100%;margin:0 auto}.fvcard.vertical .fvcover{aspect-ratio:4/5}}

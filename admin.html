@@ -148,6 +148,12 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 </div></details>
 <details class="fam" id="famPronos"><summary class="famt">📰 Autres pronostics — tickets, fiches, analyses, études</summary><div class="grille">
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
+
+<section class="card" id="cVideosVitrine" hidden style="grid-column:1/-1;border:2px solid var(--gold)">
+<h2>🎬 Vidéos de la Vitrine des pronostiqueurs <span class="alerte" id="badgeVideos" hidden></span></h2>
+<p style="color:var(--soft)">Les membres collent le lien de leur vidéo TikTok, YouTube, Vimeo ou Dailymotion. La vidéo reste hébergée chez la plateforme, avec son image de couverture. Rien n’apparaît dans leur vitrine avant ta validation.</p>
+<div id="videosVitrine"><p class="empty">Chargement…</p></div>
+</section>
 <section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
 <section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
 <section class="card"><h2>Fiches pronostic ✍</h2><p style="color:var(--soft)">Le modèle commun à toutes les fiches pronostic du site : statut, commentaire, Pour et Contre de chaque cheval (Ticket de Bruno, Hippodrome, Fanny, Vitrine).</p><p><a class="btn" href="/fiche-cheval.html">Fiches du jour</a> <a class="btn ghost" href="/fiche-cheval.html?demain=1">Préparer demain</a></p></section>
@@ -571,6 +577,50 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
   });
 })();
 </script>
+
+<script>
+// Vidéos extérieures de la Vitrine (28/12/2026) : validation par Bruno dans
+// l'Administration, partie Autres pronostics. Administrateur seulement.
+(function(){
+  var zone=document.getElementById('videosVitrine'), carte=document.getElementById('cVideosVitrine');
+  if(!zone||!carte) return;
+  var H=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  function jour(v){return v.categorie==='presentation'?'Présentation toujours visible':'Vidéo du '+String(v.jour||'').split('-').reverse().join('/');}
+  function carteVideo(v,actions){
+    return '<div style="display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0;flex-wrap:wrap">' +
+      (v.couverture?'<img src="'+H(v.couverture)+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:150px;max-width:42vw;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#0D1E3D">':'<span style="width:150px;max-width:42vw;aspect-ratio:16/9;border-radius:10px;background:#0D1E3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px">🎬</span>') +
+      '<div style="flex:1;min-width:220px"><b style="font-size:17px">'+H(v.pseudo)+'</b> · '+H(v.plateformeNom)+' · '+H(jour(v))+'<br><b>'+H(v.titre)+'</b>' +
+      (v.description?'<br><span style="white-space:pre-wrap">'+H(v.description)+'</span>':'') +
+      '<br><a href="'+H(v.url)+'" target="_blank" rel="noopener noreferrer">Regarder la vidéo sur '+H(v.plateformeNom)+' ↗</a>' +
+      '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Voir l’aperçu ici</summary><iframe src="'+H(v.embedUrl)+'" title="'+H(v.titre)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="display:block;width:min(100%,430px);aspect-ratio:'+(v.plateforme==='tiktok'?'4/5':'16/9')+';border:0;border-radius:12px;background:#000;margin-top:8px"></iframe></details>' +
+      '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">'+actions+'</div></div></div>';
+  }
+  function charger(){
+    fetch('/api/admin/videos-vitrine',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.erreur||'Erreur');return d;});}).then(function(d){
+      var n=(d.attente||[]).length, badge=document.getElementById('badgeVideos');
+      badge.hidden=!n; badge.textContent='⚠ '+n+' vidéo'+(n>1?'s':'')+' en attente';
+      var bouton=document.querySelector('.sommaire button[data-cible="famPronos"]');
+      if(bouton) bouton.textContent='📰 Autres pronostics'+(n?' · '+n+' vidéo'+(n>1?'s':'')+' à valider':'');
+      zone.innerHTML='<h3>En attente de ta validation ('+n+')</h3>' +
+        (n?d.attente.map(function(v){return carteVideo(v,'<button type="button" class="btn" data-vv="'+v.id+'">Valider et publier</button><button type="button" class="btn ghost" data-vr="'+v.id+'" style="color:#c62832;border-color:#c62832">Refuser</button>');}).join(''):'<p style="color:var(--soft)">Aucune vidéo en attente pour le moment.</p>') +
+        '<h3 style="margin-top:18px">Dernières vidéos publiées</h3>' +
+        ((d.recentes||[]).length?d.recentes.map(function(v){return carteVideo(v,'<button type="button" class="btn ghost" data-vx="'+v.id+'" style="color:#c62832;border-color:#c62832">Retirer de la vitrine</button>');}).join(''):'<p style="color:var(--soft)">Aucune vidéo publiée pour le moment.</p>');
+      zone.querySelectorAll('[data-vv],[data-vr],[data-vx]').forEach(function(b){b.onclick=function(){
+        if(b.hasAttribute('data-vx')&&!b.getAttribute('data-ok')){b.setAttribute('data-ok','1');b.textContent='Toucher encore pour retirer';return;}
+        var action=b.hasAttribute('data-vv')?'valider':b.hasAttribute('data-vr')?'refuser':'supprimer';
+        var id=+(b.getAttribute('data-vv')||b.getAttribute('data-vr')||b.getAttribute('data-vx'));
+        b.disabled=true;
+        fetch('/api/admin/videos-vitrine',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:action,id:id})}).then(charger).catch(charger);
+      };});
+    }).catch(function(){zone.innerHTML='<p class="empty">Vidéos indisponibles pour le moment, réessaie dans un instant.</p>';});
+  }
+  NTURF_MOI.then(function(m){
+    if(!m||!m.connecte||m.role!=='admin')return;
+    carte.hidden=false; charger();
+  });
+})();
+</script>
+
 <script>
 // Alertes en un coup d'œil sur les cartes Coulisses des Courses et Membres (25/12/2026)
 NTURF_MOI.then(function(m){
