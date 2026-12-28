@@ -143,7 +143,7 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <p class="msg" id="msgCpcSoir"></p>
 <div id="bilanCpcSoir"></div>
 <p id="zoneDlCpcSoir" hidden><a class="btn" id="dlCpcSoir" style="display:block;text-align:center;text-decoration:none">⬇ Télécharger mon fichier course par course complété</a></p>
-<p class="note2" id="apresCpcSoir" hidden>Enregistre-le sur ton ordinateur à la place de l'ancien, ouvre-le, archive avec ton bouton habituel, puis bascule sur la journée de demain. Si une course dit « rapports pas encore publiés », son arrivée est quand même écrite : redépose le fichier un peu plus tard et le site complétera les rapports, sans rien refaire d'autre.</p>
+<p class="note2" id="apresCpcSoir" hidden>Le fichier téléchargé porte un nom différent, avec la date des arrivées, pour ne jamais écraser ton fichier de travail sans que tu le voies. Ouvre-le, vérifie que ta feuille Saisie Demain est intacte, archive avec ton bouton habituel, puis bascule sur la journée de demain. Si une course dit « rapports pas encore publiés », son arrivée est quand même écrite : redépose le fichier un peu plus tard et le site complétera les rapports, sans rien refaire d'autre.</p>
 </div>
 </div>
 <div class="etape">
@@ -316,7 +316,7 @@ document.getElementById('detGo').onclick = function(){
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/quinte.js?v=20261228pq1"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261228cpcsoir"></script>
+<script src="/cpc-remplir.js?v=20261228cpcordre"></script>
 <script>
 // Le soir (28/12/2026) : absorber les arrivées du course par course depuis
 // la carte principale, au même endroit que le fichier Quinté. L'étape 1
@@ -353,7 +353,8 @@ document.getElementById('detGo').onclick = function(){
           if (!faites) { m.className = 'msg err'; m.textContent = "Aucune arrivée à absorber pour l'instant : regarde le détail ci-dessus, course par course. Rien n'a été modifié dans ton fichier."; return; }
           m.className = 'msg ok';
           m.textContent = '✓ ' + faites + ' arrivée' + (faites > 1 ? 's' : '') + ' absorbée' + (faites > 1 ? 's' : '') + ' dans ton fichier, dont ' + completes + ' course' + (completes > 1 ? 's' : '') + ' avec les rapports complets. Télécharge ton fichier complété ci-dessous.';
-          var a = document.getElementById('dlCpcSoir'); a.href = URL.createObjectURL(res.fichier); a.download = f.name;
+          var a = document.getElementById('dlCpcSoir'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + plan.date.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm');
+          if (plan.demain) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
           document.getElementById('zoneDlCpcSoir').hidden = false;
           document.getElementById('apresCpcSoir').hidden = false;
         });
@@ -408,7 +409,11 @@ document.getElementById('fichier').onchange = function(){
         }
         if (!CPC.jour && !CPC.demain) throw new Error('Aucune réunion remplie dans Saisie Journaux ni dans Saisie Demain.');
         if (CPC.demain && CPC.jour && CPC.jour.archive) CPC.demain.archive = CPC.jour.archive;
-        choisirCpc(CPC.jour ? 'jour' : 'demain');
+        // On s'ouvre sur la vraie journée d'aujourd'hui si elle est dans le
+        // fichier, sinon sur demain, jamais sur hier par défaut (28/12/2026).
+        var aujIso = new Date().toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'});
+        var isoDe = function(d){ return d && d.date ? d.date.split('/').reverse().join('-') : ''; };
+        choisirCpc(isoDe(CPC.jour) === aujIso ? 'jour' : (isoDe(CPC.demain) === aujIso ? 'demain' : (isoDe(CPC.demain) > aujIso ? 'demain' : 'jour')));
         // Fichier absorbé dès le dépôt (27/12/2026) : aujourd'hui ET demain
         // sont enregistrés en privé tout seuls, sans publier. La sélection
         // affinée sort automatiquement dans le course par course historique
@@ -473,7 +478,7 @@ function absorberCpc(){
     suite = suite.then(function(){
       var corps = Object.assign({}, d); delete corps.archive;
       return fetch('/api/admin/cpc?prive=1', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(corps)})
-        .then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'absorption'); faits.push(d.date + (x.publie ? ' : pronos publiés sur le site' : x.attenteAuto ? ' : pronos prêts, ils se publieront tout seuls demain matin' : ' : enregistré en privé')); }); });
+        .then(function(r){ return r.json().then(function(x){ if (!r.ok) throw new Error(x.erreur || 'absorption'); faits.push(d.date + (x.publie ? ' : pronos publiés sur le site' : x.attenteAuto ? ' : pronos prêts, ils se publieront tout seuls demain matin' : x.passe ? ' : journée déjà passée, gardée en archive privée, rien n\'a été republié par-dessus aujourd\'hui' : x.futur ? ' : journée après demain, gardée en privé, elle partira en attente la veille au soir' : x.attenteGardee ? ' : une journée plus récente attend déjà, elle est gardée telle quelle' : ' : enregistré en privé')); }); });
     });
   });
   suite.then(function(){
@@ -493,13 +498,16 @@ function choisirCpc(quoi){
   donnees = CPC[quoi];
   var rendu = document.getElementById('rendu'), msg = document.getElementById('msg');
   var choix = '';
+  var aujIso2 = new Date().toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'});
+  var demIso2 = new Date(Date.now() + 86400000).toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'});
+  var nomJour = function(d){ var i = d && d.date ? d.date.split('/').reverse().join('-') : ''; return i === aujIso2 ? "Aujourd'hui" : i === demIso2 ? 'Demain' : i && i < aujIso2 ? 'Journée passée' : 'Journée à venir'; };
   if (CPC.jour && CPC.demain) choix = '<div class="jrs" style="display:flex;gap:6px;margin:0 0 10px">' +
-    '<button type="button" class="btn' + (quoi === 'jour' ? '' : ' ghost') + '" data-cpc="jour">Aujourd\'hui — ' + CPC.jour.date + '</button>' +
-    '<button type="button" class="btn' + (quoi === 'demain' ? '' : ' ghost') + '" data-cpc="demain">Demain — ' + CPC.demain.date + '</button></div>';
+    '<button type="button" class="btn' + (quoi === 'jour' ? '' : ' ghost') + '" data-cpc="jour">' + nomJour(CPC.jour) + ' — ' + CPC.jour.date + ' (Saisie Journaux)</button>' +
+    '<button type="button" class="btn' + (quoi === 'demain' ? '' : ' ghost') + '" data-cpc="demain">' + nomJour(CPC.demain) + ' — ' + CPC.demain.date + ' (Saisie Demain)</button></div>';
   rendu.innerHTML = choix + NT.afficherCpc(donnees); NT.brancherOnglets(rendu);
   rendu.querySelectorAll('[data-cpc]').forEach(function(b){ b.onclick = function(){ choisirCpc(b.getAttribute('data-cpc')); }; });
   msg.className = 'msg ok';
-  msg.textContent = (quoi === 'demain' ? 'Journée de DEMAIN (feuille Saisie Demain) lue : ' : 'Fichier course par course lu : ') + donnees.reunions.map(function(r){return r.hippodrome;}).join(', ') + '.' +
+  msg.textContent = (quoi === 'demain' ? 'Feuille Saisie Demain lue, journée du ' + donnees.date + ' : ' : 'Feuille Saisie Journaux lue, journée du ' + donnees.date + ' : ') + donnees.reunions.map(function(r){return r.hippodrome;}).join(', ') + '.' +
     (CPC.jour && CPC.demain ? ' Ton fichier contient aussi ' + (quoi === 'demain' ? 'la journée en cours' : 'la journée de demain') + ' : choisis-la avec les boutons ci-dessous.' : '') + ' Vérifie ci-dessous, puis publie.';
   majBoutons();
 }
@@ -518,10 +526,12 @@ function majBoutons(){
   var auj = new Date().toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric'});
   var iso = function(x){ return String(x || '').split('/').reverse().join('-'); };
   var futur = iso(donnees && donnees.date) > iso(auj);
-  document.getElementById('infoDate').textContent = 'Ton fichier est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (futur ? ' C\'est une journée à venir : mets-la en attente, et bascule quand la journée en cours sera finie.' : '');
-  document.getElementById('publier').className = futur ? 'btn ghost' : 'btn';
+  var passe = iso(donnees && donnees.date) < iso(auj);
+  document.getElementById('infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente. Pour absorber ses arrivées dans ton fichier, utilise l\'encadré doré du soir à l\'étape 3.' : futur ? ' C\'est une journée à venir : mets-la en attente, elle basculera le matin même.' : ' C\'est la journée d\'aujourd\'hui : publie-la maintenant.');
+  document.getElementById('publier').className = futur || passe ? 'btn ghost' : 'btn';
   document.getElementById('publierAttente').className = futur ? 'btn' : 'btn ghost';
-  document.getElementById('publier').disabled = false; document.getElementById('publierAttente').disabled = false;
+  document.getElementById('publier').disabled = futur || passe;
+  document.getElementById('publierAttente').disabled = !futur;
 }
 function publier(attente, b){
   var m = document.getElementById('msg2');

@@ -22,14 +22,14 @@
   <p class="msg" id="msg"></p>
   <div id="bilan"></div>
   <p id="zoneDl" hidden><a class="valider" id="dl" style="display:block;text-align:center;text-decoration:none">⬇ Télécharger mon fichier course par course complété</a></p>
-  <p class="note2" id="apres" hidden>Enregistre-le sur ton ordinateur à la place de l'ancien, ouvre-le, archive avec ton bouton habituel, puis bascule sur la journée de demain. Si une course dit « rapports pas encore publiés », son arrivée est quand même écrite : redépose le fichier un peu plus tard et le site complétera les rapports, sans rien refaire d'autre.</p>
+  <p class="note2" id="apres" hidden>Le fichier téléchargé porte un nom différent, avec la date des arrivées, pour ne jamais écraser ton fichier de travail sans que tu le voies. Ouvre-le, vérifie que ta feuille Saisie Demain est intacte, archive avec ton bouton habituel, puis bascule sur la journée de demain. Si une course dit « rapports pas encore publiés », son arrivée est quand même écrite : redépose le fichier un peu plus tard et le site complétera les rapports, sans rien refaire d'autre.</p>
 </section>
 </div>
 </main>
 <script src="/site.js?v=20261228rappelsoins"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261228cpcsoir"></script>
+<script src="/cpc-remplir.js?v=20261228cpcordre"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -59,7 +59,7 @@
           }).join('');
           if (!ok) { m.className = 'msg err'; m.textContent = "Aucune arrivée à absorber pour l'instant : regarde le détail ci-dessus, course par course. Rien n'a été modifié dans ton fichier."; return; }
           m.className = 'msg ok'; m.textContent = '✓ ' + ok + ' arrivée' + (ok > 1 ? 's' : '') + ' absorbée' + (ok > 1 ? 's' : '') + ' dans ton fichier, dont ' + completes + ' course' + (completes > 1 ? 's' : '') + ' avec les rapports complets. Télécharge ton fichier complété ci-dessous.';
-          var a = $('dl'); a.href = URL.createObjectURL(res.fichier); a.download = f.name;
+          var a = $('dl'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + plan.date.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm'); if (plan.demain) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
           $('zoneDl').hidden = false; $('apres').hidden = false;
         });
     }).catch(function(e){ m.className = 'msg err'; m.textContent = e.message || 'Erreur.'; });
