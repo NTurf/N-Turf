@@ -88,6 +88,16 @@ details.pourquoi,details.explMq{margin:6px 0}
 details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:15px}
 .raison{font-size:14px;line-height:1.5;margin:7px 0}
 .cpcJours .btn{min-height:44px}
+/* Banc compact (28/12/2026, demande de Bruno) : la confrontation en haut,
+   bien en vue, puis le reste dessous, chaque partie repliée en une ligne
+   à ouvrir au choix, téléphone comme ordinateur. */
+.bancFold{padding:0}
+.bancFold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;font-size:1.12em;font-weight:900;color:#0B3A8C;min-height:48px}
+.bancFold>summary::-webkit-details-marker{display:none}
+.bancFold>summary small{font-size:.78em;font-weight:800;color:#7a4b00;white-space:nowrap}
+.bancFold[open]>summary{border-bottom:1px solid var(--line)}
+.bancFold .bancCorps{padding:10px 16px 14px}
+.bancReste{font-size:1.05em;margin:16px 2px 6px;color:#0B3A8C}
 @media(max-width:640px){
   .cpcCs{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
   .cpcCourse{padding:7px 9px}
@@ -107,11 +117,11 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <h1>🧪 Banc d'essai · marqueurs</h1>
 <div id="refus" class="note" hidden>🔒 Réservé à Bruno et aux membres autorisés.</div>
 <div id="zone" hidden>
-<div style="background:#fff4e5;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;color:#7a4b00">🔒 Page privée, en lecture seule. Merci de ne pas la divulguer.</div>
+<div style="background:#fff4e5;border:1.5px solid #c98a00;border-radius:8px;padding:5px 10px;margin:0 0 8px;font-weight:800;color:#7a4b00;font-size:.92em">🔒 Page privée, en lecture seule. Merci de ne pas la divulguer.</div>
 
 <section class="card" id="secConfront" hidden style="border:2px solid var(--gold)">
   <h2 style="font-size:1.35em;line-height:1.2;margin:4px 0 6px;color:#0B3A8C">🏇 Confrontation des trois possibilités · course par course</h2>
-  <p class="sub" style="margin-top:0">Pour chaque course, tu confrontes sur le même écran ta synthèse, le banc d'essai et la nouvelle synthèse en 5 chevaux. C'est pour toi seul : les membres autorisés du Banc d'essai ne voient pas cette partie. Tes pronos du jour sont publiés sur le site dès que tu déposes ton fichier dans l'Administration, et ceux de demain se publieront tout seuls demain matin.</p>
+  <p class="sub" style="margin-top:0">Ta synthèse, le banc d'essai et la nouvelle synthèse en <b>5 chevaux</b>, côte à côte, une course à la fois. Pour toi seul. Le reste du Banc d'essai est dessous, replié.</p>
   <div class="cpcJours">
   <button type="button" class="btn ghost" id="cpcAuj">Aujourd'hui</button>
   <button type="button" class="btn" id="cpcDemain">Demain</button>
@@ -123,42 +133,50 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
   </details>
 </section>
 
-<div id="reunionsHaut"></div>
-<section class="card" id="secDecision" style="border:3px solid #c98a00;background:#fffaf0">
-  <h2 style="font-size:1.35em;line-height:1.2;margin:4px 0 6px;color:#0B3A8C">🎯 Sélection décisionnelle</h2><p class="sub" style="margin:0 0 6px;font-weight:800">Nouvelle section du 26/12/2026 · Personnel, pour toi seul · 3 ou 4 chevaux à chaque course</p>
+<h2 class="bancReste">Le reste du Banc d'essai, à ouvrir au choix</h2>
+<details class="card bancFold" id="secDecision" style="border:2px solid #c98a00;background:#fffaf0">
+  <summary><span>🎯 Sélection décisionnelle</span><small>ouvrir ▾</small></summary>
+  <div class="bancCorps">
+  <div id="reunionsHaut"></div><p class="sub" style="margin:0 0 6px;font-weight:800">Nouvelle section du 26/12/2026 · Personnel, pour toi seul · 3 ou 4 chevaux à chaque course</p>
   <p class="sub" style="margin-top:0">Pour toi seul. <b>Force : plus le chiffre est haut, plus le signal est fort</b> (5,5 &gt; 5). Moments : <b>9h · 12h · 30 min avant</b> (figée). Verdict à 200 courses, aucune promesse.</p>
   <div id="decision"><p class="sub">Chargement…</p></div>
   <div id="bilanDecision"></div>
   <h3 style="margin:16px 0 2px">🗄 Test d'archive : cote du matin → cote au départ</h3>
   <p class="sub" style="margin:0 0 4px">Toutes les courses françaises stockées depuis le 01/11/2026. Une cote qui baisse dit que le cheval est joué, pas qu'il est rentable : regarde les rendements, en deux moitiés.</p>
   <div id="testCotes"><p class="sub">Chargement…</p></div>
-</section>
+  </div>
+</details>
 
-<section class="card">
-  <h2 id="tJour">Aujourd'hui</h2>
+<details class="card bancFold">
+  <summary><span>📊 <span id="tJour">Aujourd'hui</span> · marqueurs des courses</span><small>ouvrir ▾</small></summary>
+  <div class="bancCorps">
   <p class="sub" style="margin-top:0">Chaque course de la synthèse publiée, avec ses 3 premiers et deux badges : <b>accord fort ou faible</b> des classements, <b>trot ou autre discipline</b>. Ce sont les deux seuls marqueurs validés sur 1 134 courses d'archive. Lecture immédiate : où la synthèse est solide, où elle est fragile. Rien n'est joué, aucun jeu n'est conseillé.</p>
   <div class="bm-dates"><button class="btn" type="button" id="bAuj">Aujourd'hui</button><button class="btn ghost" type="button" id="bDem">Demain</button></div>
   <div id="resume"></div>
   <div id="reunions"></div>
   <div id="courses"><p class="sub">Chargement…</p></div>
-</section>
+  </div>
+</details>
 
-
-
-<section class="card">
-  <h2>📏 Marqueurs en suivi gelé</h2>
+<details class="card bancFold">
+  <summary><span>📏 Marqueurs en suivi gelé</span><small>ouvrir ▾</small></summary>
+  <div class="bancCorps">
   <p class="sub" style="margin-top:0">Règles écrites d'avance, sans retouche : depuis le <b>26/12/2026</b>, chaque course publiée est figée <b>avant le départ</b> avec ses marqueurs (accord, discipline, cote du 1er, driver et entraîneur déjà gagnant avec le cheval, ferrure et corde au trot), puis réglée automatiquement après l'arrivée. Bilan : gagnant dans les 3 premiers, 2 des 3 dans les 3 premiers, rendement de 1 € gagnant + 1 € placé sur chacun des 3. <b>Verdict à 200 courses réglées, confirmation à 500.</b> Avant ces seuils, les chiffres sont donnés pour suivre, pas pour conclure. Aucun geste à faire : tout se fige et se règle tout seul.</p>
   <div id="bilan"><p class="sub">Chargement…</p></div>
-</section>
+  </div>
+</details>
 
-<section class="card">
-  <h2>📏 Quinté · suivi gelé privé</h2>
+<details class="card bancFold">
+  <summary><span>📏 Quinté · suivi gelé privé</span><small>ouvrir ▾</small></summary>
+  <div class="bancCorps">
   <p class="sub" style="margin-top:0">Définitions écrites le 25/12/2026, figées <b>avant le départ</b> à la publication de ton fichier Quinté, réglées automatiquement. <b>Bilan à 100 courses, verdict à 200</b>, aucune retouche, aucun rattrapage. Rien de tout ça n'est affiché publiquement.</p>
   <div id="bilanQuinte"><p class="sub">Chargement…</p></div>
-</section>
+  </div>
+</details>
 
-<section class="card">
-  <h2>🗄 Archive : le test de départ, figé</h2>
+<details class="card bancFold">
+  <summary><span>🗄 Archive : le test de départ, figé</span><small>ouvrir ▾</small></summary>
+  <div class="bancCorps">
   <p class="sub" style="margin-top:0">Test du 25/12/2026 sur 1 134 courses, en deux moitiés. Base : gagnant dans les 3 premiers 56,5 %, rendement 0,868 €/€. Même au meilleur, le rendement reste sous 1 : un marqueur dit où la synthèse est solide, il ne la rend pas gagnante.</p>
   <table class="bm-b">
     <tr><th>Marqueur</th><th>Courses</th><th>Gagnant dans les 3</th><th>2 dans les 3</th><th>Rendement</th></tr>
@@ -167,13 +185,18 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
     <tr><td><b>Trot</b></td><td>645</td><td>61,2 %</td><td>43,9 %</td><td>0,900</td></tr>
     <tr><td>Hors trot</td><td>489</td><td>50,3 %</td><td>40,3 %</td><td>0,822</td></tr>
   </table>
-</section>
+  </div>
+</details>
 
-<section class="card" id="acc" hidden><h2>🔑 Qui peut voir le Banc d'essai</h2>
+<details class="card bancFold" id="acc" hidden>
+  <summary><span>🔑 Qui peut voir le Banc d'essai</span><small>ouvrir ▾</small></summary>
+  <div class="bancCorps">
   <p class="sub" style="margin-top:0">En plus de toi, seulement les membres de cette liste, en lecture seule (ils ne voient rien de l'Administration). Ils le trouvent dans le menu de gauche, sous « Études course par course » (lien « 🧪 Banc d'essai »).</p>
   <div id="accListe"></div>
   <div style="display:flex;gap:6px;margin-top:8px"><input id="accPseudo" placeholder="Pseudo du membre" style="flex:1"><button class="btn" type="button" id="accAjout">Donner l'accès</button></div>
-  <p class="sub" id="accMsg"></p></section>
+  <p class="sub" id="accMsg"></p>
+  </div>
+</details>
 </div>
 </main>
 <script src="/site.js?v=20261227cgazette9"></script>
