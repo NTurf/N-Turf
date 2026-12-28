@@ -171,7 +171,7 @@ window.lienCheval = function(nom, pays, d){
     ['/stats-int.html', 'Statistiques']
   ];
   var GAZETTE = ['/gazette', '📰 La Gazette de N-TURF'];
-  var TAGADADA = ['/ta-ga-dada', '<span style="font-size:1.12em;font-weight:800">🐎 TA-GA-DADA de N-TURF</span>'];
+  var TAGADADA = ['/ta-ga-dada', '<span style="font-size:1em;font-weight:400;white-space:nowrap">🐎 TA-GA-DADA de N-TURF</span>'];
   var PRONOS = [GAZETTE, TAGADADA, null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
     .concat([null, ['/chat.html', '<span style="font-size:1.12em;font-weight:800">Tchat</span>'], ['/outils.html', 'Outils'], null, ['/alertes.html', 'Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
