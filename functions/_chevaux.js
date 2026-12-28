@@ -3,7 +3,7 @@
 // France, ai_partants pour l'étranger) ; l'identité et le palmarès complet (courses, victoires, places, gains, origines)
 // viennent du programme officiel (PMU, ou ATG pour la Scandinavie), gardés dans ch_fiches à chaque lecture d'une course.
 import { cache, get, BASE } from './_pmu.js';
-import { assurerNotesCheval } from './_notes_course.js';
+import { assurerNotesCheval, prepNotes } from './_notes_course.js';
 
 const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
@@ -315,6 +315,30 @@ async function ficheInt(db, pays, nom, fam) {
     prochaines: H.filter((x) => (x.place === null) && x.jour >= auj).reverse().map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, c: x.course, num: x.num, rid: x.rid, jockey: x.jockey, monte: x.monte })),
     courses: H.filter((x) => x.place !== null).map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix, c: x.course, num: x.num, place: x.place, disc: x.disc, rid: x.rid, jockey: x.jockey, monte: x.monte, entraineur: x.entraineur, entr: x.entr })),
   };
+}
+
+// Aperçu léger au survol d'un cheval (28/12/2026, Bruno) : le commentaire de
+// ses 5 dernières courses, lu seulement dans ce que le site a déjà gardé.
+// Aucune page extérieure n'est lue au survol : le site reste rapide et les
+// coûts restent bas. Si une note n'est pas encore gardée, on donne les faits
+// officiels de la course, sans rien inventer ; la fiche complète la lira.
+export async function apercuCheval(db, nom, fam) {
+  nom = String(nom || '').trim(); if (!nom) return null;
+  fam = fam === 'Trot' || fam === 'Galop' ? fam : null;
+  await prepNotes(db).catch(() => {});
+  let rows = [];
+  try {
+    rows = ((await db.prepare(`SELECT x.jour, x.hippo, x.prix, x.disc, x.place, x.num,
+        (SELECT COUNT(*) FROM an_partants y WHERE y.jour = x.jour AND y.reunion = x.reunion AND y.course = x.course AND y.place IS NOT NULL) AS partants,
+        n.texte AS note
+      FROM an_partants x
+      LEFT JOIN notes_chevaux n ON n.jour = x.jour AND n.reunion = x.reunion AND n.course = x.course AND n.num = x.num
+      WHERE x.cheval = ? AND x.place IS NOT NULL
+      ORDER BY x.jour DESC, x.reunion, x.course LIMIT 30`).bind(nom).all()).results || [])
+      .filter((x) => !fam || famille(x.disc) === fam).slice(0, 5);
+  } catch (e) { rows = []; }
+  return { nom, courses: rows.map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix,
+    place: x.place, partants: x.partants || null, note: x.note || '' })) };
 }
 
 export async function ficheCheval(db, pays, nom, fam) {

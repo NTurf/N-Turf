@@ -1140,7 +1140,9 @@ body.nt-m-a{--chat:#1A2F58;--chat2:#1E5BB5;--chat-bg:#C6D7F2;--chat-pale:#EEF3FB
 .notes-cheval-nom{font-weight:900;font-size:17px;line-height:1.2;color:#0D1E3D;overflow-wrap:anywhere}
 .notes-cheval-num{color:#A87C06;white-space:nowrap}
 .notes-cheval-contexte{font-size:13px;line-height:1.4;color:#5B6B85;margin-top:2px}
-.notes-cheval-texte{margin:9px 0 0;line-height:1.55;color:#24365C}
+/* Fond bleu pâle uniquement sous le commentaire (28/12/2026, Bruno) :
+   on voit d'un coup d'œil où commence et où finit le commentaire. */
+.notes-cheval-texte{margin:9px 0 0;line-height:1.55;color:#1B2F57;background:#EAF2FF;border:1px solid #C9DCF8;border-left:5px solid #7FA8E0;border-radius:8px;padding:10px 12px}
 .notes-retenir{margin-top:12px;background:#FFF3D6;border:1px solid #E3C766;border-left:6px solid #A87C06;border-radius:10px;padding:11px 13px;line-height:1.55;color:#0D1E3D}
 .notes-course.fiche{padding:14px;margin:14px 0}
 .notes-course.fiche .notes-chevaux{grid-template-columns:1fr}

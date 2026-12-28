@@ -800,7 +800,20 @@ window.NT_PARTAGER = function(url, titre, bouton){
     '.ntpop .top a{color:#cfe0ff;font-size:13px;font-weight:700}' +
     '.ntpop .pt{background:#F0B429;color:#0D1E3D;border:0;border-radius:16px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer;margin-right:6px}' +
     '.ntpop .x{background:#fff;color:#0B3A8C;border:0;border-radius:50%;width:36px;height:36px;font-size:20px;font-weight:900;cursor:pointer;line-height:36px}' +
-    '.ntpop iframe{flex:1;border:0;width:100%}';
+    '.ntpop iframe{flex:1;border:0;width:100%}' +
+    /* Aperçu des commentaires au survol (28/12/2026, Bruno) : fond bleu pâle
+       uniquement sous chaque commentaire, comme sur la fiche du cheval. */
+    '.ntapercu{position:fixed;z-index:9998;width:min(540px,94vw);max-height:72vh;overflow:auto;background:#fff;color:#0D1E3D;border:2px solid #A87C06;border-radius:14px;box-shadow:0 14px 42px rgba(13,30,61,.35);padding:14px 16px}' +
+    '.ntapercu[hidden]{display:none}' +
+    '.ntapercu h3{margin:0;font-size:20px;line-height:1.15;color:#0D1E3D}' +
+    '.ntapercu .sous{margin:3px 0 10px;font-size:13px;font-weight:700;color:#5B6B85}' +
+    '.ntapercu .course{padding:9px 0;border-top:1px solid #D9DEE8}' +
+    '.ntapercu .course b.tete{font-size:14px;color:#0D1E3D}' +
+    '.ntapercu .com{margin:6px 0 0;line-height:1.5;color:#1B2F57;background:#EAF2FF;border:1px solid #C9DCF8;border-left:5px solid #7FA8E0;border-radius:8px;padding:9px 11px;font-size:14px}' +
+    '.ntapercu .pied{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}' +
+    '.ntapercu .pied button{border:0;border-radius:20px;padding:9px 15px;font-weight:800;font-size:14px;cursor:pointer;background:#0D1E3D;color:#fff}' +
+    '.ntapercu .pied button.fermer{background:#EEF3FB;color:#0D1E3D;border:1px solid #C3D0E6}' +
+    '@media (max-width:700px){.ntapercu{left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto;max-height:74vh}}';
   document.head.appendChild(css);
   var pop = null;
   function fermer(depuisRetour){
@@ -809,6 +822,7 @@ window.NT_PARTAGER = function(url, titre, bouton){
     if (!depuisRetour && history.state && history.state.ntpop) history.back();
   }
   function ouvrir(href){
+    if (window.NT_CACHER_APERCU) window.NT_CACHER_APERCU();
     fermer(true);
     pop = document.createElement('div'); pop.className = 'ntpop';
     pop.innerHTML = '<div class="box"><div class="top"><span>Fiche</span><span><button type="button" class="pt">Partager</button> <a href="' + href.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Ouvrir en grand ↗</a> <button type="button" class="x" aria-label="Fermer">✕</button></span></div><iframe></iframe></div>';
@@ -826,6 +840,128 @@ window.NT_PARTAGER = function(url, titre, bouton){
   window.NT_OUVRIR_FICHE = ouvrir;
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fermer(false); });
   window.addEventListener('popstate', function(){ fermer(true); });
+
+  /* Aperçu des commentaires d'un cheval (28/12/2026, Bruno) : sur ordinateur,
+     passer la souris sur le nom d'un cheval montre le commentaire de ses
+     5 dernières courses, sans cliquer. Sur téléphone, un premier appui sur
+     le nom montre le même aperçu, avec un bouton pour ouvrir la fiche
+     complète. Le fond bleu pâle est uniquement sous chaque commentaire. */
+  (function(){
+    var CHEVAL = /^\/((sv|fi|no|da)\/)?cheval(\.html)?(\?|$)/;
+    var tactile = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    var carte = document.createElement('div');
+    carte.className = 'ntapercu'; carte.hidden = true;
+    carte.setAttribute('role', 'dialog'); carte.setAttribute('aria-label', 'Commentaire des dernières courses du cheval');
+    document.body.appendChild(carte);
+    var lienActuel = null, hrefActuel = '', tOuvrir = null, tFermer = null, cache = {};
+    function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function fr(j){ return j ? String(j).slice(8, 10) + '/' + String(j).slice(5, 7) + '/' + String(j).slice(0, 4) : ''; }
+    function lienCheval(e){
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank') return null;
+      if (a.closest('header, aside, footer, .ntrl, .ntpop, .ntapercu, [data-sans-apercu]')) return null;
+      return CHEVAL.test(a.getAttribute('href') || '') ? a : null;
+    }
+    function cacher(){
+      clearTimeout(tOuvrir); clearTimeout(tFermer);
+      carte.hidden = true; lienActuel = null; hrefActuel = '';
+    }
+    window.NT_CACHER_APERCU = cacher;
+    function fermerPlusTard(){ clearTimeout(tFermer); tFermer = setTimeout(cacher, 320); }
+    function positionner(){
+      if (!lienActuel || window.innerWidth <= 700) return;
+      var r = lienActuel.getBoundingClientRect(), w = Math.min(540, window.innerWidth * 0.94);
+      carte.style.width = w + 'px';
+      carte.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+      var h = Math.min(carte.scrollHeight, window.innerHeight * 0.72);
+      carte.style.top = (r.bottom + 8 + h <= window.innerHeight - 8 ? r.bottom + 8 : Math.max(8, r.top - h - 8)) + 'px';
+    }
+    function rendre(d, nom){
+      var courses = (d && d.courses) || [];
+      var h = '<h3>' + E((d && d.nom) || nom) + '</h3>'
+        + '<p class="sous">📝 Commentaire de ses 5 dernières courses</p>';
+      if (!courses.length) h += '<p class="com">Pas encore de course connue pour ce cheval sur N-TURF.</p>';
+      h += courses.map(function(c){
+        var res = c.place === 1 ? '1er' : c.place > 1 ? c.place + 'e' : 'non placé';
+        var tete = fr(c.jour) + (c.hippo ? ' · ' + E(c.hippo) : '') + (c.prix ? ' — ' + E(c.prix) : '')
+          + ' · ' + res + (c.partants && c.place ? ' sur ' + c.partants : '');
+        var com = c.note ? E(c.note)
+          : 'Il termine ' + res + (c.partants ? ' sur ' + c.partants + ' partants' : '')
+            + '. Note de parcours pas encore lisible pour cette sortie : la fiche complète la lira.';
+        return '<div class="course"><b class="tete">' + tete + '</b><p class="com">' + com + '</p></div>';
+      }).join('');
+      h += '<div class="pied"><button type="button" class="fiche">Voir sa fiche complète</button>'
+        + '<button type="button" class="fermer">Fermer</button></div>';
+      carte.innerHTML = h;
+      carte.querySelector('.fermer').onclick = cacher;
+      carte.querySelector('.fiche').onclick = function(){
+        var href = hrefActuel; cacher();
+        if (FICHE.test(location.pathname)) location.href = href; else ouvrir(href);
+      };
+      positionner();
+    }
+    function montrer(a){
+      clearTimeout(tOuvrir); clearTimeout(tFermer);
+      lienActuel = a; hrefActuel = a.getAttribute('href');
+      var nom = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      carte.hidden = false;
+      if (cache[hrefActuel]) { rendre(cache[hrefActuel], nom); return; }
+      carte.innerHTML = '<h3>' + E(nom) + '</h3><p class="sous">📝 Commentaire de ses 5 dernières courses</p>'
+        + '<p class="com">Je lis ses derniers commentaires…</p>';
+      positionner();
+      var href = hrefActuel, u;
+      try { u = new URL(href, location.origin); } catch (e) { return; }
+      var api = '/api/cheval?apercu=1&nom=' + encodeURIComponent(u.searchParams.get('nom') || nom)
+        + '&d=' + encodeURIComponent(u.searchParams.get('d') || '');
+      fetch(api, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+        cache[href] = d || { nom: nom, courses: [] };
+        if (hrefActuel === href && !carte.hidden) rendre(cache[href], nom);
+      }).catch(function(){
+        if (hrefActuel === href && !carte.hidden) rendre({ nom: nom, courses: [] }, nom);
+      });
+    }
+    carte.addEventListener('mouseenter', function(){ clearTimeout(tFermer); });
+    carte.addEventListener('mouseleave', function(){ if (!tactile) fermerPlusTard(); });
+    if (!tactile) {
+      document.addEventListener('mouseover', function(e){
+        var a = lienCheval(e); if (!a) return;
+        if (a === lienActuel && !carte.hidden) { clearTimeout(tFermer); return; }
+        clearTimeout(tOuvrir);
+        tOuvrir = setTimeout(function(){ montrer(a); }, 300);
+      });
+      document.addEventListener('mouseout', function(e){
+        var a = lienCheval(e); if (!a) return;
+        if (e.relatedTarget && a.contains(e.relatedTarget)) return;
+        clearTimeout(tOuvrir);
+        if (a === lienActuel && !(e.relatedTarget && carte.contains(e.relatedTarget))) fermerPlusTard();
+      });
+      document.addEventListener('focusin', function(e){
+        var a = lienCheval(e); if (a) montrer(a);
+      });
+      document.addEventListener('focusout', function(e){
+        var a = lienCheval(e);
+        if (a && a === lienActuel && !(e.relatedTarget && carte.contains(e.relatedTarget))) fermerPlusTard();
+      });
+      window.addEventListener('scroll', function(e){
+        if (!carte.hidden && e.target === document) cacher();
+      }, true);
+    } else {
+      // Téléphone : premier appui sur le nom = aperçu ; la fiche complète
+      // s'ouvre avec le bouton de l'aperçu, ou par un second appui sur le nom.
+      document.addEventListener('click', function(e){
+        var a = lienCheval(e); if (!a) return;
+        if (FICHE.test(location.pathname)) return;
+        if (a === lienActuel && !carte.hidden) { cacher(); return; }
+        e.preventDefault(); e.stopPropagation();
+        montrer(a);
+      }, true);
+      document.addEventListener('click', function(e){
+        if (!carte.hidden && !carte.contains(e.target) && !lienCheval(e)) cacher();
+      });
+    }
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') cacher(); });
+    window.addEventListener('resize', function(){ if (!carte.hidden) positionner(); });
+  })();
   document.addEventListener('click', function(e){
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
@@ -949,6 +1085,128 @@ window.NT_PARTAGER = function(url, titre, bouton){
   var attente = false;
   new MutationObserver(function(){ if (attente) return; attente = true; requestAnimationFrame(function(){ attente = false; poser(); }); }).observe(document.body, { childList: true, subtree: true });
   poser();
+
+  /* Aperçu des commentaires d'un cheval (28/12/2026, Bruno) : sur ordinateur,
+     passer la souris sur le nom d'un cheval montre le commentaire de ses
+     5 dernières courses, sans cliquer. Sur téléphone, un premier appui sur
+     le nom montre le même aperçu, avec un bouton pour ouvrir la fiche
+     complète. Le fond bleu pâle est uniquement sous chaque commentaire. */
+  (function(){
+    var CHEVAL = /^\/((sv|fi|no|da)\/)?cheval(\.html)?(\?|$)/;
+    var tactile = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    var carte = document.createElement('div');
+    carte.className = 'ntapercu'; carte.hidden = true;
+    carte.setAttribute('role', 'dialog'); carte.setAttribute('aria-label', 'Commentaire des dernières courses du cheval');
+    document.body.appendChild(carte);
+    var lienActuel = null, hrefActuel = '', tOuvrir = null, tFermer = null, cache = {};
+    function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function fr(j){ return j ? String(j).slice(8, 10) + '/' + String(j).slice(5, 7) + '/' + String(j).slice(0, 4) : ''; }
+    function lienCheval(e){
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank') return null;
+      if (a.closest('header, aside, footer, .ntrl, .ntpop, .ntapercu, [data-sans-apercu]')) return null;
+      return CHEVAL.test(a.getAttribute('href') || '') ? a : null;
+    }
+    function cacher(){
+      clearTimeout(tOuvrir); clearTimeout(tFermer);
+      carte.hidden = true; lienActuel = null; hrefActuel = '';
+    }
+    window.NT_CACHER_APERCU = cacher;
+    function fermerPlusTard(){ clearTimeout(tFermer); tFermer = setTimeout(cacher, 320); }
+    function positionner(){
+      if (!lienActuel || window.innerWidth <= 700) return;
+      var r = lienActuel.getBoundingClientRect(), w = Math.min(540, window.innerWidth * 0.94);
+      carte.style.width = w + 'px';
+      carte.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+      var h = Math.min(carte.scrollHeight, window.innerHeight * 0.72);
+      carte.style.top = (r.bottom + 8 + h <= window.innerHeight - 8 ? r.bottom + 8 : Math.max(8, r.top - h - 8)) + 'px';
+    }
+    function rendre(d, nom){
+      var courses = (d && d.courses) || [];
+      var h = '<h3>' + E((d && d.nom) || nom) + '</h3>'
+        + '<p class="sous">📝 Commentaire de ses 5 dernières courses</p>';
+      if (!courses.length) h += '<p class="com">Pas encore de course connue pour ce cheval sur N-TURF.</p>';
+      h += courses.map(function(c){
+        var res = c.place === 1 ? '1er' : c.place > 1 ? c.place + 'e' : 'non placé';
+        var tete = fr(c.jour) + (c.hippo ? ' · ' + E(c.hippo) : '') + (c.prix ? ' — ' + E(c.prix) : '')
+          + ' · ' + res + (c.partants && c.place ? ' sur ' + c.partants : '');
+        var com = c.note ? E(c.note)
+          : 'Il termine ' + res + (c.partants ? ' sur ' + c.partants + ' partants' : '')
+            + '. Note de parcours pas encore lisible pour cette sortie : la fiche complète la lira.';
+        return '<div class="course"><b class="tete">' + tete + '</b><p class="com">' + com + '</p></div>';
+      }).join('');
+      h += '<div class="pied"><button type="button" class="fiche">Voir sa fiche complète</button>'
+        + '<button type="button" class="fermer">Fermer</button></div>';
+      carte.innerHTML = h;
+      carte.querySelector('.fermer').onclick = cacher;
+      carte.querySelector('.fiche').onclick = function(){
+        var href = hrefActuel; cacher();
+        if (FICHE.test(location.pathname)) location.href = href; else ouvrir(href);
+      };
+      positionner();
+    }
+    function montrer(a){
+      clearTimeout(tOuvrir); clearTimeout(tFermer);
+      lienActuel = a; hrefActuel = a.getAttribute('href');
+      var nom = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      carte.hidden = false;
+      if (cache[hrefActuel]) { rendre(cache[hrefActuel], nom); return; }
+      carte.innerHTML = '<h3>' + E(nom) + '</h3><p class="sous">📝 Commentaire de ses 5 dernières courses</p>'
+        + '<p class="com">Je lis ses derniers commentaires…</p>';
+      positionner();
+      var href = hrefActuel, u;
+      try { u = new URL(href, location.origin); } catch (e) { return; }
+      var api = '/api/cheval?apercu=1&nom=' + encodeURIComponent(u.searchParams.get('nom') || nom)
+        + '&d=' + encodeURIComponent(u.searchParams.get('d') || '');
+      fetch(api, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+        cache[href] = d || { nom: nom, courses: [] };
+        if (hrefActuel === href && !carte.hidden) rendre(cache[href], nom);
+      }).catch(function(){
+        if (hrefActuel === href && !carte.hidden) rendre({ nom: nom, courses: [] }, nom);
+      });
+    }
+    carte.addEventListener('mouseenter', function(){ clearTimeout(tFermer); });
+    carte.addEventListener('mouseleave', function(){ if (!tactile) fermerPlusTard(); });
+    if (!tactile) {
+      document.addEventListener('mouseover', function(e){
+        var a = lienCheval(e); if (!a) return;
+        if (a === lienActuel && !carte.hidden) { clearTimeout(tFermer); return; }
+        clearTimeout(tOuvrir);
+        tOuvrir = setTimeout(function(){ montrer(a); }, 300);
+      });
+      document.addEventListener('mouseout', function(e){
+        var a = lienCheval(e); if (!a) return;
+        if (e.relatedTarget && a.contains(e.relatedTarget)) return;
+        clearTimeout(tOuvrir);
+        if (a === lienActuel && !(e.relatedTarget && carte.contains(e.relatedTarget))) fermerPlusTard();
+      });
+      document.addEventListener('focusin', function(e){
+        var a = lienCheval(e); if (a) montrer(a);
+      });
+      document.addEventListener('focusout', function(e){
+        var a = lienCheval(e);
+        if (a && a === lienActuel && !(e.relatedTarget && carte.contains(e.relatedTarget))) fermerPlusTard();
+      });
+      window.addEventListener('scroll', function(e){
+        if (!carte.hidden && e.target === document) cacher();
+      }, true);
+    } else {
+      // Téléphone : premier appui sur le nom = aperçu ; la fiche complète
+      // s'ouvre avec le bouton de l'aperçu, ou par un second appui sur le nom.
+      document.addEventListener('click', function(e){
+        var a = lienCheval(e); if (!a) return;
+        if (FICHE.test(location.pathname)) return;
+        if (a === lienActuel && !carte.hidden) { cacher(); return; }
+        e.preventDefault(); e.stopPropagation();
+        montrer(a);
+      }, true);
+      document.addEventListener('click', function(e){
+        if (!carte.hidden && !carte.contains(e.target) && !lienCheval(e)) cacher();
+      });
+    }
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') cacher(); });
+    window.addEventListener('resize', function(){ if (!carte.hidden) positionner(); });
+  })();
   document.addEventListener('click', function(e){
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
