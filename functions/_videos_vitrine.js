@@ -30,6 +30,16 @@ export async function prepVideosVitrine(db) {
       UNIQUE (user_id, plateforme, video_id))`),
     db.prepare('CREATE INDEX IF NOT EXISTS fm_videos_user ON fm_videos (user_id, statut, jour)'),
     db.prepare('CREATE INDEX IF NOT EXISTS fm_videos_statut ON fm_videos (statut, cree)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS fm_media_likes (
+      media_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+      cree TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (media_id, user_id))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS fm_media_commentaires (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      media_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+      texte TEXT NOT NULL,
+      cree TEXT NOT NULL DEFAULT (datetime('now')))`),
+    db.prepare('CREATE INDEX IF NOT EXISTS fm_media_commentaires_media ON fm_media_commentaires (media_id, cree)'),
   ]);
   for (const col of ["type TEXT NOT NULL DEFAULT 'video'", "contexte TEXT NOT NULL DEFAULT 'vitrine'", 'fiche_id INTEGER']) {
     try { await db.prepare('ALTER TABLE fm_videos ADD COLUMN ' + col).run(); } catch (e) { /* colonne déjà là */ }
@@ -423,19 +433,24 @@ export async function mesMediasContexte(db, userId, contexte, ficheId) {
 // TA-GA-DADA de N-TURF (28/12/2026, idée de Bruno) : le défilement de toutes les
 // vidéos et photos validées, des uns et des autres, les plus récentes en
 // premier. Rien en attente ni de refusé, rien d'un membre banni.
-export async function mediasTaGaDada(db, limite) {
+export async function mediasTaGaDada(db, limite, userId) {
   const n = Math.min(80, Math.max(1, +limite || 60));
   const rows = (await db.prepare(
-    `SELECT v.*, u.pseudo, af.data AS fiche_data FROM fm_videos v
+    `SELECT v.*, u.pseudo, af.data AS fiche_data,
+       (SELECT COUNT(*) FROM fm_media_likes l WHERE l.media_id = v.id) AS nb_likes,
+       (SELECT COUNT(*) FROM fm_media_commentaires c WHERE c.media_id = v.id) AS nb_commentaires,
+       EXISTS(SELECT 1 FROM fm_media_likes l2 WHERE l2.media_id = v.id AND l2.user_id = ?) AS aime
+     FROM fm_videos v
      JOIN users u ON u.id = v.user_id
      LEFT JOIN acteurs_fiches af ON af.id = v.fiche_id
      WHERE v.statut = 'valide' AND u.banni = 0
      ORDER BY COALESCE(v.valide_le, v.cree) DESC, v.id DESC LIMIT ?`
-  ).bind(n).all()).results || [];
+  ).bind(+userId || 0, n).all()).results || [];
   return rows.map((r) => {
     let ficheNom = null;
     try { ficheNom = JSON.parse(r.fiche_data || '{}').nom || null; } catch (e) { /* fiche illisible */ }
-    return { ...vueMedia(r), pseudo: r.pseudo, ficheNom, valideLe: r.valide_le || r.cree };
+    return { ...vueMedia(r), pseudo: r.pseudo, ficheNom, valideLe: r.valide_le || r.cree,
+      likes: r.nb_likes || 0, commentaires: r.nb_commentaires || 0, aime: !!r.aime };
   });
 }
 
@@ -444,5 +459,48 @@ export async function retirerVideo(db, u, id) {
   if (!r) return { erreur: 'Vidéo introuvable.' };
   if (r.user_id !== u.id && u.role !== 'admin') return { erreur: 'Ce n’est pas ta vidéo.' };
   await db.prepare('DELETE FROM fm_videos WHERE id = ?').bind(r.id).run();
+  return { ok: true };
+}
+
+// --- TA-GA-DADA : j'aime et commentaires (28/12/2026, demande de Bruno) ---
+async function mediaVisible(db, id) {
+  return db.prepare(`SELECT v.id FROM fm_videos v JOIN users u ON u.id = v.user_id
+    WHERE v.id = ? AND v.statut = 'valide' AND u.banni = 0`).bind(+id || 0).first();
+}
+export async function basculerLikeMedia(db, u, mediaId) {
+  if (!(await mediaVisible(db, mediaId))) return { erreur: 'Vidéo ou photo introuvable.' };
+  const deja = await db.prepare('SELECT 1 AS x FROM fm_media_likes WHERE media_id = ? AND user_id = ?')
+    .bind(+mediaId, u.id).first();
+  if (deja) await db.prepare('DELETE FROM fm_media_likes WHERE media_id = ? AND user_id = ?').bind(+mediaId, u.id).run();
+  else await db.prepare('INSERT INTO fm_media_likes (media_id, user_id) VALUES (?, ?)').bind(+mediaId, u.id).run();
+  const n = await db.prepare('SELECT COUNT(*) AS n FROM fm_media_likes WHERE media_id = ?').bind(+mediaId).first();
+  return { ok: true, aime: !deja, likes: n ? n.n : 0 };
+}
+export async function commentairesMedia(db, mediaId) {
+  if (!(await mediaVisible(db, mediaId))) return null;
+  const rows = (await db.prepare(
+    `SELECT c.id, c.texte, c.cree, c.user_id, u.pseudo FROM fm_media_commentaires c
+     JOIN users u ON u.id = c.user_id
+     WHERE c.media_id = ? AND u.banni = 0 ORDER BY c.cree ASC, c.id ASC LIMIT 200`
+  ).bind(+mediaId).all()).results || [];
+  return rows.map((r) => ({ id: r.id, texte: r.texte, cree: r.cree, pseudo: r.pseudo, userId: r.user_id }));
+}
+export async function ajouterCommentaireMedia(db, u, mediaId, texte) {
+  if (!(await mediaVisible(db, mediaId))) return { erreur: 'Vidéo ou photo introuvable.' };
+  const t = propreTexte(texte, 500);
+  if (t.length < 1) return { erreur: 'Écris un petit mot avant d’envoyer.' };
+  const recents = await db.prepare(
+    "SELECT COUNT(*) AS n FROM fm_media_commentaires WHERE user_id = ? AND cree > datetime('now','-1 hour')")
+    .bind(u.id).first();
+  if (recents && recents.n >= 30) return { erreur: 'Tu as beaucoup commenté cette heure-ci. Reviens dans un moment.' };
+  const r = await db.prepare('INSERT INTO fm_media_commentaires (media_id, user_id, texte) VALUES (?, ?, ?)')
+    .bind(+mediaId, u.id, t).run();
+  return { ok: true, commentaire: { id: r.meta ? r.meta.last_row_id : null, texte: t, pseudo: u.pseudo, userId: u.id } };
+}
+export async function retirerCommentaireMedia(db, u, commentaireId) {
+  const r = await db.prepare('SELECT id, user_id FROM fm_media_commentaires WHERE id = ?').bind(+commentaireId || 0).first();
+  if (!r) return { erreur: 'Commentaire introuvable.' };
+  if (r.user_id !== u.id && u.role !== 'admin' && !u.moderateur) return { erreur: 'Ce n’est pas ton commentaire.' };
+  await db.prepare('DELETE FROM fm_media_commentaires WHERE id = ?').bind(r.id).run();
   return { ok: true };
 }
