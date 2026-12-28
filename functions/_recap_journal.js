@@ -370,9 +370,9 @@ async function texteManager(db, auj, hier) {
 async function assurerNotesHier(db, admin, hier) {
   try {
     const dateFr = hier.split('-').reverse().join('/');
-    const deja = await db.prepare("SELECT id FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC LIMIT 1")
+    const deja = await db.prepare("SELECT id, texte FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC LIMIT 1")
       .bind('%notes du ' + dateFr + '%').first();
-    if (deja) return deja.id;
+    if (deja && String(deja.texte || '').includes('<!--notes-v2-->')) return deja.id;
     const p = await prog(db, hier).catch(() => null);
     const reunions = ((p && p.programme && p.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
     if (!reunions.length) return null;
@@ -402,12 +402,19 @@ async function assurerNotesHier(db, admin, hier) {
         .flatMap((i) => i.numeroParticipants || [])).filter((n) => nomP(det, n));
       if (disq.length) phrases.push(`Disqualifié${disq.length > 1 ? 's' : ''} pour allure irrégulière : ${disq.map((n) => esc(nomP(det, n))).join(', ')}.`);
       if (/TENOR DE BAUNE/i.test(det.libelle || ''))
-        phrases.push(`Seul le gagnant, <b>Lord du Bassin</b>, est qualifié pour le Prix d'Amérique. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.`);
+        phrases.push(`Seul le gagnant, <b>Lord du Bassin</b>, est qualifié pour le Prix d'Amérique.`);
+      if (arr.map((n) => nomP(det, n)).some((n) => /MENTOR DE PLAY/i.test(n)) && g && !/MENTOR DE PLAY/i.test(nomP(det, g)))
+        phrases.push(`<b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.`);
       const spec = /MONTE/i.test(det.discipline || det.specialite || '') ? 'Monté' : /ATTELE/i.test(det.discipline || det.specialite || '') ? 'Attelé' : esc(det.discipline || '');
       return (`<p><b>${c.numOrdre}${c.numOrdre === 1 ? 'ère' : 'e'} - ${esc(det.libelle || '')}</b><br>${spec}${det.distance ? ' - ' + det.distance + 'm' : ''}${det.allocation ? ' - ' + nb(det.allocation) + ' €' : ''} - ${(det.partants || []).filter((x) => !x.np).length} Partants<br>Arrivée : <b>${arr.slice(0, 7).join(' - ')}</b></p><p>${phrases.join(' ')}</p>`);
     }))).filter(Boolean);
     if (!blocs.length) return null;
-    const texte = `<p>Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course. Les chevaux cités retrouvent ces notes sur leurs fiches.</p>\n` + blocs.join('\n');
+    const texte = `<!--notes-v2--><p>Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course. Les chevaux cités retrouvent ces notes sur leurs fiches.</p>\n` + blocs.join('\n');
+    if (deja && String(deja.texte || '').includes('Le compte rendu N-TURF')) {
+      await db.prepare("UPDATE billets SET titre = ?, texte = ?, modifie = datetime('now') WHERE id = ?").bind(titre, texte, deja.id).run();
+      return deja.id;
+    }
+    if (deja) return deja.id;
     const r = await db.prepare("INSERT INTO billets (titre, texte, auteur_id, statut, publie_le, modifie) VALUES (?, ?, ?, 'publie', datetime('now'), datetime('now'))")
       .bind(titre, texte, admin.id).run();
     return (r.meta && r.meta.last_row_id) || null;
