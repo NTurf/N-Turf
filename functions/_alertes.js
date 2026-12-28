@@ -8,7 +8,7 @@
 // « Mes alertes »), sans dépasser la limite d'appels de Cloudflare. Les partants lus sont gardés dans al_partants ;
 // chaque nouvelle course lue est comparée aux suivis de tous les membres et les correspondances vont dans al_hits.
 // La pastille ne fait donc qu'un comptage.
-import { BASE, cache, get, lotCache, prefere, typeDe } from './_pmu.js';
+import { BASE, cache, get, lotCache, prefere, typeDe, simplesComplets } from './_pmu.js';
 
 export const TYPES = { cheval: 'Cheval', prop: 'Propriétaire', entr: 'Entraîneur', monte: 'Jockey ou driver' };
 export const MAX_SUIVIS = 200;
@@ -184,8 +184,8 @@ export async function alertesDe(db, uid) {
   const pl = A.filter((a) => a.place >= 1 && a.place <= 3).slice(0, 12);
   if (pl.length) {
     try {
-      const M = await lotCache(db, pl.map((a) => { const d = pmuDate(a.jour); return { cle: `rap2-${d}-R${a.r}C${a.c}`, url: `${BASE}/${d}/R${a.r}/C${a.c}/rapports-definitifs`, ttl: (x) => (Array.isArray(x) && x.length ? 86400 : 60) }; }));
-      for (const a of pl) a.rapports = simples(M.get(`rap2-${pmuDate(a.jour)}-R${a.r}C${a.c}`), a.num);
+      const M = await lotCache(db, pl.map((a) => { const d = pmuDate(a.jour); return { cle: `rap3-${d}-R${a.r}C${a.c}`, url: `${BASE}/${d}/R${a.r}/C${a.c}/rapports-definitifs`, ttl: (x) => (simplesComplets(x) ? 86400 : 60) }; }));
+      for (const a of pl) a.rapports = simples(M.get(`rap3-${pmuDate(a.jour)}-R${a.r}C${a.c}`), a.num);
     } catch (e) { /* rapports pas encore publiés */ }
   }
   return A;

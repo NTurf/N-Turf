@@ -25,7 +25,11 @@ export async function onRequestGet({ request, env }) {
   const iso = jours.includes(q) || (b.u.role === 'admin' && /^\d{4}-\d{2}-\d{2}$/.test(q || '')) ? q : await jourParDefaut(b.db);
   try { await reglerRetard(b.db); } catch (e) {}
   try { await payerPodiums(b.db); } catch (e) {}
-  try { await reglerJour(b.db, iso); } catch (e) {}
+  // 28/12/2026 (Bruno) : on règle toujours aujourd'hui, même quand la page ouvre sur demain
+  // (une heure avant la dernière course, le jour proposé bascule) — sinon les résultats du jour
+  // restaient « en attente » alors qu'ils étaient tombés.
+  try { await reglerJour(b.db, jourParis(0)); } catch (e) {}
+  if (iso < jourParis(0)) { try { await reglerJour(b.db, iso); } catch (e) {} }
   let C = { hippo: null, courses: [] }, erreurPmu = false;
   try { C = await courses(b.db, iso); } catch (e) { erreurPmu = true; }
   const E = await etat(b.db, b.u.id, iso, C);

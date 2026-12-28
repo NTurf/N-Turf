@@ -84,6 +84,22 @@ export function points(det, n, passe) {
   const pp = pl ? Math.round((Number(pl.euros) || 0) * 10) : 0;
   return { pg, pp, place: rang || null };
 }
+// Type de résultat déjà connu d'après la seule arrivée (g, p, x), même si le rapport simple
+// n'est pas encore publié : le multiplicateur de course en course ne dépend que de ce type.
+// Sans cela, une course en attente de rapport bloquait toutes les suivantes de la journée.
+export function resConnu(det, n) {
+  if (!det) return null;
+  const p = (det.partants || []).find((x) => x.n === n);
+  if (!p) return null;
+  if (p.np) return 'np';
+  const arr = (det.arrivee || []).map(Number);
+  if (!arr.length) return null;
+  const nb = (det.partants || []).filter((x) => !x.np).length, nbPlaces = nb >= 8 ? 3 : nb >= 4 ? 2 : 0;
+  const rang = arr.indexOf(n) + 1;
+  if (rang === 1) return 'g';
+  if (rang >= 2 && rang <= nbPlaces) return 'p';
+  return 'x';
+}
 // Gain de base (sans multiplicateur) et type de résultat : g = gagnant, p = 2e ou 3e payé, x = hors des 3 premiers
 export function gainBase(jeu, r) {
   const k = COEF[jeu === 'course' ? 'course' : 'jour'];
@@ -116,7 +132,7 @@ export async function reglerJour(db, iso) {
   // un cheval par course : les résultats déjà connus de la journée, par joueur (pour le multiplicateur de course en course)
   const journeeDe = new Map();
   const journee = async (uid) => {
-    if (!journeeDe.has(uid)) journeeDe.set(uid, (await db.prepare("SELECT id, course, statut, res FROM ec_cdj WHERE uid = ? AND jeu = 'course' AND jour = ? AND mise IS NOT NULL ORDER BY course").bind(uid, iso).all()).results || []);
+    if (!journeeDe.has(uid)) journeeDe.set(uid, (await db.prepare("SELECT id, course, cheval, statut, res FROM ec_cdj WHERE uid = ? AND jeu = 'course' AND jour = ? AND mise IS NOT NULL ORDER BY course").bind(uid, iso).all()).results || []);
     return journeeDe.get(uid);
   };
   for (const x of L) {
@@ -140,9 +156,19 @@ export async function reglerJour(db, iso) {
     if (x.jeu === 'jour') mult = await multJour(db, x.uid, iso);
     else {
       const J = await journee(x.uid);
-      const avant = J.filter((z) => z.course < x.course);
-      if (avant.some((z) => z.statut === 'attente')) continue; // une course d'avant n'est pas encore réglée : on attend
-      mult = multApres(avant.filter((z) => z.statut === 'regle').map((z) => z.res));
+      const avant = J.filter((z) => z.course < x.course && z.statut !== 'annule');
+      // Une course d'avant encore en attente de rapport ne bloque plus la journée :
+      // son type de résultat se lit dans l'arrivée. On n'attend que si l'arrivée elle-même manque.
+      const suite = [];
+      let inconnu = false;
+      for (const z of avant) {
+        if (z.statut === 'regle') { suite.push(z.res); continue; }
+        const rz = resConnu(parC.get(z.course), z.cheval);
+        if (!rz) { inconnu = true; break; }
+        if (rz !== 'np') suite.push(rz);
+      }
+      if (inconnu) continue;
+      mult = multApres(suite);
       const y = J.find((z) => z.id === x.id); if (y) { y.statut = 'regle'; y.res = b.res; }
     }
     const gain = Math.round(b.base * mult);
@@ -151,7 +177,8 @@ export async function reglerJour(db, iso) {
     if (gain > 0) ops.push(...cmouv(db, x.uid, auj, 'gain', gain, `${x.jeu === 'jour' ? '⭐ Cheval du jour' : '🎯 C' + x.course} · ${capN(x.nom)} ${r.place === 1 ? '1er' : r.place + 'e'}${mult > 1 ? ' (× ' + String(mult).replace('.', ',') + ')' : ''}`, 'cdjg-' + x.id));
     if (x.jeu === 'jour' && b.res === 'g') beaux.push({ x, gain, mult });
   }
-  if (ops.length) await db.batch(ops);
+  // par petits lots : un gros volume de règlements ne doit pas tout faire échouer d'un coup
+  for (let i = 0; i < ops.length; i += 60) await db.batch(ops.slice(i, i + 60));
   for (const { x, gain, mult } of beaux) {
     const e = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(x.uid).first();
     const qui = (e && e.nom) || 'Une écurie';
@@ -253,13 +280,14 @@ export async function etat(db, uid, iso, C) {
   const crsJour = calculFers(tous.filter((x) => x.jeu === 'course' && x.statut === 'regle' && x.mise != null).map((x) => ({ ...x, jour: iso })));
   const I = await identites(db, [...cdj, ...crsMois, ...crsJour].map((x) => x.uid).concat(tous.map((x) => x.uid)));
   const habille = (L) => L.slice(0, 100).map((s) => ({ ...s, ...(I.get(s.uid) || { nom: 'Joueur' }), moi: s.uid === uid, uid: undefined }));
-  const vue = (x) => ({ course: x.course, cheval: x.cheval, nomCheval: x.nom, statut: x.statut, pg: x.pg, pp: x.pp, place: x.place, mise: x.mise, mult: x.mult, gain: x.gain, res: x.res, parti: !!(x.heure && now > x.heure - FERME_MS) });
+  // « parti » = le départ est passé (avant, les choix sont fermés depuis 1 heure mais la course n'est pas partie)
+  const vue = (x) => ({ course: x.course, cheval: x.cheval, nomCheval: x.nom, statut: x.statut, pg: x.pg, pp: x.pp, place: x.place, mise: x.mise, mult: x.mult, gain: x.gain, res: x.res, parti: !!(x.heure && now >= x.heure) });
   const monJour = tous.some((y) => y.jeu === 'jour' && y.uid === uid);
   const mesCourses = new Set(tous.filter((y) => y.jeu === 'course' && y.uid === uid).map((y) => y.course));
-  const autresJour = tous.filter((x) => x.jeu === 'jour' && (monJour || (x.heure && now > x.heure - FERME_MS)))
+  const autresJour = tous.filter((x) => x.jeu === 'jour' && (monJour || (x.heure && now >= x.heure)))
     .map((x) => ({ ...vue(x), ...(I.get(x.uid) || { nom: 'Joueur' }), moi: x.uid === uid }))
     .sort((a, b) => ((b.gain || 0) - (a.gain || 0)) || a.course - b.course);
-  const autresCourses = tous.filter((x) => x.jeu === 'course' && x.uid !== uid && (mesCourses.has(x.course) || (x.heure && now > x.heure - FERME_MS)))
+  const autresCourses = tous.filter((x) => x.jeu === 'course' && x.uid !== uid && (mesCourses.has(x.course) || (x.heure && now >= x.heure)))
     .map((x) => ({ ...vue(x), nom: (I.get(x.uid) || { nom: 'Joueur' }).nom }));
   const nbJour = tous.filter((x) => x.jeu === 'jour').length;
   const nbCourse = new Set(tous.filter((x) => x.jeu === 'course').map((x) => x.uid)).size;

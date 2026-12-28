@@ -210,6 +210,12 @@ export function lireRapports(blocs) {
 }
 
 
+// Les rapports simples sont-ils tous publiés ? (sinon, ne pas les garder longtemps en cache)
+export function simplesComplets(blocs) {
+  const r = lireRapports(blocs);
+  return r.some((x) => String(x.nom || '') === 'Gagnant') && r.some((x) => /^Plac[ée]\s+\d+$/.test(String(x.nom || '')));
+}
+
 let _pret_preparer = false;
 export async function preparer(db) {
   if (_pret_preparer) return; // une seule fois par instance (évite de relire la base à chaque requête)
@@ -245,7 +251,13 @@ function construire(c, parts, rapports) {
 
 const estQuinte = (c) => (c.paris || []).some((p) => p.codePari === 'QUINTE_PLUS');
 // Rapports complets ? (pour une course Quinté+, le PMU publie le Quinté+ après les simples)
-const complets = (c, rapports) => rapports.length > 0 && (!estQuinte(c) || rapports.some((x) => /quint/i.test(String(x.nom || ''))));
+// 28/12/2026 (Bruno : Réunion 1 en attente alors que les résultats sont tombés) : on ne garde
+// les rapports un jour entier que si les simples gagnant ET placé sont là. Sinon, une lecture
+// trop tôt (rapports publiés par morceaux) restait en cache et bloquait les règlements Turf Manager.
+const complets = (c, rapports) => rapports.length > 0
+  && rapports.some((x) => String(x.nom || '') === 'Gagnant')
+  && rapports.some((x) => /^Plac[ée]\s+\d+$/.test(String(x.nom || '')))
+  && (!estQuinte(c) || rapports.some((x) => /quint/i.test(String(x.nom || ''))));
 
 // Détail d'une course : partants, arrivée, rapports
 export async function detailCourse(db, d, R, c) {
@@ -253,7 +265,7 @@ export async function detailCourse(db, d, R, c) {
   const parts = await cache(db, `part-${d}-R${R}C${C}`, 1800, () => get(`${BASE}/${d}/R${R}/C${C}/participants`));
   let rapports = [];
   if (arriveeDe(c).length) {
-    const cle = `rap2-${d}-R${R}C${C}`; // (nouvelle clé : l'ancienne a pu garder des rapports incomplets)
+    const cle = `rap3-${d}-R${R}C${C}`; // (nouvelle clé : l'ancienne a pu garder des rapports incomplets)
     try {
       let rap = await cache(db, cle, 60, () => get(`${BASE}/${d}/R${R}/C${C}/rapports-definitifs`));
       // courses étrangères : les paris « E_ » (couplés, trio… joués sur internet) ne sont publiés que dans les rapports « internet »
@@ -268,7 +280,7 @@ export async function detailCourse(db, d, R, c) {
   }
   // Super Pick 5 (13/12/2026) : ses rapports (ordre, désordre, super désordre ; pour 1 €) s'ajoutent aux rapports officiels
   if (rapports.length && (c.paris || []).some((x) => /PICK/.test(String(x.codePari || '')))) {
-    try { rapports.push(...rapportsPick5(await cache(db, `rap2-${d}-R${R}C${C}`, 60, () => get(`${BASE}/${d}/R${R}/C${C}/rapports-definitifs`))).map((r) => ({ nom: 'Super Pick 5 ' + r.type, euros: r.euros, comb: r.comb }))); } catch (e) { /* */ }
+    try { rapports.push(...rapportsPick5(await cache(db, `rap3-${d}-R${R}C${C}`, 60, () => get(`${BASE}/${d}/R${R}/C${C}/rapports-definitifs`))).map((r) => ({ nom: 'Super Pick 5 ' + r.type, euros: r.euros, comb: r.comb }))); } catch (e) { /* */ }
   }
   return construire(c, parts, rapports);
 }
@@ -315,7 +327,7 @@ export function pick5Synthese(sel, arr, raps) {
 export async function detailReunion(db, d, reu) {
   const R = reu.numOfficiel, L = reu.courses || [], now = Date.now();
   const cles = [];
-  for (const c of L) { cles.push(`part-${d}-R${R}C${c.numOrdre}`); if (arriveeDe(c).length) cles.push(`rap2-${d}-R${R}C${c.numOrdre}`); }
+  for (const c of L) { cles.push(`part-${d}-R${R}C${c.numOrdre}`); if (arriveeDe(c).length) cles.push(`rap3-${d}-R${R}C${c.numOrdre}`); }
   const vus = new Map();
   for (let i = 0; i < cles.length; i += 90) {
     const lot = cles.slice(i, i + 90);
@@ -337,10 +349,10 @@ export async function detailReunion(db, d, reu) {
     const C = c.numOrdre;
     const parts = await lire(`part-${d}-R${R}C${C}`, `${BASE}/${d}/R${R}/C${C}/participants`);
     let rapports = [];
-    if (arriveeDe(c).length) rapports = lireRapports(await lire(`rap2-${d}-R${R}C${C}`, `${BASE}/${d}/R${R}/C${C}/rapports-definitifs`));
+    if (arriveeDe(c).length) rapports = lireRapports(await lire(`rap3-${d}-R${R}C${C}`, `${BASE}/${d}/R${R}/C${C}/rapports-definitifs`));
     const det = construire(c, parts, rapports);
     for (const w of ecrire) if (w.cle === `part-${d}-R${R}C${C}`) w.expire = now + 1800000;
-    for (const w of ecrire) if (w.cle === `rap2-${d}-R${R}C${C}`) w.expire = now + (complets(c, rapports) ? 86400000 : 60000);
+    for (const w of ecrire) if (w.cle === `rap3-${d}-R${R}C${C}`) w.expire = now + (complets(c, rapports) ? 86400000 : 60000);
     return det;
   }));
   // Une seule écriture pour tout ce qui a été rafraîchi (par lots de 30 : 3 valeurs par ligne, 100 au maximum)

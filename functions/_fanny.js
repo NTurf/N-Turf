@@ -1,6 +1,6 @@
 // Repérés de Fanny : noms des chevaux, arrivées, couplé gagnant et gagnants, d'après le PMU
 // Lecture groupée du cache (lotCache) : une seule lecture et une seule écriture en base, quel que soit le nombre de courses
-import { BASE, cache, get, lireRapports, lotCache } from './_pmu.js';
+import { BASE, cache, get, lireRapports, lotCache, simplesComplets } from './_pmu.js';
 
 export async function resultatsFanny(db, f) {
   if (!f || !Array.isArray(f.lignes) || !/^\d{2}\/\d{2}\/\d{4}$/.test(f.date || '')) return f;
@@ -16,7 +16,7 @@ export async function resultatsFanny(db, f) {
   const items = [];
   for (const { l, c } of infos) {
     items.push({ cle: `part-${d}-R${l.r}C${l.c}`, url: `${BASE}/${d}/R${l.r}/C${l.c}/participants`, ttl: () => 1800 });
-    if (arr(c).length && l.ch.includes(arr(c)[0])) items.push({ cle: `rap2-${d}-R${l.r}C${l.c}`, url: `${BASE}/${d}/R${l.r}/C${l.c}/rapports-definitifs`, ttl: (x) => (lireRapports(x).length ? 86400 : 60) });
+    if (arr(c).length && l.ch.includes(arr(c)[0])) items.push({ cle: `rap3-${d}-R${l.r}C${l.c}`, url: `${BASE}/${d}/R${l.r}/C${l.c}/rapports-definitifs`, ttl: (x) => (simplesComplets(x) ? 86400 : 60) });
   }
   let M = new Map();
   try { M = await lotCache(db, items); } catch (e) {}
@@ -34,7 +34,7 @@ export async function resultatsFanny(db, f) {
       x.arrivee = a.slice(0, 4);
       const w = a[0], s = a[1];
       if (l.ch.includes(w)) {
-        const raps = lireRapports(M.get(`rap2-${d}-R${l.r}C${l.c}`));
+        const raps = lireRapports(M.get(`rap3-${d}-R${l.r}C${l.c}`));
         const g = raps.find((r) => r.nom === 'Gagnant');
         x.gagnant = { n: w, nom: x.noms[w] || '', euros: g ? g.euros : null };
         if (l.ch.includes(s)) { const k = raps.find((r) => r.nom === 'Couplé gagnant'); x.cg = { euros: k ? k.euros : null }; }
@@ -99,7 +99,7 @@ export async function bilanFanny(db) {
       const c = trouve(f, l), d = dj(f);
       if (!c || !Array.isArray(c.ordreArrivee) || !c.ordreArrivee.length) continue;
       items.push({ cle: `part-${d}-R${l.r}C${l.c}`, url: `${BASE}/${d}/R${l.r}/C${l.c}/participants`, ttl: () => 86400 });
-      items.push({ cle: `rap2-${d}-R${l.r}C${l.c}`, url: `${BASE}/${d}/R${l.r}/C${l.c}/rapports-definitifs`, ttl: (x) => (lireRapports(x).length ? 86400 : 60) });
+      items.push({ cle: `rap3-${d}-R${l.r}C${l.c}`, url: `${BASE}/${d}/R${l.r}/C${l.c}/rapports-definitifs`, ttl: (x) => (simplesComplets(x) ? 86400 : 60) });
     }
     const M = await lotCache(db, items);
     const jours = [], total = vide();
@@ -107,7 +107,7 @@ export async function bilanFanny(db) {
       const t = vide(); t.date = f.date;
       for (const l of f.lignes) {
         const c = trouve(f, l), d = dj(f);
-        const o = bilanCourse(l, c, M.get(`rap2-${d}-R${l.r}C${l.c}`), M.get(`part-${d}-R${l.r}C${l.c}`));
+        const o = bilanCourse(l, c, M.get(`rap3-${d}-R${l.r}C${l.c}`), M.get(`part-${d}-R${l.r}C${l.c}`));
         if (!o) continue;
         if (o.attente) { t.attente++; continue; } // course entière en attente : ni mise ni gain comptés
         ajouter(t, o);
