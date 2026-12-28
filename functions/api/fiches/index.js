@@ -4,7 +4,7 @@ import { prepPm, coursePm } from '../../_pm.js';
 import { prepFiches, controler, verifierFiches, calculerCourse, bilans, statsPronostiqueur, classementVitrine, MINIMA, TYPES_F, EN_EUROS, SPECIALITES, coursePmInt, calculerCourseInt, programmeFiches, paysDeR, PAYS_CODE, JEUX_FR, JEUX_INT } from '../../_fiches.js';
 import { avancerInt } from '../../_annuaire_int.js';
 import { nettoyer } from '../../_fc.js';
-import { prepVideosVitrine, videosPourFiche, soumettreVideo, retirerVideo } from '../../_videos_vitrine.js';
+import { prepVideosVitrine, videosPourFiche, soumettreVideo, soumettreMediaDirect, retirerVideo } from '../../_videos_vitrine.js';
 
 // Vitrine des pronostiqueurs (ex-fiches des membres) : lecture ouverte à tous, publication réservée aux membres (04/12/2026)
 // GET ?vitrine=AAAA-MM-JJ            : en-têtes des pronostiqueurs qui ont publié ce jour-là
@@ -163,6 +163,13 @@ export async function onRequestPost({ request, env }) {
   // ou Dailymotion, couverture automatique, validation par Bruno avant parution.
   if (b.action === 'video') {
     const r = await soumettreVideo(db, u, b, admin ? [b.jour] : [jourFr(0), jourFr(1)]);
+    return r.erreur ? json(r, 400) : json(r);
+  }
+  // Envoi direct depuis le téléphone (28/12/2026) : le fichier est déjà chez
+  // l'hébergeur gratuit extérieur, qui a fabriqué le lien ; validation Bruno.
+  if (b.action === 'media_direct') {
+    const r = await soumettreMediaDirect(db, u, b,
+      { contexte: 'vitrine', joursAcceptes: admin ? [b.jour] : [jourFr(0), jourFr(1)] });
     return r.erreur ? json(r, 400) : json(r);
   }
   if (b.action === 'video_supprimer') {

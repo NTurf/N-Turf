@@ -94,10 +94,22 @@
     <p class="msg" id="phMsg"></p>
     <div class="mfph" id="phList"></div>
   </section>
+  <section class="card" id="mediaZone" style="border-color:var(--gold)">
+    <h2>🎬📷 Ma vidéo ou ma photo, depuis mon téléphone</h2>
+    <p class="note2" style="font-size:16px">Envoie ta vidéo ou ta photo <b>directement depuis ton téléphone</b> : tu choisis le fichier, le site l’envoie chez un hébergeur gratuit extérieur qui fabrique le lien tout seul, et tu n’as <b>aucun lien à copier</b>. Pour une vidéo, l’image de couverture est fabriquée automatiquement, comme une préface. Ton envoi paraîtra sur ta fiche publique <b>après validation par Bruno</b>.</p>
+    <label class="champ">1. Ta vidéo ou ta photo<input type="file" id="mdFichier" accept="video/*,image/*" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--blue);border-radius:10px"></label>
+    <div id="mdApercu"></div>
+    <label class="champ">2. Titre affiché sur ta fiche (facultatif)<input id="mdTitre" maxlength="90" placeholder="Ex. : Le matin à l’écurie"></label>
+    <label class="champ">Petit mot sous la vidéo ou la photo (facultatif)<textarea id="mdDescription" maxlength="240" placeholder="Ex. : Nos chevaux au travail, en toute simplicité."></textarea></label>
+    <p><button type="button" class="btn" id="mdEnvoi" style="width:100%;padding:14px;font-size:16px">Envoyer depuis mon téléphone</button></p>
+    <p class="msg" id="mdMsg" role="status"></p>
+    <div id="mdList"></div>
+  </section>
 </div>
 </main>
 <script src="/site.js?v=20261227cgazette9"></script>
-<script src="/acteurs.js?v=20261227cb"></script>
+<script src="/media-direct.js?v=20261228direct1"></script>
+<script src="/acteurs.js?v=20261228direct1"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 var CH = ['nom','sousTitre','lieu','presentation','mot','vedette','vedetteTexte','chevaux','annonces','contact','horaires','restauration','lien'];
@@ -157,6 +169,7 @@ function remplir(){
   $('phList').innerHTML = (F.photos || []).map(function(id, i){
     return '<figure><img src="/api/acteurs/photo?id=' + id + '&t=' + Date.now() + '" alt="">' + (i === 0 ? '<b>Photo principale</b><br>' : '<button type="button" data-a="photoPremiere" data-id="' + id + '">Mettre en premier</button>') + '<button type="button" data-a="photoSuppr" data-id="' + id + '">Supprimer</button></figure>';
   }).join('');
+  montrerMedias();
   $('phList').querySelectorAll('button').forEach(function(b){
     b.onclick = function(){ poster({ action: b.getAttribute('data-a'), id: b.getAttribute('data-id') }).then(function(r){ if (r.erreur) $('phMsg').textContent = r.erreur; charger(); }); };
   });
@@ -288,6 +301,56 @@ $('pcEnvoi').onclick = function(){
     $('pcMsg').textContent = r.erreur || (r.attente ? '✅ Photo envoyée ! Elle paraîtra sur ta page et sur la fiche de ' + r.cheval + ' dès validation par N-TURF.' : '✅ Photo en ligne aux deux endroits.');
     if (!r.erreur) { PC = null; $('pcNom').value = ''; $('pcChoisi').textContent = ''; $('pcPhoto').value = ''; charger(); }
   }).catch(function(e){ $('pcMsg').textContent = e.message; });
+};
+// Vidéos et photos directes depuis le téléphone (28/12/2026)
+function montrerMedias(){
+  var L = (F && F.medias) || [];
+  var etat = function(m){
+    if (m.statut === 'valide') return '<span style="color:#13702f;font-weight:800">✓ Publié sur ta fiche</span>';
+    if (m.statut === 'refuse') return '<span style="color:#b3121f;font-weight:800">Refusé par Bruno</span>';
+    return '<span style="color:#8a6100;font-weight:800">⏳ En attente de validation par Bruno</span>';
+  };
+  $('mdList').innerHTML = L.length ? '<h3>Mes vidéos et photos envoyées</h3>' + L.map(function(m){
+    return '<div style="display:flex;gap:10px;align-items:flex-start;border-top:1px solid #d5deec;padding:10px 0">' +
+      (m.couverture ? '<img src="' + NTACT.esc(m.couverture) + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#0D1E3D;flex:0 0 auto">' : '<span style="width:92px;aspect-ratio:16/9;border-radius:9px;background:#0D1E3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 auto">🎬</span>') +
+      '<div style="min-width:0;flex:1"><b>' + NTACT.esc(m.titre) + '</b><br><small>' + (m.type === 'photo' ? 'Photo' : 'Vidéo') + ' · ' + NTACT.esc(m.plateformeNom) + '</small><br>' + etat(m) +
+      '<br><a href="' + NTACT.esc(m.url) + '" target="_blank" rel="noopener noreferrer">Voir ↗</a> · <button type="button" data-mdsup="' + m.id + '" style="border:0;background:none;color:#b3121f;font:inherit;font-weight:700;cursor:pointer;padding:4px 0">Retirer</button></div></div>';
+  }).join('') : '';
+  $('mdList').querySelectorAll('[data-mdsup]').forEach(function(b){
+    b.onclick = function(){
+      if (!b.getAttribute('data-ok')) { b.setAttribute('data-ok', '1'); b.textContent = 'Toucher encore pour retirer'; return; }
+      b.disabled = true;
+      poster({ action: 'media_supprimer', id: +b.getAttribute('data-mdsup') }).then(function(){ $('mdMsg').textContent = 'Retiré de ta fiche.'; charger(); });
+    };
+  });
+}
+$('mdFichier').onchange = function(){
+  var f = this.files && this.files[0];
+  $('mdApercu').innerHTML = '';
+  if (!f) return;
+  var url = URL.createObjectURL(f);
+  $('mdApercu').innerHTML = /^image\//.test(f.type)
+    ? '<img src="' + url + '" alt="Aperçu de ta photo" style="width:min(100%,430px);max-height:360px;object-fit:contain;border-radius:12px;background:#0D1E3D">'
+    : '<video src="' + url + '" controls playsinline preload="metadata" style="width:min(100%,430px);max-height:420px;border-radius:12px;background:#000"></video>';
+};
+$('mdEnvoi').onclick = function(){
+  var b = this, f = $('mdFichier').files && $('mdFichier').files[0];
+  if (!f) { $('mdMsg').textContent = 'Choisis d’abord ta vidéo ou ta photo sur ton téléphone.'; $('mdFichier').focus(); return; }
+  b.disabled = true; $('mdMsg').textContent = 'Envoi en cours, garde cette page ouverte…';
+  NTMedia.envoyer(f, function(pct){
+    b.textContent = 'Envoi en cours : ' + pct + ' %';
+    $('mdMsg').textContent = 'Envoi en cours : ' + pct + ' %. Garde cette page ouverte jusqu’à la fin.';
+  }).then(function(m){
+    return poster({ action: 'media_direct', type: m.type, url: m.url, ext: m.ext, couverture: m.couverture,
+      titre: $('mdTitre').value, description: $('mdDescription').value });
+  }).then(function(r){
+    if (r.erreur) throw new Error(r.erreur);
+    $('mdFichier').value = ''; $('mdApercu').innerHTML = '';
+    $('mdTitre').value = ''; $('mdDescription').value = '';
+    $('mdMsg').textContent = '✓ ' + r.message;
+    charger();
+  }).catch(function(er){ $('mdMsg').textContent = er.message; })
+    .then(function(){ b.disabled = false; b.textContent = 'Envoyer depuis mon téléphone'; });
 };
 charger();
 </script>

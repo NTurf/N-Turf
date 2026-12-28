@@ -40,40 +40,29 @@ function zone(p, s){
   return '<div class="fc-zone" data-k="' + p.r + '-' + p.c + '" data-n="' + s.ch.join(',') + '"' + (un ? ' data-com="' + E(riche ? s.txt : txtSimple(s.txt)) + '" data-comh="1"' : '') + '></div>';
 }
 
-// Vidéos extérieures validées (28/12/2026) : image de couverture en préface,
-// lecture seulement au clic, rien n'est hébergé par N-TURF.
+// Photos et vidéos validées (28/12/2026) : envoyées directement depuis le
+// téléphone chez un hébergeur gratuit extérieur, ou lien TikTok, YouTube,
+// Vimeo, Dailymotion. Image de couverture en préface, lecture au clic
+// seulement, rien n'est hébergé par N-TURF.
 function videosHtml(d, moi){
   var L = d.videos || [];
   var attente = moi ? (d.mesVideos || []).filter(function(v){ return v.statut === 'attente'; }).length : 0;
   if (!L.length && !attente) return '';
-  var h = '<section class="fvideos" aria-label="Vidéos du pronostiqueur"><h2>🎬 ' + (L.length > 1 ? 'Ses vidéos' : 'Sa vidéo') + '</h2>';
-  if (attente) h += '<p class="fvatt">⏳ ' + attente + ' vidéo' + (attente > 1 ? 's' : '') + ' en attente de validation par Bruno. <a href="#video">Voir mes vidéos</a></p>';
-  h += '<div class="fvgrid">' + L.map(function(v){
-    var jour = v.categorie === 'presentation' ? 'Présentation' : 'Vidéo du ' + frj(v.jour);
-    return '<article class="fvcard' + (v.plateforme === 'tiktok' ? ' vertical' : '') + '">' +
-      '<button type="button" class="fvcover" data-fvembed="' + E(v.embedUrl) + '" data-fvplateforme="' + E(v.plateforme) + '" aria-label="Lire la vidéo : ' + E(v.titre) + '">' +
-      (v.couverture ? '<img src="' + E(v.couverture) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="fvfond">🎬</span>') +
-      '<span class="fvplay" aria-hidden="true">▶</span><span class="fvplat">' + E(v.plateformeNom) + '</span></button>' +
-      '<div class="fvtxt"><small>' + E(jour) + '</small><h3>' + E(v.titre) + '</h3>' +
-      (v.description ? '<p>' + E(v.description) + '</p>' : '') +
-      '<a href="' + E(v.url) + '" target="_blank" rel="noopener noreferrer">Ouvrir sur ' + E(v.plateformeNom) + ' ↗</a></div></article>';
-  }).join('') + '</div><p class="fvnote">Vidéo hébergée chez la plateforme indiquée, affichée ici après validation. N-TURF ne l’héberge pas.</p></section>';
+  var photos = L.some(function(v){ return v.type === 'photo'; });
+  var videos = L.some(function(v){ return v.type !== 'photo'; });
+  var titre = photos && videos ? 'Ses vidéos et photos' : photos ? (L.length > 1 ? 'Ses photos' : 'Sa photo') : (L.length > 1 ? 'Ses vidéos' : 'Sa vidéo');
+  var h = '<section class="fvideos" aria-label="Vidéos et photos du pronostiqueur"><h2>' + (photos && !videos ? '📷 ' : '🎬 ') + titre + '</h2>';
+  if (attente) h += '<p class="fvatt">⏳ ' + attente + ' envoi' + (attente > 1 ? 's' : '') + ' en attente de validation par Bruno. <a href="#video">Voir mes envois</a></p>';
+  if (L.length && window.NTMedia) {
+    h += NTMedia.cartes(L, function(v){
+      return v.categorie === 'presentation' ? 'Présentation' : (v.type === 'photo' ? 'Photo du ' : 'Vidéo du ') + frj(v.jour);
+    });
+  }
+  h += '<p class="fvnote">Photos et vidéos hébergées chez l’hébergeur indiqué, affichées ici après validation. N-TURF ne les héberge pas.</p></section>';
   return h;
 }
 function brancherVideos(root){
-  root.querySelectorAll('[data-fvembed]').forEach(function(b){
-    b.onclick = function(){
-      var src = b.getAttribute('data-fvembed'), plat = b.getAttribute('data-fvplateforme');
-      if (plat === 'youtube' || plat === 'vimeo') src += (src.indexOf('?') >= 0 ? '&' : '?') + 'autoplay=1';
-      if (plat === 'dailymotion') src += '?autoplay=1';
-      var f = document.createElement('iframe');
-      f.className = 'fvframe'; f.src = src; f.title = b.getAttribute('aria-label') || 'Vidéo';
-      f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      f.allowFullscreen = true;
-      b.replaceWith(f);
-    };
-  });
+  if (window.NTMedia) NTMedia.brancher(root);
 }
 
 function statsJeux(s){
@@ -117,7 +106,7 @@ function html(d, o){
     (sp.length ? '<div class="spe2">Spécialités déclarées : ' + sp.map(E).join(' · ') + '</div>' : (moi ? '<div class="spe2">Spécialités : aucune déclarée</div>' : '')) +
     (moi ? '<a href="#" id="dvEd" style="color:#F0B429;font-size:13px">✎ Modifier ma présentation, mes spécialités et les couleurs de ma fiche</a>' : '') + '</div>' +
     '<div class="dv" style="font-style:normal;color:#fff">' + longue(d.jour) + '</div>' +
-    (moi ? '<span style="display:inline-flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn" id="opPub" style="background:#F0B429;color:#0D1E3D;border-color:#F0B429">+ Ajouter un prono</button><button type="button" class="btn" id="opVideo" style="background:#fff;color:#0D1E3D;border-color:#fff">🎬 Ajouter une vidéo</button></span>' : '') +
+    (moi ? '<span style="display:inline-flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn" id="opPub" style="background:#F0B429;color:#0D1E3D;border-color:#F0B429">+ Ajouter un prono</button><button type="button" class="btn" id="opVideo" style="background:#fff;color:#0D1E3D;border-color:#fff">🎬📷 Ajouter une vidéo ou une photo</button></span>' : '') +
     (o.lecture ? '<a href="/fiche-pronos.html?p=' + encodeURIComponent(d.pseudo) + '" style="display:inline-block;margin-top:6px;color:#F0B429;font-size:13px">Sa fiche complète, son historique et ses statistiques ›</a>' : '') + '</div>' +
     jourBand(d) + '<div class="fbil"><span>Mois : ' + bil(d.mois) + '</span><span>Depuis le début : ' + bil(d.tout) + '</span><a href="#hist">Historique ›</a></div>' + videosHtml(d, moi);
   var J = [[-1,'Hier'],[0,'Aujourd\'hui'],[1,'Demain']];

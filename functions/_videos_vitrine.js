@@ -1,9 +1,11 @@
-// Vidéos de la Vitrine des pronostiqueurs (28/12/2026, demande de Bruno).
-// La vidéo reste hébergée chez TikTok, YouTube, Vimeo ou Dailymotion : le membre
-// colle seulement le lien, N-TURF garde le lien propre, l'image de couverture
-// automatique et le titre. Rien n'est hébergé ni chargé avant le clic du visiteur.
-// Chaque vidéo part en attente et n'apparaît qu'après validation de Bruno
-// (l'administrateur), sauf la sienne, validée tout de suite.
+// Photos et vidéos extérieures (28/12/2026, demande de Bruno).
+// Le membre envoie directement depuis son téléphone : le fichier part chez un
+// hébergeur gratuit extérieur qui fabrique le lien (Qu.ax, ou Catbox si
+// Qu.ax refuse), N-TURF ne garde que le lien, la couverture et le titre.
+// Ancien chemin gardé : lien TikTok, YouTube, Vimeo ou Dailymotion collé.
+// Contextes : vitrine des pronostiqueurs, Coulisses des Courses, Fanny.
+// Chaque envoi part en attente et n'apparaît qu'après validation de Bruno
+// (l'administrateur), sauf le sien, validé tout de suite.
 
 let _pret = false;
 export async function prepVideosVitrine(db) {
@@ -29,11 +31,16 @@ export async function prepVideosVitrine(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS fm_videos_user ON fm_videos (user_id, statut, jour)'),
     db.prepare('CREATE INDEX IF NOT EXISTS fm_videos_statut ON fm_videos (statut, cree)'),
   ]);
+  for (const col of ["type TEXT NOT NULL DEFAULT 'video'", "contexte TEXT NOT NULL DEFAULT 'vitrine'", 'fiche_id INTEGER']) {
+    try { await db.prepare('ALTER TABLE fm_videos ADD COLUMN ' + col).run(); } catch (e) { /* colonne déjà là */ }
+  }
+  await db.prepare('CREATE INDEX IF NOT EXISTS fm_videos_contexte ON fm_videos (contexte, fiche_id, statut, jour)').run();
   _pret = true;
 }
 
 const PLATEFORMES = {
   tiktok: 'TikTok', youtube: 'YouTube', vimeo: 'Vimeo', dailymotion: 'Dailymotion',
+  catbox: 'Catbox', quax: 'Qu.ax', pixeldrain: 'Pixeldrain',
 };
 export const nomPlateforme = (p) => PLATEFORMES[p] || p;
 
@@ -160,26 +167,28 @@ export async function resoudreLienVideo(brut) {
   return v;
 }
 
-const vue = (r) => ({
-  id: r.id, plateforme: r.plateforme, plateformeNom: nomPlateforme(r.plateforme),
+export const vueMedia = (r) => ({
+  id: r.id, type: r.type || 'video', contexte: r.contexte || 'vitrine', ficheId: r.fiche_id || null,
+  plateforme: r.plateforme, plateformeNom: nomPlateforme(r.plateforme),
   url: r.url, embedUrl: r.embed_url, couverture: r.couverture || null,
   titre: r.titre, description: r.description || '', categorie: r.categorie,
   jour: r.jour || null, statut: r.statut, cree: r.cree,
 });
+const vue = vueMedia;
 
 // Vidéos visibles sur la fiche du jour demandé : la présentation toujours,
 // la vidéo du jour seulement le jour choisi. Pour le propriétaire, on renvoie
 // aussi toutes ses vidéos avec leur état, pour les gérer sans chercher.
 export async function videosPourFiche(db, userId, jour, soi) {
   const rows = (await db.prepare(
-    `SELECT * FROM fm_videos WHERE user_id = ? AND statut = 'valide'
+    `SELECT * FROM fm_videos WHERE user_id = ? AND contexte = 'vitrine' AND statut = 'valide'
        AND (categorie = 'presentation' OR jour = ?)
      ORDER BY CASE categorie WHEN 'presentation' THEN 0 ELSE 1 END, cree DESC LIMIT 6`
   ).bind(userId, jour).all()).results || [];
   const out = { videos: rows.map(vue), mesVideos: [] };
   if (soi) {
     const miennes = (await db.prepare(
-      'SELECT * FROM fm_videos WHERE user_id = ? ORDER BY cree DESC LIMIT 30'
+      'SELECT * FROM fm_videos WHERE user_id = ? AND contexte = \'vitrine\' ORDER BY cree DESC LIMIT 30'
     ).bind(userId).all()).results || [];
     out.mesVideos = miennes.map(vue);
   }
@@ -199,11 +208,11 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
   const deja = await db.prepare('SELECT id, statut FROM fm_videos WHERE user_id = ? AND plateforme = ? AND video_id = ?')
     .bind(u.id, v.plateforme, v.video_id).first();
   if (!deja) {
-    const attente = await db.prepare("SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND statut = 'attente'").bind(u.id).first();
+    const attente = await db.prepare("SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = 'vitrine' AND statut = 'attente'").bind(u.id).first();
     if (attente && attente.n >= 3) {
       return { erreur: 'Tu as déjà trois vidéos en attente de validation. Attends leur validation, ou retire-en une.' };
     }
-    const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ?').bind(u.id).first();
+    const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = \'vitrine\'').bind(u.id).first();
     if (total && total.n >= 30) {
       return { erreur: 'Ta vitrine garde trente vidéos au maximum. Retire une ancienne vidéo pour en ajouter une nouvelle.' };
     }
@@ -229,6 +238,186 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
       ? 'Ta vidéo est publiée dans ta vitrine.'
       : 'Ta vidéo est envoyée. Elle apparaîtra dans ta vitrine après validation par Bruno.',
   };
+}
+
+// --- Envoi direct depuis le téléphone (28/12/2026) -------------------------
+// Le fichier est déjà chez l'hébergeur gratuit extérieur quand on arrive ici :
+// on vérifie le lien fabriqué avant de l'enregistrer en attente de validation.
+const EXT_VIDEO = ['mp4', 'webm', 'mov', 'm4v'];
+const EXT_PHOTO = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+async function verifierDirect(b) {
+  const type = b.type === 'photo' ? 'photo' : 'video';
+  const exts = type === 'photo' ? EXT_PHOTO : EXT_VIDEO;
+  let u;
+  try { u = new URL(String(b.url || '').trim()); } catch (e) { return null; }
+  if (u.protocol !== 'https:' || u.username || u.password) return null;
+  const h = u.hostname.toLowerCase();
+
+  if (h === 'files.catbox.moe') {
+    const nom = u.pathname.split('/').filter(Boolean)[0] || '';
+    const m = nom.match(/^([A-Za-z0-9]{4,20})\.([a-z0-9]{2,5})$/i);
+    if (!m || !exts.includes(m[2].toLowerCase())) return null;
+    // Le fichier doit vraiment exister chez l'hébergeur.
+    try {
+      const ctrl = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+      const r = await fetch(u.href, { method: 'HEAD', signal: ctrl });
+      if (!r.ok) return null;
+      const taille = +(r.headers.get('content-length') || 0);
+      if (taille && taille > (type === 'video' ? 220 : 25) * 1024 * 1024) return null;
+    } catch (e) { return null; }
+    return { plateforme: 'catbox', video_id: m[1], url: u.href, embed_url: u.href };
+  }
+
+  if (h === 'qu.ax') {
+    const seg = u.pathname.split('/').filter(Boolean);
+    const id = seg[0] === 'x' ? String(seg[1] || '').split('.')[0] : (seg[0] || '');
+    const ext = String(b.ext || (seg[0] === 'x' ? String(seg[1] || '').split('.')[1] : '') || '').toLowerCase();
+    if (!/^[A-Za-z0-9]{3,20}$/.test(id) || !exts.includes(ext)) return null;
+    const direct = 'https://qu.ax/x/' + id + '.' + ext;
+    // Le fichier doit vraiment exister chez l'hébergeur. Qu.ax ne sert le
+    // fichier direct qu'avec un navigateur et une page d'origine.
+    try {
+      const ctrl = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+      const r = await fetch(direct, {
+        method: 'HEAD', signal: ctrl,
+        headers: { 'user-agent': 'Mozilla/5.0 (compatible; N-TURF; https://n-turf.net)', referer: 'https://n-turf.net/' },
+      });
+      if (!r.ok) return null;
+      const mime = String(r.headers.get('content-type') || '');
+      if (type === 'video' && !mime.startsWith('video/')) return null;
+      if (type === 'photo' && !mime.startsWith('image/')) return null;
+      const taille = +(r.headers.get('content-length') || 0);
+      if (taille && taille > (type === 'video' ? 220 : 25) * 1024 * 1024) return null;
+    } catch (e) { return null; }
+    return { plateforme: 'quax', video_id: id, url: 'https://qu.ax/' + id, embed_url: direct };
+  }
+
+  if (h === 'pixeldrain.com') {
+    const seg = u.pathname.split('/').filter(Boolean);
+    const id = seg[0] === 'u' ? (seg[1] || '') : (seg[0] === 'api' && seg[1] === 'file' ? (seg[2] || '') : '');
+    if (!/^[A-Za-z0-9]{6,20}$/.test(id)) return null;
+    try {
+      const info = await chercherJson('https://pixeldrain.com/api/file/' + id + '/info');
+      const mime = String(info.mime_type || '');
+      if (type === 'video' && !mime.startsWith('video/')) return null;
+      if (type === 'photo' && !mime.startsWith('image/')) return null;
+      if (+info.size > (type === 'video' ? 220 : 25) * 1024 * 1024) return null;
+    } catch (e) { return null; }
+    return {
+      plateforme: 'pixeldrain', video_id: id,
+      url: 'https://pixeldrain.com/u/' + id,
+      embed_url: 'https://pixeldrain.com/api/file/' + id,
+    };
+  }
+  return null;
+}
+
+function couvertureDirecte(x) {
+  const s = String(x || '');
+  if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) && s.length <= 350000) return s;
+  try {
+    const u = new URL(s);
+    if (u.protocol !== 'https:') return null;
+    const h = u.hostname.toLowerCase();
+    if (h === 'files.catbox.moe' && /\.(jpe?g|png|webp)$/i.test(u.pathname)) return u.href;
+    if (h === 'pixeldrain.com' && /^\/api\/file\/[A-Za-z0-9]{6,20}$/.test(u.pathname)) return u.href;
+    if (h === 'qu.ax' && /^\/x\/[A-Za-z0-9]{3,20}\.(jpe?g|png|webp)$/i.test(u.pathname)) return u.href;
+  } catch (e) { /* pas de couverture */ }
+  return null;
+}
+
+// opts : { contexte: 'vitrine'|'coulisses'|'fanny', ficheId, joursAcceptes,
+//          categorieForcee } — validation par Bruno, sauf pour Bruno lui-même.
+export async function soumettreMediaDirect(db, u, b, opts) {
+  const o = opts || {};
+  const contexte = ['vitrine', 'coulisses', 'fanny'].includes(o.contexte) ? o.contexte : 'vitrine';
+  const type = b.type === 'photo' ? 'photo' : 'video';
+  const categorie = o.categorieForcee || (b.categorie === 'presentation' ? 'presentation' : 'jour');
+  const jour = categorie === 'jour' ? String(b.jour || '') : null;
+  if (categorie === 'jour' && (!/^\d{4}-\d{2}-\d{2}$/.test(jour || '') || !(o.joursAcceptes || []).includes(jour))) {
+    return { erreur: 'Choisis aujourd’hui ou demain pour ton envoi du jour.' };
+  }
+  const v = await verifierDirect(b);
+  if (!v) {
+    return { erreur: type === 'photo'
+      ? 'La photo n’a pas été reçue par l’hébergeur. Réessaie, en photo JPG, PNG ou WebP.'
+      : 'La vidéo n’a pas été reçue par l’hébergeur. Réessaie, en vidéo MP4 de préférence (le format des téléphones récents).' };
+  }
+  const ficheId = contexte === 'coulisses' ? (+o.ficheId || null) : null;
+  if (contexte === 'coulisses' && !ficheId) return { erreur: 'Fiche professionnelle introuvable.' };
+  // Clé unique par contexte : le même fichier peut servir dans deux endroits.
+  const cle = contexte + (ficheId ? ':' + ficheId : '') + ':' + v.video_id;
+  const deja = await db.prepare('SELECT id FROM fm_videos WHERE user_id = ? AND plateforme = ? AND video_id = ?')
+    .bind(u.id, v.plateforme, cle).first();
+  if (!deja) {
+    const attente = await db.prepare(
+      "SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = ? AND statut = 'attente'")
+      .bind(u.id, contexte).first();
+    if (attente && attente.n >= 3) {
+      return { erreur: 'Tu as déjà trois envois en attente de validation. Attends leur validation, ou retire-en un.' };
+    }
+    const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = ?')
+      .bind(u.id, contexte).first();
+    if (total && total.n >= 30) {
+      return { erreur: 'Trente photos et vidéos au maximum ici. Retire un ancien envoi pour en ajouter un nouveau.' };
+    }
+  }
+  const titre = propreTexte(b.titre, 90) ||
+    (type === 'photo' ? 'Ma photo' : (categorie === 'presentation' ? 'Ma présentation en vidéo' : 'Ma vidéo du jour'));
+  const description = propreTexte(b.description, 240) || null;
+  const couverture = type === 'photo' ? v.embed_url : couvertureDirecte(b.couverture);
+  const statut = u.role === 'admin' ? 'valide' : 'attente';
+  await db.prepare(`INSERT INTO fm_videos
+      (user_id, plateforme, video_id, url, embed_url, couverture, titre, description, categorie, jour, statut, valide_le, type, contexte, fiche_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'valide' THEN datetime('now') ELSE NULL END, ?, ?, ?)
+    ON CONFLICT(user_id, plateforme, video_id) DO UPDATE SET
+      url = excluded.url, embed_url = excluded.embed_url,
+      couverture = COALESCE(excluded.couverture, fm_videos.couverture),
+      titre = excluded.titre, description = excluded.description,
+      categorie = excluded.categorie, jour = excluded.jour,
+      statut = excluded.statut, valide_le = excluded.valide_le,
+      type = excluded.type, contexte = excluded.contexte, fiche_id = excluded.fiche_id,
+      maj = datetime('now')`)
+    .bind(u.id, v.plateforme, cle, v.url, v.embed_url, couverture, titre, description,
+      categorie, jour, statut, statut, type, contexte, ficheId)
+    .run();
+  const ou = contexte === 'coulisses' ? 'sur ta fiche des Coulisses des Courses'
+    : contexte === 'fanny' ? 'dans les Repérés de Fanny' : 'dans ta vitrine';
+  return {
+    ok: true, statut, type, plateformeNom: nomPlateforme(v.plateforme), titre,
+    message: statut === 'valide'
+      ? 'C’est publié ' + ou + '.'
+      : 'C’est envoyé. Ça apparaîtra ' + ou + ' après validation par Bruno.',
+  };
+}
+
+// Photos et vidéos validées d'un contexte (Coulisses : par fiche ; Fanny : par jour).
+export async function mediasContexte(db, contexte, ficheId, jour) {
+  let rows;
+  if (contexte === 'coulisses') {
+    rows = (await db.prepare(
+      `SELECT * FROM fm_videos WHERE contexte = 'coulisses' AND fiche_id = ? AND statut = 'valide'
+       ORDER BY cree DESC LIMIT 12`).bind(+ficheId || 0).all()).results || [];
+  } else {
+    rows = (await db.prepare(
+      `SELECT * FROM fm_videos WHERE contexte = ? AND statut = 'valide'
+         AND (categorie = 'presentation' OR jour = ?)
+       ORDER BY cree DESC LIMIT 12`).bind(contexte, jour).all()).results || [];
+  }
+  return rows.map(vueMedia);
+}
+
+// Les envois d'un membre dans un contexte, avec leur état (pour les gérer).
+export async function mesMediasContexte(db, userId, contexte, ficheId) {
+  const rows = contexte === 'coulisses'
+    ? (await db.prepare(
+        `SELECT * FROM fm_videos WHERE contexte = 'coulisses' AND fiche_id = ?
+         ORDER BY cree DESC LIMIT 30`).bind(+ficheId || 0).all()).results || []
+    : (await db.prepare(
+        'SELECT * FROM fm_videos WHERE contexte = ? AND user_id = ? ORDER BY cree DESC LIMIT 30')
+        .bind(contexte, userId).all()).results || [];
+  return rows.map(vueMedia);
 }
 
 export async function retirerVideo(db, u, id) {

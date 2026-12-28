@@ -1,5 +1,6 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { initActeurs, TYPES, nettoyer, ficheDe, photosDe, MAX_PHOTOS, MAX_PHOTOS_NTURF, annuaireListe, journeesPropres, nomComparable } from '../../_acteurs.js';
+import { prepVideosVitrine, soumettreMediaDirect, mesMediasContexte } from '../../_videos_vitrine.js';
 
 // L'administrateur peut ouvrir n'importe quelle fiche (?fiche=12) pour la remplir à la place du pro (« N-TURF s'en charge »)
 async function laFiche(db, u, ficheId) {
@@ -13,7 +14,10 @@ const sortie = async (db, f, parAdmin) => {
     const r = await db.prepare('SELECT id, cheval, cheval_fam, ordre FROM acteurs_photos WHERE fiche_id = ? AND cheval IS NOT NULL ORDER BY id DESC').bind(f.id).all();
     photosCheval = (r.results || []).map((p) => ({ id: p.id, cheval: p.cheval, fam: p.cheval_fam, attente: p.ordre >= 900 }));
   } catch (e) { /* colonnes pas encore là */ }
-  return { id: f.id, type: f.type, visible: !!f.visible, masque: !!f.masque, maj: f.maj, ...JSON.parse(f.data), photos: await photosDe(db, f.id), photosCheval, parAdmin, geree: !f.user_id, maxPhotos: (parAdmin || !f.user_id) ? MAX_PHOTOS_NTURF : MAX_PHOTOS };
+  // Vidéos et photos envoyées directement depuis le téléphone (28/12/2026)
+  let medias = [];
+  try { await prepVideosVitrine(db); medias = await mesMediasContexte(db, f.user_id || 0, 'coulisses', f.id); } catch (e) { /* table pas encore là */ }
+  return { id: f.id, type: f.type, visible: !!f.visible, masque: !!f.masque, maj: f.maj, ...JSON.parse(f.data), photos: await photosDe(db, f.id), photosCheval, medias, parAdmin, geree: !f.user_id, maxPhotos: (parAdmin || !f.user_id) ? MAX_PHOTOS_NTURF : MAX_PHOTOS };
 };
 const estPhotographe = (f) => { try { return JSON.parse(f.data).metier === 'photographe'; } catch (e) { return false; } };
 
@@ -109,6 +113,23 @@ export async function onRequestPost({ request, env }) {
   }
   // Photo de photographe (26/12/2026) : nom du cheval obligatoire, choisi dans la recherche
   // (homonymes départagés par la discipline), validation par Bruno, puis double affichage :
+  // Vidéo ou photo envoyée directement depuis le téléphone (28/12/2026,
+  // demande de Bruno : « cela aussi disponible pour turf pro »). Le fichier
+  // est chez l'hébergeur gratuit extérieur, qui a fabriqué le lien. Parution
+  // sur la fiche publique après validation par Bruno.
+  if (b.action === 'media_direct') {
+    await prepVideosVitrine(env.DB);
+    const r = await soumettreMediaDirect(env.DB, u, b,
+      { contexte: 'coulisses', ficheId: f.id, categorieForcee: 'presentation' });
+    return r.erreur ? json(r, 400) : json(r);
+  }
+  if (b.action === 'media_supprimer') {
+    await prepVideosVitrine(env.DB);
+    const r = parAdmin
+      ? await env.DB.prepare("DELETE FROM fm_videos WHERE id = ? AND contexte = 'coulisses' AND fiche_id = ?").bind(+b.id || 0, f.id).run()
+      : await env.DB.prepare("DELETE FROM fm_videos WHERE id = ? AND contexte = 'coulisses' AND fiche_id = ? AND user_id = ?").bind(+b.id || 0, f.id, u.id).run();
+    return json({ ok: !!(r.meta && r.meta.changes) });
+  }
   // sa page à son nom + la fiche du cheval signée. Sans cheval : refus clair.
   if (b.action === 'photoCheval' || b.action === 'photoChevalRetirer') {
     if (!parAdmin && !estPhotographe(f)) return json({ erreur: 'Réservé aux photographes.' }, 403);

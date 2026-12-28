@@ -37,6 +37,14 @@ var NTACT = (function(){
     if (f.tableau && f.tableau.rows && f.tableau.rows.length) h += '<div class="bloc"><h3>Nos chevaux <small class="note2">' + f.tableau.rows.length + '</small></h3>' + (f.frais ? '<p class="note2">Dernière course, gains, musique et prochain départ sont mis à jour automatiquement à chaque visite.</p>' : '') + (f.tableau.rows.length > 12 ? '<input type="search" class="tabch-q" placeholder="Chercher un cheval…" oninput="NTACT.filtrer(this)">' : '') + '<div class="tabch-wrap">' + tableau(f.tableau, 0, f.frais) + '</div></div>';
     if (f.chevaux) h += '<div class="bloc"><h3>' + (f.tableau && f.tableau.rows && f.tableau.rows.length ? 'Autres chevaux' : 'Nos chevaux') + '</h3><div class="puces">' + f.chevaux.split('\n').map(function(c){ c = c.trim(); if (!c) return ''; var t = fraisTxt(fraisDe(f, c)); return '<span>' + esc(c) + (t ? '<small style="display:block;font-weight:400">' + esc(t) + '</small>' : '') + '</span>'; }).join('') + '</div></div>';
     if (ph.length > 1) h += '<div class="bloc"><h3>Photos</h3><div class="galerie">' + ph.slice(1).map(function(id){ var lg = f.legendes && f.legendes[id]; return '<figure style="margin:0"><a href="' + src(id) + '" target="_blank" rel="noopener"' + (lg ? ' class="leg"' : '') + '><img src="' + src(id) + '" alt="' + esc(lg || '') + '" loading="lazy">' + (lg ? '<span>' + esc(lg) + '</span>' : '') + '</a>' + (f.metier === 'photographe' && typeof id === 'number' ? '<div data-com-photo="photo_pro:' + id + '"></div>' : '') + '</figure>'; }).join('') + '</div></div>';
+    // Vidéos et photos envoyées directement depuis le téléphone, validées par Bruno (28/12/2026)
+    if (f.medias && f.medias.length && window.NTMedia) {
+      var aPhoto = f.medias.some(function(m){ return m.type === 'photo'; });
+      var aVideo = f.medias.some(function(m){ return m.type !== 'photo'; });
+      h += '<div class="bloc"><h3>' + (aPhoto && aVideo ? '🎬📷 Vidéos et photos' : aPhoto ? '📷 Photos' : '🎬 Vidéos') + '</h3>' +
+        NTMedia.cartes(f.medias) +
+        '<p class="note2">Hébergées chez l’hébergeur indiqué, affichées ici après validation. N-TURF ne les héberge pas.</p></div>';
+    }
     h += bloc('Annonces', f.annonces);
     if (f.lien) h += '<div class="bloc"><h3>🛒 Ses photos à la vente</h3><p style="text-align:center"><a class="btn" href="' + esc(f.lien) + '" target="_blank" rel="noopener">Voir / acheter ses photos sur son site</a></p></div>';
     h += bloc('Contact', f.contact);

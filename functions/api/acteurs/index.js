@@ -1,6 +1,7 @@
 import { json, initDb, noDb } from '../../_auth.js';
 import { initActeurs, TYPES, photosPubliques, legendesCheval, annuaireListe, nomComparable, journeesPropres } from '../../_acteurs.js';
 import { fraisChevaux } from '../../_annuaire.js';
+import { prepVideosVitrine, mediasContexte } from '../../_videos_vitrine.js';
 
 // Fraîcheur des chevaux d'une fiche pro (25/12/2026, Bruno : fiche de Régis Le Vexier pas à jour) :
 // le tableau collé depuis Excel et la liste des chevaux sont figés à leur saisie ; on y ajoute, à la
@@ -48,7 +49,10 @@ async function publique(env, f0) {
   const enPreparation = (!photos.length && !String(f.data.presentation || '').trim()) ? 1 : 0;
   const { journeeAttente, ...pub } = f.data; // journées en attente de validation : jamais publiques
   const legendes = { ...(pub.legendes || {}), ...(await legendesCheval(env.DB, f.id)) };
-  return { id: f.id, type: f.type, maj: f.maj, ...pub, legendes, journees: journeesPropres(pub.journees), enPreparation, photos };
+  // Vidéos et photos envoyées directement depuis le téléphone, validées par Bruno
+  let medias = [];
+  try { await prepVideosVitrine(env.DB); medias = await mediasContexte(env.DB, 'coulisses', f.id); } catch (e) { /* table pas encore là */ }
+  return { id: f.id, type: f.type, maj: f.maj, ...pub, legendes, journees: journeesPropres(pub.journees), enPreparation, photos, medias };
 }
 function statiquePublique(f) {
   const photos = f.photos || [];

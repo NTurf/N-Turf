@@ -46,12 +46,27 @@
   <button class="btn ghost" id="attente" type="button" style="margin-top:8px">Mettre en attente (je publierai plus tard)</button>
   <p class="msg" id="msg"></p>
 </section>
+<section class="card" style="border:2px solid #c2557f">
+  <h2>🎬📷 Sa vidéo ou sa photo, depuis le téléphone</h2>
+  <p class="sub">Fanny fait souvent par photos : ici, sa photo ou sa vidéo part <b>directement depuis le téléphone</b>. Le site l’envoie chez un hébergeur gratuit extérieur qui fabrique le lien tout seul, aucun lien à copier. Pour une vidéo, l’image de couverture est fabriquée automatiquement, comme une préface. Elle paraîtra dans les Repérés de Fanny <b>après validation par Bruno</b> (si c’est Bruno qui envoie, c’est publié tout de suite).</p>
+  <div class="frm">
+    <label>Le jour<select id="mdJour"></select></label>
+    <label>Sa vidéo ou sa photo<input type="file" id="mdFichier" accept="video/*,image/*" class="big"></label>
+    <label>Titre affiché (facultatif)<input id="mdTitre" maxlength="90" placeholder="Ex. : Mes repérés du jour en photo"></label>
+    <label>Petit mot sous la vidéo ou la photo (facultatif)<textarea id="mdDescription" maxlength="240"></textarea></label>
+  </div>
+  <div id="mdApercu"></div>
+  <p><button class="btn" id="mdEnvoi" type="button" style="width:100%">Envoyer depuis le téléphone</button></p>
+  <p class="msg" id="mdMsg" role="status"></p>
+  <div id="mdList"></div>
+</section>
 </div>
 </main>
 <script src="/site.js?v=20261227cgazette9"></script>
 <script src="/attente.js?v=20261129v"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/fcedit.js?v=20261211b"></script>
+<script src="/media-direct.js?v=20261228direct1"></script>
 <script>
 (function(){
   var auj = NTA.date; NTA.barre(document.getElementById('modeJour'));
@@ -121,6 +136,69 @@
       remplirCourses(); fichesF();
     });
   });
+  // Vidéo ou photo directe depuis le téléphone (28/12/2026)
+  var isoJour = function(k){ return new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); };
+  document.getElementById('mdJour').innerHTML = [[0, 'Aujourd’hui'], [1, 'Demain']].map(function(x){
+    var j = isoJour(x[0]);
+    return '<option value="' + j + '">' + x[1] + ' · ' + j.split('-').reverse().join('/') + '</option>';
+  }).join('');
+  function montrerMediasFanny(){
+    fetch('/api/membres/fanny', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      var L = d.mesMedias || [];
+      var etat = function(m){
+        if (m.statut === 'valide') return '<span style="color:#13702f;font-weight:800">✓ Publié dans les Repérés de Fanny</span>';
+        if (m.statut === 'refuse') return '<span style="color:#b3121f;font-weight:800">Refusé par Bruno</span>';
+        return '<span style="color:#8a6100;font-weight:800">⏳ En attente de validation par Bruno</span>';
+      };
+      document.getElementById('mdList').innerHTML = L.length ? '<h3>Ses vidéos et photos envoyées</h3>' + L.map(function(m){
+        return '<div style="display:flex;gap:10px;align-items:flex-start;border-top:1px solid #d5deec;padding:10px 0">' +
+          (m.couverture ? '<img src="' + E(m.couverture) + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#0D1E3D;flex:0 0 auto">' : '<span style="width:92px;aspect-ratio:16/9;border-radius:9px;background:#0D1E3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 auto">🎬</span>') +
+          '<div style="min-width:0;flex:1"><b>' + E(m.titre) + '</b><br><small>' + (m.type === 'photo' ? 'Photo' : 'Vidéo') + ' · ' + E(m.plateformeNom) + (m.jour ? ' · ' + m.jour.split('-').reverse().join('/') : '') + '</small><br>' + etat(m) +
+          '<br><a href="' + E(m.url) + '" target="_blank" rel="noopener noreferrer">Voir ↗</a> · <button type="button" data-mdsup="' + m.id + '" style="border:0;background:none;color:#b3121f;font:inherit;font-weight:700;cursor:pointer;padding:4px 0">Retirer</button></div></div>';
+      }).join('') : '';
+      document.querySelectorAll('[data-mdsup]').forEach(function(b){
+        b.onclick = function(){
+          if (!b.getAttribute('data-ok')) { b.setAttribute('data-ok', '1'); b.textContent = 'Toucher encore pour retirer'; return; }
+          b.disabled = true;
+          fetch('/api/membres/fanny', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'media_supprimer', id: +b.getAttribute('data-mdsup') }) })
+            .then(function(){ document.getElementById('mdMsg').textContent = 'Retiré.'; montrerMediasFanny(); });
+        };
+      });
+    }).catch(function(){ /* liste indisponible, l'envoi reste possible */ });
+  }
+  document.getElementById('mdFichier').onchange = function(){
+    var f = this.files && this.files[0];
+    document.getElementById('mdApercu').innerHTML = '';
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    document.getElementById('mdApercu').innerHTML = /^image\//.test(f.type)
+      ? '<img src="' + url + '" alt="Aperçu de la photo" style="width:min(100%,430px);max-height:360px;object-fit:contain;border-radius:12px;background:#0D1E3D">'
+      : '<video src="' + url + '" controls playsinline preload="metadata" style="width:min(100%,430px);max-height:420px;border-radius:12px;background:#000"></video>';
+  };
+  document.getElementById('mdEnvoi').onclick = function(){
+    var b = this, f = document.getElementById('mdFichier').files && document.getElementById('mdFichier').files[0];
+    var m = document.getElementById('mdMsg');
+    if (!f) { m.className = 'msg err'; m.textContent = 'Choisis d’abord la vidéo ou la photo sur le téléphone.'; return; }
+    b.disabled = true; m.className = 'msg'; m.textContent = 'Envoi en cours, garde cette page ouverte…';
+    NTMedia.envoyer(f, function(pct){
+      b.textContent = 'Envoi en cours : ' + pct + ' %';
+      m.textContent = 'Envoi en cours : ' + pct + ' %. Garde cette page ouverte jusqu’à la fin.';
+    }).then(function(md){
+      return fetch('/api/membres/fanny', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'media_direct', type: md.type, url: md.url, ext: md.ext, couverture: md.couverture,
+          titre: document.getElementById('mdTitre').value, description: document.getElementById('mdDescription').value,
+          categorie: 'jour', jour: document.getElementById('mdJour').value }) })
+        .then(function(r){ return r.json(); });
+    }).then(function(r){
+      if (r.erreur) throw new Error(r.erreur);
+      document.getElementById('mdFichier').value = ''; document.getElementById('mdApercu').innerHTML = '';
+      document.getElementById('mdTitre').value = ''; document.getElementById('mdDescription').value = '';
+      m.className = 'msg ok'; m.textContent = '✓ ' + r.message;
+      montrerMediasFanny();
+    }).catch(function(er){ m.className = 'msg err'; m.textContent = er.message; })
+      .then(function(){ b.disabled = false; b.textContent = 'Envoyer depuis le téléphone'; });
+  };
+  montrerMediasFanny();
 })();
 </script>
 </body>

@@ -53,35 +53,42 @@
 
 <section class="card" id="video" hidden>
   <details id="videoDetails">
-    <summary style="cursor:pointer;font-size:20px;font-weight:900;color:#0e2a5c;padding:4px 0">🎬 Ma vidéo dans ma vitrine</summary>
-    <p style="line-height:1.55">Tu n’as pas envie d’écrire ? Mets ta vidéo ici. Elle reste hébergée chez TikTok, YouTube, Vimeo ou Dailymotion : N-TURF ne l’héberge pas. Tu colles seulement son lien, l’image de couverture arrive toute seule, comme une préface, et ta vidéo apparaîtra dans ta vitrine après validation par Bruno.</p>
-    <ol style="line-height:1.6;padding-left:22px">
-      <li>Publie d’abord ta vidéo sur TikTok, YouTube, Vimeo ou Dailymotion.</li>
-      <li>Appuie sur Partager, puis sur Copier le lien.</li>
-      <li>Colle le lien ci-dessous et envoie-le en validation.</li>
-    </ol>
+    <summary style="cursor:pointer;font-size:20px;font-weight:900;color:#0e2a5c;padding:4px 0">🎬📷 Ma vidéo ou ma photo dans ma vitrine</summary>
+    <p style="line-height:1.55">Tu n’as pas envie d’écrire ? Envoie ta vidéo ou ta photo directement depuis ton téléphone. Tu choisis le fichier, le site l’envoie chez un hébergeur gratuit extérieur qui fabrique le lien tout seul, et tu n’as aucun lien à copier. Pour une vidéo, l’image de couverture est fabriquée automatiquement, comme une préface. Ton envoi apparaîtra dans ta vitrine après validation par Bruno.</p>
     <div class="frm" style="display:grid;gap:10px">
-      <label>Ce que montre ta vidéo
+      <label>Ce que tu envoies
         <select id="vidCategorie" style="width:100%;min-height:46px;font-size:16px">
-          <option value="jour">Ma vidéo du jour</option>
+          <option value="jour">Ma vidéo ou ma photo du jour</option>
           <option value="presentation">Ma présentation, toujours visible dans ma vitrine</option>
         </select>
       </label>
-      <label id="vidJourZone">Le jour de ta vidéo
+      <label id="vidJourZone">Le jour de ton envoi
         <select id="vidJour" style="width:100%;min-height:46px;font-size:16px"></select>
       </label>
-      <label>Lien de ta vidéo
-        <input id="vidLien" type="url" inputmode="url" autocomplete="off" placeholder="Colle ici le lien TikTok, YouTube, Vimeo ou Dailymotion" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
+      <label>Ta vidéo ou ta photo, depuis ton téléphone
+        <input id="vidFichier" type="file" accept="video/*,image/*" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
       </label>
+      <div id="vidApercu"></div>
       <label>Titre affiché dans ta vitrine <small>(facultatif)</small>
         <input id="vidTitre" maxlength="90" placeholder="Ex. : Mon analyse du Quinté+ en vidéo" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
       </label>
-      <label>Petit mot sous la vidéo <small>(facultatif)</small>
+      <label>Petit mot sous la vidéo ou la photo <small>(facultatif)</small>
         <textarea id="vidDescription" maxlength="240" rows="3" placeholder="Ex. : Je vous explique mes chevaux du jour, sans promesse de gain." style="width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px"></textarea>
       </label>
     </div>
-    <p><button type="button" class="btn" id="vidEnvoyer">Envoyer ma vidéo en validation</button></p>
-    <p class="msg" id="vidMsg" role="status"></p>
+    <p><button type="button" class="btn" id="vidEnvoyerDirect">Envoyer depuis mon téléphone</button></p>
+    <p class="msg" id="vidMsgDirect" role="status"></p>
+    <details style="margin-top:14px;border-top:1px solid #d5deec;padding-top:10px">
+      <summary style="cursor:pointer;font-weight:800;color:#0e2a5c;padding:8px 0;min-height:44px">Ma vidéo est déjà sur TikTok, YouTube, Vimeo ou Dailymotion</summary>
+      <p style="line-height:1.55">Dans ce cas seulement, colle ici le lien de ta vidéo. Elle reste hébergée chez la plateforme, avec son image de couverture, et elle apparaîtra dans ta vitrine après validation par Bruno.</p>
+      <div class="frm" style="display:grid;gap:10px">
+        <label>Lien de ta vidéo
+          <input id="vidLien" type="url" inputmode="url" autocomplete="off" placeholder="Colle ici le lien TikTok, YouTube, Vimeo ou Dailymotion" style="width:100%;box-sizing:border-box;min-height:46px;font-size:16px;padding:8px 10px">
+        </label>
+      </div>
+      <p><button type="button" class="btn ghost" id="vidEnvoyer">Envoyer ce lien en validation</button></p>
+      <p class="msg" id="vidMsg" role="status"></p>
+    </details>
     <div id="mesVideos"></div>
   </details>
 </section>
@@ -99,7 +106,8 @@
 <script src="/fcedit.js?v=20261211b"></script>
 <script src="/tickets.js?v=20261217b"></script>
 <script src="/fcpave.js?v=20261216a"></script>
-<script src="/vitfiche.js?v=20261228ancien1"></script>
+<script src="/media-direct.js?v=20261228direct1"></script>
+<script src="/vitfiche.js?v=20261228direct1"></script>
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -174,16 +182,16 @@ function dessinerVideos(){
       '<br><a href="' + E(v.url) + '" target="_blank" rel="noopener noreferrer">Voir la vidéo ↗</a> · <button type="button" data-vidsup="' + v.id + '" style="border:0;background:none;color:#b3121f;font:inherit;font-weight:700;cursor:pointer;padding:4px 0">Retirer</button></div></div>';
   };
   // 28/12/2026 (Bruno) : les vidéos récentes en premier, les anciennes repliées
-  $('mesVideos').innerHTML = '<h3 style="margin:16px 0 8px">Mes vidéos envoyées</h3>' + (L.length
+  $('mesVideos').innerHTML = '<h3 style="margin:16px 0 8px">Mes vidéos et photos envoyées</h3>' + (L.length
     ? L.slice(0, 3).map(videoItem).join('') + (L.length > 3
-      ? '<details><summary style="cursor:pointer;font-weight:800;color:#0e2a5c;padding:10px 0;min-height:44px">📁 Mes vidéos plus anciennes (' + (L.length - 3) + '), à ouvrir au choix</summary>' + L.slice(3).map(videoItem).join('') + '</details>'
+      ? '<details><summary style="cursor:pointer;font-weight:800;color:#0e2a5c;padding:10px 0;min-height:44px">📁 Mes envois plus anciens (' + (L.length - 3) + '), à ouvrir au choix</summary>' + L.slice(3).map(videoItem).join('') + '</details>'
       : '')
-    : '<p class="note2">Tu n’as pas encore envoyé de vidéo.</p>');
+    : '<p class="note2">Tu n’as pas encore envoyé de vidéo ni de photo.</p>');
   document.querySelectorAll('[data-vidsup]').forEach(function(b){
     b.onclick = function(){
       if (!confirmer(b)) return;
       b.disabled = true;
-      post({ action: 'video_supprimer', id: +b.getAttribute('data-vidsup') }).then(function(){ okMsg('✓ Vidéo retirée de ta vitrine.'); charger(); })
+      post({ action: 'video_supprimer', id: +b.getAttribute('data-vidsup') }).then(function(){ okMsg('✓ Retiré de ta vitrine.'); charger(); })
         .catch(function(er){ b.disabled = false; $('vidMsg').textContent = er.message; });
     };
   });
@@ -497,6 +505,37 @@ document.getElementById('vidEnvoyer').onclick = function(){
       charger();
     }).catch(function(er){ $('vidMsg').textContent = er.message; })
     .then(function(){ b.disabled = false; b.textContent = 'Envoyer ma vidéo en validation'; });
+};
+// Envoi direct depuis le téléphone (28/12/2026) : le fichier part chez
+// l'hébergeur gratuit extérieur, qui fabrique le lien ; aucun lien à coller.
+document.getElementById('vidFichier').onchange = function(){
+  var f = this.files && this.files[0], zone = $('vidApercu');
+  zone.innerHTML = '';
+  if (!f) return;
+  var url = URL.createObjectURL(f);
+  zone.innerHTML = /^image\//.test(f.type)
+    ? '<img src="' + url + '" alt="Aperçu de ta photo" style="width:min(100%,430px);max-height:360px;object-fit:contain;border-radius:12px;background:#0D1E3D">'
+    : '<video src="' + url + '" controls playsinline preload="metadata" style="width:min(100%,430px);max-height:420px;border-radius:12px;background:#000"></video>';
+};
+document.getElementById('vidEnvoyerDirect').onclick = function(){
+  var b = this, f = $('vidFichier').files && $('vidFichier').files[0];
+  if (!f) { $('vidMsgDirect').textContent = 'Choisis d’abord ta vidéo ou ta photo sur ton téléphone.'; $('vidFichier').focus(); return; }
+  b.disabled = true; $('vidMsgDirect').textContent = 'Envoi en cours, garde cette page ouverte…';
+  NTMedia.envoyer(f, function(pct){
+    b.textContent = 'Envoi en cours : ' + pct + ' %';
+    $('vidMsgDirect').textContent = 'Envoi en cours : ' + pct + ' %. Garde cette page ouverte jusqu’à la fin.';
+  }).then(function(m){
+    return post({ action: 'media_direct', type: m.type, url: m.url, ext: m.ext, couverture: m.couverture,
+      titre: $('vidTitre').value, description: $('vidDescription').value,
+      categorie: $('vidCategorie').value, jour: $('vidJour').value });
+  }).then(function(r){
+    $('vidFichier').value = ''; $('vidApercu').innerHTML = '';
+    $('vidTitre').value = ''; $('vidDescription').value = '';
+    $('vidMsgDirect').textContent = '';
+    okMsg('✓ ' + r.message);
+    charger();
+  }).catch(function(er){ $('vidMsgDirect').textContent = er.message; })
+    .then(function(){ b.disabled = false; b.textContent = 'Envoyer depuis mon téléphone'; });
 };
 charger();
 </script>
