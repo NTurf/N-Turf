@@ -21,8 +21,9 @@ async function base(env, request) {
 export async function onRequestGet({ request, env }) {
   const b = await base(env, request); if (b.r) return b.r;
   const sp = new URL(request.url).searchParams;
-  const jours = [jourParis(0), jourParis(1)];
-  const iso = jours.includes(sp.get('jour')) ? sp.get('jour') : jours[0];
+  // hier aussi (28/12/2026, Bruno) : revoir après coup les montes des autres joueurs
+  const jours = [jourParis(-1), jourParis(0), jourParis(1)];
+  const iso = jours.includes(sp.get('jour')) ? sp.get('jour') : jours[1];
   try { await regler(b.db); } catch (e) {}
   try { await figerCoeursJoueurs(b.db); } catch (e) {}
   try { await payerPrimesOr(b.db); } catch (e) {}

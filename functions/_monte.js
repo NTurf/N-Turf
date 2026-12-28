@@ -257,10 +257,13 @@ export async function regler(db, force = false) {
 export async function etat(db, uid, iso, R) {
   const mois = iso.slice(0, 7);
   const mes = (await db.prepare('SELECT reunion, course, num, cheval, hippo, heure, fam, statut, place, gain, fixe, forme FROM ec_montes WHERE uid = ? AND jour = ? ORDER BY heure').bind(uid, iso).all()).results || [];
-  // choix en aveugle : les choix des autres ne se voient que dans les courses où j'ai déjà joué
+  // choix en aveugle avant le départ : les choix des autres ne se voient que dans les courses
+  // où j'ai déjà joué. Une fois le départ passé, plus d'enjeu (28/12/2026, Bruno) : les montes
+  // de tous les joueurs deviennent visibles par tout le monde, même sans avoir joué dans la course.
   const mesCourses = new Set(mes.filter((x) => x.reunion === (R || 0)).map((x) => x.course));
-  const prises = ((await db.prepare('SELECT m.course, m.num, m.uid, j.nom FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.jour = ? AND m.reunion = ?').bind(iso, R || 0).all()).results || [])
-    .filter((x) => x.uid === uid || mesCourses.has(x.course));
+  const maintenant = Date.now();
+  const prises = ((await db.prepare('SELECT m.course, m.num, m.cheval, m.heure, m.statut, m.place, m.gain, m.uid, j.nom FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.jour = ? AND m.reunion = ?').bind(iso, R || 0).all()).results || [])
+    .filter((x) => x.uid === uid || mesCourses.has(x.course) || x.statut === 'regle' || x.statut === 'annule' || (x.heure && x.heure <= maintenant));
   const cl = (await db.prepare(`SELECT m.uid, j.nom, j.casaque, COUNT(*) montes, SUM(CASE WHEN m.place = 1 THEN 1 ELSE 0 END) victoires,
       SUM(CASE WHEN m.place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places, COALESCE(SUM(m.gain), 0) gains
     FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.statut = 'regle' AND m.jour >= ? AND m.jour <= ? GROUP BY m.uid
@@ -274,7 +277,7 @@ export async function etat(db, uid, iso, R) {
     forme: await formeDe(db, uid, jourParis(0)),
     mois, max: MAX_JOUR, niveau: NV.get(uid), niveaux: NIVEAUX.map((x) => ({ nom: x.nom, ico: x.ico, fixe: x.fixe, vic: x.vic })), minMontes: MIN_MONTES,
     mes: mes.map((x) => ({ ...x, parti: !!(x.heure && Date.now() > x.heure - FERME_MS) })),
-    prises: prises.map((x) => ({ course: x.course, num: x.num, nom: x.nom || 'Une écurie', moi: x.uid === uid })),
+    prises: prises.map((x) => ({ course: x.course, num: x.num, cheval: x.cheval, statut: x.statut, place: x.place, gain: x.gain, nom: x.nom || 'Une écurie', moi: x.uid === uid })),
     classement: cl.map((x) => { let c = null; try { c = x.casaque ? JSON.parse(x.casaque) : null; } catch (e) {} const nv = NV.get(x.uid); return { nom: x.nom || 'Écurie', casaque: c, niveau: nv ? nv.ico + ' ' + nv.nom : '', montes: x.montes, victoires: x.victoires, places: x.places, gains: x.gains, moi: x.uid === uid }; }),
   };
 }
