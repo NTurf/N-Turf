@@ -9,9 +9,9 @@
 <!-- 28/12/2026 (Bruno) : TA-GA-DADA comme une application, en dehors du site tout en
      restant intégrée dedans : manifeste propre, icône propre sur l'écran d'accueil du
      téléphone, ouverture directe sur le défilement, sans passer par le site. -->
-<link rel="manifest" href="/manifest-ta-ga-dada.webmanifest">
-<link rel="icon" href="/icone-ta-ga-dada.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="manifest" href="/manifest-ta-ga-dada.webmanifest?v=2">
+<link rel="icon" href="/icone-ta-ga-dada/192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icone-ta-ga-dada/180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TA-GA-DADA">
@@ -452,15 +452,17 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   // 28/12/2026 (Bruno) : TA-GA-DADA comme une application sur le téléphone.
   // Le bouton s'affiche tant que l'application n'est pas installée : un appui
   // l'installe quand le téléphone le permet, sinon le chemin est expliqué en
-  // toutes lettres. Fermé d'un toucher, il ne revient pas avant deux semaines.
+  // toutes lettres. Fermé d'un toucher, il se cache pour cette visite seulement
+  // et revient à la visite suivante, sinon l'icône ne peut jamais arriver sur
+  // le téléphone (Bruno, 28/12/2026 : l'icône n'apparaissait pas sur le sien).
   (function () {
     var zone = document.getElementById('tgInstaller');
     var bouton = document.getElementById('tgInstallerBtn');
     var installe = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     if (installe) return;
     try {
-      var refuse = +localStorage.getItem('tg_install_refuse') || 0;
-      if (Date.now() - refuse < 14 * 24 * 3600 * 1000) return;
+      if (sessionStorage.getItem('tg_install_cache')) return;
+      localStorage.removeItem('tg_install_refuse');
     } catch (e) {}
     var ua = navigator.userAgent;
     var ios = /iphone|ipad|ipod/i.test(ua);
@@ -474,7 +476,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
     window.addEventListener('appinstalled', function () { zone.hidden = true; });
     document.getElementById('tgInstallerX').addEventListener('click', function () {
       zone.hidden = true;
-      try { localStorage.setItem('tg_install_refuse', String(Date.now())); } catch (e) {}
+      try { sessionStorage.setItem('tg_install_cache', '1'); } catch (e) {}
     });
     bouton.addEventListener('click', function () {
       var e = invite || window.NTURF_INSTALL;

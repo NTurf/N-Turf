@@ -10,22 +10,28 @@
   "display": "standalone",
   "icons": [
     {
-      "src": "/icone-ta-ga-dada.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icone-nturf-192.png",
+      "src": "/icone-ta-ga-dada/192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icone-nturf-512.png",
+      "src": "/icone-ta-ga-dada/512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icone-ta-ga-dada/192-masque.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icone-ta-ga-dada/512-masque.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "id": "/ta-ga-dada",
@@ -39,9 +45,9 @@
       "description": "Envoyer une vidéo ou une photo dans TA-GA-DADA, directement depuis le téléphone",
       "icons": [
         {
-          "src": "/icone-ta-ga-dada.svg",
-          "sizes": "any",
-          "type": "image/svg+xml"
+          "src": "/icone-ta-ga-dada/192.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ],
       "name": "Ajouter ma vidéo ou ma photo",
