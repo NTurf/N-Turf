@@ -433,13 +433,18 @@ export async function flashBrunoJour(db) {
     WHERE p.date = ? AND u.role = 'robot' AND u.pseudo IN ('TCR', 'ALGO')`).bind(dj).all()).results || [];
   const tcr = robots.find((r) => r.pseudo === 'TCR'), algo = robots.find((r) => r.pseudo === 'ALGO');
   if (!tcr || !algo) return null;
-  let bruno = 0;
+  // Comparaison en bénéfice net (gains moins la mise), le chiffre que Bruno annonce lui-même
+  let bruno = null;
   for (const T of ['concours_pronos_tm', 'concours_pronos']) {
-    const r = await db.prepare(`SELECT MAX(p.gains) AS g FROM ${T} p JOIN users u ON u.id = p.user_id
+    const r = await db.prepare(`SELECT p.gains, ${T === 'concours_pronos_tm' ? 'p.mise' : 'NULL AS mise'} FROM ${T} p JOIN users u ON u.id = p.user_id
       WHERE p.date = ? AND u.role = 'admin'`).bind(dj).first();
-    if (r && r.g != null) bruno = Math.max(bruno, r2(r.g));
+    if (r && r.gains != null) {
+      const net = r2(r.gains - (r.mise != null ? r.mise : miseDu(dj)));
+      if (bruno === null || net > bruno) bruno = net;
+    }
   }
-  const gTcr = r2(tcr.gains || 0), gAlgo = r2(algo.gains || 0);
+  if (bruno === null) return null;
+  const gTcr = r2((tcr.gains || 0) - miseDu(dj)), gAlgo = r2((algo.gains || 0) - miseDu(dj));
   if (!(bruno > gTcr && bruno > gAlgo)) return null;
   return { date: dj, quand: dj === auj ? "aujourd'hui" : 'hier', gains: bruno, tcr: gTcr, algo: gAlgo };
 }
