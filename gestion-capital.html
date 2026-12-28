@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon espace privé · Gestion de capital – N-TURF</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<style>
+.gc-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.gc-stat{background:#12264d;color:#fff;border-radius:14px;padding:14px 10px;text-align:center}
+.gc-stat b{display:block;font-size:28px;color:#e8c65a;line-height:1.1}
+.gc-stat span{font-size:13px;line-height:1.35;display:block;margin-top:3px}
+.gc-card{background:#fff;border:1px solid #e2d5b8;border-top:4px solid #c9a227;border-radius:14px;padding:16px;margin:0 0 14px;color:#16233f}
+.gc-card h2{margin:0 0 8px;font-size:20px;color:#12264d}
+.gc-card p{line-height:1.55}
+.gc-muted{color:#5a657d}
+.gc-card label{font-weight:800;display:block;margin:14px 0 6px}
+.gc-card input,.gc-card select,.gc-card textarea{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #b9c2d6;border-radius:12px;font:inherit;background:#fff;color:#16233f}
+.gc-card textarea{min-height:150px;line-height:1.5}
+.gc-row{display:grid;grid-template-columns:1fr;gap:4px}
+.gc-note{font-size:14px;background:#fff8e6;border:1px solid #e8d28a;border-radius:12px;padding:12px;line-height:1.55}
+.gc-verdict{border-radius:14px;padding:16px;background:#eaf4ff;border:1.5px solid #9db9e8;font-size:17px;line-height:1.6}
+.gc-bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:16px;border-bottom:2px solid #d8d0bd;padding:0 4px}
+.gc-bar{flex:1;background:#c9a227;border-radius:8px 8px 0 0;min-height:8px}
+.gc-bar.down{background:#d66}
+.gc-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.gc-table th,.gc-table td{padding:9px 6px;border-bottom:1px solid #e7e0cf;text-align:left;vertical-align:top}
+.gc-table th{background:#fbf7ec}
+.gc-pos{color:#137333;font-weight:900}.gc-neg{color:#b3261e;font-weight:900}
+.gc-btns{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.gc-btns .btn{text-align:center;padding:13px 16px;font-size:16px}
+@media(min-width:760px){
+  .gc-big{grid-template-columns:repeat(4,1fr)}
+  .gc-row{grid-template-columns:1fr 1fr;gap:14px}
+  .gc-btns{grid-template-columns:1fr 1fr}
+  .gc-table{font-size:15px}
+}
+@media(max-width:759px){.gc-table th:nth-child(2),.gc-table td:nth-child(2){display:none}}
+</style>
+</head>
+<body data-page="membres">
+<main>
+<h1>🔒 Mon espace privé<br>Gestion de capital</h1>
+<p class="lead">C'est ton outil à toi, <b id="gcPseudo">membre N-TURF</b>, invisible pour les autres membres. Il ne pollue pas le site : tu l'utilises si tu le souhaites, ou tu ne l'utilises pas. C'est un bonus, un cadeau pour les membres inscrits.</p>
+<div id="gcRefus" class="note" hidden>🔒 Cet espace est réservé aux membres inscrits. <a href="/inscription.html#connexion">Connecte-toi</a> pour ouvrir ton espace privé.</div>
+<div id="gcZone" hidden>
+<section class="gc-big" aria-label="Chiffres principaux">
+<div class="gc-stat"><b id="sCapital">200 €</b><span>ton capital de départ</span></div>
+<div class="gc-stat"><b id="sEcart">10</b><span>ton écart connu</span></div>
+<div class="gc-stat"><b id="sMise">20 €</b><span>ta mise de base conseillée</span></div>
+<div class="gc-stat"><b id="sPlafond">40 €</b><span>ton plafond à ne pas dépasser</span></div>
+</section>
+
+<section class="gc-card">
+<h2>1. Ton capital et ton écart</h2>
+<p class="gc-muted">Tu rentres ton capital. Tu choisis ton écart connu, par exemple 9, 10 ou 15. La mise de base se calcule toute seule : capital divisé par écart. L'outil te donne des mises de base, à toi de les respecter ou non, c'est ton choix.</p>
+<div class="gc-row">
+<div><label for="capital">Capital de départ, en euros</label><input id="capital" type="number" value="200" min="1" step="10" inputmode="decimal"></div>
+<div><label for="ecart">Écart connu</label><input id="ecart" type="number" value="10" min="1" max="100" step="1" list="ecarts" inputmode="decimal"><datalist id="ecarts"><option value="9"></option><option value="10"></option><option value="12"></option><option value="15"></option><option value="20"></option></datalist></div>
+</div>
+<label for="type">Type de jeu à gérer</label>
+<select id="type"><option>Jeu simple</option><option>Multi</option><option>Quinté+</option><option>Tiercé et Quarté+</option></select>
+<p class="gc-note"><strong>La règle est simple :</strong> capital divisé par écart égale mise de base. La même gestion sert pour les jeux simples, les multis et le Quinté, seules les mises s'adaptent. On ne double jamais après une perte pour se refaire : ce n'est pas une martingale, et il n'y a aucune promesse de gain. C'est juste une gestion de ton budget et de tes mises.</p>
+</section>
+
+<section class="gc-card">
+<h2>2. Colle tes vrais jeux</h2>
+<p class="gc-muted">Copie tes jeux, par exemple tes jeux simples joués ailleurs, puis colle-les ici : une ligne par jeu, avec ta mise réelle et le rapport pour un euro misé quand le jeu est gagnant, ou le retour total touché. Exemple de ligne : <b>Pau C2 · 1 Al Fonce · mise 5 · rapport 11</b>, ou <b>mise 5 · retour 55</b>. Un jeu perdu : rapport 0.</p>
+<label for="jeux">Tes jeux copiés-collés</label>
+<textarea id="jeux" placeholder="Une ligne par jeu, par exemple :&#10;Pau C1 · 2 Kentucky Wood · mise 5 · rapport 0&#10;Pau C2 · 1 Al Fonce · mise 5 · rapport 11"></textarea>
+<div class="gc-btns">
+<button class="btn" type="button" id="bCalcul">Voir ce que la gestion aurait donné</button>
+<button class="btn ghost" type="button" id="bSauve">Enregistrer dans mon espace privé</button>
+</div>
+<p class="msg" id="gcMsg"></p>
+</section>
+
+<section class="gc-card" id="gcResultat" hidden>
+<h2>3. Le résultat, en toute honnêteté</h2>
+<div class="gc-verdict" id="verdict"></div>
+<div class="gc-bars" id="bars" aria-label="Évolution du capital avec la gestion"></div>
+<table class="gc-table"><thead><tr><th>Jeu collé</th><th>Ta mise réelle</th><th>Mise de base</th><th>Rapport</th><th>Résultat avec la gestion</th></tr></thead><tbody id="tbody"></tbody></table>
+<p class="gc-muted">Aucune promesse de gain : l'outil montre seulement si la gestion aurait aidé, ou non, sur les jeux que tu colles. Elle ne transforme pas un jeu perdant en jeu gagnant.</p>
+</section>
+<p class="note2"><a href="/compte.html">← Retour à mon compte</a> · Tes chiffres et tes jeux restent dans ton espace privé : aucun autre membre ne les voit.</p>
+</div>
+</main>
+<script src="/site.js?v=20261227cgazette9"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var E = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var euro = function(n){ return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €'; };
+  var nombre = function(s){ var n = parseFloat(String(s == null ? '' : s).replace(/\s/g,'').replace(',','.')); return isFinite(n) ? n : 0; };
+  var signe = function(n){ return (n >= 0 ? '+' : '') + euro(n); };
+  var classe = function(n){ return n >= 0 ? 'gc-pos' : 'gc-neg'; };
+
+  function calculer(){
+    var capital = nombre($('capital').value), ecart = nombre($('ecart').value);
+    if (!(capital > 0) || !(ecart > 0)) { $('gcMsg').className = 'msg err'; $('gcMsg').textContent = 'Rentre un capital et un écart supérieurs à zéro.'; return; }
+    var mise = capital / ecart, plafond = mise * 2;
+    $('sCapital').textContent = euro(capital).replace(',00','');
+    $('sEcart').textContent = String(ecart).replace('.', ',');
+    $('sMise').textContent = euro(mise);
+    $('sPlafond').textContent = euro(plafond);
+    var lignes = $('jeux').value.split(/\n/).filter(function(x){ return x.trim(); });
+    if (!lignes.length) { $('gcResultat').hidden = true; return; }
+    var reel = 0, gestion = 0, cap = capital, html = '', bars = '';
+    lignes.forEach(function(l){
+      var m = l.match(/mise\s*([\d\s]*[.,]?\d+)/i);
+      var r = l.match(/rapport\s*([\d\s]*[.,]?\d+)/i);
+      var ret = l.match(/(?:retour|gain total|touch[ée])\s*([\d\s]*[.,]?\d+)/i);
+      var miseReelle = m ? nombre(m[1]) : mise;
+      var rapport = r ? nombre(r[1]) : (ret && miseReelle > 0 ? nombre(ret[1]) / miseReelle : 0);
+      var gainReel = rapport > 0 ? miseReelle * rapport - miseReelle : -miseReelle;
+      var gainGestion = rapport > 0 ? mise * rapport - mise : -mise;
+      reel += gainReel; gestion += gainGestion; cap += gainGestion;
+      var morceaux = l.split('·');
+      html += '<tr><td>' + E((morceaux[0] || l).trim()) + (morceaux[1] ? '<br><span class="gc-muted">' + E(morceaux[1].trim()) + '</span>' : '') + '</td>'
+        + '<td>' + euro(miseReelle) + '</td><td><strong>' + euro(mise) + '</strong></td>'
+        + '<td>' + (rapport > 0 ? rapport.toLocaleString('fr-FR',{maximumFractionDigits:2}) : 'perdu') + '</td>'
+        + '<td class="' + classe(gainGestion) + '">' + signe(gainGestion) + '</td></tr>';
+      var h = Math.max(10, Math.min(115, cap / capital * 90));
+      bars += '<div class="gc-bar' + (gainGestion < 0 ? ' down' : '') + '" style="height:' + h + 'px" title="Capital avec la gestion : ' + euro(cap) + '"></div>';
+    });
+    $('tbody').innerHTML = html;
+    $('bars').innerHTML = bars;
+    var diff = gestion - reel;
+    $('verdict').innerHTML = 'Avec tes mises réelles : <strong class="' + classe(reel) + '">' + signe(reel) + '</strong>.<br>'
+      + 'Avec la gestion, mise de base de <strong>' + euro(mise) + '</strong> à chaque jeu : <strong class="' + classe(gestion) + '">' + signe(gestion) + '</strong>.<br>'
+      + (diff >= 0
+          ? 'La gestion t\'aurait fait gagner <strong>' + euro(diff) + ' de plus</strong> sur ces jeux.'
+          : 'La gestion t\'aurait fait perdre <strong>' + euro(-diff) + ' de plus</strong> sur ces jeux. Elle ne transforme pas un jeu perdant en jeu gagnant.')
+      + '<br>Ton capital serait passé de <strong>' + euro(capital) + '</strong> à <strong>' + euro(cap) + '</strong> avec la gestion.';
+    $('gcResultat').hidden = false;
+  }
+
+  function sauver(){
+    var m = $('gcMsg'); m.className = 'msg'; m.textContent = 'Un instant…';
+    fetch('/api/compte/gestion-capital', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
+      body: JSON.stringify({capital: nombre($('capital').value), ecart: nombre($('ecart').value), type: $('type').value, jeux: $('jeux').value})})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if (d.ok) { m.className = 'msg ok'; m.textContent = '✓ Enregistré dans ton espace privé. Tu retrouveras tout ici à ta prochaine visite.'; }
+        else { m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
+      }).catch(function(){ m.className = 'msg err'; m.textContent = 'Connexion impossible, réessaie.'; });
+  }
+
+  fetch('/api/compte/gestion-capital', {credentials:'same-origin', cache:'no-store'}).then(function(r){
+    if (!r.ok) { $('gcRefus').hidden = false; return null; } return r.json();
+  }).then(function(d){
+    if (!d) return;
+    $('gcZone').hidden = false;
+    if (d.pseudo) $('gcPseudo').textContent = d.pseudo;
+    $('capital').value = d.capital; $('ecart').value = d.ecart; $('type').value = d.type; $('jeux').value = d.jeux || '';
+    calculer();
+  }).catch(function(){ $('gcRefus').hidden = false; });
+
+  ['capital','ecart','type','jeux'].forEach(function(id){ $(id).addEventListener('input', calculer); });
+  $('bCalcul').onclick = calculer;
+  $('bSauve').onclick = sauver;
+})();
+</script>
+</body>
+</html>
