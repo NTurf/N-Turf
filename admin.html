@@ -150,8 +150,8 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
 
 <section class="card" id="cVideosVitrine" hidden style="grid-column:1/-1;border:2px solid var(--gold)">
-<h2>🎬📷 Vidéos et photos à valider <span class="alerte" id="badgeVideos" hidden></span></h2>
-<p style="color:var(--soft)">Les membres envoient leur vidéo ou leur photo directement depuis leur téléphone : le fichier part chez un hébergeur gratuit extérieur qui fabrique le lien tout seul. Cela vaut pour les pronostiqueurs, les Coulisses des Courses et les Repérés de Fanny. Rien n’apparaît sur le site avant ta validation.</p>
+<h2>🎬📷 TA-GA-DADA · modération après coup <span class="alerte" id="badgeVideos" hidden></span></h2>
+<p style="color:var(--soft)">Publication directe, comme sur TikTok : les vidéos et les photos des pronostiqueurs, des Coulisses des Courses et des Repérés de Fanny paraissent tout de suite, tu n’as pas à tout visionner. Les membres peuvent signaler ; dès trois signalements, l’envoi est masqué en attendant ton contrôle. Ici, tu remets en ligne ou tu retires, seulement au cas où.</p>
 <div id="videosVitrine"><p class="empty">Chargement…</p></div>
 </section>
 <section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
@@ -579,8 +579,9 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
 </script>
 
 <script>
-// Vidéos et photos directes depuis le téléphone (28/12/2026) : validation par Bruno dans
-// l'Administration, partie Autres pronostics. Administrateur seulement.
+// Vidéos et photos directes depuis le téléphone (28/12/2026) : publication directe,
+// modération après coup par Bruno dans l'Administration, partie Autres pronostics.
+// Administrateur seulement.
 (function(){
   var zone=document.getElementById('videosVitrine'), carte=document.getElementById('cVideosVitrine');
   if(!zone||!carte) return;
@@ -599,7 +600,8 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
   function carteVideo(v,actions){
     return '<div style="display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0;flex-wrap:wrap">' +
       (v.couverture?'<img src="'+H(v.couverture)+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:150px;max-width:42vw;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#0D1E3D">':'<span style="width:150px;max-width:42vw;aspect-ratio:16/9;border-radius:10px;background:#0D1E3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px">🎬</span>') +
-      '<div style="flex:1;min-width:220px"><b style="font-size:17px">'+H(v.pseudo)+'</b> · '+(v.type==='photo'?'📷 Photo':'🎬 Vidéo')+' · '+H(ou(v))+' · '+H(jour(v))+' · hébergé chez '+H(v.plateformeNom)+'<br><b>'+H(v.titre)+'</b>' +
+      '<div style="flex:1;min-width:220px"><b style="font-size:17px">'+H(v.pseudo)+'</b> · '+(v.type==='photo'?'📷 Photo':'🎬 Vidéo')+' · '+H(ou(v))+' · '+H(jour(v))+' · hébergé chez '+H(v.plateformeNom)+
+      (v.signalements?'<br><span style="color:#c62832;font-weight:800">⚑ '+v.signalements+' signalement'+(v.signalements>1?'s':'')+(v.motifs?' : '+H(v.motifs):'')+'</span>':'')+'<br><b>'+H(v.titre)+'</b>' +
       (v.description?'<br><span style="white-space:pre-wrap">'+H(v.description)+'</span>':'') +
       '<br><a href="'+H(v.url)+'" target="_blank" rel="noopener noreferrer">'+(v.type==='photo'?'Voir la photo en grand':'Ouvrir chez '+H(v.plateformeNom))+' ↗</a>' +
       apercu(v) +
@@ -608,11 +610,11 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
   function charger(){
     fetch('/api/admin/videos-vitrine',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.erreur||'Erreur');return d;});}).then(function(d){
       var n=(d.attente||[]).length, badge=document.getElementById('badgeVideos');
-      badge.hidden=!n; badge.textContent='⚠ '+n+' envoi'+(n>1?'s':'')+' en attente';
+      badge.hidden=!n; badge.textContent='⚠ '+n+' envoi'+(n>1?'s':'')+' signalé'+(n>1?'s':'');
       var bouton=document.querySelector('.sommaire button[data-cible="famPronos"]');
-      if(bouton) bouton.textContent='📰 Autres pronostics'+(n?' · '+n+' envoi'+(n>1?'s':'')+' à valider':'');
-      zone.innerHTML='<h3>En attente de ta validation ('+n+')</h3>' +
-        (n?d.attente.map(function(v){return carteVideo(v,'<button type="button" class="btn" data-vv="'+v.id+'">Valider et publier</button><button type="button" class="btn ghost" data-vr="'+v.id+'" style="color:#c62832;border-color:#c62832">Refuser</button>');}).join(''):'<p style="color:var(--soft)">Aucune vidéo ni photo en attente pour le moment.</p>') +
+      if(bouton) bouton.textContent='📰 Autres pronostics'+(n?' · '+n+' envoi'+(n>1?'s':'')+' signalé'+(n>1?'s':''):'');
+      zone.innerHTML='<h3>Signalés, masqués en attendant ton contrôle ('+n+')</h3>' +
+        (n?d.attente.map(function(v){return carteVideo(v,'<button type="button" class="btn" data-vv="'+v.id+'">Remettre en ligne</button><button type="button" class="btn ghost" data-vx="'+v.id+'" style="color:#c62832;border-color:#c62832">Retirer définitivement</button>');}).join(''):'<p style="color:var(--soft)">Aucun envoi signalé pour le moment. Tu n’as rien à visionner.</p>') +
         '<h3 style="margin-top:18px">Derniers envois publiés</h3>' +
         ((d.recentes||[]).length?d.recentes.map(function(v){return carteVideo(v,'<button type="button" class="btn ghost" data-vx="'+v.id+'" style="color:#c62832;border-color:#c62832">Retirer du site</button>');}).join(''):'<p style="color:var(--soft)">Aucun envoi publié pour le moment.</p>');
       zone.querySelectorAll('[data-vv],[data-vr],[data-vx]').forEach(function(b){b.onclick=function(){

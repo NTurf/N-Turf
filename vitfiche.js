@@ -46,19 +46,19 @@ function zone(p, s){
 // seulement, rien n'est hébergé par N-TURF.
 function videosHtml(d, moi){
   var L = d.videos || [];
-  var attente = moi ? (d.mesVideos || []).filter(function(v){ return v.statut === 'attente'; }).length : 0;
+  var attente = moi ? (d.mesVideos || []).filter(function(v){ return v.statut === 'attente' || v.statut === 'signale'; }).length : 0;
   if (!L.length && !attente) return '';
   var photos = L.some(function(v){ return v.type === 'photo'; });
   var videos = L.some(function(v){ return v.type !== 'photo'; });
   var titre = photos && videos ? 'Ses vidéos et photos' : photos ? (L.length > 1 ? 'Ses photos' : 'Sa photo') : (L.length > 1 ? 'Ses vidéos' : 'Sa vidéo');
   var h = '<section class="fvideos" aria-label="Vidéos et photos du pronostiqueur"><h2>' + (photos && !videos ? '📷 ' : '🎬 ') + titre + '</h2>';
-  if (attente) h += '<p class="fvatt">⏳ ' + attente + ' envoi' + (attente > 1 ? 's' : '') + ' en attente de validation par Bruno. <a href="#video">Voir mes envois</a></p>';
+  if (attente) h += '<p class="fvatt">⏳ ' + attente + ' envoi' + (attente > 1 ? 's' : '') + ' masqué' + (attente > 1 ? 's' : '') + ' après signalements, en attendant le contrôle de Bruno. <a href="#video">Voir mes envois</a></p>';
   if (L.length && window.NTMedia) {
     h += NTMedia.cartes(L, function(v){
       return v.categorie === 'presentation' ? 'Présentation' : (v.type === 'photo' ? 'Photo du ' : 'Vidéo du ') + frj(v.jour);
     });
   }
-  h += '<p class="fvnote">Photos et vidéos hébergées chez l’hébergeur indiqué, affichées ici après validation. N-TURF ne les héberge pas.</p></section>';
+  h += '<p class="fvnote">Photos et vidéos hébergées chez l’hébergeur indiqué, publiées directement, signalables et retirables après contrôle au cas où. N-TURF ne les héberge pas.</p></section>';
   return h;
 }
 function brancherVideos(root){

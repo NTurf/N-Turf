@@ -4,7 +4,7 @@
 // site (le fichier traverse sans être gardé). Si Qu.ax refuse, nouvel essai
 // chez Catbox, autre hébergeur gratuit, toujours via le site.
 // Ensuite seulement, le lien est enregistré sur N-TURF, en attente de
-// validation par Bruno. Image de couverture fabriquée sur le téléphone.
+// publication directe, modération après coup. Image de couverture fabriquée sur le téléphone.
 window.NTMedia = (function () {
   var MAX_VIDEO = 200 * 1024 * 1024, MAX_PHOTO = 20 * 1024 * 1024;
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

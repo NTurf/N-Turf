@@ -48,7 +48,7 @@
 </section>
 <section class="card" style="border:2px solid #c2557f">
   <h2>🎬📷 Sa vidéo ou sa photo, depuis le téléphone</h2>
-  <p class="sub">Fanny fait souvent par photos : ici, sa photo ou sa vidéo part <b>directement depuis le téléphone</b>. Le site l’envoie chez un hébergeur gratuit extérieur qui fabrique le lien tout seul, aucun lien à copier. Pour une vidéo, l’image de couverture est fabriquée automatiquement, comme une préface. Elle paraîtra dans les Repérés de Fanny <b>après validation par Bruno</b> (si c’est Bruno qui envoie, c’est publié tout de suite).</p>
+  <p class="sub">Fanny fait souvent par photos : ici, sa photo ou sa vidéo part <b>directement depuis le téléphone</b>. Le site l’envoie chez un hébergeur gratuit extérieur qui fabrique le lien tout seul, aucun lien à copier. Pour une vidéo, l’image de couverture est fabriquée automatiquement, comme une préface. Elle est publiée <b>tout de suite</b> dans les Repérés de Fanny, sans attendre : si ça pose souci, ça pourra être signalé puis retiré après contrôle.</p>
   <div class="frm">
     <label>Le jour<select id="mdJour"></select></label>
     <label>Sa vidéo ou sa photo<input type="file" id="mdFichier" accept="video/*,image/*" class="big"></label>
@@ -66,7 +66,7 @@
 <script src="/attente.js?v=20261129v"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/fcedit.js?v=20261211b"></script>
-<script src="/media-direct.js?v=20261228direct1"></script>
+<script src="/media-direct.js?v=20261228direct2"></script>
 <script>
 (function(){
   var auj = NTA.date; NTA.barre(document.getElementById('modeJour'));
@@ -148,7 +148,7 @@
       var etat = function(m){
         if (m.statut === 'valide') return '<span style="color:#13702f;font-weight:800">✓ Publié dans les Repérés de Fanny</span>';
         if (m.statut === 'refuse') return '<span style="color:#b3121f;font-weight:800">Refusé par Bruno</span>';
-        return '<span style="color:#8a6100;font-weight:800">⏳ En attente de validation par Bruno</span>';
+        return '<span style="color:#8a6100;font-weight:800">⚑ Masqué en attendant le contrôle de Bruno</span>';
       };
       document.getElementById('mdList').innerHTML = L.length ? '<h3>Ses vidéos et photos envoyées</h3>' + L.map(function(m){
         return '<div style="display:flex;gap:10px;align-items:flex-start;border-top:1px solid #d5deec;padding:10px 0">' +

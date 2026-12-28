@@ -160,7 +160,7 @@ export async function onRequestPost({ request, env }) {
   const admin = u.role === 'admin';
 
   // Vidéo extérieure dans sa vitrine (28/12/2026) : lien TikTok, YouTube, Vimeo
-  // ou Dailymotion, couverture automatique, validation par Bruno avant parution.
+  // ou Dailymotion, couverture automatique, publication directe et modération après coup.
   if (b.action === 'video') {
     const r = await soumettreVideo(db, u, b, admin ? [b.jour] : [jourFr(0), jourFr(1)]);
     return r.erreur ? json(r, 400) : json(r);

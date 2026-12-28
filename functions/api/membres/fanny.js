@@ -37,7 +37,7 @@ export async function onRequestGet({ request, env }) {
 
 // Envoi direct depuis le téléphone par Fanny (ou Bruno pour elle) : le fichier
 // est chez l'hébergeur gratuit extérieur, qui a fabriqué le lien. Parution
-// dans les Repérés de Fanny après validation par Bruno.
+// dans les Repérés de Fanny en publication directe, modération après coup.
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB); await prepVideosVitrine(env.DB);

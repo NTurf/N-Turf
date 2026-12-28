@@ -4,8 +4,11 @@
 // Qu.ax refuse), N-TURF ne garde que le lien, la couverture et le titre.
 // Ancien chemin gardé : lien TikTok, YouTube, Vimeo ou Dailymotion collé.
 // Contextes : vitrine des pronostiqueurs, Coulisses des Courses, Fanny.
-// Chaque envoi part en attente et n'apparaît qu'après validation de Bruno
-// (l'administrateur), sauf le sien, validé tout de suite.
+// Publication directe (28/12/2026, choix de Bruno, comme sur TikTok) :
+// Bruno n'a pas à visionner chaque vidéo. Modération après coup : tout membre
+// connecté peut signaler, trois signalements distincts masquent l'envoi en
+// attendant le contrôle de Bruno, qui peut le remettre ou le retirer dans
+// l'Administration. L'auteur et Bruno peuvent retirer un envoi à tout moment.
 
 let _pret = false;
 export async function prepVideosVitrine(db) {
@@ -40,6 +43,11 @@ export async function prepVideosVitrine(db) {
       texte TEXT NOT NULL,
       cree TEXT NOT NULL DEFAULT (datetime('now')))`),
     db.prepare('CREATE INDEX IF NOT EXISTS fm_media_commentaires_media ON fm_media_commentaires (media_id, cree)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS fm_media_signalements (
+      media_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+      motif TEXT,
+      cree TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (media_id, user_id))`),
   ]);
   for (const col of ["type TEXT NOT NULL DEFAULT 'video'", "contexte TEXT NOT NULL DEFAULT 'vitrine'", 'fiche_id INTEGER']) {
     try { await db.prepare('ALTER TABLE fm_videos ADD COLUMN ' + col).run(); } catch (e) { /* colonne déjà là */ }
@@ -218,9 +226,9 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
   const deja = await db.prepare('SELECT id, statut FROM fm_videos WHERE user_id = ? AND plateforme = ? AND video_id = ?')
     .bind(u.id, v.plateforme, v.video_id).first();
   if (!deja) {
-    const attente = await db.prepare("SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = 'vitrine' AND statut = 'attente'").bind(u.id).first();
-    if (attente && attente.n >= 3) {
-      return { erreur: 'Tu as déjà trois vidéos en attente de validation. Attends leur validation, ou retire-en une.' };
+    const recents = await db.prepare("SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND cree > datetime('now','-1 hour')").bind(u.id).first();
+    if (recents && recents.n >= 10 && u.role !== 'admin') {
+      return { erreur: 'Tu as envoyé beaucoup de vidéos et de photos cette heure-ci. Reviens dans un moment.' };
     }
     const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = \'vitrine\'').bind(u.id).first();
     if (total && total.n >= 30) {
@@ -230,7 +238,7 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
   const titre = propreTexte(b.titre, 90) || v.titrePlateforme ||
     (categorie === 'presentation' ? 'Ma présentation en vidéo' : 'Ma vidéo du jour');
   const description = propreTexte(b.description, 240) || null;
-  const statut = u.role === 'admin' ? 'valide' : 'attente';
+  const statut = 'valide'; // publication directe, modération après coup
   await db.prepare(`INSERT INTO fm_videos
       (user_id, plateforme, video_id, url, embed_url, couverture, titre, description, categorie, jour, statut, valide_le)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'valide' THEN datetime('now') ELSE NULL END)
@@ -244,15 +252,13 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
     .run();
   return {
     ok: true, statut, plateformeNom: nomPlateforme(v.plateforme), titre,
-    message: statut === 'valide'
-      ? 'Ta vidéo est publiée dans TA-GA-DADA.'
-      : 'Ta vidéo est envoyée. Elle apparaîtra dans TA-GA-DADA après validation par Bruno.',
+    message: 'Ta vidéo est publiée tout de suite dans TA-GA-DADA. Si elle pose souci, elle pourra être signalée puis retirée après contrôle.',
   };
 }
 
 // --- Envoi direct depuis le téléphone (28/12/2026) -------------------------
 // Le fichier est déjà chez l'hébergeur gratuit extérieur quand on arrive ici :
-// on vérifie le lien fabriqué avant de l'enregistrer en attente de validation.
+// on vérifie le lien fabriqué avant de l'enregistrer et de le publier tout de suite.
 const EXT_VIDEO = ['mp4', 'webm', 'mov', 'm4v'];
 const EXT_PHOTO = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
@@ -338,7 +344,7 @@ function couvertureDirecte(x) {
 }
 
 // opts : { contexte: 'vitrine'|'coulisses'|'fanny', ficheId, joursAcceptes,
-//          categorieForcee } — validation par Bruno, sauf pour Bruno lui-même.
+//          categorieForcee } — publication directe, modération après coup.
 export async function soumettreMediaDirect(db, u, b, opts) {
   const o = opts || {};
   const contexte = ['vitrine', 'coulisses', 'fanny'].includes(o.contexte) ? o.contexte : 'vitrine';
@@ -361,11 +367,11 @@ export async function soumettreMediaDirect(db, u, b, opts) {
   const deja = await db.prepare('SELECT id FROM fm_videos WHERE user_id = ? AND plateforme = ? AND video_id = ?')
     .bind(u.id, v.plateforme, cle).first();
   if (!deja) {
-    const attente = await db.prepare(
-      "SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = ? AND statut = 'attente'")
-      .bind(u.id, contexte).first();
-    if (attente && attente.n >= 3) {
-      return { erreur: 'Tu as déjà trois envois en attente de validation. Attends leur validation, ou retire-en un.' };
+    const recents = await db.prepare(
+      "SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND cree > datetime('now','-1 hour')")
+      .bind(u.id).first();
+    if (recents && recents.n >= 10 && u.role !== 'admin') {
+      return { erreur: 'Tu as envoyé beaucoup de vidéos et de photos cette heure-ci. Reviens dans un moment.' };
     }
     const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = ?')
       .bind(u.id, contexte).first();
@@ -377,7 +383,7 @@ export async function soumettreMediaDirect(db, u, b, opts) {
     (type === 'photo' ? 'Ma photo' : (categorie === 'presentation' ? 'Ma présentation en vidéo' : 'Ma vidéo du jour'));
   const description = propreTexte(b.description, 240) || null;
   const couverture = type === 'photo' ? v.embed_url : couvertureDirecte(b.couverture);
-  const statut = u.role === 'admin' ? 'valide' : 'attente';
+  const statut = 'valide'; // publication directe, modération après coup
   await db.prepare(`INSERT INTO fm_videos
       (user_id, plateforme, video_id, url, embed_url, couverture, titre, description, categorie, jour, statut, valide_le, type, contexte, fiche_id)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'valide' THEN datetime('now') ELSE NULL END, ?, ?, ?)
@@ -396,9 +402,7 @@ export async function soumettreMediaDirect(db, u, b, opts) {
     : contexte === 'fanny' ? 'dans les Repérés de Fanny' : 'dans TA-GA-DADA';
   return {
     ok: true, statut, type, plateformeNom: nomPlateforme(v.plateforme), titre,
-    message: statut === 'valide'
-      ? 'C’est publié ' + ou + '.'
-      : 'C’est envoyé. Ça apparaîtra ' + ou + ' après validation par Bruno.',
+    message: 'C’est publié tout de suite ' + ou + '. Si ça pose souci, ça pourra être signalé puis retiré après contrôle.',
   };
 }
 
@@ -431,8 +435,8 @@ export async function mesMediasContexte(db, userId, contexte, ficheId) {
 }
 
 // TA-GA-DADA de N-TURF (28/12/2026, idée de Bruno) : le défilement de toutes les
-// vidéos et photos validées, des uns et des autres, les plus récentes en
-// premier. Rien en attente ni de refusé, rien d'un membre banni.
+// vidéos et photos publiées, des uns et des autres, les plus récentes en
+// premier. Rien de masqué après signalements, rien de refusé, rien d'un membre banni.
 export async function mediasTaGaDada(db, limite, userId) {
   const n = Math.min(80, Math.max(1, +limite || 60));
   const rows = (await db.prepare(
@@ -449,17 +453,46 @@ export async function mediasTaGaDada(db, limite, userId) {
   return rows.map((r) => {
     let ficheNom = null;
     try { ficheNom = JSON.parse(r.fiche_data || '{}').nom || null; } catch (e) { /* fiche illisible */ }
-    return { ...vueMedia(r), pseudo: r.pseudo, ficheNom, valideLe: r.valide_le || r.cree,
+    return { ...vueMedia(r), pseudo: r.pseudo, userId: r.user_id, ficheNom, valideLe: r.valide_le || r.cree,
       likes: r.nb_likes || 0, commentaires: r.nb_commentaires || 0, aime: !!r.aime };
   });
 }
 
 export async function retirerVideo(db, u, id) {
   const r = await db.prepare('SELECT id, user_id FROM fm_videos WHERE id = ?').bind(+id || 0).first();
-  if (!r) return { erreur: 'Vidéo introuvable.' };
-  if (r.user_id !== u.id && u.role !== 'admin') return { erreur: 'Ce n’est pas ta vidéo.' };
-  await db.prepare('DELETE FROM fm_videos WHERE id = ?').bind(r.id).run();
+  if (!r) return { erreur: 'Vidéo ou photo introuvable.' };
+  if (r.user_id !== u.id && u.role !== 'admin' && !u.moderateur) return { erreur: 'Ce n’est pas ton envoi.' };
+  await db.batch([
+    db.prepare('DELETE FROM fm_media_likes WHERE media_id = ?').bind(r.id),
+    db.prepare('DELETE FROM fm_media_commentaires WHERE media_id = ?').bind(r.id),
+    db.prepare('DELETE FROM fm_media_signalements WHERE media_id = ?').bind(r.id),
+    db.prepare('DELETE FROM fm_videos WHERE id = ?').bind(r.id),
+  ]);
   return { ok: true };
+}
+
+// Signaler (modération après coup, comme sur TikTok) : un signalement par
+// membre et par envoi ; à trois membres distincts, l'envoi est masqué tout de
+// suite (statut 'signale') en attendant le contrôle de Bruno dans
+// l'Administration, qui peut le remettre en ligne ou le retirer.
+export async function signalerMedia(db, u, mediaId, motif) {
+  const r = await db.prepare(`SELECT v.id, v.user_id FROM fm_videos v JOIN users us ON us.id = v.user_id
+    WHERE v.id = ? AND v.statut = 'valide' AND us.banni = 0`).bind(+mediaId || 0).first();
+  if (!r) return { erreur: 'Vidéo ou photo introuvable.' };
+  if (r.user_id === u.id) return { erreur: 'C’est ton envoi : tu peux le retirer toi-même.' };
+  await db.prepare('INSERT OR IGNORE INTO fm_media_signalements (media_id, user_id, motif) VALUES (?, ?, ?)')
+    .bind(r.id, u.id, propreTexte(motif, 120) || null).run();
+  const n = await db.prepare('SELECT COUNT(*) AS n FROM fm_media_signalements WHERE media_id = ?').bind(r.id).first();
+  const nb = n ? n.n : 0;
+  let masque = false;
+  if (nb >= 3) {
+    await db.prepare("UPDATE fm_videos SET statut = 'signale', maj = datetime('now') WHERE id = ? AND statut = 'valide'").bind(r.id).run();
+    masque = true;
+  }
+  return { ok: true, signalements: nb, masque,
+    message: masque
+      ? 'Merci, c’est signalé. Plusieurs membres l’ont signalé : c’est masqué en attendant le contrôle de Bruno.'
+      : 'Merci, c’est signalé à Bruno. Il pourra le retirer après contrôle.' };
 }
 
 // --- TA-GA-DADA : j'aime et commentaires (28/12/2026, demande de Bruno) ---

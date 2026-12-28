@@ -43,7 +43,7 @@ var NTACT = (function(){
       var aVideo = f.medias.some(function(m){ return m.type !== 'photo'; });
       h += '<div class="bloc"><h3>' + (aPhoto && aVideo ? '🎬📷 Vidéos et photos' : aPhoto ? '📷 Photos' : '🎬 Vidéos') + '</h3>' +
         NTMedia.cartes(f.medias) +
-        '<p class="note2">Hébergées chez l’hébergeur indiqué, affichées ici après validation. N-TURF ne les héberge pas.</p></div>';
+        '<p class="note2">Hébergées chez l’hébergeur indiqué, publiées directement, signalables et retirables après contrôle au cas où. N-TURF ne les héberge pas.</p></div>';
     }
     h += bloc('Annonces', f.annonces);
     if (f.lien) h += '<div class="bloc"><h3>🛒 Ses photos à la vente</h3><p style="text-align:center"><a class="btn" href="' + esc(f.lien) + '" target="_blank" rel="noopener">Voir / acheter ses photos sur son site</a></p></div>';

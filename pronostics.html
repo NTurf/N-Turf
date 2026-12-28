@@ -141,7 +141,7 @@ body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/quinte.js?v=20261228pq1"></script>
 <script src="/fc.js?v=20261216a"></script>
-<script src="/media-direct.js?v=20261228direct1"></script>
+<script src="/media-direct.js?v=20261228direct2"></script>
 <script>
 fetch('/api/membres/quinte', {credentials:'same-origin'})
   .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
@@ -228,7 +228,7 @@ function chargerFanny(){
       var aVideo = M.some(function(m){ return m.type !== 'photo'; });
       return '<div class="rub">' + (aPhoto && aVideo ? 'Ses vidéos et photos du jour' : aPhoto ? 'Sa photo du jour' : 'Sa vidéo du jour') + '</div>' +
         '<div style="padding:12px">' + NTMedia.cartes(M) +
-        '<p class="fnote">Hébergées chez l’hébergeur indiqué, affichées ici après validation. N-TURF ne les héberge pas.</p></div>';
+        '<p class="fnote">Hébergées chez l’hébergeur indiqué, publiées directement, signalables et retirables après contrôle au cas où. N-TURF ne les héberge pas.</p></div>';
     };
     if (!f || !f.lignes || !f.lignes.length) { el.innerHTML = '<div class="journal fj">' + tete + '<p class="vide2">Pas de repérés aujourd’hui.</p>' + mediasHtml() + bilanHtml(false) + '</div>'; if (window.NTMedia) NTMedia.brancher(el); return; }
     var L = f.lignes.slice().sort(function(a, b){ return a.r - b.r || a.c - b.c; });
