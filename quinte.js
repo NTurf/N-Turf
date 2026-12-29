@@ -386,20 +386,20 @@ var NT = (function(){
     function blocCouleurs(){
       if (!mc.parPlace.length) return '';
       var b = '<details class="pq-details" id="pq-couleurs"><summary>Les cases en couleur du tableau et les chevaux par place, à ouvrir au choix</summary>';
-      b += '<p class="note2">Les cases soutenues en bleu marine doux sont les meilleures cases du tableau ; le petit chiffre doré indique la place concernée, de 1 à 5. Une seule famille de couleurs, bleu marine et doré fin.</p>';
+      b += '<p class="note2">Les cases soutenues en bleu marine doux sont les meilleures cases du tableau ; le petit chiffre doré en bas à droite de la case indique la place concernée, de 1 à 5. Une seule famille de couleurs, bleu marine et doré fin.</p>';
       b += '<p class="note2">Les chevaux par place, du meilleur au moins bon (3 au moins) :</p>' +
         tableauNums(mc.parPlace.map(function(a, p){ return [['1er','2e','3e','4e','5e'][p], a]; }), nbCols, arr) + '</details>';
       return b;
     }
     if (partie !== 'quinte') {
     h += '<h3 class="pq-titre" id="pq-lignes">Le tableau A · B · C · D</h3>';
-    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>. Les cases soutenues sont les meilleures cases du tableau ; le petit chiffre doré indique la place concernée, de 1 à 5.</p>';
+    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>. Les cases soutenues sont les meilleures cases du tableau ; le petit chiffre doré en bas à droite de la case indique la place concernée, de 1 à 5.</p>';
     h += '<div class="pq-tableau"><table class="saisie">';
     ['A','B','C','D'].forEach(function(L){
       var a = q.lignes[L] || []; if (!a.length) return;
       h += '<tr class="lig"><th>Ligne '+L+'</th>'+a.map(function(n, k){
         var hit = arr.indexOf(n) >= 0, place = mc.couleurs[L + k];
-        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#0D1E3D' + (hit ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #c8102e"' : ''))+'>'+esc(n)+(place ? '<sup class="pq-place" style="color:#8A6400;font-size:10px;font-weight:900;margin-left:2px">'+place+'</sup>' : '')+'</td>';
+        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="position:relative;background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#0D1E3D' + (hit ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #c8102e"' : ''))+'>'+esc(n)+(place ? '<span class="pq-place" style="position:absolute;right:3px;bottom:2px;color:#8A6400;font-size:10px;font-weight:900;line-height:1">'+place+'</span>' : '')+'</td>';
       }).join('')+casesVides(a.length, 'td')+'</tr>';
     });
     h += '</table></div>';
