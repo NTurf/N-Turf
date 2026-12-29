@@ -1,6 +1,6 @@
 import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
 import { quinteVisiteur, limitation, jourDe } from '../../_acces.js';
-import { completerScoreQuinte } from '../../_quinte.js';
+import { completerScoreQuinte, recalculerQuinte } from '../../_quinte.js';
 import { quintePourJour } from '../../_ticket_test.js';
 import { jourParis } from '../../_jeu.js';
 
@@ -17,5 +17,11 @@ export async function onRequestGet({ request, env }) {
   // Cases colorées : journée saisie sur le site sans la page Score du fichier =
   // on reprend le dernier classement Score connu (27/12/2026).
   if (!lim && q) await completerScoreQuinte(env.DB, q);
+  // 29/12/2026 (Bruno) : les croisements manquaient sur la page Pronos Quinté.
+  // Si le Quinté en ligne a ses lignes A-D mais pas ses citations/croisements
+  // (publié ou basculé sans eux), on les recalcule avant de servir la page.
+  if (!lim && q && q.lignes && (!q.citations || !q.communs)) {
+    try { recalculerQuinte(q); } catch (e) { /* on sert le Quinté tel quel */ }
+  }
   return json({ quinte: lim ? quinteVisiteur(q, lim === 'jouer') : q, visiteur: !u, jouer: lim === 'jouer' });
 }

@@ -230,7 +230,23 @@ var NT = (function(){
       });
       h += '</div>';
     }
-    if (q.citations || q.communs) h += '<details class="pq-details" id="pq-citations"><summary>Citations et lignes en commun, à ouvrir au choix</summary>';
+    // 29/12/2026 (Bruno) : croisements toujours là dès que les lignes A-D sont là,
+    // recalculés dans la page si le Quinté en ligne ne les porte pas.
+    if ((!q.citations || !q.communs) && q.lignes && (q.lignes.A || []).length) {
+      var uniq2 = function(a){ return a.filter(function(n,i){ return a.indexOf(n) === i; }); };
+      var crois = function(X, Y){ X = X || []; Y = Y || []; var com = uniq2(X.filter(function(n){ return Y.indexOf(n) >= 0; }));
+        var reste = uniq2(X.concat(Y).filter(function(n){ return com.indexOf(n) < 0; })).sort(function(a,b){ return a-b; });
+        var liste = com.concat(reste);
+        return { liste: liste, rang4: com.map(function(n){ return liste[liste.indexOf(n)+4]; }).filter(Boolean) }; };
+      var toutes = [].concat(q.lignes.A||[], q.lignes.B||[], q.lignes.C||[], q.lignes.D||[]), ordre2 = uniq2(toutes);
+      var compte2 = {}; toutes.forEach(function(n){ compte2[n] = (compte2[n]||0)+1; });
+      if (!q.citations) q.citations = { une: ordre2.filter(function(n){ return compte2[n]===1; }),
+        doublons: ordre2.filter(function(n){ return compte2[n]===2; }),
+        plus: ordre2.filter(function(n){ return compte2[n]>=3; }).map(function(n){ return {n:n, fois:compte2[n]}; }) };
+      if (!q.communs) { var ab2 = crois(q.lignes.A, q.lignes.B), cd2 = crois(q.lignes.C, q.lignes.D);
+        q.communs = { ab: ab2.liste, abR4: ab2.rang4, cd: cd2.liste, cdR4: cd2.rang4, tierce: [] }; }
+    }
+    if (q.citations || q.communs) h += '<details class="pq-details" id="pq-citations"><summary>Citations et croisements, à ouvrir au choix</summary>';
     if (q.citations){
       var c = q.citations;
       h += '<h3 class="pq-titre">Citations</h3><table class="infos">'+ligneNums('Cités 1 fois', c.une)+ligneNums('Doublons (2 fois)', c.doublons)+'</table>';
@@ -238,7 +254,7 @@ var NT = (function(){
     }
     if (q.communs){
       var m = q.communs;
-      h += '<h3 class="pq-titre">Lignes en commun</h3><table class="infos">'+ligneNums('A et B (les 2)', m.ab)+ligneNums('A et B · Rang+4', m.abR4)+ligneNums('C et D (les 2)', m.cd)+ligneNums('C et D · Rang+4', m.cdR4)+ligneNums('Tiercé champ réduit', m.tierce)+'</table>';
+      h += '<h3 class="pq-titre">Croisements</h3><table class="infos">'+ligneNums('Croisement A et B', m.ab)+ligneNums('Croisement A et B · Rang+4', m.abR4)+ligneNums('Croisement C et D', m.cd)+ligneNums('Croisement C et D · Rang+4', m.cdR4)+ligneNums('Tiercé champ réduit', m.tierce)+'</table>';
     }
     if (q.citations || q.communs) h += '</details>';
     if ((q.cotes && q.cotes.length) || raps.length) h += '<div class="pq-duo" id="pq-cotes">';

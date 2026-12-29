@@ -324,6 +324,10 @@ async function ficheInt(db, pays, nom, fam) {
 // officiels de la course, sans rien inventer ; la fiche complète la lira.
 export async function apercuCheval(db, nom, fam) {
   nom = String(nom || '').trim(); if (!nom) return null;
+  // 29/12/2026 (Bruno) : le compte rendu manquait dans le course par course.
+  // Les partants du jour arrivent en « Fashion Monger » ou « PATTON (SWE) »,
+  // la base garde « FASHION MONGER » : on cherche sans la casse ni le pays.
+  const nomBase = nom.replace(/\s*\([A-Z]{2,3}\)\s*$/, '').toUpperCase();
   fam = fam === 'Trot' || fam === 'Galop' ? fam : null;
   await prepNotes(db).catch(() => {});
   let rows = [];
@@ -334,7 +338,7 @@ export async function apercuCheval(db, nom, fam) {
       FROM an_partants x
       LEFT JOIN notes_chevaux n ON n.jour = x.jour AND n.reunion = x.reunion AND n.course = x.course AND n.num = x.num
       WHERE x.cheval = ? AND x.place IS NOT NULL
-      ORDER BY x.jour DESC, x.reunion, x.course LIMIT 30`).bind(nom).all()).results || [])
+      ORDER BY x.jour DESC, x.reunion, x.course LIMIT 30`).bind(nomBase).all()).results || [])
       .filter((x) => !fam || famille(x.disc) === fam).slice(0, 5);
   } catch (e) { rows = []; }
   return { nom, courses: rows.map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix,
