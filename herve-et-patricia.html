@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#174A8B">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261229notes5">
+<link rel="stylesheet" href="/nturf.css?v=20261229telephone-calibre">
 <link rel="canonical" href="https://n-turf.net/herve-et-patricia">
 <style>
 /* 29/12/2026 (Bruno) : Audioprono aux couleurs de base, fond bleu très clair,
@@ -46,6 +46,20 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
 @media(max-width:900px){.hp-chapitres{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.hp-hero{padding:10px 12px}.hp-hero .marque{font-size:21px}.hp-hero h1{font-size:24px}.hp-hero p{font-size:14.5px}.hp-scene{padding:10px 12px}.hp-scene .qui{font-size:20px}.hp-chapitres{grid-template-columns:repeat(2,minmax(0,1fr))}.hp-gros{width:100%}}
 @media(max-width:430px){.hp-chapitres{grid-template-columns:1fr}}
+
+/* 29/12/2026 (Bruno, téléphone) : Audioprono calibré téléphone,
+   boutons normaux et carrés, page visible dans le cadre. */
+@media(max-width:700px){
+  .hp-hero{padding:8px 10px!important}
+  .hp-hero .marque{font-size:17px!important}
+  .hp-hero h1{font-size:20px!important;line-height:1.2!important}
+  .hp-hero p{font-size:13px!important}
+  .hp section.card{padding:9px 10px!important;margin-bottom:7px!important}
+  .hp section.card h2,.hp-lecteur h2{font-size:16px!important}
+  .hp button,.hp .btn,.hp a.btn{min-height:36px!important;padding:6px 10px!important;font-size:13px!important;font-weight:600!important;border-radius:0!important}
+  .hp audio{width:100%!important;height:40px!important}
+  .hp-chapitres{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+}
 </style>
 </head>
 <body data-page="herve-et-patricia">
@@ -112,7 +126,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     <p>Plusieurs disciplines, un seul monde, pour tous les passionnés réunis par la même passion : la passion du cheval, avant tout.</p>
   </section>
 </main>
-<script src="/site.js?v=20261229menuuniforme"></script>
+<script src="/site.js?v=20261229telephone-calibre"></script>
 <script>
 (function(){
   var audio=document.getElementById('hpAudio'), bouton=document.getElementById('hpPlay'),
