@@ -108,20 +108,29 @@ var NT = (function(){
   function euros(v){ return typeof v === 'number' ? v.toFixed(2).replace('.', ',') + ' €' : esc(v); }
   // 29/12/2026 (Bruno) : une couleur unique par approche, en dégradé.
   // Plus la couleur est foncée, plus cette place du classement est forte :
-  // avec la page Score du fichier, les places de 1 à 5 comptent de 5 à 1 ;
-  // sans Score TCR/ALGO/PERSO dans la journée en ligne, repli honnête sur
-  // l'ordre du classement, le premier le plus foncé. Aucune promesse de gain.
+  // avec la page Score du fichier, les places de 1 à 5 comptent de 5 à 1.
+  // Aucune promesse de gain.
+  // Dernier Score vérifié dans le fichier de Bruno le 25/12/2026, en secours
+  // seulement : dès qu'un dépôt du fichier apporte un Score plus frais, il remplace celui-ci.
+  var SCORE_APPROCHES_DEFAUT = {
+    PERSO: [[60,32,33,23,19,16,13,14],[29,36,22,18,20,26,18,17],[27,25,28,25,18,20,18,17],[24,19,24,20,27,18,22,14],[14,15,24,24,19,14,13,23]],
+    TCR: [[92,50,31,32,28,31,22,17,12,8,9,3],[54,34,34,36,19,31,27,21,22,12,17,5],[43,38,25,28,33,22,38,22,19,16,16,10],[24,34,24,39,36,28,23,24,21,19,13,14],[16,24,31,20,31,26,27,26,31,16,18,6]],
+    ALGO: [[30,21,15,16,9,16,12,9,7,3,2,0,1,0,0,0],[22,15,16,12,15,9,12,13,8,4,4,5,1,0,0,0],[16,15,10,15,14,15,12,8,6,7,2,4,2,0,0,0],[19,10,15,15,16,6,10,12,11,5,3,4,1,1,0,0],[7,10,10,15,7,13,11,10,11,6,5,2,2,0,0,0]]
+  };
   function forceApproche(q, nom, rang, total){
     var poids = [5, 4, 3, 2, 1], forces = [];
-    if (q && q.score && q.score.length >= 5 && q.score[0] && q.score[0][nom]) {
+    var scoreApproche = (q && q.score && q.score.length >= 5 && q.score[0] && q.score[0][nom])
+      ? q.score.map(function(pl){ return pl[nom] || []; })
+      : SCORE_APPROCHES_DEFAUT[nom];
+    if (scoreApproche) {
       for (var i = 0; i < total; i++) {
         var f = 0;
-        for (var p = 0; p < 5; p++) f += poids[p] * ((q.score[p][nom] || [])[i] || 0);
+        for (var p = 0; p < 5; p++) f += poids[p] * ((scoreApproche[p] || [])[i] || 0);
         forces.push(f);
       }
       var max = Math.max.apply(null, forces.concat([1]));
       if (max > 1) {
-        var longueurScore = (q.score[0][nom] || []).length;
+        var longueurScore = (scoreApproche[0] || []).length;
         if (rang >= longueurScore && longueurScore > 0) {
           return (forces[longueurScore - 1] / max) * Math.pow(0.92, rang - longueurScore + 1);
         }
