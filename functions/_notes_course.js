@@ -43,9 +43,9 @@ function htmlEnTexte(html) {
   return t.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n');
 }
 
-const MOTS_PARCOURS = /(en tete|a la corde|corde|wagon|nez au vent|a l'abri|dans le dos|en dehors|en dedans|queue de peloton|peloton|ligne droite|dernier tournant|montee|plaine|descente|fautif|galop|bloque|gene|ouverture|effort|termine|finit|sprint|prolonge|soutenu|domine|plafonne|coince|resiste|ajuste|echoue|menacant|rythme|rapproche|progresse|decale|relaye|rabattu|anime|patient|attente|lutte|courage)/g;
+const MOTS_PARCOURS = /(en tete|a la corde|corde|wagon|nez au vent|a l'abri|dans le dos|en dehors|en dedans|queue de peloton|peloton|ligne droite|dernier tournant|tournant final|montee|plaine|descente|fautif|fautive|galop|bloque|gene|ouverture|effort|termine|finit|sprint|prolonge|soutenu|domine|plafonne|coince|resiste|ajuste|echoue|menacant|rythme|rapproche|progresse|decale|relaye|rabattu|anime|animateur|animatrice|patient|attente|lutte|courage|pointe|obstacle|haie|steeple|fence|poursuite|sur le plat|accessit|detache|ligne opposee|ligne d'en face|tour du but|chute|arrete|faute|saute|sillage|faiblir|cede|debord|relancer|tenace|lassitude|brillante|figure|position|retrait|terrain|mouvement|kilometre|phase finale|second plan|contact des premiers|poteau|endigu|incliner|conserve|serrant|lache|calque|cale|epaule|depose|file au|bon rang|mi-peloton|dernier tiers|avant-postes|plein centre|couloir|acceleration|penche|s'allonge|sollicite|en mains)/g;
 const MOTS_AVANT = /(devrait|pourrait|peut esp|chance|prono|favori de|a suivre|base|outsider|surprise possible|demain|aujourd'hui il)/g;
-const DEBUTS = /(Vite|Longtemps|Rapproch|Rabattu|Relégu|Après|A figuré|S'est|Très|Progressivement|En tête|Au sein|Parti|Venu|Venue|Placé|Placée|Couvert|Couverte|Piégé|Piégée|Animateur|Animatrice|Patient|Attentiste|Bien parti|Mal parti|Fautif|Fautive|Gêné|Gênée|Bloqué|Bloquée|Relayé|Relayée|Décalé|Décalée|Progressé|Progressée|Tardé|Contraint|Contrainte|Installé|Installée|Assuré|Assurée|Mené|Menée)/;
+const DEBUTS = /(Vite|Longtemps|Rapproch|Rabattu|Relégu|Après|A figuré|S'est|Très|Progressivement|En tête|Au sein|Parti|Venu|Venue|Placé|Placée|Couvert|Couverte|Piégé|Piégée|Animateur|Animatrice|Patient|Attentiste|Bien parti|Mal parti|Fautif|Fautive|Gêné|Gênée|Bloqué|Bloquée|Relayé|Relayée|Décalé|Décalée|Progressé|Progressée|Tardé|Contraint|Contrainte|Installé|Installée|Assuré|Assurée|Mené|Menée|Pointé|Pointée|Un peu|Calé|Calée|Rapidement|Fortement|Patiemment|A chuté|A commis|Monté|Montée|Au début|Dans le|En retrait|Le favori|Son parcours|Sa course)/;
 
 // Pour chaque partant connu, le commentaire de son parcours dans la page.
 // partants : [{ n, nom }] — retourne { num: texteBrut } (faits seulement,
@@ -93,8 +93,8 @@ export function commentairesParcours(html, partants) {
         // une simple mention dans le commentaire d'un rival est précédée de à/de/par
         if (new RegExp('\\b' + p.n + '\\s*$').test(avant.trim())) score += 20;
         if (/\b(a|de|par|devant|derriere|sur|avec)\s*$/i.test(bas(avant).trim())) score -= 18;
-        if (seg.length >= 45 && seg.length <= 560) score += 4;
-        if (/^(vite|longtemps|rapproch|rabattu|relégu|après|a figuré|s'est|très|progressivement|en tête|parti|venu|venue|placé|placée|piégé|piégée|patient|bien parti|mal parti|fautif|fautive|gêné|gênée|bloqué|bloquée)/i.test(seg)) score += 5;
+        if (seg.length >= 35 && seg.length <= 700) score += 4;
+        if (/^(vite|longtemps|rapproch|rabattu|relégu|après|a figuré|s'est|très|progressivement|en tête|parti|venu|venue|placé|placée|piégé|piégée|patient|attentiste|bien parti|mal parti|fautif|fautive|gêné|gênée|bloqué|bloquée|pointé|pointée|un peu|calé|calée|rapidement|fortement|patiemment|a chuté|a commis|animateur|animatrice|au début|en retrait)/i.test(seg)) score += 5;
         if (parcours >= 2 && (!meilleur || score > meilleur.score)) meilleur = { score, seg };
         i = haut.indexOf(variante, i + variante.length);
       }
@@ -115,11 +115,18 @@ const FAITS = [
   [/s'est enleve|enleve sur le fil/, 's\'est enlevé sur le fil'],
   [/parti au galop|elance au galop|s'est elance au galop/, 'parti au galop, déjà loin d\'entrée'],
   [/bute sur|bute a/, 'gêné en fin de course, contraint de couper son effort'],
-  [/gene (dans|a|en)/, 'gêné pendant le parcours'],
+  // obstacle : chute, arrêt, faute sur un obstacle (29/12/2026, Bruno : Pau sans compte rendu)
+  [/(^| )a chute|chute (au|a l|a la|dans)/, 'a chuté pendant le parcours'],
+  [/contrariee? par la chute/, 'contrarié par la chute d\'un rival'],
+  [/a ete arrete|a ete arretee|arrete a l'amorce|arrete au|arretee peu apres|arrete par son partenaire/, 'arrêté avant le bout, sans pouvoir finir sa course'],
+  [/mal saute le dernier obstacle|mal negocie le dernier obstacle|mal saute l'ultime haie|commis une enorme faute|fautif au saut|fautif au fence|fautive des les premiers obstacles|faute a la premiere haie|faute au dernier obstacle/, 'faute sur un obstacle, qui lui coûte cher'],
+  [/dernier obstacle|ultime haie/, 'au dernier obstacle'],
+  [/fortement gene|mauvais parcours|empruntant un mauvais parcours|emprunte un autre parcours/, 'fortement gêné, contraint à un mauvais parcours'],
+  [/gene (dans|a|en|par)/, 'gêné pendant le parcours'],
   [/bloque|piege|tard\w* a pouvoir s'exprimer|tard\w* a pouvoir se decaler|cherche l'ouverture|cherche une ouverture|pas les coudees franches|sans pouvoir s'exprimer/, 'longtemps sans passage, l\'ouverture est venue tard'],
   // position et parcours
-  [/rabattu en tete|venu en tete|prend le commandement|pris le commandement|en tete en plaine|en tete dans la descente|anime|animatrice|animateur|conduit le wagon de deux|conduire le wagon de deux/, 'a pris les commandes'],
-  [/relaye/, 'relayé ensuite, sans lâcher le groupe de tête'],
+  [/rabattu en tete|venu en tete|prend le commandement|pris le commandement|en tete en plaine|en tete dans la descente|anime la course|a anime|animateur,|animatrice,|animateur a bonne allure|conduit le wagon de deux|conduire le wagon de deux/, 'a pris les commandes'],
+  [/relaye/, 'relayé pendant le parcours'],
   [/nez au vent/, 'un moment nez au vent, sans abri'],
   [/(vite )?couvert|couverte/, 'vite couvert, à l\'abri'],
   [/a l'abri|dans le dos|dans le sillage|emboite le pas|suivi .*wagon/, 'patienté à l\'abri, dans un dos'],
@@ -137,15 +144,42 @@ const FAITS = [
   [/decale|se decaler/, 'décalé pour lancer son effort'],
   [/force l'allure|forcing/, 'a forcé l\'allure pour venir devant'],
   [/patient|attentiste|en attente/, 'course d\'attente, gardé pour la fin'],
+  // galop et obstacle : position, poursuite, ligne opposée, tournant final
+  [/pointe en (troisieme|quatrieme|cinquieme|sixieme|septieme) position|figure en (troisieme|quatrieme|cinquieme) position|figure en bon rang|au contact des premiers/, 'pointé près des premiers pendant le parcours'],
+  [/pointe en net retrait|vite en retrait|rapidement en net retrait|en net retrait/, 'vite en retrait'],
+  [/un peu brillante en debut|un peu brillant en debut|brillante en debut de course/, 'un peu brillant en début de course'],
+  [/pris la tete apres|a pris la tete|pris l'avantage|a pris l'avantage/, 'a pris l\'avantage pendant le parcours'],
+  [/detachee? dans la ligne opposee|detache dans la ligne/, 'détaché dans la ligne opposée'],
+  [/cale dans le sillage|calque sa course|epaule l'animateur|sillage des animateurs/, 'calé dans le sillage des animateurs'],
+  [/serrant la corde/, 'en serrant la corde'],
+  [/passe dernier|lache par le peloton/, 'un moment lâché par le peloton'],
+  [/lancee? a la poursuite|se lance a la poursuite/, 'en poursuite du leader dans le tournant final'],
+  [/suivi le mouvement|facilement suivi/, 'a suivi le mouvement sans peine'],
+  [/ligne d'en face|ligne opposee/, 'effort dans la ligne d\'en face'],
+  [/tournant final/, 'dans le tournant final'],
+  [/signes de lassitude|poursuivi a son rythme/, 'lassitude en face, poursuivi à son rythme'],
+  [/parti lentement|sorti lentement|mal parti/, 'parti lentement'],
+  [/plein centre|en pleine piste/, 'venu plein centre'],
+  [/a l'ouvrage|sollicite de bonne heure/, 'à l\'ouvrage de bonne heure'],
   // effort et fin de course
   [/reparti|repart de plus belle|accelere franchement|accelere nettement/, 'reparti nettement dans la ligne droite'],
   [/prolonge .*effort|soutenu son effort|soutient son effort|prolonge remarquablement/, 'effort prolongé jusqu\'au bout'],
   [/bien termine|bien fini|termine bien|finit bien|excellent coup de reins|bon finisseur|fini tres fort|termine fort|bien sprint|sprint/, 'belle fin de course, en avançant jusqu\'au poteau'],
   [/termine convenablement|termine tres convenablement|bien comporte|honorablement/, 'fin de course convenable, sans être dangereux'],
   [/resiste|se defend|defendu|defendue|vaillamment|courageu|courage/, 's\'est défendu courageusement jusqu\'au bout'],
-  [/ajuste|echoue de peu|echoue d'un rien|echoue de pres|de peu/, 'battu de très peu au poteau'],
+  [/courageusement terminer|arracher la .*place|arrachant la .*place/, 'a arraché sa place au courage'],
+  [/conserve .*accessit|conserver le premier accessit|tenace pour conserver|conserve courageusement/, 'tenace jusqu\'au bout pour garder sa place'],
+  [/depose au debut|file au poteau|filer au poteau|filet au poteau/, 'déposé ses rivaux au début de la ligne droite, puis filé au poteau'],
+  [/domine .*rival|domine tres facilement|domine sur le plat|n'en a fait qu'une bouchee|intraitable a la lutte|de haute lutte|domine son rival/, 'le plus fort à la lutte sur le plat'],
+  [/n'a pu endiguer|s'incliner a la lutte|incliner a la lutte/, 'n\'a pas pu résister au retour d\'un rival'],
+  [/revenir fournir|refait du terrain|refaisant du terrain|boucle un parcours interessant|parcours interessant au second plan/, 'revenu fournir un effort en fin de course'],
+  [/bien se relancer|s'est relance|a bien relance/, 's\'est bien relancé après l\'obstacle'],
+  [/n'a pu se relancer|pas pu se relancer|ne peut se relancer/, 'n\'a pas pu se relancer sur le plat'],
+  [/ete deborde|deborde par/, 'débordé dans le tournant final'],
+  [/commence a faiblir|faiblir des|totalement cede|lacher prise|sombre|perdre du terrain|retrograde|n'a pu s'accrocher|fini peniblement|deborde dans le tournant/, 'a faibli en fin de parcours, sans pouvoir suivre les premiers'],
+  [/ajuste par|etant ajuste|echoue de peu|echoue d'un rien|echoue de pres/, 'battu de très peu au poteau'],
   [/apres lutte|vive empoignade|lutte jusqu'au bout/, 'après une vraie lutte dans la ligne droite'],
-  [/domine|plafonne|coince|n'a pu suivre|pas suivi le rythme|sans pouvoir suivre/, 'dominé en fin de course, sans pouvoir suivre le rythme'],
+  [/domine en fin|dominee? par|a ete domine|plafonne|coince|n'a pu suivre|pas suivi le rythme|sans pouvoir suivre/, 'dominé en fin de course, sans pouvoir suivre le rythme'],
   [/jamais .*menacant|pas menacant|sans etre menacant|jamais pu etre .*lance/, 'jamais vraiment menaçant'],
   [/fait illusion|longtemps fait illusion/, 'longtemps en mesure de gagner'],
   [/comme a la parade|nette superiorite|belle superiorite|superiorite|detache facilement|detache nettement|imperial|autorite/, 'supérieur à ses rivaux ce jour-là'],
@@ -164,7 +198,11 @@ export function noteDetaillee(brut, contexte) {
   // un fait précis suffit : pas de doublon générique derrière (fautif, dominé…)
   const faits = trouves.sort((a, b2) => a.i - b2.i).map((x) => x.phrase)
     .filter((f, i, L) => !(f === 'fautif pendant le parcours' && L.some((x) => /fautif/.test(x) && x !== f)))
-    .slice(0, 5);
+    // pas de doublon : la poursuite dit déjà le tournant final, le sillage
+    // des animateurs dit déjà l'abri dans un dos
+    .filter((f, i, L) => !(f === 'dans le tournant final' && L.some((x) => /poursuite du leader/.test(x))))
+    .filter((f, i, L) => !(f === 'patienté à l\'abri, dans un dos' && L.some((x) => /sillage des animateurs/.test(x))))
+    .slice(0, 6);
   if (!faits.length) return '';
   const parcours = faits.slice(0, 3).join(', ');
   const fin = faits.slice(3).join(', ');
@@ -173,14 +211,14 @@ export function noteDetaillee(brut, contexte) {
   if (/disqualif/.test(bas(c.statut || '')) || c.disq) verdict = faits.some((f) => /effort final|belle fin/.test(f))
     ? 'Disqualifié, mais l\'effort fourni dit qu\'il faudra le reprendre.'
     : 'Disqualifié : course à effacer, à revoir dans de meilleures conditions.';
-  else if (place === 1) verdict = faits.some((f) => /supérieur|reparti nettement/.test(f))
+  else if (place === 1) verdict = faits.some((f) => /supérieur|reparti nettement|plus fort à la lutte|filé au poteau/.test(f))
     ? 'Victoire nette : un cheval à retenir.'
     : 'Victoire arrachée : il a tout donné jusqu\'au poteau.';
   else if (place >= 2 && place <= 3 && faits.some((f) => /en mesure de gagner|battu de très peu/.test(f)))
     verdict = 'Battu de peu après avoir longtemps fait illusion : belle course, à retenir.';
   else if (place >= 2 && place <= 3 && cote >= 15) verdict = 'Belle course à grosse cote : à retenir pour la suite.';
   else if (place >= 2 && place <= 3) verdict = 'Dans le coup jusqu\'au bout : sa forme est là.';
-  else if (place >= 4 && place <= 5 && faits.some((f) => /sans passage|gêné|nez au vent|queue de peloton|quatrième ligne|cinquième ligne/.test(f)))
+  else if (place >= 4 && place <= 5 && faits.some((f) => /sans passage|gêné|nez au vent|queue de peloton|quatrième ligne|cinquième ligne|faute sur un obstacle/.test(f)))
     verdict = 'Mieux que le résultat ne le dit, vu le parcours : à reprendre.';
   else if (cote > 0 && cote <= 3.5 && !(place >= 1 && place <= 3)) verdict = 'Favori battu : déception, à reprendre avec prudence.';
   else if (faits.some((f) => /sans passage|gêné|fautif/.test(f))) verdict = 'Parcours contrarié : on ne le condamne pas sur cette sortie.';
@@ -231,7 +269,9 @@ export async function assurerNotesCheval(db, nom, courses) {
       WHERE (jour, reunion, course, num) IN (${cinq.map(() => '(?, ?, ?, ?)').join(', ')})`)
       .bind(...cinq.flatMap((x) => [x.jour, x.r, x.c, x.num])).all()).results || [];
     const connues = new Map(rows.map((x) => [`${x.jour}|${x.reunion}|${x.course}|${x.num}`, x.texte || '']));
-    const manquantes = cinq.filter((x) => !connues.has(`${x.jour}|${x.r}|${x.c}|${x.num}`));
+    // Une ligne gardée avec un texte vide n'est pas une note : on réessaie de
+    // lire le parcours, sinon la fiche reste sans compte rendu pour toujours.
+    const manquantes = cinq.filter((x) => !connues.get(`${x.jour}|${x.r}|${x.c}|${x.num}`));
     await Promise.all(manquantes.map(async (x) => {
       // tous les partants de la course, pour reconnaître chaque commentaire
       let partants = [{ n: x.num, nom, place: x.place, cote: x.cote }];

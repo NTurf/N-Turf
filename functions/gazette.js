@@ -526,7 +526,7 @@ export async function onRequestGet({ request, env }) {
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261228survol1">
+<link rel="stylesheet" href="/nturf.css?v=20261229notes5">
 <style>.billet .txt{line-height:1.5;overflow-wrap:anywhere}${CSS}</style></head>
 <body data-page="gazette">
 <main>

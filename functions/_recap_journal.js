@@ -375,7 +375,10 @@ async function assurerNotesHier(db, admin, hier) {
     const dateFr = hier.split('-').reverse().join('/');
     const deja = await db.prepare("SELECT id, texte FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC LIMIT 1")
       .bind('%notes du ' + dateFr + '%').first();
-    if (deja && String(deja.texte || '').includes('<!--notes-v4-->')) return deja.id;
+    // notes-v5 (29/12/2026, Bruno) : les notes de Pau n'avaient strictement
+    // aucun compte rendu de course, le lecteur ne connaissait que le trot.
+    // Toute version plus ancienne est régénérée avec le vocabulaire complet.
+    if (deja && String(deja.texte || '').includes('<!--notes-v5-->')) return deja.id;
     const p = await prog(db, hier).catch(() => null);
     const reunions = ((p && p.programme && p.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
     if (!reunions.length) return null;
@@ -415,9 +418,7 @@ async function assurerNotesHier(db, admin, hier) {
           + `<div><div class="notes-cheval-nom">${esc(nomP(det, n))} <span class="notes-cheval-num">n° ${n}</span></div>`
           + (contexte ? `<div class="notes-cheval-contexte">${contexte}</div>` : '') + '</div></div>'
           + `<p class="notes-cheval-texte">`
-          + (note ? esc(note) : rang === 1 ? 'S\'impose dans cette course.'
-            : rang ? 'Termine à cette place, sans note de parcours lisible pour cette sortie.'
-            : 'Disqualifié pour allure irrégulière.') + '</p></article>';
+          + (note ? esc(note) : 'Parcours non lu sur la page publique pour cette sortie : résultat seul, sans compte rendu inventé.') + '</p></article>';
       };
       const lignes = arr.slice(0, 5).map((n, i) => ligneCheval(n, i + 1));
       // le favori battu hors des cinq premiers mérite aussi son explication
@@ -432,17 +433,25 @@ async function assurerNotesHier(db, admin, hier) {
       const outsider = arr.slice(0, 3).map(par).filter((x) => x.cote >= 15)[0];
       if (outsider) aRetenir.push(`À retenir aussi : <b>${esc(outsider.nom)}</b>, ${arr.indexOf(outsider.n) + 1}e à la cote de ${coteFr(outsider.cote)} contre 1.`);
       const spec = /MONTE/i.test(det.discipline || det.specialite || '') ? 'Monté' : /ATTELE/i.test(det.discipline || det.specialite || '') ? 'Attelé' : esc(det.discipline || '');
+      // Le déroulement de la course, en tête (29/12/2026, Bruno) : un vrai
+      // compte rendu de course, pas seulement des places. Il est bâti avec
+      // les parcours lus du gagnant et du deuxième, réécrits en phrases N-TURF.
+      const deroulement = arr.length >= 2 && (notes[arr[0]] || notes[arr[1]])
+        ? `<div class="notes-deroulement"><b>Le déroulement :</b> <b>${esc(nomP(det, arr[0]))}</b> l'emporte${notes[arr[0]] ? ' : ' + esc(notes[arr[0]]) : '.'}`
+          + ` <b>${esc(nomP(det, arr[1]))}</b>, deuxième${notes[arr[1]] ? ' : ' + esc(notes[arr[1]]) : '.'}</div>`
+        : '';
       // Chaque course dans son encadré, le prix en gras en tête (28/12/2026, Bruno).
       return (`<section class="notes-course"><div class="notes-course-tete">`
         + `<h3 class="notes-course-titre">${c.numOrdre}${c.numOrdre === 1 ? 'ère' : 'e'} — ${esc(det.libelle || '')}</h3>`
         + `<div class="notes-course-meta">${spec}${det.distance ? ' · ' + det.distance + ' m' : ''}${det.allocation ? ' · ' + nb(det.allocation) + ' €' : ''} · ${(det.partants || []).filter((x) => !x.np).length} partants</div>`
         + `<div class="notes-arrivee">Arrivée : <b>${arr.slice(0, 7).join(' - ')}</b></div></div>`
+        + deroulement
         + `<div class="notes-chevaux">${lignes.join('')}</div>`
         + (aRetenir.length ? `<div class="notes-retenir"><b>Ce qu'il faut retenir :</b> ${aRetenir.join(' ')}</div>` : '')
         + '</section>');
     }))).filter(Boolean);
     if (!blocs.length) return null;
-    const texte = `<!--notes-v4--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
+    const texte = `<!--notes-v5--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : le déroulement de chaque course, puis pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
     if (deja && String(deja.texte || '').includes('Le compte rendu N-TURF')) {
       await db.prepare("UPDATE billets SET titre = ?, texte = ?, modifie = datetime('now') WHERE id = ?").bind(titre, texte, deja.id).run();
       return deja.id;
