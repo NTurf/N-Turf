@@ -106,6 +106,15 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 .apercuVide{margin:8px 0;padding:10px;background:#eef3fa;color:#16305e}
 .etapePub:has(#apercu:not([hidden])) .apercuVide{display:none}
 #majSite{font-size:16px!important;font-weight:700;padding:13px!important}
+/* Un seul geste (29/12/2026 soir, Bruno) : déposer le fichier Quinté, c'est
+   tout. Plus de gros bouton de mise à jour, plus de choix, plus de bouton
+   Basculer à l'écran : le dépôt fait tout, puis un seul message clair. */
+.etapePub{border-top:0;padding-top:0;margin-top:0}
+.etapePub>h3,.etapePub>.apercuVide,.etapePub>details{display:none}
+#apercu[data-type="quinte"] #rendu,#apercu[data-type="quinte"] #infoDate,#apercu[data-type="quinte"] #zoneMaj,#apercu[data-type="quinte"] #majExplique,#apercu[data-type="quinte"] details{display:none}
+#apercu>h2{display:none}
+#cAttente p:has(#basculer){display:none}
+#msg2.ok{font-size:16px;line-height:1.6}
 @media(max-width:640px){main>h1{font-size:22px}.sommaire button{font-size:14px;padding:7px 10px}details.fam{padding:0 9px}}
 </style>
 </head>
@@ -126,14 +135,14 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 <details class="fam" id="famQuinte" open><summary class="famt">Mon Quinté</summary><div class="grille">
 <section class="card" id="cMaj" style="border:2px solid var(--gold)">
 <h2>🏆 Mon Quinté — tout au même endroit</h2>
-<p class="guideAdmin"><strong>Quinté :</strong> étapes 1 à 3. <strong>Course par course :</strong> bloc séparé, plus bas. Rien n'est publié sans ton geste.</p>
+<p class="guideAdmin"><strong>Quinté :</strong> dépose ton fichier, c'est tout. <strong>Course par course :</strong> bloc séparé, plus bas.</p>
 <div class="etape etapeSel">
 <h3>Ta sélection Quinté de demain, en 8 chevaux</h3>
 <div id="selDemain"><p>Je charge ta sélection de demain…</p></div>
 </div>
 <div class="etape etapeDepot">
-<h3>1. Quinté — dépose ton fichier</h3>
-<p>Choisis ton fichier Quinté : le site se met à jour tout seul dès le dépôt, sans autre clic.</p>
+<h3>Quinté — dépose ton fichier, c'est tout</h3>
+<p>Choisis ton fichier avec la course de demain : le site se met à jour tout seul dès le dépôt. Rien d'autre à cliquer, rien à réfléchir.</p>
 <details class="explMq"><summary>Comment ça marche</summary>
 <p>Dépose ton fichier Quinté ou ton fichier course par course ci-dessous. Si ton fichier Quinté est rempli, le site se met à jour tout seul dès le dépôt : journée d'aujourd'hui affichée tout de suite, journée de demain gardée en attente et affichée dès que le Quinté du jour est couru. Si sa feuille de saisie est vide, le site le remplira avec toutes les courses que tu as saisies ici, déjà calculées, et tu le récupéreras à l'étape 3.</p>
 </details>
@@ -158,14 +167,14 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 <p id="msg2" class="msg"></p>
 </div>
 <div id="cAttente" hidden>
-<h2>Journée en attente</h2>
+<h2>Quinté de demain prêt</h2>
 <p id="attenteTxt"></p>
 <p><button class="valider" id="basculer" type="button">Basculer le site sur cette journée</button></p>
 <p id="msgB" class="msg"></p>
 </div>
 </div>
 <div class="etape etapeRecup">
-<h3>3. Quinté — récupère ton fichier rempli</h3>
+<h3>Quinté — récupère ton fichier rempli</h3>
 <details class="explMq"><summary>Comment ça marche</summary>
 <p>Quand tu as déposé ton fichier à l'étape 1, appuie sur le bouton ci-dessous : ton fichier revient rempli avec toutes les journées saisies sur le site, déjà calculées, même après une semaine ou un mois sans ordinateur, sans recliquer CALCULER jour par jour.</p>
 </details>
@@ -629,9 +638,10 @@ document.getElementById('fichier').onchange = function(){
           });
         if (saisieVide) {
           exp.className = 'btn';
-          rendu.innerHTML = '<p><b>Ton fichier est bien reçu, mais sa feuille Saisie est vide ou incomplète.</b> Il n\'y a donc rien à publier depuis ce fichier, et c\'est normal que rien ne change sur le site. Vérifie la date en case B1 et la synthèse en ligne 10 de la feuille Saisie. Pour récupérer ton fichier rempli avec les courses saisies sur le site, appuie sur « Exporter le fichier Quinté corrigé » à l\'étape 3, juste en dessous.</p>';
+          rendu.innerHTML = '<p><b>Ton fichier est bien reçu, mais sa feuille Saisie est vide ou incomplète.</b> Il n\'y a donc rien à publier depuis ce fichier, et c\'est normal que rien ne change sur le site. Vérifie la date en case B1 et la synthèse en ligne 10 de la feuille Saisie. Pour récupérer ton fichier rempli avec les courses saisies sur le site, appuie sur « Exporter le fichier Quinté corrigé », juste en dessous.</p>';
           document.getElementById('zoneMaj').hidden = true;
           document.getElementById('majExplique').hidden = true;
+          document.getElementById('apercu').dataset.type = 'quinte';
           document.getElementById('apercu').hidden = false;
           document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
           msg.className = 'msg ok';
@@ -645,6 +655,7 @@ document.getElementById('fichier').onchange = function(){
           rendu.innerHTML = NT.afficher(donnees);
           msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Mise à jour du site en cours, tout de suite, sans autre clic.';
           majBoutons();
+          document.getElementById('apercu').dataset.type = 'quinte';
           document.getElementById('apercu').hidden = false; document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
           document.getElementById('msg2').textContent = ''; document.getElementById('publier').disabled = false;
           // 29/12/2026 au soir (Bruno) : fichier déposé, mise à jour cliquée
@@ -701,6 +712,7 @@ function choisirCpc(quoi){
     '<button type="button" class="btn' + (quoi === 'demain' ? '' : ' ghost') + '" data-cpc="demain">' + nomJour(CPC.demain) + ' — ' + CPC.demain.date + ' (Saisie Demain)</button></div>';
   document.getElementById('zoneMaj').hidden = false;
   document.getElementById('majExplique').hidden = false;
+  document.getElementById('apercu').dataset.type = 'cpc';
   rendu.innerHTML = choix + NT.afficherCpc(donnees); NT.brancherOnglets(rendu);
   rendu.querySelectorAll('[data-cpc]').forEach(function(b){ b.onclick = function(){ choisirCpc(b.getAttribute('data-cpc')); }; });
   msg.className = 'msg ok';
@@ -751,9 +763,9 @@ function publier(attente, b){
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
       if (!x.ok) { m.className = 'msg err'; m.textContent = x.d.erreur || 'Erreur.'; b.disabled = false; m.scrollIntoView({behavior:'smooth', block:'center'}); return; }
-        if (attente || x.d.attente) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + (x.d.date || donnees.date || '') + ' est bien reçue et gardée en attente. Le site l\'affiche dès que le Quinté du jour est couru, tu n\'as rien d\'autre à faire.<br><a href="/pronostics.html">Voir la page Pronos Quinté+</a>'; etatAttente(); }
+        if (attente || x.d.attente) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : le Quinté du ' + (x.d.date || donnees.date || '') + ' est sur le site. Tu n\'as rien d\'autre à faire.<br><a class="btn" href="/pronostics.html">Voir le Quinté de demain</a>'; etatAttente(); }
         else if (x.d.archive) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + x.d.archive + ' est rangée en archive. La journée en cours n\'a pas été touchée, c\'est normal.'; }
-        else { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : le site est à jour avec la journée du ' + (donnees.date || '') + '. Les membres voient maintenant la mise à jour.<br><a href="/pronostics.html">Voir la page Pronos Quinté+</a> · <a href="/">Voir l\'accueil</a>'; }
+        else { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : le site est à jour avec le Quinté du ' + (donnees.date || '') + '.<br><a class="btn" href="/pronostics.html">Voir le Quinté</a>'; }
         m.scrollIntoView({behavior:'smooth', block:'center'});
         if (x.d.corrections && x.d.corrections.length) { var cn = document.createElement('div'); cn.style.marginTop = '6px'; cn.textContent = 'Nom d\'hippodrome corrigé d\'après le PMU : ' + x.d.corrections.join(', ') + '.'; m.appendChild(cn); }
         if (typeF === 'cpc' && x.d.enrichissement) { var ce = document.createElement('div'); ce.style.marginTop = '6px'; var en = x.d.enrichissement;
@@ -783,7 +795,7 @@ function etatAttente(){
   fetch('/api/admin/basculer', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
     var c = document.getElementById('cAttente');
     if (!d || !d.elements || !d.elements.length) { c.hidden = true; return; }
-    document.getElementById('attenteTxt').innerHTML = d.elements.map(function(x){ return '✓ <b>' + x.nom + '</b>' + (x.detail ? ' — ' + x.detail : ''); }).join('<br>') + '<br><span class="note2">Le Quinté de demain s\'affiche dès que celui du jour est couru ; la bascule du matin se fait toute seule.</span>';
+    document.getElementById('attenteTxt').innerHTML = d.elements.map(function(x){ return '✓ <b>' + x.nom + '</b>' + (x.detail ? ' — ' + x.detail : ''); }).join('<br>') + '<br><span class="note2">Il s\'affiche tout seul, rien d\'autre à faire.</span>';
     c.hidden = false;
   });
 }
