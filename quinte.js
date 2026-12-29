@@ -71,6 +71,7 @@ var NT = (function(){
       for (var p = 0; p < 5; p++){
         var pl = {}, base = 2 + 5*p;
         ['A','B','C','D'].forEach(function(L, li){ pl[L] = serieScore(base + li, 2, 8); });
+        pl.PONDERE = serieScore(base, 12, 8);     // L à S, « Classement Pondere »
         pl.SYNTHESE = serieScore(base + 1, 12, 8); // L à S
         pl.PERSO = serieScore(base + 2, 12, 8);   // L à S
         pl.TCR = serieScore(base, 22, 12);        // V à AG
@@ -93,6 +94,16 @@ var NT = (function(){
     };
     d.cotes = [];
     for (var i = 1; i < 26; i++){ var nn = num(s, COLS[i]+'23'), cv = val(s, COLS[i]+'24'); if (nn !== null && typeof cv === 'number') d.cotes.push({ n: nn, cote: cv }); }
+    // 29/12/2026 (Bruno) : classement cote midi. Feuille Saisie, ligne 25 :
+    // les cotes du midi sous chaque cheval, et le classement en case Z25.
+    // Page TICKET MIDI, ligne 22 : la sélection du jour quand elle est là.
+    d.cotesMidi = [];
+    for (var im = 1; im < 26; im++){ var nm2 = num(s, COLS[im]+'23'), cm = val(s, COLS[im]+'25'); if (nm2 !== null && typeof cm === 'number') d.cotesMidi.push({ n: nm2, cote: cm }); }
+    var classementMidi = String(val(s, 'Z25') || '').split(/[^0-9]+/).filter(Boolean).map(function(x){ return parseInt(x, 10); });
+    if (!classementMidi.length && d.cotesMidi.length) classementMidi = d.cotesMidi.slice().sort(function(a,b){ return a.cote - b.cote; }).map(function(c){ return c.n; });
+    if (classementMidi.length) d.classementCoteMidi = classementMidi;
+    var ticketMidi = lireApproche(wb, 'Page TICKET MIDI');
+    if (ticketMidi && ticketMidi.selection.length) d.ticketMidi = ticketMidi.selection;
     [['TCR','Page TCR'],['ALGO','Page ALGO'],['PERSO','Page PERSO']].forEach(function(x){
       var a = lireApproche(wb, x[1]); if (a && a.selection.length) d.approches[x[0]] = a;
     });
@@ -115,6 +126,7 @@ var NT = (function(){
   // Dernier Score vérifié dans le fichier de Bruno le 25/12/2026, en secours
   // seulement : dès qu'un dépôt du fichier apporte un Score plus frais, il remplace celui-ci.
   var SCORE_APPROCHES_DEFAUT = {
+    PONDERE: [[70,43,37,26,19,15,11,15],[40,42,33,14,27,22,17,13],[26,32,22,32,25,20,12,15],[21,22,25,18,26,23,16,16],[10,23,14,9,28,22,17,30]],
     SYNTHESE: [[74,37,23,22,26,17,18,8],[41,25,28,28,16,19,18,22],[31,28,21,18,20,26,23,12],[16,29,19,28,26,17,21,13],[13,18,20,15,20,16,22,16]],
     PERSO: [[60,32,33,23,19,16,13,14],[29,36,22,18,20,26,18,17],[27,25,28,25,18,20,18,17],[24,19,24,20,27,18,22,14],[14,15,24,24,19,14,13,23]],
     TCR: [[92,50,31,32,28,31,22,17,12,8,9,3],[54,34,34,36,19,31,27,21,22,12,17,5],[43,38,25,28,33,22,38,22,19,16,16,10],[24,34,24,39,36,28,23,24,21,19,13,14],[16,24,31,20,31,26,27,26,31,16,18,6]],
@@ -366,7 +378,7 @@ var NT = (function(){
     h += blocCroisements();
     var TCL = touchesClassements(q, arr, raps, variantes), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
     h += '<h3 class="pq-titre" id="pq-classements">Le pondéré, la synthèse et le perso</h3><div class="pq-tableau"><table class="saisie">';
-    [['Classement pondéré', q.pondere], ['Synthèse', q.synthese, 'syn', 'SYNTHESE'], ['Pronos Perso', q.perso, '', 'PERSO']].forEach(function(r){
+    [['Classement pondéré', q.pondere, '', 'PONDERE'], ['Synthèse', q.synthese, 'syn', 'SYNTHESE'], ['Pronos Perso', q.perso, '', 'PERSO']].forEach(function(r){
       if (!r[1] || !r[1].length) return;
       h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n, i){
         var arrive = arr.indexOf(n) >= 0;
@@ -379,11 +391,20 @@ var NT = (function(){
     }
     if (partie === 'saisie') return h;
     var approches = ['TCR', 'ALGO', 'PERSO'].filter(function(k){ return q.approches && q.approches[k] && q.approches[k].selection && q.approches[k].selection.length; });
-    if (approches.length) {
-      var nbColonnes = Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }));
+    var ligneMidi = (q.ticketMidi && q.ticketMidi.length) ? q.ticketMidi : (q.classementCoteMidi || []);
+    if (approches.length || ligneMidi.length) {
+      var nbColonnes = Math.max(ligneMidi.length, Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }).concat([0])));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
       h += '<p class="note2"><b>Lecture des cases :</b> même doré pour tout, bien soutenu quand la place du classement est forte, presque blanc quand elle est faible. <b>Contour rouge :</b> cheval à l’arrivée. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
+      if (ligneMidi.length) {
+        h += '<tr class="pq-approche-ligne"><th>Cote midi</th>' + ligneMidi.map(function(n, i){
+          var arrive = arr.indexOf(n) >= 0;
+          return '<td class="' + (arrive ? 'hit' : '') + '" title="Cote midi n°' + (i + 1) + '" style="' + styleApproche(q, 'MIDI', i, ligneMidi.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + '</td>';
+        }).join('');
+        for (var vm = ligneMidi.length; vm < Math.max(nbColonnes, nbCols); vm++) h += '<td class="pq-case-vide" aria-hidden="true"></td>';
+        h += '</tr>';
+      }
       approches.forEach(function(k){
         var a = q.approches[k], total = a.selection.length;
         h += '<tr class="pq-approche-ligne pq-approche-' + k.toLowerCase() + '"><th>' + k + '</th>' + a.selection.map(function(n, i){
@@ -400,15 +421,17 @@ var NT = (function(){
     // pages de journaux : numéro, cheval, driver ou jockey, entraîneur,
     // musique et cote du matin, en tableau compact pleine largeur.
     var cotesMatin = {}; (q.cotes || []).forEach(function(c){ cotesMatin[c.n] = c.cote; });
+    var cotesMidi = {}; (q.cotesMidi || []).forEach(function(c){ cotesMidi[c.n] = c.cote; });
+    var aCotesMidi = Object.keys(cotesMidi).length > 0;
     if (live && live.partants && live.partants.length){
       var trotQ = /ATTELE|MONTE/.test(live.discipline || '');
-      h += '<section id="pq-cotes"><h3 class="pq-titre">Les partants</h3><div class="pq-partants-wrap"><table class="pq-partants"><thead><tr><th>N°</th><th>Cheval</th><th>'+(trotQ ? 'Driver' : 'Jockey')+'</th><th>Entraîneur</th><th>Musique</th><th>Cote du matin</th></tr></thead><tbody>' +
+      h += '<section id="pq-cotes"><h3 class="pq-titre">Les partants</h3><div class="pq-partants-wrap"><table class="pq-partants"><thead><tr><th>N°</th><th>Cheval</th><th>'+(trotQ ? 'Driver' : 'Jockey')+'</th><th>Entraîneur</th><th>Musique</th><th>'+(aCotesMidi ? 'Cote du midi' : 'Cote du matin')+'</th></tr></thead><tbody>' +
         live.partants.slice().sort(function(a,b){ return a.n - b.n; }).map(function(p){
           var det = [];
           if (trotQ) { if (p.fer) det.push(p.fer); if (p.recul) det.push('+'+p.recul+' m'); }
           else { if (p.poids) det.push(String(p.poids).replace('.', ',')+' kg'); if (p.corde) det.push('corde '+p.corde); }
           if (p.oeil) det.push(p.oeil);
-          var cote = cotesMatin[p.n] !== undefined ? cotesMatin[p.n] : (p.cote ? String(p.cote).replace('.', ',') : '');
+          var cote = (aCotesMidi && cotesMidi[p.n] !== undefined) ? cotesMidi[p.n] : cotesMatin[p.n] !== undefined ? cotesMatin[p.n] : (p.cote ? String(p.cote).replace('.', ',') : '');
           return '<tr'+(p.np ? ' class="np"' : '')+'><td class="pq-pn">'+esc(p.n)+'</td><td class="pq-pnom">'+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+esc(p.age)+'</small>':'')+(det.length?' <small>'+esc(det.join(' · '))+'</small>':'')+'</td><td>'+(p.monte ? lienPro('jockey', p.monte) : '')+'</td><td>'+(p.entr ? lienPro('entraineur', p.entr) : '')+'</td><td class="pq-mus">'+esc(p.musique || '')+'</td><td class="pq-pcote">'+esc(cote)+'</td></tr>';
         }).join('') + '</tbody></table></div></section>';
     } else if (q.cotes && q.cotes.length){
