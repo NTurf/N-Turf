@@ -11,7 +11,7 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229telephone-calibre">
 <link rel="stylesheet" href="/jeu.css?v=20261229arrivees-lisibles">
-<link rel="stylesheet" href="/pronostics.css?v=20261229etudes-telephone">
+<link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
 #bjPays>*{flex:1 1 0;min-width:0;justify-content:center;padding:4px 2px!important;font-size:13px;font-weight:600!important;gap:4px!important;border:1px solid #C9A227!important;border-radius:0!important;white-space:nowrap;line-height:1.2}
@@ -334,6 +334,9 @@ function estQuinteCourse(r, c){
 function estPick5Course(r, c){
   try { return !!(PROG && PROG.reunions.some(function(x){ return String(x.r) === String(r) && x.courses.some(function(y){ return String(y.c) === String(c) && y.pick5; }); })); } catch (e) { return false; }
 }
+// Arrivées (Bruno, 29/12/2026) : les 5 premiers pour la course Quinté+
+// et pour le Super 5, les 4 premiers pour toutes les autres courses.
+function limiteArrivee(r, c){ return (estQuinteCourse(r, c) || estPick5Course(r, c)) ? 5 : 4; }
 // Super Pick 5 (13/12/2026) : les 5 premiers dans les 8 de la synthèse, avec le résultat chiffré (2 € la ligne, rapport pour 1 €)
 function pick5Texte(S, c, d){
   if (!estPick5Course(d.r, d.c) || S.masques || S.stat || !c.arrivee || c.arrivee.length < 5) return '';
@@ -350,13 +353,13 @@ function pick5Texte(S, c, d){
 function dessinerCourse(){
   var d = D, c = d.course, t = TY[T];
   prepPL();
-  var arr5 = (c.arrivee || []).slice(0, 5), top = {}; arr5.forEach(function(n){ top[n] = 1; });
+  var arr5 = (c.arrivee || []).slice(0, limiteArrivee(d.r, d.c)), top = {}; arr5.forEach(function(n){ top[n] = 1; });
   var h = '<div class="jch"><div class="jct"><a href="#" id="ret" style="font-size:22px;text-decoration:none;color:#174A8B">‹</a><span class="rc">R' + d.r + 'C' + d.c + '</span><span class="hp">' + E(d.hippo) + '</span><span class="hr">' + hm(c.heure) + '</span>' + (estQuinteCourse(d.r, d.c) ? '<span style="background:#C8102E;color:#fff;border-radius:0;padding:2px 8px;font-weight:900;margin-left:6px">Quinté+</span>' : '') + (estPick5Course(d.r, d.c) ? '<span style="background:#6A1B9A;color:#fff;border-radius:0;padding:2px 8px;font-weight:900;margin-left:6px">Super Pick 5</span>' : '') + '</div>' +
     '<h2>' + E(c.libelle) + '</h2><div class="chips">' + [c.discipline && c.discipline.charAt(0) + c.discipline.slice(1).toLowerCase().replace(/_/g, ' '), c.allocation && Number(c.allocation).toLocaleString('fr-FR') + ' €', c.distance && c.distance + ' m', c.depart, c.partants.filter(function(p){ return !p.np; }).length + ' partants', {CORDE_GAUCHE:'corde à gauche', CORDE_DROITE:'corde à droite'}[c.corde]].filter(Boolean).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div>';
   if (c.arrivee && c.arrivee.length) {
     var mes = {}; d.mesParis.forEach(function(p){ String(p.ecrit).split(/[^0-9]+/).forEach(function(n){ if (n) mes[+n] = 1; }); });
     var cites = {}; ((d.site && d.site.sel) || []).concat((d.site && d.site.hors) || []).forEach(function(n){ cites[n] = 1; });
-    h += '<div class="clo">Arrivée' + (c.definitive ? '' : ' <small>(provisoire)</small>') + ' : <span class="arrv">' + c.arrivee.map(function(n){ return '<span class="arrCase' + (mes[n] || cites[n] ? ' hit' : '') + '">' + n + '</span>'; }).join('<span class="arrTiret">-</span>') + '</span></div>';
+    h += '<div class="clo">Arrivée' + (c.definitive ? '' : ' <small>(provisoire)</small>') + ' : <span class="arrv">' + c.arrivee.slice(0, limiteArrivee(d.r, d.c)).map(function(n){ return '<span class="arrCase' + (mes[n] || cites[n] ? ' hit' : '') + '">' + n + '</span>'; }).join('<span class="arrTiret">-</span>') + '</span></div>';
   } else h += '<div class="clo' + (d.ouvert ? '' : ' non') + '" id="clo"></div>';
   h += '</div><div class="autres">' + d.autres.map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + ' <small>' + hm(x.heure) + '</small></button>'; }).join('') + '</div>';
   // 1. Synthèse N-TURF (course par course publié, ou Quinté+), avec les marques de Bruno ; visiteur : les 3 premiers
@@ -556,7 +559,7 @@ function synthese(){
   var z = $('synm'); if (!z) return;
   if (VIS) { z.hidden = false; z.innerHTML = '<div class="synmLigne"><b>Synthèse des membres</b><span class="aide">Réservée aux membres qui jouent ce jour-là. <a href="/inscription.html">Inscris-toi gratuitement</a>.</span></div>'; return; }
   api('synthese=' + JP).then(function(t){
-    var S = t.syntheses && t.syntheses[D.r + '-' + D.c], arr = (D.course.arrivee || []).slice(0, 5);
+    var S = t.syntheses && t.syntheses[D.r + '-' + D.c], arr = (D.course.arrivee || []).slice(0, limiteArrivee(D.r, D.c));
     z.hidden = false;
     if (t.verrou) { z.innerHTML = '<div class="synmLigne"><b>Synthèse des membres</b><span class="aide">Réservée aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</span></div>'; return; }
     if (!S || !S.top.length) { z.innerHTML = '<div class="synmLigne"><b>Synthèse des membres</b><span class="aide">Pas encore de joueur sur cette course.</span></div>'; return; }

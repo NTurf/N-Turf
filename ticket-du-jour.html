@@ -10,7 +10,7 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261228survol1">
 <link rel="stylesheet" href="/journal.css?v=20261218a">
-<link rel="stylesheet" href="/pronostics.css?v=20261229etudes-telephone">
+<link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <!--seo-langues-->
 <link rel="canonical" href="https://n-turf.net/ticket-du-jour">
 <link rel="alternate" hreflang="fr" href="https://n-turf.net/ticket-du-jour">
@@ -119,7 +119,9 @@
     var p = root.querySelector('.tdc [data-tc]:not(.couru)') || root.querySelector('.tdc [data-tc]');
     voir(p ? p.getAttribute('data-tc') : '0');
   }
-  function arrLigne(c){ return c && c.arrivee && c.arrivee.length ? '<div class="arrline">Arrivée : <b>' + c.arrivee.slice(0, 5).join(' - ') + '</b></div>' : ''; }
+  // Arrivées (Bruno, 29/12/2026) : 5 premiers Quinté+ et Super 5, 4 premiers les autres courses.
+  function limiteArr(c){ return c && (c.quinte || c.pick5) ? 5 : 4; }
+  function arrLigne(c){ return c && c.arrivee && c.arrivee.length ? '<div class="arrline">Arrivée : <b>' + c.arrivee.slice(0, limiteArr(c)).join(' - ') + '</b></div>' : ''; }
   var DEH = new URLSearchParams(location.search).get('de') === 'hippodrome';
   if (DEH) { location.replace('/hippodrome.html'); return; } // 05/12/2026 : Hippodrome ne fait plus de ticket, sa page est l'Analyse Quinté
   if (DEH) { document.title = 'Ticket du jour d\'Hippodrome – N-TURF'; $('ongHippo').hidden = false; }
@@ -178,7 +180,7 @@
           // fiche pronostic du cheval du jour faite d'office (12/12/2026) : son commentaire en devient le texte
           (K.r && K.c ? '<div class="fc-zone" data-k="' + K.r + '-' + K.c + '" data-n="' + K.n + '"' + (K.commentaire ? ' data-com="' + E(K.commentaire) + '"' : '') + ' style="margin-top:8px;text-align:left"></div>' : (K.commentaire ? '<p class="com" style="font-style:italic;margin:6px 0 0">« ' + E(K.commentaire) + ' »</p>' : '')) +
           (rk ? '<div class="res" style="margin-top:6px;font-family:Arial,sans-serif">' + (rk.np ? 'Non partant : remboursé' : (rk.rang === 1 ? '<span class="pos">GAGNANT !</span>' : rk.place ? '<span class="pos">Placé ' + rk.rang + 'e</span>' : (rk.rang ? rk.rang + 'e' : 'Non placé')) + ' · 1 € gagnant + 1 € placé : rapporte <b>' + EUR(rk.gagne + rk.place) + '</b> pour 2,00 € · net ' + netH(rk.gagne + rk.place - 2)) + '</div>'
-            : (K.arrivee && K.arrivee.length ? '<div class="arrline">Arrivée : <b>' + K.arrivee.slice(0, 5).join(' - ') + '</b></div>' : '')) + '</div>';
+            : (K.arrivee && K.arrivee.length ? '<div class="arrline">Arrivée : <b>' + K.arrivee.slice(0, limiteArr(infoCourse(K).c)).join(' - ') + '</b></div>' : '')) + '</div>';
       }
       C.forEach(function(p){
         var i = infoCourse(p), n = p.chevaux[0], r = p.resultat;
@@ -300,7 +302,7 @@
     return N.length ? '<div class="noms">' + N.map(function(n){ return '<b>' + n + '</b> ' + (window.lienCheval ? lienCheval(o[n]) : E(o[n])); }).join(' · ') + '</div>' : '';
   }
   function corps(p, c){
-    var arr = (p.resultat && p.resultat.arrivee) || (c.arrivee || []).slice(0, 5), h = actions(p, c);
+    var arr = ((p.resultat && p.resultat.arrivee) || c.arrivee || []).slice(0, limiteArr(c)), h = actions(p, c);
     if (p.type === 'prono') h += '<div class="sel">' + p.chevaux.map(function(n, i){ return '<span class="ch' + (i < 3 ? ' piv' : '') + (arr.indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; }).join('') + '</div>' + nomsLigne(p, p.chevaux);
     else if (p.type === 'jeu') {
       var j = p.ticket || {}, NOM = { SG: 'Gagnant', SP: 'Placé', CG: 'Couplé gagnant', CP: 'Couplé placé', CO: 'Couplé ordre' }, grp = {};
@@ -358,7 +360,7 @@
       if (k.statut === 'gagne' || k.statut === 'perdu' || k.statut === 'rembourse')
         res = '<div style="margin-top:8px;font-size:15px">' + (k.rang ? (k.rang === 1 ? '🏆 1er' : k.rang + 'e') + ' · ' : '') +
           'rapporté <b>' + EUR(k.gain || 0) + '</b> pour ' + EUR(k.cout) + ' · net ' + netH((k.gain || 0) - k.cout) +
-          ((k.arrivee || []).length ? '<br><small>Arrivée : ' + k.arrivee.join(' - ') + '</small>' : '') + '</div>';
+          ((k.arrivee || []).length ? '<br><small>Arrivée : ' + k.arrivee.slice(0, limiteArr(infoCourse(k).c)).join(' - ') + '</small>' : '') + '</div>';
       return '<div style="flex:1 1 230px;border:2px solid ' + bord + ';border-radius:12px;padding:14px 10px;background:' + fond + ';color:#fff;text-align:center;min-width:0">' +
         '<div style="color:' + accent + ';font-weight:800;letter-spacing:2px;font-size:14px">' + titre + '</div>' +
         '<div style="font-size:64px;line-height:1.05;font-weight:900;color:' + accent + '">' + k.n + '</div>' +
@@ -400,7 +402,7 @@
       };
       var regle = function(a){ return a && (a.statut === 'gagne' || a.statut === 'perdu' || a.statut === 'rembourse'); };
       if (regle(x) || regle(x.tierce) || regle(x.deuxSurQuatre))
-        res = '<div style="margin-top:6px">Arrivée : <b>' + (x.arrivee || []).join(' - ') + '</b></div>' + resApproche('Multi en 4', x) + resApproche('Tiercé', x.tierce) + resApproche('2 sur 4 en 3 chevaux (' + ((x.deuxSurQuatre && x.deuxSurQuatre.chevaux) || x.chevaux.slice(0, 3)).join(' - ') + ')', x.deuxSurQuatre);
+        res = '<div style="margin-top:6px">Arrivée : <b>' + (x.arrivee || []).slice(0, 5).join(' - ') + '</b></div>' + resApproche('Multi en 4', x) + resApproche('Tiercé', x.tierce) + resApproche('2 sur 4 en 3 chevaux (' + ((x.deuxSurQuatre && x.deuxSurQuatre.chevaux) || x.chevaux.slice(0, 3)).join(' - ') + ')', x.deuxSurQuatre);
       else if (x.statut === 'abandon') res = '<div style="margin-top:6px"><small>' + (x.detail || []).map(E).join(' ') + '</small></div>';
       return '<div style="margin:8px 0"><div><b>' + fr(x.date) + ' · R' + x.r + 'C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + ' · ' + E(x.hippodrome || '') + (x.course ? ' — ' + E(x.course) : '') + '</b> · ' + (st[x.statut] || x.statut) + '</div>' + selections + res + '</div>';
     };

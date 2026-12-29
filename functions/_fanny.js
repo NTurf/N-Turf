@@ -31,7 +31,9 @@ export async function resultatsFanny(db, f) {
     }
     const a = arr(c);
     if (a.length) {
-      x.arrivee = a.slice(0, 5);
+      // Arrivées (Bruno, 29/12/2026) : 5 premiers Quinté+ et Super 5, 4 premiers les autres courses.
+      const limite = c && (c.paris || []).some((p) => p.codePari === 'QUINTE_PLUS' || /PICK/.test(String(p.codePari || ''))) ? 5 : 4;
+      x.arrivee = a.slice(0, limite);
       const w = a[0], s = a[1];
       if (l.ch.includes(w)) {
         const raps = lireRapports(M.get(`rap3-${d}-R${l.r}C${l.c}`));
