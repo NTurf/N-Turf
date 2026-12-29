@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, peutPublier, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
-import { BASE, norm, cache, get, preparer, trouverReunion } from '../../_pmu.js';
+import { BASE, norm, memeHippo, cache, get, preparer, trouverReunion } from '../../_pmu.js';
 import { enrichirCpc } from '../../_cpc.js';
 import { figerMarqueurs } from '../../_banc_marqueurs.js';
 import { figerChevalJour } from '../../_cheval_jour.js';
@@ -31,6 +31,30 @@ async function corrigerNoms(db, d, introuvables = []) {
     r.hippodrome = juste; r.brut = juste;
   }
   return faits;
+}
+
+// 29/12/2026 (Bruno, 13 h 33 puis 13 h 45 : pronostics réduits, puis
+// « les pronos ont de nouveau disparu », « la synthèse arrive » à
+// Cagnes-sur-Mer) : un dépôt partiel ne remplace plus toute la journée.
+// La journée déposée se fusionne avec celle déjà rangée à la même date :
+// la course déposée gagne, les autres réunions déjà là restent en place.
+function fusionMemeJournee(deja, entrant) {
+  if (!deja || deja.date !== entrant.date || !Array.isArray(deja.reunions)) return entrant;
+  for (const re of deja.reunions) {
+    const nom = re.hippodrome || re.brut;
+    if (!nom) continue;
+    const ici = entrant.reunions.find((x) => memeHippo(x.hippodrome || x.brut, nom));
+    if (!ici) { entrant.reunions.push(re); continue; }
+    if (!Array.isArray(ici.courses)) ici.courses = [];
+    for (const c of re.courses || []) {
+      const n = parseInt(String(c.course || '').replace(/\D/g, ''), 10);
+      if (!ici.courses.some((x) => parseInt(String(x.course || '').replace(/\D/g, ''), 10) === n)) ici.courses.push(c);
+    }
+    ici.courses.sort((x, y) => (parseInt(String(x.course || '').replace(/\D/g, ''), 10) || 0) - (parseInt(String(y.course || '').replace(/\D/g, ''), 10) || 0));
+  }
+  const rep = [...new Set([...(entrant.reperes || []), ...(deja.reperes || [])])];
+  if (rep.length) entrant.reperes = rep;
+  return entrant;
 }
 
 // Réception du course par course lu dans le fichier Excel (administrateur seulement)
@@ -80,6 +104,8 @@ export async function onRequestPost({ request, env }) {
       passe = true; // journée d'hier encore dans le fichier : archive privée seulement
       await ecrireContenu(env.DB, 'cpc-' + iso, d);
     } else if (iso === auj) {
+      fusionMemeJournee(await lireContenu(env.DB, 'cpc-' + iso), d);
+      fusionMemeJournee(await lireContenu(env.DB, 'cpc'), d);
       await ecrireContenu(env.DB, 'cpc', d);
       await ecrireContenu(env.DB, 'cpc-' + iso, d);
       try { await figerChevalJour(env.DB, iso); } catch (e) { /* la page Ticket le figera avant le départ */ }
@@ -88,7 +114,7 @@ export async function onRequestPost({ request, env }) {
       const deja = await lireContenu(env.DB, 'cpc_attente');
       const dejaIso = deja && /^\d{2}\/\d{2}\/\d{4}$/.test(deja.date || '') ? deja.date.split('/').reverse().join('-') : '';
       if (dejaIso && dejaIso > iso) attenteGardee = true; // on ne recule jamais
-      else { await ecrireContenu(env.DB, 'cpc_attente', d); attenteAuto = true; }
+      else { fusionMemeJournee(deja, d); await ecrireContenu(env.DB, 'cpc_attente', d); attenteAuto = true; }
     } else futur = true;
     return json({ ok: true, prive: true, publie, attenteAuto, passe, futur, attenteGardee, date: d.date, corrections, introuvables, enrichissement });
   }
@@ -97,11 +123,14 @@ export async function onRequestPost({ request, env }) {
     const deja = await lireContenu(env.DB, 'cpc_attente');
     const dejaIso = deja && /^\d{2}\/\d{2}\/\d{4}$/.test(deja.date || '') ? deja.date.split('/').reverse().join('-') : '';
     if (dejaIso && dejaIso > isoDate) return json({ erreur: 'Une journée plus récente (' + deja.date + ') attend déjà : elle est gardée, rien n\'a été écrasé.' }, 400);
+    fusionMemeJournee(deja, d);
     await ecrireContenu(env.DB, 'cpc_attente', d);
     return json({ ok: true, attente: true, corrections, introuvables, enrichissement });
   }
   if (isoDate < auj) return json({ erreur: 'Cette journée du ' + d.date + ' est déjà passée : elle ne sera pas republiée par-dessus la journée en cours. Rien n\'a été modifié.' }, 400);
   if (isoDate > auj) return json({ erreur: 'Cette journée du ' + d.date + ' est à venir : mets-la en attente, elle basculera le matin même. Rien n\'a été publié tout de suite.' }, 400);
+  fusionMemeJournee(await lireContenu(env.DB, 'cpc-' + isoDate), d);
+  fusionMemeJournee(await lireContenu(env.DB, 'cpc'), d);
   await ecrireContenu(env.DB, 'cpc', d);
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) {
     await ecrireContenu(env.DB, 'cpc-' + d.date.split('/').reverse().join('-'), d);

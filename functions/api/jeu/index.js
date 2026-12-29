@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer, detailCourse, trouverReunion, norm } from '../../_pmu.js';
 import { lireContenu } from '../../_auth.js';
 import { fusionCoeurs } from '../../_coeurs.js';
-import { basculerCpcDuJour, REPERES_CAPTURES_28_12 } from '../../_cpc.js';
+import { basculerCpcDuJour, appliquerRegleCpc, REPERES_CAPTURES_28_12 } from '../../_cpc.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, nomJeu, regler, jourParis, syntheseJour, bilanJoueur, vuePari, budgetCourse, etatBudgetCourse, engagesCourse, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
@@ -19,11 +19,24 @@ async function syntheseSite(db, jour, reunions, R, course, partants) {
     const q = (await lireContenu(db, 'quinte-' + jour)) || (await lireContenu(db, 'quinte'));
     if (q && q.date === fr && Array.isArray(q.synthese) && q.synthese.length) return { sel: q.synthese.slice(0, 8), nom: 'Synthèse N-TURF du Quinté+', choix: [], notes: [], reperes: [], hors: [] };
   }
-  let cpc = await lireContenu(db, 'cpc-' + jour);
-  if (!(cpc && Array.isArray(cpc.reunions))) { const c = await lireContenu(db, 'cpc'); cpc = c && c.date === fr && Array.isArray(c.reunions) ? c : null; }
-  if (!cpc) return null;
+  // 29/12/2026 (Bruno, 13 h 45 : « les pronos ont de nouveau disparu »,
+  // « C'est marqué la synthèse arrive » à Cagnes-sur-Mer) : on ne s'arrête
+  // plus à la première copie de la journée. Si la réunion manque dans la
+  // journée publiée, on cherche la même journée dans l'attente et dans
+  // l'absorption privée du fichier de Bruno, et on recalcule la synthèse
+  // depuis ses deux classements quand elle n'est pas encore écrite.
+  // Synthèse seulement en public : aucune provenance, aucune méthode.
+  const copies = [];
+  for (const cle of ['cpc-' + jour, 'cpc', 'cpc_attente', 'cpc_prive-' + jour]) {
+    let d = null;
+    try { d = await lireContenu(db, cle); } catch (e) { d = null; }
+    if (d && d.date === fr && Array.isArray(d.reunions)) { try { appliquerRegleCpc(d); } catch (e) { /* déjà écrite */ } copies.push(d); }
+  }
+  if (!copies.length) return null;
+  const coeurs = (await lireContenu(db, 'coeurs-' + jour)) || (await lireContenu(db, 'coeurs'));
+  for (let cpc of copies) {
   // coups de cœur saisis dans l'Administration (11/12/2026 : oubliés depuis le passage du course par course sur cette page)
-  cpc = fusionCoeurs(cpc, (await lireContenu(db, 'coeurs-' + jour)) || (await lireContenu(db, 'coeurs')));
+  cpc = fusionCoeurs(cpc, coeurs);
   for (const re of cpc.reunions) {
     const pr = trouverReunion(reunions, norm(re.brut || re.hippodrome), re.nom);
     if (!pr || pr.numOfficiel !== R) continue;
@@ -41,6 +54,7 @@ async function syntheseSite(db, jour, reunions, R, course, partants) {
       const hors = [...new Set(choix.concat(notes, reperes, coeurJoueurs, alerte.map((x) => x.n)))].filter((n) => !sel.includes(n));
       return { sel, nom: 'Synthèse N-TURF', choix, notes, reperes, alerte, coeurJoueurs, hors };
     }
+  }
   }
   return null;
 }

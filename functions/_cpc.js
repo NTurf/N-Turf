@@ -1,7 +1,7 @@
 // Course par course : règle de synthèse, enrichissement automatique et bilan/tri.
 // Bruno saisit ses deux classements dans son fichier ; le site complète tout seul
 // (partants, cotes figées avant le départ, drivers, entraîneurs…) et archive avec la synthèse.
-import { BASE, norm, cache, get, preparer, trouverReunion, detailReunion } from './_pmu.js';
+import { BASE, norm, memeHippo, cache, get, preparer, trouverReunion, detailReunion } from './_pmu.js';
 import { lireContenu, ecrireContenu } from './_auth.js';
 import { CPC_ARCHIVE_SEED } from './_cpc_archive_seed.js';
 
@@ -377,22 +377,38 @@ export function fusionDeauvilleCaptures(cpc) {
 // une réunion ou une course déjà publiée. Renvoie vrai si ça a changé.
 async function fusionReunionsManquantes(db, cpc, auj) {
   let change = false;
-  for (const cle of ['cpc_attente', 'cpc_prive-' + auj]) {
+  // 29/12/2026 (Bruno, 13 h 45 : « les pronos ont de nouveau disparu »,
+  // « C'est marqué la synthèse arrive » à Cagnes-sur-Mer) : on cherche la
+  // journée préparée par Bruno partout où elle a pu être rangée — archive
+  // du jour, attente, absorption privée du fichier — et on recalcule la
+  // synthèse depuis ses deux classements quand elle n'est pas encore
+  // écrite dans la course. Une réunion déjà publiée n'est jamais écrasée,
+  // une course déjà publiée non plus : on ne remet que ce qui manque.
+  for (const cle of ['cpc-' + auj, 'cpc_attente', 'cpc_prive-' + auj]) {
     let autre = null;
     try { autre = await lireContenu(db, cle); } catch (e) { autre = null; }
     if (!autre || isoDe(autre.date) !== auj || !Array.isArray(autre.reunions)) continue;
+    try { appliquerRegleCpc(autre); } catch (e) { /* synthèse déjà écrite */ }
+    if (Array.isArray(autre.reperes) && autre.reperes.length) {
+      const avant = Array.isArray(cpc.reperes) ? cpc.reperes : [];
+      const vus = new Set(avant.map(cleRepere));
+      const ajout = autre.reperes.filter((n) => !vus.has(cleRepere(n)));
+      if (ajout.length) { cpc.reperes = avant.concat(ajout); change = true; }
+    }
     for (const re of autre.reunions) {
-      const nom = norm(re.hippodrome || re.brut);
+      const nom = re.hippodrome || re.brut;
       if (!nom) continue;
-      const deja = cpc.reunions.find((x) => norm(x.hippodrome || x.brut) === nom);
+      const utiles = (re.courses || []).filter((c) => Array.isArray(c.synthese) && c.synthese.length);
+      if (!utiles.length) continue;
+      const deja = cpc.reunions.find((x) => memeHippo(x.hippodrome || x.brut, nom));
       if (!deja) { cpc.reunions.push(re); change = true; continue; }
       if (!Array.isArray(deja.courses)) deja.courses = [];
-      for (const c of re.courses || []) {
-        if (!Array.isArray(c.synthese) || !c.synthese.length) continue;
+      for (const c of utiles) {
         const ici = deja.courses.find((x) => numCourse(x.course) === numCourse(c.course));
         if (!ici) { deja.courses.push(c); change = true; }
         else if (!Array.isArray(ici.synthese) || !ici.synthese.length) { Object.assign(ici, c); change = true; }
       }
+      deja.courses.sort((x, y) => numCourse(x.course) - numCourse(y.course));
     }
   }
   return change;
@@ -452,6 +468,8 @@ export async function basculerCpcDuJour(db) {
       }
     }
     fusionReperesCaptures(cand);
+    fusionDeauvilleCaptures(cand);
+    try { await fusionReunionsManquantes(db, cand, auj); } catch (e) { /* on bascule tel quel */ }
     fusionDeauvilleCaptures(cand);
     try { await enrichirCpc(db, cand); } catch (e) { /* on bascule tel quel */ }
     await ecrireContenu(db, 'cpc', cand);
