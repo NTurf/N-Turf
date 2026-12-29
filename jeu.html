@@ -40,6 +40,14 @@
 .jw .slip .msg.budgetSlip{font-size:15px;line-height:1.45;background:#eef7ee;border:1.5px solid #9fd3ae;border-radius:10px;padding:8px 10px}
 .jw .budgetNextBilan{background:#eef4ff;border:1.5px solid #1E5BB5;border-radius:10px;padding:8px 12px;margin:8px 0 0;color:#0e2a5c;font-size:14px;line-height:1.4}
 @media(max-width:640px){.jw .cpt .dispo small{font-size:9.5px}.jw .alerte{font-size:14px}.jw .slip .msg.budgetSlip{font-size:14px;padding:7px 9px}}
+/* « Comment ils ont couru » dépliable (29/12/2026, Bruno) : titre toujours visible, contenu replié au départ */
+.crDepli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;-webkit-tap-highlight-color:transparent}
+.crDepli>summary::-webkit-details-marker{display:none}
+.crDepli .crBouton{flex:none;display:inline-flex;align-items:center;gap:5px;background:#0D1E3D;color:#F6D77A;border:1.5px solid #C9A227;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:800;line-height:1.2}
+.crDepli .crFleche{display:inline-block;transition:transform .2s}
+.crDepli[open] .crFleche{transform:rotate(180deg)}
+.crDepli:not([open]) .crMot::before{content:'Déplier'}
+.crDepli[open] .crMot::before{content:'Replier'}
 </style>
 </head>
 <body data-page="jeu">
@@ -430,7 +438,8 @@ function perfs(){
 var SYNP = false;
 // Compte rendu des chevaux de la synthèse qui courent aujourd'hui (29/12/2026, Bruno) :
 // pour chacun, sa dernière course racontée (parcours, effort, fin de course),
-// en mini-encadré fond bleu pâle sous le commentaire, visible sans survoler ni cliquer.
+// en mini-encadré fond bleu pâle sous le commentaire. Bloc dépliable (29/12/2026, Bruno) :
+// titre toujours visible, contenu replié au départ, un toucher pour déplier ou replier.
 // Sans parcours lu, on le dit honnêtement, on n'invente rien.
 var CR_CACHE = {};
 function compteRendu(){
@@ -448,7 +457,8 @@ function compteRendu(){
       .catch(function(){ return {courses:[]}; });
   })).then(function(res){
     if (!$('compteRendu')) return;
-    var h = '<b style="font-size:17px;color:#0D1E3D">📝 Comment ils ont couru</b>' +
+    var h = '<details class="crDepli"><summary><span style="font-size:17px;color:#0D1E3D;font-weight:800">📝 Comment ils ont couru</span>' +
+      '<span class="crBouton"><span class="crMot"></span><span class="crFleche" aria-hidden="true">▾</span></span></summary>' +
       '<p class="aide" style="margin:2px 0 8px">Le compte rendu de la dernière course de chaque cheval de notre synthèse, parcours, effort et fin de course. Touche le nom d\'un partant pour le commentaire de ses 5 dernières courses.</p>';
     h += chevaux.map(function(n, i){
       var c = res[i] && res[i].courses && res[i].courses[0];
@@ -461,7 +471,7 @@ function compteRendu(){
         ' <small style="color:#5B6B85;font-weight:700">' + fr(c.jour) + (c.hippo ? ' · ' + E(c.hippo) : '') + ' · ' + place + (c.partants && c.place ? ' sur ' + c.partants : '') + '</small>' +
         '<p style="margin:6px 0 0;background:#EAF2FF;border-left:5px solid #7FA8E0;border-radius:8px;padding:9px 11px;line-height:1.5">' + com + '</p></div>';
     }).join('');
-    z.innerHTML = h; z.hidden = false;
+    z.innerHTML = h + '</details>'; z.hidden = false;
   });
 }
 
