@@ -42,6 +42,8 @@ details.fam>.grille{padding-bottom:12px}
 .grille .btn{padding:7px 11px;font-size:14px;min-height:40px;display:inline-flex;align-items:center;margin:2px 2px 2px 0}
 .grille .valider{padding:10px;font-size:16px}
 #cMaj,#cCpc,#apercu,#cCtrl,#cAttente,#cManager,#cHisto{grid-column:1/-1}
+/* Audioprono bien visible (29/12/2026) : première carte, pleine largeur. */
+#cAudioHerve{grid-column:1/-1;order:-1;scroll-margin-top:12px}
 .cpcJours{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .etape{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}
 .etape:first-of-type{border-top:0;margin-top:4px}
@@ -90,6 +92,7 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <nav class="sommaire" id="sommaireAdmin" tabindex="-1" aria-label="Sommaire de l'Administration">
 <button type="button" data-cible="famQuinte" class="actif">🏆 Mon Quinté</button>
 <button type="button" data-cible="famPronos">📰 Autres pronostics</button>
+<button type="button" data-cible="famPronos" data-ancre="cAudioHerve">🎧 Audioprono</button>
 <button type="button" data-cible="famManager">🐎 Turf Manager</button>
 <button type="button" data-cible="famPros">🐴 Professionnels</button>
 <button type="button" data-cible="famMembres">👥 Membres</button>
@@ -155,7 +158,7 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 </div>
 </section>
 </div></details>
-<details class="fam" id="famPronos"><summary class="famt">📰 Autres pronostics — tickets, fiches, analyses, études</summary><div class="grille">
+<details class="fam" id="famPronos"><summary class="famt">📰 Autres pronostics — Audioprono, tickets, fiches, analyses, études</summary><div class="grille">
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
 
 <section class="card" id="cVideosVitrine" hidden style="grid-column:1/-1;border:2px solid var(--gold)">
@@ -430,7 +433,8 @@ document.getElementById('detGo').onclick = function(){
       var p = document.getElementById(b.getAttribute('data-cible'));
       if (!p) return;
       p.open = true; marquer();
-      p.scrollIntoView({behavior:'smooth', block:'start'});
+      var ancre = b.getAttribute('data-ancre') && document.getElementById(b.getAttribute('data-ancre'));
+      (ancre || p).scrollIntoView({behavior:'smooth', block:'start'});
     };
   });
   // Demandes en attente : l'alerte se voit aussi sur le bouton du sommaire.
@@ -444,6 +448,11 @@ document.getElementById('detGo').onclick = function(){
     }).observe(badge, {attributes:true, attributeFilter:['hidden']});
   });
   marquer();
+  if (location.hash === '#audioprono') {
+    var fam = document.getElementById('famPronos'), carte = document.getElementById('cAudioHerve');
+    if (fam) { fam.open = true; marquer(); }
+    if (carte) setTimeout(function(){ carte.scrollIntoView({block:'start'}); }, 50);
+  }
 })();
 </script>
 <script src="/site.js?v=20261229audioprono"></script>
