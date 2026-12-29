@@ -124,7 +124,7 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <div id="rendu"></div>
 <p id="infoDate" class="note2"></p>
 <p id="zoneMaj" style="margin-top:16px"><button class="btn" id="majSite" type="button" style="display:block;width:100%;padding:16px;font-size:18px">Mettre à jour le site avec mon fichier</button></p>
-<p class="note2" id="majExplique">Un seul geste : le site lit la date dans ton fichier et fait ce qu'il faut tout seul. Journée d'aujourd'hui : elle paraît tout de suite. Journée de demain : elle est gardée en attente et elle paraîtra demain matin toute seule, sans autre geste de ta part. Journée déjà passée : elle est rangée en archive, sans toucher à la journée en cours.</p>
+<p class="note2" id="majExplique">Un seul geste : le site lit la date dans ton fichier et fait ce qu'il faut tout seul. Journée d'aujourd'hui : elle paraît tout de suite. Journée de demain : elle est gardée en attente, le site l'affiche dès que le Quinté du jour est couru, et elle devient la journée en cours demain matin toute seule, sans autre geste de ta part. Journée déjà passée : elle est rangée en archive, sans toucher à la journée en cours.</p>
 <details class="explMq"><summary>Je veux choisir moi-même, en phrases complètes</summary>
 <p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="publier" type="button">Publier maintenant, tout de suite</button><button class="btn ghost" id="publierAttente" type="button">Mettre en attente pour demain matin</button></p>
 </details>
@@ -686,7 +686,7 @@ function majBoutons(){
   var iso = function(x){ return String(x || '').split('/').reverse().join('-'); };
   var futur = iso(donnees && donnees.date) > iso(auj);
   var passe = iso(donnees && donnees.date) < iso(auj);
-  document.getElementById('infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente. Pour absorber ses arrivées dans ton fichier, utilise l\'encadré doré du soir à l\'étape 3.' : futur ? ' C\'est une journée à venir : appuie sur le gros bouton « Mettre à jour le site » ci-dessous, elle sera gardée en attente et elle paraîtra demain matin toute seule, sans autre geste de ta part. La journée en cours ne bouge pas ce soir.' : ' C\'est la journée d\'aujourd\'hui : appuie sur le gros bouton « Mettre à jour le site » ci-dessous, elle paraîtra tout de suite.');
+  document.getElementById('infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente. Pour absorber ses arrivées dans ton fichier, utilise l\'encadré doré du soir à l\'étape 3.' : futur ? ' C\'est une journée à venir : appuie sur le gros bouton « Mettre à jour le site » ci-dessous, elle sera gardée en attente et le site l\'affichera dès que le Quinté du jour sera couru, sans autre geste de ta part.' : ' C\'est la journée d\'aujourd\'hui : appuie sur le gros bouton « Mettre à jour le site » ci-dessous, elle paraîtra tout de suite.');
   document.getElementById('publier').className = 'btn ghost';
   document.getElementById('publierAttente').className = 'btn ghost';
   document.getElementById('publier').disabled = false;
@@ -713,7 +713,7 @@ function publier(attente, b){
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
       if (!x.ok) { m.className = 'msg err'; m.textContent = x.d.erreur || 'Erreur.'; b.disabled = false; return; }
-        if (attente) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + (donnees.date || '') + ' est bien reçue et gardée en attente. Elle paraîtra demain matin toute seule, tu n\'as rien d\'autre à faire. Ce soir, le site montre toujours la journée en cours, c\'est normal.'; etatAttente(); }
+        if (attente) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + (donnees.date || '') + ' est bien reçue et gardée en attente. Le site l\'affiche dès que le Quinté du jour est couru, tu n\'as rien d\'autre à faire.'; etatAttente(); }
         else if (x.d.archive) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + x.d.archive + ' est rangée en archive. La journée en cours n\'a pas été touchée, c\'est normal.'; }
         else { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : le site est à jour avec la journée du ' + (donnees.date || '') + '. Les membres voient maintenant la mise à jour.<br><a href="/pronostics.html">Voir la page Pronos Quinté+</a> · <a href="/">Voir l\'accueil</a>'; }
         m.scrollIntoView({behavior:'smooth', block:'center'});
@@ -741,7 +741,7 @@ function etatAttente(){
   fetch('/api/admin/basculer', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
     var c = document.getElementById('cAttente');
     if (!d || !d.elements || !d.elements.length) { c.hidden = true; return; }
-    document.getElementById('attenteTxt').innerHTML = d.elements.map(function(x){ return '✓ <b>' + x.nom + '</b>' + (x.detail ? ' — ' + x.detail : ''); }).join('<br>') + '<br><span class="note2">Le site montre toujours la journée en cours. Rien ne change tant que tu n\'as pas basculé.</span>';
+    document.getElementById('attenteTxt').innerHTML = d.elements.map(function(x){ return '✓ <b>' + x.nom + '</b>' + (x.detail ? ' — ' + x.detail : ''); }).join('<br>') + '<br><span class="note2">Le Quinté de demain s\'affiche dès que celui du jour est couru ; la bascule du matin se fait toute seule.</span>';
     c.hidden = false;
   });
 }
