@@ -17,7 +17,7 @@
 // (ticket de plusieurs combinaisons) : 3 × 1,50 € = 4,50 € par course, bilan séparé. Dans l'archive Excel,
 // aucun rapport 2 sur 4 n'est archivé : seule la touche est mesurée (130/264, 49,2 % au classement commun),
 // le rendement se mesurera en vrai pendant le test, sans promesse.
-import { lireContenu } from './_auth.js';
+import { lireContenu, ecrireContenu } from './_auth.js';
 import { detailCourse } from './_pmu.js';
 import { prog, courseBrute, evaluer, jourParis } from './_jeu.js';
 
@@ -47,6 +47,60 @@ export function classementCommun(q) {
   for (const [h, r] of tab) ajoute(h, r);
   return [...pos.keys()].map((h, i) => ({ h, i, n: pos.get(h).length, m: pos.get(h).reduce((s, x) => s + x, 0) / pos.get(h).length }))
     .sort((a, b) => b.n - a.n || a.m - b.m || a.i - b.i).map((x) => x.h);
+}
+
+// Quinté d'un jour donné, avec bascule automatique le matin (29/12/2026, Bruno :
+// ticket du jour et cheval du Quinté absents alors que le Quinté était en ligne).
+// La journée préparée la veille et mise en attente devient la journée publiée dès
+// le premier passage du jour, sans geste en plus, comme le course par course.
+// Cas du 29/12 : le Quinté du jour avait été publié la veille après la course,
+// mais avec la date de la veille dans le fichier ; il est reconnu seulement s'il
+// correspond exactement à la course Quinté+ du jour (même nombre de partants,
+// cotes pour exactement ces partants, synthèse et classement dans les partants)
+// et s'il a été mis en ligne après le départ de la veille. Sa date est alors
+// réparée et il est rangé sous sa vraie date ; l'archive de la veille ne bouge pas.
+export async function quintePourJour(db, iso) {
+  const frDe = (x) => x.split('-').reverse().join('/');
+  const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
+  const date = await lireContenu(db, 'quinte-' + iso);
+  if (date && isoDe(date.date) === iso) return date;
+  const attente = await lireContenu(db, 'quinte_attente');
+  if (attente && isoDe(attente.date) === iso) {
+    if (iso <= jourParis()) {
+      await ecrireContenu(db, 'quinte', attente);
+      await ecrireContenu(db, 'quinte-' + iso, attente);
+      await db.prepare('DELETE FROM contenu WHERE cle = ?').bind('quinte_attente').run();
+    }
+    return attente;
+  }
+  const courant = await lireContenu(db, 'quinte');
+  if (!courant) return null;
+  if (isoDe(courant.date) === iso) { await ecrireContenu(db, 'quinte-' + iso, courant); return courant; }
+  const veille = new Date(Date.parse(iso + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  if (iso !== jourParis() || isoDe(courant.date) !== veille) return null;
+  const maj = Date.parse(String(courant.maj || '').replace(' ', 'T') + 'Z');
+  if (!(maj >= Date.parse(veille + 'T12:00:00Z'))) return null;
+  try {
+    const p = await prog(db, iso);
+    let cible = null;
+    for (const re of (p && p.programme && p.programme.reunions) || []) for (const c of re.courses || [])
+      if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) cible = { re, c };
+    if (!cible || !cible.c.heureDepart || Date.now() > cible.c.heureDepart - 5 * 60000) return null;
+    const det = await detailCourse(db, pmuDate(iso), cible.re.numOfficiel, cible.c);
+    const partants = (det.partants || []).filter((x) => !x.np);
+    const ok = new Set(partants.map((x) => x.n));
+    const cotes = Array.isArray(courant.cotes) ? courant.cotes : [];
+    const synthese = Array.isArray(courant.synthese) ? courant.synthese.map(Number) : [];
+    if (courant.partants !== partants.length || cotes.length !== partants.length
+      || !cotes.every((x) => ok.has(+x.n))
+      || synthese.length < 8 || new Set(synthese).size !== synthese.length
+      || !synthese.every((n) => ok.has(n))
+      || classementCommun(courant).filter((n) => ok.has(n)).length < 6) return null;
+    const repare = { ...courant, date: frDe(iso) };
+    await ecrireContenu(db, 'quinte', repare);
+    await ecrireContenu(db, 'quinte-' + iso, repare);
+    return repare;
+  } catch (e) { return null; }
 }
 
 let pret = false;
@@ -90,7 +144,7 @@ async function figer(db, iso) {
   if (deja) return;
   const n = await db.prepare("SELECT COUNT(*) AS n FROM td_ticket_test WHERE statut != 'abandon'").first();
   if (n && n.n >= TEST_COURSES) return; // les 100 courses sont jouées : le test est terminé, on ne prolonge pas en douce
-  const q = await lireContenu(db, 'quinte-' + iso);
+  const q = await quintePourJour(db, iso);
   if (!q) return; // Quinté du jour pas encore publié
   const p = await prog(db, iso);
   let cible = null;

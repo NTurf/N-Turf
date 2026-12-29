@@ -19,7 +19,7 @@ import { lireContenu } from './_auth.js';
 import { detailCourse } from './_pmu.js';
 import { prog, courseBrute, jourParis } from './_jeu.js';
 import { recalculerQuinte } from './_quinte.js';
-import { classementCommun } from './_ticket_test.js';
+import { classementCommun, quintePourJour } from './_ticket_test.js';
 import { cpcDuJour, coursesDe } from './_banc_marqueurs.js';
 
 export const CDJ_DEBUT = '2026-12-26'; // cheval du Quinté : rien de rétroactif
@@ -45,7 +45,7 @@ export async function initChevalJour(db) {
 
 // Candidat depuis le Quinté publié par Bruno : le plus solide mesuré dans les 3 d'abord.
 async function candidatQuinte(db, iso) {
-  const q = await lireContenu(db, 'quinte-' + iso);
+  const q = await quintePourJour(db, iso);
   if (!q || !q.lignes) return null;
   const m = recalculerQuinte(JSON.parse(JSON.stringify(q)));
   const ordre = [];
