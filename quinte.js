@@ -4,13 +4,16 @@ function lienPro(type, nom){
   var e = String(nom || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
   return nom ? '<a class="lpro" style="color:inherit;text-decoration:underline dotted" href="/pro.html?id=' + encodeURIComponent(id) + '">' + e + '</a>' : '';
 }
-// 29/12/2026 (Bruno) : petit numéro doré en bas à droite de chaque case
-// des classements et des approches du Quinté (pondéré, synthèse, perso,
-// cote midi, TCR, ALGO, PERSO) : il dit la place dans le classement,
-// numéro un, deux, trois et ainsi de suite. La case doit être en
-// position:relative pour que le petit numéro se pose dans son coin.
-function petitPlaceQ(i){
-  return '<span class="pq-place" style="position:absolute;right:3px;bottom:2px;color:#8A6400;font-size:10px;font-weight:900;line-height:1">' + (i + 1) + '</span>';
+// 29/12/2026 (Bruno) : petit numéro doré en bas à droite de chaque case.
+// Dans le tableau A-D, il dit la place concernée, de 1 à 5. Dans les
+// classements et les approches, il dit le rang de force de la case dans
+// sa ligne, calculé depuis les scores réels de cette ligne : 1 pour la
+// case la plus forte, puis 2, 3 et ainsi de suite, sans jamais écrire
+// simplement 1, 2, 3 à la suite quand les scores disent autre chose.
+// La case doit être en position:relative pour que le petit numéro se
+// pose dans son coin bas droit.
+function petitPlaceQ(n){
+  return '<span class="pq-place" style="position:absolute;right:3px;bottom:2px;color:#8A6400;font-size:10px;font-weight:900;line-height:1">' + n + '</span>';
 }
 // Lecture du fichier N-Turf (.xlsm) et affichage du Quinté — utilisé par l'administration et l'espace membres
 var NT = (function(){
@@ -140,7 +143,7 @@ var NT = (function(){
     TCR: [[92,50,31,32,28,31,22,17,12,8,9,3],[54,34,34,36,19,31,27,21,22,12,17,5],[43,38,25,28,33,22,38,22,19,16,16,10],[24,34,24,39,36,28,23,24,21,19,13,14],[16,24,31,20,31,26,27,26,31,16,18,6]],
     ALGO: [[30,21,15,16,9,16,12,9,7,3,2,0,1,0,0,0],[22,15,16,12,15,9,12,13,8,4,4,5,1,0,0,0],[16,15,10,15,14,15,12,8,6,7,2,4,2,0,0,0],[19,10,15,15,16,6,10,12,11,5,3,4,1,1,0,0],[7,10,10,15,7,13,11,10,11,6,5,2,2,0,0,0]]
   };
-  function forceApproche(q, nom, rang, total){
+  function forcesApproche(q, nom, total){
     var poids = [5, 4, 3, 2, 1], forces = [];
     var scoreApproche = (q && q.score && q.score.length >= 5 && q.score[0] && q.score[0][nom])
       ? q.score.map(function(pl){ return pl[nom] || []; })
@@ -160,10 +163,48 @@ var NT = (function(){
       // on étale chaque ligne sur toute l'échelle, de sa place la plus faible
       // affichée à sa place la plus forte, pour que l'œil voie vraiment
       // la différence, sans revenir à l'orange qui faisait mal aux yeux.
-      if (max > min) return (forces[rang] - min) / (max - min);
-      if (max > 1) return forces[rang] / max;
+      if (max > min) return forces.map(function(f){ return (f - min) / (max - min); });
+      if (max > 1) return forces.map(function(f){ return f / max; });
     }
-    return total > 1 ? 1 - rang / (total - 1) : 1;
+    return Array.apply(null, { length: total }).map(function(_, i){ return total > 1 ? 1 - i / (total - 1) : 1; });
+  }
+  function forceApproche(q, nom, rang, total){
+    return forcesApproche(q, nom, total)[rang];
+  }
+  // 29/12/2026 (Bruno) : le petit chiffre doré ne doit pas être écrit
+  // 1, 2, 3, 4, 5 à la suite sans respecter les scores de chaque ligne.
+  // Il est donc le rang de force de la case dans sa propre ligne, depuis
+  // les mêmes scores réels que le dégradé : la case la plus forte porte
+  // 1, la suivante 2, et une case plus loin mais plus forte qu'une case
+  // précédente porte un plus petit chiffre qu'elle. Égalité de score,
+  // même petit chiffre.
+  function rangsDepuisForces(forces){
+    return forces.map(function(f){
+      return 1 + forces.filter(function(x){ return x > f + 0.000000001; }).length;
+    });
+  }
+  function rangsApproche(q, nom, total){
+    return rangsDepuisForces(forcesApproche(q, nom, total));
+  }
+  // La cote midi n'a pas de ligne dans la page Score : sa force vient de
+  // la cote elle-même, la plus basse étant la plus forte. Le dégradé et
+  // le petit chiffre suivent donc les cotes réelles du midi, pas
+  // simplement l'ordre d'écriture de la ligne.
+  function forcesCoteMidi(q, ligne){
+    var cotes = {};
+    ((q && q.cotes) || []).forEach(function(c){ cotes[c.n] = c.cote; });
+    ((q && q.cotesMidi) || []).forEach(function(c){ cotes[c.n] = c.cote; });
+    var valeurs = ligne.map(function(n){ return Number(cotes[n]); });
+    if (!ligne.length || valeurs.some(function(v){ return !isFinite(v) || v <= 0; })) {
+      return ligne.map(function(_, i){ return ligne.length > 1 ? 1 - i / (ligne.length - 1) : 1; });
+    }
+    var logs = valeurs.map(function(v){ return Math.log(v); });
+    var min = Math.min.apply(null, logs), max = Math.max.apply(null, logs);
+    if (!(max > min)) return ligne.map(function(){ return 0.5; });
+    return logs.map(function(v){ return (max - v) / (max - min); });
+  }
+  function rangsCoteMidi(q, ligne){
+    return rangsDepuisForces(forcesCoteMidi(q, ligne));
   }
   // 29/12/2026 (Bruno) : « la couleur du premier ça va, le deuxième on
   // sait pas qui c'est, le troisième on sait pas qui c'est, le quatrième
@@ -185,21 +226,26 @@ var NT = (function(){
   // en bleu marine doux soutenu (62 % de clarté), case la plus faible
   // presque blanche (90 %), et entre les deux l'écart suit l'écart des
   // scores, sans inverser leur ordre. Chiffre toujours bleu marine.
-  // La cote midi, sans ligne dans la page Score, garde un dégradé
-  // régulier par place (repli de forceApproche).
+  // La cote midi, sans ligne dans la page Score, suit la force des
+  // cotes réelles du midi : cote la plus basse, case la plus soutenue.
   function fondApprocheUni(q, nom, rang, total){
     var force = forceApproche(q, nom, rang, total);
     return 'hsl(214,48%,' + Math.round(90 - 28 * force) + '%)';
   }
   // 29/12/2026 (Bruno, maquette fidèle validée) : brillance douce et
   // classieuse, léger reflet en haut de chaque case, même bleu marine doux.
-  function fondApproche(q, nom, rang, total){
-    var force = forceApproche(q, nom, rang, total);
+  function fondDepuisForce(force){
     var clair = Math.round(90 - 28 * force);
     return 'linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clair + 5) + '%),hsl(214,48%,' + clair + '%))';
   }
+  function fondApproche(q, nom, rang, total){
+    return fondDepuisForce(forceApproche(q, nom, rang, total));
+  }
   function styleApproche(q, nom, rang, total){
     return 'background:' + fondApproche(q, nom, rang, total) + '!important;color:#0D1E3D!important';
+  }
+  function styleCoteMidi(q, ligne, rang){
+    return 'background:' + fondDepuisForce(forcesCoteMidi(q, ligne)[rang]) + '!important;color:#0D1E3D!important';
   }
 
   // 29/12/2026 (Bruno, maquette fidèle validée) : le premier tableau n'est
@@ -331,7 +377,7 @@ var NT = (function(){
       JOUER = !!q.jouer;
       if (partie === 'saisie') return JOUER ? msgJouer() : '<p class="note2">🔒 Le tableau de saisie est réservé aux membres. <a href="/inscription.html">Inscription gratuite</a></p>';
       // visiteur : les 3 premiers de la synthèse N-TURF, le reste caché
-      h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2>' + (q.synthese && q.synthese.length ? '<div class="sel pq-gros pq-aligne" style="--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>'+q.synthese.map(function(n, i){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'" style="position:relative">'+esc(n)+petitPlaceQ(i)+'</span>'; }).join('')+cadenas(q.masques)+casesVides(q.synthese.length + (q.masques || 0))+'</div>' : '<p class="empty">La synthèse arrive.</p>') + '</section>';
+      h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2>' + (q.synthese && q.synthese.length ? '<div class="sel pq-gros pq-aligne" style="--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>'+q.synthese.map(function(n, i){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'" style="position:relative">'+esc(n)+petitPlaceQ(rangsApproche(q, 'SYNTHESE', q.synthese.length + (q.masques || 0))[i])+'</span>'; }).join('')+cadenas(q.masques)+casesVides(q.synthese.length + (q.masques || 0))+'</div>' : '<p class="empty">La synthèse arrive.</p>') + '</section>';
       h += JOUER ? msgJouer() : '<p class="note2">🔒 Le tableau de saisie, les classements, les approches (TCR, ALGO…), les études et la sélection complète sont réservés aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>';
       if (raps.length) h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
       return h;
@@ -407,19 +453,20 @@ var NT = (function(){
       var a = q.lignes[L] || []; if (!a.length) return;
       h += '<tr class="lig"><th>Ligne '+L+'</th>'+a.map(function(n, k){
         var hit = arr.indexOf(n) >= 0, place = mc.couleurs[L + k];
-        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="position:relative;background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#0D1E3D' + (hit ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #c8102e"' : ''))+'>'+esc(n)+(place ? petitPlaceQ(place - 1) : '')+'</td>';
+        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="position:relative;background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#0D1E3D' + (hit ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #c8102e"' : ''))+'>'+esc(n)+(place ? petitPlaceQ(place) : '')+'</td>';
       }).join('')+casesVides(a.length, 'td')+'</tr>';
     });
     h += '</table></div>';
     h += blocCouleurs();
     h += blocCroisements();
     var TCL = touchesClassements(q, arr, raps, variantes), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
-    h += '<h3 class="pq-titre" id="pq-classements">Le pondéré, la synthèse et le perso</h3><p class="note2">Le petit chiffre doré en bas à droite de chaque case indique la place dans le classement : numéro un, deux, trois et ainsi de suite.</p><div class="pq-tableau"><table class="saisie">';
+    h += '<h3 class="pq-titre" id="pq-classements">Le pondéré, la synthèse et le perso</h3><p class="note2">Le petit chiffre doré en bas à droite de chaque case indique son rang de force dans sa ligne, selon les scores réels de cette ligne : 1 pour la case la plus forte, puis 2, 3 et ainsi de suite, sans suivre simplement l’ordre d’écriture.</p><div class="pq-tableau"><table class="saisie">';
     [['Classement pondéré', q.pondere, '', 'PONDERE'], ['Synthèse', q.synthese, 'syn', 'SYNTHESE'], ['Pronos Perso', q.perso, '', 'PERSO']].forEach(function(r){
       if (!r[1] || !r[1].length) return;
+      var rangsForce = rangsApproche(q, r[3], r[1].length);
       h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n, i){
         var arrive = arr.indexOf(n) >= 0;
-        return '<td'+(arrive?' class="hit"':'')+(r[3] ? ' style="position:relative;' + styleApproche(q, r[3], i, r[1].length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : '')+'>'+esc(n)+petitPlaceQ(i)+'</td>';
+        return '<td'+(arrive?' class="hit"':'')+(r[3] ? ' style="position:relative;' + styleApproche(q, r[3], i, r[1].length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : '')+'>'+esc(n)+petitPlaceQ(rangsForce[i])+'</td>';
       }).join('')+casesVides(r[1].length, 'td')+'</tr>';
     });
     h += '</table></div>';
@@ -432,21 +479,22 @@ var NT = (function(){
     if (approches.length || ligneMidi.length) {
       var nbColonnes = Math.max(ligneMidi.length, Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }).concat([0])));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
-      h += '<p class="note2"><b>Lecture des cases :</b> une seule couleur bleu marine doux, plus soutenue quand la case est forte, plus claire quand elle est faible. <b>Contour rouge :</b> cheval à l’arrivée. Le petit chiffre doré en bas à droite de chaque case indique la place dans le classement. Aucune promesse de gain.</p>';
+      h += '<p class="note2"><b>Lecture des cases :</b> une seule couleur bleu marine doux, plus soutenue quand la case est forte, plus claire quand elle est faible. <b>Contour rouge :</b> cheval à l’arrivée. Le petit chiffre doré en bas à droite de chaque case indique son rang de force dans sa ligne, selon les scores réels de cette ligne, et pour la cote midi selon les cotes réelles du midi : 1 pour la case la plus forte. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
       if (ligneMidi.length) {
+        var rangsMidi = rangsCoteMidi(q, ligneMidi);
         h += '<tr class="pq-approche-ligne"><th>Cote midi</th>' + ligneMidi.map(function(n, i){
           var arrive = arr.indexOf(n) >= 0;
-          return '<td class="' + (arrive ? 'hit' : '') + '" title="Cote midi n°' + (i + 1) + '" style="position:relative;' + styleApproche(q, 'MIDI', i, ligneMidi.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + petitPlaceQ(i) + '</td>';
+          return '<td class="' + (arrive ? 'hit' : '') + '" title="Cote midi, force n°' + rangsMidi[i] + ' dans la ligne" style="position:relative;' + styleCoteMidi(q, ligneMidi, i) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + petitPlaceQ(rangsMidi[i]) + '</td>';
         }).join('');
         for (var vm = ligneMidi.length; vm < Math.max(nbColonnes, nbCols); vm++) h += '<td class="pq-case-vide" aria-hidden="true"></td>';
         h += '</tr>';
       }
       approches.forEach(function(k){
-        var a = q.approches[k], total = a.selection.length;
+        var a = q.approches[k], total = a.selection.length, rangsForce = rangsApproche(q, k, total);
         h += '<tr class="pq-approche-ligne pq-approche-' + k.toLowerCase() + '"><th>' + k + '</th>' + a.selection.map(function(n, i){
           var arrive = arr.indexOf(n) >= 0;
-          return '<td class="' + (arrive ? 'hit' : '') + '" title="' + k + ' n°' + (i + 1) + '" style="position:relative;' + styleApproche(q, k, i, total) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + petitPlaceQ(i) + '</td>';
+          return '<td class="' + (arrive ? 'hit' : '') + '" title="' + k + ', force n°' + rangsForce[i] + ' dans la ligne" style="position:relative;' + styleApproche(q, k, i, total) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + petitPlaceQ(rangsForce[i]) + '</td>';
         }).join('');
         for (var v = total; v < Math.max(nbColonnes, nbCols); v++) h += '<td class="pq-case-vide" aria-hidden="true"></td>';
         h += '</tr>';
@@ -801,7 +849,7 @@ function cpcQuinte(dfr, arr, nbCols){
     if (!d || !d.synthese || !d.synthese.length) return '<div id="cpcQ"></div>';
     var vides = ''; for (var i = d.synthese.length; i < nbCols; i++) vides += '<span class="pq-vide" aria-hidden="true"></span>';
     return '<div id="cpcQ" style="border:1.5px solid #AFC3E2;border-radius:10px;padding:6px 0;margin:7px 0;background:#F7F9FD"><b style="color:#0D1E3D;padding:0 10px">Synthèse du course par course — même course</b><div class="sel pq-aligne pq-cpc-aligne" style="margin-top:4px;--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
-      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="position:relative;background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#0D1E3D;border-color:#AFC3E2' + ((arr || []).indexOf(n) >= 0 ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + n + petitPlaceQ(k) + '</span>'; }).join('') + vides + '</div></div>';
+      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="position:relative;background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#0D1E3D;border-color:#AFC3E2' + ((arr || []).indexOf(n) >= 0 ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + n + petitPlaceQ(k + 1) + '</span>'; }).join('') + vides + '</div></div>';
   }
   if (CPCQ[iso] !== undefined) return rendre(CPCQ[iso]);
   CPCQ[iso] = null;
