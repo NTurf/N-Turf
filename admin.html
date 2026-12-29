@@ -170,6 +170,77 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <section class="card"><h2>Mes coups de cœur ❤</h2><p style="color:var(--soft)">Ajoute tes coups de cœur du course par course depuis ton téléphone, sans republier le fichier.</p><p><a class="btn" href="/admin-coeurs.html">Coups de cœur du jour</a> <a class="btn ghost" href="/admin-coeurs.html?demain=1">Préparer demain</a></p></section>
 <!-- 13/12/2026 : le Banc d'essai est sorti de l'Administration : lien « 🧪 Banc d'essai » dans le menu de gauche (administrateur et membres choisis) -->
 <section class="card"><h2>Repérés de Fanny</h2><p style="color:var(--soft)">Recopie ses chevaux du jour avec sa photo à côté.</p><p><a class="btn" href="/admin-fanny.html">Fanny du jour</a> <a class="btn ghost" href="/admin-fanny.html?demain=1">Préparer demain</a></p></section>
+<section class="card" id="cAudioHerve" style="border:2px solid var(--gold)"><h2>🎧 Audio Hervé et Patricia</h2>
+<p style="color:var(--soft)">Dépose ici le fichier audio d'Hervé et Patricia, par exemple le Flash du matin ou la dernière minute de midi, et il paraît tout de suite sur la page <a href="/herve-et-patricia">Hervé et Patricia</a>, avec son propre lecteur, sans embêter personne et sans republier le site. Écris le titre en toutes lettres, ajoute une phrase d'explication si tu veux, choisis le fichier audio sur ton ordinateur ou ton téléphone, puis appuie sur « Publier l'audio ». Le plus récent paraît en premier sur la page, et les douze derniers audios sont conservés.</p>
+<label style="display:block;margin:10px 0 4px;font-weight:800">Titre de l'audio</label>
+<input type="text" id="audioHerveTitre" value="Dernière minute de midi" maxlength="120" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit">
+<label style="display:block;margin:10px 0 4px;font-weight:800">Phrase d'explication, facultative</label>
+<input type="text" id="audioHerveTexte" placeholder="Par exemple : Vincennes, Prix de Craon, le 9 Pantocrator est promu." maxlength="300" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit">
+<label style="display:block;margin:10px 0 4px;font-weight:800">Fichier audio, MP3, M4A, OGG ou WAV, 6 mégaoctets au maximum</label>
+<input type="file" id="audioHerveFichier" accept="audio/*,.mp3,.m4a,.ogg,.wav" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
+<p style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="audioHervePublier">🎧 Publier l'audio</button><a class="btn ghost" href="/herve-et-patricia">Voir la page Hervé et Patricia</a></p>
+<p class="msg" id="audioHerveMsg"></p>
+<div id="audioHerveListe"><p class="empty">Je charge les audios déjà déposés…</p></div>
+<script>
+(function(){
+  var titre=document.getElementById('audioHerveTitre'), texte=document.getElementById('audioHerveTexte'),
+      fichier=document.getElementById('audioHerveFichier'), bouton=document.getElementById('audioHervePublier'),
+      msg=document.getElementById('audioHerveMsg'), liste=document.getElementById('audioHerveListe');
+  function dire(t, ok){ msg.className='msg'+(ok?' ok':''); msg.textContent=t; }
+  function afficher(audios){
+    liste.innerHTML='';
+    if(!audios || !audios.length){
+      liste.innerHTML='<p class="empty">Aucun audio déposé depuis l’Administration pour le moment. Le Flash du matin et la dernière minute du 29 décembre 2026 sont déjà sur la page.</p>';
+      return;
+    }
+    audios.forEach(function(a){
+      var ligne=document.createElement('p');
+      ligne.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--gold);padding:10px 0;margin:0';
+      var nom=document.createElement('span');
+      nom.textContent='🎧 '+(a.titre||'Hervé et Patricia')+(a.jour?' · '+a.jour.split('-').reverse().join('/'):'')+' · '+Math.round((a.taille||0)/1024)+' Ko';
+      var retirer=document.createElement('button');
+      retirer.type='button'; retirer.className='btn ghost'; retirer.textContent='Retirer';
+      retirer.onclick=function(){
+        if(!confirm('Retirer cet audio de la page Hervé et Patricia ?')) return;
+        fetch('/api/admin/audio-herve?id='+encodeURIComponent(a.id),{method:'DELETE',credentials:'same-origin'})
+          .then(function(r){ return r.json(); })
+          .then(function(d){ if(d.erreur){ dire(d.erreur); return; } dire('Audio retiré de la page.', true); afficher(d.audios); })
+          .catch(function(){ dire('Le retrait n’a pas abouti, réessaie dans un instant.'); });
+      };
+      ligne.appendChild(nom); ligne.appendChild(retirer); liste.appendChild(ligne);
+    });
+  }
+  fetch('/api/admin/audio-herve',{credentials:'same-origin'})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ afficher(d.audios); })
+    .catch(function(){ liste.innerHTML=''; });
+  bouton.onclick=function(){
+    var f=fichier.files && fichier.files[0];
+    if(!f){ dire('Choisis d’abord le fichier audio, puis appuie sur « Publier l’audio ».'); return; }
+    if(f.size>6*1024*1024){ dire('Ce fichier est trop gros : 6 mégaoctets au maximum, soit environ trois minutes en MP3.'); return; }
+    bouton.disabled=true; dire('Envoi de l’audio en cours, ne ferme pas la page…');
+    var jour=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+    f.arrayBuffer().then(function(buf){
+      return fetch('/api/admin/audio-herve',{method:'POST',credentials:'same-origin',
+        headers:{'content-type':f.type||'audio/mpeg',
+          'x-audio-titre':encodeURIComponent(titre.value.trim()||'Hervé et Patricia'),
+          'x-audio-texte':encodeURIComponent(texte.value.trim()),
+          'x-audio-jour':encodeURIComponent(jour)},
+        body:buf});
+    }).then(function(r){ return r.json(); }).then(function(d){
+      bouton.disabled=false;
+      if(d.erreur){ dire(d.erreur); return; }
+      fichier.value='';
+      dire('✓ Audio publié : il est maintenant sur la page Hervé et Patricia, en premier, avec son lecteur.', true);
+      afficher(d.audios);
+    }).catch(function(){
+      bouton.disabled=false;
+      dire('L’envoi n’a pas abouti, vérifie ta connexion puis réessaie.');
+    });
+  };
+})();
+</script>
+</section>
 <section class="card"><h2>Analyses</h2><p style="color:var(--soft)">Colle les analyses des pronostiqueurs (L'Oeil du Trot, Turfiste.com, Fanny) et donne-leur le droit d'écrire eux-mêmes.</p><p><a class="btn" href="/ecrire-analyse.html">Écrire / gérer les analyses</a></p></section>
 <section class="card"><h2>Études</h2><p style="color:var(--soft)">Publie les images d'étude (Quinté+, Réunion 1, outsiders, trotteurs) pour les membres.</p><p><a class="btn" href="/admin-etudes.html">Études du jour</a> <a class="btn ghost" href="/admin-etudes.html?demain=1">Préparer demain</a></p></section>
 <section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
