@@ -68,7 +68,7 @@ footer a{color:var(--soft);margin:0 6px}
 h3{color:var(--gold);font-size:17px;margin:18px 0 8px}
 .ch{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 4px;margin:2px;border-radius:8px;background:var(--navy2);border:1px solid var(--line);font-weight:700}
 .ch.piv{background:var(--gold);color:var(--navy);border-color:var(--gold)}
-.ch.hit{background:#f9dadd;color:#8e1f28;border-color:#e6a1a8}
+.ch.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#174A8B;border-color:#174A8B}
 .sub{color:var(--soft);font-size:13px;margin:8px 0 2px}
 .lig{margin:0 0 2px}
 .arrivee{margin:8px 0 4px}
@@ -78,11 +78,11 @@ table.saisie th{text-align:left;font-size:12px;color:var(--soft);font-weight:600
 table.saisie td{text-align:center;font-weight:700;padding:6px 0;border:1px solid var(--line)}
 table.saisie tr.syn td{background:var(--gold);color:var(--navy)}
 table.saisie tr.syn th{color:var(--gold)}
-table.saisie td.hit{background:#f9dadd;color:#8e1f28}
+table.saisie td.hit{color:#174A8B;box-shadow:inset 0 0 0 1.5px #174A8B}
 table.rap{border-collapse:collapse;width:100%}
 table.rap td{padding:5px 2px;border-bottom:1px solid var(--line)}
 table.rap td:last-child{text-align:right;font-weight:700;color:var(--gold)}
-.top3 div.hit{background:#f9dadd;color:#8e1f28}
+.top3 div.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#174A8B}
 a.tile{display:block}
 a.tile[hidden]{display:none}
 nav.tabs.inner{padding:0 0 8px;flex-wrap:wrap}
@@ -381,7 +381,7 @@ header .btn.ghost{color:var(--navy);border-color:var(--navy)}
 .misebar .cap{margin-left:auto;text-align:right}.misebar .cap b{color:var(--blue);font-size:16px}
 .valider{background:linear-gradient(135deg,#C9960C,#F0B429);border:0;border-radius:13px;padding:13px;width:100%;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--navy);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 20px rgba(201,150,12,.4)}
 .valider[hidden]{display:none}
-.ch.hit{background:#f9dadd;color:#8e1f28;border-color:#e6a1a8}
+.ch.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#174A8B;border-color:#174A8B}
 .globe{background:linear-gradient(135deg,var(--navy),#1A2F58);border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:10px;border:1px solid rgba(201,150,12,.4);margin-bottom:10px}
 .globe .gi{font-size:28px}.globe .gt{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
 .globe .gs{font-size:11px;color:rgba(255,255,255,.6)}
@@ -412,7 +412,7 @@ header .btn.ghost{color:var(--navy);border-color:var(--navy)}
 .ptous .rg{width:20px;font-weight:900;color:var(--navy)}
 .ptous .lst{flex:1;display:flex;flex-wrap:wrap;gap:2px}
 .ptous .lst i{font-style:normal;font-size:12px;font-weight:700;border:1px solid var(--dark);border-radius:5px;padding:0 4px}
-.ptous .lst i.hit{background:#f9dadd;color:#8e1f28;border-color:#e6a1a8}
+.ptous .lst i.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#174A8B;border-color:#174A8B}
 .regl{padding-left:18px;font-size:14px;color:var(--soft)}.regl li{margin:6px 0}.regl b{color:var(--navy)}
 table.st.cl{font-size:12.5px;table-layout:auto}
 table.st.cl td,table.st.cl th{padding:7px 3px}
@@ -491,8 +491,8 @@ label.chk input{width:auto;margin:0}
 @media (max-width:600px){.cf-fen{height:52vh}}
 /* Tableau du Quinté lisible après l'arrivée */
 table.saisie tr.bas td{color:var(--navy);font-weight:700;font-size:16px}
-table.saisie tr.bas td.hit,table.saisie td.hit{background:#f9dadd!important;color:#8e1f28!important;font-weight:800}
-table.saisie tr.lig td.arr{background:#f9dadd!important;color:#8e1f28!important;font-weight:800;box-shadow:none}
+table.saisie tr.bas td.hit,table.saisie td.hit{color:#174A8B!important;font-weight:800;box-shadow:inset 0 0 0 1.5px #174A8B}
+table.saisie tr.lig td.arr{color:#174A8B!important;font-weight:800;box-shadow:inset 0 0 0 1.5px #174A8B}
 table.saisie th{color:var(--navy);font-weight:700}
 /* Course par course : numéros de course discrets, chevaux bien lisibles */
 .cbtn{gap:5px}
@@ -567,7 +567,7 @@ main > h1:not(.nlogo), main h1#titre{display:block;font-family:'Playfair Display
 @media (max-width:600px){ main > h1:not(.nlogo), main h1#titre{font-size:28px} }
 
 /* Accueil : chevaux de notre synthèse dans l'arrivée */
-.arr .n .cite, .note2 .cite{display:inline-block;min-width:24px;padding:0 5px;border-radius:6px;background:#f9dadd;color:#8e1f28;border:1px solid #e6a1a8;font-weight:800;text-align:center}
+.arr .n .cite, .note2 .cite{display:inline-block;min-width:24px;padding:0 5px;border-radius:0;background:#EAF0FA;color:#174A8B;border:1px solid #AFC3E2;font-weight:800;text-align:center}
 
 /* Médailles du mois à côté des pseudos (jamais de doré : réservé aux chevaux de base) */
 .med{display:inline-flex;align-items:center;gap:2px;margin-left:5px;padding:0 6px;border-radius:10px;font-size:.78em;font-weight:700;line-height:1.55;vertical-align:middle;white-space:nowrap;cursor:help}
@@ -598,8 +598,8 @@ main > h1:not(.nlogo), main h1#titre{display:block;font-family:'Playfair Display
 /* Arrivées : plus d'encadré, pour ne pas les confondre avec les pronostics (chiffres simples séparés par des tirets) */
 .arrivee .ch,.crs .arrivee .ch{background:none!important;border:0!important;box-shadow:none!important;min-width:0;height:auto;padding:0 2px;margin:0;border-radius:0;font-size:19px;font-weight:800;color:var(--navy)}
 .arrivee .ch+.ch::before{content:"-";color:var(--soft);font-weight:400;margin-right:4px}
-.arrivee .ch.hit{color:#c62832!important;background:none!important}
-.arr .n .cite,.note2 .cite{background:none;border:0;min-width:0;padding:0;color:#c62832;font-weight:900}
+.arrivee .ch.hit{color:#174A8B!important;background:none!important}
+.arr .n .cite,.note2 .cite{background:none;border:0;min-width:0;padding:0;color:#174A8B;font-weight:900}
 
 /* Synthèse des pronos des membres sous le lien « Pronos des membres » (réservée aux participants) */
 .pfsyn{font-size:12.5px;color:#5b6b85;margin:2px 0 6px;line-height:1.5}
@@ -1152,11 +1152,11 @@ body.nt-m-a{--chat:#1A2F58;--chat2:#1E5BB5;--chat-bg:#C6D7F2;--chat-pale:#EEF3FB
 /* 29/12/2026 (Bruno) : une seule couleur, bleu marine en dégradé. Un cheval
    à l'arrivée est signalé par un encadré bleu foncé, jamais rouge, et le
    fond dégradé de la case reste celui de sa force. */
-body:not(.vue-fanny) .ch.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);border:2px solid #0D1E3D;box-shadow:inset 0 0 0 1px #0D1E3D;color:#0D1E3D}
-body:not(.vue-fanny) table.saisie td.hit,body:not(.vue-fanny) table.saisie tr.bas td.hit,body:not(.vue-fanny) table.saisie tr.lig td.arr{color:#0D1E3D!important;box-shadow:inset 0 0 0 3px #0D1E3D!important}
-body:not(.vue-fanny) .top3 div.hit,body:not(.vue-fanny) .ptous .lst i.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);border-color:#0D1E3D;box-shadow:inset 0 0 0 1px #0D1E3D;color:#0D1E3D}
-body:not(.vue-fanny) table.parplace b.hit{color:#0D1E3D;box-shadow:inset 0 -3px 0 #0D1E3D}
-body:not(.vue-fanny) .arrivee .ch.hit,body:not(.vue-fanny) .arr .n .cite,body:not(.vue-fanny) .note2 .cite{color:#0D1E3D!important}
+body:not(.vue-fanny) .ch.hit{border:1.5px solid #174A8B;box-shadow:none;color:#174A8B}
+body:not(.vue-fanny) table.saisie td.hit,body:not(.vue-fanny) table.saisie tr.bas td.hit,body:not(.vue-fanny) table.saisie tr.lig td.arr{color:#174A8B!important;box-shadow:inset 0 0 0 1.5px #174A8B!important}
+body:not(.vue-fanny) .top3 div.hit,body:not(.vue-fanny) .ptous .lst i.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);border-color:#174A8B;box-shadow:none;color:#174A8B}
+body:not(.vue-fanny) table.parplace b.hit{color:#174A8B;box-shadow:inset 0 -2px 0 #174A8B}
+body:not(.vue-fanny) .arrivee .ch.hit,body:not(.vue-fanny) .arr .n .cite,body:not(.vue-fanny) .note2 .cite{color:#174A8B!important}
 
 
 /* 29/12/2026 (Bruno, captures téléphone) : rien n'était calibré pour le
