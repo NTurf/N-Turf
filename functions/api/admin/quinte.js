@@ -46,6 +46,15 @@ export async function onRequestPost({ request, env }) {
         + 'Dans ton fichier, archive la journée du ' + fr(auj0) + ', saisis celle de demain, vérifie la date en case B1 de la feuille Saisie, puis redépose le fichier ici.' }, 400);
     }
   }
+  // 29/12/2026 au soir (Bruno) : une attente datée du jour ou de la veille,
+  // non reconnue comme demain, était gardée en silence et la page ne
+  // changeait pas. On refuse en toutes lettres, sans rien garder.
+  if (attente && isoD0 && isoD0 <= auj0 && !demainReconnu) {
+    const fr = (iso) => iso.split('-').reverse().join('/');
+    return json({ erreur: 'Ton fichier est daté du ' + fr(isoD0) + ' et son contenu n\'est pas reconnu comme le Quinté de demain '
+      + fr(demain0) + '. Rien n\'a été gardé en attente, c\'est pour cela que la page ne changeait pas. '
+      + 'Vérifie la date en case B1 de la feuille Saisie et le nombre de partants en case E2, puis redépose le fichier ici.' }, 400);
+  }
   const avant = JSON.parse(JSON.stringify({ citations: d.citations || null, communs: d.communs || null }));
   let resume = null;
   try {

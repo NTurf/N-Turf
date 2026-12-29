@@ -117,7 +117,7 @@ export async function reconnaitreQuinteDemain(db, d) {
     const isoD = isoDe(d && d.date);
     if (!d || !isoD || isoD > auj) return null;
     const synthese = Array.isArray(d.synthese) ? d.synthese.map(Number) : [];
-    if (synthese.length < 8 || new Set(synthese).size !== synthese.length) return null;
+    if (synthese.length < 5 || new Set(synthese).size !== synthese.length) return null;
     const cibleDe = async (iso) => {
       const p = await prog(db, iso);
       for (const re of (p && p.programme && p.programme.reunions) || []) for (const c of re.courses || [])
@@ -129,11 +129,15 @@ export async function reconnaitreQuinteDemain(db, d) {
     const det = await detailCourse(db, pmuDate(demain), cible.re.numOfficiel, cible.c);
     const partants = (det.partants || []).filter((x) => !x.np);
     const ok = new Set(partants.map((x) => x.n));
-    if (!partants.length || +d.partants !== partants.length) return null;
+    if (!partants.length) return null;
     if (!synthese.every((n) => ok.has(n))) return null;
     for (const k of ['A', 'B', 'C', 'D'])
       for (const n of ((d.lignes && d.lignes[k]) || [])) if (+n > 0 && !ok.has(+n)) return null;
-    for (const x of (Array.isArray(d.cotes) ? d.cotes : [])) if (!ok.has(+x.n)) return null;
+    // 29/12/2026 au soir (Bruno) : Deauville déposé, rien ne bougeait. La
+    // case partants du fichier ou ses cotes de la veille ne doivent plus
+    // faire rejeter un contenu de demain par ailleurs certain : les cotes
+    // sont refaites par l'enrichissement, et le nombre de partants est
+    // corrigé ci-dessous d'après le programme de demain.
     const courant = await lireContenu(db, 'quinte');
     const memeQueJour = courant && isoDe(courant.date) === auj
       && JSON.stringify(courant.synthese || []) === JSON.stringify(synthese)
@@ -142,8 +146,19 @@ export async function reconnaitreQuinteDemain(db, d) {
     const cibleJour = await cibleDe(auj);
     const jourParti = !!(cibleJour && cibleJour.c.heureDepart && Date.now() > cibleJour.c.heureDepart + 30 * 60000);
     const nbJour = courant && isoDe(courant.date) === auj ? +courant.partants : null;
-    if (!jourParti && nbJour && nbJour === partants.length) return null;
-    return { ...d, date: demain.split('-').reverse().join('/') };
+    const cites = [...synthese, ...(Array.isArray(d.perso) ? d.perso.map(Number) : []),
+      ...['A', 'B', 'C', 'D'].flatMap((k) => ((d.lignes && d.lignes[k]) || []).map(Number))].filter((n) => n > 0);
+    const maxCite = cites.length ? Math.max(...cites) : 0;
+    const estTrot = (x) => /TROT|ATTELE|MONTE/.test(String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase());
+    const demainTrot = estTrot(det.discipline || cible.c.discipline);
+    const disciplinePreuve = !!(d.discipline && courant && courant.discipline
+      && estTrot(d.discipline) === demainTrot && estTrot(courant.discipline) !== demainTrot);
+    const preuveForte = (+d.partants === partants.length && nbJour && nbJour !== partants.length)
+      || (nbJour && maxCite > nbJour) || disciplinePreuve;
+    const preuve = preuveForte || +d.partants === partants.length
+      || (Array.isArray(d.cotes) && d.cotes.length === partants.length);
+    if (!preuve || (!jourParti && !preuveForte)) return null;
+    return { ...d, date: demain.split('-').reverse().join('/'), partants: partants.length };
   } catch (e) { return null; }
 }
 
@@ -170,8 +185,11 @@ export async function quinteAAfficher(db) {
   try {
     const p = await prog(db, auj);
     for (const re of (p && p.programme && p.programme.reunions) || []) for (const c of re.courses || [])
-      if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS'))
-        return (c.heureDepart && Date.now() > c.heureDepart + 45 * 60000) ? attente : courant;
+      if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) {
+        const arriveeProg = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flat() : [];
+        if (arriveeProg.length >= 5) return attente;
+        if (c.heureDepart) return Date.now() > c.heureDepart + 45 * 60000 ? attente : courant;
+      }
   } catch (e) { /* programme illisible : repli sur l'heure du soir ci-dessous */ }
   const heureParis = Number(new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }));
   return heureParis >= 20 ? attente : courant;

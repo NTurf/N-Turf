@@ -613,37 +613,41 @@ document.getElementById('fichier').onchange = function(){
         }
         var exp = document.getElementById('exportQuinte');
         exp.style.pointerEvents = 'none'; exp.style.opacity = '.55';
-        msg.className = 'msg'; msg.textContent = 'Fichier reçu, je le conserve…';
+        // 29/12/2026 au soir (Bruno) : la conservation du fichier maître ne
+        // bloque plus ni l'aperçu ni la publication. Elle se fait en arrière-
+        // plan ; si elle échoue, on le dit, mais le bouton de mise à jour
+        // reste là et la publication part quand même.
         fetch('/api/admin/quinte-fichier', {method:'POST', headers:{'content-type':'application/octet-stream', 'x-fichier-nom': encodeURIComponent(fichierBrut.nom)}, body: fichierBrut.buf})
           .then(function(rep){ if (!rep.ok) throw new Error('conservation'); })
-          .then(function(){
-            exp.style.pointerEvents = ''; exp.style.opacity = '';
-            if (saisieVide) {
-              exp.className = 'btn';
-              rendu.innerHTML = '<p><b>Ton fichier est bien reçu, mais sa feuille Saisie est vide.</b> Il n\'y a donc rien à publier depuis ce fichier, et c\'est normal que rien ne change sur le site. Pour récupérer ton fichier rempli avec les courses saisies sur le site, appuie sur « Exporter le fichier Quinté corrigé » à l\'étape 3, juste en dessous.</p>';
-              document.getElementById('zoneMaj').hidden = true;
-              document.getElementById('majExplique').hidden = true;
-              document.getElementById('apercu').hidden = false;
-              document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
-              msg.className = 'msg ok';
-              msg.textContent = '✓ Fichier reçu. Ta Saisie est vide : rien n\'est publié. Clique maintenant sur « Exporter le fichier Quinté corrigé » juste en dessous : ton fichier reviendra rempli avec toutes les courses saisies sur le site, déjà calculées (TCR, ALGO, synthèses, tickets), sans recliquer CALCULER.';
-              if (ARCH.length) envoyerArchive().then(function(n){
-                if (n !== null) msg.textContent += ' Archive du fichier bien reçue par le site (' + n.courses + ' course(s)).';
-              }).catch(function(){});
-              return;
-            }
-            document.getElementById('zoneMaj').hidden = false;
-            document.getElementById('majExplique').hidden = false;
-            rendu.innerHTML = NT.afficher(donnees);
-            msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Vérifie ci-dessous, puis publie. Il est aussi conservé : « Exporter » te le rendra corrigé et complété par le site.';
-            majBoutons();
-            document.getElementById('apercu').hidden = false; document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
-            document.getElementById('msg2').textContent = ''; document.getElementById('publier').disabled = false;
-          })
+          .then(function(){ exp.style.pointerEvents = ''; exp.style.opacity = ''; })
           .catch(function(){
             exp.style.pointerEvents = ''; exp.style.opacity = '';
-            msg.className = 'msg err'; msg.textContent = 'Ton fichier n\'a pas pu être conservé par le site : réessaie le dépôt.';
+            var avert = document.createElement('div');
+            avert.style.cssText = 'margin-top:6px;color:#c8102e;font-weight:bold';
+            avert.textContent = 'Attention : ton fichier n\'a pas pu être conservé pour l\'export, mais tu peux quand même mettre le site à jour avec le bouton ci-dessous.';
+            msg.appendChild(avert);
           });
+        if (saisieVide) {
+          exp.className = 'btn';
+          rendu.innerHTML = '<p><b>Ton fichier est bien reçu, mais sa feuille Saisie est vide ou incomplète.</b> Il n\'y a donc rien à publier depuis ce fichier, et c\'est normal que rien ne change sur le site. Vérifie la date en case B1 et la synthèse en ligne 10 de la feuille Saisie. Pour récupérer ton fichier rempli avec les courses saisies sur le site, appuie sur « Exporter le fichier Quinté corrigé » à l\'étape 3, juste en dessous.</p>';
+          document.getElementById('zoneMaj').hidden = true;
+          document.getElementById('majExplique').hidden = true;
+          document.getElementById('apercu').hidden = false;
+          document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
+          msg.className = 'msg ok';
+          msg.textContent = '✓ Fichier reçu. Ta Saisie est vide ou incomplète : rien n\'est publié.';
+          if (ARCH.length) envoyerArchive().then(function(n){
+            if (n !== null) msg.textContent += ' Archive du fichier bien reçue par le site (' + n.courses + ' course(s)).';
+          }).catch(function(){});
+        } else {
+          document.getElementById('zoneMaj').hidden = false;
+          document.getElementById('majExplique').hidden = false;
+          rendu.innerHTML = NT.afficher(donnees);
+          msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Appuie sur le gros bouton de mise à jour ci-dessous.';
+          majBoutons();
+          document.getElementById('apercu').hidden = false; document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
+          document.getElementById('msg2').textContent = ''; document.getElementById('publier').disabled = false;
+        }
         return;
       }
       document.getElementById('apercu').hidden = false; document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
@@ -732,15 +736,15 @@ function publier(attente, b){
   b.disabled = true; m.className = 'msg'; m.textContent = attente ? 'Mise en attente…' : 'Publication…';
   var corps = donnees, archive = null;
   if (typeF === 'cpc') { archive = donnees.archive; corps = Object.assign({}, donnees); delete corps.archive; }
-  var envoiFichier = (typeF === 'quinte' && fichierBrut)
+  var conservation = (typeF === 'quinte' && fichierBrut)
     ? fetch('/api/admin/quinte-fichier', {method:'POST', headers:{'content-type':'application/octet-stream', 'x-fichier-nom': encodeURIComponent(fichierBrut.nom)}, body: fichierBrut.buf})
-        .then(function(r){ if (!r.ok) throw new Error('fichier non conservé'); })
-    : Promise.resolve();
-  envoiFichier.then(function(){ return fetch('/api/admin/' + typeF + (attente ? '?attente=1' : ''), {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(corps)}); })
+        .then(function(r){ return r.ok; }).catch(function(){ return false; })
+    : Promise.resolve(true);
+  fetch('/api/admin/' + typeF + (attente ? '?attente=1' : ''), {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(corps)})
     .then(function(r){ if (r.ok && archive && archive.length) return fetch('/api/admin/contenu', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'cpc_archive', data: { maj: new Date().toISOString(), courses: archive } })}).then(function(){ return r; }); return r; })
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
-      if (!x.ok) { m.className = 'msg err'; m.textContent = x.d.erreur || 'Erreur.'; b.disabled = false; return; }
+      if (!x.ok) { m.className = 'msg err'; m.textContent = x.d.erreur || 'Erreur.'; b.disabled = false; m.scrollIntoView({behavior:'smooth', block:'center'}); return; }
         if (attente || x.d.attente) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + (x.d.date || donnees.date || '') + ' est bien reçue et gardée en attente. Le site l\'affiche dès que le Quinté du jour est couru, tu n\'as rien d\'autre à faire.<br><a href="/pronostics.html">Voir la page Pronos Quinté+</a>'; etatAttente(); }
         else if (x.d.archive) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + x.d.archive + ' est rangée en archive. La journée en cours n\'a pas été touchée, c\'est normal.'; }
         else { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : le site est à jour avec la journée du ' + (donnees.date || '') + '. Les membres voient maintenant la mise à jour.<br><a href="/pronostics.html">Voir la page Pronos Quinté+</a> · <a href="/">Voir l\'accueil</a>'; }
@@ -753,6 +757,10 @@ function publier(attente, b){
         if (typeF === 'quinte' && x.d.quinte) { var qd = document.createElement('div'); qd.style.marginTop = '6px';
           qd.textContent = '✓ Quinté recalculé depuis ton tableau : marqueurs à jour, ' + (x.d.quinte.ecarts || 0) + ' écart(s) corrigé(s), ' + (x.d.quinte.drivers || 0) + ' driver(s) et ' + (x.d.quinte.cotes || 0) + ' cote(s) actualisés.' + (x.d.quinte.suivi ? ' Suivi gelé privé figé avant le départ.' : '');
           m.appendChild(qd); }
+        conservation.then(function(okConservation){
+          if (!okConservation) { var avert2 = document.createElement('div'); avert2.style.marginTop = '6px';
+            avert2.textContent = 'Attention : ton fichier n\'a pas pu être conservé pour l\'export, mais la mise à jour du site, elle, est bien faite.'; m.appendChild(avert2); }
+        });
         if (typeF === 'quinte' && ARCH.length) envoyerArchive().then(function(n){ if (n !== null) m.innerHTML += '<br>✓ Archive corrigée : ' + n.courses + ' course(s) importée(s), marqueurs recalculés, ' + n.ecarts + ' écart(s) corrigé(s)' + (n.sansDate ? ', ' + n.sansDate + ' ligne(s) sans date écartée(s)' : '') + '.'; }).catch(function(){ m.innerHTML += '<br>Les archives du fichier n\'ont pas pu être envoyées, elles le seront au prochain envoi.'; });
     }).catch(function(){ m.className='msg err'; m.textContent='Connexion impossible, réessaie.'; b.disabled=false; })
     .then(function(){ var maj=document.getElementById('majSite'); if (maj) maj.disabled=false; });
