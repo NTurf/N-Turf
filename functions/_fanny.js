@@ -31,7 +31,7 @@ export async function resultatsFanny(db, f) {
     }
     const a = arr(c);
     if (a.length) {
-      x.arrivee = a.slice(0, 4);
+      x.arrivee = a.slice(0, 5);
       const w = a[0], s = a[1];
       if (l.ch.includes(w)) {
         const raps = lireRapports(M.get(`rap3-${d}-R${l.r}C${l.c}`));

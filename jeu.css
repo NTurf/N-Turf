@@ -556,3 +556,27 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
   .jw .slip .go{flex:1 1 auto!important;padding:6px 8px!important;font-size:12px!important}
   .jw table.rap{font-size:11px!important}
 }
+
+/* Arrivées complètes et lisibles (29/12/2026, capture téléphone de Bruno,
+   Vincennes R1C3) : l'en-tête de la course est repassé sur fond blanc par
+   le socle pronostics, mais l'arrivée, l'heure et les pastilles gardaient
+   les couleurs prévues pour le bandeau bleu, jaune pâle et blanc sur
+   blanc, donc illisibles et l'arrivée paraissait incomplète. Tout est
+   remis en bleu marine lisible, cases carrées mesurées, encadré bleu
+   foncé fin pour les chevaux cités, téléphone et ordinateur. */
+body.pronos-uniforme .jw .jch{color:#174A8B!important;background:#fff!important}
+body.pronos-uniforme .jw .jch a{color:#174A8B!important}
+body.pronos-uniforme .jw .jct .hp{color:#174A8B!important}
+body.pronos-uniforme .jw .jct .hr{color:#174A8B!important;background:#EEF3FB!important;border:1px solid #C9960C!important;border-radius:0!important;font-weight:600!important}
+body.pronos-uniforme .jw .jch h2{color:#174A8B!important}
+body.pronos-uniforme .jw .jch .chips span{background:#EEF3FB!important;color:#174A8B!important;border:1px solid #C3D0E6!important;border-radius:0!important}
+body.pronos-uniforme .jw .jch .clo{color:#174A8B!important;font-size:14px!important;font-weight:600!important;display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important}
+body.pronos-uniforme .jw .jch .clo.non{color:#174A8B!important}
+body.pronos-uniforme .jw .jch .arrv{color:#174A8B!important;display:inline-flex!important;align-items:center!important;flex-wrap:wrap!important;gap:4px!important;font:600 15px 'Barlow',Arial,sans-serif!important}
+body.pronos-uniforme .jw .jch .arrCase{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;box-sizing:border-box!important;background:#fff!important;color:#174A8B!important;border:1px solid #8FA8CC!important;border-radius:0!important;font-weight:600!important}
+body.pronos-uniforme .jw .jch .arrCase.hit{background:#DCE9FA!important;color:#174A8B!important;border:1.5px solid #174A8B!important}
+body.pronos-uniforme .jw .jch .arrTiret{color:#174A8B!important;font-weight:600!important}
+@media(max-width:899px){
+  body.pronos-uniforme .jw .jch .clo{font-size:13px!important}
+  body.pronos-uniforme .jw .jch .arrCase{width:27px!important;height:27px!important;font-size:13.5px!important}
+}
