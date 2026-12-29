@@ -151,15 +151,15 @@ window.lienCheval = function(nom, pays, d){
     ['/concours.html', 'Concours Quinté+'],
     ['/etudes.html#etquinte', 'Études Quinté+'],
     null,
-    ['/ticket-du-jour.html', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Ticket</small><span style="font-size:1.12em;font-weight:800">Bruno</span>'],
-    ['/jeu.html', '<span style="font-size:1.12em;font-weight:800">Course par course</span>'],
+    ['/ticket-du-jour.html', 'Ticket Bruno'],
+    ['/jeu.html', 'Course par course'],
     ['/etudes.html#etout', 'Études course par course'],
     ['/analyses.html', 'Analyses'],
     null,
-    ['/hippodrome.html', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Analyse Quinté</small><span style="font-size:1.12em;font-weight:800">Hippodrome</span>'],
-    ['/pronostics.html#fanny', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Repérés</small><span style="font-size:1.12em;font-weight:800">Fanny</span>'],
-    ['/fiches-membres.html', '<span style="font-size:1.12em;font-weight:800">Les pronostiqueurs</span>'],
-    ['/herve-et-patricia', '<span style="font-size:1.12em;font-weight:800">🎧 Audioprono</span>'],
+    ['/hippodrome.html', 'Analyse Quinté Hippodrome'],
+    ['/pronostics.html#fanny', 'Repérés Fanny'],
+    ['/fiches-membres.html', 'Les pronostiqueurs'],
+    ['/herve-et-patricia', '🎧 Audioprono'],
     null,
     ['/stats.html', 'Statistiques'],
     ['/arrivees', 'Arrivées et rapports'],
@@ -167,7 +167,7 @@ window.lienCheval = function(nom, pays, d){
   ];
   var ETRANGER = [
     ['#h', ['BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK'].map(function(c){ return NT_DRAP(c); }).join('') + ' <span>À l\'étranger</span>'],
-    ['/jeu-int.html', '<span style="font-size:1.12em;font-weight:800">Course par course</span>'],
+    ['/jeu-int.html', 'Course par course'],
     ['/programme.html', 'Programme international'],
     ['/stats-int.html', 'Statistiques']
   ];
@@ -175,8 +175,8 @@ window.lienCheval = function(nom, pays, d){
   var TAGADADA = ['/ta-ga-dada', '<span style="font-size:1em;font-weight:400;white-space:nowrap">🐎 TA-GA-DADA de N-TURF</span>'];
   var PRONOS = [GAZETTE, TAGADADA, null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
-    .concat([null, ['/chat.html', '<span style="font-size:1.12em;font-weight:800">Tchat</span>'], ['/outils.html', 'Outils'], null, ['/alertes.html', 'Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
-  (function(){ var st = document.createElement('style'); st.textContent = '.navh{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:8px 14px 4px;font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1E5BB5}.navh img.drap{width:20px;height:13px;border-radius:2px}.navh span{margin-left:4px}'; document.head.appendChild(st); })();
+    .concat([null, ['/chat.html', 'Tchat'], ['/outils.html', 'Outils'], null, ['/alertes.html', 'Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
+  (function(){ var st = document.createElement('style'); st.textContent = '.mainnav a{font-size:15px;font-weight:600}.mainnav a.on{font-weight:600!important}.mainnav a span,.mainnav a small{font-size:inherit!important;font-weight:inherit!important}@media(max-width:700px){.mainnav a{font-size:14px}}.navh{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:8px 14px 4px;font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1E5BB5}.navh img.drap{width:20px;height:13px;border-radius:2px}.navh span{margin-left:4px}'; document.head.appendChild(st); })();
   // pastille de l'icône de l'appli : carnets + alertes (19/12/2026)
   window.NT_BADGE = { cn: 0, al: 0, maj: function(){ var t = this.cn + this.al; try { if (navigator.setAppBadge) { if (t) navigator.setAppBadge(t); else navigator.clearAppBadge(); } } catch (x) {} } };
   var ACTEURS = [
@@ -184,7 +184,7 @@ window.lienCheval = function(nom, pays, d){
     TAGADADA,
     ['/acteurs.html', 'Présentation'],
     null,
-    ['/chevaux.html', '<span style="font-size:1.12em;font-weight:800">Les chevaux</span>'],
+    ['/chevaux.html', 'Les chevaux'],
     ['/eleveurs.html', 'Éleveurs'],
     ['/etalons.html', 'Étalons'], ['/croisement.html', 'Croisement virtuel'], ['/engagements.html', 'Simulateur d\'engagements'],
     ['/entraineurs.html', 'Entraîneurs'],
@@ -244,7 +244,7 @@ window.lienCheval = function(nom, pays, d){
     ['/ecurie.html#regles', 'Comme en vrai : les règles'],
     null,
     ['#h', '<span>Le jeu</span>'],
-    ['/mon-ecurie.html#chevaux', '<span style="font-size:1.12em;font-weight:800">Mon écurie</span>'],
+    ['/mon-ecurie.html#chevaux', 'Mon écurie'],
     ['/tchat-manager.html', '💬 Le tchat Turf Manager'],
     ['/palefrenier-manager.html', '🧑‍🌾 Palefrenier'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
@@ -670,7 +670,7 @@ window.lienCheval = function(nom, pays, d){
         // Banc d'essai (13/12/2026) : visible seulement pour l'administrateur et les membres choisis, sous « Études course par course »
         if (m.banc && NT_MONDE === 'p') { var nav3 = side.querySelector('.mainnav'); if (nav3 && !nav3.querySelector('a[href="/banc.html"]')) { var ref = nav3.querySelector('a[href="/etudes.html#etout"]'); var lb = document.createElement('a'); lb.href = '/banc.html'; lb.innerHTML = '🧪 Banc d\'essai'; if (/^\/banc(\.html)?$/.test(location.pathname)) lb.className = 'on'; if (ref && ref.parentNode) ref.parentNode.insertBefore(lb, ref.nextSibling); else nav3.appendChild(lb); } }
         // Administration : lien direct pour ceux qui ont le droit de publier
-        if (m.publier && NT_MONDE === 'p') { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; la.style.fontWeight = '800'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
+        if (m.publier && NT_MONDE === 'p') { var nav2 = side.querySelector('.mainnav'); if (nav2 && !nav2.querySelector('a[href="/admin.html"]')) { var la = document.createElement('a'); la.href = '/admin.html'; la.textContent = '⚙ Administration'; if (/^\/admin(\.html)?$/.test(location.pathname)) la.className = 'on'; nav2.insertBefore(la, nav2.firstChild); } }
         // Administrateur : demandes « mot de passe oublié » en attente, bandeau rouge sur toutes les pages
         if (m.demandesMdp && !/admin-membres/.test(location.pathname)) { var mn = document.querySelector('main'); if (mn) { var dm = document.createElement('a'); dm.href = '/admin-membres.html#demandes'; dm.style.cssText = 'display:block;background:#c62832;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px;margin:0 0 12px;text-decoration:none'; dm.textContent = '🔑 ' + m.demandesMdp + ' demande' + (m.demandesMdp > 1 ? 's' : '') + ' de mot de passe oublié — toucher pour répondre'; mn.insertBefore(dm, mn.firstChild); } }
         // Administrateur : Coulisses des Courses, nouvelles demandes de fiche ou fiches mises à jour

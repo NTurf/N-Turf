@@ -533,7 +533,7 @@ export async function onRequestGet({ request, env }) {
 <main>
 ${corps}
 </main>
-<script src="/site.js?v=20261229audioprono"></script>
+<script src="/site.js?v=20261229menuuniforme"></script>
 <script>${JS}
 document.querySelectorAll('[data-gz]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=parseInt(a.getAttribute('data-gz'),10);var b=document.querySelectorAll('.gz-onglets button')[n];if(b)b.click();});});
 </script>
