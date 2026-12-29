@@ -103,6 +103,50 @@ export async function quintePourJour(db, iso) {
   return reparerDateQuinte(db, iso, courant, veille, frDe);
 }
 
+// Reconnaît un Quinté de DEMAIN déposé avec la date du jour (ou de la veille)
+// encore dans la case B1 du fichier (29/12/2026 au soir, Bruno : fichier mis à
+// jour, la page montrait toujours le Quinté du jour déjà couru). Reconnaissance
+// stricte seulement : même nombre de partants que la course Quinté+ de demain,
+// synthèse complète et lignes A-D dans les partants de demain, et contenu
+// différent de la journée en ligne (ou nombre de partants différent de celui
+// du jour, ou Quinté du jour déjà parti). Sinon null : on ne devine jamais.
+export async function reconnaitreQuinteDemain(db, d) {
+  try {
+    const auj = jourParis(), demain = jourParis(1);
+    const isoDe = (x) => (/^\d{2}\/\d{2}\/\d{4}$/.test(x || '') ? x.split('/').reverse().join('-') : null);
+    const isoD = isoDe(d && d.date);
+    if (!d || !isoD || isoD > auj) return null;
+    const synthese = Array.isArray(d.synthese) ? d.synthese.map(Number) : [];
+    if (synthese.length < 8 || new Set(synthese).size !== synthese.length) return null;
+    const cibleDe = async (iso) => {
+      const p = await prog(db, iso);
+      for (const re of (p && p.programme && p.programme.reunions) || []) for (const c of re.courses || [])
+        if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) return { re, c };
+      return null;
+    };
+    const cible = await cibleDe(demain);
+    if (!cible) return null;
+    const det = await detailCourse(db, pmuDate(demain), cible.re.numOfficiel, cible.c);
+    const partants = (det.partants || []).filter((x) => !x.np);
+    const ok = new Set(partants.map((x) => x.n));
+    if (!partants.length || +d.partants !== partants.length) return null;
+    if (!synthese.every((n) => ok.has(n))) return null;
+    for (const k of ['A', 'B', 'C', 'D'])
+      for (const n of ((d.lignes && d.lignes[k]) || [])) if (+n > 0 && !ok.has(+n)) return null;
+    for (const x of (Array.isArray(d.cotes) ? d.cotes : [])) if (!ok.has(+x.n)) return null;
+    const courant = await lireContenu(db, 'quinte');
+    const memeQueJour = courant && isoDe(courant.date) === auj
+      && JSON.stringify(courant.synthese || []) === JSON.stringify(synthese)
+      && JSON.stringify(courant.perso || []) === JSON.stringify(d.perso || []);
+    if (memeQueJour) return null;
+    const cibleJour = await cibleDe(auj);
+    const jourParti = !!(cibleJour && cibleJour.c.heureDepart && Date.now() > cibleJour.c.heureDepart + 30 * 60000);
+    const nbJour = courant && isoDe(courant.date) === auj ? +courant.partants : null;
+    if (!jourParti && nbJour && nbJour === partants.length) return null;
+    return { ...d, date: demain.split('-').reverse().join('/') };
+  } catch (e) { return null; }
+}
+
 // Quinté à AFFICHER (29/12/2026 au soir, Bruno : « le site doit afficher le
 // quinté de demain »). Le Quinté de demain déposé le soir reste en attente
 // pour la bascule du matin, mais dès que celui du jour est couru, c'est
@@ -116,7 +160,10 @@ export async function quinteAAfficher(db) {
   const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
   const isoQ = courant && isoDe(courant.date);
   if (isoQ && isoQ > auj) return courant; // déjà celui de demain en ligne
-  const attente = await lireContenu(db, 'quinte_attente');
+  let attente = await lireContenu(db, 'quinte_attente');
+  // Attente déposée avec la date du jour encore dans le fichier : si son
+  // contenu est bien celui de demain, on l'affiche sous sa vraie date.
+  if (attente && isoDe(attente.date) !== demain) attente = await reconnaitreQuinteDemain(db, attente);
   if (!attente || isoDe(attente.date) !== demain || !(attente.synthese || []).length) return courant;
   if (!courant || (isoQ && isoQ < auj)) return attente; // rien de valable aujourd'hui
   if ((courant.arrivee || []).length >= 5) return attente; // arrivée du jour connue

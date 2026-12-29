@@ -741,7 +741,7 @@ function publier(attente, b){
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
       if (!x.ok) { m.className = 'msg err'; m.textContent = x.d.erreur || 'Erreur.'; b.disabled = false; return; }
-        if (attente) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + (donnees.date || '') + ' est bien reçue et gardée en attente. Le site l\'affiche dès que le Quinté du jour est couru, tu n\'as rien d\'autre à faire.'; etatAttente(); }
+        if (attente || x.d.attente) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + (x.d.date || donnees.date || '') + ' est bien reçue et gardée en attente. Le site l\'affiche dès que le Quinté du jour est couru, tu n\'as rien d\'autre à faire.<br><a href="/pronostics.html">Voir la page Pronos Quinté+</a>'; etatAttente(); }
         else if (x.d.archive) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + x.d.archive + ' est rangée en archive. La journée en cours n\'a pas été touchée, c\'est normal.'; }
         else { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : le site est à jour avec la journée du ' + (donnees.date || '') + '. Les membres voient maintenant la mise à jour.<br><a href="/pronostics.html">Voir la page Pronos Quinté+</a> · <a href="/">Voir l\'accueil</a>'; }
         m.scrollIntoView({behavior:'smooth', block:'center'});
