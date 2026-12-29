@@ -375,10 +375,10 @@ async function assurerNotesHier(db, admin, hier) {
     const dateFr = hier.split('-').reverse().join('/');
     const deja = await db.prepare("SELECT id, texte FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC LIMIT 1")
       .bind('%notes du ' + dateFr + '%').first();
-    // notes-v5 (29/12/2026, Bruno) : les notes de Pau n'avaient strictement
+    // notes-v6 (29/12/2026, Bruno) : les notes de Pau n'avaient strictement
     // aucun compte rendu de course, le lecteur ne connaissait que le trot.
     // Toute version plus ancienne est régénérée avec le vocabulaire complet.
-    if (deja && String(deja.texte || '').includes('<!--notes-v5-->')) return deja.id;
+    if (deja && String(deja.texte || '').includes('<!--notes-v6-->')) return deja.id;
     const p = await prog(db, hier).catch(() => null);
     const reunions = ((p && p.programme && p.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
     if (!reunions.length) return null;
@@ -451,7 +451,7 @@ async function assurerNotesHier(db, admin, hier) {
         + '</section>');
     }))).filter(Boolean);
     if (!blocs.length) return null;
-    const texte = `<!--notes-v5--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : le déroulement de chaque course, puis pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
+    const texte = `<!--notes-v6--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : le déroulement de chaque course, puis pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
     if (deja && String(deja.texte || '').includes('Le compte rendu N-TURF')) {
       await db.prepare("UPDATE billets SET titre = ?, texte = ?, modifie = datetime('now') WHERE id = ?").bind(titre, texte, deja.id).run();
       return deja.id;

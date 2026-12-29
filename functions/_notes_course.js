@@ -43,9 +43,9 @@ function htmlEnTexte(html) {
   return t.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n');
 }
 
-const MOTS_PARCOURS = /(en tete|a la corde|corde|wagon|nez au vent|a l'abri|dans le dos|en dehors|en dedans|queue de peloton|peloton|ligne droite|dernier tournant|tournant final|montee|plaine|descente|fautif|fautive|galop|bloque|gene|ouverture|effort|termine|finit|sprint|prolonge|soutenu|domine|plafonne|coince|resiste|ajuste|echoue|menacant|rythme|rapproche|progresse|decale|relaye|rabattu|anime|animateur|animatrice|patient|attente|lutte|courage|pointe|obstacle|haie|steeple|fence|poursuite|sur le plat|accessit|detache|ligne opposee|ligne d'en face|tour du but|chute|arrete|faute|saute|sillage|faiblir|cede|debord|relancer|tenace|lassitude|brillante|figure|position|retrait|terrain|mouvement|kilometre|phase finale|second plan|contact des premiers|poteau|endigu|incliner|conserve|serrant|lache|calque|cale|epaule|depose|file au|bon rang|mi-peloton|dernier tiers|avant-postes|plein centre|couloir|acceleration|penche|s'allonge|sollicite|en mains)/g;
+const MOTS_PARCOURS = /(en tete|a la corde|corde|wagon|nez au vent|a l'abri|dans le dos|en dehors|en dedans|queue de peloton|peloton|ligne droite|dernier tournant|tournant final|montee|plaine|descente|fautif|fautive|galop|bloque|gene|ouverture|effort|termine|finit|sprint|prolonge|soutenu|domine|plafonne|coince|resiste|ajuste|echoue|menacant|rythme|rapproche|progresse|decale|relaye|rabattu|anime|animateur|animatrice|patient|attente|lutte|courage|pointe|obstacle|haie|steeple|fence|poursuite|sur le plat|accessit|detache|ligne opposee|ligne d'en face|tour du but|chute|arrete|faute|saute|sillage|faiblir|cede|debord|relancer|tenace|lassitude|brillante|figure|position|retrait|terrain|mouvement|kilometre|phase finale|second plan|contact des premiers|poteau|endigu|incliner|conserve|serrant|lache|calque|cale|epaule|depose|file au|bon rang|mi-peloton|dernier tiers|avant-postes|plein centre|couloir|acceleration|penche|s'allonge|sollicite|en mains|intraitable|roue libre|trio de tete|brook|relance|foulees|gagne des rangs|parmi les derniers|dans son action|derobe|demarrage|rush)/g;
 const MOTS_AVANT = /(devrait|pourrait|peut esp|chance|prono|favori de|a suivre|base|outsider|surprise possible|demain|aujourd'hui il)/g;
-const DEBUTS = /(Vite|Longtemps|Rapproch|Rabattu|Relégu|Après|A figuré|S'est|Très|Progressivement|En tête|Au sein|Parti|Venu|Venue|Placé|Placée|Couvert|Couverte|Piégé|Piégée|Animateur|Animatrice|Patient|Attentiste|Bien parti|Mal parti|Fautif|Fautive|Gêné|Gênée|Bloqué|Bloquée|Relayé|Relayée|Décalé|Décalée|Progressé|Progressée|Tardé|Contraint|Contrainte|Installé|Installée|Assuré|Assurée|Mené|Menée|Pointé|Pointée|Un peu|Calé|Calée|Rapidement|Fortement|Patiemment|A chuté|A commis|Monté|Montée|Au début|Dans le|En retrait|Le favori|Son parcours|Sa course)/;
+const DEBUTS = /(Vite|Longtemps|Rapproch|Rabattu|Relégu|Après|A figuré|S'est|Très|Progressivement|En tête|Au sein|Parti|Venu|Venue|Placé|Placée|Couvert|Couverte|Piégé|Piégée|Animateur|Animatrice|Patient|Attentiste|Bien parti|Mal parti|Fautif|Fautive|Gêné|Gênée|Bloqué|Bloquée|Relayé|Relayée|Décalé|Décalée|Progressé|Progressée|Tardé|Contraint|Contrainte|Installé|Installée|Assuré|Assurée|Mené|Menée|Pointé|Pointée|Un peu|Calé|Calée|Rapidement|Fortement|Patiemment|A chuté|A commis|Monté|Montée|Au début|Dans le|En retrait|Le favori|Son parcours|Sa course|Toujours|Constamment|Patiente|Animatrice d)/;
 
 // Pour chaque partant connu, le commentaire de son parcours dans la page.
 // partants : [{ n, nom }] — retourne { num: texteBrut } (faits seulement,
@@ -119,7 +119,7 @@ const FAITS = [
   [/(^| )a chute|chute (au|a l|a la|dans)/, 'a chuté pendant le parcours'],
   [/contrariee? par la chute/, 'contrarié par la chute d\'un rival'],
   [/a ete arrete|a ete arretee|arrete a l'amorce|arrete au|arretee peu apres|arrete par son partenaire/, 'arrêté avant le bout, sans pouvoir finir sa course'],
-  [/mal saute le dernier obstacle|mal negocie le dernier obstacle|mal saute l'ultime haie|commis une enorme faute|fautif au saut|fautif au fence|fautive des les premiers obstacles|faute a la premiere haie|faute au dernier obstacle/, 'faute sur un obstacle, qui lui coûte cher'],
+  [/mal saute le dernier obstacle|mal negocie le dernier obstacle|mal saute l'ultime haie|commis une enorme faute|commis une faute|faute assez serieuse|faute au brook|faute sur l'ultime haie|fautif au saut|fautif au fence|fautive des les premiers obstacles|faute a la premiere haie|faute au dernier obstacle/, 'faute sur un obstacle, qui lui coûte cher'],
   [/dernier obstacle|ultime haie/, 'au dernier obstacle'],
   [/fortement gene|mauvais parcours|empruntant un mauvais parcours|emprunte un autre parcours/, 'fortement gêné, contraint à un mauvais parcours'],
   [/gene (dans|a|en|par)/, 'gêné pendant le parcours'],
@@ -146,11 +146,11 @@ const FAITS = [
   [/patient|attentiste|en attente/, 'course d\'attente, gardé pour la fin'],
   // galop et obstacle : position, poursuite, ligne opposée, tournant final
   [/pointe en (troisieme|quatrieme|cinquieme|sixieme|septieme) position|figure en (troisieme|quatrieme|cinquieme) position|figure en bon rang|au contact des premiers/, 'pointé près des premiers pendant le parcours'],
-  [/pointe en net retrait|vite en retrait|rapidement en net retrait|en net retrait/, 'vite en retrait'],
+  [/pointe en net retrait|vite en retrait|rapidement en net retrait|en net retrait|toujours vue? en retrait|vue en retrait/, 'vite en retrait'],
   [/un peu brillante en debut|un peu brillant en debut|brillante en debut de course/, 'un peu brillant en début de course'],
   [/pris la tete apres|a pris la tete|pris l'avantage|a pris l'avantage/, 'a pris l\'avantage pendant le parcours'],
   [/detachee? dans la ligne opposee|detache dans la ligne/, 'détaché dans la ligne opposée'],
-  [/cale dans le sillage|calque sa course|epaule l'animateur|sillage des animateurs/, 'calé dans le sillage des animateurs'],
+  [/cale dans le sillage|calque sa course|epaule l'animateur|sillage des animateurs|sillage des premiers/, 'calé dans le sillage des animateurs'],
   [/serrant la corde/, 'en serrant la corde'],
   [/passe dernier|lache par le peloton/, 'un moment lâché par le peloton'],
   [/lancee? a la poursuite|se lance a la poursuite/, 'en poursuite du leader dans le tournant final'],
@@ -158,6 +158,17 @@ const FAITS = [
   [/ligne d'en face|ligne opposee/, 'effort dans la ligne d\'en face'],
   [/tournant final/, 'dans le tournant final'],
   [/signes de lassitude|poursuivi a son rythme/, 'lassitude en face, poursuivi à son rythme'],
+  [/rapprochee? progressivement en dehors|rapproche en dehors|rapprochee en dehors/, 'rapproché progressivement en dehors'],
+  [/belle acceleration|joli demarrage|place une belle acceleration/, 'belle accélération au début de la ligne droite'],
+  [/roue libre/, 'rapproché en roue libre dans le tournant final'],
+  [/trio de tete/, 'toujours vu dans le trio de tête'],
+  [/constamment parmi les derniers|parmi les derniers|vite derniere|vite dernier/, 'longtemps parmi les derniers'],
+  [/gagne des rangs/, 'a gagné des rangs dans le tournant final'],
+  [/venu pres des animateurs|pres des animateurs a/, 'venu près des animateurs en fin de parcours'],
+  [/rester dans son action|reste dans son action/, 'resté dans son action sur le plat, sans accélérer'],
+  [/bien poursuivi son effort|poursuivi son effort/, 'a bien poursuivi son effort'],
+  [/venant ajuster|venu ajuster|ajuster .*dernieres foulees/, 'venu ajuster le leader dans les dernières foulées'],
+  [/derobe devant|s'est derobe/, 's\'est dérobé devant un obstacle'],
   [/parti lentement|sorti lentement|mal parti/, 'parti lentement'],
   [/plein centre|en pleine piste/, 'venu plein centre'],
   [/a l'ouvrage|sollicite de bonne heure/, 'à l\'ouvrage de bonne heure'],
@@ -170,13 +181,13 @@ const FAITS = [
   [/courageusement terminer|arracher la .*place|arrachant la .*place/, 'a arraché sa place au courage'],
   [/conserve .*accessit|conserver le premier accessit|tenace pour conserver|conserve courageusement/, 'tenace jusqu\'au bout pour garder sa place'],
   [/depose au debut|file au poteau|filer au poteau|filet au poteau/, 'déposé ses rivaux au début de la ligne droite, puis filé au poteau'],
-  [/domine .*rival|domine tres facilement|domine sur le plat|n'en a fait qu'une bouchee|intraitable a la lutte|de haute lutte|domine son rival/, 'le plus fort à la lutte sur le plat'],
+  [/domine .*rival|domine tres facilement|domine sur le plat|n'en a fait qu'une bouchee|intraitable a la lutte|intraitable sur le plat|de haute lutte|domine son rival/, 'le plus fort à la lutte sur le plat'],
   [/n'a pu endiguer|s'incliner a la lutte|incliner a la lutte/, 'n\'a pas pu résister au retour d\'un rival'],
   [/revenir fournir|refait du terrain|refaisant du terrain|boucle un parcours interessant|parcours interessant au second plan/, 'revenu fournir un effort en fin de course'],
-  [/bien se relancer|s'est relance|a bien relance/, 's\'est bien relancé après l\'obstacle'],
+  [/bien se relancer|s'est relance|a bien relance|remarquablement relance/, 's\'est bien relancé après l\'obstacle'],
   [/n'a pu se relancer|pas pu se relancer|ne peut se relancer/, 'n\'a pas pu se relancer sur le plat'],
   [/ete deborde|deborde par/, 'débordé dans le tournant final'],
-  [/commence a faiblir|faiblir des|totalement cede|lacher prise|sombre|perdre du terrain|retrograde|n'a pu s'accrocher|fini peniblement|deborde dans le tournant/, 'a faibli en fin de parcours, sans pouvoir suivre les premiers'],
+  [/commence a faiblir|faiblir des|totalement cede|lacher prise|sombre|perdre du terrain|retrograde|n'a pu s'accrocher|fini peniblement|deborde dans le tournant|n'a pu soutenir son effort|n'a pu soutenir la comparaison|sans pouvoir lutter/, 'a faibli en fin de parcours, sans pouvoir suivre les premiers'],
   [/ajuste par|etant ajuste|echoue de peu|echoue d'un rien|echoue de pres/, 'battu de très peu au poteau'],
   [/apres lutte|vive empoignade|lutte jusqu'au bout/, 'après une vraie lutte dans la ligne droite'],
   [/domine en fin|dominee? par|a ete domine|plafonne|coince|n'a pu suivre|pas suivi le rythme|sans pouvoir suivre/, 'dominé en fin de course, sans pouvoir suivre le rythme'],
