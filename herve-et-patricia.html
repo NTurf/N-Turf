@@ -11,33 +11,41 @@
 <link rel="stylesheet" href="/nturf.css?v=20261229notes5">
 <link rel="canonical" href="https://n-turf.net/herve-et-patricia">
 <style>
-.hp{--nv:#0D1E3D;--or:#E3B341;color:var(--nv)}
-.hp-hero{background:linear-gradient(135deg,#13284F,#0A1730);color:#fff;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 14px 40px rgba(13,30,61,.3)}
-.hp-hero .marque{font:900 52px/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.04em;margin:0}
-.hp-hero .presente{margin:8px 0 0;font-size:18px;color:#dbe4f2}
-.hp-hero h1{font:800 40px/1.1 'Playfair Display',Georgia,serif;margin:6px 0 8px;color:#fff}
-.hp-hero p{margin:0 auto;max-width:640px;font-size:17px;line-height:1.5;color:#eef2f8}
-.hp-ecran{margin:18px 0 0;background:#fff;border:3px solid var(--or);border-radius:18px;overflow:hidden}
-.hp-scene{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px;text-align:center;background:radial-gradient(120% 100% at 50% 0%,#25457f,#0D1E3D 70%);color:#fff}
-.hp-scene .qui{font:800 30px/1.15 'Playfair Display',Georgia,serif}
-.hp-scene .quoi{font-size:17px;line-height:1.45;color:#dbe4f2;max-width:560px}
-.hp-scene a.fiche{display:none;background:var(--or);color:var(--nv);font-weight:900;font-size:19px;text-decoration:none;border-radius:999px;padding:12px 24px}
+/* 29/12/2026 (Bruno) : Audioprono aux couleurs de base, fond bleu très clair,
+   boutons normaux, écriture normale, page visible d'un seul coup d'œil. */
+body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fixed #EEF3FB!important;color:#0D1E3D!important}
+.hp{--nv:#0D1E3D;--or:#B8892A;color:var(--nv);max-width:1100px}
+.hp-hero{background:linear-gradient(180deg,#fff,#F3F7FD);color:var(--nv);border:1px solid #C3D0E6;border-top:3px solid #B8892A;border-radius:12px;padding:12px 16px;text-align:center;box-shadow:0 4px 16px rgba(13,30,61,.08)}
+.hp-hero .marque{font:800 24px/1.1 'Barlow',Arial,sans-serif;letter-spacing:.02em;margin:0;color:var(--nv)}
+.hp-hero .presente{margin:2px 0 0;font-size:14px;color:#3B5078}
+.hp-hero h1{font:700 28px/1.15 'Playfair Display',Georgia,serif;margin:2px 0 4px;color:var(--nv)}
+.hp-hero p{margin:0 auto;max-width:760px;font-size:15px;line-height:1.4;color:#3B5078}
+.hp-ecran{margin:10px 0 0;background:#fff;border:1px solid #C3D0E6;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(13,30,61,.07)}
+.hp-scene{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 16px;text-align:center;background:linear-gradient(180deg,#EAF0FA,#fff);color:var(--nv);border-bottom:1px solid #DCE6F4}
+.hp-scene .qui{font:700 22px/1.15 'Playfair Display',Georgia,serif}
+.hp-scene .quoi{font-size:14.5px;line-height:1.4;color:#3B5078;max-width:680px}
+.hp-scene a.fiche{display:none;background:#fff;color:var(--nv);border:1px solid #B8892A;font-weight:700;font-size:14.5px;text-decoration:none;border-radius:999px;padding:7px 14px}
 .hp-scene a.fiche.on{display:inline-block}
-.hp-lecteur{padding:18px}
-.hp-lecteur audio{width:100%;height:54px}
-.hp-gros{display:block;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--nv);color:#fff;font:900 21px 'Barlow',Arial,sans-serif;cursor:pointer;margin:0 0 12px}
-.hp-gros:hover{background:#13284F}
-.hp-note{font-size:15.5px;line-height:1.5;color:#4a5a78;margin:10px 0 0}
-.hp-alerte{display:none;background:#FFF4E5;border:2px solid #E3B341;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.5;margin:12px 0 0}
+.hp-lecteur{padding:12px 14px}
+.hp-lecteur h2{margin:0 0 4px!important;font-size:20px!important;line-height:1.2}
+.hp-lecteur audio{width:100%;height:40px}
+.hp-gros{display:inline-block;width:min(340px,100%);min-height:42px;border:1px solid var(--nv);border-radius:9px;background:linear-gradient(180deg,#1A2F58,var(--nv));color:#fff;font:700 15.5px 'Barlow',Arial,sans-serif;cursor:pointer;margin:6px 0 8px;padding:8px 16px;box-shadow:0 3px 10px rgba(13,30,61,.18)}
+.hp-gros:hover{background:#1A2F58}
+.hp-note{font-size:14.5px;line-height:1.45;color:#3B5078;margin:6px 0 0}
+.hp-alerte{display:none;background:#FFF8E8;border:1px solid #B8892A;border-radius:9px;padding:8px 10px;font-size:14.5px;line-height:1.4;margin:8px 0 0}
 .hp-alerte.on{display:block}
-.hp-chapitres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}
-.hp-chap{display:flex;align-items:center;gap:10px;text-align:left;background:#EAF0FA;border:1.5px solid #AFC3E2;border-radius:14px;padding:11px 12px;color:var(--nv);font:inherit;cursor:pointer;min-height:58px}
-.hp-chap:hover,.hp-chap.on{border-color:var(--or);background:#FFF7E0}
-.hp-chap .num{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;background:var(--nv);color:#fff;font-weight:900;font-size:19px}
-.hp-chap b{display:block;font-size:17px;line-height:1.2}.hp-chap small{display:block;color:#4a5a78;font-size:14px;margin-top:2px}
-.hp-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}.hp-actions button{flex:1 1 220px;min-height:50px;border-radius:12px;border:2px solid var(--nv);background:#fff;color:var(--nv);font:900 16px 'Barlow',Arial,sans-serif;cursor:pointer}
-@media(max-width:700px){.hp-chapitres{grid-template-columns:1fr}}
-@media(max-width:700px){.hp-hero{padding:20px 14px}.hp-hero .marque{font-size:40px}.hp-hero h1{font-size:32px}.hp-scene{aspect-ratio:4/3}.hp-scene .qui{font-size:25px}}
+.hp-chapitres{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0 0}
+.hp-chap{display:flex;align-items:center;gap:8px;text-align:left;background:#F3F7FD;border:1px solid #C3D0E6;border-radius:9px;padding:7px 8px;color:var(--nv);font:inherit;cursor:pointer;min-height:46px}
+.hp-chap:hover,.hp-chap.on{border-color:#B8892A;background:#FFF8E8}
+.hp-chap .num{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:var(--nv);color:#fff;font-weight:800;font-size:15px}
+.hp-chap b{display:block;font-size:14.5px;line-height:1.15}.hp-chap small{display:block;color:#3B5078;font-size:12.5px;margin-top:1px}
+.hp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}.hp-actions button{flex:0 1 auto;min-height:40px;border-radius:9px;border:1px solid var(--nv);background:#fff;color:var(--nv);font:700 14.5px 'Barlow',Arial,sans-serif;cursor:pointer;padding:7px 14px}
+.hp section.card{margin:10px 0;padding:12px 14px;border:1px solid #C3D0E6;border-radius:12px;box-shadow:0 4px 16px rgba(13,30,61,.07)}
+.hp section.card h2{margin:0 0 5px;font-size:20px;line-height:1.2}
+.hp section.card p{margin:5px 0;font-size:14.5px;line-height:1.45}
+@media(max-width:900px){.hp-chapitres{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.hp-hero{padding:10px 12px}.hp-hero .marque{font-size:21px}.hp-hero h1{font-size:24px}.hp-hero p{font-size:14.5px}.hp-scene{padding:10px 12px}.hp-scene .qui{font-size:20px}.hp-chapitres{grid-template-columns:repeat(2,minmax(0,1fr))}.hp-gros{width:100%}}
+@media(max-width:430px){.hp-chapitres{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-page="herve-et-patricia">
@@ -46,16 +54,16 @@
     <p class="marque">N-TURF.net</p>
     <p class="presente">vous présente</p>
     <h1>🎧 Hervé et Patricia</h1>
-    <p><strong>Flash Quinté du mardi 29 décembre 2026</strong><br>Paris-Vincennes, Prix de Craon, départ à 13 h 55. Touchez le gros bouton, l’audio démarre tout de suite, sur téléphone comme sur ordinateur.</p>
+    <p><strong>Flash Quinté du mardi 29 décembre 2026</strong><br>Paris-Vincennes, Prix de Craon, départ à 13 h 55. Touchez le bouton, l’audio démarre tout de suite, sur téléphone comme sur ordinateur.</p>
   </section>
 
   <section class="hp-ecran" aria-label="Dernière minute de midi">
     <div class="hp-lecteur">
-      <h2 style="margin:0 0 6px;font-size:26px">⏰ Dernière minute de midi</h2>
+      <h2>⏰ Dernière minute de midi</h2>
       <p class="hp-note" style="margin-top:0">Mise à jour de midi, mardi 29 décembre 2026, Paris-Vincennes, Prix de Craon, départ à 13 h 55 : le <strong>9 Pantocrator</strong> est promu, le 10 recule en fin de sélection et le 12 sort des flexis. La sélection de huit chevaux ne change pas. Durée 1 minute 21.</p>
       <button type="button" class="hp-gros" id="hpDmPlay">▶ Écouter la dernière minute</button>
       <audio id="hpDmAudio" controls preload="metadata"></audio>
-      <p class="hp-alerte" id="hpDmAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le gros bouton.</p>
+      <p class="hp-alerte" id="hpDmAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
       <div class="hp-actions"><button type="button" id="hpDmTelecharger">⬇ Télécharger la dernière minute</button></div>
     </div>
   </section>
@@ -75,7 +83,7 @@
     <div class="hp-lecteur">
       <button type="button" class="hp-gros" id="hpPlay">▶ Écouter Hervé et Patricia</button>
       <audio id="hpAudio" controls preload="metadata"></audio>
-      <p class="hp-alerte" id="hpAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le gros bouton.</p>
+      <p class="hp-alerte" id="hpAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
       <p class="hp-note">Gratuit, sans compte, durée 2 minutes 48. Vous pouvez mettre en pause, revenir en arrière et reprendre l’écoute avec la barre ci-dessus. Aucune promesse de gain : c’est une lecture de la course, à vous de décider.</p>
       <div class="hp-actions"><button type="button" id="hpTelecharger">⬇ Télécharger l’audio</button></div>
     </div>
@@ -224,9 +232,9 @@
       var zone=document.getElementById('hpDeposes'), liste=document.getElementById('hpDeposesListe');
       d.audios.forEach(function(a){
         var bloc=document.createElement('div');
-        bloc.style.cssText='border-top:1px solid #dbe4f2;padding:14px 0';
+        bloc.style.cssText='border-top:1px solid #dbe4f2;padding:9px 0';
         var titre=document.createElement('h3');
-        titre.style.cssText='margin:0 0 4px;font-size:20px';
+        titre.style.cssText='margin:0 0 3px;font-size:17px';
         titre.textContent='🎧 '+(a.titre||'Hervé et Patricia')+(a.jour?' · '+a.jour.split('-').reverse().join('/'):'');
         bloc.appendChild(titre);
         var ou=document.createElement('p'); ou.className='hp-note'; ou.style.marginTop='0';
@@ -245,7 +253,7 @@
         }
         var lecteur=document.createElement('audio');
         lecteur.controls=true; lecteur.preload='metadata';
-        lecteur.style.cssText='width:100%;height:54px';
+        lecteur.style.cssText='width:100%;height:40px';
         lecteur.src='/api/audio-herve?id='+encodeURIComponent(a.id)+'&fichier=1';
         bloc.appendChild(lecteur);
         liste.appendChild(bloc);
