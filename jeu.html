@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229course-par-course-affiche">
-<link rel="stylesheet" href="/jeu.css?v=20261229budget-ligne-outil-compact">
+<link rel="stylesheet" href="/jeu.css?v=20261229choisis-chevaux-stats-cadre-partants">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
 #bjPays>*{flex:1 1 0;min-width:0;justify-content:center;padding:4px 2px!important;font-size:13px;font-weight:600!important;gap:4px!important;border:1px solid #C9A227!important;border-radius:0!important;white-space:nowrap;line-height:1.2}
@@ -428,7 +428,7 @@ function dessinerCourse(){
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
     if (F !== 'unitaire' && PLC.indexOf(T) >= 0) h += '<label class="tgl"><input type="checkbox" id="libp"' + (LIBP ? ' checked' : '') + '> Bases sans place fixe (ordre et désordre)</label>';
     if (parPlace()) h += '<div class="plc">' + PL.map(function(v, i){ return '<button type="button" data-pl="' + i + '" class="' + (i === PCUR ? 'cur ' : '') + (v ? 'pris' : '') + '"><small>' + nomPlace(i) + '</small><b>' + (v || 'X') + '</b></button>'; }).join('') + '</div>';
-    h += '<p class="aide">' + aideFormule() + '</p></div>';
+    h += '<p class="aide">' + aideFormule() + '</p>';
     h += c.partants.map(function(p, ip){
       var bt;
       if (p.np) bt = '<span class="note2">NP</span>';

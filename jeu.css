@@ -426,3 +426,26 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
 .jw .slip .l1{flex-basis:100%}
 .jw .slip .go{padding:7px 10px}
 }
+
+/* 29/12/2026 (Bruno) : « Choisis tes chevaux » etait marque tellement gros
+   que l'outil de stats ne rentrait pas dans le cadre, et l'encadrement des
+   partants n'etait pas fait sur une course ouverte. Titre en ecriture
+   normale, stats entieres sur la meme ligne, cadre bleu marine brillant
+   autour de l'en-tete, des outils et de tous les partants. */
+.jw .partantsBlk{padding:7px 0 0;border:2px solid #174A8B;background:linear-gradient(180deg,#FFFFFF,#F7FAFE);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(127,166,214,.5),0 8px 20px rgba(23,74,139,.16)}
+.jw .partantsTete{gap:7px;padding:0 8px 6px}
+.jw .partantsTete>b{font-size:13px;font-weight:600}
+.jw .partantsTete .et{gap:5px;font-size:13px;font-weight:400}
+.jw .partantsTete .et span{width:18px;font-size:12px;font-weight:600;line-height:18px}
+.jw .partantsTete .et b{font-size:13px;font-weight:600;color:#174A8B;white-space:nowrap}
+.jw .partantsTete .spbar{gap:3px;font-size:10.5px}
+.jw .partantsTete .spbar button,.jw .partantsTete .spbar select{padding:2px 4px}
+.jw .partantsTete .spbar .aide{display:none}
+.jw .partantsBlk>.form{margin:5px 8px}
+.jw .partantsBlk>.tgl,.jw .partantsBlk>.plc,.jw .partantsBlk>.aide{margin-left:8px;margin-right:8px}
+@media(max-width:700px){
+.jw .partantsTete{gap:5px;padding:0 6px 5px}
+.jw .partantsTete>b,.jw .partantsTete .et b{font-size:12.5px}
+.jw .partantsTete .spbar{font-size:10px}
+.jw .partantsTete .spbar select{max-width:34vw}
+}
