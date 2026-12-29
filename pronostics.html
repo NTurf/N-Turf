@@ -297,9 +297,9 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
 .pq-partants tr.np td{opacity:.5}
 /* 29/12/2026 (Bruno) : même dégradé doré dans le tableau des partants,
    ligne entière colorée selon la place dans la synthèse, texte bleu marine. */
-.pq-partants tr.pq-partant-syn td{background:var(--pq-fond)!important;color:#0D1E3D}
+.pq-partants tr.pq-partant-syn td:first-child{box-shadow:inset 4px 0 0 #D9A62E}
 .pq-partants tr.pq-partant-syn .pq-pnom small,.pq-partants tr.pq-partant-syn .pq-mus{color:#0D1E3D}
-.pq-partants .pq-syn-rang{font-weight:900;white-space:nowrap}
+.pq-partants .pq-syn-rang{font-weight:800;white-space:nowrap;color:#8A6410;background:#FBF3D9;border:1px solid #E7CF8A;border-radius:999px;padding:0 6px}
 .pq-partants .pq-pn{font-weight:900;text-align:center;width:34px}
 .pq-partants .pq-pnom{font-weight:800}
 .pq-partants .pq-pnom small{font-weight:600;color:#5B6B85}
@@ -344,7 +344,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229degradepartants"></script>
+<script src="/quinte.js?v=20261229propreclassieux"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
