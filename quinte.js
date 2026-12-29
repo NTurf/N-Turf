@@ -179,16 +179,26 @@ var NT = (function(){
   // scores, sans inverser leur ordre. Chiffre toujours bleu marine.
   // La cote midi, sans ligne dans la page Score, garde un dégradé
   // régulier par place (repli de forceApproche).
-  function fondApproche(q, nom, rang, total){
+  function fondApprocheUni(q, nom, rang, total){
     var force = forceApproche(q, nom, rang, total);
     return 'hsl(214,48%,' + Math.round(90 - 28 * force) + '%)';
+  }
+  // 29/12/2026 (Bruno, maquette fidèle validée) : brillance douce et
+  // classieuse, léger reflet en haut de chaque case, même bleu marine doux.
+  function fondApproche(q, nom, rang, total){
+    var force = forceApproche(q, nom, rang, total);
+    var clair = Math.round(90 - 28 * force);
+    return 'linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clair + 5) + '%),hsl(214,48%,' + clair + '%))';
   }
   function styleApproche(q, nom, rang, total){
     return 'background:' + fondApproche(q, nom, rang, total) + '!important;color:#0D1E3D!important';
   }
 
-  var TEINTES = [['#f3d57a','#f7e3a6','#fbf0d1'],['#a9d8b0','#c9e6cd','#e4f2e6'],['#a9c4ef','#c9d9f5','#e4ecfa'],['#f1b0b3','#f6cdcf','#fae6e7'],['#cdbbf0','#ded2f5','#efe9fa']];
-  // Pour chaque place, les 3 cases des lignes A-D qui l'ont donnée le plus souvent (une case = une seule couleur)
+  // 29/12/2026 (Bruno, maquette fidèle validée) : le premier tableau n'est
+  // plus de toutes les couleurs. Une seule cohérence bleu marine doux et
+  // doré fin : les meilleures cases sont soutenues, et un petit chiffre
+  // doré indique la place concernée, de 1 à 5.
+  // Pour chaque place, les 3 cases des lignes A-D qui l'ont donnée le plus souvent (une case = une seule place)
   function meilleuresCases(q){
     var pris = {}, couleurs = {}, parPlace = [];
     if (!q.score) return { couleurs: couleurs, parPlace: parPlace };
@@ -197,7 +207,7 @@ var NT = (function(){
       ['A','B','C','D'].forEach(function(L){ (q.lignes[L] || []).forEach(function(n, k){ cases.push({ L: L, k: k, n: n, v: q.score[p][L][k] || 0 }); }); });
       cases.sort(function(a, b){ return b.v - a.v; });
       var libres = cases.filter(function(c){ return !pris[c.L + c.k]; }), top = libres.slice(0, 3);
-      top.forEach(function(c, r){ pris[c.L + c.k] = 1; couleurs[c.L + c.k] = TEINTES[p][r]; });
+      top.forEach(function(c){ pris[c.L + c.k] = 1; couleurs[c.L + c.k] = p + 1; });
       var seuil = top.length ? top[top.length-1].v : 0, chev = [];
       libres.forEach(function(c){ if ((c.v >= seuil || chev.length < 3) && chev.indexOf(c.n) < 0) chev.push(c.n); });
       parPlace.push(chev);
@@ -376,21 +386,20 @@ var NT = (function(){
     function blocCouleurs(){
       if (!mc.parPlace.length) return '';
       var b = '<details class="pq-details" id="pq-couleurs"><summary>Les cases en couleur du tableau et les chevaux par place, à ouvrir au choix</summary>';
-      b += '<p class="note2">Les cases en couleur sont les 3 qui donnent le plus souvent chaque place (la plus foncée = la meilleure) :</p><p class="legende">'+
-        ['1er','2e','3e','4e','5e'].map(function(t, p){ return TEINTES[p].map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+' le '+t; }).join(' &nbsp; ')+'</p>';
+      b += '<p class="note2">Les cases soutenues en bleu marine doux sont les meilleures cases du tableau ; le petit chiffre doré indique la place concernée, de 1 à 5. Une seule famille de couleurs, bleu marine et doré fin.</p>';
       b += '<p class="note2">Les chevaux par place, du meilleur au moins bon (3 au moins) :</p>' +
         tableauNums(mc.parPlace.map(function(a, p){ return [['1er','2e','3e','4e','5e'][p], a]; }), nbCols, arr) + '</details>';
       return b;
     }
     if (partie !== 'quinte') {
     h += '<h3 class="pq-titre" id="pq-lignes">Le tableau A · B · C · D</h3>';
-    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>.</p>';
+    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>. Les cases soutenues sont les meilleures cases du tableau ; le petit chiffre doré indique la place concernée, de 1 à 5.</p>';
     h += '<div class="pq-tableau"><table class="saisie">';
     ['A','B','C','D'].forEach(function(L){
       var a = q.lignes[L] || []; if (!a.length) return;
       h += '<tr class="lig"><th>Ligne '+L+'</th>'+a.map(function(n, k){
-        var hit = arr.indexOf(n) >= 0, col = mc.couleurs[L + k];
-        return '<td class="'+(hit?'arr':'')+(col?' col':'')+'"'+(col ? ' style="background:'+col+'"' : '')+'>'+esc(n)+'</td>';
+        var hit = arr.indexOf(n) >= 0, place = mc.couleurs[L + k];
+        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#0D1E3D' + (hit ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #c8102e"' : ''))+'>'+esc(n)+(place ? '<sup class="pq-place" style="color:#8A6400;font-size:10px;font-weight:900;margin-left:2px">'+place+'</sup>' : '')+'</td>';
       }).join('')+casesVides(a.length, 'td')+'</tr>';
     });
     h += '</table></div>';
@@ -445,15 +454,14 @@ var NT = (function(){
     var aCotesMidi = Object.keys(cotesMidi).length > 0;
     if (live && live.partants && live.partants.length){
       var trotQ = /ATTELE|MONTE/.test(live.discipline || '');
-      // 29/12/2026 (Bruno) : même dégradé dans le tableau des partants.
-      // La ligne entière prend la couleur de la place du cheval dans la
-      // synthèse N-TURF, avec « Synthèse n°… » écrit à côté du nom pour
-      // qu'on sache qui est le 2e, le 3e, le 4e et le 5e. Un cheval hors
-      // synthèse reste en blanc.
+      // 29/12/2026 (Bruno, maquette fidèle validée) : partants comme un
+      // journal, fond blanc et gris très pâle en alternance, sans colorer
+      // toute la ligne. Le fin trait bleu à gauche et la pastille
+      // « Synthèse n°… » à côté du nom indiquent la place dans la synthèse.
       var rangSynthese = {};
       (q.synthese || []).forEach(function(n, i){ if (rangSynthese[n] === undefined) rangSynthese[n] = i; });
       h += '<section id="pq-cotes"><h3 class="pq-titre">Les partants</h3>' +
-        '<p class="note2"><b>Lecture des lignes :</b> même bleu marine doux que les classements, plus soutenu quand la case de la synthèse est forte, plus clair quand elle est faible. La place est écrite à côté du nom du cheval.</p>' +
+        '<p class="note2"><b>Lecture des lignes :</b> tableau comme un journal, blanc et gris très pâle. Le trait bleu à gauche et la pastille indiquent la place dans la synthèse, sans colorer toute la ligne.</p>' +
         '<div class="pq-partants-wrap"><table class="pq-partants"><thead><tr><th>N°</th><th>Cheval</th><th>'+(trotQ ? 'Driver' : 'Jockey')+'</th><th>Entraîneur</th><th>Musique</th><th>'+(aCotesMidi ? 'Cote du midi' : 'Cote du matin')+'</th></tr></thead><tbody>' +
         live.partants.slice().sort(function(a,b){ return a.n - b.n; }).map(function(p){
           var det = [];
@@ -463,8 +471,8 @@ var NT = (function(){
           var cote = (aCotesMidi && cotesMidi[p.n] !== undefined) ? cotesMidi[p.n] : cotesMatin[p.n] !== undefined ? cotesMatin[p.n] : (p.cote ? String(p.cote).replace('.', ',') : '');
           var rangS = rangSynthese[p.n], dansSynthese = rangS !== undefined && !p.np;
           var classeLigne = (p.np ? 'np' : '') + (dansSynthese ? (p.np ? ' ' : '') + 'pq-partant-syn' : '');
-          var styleCase = dansSynthese ? ' style="background:' + fondApproche(q, 'SYNTHESE', rangS, (q.synthese || []).length) + ';color:#0D1E3D"' : '';
-          return '<tr'+(classeLigne ? ' class="'+classeLigne+'"' : '')+'><td class="pq-pn"'+styleCase+'>'+esc(p.n)+'</td><td class="pq-pnom"'+styleCase+'>'+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'')+(dansSynthese?' <small class="pq-syn-rang">Synthèse n°'+(rangS + 1)+'</small>':'')+(p.age?' <small>'+esc(p.sexe)+esc(p.age)+'</small>':'')+(det.length?' <small>'+esc(det.join(' · '))+'</small>':'')+'</td><td'+styleCase+'>'+(p.monte ? lienPro('jockey', p.monte) : '')+'</td><td'+styleCase+'>'+(p.entr ? lienPro('entraineur', p.entr) : '')+'</td><td class="pq-mus"'+styleCase+'>'+esc(p.musique || '')+'</td><td class="pq-pcote"'+styleCase+'>'+esc(cote)+'</td></tr>';
+          var styleTrait = dansSynthese ? ' style="box-shadow:inset 5px 0 0 ' + fondApprocheUni(q, 'SYNTHESE', rangS, (q.synthese || []).length) + '"' : '';
+          return '<tr'+(classeLigne ? ' class="'+classeLigne+'"' : '')+'><td class="pq-pn"'+styleTrait+'>'+esc(p.n)+'</td><td class="pq-pnom">'+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'')+(dansSynthese?' <small class="pq-syn-rang">Synthèse n°'+(rangS + 1)+'</small>':'')+(p.age?' <small>'+esc(p.sexe)+esc(p.age)+'</small>':'')+(det.length?' <small>'+esc(det.join(' · '))+'</small>':'')+'</td><td>'+(p.monte ? lienPro('jockey', p.monte) : '')+'</td><td>'+(p.entr ? lienPro('entraineur', p.entr) : '')+'</td><td class="pq-mus">'+esc(p.musique || '')+'</td><td class="pq-pcote">'+esc(cote)+'</td></tr>';
         }).join('') + '</tbody></table></div></section>';
     } else if (q.cotes && q.cotes.length){
       h += '<section id="pq-cotes"><h3 class="pq-titre">Cotes du matin</h3><table class="rap cotes">'+q.cotes.map(function(c){ var p = noms[c.n]; return '<tr'+(p && p.np ? ' class="np"' : '')+'><td><b>'+c.n+'</b> '+(p ? (window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'') : '')+'</td><td>'+esc(c.cote)+'</td></tr>'; }).join('')+'</table></section>';
@@ -577,7 +585,7 @@ var NT = (function(){
     var bcj = d.bilanCoeurJoueurs;
     if (bcj && bcj.coeurs) h += '<p class="sub">💛 <b>Cœur des joueurs</b> : '+bcj.coeurs+' cœur'+(bcj.coeurs>1?'s':'')+' · '+bcj.gagnants+' gagnant'+(bcj.gagnants>1?'s':'')+' · '+bcj.dansLes3+' dans les 3'+(bcj.courus?' (sur '+bcj.courus+' couru'+(bcj.courus>1?'s':'')+')':'')+' — aucune promesse de gain.</p>';
     h += '<details class="legcpc"'+(LEG?' open':'')+'><summary>ⓘ Comment lire nos pronostics ?</summary><ul>'+
-      '<li><span class="ch piv">5</span> les 3 premiers de notre synthèse, puis la suite de la synthèse en blanc</li>'+
+      '<li><span class="ch piv">5</span> notre synthèse en bleu marine doux, les 3 premiers plus soutenus, puis la suite de plus en plus claire, chiffres toujours en bleu marine</li>'+
       '<li><span class="ch">5<i class="cc">❤</i></span> coup de cœur de Bruno</li>'+
       '<li><span class="ch">5<i class="cc">💛</i></span> Cœur des joueurs</li>'+
       '<li><span class="ch">5<i class="st">★</i></span> étoile rouge : cheval noté par Bruno</li>'+
@@ -633,7 +641,8 @@ var NT = (function(){
         if (!c.synthese.length) h += '<p class="empty">La synthèse arrive.</p>';
         // les 3 premiers en grand, les associés en cases aux 3/4 (04/12/2026) ; visiteur : cases cachées 🔒
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
-          return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>';
+          var clairCpc = Math.min(90, 62 + k * 4);
+          return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'" style="background:linear-gradient(180deg,hsl(214,48%,'+Math.min(96, clairCpc + 5)+'% ),hsl(214,48%,'+clairCpc+'%));color:#0D1E3D;border-color:#AFC3E2'+(top.indexOf(n)>=0?';box-shadow:inset 0 0 0 3px #c8102e':'')+'">'+esc(n)+marques(n)+'</span>';
         }).join('')+cadenas(c.masques)+'</div>'+(c.masques ? invite() : '');
         var hors = c.choix.concat(c.notes).concat(c.coeurJoueurs||[]).concat(x.repNums).concat(Object.keys(AL).map(Number)).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
         if (hors.length) h += '<p class="sub">Hors synthèse : '+hors.map(function(n){ return '<span class="ch bleu'+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>'; }).join('')+'</p>';
@@ -658,7 +667,8 @@ var NT = (function(){
             else { if (p.poids) inf.push(String(p.poids).replace('.', ',')+' kg'); if (p.corde) inf.push('corde '+p.corde); }
             if (p.oeil) inf.push(esc(p.oeil));
             if (p.entr) inf.push('entr. '+lienPro('entraineur', p.entr));
-            return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'" data-n="'+esc(p.n)+'"><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+((c.coeurJoueurs||[]).indexOf(p.n)>=0?'<span class="pcoeur">💛</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
+            var rangCpc = c.synthese.indexOf(p.n), dansCpc = rangCpc >= 0 && !p.np;
+            return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'" data-n="'+esc(p.n)+'"'+(dansCpc?' style="box-shadow:inset 5px 0 0 hsl(214,48%,'+Math.min(90, 62 + rangCpc * 4)+'%)"':'')+'><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+((c.coeurJoueurs||[]).indexOf(p.n)>=0?'<span class="pcoeur">💛</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(dansCpc?' <small class="pq-syn-rang">Synthèse n°'+(rangCpc + 1)+'</small>':'')+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
               '<div class="l2">'+inf.join(' · ')+'</div>'+(p.musique?'<div class="l2 mus">'+esc(p.musique)+'</div>':'')+'<span class="spb" data-n="'+esc(p.n)+'"></span></div>';
           }).join('')+'</div></details>';
         }
@@ -783,7 +793,7 @@ function cpcQuinte(dfr, arr, nbCols){
     if (!d || !d.synthese || !d.synthese.length) return '<div id="cpcQ"></div>';
     var vides = ''; for (var i = d.synthese.length; i < nbCols; i++) vides += '<span class="pq-vide" aria-hidden="true"></span>';
     return '<div id="cpcQ" style="border:1.5px solid #AFC3E2;border-radius:10px;padding:6px 0;margin:7px 0;background:#F7F9FD"><b style="color:#0D1E3D;padding:0 10px">Synthèse du course par course — même course</b><div class="sel pq-aligne pq-cpc-aligne" style="margin-top:4px;--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
-      d.synthese.map(function(n){ return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; }).join('') + vides + '</div></div>';
+      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#0D1E3D;border-color:#AFC3E2' + ((arr || []).indexOf(n) >= 0 ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + n + '</span>'; }).join('') + vides + '</div></div>';
   }
   if (CPCQ[iso] !== undefined) return rendre(CPCQ[iso]);
   CPCQ[iso] = null;

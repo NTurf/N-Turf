@@ -316,6 +316,29 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
   .pq-partants .pq-mus{font-size:11px;white-space:normal;word-break:break-all}
   .pq-nums td.pq-num-petit{font-size:11px}
 }
+
+/* 29/12/2026 (Bruno, maquette fidèle validée) : une seule cohérence pour
+   la page Quinté et le course par course. Fond de page bleu très clair
+   accordé aux couleurs phares, brillance douce, cartes blanches avec
+   ombre fine, encadrés fins, bleu marine et doré fin, aucun effet pour
+   enfants, aucune couleur partout. */
+body:not(.vue-fanny){background:linear-gradient(180deg,#DFEAF7 0,#EEF4FB 220px,#F7F9FD 100%)!important}
+body:not(.vue-fanny) section.card,body:not(.vue-fanny) .card{background:linear-gradient(180deg,#fff,#FBFDFF);border:1px solid #CBD6E6;border-top:1px solid #CBD6E6;box-shadow:0 12px 32px rgba(13,30,61,.13),inset 0 1px 0 #fff}
+.pq-course{background:linear-gradient(90deg,#EAF0FA,#fff)}
+.pq-tableau,.pq-partants-wrap{border:1px solid #9FB4D2;box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(13,30,61,.07)}
+.pq-tableau table.saisie th{background:linear-gradient(180deg,#FBFDFF,#EEF4FB);border-bottom:1px solid #D9E2F0}
+.pq-tableau table.saisie td{border:1px solid #E3EAF5;border-bottom:1px solid #D9E2F0;color:#0D1E3D}
+.pq-details{border:1px solid #CBD6E6;background:linear-gradient(180deg,#fff,#FBFDFF);box-shadow:0 4px 14px rgba(13,30,61,.06)}
+.pq-place{color:#8A6400;font-size:10px;font-weight:900;margin-left:2px}
+.pq-partants th{background:linear-gradient(180deg,#16325F,#0D1E3D);color:#F0B429}
+.pq-partants tr:nth-child(even) td{background:#F7F9FD}
+.pq-syn-rang{font-weight:800;white-space:nowrap;color:#0D1E3D;background:#EAF0FA;border:1px solid #AFC3E2;border-radius:999px;padding:0 6px}
+.pq-gros .ch,.pq-perso .ch{background:linear-gradient(180deg,#DBE7F6,#BFD2EC)!important}
+body:not(.vue-fanny) .ch.piv{background:linear-gradient(180deg,#A9C3E4,#8FB0D9);border-color:#AFC3E2;color:#0D1E3D}
+body:not(.vue-fanny) .ch.asso{background:linear-gradient(180deg,#EAF0FA,#D9E4F4);border-color:#CBD6E6;color:#0D1E3D}
+body:not(.vue-fanny) .plist .pt{background:#fff;border-bottom:1px solid #E3EAF5;padding-left:8px}
+body:not(.vue-fanny) .plist .pt:nth-child(even){background:#F7F9FD}
+body:not(.vue-fanny) .legcpc[open] ul{border:1px solid #CBD6E6;box-shadow:0 4px 14px rgba(13,30,61,.06)}
 </style>
 </head>
 <body data-page="membres">
@@ -347,7 +370,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229scores"></script>
+<script src="/quinte.js?v=20261229fidele"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
