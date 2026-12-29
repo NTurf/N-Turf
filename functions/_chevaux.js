@@ -322,7 +322,12 @@ async function ficheInt(db, pays, nom, fam) {
 // Aucune page extérieure n'est lue au survol : le site reste rapide et les
 // coûts restent bas. Si une note n'est pas encore gardée, on donne les faits
 // officiels de la course, sans rien inventer ; la fiche complète la lira.
-export async function apercuCheval(db, nom, fam) {
+// Exception « remplir » (29/12/2026, Bruno) : dans le course par course,
+// quand les rapports sont connus, « Comment ils ont couru » doit être rempli
+// pour cette course même, sans attendre le lendemain matin ni l'ouverture
+// de la fiche. On lit alors le parcours de la dernière course seulement,
+// une fois pour tous les chevaux de la course, et on le garde en base.
+export async function apercuCheval(db, nom, fam, remplir) {
   nom = String(nom || '').trim(); if (!nom) return null;
   // 29/12/2026 (Bruno) : le compte rendu manquait dans le course par course.
   // Les partants du jour arrivent en « Fashion Monger » ou « PATTON (SWE) »,
@@ -332,7 +337,7 @@ export async function apercuCheval(db, nom, fam) {
   await prepNotes(db).catch(() => {});
   let rows = [];
   try {
-    rows = ((await db.prepare(`SELECT x.jour, x.hippo, x.prix, x.disc, x.place, x.num,
+    rows = ((await db.prepare(`SELECT x.jour, x.reunion, x.course, x.hippo, x.prix, x.disc, x.place, x.num,
         (SELECT COUNT(*) FROM an_partants y WHERE y.jour = x.jour AND y.reunion = x.reunion AND y.course = x.course AND y.place IS NOT NULL) AS partants,
         n.texte AS note
       FROM an_partants x
@@ -341,6 +346,12 @@ export async function apercuCheval(db, nom, fam) {
       ORDER BY x.jour DESC, x.reunion, x.course LIMIT 30`).bind(nomBase).all()).results || [])
       .filter((x) => !fam || famille(x.disc) === fam).slice(0, 5);
   } catch (e) { rows = []; }
+  if (remplir && rows.length && !rows[0].note) {
+    const x = rows[0];
+    const cible = { jour: x.jour, r: x.reunion, c: x.course, num: x.num, place: x.place, hippo: x.hippo || '', prix: x.prix || '' };
+    await assurerNotesCheval(db, nomBase, [cible]).catch(() => {});
+    if (cible.note) x.note = cible.note;
+  }
   return { nom, courses: rows.map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix,
     place: x.place, partants: x.partants || null, note: x.note || '' })) };
 }

@@ -45,9 +45,12 @@
 .jw .budgetNextBilan{background:#eef4ff;border:1.5px solid #1E5BB5;border-radius:0;padding:8px 12px;margin:8px 0 0;color:#174A8B;font-size:14px;line-height:1.4}
 @media(max-width:640px){.jw .cpt .dispo small{font-size:9.5px}.jw .alerte{font-size:14px}.jw .slip .msg.budgetSlip{font-size:14px;padding:7px 9px}}
 /* « Comment ils ont couru » dépliable (29/12/2026, Bruno) : titre toujours visible, contenu replié au départ */
-.crDepli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;-webkit-tap-highlight-color:transparent}
+.crDepli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;-webkit-tap-highlight-color:transparent}
 .crDepli>summary::-webkit-details-marker{display:none}
-.crDepli .crBouton{flex:none;display:inline-flex;align-items:center;gap:5px;background:#174A8B;color:#F6D77A;border:1.5px solid #C9A227;border-radius:0;padding:6px 13px;font-size:14px;font-weight:800;line-height:1.2}
+.crDepli .crTitre{font-size:15px;font-weight:600;color:#174A8B}
+/* Même bouton Déplier/Replier partout (29/12/2026, Bruno) : même couleur
+   bleu marine, texte blanc, bord doré fin, carré, écriture normale. */
+.crDepli .crBouton,.rapDepli .rapBouton{flex:none;display:inline-flex;align-items:center;gap:5px;background:#1E5BB5;color:#fff;border:1px solid #C9A227;border-radius:0;padding:5px 12px;font-size:13.5px;font-weight:600;line-height:1.2}
 .crDepli .crFleche{display:inline-block;transition:transform .2s}
 .crDepli[open] .crFleche{transform:rotate(180deg)}
 .crDepli:not([open]) .crMot::before{content:'Déplier'}
@@ -57,8 +60,7 @@
    et ouverts seulement à la demande. Bouton carré, écriture normale. */
 .rapDepli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;-webkit-tap-highlight-color:transparent}
 .rapDepli>summary::-webkit-details-marker{display:none}
-.rapDepli .rapTitre{font-size:16px;font-weight:600;color:#174A8B}
-.rapDepli .rapBouton{flex:none;display:inline-flex;align-items:center;gap:5px;background:#1E5BB5;color:#fff;border:1px solid #C9A227;border-radius:0;padding:5px 12px;font-size:14px;font-weight:600;line-height:1.2}
+.rapDepli .rapTitre{font-size:15px;font-weight:600;color:#174A8B}
 .rapDepli .rapFleche{display:inline-block;transition:transform .2s}
 .rapDepli[open] .rapFleche{transform:rotate(180deg)}
 .rapDepli:not([open]) .rapMot::before{content:'Déplier'}
@@ -520,12 +522,12 @@ function compteRendu(){
   Promise.all(chevaux.map(function(n){
     var nom = noms[n];
     if (CR_CACHE[nom]) return Promise.resolve(CR_CACHE[nom]);
-    return fetch('/api/cheval?apercu=1&nom=' + encodeURIComponent(nom), {cache:'no-store'})
+    return fetch('/api/cheval?apercu=1&remplir=1&nom=' + encodeURIComponent(nom), {cache:'no-store'})
       .then(function(r){ return r.json(); }).then(function(d){ CR_CACHE[nom] = d || {courses:[]}; return CR_CACHE[nom]; })
       .catch(function(){ return {courses:[]}; });
   })).then(function(res){
     if (!$('compteRendu')) return;
-    var h = '<details class="crDepli"><summary><span style="font-size:17px;color:#174A8B;font-weight:800">📝 Comment ils ont couru</span>' +
+    var h = '<details class="crDepli"><summary><span class="crTitre">Comment ils ont couru</span>' +
       '<span class="crBouton"><span class="crMot"></span><span class="crFleche" aria-hidden="true">▾</span></span></summary>' +
       '<p class="aide" style="margin:2px 0 8px">Le compte rendu de la dernière course de chaque cheval de notre synthèse, parcours, effort et fin de course. Touche le nom d\'un partant pour le commentaire de ses 5 dernières courses.</p>';
     h += chevaux.map(function(n, i){
@@ -534,7 +536,7 @@ function compteRendu(){
       if (!c) return '<div style="border:1.5px solid #C9DCF8;border-radius:0;padding:9px 11px;margin:0 0 8px">' + tete +
         '<p style="margin:6px 0 0;background:#EAF2FF;border-left:5px solid #7FA8E0;border-radius:0;padding:9px 11px;line-height:1.5">Pas encore de course connue pour ce cheval sur N-TURF : aucun compte rendu inventé.</p></div>';
       var place = c.place === 1 ? '1er' : c.place > 1 ? c.place + 'e' : 'non placé';
-      var com = c.note ? E(c.note) : 'Il termine ' + place + (c.partants ? ' sur ' + c.partants + ' partants' : '') + '. Parcours non lu sur la page publique pour cette sortie : résultat seul, sans compte rendu inventé.';
+      var com = c.note ? E(c.note) : 'Il termine ' + place + (c.partants ? ' sur ' + c.partants + ' partants' : '') + '. Le compte rendu de son parcours n\'est pas encore publié : résultat seul pour le moment, il se remplira dès sa parution, sans rien inventer.';
       return '<div style="border:1.5px solid #C9DCF8;border-radius:0;padding:9px 11px;margin:0 0 8px">' + tete +
         ' <small style="color:#5B6B85;font-weight:700">' + fr(c.jour) + (c.hippo ? ' · ' + E(c.hippo) : '') + ' · ' + place + (c.partants && c.place ? ' sur ' + c.partants : '') + '</small>' +
         '<p style="margin:6px 0 0;background:#EAF2FF;border-left:5px solid #7FA8E0;border-radius:0;padding:9px 11px;line-height:1.5">' + com + '</p></div>';

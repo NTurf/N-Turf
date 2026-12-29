@@ -240,7 +240,17 @@ export function noteDetaillee(brut, contexte) {
 // Lit la page de la course, réécrit chaque note et la garde en base.
 // course : { jour, reunion, course, hippo, prix, partants: [{n, nom, place, cote, statut, disq}] }
 // Retourne { num: note } pour les chevaux dont le parcours a été lu.
+// Les chevaux d'une même course demandent leur compte rendu en même temps
+// (29/12/2026, Bruno) : une seule lecture de la page de la course pour tous.
+const _notesEnCours = new Map();
 export async function enregistrerNotesCourse(db, course) {
+  const cle = `${course.jour}|${course.reunion}|${course.course}`;
+  if (_notesEnCours.has(cle)) return _notesEnCours.get(cle);
+  const promesse = enregistrerNotesCourseInterne(db, course);
+  _notesEnCours.set(cle, promesse);
+  try { return await promesse; } finally { _notesEnCours.delete(cle); }
+}
+async function enregistrerNotesCourseInterne(db, course) {
   const out = {};
   try {
     await prepNotes(db);
