@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261228survol1">
-<link rel="stylesheet" href="/jeu.css?v=20261218c">
+<link rel="stylesheet" href="/jeu.css?v=20261229cpc1">
 <style>/* téléphone : drapeaux alignés en grille de 3 (Bruno, 06/12/2026) */@media (max-width:700px){#bjPays{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important}#bjPays>*{justify-content:center;padding:4px 2px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;border-radius:10px!important;border-width:1.5px!important;white-space:nowrap;overflow:hidden;line-height:1.2}#bjPays img.drap,#bjPays svg{width:17px!important;height:auto!important;border-radius:2px}#bjPays .fl{display:none}}
 /* Stats par type de jeu, en haut du bilan (25/12/2026, Bruno : propre comme un comptable, cadré) */
 .jw .bstats{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:4px 0 2px}
@@ -352,6 +352,8 @@ function dessinerCourse(){
     if (ALP[n]) h += '<span title="Alerte N-TURF de Bruno" aria-label="Alerte N-TURF de Bruno">⚡</span> ';
     return h;
   };
+  var synRang = {}; if (S && S.sel) S.sel.forEach(function(n, k){ synRang[n] = k + 1; });
+  var synPast = function(n){ return synRang[n] ? ' <span class="synpast">Synthèse n°' + synRang[n] + '</span>' : ''; };
   var legMarques = '';
   if (S && ((S.choix || []).length || (S.notes || []).length || (S.reperes || []).length || (S.coeurJoueurs || []).length || (S.alerte || []).length)) {
     legMarques = '<p class="aide" style="margin:4px 12px 2px;font-size:13.5px;line-height:1.45">' +
@@ -407,7 +409,7 @@ function dessinerCourse(){
       else { bt = '<div><span class="lb">B</span><button type="button" data-b="' + p.n + '" class="' + (B.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (B.indexOf(p.n) >= 0 ? (parPlace() ? nomPlace(PL.indexOf(p.n)) : B.indexOf(p.n) + 1) : '') + '</button></div>'; if (F === 'reduit') bt += '<div><span class="lb">C</span><button type="button" data-a="' + p.n + '" class="' + (AS.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (AS.indexOf(p.n) >= 0 ? '✓' : '') + '</button></div>'; }
       var choisi = SEL.indexOf(p.n) >= 0 || B.indexOf(p.n) >= 0 || AS.indexOf(p.n) >= 0;
       var cs = B.indexOf(p.n) >= 0 ? ' sb' : AS.indexOf(p.n) >= 0 ? ' sc' : '';
-      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + cs + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b><small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
+      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + cs + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n) + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
     }).join('') + '</div>';
     h += slip();
   }
@@ -417,7 +419,7 @@ function dessinerCourse(){
     else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';
     h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><b>Partants</b></div>' + legMarques + c.partants.map(function(p, ip){
       var pl = c.arrivee ? c.arrivee.indexOf(p.n) : -1;
-      return '<div class="jpt' + (p.np ? ' np' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + (pl >= 0 && pl < 5 ? ' <small style="color:#d8232f;font-weight:800;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
+      return '<div class="jpt' + (p.np ? ' np' : '') + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n) + (pl >= 0 && pl < 5 ? ' <small style="color:#d8232f;font-weight:800;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
   var DIR = PAYS ? ({SE:['https://www.atg.se', 'ATG (clients connectés)'], FI:['https://www.veikkaus.fi/fi/toto', 'Veikkaus TotoTV (clients connectés)'], NO:['https://www.rikstoto.no', 'Norsk Rikstoto'], DK:['https://www.atg.se', 'ATG (clients connectés)']})[PAYS] : ['https://www.equidia.fr', 'Equidia, gratuit'];
@@ -509,7 +511,7 @@ function synthese(){
     if (!S || !S.top.length) { z.innerHTML = '<b>Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Pas encore de joueur sur cette course.</p>'; return; }
     if (!S.pond) SYNP = false;
     var L = SYNP ? S.pond : S.top;
-    z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span>' + (S.pond ? '<div class="jrs" style="margin:6px 0 0"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></div>' : '') + '<p class="aide" style="margin:4px 0 0">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur dans le jeu qu\'il a joué.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + L.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:28px;padding:1px 3px;border-radius:6px;font-size:14px;line-height:1.1;border:1.5px solid ' + (i < 3 ? '#b8860b;background:#f6d77a' : '#9fbbe0;background:#dce8f7') + ';font-weight:800;color:' + (arr.indexOf(x.n) >= 0 ? '#c8102e' : '#0e2a5c') + '">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</div>';
+    z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span>' + (S.pond ? '<div class="jrs" style="margin:6px 0 0"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></div>' : '') + '<p class="aide" style="margin:4px 0 0">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur dans le jeu qu\'il a joué.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + L.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:28px;padding:1px 3px;border-radius:6px;font-size:14px;line-height:1.1;border:1.5px solid ' + (i < 3 ? '#7FA6D6;background:#BFD2EC' : '#CBD6E6;background:#EAF0FA') + ';font-weight:800;color:' + (arr.indexOf(x.n) >= 0 ? '#c8102e' : '#0e2a5c') + '">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</div>';
     z.querySelectorAll('[data-sy]').forEach(function(b){ b.onclick = function(){ SYNP = b.getAttribute('data-sy') === '1'; synthese(); }; });
   }).catch(function(){});
 }

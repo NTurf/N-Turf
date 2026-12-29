@@ -214,3 +214,21 @@
 /* une ligne sur deux en bleu pastel pour bien séparer les chevaux (Bruno, 18/12/2026) ; doré = base, bleu = cheval C */
 .jw .jpt:nth-child(even of .jpt){background:#EEF3FB}
 .jw .jpt.sel,.jw .jpt.sc{background:#DCE8FA}.jw .jpt.sb{background:#FFF1C9}
+
+/* 29/12/2026 (Bruno, capture course par course) : même cohérence que la page
+   Quinté validée. Fond de page bleu très clair accordé aux couleurs phares
+   (plus de crème jaune), sélection et synthèse en bleu marine doux, chiffres
+   toujours en bleu marine, encadrés fins, brillance douce, partants en blanc
+   et gris très pâle avec fin trait bleu et pastille Synthèse numéro. */
+body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#F2F6FC 0%,#EEF3FB 320px,#E1EAF6 100%) fixed #EEF3FB!important}
+.jw .blk{background:linear-gradient(180deg,#FFFFFF,#FBFCFE);border:1px solid #D8DEE8;box-shadow:0 6px 18px rgba(13,30,61,.08)}
+.jw .syn .sel .ch{border:1px solid #AFC3E2;color:#0D1E3D;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(13,30,61,.10)}
+.jw .syn .sel .ch:nth-child(1){background:linear-gradient(180deg,#93B4DC,#7FA6D6)}
+.jw .syn .sel .ch:nth-child(2){background:linear-gradient(180deg,#A9C3E4,#93B4DC)}
+.jw .syn .sel .ch:nth-child(3){background:linear-gradient(180deg,#BFD2EC,#A9C3E4)}
+.jw .syn .sel .ch:nth-child(n+4){background:linear-gradient(180deg,#EAF0FA,#D9E4F4);border-color:#CBD6E6}
+.jw .syn .sel .ch.hit{border:2px solid #C8102E;color:#0D1E3D}
+.jw .jpt{background:#FFFFFF;border-left:3px solid transparent}
+.jw .jpt:nth-child(even of .jpt){background:#F2F5FA}
+.jw .jpt.syn-n{border-left-color:#1E5BB5}
+.jw .synpast{display:inline-block;background:#EAF0FA;border:1px solid #AFC3E2;color:#0D1E3D;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:800;vertical-align:middle;white-space:nowrap}
