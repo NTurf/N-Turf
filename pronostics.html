@@ -36,7 +36,7 @@
 .fj .item{border-bottom:1px dotted #e3a9c0;padding:4px 0 6px}
 .fj .item:last-child{border-bottom:0}
 .fj .fch{display:flex;align-items:center;gap:8px;padding:2px 0}
-.fj .ch{min-width:28px;height:28px;font-size:14px;margin:0;border-radius:4px;flex:none;background:#fff;border:1.5px solid #c2557f;color:#c2557f}
+.fj .ch{min-width:28px;height:28px;font-size:14px;margin:0;border-radius:0;flex:none;background:#fff;border:1.5px solid #c2557f;color:#c2557f}
 .fj .ch.hit{background:#f9dadd;color:#8e1f28;border-color:#e6a1a8}
 .fj .fnom{font:700 15px Georgia,serif;text-transform:uppercase;letter-spacing:.5px}
 .fj .fch small{font:700 12px Arial,sans-serif;margin-left:auto}
@@ -85,7 +85,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(32px,5vw,44px);line-height:1.05;mar
 body:not(.vue-fanny) nav.tabs a{background:#fff;color:#0D1E3D;border:1.5px solid #C9960C;min-height:44px;display:inline-flex;align-items:center}
 body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color:#0D1E3D}
 .pq-sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.pq-sommaire button{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid #AFC3E2;background:#fff;color:#0D1E3D;font:inherit;font-weight:800;cursor:pointer}
+.pq-sommaire button{min-height:44px;padding:9px 16px;border-radius:0;border:1.5px solid #AFC3E2;background:#fff;color:#0D1E3D;font:inherit;font-weight:800;cursor:pointer}
 .pq-sommaire button:hover{background:#EAF0FA;border-color:#1E5BB5}
 #sQ{border-top:6px solid #C9960C!important;padding:18px}
 .pq-course{font-size:19px;font-weight:800;color:#0D1E3D!important;background:#EAF0FA;border-left:6px solid #C9960C;border-radius:10px;padding:11px 14px;margin:0 0 14px}
@@ -378,26 +378,26 @@ body:not(.vue-fanny) .legcpc[open] ul{border:1px solid #CBD6E6;box-shadow:0 4px 
    aux couleurs du site, bleu marine et doré, fini le rouge. */
 .pq-boutons-ligne{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:thin}
 .pq-boutons-ligne #liensQ,.pq-boutons-ligne #liensC,.pq-boutons-ligne #sommaireQ{display:contents}
-.pq-boutons-ligne a,.pq-boutons-ligne button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:4px;border:1.5px solid #C9960C;background:#fff;color:#0D1E3D;font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 #fff}
+.pq-boutons-ligne a,.pq-boutons-ligne button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:0;border:1.5px solid #C9960C;background:#fff;color:#0D1E3D;font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 #fff}
 .pq-boutons-ligne a:hover,.pq-boutons-ligne button:hover{background:#EAF0FA;border-color:#0D1E3D}
 .pq-boutons-ligne a.on{background:#0D1E3D;color:#F0B429;border-color:#0D1E3D}
 @media(min-width:900px){
   .pq-boutons-ligne{overflow:visible}
   .pq-boutons-ligne a,.pq-boutons-ligne button{flex:1 1 auto;min-width:0;padding:6px 3px;font-size:12.5px}
 }
-.pq-audio a{border-radius:4px!important}
-.pq-flash{background:linear-gradient(135deg,#0D1E3D,#16325F);color:#fff;border:1.5px solid #C9960C;border-radius:4px;box-shadow:0 6px 18px rgba(13,30,61,.20)}
+.pq-audio a{border-radius:0!important}
+.pq-flash{background:linear-gradient(135deg,#0D1E3D,#16325F);color:#fff;border:1.5px solid #C9960C;border-radius:0;box-shadow:0 6px 18px rgba(13,30,61,.20)}
 .pq-flash b{color:#F0B429}
 .pq-flash a{color:#F0B429}
-#sQ .btn,#sC .btn,#audioQuinte .btn{border-radius:4px}
-.pq-syn-rang,.pq-partants .pq-syn-rang{border-radius:3px}
+#sQ .btn,#sC .btn,#audioQuinte .btn{border-radius:0}
+.pq-syn-rang,.pq-partants .pq-syn-rang{border-radius:0}
 </style>
 </head>
 <body data-page="membres">
 <main>
 <h1>Pronostics</h1>
 <p class="pq-sous" id="sousQ">Le tableau A · B · C · D, les croisements, puis la synthèse : tout sur une page.</p>
-<p class="pq-audio" style="margin:0 0 8px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:4px;background:#0D1E3D;color:#fff;border:1.5px solid #C9960C;font-weight:800;font-size:15px;text-decoration:none">🎧 Audioprono · Hervé et Patricia</a></p>
+<p class="pq-audio" style="margin:0 0 8px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:0;background:#0D1E3D;color:#fff;border:1.5px solid #C9960C;font-weight:800;font-size:15px;text-decoration:none">🎧 Audioprono · Hervé et Patricia</a></p>
 <section class="card" id="audioQuinte" hidden style="border:2px solid #E3B341;padding:12px 14px;margin:0 0 10px"></section>
 <script>
 // Audio Quinté déposé depuis l'Administration, bouton « Quinté » (29/12/2026, Bruno)

@@ -232,3 +232,49 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
 .jw .jpt:nth-child(even of .jpt){background:#F2F5FA}
 .jw .jpt.syn-n{border-left-color:#1E5BB5}
 .jw .synpast{display:inline-block;background:#EAF0FA;border:1px solid #AFC3E2;color:#0D1E3D;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:800;vertical-align:middle;white-space:nowrap}
+
+/* 29/12/2026 (Bruno, capture course par course) : stop les boutons arrondis,
+   stop le trop gros et le trop gras qui font jouet pour enfant. Tout est
+   carre, sans aucun arrondi, ecriture normale, couleurs du site bleu marine
+   et dore fin, vision d'ensemble de la page. */
+.jw *,.jw *::before,.jw *::after{border-radius:0!important}
+.jw .cpt{padding:6px;margin:0 0 6px;box-shadow:none}
+.jw .cpt div{font-size:11px}.jw .cpt b{font:600 15px 'Barlow',Arial,sans-serif}
+.jw .cpt .dispo b{font-size:16px;color:#F6D77A}.jw .cpt .dt b{color:#F6D77A}
+.jw .alerte{background:#fff;border:1px solid #C9960C;color:#0D1E3D;font-weight:400;font-size:13px;padding:6px 8px;margin:0 0 6px}
+.jw .ong{gap:4px;margin:0 0 6px}
+.jw .ong button{border:1px solid #C9D7EC;padding:6px 4px;font:600 13.5px 'Barlow',Arial,sans-serif;background:#fff;color:#0D1E3D}
+.jw .ong button.on{background:#0D1E3D;color:#F6D77A;border-color:#0D1E3D}
+.jw .jrs{gap:4px;margin:0 0 6px}
+.jw .jrs button{border:1px solid #AFC3E2;background:#fff;color:#0D1E3D;padding:4px 10px;font:600 13px 'Barlow',Arial,sans-serif}
+.jw .jrs button.on{background:#0D1E3D;color:#F6D77A;border-color:#0D1E3D}
+.jw .reu{border:1px solid #D8DEE8;margin:0 0 6px}
+.jw .reuh{gap:8px;padding:7px 10px}
+.jw .rn{width:36px;height:36px;font:700 16px 'Barlow',Arial,sans-serif}
+.jw .reuh .hp b{font:600 16px/1.15 'Barlow',Arial,sans-serif}
+.jw .chips span{font-size:11.5px;padding:0 6px}.jw .chips .q{font-weight:600}
+.jw .reuh .hr{font:600 15px 'Barlow',Arial,sans-serif;color:#0D1E3D}
+.jw .reuh .fl{font-size:14px}
+.jw .crsg{gap:5px;padding:0 10px 8px}
+.jw .tc{border:1px solid #C9D7EC;padding:5px 2px}
+.jw .tc b{font:700 17px/1.1 'Barlow',Arial,sans-serif}
+.jw .tc small{font-size:12px;font-weight:400}
+.jw .tc .bq,.jw .tc .bm{font-weight:600}
+.jw .jch,.jw .blk{padding:8px 10px;margin:0 0 6px}
+.jw .jct .rc{font-size:15px;font-weight:700;padding:2px 7px}
+.jw .jct .hp{font-size:16px;font-weight:600}
+.jw .jct .hr{background:transparent;color:#F6D77A;font-size:14px;font-weight:600;padding:0}
+.jw .jch h2{font-size:15px}
+.jw .autres button{font:600 13px 'Barlow',Arial,sans-serif;padding:4px 8px}
+.jw .typ button{min-height:40px;font:700 15px/1.1 'Barlow',Arial,sans-serif;box-shadow:none}
+.jw .typ button small{font-weight:400}
+.jw .form{padding:3px;margin:6px 0}
+.jw .form button{font:600 13px 'Barlow',Arial,sans-serif;padding:6px 2px}
+.jw .jpt{padding:6px 8px}
+.jw .jpt .nu{font-size:18px}
+.jw .jpt .in b{font-size:15px;font-weight:600}
+.jw .jpt .co{font-size:14px;font-weight:600}
+.jw .jpt .bt button{width:32px;height:32px;font:600 14px 'Barlow',Arial,sans-serif}
+.jw .slip .go{font-size:15px;font-weight:700;padding:8px;box-shadow:none}
+.jw .slip .pan{width:44px;height:40px;font-size:18px}
+.jw .synpast{font-weight:600}
