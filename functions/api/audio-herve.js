@@ -21,6 +21,15 @@ export async function onRequestGet({ request, env }) {
       },
     });
   }
-  const audios = await listerAudiosHerve(env.DB);
+  const filtre = {};
+  const categorie = url.searchParams.get('categorie') || '';
+  if (['derniere-minute', 'quinte', 'course-par-course'].includes(categorie)) filtre.categorie = categorie;
+  const jour = url.searchParams.get('jour') || '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(jour)) filtre.jour = jour;
+  const reunion = parseInt(url.searchParams.get('reunion') || '', 10);
+  if (Number.isFinite(reunion)) filtre.reunion = reunion;
+  const course = parseInt(url.searchParams.get('course') || '', 10);
+  if (Number.isFinite(course)) filtre.course = course;
+  const audios = await listerAudiosHerve(env.DB, filtre);
   return json({ audios });
 }

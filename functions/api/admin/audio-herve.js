@@ -45,7 +45,22 @@ export async function onRequestPost({ request, env }) {
   const titre = entete(request, 'x-audio-titre', 'Hervé et Patricia');
   const texte = entete(request, 'x-audio-texte', '');
   const jour = entete(request, 'x-audio-jour', '').slice(0, 10);
-  const r = await stockerAudioHerve(env.DB, { titre, texte, jour, type }, bytes);
+  // Trois boutons rapides (29/12/2026, Bruno) : la dernière minute, le
+  // Quinté, ou le course par course rattaché à une réunion et une course.
+  let categorie = entete(request, 'x-audio-categorie', 'derniere-minute');
+  if (!['derniere-minute', 'quinte', 'course-par-course'].includes(categorie)) categorie = 'derniere-minute';
+  let reunion = parseInt(entete(request, 'x-audio-reunion', ''), 10);
+  let course = parseInt(entete(request, 'x-audio-course', ''), 10);
+  if (categorie === 'course-par-course') {
+    if (!Number.isFinite(reunion) || reunion < 1 || reunion > 20 ||
+        !Number.isFinite(course) || course < 1 || course > 20) {
+      return json({ erreur: 'Pour le course par course, écris le numéro de la réunion et le numéro de la course, par exemple Réunion 1, Course 4.' }, 400);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) {
+      return json({ erreur: 'Pour le course par course, choisis la date de la course.' }, 400);
+    }
+  } else { reunion = null; course = null; }
+  const r = await stockerAudioHerve(env.DB, { titre, texte, jour, type, categorie, reunion, course }, bytes);
   return json({ ok: true, id: r.id, taille: r.taille, audios: await listerAudiosHerve(env.DB) });
 }
 

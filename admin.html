@@ -170,41 +170,96 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <section class="card"><h2>Mes coups de cœur ❤</h2><p style="color:var(--soft)">Ajoute tes coups de cœur du course par course depuis ton téléphone, sans republier le fichier.</p><p><a class="btn" href="/admin-coeurs.html">Coups de cœur du jour</a> <a class="btn ghost" href="/admin-coeurs.html?demain=1">Préparer demain</a></p></section>
 <!-- 13/12/2026 : le Banc d'essai est sorti de l'Administration : lien « 🧪 Banc d'essai » dans le menu de gauche (administrateur et membres choisis) -->
 <section class="card"><h2>Repérés de Fanny</h2><p style="color:var(--soft)">Recopie ses chevaux du jour avec sa photo à côté.</p><p><a class="btn" href="/admin-fanny.html">Fanny du jour</a> <a class="btn ghost" href="/admin-fanny.html?demain=1">Préparer demain</a></p></section>
-<section class="card" id="cAudioHerve" style="border:2px solid var(--gold)"><h2>🎧 Audio Hervé et Patricia</h2>
-<p style="color:var(--soft)">Dépose ici le fichier audio d'Hervé et Patricia, par exemple le Flash du matin ou la dernière minute de midi, et il paraît tout de suite sur la page <a href="/herve-et-patricia">Hervé et Patricia</a>, avec son propre lecteur, sans embêter personne et sans republier le site. Écris le titre en toutes lettres, ajoute une phrase d'explication si tu veux, choisis le fichier audio sur ton ordinateur ou ton téléphone, puis appuie sur « Publier l'audio ». Le plus récent paraît en premier sur la page, et les douze derniers audios sont conservés.</p>
+<section class="card" id="cAudioHerve" style="border:2px solid var(--gold)"><h2>🎧 Audioprono — déposer un audio</h2>
+<p style="color:var(--soft)">Choisis d'abord un des trois boutons, comme ça on va plus vite et on ne se perd pas. <b>La dernière minute</b> paraît en premier sur la page Audioprono. <b>Quinté</b> paraît sur la page Pronos Quinté+ et sur la page Audioprono. <b>Course par course</b> paraît sur la réunion et la course que tu écris, par exemple Réunion 1, Course 4, et aussi sur la page Audioprono avec le lien vers cette course. Ensuite, choisis le fichier audio et appuie sur « Publier l'audio » : il paraît tout de suite, sans embêter personne et sans republier le site.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0" role="group" aria-label="Choisir où paraît l'audio">
+<button type="button" class="btn" data-audio-cat="derniere-minute">⏰ La dernière minute</button>
+<button type="button" class="btn ghost" data-audio-cat="quinte">🏆 Quinté</button>
+<button type="button" class="btn ghost" data-audio-cat="course-par-course">🎧 Course par course</button>
+</div>
+<p id="audioHerveOu" style="font-weight:800;margin:6px 0"></p>
+<div id="audioHerveCourse" hidden style="flex-wrap:wrap;gap:10px;margin:8px 0">
+<label style="font-weight:800">Date de la course<br><input type="date" id="audioHerveJour" style="padding:11px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit"></label>
+<label style="font-weight:800">Réunion numéro<br><input type="number" id="audioHerveReunion" min="1" max="20" inputmode="numeric" placeholder="1" style="width:110px;padding:11px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit"></label>
+<label style="font-weight:800">Course numéro<br><input type="number" id="audioHerveCourseNum" min="1" max="20" inputmode="numeric" placeholder="4" style="width:110px;padding:11px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit"></label>
+</div>
 <label style="display:block;margin:10px 0 4px;font-weight:800">Titre de l'audio</label>
-<input type="text" id="audioHerveTitre" value="Dernière minute de midi" maxlength="120" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit">
+<input type="text" id="audioHerveTitre" value="La dernière minute" maxlength="120" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit">
 <label style="display:block;margin:10px 0 4px;font-weight:800">Phrase d'explication, facultative</label>
-<input type="text" id="audioHerveTexte" placeholder="Par exemple : Vincennes, Prix de Craon, le 9 Pantocrator est promu." maxlength="300" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit">
+<input type="text" id="audioHerveTexte" placeholder="Par exemple : information de dernière minute avant le départ." maxlength="300" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold);background:var(--navy2);color:var(--txt);font:inherit">
 <label style="display:block;margin:10px 0 4px;font-weight:800">Fichier audio, MP3, M4A, OGG ou WAV, 6 mégaoctets au maximum</label>
 <input type="file" id="audioHerveFichier" accept="audio/*,.mp3,.m4a,.ogg,.wav" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
-<p style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="audioHervePublier">🎧 Publier l'audio</button><a class="btn ghost" href="/herve-et-patricia">Voir la page Hervé et Patricia</a></p>
+<p style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="audioHervePublier">🎧 Publier l'audio</button><a class="btn ghost" href="/herve-et-patricia">Voir la page Audioprono</a></p>
 <p class="msg" id="audioHerveMsg"></p>
 <div id="audioHerveListe"><p class="empty">Je charge les audios déjà déposés…</p></div>
 <script>
 (function(){
   var titre=document.getElementById('audioHerveTitre'), texte=document.getElementById('audioHerveTexte'),
       fichier=document.getElementById('audioHerveFichier'), bouton=document.getElementById('audioHervePublier'),
-      msg=document.getElementById('audioHerveMsg'), liste=document.getElementById('audioHerveListe');
+      msg=document.getElementById('audioHerveMsg'), liste=document.getElementById('audioHerveListe'),
+      ou=document.getElementById('audioHerveOu'), blocCourse=document.getElementById('audioHerveCourse'),
+      jourEl=document.getElementById('audioHerveJour'), reunionEl=document.getElementById('audioHerveReunion'),
+      courseEl=document.getElementById('audioHerveCourseNum');
+  var categorie='derniere-minute', titreAuto=true;
+  var LIB={'derniere-minute':'⏰ La dernière minute','quinte':'🏆 Quinté','course-par-course':'🎧 Course par course'};
+  function jourParis(){ return new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}); }
+  jourEl.value=jourParis();
+  function titreParDefaut(){
+    if(categorie==='quinte') return 'Quinté — audio';
+    if(categorie==='course-par-course'){
+      var r=reunionEl.value.trim(), c=courseEl.value.trim();
+      return (r&&c) ? 'Réunion '+r+', Course '+c+' — audio dernière minute' : 'Course par course — audio dernière minute';
+    }
+    return 'La dernière minute';
+  }
+  function majTitreAuto(){ if(titreAuto) titre.value=titreParDefaut(); }
+  function choisir(cat){
+    categorie=cat; titreAuto=true;
+    document.querySelectorAll('[data-audio-cat]').forEach(function(b){
+      b.className='btn'+(b.getAttribute('data-audio-cat')===cat?'':' ghost');
+    });
+    blocCourse.hidden = cat!=='course-par-course';
+    blocCourse.style.display = cat==='course-par-course' ? 'flex' : 'none';
+    ou.textContent = cat==='course-par-course'
+      ? 'Cet audio paraîtra sur la réunion et la course écrites ci-dessous, par exemple Réunion 1, Course 4.'
+      : cat==='quinte' ? 'Cet audio paraîtra sur la page Pronos Quinté+ et sur la page Audioprono.'
+      : 'Cet audio paraîtra en premier sur la page Audioprono.';
+    majTitreAuto();
+  }
+  document.querySelectorAll('[data-audio-cat]').forEach(function(b){
+    b.onclick=function(){ choisir(b.getAttribute('data-audio-cat')); };
+  });
+  titre.addEventListener('input',function(){ titreAuto=false; });
+  [reunionEl,courseEl].forEach(function(el){ el.addEventListener('input',majTitreAuto); });
+  choisir('derniere-minute');
   function dire(t, ok){ msg.className='msg'+(ok?' ok':''); msg.textContent=t; }
+  function destination(a){
+    if(a.categorie==='course-par-course'&&a.jour&&a.reunion&&a.course)
+      return {texte:'Réunion '+a.reunion+', Course '+a.course, lien:'/jeu.html#course/'+a.jour+'/'+a.reunion+'/'+a.course};
+    if(a.categorie==='quinte') return {texte:'Quinté', lien:'/pronostics.html#quinte'};
+    return {texte:'La dernière minute', lien:'/herve-et-patricia'};
+  }
   function afficher(audios){
     liste.innerHTML='';
     if(!audios || !audios.length){
-      liste.innerHTML='<p class="empty">Aucun audio déposé depuis l’Administration pour le moment. Le Flash du matin et la dernière minute du 29 décembre 2026 sont déjà sur la page.</p>';
+      liste.innerHTML='<p class="empty">Aucun audio déposé depuis l’Administration pour le moment.</p>';
       return;
     }
     audios.forEach(function(a){
       var ligne=document.createElement('p');
       ligne.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--gold);padding:10px 0;margin:0';
       var nom=document.createElement('span');
-      nom.textContent='🎧 '+(a.titre||'Hervé et Patricia')+(a.jour?' · '+a.jour.split('-').reverse().join('/'):'')+' · '+Math.round((a.taille||0)/1024)+' Ko';
+      var dest=destination(a);
+      nom.textContent='🎧 '+(a.titre||'Audio')+' · '+dest.texte+(a.jour?' · '+a.jour.split('-').reverse().join('/'):'')+' · '+Math.round((a.taille||0)/1024)+' Ko ';
+      var voir=document.createElement('a'); voir.href=dest.lien; voir.textContent='Voir où il paraît';
+      nom.appendChild(voir);
       var retirer=document.createElement('button');
       retirer.type='button'; retirer.className='btn ghost'; retirer.textContent='Retirer';
       retirer.onclick=function(){
-        if(!confirm('Retirer cet audio de la page Hervé et Patricia ?')) return;
+        if(!confirm('Retirer cet audio du site ?')) return;
         fetch('/api/admin/audio-herve?id='+encodeURIComponent(a.id),{method:'DELETE',credentials:'same-origin'})
           .then(function(r){ return r.json(); })
-          .then(function(d){ if(d.erreur){ dire(d.erreur); return; } dire('Audio retiré de la page.', true); afficher(d.audios); })
+          .then(function(d){ if(d.erreur){ dire(d.erreur); return; } dire('Audio retiré du site.', true); afficher(d.audios); })
           .catch(function(){ dire('Le retrait n’a pas abouti, réessaie dans un instant.'); });
       };
       ligne.appendChild(nom); ligne.appendChild(retirer); liste.appendChild(ligne);
@@ -218,20 +273,30 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
     var f=fichier.files && fichier.files[0];
     if(!f){ dire('Choisis d’abord le fichier audio, puis appuie sur « Publier l’audio ».'); return; }
     if(f.size>6*1024*1024){ dire('Ce fichier est trop gros : 6 mégaoctets au maximum, soit environ trois minutes en MP3.'); return; }
+    var jour=jourParis(), reunion='', course='';
+    if(categorie==='course-par-course'){
+      jour=jourEl.value; reunion=reunionEl.value.trim(); course=courseEl.value.trim();
+      if(!jour||!reunion||!course){ dire('Pour le course par course, écris la date, le numéro de la réunion et le numéro de la course, par exemple Réunion 1, Course 4.'); return; }
+    }
     bouton.disabled=true; dire('Envoi de l’audio en cours, ne ferme pas la page…');
-    var jour=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
     f.arrayBuffer().then(function(buf){
       return fetch('/api/admin/audio-herve',{method:'POST',credentials:'same-origin',
         headers:{'content-type':f.type||'audio/mpeg',
-          'x-audio-titre':encodeURIComponent(titre.value.trim()||'Hervé et Patricia'),
+          'x-audio-titre':encodeURIComponent(titre.value.trim()||titreParDefaut()),
           'x-audio-texte':encodeURIComponent(texte.value.trim()),
-          'x-audio-jour':encodeURIComponent(jour)},
+          'x-audio-jour':encodeURIComponent(jour),
+          'x-audio-categorie':encodeURIComponent(categorie),
+          'x-audio-reunion':encodeURIComponent(reunion),
+          'x-audio-course':encodeURIComponent(course)},
         body:buf});
     }).then(function(r){ return r.json(); }).then(function(d){
       bouton.disabled=false;
       if(d.erreur){ dire(d.erreur); return; }
       fichier.value='';
-      dire('✓ Audio publié : il est maintenant sur la page Hervé et Patricia, en premier, avec son lecteur.', true);
+      dire(categorie==='course-par-course'
+        ? '✓ Audio publié : il est maintenant sur Réunion '+reunion+', Course '+course+', et sur la page Audioprono avec le lien vers cette course.'
+        : categorie==='quinte' ? '✓ Audio publié : il est maintenant sur la page Pronos Quinté+ et sur la page Audioprono.'
+        : '✓ Audio publié : il est maintenant en premier sur la page Audioprono.', true);
       afficher(d.audios);
     }).catch(function(){
       bouton.disabled=false;

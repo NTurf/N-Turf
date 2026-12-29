@@ -375,7 +375,25 @@ body:not(.vue-fanny) .legcpc[open] ul{border:1px solid #CBD6E6;box-shadow:0 4px 
 <main>
 <h1>Pronostics</h1>
 <p class="pq-sous" id="sousQ">Le tableau A · B · C · D, les croisements, puis la synthèse : tout sur une page.</p>
-<p class="pq-audio" style="margin:0 0 8px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:#0D1E3D;color:#fff;border:2px solid #E3B341;font-weight:900;font-size:15px;text-decoration:none">🎧 Audio Quinté · Hervé et Patricia</a></p>
+<p class="pq-audio" style="margin:0 0 8px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:#0D1E3D;color:#fff;border:2px solid #E3B341;font-weight:900;font-size:15px;text-decoration:none">🎧 Audioprono · Hervé et Patricia</a></p>
+<section class="card" id="audioQuinte" hidden style="border:2px solid #E3B341;padding:12px 14px;margin:0 0 10px"></section>
+<script>
+// Audio Quinté déposé depuis l'Administration, bouton « Quinté » (29/12/2026, Bruno)
+fetch('/api/audio-herve?categorie=quinte',{credentials:'same-origin'})
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(d){
+    if(!d || !d.audios || !d.audios.length) return;
+    var z=document.getElementById('audioQuinte');
+    function esc(t){ var e=document.createElement('span'); e.textContent=t||''; return e.innerHTML; }
+    z.innerHTML='<h2 style="margin:0 0 6px;font-size:20px">🎧 Audio Quinté</h2>'+d.audios.slice(0,3).map(function(a){
+      return '<div style="margin-top:8px"><b>'+esc(a.titre||'Audio Quinté')+'</b>'+
+        (a.jour?' <span style="color:#3B5078">· '+a.jour.split('-').reverse().join('/')+'</span>':'')+
+        (a.texte?'<p style="margin:3px 0 6px;color:#3B5078">'+esc(a.texte)+'</p>':'')+
+        '<audio controls preload="metadata" style="width:100%;height:48px" src="/api/audio-herve?id='+encodeURIComponent(a.id)+'&fichier=1"></audio></div>';
+    }).join('');
+    z.hidden=false;
+  }).catch(function(){});
+</script>
 <div class="pq-flash" id="flashBruno" hidden></div>
 <!-- 12/12/2026 (Bruno) : plus d'encart Vitrine sur les pages Pronos Quinté+ et Repérés de Fanny (il reste sur l'accueil et la page Vitrine) -->
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
@@ -448,6 +466,7 @@ function onglet(k){
   document.getElementById('liensQ').style.display = k === 'Q' ? '' : 'none';
   document.getElementById('liensC').style.display = k === 'C' ? '' : 'none';
   document.getElementById('sommaireQ').style.display = k === 'Q' ? '' : 'none';
+  var aq = document.getElementById('audioQuinte'); if (aq && !aq.hidden) aq.style.display = k === 'Q' ? '' : 'none';
   document.getElementById('sousQ').style.display = k === 'Q' ? '' : 'none';
   document.getElementById('flashBruno').style.display = k === 'Q' ? '' : 'none';
   document.querySelector('main h1').textContent = k === 'C' ? 'Pronos course par course' : k === 'F' ? 'Repérés de Fanny' : 'Pronos Quinté+';

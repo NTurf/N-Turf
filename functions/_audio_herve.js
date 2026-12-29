@@ -11,11 +11,22 @@ export async function initAudioHerve(db) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       titre TEXT NOT NULL, texte TEXT NOT NULL DEFAULT '',
       jour TEXT NOT NULL DEFAULT '', type TEXT NOT NULL DEFAULT 'audio/mpeg',
-      taille INTEGER NOT NULL, maj TEXT NOT NULL DEFAULT (datetime('now')))`),
+      taille INTEGER NOT NULL, maj TEXT NOT NULL DEFAULT (datetime('now')),
+      categorie TEXT NOT NULL DEFAULT 'derniere-minute',
+      reunion INTEGER, course INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS hp_audio_morceaux (
       audio_id INTEGER NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL,
       PRIMARY KEY (audio_id, idx))`),
   ]);
+  // 29/12/2026 (Bruno) : trois boutons rapides dans l'Administration —
+  // « La dernière minute », « Quinté », « Course par course ». Pour le
+  // course par course, l'audio est rattaché à une réunion et une course
+  // précises (par exemple Réunion 1, Course 4) et paraît sur cette course.
+  const cols = ((await db.prepare('PRAGMA table_info(hp_audios)').all()).results) || [];
+  const noms = new Set(cols.map((c) => c.name));
+  if (!noms.has('categorie')) await db.prepare("ALTER TABLE hp_audios ADD COLUMN categorie TEXT NOT NULL DEFAULT 'derniere-minute'").run();
+  if (!noms.has('reunion')) await db.prepare('ALTER TABLE hp_audios ADD COLUMN reunion INTEGER').run();
+  if (!noms.has('course')) await db.prepare('ALTER TABLE hp_audios ADD COLUMN course INTEGER').run();
 }
 
 const MORCEAU = 60000;
@@ -31,11 +42,12 @@ function deb64(t) {
   return out;
 }
 
-export async function stockerAudioHerve(db, { titre, texte, jour, type }, bytes) {
+export async function stockerAudioHerve(db, { titre, texte, jour, type, categorie, reunion, course }, bytes) {
   await initAudioHerve(db);
   const ins = await db.prepare(
-    'INSERT INTO hp_audios (titre, texte, jour, type, taille) VALUES (?, ?, ?, ?, ?)'
-  ).bind(titre, texte || '', jour || '', type || 'audio/mpeg', bytes.length).run();
+    'INSERT INTO hp_audios (titre, texte, jour, type, taille, categorie, reunion, course) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+  ).bind(titre, texte || '', jour || '', type || 'audio/mpeg', bytes.length,
+    categorie || 'derniere-minute', reunion || null, course || null).run();
   const id = ins.meta.last_row_id;
   const morceaux = [];
   for (let i = 0; i < bytes.length; i += MORCEAU) morceaux.push(b64(bytes.subarray(i, i + MORCEAU)));
@@ -54,11 +66,18 @@ export async function stockerAudioHerve(db, { titre, texte, jour, type }, bytes)
   return { id, taille: bytes.length };
 }
 
-export async function listerAudiosHerve(db) {
+export async function listerAudiosHerve(db, filtre = {}) {
   await initAudioHerve(db);
+  const cond = [], vals = [];
+  if (filtre.categorie) { cond.push('categorie = ?'); vals.push(filtre.categorie); }
+  if (filtre.jour) { cond.push('jour = ?'); vals.push(filtre.jour); }
+  if (filtre.reunion) { cond.push('reunion = ?'); vals.push(filtre.reunion); }
+  if (filtre.course) { cond.push('course = ?'); vals.push(filtre.course); }
   const rows = ((await db.prepare(
-    'SELECT id, titre, texte, jour, type, taille, maj FROM hp_audios ORDER BY id DESC LIMIT ?'
-  ).bind(MAX_AUDIOS).all()).results) || [];
+    'SELECT id, titre, texte, jour, type, taille, maj, categorie, reunion, course FROM hp_audios' +
+    (cond.length ? ' WHERE ' + cond.join(' AND ') : '') +
+    ' ORDER BY id DESC LIMIT ?'
+  ).bind(...vals, MAX_AUDIOS).all()).results) || [];
   return rows;
 }
 

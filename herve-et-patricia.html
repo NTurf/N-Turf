@@ -229,6 +229,15 @@
         titre.style.cssText='margin:0 0 4px;font-size:20px';
         titre.textContent='🎧 '+(a.titre||'Hervé et Patricia')+(a.jour?' · '+a.jour.split('-').reverse().join('/'):'');
         bloc.appendChild(titre);
+        var ou=document.createElement('p'); ou.className='hp-note'; ou.style.marginTop='0';
+        if(a.categorie==='course-par-course'&&a.jour&&a.reunion&&a.course){
+          ou.innerHTML='Course par course · <a href="/jeu.html#course/'+a.jour+'/'+a.reunion+'/'+a.course+'">Réunion '+a.reunion+', Course '+a.course+'</a> : cet audio paraît aussi sur cette course.';
+        } else if(a.categorie==='quinte'){
+          ou.innerHTML='Quinté · cet audio paraît aussi sur la <a href="/pronostics.html#quinte">page Pronos Quinté+</a>.';
+        } else {
+          ou.textContent='La dernière minute.';
+        }
+        bloc.appendChild(ou);
         if(a.texte){
           var texte=document.createElement('p');
           texte.className='hp-note'; texte.style.marginTop='0'; texte.textContent=a.texte;
