@@ -126,21 +126,24 @@ var NT = (function(){
       ? q.score.map(function(pl){ return pl[nom] || []; })
       : SCORE_APPROCHES_DEFAUT[nom];
     if (scoreApproche) {
+      var longueurScore = (scoreApproche[0] || []).length;
       for (var i = 0; i < total; i++) {
-        var f = 0;
-        for (var p = 0; p < 5; p++) f += poids[p] * ((scoreApproche[p] || [])[i] || 0);
+        var f = 0, idx = Math.min(i, Math.max(0, longueurScore - 1));
+        for (var p = 0; p < 5; p++) f += poids[p] * ((scoreApproche[p] || [])[idx] || 0);
+        if (i >= longueurScore && longueurScore > 0) f *= Math.pow(0.92, i - longueurScore + 1);
         forces.push(f);
       }
       var max = Math.max.apply(null, forces.concat([1]));
-      if (max > 1) {
-        var longueurScore = (scoreApproche[0] || []).length;
-        if (rang >= longueurScore && longueurScore > 0) {
-          return (forces[longueurScore - 1] / max) * Math.pow(0.92, rang - longueurScore + 1);
-        }
-        return forces[rang] / max;
-      }
+      var min = Math.min.apply(null, forces);
+      // 29/12/2026 (Bruno) : « le dégradé est toujours totalement invisible ».
+      // Les forces brutes se ressemblent trop (rapport au maximum seulement) :
+      // on étale chaque ligne sur toute l'échelle, de sa place la plus faible
+      // affichée à sa place la plus forte, pour que l'œil voie vraiment
+      // la différence, sans revenir à l'orange qui faisait mal aux yeux.
+      if (max > min) return (forces[rang] - min) / (max - min);
+      if (max > 1) return forces[rang] / max;
     }
-    return total > 1 ? 1 - (rang / (total - 1)) * 0.82 : 1;
+    return total > 1 ? 1 - rang / (total - 1) : 1;
   }
   function styleApproche(q, nom, rang, total){
     var force = Math.max(0, Math.min(1, forceApproche(q, nom, rang, total)));
@@ -148,8 +151,8 @@ var NT = (function(){
     // dégradé adouci est devenu « totalement invisible ». Même doré pour
     // tout, fond crème pour les places faibles, doré bien visible mais
     // pas agressif pour les places fortes, chiffre bleu marine lisible.
-    var clair = Math.round(96 - 27 * Math.pow(force, 0.8));
-    return 'background:hsl(43,62%,' + clair + '%)!important;color:#0D1E3D!important';
+    var clair = Math.round(94 - 36 * Math.pow(force, 0.85));
+    return 'background:hsl(43,74%,' + clair + '%)!important;color:#0D1E3D!important';
   }
 
   var TEINTES = [['#f3d57a','#f7e3a6','#fbf0d1'],['#a9d8b0','#c9e6cd','#e4f2e6'],['#a9c4ef','#c9d9f5','#e4ecfa'],['#f1b0b3','#f6cdcf','#fae6e7'],['#cdbbf0','#ded2f5','#efe9fa']];
@@ -221,7 +224,7 @@ var NT = (function(){
     if (!a.length) h += '<td class="pq-num-vide" colspan="'+colonnes+'">aucun</td>';
     else {
       h += a.map(function(n){ var hit = arrivee && arrivee.indexOf(Number(n)) >= 0;
-        return '<td class="pq-num'+(hit?' pq-num-hit':'')+(petit?' pq-num-petit':'')+'"'+(petit?' style="font-size:12px;font-weight:400;color:#5B6B85"':'')+'>'+esc(n)+'</td>'; }).join('');
+        return '<td class="pq-num'+(hit?' pq-num-hit':'')+(petit?' pq-num-petit':'')+'"'+(petit?' style="font-size:12px;font-weight:400;color:#5B6B85"':(n === 'X' ? ' style="color:#8A6400;font-weight:900"' : ''))+'>'+esc(n)+'</td>'; }).join('');
       for (var i = a.length; i < colonnes; i++) h += '<td class="pq-num pq-num-vide" aria-hidden="true"></td>';
     }
     return h + '</tr>';
@@ -317,7 +320,7 @@ var NT = (function(){
           ['Croisement A et B · Rang+4', m.abR4],
           ['Croisement C et D', m.cd],
           ['Croisement C et D · Rang+4', m.cdR4],
-          ['Tiercé champ réduit', m.tierce]
+          ['Tiercé champ réduit', (m.tierce && m.tierce.length > 1 ? [m.tierce[0], 'X'].concat(m.tierce.slice(1)) : m.tierce)]
         ], nbCols, arr);
       }
       if (q.citations){
@@ -379,7 +382,7 @@ var NT = (function(){
     if (approches.length) {
       var nbColonnes = Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
-      h += '<p class="note2"><b>Lecture des cases :</b> même doré doux pour tout, plus soutenu quand la place du classement est forte. <b>Contour rouge :</b> cheval à l’arrivée. Aucune promesse de gain.</p>';
+      h += '<p class="note2"><b>Lecture des cases :</b> même doré pour tout, bien soutenu quand la place du classement est forte, presque blanc quand elle est faible. <b>Contour rouge :</b> cheval à l’arrivée. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
       approches.forEach(function(k){
         var a = q.approches[k], total = a.selection.length;
