@@ -149,10 +149,10 @@ article.cr h3{margin:0 0 2px;font-size:18px;color:var(--navy)}
 table.tarr{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 8px}
 table.tarr th{background:#E6EEF9;color:var(--blue);text-align:left;font-weight:700;padding:5px 6px}
 table.tarr td{padding:5px 6px;border-bottom:1px solid var(--line)}
-table.tarr tr.nt td:first-child{box-shadow:inset 4px 0 0 #C62828}
+table.tarr tr.nt td:first-child{box-shadow:inset 4px 0 0 #0D1E3D}
 table.tarr small{color:var(--soft)}
 .selnt{font-size:14px;margin:4px 0 8px;color:var(--soft)}.selnt span{display:block;font-weight:700;color:var(--blue)}
-.selnt b{display:inline-block;min-width:24px;text-align:center;border:1px solid var(--blue);border-radius:5px;color:var(--blue)}.selnt b.ok{background:#C62828;border-color:#C62828;color:#fff}
+.selnt b{display:inline-block;min-width:24px;text-align:center;border:1px solid var(--blue);border-radius:5px;color:var(--blue)}.selnt b.ok{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);border:2px solid #0D1E3D;box-shadow:inset 0 0 0 1px #0D1E3D;color:#0D1E3D}
 table.rap caption{text-align:left;font-weight:700;color:var(--blue);padding:4px 0;font-size:14px}
 table.rap small{color:var(--soft)}
 details.annee{border:1.5px solid #C9960C;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
@@ -258,7 +258,7 @@ ${jours.length ? listes : '<section class="card"><p class="empty">Les premières
 <p class="lead">${esc(lieux)} : le compte rendu de chaque course, les arrivées officielles et les rapports PMU.</p>
 <div class="bilan"><b>Le bilan de la journée.</b> ${esc(bilanJour(L, D))}</div>
 ${nav}${h}
-<p class="note">Arrivées et rapports officiels du PMU. Les numéros en rouge sont les chevaux de la synthèse N-TURF présents à l'arrivée ; le trait rouge signale, dans l'arrivée, un cheval cité parmi ses 3 premiers.</p>
+<p class="note">Arrivées et rapports officiels du PMU. Les numéros encadrés en bleu foncé sont les chevaux de la synthèse N-TURF présents à l'arrivée ; le trait bleu foncé signale, dans l'arrivée, un cheval cité parmi ses 3 premiers.</p>
 ${nav}`;
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: `Arrivées et rapports PMU du ${jl}`, datePublished: jour, inLanguage: 'fr', author: { '@type': 'Organization', name: 'N-TURF' }, publisher: { '@type': 'Organization', name: 'N-TURF', logo: { '@type': 'ImageObject', url: 'https://n-turf.net/icone-nturf-512.png' } }, mainEntityOfPage: 'https://n-turf.net/arrivees/' + jour };
   return html(page(`Arrivées et rapports PMU du ${jl} – ${lieux} – N-TURF`, `Compte rendu des courses du ${jl} (${lieux}) : arrivées, chevaux, drivers et jockeys, entraîneurs, rapports PMU et bilan de la synthèse N-TURF.`, '/arrivees/' + jour, corps, ld));

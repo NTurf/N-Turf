@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<link rel="stylesheet" href="/nturf.css?v=20261229contour-bleu-fonce">
 </head>
 <body data-page="membres">
 <main>
@@ -50,7 +50,7 @@ function trot(el, h){
           var dans = arr.length ? arr.filter(function(n){ return top8.indexOf(n) >= 0; }).length : null;
           return '<p style="margin:4px 0"><b>' + t + '</b> : ' + L.map(function(x, i){
             var on = arr.indexOf(x.n) >= 0, s = (i === 8 ? '| ' : '') + x.n;
-            return on ? '<b style="color:var(--red,#c0392b)">' + s + '</b>' : s;
+            return on ? '<b style="color:#0D1E3D;box-shadow:inset 0 -3px 0 #0D1E3D">' + s + '</b>' : s;
           }).join(' - ') + (dans !== null ? ' <span class="note2">(' + dans + ' arrivé' + (dans > 1 ? 's' : '') + ' dans les 8 premiers)</span>' : '') + '</p>';
         };
         return '<section class="card" style="padding:12px 14px;margin:8px 0"><h3 style="margin:0 0 4px">C' + c.c + ' – ' + E(c.nom) + '</h3>' +
@@ -83,7 +83,7 @@ function perfs(el){
         var dans = arr.length ? arr.slice(0, 4).filter(function(n){ return top8.indexOf(n) >= 0; }).length : null;
         var P = c.premier;
         return '<section class="card" style="padding:12px 14px;margin:8px 0"><h3 style="margin:0 0 4px">C' + c.c + ' – ' + E2(c.nom) + '</h3>' +
-          '<p style="margin:4px 0;line-height:1.9">' + c.classement.map(function(x, i){ var on = arr.slice(0, 4).indexOf(x.n) >= 0; return (i === 8 ? '<span class="note2">| </span>' : '') + '<span title="' + E2(x.nom) + ' : ' + x.perfs.join('-') + '" style="white-space:nowrap">' + (on ? '<b style="color:#c0392b">' + x.n + '</b>' : (i < 3 ? '<b>' + x.n + '</b>' : x.n)) + '<small style="color:#7a8aa6"> (' + String(x.note).replace('.', ',') + ')</small></span>'; }).join(' · ') + '</p>' +
+          '<p style="margin:4px 0;line-height:1.9">' + c.classement.map(function(x, i){ var on = arr.slice(0, 4).indexOf(x.n) >= 0; return (i === 8 ? '<span class="note2">| </span>' : '') + '<span title="' + E2(x.nom) + ' : ' + x.perfs.join('-') + '" style="white-space:nowrap">' + (on ? '<b style="color:#0D1E3D;box-shadow:inset 0 -3px 0 #0D1E3D">' + x.n + '</b>' : (i < 3 ? '<b>' + x.n + '</b>' : x.n)) + '<small style="color:#7a8aa6"> (' + String(x.note).replace('.', ',') + ')</small></span>'; }).join(' · ') + '</p>' +
           (arr.length ? '<p style="margin:4px 0">Arrivée : <b>' + arr.slice(0, 4).join(' - ') + '</b>' + (dans !== null ? ' <span class="note2">(' + dans + ' des 4 premiers dans les 8 de l\'étude)</span>' : '') + '</p>' : '') +
           (P ? '<p class="note2" style="margin:2px 0">Le 1er de l\'étude (' + P.n + ') : ' + (P.rang === 1 ? '<b class="pos">gagnant</b>' : P.place ? '<b class="pos">placé ' + P.rang + 'e</b>' : (P.rang ? P.rang + 'e' : 'non placé')) + ' · rapporte ' + Fe(P.gagne + P.place) + ' pour 2,00 €</p>' : '') + '</section>';
       }).join('');
@@ -109,12 +109,12 @@ function etTickets(el){
     d.tickets.forEach(function(t){
       var r = res[t.t], gagne = r && r.jeux.length;
       h += '<tr' + (gagne ? ' style="background:#e2efda"' : '') + '><td><b>T' + t.t + '</b></td><td style="white-space:nowrap">' + E2(t.colonnes) + '</td>' +
-        t.chevaux.map(function(n, i){ var dans = arr.slice(0, 5).indexOf(n) >= 0; return '<td title="' + E2(d.noms && d.noms[n] || '') + '" style="' + (i === 0 ? 'background:#f0be3c;' : '') + 'font-weight:' + (i === 0 || dans ? '800' : '600') + (dans ? ';color:#c62832' : '') + '">' + n + '</td>'; }).join('') +
+        t.chevaux.map(function(n, i){ var dans = arr.slice(0, 5).indexOf(n) >= 0; return '<td title="' + E2(d.noms && d.noms[n] || '') + '" style="' + (i === 0 ? 'background:#f0be3c;' : '') + 'font-weight:' + (i === 0 || dans ? '800' : '600') + (dans ? ';color:#0D1E3D;box-shadow:inset 0 0 0 2px #0D1E3D' : '') + '">' + n + '</td>'; }).join('') +
         (arr.length >= 3 ? '<td style="text-align:left;font-size:13px">' + (tch[t.t] && tch[t.t].length ? '<span class="pos" style="font-weight:700">' + txtTouches(tch[t.t]) + '</span><br><small class="note2">pour 1 €</small>' : gagne ? '<b class="pos">' + r.jeux.map(E2).join(' · ') + '</b>' : '<span class="note2">' + (r ? r.nb : 0) + ' des premiers à la suite</span>') + '</td>' : '') + '</tr>';
     });
     h += '</table></div>';
     var n = d.tickets.length;
-    h += '<p class="note2">Mise si chaque ticket de 6 est joué en combiné : Tiercé ' + (n * 20) + ' € · Quarté+ ' + eur(n * 22.5) + ' · Multi ' + (n * 45) + ' € · Quinté+ ' + (n * 12) + ' € (' + n + ' tickets). En rouge : les chevaux de l\'arrivée. « Dans l\'ordre écrit » : le ticket, lu de gauche à droite, donne l\'arrivée dans l\'ordre.</p>';
+    h += '<p class="note2">Mise si chaque ticket de 6 est joué en combiné : Tiercé ' + (n * 20) + ' € · Quarté+ ' + eur(n * 22.5) + ' · Multi ' + (n * 45) + ' € · Quinté+ ' + (n * 12) + ' € (' + n + ' tickets). Encadrés en bleu foncé : les chevaux de l\'arrivée. « Dans l\'ordre écrit » : le ticket, lu de gauche à droite, donne l\'arrivée dans l\'ordre.</p>';
     z.innerHTML = h;
   }).catch(function(){ document.getElementById('ttZone').innerHTML = '<p class="empty">Données indisponibles pour le moment.</p>'; });
 }
@@ -130,7 +130,7 @@ function etQuinte(el){
     if (arr.length) h += '<div class="arrivee"><b>Arrivée</b> ' + arr.map(function(n){ return '<span class="ch hit">' + n + '</span>'; }).join('') + '</div>';
     h += '<div style="overflow-x:auto"><table class="st" style="font-size:14px"><tr><th>N°</th><th>Cheval</th><th>Cote</th>' + d.listes.map(function(l){ return '<th>' + E2(l) + '</th>'; }).join('') + '<th>Citations</th></tr>';
     h += d.lignes.map(function(x){
-      var on = arr.indexOf(x.n) >= 0, st = on ? ' style="color:#c62832;font-weight:800"' : '';
+      var on = arr.indexOf(x.n) >= 0, st = on ? ' style="color:#0D1E3D;font-weight:800;box-shadow:inset 0 -3px 0 #0D1E3D"' : '';
       return '<tr><td' + st + '><b>' + x.n + '</b></td><td' + st + '>' + (window.lienCheval ? lienCheval(x.nom) : E2(x.nom)) + (x.outsider ? ' 🎯' : '') + '</td><td>' + (x.cote || '–') + '</td>' + x.rangs.map(function(r){ return '<td style="text-align:center">' + (r && r <= 8 ? '<b>' + r + '</b>' : (r ? '<small>' + r + '</small>' : '–')) + '</td>'; }).join('') + '<td style="text-align:center"><b>' + x.cite + '</b> / ' + d.listes.length + '</td></tr>';
     }).join('') + '</table></div>';
     el.innerHTML = h;

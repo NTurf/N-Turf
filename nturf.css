@@ -1149,3 +1149,11 @@ body.nt-m-a{--chat:#1A2F58;--chat2:#1E5BB5;--chat-bg:#C6D7F2;--chat-pale:#EEF3FB
 .notes-course.fiche .notes-chevaux{grid-template-columns:1fr}
 @media(max-width:640px){.notes-course{padding:13px;margin:14px 0}.notes-chevaux{grid-template-columns:1fr}.notes-course-titre{font-size:24px}.notes-cheval{padding:11px}}
 @media print{.notes-course{box-shadow:none}.notes-cheval{break-inside:avoid}}
+/* 29/12/2026 (Bruno) : une seule couleur, bleu marine en dégradé. Un cheval
+   à l'arrivée est signalé par un encadré bleu foncé, jamais rouge, et le
+   fond dégradé de la case reste celui de sa force. */
+body:not(.vue-fanny) .ch.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);border:2px solid #0D1E3D;box-shadow:inset 0 0 0 1px #0D1E3D;color:#0D1E3D}
+body:not(.vue-fanny) table.saisie td.hit,body:not(.vue-fanny) table.saisie tr.bas td.hit,body:not(.vue-fanny) table.saisie tr.lig td.arr{color:#0D1E3D!important;box-shadow:inset 0 0 0 3px #0D1E3D!important}
+body:not(.vue-fanny) .top3 div.hit,body:not(.vue-fanny) .ptous .lst i.hit{background:linear-gradient(180deg,#DBE7F6,#BFD2EC);border-color:#0D1E3D;box-shadow:inset 0 0 0 1px #0D1E3D;color:#0D1E3D}
+body:not(.vue-fanny) table.parplace b.hit{color:#0D1E3D;box-shadow:inset 0 -3px 0 #0D1E3D}
+body:not(.vue-fanny) .arrivee .ch.hit,body:not(.vue-fanny) .arr .n .cite,body:not(.vue-fanny) .note2 .cite{color:#0D1E3D!important}
