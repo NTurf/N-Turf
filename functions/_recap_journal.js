@@ -383,7 +383,7 @@ async function assurerNotesHier(db, admin, hier) {
     const ordre = quinte ? [quinte, ...reunions.filter((r) => r !== quinte)] : reunions;
     let premier = null;
     for (const re of ordre) {
-      try { premier = premier || await notesReunion(db, admin, hier, dateFr, p, re); } catch (e) { /* une réunion en échec ne bloque pas les autres */ }
+      try { const id = await notesReunion(db, admin, hier, dateFr, p, re); premier = premier || id; } catch (e) { /* une réunion en échec ne bloque pas les autres */ }
     }
     return premier;
   } catch (e) { return null; }
