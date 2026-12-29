@@ -133,25 +133,25 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 </div>
 <div class="etape etapeDepot">
 <h3>1. Quinté — dépose ton fichier</h3>
-<p>Choisis ton fichier Quinté, puis passe à l'étape 2.</p>
+<p>Choisis ton fichier Quinté : le site se met à jour tout seul dès le dépôt, sans autre clic.</p>
 <details class="explMq"><summary>Comment ça marche</summary>
-<p>Dépose ton fichier Quinté ou ton fichier course par course ci-dessous. Si ton fichier est rempli, il nourrira le site quand tu appuieras sur « Publier » à l'étape 2. Si sa feuille de saisie est vide, le site le remplira avec toutes les courses que tu as saisies ici, déjà calculées, et tu le récupéreras à l'étape 3.</p>
+<p>Dépose ton fichier Quinté ou ton fichier course par course ci-dessous. Si ton fichier Quinté est rempli, le site se met à jour tout seul dès le dépôt : journée d'aujourd'hui affichée tout de suite, journée de demain gardée en attente et affichée dès que le Quinté du jour est couru. Si sa feuille de saisie est vide, le site le remplira avec toutes les courses que tu as saisies ici, déjà calculées, et tu le récupéreras à l'étape 3.</p>
 </details>
 <input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p id="msg" class="msg"></p>
 </div>
 <div class="etape etapePub">
 <h3>2. Quinté — mets le site à jour</h3>
-<p class="apercuVide">Le bouton de mise à jour apparaîtra ici dès que ton fichier sera déposé à l'étape 1.</p>
+<p class="apercuVide">Dès que ton fichier sera déposé à l'étape 1, la mise à jour se fera ici, toute seule.</p>
 <details class="explMq"><summary>Comment ça marche</summary>
-<p>Après le dépôt de ton fichier, l'aperçu de ce que verront les membres apparaît ici même, avec les boutons pour publier tout de suite ou pour mettre la journée de demain en attente.</p>
+<p>Après le dépôt de ton fichier, l'aperçu de ce que verront les membres apparaît ici même et la mise à jour part toute seule. Le gros bouton reste là seulement si tu veux la relancer.</p>
 </details>
 <div id="apercu" hidden>
 <h2>Ce que verront les membres</h2>
 <div id="rendu"></div>
 <p id="infoDate" class="note2"></p>
 <p id="zoneMaj" style="margin-top:16px"><button class="btn" id="majSite" type="button" style="display:block;width:100%;padding:16px;font-size:18px">Mettre à jour le site avec mon fichier</button></p>
-<p class="note2" id="majExplique">Un seul geste : le site lit la date dans ton fichier et fait ce qu'il faut tout seul. Journée d'aujourd'hui : elle paraît tout de suite. Journée de demain : elle est gardée en attente, le site l'affiche dès que le Quinté du jour est couru, et elle devient la journée en cours demain matin toute seule, sans autre geste de ta part. Journée déjà passée : elle est rangée en archive, sans toucher à la journée en cours.</p>
+<p class="note2" id="majExplique">Un seul geste, le dépôt du fichier : le site lit la date et fait ce qu'il faut tout seul. Journée d'aujourd'hui : elle paraît tout de suite. Journée de demain : elle est gardée en attente, le site l'affiche dès que le Quinté du jour est couru, et elle devient la journée en cours demain matin toute seule, sans autre geste de ta part. Journée déjà passée : elle est rangée en archive, sans toucher à la journée en cours.</p>
 <details class="explMq"><summary>Je veux choisir moi-même</summary>
 <p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="publier" type="button">Publier maintenant, tout de suite</button><button class="btn ghost" id="publierAttente" type="button">Mettre en attente pour demain matin</button></p>
 </details>
@@ -643,10 +643,16 @@ document.getElementById('fichier').onchange = function(){
           document.getElementById('zoneMaj').hidden = false;
           document.getElementById('majExplique').hidden = false;
           rendu.innerHTML = NT.afficher(donnees);
-          msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Appuie sur le gros bouton de mise à jour ci-dessous.';
+          msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Mise à jour du site en cours, tout de suite, sans autre clic.';
           majBoutons();
           document.getElementById('apercu').hidden = false; document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
           document.getElementById('msg2').textContent = ''; document.getElementById('publier').disabled = false;
+          // 29/12/2026 au soir (Bruno) : fichier déposé, mise à jour cliquée
+          // quatre fois, et la page ne changeait pas. Un seul geste suffit
+          // maintenant : dès le dépôt d'un fichier Quinté rempli, la mise
+          // à jour part toute seule, exactement comme le gros bouton.
+          // Le bouton reste visible pour relancer si besoin.
+          document.getElementById('majSite').click();
         }
         return;
       }
@@ -718,7 +724,7 @@ function majBoutons(){
   var iso = function(x){ return String(x || '').split('/').reverse().join('-'); };
   var futur = iso(donnees && donnees.date) > iso(auj);
   var passe = iso(donnees && donnees.date) < iso(auj);
-  document.getElementById('infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente. Pour absorber ses arrivées dans ton fichier, utilise l\'encadré doré du soir à l\'étape 3.' : futur ? ' C\'est une journée à venir : appuie sur le gros bouton « Mettre à jour le site » ci-dessous, elle sera gardée en attente et le site l\'affichera dès que le Quinté du jour sera couru, sans autre geste de ta part.' : ' C\'est la journée d\'aujourd\'hui : appuie sur le gros bouton « Mettre à jour le site » ci-dessous, elle paraîtra tout de suite.');
+  document.getElementById('infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente. Pour absorber ses arrivées dans ton fichier, utilise l\'encadré doré du soir à l\'étape 3.' : futur ? ' C\'est une journée à venir : elle est gardée en attente dès le dépôt, et le site l\'affiche dès que le Quinté du jour est couru, sans autre geste de ta part.' : ' C\'est la journée d\'aujourd\'hui : elle paraît tout de suite, dès le dépôt du fichier.');
   document.getElementById('publier').className = 'btn ghost';
   document.getElementById('publierAttente').className = 'btn ghost';
   document.getElementById('publier').disabled = false;
