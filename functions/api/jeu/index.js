@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer, detailCourse, trouverReunion, norm } from '../../_pmu.js';
 import { lireContenu } from '../../_auth.js';
 import { fusionCoeurs } from '../../_coeurs.js';
-import { basculerCpcDuJour } from '../../_cpc.js';
+import { basculerCpcDuJour, REPERES_CAPTURES_28_12 } from '../../_cpc.js';
 import { statsJeu, classements, poids, MIN_TYPE, MIN_TOUT, MIN_JOURS, SERIE } from '../../_jeu_stats.js';
 import { cache } from '../../_pmu.js';
 import { prepJeu, compte, prog, programme, courseBrute, parisCourse, controler, ecrire, nomJeu, regler, jourParis, syntheseJour, bilanJoueur, vuePari, budgetCourse, etatBudgetCourse, engagesCourse, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE, razSiBesoin, RAZ_JOUR } from '../../_jeu.js';
@@ -101,6 +101,17 @@ export async function onRequestGet({ request, env }) {
     // course française sans synthèse publiée, ou réunion étrangère du PMU hors de nos pays (Argentine…) : le pronostic établi par les statistiques (4 chevaux au plus)
     if (!site && (pc === 'FRA' || !cle)) { try { const y = await statFr(db, jour, b.reu, b.c); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'La sélection N-TURF du jour', stat: true, provisoire: !y.cotes, choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* plus tard */ } }
     if (!site && cle) { try { const y = await syntheseInt(db, cle, `${jour}_${900 + R}_${Cn}`); if (y && y.sel && y.sel.length) site = { sel: y.sel.slice(0, 4), stat: true, nom: 'La sélection N-TURF du jour', choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* pas encore de synthèse */ } }
+    // Chevaux repérés par Bruno (captures du 28/12/2026 au soir, étoile bleue sur la
+    // liste des partants) : affichés quelle que soit la synthèse de la course, y compris
+    // la course du Quinté+ et les réunions sans synthèse du fichier ce jour-là.
+    if ((jour === '2026-12-29' || jour === '2026-12-30')) {
+      if (!site) site = { sel: [], nom: 'Synthèse N-TURF', choix: [], notes: [], reperes: [], hors: [] };
+      const cleN = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const rep = new Set(REPERES_CAPTURES_28_12.map(cleN));
+      const nums = (det.partants || []).filter((p) => rep.has(cleN(p.nom))).map((p) => p.n);
+      site.reperes = [...new Set((site.reperes || []).concat(nums))];
+      site.hors = [...new Set((site.hors || []).concat(site.reperes.filter((n) => !(site.sel || []).includes(n))))];
+    }
     // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
     // 15/12/2026 : membre qui n'a pas encore joué ce jour-là : 3 premiers aussi (une course jouée ici ouvre tout)
     const lim = site ? await limitation(db, u, jour) : false;

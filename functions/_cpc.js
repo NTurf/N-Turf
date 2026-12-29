@@ -306,6 +306,29 @@ export async function bilanCpc(db) {
   };
 }
 
+// Chevaux repérés par Bruno, envoyés en captures le 28/12/2026 au soir, à afficher
+// en étoile bleue sur la liste des partants (demande de Bruno le 29/12/2026).
+// Huit courent le 29/12/2026 (Vincennes et Deauville), le dernier le 30/12/2026.
+// Aucune provenance ni méthode ne paraît publiquement : seulement l'étoile bleue.
+export const REPERES_CAPTURES_28_12 = [
+  'EL DORADO BAR', 'MICOLEO', 'KISS ME TO LIVE', 'OASIS BAY', 'MILADY OF PARIS',
+  'SIGNOR GALLI', 'HIGH VIOLET', 'CIACCINO', 'MAGIC DE BELLA',
+];
+const cleRepere = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Ajoute ces repérés à une journée du course par course, sans doublon, sans rien retirer.
+// Renvoie vrai si la journée a changé.
+export function fusionReperesCaptures(cpc) {
+  if (!cpc || !Array.isArray(cpc.reunions)) return false;
+  const iso = isoDe(cpc.date);
+  if (iso !== '2026-12-29' && iso !== '2026-12-30') return false;
+  const avant = Array.isArray(cpc.reperes) ? cpc.reperes : [];
+  const vus = new Set(avant.map(cleRepere));
+  const ajout = REPERES_CAPTURES_28_12.filter((n) => !vus.has(cleRepere(n)));
+  if (!ajout.length) return false;
+  cpc.reperes = avant.concat(ajout);
+  return true;
+}
+
 // Bascule automatique du course par course (28/12/2026, Bruno : pronos insérés
 // la veille, absents du site le lendemain matin). La journée préparée la veille
 // (mise en attente, ou absorbée en privé depuis le fichier) devient la journée
@@ -315,7 +338,16 @@ export async function basculerCpcDuJour(db) {
   try {
     const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
     const pub = await lireContenu(db, 'cpc');
-    if (pub && isoDe(pub.date) >= auj) return false;
+    if (pub && isoDe(pub.date) >= auj) {
+      // Journée déjà publiée mais repérés des captures absents (29/12/2026) :
+      // on les ajoute en place, sans toucher ni à la synthèse ni aux arrivées.
+      if (isoDe(pub.date) === auj && fusionReperesCaptures(pub)) {
+        await ecrireContenu(db, 'cpc', pub);
+        await ecrireContenu(db, 'cpc-' + auj, pub);
+        return true;
+      }
+      return false;
+    }
     let cand = await lireContenu(db, 'cpc_attente');
     let attente = !!(cand && isoDe(cand.date) === auj && Array.isArray(cand.reunions));
     if (!attente) {
@@ -327,7 +359,7 @@ export async function basculerCpcDuJour(db) {
         // à la main pour qu'elle paraisse demain sans geste de sa part.
         // Synthèse seulement : aucune provenance, aucune méthode.
         if (auj !== '2026-12-29') return false;
-        cand = { date: '29/12/2026', reperes: [], reunions: [{ nom: 'Réunion 1', hippodrome: 'Paris-Vincennes', brut: 'Paris-Vincennes', discipline: 'Trot', courses: [
+        cand = { date: '29/12/2026', reperes: REPERES_CAPTURES_28_12.slice(), reunions: [{ nom: 'Réunion 1', hippodrome: 'Paris-Vincennes', brut: 'Paris-Vincennes', discipline: 'Trot', courses: [
           { course: 'C1', synthese: [5, 11, 6, 2, 1, 4, 10, 9], choix: [], notes: [], arrivee: [], rapports: {} },
           { course: 'C2', synthese: [16, 14, 12, 1, 15, 4, 13, 8], choix: [], notes: [], arrivee: [], rapports: {} },
           { course: 'C3', synthese: [3, 7, 4, 2, 14, 5, 11, 16], choix: [], notes: [], arrivee: [], rapports: {} },
@@ -339,6 +371,7 @@ export async function basculerCpcDuJour(db) {
         ] }] };
       }
     }
+    fusionReperesCaptures(cand);
     try { await enrichirCpc(db, cand); } catch (e) { /* on bascule tel quel */ }
     await ecrireContenu(db, 'cpc', cand);
     await ecrireContenu(db, 'cpc-' + auj, cand);

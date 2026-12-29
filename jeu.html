@@ -338,6 +338,30 @@ function dessinerCourse(){
   h += '</div><div class="autres">' + d.autres.map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + ' <small>' + hm(x.heure) + '</small></button>'; }).join('') + '</div>';
   // 1. Synthèse N-TURF (course par course publié, ou Quinté+), avec les marques de Bruno ; visiteur : les 3 premiers
   var S = d.site;
+  // Marques de Bruno sur la liste des partants (29/12/2026) : ❤ coup de cœur,
+  // ★ rouge cheval noté, ★ bleue cheval repéré, 💛 Cœur des joueurs, ⚡ alerte.
+  // Devant le nom, en gros, pour être vues au premier regard sur téléphone.
+  var ALP = {}; ((S && S.alerte) || []).forEach(function(x){ ALP[x.n] = 1; });
+  var mqP = function(n){
+    if (!S) return '';
+    var h = '';
+    if ((S.choix || []).indexOf(n) >= 0) h += '<span title="Coup de cœur de Bruno" aria-label="Coup de cœur de Bruno">❤</span> ';
+    if ((S.coeurJoueurs || []).indexOf(n) >= 0) h += '<span title="Cœur des joueurs" aria-label="Cœur des joueurs">💛</span> ';
+    if ((S.notes || []).indexOf(n) >= 0) h += '<span style="color:#d8232f" title="Étoile rouge : cheval noté par Bruno" aria-label="Étoile rouge, cheval noté par Bruno">★</span> ';
+    if ((S.reperes || []).indexOf(n) >= 0) h += '<span style="color:#1E5BB5" title="Étoile bleue : cheval repéré par Bruno" aria-label="Étoile bleue, cheval repéré par Bruno">★</span> ';
+    if (ALP[n]) h += '<span title="Alerte N-TURF de Bruno" aria-label="Alerte N-TURF de Bruno">⚡</span> ';
+    return h;
+  };
+  var legMarques = '';
+  if (S && ((S.choix || []).length || (S.notes || []).length || (S.reperes || []).length || (S.coeurJoueurs || []).length || (S.alerte || []).length)) {
+    legMarques = '<p class="aide" style="margin:4px 12px 2px;font-size:13.5px;line-height:1.45">' +
+      ((S.choix || []).length ? '❤ coup de cœur de Bruno · ' : '') +
+      ((S.notes || []).length ? '<span style="color:#d8232f;font-weight:900">★</span> étoile rouge : cheval noté par Bruno · ' : '') +
+      ((S.reperes || []).length ? '<span style="color:#1E5BB5;font-weight:900">★</span> étoile bleue : cheval repéré par Bruno · ' : '') +
+      ((S.coeurJoueurs || []).length ? '💛 Cœur des joueurs · ' : '') +
+      ((S.alerte || []).length ? '⚡ alerte N-TURF de Bruno · ' : '') +
+      'aucune promesse de gain.</p>';
+  }
   if (S && S.sel && S.sel.length) {
     var AL = {}; (S.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF de Bruno' : 'Alerte N-TURF de Bruno'; });
     var mq = function(n){ return (AL[n] ? '<i class="eclair" title="' + AL[n] + '">⚡</i>' : '') + (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + ((S.coeurJoueurs || []).indexOf(n) >= 0 ? '<i class="cc" title="Cœur des joueurs">💛</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
@@ -369,7 +393,7 @@ function dessinerCourse(){
     h += blocBudget();
     h += '<div class="blk"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + (PAYS ? '' : '<small>' + N(TARIF[k] * (TY[k].duo ? 2 : 1)).replace(',00', '') + ' n.</small>') + '</button>'; }).join('') + '</div><p class="aide" style="margin-top:6px"><b>' + t.n + '</b></p></div>';
     h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
-    h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>';
+    h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div>' + legMarques;
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (T === 'MU' && !PAYS) h += '<div class="form">' + [4, 5, 6, 7].map(function(k){ return '<button type="button" data-en="' + k + '" class="' + (k === EN ? 'on' : '') + '">MULTI EN ' + k + '</button>'; }).join('') + '</div>';
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
@@ -383,7 +407,7 @@ function dessinerCourse(){
       else { bt = '<div><span class="lb">B</span><button type="button" data-b="' + p.n + '" class="' + (B.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (B.indexOf(p.n) >= 0 ? (parPlace() ? nomPlace(PL.indexOf(p.n)) : B.indexOf(p.n) + 1) : '') + '</button></div>'; if (F === 'reduit') bt += '<div><span class="lb">C</span><button type="button" data-a="' + p.n + '" class="' + (AS.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (AS.indexOf(p.n) >= 0 ? '✓' : '') + '</button></div>'; }
       var choisi = SEL.indexOf(p.n) >= 0 || B.indexOf(p.n) >= 0 || AS.indexOf(p.n) >= 0;
       var cs = B.indexOf(p.n) >= 0 ? ' sb' : AS.indexOf(p.n) >= 0 ? ' sc' : '';
-      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + cs + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + nomC(p.nom) + '</b><small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
+      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + cs + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b><small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
     }).join('') + '</div>';
     h += slip();
   }
@@ -391,9 +415,9 @@ function dessinerCourse(){
   if (VIS || !(d.ouvert && d.paris.length)) {
     if (VIS && d.ouvert && d.paris.length) h += '<div class="blk">🎯 <b>La Balançoire</b> : joue sur cette course comme un vrai turfiste, en neurones (aucun argent réel). <a href="/inscription.html">Inscris-toi gratuitement</a> ou <a href="/inscription.html#connexion">connecte-toi</a> pour jouer.</div>';
     else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';
-    h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><b>Partants</b></div>' + c.partants.map(function(p, ip){
+    h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><b>Partants</b></div>' + legMarques + c.partants.map(function(p, ip){
       var pl = c.arrivee ? c.arrivee.indexOf(p.n) : -1;
-      return '<div class="jpt' + (p.np ? ' np' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + nomC(p.nom) + '</b>' + (pl >= 0 && pl < 5 ? ' <small style="color:#d8232f;font-weight:800;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
+      return '<div class="jpt' + (p.np ? ' np' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + (pl >= 0 && pl < 5 ? ' <small style="color:#d8232f;font-weight:800;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
   var DIR = PAYS ? ({SE:['https://www.atg.se', 'ATG (clients connectés)'], FI:['https://www.veikkaus.fi/fi/toto', 'Veikkaus TotoTV (clients connectés)'], NO:['https://www.rikstoto.no', 'Norsk Rikstoto'], DK:['https://www.atg.se', 'ATG (clients connectés)']})[PAYS] : ['https://www.equidia.fr', 'Equidia, gratuit'];
