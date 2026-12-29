@@ -159,12 +159,13 @@ var NT = (function(){
   }
   function styleApproche(q, nom, rang, total){
     var force = Math.max(0, Math.min(1, forceApproche(q, nom, rang, total)));
-    // 29/12/2026 (Bruno) : d'abord « ça fait mal aux yeux », puis le
-    // dégradé adouci est devenu « totalement invisible ». Même doré pour
-    // tout, fond crème pour les places faibles, doré bien visible mais
-    // pas agressif pour les places fortes, chiffre bleu marine lisible.
-    var clair = Math.round(94 - 36 * Math.pow(force, 0.85));
-    return 'background:hsl(43,74%,' + clair + '%)!important;color:#0D1E3D!important';
+    // 29/12/2026 (Bruno) : d'abord « ça fait mal aux yeux », puis, après
+    // republication de son fichier cote midi, « légèrement mieux mais pas
+    // encore tout à fait ça ». Même doré pour tout, mais échelle franche :
+    // doré soutenu pour la place forte, presque blanc pour la place faible,
+    // et les places du milieu nettement séparées, chiffre bleu marine lisible.
+    var clair = Math.round(97 - 55 * Math.pow(force, 0.55));
+    return 'background:hsl(43,88%,' + clair + '%)!important;color:#0D1E3D!important';
   }
 
   var TEINTES = [['#f3d57a','#f7e3a6','#fbf0d1'],['#a9d8b0','#c9e6cd','#e4f2e6'],['#a9c4ef','#c9d9f5','#e4ecfa'],['#f1b0b3','#f6cdcf','#fae6e7'],['#cdbbf0','#ded2f5','#efe9fa']];
