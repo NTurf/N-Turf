@@ -103,6 +103,33 @@ export async function quintePourJour(db, iso) {
   return reparerDateQuinte(db, iso, courant, veille, frDe);
 }
 
+// Quinté à AFFICHER (29/12/2026 au soir, Bruno : « le site doit afficher le
+// quinté de demain »). Le Quinté de demain déposé le soir reste en attente
+// pour la bascule du matin, mais dès que celui du jour est couru, c'est
+// celui de demain que les pages montrent. Affichage seulement : rien n'est
+// promu en base, le concours et les règlements du jour ne bougent pas, et
+// la bascule du matin reste seule à publier la journée.
+export async function quinteAAfficher(db) {
+  const auj = jourParis();
+  const demain = jourParis(1);
+  const courant = await lireContenu(db, 'quinte');
+  const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
+  const isoQ = courant && isoDe(courant.date);
+  if (isoQ && isoQ > auj) return courant; // déjà celui de demain en ligne
+  const attente = await lireContenu(db, 'quinte_attente');
+  if (!attente || isoDe(attente.date) !== demain || !(attente.synthese || []).length) return courant;
+  if (!courant || (isoQ && isoQ < auj)) return attente; // rien de valable aujourd'hui
+  if ((courant.arrivee || []).length >= 5) return attente; // arrivée du jour connue
+  try {
+    const p = await prog(db, auj);
+    for (const re of (p && p.programme && p.programme.reunions) || []) for (const c of re.courses || [])
+      if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS'))
+        return (c.heureDepart && Date.now() > c.heureDepart + 45 * 60000) ? attente : courant;
+  } catch (e) { /* programme illisible : repli sur l'heure du soir ci-dessous */ }
+  const heureParis = Number(new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }));
+  return heureParis >= 20 ? attente : courant;
+}
+
 // Répare la date d'un Quinté courant daté de la veille seulement s'il
 // correspond exactement à la course Quinté+ du jour (même nombre de
 // partants, cotes pour exactement ces partants, synthèse et classement

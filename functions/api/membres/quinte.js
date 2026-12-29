@@ -1,7 +1,7 @@
 import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
 import { quinteVisiteur, limitation, jourDe } from '../../_acces.js';
 import { completerScoreQuinte, recalculerQuinte } from '../../_quinte.js';
-import { quintePourJour } from '../../_ticket_test.js';
+import { quintePourJour, quinteAAfficher } from '../../_ticket_test.js';
 import { jourParis } from '../../_jeu.js';
 
 // Quinté complet pour les membres connectés ; un visiteur ne voit que les 3 premiers de la synthèse (04/12/2026)
@@ -13,7 +13,9 @@ export async function onRequestGet({ request, env }) {
   // celui du jour dès la première visite, sans geste en plus (29/12/2026).
   const auj = jourParis();
   try { await quintePourJour(env.DB, auj); } catch (e) { /* on sert le Quinté en ligne tel quel */ }
-  let q = await lireContenu(env.DB, 'quinte');
+  // Le soir, une fois le Quinté du jour couru, la page montre celui de
+  // demain déjà déposé (29/12/2026, Bruno), sans attendre le matin.
+  let q = await quinteAAfficher(env.DB);
   // 29/12/2026 (Bruno) : jamais le tableau d'hier présenté comme celui du
   // jour. Si le Quinté en ligne est daté d'un jour passé et que la bascule
   // n'a pas pu le réparer, la page dit que le Quinté du jour arrive.

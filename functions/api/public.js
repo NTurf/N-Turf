@@ -18,6 +18,7 @@ import { avancerCotes } from '../_etude_cotes.js';
 import { photographierCotes, figerDecision } from '../_banc_decision.js';
 import { avancerTest } from '../_test_jeux.js';
 import { extrasResultats, ticketsQuinte } from '../_td.js';
+import { quinteAAfficher } from '../_ticket_test.js';
 
 const eur = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
 const rang = (r) => (r + 1) + (r ? 'e' : 'er');
@@ -241,9 +242,13 @@ export async function onRequestGet({ env, waitUntil }) {
   // Flash spécial de la page des pronostics (28/12/2026) : calculé à chaque appel, jamais périmé
   let flashBruno = null;
   try { await initConcours(db); flashBruno = await flashBrunoJour(db); } catch (e) {}
-  if (!q) return json({ quinte: null, bandeau, flashBruno, arrivees, reunionsJour, dateCpc, cites });
+  // Le soir, une fois le Quinté du jour couru, l'accueil montre celui de
+  // demain déjà déposé (29/12/2026, Bruno), comme la page Pronos Quinté+.
+  let qAff = q;
+  try { qAff = (await quinteAAfficher(db)) || q; } catch (e) { /* on sert le Quinté en ligne */ }
+  if (!qAff) return json({ quinte: null, bandeau, flashBruno, arrivees, reunionsJour, dateCpc, cites });
   return json({
-    quinte: { date: q.date, discipline: q.discipline, partants: q.partants, top3: (q.synthese || []).slice(0, 3), arrivee: q.arrivee || [] },
-    bandeau, flashBruno, arrivees, reunionsJour, dateCpc, cites, maj: q.maj,
+    quinte: { date: qAff.date, discipline: qAff.discipline, partants: qAff.partants, top3: (qAff.synthese || []).slice(0, 3), arrivee: qAff.arrivee || [] },
+    bandeau, flashBruno, arrivees, reunionsJour, dateCpc, cites, maj: qAff.maj,
   });
 }
