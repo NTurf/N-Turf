@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229course-par-course-affiche">
-<link rel="stylesheet" href="/jeu.css?v=20261229bleu-marine-pas-noir">
+<link rel="stylesheet" href="/jeu.css?v=20261229partants-une-ligne">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
 #bjPays>*{flex:1 1 0;min-width:0;justify-content:center;padding:4px 2px!important;font-size:13px;font-weight:600!important;gap:4px!important;border:1px solid #C9A227!important;border-radius:0!important;white-space:nowrap;line-height:1.2}
@@ -428,7 +428,7 @@ function dessinerCourse(){
     else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';
     h += '<div class="blk" style="padding:12px 0 0" data-spurl="' + spUrl() + '"><div style="padding:0 12px"><b>Partants</b></div>' + legMarques + c.partants.map(function(p, ip){
       var pl = c.arrivee ? c.arrivee.indexOf(p.n) : -1;
-      return '<div class="jpt' + (p.np ? ' np' : '') + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n) + (pl >= 0 && pl < 5 ? ' <small style="color:#d8232f;font-weight:800;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
+      return '<div class="jpt' + (p.np ? ' np' : '') + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n) + (pl >= 0 && pl < 5 ? ' <small style="color:#174A8B;font-weight:600;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
   var DIR = PAYS ? ({SE:['https://www.atg.se', 'ATG (clients connectés)'], FI:['https://www.veikkaus.fi/fi/toto', 'Veikkaus TotoTV (clients connectés)'], NO:['https://www.rikstoto.no', 'Norsk Rikstoto'], DK:['https://www.atg.se', 'ATG (clients connectés)']})[PAYS] : ['https://www.equidia.fr', 'Equidia, gratuit'];

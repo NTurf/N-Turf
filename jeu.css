@@ -278,3 +278,32 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
 .jw .slip .go{font-size:15px;font-weight:700;padding:8px;box-shadow:none}
 .jw .slip .pan{width:44px;height:40px;font-size:18px}
 .jw .synpast{font-weight:600}
+
+/* 29/12/2026 (Bruno, capture partants course par course) : la casaque, le
+   nom, la musique et tout le reste du partant sont alignes sur une seule
+   ligne, comme dans un journal. Ecriture normale, boutons carres, bleu
+   marine et dore fin, vision d'ensemble. */
+.jw .jpt{flex-wrap:nowrap;align-items:center;gap:7px;padding:4px 8px;min-height:34px;overflow:hidden}
+.jw .jpt .nu{flex:none;width:auto;min-width:54px;flex-direction:row;align-items:center;justify-content:flex-start;gap:5px;font-size:17px;font-weight:700;line-height:1}
+.jw .jpt .csq{width:24px;height:24px;flex:none}
+.jw .jpt .in{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;column-gap:8px;overflow:hidden}
+.jw .jpt .in b{flex:0 1 175px;min-width:0;display:block;font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jw .jpt .synpast{flex:none}
+.jw .jpt .in small{flex:1 1 auto;min-width:70px;display:block;font-size:11.5px;line-height:1.15;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.jw .jpt .in small[style*="display:inline"]{flex:none;min-width:0}
+.jw .jpt .mu{flex:none;min-width:112px;display:block;font-size:11.5px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jw .jpt .spb{flex:0 1 155px;min-width:0;display:block;margin:0;font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jw .jpt .spb:empty{display:none}
+.jw .jpt .co{flex:none}
+.jw .jpt .bt{flex:none}
+@media(max-width:700px){
+.jw .jpt{gap:5px;padding:4px 6px}
+.jw .jpt .nu{min-width:44px;font-size:15px;gap:3px}
+.jw .jpt .csq{width:20px;height:20px}
+.jw .jpt .in{column-gap:5px}
+.jw .jpt .in b{flex-basis:104px;font-size:13px}
+.jw .jpt .in small{min-width:0;font-size:10.5px}
+.jw .jpt .mu{min-width:80px;font-size:10.5px}
+.jw .jpt .spb{display:none}
+.jw .jpt .bt button{width:26px;height:26px;font-size:12px}
+}
