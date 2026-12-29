@@ -1,6 +1,8 @@
-import { json, initDb, currentUser, peutPublier, ecrireContenu, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, peutPublier, ecrireContenu, lireContenu, noDb } from '../../_auth.js';
 import { enrichirQuinte, ecartsQuinte } from '../../_quinte.js';
 import { figerChevalJour } from '../../_cheval_jour.js';
+import { quintePourJour } from '../../_ticket_test.js';
+import { jourParis } from '../../_jeu.js';
 
 // Réception du Quinté lu dans le fichier Excel (administrateur seulement).
 // 25/12/2026 : le site recalcule tout depuis les lignes A-D, aspire drivers et cotes,
@@ -22,6 +24,31 @@ export async function onRequestPost({ request, env }) {
     resume = r.resume; resume.ecarts = ecartsQuinte(avant, d);
   } catch (e) { resume = null; }
   if (attente) { await ecrireContenu(env.DB, 'quinte_attente', d); return json({ ok: true, attente: true, quinte: resume }); }
+  // 29/12/2026 (Bruno) : un fichier déposé le jour même avec la date de la
+  // veille dans la case B1 ne doit ni remettre le tableau d'hier en page
+  // d'accueil des Pronos, ni écraser l'archive de la veille. Si son contenu
+  // est bien celui du jour, sa date est réparée et il devient le Quinté du
+  // jour ; sinon il est rangé en archive à sa vraie date et le Quinté en
+  // ligne ne bouge pas.
+  const isoD = /^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '') ? d.date.split('/').reverse().join('-') : null;
+  const auj = jourParis();
+  if (isoD && isoD < auj) {
+    const avantQ = await lireContenu(env.DB, 'quinte');
+    await ecrireContenu(env.DB, 'quinte', d);
+    let repare = null;
+    try { repare = await quintePourJour(env.DB, auj); } catch (e) { repare = null; }
+    const memeContenu = repare && JSON.stringify(repare.synthese || []) === JSON.stringify(d.synthese || [])
+      && JSON.stringify(repare.perso || []) === JSON.stringify(d.perso || []);
+    if (repare && memeContenu && repare.date === auj.split('-').reverse().join('/')) {
+      try { await figerChevalJour(env.DB, auj); } catch (e) { /* la page Ticket le figera avant le départ */ }
+      return json({ ok: true, quinte: resume, dateReparee: repare.date });
+    }
+    const isoAvant = avantQ && /^\d{2}\/\d{2}\/\d{4}$/.test(avantQ.date || '') ? avantQ.date.split('/').reverse().join('-') : null;
+    if (avantQ && isoAvant && isoAvant >= auj) await ecrireContenu(env.DB, 'quinte', avantQ);
+    else if (repare && repare.date === auj.split('-').reverse().join('/')) await ecrireContenu(env.DB, 'quinte', repare);
+    await ecrireContenu(env.DB, 'quinte-' + isoD, d);
+    return json({ ok: true, quinte: resume, archive: d.date });
+  }
   await ecrireContenu(env.DB, 'quinte', d);
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '')) {
     await ecrireContenu(env.DB, 'quinte-' + d.date.split('/').reverse().join('-'), d);

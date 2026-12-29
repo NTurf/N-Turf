@@ -62,8 +62,30 @@ export function classementCommun(q) {
 export async function quintePourJour(db, iso) {
   const frDe = (x) => x.split('-').reverse().join('/');
   const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
+  // 29/12/2026 (Bruno) : le Quinté du jour déposé avec la date de la veille
+  // dans le fichier réécrivait la page avec l'arrivée et le tableau d'hier,
+  // alors que la copie datée du jour existait déjà et court-circuitait la
+  // réparation. On répare donc d'abord le Quinté courant mal daté, avant
+  // de regarder la copie datée : contenu du jour, sans arrivée ni rapports
+  // (sinon c'est vraiment la journée d'hier), déposé la veille après midi
+  // ou le jour même, et correspondant exactement à la course du jour.
+  const courant0 = await lireContenu(db, 'quinte');
+  const veille0 = new Date(Date.parse(iso + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  if (iso === jourParis() && courant0 && isoDe(courant0.date) === veille0
+      && !(courant0.arrivee || []).length
+      && !Object.values(courant0.rapports || {}).some((v) => v !== null && v !== '')) {
+    const repare0 = await reparerDateQuinte(db, iso, courant0, veille0, frDe);
+    if (repare0) return repare0;
+  }
   const date = await lireContenu(db, 'quinte-' + iso);
-  if (date && isoDe(date.date) === iso) return date;
+  if (date && isoDe(date.date) === iso) {
+    // La page lit le Quinté courant : il doit porter la même date que la
+    // copie du jour, sinon elle affiche hier (arrivée, cotes, noms).
+    if (iso === jourParis() && (!courant0 || isoDe(courant0.date) !== iso)) {
+      await ecrireContenu(db, 'quinte', date);
+    }
+    return date;
+  }
   const attente = await lireContenu(db, 'quinte_attente');
   if (attente && isoDe(attente.date) === iso) {
     if (iso <= jourParis()) {
@@ -73,11 +95,20 @@ export async function quintePourJour(db, iso) {
     }
     return attente;
   }
-  const courant = await lireContenu(db, 'quinte');
+  const courant = courant0;
   if (!courant) return null;
   if (isoDe(courant.date) === iso) { await ecrireContenu(db, 'quinte-' + iso, courant); return courant; }
-  const veille = new Date(Date.parse(iso + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  const veille = veille0;
   if (iso !== jourParis() || isoDe(courant.date) !== veille) return null;
+  return reparerDateQuinte(db, iso, courant, veille, frDe);
+}
+
+// Répare la date d'un Quinté courant daté de la veille seulement s'il
+// correspond exactement à la course Quinté+ du jour (même nombre de
+// partants, cotes pour exactement ces partants, synthèse et classement
+// dans les partants), déposé après le départ de la veille, avant celui
+// du jour. L'archive de la veille ne bouge pas.
+async function reparerDateQuinte(db, iso, courant, veille, frDe) {
   const maj = Date.parse(String(courant.maj || '').replace(' ', 'T') + 'Z');
   if (!(maj >= Date.parse(veille + 'T12:00:00Z'))) return null;
   try {

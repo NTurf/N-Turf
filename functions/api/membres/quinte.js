@@ -11,8 +11,14 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(env.DB, request);
   // Bascule automatique du matin : le Quinté préparé la veille en attente devient
   // celui du jour dès la première visite, sans geste en plus (29/12/2026).
-  try { await quintePourJour(env.DB, jourParis()); } catch (e) { /* on sert le Quinté en ligne tel quel */ }
-  const q = await lireContenu(env.DB, 'quinte');
+  const auj = jourParis();
+  try { await quintePourJour(env.DB, auj); } catch (e) { /* on sert le Quinté en ligne tel quel */ }
+  let q = await lireContenu(env.DB, 'quinte');
+  // 29/12/2026 (Bruno) : jamais le tableau d'hier présenté comme celui du
+  // jour. Si le Quinté en ligne est daté d'un jour passé et que la bascule
+  // n'a pas pu le réparer, la page dit que le Quinté du jour arrive.
+  const isoQ = q && /^\d{2}\/\d{2}\/\d{4}$/.test(q.date || '') ? q.date.split('/').reverse().join('-') : null;
+  if (q && isoQ && isoQ < auj) q = null;
   const lim = await limitation(env.DB, u, jourDe(q && q.date)); // 15/12/2026 : membre qui n'a pas joué = 3 premiers
   // Cases colorées : journée saisie sur le site sans la page Score du fichier =
   // on reprend le dernier classement Score connu (27/12/2026).

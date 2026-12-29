@@ -186,6 +186,47 @@ body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
   .pq-nums td.pq-num{font-size:15px;padding:7px 0}
   .pq-legende-cases{font-size:13px}
 }
+/* 29/12/2026 (Bruno) : « ces couleurs ne vont pas du tout avec le site, ça
+   fait mal aux yeux, le rendu n'est franchement pas clair » et l'alignement
+   n'était toujours pas le même partout. Retour aux couleurs du site : fond
+   clair, bleu marine, doré fin et très doux. Une seule grille de colonnes
+   pour toute la page (libellé 150px, puis --pq-cols colonnes égales), donc
+   synthèse, tableau A-D, croisements, citations, pondéré et approches
+   tombent exactement les uns sous les autres, espaces identiques. */
+.pq-hero{background:#F7F9FD;border:1.5px solid #AFC3E2;border-top:5px solid #C9960C;border-radius:15px;padding:13px 0 11px;margin:0 0 12px;color:#0D1E3D;box-shadow:none}
+.pq-hero h2{color:#0D1E3D!important;margin:0 0 9px;padding:0 15px;font-size:23px}
+.pq-gros .ch{background:#FBF3DC!important;border:1.5px solid #D9C58A!important;color:#0D1E3D!important;border-radius:0}
+.pq-gros .ch.hit{border-color:#C8102E!important;color:#0D1E3D!important}
+.pq-perso{color:#0D1E3D!important}
+.pq-perso b{padding-left:15px}
+.pq-perso .ch{background:#FBF3DC!important;border:1.5px solid #D9C58A!important;color:#0D1E3D!important;border-radius:0}
+.pq-legende-cases{color:#3B5078!important;padding:0 15px}
+.pq-legende-cases b{color:#0D1E3D}
+.pq-aligne{display:grid;grid-template-columns:150px repeat(var(--pq-cols,8),minmax(0,1fr));gap:0;align-items:center}
+.pq-aligne .ch{width:100%;min-width:0;margin:0;box-sizing:border-box}
+.pq-details{padding:4px 0 12px}
+.pq-details summary{padding:6px 16px}
+.pq-details .pq-titre{margin-left:0;padding-left:12px}
+.pq-details .note2,.pq-details .legende{padding:0 16px}
+.pq-nums col.pq-nums-libelle{width:150px}
+.pq-nums th{padding:8px 10px;border-bottom:1px solid #D9E2F0}
+.pq-nums td.pq-num{border-bottom:1px solid #D9E2F0}
+.pq-nums td.pq-num-hit{color:#C8102E}
+.pq-tableau table.saisie th{width:150px;box-sizing:border-box}
+.pq-tableau table.saisie td.pq-case-vide{background:#F7F9FD}
+@media(max-width:760px){
+  .pq-hero{padding:11px 0 9px}
+  .pq-hero h2{padding:0 12px;font-size:20px}
+  .pq-perso b{padding-left:12px}
+  .pq-legende-cases{padding:0 12px}
+  .pq-aligne{grid-template-columns:74px repeat(var(--pq-cols,8),minmax(0,1fr));gap:0}
+  .pq-nums col.pq-nums-libelle{width:74px}
+  .pq-nums th{font-size:11px;padding:7px 5px}
+  .pq-nums td.pq-num{font-size:14px}
+  .pq-tableau table.saisie th{width:74px;box-sizing:border-box}
+  .pq-details summary{padding:6px 12px}
+  .pq-details .note2,.pq-details .legende{padding:0 12px}
+}
 </style>
 </head>
 <body data-page="membres">
@@ -219,7 +260,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229alignementdoux"></script>
+<script src="/quinte.js?v=20261229jourcouleurs"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
