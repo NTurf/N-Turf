@@ -200,6 +200,14 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <input type="file" id="fichierCpc" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p id="msgCpc" class="msg"></p>
 </div>
+<div class="etape etapeCpc">
+<h3>Course par course — ton fichier rempli avec les arrivées</h3>
+<p>Dès ton fichier choisi ci-dessus, le site y écrit tout seul les arrivées et les rapports des journées déjà courues, celle du jour comprise quand elle est dans ton fichier. Le bouton pour télécharger ton fichier rempli apparaît ici, juste sous le dépôt.</p>
+<p class="msg" id="msgCpcSoir"></p>
+<div id="bilanCpcSoir"></div>
+<p id="zoneDlCpcSoir" hidden><a class="btn" id="dlCpcSoir" style="display:block;text-align:center;text-decoration:none">⬇ Télécharger mon fichier course par course complété</a></p>
+<p class="note2" id="apresCpcSoir" hidden>Ouvre le fichier téléchargé, archive avec ton bouton habituel, puis bascule sur demain. Si un rapport manque encore, redépose le fichier plus tard.</p>
+</div>
 <div class="etape etapePub">
 <h3>Course par course — ce que verront les membres</h3>
 <p class="apercuVide" id="apercuVideCpc">Dès que ton fichier course par course sera déposé ci-dessus, l'aperçu et la confirmation apparaîtront ici.</p>
@@ -210,15 +218,6 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <p id="msg2Cpc" class="msg"></p>
 </div>
 </div>
-<div class="etape etapeCpc">
-<h3>Course par course — ton fichier complété</h3>
-<p>Tu n'as rien d'autre à déposer : dès ton fichier choisi ci-dessus, le site y écrit tout seul les arrivées et les rapports des journées déjà courues, puis te rend le fichier complété à télécharger ici.</p>
-<p class="msg" id="msgCpcSoir"></p>
-<div id="bilanCpcSoir"></div>
-<p id="zoneDlCpcSoir" hidden><a class="btn" id="dlCpcSoir" style="display:block;text-align:center;text-decoration:none">⬇ Télécharger mon fichier course par course complété</a></p>
-<p class="note2" id="apresCpcSoir" hidden>Ouvre le fichier téléchargé, archive avec ton bouton habituel, puis bascule sur demain. Si un rapport manque encore, redépose le fichier plus tard.</p>
-</div>
-
 </section>
 </div></details>
 <details class="fam" id="famAudioprono"><summary class="famt">Audioprono</summary><div class="grille">
@@ -526,7 +525,7 @@ document.getElementById('detGo').onclick = function(){
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/quinte.js?v=20261229cote-midi-vide-avant-midi"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261228cpcmaj2"></script>
+<script src="/cpc-remplir.js?v=20261229fichier-rempli-visible"></script>
 <script>
 // Le soir (28/12/2026) : absorber les arrivées du course par course depuis
 // la carte principale, au même endroit que le fichier Quinté. L'étape 1
@@ -566,6 +565,7 @@ window.completerCpcAuto = function(f, buf){
           else if (plan.demain) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
           document.getElementById('zoneDlCpcSoir').hidden = false;
           document.getElementById('apresCpcSoir').hidden = false;
+          document.getElementById('zoneDlCpcSoir').scrollIntoView({behavior:'smooth', block:'center'});
         });
     }).catch(function(e){ m.className = 'msg err'; m.textContent = e.message || 'Erreur.'; });
   }

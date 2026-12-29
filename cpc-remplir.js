@@ -43,12 +43,16 @@
       var wb2 = XLSX.read(buf, { type: 'array', bookVBA: false, cellFormula: false, sheets: ['Saisie Demain'] });
       var wd = wb2.Sheets['Saisie Demain'];
       if (wd) {
-        var hippos = [], saisie = false, reunionsD = [];
+        var hippos = [], saisie = false, reunionsD = [], dateD = '';
         var vd = function (a) { var c = wd[a]; return c ? c.v : null; };
         for (var r2 = 1; r2 <= 400; r2++) {
           var a2 = vd('A' + r2);
           if (!(a2 && /^RÉUNION/i.test(String(a2)))) continue;
           var g2 = String(vd('G' + r2) || '').trim();
+          // Vraie date écrite dans la feuille de demain : on ne suppose plus
+          // « jour + 1 », sinon les arrivées d'aujourd'hui pouvaient être
+          // écrites dans une feuille déjà préparée pour après-demain.
+          if (!dateD) { var cd = wd['C' + r2]; if (cd) { if (cd.t === 'n') { var xd = new Date(Math.round((cd.v - 25569) * 86400000) + 12 * 3600000); dateD = ('0' + xd.getUTCDate()).slice(-2) + '/' + ('0' + (xd.getUTCMonth() + 1)).slice(-2) + '/' + xd.getUTCFullYear(); } else if (cd.w || cd.v) dateD = String(cd.w || cd.v); } }
           if (g2) hippos.push(g2);
           var reD = { nom: String(a2), numReunion: parseInt(String(a2).replace(/\D/g, ''), 10) || null, brut: g2, courses: [] };
           for (var k2 = 0; k2 < 10; k2++) {
@@ -61,7 +65,7 @@
           if (reD.courses.length) reunionsD.push(reD);
         }
         var p = date.split('/'), dd = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0] + 1));
-        demain = { date: ('0' + dd.getUTCDate()).slice(-2) + '/' + ('0' + (dd.getUTCMonth() + 1)).slice(-2) + '/' + dd.getUTCFullYear(), hippodromes: hippos, saisie: saisie, reunions: reunionsD };
+        demain = { date: /^\d{2}\/\d{2}\/\d{4}$/.test(dateD) ? dateD : ('0' + dd.getUTCDate()).slice(-2) + '/' + ('0' + (dd.getUTCMonth() + 1)).slice(-2) + '/' + dd.getUTCFullYear(), hippodromes: hippos, saisie: saisie, reunions: reunionsD };
       }
     } catch (e) { demain = null; }
     return { date: date, reunions: reunions, demain: demain };
