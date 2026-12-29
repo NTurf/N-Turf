@@ -57,8 +57,8 @@ var NT = (function(){
     };
     Object.keys(d.rapports).forEach(function(k){ if (d.rapports[k] === null) delete d.rapports[k]; });
     // Page Score : pour chaque place, combien de fois chaque case des lignes A-D a donné cette place.
-    // 29/12/2026 (Bruno) : la même page Score porte aussi TCR (1-12), ALGO (1-16)
-    // et les Pronos Perso (1-8), pour le dégradé de couleur des approches.
+    // 29/12/2026 (Bruno) : la même page Score porte aussi la Synthèse (1-8),
+    // TCR (1-12), ALGO (1-16) et les Pronos Perso (1-8), pour le dégradé de couleur.
     var sc = wb.Sheets['Score'];
     if (sc) {
       var colNom = function(n){ var s = ''; while (n > 0){ var r = (n - 1) % 26; s = COLS[r] + s; n = Math.floor((n - 1) / 26); } return s; };
@@ -71,6 +71,7 @@ var NT = (function(){
       for (var p = 0; p < 5; p++){
         var pl = {}, base = 2 + 5*p;
         ['A','B','C','D'].forEach(function(L, li){ pl[L] = serieScore(base + li, 2, 8); });
+        pl.SYNTHESE = serieScore(base + 1, 12, 8); // L à S
         pl.PERSO = serieScore(base + 2, 12, 8);   // L à S
         pl.TCR = serieScore(base, 22, 12);        // V à AG
         pl.ALGO = serieScore(base, 36, 16);       // AJ à AY
@@ -106,13 +107,15 @@ var NT = (function(){
     return '<span class="ch'+(cls?' '+cls:'')+(hit?' hit':'')+'">'+esc(n)+'</span>';
   }
   function euros(v){ return typeof v === 'number' ? v.toFixed(2).replace('.', ',') + ' €' : esc(v); }
-  // 29/12/2026 (Bruno) : une couleur unique par approche, en dégradé.
+  // 29/12/2026 (Bruno) : une seule et même couleur pour tout, en dégradé,
+  // pour TCR, ALGO, PERSO et la synthèse.
   // Plus la couleur est foncée, plus cette place du classement est forte :
   // avec la page Score du fichier, les places de 1 à 5 comptent de 5 à 1.
   // Aucune promesse de gain.
   // Dernier Score vérifié dans le fichier de Bruno le 25/12/2026, en secours
   // seulement : dès qu'un dépôt du fichier apporte un Score plus frais, il remplace celui-ci.
   var SCORE_APPROCHES_DEFAUT = {
+    SYNTHESE: [[74,37,23,22,26,17,18,8],[41,25,28,28,16,19,18,22],[31,28,21,18,20,26,23,12],[16,29,19,28,26,17,21,13],[13,18,20,15,20,16,22,16]],
     PERSO: [[60,32,33,23,19,16,13,14],[29,36,22,18,20,26,18,17],[27,25,28,25,18,20,18,17],[24,19,24,20,27,18,22,14],[14,15,24,24,19,14,13,23]],
     TCR: [[92,50,31,32,28,31,22,17,12,8,9,3],[54,34,34,36,19,31,27,21,22,12,17,5],[43,38,25,28,33,22,38,22,19,16,16,10],[24,34,24,39,36,28,23,24,21,19,13,14],[16,24,31,20,31,26,27,26,31,16,18,6]],
     ALGO: [[30,21,15,16,9,16,12,9,7,3,2,0,1,0,0,0],[22,15,16,12,15,9,12,13,8,4,4,5,1,0,0,0],[16,15,10,15,14,15,12,8,6,7,2,4,2,0,0,0],[19,10,15,15,16,6,10,12,11,5,3,4,1,1,0,0],[7,10,10,15,7,13,11,10,11,6,5,2,2,0,0,0]]
@@ -140,10 +143,9 @@ var NT = (function(){
     return total > 1 ? 1 - (rang / (total - 1)) * 0.82 : 1;
   }
   function styleApproche(q, nom, rang, total){
-    var teintes = { TCR: [38, 88], ALGO: [214, 78], PERSO: [145, 58] };
-    var t = teintes[nom] || [214, 70], force = Math.max(0, Math.min(1, forceApproche(q, nom, rang, total)));
+    var force = Math.max(0, Math.min(1, forceApproche(q, nom, rang, total)));
     var clair = Math.round(88 - 50 * Math.pow(force, 0.8));
-    return 'background:hsl(' + t[0] + ',' + t[1] + '%,' + clair + '%);color:' + (clair < 56 ? '#fff' : '#0D1E3D');
+    return 'background:hsl(38,88%,' + clair + '%)!important;color:' + (clair < 56 ? '#fff' : '#0D1E3D') + '!important';
   }
 
   var TEINTES = [['#f3d57a','#f7e3a6','#fbf0d1'],['#a9d8b0','#c9e6cd','#e4f2e6'],['#a9c4ef','#c9d9f5','#e4ecfa'],['#f1b0b3','#f6cdcf','#fae6e7'],['#cdbbf0','#ded2f5','#efe9fa']];
@@ -242,8 +244,8 @@ var NT = (function(){
     var mc = meilleuresCases(q);
     if (!partie && q.synthese && q.synthese.length) {
       h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2><div class="sel pq-gros pq-aligne"><span class="pq-vide" aria-hidden="true"></span>' +
-        q.synthese.map(function(n){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('') + '</div>';
-      if (q.perso && q.perso.length) h += '<p class="pq-perso pq-aligne"><b>Pronos Perso</b>' + q.perso.map(function(n){ return '<span class="ch'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('') + '</p>';
+        q.synthese.map(function(n, i){ var arrive = arr.indexOf(n) >= 0; return '<span class="ch piv'+(arrive?' hit':'')+'" style="' + styleApproche(q, 'SYNTHESE', i, q.synthese.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">'+esc(n)+'</span>'; }).join('') + '</div>';
+      if (q.perso && q.perso.length) h += '<p class="pq-perso pq-aligne"><b>Pronos Perso</b>' + q.perso.map(function(n, i){ var arrive = arr.indexOf(n) >= 0; return '<span class="ch'+(arrive?' hit':'')+'" style="' + styleApproche(q, 'PERSO', i, q.perso.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">'+esc(n)+'</span>'; }).join('') + '</p>';
       h += '</section>';
     }
     // 29/12/2026 (Bruno) : le tableau A B C D seul d'abord, les croisements juste dessous,
@@ -306,9 +308,12 @@ var NT = (function(){
     h += blocCroisements();
     var TCL = touchesClassements(q, arr, raps, variantes), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
     h += '<h3 class="pq-titre" id="pq-classements">Le pondéré, la synthèse et le perso</h3><div class="pq-tableau"><table class="saisie">';
-    [['Classement pondéré', q.pondere], ['Synthèse', q.synthese, 'syn'], ['Pronos Perso', q.perso]].forEach(function(r){
+    [['Classement pondéré', q.pondere], ['Synthèse', q.synthese, 'syn', 'SYNTHESE'], ['Pronos Perso', q.perso, '', 'PERSO']].forEach(function(r){
       if (!r[1] || !r[1].length) return;
-      h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n){ return '<td'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</td>'; }).join('')+'</tr>';
+      h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n, i){
+        var arrive = arr.indexOf(n) >= 0;
+        return '<td'+(arrive?' class="hit"':'')+(r[3] ? ' style="' + styleApproche(q, r[3], i, r[1].length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : '')+'>'+esc(n)+'</td>';
+      }).join('')+'</tr>';
     });
     h += '</table></div>';
     h += cpcQuinte(q.date, arr);
@@ -319,7 +324,7 @@ var NT = (function(){
     if (approches.length) {
       var nbColonnes = Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
-      h += '<p class="note2">Une couleur par approche, en dégradé : plus elle est foncée, plus cette place du classement est forte. Les chiffres sont alignés en colonnes, une seule ligne par approche. Aucune promesse de gain.</p>';
+      h += '<p class="note2">Une seule et même couleur pour tout, en dégradé, pour TCR, ALGO, PERSO et la synthèse : plus elle est foncée, plus cette place du classement est forte. Les chiffres sont alignés en colonnes, une seule ligne par approche. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
       approches.forEach(function(k){
         var a = q.approches[k], total = a.selection.length;
