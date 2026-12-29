@@ -1,0 +1,123 @@
+/* N-TURF — socle unique de toute la partie Pronostics (29/12/2026, Bruno).
+   Mêmes codes partout : fond bleu très clair, bleu marine et doré fin,
+   boutons carrés sans arrondi, une seule écriture Barlow en taille normale,
+   aucun gras inutile, cartes fines sans gros pavés, vision d'ensemble.
+   Chargée en dernier sur les pages pronostics, elle uniformise ce qui
+   existait page par page. La page de Fanny garde son rose (vue-fanny). */
+
+body.pronos-uniforme{
+  background:#EEF3FB!important;
+  color:#1A2F58;
+  font-family:'Barlow',-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-size:15px;line-height:1.45;
+}
+body.pronos-uniforme main{max-width:1180px;margin:0 auto;padding:10px 12px 32px}
+body.pronos-uniforme h1{font-size:20px!important;font-weight:600!important;color:#1A2F58!important;line-height:1.25;margin:6px 0 4px;letter-spacing:0}
+body.pronos-uniforme h2{font-size:16px!important;font-weight:600!important;color:#1A2F58!important;line-height:1.3;margin:0 0 6px;letter-spacing:0}
+body.pronos-uniforme h3{font-size:15px!important;font-weight:600!important;color:#1A2F58!important;line-height:1.3;margin:0 0 5px}
+body.pronos-uniforme p{margin:4px 0}
+body.pronos-uniforme a{color:#174A8B}
+body.pronos-uniforme .lead{font-size:15px;color:#3B5078}
+
+/* Cartes et pavés : fins, carrés, sans gros blocs */
+body.pronos-uniforme section.card,
+body.pronos-uniforme .card{
+  background:#fff!important;border:1px solid #C3D0E6!important;border-radius:0!important;
+  box-shadow:0 1px 4px rgba(26,47,88,.07)!important;
+  padding:10px 12px!important;margin:8px 0!important;
+}
+body.pronos-uniforme .note,body.pronos-uniforme .bilan,body.pronos-uniforme .tkt,
+body.pronos-uniforme .clrow,body.pronos-uniforme .mode,body.pronos-uniforme .legcpc{
+  background:#F3F6FC!important;border:1px solid #C3D0E6!important;border-radius:0!important;
+  padding:8px 10px!important;margin:6px 0!important;color:#1A2F58!important;
+}
+body.pronos-uniforme .tile{
+  background:#fff!important;border:1px solid #C3D0E6!important;border-radius:0!important;padding:9px 11px!important;
+}
+body.pronos-uniforme .tile b{color:#174A8B!important;font-size:15px;font-weight:600}
+
+/* Boutons : carrés, jamais ovales ni arrondis, taille normale */
+body.pronos-uniforme button,
+body.pronos-uniforme .btn,
+body.pronos-uniforme .pill,
+body.pronos-uniforme nav.tabs a,
+body.pronos-uniforme input[type="button"],
+body.pronos-uniforme input[type="submit"]{
+  border-radius:0!important;
+  font-family:inherit!important;font-size:14px!important;font-weight:500!important;
+  line-height:1.3!important;padding:6px 11px!important;min-height:0!important;
+  box-shadow:none!important;letter-spacing:0!important;text-transform:none!important;
+}
+body.pronos-uniforme .btn,body.pronos-uniforme .pill{
+  background:#fff!important;color:#174A8B!important;border:1px solid #C9960C!important;
+}
+body.pronos-uniforme .btn:hover,body.pronos-uniforme .pill:hover{background:#EEF3FB!important}
+body.pronos-uniforme nav.tabs{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:0 0 6px;scrollbar-width:thin}
+body.pronos-uniforme nav.tabs a{
+  flex:none;background:#fff!important;color:#174A8B!important;border:1px solid #C9960C!important;text-decoration:none;
+}
+body.pronos-uniforme nav.tabs a.on,
+body.pronos-uniforme .btn.on,body.pronos-uniforme .pill.on,
+body.pronos-uniforme button.on,body.pronos-uniforme button.actif,body.pronos-uniforme .actif{
+  background:#1E5BB5!important;color:#fff!important;border-color:#1E5BB5!important;font-weight:600!important;
+}
+body.pronos-uniforme .valider{
+  background:#1E5BB5!important;color:#fff!important;border:1px solid #C9960C!important;
+  font-size:15px!important;font-weight:600!important;padding:9px 14px!important;width:auto;max-width:100%;
+}
+body.pronos-uniforme input,body.pronos-uniforme select,body.pronos-uniforme textarea{
+  border-radius:0!important;font-family:inherit;font-size:15px;
+  border:1px solid #C3D0E6;background:#fff;color:#1A2F58;padding:7px 9px;
+}
+body.pronos-uniforme .tag,body.pronos-uniforme .ch,body.pronos-uniforme .cbtn a,
+body.pronos-uniforme .btnex,body.pronos-uniforme .notes-arrivee,body.pronos-uniforme .notes-rang{
+  border-radius:0!important;
+}
+body.pronos-uniforme .top3 div{border-radius:0!important;width:54px;height:54px;font-size:22px;font-weight:600;background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#174A8B;border:1px solid #C9960C}
+body.pronos-uniforme .cf-bulle{border-radius:0!important;width:48px;height:48px;font-size:20px;background:#1E5BB5}
+body.pronos-uniforme .cf-nb{border-radius:0!important}
+body.pronos-uniforme .cf-fen{border-radius:0!important;border:1px solid #C3D0E6}
+
+/* Tableaux : une seule ligne par partant, contours fins, dans le cadre */
+body.pronos-uniforme table{border-collapse:collapse;max-width:100%;font-size:13.5px}
+body.pronos-uniforme table th{
+  background:#EEF3FB!important;color:#174A8B!important;font-weight:600!important;
+  border:1px solid #C3D0E6!important;padding:5px 7px!important;text-align:left;
+}
+body.pronos-uniforme table td{border:1px solid #DCE5F2!important;padding:4px 7px!important;color:#1A2F58}
+body.pronos-uniforme table.st{border:1px solid #C3D0E6!important;border-radius:0!important;overflow:visible}
+
+/* Cases de chevaux : dégradé bleu marine doux gardé, contour fin */
+body.pronos-uniforme .ch{
+  border:1px solid #C3D0E6;font-weight:600;color:#174A8B;min-width:28px;height:28px;
+}
+body.pronos-uniforme .ch.hit{border:1.5px solid #174A8B!important;color:#174A8B!important;box-shadow:none!important}
+
+/* Notes de course : mêmes codes, sans gros pavés */
+body.pronos-uniforme .notes-course{border:1px solid #C3D0E6!important;border-top:3px solid #C9960C!important;border-radius:0!important;padding:10px 12px!important;margin:8px 0!important;box-shadow:0 1px 4px rgba(26,47,88,.07)!important}
+body.pronos-uniforme .notes-course-titre{font-family:'Barlow',Arial,sans-serif!important;font-size:16px!important;font-weight:600!important;color:#1A2F58!important}
+body.pronos-uniforme .notes-cheval{border-radius:0!important;border-left:3px solid #C9960C!important;padding:8px 10px!important;background:#fff!important}
+body.pronos-uniforme .notes-cheval-nom{font-weight:600!important;font-size:15px!important}
+body.pronos-uniforme .notes-cheval-texte,body.pronos-uniforme .notes-deroulement{border-radius:0!important;border-left:3px solid #7FA8E0!important;padding:7px 9px!important}
+body.pronos-uniforme .notes-retenir{border-radius:0!important;padding:8px 10px!important}
+
+/* Menu de gauche : écriture uniforme, rien en gras (rappel du socle) */
+body.pronos-uniforme .sidenav .mainnav a{font-weight:400!important}
+body.pronos-uniforme .sidenav .mainnav a.on{font-weight:400!important}
+
+/* Téléphone : tout calibré, rien ne dépasse, vision d'ensemble */
+@media(max-width:899px){
+  body.pronos-uniforme{font-size:14.5px}
+  body.pronos-uniforme main{max-width:100%!important;padding:8px 7px 28px!important}
+  body.pronos-uniforme h1{font-size:18px!important}
+  body.pronos-uniforme h2{font-size:15.5px!important}
+  body.pronos-uniforme h3{font-size:14.5px!important}
+  body.pronos-uniforme section.card,body.pronos-uniforme .card{padding:8px 9px!important;margin:6px 0!important}
+  body.pronos-uniforme button,body.pronos-uniforme .btn,body.pronos-uniforme .pill,
+  body.pronos-uniforme nav.tabs a{font-size:13.5px!important;padding:5px 9px!important}
+  body.pronos-uniforme table{font-size:12.5px}
+  body.pronos-uniforme table th,body.pronos-uniforme table td{padding:3px 5px!important}
+  body.pronos-uniforme .sidenav{width:33.333vw!important;max-width:150px!important}
+  body.pronos-uniforme .sidenav .mainnav a{font-size:12px!important;padding:7px 8px!important}
+  body.pronos-uniforme img,body.pronos-uniforme video,body.pronos-uniforme audio{max-width:100%}
+}
