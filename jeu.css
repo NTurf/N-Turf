@@ -330,3 +330,29 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
 .jw .partantsTete .spbar{font-size:10.5px}
 .jw .partantsTete .spbar button,.jw .partantsTete .spbar select{padding:2px 4px}
 }
+
+
+/* 29/12/2026 (Bruno) : la synthese des membres tient sur une seule et
+   meme ligne : titre, nombre de joueurs, boutons Brute et Ponderee,
+   phrase d'explication et cases des chevaux. Ecriture normale, boutons
+   carres sans arrondi, bleu marine et dore fin. Sur telephone, la ligne
+   reste unique et defile du doigt. */
+.jw .synmLigne{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
+.jw .synmLigne::-webkit-scrollbar{display:none}
+.jw .synmLigne>b{flex:none;font-size:15px;font-weight:600;color:#174A8B}
+.jw .synmLigne .aide{flex:none;margin:0;font-size:12.5px;font-weight:400;color:#3B5078}
+.jw .synmBoutons{display:inline-flex;flex:none;gap:4px;margin:0}
+.jw .synmBoutons button{border:1px solid #C9A227;background:#fff;color:#174A8B;border-radius:0!important;padding:3px 9px;font:600 13px 'Barlow',Arial,sans-serif;cursor:pointer}
+.jw .synmBoutons button.on{background:#174A8B;color:#fff;border-color:#174A8B}
+.jw .synmChevaux{display:inline-flex;flex:none;align-items:center;gap:5px}
+.jw .synmCase{display:inline-flex;align-items:baseline;gap:3px;min-width:34px;justify-content:center;padding:2px 5px;border:1px solid #CBD6E6;background:#EAF0FA;color:#174A8B;font-size:14px;font-weight:700;line-height:1.15}
+.jw .synmCase.synmTop{border-color:#7FA6D6;background:#BFD2EC}
+.jw .synmCase.synmHit{border:2px solid #174A8B;box-shadow:inset 0 0 0 1px #174A8B}
+.jw .synmCase small{font-size:10px;font-weight:600;color:#3B5078}
+@media(max-width:700px){
+.jw .synmLigne{gap:6px}
+.jw .synmLigne>b{font-size:13.5px}
+.jw .synmLigne .aide{font-size:11.5px}
+.jw .synmBoutons button{padding:3px 7px;font-size:12px}
+.jw .synmCase{min-width:30px;padding:2px 4px;font-size:13px}
+}

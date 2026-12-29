@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229course-par-course-affiche">
-<link rel="stylesheet" href="/jeu.css?v=20261229partants-cadre-outils">
+<link rel="stylesheet" href="/jeu.css?v=20261229synthese-membres-ligne">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
 #bjPays>*{flex:1 1 0;min-width:0;justify-content:center;padding:4px 2px!important;font-size:13px;font-weight:600!important;gap:4px!important;border:1px solid #C9A227!important;border-radius:0!important;white-space:nowrap;line-height:1.2}
@@ -547,15 +547,15 @@ function compteRendu(){
 
 function synthese(){
   var z = $('synm'); if (!z) return;
-  if (VIS) { z.hidden = false; z.innerHTML = '<b>🔒 Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Réservée aux membres qui jouent ce jour-là. <a href="/inscription.html">Inscris-toi gratuitement</a>.</p>'; return; }
+  if (VIS) { z.hidden = false; z.innerHTML = '<div class="synmLigne"><b>Synthèse des membres</b><span class="aide">Réservée aux membres qui jouent ce jour-là. <a href="/inscription.html">Inscris-toi gratuitement</a>.</span></div>'; return; }
   api('synthese=' + JP).then(function(t){
     var S = t.syntheses && t.syntheses[D.r + '-' + D.c], arr = (D.course.arrivee || []).slice(0, 4);
     z.hidden = false;
-    if (t.verrou) { z.innerHTML = '<b>🔒 Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Réservée aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</p>'; return; }
-    if (!S || !S.top.length) { z.innerHTML = '<b>Synthèse des membres</b><p class="aide" style="margin:4px 0 0">Pas encore de joueur sur cette course.</p>'; return; }
+    if (t.verrou) { z.innerHTML = '<div class="synmLigne"><b>Synthèse des membres</b><span class="aide">Réservée aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</span></div>'; return; }
+    if (!S || !S.top.length) { z.innerHTML = '<div class="synmLigne"><b>Synthèse des membres</b><span class="aide">Pas encore de joueur sur cette course.</span></div>'; return; }
     if (!S.pond) SYNP = false;
     var L = SYNP ? S.pond : S.top;
-    z.innerHTML = '<b>Synthèse des membres</b> <span class="aide">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span>' + (S.pond ? '<div class="jrs" style="margin:6px 0 0"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></div>' : '') + '<p class="aide" style="margin:4px 0 0">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur dans le jeu qu\'il a joué.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + L.map(function(x, i){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:28px;padding:1px 3px;border-radius:0;font-size:14px;line-height:1.1;border:' + (arr.indexOf(x.n) >= 0 ? '2px solid #174A8B;box-shadow:inset 0 0 0 1px #174A8B' : '1.5px solid ' + (i < 3 ? '#7FA6D6' : '#CBD6E6')) + ';background:' + (i < 3 ? '#BFD2EC' : '#EAF0FA') + ';font-weight:800;color:#174A8B">' + x.n + '<small style="font-weight:600;font-size:10px;color:#3B5078">' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</div>';
+    z.innerHTML = '<div class="synmLigne"><b>Synthèse des membres</b><span class="aide synmJoueurs">(' + S.joueurs + ' joueur' + (S.joueurs > 1 ? 's' : '') + ')</span>' + (S.pond ? '<span class="jrs synmBoutons"><button type="button" data-sy="0" class="' + (SYNP ? '' : 'on') + '">Brute</button><button type="button" data-sy="1" class="' + (SYNP ? 'on' : '') + '">Pondérée</button></span>' : '') + '<span class="aide synmAide">' + (SYNP ? 'Chaque voix pèse selon les résultats passés du joueur.' : 'Un joueur = une voix par cheval, quelle que soit sa mise.') + '</span><span class="synmChevaux">' + L.map(function(x, i){ return '<span class="synmCase' + (i < 3 ? ' synmTop' : '') + (arr.indexOf(x.n) >= 0 ? ' synmHit' : '') + '">' + x.n + '<small>' + (SYNP ? String(x.score).replace('.', ',') + ' pts' : x.voix + ' j.') + '</small></span>'; }).join('') + '</span></div>';
     z.querySelectorAll('[data-sy]').forEach(function(b){ b.onclick = function(){ SYNP = b.getAttribute('data-sy') === '1'; synthese(); }; });
   }).catch(function(){});
 }
