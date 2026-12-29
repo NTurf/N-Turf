@@ -373,17 +373,35 @@ async function texteManager(db, auj, hier) {
 async function assurerNotesHier(db, admin, hier) {
   try {
     const dateFr = hier.split('-').reverse().join('/');
-    const deja = await db.prepare("SELECT id, texte FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC LIMIT 1")
-      .bind('%notes du ' + dateFr + '%').first();
-    // notes-v6 (29/12/2026, Bruno) : les notes de Pau n'avaient strictement
-    // aucun compte rendu de course, le lecteur ne connaissait que le trot.
-    // Toute version plus ancienne est régénérée avec le vocabulaire complet.
-    if (deja && String(deja.texte || '').includes('<!--notes-v6-->')) return deja.id;
     const p = await prog(db, hier).catch(() => null);
     const reunions = ((p && p.programme && p.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
     if (!reunions.length) return null;
-    const re = reunions.find((r) => (r.courses || []).some((c) => (c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS'))) || reunions[0];
+    // Toutes les réunions françaises de la veille (29/12/2026, Bruno), pas
+    // seulement celle du Quinté+ : celle du Quinté+ d'abord, puis les autres
+    // dans l'ordre du programme. Un billet de notes par réunion.
+    const quinte = reunions.find((r) => (r.courses || []).some((c) => (c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')));
+    const ordre = quinte ? [quinte, ...reunions.filter((r) => r !== quinte)] : reunions;
+    let premier = null;
+    for (const re of ordre) {
+      try { premier = premier || await notesReunion(db, admin, hier, dateFr, p, re); } catch (e) { /* une réunion en échec ne bloque pas les autres */ }
+    }
+    return premier;
+  } catch (e) { return null; }
+}
+
+async function notesReunion(db, admin, hier, dateFr, p, re) {
+  try {
     const hippo = hippoDe(re).toUpperCase();
+    // Anti-doublon par réunion : les notes déjà publiées pour cette date et
+    // cet hippodrome. Une version automatique ancienne est régénérée ; des
+    // notes écrites par Bruno (sans notre marque) ne sont jamais écrasées,
+    // les nôtres paraissent à côté pour comparaison.
+    const existantes = (await db.prepare("SELECT id, texte FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC")
+      .bind('%notes du ' + dateFr + ' - ' + hippo + '%').all()).results || [];
+    const dejaAuto = existantes.find((b) => String(b.texte || '').includes('Le compte rendu N-TURF')) || null;
+    // notes-v6 (29/12/2026, Bruno) : vocabulaire trot, galop et obstacle complet.
+    if (dejaAuto && String(dejaAuto.texte || '').includes('<!--notes-v6-->')) return dejaAuto.id;
+    const deja = dejaAuto;
     const courses = (re.courses || []).filter((c) => arriveeDe(c).length);
     if (!courses.length) return null;
     const titre = `les notes du ${dateFr} - ${hippo} - (récapitulatif complet, ${courses.length} courses)`;
@@ -456,7 +474,6 @@ async function assurerNotesHier(db, admin, hier) {
       await db.prepare("UPDATE billets SET titre = ?, texte = ?, modifie = datetime('now') WHERE id = ?").bind(titre, texte, deja.id).run();
       return deja.id;
     }
-    if (deja) return deja.id;
     const r = await db.prepare("INSERT INTO billets (titre, texte, auteur_id, statut, publie_le, modifie) VALUES (?, ?, ?, 'publie', datetime('now'), datetime('now'))")
       .bind(titre, texte, admin.id).run();
     return (r.meta && r.meta.last_row_id) || null;
