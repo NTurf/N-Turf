@@ -144,8 +144,10 @@ var NT = (function(){
   }
   function styleApproche(q, nom, rang, total){
     var force = Math.max(0, Math.min(1, forceApproche(q, nom, rang, total)));
-    var clair = Math.round(88 - 50 * Math.pow(force, 0.8));
-    return 'background:hsl(38,88%,' + clair + '%)!important;color:' + (clair < 56 ? '#fff' : '#0D1E3D') + '!important';
+    // 29/12/2026 (Bruno) : dégradé très doux, il faisait mal aux yeux.
+    // Même doré pour tout, fond clair, chiffre toujours bleu marine lisible.
+    var clair = Math.round(96 - 20 * Math.pow(force, 0.8));
+    return 'background:hsl(43,68%,' + clair + '%)!important;color:#0D1E3D!important';
   }
 
   var TEINTES = [['#f3d57a','#f7e3a6','#fbf0d1'],['#a9d8b0','#c9e6cd','#e4f2e6'],['#a9c4ef','#c9d9f5','#e4ecfa'],['#f1b0b3','#f6cdcf','#fae6e7'],['#cdbbf0','#ded2f5','#efe9fa']];
@@ -207,7 +209,27 @@ var NT = (function(){
     });
     return out;
   }
-  function ligneNums(titre, a){ return '<tr><th>'+titre+'</th><td>'+(a && a.length ? a.map(function(n){ return '<span class="nb">'+esc(n)+'</span>'; }).join('') : '<span class="empty">aucun</span>')+'</td></tr>'; }
+  // 29/12/2026 (Bruno) : croisements et citations en vraies colonnes.
+  // Chaque chiffre a sa propre case, toutes les cases ont la même largeur,
+  // donc le premier chiffre de chaque ligne est exactement sous celui du dessus
+  // et l'espace entre chaque chiffre est identique, téléphone et ordinateur.
+  function ligneNums(titre, a, colonnes){
+    a = a || [];
+    var h = '<tr><th scope="row">'+titre+'</th>';
+    if (!a.length) h += '<td class="pq-num-vide" colspan="'+colonnes+'">aucun</td>';
+    else {
+      h += a.map(function(n){ return '<td class="pq-num">'+esc(n)+'</td>'; }).join('');
+      for (var i = a.length; i < colonnes; i++) h += '<td class="pq-num pq-num-vide" aria-hidden="true"></td>';
+    }
+    return h + '</tr>';
+  }
+  function tableauNums(lignes){
+    var colonnes = Math.max.apply(null, lignes.map(function(l){ return (l[1] || []).length; }).concat([1]));
+    return '<div class="pq-nums-wrap"><table class="pq-nums"><colgroup><col class="pq-nums-libelle">' +
+      Array(colonnes + 1).join('<col>') + '</colgroup><tbody>' +
+      lignes.map(function(l){ return ligneNums(l[0], l[1], colonnes); }).join('') +
+      '</tbody></table></div>';
+  }
 
   // partie : rien = tout (page Pronos) ; 'saisie' = tableau de saisie seul ; 'quinte' = le reste (approches, cotes, rapports)
   // Visiteur non inscrit : cases cachées et invitation à l'inscription gratuite (niveaux d'accès du 04/12/2026)
@@ -246,6 +268,7 @@ var NT = (function(){
       h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2><div class="sel pq-gros pq-aligne"><span class="pq-vide" aria-hidden="true"></span>' +
         q.synthese.map(function(n, i){ var arrive = arr.indexOf(n) >= 0; return '<span class="ch piv'+(arrive?' hit':'')+'" style="' + styleApproche(q, 'SYNTHESE', i, q.synthese.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">'+esc(n)+'</span>'; }).join('') + '</div>';
       if (q.perso && q.perso.length) h += '<p class="pq-perso pq-aligne"><b>Pronos Perso</b>' + q.perso.map(function(n, i){ var arrive = arr.indexOf(n) >= 0; return '<span class="ch'+(arrive?' hit':'')+'" style="' + styleApproche(q, 'PERSO', i, q.perso.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">'+esc(n)+'</span>'; }).join('') + '</p>';
+      h += '<p class="pq-legende-cases"><b>Lecture des cases :</b> même doré doux pour tout, plus soutenu quand la place du classement est forte. <b>Contour rouge autour d’une case :</b> cheval à l’arrivée. <b>Contour rouge autour d’une ligne entière :</b> ce classement a touché le Tiercé, le Quarté+ ou le Quinté+.</p>';
       h += '</section>';
     }
     // 29/12/2026 (Bruno) : le tableau A B C D seul d'abord, les croisements juste dessous,
@@ -272,12 +295,25 @@ var NT = (function(){
       var b = '<details class="pq-details" id="pq-citations" open><summary>Citations et croisements</summary>';
       if (q.communs){
         var m = q.communs;
-        b += '<h3 class="pq-titre">Croisements</h3><table class="infos">'+ligneNums('Croisement A et B', m.ab)+ligneNums('Croisement A et B · Rang+4', m.abR4)+ligneNums('Croisement C et D', m.cd)+ligneNums('Croisement C et D · Rang+4', m.cdR4)+ligneNums('Tiercé champ réduit', m.tierce)+'</table>';
+        b += '<h3 class="pq-titre">Croisements</h3>' + tableauNums([
+          ['Croisement A et B', m.ab],
+          ['Croisement A et B · Rang+4', m.abR4],
+          ['Croisement C et D', m.cd],
+          ['Croisement C et D · Rang+4', m.cdR4],
+          ['Tiercé champ réduit', m.tierce]
+        ]);
       }
       if (q.citations){
         var c = q.citations;
-        b += '<h3 class="pq-titre">Citations</h3><table class="infos">'+ligneNums('Cités 1 fois', c.une)+ligneNums('Doublons (2 fois)', c.doublons)+'</table>';
-        if (c.plus.length) b += '<p class="sub">3 fois ou plus</p><table class="infos fois"><tr><th>Cheval</th>'+c.plus.map(function(x){ return '<td><b>'+x.n+'</b></td>'; }).join('')+'</tr><tr><th>Fois</th>'+c.plus.map(function(x){ return '<td>'+x.fois+'x</td>'; }).join('')+'</tr></table>';
+        var lignesCitations = [
+          ['Cités 1 fois', c.une],
+          ['Doublons (2 fois)', c.doublons]
+        ];
+        if (c.plus.length) {
+          lignesCitations.push(['3 fois ou plus · Cheval', c.plus.map(function(x){ return x.n; })]);
+          lignesCitations.push(['3 fois ou plus · Fois', c.plus.map(function(x){ return x.fois + 'x'; })]);
+        }
+        b += '<h3 class="pq-titre">Citations</h3>' + tableauNums(lignesCitations);
       }
       return b + '</details>';
     }
@@ -324,7 +360,7 @@ var NT = (function(){
     if (approches.length) {
       var nbColonnes = Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
-      h += '<p class="note2">Une seule et même couleur pour tout, en dégradé, pour TCR, ALGO, PERSO et la synthèse : plus elle est foncée, plus cette place du classement est forte. Les chiffres sont alignés en colonnes, une seule ligne par approche. Aucune promesse de gain.</p>';
+      h += '<p class="note2"><b>Lecture des cases :</b> une seule et même couleur pour tout, doré doux en dégradé, pour TCR, ALGO, PERSO et la synthèse. Plus le fond est soutenu, plus cette place du classement est forte. <b>Contour rouge autour d’une case :</b> cheval à l’arrivée. Les chiffres sont alignés en colonnes, une seule ligne par approche. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
       approches.forEach(function(k){
         var a = q.approches[k], total = a.selection.length;

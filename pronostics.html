@@ -170,6 +170,22 @@ body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
   .pq-approches-table td{font-size:15px;padding:7px 0}
   .pq-approches-table th{font-size:14px!important}
 }
+/* 29/12/2026 (Bruno) : croisements et citations alignés en vraies colonnes,
+   espaces identiques, dégradé doré doux qui ne fait pas mal aux yeux. */
+.pq-legende-cases{margin:12px 0 0;color:#EAF0FA!important;font-size:14px;line-height:1.45}
+.pq-legende-cases b{color:#F0B429}
+.pq-nums-wrap{width:100%;overflow:hidden}
+.pq-nums{width:100%;table-layout:fixed;border-collapse:collapse}
+.pq-nums col.pq-nums-libelle{width:190px}
+.pq-nums th{text-align:left;color:#3B5078;font-weight:700;font-size:14px;line-height:1.3;padding:8px 10px 8px 0;border-bottom:1px solid #D9E2F0;vertical-align:middle}
+.pq-nums td.pq-num{text-align:center;color:#0D1E3D;font-weight:900;font-size:17px;padding:8px 0;border-bottom:1px solid #D9E2F0;vertical-align:middle}
+.pq-nums td.pq-num-vide{color:#7A879C;font-weight:600;font-style:italic;text-align:left}
+@media(max-width:760px){
+  .pq-nums col.pq-nums-libelle{width:104px}
+  .pq-nums th{font-size:12px;padding:7px 6px 7px 0}
+  .pq-nums td.pq-num{font-size:15px;padding:7px 0}
+  .pq-legende-cases{font-size:13px}
+}
 </style>
 </head>
 <body data-page="membres">
@@ -203,7 +219,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229couleurunique"></script>
+<script src="/quinte.js?v=20261229alignementdoux"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
