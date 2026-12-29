@@ -1,5 +1,5 @@
 import { json, initDb, currentUser, peutPublier, ecrireContenu, lireContenu, noDb } from '../../_auth.js';
-import { enrichirQuinte, ecartsQuinte } from '../../_quinte.js';
+import { enrichirQuinte, ecartsQuinte, retirerCoteMidiAvantMidi } from '../../_quinte.js';
 import { figerChevalJour } from '../../_cheval_jour.js';
 import { quintePourJour, reconnaitreQuinteDemain } from '../../_ticket_test.js';
 import { jourParis, prog } from '../../_jeu.js';
@@ -55,6 +55,8 @@ export async function onRequestPost({ request, env }) {
       + fr(demain0) + '. Rien n\'a été gardé en attente, c\'est pour cela que la page ne changeait pas. '
       + 'Vérifie la date en case B1 de la feuille Saisie et le nombre de partants en case E2, puis redépose le fichier ici.' }, 400);
   }
+  // Avant midi le jour de la course, aucune cote midi n'est gardée.
+  retirerCoteMidiAvantMidi(d);
   const avant = JSON.parse(JSON.stringify({ citations: d.citations || null, communs: d.communs || null }));
   let resume = null;
   try {

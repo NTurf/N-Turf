@@ -19,6 +19,33 @@ const uniq = (a) => [...new Set(a)];
 export const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 
+// 29/12/2026 au soir (Bruno) : la cote midi du Quinté de demain était déjà
+// remplie la veille. Elle ne doit exister qu'à partir de midi, heure de
+// Paris, le jour même de la course. Avant, on la retire partout, y compris
+// d'une journée déjà gardée, pour qu'elle ne réapparaisse pas à midi avec
+// les cotes de la veille.
+export function coteMidiDisponible(date, maintenant = new Date()) {
+  const iso = isoDe(date);
+  if (!iso) return false;
+  const morceaux = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', hourCycle: 'h23',
+  }).formatToParts(maintenant).map((p) => [p.type, p.value]));
+  const jourParis = morceaux.year + '-' + morceaux.month + '-' + morceaux.day;
+  return iso < jourParis || (iso === jourParis && Number(morceaux.hour) >= 12);
+}
+export function retirerCoteMidiAvantMidi(d, maintenant = new Date()) {
+  if (!d || coteMidiDisponible(d.date, maintenant)) return false;
+  let retire = false;
+  for (const cle of ['cotesMidi', 'classementCoteMidi', 'ticketMidi']) {
+    if (Array.isArray(d[cle]) && d[cle].length) retire = true;
+    d[cle] = [];
+  }
+  if (d.calcul && Array.isArray(d.calcul.cotesMidi) && d.calcul.cotesMidi.length) retire = true;
+  if (d.calcul) d.calcul.cotesMidi = [];
+  return retire;
+}
+
 function croisement(X, Y) {
   const communs = uniq(X.filter((n) => Y.includes(n)));
   const reste = uniq([...X, ...Y].filter((n) => !communs.includes(n))).sort((a, b) => a - b);

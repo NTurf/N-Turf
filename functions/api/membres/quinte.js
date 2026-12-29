@@ -1,6 +1,6 @@
-import { json, initDb, currentUser, lireContenu, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
 import { quinteVisiteur, limitation, jourDe } from '../../_acces.js';
-import { completerScoreQuinte, recalculerQuinte } from '../../_quinte.js';
+import { completerScoreQuinte, recalculerQuinte, retirerCoteMidiAvantMidi } from '../../_quinte.js';
 import { quintePourJour, quinteAAfficher } from '../../_ticket_test.js';
 import { jourParis } from '../../_jeu.js';
 
@@ -21,6 +21,19 @@ export async function onRequestGet({ request, env }) {
   // n'a pas pu le réparer, la page dit que le Quinté du jour arrive.
   const isoQ = q && /^\d{2}\/\d{2}\/\d{4}$/.test(q.date || '') ? q.date.split('/').reverse().join('-') : null;
   if (q && isoQ && isoQ < auj) q = null;
+  // Avant midi le jour de la course, la ligne cote midi reste vide. On
+  // nettoie aussi la copie gardée, pour que les cotes déposées la veille
+  // ne réapparaissent pas toutes seules à midi.
+  if (q && retirerCoteMidiAvantMidi(q)) {
+    for (const cle of ['quinte_attente', 'quinte', 'quinte-' + isoQ]) {
+      try {
+        const copie = await lireContenu(env.DB, cle);
+        if (copie && copie.date === q.date && retirerCoteMidiAvantMidi(copie)) {
+          await ecrireContenu(env.DB, cle, copie);
+        }
+      } catch (e) { /* la réponse servie est déjà nettoyée */ }
+    }
+  }
   const lim = await limitation(env.DB, u, jourDe(q && q.date)); // 15/12/2026 : membre qui n'a pas joué = 3 premiers
   // Cases colorées : journée saisie sur le site sans la page Score du fichier =
   // on reprend le dernier classement Score connu (27/12/2026).

@@ -40,6 +40,18 @@ var NT = (function(){
     if (v instanceof Date) { v = new Date(v.getTime() + 12*3600*1000); return ('0'+v.getDate()).slice(-2)+'/'+('0'+(v.getMonth()+1)).slice(-2)+'/'+v.getFullYear(); }
     return v ? String(v) : '';
   }
+  // 29/12/2026 au soir (Bruno) : on n'est pas midi la veille. La cote midi
+  // n'existe qu'à partir de midi, heure de Paris, le jour de la course.
+  function coteMidiDisponible(date){
+    var m = String(date || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    var iso = m ? m[3] + '-' + m[2] + '-' + m[1] : (/^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : '');
+    if (!iso) return false;
+    var morceaux = {};
+    new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function(p){ morceaux[p.type] = p.value; });
+    var jourParis = morceaux.year + '-' + morceaux.month + '-' + morceaux.day;
+    return iso < jourParis || (iso === jourParis && Number(morceaux.hour) >= 12);
+  }
   function lireApproche(wb, feuille){
     var ws = wb.Sheets[feuille]; if (!ws) return null;
     return { selection: rangee(ws, 22, 'B', 'M') };
@@ -109,12 +121,16 @@ var NT = (function(){
     // les cotes du midi sous chaque cheval, et le classement en case Z25.
     // Page TICKET MIDI, ligne 22 : la sélection du jour quand elle est là.
     d.cotesMidi = [];
-    for (var im = 1; im < 26; im++){ var nm2 = num(s, COLS[im]+'23'), cm = val(s, COLS[im]+'25'); if (nm2 !== null && typeof cm === 'number') d.cotesMidi.push({ n: nm2, cote: cm }); }
-    var classementMidi = String(val(s, 'Z25') || '').split(/[^0-9]+/).filter(Boolean).map(function(x){ return parseInt(x, 10); });
-    if (!classementMidi.length && d.cotesMidi.length) classementMidi = d.cotesMidi.slice().sort(function(a,b){ return a.cote - b.cote; }).map(function(c){ return c.n; });
-    if (classementMidi.length) d.classementCoteMidi = classementMidi;
-    var ticketMidi = lireApproche(wb, 'Page TICKET MIDI');
-    if (ticketMidi && ticketMidi.selection.length) d.ticketMidi = ticketMidi.selection;
+    d.classementCoteMidi = [];
+    d.ticketMidi = [];
+    if (coteMidiDisponible(d.date)) {
+      for (var im = 1; im < 26; im++){ var nm2 = num(s, COLS[im]+'23'), cm = val(s, COLS[im]+'25'); if (nm2 !== null && typeof cm === 'number') d.cotesMidi.push({ n: nm2, cote: cm }); }
+      var classementMidi = String(val(s, 'Z25') || '').split(/[^0-9]+/).filter(Boolean).map(function(x){ return parseInt(x, 10); });
+      if (!classementMidi.length && d.cotesMidi.length) classementMidi = d.cotesMidi.slice().sort(function(a,b){ return a.cote - b.cote; }).map(function(c){ return c.n; });
+      if (classementMidi.length) d.classementCoteMidi = classementMidi;
+      var ticketMidi = lireApproche(wb, 'Page TICKET MIDI');
+      if (ticketMidi && ticketMidi.selection.length) d.ticketMidi = ticketMidi.selection;
+    }
     [['TCR','Page TCR'],['ALGO','Page ALGO'],['PERSO','Page PERSO']].forEach(function(x){
       var a = lireApproche(wb, x[1]); if (a && a.selection.length) d.approches[x[0]] = a;
     });
@@ -359,8 +375,10 @@ var NT = (function(){
     // tableau pondéré/synthèse/perso et tableau des approches (cote midi,
     // TCR, ALGO, PERSO) ont exactement le même nombre de colonnes, donc
     // la même largeur de case et chaque chiffre en face de celui du dessus.
+    var midiDisponible = coteMidiDisponible(q.date);
     var nbCols = Math.max(8, (q.synthese || []).length + (q.masques || 0), (q.perso || []).length,
-      (q.pondere || []).length, (q.ticketMidi || []).length, (q.classementCoteMidi || []).length,
+      (q.pondere || []).length, midiDisponible ? (q.ticketMidi || []).length : 0,
+      midiDisponible ? (q.classementCoteMidi || []).length : 0,
       Math.max.apply(null, ['A','B','C','D'].map(function(L){ return ((q.lignes || {})[L] || []).length; }).concat([0])),
       Math.max.apply(null, ['TCR','ALGO','PERSO'].map(function(k){ return (((q.approches || {})[k] || {}).selection || []).length; }).concat([0])));
     function casesVides(n, balise){
@@ -480,14 +498,16 @@ var NT = (function(){
     }
     if (partie === 'saisie') return h;
     var approches = ['TCR', 'ALGO', 'PERSO'].filter(function(k){ return q.approches && q.approches[k] && q.approches[k].selection && q.approches[k].selection.length; });
-    var ligneMidi = (q.ticketMidi && q.ticketMidi.length) ? q.ticketMidi : (q.classementCoteMidi || []);
-    if (approches.length || ligneMidi.length) {
+    var ligneMidi = midiDisponible
+      ? ((q.ticketMidi && q.ticketMidi.length) ? q.ticketMidi : (q.classementCoteMidi || []))
+      : [];
+    if (approches.length || ligneMidi.length || !midiDisponible) {
       var nbColonnes = Math.max(ligneMidi.length, Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }).concat([0])));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
       h += '<p class="note2"><b>Lecture des cases :</b> une seule couleur bleu marine doux, plus soutenue quand la case est forte, plus claire quand elle est faible. <b>Contour bleu foncé :</b> cheval à l’arrivée. Le petit chiffre doré en bas à droite de chaque case indique son rang de force dans sa ligne, selon les scores réels de cette ligne, et pour la cote midi selon les cotes réelles du midi : 1 pour la case la plus forte. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
-      if (ligneMidi.length) {
-        var rangsMidi = rangsCoteMidi(q, ligneMidi);
+      if (ligneMidi.length || !midiDisponible) {
+        var rangsMidi = ligneMidi.length ? rangsCoteMidi(q, ligneMidi) : [];
         h += '<tr class="pq-approche-ligne"><th>Cote midi</th>' + ligneMidi.map(function(n, i){
           var arrive = arr.indexOf(n) >= 0;
           return '<td class="' + (arrive ? 'hit' : '') + '" title="Cote midi, force n°' + rangsMidi[i] + ' dans la ligne" style="position:relative;' + styleCoteMidi(q, ligneMidi, i) + (arrive ? ';box-shadow:inset 0 0 0 1.5px #174A8B' : '') + '">' + esc(n) + petitPlaceQ(rangsMidi[i]) + '</td>';
@@ -511,7 +531,7 @@ var NT = (function(){
     // pages de journaux : numéro, cheval, driver ou jockey, entraîneur,
     // musique et cote du matin, en tableau compact pleine largeur.
     var cotesMatin = {}; (q.cotes || []).forEach(function(c){ cotesMatin[c.n] = c.cote; });
-    var cotesMidi = {}; (q.cotesMidi || []).forEach(function(c){ cotesMidi[c.n] = c.cote; });
+    var cotesMidi = {}; if (midiDisponible) (q.cotesMidi || []).forEach(function(c){ cotesMidi[c.n] = c.cote; });
     var aCotesMidi = Object.keys(cotesMidi).length > 0;
     if (live && live.partants && live.partants.length){
       var trotQ = /ATTELE|MONTE/.test(live.discipline || '');
