@@ -48,7 +48,7 @@
       var wb2 = XLSX.read(buf, { type: 'array', bookVBA: false, cellFormula: false, sheets: ['Saisie Demain'] });
       var wd = wb2.Sheets['Saisie Demain'];
       if (wd) {
-        var hippos = [], saisie = false, reunionsD = [], dateD = '';
+        var hippos = [], saisie = false, reunionsD = [], dateD = '', blocsD = [];
         var vd = function (a) { var c = wd[a]; return c ? c.v : null; };
         for (var r2 = 1; r2 <= 400; r2++) {
           var a2 = vd('A' + r2);
@@ -68,9 +68,21 @@
             if (num2 && saisieC) { reD.courses.push({ num: num2, ligneArr: b2 + 5, ligneRap: b2 + 7 }); saisie = true; }
           }
           if (reD.courses.length) reunionsD.push(reD);
+          // Bloc vide gardé aussi (29/12/2026 au soir, Bruno : fichier du
+          // 29, rempli le 28) : si la feuille du jour même est vide dans
+          // le fichier alors que les pronos du jour sont déjà sur le
+          // site, on sait où les réécrire, avec les arrivées du jour.
+          var blocD = { nom: String(a2), ligne: r2, courses: [] };
+          for (var k3 = 0; k3 < 10; k3++) {
+            var b3 = r2 + 2 + k3 * 8, lab3 = vd('A' + b3);
+            if (!lab3) continue;
+            var num3 = parseInt(String(lab3).replace(/\D/g, ''), 10);
+            if (num3) blocD.courses.push({ num: num3, ligne: b3, ligneArr: b3 + 5, ligneRap: b3 + 7 });
+          }
+          if (blocD.courses.length) blocsD.push(blocD);
         }
         var p = date.split('/'), dd = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0] + 1));
-        demain = { date: /^\d{2}\/\d{2}\/\d{4}$/.test(dateD) ? dateD : ('0' + dd.getUTCDate()).slice(-2) + '/' + ('0' + (dd.getUTCMonth() + 1)).slice(-2) + '/' + dd.getUTCFullYear(), hippodromes: hippos, saisie: saisie, reunions: reunionsD };
+        demain = { date: /^\d{2}\/\d{2}\/\d{4}$/.test(dateD) ? dateD : ('0' + dd.getUTCDate()).slice(-2) + '/' + ('0' + (dd.getUTCMonth() + 1)).slice(-2) + '/' + dd.getUTCFullYear(), hippodromes: hippos, saisie: saisie, reunions: reunionsD, blocs: blocsD };
       }
     } catch (e) { demain = null; }
     return { date: date, reunions: reunions, demain: demain };
@@ -131,10 +143,20 @@
       var xml = await zip.file(chemin).async('string');
       F.plan.forEach(function (re, i) {
         var dr = F.donnees[i] || { courses: [] };
+        if (re.ecrireHippo && re.ligne) {
+          if (re.brut) xml = ecrire(xml, 'G' + re.ligne, re.brut);
+          if (re.discipline) xml = ecrire(xml, 'I' + re.ligne, re.discipline);
+        }
         re.courses.forEach(function (c) {
           var dc = (dr.courses || []).filter(function (x) { return x.num === c.num; })[0];
           var nomRe = (re.brut || re.nom) + ' · ' + F.date;
           if (!dc || (dc.etat !== 'ok' && dc.etat !== 'arrivee')) { bilan.push({ reunion: nomRe, course: c.num, etat: dc ? dc.etat : (dr.trouve === false ? 'hippodrome introuvable au PMU' : 'pas au programme du PMU') }); return; }
+          if (dc.pronos && c.ligne) {
+            var pa = (dc.pronos.a && dc.pronos.a.length) ? dc.pronos.a : (dc.pronos.synthese || []);
+            var pb = (dc.pronos.b && dc.pronos.b.length) ? dc.pronos.b : pa;
+            pa.slice(0, 8).forEach(function (n, k) { xml = ecrire(xml, COLS[2 + k] + c.ligne, n); });
+            pb.slice(0, 8).forEach(function (n, k) { xml = ecrire(xml, COLS[2 + k] + (c.ligne + 1), n); });
+          }
           dc.arrivee.slice(0, 4).forEach(function (n, k) { xml = ecrire(xml, COLS[2 + k] + c.ligneArr, n); });
           if (dc.etat === 'ok') (dc.rapports || []).forEach(function (v, k) {
             // un rapport absent efface l'ancienne valeur : jamais un vieux rapport gardé par erreur
@@ -183,8 +205,8 @@
     var plan = structure(XLSX, new Uint8Array(buf));
     var auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
     var iso = function (d) { return d.split('/').reverse().join('-'); };
-    var demande = function (date, reunions) {
-      return demander(date, reunions.map(function (r) { return { brut: r.brut, nom: r.nom, numReunion: r.numReunion, courses: r.courses.map(function (c) { return c.num; }) }; }));
+    var demande = function (date, reunions, options) {
+      return demander(date, reunions.map(function (r) { return { brut: r.brut, nom: r.nom, numReunion: r.numReunion, courses: r.courses.map(function (c) { return c.num; }) }; }), options || {});
     };
     var jour = await demande(plan.date, plan.reunions);
     var donnees = { jour: jour }, demainAbsorbe = false;
@@ -192,8 +214,28 @@
       donnees.demain = await demande(plan.demain.date, plan.demain.reunions);
       demainAbsorbe = true;
     }
+    var demainDepuisSite = false;
+    if (!demainAbsorbe && plan.demain && !plan.demain.saisie && iso(plan.demain.date) <= auj && plan.demain.blocs && plan.demain.blocs.length) {
+      // Feuille du jour même vide dans le fichier (29/12/2026 : Saisie
+      // Journaux = 28/12, Saisie Demain = 29/12 vide, pronos du 29 déjà
+      // publiés sur le site depuis les captures) : le site rend les
+      // pronos du jour qu'il connaît, avec les arrivées et les rapports
+      // du jour, et on les écrit dans la feuille vide. Un seul dépôt,
+      // comme avant : télécharger, archiver, basculer, insérer demain.
+      var depuisSite = await demande(plan.demain.date, [], { depuisSite: true });
+      var reunionsSite = ((depuisSite && depuisSite.reunions) || []).filter(function (r) { return r && (r.courses || []).some(function (c) { return c.arrivee; }); });
+      if (reunionsSite.length) {
+        plan.demain.reunions = reunionsSite.slice(0, plan.demain.blocs.length).map(function (r, i) {
+          var bloc = plan.demain.blocs[i];
+          return { nom: bloc.nom, ligne: bloc.ligne, ecrireHippo: true, brut: r.hippodrome || r.brut || '', discipline: r.discipline || '',
+            courses: bloc.courses.filter(function (c) { return (r.courses || []).some(function (x) { return x.num === c.num; }); }) };
+        }).filter(function (r) { return r.courses.length; });
+        donnees.demain = { reunions: reunionsSite };
+        demainAbsorbe = true; demainDepuisSite = true;
+      }
+    }
     var res = await completer(XLSX, JSZip, buf, donnees, plan);
-    res.plan = plan; res.demainAbsorbe = demainAbsorbe;
+    res.plan = plan; res.demainAbsorbe = demainAbsorbe; res.demainDepuisSite = demainDepuisSite;
     return res;
   }
 

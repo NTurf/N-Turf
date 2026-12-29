@@ -525,7 +525,7 @@ document.getElementById('detGo').onclick = function(){
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/quinte.js?v=20261229cote-midi-vide-avant-midi"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261229arrivees-jour-meme"></script>
+<script src="/cpc-remplir.js?v=20261229arrivees-29-feuille-vide"></script>
 <script>
 // Le soir (28/12/2026) : absorber les arrivées du course par course depuis
 // la carte principale, au même endroit que le fichier Quinté. L'étape 1
@@ -542,9 +542,9 @@ window.completerCpcAuto = function(f, buf){
     document.getElementById('apresCpcSoir').hidden = true;
     Promise.resolve(buf).then(function(buf){
       m.textContent = 'Recherche des arrivées et des rapports au PMU…';
-      return CPCR.mettreAJour(XLSX, JSZip, buf, function(date, reunions){
+      return CPCR.mettreAJour(XLSX, JSZip, buf, function(date, reunions, options){
         return fetch('/api/admin/cpc-remplir', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
-          body: JSON.stringify({ date: date, reunions: reunions })})
+          body: JSON.stringify({ date: date, reunions: reunions, depuisSite: !!(options && options.depuisSite) })})
           .then(function(r){ return r.json(); }).then(function(d){ if (d.erreur) throw new Error(d.erreur); return d; });
       }).then(function(res){
           var plan = res.plan;
@@ -583,8 +583,9 @@ window.completerCpcAuto = function(f, buf){
             m.textContent += ' Attention : la journée d\'aujourd\'hui, ' + aujFr + ', n\'est pas dans ton fichier (Saisie Journaux : ' + plan.date + (plan.demain ? ', Saisie Demain : ' + plan.demain.date : '') + '), donc ses arrivées ne peuvent pas y être écrites.';
           var derniere = dates.filter(function(d){ return parDate[d].some(function(x){ return x.arrivee; }); })[0] || plan.date;
           var a = document.getElementById('dlCpcSoir'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + derniere.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm');
-          if (res.demainAbsorbe) m.textContent += ' Ta bascule n\'avait pas été faite : archive d\'abord la journée du ' + plan.date + ', puis bascule, puis archive la journée du ' + plan.demain.date + '.';
-          else if (plan.demain && isoD(plan.demain.date) <= isoD(aujFr)) m.textContent += ' Attention : ta feuille Saisie Demain est datée du ' + plan.demain.date + ', mais aucune course n\'y est saisie, donc les arrivées de cette journée ne peuvent pas y être écrites. Archive la journée du ' + plan.date + ', bascule, saisis la journée du ' + plan.demain.date + ' dans ton fichier, puis redépose-le ici une seule fois.';
+          if (res.demainDepuisSite) m.textContent += ' Tes pronos du ' + plan.demain.date + ' étaient sur le site : je les ai remis dans ta feuille Saisie Demain, avec les arrivées du jour.';
+          if (res.demainAbsorbe) m.textContent += ' Archive d\'abord la journée du ' + plan.date + ', puis bascule, puis archive la journée du ' + plan.demain.date + '.';
+          else if (plan.demain && isoD(plan.demain.date) <= isoD(aujFr)) m.textContent += ' Attention : ta feuille Saisie Demain est datée du ' + plan.demain.date + ', elle est vide, et le site ne connaît pas les pronos de cette journée : ses arrivées ne peuvent pas y être écrites.';
           else if (plan.demain && plan.demain.date !== aujFr) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
           document.getElementById('zoneDlCpcSoir').hidden = false;
           document.getElementById('apresCpcSoir').hidden = false;

@@ -29,7 +29,7 @@
 <script src="/site.js?v=20261229menuuniforme"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261228cpcmaj2"></script>
+<script src="/cpc-remplir.js?v=20261229arrivees-29-feuille-vide"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -41,9 +41,9 @@
     $('bilan').innerHTML = ''; $('zoneDl').hidden = true; $('apres').hidden = true;
     f.arrayBuffer().then(function(buf){
       m.textContent = 'Recherche des arrivées et des rapports au PMU…';
-      return CPCR.mettreAJour(XLSX, JSZip, buf, function(date, reunions){
+      return CPCR.mettreAJour(XLSX, JSZip, buf, function(date, reunions, options){
         return fetch('/api/admin/cpc-remplir', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
-          body: JSON.stringify({ date: date, reunions: reunions })})
+          body: JSON.stringify({ date: date, reunions: reunions, depuisSite: !!(options && options.depuisSite) })})
           .then(function(r){ return r.json(); }).then(function(d){ if (d.erreur) throw new Error(d.erreur); return d; });
       }).then(function(res){
           var plan = res.plan;

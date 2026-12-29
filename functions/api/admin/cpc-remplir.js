@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, peutPublier, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, peutPublier, noDb, lireContenu } from '../../_auth.js';
 import { BASE, norm, cache, get, preparer, trouverReunion } from '../../_pmu.js';
 
 // Arrivées et rapports du PMU, rangés comme dans la feuille « Saisie Journaux » du fichier course par course
@@ -42,24 +42,51 @@ export async function onRequestPost({ request, env }) {
   let prog;
   try { prog = await cache(db, 'prog-' + d, 60, () => get(`${BASE}/${d}`)); } catch (e) { return json({ erreur: 'Le programme du PMU ne répond pas, réessaie dans un instant.' }, 502); }
   const reunionsPmu = (prog && prog.programme && prog.programme.reunions) || [];
+  // 29/12/2026 au soir (Bruno : « je donne un fichier du 29 et me remplis
+  // le 28 ») : sa feuille du jour même était vide dans le fichier, alors
+  // que les pronos du jour étaient déjà publiés sur le site. Dans ce cas
+  // seulement, le site rend ses propres pronos du jour, réunion par
+  // réunion, pour qu'ils soient réécrits dans la feuille vide avec les
+  // arrivées et les rapports du jour. Rien n'est inventé : si le site ne
+  // connaît pas cette journée, on le dit et on ne remplit rien.
+  let demandes = Array.isArray(b.reunions) ? b.reunions : [];
+  if (b.depuisSite) {
+    const iso = b.date.split('/').reverse().join('-');
+    let jour = null;
+    for (const cle of ['cpc-' + iso, 'cpc', 'cpc_attente', 'cpc_prive-' + iso]) {
+      try { const x = await lireContenu(db, cle); if (x && x.date === b.date && Array.isArray(x.reunions) && x.reunions.length) { jour = x; break; } } catch (e) { /* clé absente */ }
+    }
+    if (!jour) return json({ reunions: [], depuisSite: false });
+    demandes = jour.reunions.map((re) => ({
+      brut: re.hippodrome || re.brut || '', nom: re.nom || '', discipline: re.discipline || '',
+      courses: (re.courses || []).map((c) => parseInt(String(c.course || '').replace(/\D/g, ''), 10)).filter(Boolean),
+      pronos: (re.courses || []).map((c) => {
+        const j = c.sources || c.journaux || {};
+        return { num: parseInt(String(c.course || '').replace(/\D/g, ''), 10),
+          a: Array.isArray(j.a) ? j.a : [], b: Array.isArray(j.b) ? j.b : [],
+          synthese: Array.isArray(c.synthese) ? c.synthese : [] };
+      }),
+    })).filter((re) => re.courses.length);
+  }
   const out = [];
-  for (const re of b.reunions || []) {
+  for (const re of demandes) {
     // 19/12/2026 : règle n° 2 — « Cagnes-sur-Mer » du fichier contre « CAGNES/MER » du PMU : la simple inclusion ne les rapprochait pas
     const pr = trouverReunion(reunionsPmu, re.brut, re.nom || re.numReunion);
-    const res = { brut: re.brut, trouve: !!pr, courses: [] };
+    const res = { brut: re.brut, hippodrome: re.brut, discipline: re.discipline || '', trouve: !!pr, courses: [] };
     if (pr) for (const num of re.courses || []) {
       const c = (pr.courses || []).find((k) => k.numOrdre === num);
       const arr = c && Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])) : [];
-      if (arr.length < 3) { res.courses.push({ num, etat: c ? 'pas encore courue' : 'pas au programme du PMU' }); continue; }
+      const pronos = (re.pronos || []).find((x) => x.num === num) || null;
+      if (arr.length < 3) { res.courses.push({ num, pronos, etat: c ? 'pas encore courue' : 'pas au programme du PMU' }); continue; }
       let blocs = null;
       try { blocs = await cache(db, `rap-${d}-R${pr.numOfficiel}C${num}`, 120, () => get(`${BASE}/${d}/R${pr.numOfficiel}/C${num}/rapports-definitifs`)); } catch (e) { blocs = null; }
       // L'arrivée connue est écrite tout de suite, même si les rapports
       // ne sont pas encore publiés : un rapport manquant ne bloque plus
       // toute la journée, on redépose le fichier plus tard pour le reste.
-      if (!Array.isArray(blocs) || !blocs.length) { res.courses.push({ num, arrivee: arr.slice(0, 4), etat: 'arrivee' }); continue; }
-      res.courses.push({ num, arrivee: arr.slice(0, 4), rapports: rapportsFichier(blocs, arr), etat: 'ok' });
+      if (!Array.isArray(blocs) || !blocs.length) { res.courses.push({ num, pronos, arrivee: arr.slice(0, 4), etat: 'arrivee' }); continue; }
+      res.courses.push({ num, pronos, arrivee: arr.slice(0, 4), rapports: rapportsFichier(blocs, arr), etat: 'ok' });
     }
     out.push(res);
   }
-  return json({ reunions: out });
+  return json({ reunions: out, depuisSite: !!b.depuisSite });
 }
