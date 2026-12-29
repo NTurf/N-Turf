@@ -148,6 +148,28 @@ body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
   .pq-tableau table.saisie td{padding:7px 0}
   .pq-sommaire button{flex:none}
 }
+/* 29/12/2026 (Bruno) : chiffres alignés en colonnes les uns sous les autres.
+   Synthèse, Pronos Perso et synthèse du course par course reprennent la
+   colonne des libellés puis les 8 colonnes des tableaux. TCR, ALGO et PERSO
+   tiennent chacun sur une seule ligne, en tableau, avec une couleur unique
+   par approche en dégradé, plus foncée quand la place est forte. */
+.pq-aligne{display:grid;grid-template-columns:150px repeat(8,minmax(0,1fr));gap:4px;align-items:center}
+.pq-aligne .ch{width:100%;min-width:0;margin:0;box-sizing:border-box}
+.pq-aligne .pq-vide{display:block}
+.pq-perso.pq-aligne{display:grid}
+.pq-cpc-aligne .ch{height:38px;font-size:18px;font-weight:800;background:#fff}
+.pq-approches-table td{font-size:18px;font-weight:900;padding:9px 0}
+.pq-approches-table th{font-size:17px!important;font-weight:900!important;color:#0D1E3D!important}
+.pq-approches-table td.pq-case-vide{background:#F4F7FC}
+@media(max-width:760px){
+  .pq-aligne{grid-template-columns:74px repeat(8,minmax(0,1fr));gap:3px}
+  .pq-gros.pq-aligne .ch{height:42px;font-size:20px;border-radius:10px}
+  .pq-perso.pq-aligne{font-size:13px}
+  .pq-perso.pq-aligne .ch{height:34px;font-size:16px}
+  .pq-cpc-aligne .ch{height:34px;font-size:16px}
+  .pq-approches-table td{font-size:15px;padding:7px 0}
+  .pq-approches-table th{font-size:14px!important}
+}
 </style>
 </head>
 <body data-page="membres">
@@ -181,7 +203,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229abcd2"></script>
+<script src="/quinte.js?v=20261229approches1"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
