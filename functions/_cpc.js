@@ -476,6 +476,92 @@ async function fusionReunionsManquantes(db, cpc, auj) {
   return change;
 }
 
+
+// Synthèse N-TURF du 30/12/2026, préparée le 29/12/2026 au soir à la
+// demande de Bruno, qui n'avait plus le temps de remplir son fichier pour
+// demain. Les quatre réunions françaises, en entier, jamais réduites à
+// quatre choix. Synthèse seulement en public : aucune provenance, aucune
+// méthode. Si Bruno dépose son propre fichier, ses synthèses passent
+// devant : ce secours ne remplit que ce qui manque.
+const SECOURS_30_12 = [
+  { nom: 'Réunion 1', hippodrome: 'Deauville', brut: 'Deauville', discipline: 'Plat', courses: [
+    ['C1', [12, 16, 7, 13, 3, 4, 5, 8]], ['C2', [7, 9, 8, 2, 6, 1, 3]],
+    ['C3', [1, 7, 8, 2, 3, 6]], ['C4', [8, 2, 4, 1, 10, 6]],
+    ['C5', [2, 1, 7, 11, 5, 6, 14, 4]], ['C6', [6, 5, 3, 9, 11, 10, 4]],
+    ['C7', [10, 12, 14, 13, 2, 1, 6, 8]], ['C8', [3, 1, 11, 8, 7, 6, 12, 5]],
+  ] },
+  { nom: 'Réunion 3', hippodrome: 'Pontchâteau', brut: 'Pontchâteau', discipline: 'Trot', courses: [
+    ['C1', [17, 8, 3, 16, 7, 13, 15, 4]], ['C2', [18, 13, 3, 17, 14, 4, 11, 5]],
+    ['C3', [10, 13, 15, 6, 16, 3, 11, 4]], ['C4', [6, 10, 3, 12, 7, 8, 11]],
+    ['C5', [16, 11, 13, 9, 2, 6, 15, 1]], ['C6', [13, 14, 8, 9, 15, 5, 4]],
+    ['C7', [3, 13, 9, 8, 12, 7, 4, 6]],
+  ] },
+  { nom: 'Réunion 4', hippodrome: 'Paris-Vincennes', brut: 'Paris-Vincennes', discipline: 'Trot', courses: [
+    ['C1', [10, 7, 12, 11, 3, 5, 9, 8]], ['C2', [7, 9, 11, 1, 2, 6, 12, 5]],
+    ['C3', [4, 6, 3, 7, 8]], ['C4', [13, 14, 8, 9, 7, 5, 10, 11]],
+    ['C5', [8, 7, 5, 2, 6, 1, 9]], ['C6', [4, 11, 1, 3, 6, 10, 5, 8]],
+    ['C7', [8, 6, 1, 7, 9, 3]], ['C8', [6, 1, 9, 5, 7, 11]],
+  ] },
+  { nom: 'Réunion 6', hippodrome: 'Cagnes-sur-Mer', brut: 'Cagnes-sur-Mer', discipline: 'Trot', courses: [
+    ['C1', [10, 13, 12, 11, 5, 3, 9, 4]], ['C2', [15, 3, 8, 10, 13, 6, 12, 5]],
+    ['C3', [7, 2, 11, 1, 6, 9, 3, 5]], ['C4', [9, 1, 8, 10, 3, 5, 6, 7]],
+    ['C5', [14, 8, 7, 11, 12, 2, 3, 15]], ['C6', [11, 12, 10, 9, 4, 6, 5, 3]],
+    ['C7', [11, 1, 4, 2, 6, 3, 12, 5]],
+  ] },
+];
+export function cpcSecours30_12() {
+  return {
+    date: '30/12/2026', reperes: REPERES_CAPTURES_28_12.slice(),
+    reunions: SECOURS_30_12.map((re) => ({
+      nom: re.nom, hippodrome: re.hippodrome, brut: re.brut, discipline: re.discipline,
+      courses: re.courses.map(([course, synthese]) => ({
+        course, synthese: synthese.slice(), choix: [], notes: [], arrivee: [], rapports: {},
+      })),
+    })),
+  };
+}
+// Remet les réunions ou courses manquantes du 30/12/2026, sans jamais
+// écraser une synthèse déjà là. Renvoie vrai si la journée a changé.
+export function fusionSecours30_12(cpc) {
+  if (!cpc || !Array.isArray(cpc.reunions) || isoDe(cpc.date) !== '2026-12-30') return false;
+  let change = false;
+  for (const sec of cpcSecours30_12().reunions) {
+    let re = cpc.reunions.find((x) => memeHippo(x.hippodrome || x.brut, sec.hippodrome)
+      || (numReunion(x) && numReunion(x) === numReunion(sec)));
+    if (!re) { cpc.reunions.push(sec); change = true; continue; }
+    if (!Array.isArray(re.courses)) re.courses = [];
+    for (const c of sec.courses) {
+      const ici = re.courses.find((x) => numCourse(x.course) === numCourse(c.course));
+      if (!ici) { re.courses.push(c); change = true; }
+      else if (!Array.isArray(ici.synthese) || !ici.synthese.length) { ici.synthese = c.synthese; change = true; }
+    }
+    re.courses.sort((x, y) => numCourse(x.course) - numCourse(y.course));
+  }
+  return change;
+}
+// Le 29/12/2026 au soir : la journée de demain est gardée en attente dès
+// ce soir, pour que la synthèse paraisse ce soir même dans le course par
+// course de demain et bascule demain matin sans geste de Bruno. Une
+// attente déjà déposée par Bruno n'est jamais écrasée, seulement complétée.
+async function preparerSecours30_12(db) {
+  try {
+    const att = await lireContenu(db, 'cpc_attente');
+    if (att && isoDe(att.date) === '2026-12-30' && Array.isArray(att.reunions)) {
+      let change = fusionReperesCaptures(att);
+      if (fusionSecours30_12(att)) change = true;
+      if (change) {
+        try { await enrichirCpc(db, att); } catch (e) { /* on garde tel quel */ }
+        await ecrireContenu(db, 'cpc_attente', att);
+      }
+      return;
+    }
+    if (att && isoDe(att.date) > '2026-12-30') return;
+    const cand = cpcSecours30_12();
+    try { await enrichirCpc(db, cand); } catch (e) { /* on garde tel quel */ }
+    await ecrireContenu(db, 'cpc_attente', cand);
+  } catch (e) { /* on réessaiera au prochain passage */ }
+}
+
 // Bascule automatique du course par course (28/12/2026, Bruno : pronos insérés
 // la veille, absents du site le lendemain matin). La journée préparée la veille
 // (mise en attente, ou absorbée en privé depuis le fichier) devient la journée
@@ -484,6 +570,7 @@ async function fusionReunionsManquantes(db, cpc, auj) {
 export async function basculerCpcDuJour(db) {
   try {
     const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+    if (auj === '2026-12-29') await preparerSecours30_12(db);
     const pub = await lireContenu(db, 'cpc');
     if (pub && isoDe(pub.date) >= auj) {
       // Journée déjà publiée mais incomplète (29/12/2026, Bruno à 13 h 33 :
@@ -499,6 +586,7 @@ export async function basculerCpcDuJour(db) {
         if (await fusionReunionsManquantes(db, pub, auj)) change = true;
         if (fusionDeauvilleCaptures(pub)) change = true;
         if (fusionCagnesCaptures(pub)) change = true;
+        if (fusionSecours30_12(pub)) change = true;
         if (change) {
           try { await enrichirCpc(db, pub); } catch (e) { /* on publie tel quel */ }
           await ecrireContenu(db, 'cpc', pub);
@@ -518,7 +606,9 @@ export async function basculerCpcDuJour(db) {
         // captures. Synthèse N-TURF du 29/12/2026 à Paris-Vincennes préparée
         // à la main pour qu'elle paraisse demain sans geste de sa part.
         // Synthèse seulement : aucune provenance, aucune méthode.
-        if (auj !== '2026-12-29') return false;
+        if (auj === '2026-12-30') { cand = cpcSecours30_12(); }
+        else if (auj !== '2026-12-29') return false;
+        else {
         cand = { date: '29/12/2026', reperes: REPERES_CAPTURES_28_12.slice(), reunions: [{ nom: 'Réunion 1', hippodrome: 'Paris-Vincennes', brut: 'Paris-Vincennes', discipline: 'Trot', courses: [
           { course: 'C1', synthese: [5, 11, 6, 2, 1, 4, 10, 9], choix: [], notes: [], arrivee: [], rapports: {} },
           { course: 'C2', synthese: [16, 14, 12, 1, 15, 4, 13, 8], choix: [], notes: [], arrivee: [], rapports: {} },
@@ -529,6 +619,7 @@ export async function basculerCpcDuJour(db) {
           { course: 'C7', synthese: [7, 1, 4, 5, 3, 8, 2, 11], choix: [], notes: [], arrivee: [], rapports: {} },
           { course: 'C8', synthese: [11, 5, 6, 9, 2, 3, 12], choix: [], notes: [], arrivee: [], rapports: {} },
         ] }] };
+        }
       }
     }
     fusionReperesCaptures(cand);
@@ -537,6 +628,7 @@ export async function basculerCpcDuJour(db) {
     try { await fusionReunionsManquantes(db, cand, auj); } catch (e) { /* on bascule tel quel */ }
     fusionDeauvilleCaptures(cand);
     fusionCagnesCaptures(cand);
+    fusionSecours30_12(cand);
     try { await enrichirCpc(db, cand); } catch (e) { /* on bascule tel quel */ }
     await ecrireContenu(db, 'cpc', cand);
     await ecrireContenu(db, 'cpc-' + auj, cand);

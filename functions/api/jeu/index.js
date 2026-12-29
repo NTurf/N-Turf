@@ -46,8 +46,15 @@ async function formeEntraineurs(db, jour, partants) {
 async function syntheseSite(db, jour, reunions, R, course, partants) {
   const fr = jour.slice(8, 10) + '/' + jour.slice(5, 7) + '/' + jour.slice(0, 4);
   if ((course.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) {
-    const q = (await lireContenu(db, 'quinte-' + jour)) || (await lireContenu(db, 'quinte'));
-    if (q && q.date === fr && Array.isArray(q.synthese) && q.synthese.length) return { sel: q.synthese.slice(0, 8), nom: 'Synthèse N-TURF du Quinté+', choix: [], notes: [], reperes: [], hors: [] };
+    // 29/12/2026 au soir (Bruno) : le Quinté de demain, gardé en attente,
+    // affichait « La synthèse arrive » dans le course par course, parce
+    // que l'attente n'était pas cherchée ici. On cherche la journée dans
+    // toutes ses copies, à sa vraie date seulement.
+    for (const cle of ['quinte-' + jour, 'quinte_attente', 'quinte']) {
+      let q = null;
+      try { q = await lireContenu(db, cle); } catch (e) { q = null; }
+      if (q && q.date === fr && Array.isArray(q.synthese) && q.synthese.length) return { sel: q.synthese.slice(0, 8), nom: 'Synthèse N-TURF du Quinté+', choix: [], notes: [], reperes: [], hors: [] };
+    }
   }
   // 29/12/2026 (Bruno, 13 h 45 : « les pronos ont de nouveau disparu »,
   // « C'est marqué la synthèse arrive » à Cagnes-sur-Mer) : on ne s'arrête
