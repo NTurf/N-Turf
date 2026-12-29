@@ -284,13 +284,10 @@ var NT = (function(){
       return h;
     }
     var mc = meilleuresCases(q);
-    if (!partie && q.synthese && q.synthese.length) {
-      h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2><div class="sel pq-gros pq-aligne" style="--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
-        q.synthese.map(function(n, i){ var arrive = arr.indexOf(n) >= 0; return '<span class="ch piv'+(arrive?' hit':'')+'" style="' + styleApproche(q, 'SYNTHESE', i, q.synthese.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">'+esc(n)+'</span>'; }).join('') + casesVides(q.synthese.length) + '</div>';
-      if (q.perso && q.perso.length) h += '<p class="pq-perso pq-aligne" style="--pq-cols:'+nbCols+'"><b>Pronos Perso</b>' + q.perso.map(function(n, i){ var arrive = arr.indexOf(n) >= 0; return '<span class="ch'+(arrive?' hit':'')+'" style="' + styleApproche(q, 'PERSO', i, q.perso.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">'+esc(n)+'</span>'; }).join('') + casesVides(q.perso.length) + '</p>';
-      h += '<p class="pq-legende-cases"><b>Lecture des cases :</b> même doré doux pour tout, plus soutenu quand la place du classement est forte. <b>Contour rouge autour d’une case :</b> cheval à l’arrivée. <b>Contour rouge autour d’une ligne entière :</b> ce classement a touché le Tiercé, le Quarté+ ou le Quinté+.</p>';
-      h += '</section>';
-    }
+    // 29/12/2026 (Bruno) : plus de synthèse ni de Pronos Perso en en-tête,
+    // ils sont déjà dans le tableau « Le pondéré, la synthèse et le perso »
+    // plus bas : une seule fois dans la page, vision d'ensemble sans
+    // répétition. Le visiteur limité garde son bloc du haut, lui seul.
     // 29/12/2026 (Bruno) : le tableau A B C D seul d'abord, les croisements juste dessous,
     // puis seulement le pondéré, la synthèse et le perso, pour que les gens comprennent
     // que c'est ce tableau qui génère TCR et ALGO.
@@ -315,7 +312,7 @@ var NT = (function(){
       var b = '<details class="pq-details" id="pq-citations" open><summary>Citations et croisements</summary>';
       if (q.communs){
         var m = q.communs;
-        b += '<h3 class="pq-titre">Croisements</h3>' + tableauNums([
+        b += '<p class="pq-mini-titre">Croisements</p>' + tableauNums([
           ['Croisement A et B', m.ab],
           ['Croisement A et B · Rang+4', m.abR4],
           ['Croisement C et D', m.cd],
@@ -333,7 +330,7 @@ var NT = (function(){
           lignesCitations.push(['3 fois ou plus · Cheval', c.plus.map(function(x){ return x.n; })]);
           lignesCitations.push(['3 fois ou plus · Fois', c.plus.map(function(x){ return x.fois + 'x'; })]);
         }
-        b += '<h3 class="pq-titre">Citations</h3>' + tableauNums(lignesCitations, nbCols, arr);
+        b += '<p class="pq-mini-titre">Citations</p>' + tableauNums(lignesCitations, nbCols, arr);
       }
       return b + '</details>';
     }
@@ -351,7 +348,7 @@ var NT = (function(){
     }
     if (partie !== 'quinte') {
     h += '<h3 class="pq-titre" id="pq-lignes">Le tableau A · B · C · D</h3>';
-    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>. Cases en couleur et croisements juste en dessous, puis le pondéré, la synthèse et les Pronos Perso.</p>';
+    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>.</p>';
     h += '<div class="pq-tableau"><table class="saisie">';
     ['A','B','C','D'].forEach(function(L){
       var a = q.lignes[L] || []; if (!a.length) return;
@@ -374,14 +371,14 @@ var NT = (function(){
     });
     h += '</table></div>';
     h += cpcQuinte(q.date, arr, nbCols);
-    if (TCL.length && !etat) h += '<div style="border:2px solid #c8102e;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff5f5"><b style="color:#c8102e">🎯 Ce qu\'ont touché nos classements</b>'+TCL.map(function(t){ return '<div style="margin-top:4px"><b>'+esc(t.titre)+'</b> : '+t.touches.map(function(x){ return x.jeu+' '+(x.ordre ? 'dans l\'ordre' : 'dans le désordre')+(x.euros ? ' <b>'+euros(x.euros)+'</b> pour 1 €' : ''); }).join(' · ')+'</div>'; }).join('')+'</div>';
+    if (TCL.length && !etat) h += '<div style="border:2px solid #c8102e;border-radius:10px;padding:6px 9px;margin:7px 0;background:#fff5f5"><b style="color:#c8102e">🎯 Ce qu\'ont touché nos classements</b>'+TCL.map(function(t){ return '<div style="margin-top:4px"><b>'+esc(t.titre)+'</b> : '+t.touches.map(function(x){ return x.jeu+' '+(x.ordre ? 'dans l\'ordre' : 'dans le désordre')+(x.euros ? ' <b>'+euros(x.euros)+'</b> pour 1 €' : ''); }).join(' · ')+'</div>'; }).join('')+'</div>';
     }
     if (partie === 'saisie') return h;
     var approches = ['TCR', 'ALGO', 'PERSO'].filter(function(k){ return q.approches && q.approches[k] && q.approches[k].selection && q.approches[k].selection.length; });
     if (approches.length) {
       var nbColonnes = Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
-      h += '<p class="note2"><b>Lecture des cases :</b> une seule et même couleur pour tout, doré doux en dégradé, pour TCR, ALGO, PERSO et la synthèse. Plus le fond est soutenu, plus cette place du classement est forte. <b>Contour rouge autour d’une case :</b> cheval à l’arrivée. Les chiffres sont alignés en colonnes, une seule ligne par approche. Aucune promesse de gain.</p>';
+      h += '<p class="note2"><b>Lecture des cases :</b> même doré doux pour tout, plus soutenu quand la place du classement est forte. <b>Contour rouge :</b> cheval à l’arrivée. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
       approches.forEach(function(k){
         var a = q.approches[k], total = a.selection.length;
@@ -713,8 +710,8 @@ function cpcQuinte(dfr, arr, nbCols){
   function rendre(d){
     if (!d || !d.synthese || !d.synthese.length) return '<div id="cpcQ"></div>';
     var vides = ''; for (var i = d.synthese.length; i < nbCols; i++) vides += '<span class="pq-vide" aria-hidden="true"></span>';
-    return '<div id="cpcQ" style="border:1.5px solid #AFC3E2;border-radius:10px;padding:8px 0;margin:8px 0;background:#F7F9FD"><b style="color:#0D1E3D;padding:0 10px">Synthèse du course par course — même course</b><div class="sel pq-aligne pq-cpc-aligne" style="margin-top:6px;--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
-      d.synthese.map(function(n){ return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; }).join('') + vides + '</div><p class="note2" style="margin:4px 0 0;padding:0 10px">À comparer avec notre Synthèse ci-dessus.</p></div>';
+    return '<div id="cpcQ" style="border:1.5px solid #AFC3E2;border-radius:10px;padding:6px 0;margin:7px 0;background:#F7F9FD"><b style="color:#0D1E3D;padding:0 10px">Synthèse du course par course — même course</b><div class="sel pq-aligne pq-cpc-aligne" style="margin-top:4px;--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
+      d.synthese.map(function(n){ return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '">' + n + '</span>'; }).join('') + vides + '</div></div>';
   }
   if (CPCQ[iso] !== undefined) return rendre(CPCQ[iso]);
   CPCQ[iso] = null;
