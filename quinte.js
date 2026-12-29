@@ -196,8 +196,43 @@ var NT = (function(){
       if (q.perso && q.perso.length) h += '<p class="pq-perso"><b>Pronos Perso</b> ' + q.perso.map(function(n){ return '<span class="ch'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('') + '</p>';
       h += '</section>';
     }
+    // 29/12/2026 (Bruno) : le tableau A B C D seul d'abord, les croisements juste dessous,
+    // puis seulement le pondéré, la synthèse et le perso, pour que les gens comprennent
+    // que c'est ce tableau qui génère TCR et ALGO.
+    // Croisements toujours là dès que les lignes A-D sont là, recalculés dans la page
+    // si le Quinté en ligne ne les porte pas.
+    if ((!q.citations || !q.communs) && q.lignes && (q.lignes.A || []).length) {
+      var uniq2 = function(a){ return a.filter(function(n,i){ return a.indexOf(n) === i; }); };
+      var crois = function(X, Y){ X = X || []; Y = Y || []; var com = uniq2(X.filter(function(n){ return Y.indexOf(n) >= 0; }));
+        var reste = uniq2(X.concat(Y).filter(function(n){ return com.indexOf(n) < 0; })).sort(function(a,b){ return a-b; });
+        var liste = com.concat(reste);
+        return { liste: liste, rang4: com.map(function(n){ return liste[liste.indexOf(n)+4]; }).filter(Boolean) }; };
+      var toutes = [].concat(q.lignes.A||[], q.lignes.B||[], q.lignes.C||[], q.lignes.D||[]), ordre2 = uniq2(toutes);
+      var compte2 = {}; toutes.forEach(function(n){ compte2[n] = (compte2[n]||0)+1; });
+      if (!q.citations) q.citations = { une: ordre2.filter(function(n){ return compte2[n]===1; }),
+        doublons: ordre2.filter(function(n){ return compte2[n]===2; }),
+        plus: ordre2.filter(function(n){ return compte2[n]>=3; }).map(function(n){ return {n:n, fois:compte2[n]}; }) };
+      if (!q.communs) { var ab2 = crois(q.lignes.A, q.lignes.B), cd2 = crois(q.lignes.C, q.lignes.D);
+        q.communs = { ab: ab2.liste, abR4: ab2.rang4, cd: cd2.liste, cdR4: cd2.rang4, tierce: [] }; }
+    }
+    function blocCroisements(){
+      if (!q.citations && !q.communs) return '';
+      var b = '<details class="pq-details" id="pq-citations" open><summary>Citations et croisements</summary>';
+      if (q.communs){
+        var m = q.communs;
+        b += '<h3 class="pq-titre">Croisements</h3><table class="infos">'+ligneNums('Croisement A et B', m.ab)+ligneNums('Croisement A et B · Rang+4', m.abR4)+ligneNums('Croisement C et D', m.cd)+ligneNums('Croisement C et D · Rang+4', m.cdR4)+ligneNums('Tiercé champ réduit', m.tierce)+'</table>';
+      }
+      if (q.citations){
+        var c = q.citations;
+        b += '<h3 class="pq-titre">Citations</h3><table class="infos">'+ligneNums('Cités 1 fois', c.une)+ligneNums('Doublons (2 fois)', c.doublons)+'</table>';
+        if (c.plus.length) b += '<p class="sub">3 fois ou plus</p><table class="infos fois"><tr><th>Cheval</th>'+c.plus.map(function(x){ return '<td><b>'+x.n+'</b></td>'; }).join('')+'</tr><tr><th>Fois</th>'+c.plus.map(function(x){ return '<td>'+x.fois+'x</td>'; }).join('')+'</tr></table>';
+      }
+      return b + '</details>';
+    }
     if (partie !== 'quinte') {
-    h += '<h3 class="pq-titre" id="pq-lignes">Lignes et classements</h3><div class="pq-tableau"><table class="saisie">';
+    h += '<h3 class="pq-titre" id="pq-lignes">Le tableau A · B · C · D</h3>';
+    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>. Les croisements sont juste en dessous, puis le classement pondéré, la synthèse et les Pronos Perso qui en sortent.</p>';
+    h += '<div class="pq-tableau"><table class="saisie">';
     ['A','B','C','D'].forEach(function(L){
       var a = q.lignes[L] || []; if (!a.length) return;
       h += '<tr class="lig"><th>Ligne '+L+'</th>'+a.map(function(n, k){
@@ -205,7 +240,10 @@ var NT = (function(){
         return '<td class="'+(hit?'arr':'')+(col?' col':'')+'"'+(col ? ' style="background:'+col+'"' : '')+'>'+esc(n)+'</td>';
       }).join('')+'</tr>';
     });
+    h += '</table></div>';
+    h += blocCroisements();
     var TCL = touchesClassements(q, arr, raps, variantes), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
+    h += '<h3 class="pq-titre" id="pq-classements">Le pondéré, la synthèse et le perso</h3><div class="pq-tableau"><table class="saisie">';
     [['Classement pondéré', q.pondere], ['Synthèse', q.synthese, 'syn'], ['Pronos Perso', q.perso]].forEach(function(r){
       if (!r[1] || !r[1].length) return;
       h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n){ return '<td'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</td>'; }).join('')+'</tr>';
@@ -230,33 +268,7 @@ var NT = (function(){
       });
       h += '</div>';
     }
-    // 29/12/2026 (Bruno) : croisements toujours là dès que les lignes A-D sont là,
-    // recalculés dans la page si le Quinté en ligne ne les porte pas.
-    if ((!q.citations || !q.communs) && q.lignes && (q.lignes.A || []).length) {
-      var uniq2 = function(a){ return a.filter(function(n,i){ return a.indexOf(n) === i; }); };
-      var crois = function(X, Y){ X = X || []; Y = Y || []; var com = uniq2(X.filter(function(n){ return Y.indexOf(n) >= 0; }));
-        var reste = uniq2(X.concat(Y).filter(function(n){ return com.indexOf(n) < 0; })).sort(function(a,b){ return a-b; });
-        var liste = com.concat(reste);
-        return { liste: liste, rang4: com.map(function(n){ return liste[liste.indexOf(n)+4]; }).filter(Boolean) }; };
-      var toutes = [].concat(q.lignes.A||[], q.lignes.B||[], q.lignes.C||[], q.lignes.D||[]), ordre2 = uniq2(toutes);
-      var compte2 = {}; toutes.forEach(function(n){ compte2[n] = (compte2[n]||0)+1; });
-      if (!q.citations) q.citations = { une: ordre2.filter(function(n){ return compte2[n]===1; }),
-        doublons: ordre2.filter(function(n){ return compte2[n]===2; }),
-        plus: ordre2.filter(function(n){ return compte2[n]>=3; }).map(function(n){ return {n:n, fois:compte2[n]}; }) };
-      if (!q.communs) { var ab2 = crois(q.lignes.A, q.lignes.B), cd2 = crois(q.lignes.C, q.lignes.D);
-        q.communs = { ab: ab2.liste, abR4: ab2.rang4, cd: cd2.liste, cdR4: cd2.rang4, tierce: [] }; }
-    }
-    if (q.citations || q.communs) h += '<details class="pq-details" id="pq-citations"><summary>Citations et croisements, à ouvrir au choix</summary>';
-    if (q.citations){
-      var c = q.citations;
-      h += '<h3 class="pq-titre">Citations</h3><table class="infos">'+ligneNums('Cités 1 fois', c.une)+ligneNums('Doublons (2 fois)', c.doublons)+'</table>';
-      if (c.plus.length) h += '<p class="sub">3 fois ou plus</p><table class="infos fois"><tr><th>Cheval</th>'+c.plus.map(function(x){ return '<td><b>'+x.n+'</b></td>'; }).join('')+'</tr><tr><th>Fois</th>'+c.plus.map(function(x){ return '<td>'+x.fois+'x</td>'; }).join('')+'</tr></table>';
-    }
-    if (q.communs){
-      var m = q.communs;
-      h += '<h3 class="pq-titre">Croisements</h3><table class="infos">'+ligneNums('Croisement A et B', m.ab)+ligneNums('Croisement A et B · Rang+4', m.abR4)+ligneNums('Croisement C et D', m.cd)+ligneNums('Croisement C et D · Rang+4', m.cdR4)+ligneNums('Tiercé champ réduit', m.tierce)+'</table>';
-    }
-    if (q.citations || q.communs) h += '</details>';
+    if (partie === 'quinte') h += blocCroisements();
     if ((q.cotes && q.cotes.length) || raps.length) h += '<div class="pq-duo" id="pq-cotes">';
     if (q.cotes && q.cotes.length){
       h += '<section class="pq-bloc"><h3 class="pq-titre">Cotes du matin</h3><table class="rap cotes">'+q.cotes.map(function(c){ var p = noms[c.n]; return '<tr'+(p && p.np ? ' class="np"' : '')+'><td><b>'+c.n+'</b> '+(p ? (window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'') : '')+'</td><td>'+esc(c.cote)+'</td></tr>'; }).join('')+'</table></section>';
