@@ -1,5 +1,5 @@
 /* La Balançoire — jeu virtuel (ergonomie d'un site de paris, couleurs N-TURF) */
-.jw{--nv:#0e2a5c;--nv2:#1E5BB5;--or:#F0B429;--pa:#EAF1FB;--li:#C9D7EC;--rg:#c8102e;color:#0D1E3D}
+.jw{--nv:#174A8B;--nv2:#1E5BB5;--or:#F0B429;--pa:#EAF1FB;--li:#C9D7EC;--rg:#c8102e;color:#174A8B}
 .jw .cpt{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--nv);color:#fff;border-radius:12px;padding:8px 6px;margin:0 0 8px;text-align:center}
 .jw .cpt div{font-size:11px;color:#B5D4F4;line-height:1.2}.jw .cpt b{display:block;font-size:17px;color:#fff}
 .jw .cpt .dispo b{color:var(--or);font-size:19px}.jw .cpt .dt b{color:#ff9aa5}
@@ -42,7 +42,7 @@
 .jw .jpt .nu{flex:none;width:34px;font:900 28px 'Barlow Condensed',Arial,sans-serif;text-align:center;color:var(--nv)}
 .jw .jpt .in{flex:1;min-width:0}.jw .jpt .in b{display:block;font:800 17px/1.15 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jw .jpt .in small{display:block;font-size:12px;color:#3B5078;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jw .jpt .mu{font-size:12px;letter-spacing:.03em;color:#0D1E3D}
+.jw .jpt .mu{font-size:12px;letter-spacing:.03em;color:#174A8B}
 .jw .jpt .co{flex:none;background:var(--nv);color:#fff;font:800 16px 'Barlow Condensed',Arial,sans-serif;border-radius:7px;padding:4px 6px;min-width:44px;text-align:center}
 .jw .jpt .bt{flex:none;display:flex;gap:4px}
 .jw .jpt .bt button{width:38px;height:38px;border-radius:8px;border:2px solid var(--nv2);background:#fff;color:var(--nv2);font:900 15px 'Barlow',Arial,sans-serif;cursor:pointer}
@@ -153,7 +153,7 @@
 /* en-tête de la course : bandeau bleu */
 .jw .jch{background:linear-gradient(135deg,#0B3A8C 0%,#1E5BB5 100%);color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 3px 10px rgba(11,58,140,.25)}
 .jw .jch a{color:#fff!important}
-.jw .jct .rc{background:#F0B429;color:#0e2a5c;font-size:20px;padding:2px 9px;border-radius:8px}
+.jw .jct .rc{background:#F0B429;color:#174A8B;font-size:20px;padding:2px 9px;border-radius:8px}
 .jw .jct .hp{font-size:20px;color:#fff}.jw .jct .hr{background:#c62832;color:#fff;border-radius:999px;padding:1px 10px;font-size:17px}
 .jw .jch h2{color:#fff;font:600 16px 'Barlow',Arial,sans-serif;opacity:.95}
 .jw .jch .chips span{background:rgba(255,255,255,.16);color:#fff}
@@ -173,7 +173,7 @@
 .jw .typ .k2{background:linear-gradient(160deg,#5c97ea,#1E5BB5)}
 .jw .typ .k3{background:linear-gradient(160deg,#3f9e5c,#1f7a3d)}
 .jw .typ .k4{background:linear-gradient(160deg,#d9661c,#a8480c)}
-.jw .typ .k5{background:linear-gradient(160deg,#FFD15C,#C9960C);color:#0e2a5c}
+.jw .typ .k5{background:linear-gradient(160deg,#FFD15C,#C9960C);color:#174A8B}
 .jw .typ .k6{background:linear-gradient(160deg,#c62832,#8e1f28)}
 .jw .typ .k7{background:linear-gradient(160deg,#8a5cc6,#5b2f95)}
 /* unitaire / réduit / total : boutons segmentés */
@@ -188,11 +188,11 @@
 .jw .jpt .in b{display:block;font-size:17px}
 .jw .jpt .in small{display:block;font-size:12px}
 .jw .jpt .mu{display:block;font-size:12px;color:#1E5BB5;font-weight:600}
-.jw .jpt .co{background:#0e2a5c;font-size:16px;min-width:40px;padding:3px 6px;border-radius:8px}
+.jw .jpt .co{background:#174A8B;font-size:16px;min-width:40px;padding:3px 6px;border-radius:8px}
 .jw .jpt .bt button{width:36px;height:36px;border-radius:9px;font:900 16px 'Barlow Condensed',Arial,sans-serif;border:2px solid #9fbbe0;color:#1E5BB5}
 .jw .jpt .bt button[data-b]{border-color:#F0B429;color:#C9960C}
 .jw .jpt .bt button.on{background:#1E5BB5;border-color:#0B3A8C;color:#fff}
-.jw .jpt .bt button[data-b].on{background:linear-gradient(180deg,#FFD15C,#F0B429);border-color:#C9960C;color:#0e2a5c}
+.jw .jpt .bt button[data-b].on{background:linear-gradient(180deg,#FFD15C,#F0B429);border-color:#C9960C;color:#174A8B}
 .jw .jpt.sel{background:#EEF4FF}.jw .jpt.sb{background:#FFF7DF}.jw .jpt.sc{background:#EEF4FF}
 /* panier : bordé d'or, gros bouton VALIDER en or */
 .jw .slip{display:block;padding:10px 12px 12px;border-top:3px solid #F0B429;border-radius:18px 18px 0 0;box-shadow:0 -4px 16px rgba(11,58,140,.18)}
@@ -207,7 +207,7 @@
 .jw .slip .tot{font:900 19px 'Barlow Condensed',Arial,sans-serif}
 .jw .slip .l3{display:flex;gap:10px;margin-right:56px}
 .jw .slip .pan{width:56px;height:52px;border-radius:14px;font-size:22px;border-width:2px}
-.jw .slip .go{flex:1;margin:0;padding:12px;border-radius:14px;background:linear-gradient(180deg,#FFD15C,#F0B429);color:#0e2a5c;font-size:20px;letter-spacing:.3px;white-space:nowrap;box-shadow:0 3px 0 #C9960C}
+.jw .slip .go{flex:1;margin:0;padding:12px;border-radius:14px;background:linear-gradient(180deg,#FFD15C,#F0B429);color:#174A8B;font-size:20px;letter-spacing:.3px;white-space:nowrap;box-shadow:0 3px 0 #C9960C}
 .jw .slip .go:disabled{background:#f3e3b4;color:#8a7a4a;box-shadow:none}
 @media(min-width:700px){.jw .slip .l3{margin-right:0}}
 
@@ -221,17 +221,17 @@
    toujours en bleu marine, encadrés fins, brillance douce, partants en blanc
    et gris très pâle avec fin trait bleu et pastille Synthèse numéro. */
 body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#F2F6FC 0%,#EEF3FB 320px,#E1EAF6 100%) fixed #EEF3FB!important}
-.jw .blk{background:linear-gradient(180deg,#FFFFFF,#FBFCFE);border:1px solid #D8DEE8;box-shadow:0 6px 18px rgba(13,30,61,.08)}
-.jw .syn .sel .ch{border:1px solid #AFC3E2;color:#0D1E3D;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(13,30,61,.10)}
+.jw .blk{background:linear-gradient(180deg,#FFFFFF,#FBFCFE);border:1px solid #D8DEE8;box-shadow:0 6px 18px rgba(23,74,139,.08)}
+.jw .syn .sel .ch{border:1px solid #AFC3E2;color:#174A8B;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(23,74,139,.10)}
 .jw .syn .sel .ch:nth-child(1){background:linear-gradient(180deg,#93B4DC,#7FA6D6)}
 .jw .syn .sel .ch:nth-child(2){background:linear-gradient(180deg,#A9C3E4,#93B4DC)}
 .jw .syn .sel .ch:nth-child(3){background:linear-gradient(180deg,#BFD2EC,#A9C3E4)}
 .jw .syn .sel .ch:nth-child(n+4){background:linear-gradient(180deg,#EAF0FA,#D9E4F4);border-color:#CBD6E6}
-.jw .syn .sel .ch.hit{border:2px solid #0D1E3D;box-shadow:inset 0 0 0 1px #0D1E3D,0 2px 6px rgba(13,30,61,.16);color:#0D1E3D}
+.jw .syn .sel .ch.hit{border:2px solid #174A8B;box-shadow:inset 0 0 0 1px #174A8B,0 2px 6px rgba(23,74,139,.16);color:#174A8B}
 .jw .jpt{background:#FFFFFF;border-left:3px solid transparent}
 .jw .jpt:nth-child(even of .jpt){background:#F2F5FA}
 .jw .jpt.syn-n{border-left-color:#1E5BB5}
-.jw .synpast{display:inline-block;background:#EAF0FA;border:1px solid #AFC3E2;color:#0D1E3D;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:800;vertical-align:middle;white-space:nowrap}
+.jw .synpast{display:inline-block;background:#EAF0FA;border:1px solid #AFC3E2;color:#174A8B;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:800;vertical-align:middle;white-space:nowrap}
 
 /* 29/12/2026 (Bruno, capture course par course) : stop les boutons arrondis,
    stop le trop gros et le trop gras qui font jouet pour enfant. Tout est
@@ -241,19 +241,19 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
 .jw .cpt{padding:6px;margin:0 0 6px;box-shadow:none}
 .jw .cpt div{font-size:11px}.jw .cpt b{font:600 15px 'Barlow',Arial,sans-serif}
 .jw .cpt .dispo b{font-size:16px;color:#F6D77A}.jw .cpt .dt b{color:#F6D77A}
-.jw .alerte{background:#fff;border:1px solid #C9960C;color:#0D1E3D;font-weight:400;font-size:13px;padding:6px 8px;margin:0 0 6px}
+.jw .alerte{background:#fff;border:1px solid #C9960C;color:#174A8B;font-weight:400;font-size:13px;padding:6px 8px;margin:0 0 6px}
 .jw .ong{gap:4px;margin:0 0 6px}
-.jw .ong button{border:1px solid #C9D7EC;padding:6px 4px;font:600 13.5px 'Barlow',Arial,sans-serif;background:#fff;color:#0D1E3D}
-.jw .ong button.on{background:#0D1E3D;color:#F6D77A;border-color:#0D1E3D}
+.jw .ong button{border:1px solid #C9D7EC;padding:6px 4px;font:600 13.5px 'Barlow',Arial,sans-serif;background:#fff;color:#174A8B}
+.jw .ong button.on{background:#174A8B;color:#F6D77A;border-color:#174A8B}
 .jw .jrs{gap:4px;margin:0 0 6px}
-.jw .jrs button{border:1px solid #AFC3E2;background:#fff;color:#0D1E3D;padding:4px 10px;font:600 13px 'Barlow',Arial,sans-serif}
-.jw .jrs button.on{background:#0D1E3D;color:#F6D77A;border-color:#0D1E3D}
+.jw .jrs button{border:1px solid #AFC3E2;background:#fff;color:#174A8B;padding:4px 10px;font:600 13px 'Barlow',Arial,sans-serif}
+.jw .jrs button.on{background:#174A8B;color:#F6D77A;border-color:#174A8B}
 .jw .reu{border:1px solid #D8DEE8;margin:0 0 6px}
 .jw .reuh{gap:8px;padding:7px 10px}
 .jw .rn{width:36px;height:36px;font:700 16px 'Barlow',Arial,sans-serif}
 .jw .reuh .hp b{font:600 16px/1.15 'Barlow',Arial,sans-serif}
 .jw .chips span{font-size:11.5px;padding:0 6px}.jw .chips .q{font-weight:600}
-.jw .reuh .hr{font:600 15px 'Barlow',Arial,sans-serif;color:#0D1E3D}
+.jw .reuh .hr{font:600 15px 'Barlow',Arial,sans-serif;color:#174A8B}
 .jw .reuh .fl{font-size:14px}
 .jw .crsg{gap:5px;padding:0 10px 8px}
 .jw .tc{border:1px solid #C9D7EC;padding:5px 2px}

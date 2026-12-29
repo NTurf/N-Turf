@@ -242,10 +242,10 @@ var NT = (function(){
     return fondDepuisForce(forceApproche(q, nom, rang, total));
   }
   function styleApproche(q, nom, rang, total){
-    return 'background:' + fondApproche(q, nom, rang, total) + '!important;color:#0D1E3D!important';
+    return 'background:' + fondApproche(q, nom, rang, total) + '!important;color:#174A8B!important';
   }
   function styleCoteMidi(q, ligne, rang){
-    return 'background:' + fondDepuisForce(forcesCoteMidi(q, ligne)[rang]) + '!important;color:#0D1E3D!important';
+    return 'background:' + fondDepuisForce(forcesCoteMidi(q, ligne)[rang]) + '!important;color:#174A8B!important';
   }
 
   // 29/12/2026 (Bruno, maquette fidèle validée) : le premier tableau n'est
@@ -458,7 +458,7 @@ var NT = (function(){
       var a = q.lignes[L] || []; if (!a.length) return;
       h += '<tr class="lig"><th>Ligne '+L+'</th>'+a.map(function(n, k){
         var hit = arr.indexOf(n) >= 0, place = mc.couleurs[L + k];
-        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="position:relative;background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#0D1E3D' + (hit ? ';box-shadow:inset 0 0 0 3px #0D1E3D' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #0D1E3D"' : ''))+'>'+esc(n)+(place ? petitPlaceQ(place) : '')+'</td>';
+        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="position:relative;background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#174A8B' + (hit ? ';box-shadow:inset 0 0 0 3px #174A8B' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #174A8B"' : ''))+'>'+esc(n)+(place ? petitPlaceQ(place) : '')+'</td>';
       }).join('')+casesVides(a.length, 'td')+'</tr>';
     });
     h += '</table></div>';
@@ -469,14 +469,14 @@ var NT = (function(){
     [['Classement pondéré', q.pondere, '', 'PONDERE'], ['Synthèse', q.synthese, 'syn', 'SYNTHESE'], ['Pronos Perso', q.perso, '', 'PERSO']].forEach(function(r){
       if (!r[1] || !r[1].length) return;
       var rangsForce = rangsApproche(q, r[3], r[1].length);
-      h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #0D1E3D;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n, i){
+      h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #174A8B;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n, i){
         var arrive = arr.indexOf(n) >= 0;
-        return '<td'+(arrive?' class="hit"':'')+(r[3] ? ' style="position:relative;' + styleApproche(q, r[3], i, r[1].length) + (arrive ? ';box-shadow:inset 0 0 0 3px #0D1E3D' : '') + '"' : '')+'>'+esc(n)+petitPlaceQ(rangsForce[i])+'</td>';
+        return '<td'+(arrive?' class="hit"':'')+(r[3] ? ' style="position:relative;' + styleApproche(q, r[3], i, r[1].length) + (arrive ? ';box-shadow:inset 0 0 0 3px #174A8B' : '') + '"' : '')+'>'+esc(n)+petitPlaceQ(rangsForce[i])+'</td>';
       }).join('')+casesVides(r[1].length, 'td')+'</tr>';
     });
     h += '</table></div>';
     h += cpcQuinte(q.date, arr, nbCols);
-    if (TCL.length && !etat) h += '<div style="border:2px solid #0D1E3D;border-radius:10px;padding:6px 9px;margin:7px 0;background:#EEF4FB"><b style="color:#0D1E3D">🎯 Ce qu\'ont touché nos classements</b>'+TCL.map(function(t){ return '<div style="margin-top:4px"><b>'+esc(t.titre)+'</b> : '+t.touches.map(function(x){ return x.jeu+' '+(x.ordre ? 'dans l\'ordre' : 'dans le désordre')+(x.euros ? ' <b>'+euros(x.euros)+'</b> pour 1 €' : ''); }).join(' · ')+'</div>'; }).join('')+'</div>';
+    if (TCL.length && !etat) h += '<div style="border:2px solid #174A8B;border-radius:10px;padding:6px 9px;margin:7px 0;background:#EEF4FB"><b style="color:#174A8B">🎯 Ce qu\'ont touché nos classements</b>'+TCL.map(function(t){ return '<div style="margin-top:4px"><b>'+esc(t.titre)+'</b> : '+t.touches.map(function(x){ return x.jeu+' '+(x.ordre ? 'dans l\'ordre' : 'dans le désordre')+(x.euros ? ' <b>'+euros(x.euros)+'</b> pour 1 €' : ''); }).join(' · ')+'</div>'; }).join('')+'</div>';
     }
     if (partie === 'saisie') return h;
     var approches = ['TCR', 'ALGO', 'PERSO'].filter(function(k){ return q.approches && q.approches[k] && q.approches[k].selection && q.approches[k].selection.length; });
@@ -490,7 +490,7 @@ var NT = (function(){
         var rangsMidi = rangsCoteMidi(q, ligneMidi);
         h += '<tr class="pq-approche-ligne"><th>Cote midi</th>' + ligneMidi.map(function(n, i){
           var arrive = arr.indexOf(n) >= 0;
-          return '<td class="' + (arrive ? 'hit' : '') + '" title="Cote midi, force n°' + rangsMidi[i] + ' dans la ligne" style="position:relative;' + styleCoteMidi(q, ligneMidi, i) + (arrive ? ';box-shadow:inset 0 0 0 3px #0D1E3D' : '') + '">' + esc(n) + petitPlaceQ(rangsMidi[i]) + '</td>';
+          return '<td class="' + (arrive ? 'hit' : '') + '" title="Cote midi, force n°' + rangsMidi[i] + ' dans la ligne" style="position:relative;' + styleCoteMidi(q, ligneMidi, i) + (arrive ? ';box-shadow:inset 0 0 0 3px #174A8B' : '') + '">' + esc(n) + petitPlaceQ(rangsMidi[i]) + '</td>';
         }).join('');
         for (var vm = ligneMidi.length; vm < Math.max(nbColonnes, nbCols); vm++) h += '<td class="pq-case-vide" aria-hidden="true"></td>';
         h += '</tr>';
@@ -499,7 +499,7 @@ var NT = (function(){
         var a = q.approches[k], total = a.selection.length, rangsForce = rangsApproche(q, k, total);
         h += '<tr class="pq-approche-ligne pq-approche-' + k.toLowerCase() + '"><th>' + k + '</th>' + a.selection.map(function(n, i){
           var arrive = arr.indexOf(n) >= 0;
-          return '<td class="' + (arrive ? 'hit' : '') + '" title="' + k + ', force n°' + rangsForce[i] + ' dans la ligne" style="position:relative;' + styleApproche(q, k, i, total) + (arrive ? ';box-shadow:inset 0 0 0 3px #0D1E3D' : '') + '">' + esc(n) + petitPlaceQ(rangsForce[i]) + '</td>';
+          return '<td class="' + (arrive ? 'hit' : '') + '" title="' + k + ', force n°' + rangsForce[i] + ' dans la ligne" style="position:relative;' + styleApproche(q, k, i, total) + (arrive ? ';box-shadow:inset 0 0 0 3px #174A8B' : '') + '">' + esc(n) + petitPlaceQ(rangsForce[i]) + '</td>';
         }).join('');
         for (var v = total; v < Math.max(nbColonnes, nbCols); v++) h += '<td class="pq-case-vide" aria-hidden="true"></td>';
         h += '</tr>';
@@ -698,12 +698,12 @@ var NT = (function(){
         // Lien vers la course dans La Balançoire (jeu virtuel)
         var ncrs = parseInt(String(c.course).replace(/\D/g,''), 10), jIso = String(d.date || '').split('/').reverse().join('-');
         if (L && L.reunion && /^\d{4}-\d{2}-\d{2}$/.test(jIso)) h += '<a class="pmlien" data-pm="'+L.reunion+'-'+ncrs+'" data-j="'+jIso+'" href="/jeu.html#course/'+jIso+'/'+L.reunion+'/'+ncrs+'">🎯 Donne ton prono sur cette course (La Balançoire)</a>';
-        h += ' <a class="eqlien" href="https://www.equidia.fr" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 10px;font-size:14px;font-weight:700;color:#0e2a5c">▶ Voir les courses en direct (Equidia, gratuit)</a>';
+        h += ' <a class="eqlien" href="https://www.equidia.fr" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 10px;font-size:14px;font-weight:700;color:#174A8B">▶ Voir les courses en direct (Equidia, gratuit)</a>';
         if (!c.synthese.length) h += '<p class="empty">La synthèse arrive.</p>';
         // les 3 premiers en grand, les associés en cases aux 3/4 (04/12/2026) ; visiteur : cases cachées 🔒
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
           var clairCpc = Math.min(90, 62 + k * 4);
-          return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'" style="background:linear-gradient(180deg,hsl(214,48%,'+Math.min(96, clairCpc + 5)+'% ),hsl(214,48%,'+clairCpc+'%));color:#0D1E3D;border-color:#AFC3E2'+(top.indexOf(n)>=0?';box-shadow:inset 0 0 0 3px #0D1E3D':'')+'">'+esc(n)+marques(n)+'</span>';
+          return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'" style="background:linear-gradient(180deg,hsl(214,48%,'+Math.min(96, clairCpc + 5)+'% ),hsl(214,48%,'+clairCpc+'%));color:#174A8B;border-color:#AFC3E2'+(top.indexOf(n)>=0?';box-shadow:inset 0 0 0 3px #174A8B':'')+'">'+esc(n)+marques(n)+'</span>';
         }).join('')+cadenas(c.masques)+'</div>'+(c.masques ? invite() : '');
         var hors = c.choix.concat(c.notes).concat(c.coeurJoueurs||[]).concat(x.repNums).concat(Object.keys(AL).map(Number)).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
         if (hors.length) h += '<p class="sub">Hors synthèse : '+hors.map(function(n){ return '<span class="ch bleu'+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>'; }).join('')+'</p>';
@@ -853,8 +853,8 @@ function cpcQuinte(dfr, arr, nbCols){
   function rendre(d){
     if (!d || !d.synthese || !d.synthese.length) return '<div id="cpcQ"></div>';
     var vides = ''; for (var i = d.synthese.length; i < nbCols; i++) vides += '<span class="pq-vide" aria-hidden="true"></span>';
-    return '<div id="cpcQ" style="border:1.5px solid #AFC3E2;border-radius:10px;padding:6px 0;margin:7px 0;background:#F7F9FD"><b style="color:#0D1E3D;padding:0 10px">Synthèse du course par course — même course</b><div class="sel pq-aligne pq-cpc-aligne" style="margin-top:4px;--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
-      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="position:relative;background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#0D1E3D;border-color:#AFC3E2' + ((arr || []).indexOf(n) >= 0 ? ';box-shadow:inset 0 0 0 3px #0D1E3D' : '') + '">' + n + petitPlaceQ(k + 1) + '</span>'; }).join('') + vides + '</div></div>';
+    return '<div id="cpcQ" style="border:1.5px solid #AFC3E2;border-radius:10px;padding:6px 0;margin:7px 0;background:#F7F9FD"><b style="color:#174A8B;padding:0 10px">Synthèse du course par course — même course</b><div class="sel pq-aligne pq-cpc-aligne" style="margin-top:4px;--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
+      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="position:relative;background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#174A8B;border-color:#AFC3E2' + ((arr || []).indexOf(n) >= 0 ? ';box-shadow:inset 0 0 0 3px #174A8B' : '') + '">' + n + petitPlaceQ(k + 1) + '</span>'; }).join('') + vides + '</div></div>';
   }
   if (CPCQ[iso] !== undefined) return rendre(CPCQ[iso]);
   CPCQ[iso] = null;
