@@ -307,3 +307,26 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
 .jw .jpt .spb{display:none}
 .jw .jpt .bt button{width:26px;height:26px;font-size:12px}
 }
+
+
+/* 29/12/2026 (Bruno, capture partants) : a cote du titre Partants, les
+   outils de selection avec les stats sont sur la meme ligne. Tout le bloc
+   des partants est delimite par un cadre bleu marine fonce et brillant.
+   Boutons carres, ecriture normale, aucun gras inutile. */
+.jw .partantsBlk{padding:8px 0 0;border:2px solid #174A8B;background:linear-gradient(180deg,#FFFFFF,#F7FAFE);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(127,166,214,.45),0 8px 20px rgba(23,74,139,.16)}
+.jw .partantsTete{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;padding:0 10px 7px;min-width:0}
+.jw .partantsTete>b,.jw .partantsTete .et{flex:none;margin:0;font-size:15px;font-weight:600;color:#174A8B;white-space:nowrap}
+.jw .partantsTete .spzone{flex:1 1 auto;min-width:0}
+.jw .partantsTete .spbar{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;margin:0;font-size:11.5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
+.jw .partantsTete .spbar::-webkit-scrollbar{display:none}
+.jw .partantsTete .spbar b{flex:none;margin:0;color:#174A8B;font-weight:600}
+.jw .partantsTete .spbar button,.jw .partantsTete .spbar select{flex:none;border:1px solid #AFC3E2;background:#fff;color:#174A8B;border-radius:0!important;padding:2px 6px;font:inherit;font-weight:400;cursor:pointer}
+.jw .partantsTete .spbar button.on{background:#174A8B;color:#fff;border-color:#174A8B}
+.jw .partantsTete .spbar label{flex:none;display:inline-flex;align-items:center;gap:4px;color:#174A8B}
+.jw .partantsBlk>.jpt:last-child{border-bottom:0}
+@media(max-width:700px){
+.jw .partantsTete{gap:6px;padding:0 7px 6px}
+.jw .partantsTete>b,.jw .partantsTete .et{font-size:13.5px}
+.jw .partantsTete .spbar{font-size:10.5px}
+.jw .partantsTete .spbar button,.jw .partantsTete .spbar select{padding:2px 4px}
+}
