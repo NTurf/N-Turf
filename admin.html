@@ -123,7 +123,11 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <h2>Ce que verront les membres</h2>
 <div id="rendu"></div>
 <p id="infoDate" class="note2"></p>
-<p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="publier">Publier maintenant</button><button class="btn ghost" id="publierAttente">Mettre en attente (je basculerai moi-même)</button></p>
+<p id="zoneMaj" style="margin-top:16px"><button class="btn" id="majSite" type="button" style="display:block;width:100%;padding:16px;font-size:18px">Mettre à jour le site avec mon fichier</button></p>
+<p class="note2" id="majExplique">Un seul geste : le site lit la date dans ton fichier et fait ce qu'il faut tout seul. Journée d'aujourd'hui : elle paraît tout de suite. Journée de demain : elle est gardée en attente et elle paraîtra demain matin toute seule, sans autre geste de ta part. Journée déjà passée : elle est rangée en archive, sans toucher à la journée en cours.</p>
+<details class="explMq"><summary>Je veux choisir moi-même, en phrases complètes</summary>
+<p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="publier" type="button">Publier maintenant, tout de suite</button><button class="btn ghost" id="publierAttente" type="button">Mettre en attente pour demain matin</button></p>
+</details>
 <p id="msg2" class="msg"></p>
 </div>
 <div id="cAttente" hidden>
@@ -534,6 +538,7 @@ NTURF_MOI.then(function(m){
 });
 document.getElementById('fichier').onchange = function(){
   var f = this.files[0], msg = document.getElementById('msg');
+  this.value = '';
   if (!f) return;
   msg.className = 'msg'; msg.textContent = 'Lecture du fichier…';
   document.getElementById('apercu').hidden = true;
@@ -587,6 +592,11 @@ document.getElementById('fichier').onchange = function(){
             exp.style.pointerEvents = ''; exp.style.opacity = '';
             if (saisieVide) {
               exp.className = 'btn';
+              rendu.innerHTML = '<p><b>Ton fichier est bien reçu, mais sa feuille Saisie est vide.</b> Il n\'y a donc rien à publier depuis ce fichier, et c\'est normal que rien ne change sur le site. Pour récupérer ton fichier rempli avec les courses saisies sur le site, appuie sur « Exporter le fichier Quinté corrigé » à l\'étape 3, juste en dessous.</p>';
+              document.getElementById('zoneMaj').hidden = true;
+              document.getElementById('majExplique').hidden = true;
+              document.getElementById('apercu').hidden = false;
+              document.getElementById('apercu').scrollIntoView({behavior:'smooth', block:'start'});
               msg.className = 'msg ok';
               msg.textContent = '✓ Fichier reçu. Ta Saisie est vide : rien n\'est publié. Clique maintenant sur « Exporter le fichier Quinté corrigé » juste en dessous : ton fichier reviendra rempli avec toutes les courses saisies sur le site, déjà calculées (TCR, ALGO, synthèses, tickets), sans recliquer CALCULER.';
               if (ARCH.length) envoyerArchive().then(function(n){
@@ -594,6 +604,8 @@ document.getElementById('fichier').onchange = function(){
               }).catch(function(){});
               return;
             }
+            document.getElementById('zoneMaj').hidden = false;
+            document.getElementById('majExplique').hidden = false;
             rendu.innerHTML = NT.afficher(donnees);
             msg.className = 'msg ok'; msg.textContent = 'Fichier lu : Quinté du ' + donnees.date + '. Vérifie ci-dessous, puis publie. Il est aussi conservé : « Exporter » te le rendra corrigé et complété par le site.';
             majBoutons();
@@ -649,6 +661,8 @@ function choisirCpc(quoi){
   if (CPC.jour && CPC.demain) choix = '<div class="jrs" style="display:flex;gap:6px;margin:0 0 10px">' +
     '<button type="button" class="btn' + (quoi === 'jour' ? '' : ' ghost') + '" data-cpc="jour">' + nomJour(CPC.jour) + ' — ' + CPC.jour.date + ' (Saisie Journaux)</button>' +
     '<button type="button" class="btn' + (quoi === 'demain' ? '' : ' ghost') + '" data-cpc="demain">' + nomJour(CPC.demain) + ' — ' + CPC.demain.date + ' (Saisie Demain)</button></div>';
+  document.getElementById('zoneMaj').hidden = false;
+  document.getElementById('majExplique').hidden = false;
   rendu.innerHTML = choix + NT.afficherCpc(donnees); NT.brancherOnglets(rendu);
   rendu.querySelectorAll('[data-cpc]').forEach(function(b){ b.onclick = function(){ choisirCpc(b.getAttribute('data-cpc')); }; });
   msg.className = 'msg ok';
@@ -672,11 +686,18 @@ function majBoutons(){
   var iso = function(x){ return String(x || '').split('/').reverse().join('-'); };
   var futur = iso(donnees && donnees.date) > iso(auj);
   var passe = iso(donnees && donnees.date) < iso(auj);
-  document.getElementById('infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente. Pour absorber ses arrivées dans ton fichier, utilise l\'encadré doré du soir à l\'étape 3.' : futur ? ' C\'est une journée à venir : mets-la en attente, elle basculera le matin même.' : ' C\'est la journée d\'aujourd\'hui : publie-la maintenant.');
-  document.getElementById('publier').className = futur || passe ? 'btn ghost' : 'btn';
-  document.getElementById('publierAttente').className = futur ? 'btn' : 'btn ghost';
-  document.getElementById('publier').disabled = futur || passe;
-  document.getElementById('publierAttente').disabled = !futur;
+  document.getElementById('infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente. Pour absorber ses arrivées dans ton fichier, utilise l\'encadré doré du soir à l\'étape 3.' : futur ? ' C\'est une journée à venir : appuie sur le gros bouton « Mettre à jour le site » ci-dessous, elle sera gardée en attente et elle paraîtra demain matin toute seule, sans autre geste de ta part. La journée en cours ne bouge pas ce soir.' : ' C\'est la journée d\'aujourd\'hui : appuie sur le gros bouton « Mettre à jour le site » ci-dessous, elle paraîtra tout de suite.');
+  document.getElementById('publier').className = 'btn ghost';
+  document.getElementById('publierAttente').className = 'btn ghost';
+  document.getElementById('publier').disabled = false;
+  document.getElementById('publierAttente').disabled = false;
+  var maj = document.getElementById('majSite');
+  maj.disabled = false;
+  maj.textContent = futur
+    ? 'Mettre à jour le site : garder la journée du ' + donnees.date + ' pour demain matin'
+    : passe
+      ? 'Mettre à jour le site : ranger la journée du ' + donnees.date + ' en archive'
+      : 'Mettre à jour le site : publier la journée du ' + donnees.date + ' tout de suite';
 }
 function publier(attente, b){
   var m = document.getElementById('msg2');
@@ -692,8 +713,10 @@ function publier(attente, b){
     .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
     .then(function(x){
       if (!x.ok) { m.className = 'msg err'; m.textContent = x.d.erreur || 'Erreur.'; b.disabled = false; return; }
-        if (attente) { m.className = 'msg ok'; m.textContent = 'Mis en attente. Le site garde la journée en cours. Quand tu voudras, appuie sur « Basculer le site sur cette journée » en haut de la page.'; etatAttente(); window.scrollTo({top:0, behavior:'smooth'}); }
-        else { m.className = 'msg ok'; m.innerHTML = 'Publié ! Les membres voient maintenant la mise à jour, et l\'accueil est à jour.<br><a href="/pronostics.html">Voir la page Pronostics</a> · <a href="/">Voir l\'accueil</a>'; }
+        if (attente) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + (donnees.date || '') + ' est bien reçue et gardée en attente. Elle paraîtra demain matin toute seule, tu n\'as rien d\'autre à faire. Ce soir, le site montre toujours la journée en cours, c\'est normal.'; etatAttente(); }
+        else if (x.d.archive) { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : la journée du ' + x.d.archive + ' est rangée en archive. La journée en cours n\'a pas été touchée, c\'est normal.'; }
+        else { m.className = 'msg ok'; m.innerHTML = '✓ C\'est fait : le site est à jour avec la journée du ' + (donnees.date || '') + '. Les membres voient maintenant la mise à jour.<br><a href="/pronostics.html">Voir la page Pronos Quinté+</a> · <a href="/">Voir l\'accueil</a>'; }
+        m.scrollIntoView({behavior:'smooth', block:'center'});
         if (x.d.corrections && x.d.corrections.length) { var cn = document.createElement('div'); cn.style.marginTop = '6px'; cn.textContent = 'Nom d\'hippodrome corrigé d\'après le PMU : ' + x.d.corrections.join(', ') + '.'; m.appendChild(cn); }
         if (typeF === 'cpc' && x.d.enrichissement) { var ce = document.createElement('div'); ce.style.marginTop = '6px'; var en = x.d.enrichissement;
           ce.textContent = '✓ Synthèse recalculée par le site : ' + (en.recalculees || 0) + '/' + (en.courses || 0) + ' courses, 3 premiers modifiés sur ' + (en.top3Changes || 0) + ' course(s) par rapport à ton fichier. Données complétées automatiquement : ' + (en.enrichies || 0) + ' course(s), ' + (en.cotes || 0) + ' cote(s) figée(s) avant le départ.' + (en.sansSources ? ' ⚠️ ' + en.sansSources + ' course(s) sans les deux classements : synthèse du fichier conservée.' : '');
@@ -703,10 +726,17 @@ function publier(attente, b){
           qd.textContent = '✓ Quinté recalculé depuis ton tableau : marqueurs à jour, ' + (x.d.quinte.ecarts || 0) + ' écart(s) corrigé(s), ' + (x.d.quinte.drivers || 0) + ' driver(s) et ' + (x.d.quinte.cotes || 0) + ' cote(s) actualisés.' + (x.d.quinte.suivi ? ' Suivi gelé privé figé avant le départ.' : '');
           m.appendChild(qd); }
         if (typeF === 'quinte' && ARCH.length) envoyerArchive().then(function(n){ if (n !== null) m.innerHTML += '<br>✓ Archive corrigée : ' + n.courses + ' course(s) importée(s), marqueurs recalculés, ' + n.ecarts + ' écart(s) corrigé(s)' + (n.sansDate ? ', ' + n.sansDate + ' ligne(s) sans date écartée(s)' : '') + '.'; }).catch(function(){ m.innerHTML += '<br>Les archives du fichier n\'ont pas pu être envoyées, elles le seront au prochain envoi.'; });
-    }).catch(function(){ m.className='msg err'; m.textContent='Connexion impossible, réessaie.'; b.disabled=false; });
+    }).catch(function(){ m.className='msg err'; m.textContent='Connexion impossible, réessaie.'; b.disabled=false; })
+    .then(function(){ var maj=document.getElementById('majSite'); if (maj) maj.disabled=false; });
 }
 document.getElementById('publier').onclick = function(){ publier(false, this); };
 document.getElementById('publierAttente').onclick = function(){ publier(true, this); };
+document.getElementById('majSite').onclick = function(){
+  if (!donnees) { document.getElementById('msg2').textContent = 'Dépose d\'abord ton fichier à l\'étape 1, juste au-dessus.'; return; }
+  var auj = new Date().toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric'});
+  var iso = function(x){ return String(x || '').split('/').reverse().join('-'); };
+  publier(iso(donnees.date) > iso(auj), this);
+};
 function etatAttente(){
   fetch('/api/admin/basculer', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
     var c = document.getElementById('cAttente');
