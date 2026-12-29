@@ -285,6 +285,29 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
   #sQ table.rap{font-size:14px}
   .pq-gros .ch{height:40px;font-size:20px}
 }
+/* 29/12/2026 (Bruno) : dégradé redevenu visible, partants façon journal
+   sous les approches, nombre de fois cités en plus petit et pas en gras. */
+.pq-nums td.pq-num-petit{font-size:12px;font-weight:400;color:#5B6B85}
+.pq-partants-wrap{border:1.5px solid #1A2F58;border-radius:10px;overflow:hidden;background:#fff}
+.pq-partants{width:100%;border-collapse:collapse;font-size:13.5px}
+.pq-partants th{background:#0D1E3D;color:#F0B429;text-align:left;font-size:12px;padding:5px 7px;white-space:nowrap}
+.pq-partants td{padding:4px 7px;border-bottom:1px solid #E3EAF5;color:#0D1E3D;vertical-align:middle}
+.pq-partants tr:last-child td{border-bottom:0}
+.pq-partants tr:nth-child(even) td{background:#F7F9FD}
+.pq-partants tr.np td{opacity:.5}
+.pq-partants .pq-pn{font-weight:900;text-align:center;width:34px}
+.pq-partants .pq-pnom{font-weight:800}
+.pq-partants .pq-pnom small{font-weight:600;color:#5B6B85}
+.pq-partants .pq-mus{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap;color:#3B5078}
+.pq-partants .pq-pcote{font-weight:900;text-align:right;white-space:nowrap}
+@media(max-width:760px){
+  .pq-partants{font-size:12px}
+  .pq-partants th{font-size:10.5px;padding:4px 4px}
+  .pq-partants td{padding:3.5px 4px}
+  .pq-partants .pq-pn{width:24px}
+  .pq-partants .pq-mus{font-size:11px;white-space:normal;word-break:break-all}
+  .pq-nums td.pq-num-petit{font-size:11px}
+}
 </style>
 </head>
 <body data-page="membres">
@@ -316,7 +339,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229compacte"></script>
+<script src="/quinte.js?v=20261229partants"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>

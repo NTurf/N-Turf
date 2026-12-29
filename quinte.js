@@ -144,11 +144,11 @@ var NT = (function(){
   }
   function styleApproche(q, nom, rang, total){
     var force = Math.max(0, Math.min(1, forceApproche(q, nom, rang, total)));
-    // 29/12/2026 (Bruno) : « ça fait mal aux yeux, ces couleurs ne vont pas
-    // du tout avec le site ». Même doré pour tout, mais très doux : fond
-    // crème presque blanc pour les places faibles, doré pâle seulement
-    // pour les places fortes, chiffre toujours bleu marine lisible.
-    var clair = Math.round(97 - 10 * Math.pow(force, 0.8));
+    // 29/12/2026 (Bruno) : d'abord « ça fait mal aux yeux », puis le
+    // dégradé adouci est devenu « totalement invisible ». Même doré pour
+    // tout, fond crème pour les places faibles, doré bien visible mais
+    // pas agressif pour les places fortes, chiffre bleu marine lisible.
+    var clair = Math.round(96 - 27 * Math.pow(force, 0.8));
     return 'background:hsl(43,62%,' + clair + '%)!important;color:#0D1E3D!important';
   }
 
@@ -215,13 +215,13 @@ var NT = (function(){
   // Chaque chiffre a sa propre case, toutes les cases ont la même largeur,
   // donc le premier chiffre de chaque ligne est exactement sous celui du dessus
   // et l'espace entre chaque chiffre est identique, téléphone et ordinateur.
-  function ligneNums(titre, a, colonnes, arrivee){
+  function ligneNums(titre, a, colonnes, arrivee, petit){
     a = a || [];
     var h = '<tr><th scope="row">'+titre+'</th>';
     if (!a.length) h += '<td class="pq-num-vide" colspan="'+colonnes+'">aucun</td>';
     else {
       h += a.map(function(n){ var hit = arrivee && arrivee.indexOf(Number(n)) >= 0;
-        return '<td class="pq-num'+(hit?' pq-num-hit':'')+'">'+esc(n)+'</td>'; }).join('');
+        return '<td class="pq-num'+(hit?' pq-num-hit':'')+(petit?' pq-num-petit':'')+'"'+(petit?' style="font-size:12px;font-weight:400;color:#5B6B85"':'')+'>'+esc(n)+'</td>'; }).join('');
       for (var i = a.length; i < colonnes; i++) h += '<td class="pq-num pq-num-vide" aria-hidden="true"></td>';
     }
     return h + '</tr>';
@@ -232,7 +232,7 @@ var NT = (function(){
     var colonnes = Math.max(colonnesForcees || 0, Math.max.apply(null, lignes.map(function(l){ return (l[1] || []).length; }).concat([1])));
     return '<div class="pq-nums-wrap"><table class="pq-nums"><colgroup><col class="pq-nums-libelle">' +
       Array(colonnes + 1).join('<col>') + '</colgroup><tbody>' +
-      lignes.map(function(l){ return ligneNums(l[0], l[1], colonnes, arrivee); }).join('') +
+      lignes.map(function(l){ return ligneNums(l[0], l[1], colonnes, arrivee, l[2]); }).join('') +
       '</tbody></table></div>';
   }
 
@@ -328,7 +328,8 @@ var NT = (function(){
         ];
         if (c.plus.length) {
           lignesCitations.push(['3 fois ou plus · Cheval', c.plus.map(function(x){ return x.n; })]);
-          lignesCitations.push(['3 fois ou plus · Fois', c.plus.map(function(x){ return x.fois + 'x'; })]);
+          // 29/12/2026 (Bruno) : le nombre de fois cités en plus petit, pas en gras.
+          lignesCitations.push(['3 fois ou plus · Fois', c.plus.map(function(x){ return x.fois + 'x'; }), 'petit']);
         }
         b += '<p class="pq-mini-titre">Citations</p>' + tableauNums(lignesCitations, nbCols, arr);
       }
@@ -392,14 +393,27 @@ var NT = (function(){
       h += '</tbody></table></div>';
     }
     if (partie === 'quinte') h += blocCroisements();
-    if ((q.cotes && q.cotes.length) || raps.length) h += '<div class="pq-duo" id="pq-cotes">';
-    if (q.cotes && q.cotes.length){
-      h += '<section class="pq-bloc"><h3 class="pq-titre">Cotes du matin</h3><table class="rap cotes">'+q.cotes.map(function(c){ var p = noms[c.n]; return '<tr'+(p && p.np ? ' class="np"' : '')+'><td><b>'+c.n+'</b> '+(p ? (window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'') : '')+'</td><td>'+esc(c.cote)+'</td></tr>'; }).join('')+'</table></section>';
+    // 29/12/2026 (Bruno) : sous les approches, les partants comme sur les
+    // pages de journaux : numéro, cheval, driver ou jockey, entraîneur,
+    // musique et cote du matin, en tableau compact pleine largeur.
+    var cotesMatin = {}; (q.cotes || []).forEach(function(c){ cotesMatin[c.n] = c.cote; });
+    if (live && live.partants && live.partants.length){
+      var trotQ = /ATTELE|MONTE/.test(live.discipline || '');
+      h += '<section id="pq-cotes"><h3 class="pq-titre">Les partants</h3><div class="pq-partants-wrap"><table class="pq-partants"><thead><tr><th>N°</th><th>Cheval</th><th>'+(trotQ ? 'Driver' : 'Jockey')+'</th><th>Entraîneur</th><th>Musique</th><th>Cote du matin</th></tr></thead><tbody>' +
+        live.partants.slice().sort(function(a,b){ return a.n - b.n; }).map(function(p){
+          var det = [];
+          if (trotQ) { if (p.fer) det.push(p.fer); if (p.recul) det.push('+'+p.recul+' m'); }
+          else { if (p.poids) det.push(String(p.poids).replace('.', ',')+' kg'); if (p.corde) det.push('corde '+p.corde); }
+          if (p.oeil) det.push(p.oeil);
+          var cote = cotesMatin[p.n] !== undefined ? cotesMatin[p.n] : (p.cote ? String(p.cote).replace('.', ',') : '');
+          return '<tr'+(p.np ? ' class="np"' : '')+'><td class="pq-pn">'+esc(p.n)+'</td><td class="pq-pnom">'+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+esc(p.age)+'</small>':'')+(det.length?' <small>'+esc(det.join(' · '))+'</small>':'')+'</td><td>'+(p.monte ? lienPro('jockey', p.monte) : '')+'</td><td>'+(p.entr ? lienPro('entraineur', p.entr) : '')+'</td><td class="pq-mus">'+esc(p.musique || '')+'</td><td class="pq-pcote">'+esc(cote)+'</td></tr>';
+        }).join('') + '</tbody></table></div></section>';
+    } else if (q.cotes && q.cotes.length){
+      h += '<section id="pq-cotes"><h3 class="pq-titre">Cotes du matin</h3><table class="rap cotes">'+q.cotes.map(function(c){ var p = noms[c.n]; return '<tr'+(p && p.np ? ' class="np"' : '')+'><td><b>'+c.n+'</b> '+(p ? (window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'') : '')+'</td><td>'+esc(c.cote)+'</td></tr>'; }).join('')+'</table></section>';
     }
     if (raps.length){
       h += '<section class="pq-bloc"><h3 class="pq-titre">Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table></section>';
     }
-    if ((q.cotes && q.cotes.length) || raps.length) h += '</div>';
     return h;
   }
   function chargerQuinte(q, fin){
