@@ -115,13 +115,46 @@ body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color
   .pq-approches,.pq-duo{grid-template-columns:1fr}
   .pq-sommaire button{flex:1 1 42%}
 }
+/* 29/12/2026 (Bruno) : haut de page allégé, trop de pollution avant le tableau.
+   Synthèse en gros puis tableau A B C D juste dessous, sans deux descentes :
+   titre et phrase courte, audio et flash compacts, liens et sommaire en une
+   seule rangée qui défile sur téléphone, carte et synthèse resserrées. */
+body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
+.pq-sous{font-size:15px;line-height:1.35;margin:0 0 8px}
+.pq-audio{margin:0 0 8px!important}
+.pq-audio a{min-height:40px!important;padding:0 16px!important;font-size:15px!important}
+.pq-flash{font-size:16px;padding:9px 12px;margin:0 0 8px}
+#liensQ,#liensC{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:0 0 6px!important;margin:0 0 2px;scrollbar-width:thin}
+#liensQ a,#liensC a{flex:none;white-space:nowrap;min-height:38px;padding:7px 13px;font-size:15px}
+.pq-sommaire{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 8px;padding-bottom:2px;scrollbar-width:thin}
+.pq-sommaire button{flex:none;white-space:nowrap;min-height:38px;padding:7px 13px;font-size:15px}
+#sQ{padding:14px}
+.pq-course{font-size:17px;padding:8px 11px;margin:0 0 10px}
+.pq-hero{padding:13px 15px;margin:0 0 12px;border-radius:15px}
+.pq-hero h2{font-size:23px;margin:0 0 8px}
+.pq-gros .ch{min-width:48px;height:48px;font-size:24px}
+.pq-perso{margin:10px 0 0;font-size:15px}
+.pq-perso .ch{min-width:34px;height:34px;font-size:16px}
+.pq-titre{font-size:22px;margin:15px 0 8px}
+.pq-details{margin:10px 0}
+.pq-details summary{min-height:40px;font-size:16px}
+@media(max-width:760px){
+  #sQ{padding:11px 10px}
+  .pq-course{font-size:16px}
+  .pq-hero{padding:11px 12px}
+  .pq-gros .ch{min-width:41px;height:41px;font-size:21px}
+  .pq-tableau table.saisie{font-size:15px}
+  .pq-tableau table.saisie th{width:74px;padding:7px 5px}
+  .pq-tableau table.saisie td{padding:7px 0}
+  .pq-sommaire button{flex:none}
+}
 </style>
 </head>
 <body data-page="membres">
 <main>
 <h1>Pronostics</h1>
-<p class="pq-sous" id="sousQ">La synthèse du Quinté+ en gros, dès le premier écran. Le tableau complet, les approches, les cotes et les rapports sont juste en dessous, dans l’ordre du sommaire.</p>
-<p style="margin:0 0 14px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:999px;background:#0D1E3D;color:#fff;border:2px solid #E3B341;font-weight:900;font-size:17px;text-decoration:none">🎧 Audio Quinté · Hervé et Patricia</a></p>
+<p class="pq-sous" id="sousQ">La synthèse en gros, puis le tableau A · B · C · D juste dessous.</p>
+<p class="pq-audio" style="margin:0 0 8px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:#0D1E3D;color:#fff;border:2px solid #E3B341;font-weight:900;font-size:15px;text-decoration:none">🎧 Audio Quinté · Hervé et Patricia</a></p>
 <div class="pq-flash" id="flashBruno" hidden></div>
 <!-- 12/12/2026 (Bruno) : plus d'encart Vitrine sur les pages Pronos Quinté+ et Repérés de Fanny (il reste sur l'accueil et la page Vitrine) -->
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
@@ -132,6 +165,7 @@ body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color
 <nav class="pq-sommaire" id="sommaireQ" aria-label="Sommaire des Pronos Quinté+">
 <button type="button" data-cible="pq-synthese">Synthèse</button>
 <button type="button" data-cible="pq-lignes">Tableau A · B · C · D</button>
+<button type="button" data-cible="pq-couleurs">Cases en couleur</button>
 <button type="button" data-cible="pq-citations">Croisements</button>
 <button type="button" data-cible="pq-classements">Pondéré · Synthèse · Perso</button>
 <button type="button" data-cible="pq-approches">Les approches</button>
@@ -147,7 +181,7 @@ body:not(.vue-fanny) nav.tabs a.on{background:#0D1E3D;color:#F0B429;border-color
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229abcd1"></script>
+<script src="/quinte.js?v=20261229abcd2"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>

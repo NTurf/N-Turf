@@ -229,9 +229,20 @@ var NT = (function(){
       }
       return b + '</details>';
     }
+    // 29/12/2026 (Bruno) : les cases en couleur appartiennent au tableau A B C D,
+    // elles n'ont rien à faire avec le pondéré : légende et chevaux par place
+    // juste sous le tableau, avant les croisements et le pondéré.
+    function blocCouleurs(){
+      if (!mc.parPlace.length) return '';
+      var b = '<details class="pq-details" id="pq-couleurs"><summary>Les cases en couleur du tableau et les chevaux par place, à ouvrir au choix</summary>';
+      b += '<p class="note2">Les cases en couleur sont les 3 qui donnent le plus souvent chaque place (la plus foncée = la meilleure) :</p><p class="legende">'+
+        ['1er','2e','3e','4e','5e'].map(function(t, p){ return TEINTES[p].map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+' le '+t; }).join(' &nbsp; ')+'</p>';
+      b += '<p class="note2">Les chevaux par place, du meilleur au moins bon (3 au moins) :</p><table class="parplace">'+mc.parPlace.map(function(a, p){ return '<tr><th>'+['1er','2e','3e','4e','5e'][p]+'</th><td>'+a.map(function(n){ return '<b'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</b>'; }).join(' ')+'</td></tr>'; }).join('')+'</table></details>';
+      return b;
+    }
     if (partie !== 'quinte') {
     h += '<h3 class="pq-titre" id="pq-lignes">Le tableau A · B · C · D</h3>';
-    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>. Les croisements sont juste en dessous, puis le classement pondéré, la synthèse et les Pronos Perso qui en sortent.</p>';
+    h += '<p class="note2">C\'est ce tableau qui génère <b>TCR</b> et <b>ALGO</b>. Cases en couleur et croisements juste en dessous, puis le pondéré, la synthèse et les Pronos Perso.</p>';
     h += '<div class="pq-tableau"><table class="saisie">';
     ['A','B','C','D'].forEach(function(L){
       var a = q.lignes[L] || []; if (!a.length) return;
@@ -241,6 +252,7 @@ var NT = (function(){
       }).join('')+'</tr>';
     });
     h += '</table></div>';
+    h += blocCouleurs();
     h += blocCroisements();
     var TCL = touchesClassements(q, arr, raps, variantes), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
     h += '<h3 class="pq-titre" id="pq-classements">Le pondéré, la synthèse et le perso</h3><div class="pq-tableau"><table class="saisie">';
@@ -251,12 +263,6 @@ var NT = (function(){
     h += '</table></div>';
     h += cpcQuinte(q.date, arr);
     if (TCL.length && !etat) h += '<div style="border:2px solid #c8102e;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff5f5"><b style="color:#c8102e">🎯 Ce qu\'ont touché nos classements</b>'+TCL.map(function(t){ return '<div style="margin-top:4px"><b>'+esc(t.titre)+'</b> : '+t.touches.map(function(x){ return x.jeu+' '+(x.ordre ? 'dans l\'ordre' : 'dans le désordre')+(x.euros ? ' <b>'+euros(x.euros)+'</b> pour 1 €' : ''); }).join(' · ')+'</div>'; }).join('')+'</div>';
-    if (mc.parPlace.length){
-      h += '<details class="pq-details" id="pq-couleurs"><summary>Les cases en couleur et les chevaux par place, à ouvrir au choix</summary>';
-      h += '<p class="note2">Les cases en couleur sont les 3 qui donnent le plus souvent chaque place (la plus foncée = la meilleure) :</p><p class="legende">'+
-        ['1er','2e','3e','4e','5e'].map(function(t, p){ return TEINTES[p].map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+' le '+t; }).join(' &nbsp; ')+'</p>';
-      h += '<p class="note2">Les chevaux par place, du meilleur au moins bon (3 au moins) :</p><table class="parplace">'+mc.parPlace.map(function(a, p){ return '<tr><th>'+['1er','2e','3e','4e','5e'][p]+'</th><td>'+a.map(function(n){ return '<b'+(arr.indexOf(n)>=0?' class="hit"':'')+'>'+esc(n)+'</b>'; }).join(' ')+'</td></tr>'; }).join('')+'</table></details>';
-    }
     }
     if (partie === 'saisie') return h;
     var approches = Object.keys(q.approches || {});
