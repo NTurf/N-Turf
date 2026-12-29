@@ -126,7 +126,7 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 <nav class="sommaire" id="sommaireAdmin" tabindex="-1" aria-label="Sommaire de l'Administration">
 <button type="button" data-cible="famQuinte" class="actif">Mon Quinté</button>
 <button type="button" data-cible="famPronos">Autres pronostics</button>
-<button type="button" data-cible="famPronos" data-ancre="cAudioHerve">Audioprono</button>
+<button type="button" data-cible="famAudioprono" data-ancre="cAudioHerve">Audioprono</button>
 <button type="button" data-cible="famManager">Turf Manager</button>
 <button type="button" data-cible="famPros">Professionnels</button>
 <button type="button" data-cible="famMembres">Membres</button>
@@ -199,23 +199,9 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 </div>
 </section>
 </div></details>
-<details class="fam" id="famPronos"><summary class="famt">Autres pronostics</summary><div class="grille">
-<section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
-
-<section class="card" id="cVideosVitrine" hidden style="grid-column:1/-1;border:2px solid var(--gold)">
-<h2>🎬📷 TA-GA-DADA · modération après coup <span class="alerte" id="badgeVideos" hidden></span></h2>
-<p style="color:var(--soft)">Publication directe, comme sur TikTok : les vidéos et les photos des pronostiqueurs, des Coulisses des Courses et des Repérés de Fanny paraissent tout de suite, tu n’as pas à tout visionner. Les membres peuvent signaler ; dès trois signalements, l’envoi est masqué en attendant ton contrôle. Ici, tu remets en ligne ou tu retires, seulement au cas où.</p>
-<div id="videosVitrine"><p class="empty">Chargement…</p></div>
-</section>
-<section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
-<section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
-<section class="card"><h2>Fiches pronostic ✍</h2><p style="color:var(--soft)">Le modèle commun à toutes les fiches pronostic du site : statut, commentaire, Pour et Contre de chaque cheval (Ticket de Bruno, Hippodrome, Fanny, pronostiqueurs).</p><p><a class="btn" href="/fiche-cheval.html">Fiches du jour</a> <a class="btn ghost" href="/fiche-cheval.html?demain=1">Préparer demain</a></p></section>
-<section class="card"><h2>Tickets du jour</h2><p style="color:var(--soft)">Prépare tes tickets en brouillon, vérifie l'aperçu, puis publie.</p><p><a class="btn" href="/admin-tickets.html">Tickets du jour</a> <a class="btn ghost" href="/admin-tickets.html?demain=1">Préparer demain</a></p></section>
-<section class="card"><h2>Mes coups de cœur ❤</h2><p style="color:var(--soft)">Ajoute tes coups de cœur du course par course depuis ton téléphone, sans republier le fichier.</p><p><a class="btn" href="/admin-coeurs.html">Coups de cœur du jour</a> <a class="btn ghost" href="/admin-coeurs.html?demain=1">Préparer demain</a></p></section>
-<!-- 13/12/2026 : le Banc d'essai est sorti de l'Administration : lien « 🧪 Banc d'essai » dans le menu de gauche (administrateur et membres choisis) -->
-<section class="card"><h2>Repérés de Fanny</h2><p style="color:var(--soft)">Recopie ses chevaux du jour avec sa photo à côté.</p><p><a class="btn" href="/admin-fanny.html">Fanny du jour</a> <a class="btn ghost" href="/admin-fanny.html?demain=1">Préparer demain</a></p></section>
+<details class="fam" id="famAudioprono"><summary class="famt">Audioprono</summary><div class="grille">
 <section class="card" id="cAudioHerve" style="border:2px solid var(--gold)"><h2>🎧 Audioprono — déposer un audio</h2>
-<p style="color:var(--soft)">Choisis d'abord un des trois boutons, comme ça on va plus vite et on ne se perd pas. <b>La dernière minute</b> paraît en premier sur la page Audioprono. <b>Quinté</b> paraît sur la page Pronos Quinté+ et sur la page Audioprono. <b>Course par course</b> paraît sur la réunion et la course que tu écris, par exemple Réunion 1, Course 4, et aussi sur la page Audioprono avec le lien vers cette course. Ensuite, choisis le fichier audio et appuie sur « Publier l'audio » : il paraît tout de suite, sans embêter personne et sans republier le site.</p>
+<p style="color:var(--soft)">Choisis où paraît l'audio, choisis le fichier, puis appuie sur « Publier l'audio ».</p>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0" role="group" aria-label="Choisir où paraît l'audio">
 <button type="button" class="btn" data-audio-cat="derniere-minute">⏰ La dernière minute</button>
 <button type="button" class="btn ghost" data-audio-cat="quinte">🏆 Quinté</button>
@@ -350,6 +336,22 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 })();
 </script>
 </section>
+</div></details>
+<details class="fam" id="famPronos"><summary class="famt">Autres pronostics</summary><div class="grille">
+<section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
+
+<section class="card" id="cVideosVitrine" hidden style="grid-column:1/-1;border:2px solid var(--gold)">
+<h2>🎬📷 TA-GA-DADA · modération après coup <span class="alerte" id="badgeVideos" hidden></span></h2>
+<p style="color:var(--soft)">Publication directe, comme sur TikTok : les vidéos et les photos des pronostiqueurs, des Coulisses des Courses et des Repérés de Fanny paraissent tout de suite, tu n’as pas à tout visionner. Les membres peuvent signaler ; dès trois signalements, l’envoi est masqué en attendant ton contrôle. Ici, tu remets en ligne ou tu retires, seulement au cas où.</p>
+<div id="videosVitrine"><p class="empty">Chargement…</p></div>
+</section>
+<section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
+<section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
+<section class="card"><h2>Fiches pronostic ✍</h2><p style="color:var(--soft)">Le modèle commun à toutes les fiches pronostic du site : statut, commentaire, Pour et Contre de chaque cheval (Ticket de Bruno, Hippodrome, Fanny, pronostiqueurs).</p><p><a class="btn" href="/fiche-cheval.html">Fiches du jour</a> <a class="btn ghost" href="/fiche-cheval.html?demain=1">Préparer demain</a></p></section>
+<section class="card"><h2>Tickets du jour</h2><p style="color:var(--soft)">Prépare tes tickets en brouillon, vérifie l'aperçu, puis publie.</p><p><a class="btn" href="/admin-tickets.html">Tickets du jour</a> <a class="btn ghost" href="/admin-tickets.html?demain=1">Préparer demain</a></p></section>
+<section class="card"><h2>Mes coups de cœur ❤</h2><p style="color:var(--soft)">Ajoute tes coups de cœur du course par course depuis ton téléphone, sans republier le fichier.</p><p><a class="btn" href="/admin-coeurs.html">Coups de cœur du jour</a> <a class="btn ghost" href="/admin-coeurs.html?demain=1">Préparer demain</a></p></section>
+<!-- 13/12/2026 : le Banc d'essai est sorti de l'Administration : lien « 🧪 Banc d'essai » dans le menu de gauche (administrateur et membres choisis) -->
+<section class="card"><h2>Repérés de Fanny</h2><p style="color:var(--soft)">Recopie ses chevaux du jour avec sa photo à côté.</p><p><a class="btn" href="/admin-fanny.html">Fanny du jour</a> <a class="btn ghost" href="/admin-fanny.html?demain=1">Préparer demain</a></p></section>
 <section class="card"><h2>Analyses</h2><p style="color:var(--soft)">Colle les analyses des pronostiqueurs (L'Oeil du Trot, Turfiste.com, Fanny) et donne-leur le droit d'écrire eux-mêmes.</p><p><a class="btn" href="/ecrire-analyse.html">Écrire / gérer les analyses</a></p></section>
 <section class="card"><h2>Études</h2><p style="color:var(--soft)">Publie les images d'étude (Quinté+, Réunion 1, outsiders, trotteurs) pour les membres.</p><p><a class="btn" href="/admin-etudes.html">Études du jour</a> <a class="btn ghost" href="/admin-etudes.html?demain=1">Préparer demain</a></p></section>
 <section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
@@ -490,7 +492,7 @@ document.getElementById('detGo').onclick = function(){
   });
   marquer();
   if (location.hash === '#audioprono') {
-    var fam = document.getElementById('famPronos'), carte = document.getElementById('cAudioHerve');
+    var fam = document.getElementById('famAudioprono'), carte = document.getElementById('cAudioHerve');
     if (fam) { fam.open = true; marquer(); }
     if (carte) setTimeout(function(){ carte.scrollIntoView({block:'start'}); }, 50);
   }
