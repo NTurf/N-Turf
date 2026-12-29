@@ -71,6 +71,17 @@
 .rapDepli:not([open]) .rapMot::before{content:'Déplier'}
 .rapDepli[open] .rapMot::before{content:'Replier'}
 .rapDepli table.rap{margin-top:8px}
+
+/* 29/12/2026 (Bruno) : on ne trouvait plus comment payer Picsou.
+   Le bouton Rembourser Picsou est maintenant dans l'alerte de dette,
+   en haut de la page, carre, bleu marine et dore fin, ecriture normale. */
+.jw .alerte .detteLigne{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.jw .alerte .btnPicsou{flex:none;background:#1E5BB5;color:#fff;border:1px solid #C9A227;border-radius:0;padding:6px 14px;font-size:13.5px;font-weight:600;line-height:1.2;cursor:pointer}
+.jw .alerte .formPicsou{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-weight:400}
+.jw .alerte .formPicsou input{width:110px;padding:6px 8px;border:1px solid #174A8B;border-radius:0;font-size:14px;color:#174A8B;background:#fff}
+.jw .alerte .formPicsou .btnPicsou.ghost{background:#fff;color:#174A8B}
+.jw .alerte .msgPicsou{flex-basis:100%;font-size:13px}
+@media(max-width:640px){.jw .alerte .btnPicsou{padding:6px 10px;font-size:13px}.jw .alerte .formPicsou input{width:96px}}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="jeu">
@@ -85,6 +96,7 @@
 <div id="app" hidden>
   <div class="cpt" id="cpt"></div>
   <div class="alerte" id="dette" hidden></div>
+  <div id="detteMsg" hidden style="background:#EEF4FF;border:1px solid #1E5BB5;color:#174A8B;border-radius:0;padding:8px 12px;margin:0 0 8px;font-size:14px;line-height:1.4"></div>
   <div id="regul" hidden style="background:#e7f6ec;border:1.5px solid #1d7a3a;color:#14532d;border-radius:0;padding:10px 14px;margin:8px 0;font-weight:700"></div>
   <div class="ong" id="ong">
     <button type="button" data-v="prog">Les courses</button><button type="button" data-v="paris">Mes sélections</button><button type="button" data-v="compte">📒 Mon bilan</button><button type="button" data-v="stats">Stats</button><button type="button" data-v="regles">Règles</button>
@@ -188,6 +200,31 @@ function budgetProchaineTxt(c){
   if (d.pret > 0) return 'Disponible pour ta prochaine course : <b>' + N(d.dispo) + ' neurones</b>, dont <b>' + N(d.pret) + ' prêtés par Picsou</b> au premier pari · ton capital propre : ' + N(c.capital) + ' · dette +' + N(d.pret) + ' si tu ouvres cette course.';
   return 'Disponible pour ta prochaine course : <b>' + N(d.dispo) + ' neurones</b>, ton capital · aucun prêt de Picsou' + (c.capital > d.budget ? ' · tu peux engager davantage que le budget de ' + N(d.budget) : '') + '.';
 }
+function maxRemboursable(c){ return Math.max(0, Math.floor(Math.min(c.dette || 0, c.capital || 0) * 100) / 100); }
+function ouvrirRemboursement(){
+  var c = CPT; if (!c || !(c.dette > 0)) return;
+  var max = maxRemboursable(c), z = $('formPicsou'); if (!z) return;
+  z.hidden = false;
+  z.innerHTML = '<label for="mtPicsou">Montant à rembourser</label>' +
+    '<input id="mtPicsou" inputmode="decimal" value="' + String(max).replace('.', ',') + '"> neurones' +
+    '<button type="button" class="btnPicsou" id="okPicsou">Confirmer le remboursement</button>' +
+    '<button type="button" class="btnPicsou ghost" id="nonPicsou">Annuler</button>' +
+    '<span class="msgPicsou" id="msgPicsou">Ta dette envers Picsou est de ' + N(c.dette) + ' neurones et ton capital disponible est de ' + N(c.capital) + ' neurones : tu peux rembourser jusqu\'à ' + N(max) + ' neurones maintenant, en une seule fois ou en partie.</span>';
+  $('nonPicsou').onclick = function(){ z.hidden = true; z.innerHTML = ''; };
+  $('okPicsou').onclick = function(){
+    var m = parseFloat(String($('mtPicsou').value).replace(',', '.'));
+    if (!(m > 0)) { $('msgPicsou').textContent = 'Indique un montant supérieur à zéro, par exemple ' + N(max) + ' neurones.'; return; }
+    if (m > max + 0.001) { $('msgPicsou').textContent = 'Tu peux rembourser au maximum ' + N(max) + ' neurones maintenant, parce que ta dette est de ' + N(c.dette) + ' neurones et ton capital disponible est de ' + N(c.capital) + ' neurones.'; return; }
+    $('okPicsou').disabled = true;
+    post({action:'rembourser', montant:m}).then(function(x){
+      compte(x.compte);
+      var dm = $('detteMsg');
+      if (dm) { dm.hidden = false; dm.textContent = 'Remboursement fait : tu as remboursé ' + N(m) + ' neurones à Picsou. Il te reste ' + N(x.compte.dette) + ' neurones de dette et ' + N(x.compte.capital) + ' neurones de capital disponible.'; }
+      if (VUE === 'compte') vCompte();
+    }).catch(function(e){ $('okPicsou').disabled = false; $('msgPicsou').textContent = e.message; });
+  };
+  var inp = $('mtPicsou'); if (inp) { inp.focus(); inp.select(); }
+}
 function compte(c){
   CPT = c;
   var dp = dispoProchaine(c);
@@ -196,9 +233,13 @@ function compte(c){
     : '<small>ton capital · aucun prêt</small>');
   $('cpt').innerHTML = '<div class="dispo">Disponible<b>' + N(dp.dispo) + '</b>' + detDispo + '</div><div>Engagés<b>' + N(c.engages) + '</b></div><div>Banque<b>' + N(c.banque) + '</b></div><div class="dt">Dette Picsou<b>' + N(c.dette) + '</b>' + (c.dette > 0 && c.joursJeu ? '<small style="display:block;font-size:10px;opacity:.85">en ' + jj(c.joursJeu) + '</small>' : '') + '</div>';
   $('dette').hidden = !(c.dette > 0 || dp.pret > 0);
-  $('dette').textContent = c.dette > 0
+  var txtDette = c.dette > 0
     ? '⚠ Attention, tu dois ' + N(c.dette) + ' neurones à Picsou' + (c.joursJeu ? ', en ' + jj(c.joursJeu) : '') + (dp.pret > 0 ? ' · +' + N(dp.pret) + ' de dette si tu ouvres ta prochaine course' : '') + ' !'
     : '⚠ Attention : les ' + N(dp.pret) + ' neurones prêtés par Picsou deviendront une dette si tu ouvres ta prochaine course !';
+  $('dette').innerHTML = '<div class="detteLigne"><span>' + E(txtDette) + '</span>' +
+    (c.dette > 0 ? '<button type="button" class="btnPicsou" id="btnRembourserPicsou">Rembourser Picsou</button>' : '') +
+    '</div><div class="formPicsou" id="formPicsou" hidden></div>';
+  var bp = $('btnRembourserPicsou'); if (bp) bp.onclick = ouvrirRemboursement;
   var rg = c.regularisation, rel = $('regul');
   if (rel) { rel.hidden = !rg; if (rg) {
     var rp = rg.pari, det = '';
@@ -753,6 +794,13 @@ function statsTypesHtml(d){
     '<p class="aide" style="margin:4px 0 8px">Paris de la période, Multi détaillé en 4/5/6/7. <b>Perçu</b> : gains, remboursements et régularisations réellement crédités sur ces paris. <b>Réussite</b> : paris gagnants sur les paris réglés gagnés ou perdus. <b>Rendement</b> : perçu ÷ misé. La ligne TOTAL retombe sur les totaux du bilan ci-dessous.</p>';
   return h;
 }
+function blocBanquePicsou(c){
+  var max = maxRemboursable(c);
+  return '<div class="blk"><h2>🏦 La banque de Picsou</h2>' +
+    '<p class="aide">C\'est ici que tu paies Picsou : écris le montant, puis touche le bouton « Rembourser Picsou ». Ta dette envers Picsou est de <b>' + N(c.dette) + ' neurones</b>, ton capital disponible est de <b>' + N(c.capital) + ' neurones</b>, donc tu peux rembourser jusqu\'à <b>' + N(max) + ' neurones</b> maintenant, en une seule fois ou en partie. Tu peux aussi mettre une partie de tes gains à l\'abri à la banque, et les reprendre quand tu veux pour les rejouer, à tes risques et périls.</p>' +
+    '<div class="bk"><input id="mt" inputmode="decimal" placeholder="Montant" value="' + (max > 0 ? String(max).replace('.', ',') : '') + '"> neurones</div>' +
+    '<div class="bk"><button type="button" class="btn" data-bk="rembourser" style="background:#1E5BB5;color:#fff;border:1px solid #C9A227;border-radius:0">Rembourser Picsou</button><button type="button" class="btn ghost" data-bk="banque" style="color:#174A8B;border-color:#C9A227;border-radius:0">Placer à la banque</button><button type="button" class="btn ghost" data-bk="retrait" style="color:#174A8B;border-color:#C9A227;border-radius:0">Retirer</button></div><p class="msg" id="bkm"></p></div>';
+}
 function dessinerBilan(){
   var d = BDATA, c = d.compte, so = d.solde, T = d.totaux;
   var per = [['jour', "Aujourd'hui"], ['mois', 'Ce mois'], ['tout', 'Depuis le début']];
@@ -761,7 +809,9 @@ function dessinerBilan(){
     '<div class="gr"><div>Capital disponible<b>' + N(so.capital) + '</b></div><div>Banque de Picsou<b>' + N(so.banque) + '</b></div>' +
     '<div>Engagés en attente<b>' + N(so.engages) + '</b></div><div>Dette envers Picsou<b class="' + (so.dette > 0 ? 'neg' : '') + '">' + N(so.dette) + '</b></div>' +
     '<div style="grid-column:1/-1">Total net (capital + banque + engagés − dette)<b class="' + (so.net >= 0 ? 'pos' : 'neg') + '">' + (so.net >= 0 ? '+' : '−') + N(Math.abs(so.net)) + ' neurones</b></div></div>' +
-    (budgetProchaineTxt(c) ? '<p class="budgetNextBilan">' + budgetProchaineTxt(c) + '</p>' : '') +
+    (budgetProchaineTxt(c) ? '<p class="budgetNextBilan">' + budgetProchaineTxt(c) + '</p>' : '') + '</div>';
+  h += blocBanquePicsou(c);
+  h += '<div class="blk"><h2>📊 Tes statistiques et tes totaux</h2>' +
     '<div class="jrs" style="margin-top:10px">' + per.map(function(x){ return '<button type="button" data-per="' + x[0] + '" class="' + (x[0] === BPER ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     statsTypesHtml(d) +
     '<div class="gr">' +
@@ -770,9 +820,7 @@ function dessinerBilan(){
     '<div>Prêts de Picsou<b>+' + N(T.prets) + '</b></div><div>Remboursé à Picsou<b>−' + N(T.remboursePicsou) + '</b></div>' +
     '<div style="grid-column:1/-1">Résultat net des jeux sur la période (gains + remboursés + régularisations − mises)<b class="' + (T.resultatNet >= 0 ? 'pos' : 'neg') + '">' + (T.resultatNet >= 0 ? '+' : '−') + N(Math.abs(T.resultatNet)) + ' neurones</b></div></div>' +
     (d.tronque ? '<p class="aide">Historique très long : les 500 derniers mouvements de la période sont montrés.</p>' : '') + '</div>';
-  h += '<div class="blk"><h2>🏦 La banque de Picsou</h2><p class="aide">Mets une partie de tes gains à l\'abri, reprends-les quand tu veux pour les rejouer (à tes risques et périls), et rembourse Picsou quand tu le souhaites.</p>' +
-    '<div class="bk"><input id="mt" inputmode="decimal" placeholder="Montant"> neurones</div>' +
-    '<div class="bk"><button type="button" class="btn" data-bk="banque">Placer à la banque</button><button type="button" class="btn ghost" data-bk="retrait" style="color:#174A8B;border-color:#174A8B">Retirer</button><button type="button" class="btn ghost" data-bk="rembourser" style="color:#c8102e;border-color:#c8102e">Rembourser Picsou</button></div><p class="msg" id="bkm"></p></div>';
+
   var garde = function(m){
     if (BFILTRE === 'tout') return true;
     if (BFILTRE === 'mise') return m.type === 'mise' || m.type === 'annulation';
@@ -801,7 +849,7 @@ function dessinerBilan(){
   $('vue').innerHTML = h;
   document.querySelectorAll('[data-per]').forEach(function(b){ b.onclick = function(){ BPER = b.getAttribute('data-per'); vCompte(); }; });
   document.querySelectorAll('[data-fil]').forEach(function(b){ b.onclick = function(){ BFILTRE = b.getAttribute('data-fil'); dessinerBilan(); }; });
-  document.querySelectorAll('[data-bk]').forEach(function(b){ b.onclick = function(){ var m = parseFloat(String($('mt').value).replace(',', '.')); if (!(m > 0)) { $('bkm').textContent = 'Indique un montant.'; return; } post({action:b.getAttribute('data-bk'), montant:m}).then(function(){ vCompte(); }).catch(function(e){ $('bkm').textContent = e.message; }); }; });
+  document.querySelectorAll('[data-bk]').forEach(function(b){ b.onclick = function(){ var m = parseFloat(String($('mt').value).replace(',', '.')); if (!(m > 0)) { $('bkm').textContent = 'Indique un montant.'; return; } post({action:b.getAttribute('data-bk'), montant:m}).then(function(x){ if (x && x.compte) compte(x.compte); var dm = $('detteMsg'); if (dm && b.getAttribute('data-bk') === 'rembourser' && x && x.compte) { dm.hidden = false; dm.textContent = 'Remboursement fait : tu as remboursé ' + N(m) + ' neurones à Picsou. Il te reste ' + N(x.compte.dette) + ' neurones de dette et ' + N(x.compte.capital) + ' neurones de capital disponible.'; } vCompte(); }).catch(function(e){ $('bkm').textContent = e.message; }); }; });
 }
 // ---------- Statistiques et classements ----------
 var STK = 'general', STD = null;
