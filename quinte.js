@@ -607,9 +607,20 @@ var NT = (function(){
             return { n: n, m: Math.min(ra, rb), f: (ra < 9 ? 1 : 0) + (rb < 9 ? 1 : 0), s: ra + rb }; })
             .sort(function(x, y){ return x.m - y.m || y.f - x.f || x.s - y.s || x.n - y.n; }).slice(0, 8).map(function(x){ return x.n; });
         }
-        if (c.synthese.length || c.arrivee.length) re.courses.push(c);
+        // 29/12/2026 (Bruno : synthèse de Cagnes-sur-Mer absente, « la
+        // synthèse arrive ») : une course ne compte que si elle contient
+        // de vrais classements, un choix, des notes, une arrivée ou des
+        // rapports. Une ancienne ligne « Synthèse (auto) » restée dans un
+        // bloc vide n'est jamais publiée comme si elle était du jour.
+        var utile = c.sources.a.length || c.sources.b.length || c.sources.c.length || c.sources.coeur.length
+          || c.choix.length || c.notes.length || c.arrivee.length || Object.keys(c.rapports).length;
+        if (!c.sources.a.length && !c.sources.b.length) c.synthese = [];
+        if (utile) re.courses.push(c);
       }
-      if (h && re.courses.length) reunions.push(re);
+      // Une réunion remplie est gardée même si la case hippodrome est
+      // restée vide dans le fichier : le serveur la rattache par son
+      // numéro de réunion et remet le nom juste d'après le programme.
+      if (re.courses.length) reunions.push(re);
     }
     if (!reunions.length) throw new Error('Aucune réunion remplie dans la feuille ' + feuille + '.');
     // Historique pour les statistiques : feuille « Archive Journaux »
@@ -659,7 +670,7 @@ var NT = (function(){
       '<li class="sans">Partants : <b class="fer">D4</b> déferré des 4 pieds, <b class="fer">DA</b> des antérieurs, <b class="fer">DP</b> des postérieurs, <b class="fer">PA / PP / P4</b> protégé ; « Ferré » = pas de déferrage ; <b class="rec">+25 m</b> = recul</li>'+
       '</ul></details>';
     h += '<nav class="tabs inner">';
-    d.reunions.forEach(function(re, i){ h += '<a href="#" data-r="'+i+'" class="'+(i===(onglet||0)?'on':'')+'">'+esc(re.hippodrome)+'</a>'; });
+    d.reunions.forEach(function(re, i){ h += '<a href="#" data-r="'+i+'" class="'+(i===(onglet||0)?'on':'')+'">'+esc(re.hippodrome || re.nom || 'Réunion')+'</a>'; });
     h += '</nav>';
     d.reunions.forEach(function(re, i){
       var L = live[i] && live[i].trouve ? live[i] : null;

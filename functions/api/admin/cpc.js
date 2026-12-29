@@ -27,7 +27,7 @@ async function corrigerNoms(db, d, introuvables = []) {
     const a = norm(reu.hippodrome.libelleCourt), b = norm(reu.hippodrome.libelleLong), h = norm(nom);
     if (h && ((a && (a.includes(h) || h.includes(a))) || (b && (b.includes(h) || h.includes(b))))) continue; // nom déjà bon
     const juste = joliNom(reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong);
-    faits.push(nom + ' → ' + juste);
+    faits.push((nom || r.nom || 'Réunion sans nom') + ' → ' + juste);
     r.hippodrome = juste; r.brut = juste;
   }
   return faits;
@@ -38,19 +38,41 @@ async function corrigerNoms(db, d, introuvables = []) {
 // Cagnes-sur-Mer) : un dépôt partiel ne remplace plus toute la journée.
 // La journée déposée se fusionne avec celle déjà rangée à la même date :
 // la course déposée gagne, les autres réunions déjà là restent en place.
+const numDe = (v) => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
+const courseUtile = (c) => !!c && ((Array.isArray(c.synthese) && c.synthese.length)
+  || (c.sources && ((c.sources.a || []).length || (c.sources.b || []).length))
+  || (c.choix || []).length || (c.notes || []).length || (c.arrivee || []).length);
 function fusionMemeJournee(deja, entrant) {
-  if (!deja || deja.date !== entrant.date || !Array.isArray(deja.reunions)) return entrant;
+  if (!deja || deja.date !== entrant.date || !Array.isArray(deja.reunions) || !Array.isArray(entrant.reunions)) return entrant;
   for (const re of deja.reunions) {
     const nom = re.hippodrome || re.brut;
-    if (!nom) continue;
-    const ici = entrant.reunions.find((x) => memeHippo(x.hippodrome || x.brut, nom));
+    // Rattachement par le nom, ou par le numéro de réunion quand le nom
+    // d'hippodrome est resté vide dans le fichier (Cagnes-sur-Mer,
+    // 29/12/2026 : la réunion remplie disparaissait en silence).
+    const ici = entrant.reunions.find((x) => (nom && memeHippo(x.hippodrome || x.brut, nom))
+      || (numDe(re.nom) && numDe(x.nom) === numDe(re.nom)));
     if (!ici) { entrant.reunions.push(re); continue; }
+    if (!ici.hippodrome && nom) { ici.hippodrome = nom; ici.brut = ici.brut || re.brut || nom; }
     if (!Array.isArray(ici.courses)) ici.courses = [];
     for (const c of re.courses || []) {
-      const n = parseInt(String(c.course || '').replace(/\D/g, ''), 10);
-      if (!ici.courses.some((x) => parseInt(String(x.course || '').replace(/\D/g, ''), 10) === n)) ici.courses.push(c);
+      const n = numDe(c.course);
+      const idx = ici.courses.findIndex((x) => numDe(x.course) === n);
+      if (idx < 0) { ici.courses.push(c); continue; }
+      const entrante = ici.courses[idx];
+      // Une course entrante vide ne remplace jamais une course déjà
+      // rangée avec une synthèse utile ; une arrivée ou des rapports
+      // déjà connus ne sont pas perdus non plus.
+      if (!courseUtile(entrante) && courseUtile(c)) {
+        ici.courses[idx] = { ...c,
+          arrivee: (entrante.arrivee || []).length ? entrante.arrivee : c.arrivee,
+          rapports: entrante.rapports && Object.keys(entrante.rapports).length ? entrante.rapports : c.rapports };
+      } else {
+        if (!(entrante.arrivee || []).length && (c.arrivee || []).length) entrante.arrivee = c.arrivee;
+        if ((!entrante.rapports || !Object.keys(entrante.rapports).length) && c.rapports) entrante.rapports = c.rapports;
+        if (!entrante.enrichissement && c.enrichissement) entrante.enrichissement = c.enrichissement;
+      }
     }
-    ici.courses.sort((x, y) => (parseInt(String(x.course || '').replace(/\D/g, ''), 10) || 0) - (parseInt(String(y.course || '').replace(/\D/g, ''), 10) || 0));
+    ici.courses.sort((x, y) => numDe(x.course) - numDe(y.course));
   }
   const rep = [...new Set([...(entrant.reperes || []), ...(deja.reperes || [])])];
   if (rep.length) entrant.reperes = rep;
@@ -77,6 +99,15 @@ export async function onRequestPost({ request, env }) {
   if (!d || !Array.isArray(d.reunions)) return json({ erreur: 'Aucune réunion.' }, 400);
   let corrections = []; const introuvables = [];
   try { corrections = await corrigerNoms(env.DB, d, introuvables); } catch (e) { corrections = []; } // le PMU ne répond pas : on publie tel quel
+  // Fusion dès la réception, avant enrichissement et avant tout
+  // enregistrement : un dépôt partiel ne peut plus écraser la copie
+  // privée, l'attente ou la journée publiée de la même date.
+  const isoRecu = /^\d{2}\/\d{2}\/\d{4}$/.test(d.date || '') ? d.date.split('/').reverse().join('-') : '';
+  if (isoRecu) {
+    for (const cle of ['cpc-' + isoRecu, 'cpc', 'cpc_attente', 'cpc_prive-' + isoRecu]) {
+      try { fusionMemeJournee(await lireContenu(env.DB, cle), d); } catch (e) { /* copie illisible : on garde le dépôt */ }
+    }
+  }
   // Enrichissement automatique (25/12/2026) : le site complète partants, cotes figées avant le départ,
   // drivers, entraîneurs… depuis les données déjà aspirées. Aucun geste en plus pour Bruno.
   let enrichissement = { enrichies: 0, cotes: 0 };

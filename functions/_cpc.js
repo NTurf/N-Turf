@@ -9,6 +9,10 @@ const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0)
 const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const numCourse = (c) => parseInt(String(c || '').replace(/\D/g, ''), 10) || 0;
+const numReunion = (re) => parseInt(String((re && re.nom) || '').replace(/\D/g, ''), 10) || 0;
+// Nom d'hippodrome du PMU mis en forme : « CAGNES/MER » -> « Cagnes/Mer »
+const joliNom = (s) => String(s || '').toLowerCase().replace(/(^|[\s/-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase())
+  .replace(/\b(De|Du|Des|La|Le|Les|Sur|En|Et|D'|L')\b/g, (m) => m.toLowerCase()).replace(/^./, (c) => c.toUpperCase());
 
 // Règle gelée (analyse du 25/12/2026 sur 1 133 courses) : les deux classements de Bruno,
 // « meilleur rang d'abord », puis cité 2 fois, puis somme des rangs (absent = 9).
@@ -78,6 +82,12 @@ export async function enrichirCpc(db, d) {
   for (const re of d.reunions) {
     const reu = trouverReunion(reunions, re.brut || re.hippodrome, re.nom);
     if (!reu) continue;
+    // Réunion remplie sans nom d'hippodrome dans le fichier : le nom juste
+    // est remis d'après le programme, par le numéro de réunion.
+    if (!re.hippodrome && reu.hippodrome) {
+      re.hippodrome = joliNom(reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong);
+      if (!re.brut) re.brut = re.hippodrome;
+    }
     let details = [];
     try { details = await detailReunion(db, dp, reu); } catch (e) { details = []; }
     for (const c of re.courses || []) {
@@ -397,11 +407,15 @@ async function fusionReunionsManquantes(db, cpc, auj) {
     }
     for (const re of autre.reunions) {
       const nom = re.hippodrome || re.brut;
-      if (!nom) continue;
       const utiles = (re.courses || []).filter((c) => Array.isArray(c.synthese) && c.synthese.length);
       if (!utiles.length) continue;
-      const deja = cpc.reunions.find((x) => memeHippo(x.hippodrome || x.brut, nom));
+      // Une réunion utile sans nom d'hippodrome n'est plus sautée : elle
+      // est rattachée par son numéro de réunion, ou remise telle quelle
+      // pour être retrouvée par ce numéro à l'affichage.
+      const deja = cpc.reunions.find((x) => (nom && memeHippo(x.hippodrome || x.brut, nom))
+        || (numReunion(re) && numReunion(x) === numReunion(re)));
       if (!deja) { cpc.reunions.push(re); change = true; continue; }
+      if (!deja.hippodrome && nom) { deja.hippodrome = nom; deja.brut = deja.brut || re.brut || nom; change = true; }
       if (!Array.isArray(deja.courses)) deja.courses = [];
       for (const c of utiles) {
         const ici = deja.courses.find((x) => numCourse(x.course) === numCourse(c.course));
@@ -411,6 +425,11 @@ async function fusionReunionsManquantes(db, cpc, auj) {
       deja.courses.sort((x, y) => numCourse(x.course) - numCourse(y.course));
     }
   }
+  // Réunion déjà publiée sans nom d'hippodrome : on signale un changement
+  // pour que l'enrichissement remette le nom juste d'après le programme,
+  // par le numéro de réunion, sans geste de Bruno.
+  if ((cpc.reunions || []).some((re) => !(re.hippodrome || re.brut)
+    && (re.courses || []).some((c) => Array.isArray(c.synthese) && c.synthese.length))) change = true;
   return change;
 }
 

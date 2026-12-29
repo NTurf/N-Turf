@@ -29,9 +29,16 @@ const phon = (s) => s.replace(/sch|sh|ch/g, 's').replace(/qu|ck|q|c(?=[aou])|k/g
   .replace(/ph/g, 'f').replace(/y/g, 'i').replace(/h/g, '').replace(/(.)\1+/g, '$1');
 // num : numéro de la réunion dans le fichier (« Réunion 5 »), utilisé en dernier recours
 export function trouverReunion(reunions, nom, num) {
-  // abréviations courantes : « St Brieuc », « Ste-… »
-  const h = norm(String(nom || '').replace(/\bste?\b\.?/gi, (m) => (/e/i.test(m.slice(2, 3)) ? 'sainte ' : 'saint '))); if (!h) return null;
   const L = reunions || [];
+  // 29/12/2026 (Bruno : « C'est marqué la synthèse arrive » à
+  // Cagnes-sur-Mer) : une réunion remplie dans le fichier mais dont la
+  // case hippodrome est restée vide n'est plus jetée. On la rattache par
+  // son numéro de réunion, qui est écrit dans le fichier (« Réunion 3 »),
+  // et le nom juste est ensuite remis d'après le programme du jour.
+  const n0 = parseInt(String(num || '').replace(/\D/g, ''), 10);
+  // abréviations courantes : « St Brieuc », « Ste-… »
+  const h = norm(String(nom || '').replace(/\bste?\b\.?/gi, (m) => (/e/i.test(m.slice(2, 3)) ? 'sainte ' : 'saint ')));
+  if (!h) return n0 > 0 ? (L.find((x) => x.numOfficiel === n0) || null) : null;
   const noms = (r) => [norm(r.hippodrome && r.hippodrome.libelleCourt), norm(r.hippodrome && r.hippodrome.libelleLong)].filter(Boolean);
   const exacte = L.find((r) => noms(r).some((a) => a.includes(h) || h.includes(a)));
   if (exacte) return exacte;
@@ -47,8 +54,7 @@ export function trouverReunion(reunions, nom, num) {
     if (best.d <= Math.max(2, Math.floor(h.length / 4)) && (!second || second.d > best.d)) return best.r;
   }
   // dernier recours : même numéro de réunion que dans le fichier, avec un nom qui ressemble encore un peu
-  const n = parseInt(String(num || '').replace(/\D/g, ''), 10);
-  if (n > 0) { const r = L.find((x) => x.numOfficiel === n); if (r && h.length >= 4 && dist(r) <= Math.ceil(h.length / 2)) return r; }
+  if (n0 > 0) { const r = L.find((x) => x.numOfficiel === n0); if (r && h.length >= 4 && dist(r) <= Math.ceil(h.length / 2)) return r; }
   return null;
 }
 
