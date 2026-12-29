@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hervé et Patricia – écouter N-TURF</title>
+<meta name="description" content="N-TURF.net vous présente Hervé et Patricia : écoutez les courses et la passion du cheval, trot et galop, sur N-TURF.">
+<meta name="theme-color" content="#0D1E3D">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" href="/icone-nturf-192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261229notes5">
+<link rel="canonical" href="https://n-turf.net/herve-et-patricia">
+<style>
+.hp{--nv:#0D1E3D;--or:#E3B341;color:var(--nv)}
+.hp-hero{background:linear-gradient(135deg,#13284F,#0A1730);color:#fff;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 14px 40px rgba(13,30,61,.3)}
+.hp-hero .marque{font:900 52px/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.04em;margin:0}
+.hp-hero .presente{margin:8px 0 0;font-size:18px;color:#dbe4f2}
+.hp-hero h1{font:800 40px/1.1 'Playfair Display',Georgia,serif;margin:6px 0 8px;color:#fff}
+.hp-hero p{margin:0 auto;max-width:640px;font-size:17px;line-height:1.5;color:#eef2f8}
+.hp-ecran{margin:18px 0 0;background:#fff;border:3px solid var(--or);border-radius:18px;overflow:hidden}
+.hp-scene{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px;text-align:center;background:radial-gradient(120% 100% at 50% 0%,#25457f,#0D1E3D 70%);color:#fff}
+.hp-scene .qui{font:800 30px/1.15 'Playfair Display',Georgia,serif}
+.hp-scene .quoi{font-size:17px;line-height:1.45;color:#dbe4f2;max-width:560px}
+.hp-scene a.fiche{display:none;background:var(--or);color:var(--nv);font-weight:900;font-size:19px;text-decoration:none;border-radius:999px;padding:12px 24px}
+.hp-scene a.fiche.on{display:inline-block}
+.hp-lecteur{padding:18px}
+.hp-lecteur audio{width:100%;height:54px}
+.hp-gros{display:block;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--nv);color:#fff;font:900 21px 'Barlow',Arial,sans-serif;cursor:pointer;margin:0 0 12px}
+.hp-gros:hover{background:#13284F}
+.hp-note{font-size:15.5px;line-height:1.5;color:#4a5a78;margin:10px 0 0}
+.hp-alerte{display:none;background:#FFF4E5;border:2px solid #E3B341;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.5;margin:12px 0 0}
+.hp-alerte.on{display:block}
+@media(max-width:700px){.hp-hero{padding:20px 14px}.hp-hero .marque{font-size:40px}.hp-hero h1{font-size:32px}.hp-scene{aspect-ratio:4/3}.hp-scene .qui{font-size:25px}}
+</style>
+</head>
+<body data-page="herve-et-patricia">
+<main class="hp">
+  <section class="hp-hero">
+    <p class="marque">N-TURF.net</p>
+    <p class="presente">vous présente</p>
+    <h1>🎧 Hervé et Patricia</h1>
+    <p>Écoutez Hervé et Patricia vous parler des courses et de la passion du cheval, trot et galop. Touchez le gros bouton, l'audio démarre tout de suite, sur téléphone comme sur ordinateur.</p>
+  </section>
+
+  <section class="hp-ecran" aria-label="Écouter Hervé et Patricia">
+    <div class="hp-scene" id="hpScene">
+      <div class="qui" id="hpQui">Hervé et Patricia</div>
+      <div class="quoi" id="hpQuoi">Pendant l'écoute, quand un cheval sera cité, sa fiche apparaîtra ici, avec un gros bouton pour l'ouvrir.</div>
+      <a class="fiche" id="hpFiche" href="/chevaux.html">Voir la fiche du cheval →</a>
+    </div>
+    <div class="hp-lecteur">
+      <button type="button" class="hp-gros" id="hpPlay">▶ Écouter Hervé et Patricia</button>
+      <audio id="hpAudio" controls preload="none" src="https://muse.ai/podcasts/media/1587431497787734/1b305b5c-87fd-44c0-aca1-61224477a477/ep-d369eb50-d5b6-4169-81d8-129ee0d6626e.mp3"></audio>
+      <p class="hp-alerte" id="hpAlerte">L'audio ne se charge pas sur votre appareil pour le moment. Réessayez dans un instant, ou <a href="https://muse.ai/podcasts/media/1587431497787734/1b305b5c-87fd-44c0-aca1-61224477a477/ep-d369eb50-d5b6-4169-81d8-129ee0d6626e.mp3">ouvrez l'audio directement</a>.</p>
+      <p class="hp-note">Gratuit, sans compte. Vous pouvez mettre en pause, revenir en arrière et reprendre l'écoute avec la barre ci-dessus.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Retrouver Hervé et Patricia</h2>
+    <p>Cette page est l'endroit fixe pour écouter Hervé et Patricia sur N-TURF. Elle est aussi annoncée sur l'accueil du site et en première page de <a href="/gazette">la Gazette de N-TURF</a>, pour que tout le monde la trouve sans chercher.</p>
+    <p>Plusieurs disciplines, un seul monde, pour tous les passionnés réunis par la même passion : la passion du cheval, avant tout.</p>
+  </section>
+</main>
+<script src="/site.js?v=20261228rappelsoins"></script>
+<script>
+(function(){
+  var audio=document.getElementById('hpAudio'), bouton=document.getElementById('hpPlay'),
+      alerte=document.getElementById('hpAlerte'), qui=document.getElementById('hpQui'),
+      quoi=document.getElementById('hpQuoi'), fiche=document.getElementById('hpFiche');
+  /* Chapitres : quand un cheval est cité, sa fiche apparaît sur l'écran.
+     Chaque chapitre : seconde de début, nom du cheval, discipline (Trot ou Galop).
+     La liste se remplit à partir de l'audio définitif, sans rien inventer. */
+  var CHAPITRES=[];
+  bouton.addEventListener('click',function(){
+    if(audio.paused){ audio.play().catch(function(){ alerte.classList.add('on'); }); }
+    else audio.pause();
+  });
+  audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
+  audio.addEventListener('pause',function(){ bouton.textContent='▶ Écouter Hervé et Patricia'; });
+  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter Hervé et Patricia'; });
+  audio.addEventListener('error',function(){ alerte.classList.add('on'); },true);
+  audio.addEventListener('timeupdate',function(){
+    var actuel=null;
+    for(var i=0;i<CHAPITRES.length;i++){ if(audio.currentTime>=CHAPITRES[i].seconde) actuel=CHAPITRES[i]; }
+    if(actuel){
+      qui.textContent=actuel.cheval;
+      quoi.textContent='Hervé et Patricia parlent de ce cheval. Ouvrez sa fiche pour voir ses dernières courses et comment il a couru.';
+      fiche.href='/cheval.html?nom='+encodeURIComponent(actuel.cheval)+'&pays=FR'+(actuel.discipline?'&d='+encodeURIComponent(actuel.discipline):'');
+      fiche.textContent='Voir la fiche de '+actuel.cheval+' →';
+      fiche.classList.add('on');
+    }
+  });
+})();
+</script>
+</body>
+</html>
