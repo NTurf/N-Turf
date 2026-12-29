@@ -525,7 +525,7 @@ document.getElementById('detGo').onclick = function(){
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/quinte.js?v=20261229cote-midi-vide-avant-midi"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261229fichier-rempli-visible"></script>
+<script src="/cpc-remplir.js?v=20261229arrivees-jour-meme"></script>
 <script>
 // Le soir (28/12/2026) : absorber les arrivées du course par course depuis
 // la carte principale, au même endroit que le fichier Quinté. L'étape 1
@@ -584,6 +584,7 @@ window.completerCpcAuto = function(f, buf){
           var derniere = dates.filter(function(d){ return parDate[d].some(function(x){ return x.arrivee; }); })[0] || plan.date;
           var a = document.getElementById('dlCpcSoir'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + derniere.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm');
           if (res.demainAbsorbe) m.textContent += ' Ta bascule n\'avait pas été faite : archive d\'abord la journée du ' + plan.date + ', puis bascule, puis archive la journée du ' + plan.demain.date + '.';
+          else if (plan.demain && isoD(plan.demain.date) <= isoD(aujFr)) m.textContent += ' Attention : ta feuille Saisie Demain est datée du ' + plan.demain.date + ', mais aucune course n\'y est saisie, donc les arrivées de cette journée ne peuvent pas y être écrites. Archive la journée du ' + plan.date + ', bascule, saisis la journée du ' + plan.demain.date + ' dans ton fichier, puis redépose-le ici une seule fois.';
           else if (plan.demain && plan.demain.date !== aujFr) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
           document.getElementById('zoneDlCpcSoir').hidden = false;
           document.getElementById('apresCpcSoir').hidden = false;

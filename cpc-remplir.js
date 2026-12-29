@@ -26,7 +26,12 @@
         var num = parseInt(String(lab).replace(/\D/g, ''), 10);
         // on ne garde que les courses saisies (au moins un cheval dans un journal)
         var saisie = false;
-        for (var y = b; y <= b + 3 && !saisie; y++) for (var x = 2; x <= 9; x++) if (typeof v(COLS[x] + y) === 'number') { saisie = true; break; }
+        // 29/12/2026 au soir : une course du jour même, dans « Saisie
+        // Demain » quand la bascule n'est pas faite, peut avoir ses
+        // numéros en texte ou seulement dans la ligne de synthèse.
+        // Elle compte comme saisie, sinon ses arrivées étaient sautées
+        // en silence et seul l'ancien jour était rempli.
+        for (var y = b; y <= b + 4 && !saisie; y++) for (var x = 2; x <= 9; x++) { var vv = v(COLS[x] + y); if (typeof vv === 'number' || (typeof vv === 'string' && /^\s*\d+\s*$/.test(vv))) { saisie = true; break; } }
         if (num && saisie) re.courses.push({ num: num, ligneArr: b + 5, ligneRap: b + 7 });
       }
       // Une réunion saisie sans nom d'hippodrome en G n'est plus jetée en
@@ -59,7 +64,7 @@
             var b2 = r2 + 2 + k2 * 8, lab2 = vd('A' + b2);
             if (!lab2) continue;
             var num2 = parseInt(String(lab2).replace(/\D/g, ''), 10), saisieC = false;
-            for (var y2 = b2; y2 <= b2 + 3 && !saisieC; y2++) for (var x2 = 2; x2 <= 9; x2++) if (typeof vd(COLS[x2] + y2) === 'number') { saisieC = true; break; }
+            for (var y2 = b2; y2 <= b2 + 4 && !saisieC; y2++) for (var x2 = 2; x2 <= 9; x2++) { var vv2 = vd(COLS[x2] + y2); if (typeof vv2 === 'number' || (typeof vv2 === 'string' && /^\s*\d+\s*$/.test(vv2))) { saisieC = true; break; } }
             if (num2 && saisieC) { reD.courses.push({ num: num2, ligneArr: b2 + 5, ligneRap: b2 + 7 }); saisie = true; }
           }
           if (reD.courses.length) reunionsD.push(reD);
