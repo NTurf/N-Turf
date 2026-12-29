@@ -275,3 +275,76 @@ body.pronos-uniforme .jw .alerte{border:1px solid #C9960C!important;background:#
   body.pronos-uniforme .sidenav{width:33.333vw!important;max-width:150px!important}
   body.pronos-uniforme main{overflow-x:hidden}
 }
+
+/* Études tickets (29/12/2026, capture téléphone de Bruno) :
+   grille mesurée, colonnes alignées, cases de chevaux carrées,
+   mêmes couleurs que le reste des pronostics. */
+body.pronos-uniforme .ett-note{
+  background:#F3F6FC!important;border:1px solid #C3D0E6!important;
+  border-left:3px solid #C9960C!important;padding:8px 10px!important;
+  margin:6px 0 10px!important;font-size:14px!important;line-height:1.45!important;
+}
+body.pronos-uniforme .ett-titre{font-size:15px!important;margin:8px 0 2px!important}
+body.pronos-uniforme .ett-arrivee{font-size:14.5px!important;margin:2px 0 8px!important}
+body.pronos-uniforme .ett-wrap{width:100%;overflow:hidden;border:1px solid #C3D0E6;background:#fff}
+body.pronos-uniforme table.ett-table{
+  width:100%!important;table-layout:fixed!important;border:0!important;
+  border-collapse:collapse!important;font-size:14px!important;text-align:center!important;
+}
+body.pronos-uniforme .ett-c-ticket{width:9%}
+body.pronos-uniforme .ett-c-colonnes{width:13%}
+body.pronos-uniforme .ett-c-cheval{width:8.5%}
+body.pronos-uniforme .ett-c-resultat{width:27%}
+body.pronos-uniforme table.ett-table th{
+  background:#EEF3FB!important;color:#174A8B!important;font-weight:600!important;
+  font-size:13.5px!important;line-height:1.3!important;text-align:center!important;
+  vertical-align:middle!important;padding:6px 4px!important;border:1px solid #C3D0E6!important;
+}
+body.pronos-uniforme table.ett-table th.ett-resultat-titre{text-align:left!important;padding-left:8px!important}
+body.pronos-uniforme table.ett-table td{
+  border:1px solid #DCE5F2!important;padding:5px 4px!important;
+  vertical-align:middle!important;text-align:center!important;color:#1A2F58!important;
+  font-size:14px!important;line-height:1.35!important;background:#fff;
+}
+body.pronos-uniforme table.ett-table tr.ett-gagne td{background:#EEF3FB!important}
+body.pronos-uniforme .ett-ticket b{font-weight:600!important;color:#174A8B}
+body.pronos-uniforme .ett-colonnes{white-space:nowrap}
+body.pronos-uniforme td.ett-cheval{padding:4px 2px!important}
+body.pronos-uniforme .ett-case{
+  display:flex;align-items:center;justify-content:center;
+  width:34px;height:34px;margin:0 auto;box-sizing:border-box;
+  background:linear-gradient(180deg,#F7F9FD,#EEF3FB);color:#174A8B;
+  border:1px solid #C3D0E6;font-size:15px;font-weight:600;line-height:1;
+}
+body.pronos-uniforme .ett-case.ett-base{background:#DBE7F6;border:1px solid #C9960C}
+body.pronos-uniforme .ett-case.ett-arrive{border:1.5px solid #174A8B;box-shadow:none}
+body.pronos-uniforme td.ett-resultat{text-align:left!important;padding:6px 8px!important;font-size:13.5px!important}
+body.pronos-uniforme .ett-touche{color:#174A8B;font-weight:600}
+body.pronos-uniforme .ett-touche b{font-weight:600!important}
+body.pronos-uniforme .ett-neutre,body.pronos-uniforme td.ett-resultat small{color:#5A6B85}
+body.pronos-uniforme .ett-mise{font-size:13.5px!important;line-height:1.45!important;margin:7px 0!important;color:#3B5078!important}
+
+/* Pied de page des pronostics : même écriture, boutons carrés mesurés. */
+body.pronos-uniforme footer{font-family:'Barlow',Arial,sans-serif!important;color:#5A6B85!important;padding:16px 12px 30px!important}
+body.pronos-uniforme footer .reseaux{gap:6px!important}
+body.pronos-uniforme footer .reseaux b{
+  font-family:'Barlow',Arial,sans-serif!important;font-size:15px!important;
+  font-weight:600!important;color:#1A2F58!important;letter-spacing:0!important;
+}
+body.pronos-uniforme footer .reseaux a{
+  border-radius:0!important;border:1px solid #C9960C!important;
+  padding:6px 14px!important;font-size:14px!important;font-weight:600!important;line-height:1.3!important;
+}
+@media(max-width:899px){
+  body.pronos-uniforme .ett-note{font-size:13.5px!important;padding:7px 9px!important}
+  body.pronos-uniforme .ett-c-ticket{width:10%}
+  body.pronos-uniforme .ett-c-colonnes{width:14%}
+  body.pronos-uniforme .ett-c-cheval{width:8.333%}
+  body.pronos-uniforme .ett-c-resultat{width:26%}
+  body.pronos-uniforme table.ett-table{font-size:13px!important}
+  body.pronos-uniforme table.ett-table th{font-size:12.5px!important;padding:5px 2px!important}
+  body.pronos-uniforme table.ett-table td{font-size:13px!important;padding:4px 2px!important}
+  body.pronos-uniforme .ett-case{width:30px;height:30px;font-size:14px}
+  body.pronos-uniforme td.ett-resultat{font-size:12.5px!important;padding:5px 6px!important}
+  body.pronos-uniforme .ett-mise{font-size:12.5px!important}
+}

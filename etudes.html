@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229contour-bleu-fonce">
-<link rel="stylesheet" href="/pronostics.css?v=20261229uniforme2">
+<link rel="stylesheet" href="/pronostics.css?v=20261229tickets-carres">
 </head>
 <body class="pronos-uniforme" data-page="membres">
 <main>
@@ -94,7 +94,7 @@ function perfs(el){
 }
 // ÉTUDES TICKETS : « Tickets Tableau » (lignes A-D + Classement pondéré), étude en cours
 function etTickets(el){
-  el.innerHTML = '<div class="note" style="border-left:5px solid #c62832;margin:6px 0 12px"><b>⚠️ Étude en cours sur la fabrication de tickets.</b><br>Ces tickets servent à tester une nouvelle méthode : ce ne sont pas des conseils de jeu, et sur nos archives cette méthode n\'est pas encore gagnante. Ils sont faits uniquement avec le tableau du Quinté+ (lignes A, B, C, D, Classement pondéré, Synthèse et Pronos Perso) : <b>un ticket par paire de colonnes</b> (colonnes 1 et 2, 3 et 4, 5 et 6), avec les 6 chevaux les plus cités de la paire. La <b>base</b> (case dorée) est le cheval le plus cité des 2 colonnes. Les résultats sont suivis course après course.</div><div id="ttZone"><p class="empty">Chargement…</p></div>';
+  el.innerHTML = '<div class="note ett-note"><b>Étude en cours sur la fabrication de tickets.</b> Ces tickets servent à tester une nouvelle méthode : ce ne sont pas des conseils de jeu, et sur nos archives cette méthode n\'est pas encore gagnante. Ils sont faits uniquement avec le tableau du Quinté+ (lignes A, B, C, D, Classement pondéré, Synthèse et Pronos Perso) : <b>un ticket par paire de colonnes</b> (colonnes 1 et 2, 3 et 4, 5 et 6), avec les 6 chevaux les plus cités de la paire. La <b>base</b> (case bleu clair, bord doré fin) est le cheval le plus cité des 2 colonnes. Les résultats sont suivis course après course.</div><div id="ttZone"><p class="empty">Chargement…</p></div>';
   fetch('/api/membres/etude-tickets', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
     var z = document.getElementById('ttZone');
     if (d.erreur) { z.innerHTML = '<p class="empty">' + E2(d.erreur) + '</p>'; return; }
@@ -103,19 +103,19 @@ function etTickets(el){
     (d.resultats || []).forEach(function(x){ res[x.t] = x; });
     var tch = {}; (d.touches || []).forEach(function(x){ tch[x.t] = x.touches; });
     function txtTouches(T){ return T.map(function(x){ return x.multi ? x.jeu + (x.euros ? ' <b>' + eur(x.euros) + '</b>' : '') : x.jeu + ' ' + (x.ordre ? 'dans l\'ordre' : 'dans le désordre') + (x.euros ? ' <b>' + eur(x.euros) + '</b>' : ''); }).join('<br>'); }
-    var h = '<p class="lead"><b>Quinté+ du ' + E2(d.date) + '</b>' + (d.hippodrome ? ' · ' + E2(d.hippodrome) : '') + (d.discipline ? ' · ' + E2(d.discipline) : '') + '</p>';
+    var h = '<p class="lead ett-titre"><b>Quinté+ du ' + E2(d.date) + '</b>' + (d.hippodrome ? ' · ' + E2(d.hippodrome) : '') + (d.discipline ? ' · ' + E2(d.discipline) : '') + '</p>';
     if (d.nonPartants && d.nonPartants.length) h += '<p class="note2">Non-partant' + (d.nonPartants.length > 1 ? 's' : '') + ' retiré' + (d.nonPartants.length > 1 ? 's' : '') + ' des tickets : ' + d.nonPartants.join(', ') + '.</p>';
-    if (arr.length >= 3) h += '<p style="margin:6px 0">Arrivée : <b>' + arr.join(' - ') + '</b></p>';
-    h += '<div style="overflow-x:auto"><table class="st" style="font-size:15px;text-align:center"><tr><th>Ticket</th><th>Colonnes</th><th colspan="6">Chevaux (la base en premier)</th>' + (arr.length >= 3 ? '<th>Résultat</th>' : '') + '</tr>';
+    if (arr.length >= 3) h += '<p class="ett-arrivee">Arrivée : <b>' + arr.join(' - ') + '</b></p>';
+    h += '<div class="ett-wrap"><table class="st ett-table"><colgroup><col class="ett-c-ticket"><col class="ett-c-colonnes"><col class="ett-c-cheval"><col class="ett-c-cheval"><col class="ett-c-cheval"><col class="ett-c-cheval"><col class="ett-c-cheval"><col class="ett-c-cheval">' + (arr.length >= 3 ? '<col class="ett-c-resultat">' : '') + '</colgroup><thead><tr><th>Ticket</th><th>Colonnes</th><th colspan="6">Chevaux (la base en premier)</th>' + (arr.length >= 3 ? '<th class="ett-resultat-titre">Résultat</th>' : '') + '</tr></thead><tbody>';
     d.tickets.forEach(function(t){
       var r = res[t.t], gagne = r && r.jeux.length;
-      h += '<tr' + (gagne ? ' style="background:#e2efda"' : '') + '><td><b>T' + t.t + '</b></td><td style="white-space:nowrap">' + E2(t.colonnes) + '</td>' +
-        t.chevaux.map(function(n, i){ var dans = arr.slice(0, 5).indexOf(n) >= 0; return '<td title="' + E2(d.noms && d.noms[n] || '') + '" style="' + (i === 0 ? 'background:#f0be3c;' : '') + 'font-weight:' + (i === 0 || dans ? '800' : '600') + (dans ? ';color:#0D1E3D;box-shadow:inset 0 0 0 2px #0D1E3D' : '') + '">' + n + '</td>'; }).join('') +
-        (arr.length >= 3 ? '<td style="text-align:left;font-size:13px">' + (tch[t.t] && tch[t.t].length ? '<span class="pos" style="font-weight:700">' + txtTouches(tch[t.t]) + '</span><br><small class="note2">pour 1 €</small>' : gagne ? '<b class="pos">' + r.jeux.map(E2).join(' · ') + '</b>' : '<span class="note2">' + (r ? r.nb : 0) + ' des premiers à la suite</span>') + '</td>' : '') + '</tr>';
+      h += '<tr' + (gagne ? ' class="ett-gagne"' : '') + '><td class="ett-ticket"><b>T' + t.t + '</b></td><td class="ett-colonnes">' + E2(t.colonnes) + '</td>' +
+        t.chevaux.map(function(n, i){ var dans = arr.slice(0, 5).indexOf(n) >= 0; return '<td class="ett-cheval"><span title="' + E2(d.noms && d.noms[n] || '') + '" class="ett-case' + (i === 0 ? ' ett-base' : '') + (dans ? ' ett-arrive' : '') + '">' + n + '</span></td>'; }).join('') +
+        (arr.length >= 3 ? '<td class="ett-resultat">' + (tch[t.t] && tch[t.t].length ? '<span class="ett-touche">' + txtTouches(tch[t.t]) + '</span><br><small>pour 1 €</small>' : gagne ? '<b class="ett-touche">' + r.jeux.map(E2).join(' · ') + '</b>' : '<span class="ett-neutre">' + (r ? r.nb : 0) + ' des premiers à la suite</span>') + '</td>' : '') + '</tr>';
     });
-    h += '</table></div>';
+    h += '</tbody></table></div>';
     var n = d.tickets.length;
-    h += '<p class="note2">Mise si chaque ticket de 6 est joué en combiné : Tiercé ' + (n * 20) + ' € · Quarté+ ' + eur(n * 22.5) + ' · Multi ' + (n * 45) + ' € · Quinté+ ' + (n * 12) + ' € (' + n + ' tickets). Encadrés en bleu foncé : les chevaux de l\'arrivée. « Dans l\'ordre écrit » : le ticket, lu de gauche à droite, donne l\'arrivée dans l\'ordre.</p>';
+    h += '<p class="note2 ett-mise">Mise si chaque ticket de 6 est joué en combiné : Tiercé ' + (n * 20) + ' € · Quarté+ ' + eur(n * 22.5) + ' · Multi ' + (n * 45) + ' € · Quinté+ ' + (n * 12) + ' € (' + n + ' tickets). Encadrés en bleu foncé : les chevaux de l\'arrivée. « Dans l\'ordre écrit » : le ticket, lu de gauche à droite, donne l\'arrivée dans l\'ordre.</p>';
     z.innerHTML = h;
   }).catch(function(){ document.getElementById('ttZone').innerHTML = '<p class="empty">Données indisponibles pour le moment.</p>'; });
 }
