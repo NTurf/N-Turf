@@ -4,6 +4,14 @@ function lienPro(type, nom){
   var e = String(nom || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
   return nom ? '<a class="lpro" style="color:inherit;text-decoration:underline dotted" href="/pro.html?id=' + encodeURIComponent(id) + '">' + e + '</a>' : '';
 }
+// 29/12/2026 (Bruno) : petit numéro doré en bas à droite de chaque case
+// des classements et des approches du Quinté (pondéré, synthèse, perso,
+// cote midi, TCR, ALGO, PERSO) : il dit la place dans le classement,
+// numéro un, deux, trois et ainsi de suite. La case doit être en
+// position:relative pour que le petit numéro se pose dans son coin.
+function petitPlaceQ(i){
+  return '<span class="pq-place" style="position:absolute;right:3px;bottom:2px;color:#8A6400;font-size:10px;font-weight:900;line-height:1">' + (i + 1) + '</span>';
+}
 // Lecture du fichier N-Turf (.xlsm) et affichage du Quinté — utilisé par l'administration et l'espace membres
 var NT = (function(){
   function val(ws, a){ var c = ws && ws[a]; return c ? c.v : null; }
@@ -323,7 +331,7 @@ var NT = (function(){
       JOUER = !!q.jouer;
       if (partie === 'saisie') return JOUER ? msgJouer() : '<p class="note2">🔒 Le tableau de saisie est réservé aux membres. <a href="/inscription.html">Inscription gratuite</a></p>';
       // visiteur : les 3 premiers de la synthèse N-TURF, le reste caché
-      h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2>' + (q.synthese && q.synthese.length ? '<div class="sel pq-gros pq-aligne" style="--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>'+q.synthese.map(function(n){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'">'+esc(n)+'</span>'; }).join('')+cadenas(q.masques)+casesVides(q.synthese.length + (q.masques || 0))+'</div>' : '<p class="empty">La synthèse arrive.</p>') + '</section>';
+      h += '<section class="pq-hero" id="pq-synthese"><h2>Synthèse N-TURF</h2>' + (q.synthese && q.synthese.length ? '<div class="sel pq-gros pq-aligne" style="--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>'+q.synthese.map(function(n, i){ return '<span class="ch piv'+(arr.indexOf(n)>=0?' hit':'')+'" style="position:relative">'+esc(n)+petitPlaceQ(i)+'</span>'; }).join('')+cadenas(q.masques)+casesVides(q.synthese.length + (q.masques || 0))+'</div>' : '<p class="empty">La synthèse arrive.</p>') + '</section>';
       h += JOUER ? msgJouer() : '<p class="note2">🔒 Le tableau de saisie, les classements, les approches (TCR, ALGO…), les études et la sélection complète sont réservés aux membres. <a href="/inscription.html">Inscription gratuite</a> · <a href="/inscription.html#connexion">se connecter</a></p>';
       if (raps.length) h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
       return h;
@@ -399,19 +407,19 @@ var NT = (function(){
       var a = q.lignes[L] || []; if (!a.length) return;
       h += '<tr class="lig"><th>Ligne '+L+'</th>'+a.map(function(n, k){
         var hit = arr.indexOf(n) >= 0, place = mc.couleurs[L + k];
-        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="position:relative;background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#0D1E3D' + (hit ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #c8102e"' : ''))+'>'+esc(n)+(place ? '<span class="pq-place" style="position:absolute;right:3px;bottom:2px;color:#8A6400;font-size:10px;font-weight:900;line-height:1">'+place+'</span>' : '')+'</td>';
+        return '<td class="'+(hit?'arr':'')+(place?' col':'')+'"'+(place ? ' style="position:relative;background:linear-gradient(180deg,#DBE7F6,#BFD2EC);color:#0D1E3D' + (hit ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : (hit ? ' style="box-shadow:inset 0 0 0 3px #c8102e"' : ''))+'>'+esc(n)+(place ? petitPlaceQ(place - 1) : '')+'</td>';
       }).join('')+casesVides(a.length, 'td')+'</tr>';
     });
     h += '</table></div>';
     h += blocCouleurs();
     h += blocCroisements();
     var TCL = touchesClassements(q, arr, raps, variantes), tcl = {}; TCL.forEach(function(t){ tcl[t.titre] = 1; });
-    h += '<h3 class="pq-titre" id="pq-classements">Le pondéré, la synthèse et le perso</h3><div class="pq-tableau"><table class="saisie">';
+    h += '<h3 class="pq-titre" id="pq-classements">Le pondéré, la synthèse et le perso</h3><p class="note2">Le petit chiffre doré en bas à droite de chaque case indique la place dans le classement : numéro un, deux, trois et ainsi de suite.</p><div class="pq-tableau"><table class="saisie">';
     [['Classement pondéré', q.pondere, '', 'PONDERE'], ['Synthèse', q.synthese, 'syn', 'SYNTHESE'], ['Pronos Perso', q.perso, '', 'PERSO']].forEach(function(r){
       if (!r[1] || !r[1].length) return;
       h += '<tr class="'+(r[2]||'bas')+'"'+(tcl[r[0]] ? ' style="outline:3px solid #c8102e;outline-offset:-2px"' : '')+'><th>'+r[0]+'</th>'+r[1].map(function(n, i){
         var arrive = arr.indexOf(n) >= 0;
-        return '<td'+(arrive?' class="hit"':'')+(r[3] ? ' style="' + styleApproche(q, r[3], i, r[1].length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : '')+'>'+esc(n)+'</td>';
+        return '<td'+(arrive?' class="hit"':'')+(r[3] ? ' style="position:relative;' + styleApproche(q, r[3], i, r[1].length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '"' : '')+'>'+esc(n)+petitPlaceQ(i)+'</td>';
       }).join('')+casesVides(r[1].length, 'td')+'</tr>';
     });
     h += '</table></div>';
@@ -424,12 +432,12 @@ var NT = (function(){
     if (approches.length || ligneMidi.length) {
       var nbColonnes = Math.max(ligneMidi.length, Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }).concat([0])));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
-      h += '<p class="note2"><b>Lecture des cases :</b> une seule couleur bleu marine doux, plus soutenue quand la case est forte, plus claire quand elle est faible. <b>Contour rouge :</b> cheval à l’arrivée. Aucune promesse de gain.</p>';
+      h += '<p class="note2"><b>Lecture des cases :</b> une seule couleur bleu marine doux, plus soutenue quand la case est forte, plus claire quand elle est faible. <b>Contour rouge :</b> cheval à l’arrivée. Le petit chiffre doré en bas à droite de chaque case indique la place dans le classement. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
       if (ligneMidi.length) {
         h += '<tr class="pq-approche-ligne"><th>Cote midi</th>' + ligneMidi.map(function(n, i){
           var arrive = arr.indexOf(n) >= 0;
-          return '<td class="' + (arrive ? 'hit' : '') + '" title="Cote midi n°' + (i + 1) + '" style="' + styleApproche(q, 'MIDI', i, ligneMidi.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + '</td>';
+          return '<td class="' + (arrive ? 'hit' : '') + '" title="Cote midi n°' + (i + 1) + '" style="position:relative;' + styleApproche(q, 'MIDI', i, ligneMidi.length) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + petitPlaceQ(i) + '</td>';
         }).join('');
         for (var vm = ligneMidi.length; vm < Math.max(nbColonnes, nbCols); vm++) h += '<td class="pq-case-vide" aria-hidden="true"></td>';
         h += '</tr>';
@@ -438,7 +446,7 @@ var NT = (function(){
         var a = q.approches[k], total = a.selection.length;
         h += '<tr class="pq-approche-ligne pq-approche-' + k.toLowerCase() + '"><th>' + k + '</th>' + a.selection.map(function(n, i){
           var arrive = arr.indexOf(n) >= 0;
-          return '<td class="' + (arrive ? 'hit' : '') + '" title="' + k + ' n°' + (i + 1) + '" style="' + styleApproche(q, k, i, total) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + '</td>';
+          return '<td class="' + (arrive ? 'hit' : '') + '" title="' + k + ' n°' + (i + 1) + '" style="position:relative;' + styleApproche(q, k, i, total) + (arrive ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + esc(n) + petitPlaceQ(i) + '</td>';
         }).join('');
         for (var v = total; v < Math.max(nbColonnes, nbCols); v++) h += '<td class="pq-case-vide" aria-hidden="true"></td>';
         h += '</tr>';
@@ -793,7 +801,7 @@ function cpcQuinte(dfr, arr, nbCols){
     if (!d || !d.synthese || !d.synthese.length) return '<div id="cpcQ"></div>';
     var vides = ''; for (var i = d.synthese.length; i < nbCols; i++) vides += '<span class="pq-vide" aria-hidden="true"></span>';
     return '<div id="cpcQ" style="border:1.5px solid #AFC3E2;border-radius:10px;padding:6px 0;margin:7px 0;background:#F7F9FD"><b style="color:#0D1E3D;padding:0 10px">Synthèse du course par course — même course</b><div class="sel pq-aligne pq-cpc-aligne" style="margin-top:4px;--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
-      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#0D1E3D;border-color:#AFC3E2' + ((arr || []).indexOf(n) >= 0 ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + n + '</span>'; }).join('') + vides + '</div></div>';
+      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="position:relative;background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#0D1E3D;border-color:#AFC3E2' + ((arr || []).indexOf(n) >= 0 ? ';box-shadow:inset 0 0 0 3px #c8102e' : '') + '">' + n + petitPlaceQ(k) + '</span>'; }).join('') + vides + '</div></div>';
   }
   if (CPCQ[iso] !== undefined) return rendre(CPCQ[iso]);
   CPCQ[iso] = null;
