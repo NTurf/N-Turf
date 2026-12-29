@@ -159,6 +159,7 @@ window.lienCheval = function(nom, pays, d){
     ['/hippodrome.html', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Analyse Quinté</small><span style="font-size:1.12em;font-weight:800">Hippodrome</span>'],
     ['/pronostics.html#fanny', '<small style="display:block;font-size:10.5px;line-height:1;letter-spacing:.04em;opacity:.8">Repérés</small><span style="font-size:1.12em;font-weight:800">Fanny</span>'],
     ['/fiches-membres.html', '<span style="font-size:1.12em;font-weight:800">Les pronostiqueurs</span>'],
+    ['/herve-et-patricia', '<span style="font-size:1.12em;font-weight:800">🎧 Audioprono</span>'],
     null,
     ['/stats.html', 'Statistiques'],
     ['/arrivees', 'Arrivées et rapports'],
