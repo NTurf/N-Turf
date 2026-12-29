@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hervé et Patricia – écouter N-TURF</title>
-<meta name="description" content="N-TURF.net vous présente Hervé et Patricia : écoutez les courses et la passion du cheval, trot et galop, sur N-TURF.">
+<meta name="description" content="Flash Quinté du mardi 29 décembre 2026 à Paris-Vincennes : Hervé et Patricia vous parlent du Prix de Craon, avec la fiche de chaque cheval cité pendant l’écoute.">
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
@@ -30,6 +30,13 @@
 .hp-note{font-size:15.5px;line-height:1.5;color:#4a5a78;margin:10px 0 0}
 .hp-alerte{display:none;background:#FFF4E5;border:2px solid #E3B341;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.5;margin:12px 0 0}
 .hp-alerte.on{display:block}
+.hp-chapitres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}
+.hp-chap{display:flex;align-items:center;gap:10px;text-align:left;background:#EAF0FA;border:1.5px solid #AFC3E2;border-radius:14px;padding:11px 12px;color:var(--nv);font:inherit;cursor:pointer;min-height:58px}
+.hp-chap:hover,.hp-chap.on{border-color:var(--or);background:#FFF7E0}
+.hp-chap .num{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;background:var(--nv);color:#fff;font-weight:900;font-size:19px}
+.hp-chap b{display:block;font-size:17px;line-height:1.2}.hp-chap small{display:block;color:#4a5a78;font-size:14px;margin-top:2px}
+.hp-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}.hp-actions button{flex:1 1 220px;min-height:50px;border-radius:12px;border:2px solid var(--nv);background:#fff;color:var(--nv);font:900 16px 'Barlow',Arial,sans-serif;cursor:pointer}
+@media(max-width:700px){.hp-chapitres{grid-template-columns:1fr}}
 @media(max-width:700px){.hp-hero{padding:20px 14px}.hp-hero .marque{font-size:40px}.hp-hero h1{font-size:32px}.hp-scene{aspect-ratio:4/3}.hp-scene .qui{font-size:25px}}
 </style>
 </head>
@@ -39,26 +46,44 @@
     <p class="marque">N-TURF.net</p>
     <p class="presente">vous présente</p>
     <h1>🎧 Hervé et Patricia</h1>
-    <p>Écoutez Hervé et Patricia vous parler des courses et de la passion du cheval, trot et galop. Touchez le gros bouton, l'audio démarre tout de suite, sur téléphone comme sur ordinateur.</p>
+    <p><strong>Flash Quinté du mardi 29 décembre 2026</strong><br>Paris-Vincennes, Prix de Craon, départ à 13 h 55. Touchez le gros bouton, l’audio démarre tout de suite, sur téléphone comme sur ordinateur.</p>
   </section>
 
   <section class="hp-ecran" aria-label="Écouter Hervé et Patricia">
     <div class="hp-scene" id="hpScene">
       <div class="qui" id="hpQui">Hervé et Patricia</div>
-      <div class="quoi" id="hpQuoi">Pendant l'écoute, quand un cheval sera cité, sa fiche apparaîtra ici, avec un gros bouton pour l'ouvrir.</div>
-      <a class="fiche" id="hpFiche" href="/chevaux.html">Voir la fiche du cheval →</a>
+      <div class="quoi" id="hpQuoi">Pendant l’écoute, quand Hervé ou Patricia citera un cheval, son nom et le bouton de sa fiche apparaîtront ici.</div>
+      <a class="fiche" id="hpFiche" href="/chevaux.html" target="_blank" rel="noopener">Voir la fiche du cheval →</a>
     </div>
     <div class="hp-lecteur">
       <button type="button" class="hp-gros" id="hpPlay">▶ Écouter Hervé et Patricia</button>
-      <audio id="hpAudio" controls preload="none" src="https://muse.ai/podcasts/media/1587431497787734/1b305b5c-87fd-44c0-aca1-61224477a477/ep-d369eb50-d5b6-4169-81d8-129ee0d6626e.mp3"></audio>
-      <p class="hp-alerte" id="hpAlerte">L'audio ne se charge pas sur votre appareil pour le moment. Réessayez dans un instant, ou <a href="https://muse.ai/podcasts/media/1587431497787734/1b305b5c-87fd-44c0-aca1-61224477a477/ep-d369eb50-d5b6-4169-81d8-129ee0d6626e.mp3">ouvrez l'audio directement</a>.</p>
-      <p class="hp-note">Gratuit, sans compte. Vous pouvez mettre en pause, revenir en arrière et reprendre l'écoute avec la barre ci-dessus.</p>
+      <audio id="hpAudio" controls preload="metadata"></audio>
+      <p class="hp-alerte" id="hpAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le gros bouton.</p>
+      <p class="hp-note">Gratuit, sans compte, durée 2 minutes 48. Vous pouvez mettre en pause, revenir en arrière et reprendre l’écoute avec la barre ci-dessus. Aucune promesse de gain : c’est une lecture de la course, à vous de décider.</p>
+      <div class="hp-actions"><button type="button" id="hpTelecharger">⬇ Télécharger l’audio</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Les chevaux cités, chapitre par chapitre</h2>
+    <p>Touchez un cheval pour écouter directement le passage où Hervé et Patricia en parlent. Pendant l’écoute, l’écran ci-dessus affiche le cheval cité et le bouton de sa fiche N-TURF.</p>
+    <div class="hp-chapitres">
+      <button type="button" class="hp-chap" data-seconde="22.8" data-numero="5" data-cheval="Fashion Monger" data-role="Base"><span class="num">5</span><span><b>Fashion Monger</b><small>Base · écouter à 0:22</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="41.8" data-numero="11" data-cheval="Competivo" data-role="Base"><span class="num">11</span><span><b>Competivo</b><small>Base · écouter à 0:41</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="56" data-numero="4" data-cheval="Kiss Me Again" data-role="Coup de cœur"><span class="num">4</span><span><b>Kiss Me Again</b><small>Coup de cœur · écouter à 0:56</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="73" data-numero="2" data-cheval="El Dorado Bar" data-role="Seconde chance"><span class="num">2</span><span><b>El Dorado Bar</b><small>Seconde chance · écouter à 1:13</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="78.8" data-numero="9" data-cheval="Pantocrator" data-role="Seconde chance"><span class="num">9</span><span><b>Pantocrator</b><small>Seconde chance · écouter à 1:18</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="90.3" data-numero="1" data-cheval="Patton" data-role="Outsider"><span class="num">1</span><span><b>Patton</b><small>Outsider · écouter à 1:30</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="97" data-numero="10" data-cheval="Kompany Vincent" data-role="Outsider"><span class="num">10</span><span><b>Kompany Vincent</b><small>Outsider · écouter à 1:37</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="102" data-numero="8" data-cheval="Caviar From Mine" data-role="Anti-consensus"><span class="num">8</span><span><b>Caviar From Mine</b><small>Anti-consensus · écouter à 1:42</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="134.3" data-numero="6" data-cheval="Every Time Winner" data-role="En flexi"><span class="num">6</span><span><b>Every Time Winner</b><small>En flexi · écouter à 2:14</small></span></button>
+      <button type="button" class="hp-chap" data-seconde="137.3" data-numero="12" data-cheval="Jibi du Fruitier" data-role="En flexi"><span class="num">12</span><span><b>Jibi du Fruitier</b><small>En flexi · écouter à 2:17</small></span></button>
     </div>
   </section>
 
   <section class="card">
     <h2>Retrouver Hervé et Patricia</h2>
-    <p>Cette page est l'endroit fixe pour écouter Hervé et Patricia sur N-TURF. Elle est aussi annoncée sur l'accueil du site et en première page de <a href="/gazette">la Gazette de N-TURF</a>, pour que tout le monde la trouve sans chercher.</p>
+    <p>Cette page est l'endroit fixe pour écouter Hervé et Patricia sur N-TURF. Elle est aussi annoncée sur l’accueil du site, en première page de <a href="/gazette">la Gazette de N-TURF</a>, et par le bouton « 🎧 Audio Quinté » sur la page Pronos Quinté, la page concours et le tchat.</p>
     <p>Plusieurs disciplines, un seul monde, pour tous les passionnés réunis par la même passion : la passion du cheval, avant tout.</p>
   </section>
 </main>
@@ -68,29 +93,68 @@
   var audio=document.getElementById('hpAudio'), bouton=document.getElementById('hpPlay'),
       alerte=document.getElementById('hpAlerte'), qui=document.getElementById('hpQui'),
       quoi=document.getElementById('hpQuoi'), fiche=document.getElementById('hpFiche');
-  /* Chapitres : quand un cheval est cité, sa fiche apparaît sur l'écran.
-     Chaque chapitre : seconde de début, nom du cheval, discipline (Trot ou Galop).
-     La liste se remplit à partir de l'audio définitif, sans rien inventer. */
-  var CHAPITRES=[];
+  var CHAPITRES=Array.prototype.map.call(document.querySelectorAll('.hp-chap'),function(b){
+    return {seconde:parseFloat(b.getAttribute('data-seconde')),numero:b.getAttribute('data-numero'),
+      cheval:b.getAttribute('data-cheval'),role:b.getAttribute('data-role'),bouton:b};
+  });
+  var chargement=null, adresseAudio='';
+  function chargerAudio(){
+    if(adresseAudio) return Promise.resolve(adresseAudio);
+    if(chargement) return chargement;
+    bouton.textContent='Chargement de l’audio…';
+    chargement=fetch('/audio/herve-et-patricia-29-12-2026.mp3.b64?v=20261229',{cache:'force-cache'})
+      .then(function(r){ if(!r.ok) throw new Error('audio'); return r.text(); })
+      .then(function(b64){
+        var propre=b64.replace(/\s/g,''), brut=atob(propre), octets=new Uint8Array(brut.length);
+        for(var i=0;i<brut.length;i++) octets[i]=brut.charCodeAt(i);
+        adresseAudio=URL.createObjectURL(new Blob([octets],{type:'audio/mpeg'}));
+        audio.src=adresseAudio;
+        return adresseAudio;
+      })
+      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter Hervé et Patricia'; throw e; });
+    return chargement;
+  }
+  function jouerA(seconde){
+    chargerAudio().then(function(){
+      alerte.classList.remove('on');
+      if(typeof seconde==='number') audio.currentTime=seconde;
+      return audio.play();
+    }).catch(function(){ alerte.classList.add('on'); });
+  }
   bouton.addEventListener('click',function(){
-    if(audio.paused){ audio.play().catch(function(){ alerte.classList.add('on'); }); }
+    if(audio.paused) jouerA();
     else audio.pause();
   });
+  CHAPITRES.forEach(function(c){ c.bouton.addEventListener('click',function(){ jouerA(c.seconde); }); });
+  document.getElementById('hpTelecharger').addEventListener('click',function(){
+    chargerAudio().then(function(url){
+      var a=document.createElement('a'); a.href=url; a.download='herve-et-patricia-flash-quinte-29-12-2026.mp3';
+      document.body.appendChild(a); a.click(); a.remove();
+      if(audio.paused) bouton.textContent='▶ Écouter Hervé et Patricia';
+    }).catch(function(){});
+  });
   audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
-  audio.addEventListener('pause',function(){ bouton.textContent='▶ Écouter Hervé et Patricia'; });
+  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter Hervé et Patricia'; });
   audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter Hervé et Patricia'; });
-  audio.addEventListener('error',function(){ alerte.classList.add('on'); },true);
-  audio.addEventListener('timeupdate',function(){
+  audio.addEventListener('error',function(){ if(adresseAudio) alerte.classList.add('on'); },true);
+  function afficherChapitre(){
     var actuel=null;
     for(var i=0;i<CHAPITRES.length;i++){ if(audio.currentTime>=CHAPITRES[i].seconde) actuel=CHAPITRES[i]; }
+    CHAPITRES.forEach(function(c){ c.bouton.classList.toggle('on',c===actuel); });
     if(actuel){
-      qui.textContent=actuel.cheval;
-      quoi.textContent='Hervé et Patricia parlent de ce cheval. Ouvrez sa fiche pour voir ses dernières courses et comment il a couru.';
-      fiche.href='/cheval.html?nom='+encodeURIComponent(actuel.cheval)+'&pays=FR'+(actuel.discipline?'&d='+encodeURIComponent(actuel.discipline):'');
+      qui.textContent='N° '+actuel.numero+' · '+actuel.cheval;
+      quoi.textContent=actuel.role+' — Hervé et Patricia parlent de ce cheval. Ouvrez sa fiche pour voir ses dernières courses et comment il a couru.';
+      fiche.href='/cheval.html?nom='+encodeURIComponent(actuel.cheval)+'&pays=FR&d=Trot';
       fiche.textContent='Voir la fiche de '+actuel.cheval+' →';
       fiche.classList.add('on');
+    } else {
+      qui.textContent='Hervé et Patricia';
+      quoi.textContent='Flash Quinté du mardi 29 décembre 2026, Paris-Vincennes, Prix de Craon. Le premier cheval cité apparaîtra ici.';
+      fiche.classList.remove('on');
     }
-  });
+  }
+  audio.addEventListener('timeupdate',afficherChapitre);
+  audio.addEventListener('seeked',afficherChapitre);
 })();
 </script>
 </body>
