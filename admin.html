@@ -82,6 +82,31 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
   .selListe{grid-template-columns:1fr;gap:5px}
   .selCheval{font-size:15.5px;padding:5px 8px}
 }
+
+/* Administration simplifiée (29/12/2026, captures de Bruno) : un seul écran
+   clair, boutons carrés, une seule taille d'écriture, Quinté et course par
+   course séparés, dépôt du fichier en premier. */
+body{background:#eef3fa}
+main>h1{font-size:24px;font-weight:700}
+#zone,#zone p,#zone button,#zone input,#zone summary{font-size:15px}
+#zone h2,#zone h3{font-size:16px;font-weight:700}
+#zone button,#zone .btn,#zone .valider,#zone input,#zone details.fam,#zone section.card,#zone .selCheval{border-radius:0!important}
+.sommaire{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.sommaire button{flex:0 0 auto;font-weight:600;min-height:40px;padding:7px 12px;background:#fff;color:#16305e;border:1px solid #c9a227}
+.sommaire button.actif{background:#16305e;color:#fff}
+.retourSommaire{font-weight:600;min-height:40px;padding:7px 12px;background:#fff;color:#16305e;border:1px solid #c9a227;box-shadow:none}
+details.fam{border:1px solid #c9a227;padding:0 12px}
+details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
+#cMaj{display:flex;flex-direction:column;border:1px solid #c9a227!important}
+#cMaj>h2,#cMaj>p{display:none}
+.guideAdmin{order:0;margin:4px 0 8px;padding:9px 11px;background:#eef3fa;border-left:4px solid #16305e}
+.etapeDepot{order:1}.etapePub{order:2}.etapeRecup{order:3}.etapeCpc{order:4}.etapeSel{order:5}.etapeLiens{order:6}
+.etape{border-top:1px solid #d7e0ee}
+.etapeCpc{border:1px solid #16305e;padding:12px;margin-top:14px;background:#f7faff}
+.apercuVide{margin:8px 0;padding:10px;background:#eef3fa;color:#16305e}
+.etapePub:has(#apercu:not([hidden])) .apercuVide{display:none}
+#majSite{font-size:16px!important;font-weight:700;padding:13px!important}
+@media(max-width:640px){main>h1{font-size:22px}.sommaire button{font-size:14px;padding:7px 10px}details.fam{padding:0 9px}}
 </style>
 </head>
 <body data-page="admin">
@@ -90,33 +115,35 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
 <nav class="sommaire" id="sommaireAdmin" tabindex="-1" aria-label="Sommaire de l'Administration">
-<button type="button" data-cible="famQuinte" class="actif">🏆 Mon Quinté</button>
-<button type="button" data-cible="famPronos">📰 Autres pronostics</button>
-<button type="button" data-cible="famPronos" data-ancre="cAudioHerve">🎧 Audioprono</button>
-<button type="button" data-cible="famManager">🐎 Turf Manager</button>
-<button type="button" data-cible="famPros">🐴 Professionnels</button>
-<button type="button" data-cible="famMembres">👥 Membres</button>
-<button type="button" data-cible="famOutils">🛠️ Outils</button>
+<button type="button" data-cible="famQuinte" class="actif">Mon Quinté</button>
+<button type="button" data-cible="famPronos">Autres pronostics</button>
+<button type="button" data-cible="famPronos" data-ancre="cAudioHerve">Audioprono</button>
+<button type="button" data-cible="famManager">Turf Manager</button>
+<button type="button" data-cible="famPros">Professionnels</button>
+<button type="button" data-cible="famMembres">Membres</button>
+<button type="button" data-cible="famOutils">Outils</button>
 </nav>
-<details class="fam" id="famQuinte" open><summary class="famt">🏆 Mon Quinté — sélection, fichier, publication</summary><div class="grille">
+<details class="fam" id="famQuinte" open><summary class="famt">Mon Quinté</summary><div class="grille">
 <section class="card" id="cMaj" style="border:2px solid var(--gold)">
 <h2>🏆 Mon Quinté — tout au même endroit</h2>
-<p style="color:var(--soft)">Ta sélection de demain, ton fichier, la publication et l'export. Rien n'est publié sans ton geste.</p>
-<div class="etape">
-<h3>⭐ Ta sélection Quinté de demain, en 8 chevaux</h3>
+<p class="guideAdmin"><strong>Quinté :</strong> étapes 1 à 3. <strong>Course par course :</strong> bloc séparé, plus bas. Rien n'est publié sans ton geste.</p>
+<div class="etape etapeSel">
+<h3>Ta sélection Quinté de demain, en 8 chevaux</h3>
 <div id="selDemain"><p>Je charge ta sélection de demain…</p></div>
 </div>
-<div class="etape">
-<h3>Étape 1 — Dépose ton fichier</h3>
-<details class="explMq"><summary>Comment ça marche, en phrases complètes</summary>
+<div class="etape etapeDepot">
+<h3>1. Quinté — dépose ton fichier</h3>
+<p>Choisis ton fichier Quinté, puis passe à l'étape 2.</p>
+<details class="explMq"><summary>Comment ça marche</summary>
 <p>Dépose ton fichier Quinté ou ton fichier course par course ci-dessous. Si ton fichier est rempli, il nourrira le site quand tu appuieras sur « Publier » à l'étape 2. Si sa feuille de saisie est vide, le site le remplira avec toutes les courses que tu as saisies ici, déjà calculées, et tu le récupéreras à l'étape 3.</p>
 </details>
 <input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p id="msg" class="msg"></p>
 </div>
-<div class="etape">
-<h3>Étape 2 — Publie, aujourd'hui ou demain</h3>
-<details class="explMq"><summary>Comment ça marche, en phrases complètes</summary>
+<div class="etape etapePub">
+<h3>2. Quinté — mets le site à jour</h3>
+<p class="apercuVide">Le bouton de mise à jour apparaîtra ici dès que ton fichier sera déposé à l'étape 1.</p>
+<details class="explMq"><summary>Comment ça marche</summary>
 <p>Après le dépôt de ton fichier, l'aperçu de ce que verront les membres apparaît ici même, avec les boutons pour publier tout de suite ou pour mettre la journée de demain en attente.</p>
 </details>
 <div id="apercu" hidden>
@@ -125,7 +152,7 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <p id="infoDate" class="note2"></p>
 <p id="zoneMaj" style="margin-top:16px"><button class="btn" id="majSite" type="button" style="display:block;width:100%;padding:16px;font-size:18px">Mettre à jour le site avec mon fichier</button></p>
 <p class="note2" id="majExplique">Un seul geste : le site lit la date dans ton fichier et fait ce qu'il faut tout seul. Journée d'aujourd'hui : elle paraît tout de suite. Journée de demain : elle est gardée en attente, le site l'affiche dès que le Quinté du jour est couru, et elle devient la journée en cours demain matin toute seule, sans autre geste de ta part. Journée déjà passée : elle est rangée en archive, sans toucher à la journée en cours.</p>
-<details class="explMq"><summary>Je veux choisir moi-même, en phrases complètes</summary>
+<details class="explMq"><summary>Je veux choisir moi-même</summary>
 <p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="publier" type="button">Publier maintenant, tout de suite</button><button class="btn ghost" id="publierAttente" type="button">Mettre en attente pour demain matin</button></p>
 </details>
 <p id="msg2" class="msg"></p>
@@ -137,32 +164,33 @@ details.pourquoi summary,details.explMq summary{cursor:pointer;font-weight:700;p
 <p id="msgB" class="msg"></p>
 </div>
 </div>
-<div class="etape">
-<h3>Étape 3 — Récupère ton fichier rempli</h3>
-<details class="explMq"><summary>Comment ça marche, en phrases complètes</summary>
+<div class="etape etapeRecup">
+<h3>3. Quinté — récupère ton fichier rempli</h3>
+<details class="explMq"><summary>Comment ça marche</summary>
 <p>Quand tu as déposé ton fichier à l'étape 1, appuie sur le bouton ci-dessous : ton fichier revient rempli avec toutes les journées saisies sur le site, déjà calculées, même après une semaine ou un mois sans ordinateur, sans recliquer CALCULER jour par jour.</p>
 </details>
 <p><a class="btn ghost" id="exportQuinte" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
-<div style="border:2px solid var(--gold);border-radius:12px;padding:14px;margin-top:14px">
-<h3 style="margin-top:0">🌙 Le soir — absorber les arrivées du course par course, puis basculer sur demain</h3>
-<p>Ce n'est pas le dépôt de l'étape 1, qui publie les pronostics. Ici, le soir, tu déposes ton fichier course par course du jour : le site écrit dans ton fichier, pour chaque course, l'arrivée et les rapports officiels du PMU, puis il te rend le même fichier, macros, couleurs et formules intactes. Tu l'enregistres à la place de l'ancien, tu l'ouvres, tu archives avec ton bouton habituel, et tu peux basculer sur la journée de demain déjà préparée dans ton fichier.</p>
+</div>
+<div class="etape etapeCpc">
+<h3>Course par course — le soir, arrivées et rapports</h3>
+<p>Dépose ton fichier course par course du jour. Le site y écrit les arrivées et les rapports, puis te rend le fichier complété à télécharger.</p>
 <input type="file" id="fichierCpcSoir" accept=".xlsm,.xlsx" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p class="msg" id="msgCpcSoir"></p>
 <div id="bilanCpcSoir"></div>
 <p id="zoneDlCpcSoir" hidden><a class="btn" id="dlCpcSoir" style="display:block;text-align:center;text-decoration:none">⬇ Télécharger mon fichier course par course complété</a></p>
-<p class="note2" id="apresCpcSoir" hidden>Le fichier téléchargé porte un nom différent, avec la date des arrivées, pour ne jamais écraser ton fichier de travail sans que tu le voies. Ouvre-le, vérifie que ta feuille Saisie Demain est intacte, archive avec ton bouton habituel, puis bascule sur la journée de demain. Si une course dit « rapports pas encore publiés », son arrivée est quand même écrite : redépose le fichier un peu plus tard et le site complétera les rapports, sans rien refaire d'autre.</p>
+<p class="note2" id="apresCpcSoir" hidden>Ouvre le fichier téléchargé, archive avec ton bouton habituel, puis bascule sur demain. Si un rapport manque encore, redépose le fichier plus tard.</p>
 </div>
-</div>
-<div class="etape">
-<h3>Et aussi, toujours depuis ici</h3>
-<details class="explMq"><summary>Ouvrir les autres pages, en phrases complètes</summary>
+
+<div class="etape etapeLiens">
+<h3>Autres accès Quinté</h3>
+<details class="explMq"><summary>Ouvrir les autres pages</summary>
 <p class="liens2">Sans ton fichier, tu peux remplir ton tableau sur ton téléphone : <a href="/admin-quinte-telephone.html">ouvrir le Quinté téléphone</a>.<br>
 Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a href="/admin-quinte-historique.html">ouvrir le Quinté historique privé</a>.</p>
 </details>
 </div>
 </section>
 </div></details>
-<details class="fam" id="famPronos"><summary class="famt">📰 Autres pronostics — Audioprono, tickets, fiches, analyses, études</summary><div class="grille">
+<details class="fam" id="famPronos"><summary class="famt">Autres pronostics</summary><div class="grille">
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
 
 <section class="card" id="cVideosVitrine" hidden style="grid-column:1/-1;border:2px solid var(--gold)">
