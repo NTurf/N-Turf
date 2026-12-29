@@ -211,9 +211,8 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 </div>
 </div>
 <div class="etape etapeCpc">
-<h3>Course par course — le soir, arrivées et rapports</h3>
-<p>Dépose ton fichier course par course du jour. Le site y écrit les arrivées et les rapports, puis te rend le fichier complété à télécharger.</p>
-<input type="file" id="fichierCpcSoir" accept=".xlsm,.xlsx" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
+<h3>Course par course — ton fichier complété</h3>
+<p>Tu n'as rien d'autre à déposer : dès ton fichier choisi ci-dessus, le site y écrit tout seul les arrivées et les rapports des journées déjà courues, puis te rend le fichier complété à télécharger ici.</p>
 <p class="msg" id="msgCpcSoir"></p>
 <div id="bilanCpcSoir"></div>
 <p id="zoneDlCpcSoir" hidden><a class="btn" id="dlCpcSoir" style="display:block;text-align:center;text-decoration:none">⬇ Télécharger mon fichier course par course complété</a></p>
@@ -332,7 +331,7 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
       if(!jour||!reunion||!course){ dire('Pour le course par course, écris la date, le numéro de la réunion et le numéro de la course, par exemple Réunion 1, Course 4.'); return; }
     }
     bouton.disabled=true; dire('Envoi de l’audio en cours, ne ferme pas la page…');
-    f.arrayBuffer().then(function(buf){
+    Promise.resolve(buf).then(function(buf){
       return fetch('/api/admin/audio-herve',{method:'POST',credentials:'same-origin',
         headers:{'content-type':f.type||'audio/mpeg',
           'x-audio-titre':encodeURIComponent(titre.value.trim()||titreParDefaut()),
@@ -533,17 +532,16 @@ document.getElementById('detGo').onclick = function(){
 // la carte principale, au même endroit que le fichier Quinté. L'étape 1
 // publie les pronostics ; ici on complète le fichier du jour pour archiver
 // et basculer sur demain. Quinté et course par course restent séparés.
-(function(){
-  var inp = document.getElementById('fichierCpcSoir'); if (!inp) return;
+window.completerCpcAuto = function(f, buf){
   var E = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
-  inp.onchange = function(){
-    var f = this.files[0]; if (!f) return;
+  {
+    if (!f) return;
     var m = document.getElementById('msgCpcSoir');
-    m.className = 'msg'; m.textContent = 'Lecture de ton fichier course par course…';
+    m.className = 'msg'; m.textContent = 'Le site complète ton fichier course par course, arrivées et rapports…';
     document.getElementById('bilanCpcSoir').innerHTML = '';
     document.getElementById('zoneDlCpcSoir').hidden = true;
     document.getElementById('apresCpcSoir').hidden = true;
-    f.arrayBuffer().then(function(buf){
+    Promise.resolve(buf).then(function(buf){
       m.textContent = 'Recherche des arrivées et des rapports au PMU…';
       return CPCR.mettreAJour(XLSX, JSZip, buf, function(date, reunions){
         return fetch('/api/admin/cpc-remplir', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'},
@@ -570,8 +568,8 @@ document.getElementById('detGo').onclick = function(){
           document.getElementById('apresCpcSoir').hidden = false;
         });
     }).catch(function(e){ m.className = 'msg err'; m.textContent = e.message || 'Erreur.'; });
-  };
-})();
+  }
+};
 </script>
 <script>
 (function(){
@@ -638,6 +636,12 @@ function traiterDepot(f, origine){
         // affinée sort automatiquement dans le course par course historique
         // privé (Quinté en 8 chevaux, autres courses en 5), demain compris.
         absorberCpc();
+        // Comme avant, un seul dépôt suffit (29/12/2026, Bruno) : si la
+        // journée de « Saisie Journaux » est déjà courue, le site complète
+        // le même fichier tout seul, arrivées et rapports, sans second
+        // dépôt dans un bloc en dessous. Demain à venir n'est pas touché.
+        var isoJour = isoDe(CPC.jour);
+        if (isoJour && isoJour <= aujIso) window.completerCpcAuto(f, r.result);
       } else {
         // Vase communicant (27/12/2026) : le fichier maître est conservé dès le
         // dépôt, même si sa feuille Saisie est vide (course saisie sur le site).
@@ -772,7 +776,7 @@ function majBoutons(){
   var futur = iso(donnees && donnees.date) > iso(auj);
   var passe = iso(donnees && donnees.date) < iso(auj);
   var cpc = typeF === 'cpc';
-  document.getElementById(cpc ? 'infoDateCpc' : 'infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente.' + (cpc ? ' Pour absorber ses arrivées dans ton fichier, utilise le bloc du soir, juste en dessous.' : ' Pour absorber ses arrivées dans ton fichier, utilise le bloc du soir dans « Course par course ».') : futur ? (cpc ? ' C\'est une journée à venir : elle est gardée en attente dès le dépôt, et elle paraîtra demain matin toute seule, sans autre geste de ta part.' : ' C\'est une journée à venir : elle est gardée en attente dès le dépôt, et le site l\'affiche dès que le Quinté du jour est couru, sans autre geste de ta part.') : ' C\'est la journée d\'aujourd\'hui : elle paraît tout de suite, dès le dépôt du fichier.');
+  document.getElementById(cpc ? 'infoDateCpc' : 'infoDate').textContent = 'Cette journée est du ' + (donnees.date || '?') + ', nous sommes le ' + auj + '.' + (passe ? ' C\'est une journée déjà passée : elle ne sera pas republiée par-dessus aujourd\'hui, et elle ne partira pas en attente.' + (cpc ? ' Le site complète ton fichier tout seul, arrivées et rapports, juste en dessous : tu n\'as rien d\'autre à déposer.' : ' Pour absorber ses arrivées dans ton fichier, dépose-le dans « Course par course ».') : futur ? (cpc ? ' C\'est une journée à venir : elle est gardée en attente dès le dépôt, et elle paraîtra demain matin toute seule, sans autre geste de ta part.' : ' C\'est une journée à venir : elle est gardée en attente dès le dépôt, et le site l\'affiche dès que le Quinté du jour est couru, sans autre geste de ta part.') : ' C\'est la journée d\'aujourd\'hui : elle paraît tout de suite, dès le dépôt du fichier.');
   document.getElementById('publier').className = 'btn ghost';
   document.getElementById('publierAttente').className = 'btn ghost';
   document.getElementById('publier').disabled = false;
@@ -783,7 +787,7 @@ function majBoutons(){
   maj.textContent = futur
     ? quoiMaj + ' : garder la journée du ' + donnees.date + ' pour demain matin'
     : passe
-      ? quoiMaj + ' : ranger la journée du ' + donnees.date + ' en archive'
+      ? 'Journée du ' + donnees.date + ' déjà rangée en archive — fichier complété ci-dessous'
       : quoiMaj + ' : publier la journée du ' + donnees.date + ' tout de suite';
 }
 function publier(attente, b){
@@ -827,6 +831,13 @@ document.getElementById('majSiteCpc').onclick = function(){
   if (!donnees || typeF !== 'cpc') { document.getElementById('msg2Cpc').textContent = 'Dépose d\'abord ton fichier course par course, juste au-dessus.'; return; }
   var auj = new Date().toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric'});
   var iso = function(x){ return String(x || '').split('/').reverse().join('-'); };
+  if (iso(donnees.date) < iso(auj)) {
+    // Journée déjà passée : rangée en archive dès le dépôt, et le fichier
+    // est complété tout seul en dessous. Aucune republication, aucun refus.
+    var m = document.getElementById('msg2Cpc'); m.className = 'msg ok';
+    m.textContent = '✓ C\'est fait : la journée du ' + donnees.date + ' est rangée en archive, et ton fichier complété arrive juste en dessous. La journée en cours n\'a pas été touchée.';
+    return;
+  }
   publier(iso(donnees.date) > iso(auj), this);
 };
 document.getElementById('majSite').onclick = function(){
