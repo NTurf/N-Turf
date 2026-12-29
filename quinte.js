@@ -170,14 +170,18 @@ var NT = (function(){
   // 29/12/2026 (Bruno) : panneau validé « bleu marine doux », le moins
   // pire des panneaux proposés, et chiffres toujours en bleu marine,
   // jamais blanc puis noir : le fond reste donc clair à toutes les places.
-  // 29/12/2026 (Bruno) : « il y a une couleur forte, on prend quatre
-  // tons en dessous, c'est la couleur deuxième, on reprend encore quatre
-  // tons en dessous, c'est la couleur troisième, et ainsi de suite ».
-  // Une seule couleur bleu marine doux, même teinte partout : le premier
-  // est le plus soutenu (62 % de clarté), puis exactement quatre points
-  // de clarté en plus à chaque place. Chiffre toujours bleu marine.
+  // 29/12/2026 (Bruno) : le dégradé par place seul ne respectait pas
+  // les scores de chaque case. La couleur vient donc maintenant de la
+  // force réelle de la case (forceApproche, page Score du fichier,
+  // places de 1 à 5 comptées de 5 à 1) : case la plus forte de la ligne
+  // en bleu marine doux soutenu (62 % de clarté), case la plus faible
+  // presque blanche (90 %), et entre les deux l'écart suit l'écart des
+  // scores, sans inverser leur ordre. Chiffre toujours bleu marine.
+  // La cote midi, sans ligne dans la page Score, garde un dégradé
+  // régulier par place (repli de forceApproche).
   function fondApproche(q, nom, rang, total){
-    return 'hsl(214,48%,' + Math.min(62 + 4 * rang, 94) + '%)';
+    var force = forceApproche(q, nom, rang, total);
+    return 'hsl(214,48%,' + Math.round(90 - 28 * force) + '%)';
   }
   function styleApproche(q, nom, rang, total){
     return 'background:' + fondApproche(q, nom, rang, total) + '!important;color:#0D1E3D!important';
@@ -411,7 +415,7 @@ var NT = (function(){
     if (approches.length || ligneMidi.length) {
       var nbColonnes = Math.max(ligneMidi.length, Math.max.apply(null, approches.map(function(k){ return q.approches[k].selection.length; }).concat([0])));
       h += '<h3 class="pq-titre" id="pq-approches">Les approches</h3>';
-      h += '<p class="note2"><b>Lecture des cases :</b> une seule couleur bleu marine doux, plus soutenue pour le premier, puis quatre tons plus clair à chaque place. <b>Contour rouge :</b> cheval à l’arrivée. Aucune promesse de gain.</p>';
+      h += '<p class="note2"><b>Lecture des cases :</b> une seule couleur bleu marine doux, plus soutenue quand la case est forte, plus claire quand elle est faible. <b>Contour rouge :</b> cheval à l’arrivée. Aucune promesse de gain.</p>';
       h += '<div class="pq-tableau"><table class="saisie pq-approches-table"><tbody>';
       if (ligneMidi.length) {
         h += '<tr class="pq-approche-ligne"><th>Cote midi</th>' + ligneMidi.map(function(n, i){
@@ -449,7 +453,7 @@ var NT = (function(){
       var rangSynthese = {};
       (q.synthese || []).forEach(function(n, i){ if (rangSynthese[n] === undefined) rangSynthese[n] = i; });
       h += '<section id="pq-cotes"><h3 class="pq-titre">Les partants</h3>' +
-        '<p class="note2"><b>Lecture des lignes :</b> même bleu marine doux que les classements, plus soutenu pour le premier de la synthèse, puis quatre tons plus clair à chaque place. La place est écrite à côté du nom du cheval.</p>' +
+        '<p class="note2"><b>Lecture des lignes :</b> même bleu marine doux que les classements, plus soutenu quand la case de la synthèse est forte, plus clair quand elle est faible. La place est écrite à côté du nom du cheval.</p>' +
         '<div class="pq-partants-wrap"><table class="pq-partants"><thead><tr><th>N°</th><th>Cheval</th><th>'+(trotQ ? 'Driver' : 'Jockey')+'</th><th>Entraîneur</th><th>Musique</th><th>'+(aCotesMidi ? 'Cote du midi' : 'Cote du matin')+'</th></tr></thead><tbody>' +
         live.partants.slice().sort(function(a,b){ return a.n - b.n; }).map(function(p){
           var det = [];
