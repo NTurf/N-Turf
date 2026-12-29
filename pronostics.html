@@ -369,13 +369,35 @@ body:not(.vue-fanny) .legcpc[open] ul{border:1px solid #CBD6E6;box-shadow:0 4px 
   #sQ .pq-nums td.pq-num{font-size:14.5px;padding:3.5px 0}
   #sQ .pq-cpc-aligne .ch{height:28px;font-size:15px;line-height:28px}
 }
+
+/* 29/12/2026 (Bruno) : tous les boutons aux couleurs du site, alignés sur
+   une seule ligne, carrés et pas ovales. Liens Quinté+ et sommaire du
+   tableau sur la même rangée, blanc et bleu marine, bord doré fin,
+   bouton actif bleu marine et doré. Sur téléphone, la rangée reste sur
+   une seule ligne et défile du doigt. Le flash spécial passe lui aussi
+   aux couleurs du site, bleu marine et doré, fini le rouge. */
+.pq-boutons-ligne{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:thin}
+.pq-boutons-ligne #liensQ,.pq-boutons-ligne #liensC,.pq-boutons-ligne #sommaireQ{display:contents}
+.pq-boutons-ligne a,.pq-boutons-ligne button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:4px;border:1.5px solid #C9960C;background:#fff;color:#0D1E3D;font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 #fff}
+.pq-boutons-ligne a:hover,.pq-boutons-ligne button:hover{background:#EAF0FA;border-color:#0D1E3D}
+.pq-boutons-ligne a.on{background:#0D1E3D;color:#F0B429;border-color:#0D1E3D}
+@media(min-width:900px){
+  .pq-boutons-ligne{overflow:visible}
+  .pq-boutons-ligne a,.pq-boutons-ligne button{flex:1 1 auto;min-width:0;padding:6px 3px;font-size:12.5px}
+}
+.pq-audio a{border-radius:4px!important}
+.pq-flash{background:linear-gradient(135deg,#0D1E3D,#16325F);color:#fff;border:1.5px solid #C9960C;border-radius:4px;box-shadow:0 6px 18px rgba(13,30,61,.20)}
+.pq-flash b{color:#F0B429}
+.pq-flash a{color:#F0B429}
+#sQ .btn,#sC .btn,#audioQuinte .btn{border-radius:4px}
+.pq-syn-rang,.pq-partants .pq-syn-rang{border-radius:3px}
 </style>
 </head>
 <body data-page="membres">
 <main>
 <h1>Pronostics</h1>
 <p class="pq-sous" id="sousQ">Le tableau A · B · C · D, les croisements, puis la synthèse : tout sur une page.</p>
-<p class="pq-audio" style="margin:0 0 8px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:#0D1E3D;color:#fff;border:2px solid #E3B341;font-weight:900;font-size:15px;text-decoration:none">🎧 Audioprono · Hervé et Patricia</a></p>
+<p class="pq-audio" style="margin:0 0 8px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:4px;background:#0D1E3D;color:#fff;border:1.5px solid #C9960C;font-weight:800;font-size:15px;text-decoration:none">🎧 Audioprono · Hervé et Patricia</a></p>
 <section class="card" id="audioQuinte" hidden style="border:2px solid #E3B341;padding:12px 14px;margin:0 0 10px"></section>
 <script>
 // Audio Quinté déposé depuis l'Administration, bouton « Quinté » (29/12/2026, Bruno)
@@ -399,15 +421,17 @@ fetch('/api/audio-herve?categorie=quinte',{credentials:'same-origin'})
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="inviteV" class="note" hidden>👋 Tu visites N-TURF sans compte : tu vois les 3 premiers chevaux de chaque synthèse. <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les sélections complètes, le tableau du Quinté+, les études et participer au concours et à La Balançoire. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
-<nav class="tabs" id="liensQ" style="padding:0 0 10px;flex-wrap:wrap"><a href="#" class="on">Quinté+</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/hippodrome.html#quinte">Pronos Hippodrome du Quinté+</a></nav>
-<nav class="tabs" id="liensC" style="padding:0 0 10px;flex-wrap:wrap;display:none"><a href="#" class="on">Course par course</a><a href="/fiches-membres.html">Les pronostiqueurs</a><a href="/jeu.html">🎯 La Balançoire</a><a href="/etudes.html#etout">Outsiders du jour</a></nav>
+<div class="pq-boutons-ligne">
+<nav class="tabs" id="liensQ"><a href="#" class="on">Quinté+</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/hippodrome.html#quinte" title="Pronos Hippodrome du Quinté+">Pronos Hippodrome</a></nav>
+<nav class="tabs" id="liensC" style="display:none"><a href="#" class="on">Course par course</a><a href="/fiches-membres.html">Les pronostiqueurs</a><a href="/jeu.html">🎯 La Balançoire</a><a href="/etudes.html#etout">Outsiders du jour</a></nav>
 <nav class="pq-sommaire" id="sommaireQ" aria-label="Sommaire des Pronos Quinté+">
-<button type="button" data-cible="pq-lignes">Tableau A · B · C · D</button>
+<button type="button" data-cible="pq-lignes">Tableau A·B·C·D</button>
 <button type="button" data-cible="pq-citations">Croisements</button>
 <button type="button" data-cible="pq-classements">Pondéré · Synthèse · Perso</button>
 <button type="button" data-cible="pq-approches">Les approches</button>
 <button type="button" data-cible="pq-cotes">Cotes et rapports</button>
 </nav>
+</div>
 <span id="oQ" hidden></span><span id="oC" hidden></span><span id="oF" hidden></span>
 <section class="card" id="sQ"><div id="rendu"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="sC" hidden><div id="renduC"><p class="empty">Chargement…</p></div></section>
