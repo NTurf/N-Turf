@@ -382,6 +382,49 @@ export function fusionDeauvilleCaptures(cpc) {
   re.courses.sort((x, y) => numCourse(x.course) - numCourse(y.course));
   return change;
 }
+// Pronostics de Cagnes-sur-Mer le 29/12/2026, créés le jour même à la
+// demande de Bruno (13 h 33 : « les pronos ont de nouveau disparu »,
+// « C'est marqué la synthèse arrive ») : les captures envoyées le
+// 28/12/2026 au soir ne contenaient que Vincennes et Deauville, la
+// réunion de Cagnes-sur-Mer n'était donc rangée nulle part sur le site.
+// Deux classements relus le 29/12/2026, synthèse par la règle gelée du
+// site, en entier, jamais réduite à quatre choix. Synthèse seulement
+// en public : aucune provenance, aucune méthode, aucun nom de source.
+const CAGNES_29_12 = [
+  { course: 'C1', a: [4, 5, 1, 8, 6], b: [4, 8, 5, 2] },
+  { course: 'C2', a: [4, 1, 3, 8, 2, 5], b: [4, 1, 2, 3] },
+  { course: 'C3', a: [3, 4, 5, 6, 1, 9], b: [4, 1, 3, 9, 2] },
+  { course: 'C4', a: [3, 1, 4, 5, 9, 8], b: [1, 4, 3, 5, 9] },
+  { course: 'C5', a: [2, 7, 3, 14, 8, 4], b: [14, 2, 13, 3, 7, 8, 4] },
+  { course: 'C6', a: [10, 3, 9, 2, 8, 5], b: [6, 10, 3, 2, 9] },
+  { course: 'C7', a: [4, 1, 5, 8, 2, 6], b: [5, 2, 4, 8, 9] },
+];
+// Remet Cagnes-sur-Mer dans la journée du 29/12/2026 si la réunion ou
+// une de ses courses manque, sans toucher aux réunions déjà publiées
+// ni aux arrivées. Renvoie vrai si la journée a changé.
+export function fusionCagnesCaptures(cpc) {
+  if (!cpc || !Array.isArray(cpc.reunions) || isoDe(cpc.date) !== '2026-12-29') return false;
+  let re = cpc.reunions.find((x) => norm(x.hippodrome || x.brut).includes('cagnes'));
+  let change = false;
+  if (!re) {
+    re = { nom: 'Réunion 3', hippodrome: 'Cagnes-sur-Mer', brut: 'Cagnes-sur-Mer', discipline: 'Obstacle', courses: [] };
+    cpc.reunions.push(re); change = true;
+  }
+  if (!Array.isArray(re.courses)) re.courses = [];
+  for (const d of CAGNES_29_12) {
+    const c = re.courses.find((x) => numCourse(x.course) === numCourse(d.course));
+    if (c && Array.isArray(c.synthese) && c.synthese.length) continue;
+    const neuf = {
+      course: d.course, sources: { a: d.a.slice(), b: d.b.slice() },
+      synthese: syntheseMeilleurRang(d.a, d.b) || d.a.slice(0, 8),
+      choix: [], notes: [], arrivee: [], rapports: {},
+    };
+    if (c) Object.assign(c, neuf); else re.courses.push(neuf);
+    change = true;
+  }
+  re.courses.sort((x, y) => numCourse(x.course) - numCourse(y.course));
+  return change;
+}
 // Réunions préparées par Bruno mais absentes de la journée publiée (attente
 // ou absorption privée du fichier) : on les remet en place, sans écraser
 // une réunion ou une course déjà publiée. Renvoie vrai si ça a changé.
@@ -452,8 +495,10 @@ export async function basculerCpcDuJour(db) {
       if (isoDe(pub.date) === auj) {
         let change = fusionReperesCaptures(pub);
         if (fusionDeauvilleCaptures(pub)) change = true;
+        if (fusionCagnesCaptures(pub)) change = true;
         if (await fusionReunionsManquantes(db, pub, auj)) change = true;
         if (fusionDeauvilleCaptures(pub)) change = true;
+        if (fusionCagnesCaptures(pub)) change = true;
         if (change) {
           try { await enrichirCpc(db, pub); } catch (e) { /* on publie tel quel */ }
           await ecrireContenu(db, 'cpc', pub);
@@ -488,8 +533,10 @@ export async function basculerCpcDuJour(db) {
     }
     fusionReperesCaptures(cand);
     fusionDeauvilleCaptures(cand);
+    fusionCagnesCaptures(cand);
     try { await fusionReunionsManquantes(db, cand, auj); } catch (e) { /* on bascule tel quel */ }
     fusionDeauvilleCaptures(cand);
+    fusionCagnesCaptures(cand);
     try { await enrichirCpc(db, cand); } catch (e) { /* on bascule tel quel */ }
     await ecrireContenu(db, 'cpc', cand);
     await ecrireContenu(db, 'cpc-' + auj, cand);
