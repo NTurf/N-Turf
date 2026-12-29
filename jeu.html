@@ -52,6 +52,18 @@
 .crDepli[open] .crFleche{transform:rotate(180deg)}
 .crDepli:not([open]) .crMot::before{content:'Déplier'}
 .crDepli[open] .crMot::before{content:'Replier'}
+/* Rapports officiels dépliables (29/12/2026, Bruno) : titre toujours
+   visible, bouton Déplier/Replier bien visible, rapports repliés au départ
+   et ouverts seulement à la demande. Bouton carré, écriture normale. */
+.rapDepli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;-webkit-tap-highlight-color:transparent}
+.rapDepli>summary::-webkit-details-marker{display:none}
+.rapDepli .rapTitre{font-size:16px;font-weight:600;color:#174A8B}
+.rapDepli .rapBouton{flex:none;display:inline-flex;align-items:center;gap:5px;background:#1E5BB5;color:#fff;border:1px solid #C9A227;border-radius:0;padding:5px 12px;font-size:14px;font-weight:600;line-height:1.2}
+.rapDepli .rapFleche{display:inline-block;transition:transform .2s}
+.rapDepli[open] .rapFleche{transform:rotate(180deg)}
+.rapDepli:not([open]) .rapMot::before{content:'Déplier'}
+.rapDepli[open] .rapMot::before{content:'Replier'}
+.rapDepli table.rap{margin-top:8px}
 </style>
 </head>
 <body data-page="jeu">
@@ -389,14 +401,14 @@ function dessinerCourse(){
   h += '<div class="blk" id="compteRendu" hidden></div>';
   // 3. Après la course : rapports officiels et répartition 20 € sur les 3 premiers de la synthèse
   if (c.arrivee && c.arrivee.length && d.rapports && d.rapports.length) {
-    h += '<div class="blk"><b>Rapports officiels</b>' + (PAYS ? ' <span class="aide">(pour 1 ' + UNITE + ')</span>' : '') + '<table class="rap" style="width:100%">' + d.rapports.map(function(r, i, T2){ var nm = r.comb && r.comb.length && T2.filter(function(y){ return y.nom === r.nom; }).length > 1 ? r.nom + ' ' + r.comb.join('-') : r.nom; return '<tr><td>' + E(nm) + '</td><td style="text-align:right">' + N(r.euros) + ' ' + UNITE + '</td></tr>'; }).join('') + '</table>';
+    h += '<details class="blk rapDepli"><summary><span class="rapTitre">Rapports officiels' + (PAYS ? ' <span class="aide">(pour 1 ' + UNITE + ')</span>' : '') + '</span><span class="rapBouton"><span class="rapMot"></span><span class="rapFleche">▾</span></span></summary><table class="rap" style="width:100%">' + d.rapports.map(function(r, i, T2){ var nm = r.comb && r.comb.length && T2.filter(function(y){ return y.nom === r.nom; }).length > 1 ? r.nom + ' ' + r.comb.join('-') : r.nom; return '<tr><td>' + E(nm) + '</td><td style="text-align:right">' + N(r.euros) + ' ' + UNITE + '</td></tr>'; }).join('') + '</table>';
     if (window.NTREP && c.definitive && S && S.sel && S.sel.length >= 3 && !S.masques && !S.stat) {
       var ex1 = (c.exaequo || []).filter(function(e){ return e.rang === 1; })[0];
       var rs = NTREP.calculer(S.sel, c.partants, ex1 ? ex1.chevaux : [c.arrivee[0]], d.rapports);
       if (rs.etat === 'joue') h += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' class="pos"' : '') + '>' + ch.n + ' (' + N(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N(rs.mise) + ' € · rapporté ' + N(rs.retour) + ' € · net <b class="' + (rs.net >= 0 ? 'pos' : 'neg') + '">' + (rs.net >= 0 ? '+' : '−') + N(Math.abs(rs.net)) + ' €</b> <a href="' + (PAYS ? '/stats-int.html?pays=' + PAYS : '/stats.html#repart') + '">Bilan</a></p>';
       else if (rs.etat === 'nonjouable') h += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> : non jouable (' + E(rs.raison) + ')</p>';
     }
-    h += '</div>';
+    h += '</details>';
   }
   if (d.mesParis.length) h += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   // 4. La Balançoire (membres, course ouverte) : on joue directement sur la course
