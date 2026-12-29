@@ -354,8 +354,13 @@ var NT = (function(){
     // approches TCR/ALGO/PERSO partagent le même nombre de colonnes (celui
     // du classement le plus long), donc chaque chiffre est aligné sous
     // celui du dessus, espaces identiques, téléphone et ordinateur.
+    // 29/12/2026 (Bruno) : calibrer les trois tableaux ensemble. La cote
+    // midi compte aussi dans la grille commune : tableau des lignes,
+    // tableau pondéré/synthèse/perso et tableau des approches (cote midi,
+    // TCR, ALGO, PERSO) ont exactement le même nombre de colonnes, donc
+    // la même largeur de case et chaque chiffre en face de celui du dessus.
     var nbCols = Math.max(8, (q.synthese || []).length + (q.masques || 0), (q.perso || []).length,
-      (q.pondere || []).length,
+      (q.pondere || []).length, (q.ticketMidi || []).length, (q.classementCoteMidi || []).length,
       Math.max.apply(null, ['A','B','C','D'].map(function(L){ return ((q.lignes || {})[L] || []).length; }).concat([0])),
       Math.max.apply(null, ['TCR','ALGO','PERSO'].map(function(k){ return (((q.approches || {})[k] || {}).selection || []).length; }).concat([0])));
     function casesVides(n, balise){

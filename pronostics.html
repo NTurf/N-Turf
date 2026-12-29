@@ -340,6 +340,35 @@ body:not(.vue-fanny) .ch.asso{background:linear-gradient(180deg,#EAF0FA,#D9E4F4)
 body:not(.vue-fanny) .plist .pt{background:#fff;border-bottom:1px solid #E3EAF5;padding-left:8px}
 body:not(.vue-fanny) .plist .pt:nth-child(even){background:#F7F9FD}
 body:not(.vue-fanny) .legcpc[open] ul{border:1px solid #CBD6E6;box-shadow:0 4px 14px rgba(13,30,61,.06)}
+/* 29/12/2026 (Bruno) : calibrer les trois tableaux ensemble, tableau des
+   lignes A B C D, tableau pondéré/synthèse/perso et tableau des approches
+   cote midi/TCR/ALGO/PERSO. Même grille (quinte.js compte la cote midi),
+   même colonne de libellés, même hauteur de ligne, même taille de chiffres,
+   mêmes encadrés fins et écarts resserrés, pour les lire d'un seul coup
+   d'œil, ordinateur et téléphone. */
+#sQ .pq-titre{font-size:18px;line-height:1.25;margin:10px 0 4px}
+#sQ .note2{line-height:1.35;margin:2px 0 5px}
+#sQ .pq-tableau{border:1px solid #9FB4D2;border-radius:10px}
+#sQ .pq-tableau table.saisie{width:100%;table-layout:fixed;border-collapse:collapse;font-size:16px;line-height:1.25}
+#sQ .pq-tableau table.saisie th{width:150px;box-sizing:border-box;font-size:13.5px;line-height:1.25;padding:5px 8px;vertical-align:middle}
+#sQ .pq-tableau table.saisie td{box-sizing:border-box;font-size:16px;line-height:1.25;padding:5px 0;vertical-align:middle}
+#sQ .pq-approches-table th{font-size:13.5px!important}
+#sQ .pq-approches-table td{font-size:16px;padding:5px 0}
+#sQ .pq-details{margin:6px 0}
+#sQ .pq-nums th{font-size:13px;line-height:1.25;padding:4px 8px}
+#sQ .pq-nums td.pq-num{font-size:15.5px;line-height:1.25;padding:4px 0}
+#sQ .pq-cpc-aligne .ch{height:30px;font-size:16px;line-height:30px}
+@media(max-width:760px){
+  #sQ .pq-titre{font-size:16.5px;margin:9px 0 4px}
+  #sQ .pq-tableau table.saisie{font-size:14.5px}
+  #sQ .pq-tableau table.saisie th{width:74px;font-size:12px;padding:4px 5px}
+  #sQ .pq-tableau table.saisie td{font-size:14.5px;padding:4px 0}
+  #sQ .pq-approches-table th{font-size:12px!important}
+  #sQ .pq-approches-table td{font-size:14.5px;padding:4px 0}
+  #sQ .pq-nums th{font-size:11.5px;padding:3.5px 5px}
+  #sQ .pq-nums td.pq-num{font-size:14.5px;padding:3.5px 0}
+  #sQ .pq-cpc-aligne .ch{height:28px;font-size:15px;line-height:28px}
+}
 </style>
 </head>
 <body data-page="membres">
@@ -371,7 +400,7 @@ body:not(.vue-fanny) .legcpc[open] ul{border:1px solid #CBD6E6;box-shadow:0 4px 
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229petits-scores"></script>
+<script src="/quinte.js?v=20261229trois-tableaux"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
