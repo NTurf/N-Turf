@@ -550,19 +550,41 @@ window.completerCpcAuto = function(f, buf){
           var plan = res.plan;
           var faites = res.bilan.filter(function(x){ return x.arrivee; }).length;
           var completes = res.bilan.filter(function(x){ return x.etat === 'ok'; }).length;
-          var parH = {};
-          res.bilan.forEach(function(x){ (parH[x.reunion] = parH[x.reunion] || []).push(x); });
-          document.getElementById('bilanCpcSoir').innerHTML = Object.keys(parH).map(function(h){
-            return '<h3>' + E(h) + '</h3><table class="st">' + parH[h].map(function(x){
-              return '<tr><td>C' + x.course + '</td><td>' + (x.arrivee ? '✓ ' + x.arrivee.join(' - ') + (x.etat === 'ok' ? '' : ' <span style="color:var(--mute)">(' + E(x.etat) + ')</span>') : '<span style="color:var(--mute)">' + E(x.etat) + '</span>') + '</td></tr>';
-            }).join('') + '</table>';
+          // 29/12/2026 au soir (Bruno : fichier du 29, rempli le 28) : les
+          // deux feuilles etaient remplies, mais l'ecran montrait d'abord
+          // l'ancien jour et le fichier telecharge portait sa date. Le jour
+          // meme passe en premier, le message nomme chaque date et sa
+          // feuille, et le fichier telecharge porte la date du jour meme.
+          var dateDe = function(x){ var mm = /(\d{2}\/\d{2}\/\d{4})$/.exec(x.reunion || ''); return mm ? mm[1] : plan.date; };
+          var isoD = function(d){ return d.split('/').reverse().join('-'); };
+          var parDate = {};
+          res.bilan.forEach(function(x){ var d = dateDe(x); (parDate[d] = parDate[d] || []).push(x); });
+          var dates = Object.keys(parDate).sort(function(a, b){ return isoD(b) < isoD(a) ? -1 : 1; });
+          document.getElementById('bilanCpcSoir').innerHTML = dates.map(function(d){
+            var parH = {};
+            parDate[d].forEach(function(x){ (parH[x.reunion] = parH[x.reunion] || []).push(x); });
+            return '<h3>Arrivées du ' + E(d) + '</h3>' + Object.keys(parH).map(function(h){
+              return '<h4>' + E(h.replace(/ · \d{2}\/\d{2}\/\d{4}$/, '')) + '</h4><table class="st">' + parH[h].map(function(x){
+                return '<tr><td>C' + x.course + '</td><td>' + (x.arrivee ? '✓ ' + x.arrivee.join(' - ') + (x.etat === 'ok' ? '' : ' <span style="color:var(--mute)">(' + E(x.etat) + ')</span>') : '<span style="color:var(--mute)">' + E(x.etat) + '</span>') + '</td></tr>';
+              }).join('') + '</table>';
+            }).join('');
           }).join('');
           if (!faites) { m.className = 'msg err'; m.textContent = "Aucune arrivée à absorber pour l'instant : regarde le détail ci-dessus, course par course. Rien n'a été modifié dans ton fichier."; return; }
           m.className = 'msg ok';
-          m.textContent = '✓ ' + faites + ' arrivée' + (faites > 1 ? 's' : '') + ' absorbée' + (faites > 1 ? 's' : '') + ' dans ton fichier, dont ' + completes + ' course' + (completes > 1 ? 's' : '') + ' avec les rapports complets. Télécharge ton fichier complété ci-dessous.';
-          var a = document.getElementById('dlCpcSoir'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + plan.date.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm');
-          if (res.demainAbsorbe) m.textContent += ' Ta bascule n\'avait pas été faite : la journée du ' + plan.demain.date + ' de ta feuille Saisie Demain a aussi été mise à jour, arrivées et rapports, dans la même feuille. Archive d\'abord la journée du ' + plan.date + ', puis bascule, puis archive la journée du ' + plan.demain.date + '.';
-          else if (plan.demain) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
+          var phrases = dates.map(function(d){
+            var n = parDate[d].filter(function(x){ return x.arrivee; }).length;
+            if (!n) return '';
+            var feuille = (res.demainAbsorbe && plan.demain && d === plan.demain.date) ? 'ta feuille Saisie Demain' : 'ta feuille Saisie Journaux';
+            return '✓ Arrivées du ' + d + ' : ' + n + ' course' + (n > 1 ? 's' : '') + ' écrite' + (n > 1 ? 's' : '') + ' dans ' + feuille + '.';
+          }).filter(Boolean);
+          m.textContent = phrases.join(' ') + ' Au total ' + completes + ' course' + (completes > 1 ? 's' : '') + ' avec les rapports complets. Télécharge ton fichier complété ci-dessous.';
+          var aujFr = new Date().toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric'});
+          if (plan.date !== aujFr && !(plan.demain && plan.demain.date === aujFr))
+            m.textContent += ' Attention : la journée d\'aujourd\'hui, ' + aujFr + ', n\'est pas dans ton fichier (Saisie Journaux : ' + plan.date + (plan.demain ? ', Saisie Demain : ' + plan.demain.date : '') + '), donc ses arrivées ne peuvent pas y être écrites.';
+          var derniere = dates.filter(function(d){ return parDate[d].some(function(x){ return x.arrivee; }); })[0] || plan.date;
+          var a = document.getElementById('dlCpcSoir'); a.href = URL.createObjectURL(res.fichier); a.download = f.name.replace(/\.(xlsm|xlsx)$/i, '') + '-arrivees-' + derniere.replace(/\//g, '-') + (f.name.match(/\.xlsx$/i) ? '.xlsx' : '.xlsm');
+          if (res.demainAbsorbe) m.textContent += ' Ta bascule n\'avait pas été faite : archive d\'abord la journée du ' + plan.date + ', puis bascule, puis archive la journée du ' + plan.demain.date + '.';
+          else if (plan.demain && plan.demain.date !== aujFr) m.textContent += ' Ta feuille Saisie Demain (journée du ' + plan.demain.date + (plan.demain.hippodromes.length ? ' : ' + plan.demain.hippodromes.join(', ') : '') + ') n\'a pas été touchée : tes pronos de demain restent exactement tels quels dans le fichier téléchargé.';
           document.getElementById('zoneDlCpcSoir').hidden = false;
           document.getElementById('apresCpcSoir').hidden = false;
           document.getElementById('zoneDlCpcSoir').scrollIntoView({behavior:'smooth', block:'center'});
