@@ -40,6 +40,14 @@
   Cache-Control: no-store, must-revalidate
   CDN-Cache-Control: no-store
   Cloudflare-CDN-Cache-Control: no-store
+/jeu
+  Cache-Control: no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+/jeu.html
+  Cache-Control: no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
 /sw.js
   Cache-Control: no-store, must-revalidate
   CDN-Cache-Control: no-store

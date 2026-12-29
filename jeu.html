@@ -9,8 +9,8 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261229contour-bleu-fonce">
-<link rel="stylesheet" href="/jeu.css?v=20261229contour-bleu-fonce">
+<link rel="stylesheet" href="/nturf.css?v=20261229course-par-course-affiche">
+<link rel="stylesheet" href="/jeu.css?v=20261229course-par-course-affiche">
 <style>/* téléphone : drapeaux alignés en grille de 3 (Bruno, 06/12/2026) */@media (max-width:700px){#bjPays{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important}#bjPays>*{justify-content:center;padding:4px 2px!important;font-size:12px!important;font-weight:600!important;gap:4px!important;border-radius:10px!important;border-width:1.5px!important;white-space:nowrap;overflow:hidden;line-height:1.2}#bjPays img.drap,#bjPays svg{width:17px!important;height:auto!important;border-radius:2px}#bjPays .fl{display:none}}
 /* Stats par type de jeu, en haut du bilan (25/12/2026, Bruno : propre comme un comptable, cadré) */
 .jw .bstats{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:4px 0 2px}
@@ -58,7 +58,7 @@
   var f = function(){ z.innerHTML = (ici ? '<a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('FR') + 'France</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('BE') + 'Belgique</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('DE') + 'Allemagne</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('NL') + 'Pays-Bas</a><a href="/jeu.html" style="' + st + 'background:#fff;color:#0D1E3D">' + d('HK') + 'Hong Kong</a>' : '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d('FR') + 'France</span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Mons et les réunions belges : avec les vrais paris du PMU, dans la liste ci-dessous">' + d('BE') + 'Belgique<i class="fl" style="font-style:normal"> ↓</i></span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Les réunions de trot allemandes reprises par le PMU, dans la liste ci-dessous">' + d('DE') + 'Allemagne<i class="fl" style="font-style:normal"> ↓</i></span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Wolvega, Duindigt : reprises par le PMU, dans la liste ci-dessous">' + d('NL') + 'Pays-Bas<i class="fl" style="font-style:normal"> ↓</i></span><span style="' + st + 'background:#fff;color:#0D1E3D" title="Sha Tin, Happy Valley : galop repris par le PMU, dans la liste ci-dessous">' + d('HK') + 'Hong Kong<i class="fl" style="font-style:normal"> ↓</i></span>') + [['SE','Suède'],['FI','Finlande'],['NO','Norvège'],['DK','Danemark']].map(function(x){ return x[0] === ici ? '<span style="' + st + 'background:#1E5BB5;color:#fff">' + d(x[0]) + x[1] + '</span>' : '<a href="/jeu.html?pays=' + x[0] + '" style="' + st + 'background:#fff;color:#0D1E3D">' + d(x[0]) + x[1] + '</a>'; }).join(''); };
   if (window.NT_DRAP) f(); else document.addEventListener('DOMContentLoaded', f); })();</script>
 <p class="lead" style="margin:0 0 8px">Chaque course sur une seule page : la synthèse N-TURF, celle des membres, les partants et leurs statistiques, l'arrivée et les rapports. Et <b>La Balançoire</b> : on y joue directement, comme un vrai turfiste, mais en neurones (aucun argent réel). Les chevaux joués forment la synthèse des membres.</p>
-<div id="refus" class="note" hidden></div>
+<div id="refus" class="note">Chargement du course par course…</div>
 <div id="app" hidden>
   <div class="cpt" id="cpt"></div>
   <div class="alerte" id="dette" hidden></div>
@@ -69,7 +69,7 @@
   <div id="vue"></div>
 </div>
 </main>
-<script src="/site.js?v=20261229menuuniforme"></script>
+<script src="/site.js?v=20261229course-par-course-affiche"></script>
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/outils-course.js?v=20261226a"></script>
@@ -827,17 +827,24 @@ function vRegles(){
 // ---------- Départ ----------
 document.querySelectorAll('#ong [data-v]').forEach(function(b){ b.onclick = function(){ location.hash = ''; aller(b.getAttribute('data-v')); }; });
 function demarrer(){
-  var m = location.hash.match(/^#course\/(\d{4}-\d{2}-\d{2})\/(\d+)\/(\d+)$/);
-  if (m) { JOUR = m[1]; ouvrir(m[1], +m[2], +m[3]); } else aller('prog');
+  try {
+    var m = location.hash.match(/^#course\/(\d{4}-\d{2}-\d{2})\/(\d+)\/(\d+)$/);
+    if (m) { JOUR = m[1]; ouvrir(m[1], +m[2], +m[3]); } else aller('prog');
+  } catch (e) { aller('prog'); }
 }
 api('compte=1').then(function(d){
-  $('app').hidden = false; compte(d.compte); demarrer();
+  $('app').hidden = false; $('refus').hidden = true;
+  try { compte(d.compte); } catch (e) { /* le programme doit s'afficher même si le compte est incomplet */ }
+  demarrer();
 }).catch(function(e){
-  if (e.code !== 401) { $('refus').hidden = false; $('refus').innerHTML = E(e.message); return; }
-  // visiteur (05/12/2026) : il voit le course par course (3 premiers de la synthèse, partants, arrivées), pas le jeu
+  // Visiteur, ou compte momentanément indisponible : la page s'affiche quand
+  // même, elle ne doit jamais rester cachée ou blanche (Bruno, 29/12/2026).
   VIS = true; $('app').hidden = false; $('cpt').hidden = true;
   document.querySelectorAll('#ong [data-v]').forEach(function(b){ if (['paris', 'compte', 'stats'].indexOf(b.getAttribute('data-v')) >= 0) b.style.display = 'none'; });
-  $('refus').hidden = false; $('refus').innerHTML = '👋 Tu regardes en visiteur : les 3 premiers de chaque synthèse, les partants et les arrivées. <a href="/inscription.html">Inscris-toi gratuitement</a> ou <a href="/inscription.html#connexion">connecte-toi</a> pour tout voir et jouer à La Balançoire.';
+  $('refus').hidden = false;
+  $('refus').innerHTML = e.code === 401
+    ? '👋 Tu regardes en visiteur : les 3 premiers de chaque synthèse, les partants et les arrivées. <a href="/inscription.html">Inscris-toi gratuitement</a> ou <a href="/inscription.html#connexion">connecte-toi</a> pour tout voir et jouer à La Balançoire.'
+    : 'Le compte ne répond pas pour le moment, donc tu regardes en visiteur : les 3 premiers de chaque synthèse, les partants et les arrivées. Ferme complètement la page et rouvre-la dans un instant pour retrouver ton compte.';
   demarrer();
 });
 </script>
