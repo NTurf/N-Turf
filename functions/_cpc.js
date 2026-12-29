@@ -329,6 +329,75 @@ export function fusionReperesCaptures(cpc) {
   return true;
 }
 
+// Pronostics de Bruno à Deauville le 29/12/2026, envoyés en captures le
+// 28/12/2026 au soir et oubliés dans la bascule du matin (seule Vincennes
+// avait été publiée, Deauville tombait donc sur la sélection statistique
+// de quatre chevaux, ce que Bruno a signalé le 29/12/2026 à 13 h 33).
+// Deux classements A et B, synthèse par la règle gelée du site, en entier,
+// jamais réduite à quatre choix. Synthèse seulement en public : aucune
+// provenance, aucune méthode, aucun nom de source.
+const DEAUVILLE_29_12 = [
+  { course: 'C1', a: [3, 4, 6, 11, 12, 13, 7], b: [3, 4, 11, 7, 12, 6, 13] },
+  { course: 'C2', a: [13, 9, 4, 2, 8, 11], b: [13, 2, 9, 8, 4, 3, 11] },
+  { course: 'C3', a: [12, 1, 5, 8, 6, 7, 4], b: [12, 8, 1, 5, 7, 6, 10] },
+  { course: 'C4', a: [4, 1, 8, 10, 7, 2, 6], b: [4, 8, 10, 1, 7, 12, 2] },
+  { course: 'C5', a: [1, 3, 7, 11, 12, 4, 8, 6], b: [12, 7, 3, 13, 1, 11, 8, 9] },
+  { course: 'C6', a: [3, 5, 2, 6, 9, 10, 8], b: [3, 5, 9, 10, 2, 6] },
+  { course: 'C7', a: [1, 6, 7, 10, 4, 13, 2], b: [1, 6, 13, 7, 10, 4] },
+  { course: 'C8', a: [2, 5, 7, 3], b: [5, 2, 3, 7] },
+];
+// Remet Deauville dans la journée du 29/12/2026 si la réunion ou une de ses
+// courses manque, sans toucher aux réunions déjà publiées ni aux arrivées.
+// Renvoie vrai si la journée a changé.
+export function fusionDeauvilleCaptures(cpc) {
+  if (!cpc || !Array.isArray(cpc.reunions) || isoDe(cpc.date) !== '2026-12-29') return false;
+  let re = cpc.reunions.find((x) => norm(x.hippodrome || x.brut).includes('deauville'));
+  let change = false;
+  if (!re) {
+    re = { nom: 'Réunion 4', hippodrome: 'Deauville', brut: 'Deauville', discipline: 'Plat', courses: [] };
+    cpc.reunions.push(re); change = true;
+  }
+  if (!Array.isArray(re.courses)) re.courses = [];
+  for (const d of DEAUVILLE_29_12) {
+    const c = re.courses.find((x) => numCourse(x.course) === numCourse(d.course));
+    if (c && Array.isArray(c.synthese) && c.synthese.length) continue;
+    const neuf = {
+      course: d.course, sources: { a: d.a.slice(), b: d.b.slice() },
+      synthese: syntheseMeilleurRang(d.a, d.b) || d.a.slice(0, 8),
+      choix: [], notes: [], arrivee: [], rapports: {},
+    };
+    if (c) Object.assign(c, neuf); else re.courses.push(neuf);
+    change = true;
+  }
+  re.courses.sort((x, y) => numCourse(x.course) - numCourse(y.course));
+  return change;
+}
+// Réunions préparées par Bruno mais absentes de la journée publiée (attente
+// ou absorption privée du fichier) : on les remet en place, sans écraser
+// une réunion ou une course déjà publiée. Renvoie vrai si ça a changé.
+async function fusionReunionsManquantes(db, cpc, auj) {
+  let change = false;
+  for (const cle of ['cpc_attente', 'cpc_prive-' + auj]) {
+    let autre = null;
+    try { autre = await lireContenu(db, cle); } catch (e) { autre = null; }
+    if (!autre || isoDe(autre.date) !== auj || !Array.isArray(autre.reunions)) continue;
+    for (const re of autre.reunions) {
+      const nom = norm(re.hippodrome || re.brut);
+      if (!nom) continue;
+      const deja = cpc.reunions.find((x) => norm(x.hippodrome || x.brut) === nom);
+      if (!deja) { cpc.reunions.push(re); change = true; continue; }
+      if (!Array.isArray(deja.courses)) deja.courses = [];
+      for (const c of re.courses || []) {
+        if (!Array.isArray(c.synthese) || !c.synthese.length) continue;
+        const ici = deja.courses.find((x) => numCourse(x.course) === numCourse(c.course));
+        if (!ici) { deja.courses.push(c); change = true; }
+        else if (!Array.isArray(ici.synthese) || !ici.synthese.length) { Object.assign(ici, c); change = true; }
+      }
+    }
+  }
+  return change;
+}
+
 // Bascule automatique du course par course (28/12/2026, Bruno : pronos insérés
 // la veille, absents du site le lendemain matin). La journée préparée la veille
 // (mise en attente, ou absorbée en privé depuis le fichier) devient la journée
@@ -339,12 +408,23 @@ export async function basculerCpcDuJour(db) {
     const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
     const pub = await lireContenu(db, 'cpc');
     if (pub && isoDe(pub.date) >= auj) {
-      // Journée déjà publiée mais repérés des captures absents (29/12/2026) :
-      // on les ajoute en place, sans toucher ni à la synthèse ni aux arrivées.
-      if (isoDe(pub.date) === auj && fusionReperesCaptures(pub)) {
-        await ecrireContenu(db, 'cpc', pub);
-        await ecrireContenu(db, 'cpc-' + auj, pub);
-        return true;
+      // Journée déjà publiée mais incomplète (29/12/2026, Bruno à 13 h 33 :
+      // Deauville et Cagnes-sur-Mer réduits à quatre choix statistiques
+      // parce que seule Vincennes avait été basculée) : on remet en place
+      // les repérés, Deauville en entier et toute réunion préparée par
+      // Bruno encore absente, sans toucher aux synthèses déjà publiées
+      // ni aux arrivées.
+      if (isoDe(pub.date) === auj) {
+        let change = fusionReperesCaptures(pub);
+        if (fusionDeauvilleCaptures(pub)) change = true;
+        if (await fusionReunionsManquantes(db, pub, auj)) change = true;
+        if (fusionDeauvilleCaptures(pub)) change = true;
+        if (change) {
+          try { await enrichirCpc(db, pub); } catch (e) { /* on publie tel quel */ }
+          await ecrireContenu(db, 'cpc', pub);
+          await ecrireContenu(db, 'cpc-' + auj, pub);
+          return true;
+        }
       }
       return false;
     }
@@ -372,6 +452,7 @@ export async function basculerCpcDuJour(db) {
       }
     }
     fusionReperesCaptures(cand);
+    fusionDeauvilleCaptures(cand);
     try { await enrichirCpc(db, cand); } catch (e) { /* on bascule tel quel */ }
     await ecrireContenu(db, 'cpc', cand);
     await ecrireContenu(db, 'cpc-' + auj, cand);
