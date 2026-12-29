@@ -449,3 +449,21 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
 .jw .partantsTete .spbar{font-size:10px}
 .jw .partantsTete .spbar select{max-width:34vw}
 }
+
+
+/* 29/12/2026 (Bruno) : une seule taille de texte et une seule calligraphie
+   sur toute la page course par course. Mini discussion, synthese N-TURF,
+   synthese des membres, projet d'etudes, comment ils ont couru, rapports
+   officiels, partants, budget et outil pour jouer : meme ecriture Barlow,
+   meme taille, titres en semi-gras seulement, aucun gras inutile. */
+.jw,.jw *,.jw *::before,.jw *::after{font-family:'Barlow',Arial,sans-serif!important;font-size:12.5px!important;line-height:1.3!important;font-style:normal!important;letter-spacing:0!important}
+.jw h1,.jw h2,.jw h3,.jw b,.jw strong,.jw summary,.jw .blk>b,.jw .synmLigne>b,.jw .partantsTete>b,.jw .et b,.jw .crTitre,.jw .rapTitre,.jw #discCourse summary,.jw .jpt .in b,.jw .jpt .nu,.jw .jpt .co,.jw .syn .ch,.jw .synmCase,.jw button.on,.jw .slip .go,.jw .slip .tot{font-weight:600!important}
+.jw button,.jw input,.jw select,.jw textarea,.jw .aide,.jw small{font-weight:400!important}
+.jw button.on,.jw .typ button,.jw .ong button.on,.jw .jrs button.on{font-weight:600!important}
+.jw .partantsTete{gap:5px}
+.jw .partantsTete .spbar{gap:2px}
+.jw .partantsTete .spbar button,.jw .partantsTete .spbar select{padding:2px 3px}
+.jw .syn .ch{min-width:30px;height:30px}
+.jw .syn .ch.asso{min-width:28px;height:28px}
+.jw .jpt{min-height:30px}
+.jw .slip .msg:empty{display:none!important}

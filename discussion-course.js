@@ -26,7 +26,7 @@ var NTDiscussion = (function () {
         if (d.erreur) { z.innerHTML = ''; return; }
         var liste = d.messages || [], dernier = liste[liste.length - 1];
         z.innerHTML = '<details' + (liste.length ? '' : '') + ' style="text-align:left">' +
-          '<summary style="cursor:pointer;font-weight:800;font-size:15.5px;padding:4px 0;min-height:32px">💬 Mini discussion de la course' +
+          '<summary style="cursor:pointer;font-weight:600;font-size:12.5px;padding:4px 0;min-height:32px">Mini discussion de la course' +
           (liste.length ? ' (' + liste.length + ')' : '') +
           (dernier ? ' <span style="font-weight:600;font-size:13px;color:#5B6B85">· dernier message de ' + esc(dernier.auteur) + '</span>' : '') +
           '</summary>' +
