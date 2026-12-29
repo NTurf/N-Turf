@@ -377,6 +377,8 @@ function dessinerCourse(){
   var synRang = {}; if (S && S.sel) S.sel.forEach(function(n, k){ synRang[n] = k + 1; });
   var synPast = function(n){ return synRang[n] ? ' <span class="synpast">Synthèse n°' + synRang[n] + '</span>' : ''; };
   var legMarques = '';
+  var aForme = (c.partants || []).some(function(p){ return p.formeEntr; });
+  var legForme = aForme ? '<p class="aide" style="margin:4px 12px 2px;font-size:13px;line-height:1.45">Forme de l\'entraîneur, devant son nom : <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#1E9E4A;border:1.5px solid #174A8B;vertical-align:-1px"></span>🐎 en forme · <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#F28C13;border:1.5px solid #174A8B;vertical-align:-1px"></span>🐎 moyen · <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#D92626;border:1.5px solid #174A8B;vertical-align:-1px"></span>🐎 froid · <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#9AA7B8;border:1.5px solid #174A8B;vertical-align:-1px"></span>🐎 pas assez de recul. Le détail au survol du nom.</p>' : '';
   if (S && ((S.choix || []).length || (S.notes || []).length || (S.reperes || []).length || (S.coeurJoueurs || []).length || (S.alerte || []).length)) {
     legMarques = '<p class="aide" style="margin:4px 12px 2px;font-size:13.5px;line-height:1.45">' +
       ((S.choix || []).length ? '❤ coup de cœur de Bruno · ' : '') +
@@ -422,7 +424,7 @@ function dessinerCourse(){
     h += blocBudget();
     h += '<div class="blk jeuType"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" title="' + TY[k].n + '">' + TY[k].c + (PAYS ? '' : '<small>' + N(TARIF[k] * (TY[k].duo ? 2 : 1)).replace(',00', '') + ' n.</small>') + '</button>'; }).join('') + '</div><p class="aide jeuTypeNom">' + t.n + '</p></div>';
     h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
-    h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div><div class="spzone"></div></div>' + legMarques;
+    h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div><div class="spzone"></div></div>' + legForme + legMarques;
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (T === 'MU' && !PAYS) h += '<div class="form">' + [4, 5, 6, 7].map(function(k){ return '<button type="button" data-en="' + k + '" class="' + (k === EN ? 'on' : '') + '">MULTI EN ' + k + '</button>'; }).join('') + '</div>';
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
@@ -444,7 +446,7 @@ function dessinerCourse(){
   if (VIS || !(d.ouvert && d.paris.length)) {
     if (VIS && d.ouvert && d.paris.length) h += '<div class="blk">🎯 <b>La Balançoire</b> : joue sur cette course comme un vrai turfiste, en neurones (aucun argent réel). <a href="/inscription.html">Inscris-toi gratuitement</a> ou <a href="/inscription.html#connexion">connecte-toi</a> pour jouer.</div>';
     else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';
-    h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><b>Partants</b><div class="spzone"></div></div>' + legMarques + c.partants.map(function(p, ip){
+    h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><b>Partants</b><div class="spzone"></div></div>' + legForme + legMarques + c.partants.map(function(p, ip){
       var pl = c.arrivee ? c.arrivee.indexOf(p.n) : -1;
       return '<div class="jpt' + (p.np ? ' np' : '') + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n) + (pl >= 0 && pl < 5 ? ' <small style="color:#174A8B;font-weight:600;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
@@ -494,7 +496,7 @@ function infoP(p){
   if (/ATTELE|MONTE/.test((D.course && D.course.discipline) || '')) { L.push(p.fer ? '<span class="fer">' + E(p.fer) + '</span>' : 'Ferré'); if (p.recul) L.push('<span class="rec">+' + p.recul + ' m</span>'); }
   else { if (p.poids) L.push(String(p.poids).replace('.', ',') + ' kg'); if (p.corde) L.push('corde ' + p.corde); }
   if (p.oeil) L.push(E(p.oeil));
-  if (p.entr) L.push('entr. ' + lienP('entraineur', p.entr, p.idE));
+  if (p.entr) { var fe = p.formeEntr, coul = fe ? ({verte:'#1E9E4A',orange:'#F28C13',rouge:'#D92626',grise:'#9AA7B8'}[fe.cls] || '#9AA7B8') : ''; L.push('entr. ' + (fe ? '<span title="' + E(fe.txt) + '" aria-label="' + E(fe.txt) + '" style="white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:' + coul + ';border:1.5px solid #174A8B;vertical-align:-1px;margin-right:2px"></span>🐎</span> ' : '') + lienP('entraineur', p.entr, p.idE)); }
   return L.join(' · ');
 }
 // Étude « 5 dernières perfs » (membres)

@@ -94,7 +94,7 @@ async function pageCourses(db, membre) {
       }
     }
   } catch (e) { /* forme indisponible : pastille grise, rien d'inventé */ }
-  const pastille = (cls) => `<span class="gz-pastille ${cls}"></span>`;
+  const pastille = (cls) => `<span class="gz-pastille ${cls}" style="display:inline-block;width:13px;height:13px;border-radius:50%;background:${{ 'gz-verte': '#1E9E4A', 'gz-orange': '#F28C13', 'gz-rouge': '#D92626', 'gz-grise': '#9AA7B8' }[cls] || '#9AA7B8'};border:1.5px solid #0D1E3D;vertical-align:-2px;margin-right:2px"></span>`;
   const formeDe = (nom) => {
     if (!nom) return '';
     const r = formeEntr.get(slug('entraineur', nom));

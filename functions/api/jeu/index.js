@@ -10,6 +10,36 @@ import { synthesesOuvertes, limitation } from '../../_acces.js';
 import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 import { statFr, bilanStatFr } from '../../_stat_fr.js';
 import { coeurJoueurCourse } from '../../_monte.js';
+import { slug } from '../../_annuaire.js';
+
+// Pastille de forme de l'entraîneur (29/12/2026, Bruno : « les émoticônes
+// que donnent les entraîneurs, aujourd'hui on ne les affiche pas ») :
+// même règle que la Gazette, verte en forme, orange moyenne, rouge froide,
+// grise sans recul, d'après ses résultats des 90 derniers jours, à défaut
+// l'historique 2024-2025. Rien d'inventé : sans donnée, pastille grise.
+async function formeEntraineurs(db, jour, partants) {
+  try {
+    const ids = [...new Set((partants || []).map((x) => x.entr ? slug('entraineur', x.entr) : null).filter(Boolean))];
+    if (!ids.length) return;
+    const map = new Map();
+    const depuis = new Date(Date.parse(jour + 'T12:00:00Z') - 90 * 86400000).toISOString().slice(0, 10);
+    for (let i = 0; i < ids.length; i += 80) { const lot = ids.slice(i, i + 80);
+      const rows = ((await db.prepare(`SELECT entr, COUNT(*) partants, SUM(CASE WHEN place=1 THEN 1 ELSE 0 END) victoires, SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places FROM an_partants WHERE entr IN (${lot.map(() => '?').join(',')}) AND jour >= ? AND jour < ? AND place IS NOT NULL GROUP BY entr`).bind(...lot, depuis, jour).all()).results || []);
+      for (const r of rows) map.set(r.entr, { ...r, periode: 'ces 90 derniers jours' }); }
+    const manquants = ids.filter((id) => !map.has(id) || map.get(id).partants < 5);
+    for (let i = 0; i < manquants.length; i += 80) { const lot = manquants.slice(i, i + 80); if (!lot.length) break;
+      const rows = ((await db.prepare(`SELECT pro_id entr, SUM(partants) partants, SUM(victoires) victoires, SUM(places) places FROM an_agregats WHERE pro_id IN (${lot.map(() => '?').join(',')}) AND annee >= 2024 GROUP BY pro_id`).bind(...lot).all()).results || []);
+      for (const r of rows) if (r.partants >= 5) map.set(r.entr, { ...r, periode: 'en 2024-2025' }); }
+    for (const x of partants || []) {
+      if (!x.entr) continue;
+      const r = map.get(slug('entraineur', x.entr));
+      if (!r || r.partants < 3) { x.formeEntr = { cls: 'grise', mot: 'pas assez de recul', txt: "Forme de l'entraîneur : pas assez de recul" }; continue; }
+      const taux = r.places / r.partants;
+      const [cls, mot] = taux >= 0.35 ? ['verte', 'en forme'] : taux >= 0.2 ? ['orange', 'forme moyenne'] : ['rouge', 'froid'];
+      x.formeEntr = { cls, mot, txt: `Entraîneur ${mot} : ${r.victoires} victoire${r.victoires > 1 ? 's' : ''}, ${r.places} dans les 3, ${r.partants} partants ${r.periode}` };
+    }
+  } catch (e) { /* forme indisponible : aucune pastille inventée */ }
+}
 
 // Synthèse du site sur une course de La Balançoire (05/12/2026, Bruno) : celle du course par course publié ce jour-là
 // (réunion retrouvée par son hippodrome, comme la simulation de répartition), et pour le Quinté+ la synthèse du Quinté+.
@@ -107,6 +137,7 @@ export async function onRequestGet({ request, env }) {
     const b = courseBrute(p, R, Cn);
     if (!b) return json({ erreur: 'Course introuvable au programme PMU.' }, 404);
     const det = await detailCourse(db, jour.slice(8, 10) + jour.slice(5, 7) + jour.slice(0, 4), R, b.c);
+    await formeEntraineurs(db, jour, det.partants || []);
     const hippo = (b.reu.hippodrome && (b.reu.hippodrome.libelleCourt || b.reu.hippodrome.libelleLong)) || 'R' + R;
     const mes = u ? (await db.prepare("SELECT * FROM bj_paris WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule' ORDER BY id DESC").bind(u.id, jour, R, Cn).all()).results || [] : [];
     let site = null; try { site = await syntheseSite(db, jour, (p && p.programme && p.programme.reunions) || [], R, b.c, det.partants || []); } catch (e) { site = null; }
