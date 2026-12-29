@@ -356,3 +356,73 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
 .jw .synmBoutons button{padding:3px 7px;font-size:12px}
 .jw .synmCase{min-width:30px;padding:2px 4px;font-size:13px}
 }
+
+/* 29/12/2026 (Bruno, capture Cagnes-sur-Mer R3C5) : l'outil pour jouer est
+   trop gros. On le retravaille compact en meme temps que le budget sur une
+   ligne : etapes, types de jeu sur une seule ligne, outils, formules,
+   ticket du bas. Boutons carres sans arrondi, ecriture normale, aucun gras
+   inutile, une seule couleur bleu marine en degrade, dore fin en touche. */
+.jw .et{margin:0 0 5px;gap:6px}
+.jw .et span{width:22px;font-size:14px;font-weight:700;line-height:22px;background:#174A8B;color:#F6D77A}
+.jw .et b{font-size:15px;font-weight:600;color:#174A8B}
+.jw .jeuType{padding:7px 10px}
+.jw .jeuType .et{display:inline-flex;vertical-align:middle;margin:0 10px 5px 0}
+.jw .jeuTypeNom{display:inline-block;vertical-align:middle;margin:0 0 5px;font-size:12.5px;color:#3B5078}
+.jw .typ{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.jw .typ::-webkit-scrollbar{display:none}
+.jw .typ button{flex:1 1 0;min-width:58px;min-height:32px;padding:3px 4px;flex-direction:row;gap:4px;font:600 13.5px/1.15 'Barlow',Arial,sans-serif;color:#fff;border:1px solid #174A8B;box-shadow:none;transform:none}
+.jw .typ button small{font-size:10.5px;font-weight:400;opacity:.9}
+.jw .typ .k1{background:linear-gradient(180deg,#2F6FD6,#1E5BB5)}
+.jw .typ .k2{background:linear-gradient(180deg,#4A83CF,#2F6FD6)}
+.jw .typ .k3{background:linear-gradient(180deg,#6E97D4,#4A83CF)}
+.jw .typ .k4{background:linear-gradient(180deg,#87A9DC,#6E97D4)}
+.jw .typ .k5{background:linear-gradient(180deg,#A9C3E4,#87A9DC);color:#174A8B}
+.jw .typ .k6{background:linear-gradient(180deg,#3D78C8,#245FA8)}
+.jw .typ .k7{background:linear-gradient(180deg,#5C8BD2,#3D78C8)}
+.jw .typ button.on{outline:2px solid #C9A227;outline-offset:-2px;box-shadow:inset 0 0 0 1px #F6D77A;transform:none}
+.jw .oc{padding:7px 10px}
+.jw .oc .et{display:inline-flex;margin:0 8px 0 0;vertical-align:middle}
+.jw .oc .oc-bar{display:inline-flex;flex-wrap:nowrap;gap:4px;vertical-align:middle;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.jw .oc .oc-bar::-webkit-scrollbar{display:none}
+.jw .oc .oc-bar button{flex:none;border:1px solid #AFC3E2;background:#fff;color:#174A8B;padding:3px 8px;font:400 12.5px 'Barlow',Arial,sans-serif}
+.jw .oc .oc-bar button.on{background:#174A8B;color:#fff;border-color:#174A8B}
+.jw .oc .oc-ch{gap:4px;margin:5px 0}
+.jw .oc .oc-ch button{border:1px solid #AFC3E2;background:#fff;color:#174A8B;padding:2px 6px;font:400 12px 'Barlow',Arial,sans-serif}
+.jw .oc .oc-ch button.on{background:#174A8B;color:#fff}
+.jw .oc .oc-mode{gap:8px;margin:5px 0;font-size:12.5px}
+.jw .form{gap:4px;padding:3px;margin:5px 0;background:#EEF4FF}
+.jw .form button{padding:4px 2px;font:600 12.5px 'Barlow',Arial,sans-serif;color:#174A8B}
+.jw .form button.on{background:#174A8B;color:#fff;box-shadow:none}
+.jw .tgl{gap:6px;margin:3px 0 5px;font-size:13px;font-weight:400}
+.jw .tgl input{width:16px;height:16px}
+.jw .plc{gap:4px;margin:4px 0 6px}
+.jw .plc button{border:1px solid #AFC3E2;padding:2px}
+.jw .plc button small{font-size:10px;font-weight:400}
+.jw .plc button b{font-size:15px;font-weight:600}
+.jw .plc button.cur{outline:2px solid #C9A227;outline-offset:-2px}
+.jw .aide{font-size:12.5px;margin:3px 0 4px}
+.jw .slip{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:7px 10px;margin-top:6px;border-top:2px solid #174A8B;box-shadow:0 -3px 10px rgba(23,74,139,.14)}
+.jw .slip .panl{flex-basis:100%;margin:0;padding:5px 8px;font-size:12.5px}
+.jw .slip .l1{flex:1 1 220px;min-width:0;gap:6px}
+.jw .slip .bdg{font:600 13px 'Barlow',Arial,sans-serif;padding:3px 7px;background:#174A8B;color:#F6D77A}
+.jw .slip .ec{font:600 15px 'Barlow',Arial,sans-serif}
+.jw .slip .ec span{font-size:13px!important;font-weight:400!important}
+.jw .slip .poub{font-size:15px;padding:2px}
+.jw .slip .l2{flex:none;margin:0;font-size:12.5px;gap:5px;flex-wrap:nowrap}
+.jw .slip .mz{border:1px solid #174A8B}
+.jw .slip .mz button{width:26px;height:26px;font-size:15px;font-weight:600;background:#EEF4FF;color:#174A8B}
+.jw .slip .mz input{width:48px;font:600 14px 'Barlow',Arial,sans-serif;padding:2px}
+.jw .slip #flx:not(:empty){background:#174A8B;padding:1px 7px;font:600 11.5px 'Barlow',Arial,sans-serif}
+.jw .slip .tot{font:600 13.5px 'Barlow',Arial,sans-serif}
+.jw .slip .l3{flex:none;gap:5px;margin:0}
+.jw .slip .pan{width:36px;height:32px;font-size:15px;border:1px solid #174A8B}
+.jw .slip .go{flex:none;padding:7px 16px;font:600 13.5px 'Barlow',Arial,sans-serif;letter-spacing:0;background:linear-gradient(180deg,#F6D77A,#EFC65C);color:#174A8B;border:1px solid #C9A227;box-shadow:none}
+.jw .slip .msg{flex-basis:100%;font-size:12.5px;font-weight:400;margin:0}
+.jw .slip .msg:empty{display:none}
+@media(max-width:700px){
+.jw .typ button{min-width:54px;font-size:12.5px}
+.jw .jeuType .et b{font-size:13.5px}
+.jw .slip{padding:6px 8px}
+.jw .slip .l1{flex-basis:100%}
+.jw .slip .go{padding:7px 10px}
+}
