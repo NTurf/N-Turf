@@ -57,6 +57,9 @@
 .fj .vide2{text-align:center;font-style:italic;color:#666;padding:20px 0}
 /* 28/12/2026 (Bruno) : enveloppe Pronos Quinté+ alignée sur le reste du site,
    fond clair classieux, menu marine et doré ; bleu et doré gardés dans le contenu. */
+/* 29/12/2026 (Bruno) : fond de page accordé aux couleurs phares du site,
+   bleu très clair, plus le fond jaune orangé du thème général. */
+body:not(.vue-fanny){background:#EEF3FB!important}
 body:not(.vue-fanny) main{color:#0D1E3D}main>h1,main h1,main>h2,main>h3{color:#0D1E3D}
 body:not(.vue-fanny) main>.lead,body:not(.vue-fanny) main>p,body:not(.vue-fanny) .lead{color:#3B5078}main>p a,main>.lead a{color:#1E5BB5}
 body:not(.vue-fanny) section.card,body:not(.vue-fanny) .card{background:#fff;border:1.5px solid #1A2F58;border-top:1.5px solid #1A2F58;border-radius:16px;box-shadow:0 4px 18px rgba(13,30,61,.08);color:#0D1E3D}
@@ -195,11 +198,11 @@ body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
    tombent exactement les uns sous les autres, espaces identiques. */
 .pq-hero{background:#F7F9FD;border:1.5px solid #AFC3E2;border-top:5px solid #C9960C;border-radius:15px;padding:13px 0 11px;margin:0 0 12px;color:#0D1E3D;box-shadow:none}
 .pq-hero h2{color:#0D1E3D!important;margin:0 0 9px;padding:0 15px;font-size:23px}
-.pq-gros .ch{background:#FBF3DC!important;border:1.5px solid #D9C58A!important;color:#0D1E3D!important;border-radius:0}
+.pq-gros .ch{background:#EAF0FA!important;border:1.5px solid #AFC3E2!important;color:#0D1E3D!important;border-radius:0}
 .pq-gros .ch.hit{border-color:#C8102E!important;color:#0D1E3D!important}
 .pq-perso{color:#0D1E3D!important}
 .pq-perso b{padding-left:15px}
-.pq-perso .ch{background:#FBF3DC!important;border:1.5px solid #D9C58A!important;color:#0D1E3D!important;border-radius:0}
+.pq-perso .ch{background:#EAF0FA!important;border:1.5px solid #AFC3E2!important;color:#0D1E3D!important;border-radius:0}
 .pq-legende-cases{color:#3B5078!important;padding:0 15px}
 .pq-legende-cases b{color:#0D1E3D}
 .pq-aligne{display:grid;grid-template-columns:150px repeat(var(--pq-cols,8),minmax(0,1fr));gap:0;align-items:center}
@@ -299,7 +302,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
    ligne entière colorée selon la place dans la synthèse, texte bleu marine. */
 .pq-partants tr.pq-partant-syn td:first-child{box-shadow:inset 4px 0 0 #D9A62E}
 .pq-partants tr.pq-partant-syn .pq-pnom small,.pq-partants tr.pq-partant-syn .pq-mus{color:#0D1E3D}
-.pq-partants .pq-syn-rang{font-weight:800;white-space:nowrap;color:#8A6410;background:#FBF3D9;border:1px solid #E7CF8A;border-radius:999px;padding:0 6px}
+.pq-partants .pq-syn-rang{font-weight:800;white-space:nowrap;color:#0D1E3D;background:#EAF0FA;border:1px solid #AFC3E2;border-radius:999px;padding:0 6px}
 .pq-partants .pq-pn{font-weight:900;text-align:center;width:34px}
 .pq-partants .pq-pnom{font-weight:800}
 .pq-partants .pq-pnom small{font-weight:600;color:#5B6B85}
@@ -344,7 +347,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229degrade4tons"></script>
+<script src="/quinte.js?v=20261229bleumarine"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
