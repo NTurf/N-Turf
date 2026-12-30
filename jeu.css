@@ -767,7 +767,7 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
 .jw .barresFixes{position:sticky;top:0;z-index:7;margin:0 0 6px;box-shadow:0 4px 10px rgba(23,74,139,.25)}
 .jw .barresFixes .barre{display:flex;align-items:center;gap:6px;padding:5px 8px}
 .jw .barresFixes .b1{background:#174A8B;color:#fff}
-.jw .barresFixes .b1 .reu{flex:none;background:#F0B429;color:#174A8B;padding:5px 9px;white-space:nowrap;font-weight:600!important}
+.jw .barresFixes .b1 .reuNom{flex:none;background:#F0B429;color:#174A8B;padding:5px 9px;white-space:nowrap;font-weight:600!important}
 .jw .barresFixes .b1 .courses{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .jw .barresFixes .b1 .courses::-webkit-scrollbar{display:none}
 .jw .barresFixes .b1 .courses button{flex:none;border:1px solid #F0B429;border-radius:0;background:#fff;color:#174A8B;padding:5px 9px;cursor:pointer;white-space:nowrap;font-weight:400!important}
@@ -793,7 +793,7 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
 .jw .jpt.flash{background:#fff4d6!important}
 /* Réduites au défilement : on regagne de la place pour les partants */
 .jw .barresFixes.reduit .barre{padding:3px 8px}
-.jw .barresFixes.reduit .b1 .reu{padding:3px 8px}
+.jw .barresFixes.reduit .b1 .reuNom{padding:3px 8px}
 .jw .barresFixes.reduit .b1 .courses button{padding:3px 8px}
 .jw .barresFixes.reduit .b1 .courses button small{display:none}
 .jw .barresFixes.reduit .b2 .rc small{display:none}
@@ -857,7 +857,7 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
 .jw .barresFixes{position:sticky;top:138px;z-index:9;width:auto;box-sizing:border-box;margin:0 0 6px;background:#fff;border:1px solid #AFC3E2;border-bottom:2px solid #C9A227;border-radius:0;box-shadow:0 3px 10px rgba(23,74,139,.12)}
 .jw .barresFixes .barre{display:flex;align-items:center;gap:6px;padding:6px 8px;box-sizing:border-box}
 .jw .barresFixes .b1{background:#EEF3FB;color:#174A8B;border-bottom:1px solid #D8E2F2}
-.jw .barresFixes .b1 .reu{flex:none;background:#174A8B;color:#fff;border:1px solid #174A8B;padding:6px 10px;white-space:nowrap;font-weight:600!important}
+.jw .barresFixes .b1 .reuNom{flex:none;background:#174A8B!important;color:#fff!important;border:1px solid #C9A227;margin:0!important;padding:6px 10px;white-space:nowrap;font-weight:600!important}
 .jw .barresFixes .b1 .courses button{border:1px solid #C9A227!important;border-radius:0!important;background:#fff!important;color:#174A8B!important;padding:6px 8px!important;box-shadow:none!important}
 .jw .barresFixes .b1 .courses button.on{background:#174A8B!important;color:#fff!important;border-color:#174A8B!important;box-shadow:inset 0 0 0 1px #F6D77A!important}
 .jw .barresFixes .b1 .courses button small{color:#3B5078}
@@ -880,12 +880,12 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
 .jw .barresFixes .b3 .types button{border:1px solid #C9A227!important;border-radius:0!important;background:#fff!important;color:#174A8B!important;padding:7px 6px!important;box-shadow:none!important}
 .jw .barresFixes .b3 .types button.on{background:#174A8B!important;color:#fff!important;border-color:#174A8B!important;box-shadow:inset 0 0 0 1px #F6D77A!important}
 .jw .barresFixes.reduit .barre{padding:3px 8px}
-.jw .barresFixes.reduit .b1 .reu{padding:3px 8px}
+.jw .barresFixes.reduit .b1 .reuNom{padding:3px 8px}
 .jw .barresFixes.reduit .b1 .courses button{padding:3px 8px!important}
 .jw .barresFixes.reduit .b3 .types button{padding:4px 6px!important}
 @media(max-width:700px){
   .jw .barresFixes .barre{padding:5px 6px;gap:5px}
-  .jw .barresFixes .b1 .reu{padding:5px 7px}
+  .jw .barresFixes .b1 .reuNom{padding:5px 7px}
   .jw .barresFixes .b2 .dispo{min-width:58px;padding:2px 6px}
   .jw .barresFixes .b2 .dispo b{font-size:16px!important}
   .jw .barresFixes.reduit .barre{padding:3px 6px}
@@ -905,3 +905,15 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
    même principe, les barres tout en haut. */
 body[data-page="jeu"]>header{position:relative!important;top:auto!important}
 .jw .barresFixes{top:0!important}
+
+/* 30/12/2026 (Bruno, capture Pontchâteau R3C1) : le premier bouton de
+   la barre du choix des courses paraissait vide et blanc, le nom de la
+   réunion invisible. Cause : ce bouton portait la classe « reu », la
+   même que les blocs réunion du programme, et la règle générale des
+   pages pronostics (pronostics.css, chargé après jeu.css) mettait son
+   fond en blanc forcé, texte blanc sur fond blanc. Le bouton porte
+   maintenant sa propre classe « reuNom », fond bleu marine forcé,
+   écriture blanche, bord doré fin : « R3 · Pontchâteau » bien visible,
+   téléphone et ordinateur. Le « Hors synthèse » de la synthèse en gros
+   reste entier dans son bloc, sous les barres, rien ne le coupe. */
+.jw .syn{scroll-margin-top:150px}
