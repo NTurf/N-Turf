@@ -31,7 +31,7 @@
     return best.map(function(i){ return cand[i]; });
   }
 
-  function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '' }, rd: { txt: '', bases: [], mode: 'multi', syn: [], amorce: false } }); }
+  function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '' }, rd: { txt: '', bases: [], mode: 'multi', syn: [], amorce: false, msg: '', msgErr: false, confirme: false, sig: '' } }); }
 
   // ---------- Répartition ----------
   function repCalc(z, s, cotes){
@@ -86,10 +86,17 @@
         // 26/12/2026 (Bruno) : jouer tous les tickets en un seul coup, en neurones, confirmation claire avant
         if (s.jouer) {
           var sig = s.rd.mode + '|' + T.map(function(l){ return l.join('-'); }).join('/');
-          if (s.rd.sig !== sig) { s.rd.sig = sig; s.rd.confirme = false; s.rd.msg = ''; }
+          if (s.rd.sig !== sig) { s.rd.sig = sig; s.rd.confirme = false; s.rd.msg = ''; s.rd.msgErr = false; }
           var prixT = 3.75, total = Math.round(T.length * prixT * 100) / 100; // Multi en 4 combiné 5 chevaux, Flexi 25 % : 5 comb. × 0,75
+          // 30/12/2026 (Bruno) : après un dépassement de budget, l'écran restait figé, le message
+          // remplaçait le bouton et le réducteur est déjà en Flexi 25 % (le plus bas). Maintenant :
+          // le total est confronté en direct au disponible, le bouton reste toujours là, et dès
+          // que la sélection rentre, l'avertissement disparaît et on peut jouer aussitôt.
+          var trop = s.dispo != null && total > s.dispo + 0.001;
+          if (trop) s.rd.confirme = false;
           if (s.rd.msg) h += '<p class="note2" style="font-size:1.05em">' + s.rd.msg + '</p>';
-          else if (!s.rd.confirme) h += '<p style="margin:10px 0"><button type="button" class="btn" data-rj="1" style="font-size:1.1em;padding:10px 16px">🎯 Jouer ces ' + T.length + ' tickets en un coup — ' + nr(total) + ' neurones</button></p>';
+          if (trop) h += '<p class="note2" style="font-size:1.05em;color:#8a5a00">⚠ <b>' + T.length + ' tickets = ' + nr(total) + ' neurones</b>, et tu n\'as que <b>' + nr(s.dispo) + ' neurones disponibles</b> sur cette course. Ces tickets sont déjà en Flexi 25 %, le prix le plus bas : pour rentrer dans ton disponible, retire un cheval, ajoute une base ou change de mode, afin de réduire le nombre de tickets. Dès que le total rentre, ce message disparaît et tu peux jouer.</p>';
+          if (!s.rd.confirme) { if (!s.rd.msg || s.rd.msgErr) h += '<p style="margin:10px 0"><button type="button" class="btn" data-rj="1"' + (trop ? ' disabled' : '') + ' style="font-size:1.1em;padding:10px 16px' + (trop ? ';opacity:.45;cursor:not-allowed' : '') + '">🎯 Jouer ces ' + T.length + ' tickets en un coup — ' + nr(total) + ' neurones</button></p>'; }
           else h += '<div style="background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:10px 0"><b style="font-size:1.2em">⚠️ Confirme avant de jouer</b><br>' +
             T.length + ' tickets Multi en 4 combiné (5 chevaux, Flexi 25 %) à ' + nr(prixT) + ' neurones = <b style="font-size:1.2em">' + nr(total) + ' neurones</b> en un seul coup, dans La Balançoire (aucun argent réel).<br>' +
             T.map(function(l, i){ return 'Ticket ' + (i + 1) + ' : <b>' + l.join(' · ') + '</b>'; }).join('<br>') +
@@ -101,21 +108,26 @@
     }
     z.querySelector('.oc-p').innerHTML = h;
     var inp = z.querySelector('.oc-rdl');
-    inp.onchange = function(){ s.rd.txt = this.value; rdRendu(z, s, P); };
-    z.querySelectorAll('[data-rp]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rp'), L = nums(s.rd.txt), k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else if (L.length < 11) L.push(n); s.rd.txt = L.join(' '); rdRendu(z, s, P); }; });
-    z.querySelectorAll('[data-rb]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rb'), k = s.rd.bases.indexOf(n); if (k >= 0) s.rd.bases.splice(k, 1); else if (s.rd.bases.length < 3) s.rd.bases.push(n); rdRendu(z, s, P); }; });
-    z.querySelectorAll('[name=ocr]').forEach(function(r){ r.onchange = function(){ s.rd.mode = r.value; rdRendu(z, s, P); }; });
+    // 30/12/2026 (Bruno) : toucher à la sélection efface toujours l'ancien message,
+    // même si les tickets calculés ne changent pas, pour pouvoir réessayer aussitôt.
+    function touche(){ s.rd.msg = ''; s.rd.msgErr = false; s.rd.confirme = false; }
+    inp.onchange = function(){ s.rd.txt = this.value; touche(); rdRendu(z, s, P); };
+    z.querySelectorAll('[data-rp]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rp'), L = nums(s.rd.txt), k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else if (L.length < 11) L.push(n); s.rd.txt = L.join(' '); touche(); rdRendu(z, s, P); }; });
+    z.querySelectorAll('[data-rb]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rb'), k = s.rd.bases.indexOf(n); if (k >= 0) s.rd.bases.splice(k, 1); else if (s.rd.bases.length < 3) s.rd.bases.push(n); touche(); rdRendu(z, s, P); }; });
+    z.querySelectorAll('[name=ocr]').forEach(function(r){ r.onchange = function(){ s.rd.mode = r.value; touche(); rdRendu(z, s, P); }; });
     var bj = z.querySelector('[data-rj]'); if (bj) bj.onclick = function(){ s.rd.confirme = true; rdRendu(z, s, P); };
     var bn = z.querySelector('[data-rjnon]'); if (bn) bn.onclick = function(){ s.rd.confirme = false; rdRendu(z, s, P); };
     var bo = z.querySelector('[data-rjoui]'); if (bo) bo.onclick = function(){
       bo.disabled = true; bo.textContent = '⏳ Enregistrement…';
       s.jouer(s.rd.tickets || []).then(function(){
-        s.rd.confirme = false;
+        s.rd.confirme = false; s.rd.msgErr = false;
         s.rd.msg = '<span class="pos"><b>✅ ' + (s.rd.tickets || []).length + ' tickets joués en un coup.</b> Ils sont dans tes sélections sur cette course. Bonne chance !</span>';
         rdRendu(z, s, P);
       }).catch(function(e){
-        s.rd.confirme = false;
-        s.rd.msg = '<span class="neg"><b>❌ Pas joué : ' + E(e && e.message || 'erreur') + '</b></span>';
+        // 30/12/2026 (Bruno) : message en toutes lettres, ton doux, et le bouton
+        // « Jouer » reste affiché dessous pour réessayer après avoir réduit.
+        s.rd.confirme = false; s.rd.msgErr = true;
+        s.rd.msg = '<span style="color:#8a5a00"><b>⚠ Pas joué : ' + E(e && e.message || 'erreur') + '</b> Tu peux réduire ta sélection ci-dessus, puis réessayer avec le bouton ci-dessous.</span>';
         rdRendu(z, s, P);
       });
     };
@@ -124,16 +136,19 @@
   // z : élément où monter les outils ; cle : la course ; P : partants [{n, nom, cote, np}] ;
   // choisis : chevaux déjà choisis par le joueur ; synthese : synthèse N-TURF (déjà cochée au réducteur) ;
   // jouer : fonction(tickets) → Promise, joue tous les tickets en un coup en neurones (France seulement)
-  window.NTOC = { monter: function(z, cle, P, choisis, synthese, jouer){
+  // dispo : neurones disponibles sur cette course (capital + prêt Picsou prévu), pour avertir
+  // en direct quand les tickets du réducteur dépassent le disponible (30/12/2026, Bruno)
+  window.NTOC = { monter: function(z, cle, P, choisis, synthese, jouer, dispo){
     if (!z) return;
     var s = etat(cle);
     s.jouer = jouer || null;
+    s.dispo = typeof dispo === 'number' && isFinite(dispo) ? dispo : null;
     if (!s.rep.lignes.length && choisis && choisis.length) s.rep.lignes = choisis.slice(0, 6);
     if (synthese && synthese.length) s.rd.syn = synthese.slice(0, 11);
     if (!s.rd.amorce && s.rd.syn.length) { s.rd.txt = s.rd.syn.join(' '); s.rd.amorce = true; }
     else if (!s.rd.txt && choisis && choisis.length >= 8) s.rd.txt = choisis.join(' ');
     z.innerHTML = '<div class="et"><span>2</span><b>Les outils</b> <small class="note2">(facultatif)</small></div><div class="oc-bar"><button type="button" data-oc="rep" class="' + (s.ouvert === 'rep' ? 'on' : '') + '">Répartition simple gagnant</button><button type="button" data-oc="rd" class="' + (s.ouvert === 'rd' ? 'on' : '') + '">Réducteur de chevaux</button></div><div class="oc-p"></div>';
-    z.querySelectorAll('[data-oc]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-oc'); s.ouvert = s.ouvert === k ? '' : k; NTOC.monter(z, cle, P, choisis, synthese, jouer); }; });
+    z.querySelectorAll('[data-oc]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-oc'); s.ouvert = s.ouvert === k ? '' : k; NTOC.monter(z, cle, P, choisis, synthese, jouer, dispo); }; });
     if (s.ouvert === 'rep') repRendu(z, s, P); else if (s.ouvert === 'rd') rdRendu(z, s, P);
   } };
 })();

@@ -122,7 +122,7 @@
 <script src="/site.js?v=20261229telephone-calibre"></script>
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/repart.js?v=20261204a"></script>
-<script src="/outils-course.js?v=20261226a"></script>
+<script src="/outils-course.js?v=20261230a"></script>
 <script src="/discussion-course.js?v=20261229texte-uniforme"></script>
 <script>
 function $(i){ return document.getElementById(i); }
@@ -545,7 +545,7 @@ function dessinerCourse(){
   window.scrollTo(0, sy);
   setTimeout(function(){ vue.style.minHeight = ''; }, 2500);
   brancherCourse();
-  if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS), (d.site && d.site.sel) || [], PAYS ? null : jouerReducteur);
+  if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS), (d.site && d.site.sel) || [], PAYS ? null : jouerReducteur, (!PAYS && d.budget) ? Math.round((d.budget.capital + (d.budget.pretPrevu || 0)) * 100) / 100 : null);
   if (window.NTDiscussion && $('discCourse')) NTDiscussion.monter($('discCourse'), {pays:PAYS || 'FR', jour:JP, reunion:d.r, course:d.c}, (d.hippo || '') + ' R' + d.r + 'C' + d.c + ' · ' + (c.libelle || ''));
   synthese(); perfs(); compteRendu(); audioCourse();
 }
@@ -742,7 +742,10 @@ function brancherCourse(){
     $('mise').value = N(MISE);
     if ($('flx')) $('flx').textContent = flexiTxt();
     var zt = document.querySelector('.slip .tot'); if (zt) zt.textContent = N(tot) + ' neurone' + (tot > 1 ? 's' : '');
-    var zb = $('budgetSlip'); if (zb && D && D.budget) { var dispoB = D.budget.ouvert ? D.budget.capital : Math.max(D.budget.capital, D.budget.budget); zb.innerHTML = txtBudgetSlip(tot); zb.style.color = (tot + ptot > dispoB + 0.001 ? '#b00020' : '#14532d'); }
+    var zb = $('budgetSlip'); if (zb && D && D.budget) { var dispoB = D.budget.ouvert ? D.budget.capital : Math.max(D.budget.capital, D.budget.budget); zb.innerHTML = txtBudgetSlip(tot); zb.style.color = (tot + ptot > dispoB + 0.001 ? '#b00020' : '#14532d');
+      // 30/12/2026 (Bruno) : dès que le ticket rentre dans le disponible, l'ancien
+      // message d'erreur s'efface, on peut valider aussitôt sans écran figé.
+      if (tot + ptot <= dispoB + 0.001 && MSG.indexOf('class="neg"') >= 0) { MSG = ''; if ($('msg')) $('msg').innerHTML = ''; } }
     $('parier').textContent = 'VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '');
   }
   $('mise').onchange = function(){ lireMise(); majMise(); };
