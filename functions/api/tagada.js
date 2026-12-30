@@ -1,4 +1,5 @@
 import { json, initDb, noDb, currentUser } from '../_auth.js';
+import { publierCoupsDeCoeurDus } from '../_bruno_turfiste.js';
 import { prepVideosVitrine, mediasTaGaDada, basculerLikeMedia, commentairesMedia,
   ajouterCommentaireMedia, retirerCommentaireMedia, signalerMedia, retirerVideo } from '../_videos_vitrine.js';
 
@@ -10,6 +11,7 @@ export async function onRequestGet({ env, request }) {
   const db = env.DB;
   await initDb(db);
   await prepVideosVitrine(db);
+  await publierCoupsDeCoeurDus(db);
   const url = new URL(request.url);
   const com = url.searchParams.get('commentaires');
   if (com) {

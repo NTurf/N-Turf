@@ -1,0 +1,47 @@
+// Coups de cœur de Bruno Turfiste dans TA-GA-DADA (autorisation durable de
+// Bruno le 30/12/2026 : publications automatiques, sans validation course par
+// course, dans le cadre validé avec lui).
+//
+// Comment les choix du jour entrent ici : chaque soir, quand le test de jeu
+// du lendemain est préparé et ses choix figés, l'agent qui prépare le test
+// ajoute ici la journée du lendemain, une ou deux réunions principales du
+// jour, courses choisies parmi les plus intéressantes pour le fil, pas
+// toutes les courses, course du Quinté+ et course du Pick 5 toujours
+// incluses, départs espacés pour garder au maximum une image toutes les
+// trente minutes, publiée environ trente minutes avant le départ.
+// Aucune mise, aucune méthode, aucune promesse de gain : seulement le coup
+// de cœur et l'associé, avec leurs numéros et leurs noms exacts.
+// Un jour sans choix figé ici : aucune publication, rien n'est inventé.
+//
+// Format d'une journée :
+// 'AAAA-MM-JJ': [
+//   { hippo: 'Deauville', reunion: 1, course: 1, prix: 'Prix de Giverny',
+//     depart: '13h55', discipline: 'galop',
+//     coeur: { num: 12, nom: 'Her Christopher' },
+//     associe: { num: 3, nom: 'Olympic Goal' } },
+// ]
+// L'heure de départ est l'heure de Paris. Les anciennes journées peuvent
+// rester ici, elles ne sont plus publiées une fois la course courue.
+
+export const CHOIX_BRUNO_TURFISTE = {
+  // Mercredi 30/12/2026 : Réunion 1 Deauville (galop) et Pontchâteau (trot),
+  // courses choisies, huit images dans la journée.
+  '2026-12-30': [
+    { hippo: 'Pontchâteau', reunion: 3, course: 1, prix: 'Prix du Café PMU « Le Myros »', depart: '11h19', discipline: 'trot',
+      coeur: { num: 17, nom: 'Mystic Man' }, associe: { num: 3, nom: 'Mae Scott' } },
+    { hippo: 'Pontchâteau', reunion: 3, course: 2, prix: 'Prix de la Ville de Pontchâteau', depart: '11h51', discipline: 'trot',
+      coeur: { num: 13, nom: 'Lubie de Celiniere' }, associe: { num: 18, nom: 'Lara de Chenu' } },
+    { hippo: 'Pontchâteau', reunion: 3, course: 3, prix: 'Prix de la Société du Trotteur Français', depart: '12h23', discipline: 'trot',
+      coeur: { num: 10, nom: 'Kalathas du Bocage' }, associe: { num: 13, nom: 'Kontessa Dream' } },
+    { hippo: 'Deauville', reunion: 1, course: 1, prix: 'Prix de Giverny', depart: '13h55', discipline: 'galop',
+      coeur: { num: 12, nom: 'Her Christopher' }, associe: { num: 3, nom: 'Olympic Goal' } },
+    { hippo: 'Deauville', reunion: 1, course: 2, prix: "Prix de l'Hermeraie", depart: '14h30', discipline: 'galop',
+      coeur: { num: 9, nom: 'The Little Swan' }, associe: { num: 7, nom: 'Sainte Marthe' } },
+    { hippo: 'Deauville', reunion: 1, course: 5, prix: 'Prix de la Pierre aux Fées', depart: '16h15', discipline: 'galop',
+      coeur: { num: 2, nom: 'Lovely Warrior' }, associe: { num: 1, nom: 'Divo Two Times' } },
+    { hippo: 'Deauville', reunion: 1, course: 6, prix: 'Prix du Pont Japonais', depart: '16h50', discipline: 'galop',
+      coeur: { num: 6, nom: 'Neuschwanstein' }, associe: { num: 5, nom: 'Timea' } },
+    { hippo: 'Deauville', reunion: 1, course: 8, prix: "Prix de l'Atelier des Nymphéas", depart: '18h00', discipline: 'galop',
+      coeur: { num: 3, nom: 'Marques' }, associe: { num: 11, nom: 'Dari River' } },
+  ],
+};

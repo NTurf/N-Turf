@@ -1,0 +1,126 @@
+// Bruno Turfiste dans TA-GA-DADA (30/12/2026, autorisation durable de Bruno :
+// publications automatiques, sans validation course par course).
+// Personnage récurrent qui publie son coup de cœur et son associé, une image
+// par course choisie, environ trente minutes avant le départ, au maximum une
+// image toutes les trente minutes, situations en rotation. Les choix du jour
+// vivent dans _bruno_turfiste_choix.js, alimenté chaque soir quand le test
+// du lendemain est préparé. Aucun choix figé : aucune publication.
+// La publication se fait à l'ouverture du fil : les images dont l'heure est
+// venue et dont la course n'est pas encore courue entrent dans le fil sous le
+// compte brunoturfiste, affichées « Bruno Turfiste ». Modération après coup
+// comme pour tout le monde, retrait possible depuis l'Administration.
+
+import { CHOIX_BRUNO_TURFISTE } from './_bruno_turfiste_choix.js';
+import { FONDS_BRUNO_TURFISTE } from './_bruno_turfiste_fonds.js';
+
+export const PSEUDO_BRUNO_TURFISTE = 'brunoturfiste';
+export const NOM_BRUNO_TURFISTE = 'Bruno Turfiste';
+
+function jourParis(d) {
+  return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+// Heure de Paris « 13h55 » le jour donné, convertie en instant UTC.
+function instantParis(jour, heure) {
+  const m = String(heure || '').match(/^(\d{1,2})h(\d{2})$/);
+  if (!m) return null;
+  const [a, mo, j] = jour.split('-').map(Number);
+  // Décalage Paris ce jour-là, calculé sans bibliothèque.
+  const essai = Date.UTC(a, mo - 1, j, +m[1], +m[2]);
+  const rendu = new Intl.DateTimeFormat('fr-CA', {
+    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(essai));
+  const p = {};
+  for (const x of rendu) p[x.type] = x.value;
+  const renduUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  return essai - (renduUtc - essai);
+}
+
+function sqlUtc(ms) {
+  return new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+export function choixDuJour(jour) {
+  const liste = CHOIX_BRUNO_TURFISTE[jour] || [];
+  return liste.map((c, i) => ({ ...c, jour, index: i, departMs: instantParis(jour, c.depart) }))
+    .filter((c) => c.departMs)
+    .sort((x, y) => x.departMs - y.departMs);
+}
+
+// Publie les images dont l'heure est venue. Appelé à l'ouverture du fil,
+// sans geste de Bruno. Une course déjà courue n'est jamais publiée.
+export async function publierCoupsDeCoeurDus(db) {
+  try {
+    const maintenant = Date.now();
+    const jour = jourParis(new Date(maintenant));
+    const choix = choixDuJour(jour);
+    if (!choix.length) return;
+    const u = await db.prepare('SELECT id FROM users WHERE lower(pseudo) = ?').bind(PSEUDO_BRUNO_TURFISTE).first();
+    if (!u) return;
+    // Ménage : les anciennes images du personnage sortent du fil après deux
+    // semaines, pour ne pas noyer les publications des membres.
+    await db.prepare("DELETE FROM fm_videos WHERE user_id = ? AND plateforme = 'nturf' AND cree < datetime('now','-14 days')")
+      .bind(u.id).run();
+    let dernierePublication = 0;
+    for (const c of choix) {
+      const heurePublication = c.departMs - 30 * 60 * 1000;
+      if (maintenant < heurePublication) continue;      // pas encore l'heure
+      if (maintenant >= c.departMs) continue;           // course déjà partie
+      if (heurePublication - dernierePublication < 30 * 60 * 1000 && dernierePublication) continue;
+      dernierePublication = heurePublication;
+      const cle = 'bt-' + jour + '-r' + c.reunion + 'c' + c.course;
+      const deja = await db.prepare('SELECT id FROM fm_videos WHERE user_id = ? AND plateforme = ? AND video_id = ?')
+        .bind(u.id, 'nturf', cle).first();
+      if (deja) continue;
+      const image = '/api/bruno-turfiste-image?d=' + jour + '&i=' + c.index;
+      const titre = 'Mon coup de cœur à ' + c.hippo + ' : le ' + c.coeur.num + ' ' + c.coeur.nom;
+      await db.prepare(`INSERT OR IGNORE INTO fm_videos
+          (user_id, plateforme, video_id, url, embed_url, couverture, titre, description,
+           categorie, jour, statut, cree, maj, valide_le, type, contexte, fiche_id)
+        VALUES (?, 'nturf', ?, ?, ?, ?, ?, NULL, 'jour', ?, 'valide', ?, ?, ?, 'photo', 'vitrine', NULL)`)
+        .bind(u.id, cle, image, image, image, titre, jour,
+          sqlUtc(heurePublication), sqlUtc(heurePublication), sqlUtc(heurePublication))
+        .run();
+    }
+  } catch (e) { /* le fil doit s'ouvrir même si la publication automatique échoue */ }
+}
+
+function echapper(x) {
+  return String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// L'image d'une course : fond du personnage en rotation, texte incrusté par
+// le site, coup de cœur en très gros, associé en bandeau doré bien visible,
+// bas de l'image libre pour l'auteur et les boutons du fil.
+export function imageBrunoTurfiste(jour, index) {
+  const c = choixDuJour(jour).find((x) => x.index === index);
+  if (!c) return null;
+  const fond = FONDS_BRUNO_TURFISTE[index % FONDS_BRUNO_TURFISTE.length];
+  const nomCoeur = echapper(c.coeur.nom);
+  const tailleNom = nomCoeur.length > 18 ? 62 : nomCoeur.length > 13 ? 74 : 88;
+  const associe = 'Associé : ' + c.associe.num + ' ' + echapper(c.associe.nom);
+  const tailleAssocie = associe.length > 30 ? 44 : 52;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><linearGradient id="voile" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0a2547" stop-opacity="0.88"/>
+<stop offset="0.52" stop-color="#0a2547" stop-opacity="0.55"/>
+<stop offset="0.72" stop-color="#0a2547" stop-opacity="0"/>
+</linearGradient></defs>
+<image href="${fond}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
+<rect x="0" y="0" width="1080" height="1380" fill="url(#voile)"/>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#ffffff">N-TURF<tspan fill="#d9a441">.net</tspan></text>
+<text x="62" y="172" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" letter-spacing="8" fill="#d9a441">TA-GA-DADA</text>
+<text x="60" y="300" font-family="Arial, Helvetica, sans-serif" font-size="96" font-weight="800" fill="#ffffff">COUP DE</text>
+<text x="60" y="408" font-family="Arial, Helvetica, sans-serif" font-size="118" font-weight="800" fill="#e8b64c">CŒUR</text>
+<text x="52" y="640" font-family="Arial, Helvetica, sans-serif" font-size="250" font-weight="800" fill="#e8b64c">${c.coeur.num}</text>
+<text x="60" y="730" font-family="Arial, Helvetica, sans-serif" font-size="${tailleNom}" font-weight="800" fill="#ffffff">${nomCoeur}</text>
+<text x="60" y="800" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="600" fill="#ffffff">${echapper(c.hippo)} · ${echapper(c.prix)}</text>
+<text x="60" y="862" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="600" fill="#ffffff">départ ${echapper(c.depart)}</text>
+<rect x="48" y="902" width="984" height="104" rx="18" fill="#d9a441"/>
+<text x="540" y="972" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${tailleAssocie}" font-weight="800" fill="#0a2547">${associe}</text>
+<text x="60" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
+</svg>`;
+  return svg;
+}

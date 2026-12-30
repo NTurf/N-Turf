@@ -57,6 +57,7 @@ export async function prepVideosVitrine(db) {
 }
 
 const PLATEFORMES = {
+  nturf: 'N-TURF',
   tiktok: 'TikTok', youtube: 'YouTube', vimeo: 'Vimeo', dailymotion: 'Dailymotion',
   catbox: 'Catbox', quax: 'Qu.ax', pixeldrain: 'Pixeldrain',
 };
@@ -227,11 +228,11 @@ export async function soumettreVideo(db, u, b, joursAcceptes) {
     .bind(u.id, v.plateforme, v.video_id).first();
   if (!deja) {
     const recents = await db.prepare("SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND cree > datetime('now','-1 hour')").bind(u.id).first();
-    if (recents && recents.n >= 10 && u.role !== 'admin') {
+    if (recents && recents.n >= 10 && u.role !== 'admin' && String(u.pseudo || '').toLowerCase() !== 'brunoturfiste') {
       return { erreur: 'Tu as envoyé beaucoup de vidéos et de photos cette heure-ci. Reviens dans un moment.' };
     }
     const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = \'vitrine\'').bind(u.id).first();
-    if (total && total.n >= 30) {
+    if (total && total.n >= 30 && String(u.pseudo || '').toLowerCase() !== 'brunoturfiste') {
       return { erreur: 'Ton espace vidéo garde trente vidéos au maximum. Retire une ancienne vidéo pour en ajouter une nouvelle.' };
     }
   }
@@ -370,12 +371,12 @@ export async function soumettreMediaDirect(db, u, b, opts) {
     const recents = await db.prepare(
       "SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND cree > datetime('now','-1 hour')")
       .bind(u.id).first();
-    if (recents && recents.n >= 10 && u.role !== 'admin') {
+    if (recents && recents.n >= 10 && u.role !== 'admin' && String(u.pseudo || '').toLowerCase() !== 'brunoturfiste') {
       return { erreur: 'Tu as envoyé beaucoup de vidéos et de photos cette heure-ci. Reviens dans un moment.' };
     }
     const total = await db.prepare('SELECT COUNT(*) AS n FROM fm_videos WHERE user_id = ? AND contexte = ?')
       .bind(u.id, contexte).first();
-    if (total && total.n >= 30) {
+    if (total && total.n >= 30 && String(u.pseudo || '').toLowerCase() !== 'brunoturfiste') {
       return { erreur: 'Trente photos et vidéos au maximum ici. Retire un ancien envoi pour en ajouter un nouveau.' };
     }
   }
@@ -453,7 +454,7 @@ export async function mediasTaGaDada(db, limite, userId) {
   return rows.map((r) => {
     let ficheNom = null;
     try { ficheNom = JSON.parse(r.fiche_data || '{}').nom || null; } catch (e) { /* fiche illisible */ }
-    return { ...vueMedia(r), pseudo: r.pseudo, userId: r.user_id, ficheNom, valideLe: r.valide_le || r.cree,
+    return { ...vueMedia(r), pseudo: String(r.pseudo || '').toLowerCase() === 'brunoturfiste' ? 'Bruno Turfiste' : r.pseudo, userId: r.user_id, ficheNom, valideLe: r.valide_le || r.cree,
       likes: r.nb_likes || 0, commentaires: r.nb_commentaires || 0, aime: !!r.aime };
   });
 }
