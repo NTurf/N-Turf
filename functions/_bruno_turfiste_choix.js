@@ -48,6 +48,9 @@ export const CHOIX_BRUNO_TURFISTE = {
   // courses choisies, huit images dans la journée.
   '2026-12-30': [
     { hippo: 'Pontchâteau', reunion: 3, course: 1, prix: 'Prix du Café PMU « Le Myros »', depart: '11h19', discipline: 'trot',
+      // Bruno a demandé le 30/12/2026 à 10h28 de publier déjà cette
+      // première fiche, au lieu de 10h49.
+      publication: '10h28',
       son: '/audio/bt-2026-12-30-r3c1.mp3.b64',
       coeur: { num: 17, nom: 'Mystic Man' }, associe: { num: 3, nom: 'Mae Scott' } },
     { hippo: 'Pontchâteau', reunion: 3, course: 2, prix: 'Prix de la Ville de Pontchâteau', depart: '11h51', discipline: 'trot',

@@ -72,7 +72,13 @@ export async function publierCoupsDeCoeurDus(db) {
     let dernierePublication = 0;
     let jeuxPublies = 0;
     for (const c of choix) {
-      const heurePublication = c.departMs - 30 * 60 * 1000;
+      // Heure habituelle : trente minutes avant le départ. Une course peut
+      // porter un champ « publication » (heure de Paris) quand Bruno demande
+      // d'avancer une fiche précise, sans changer la cadence des suivantes.
+      const heurePublication = c.publication
+        ? instantParis(jour, c.publication)
+        : c.departMs - 30 * 60 * 1000;
+      if (!heurePublication) continue;
       if (maintenant < heurePublication) continue;      // pas encore l'heure
       if (maintenant >= c.departMs) continue;           // course déjà partie
       if (heurePublication - dernierePublication < 30 * 60 * 1000 && dernierePublication) continue;
