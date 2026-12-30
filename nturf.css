@@ -1287,3 +1287,36 @@ body.nt-m-e header .ntm a.on{background:#1E4D2E!important;color:#fff!important;b
 body.nt-m-a header .ntm a{color:#1A2F58!important}
 header .ntcr a,header .langB{border-radius:0!important}
 .paysbar a,.pays a{border-radius:0!important}
+
+/* 30/12/2026 (Bruno) : boutons Turf Manager lisibles, plus aucun vert
+   sur vert foncé. Cause : le style local de Mon écurie mettait un fond
+   vert foncé aux boutons pendant que le socle commun mettait l'écriture
+   verte par-dessus, Les concours, Mes montes, Éleveur et Écrire un
+   reportage presque invisibles. Règle du reste du site, identité vert
+   profond jamais criard : inactifs blancs écriture vert profond bord
+   fin, principal ou actif vert profond écriture blanche bord doré fin,
+   carrés sans arrondi, écriture normale. Pronostics, Coulisses, Fanny
+   et TA-GA-DADA inchangés, règles limitées à body.nt-m-e. */
+body.nt-m-e .btn,body.nt-m-e .pill,body.nt-m-e nav.tabs a,
+body.nt-m-e .ongl button,body.nt-m-e .filt button,
+body.nt-m-e .filtres button{border-radius:0!important;box-shadow:none!important}
+body.nt-m-e .btn.ghost,body.nt-m-e .btn.clair,body.nt-m-e .pill,
+body.nt-m-e nav.tabs a,body.nt-m-e .ongl button,
+body.nt-m-e .filt button,body.nt-m-e .filtres button{
+  background:#fff!important;color:#1E4D2E!important;border:1px solid #1E4D2E!important}
+body.nt-m-e .btn:not(.ghost):not(.clair):not(.or2):not(.danger),
+body.nt-m-e .pill.on,body.nt-m-e nav.tabs a.on,
+body.nt-m-e .ongl button.on,body.nt-m-e .filt button.on,
+body.nt-m-e .filtres button.on,body.nt-m-e button.actif,
+body.nt-m-e button.on,body.nt-m-e .btn.on{
+  background:#1E4D2E!important;color:#fff!important;border:1px solid #C9960C!important}
+body.nt-m-e .btn.or2{background:#B8892A!important;color:#1F3A24!important;
+  border:1px solid #C9960C!important}
+body.nt-m-e .btn.danger{background:#fff!important;color:#B71C1C!important;
+  border:1px solid #E0A3A3!important}
+body.nt-m-e .grosbtn{border-radius:0!important;color:#fff!important;
+  border:1px solid #C9960C!important}
+body.nt-m-e .grosbtn:disabled{background:#DDE8D8!important;color:#1F3A24!important;
+  border-color:#B9CDB4!important}
+body.nt-m-e .toutecurie .grosbtn{background:#FFD979!important;color:#1F3A24!important}
+body.nt-m-e .toutecurie .grosbtn:disabled{background:#4F6B52!important;color:#fff!important}
