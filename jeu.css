@@ -1093,3 +1093,15 @@ body.pronos-uniforme .jw .jpt .ntcl.court{color:#d62828!important}
   body.pronos-uniforme .jw .jpt .colNom{display:inline!important;max-width:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
   body.pronos-uniforme .jw .jpt .spb{display:none!important}
 }
+
+/* Flexi visible dans l'outil de validation (30/12/2026, Bruno) :
+   boutons carrés Plein / Flexi 50 % / Flexi 25 % sur le fond bleu
+   marine, actif en blanc écriture marine bord doré fin, grisé avec
+   la raison quand le ticket ne permet pas encore de descendre.
+   Téléphone et ordinateur, aucun glissement latéral. */
+body.pronos-uniforme[data-page="jeu"] .jw .slip .lflex{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:5px!important;margin:7px 0 0!important;font-size:13px!important;line-height:1.25!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .flexLab{flex:none!important;color:#fff!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .lflex button{flex:none!important;background:transparent!important;color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:6px 9px!important;font:inherit!important;cursor:pointer!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .lflex button.on{background:#fff!important;color:#1d4e89!important;border-color:#c9a227!important;font-weight:700!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .lflex button:disabled{opacity:.45!important;cursor:default!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .flexNote{flex:1 1 140px!important;color:#dce9fa!important;font-size:12.5px!important}
