@@ -42,6 +42,7 @@
     // 30/12/2026 (Bruno) : le Pick 5 équivaut à un Quinté, le réducteur le propose
     // uniquement sur la course du Pick 5 et sur celle du Quinté+ (liste passée par la page).
     // Tarif du site : 2 neurones la ligne de 5 chevaux, comme le Quinté+.
+    // version pick5b : republication pour que le bouton arrive bien chez le joueur
     P5: { nom: 'Pick 5', prix: 2, detail: 'Pick 5 en ligne (5 chevaux)', bas: 'déjà au prix le plus bas pour ce jeu' },
     QU: { nom: 'Quarté+', prix: 3.75, detail: 'Quarté+ combiné (5 chevaux, Flexi 50 %)', bas: 'déjà en Flexi 50 %, le prix le plus bas pour ce jeu' },
     TI: { nom: 'Tiercé', prix: 5, detail: 'Tiercé combiné (5 chevaux, Flexi 50 %)', bas: 'déjà en Flexi 50 %, le prix le plus bas pour ce jeu' },
