@@ -122,7 +122,7 @@
 <script src="/site.js?v=20261229telephone-calibre"></script>
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/repart.js?v=20261204a"></script>
-<script src="/outils-course.js?v=20261230reducteur-jeux"></script>
+<script src="/outils-course.js?v=20261230reducteur-pick5"></script>
 <script src="/discussion-course.js?v=20261229texte-uniforme"></script>
 <script>
 function $(i){ return document.getElementById(i); }
@@ -195,7 +195,7 @@ var TY = {
 var FNOM = {unitaire:'Unitaire', combine:'Combiné', reduit:'Réduit', total:'Total'};
 if (PAYS) { ['SG','SP','SGP','CG','CO','TO','MU'].forEach(function(k){ TY[k].f = ['unitaire']; }); TY.CG.n = 'Couplé gagnant (désordre)'; }
 // Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
-function typesCourse(P){ var L = []; P.forEach(function(k){ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
+function typesCourse(P){ var L = []; P.forEach(function(k){ if (k === 'P5') return; /* Pick 5 : réducteur seulement (30/12/2026, Bruno), pas dans l'outil de validation */ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
 var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4; // EN : Multi en 4, 5, 6 ou 7
 
@@ -545,7 +545,7 @@ function dessinerCourse(){
   window.scrollTo(0, sy);
   setTimeout(function(){ vue.style.minHeight = ''; }, 2500);
   brancherCourse();
-  if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS), (d.site && d.site.sel) || [], PAYS ? null : jouerReducteur, (!PAYS && d.budget) ? Math.round((d.budget.capital + (d.budget.pretPrevu || 0)) * 100) / 100 : null, ['QN', 'QU', 'TI', 'MU'].filter(function(k){ return d.paris.indexOf(k) >= 0; }));
+  if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS), (d.site && d.site.sel) || [], PAYS ? null : jouerReducteur, (!PAYS && d.budget) ? Math.round((d.budget.capital + (d.budget.pretPrevu || 0)) * 100) / 100 : null, ['QN', 'P5', 'QU', 'TI', 'MU'].filter(function(k){ return d.paris.indexOf(k) >= 0; }));
   if (window.NTDiscussion && $('discCourse')) NTDiscussion.monter($('discCourse'), {pays:PAYS || 'FR', jour:JP, reunion:d.r, course:d.c}, (d.hippo || '') + ' R' + d.r + 'C' + d.c + ' · ' + (c.libelle || ''));
   synthese(); perfs(); compteRendu(); audioCourse();
 }
@@ -716,8 +716,10 @@ function jeuCourant(){ var j = {t:T, formule:F, chevaux:SEL.slice(), bases:B.sli
 // Quinté+ en ligne 2 · Quarté+ combiné 5 chevaux, 5 combinaisons × 0,75 (Flexi 50 %) = 3,75 ·
 // Tiercé combiné 5 chevaux, 10 combinaisons × 0,50 (Flexi 50 %) = 5 ·
 // Multi en 4 combiné 5 chevaux, 5 combinaisons × 0,75 (Flexi 25 %) = 3,75.
+// Pick 5 en ligne 2, proposé par le réducteur uniquement sur la course du Pick 5
+// et sur celle du Quinté+ (30/12/2026, Bruno) : le serveur ne l'accepte que là.
 function jouerReducteur(tickets, code){
-  var RDJ = { QN:{nom:'Quinté+', mise:2}, QU:{nom:'Quarté+', mise:0.75}, TI:{nom:'Tiercé', mise:0.5}, MU:{nom:'Multi', mise:0.75} };
+  var RDJ = { QN:{nom:'Quinté+', mise:2}, P5:{nom:'Pick 5', mise:2}, QU:{nom:'Quarté+', mise:0.75}, TI:{nom:'Tiercé', mise:0.5}, MU:{nom:'Multi', mise:0.75} };
   var j = RDJ[code] || RDJ.MU; code = RDJ[code] ? code : 'MU';
   if (!D || D.paris.indexOf(code) < 0) return Promise.reject(new Error('pas de ' + j.nom + ' proposé sur cette course'));
   var jeux = tickets.map(function(l){ return code === 'MU'

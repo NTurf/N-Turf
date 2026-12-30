@@ -39,11 +39,15 @@
   // Multi en 4 combiné 5 chevaux, 5 combinaisons à 3 en Flexi 25 %.
   var JEUX_RD = {
     QN: { nom: 'Quinté+', prix: 2, detail: 'Quinté+ en ligne (5 chevaux)', bas: 'déjà au prix le plus bas pour ce jeu' },
+    // 30/12/2026 (Bruno) : le Pick 5 équivaut à un Quinté, le réducteur le propose
+    // uniquement sur la course du Pick 5 et sur celle du Quinté+ (liste passée par la page).
+    // Tarif du site : 2 neurones la ligne de 5 chevaux, comme le Quinté+.
+    P5: { nom: 'Pick 5', prix: 2, detail: 'Pick 5 en ligne (5 chevaux)', bas: 'déjà au prix le plus bas pour ce jeu' },
     QU: { nom: 'Quarté+', prix: 3.75, detail: 'Quarté+ combiné (5 chevaux, Flexi 50 %)', bas: 'déjà en Flexi 50 %, le prix le plus bas pour ce jeu' },
     TI: { nom: 'Tiercé', prix: 5, detail: 'Tiercé combiné (5 chevaux, Flexi 50 %)', bas: 'déjà en Flexi 50 %, le prix le plus bas pour ce jeu' },
     MU: { nom: 'Multi', prix: 3.75, detail: 'Multi en 4 combiné (5 chevaux, Flexi 25 %)', bas: 'déjà en Flexi 25 %, le prix le plus bas pour ce jeu' }
   };
-  var ORDRE_RD = ['QN', 'QU', 'TI', 'MU'];
+  var ORDRE_RD = ['QN', 'P5', 'QU', 'TI', 'MU'];
 
   function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '' }, rd: { txt: '', bases: [], mode: 'multi', jeu: 'MU', syn: [], amorce: false, msg: '', msgErr: false, confirme: false, sig: '' } }); }
 
@@ -162,7 +166,8 @@
   // dans le type de jeu choisi (France seulement)
   // dispo : neurones disponibles sur cette course (capital + prêt Picsou prévu), pour avertir
   // en direct quand les tickets du réducteur dépassent le disponible (30/12/2026, Bruno)
-  // jeux : types de jeu proposés sur cette course parmi QN, QU, TI, MU (30/12/2026, Bruno) ;
+  // jeux : types de jeu proposés sur cette course parmi QN, P5, QU, TI, MU (30/12/2026, Bruno) ;
+  // P5 seulement sur la course du Pick 5 et sur celle du Quinté+ ;
   // sans liste, Multi seul comme avant ; liste vide = aucun jeu du réducteur sur la course
   window.NTOC = { monter: function(z, cle, P, choisis, synthese, jouer, dispo, jeux){
     if (!z) return;

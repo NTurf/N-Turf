@@ -16,9 +16,9 @@ export const CREDIT = 20, MISE_MIN = 1, CLOTURE = 5 * 60000;
 // Tarifs réels PMU (Bruno, 18/12/2026) : prix d'une combinaison en neurones. On peut jouer 1, 2, 3… fois ce prix.
 // Flexi comme au PMU : 50 % sur un ticket de plusieurs combinaisons (sauf simples), et aussi 25 % au Quinté+.
 // Le gain reste « rapport officiel pour 1 × mise engagée » : en Flexi, il est donc réduit d'autant.
-export const TARIF = { SG: 1, SP: 1, CG: 2, CP: 2, CO: 2, TR: 2, TO: 2, DQ: 3, MU: 3, S4: 1, TI: 1, QU: 1.5, QN: 2 };
+export const TARIF = { SG: 1, SP: 1, CG: 2, CP: 2, CO: 2, TR: 2, TO: 2, DQ: 3, MU: 3, S4: 1, TI: 1, QU: 1.5, QN: 2, P5: 2 };
 export function flexisPermis(t, nb, nChevaux) {
-  if (t === 'SG' || t === 'SP') return [];
+  if (t === 'SG' || t === 'SP' || t === 'P5') return []; // Pick 5 : ligne à 2 neurones, pas de Flexi
   if (!(nb > 1 || (t === 'MU' && nChevaux > 4))) return [];
   // Multi : Flexi 50 % et 25 % sur les formules à plusieurs combinaisons (combiné, champ réduit/total), comme au PMU
   return (t === 'QN' || (t === 'MU' && nb > 1)) ? [0.25, 0.5] : [0.5];
@@ -53,12 +53,20 @@ export const TYPES = {
   TI: { nom: 'Tiercé', court: 'Tiercé', code: 'TIERCE', k: 3, ntt: 'Tiercé', f: ['unitaire', 'reduit', 'total'] },
   QU: { nom: 'Quarté+', court: 'Quarté+', code: 'QUARTE_PLUS', k: 4, ntt: 'Quarté+', f: ['unitaire', 'reduit', 'total'] },
   QN: { nom: 'Quinté+', court: 'Quinté+', code: 'QUINTE_PLUS', k: 5, ntt: 'Quinté+', f: ['unitaire', 'reduit', 'total'] },
+  // Pick 5 (30/12/2026, Bruno) : équivaut à un Quinté, proposé par le réducteur de chevaux
+  // uniquement sur la course du Pick 5 et sur celle du Quinté+ (voir parisCourse).
+  // Tarif du site : 2 neurones la ligne de 5 chevaux, règlement par le moteur des tickets.
+  P5: { nom: 'Pick 5', court: 'Pick 5', code: 'SUPER_PICK_5', k: 5, ntt: 'Super Pick 5', f: ['unitaire', 'reduit', 'total'] },
 };
-export const ORDRE = ['SG', 'SP', 'CG', 'CP', 'CO', 'TR', 'TO', 'DQ', 'MU', 'S4', 'TI', 'QU', 'QN'];
+export const ORDRE = ['SG', 'SP', 'CG', 'CP', 'CO', 'TR', 'TO', 'DQ', 'MU', 'S4', 'TI', 'QU', 'QN', 'P5'];
 // paris proposés par le PMU sur une course (E_… = mêmes paris sur internet, MINI_MULTI = Multi)
 export function parisCourse(c) {
   const codes = new Set((c.paris || []).map((p) => String(p.codePari || '').replace(/^E_/, '').replace(/^MINI_MULTI$/, 'MULTI')));
-  return ORDRE.filter((t) => codes.has(TYPES[t].code));
+  const L = ORDRE.filter((t) => t !== 'P5' && codes.has(TYPES[t].code));
+  // Pick 5 (30/12/2026, Bruno) : uniquement sur la course du Pick 5 et sur celle du Quinté+,
+  // jamais sur les autres courses. La page ne le montre que dans le réducteur de chevaux.
+  if (codes.has('QUINTE_PLUS') || [...codes].some((x) => /PICK/.test(x))) L.push('P5');
+  return L;
 }
 
 let _pret = false;
@@ -310,7 +318,20 @@ export function evaluer(j, det) {
     if (n === 4) cles.push('multi', 'minimulti');
     const r = (liste || raps).find((x) => cles.includes(cle(x.nom))); return r ? Number(r.euros) || 0 : undefined; };
   if (T.ntt) {
-    const g = NTT.gains(ticketNtt(j, ok), arr, raps, ok.length, np, det.variantes);
+    let rapsUse = raps;
+    // Pick 5 joué sur la course du Quinté+ (30/12/2026, Bruno) : le PMU n'y publie pas de
+    // rapports Pick 5, la ligne est payée aux rapports du Quinté+ de la course, ordre si
+    // les 5 premiers sont dans l'ordre exact, désordre sinon. Sur la course du Pick 5,
+    // les rapports Super Pick 5 publiés font foi, rien n'est ajouté.
+    if (j.t === 'P5' && !raps.some((x) => /^Super Pick 5 (ordre|désordre)$/.test(String(x.nom || '')))) {
+      const qo = rap('Quinté ordre'), qd = rap('Quinté désordre');
+      if (qo !== undefined || qd !== undefined) {
+        rapsUse = raps.slice();
+        if (qo !== undefined) rapsUse.push({ nom: 'Super Pick 5 ordre', euros: qo });
+        if (qd !== undefined) rapsUse.push({ nom: 'Super Pick 5 désordre', euros: qd });
+      }
+    }
+    const g = NTT.gains(ticketNtt(j, ok), arr, rapsUse, ok.length, np, det.variantes);
     if (!g || g.attente) return null;
     return { gains: r2(g.gagne), detail: g.detail };
   }
