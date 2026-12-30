@@ -1055,6 +1055,7 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '', pmi
   }));
   if (tri === 'bas') out.sort((a, b2) => a.prix - b2.prix);
   else if (tri === 'haut') out.sort((a, b2) => b2.prix - a.prix);
+  else if (tri === 'qualif') { const sec = (c) => { const m = String((c.qualif && c.qualif.red) || '').match(/(\d+)'([0-9]{2})(?:\"(\d))?/); return m ? (+m[1]) * 60 + (+m[2]) + (+(m[3] || 0)) / 10 : Infinity; }; out.sort((a, b2) => sec(a) - sec(b2)); }
   // 26/12/2026 (Bruno) : « je recherche un cheval de 10 000 à 30 000 fers »
   const filtres = out.filter((c) => (!pmin || c.prix >= pmin) && (!pmax || c.prix <= pmax));
   return (tri || pmin || pmax) ? filtres.slice(0, 60) : filtres;
@@ -1795,14 +1796,14 @@ export async function compteursEleveur(db) {
 export async function eligiblesEleveur(db, fam, q = '') {
   fam = fam === 'Galop' ? 'Galop' : 'Trot';
   const qq0 = String(q || '').toUpperCase().trim();
-  const L = await cache(db, `ec-elig3-${fam}-${jourParis(0)}-${qq0}`, 600, async () => {
+  const L = await cache(db, `ec-elig4-${fam}-${jourParis(0)}-${qq0}`, 600, async () => {
     const src = fam === 'Trot' ? await qualifiesRecents(db) : await galopsSansCourse(db);
     // 26/12/2026 (Bruno : trop peu de qualifiés) : recherche avant le calcul des prix, 300 affichés au lieu de 120
     const liste = src.filter((x) => !qq0 || x.nom.includes(qq0) || String(x.pere || '').includes(qq0)).slice(0, 300);
     const orig = await originesLot(db, fam, liste.filter((f) => jeune(f))).catch(() => ({}));
     return liste.map((f) => {
       const valeur = prixCheval(f, jeune(f) ? (orig[f.nom] || null) : null);
-      return { nom: f.nom, fam, age: f.age, sexe: f.sexe || '', pere: f.pere || '', mere: f.mere || '', entr: f.entr || '', qjour: f.qjour || null, qhippo: f.qhippo || '', valeur, prix: Math.round(valeur * PART_DROIT / 10) * 10 };
+      return { nom: f.nom, fam, age: f.age, sexe: f.sexe || '', pere: f.pere || '', mere: f.mere || '', entr: f.entr || '', qjour: f.qjour || null, qhippo: f.qhippo || '', qred: f.qred || null, valeur, prix: Math.round(valeur * PART_DROIT / 10) * 10 };
     });
   });
   const pris = new Set(((await db.prepare("SELECT nom FROM ec_droits WHERE etat = 'actif' AND fam = ?").bind(fam).all()).results || []).map((x) => x.nom));

@@ -88,7 +88,7 @@
     // Qualification du jeune poulain (25/12/2026) : sa fiche existe dès la qualification, avant sa première course
     if (f.qualification && f.qualification.jour) {
       var Q = f.qualification;
-      h += '<div class="bloc"><h3 class="fc-h">Sa qualification</h3><p class="rec" style="margin:0">🎓 Qualifié le <b>' + fr(Q.jour) + '</b>' + (Q.hippo ? ' à <b>' + E(Q.hippo) + '</b>' : '') + (Q.red ? ' en <b>' + E(Q.red) + '</b>' : '') + (Q.spec ? ' <small>(' + E(Q.spec) + ')</small>' : '') +
+      h += '<div class="bloc"><h3 class="fc-h">Sa qualification</h3><p class="rec" style="margin:0">🎓 Qualifié le <b>' + fr(Q.jour) + '</b>' + (Q.hippo ? ' à <b>' + E(Q.hippo) + '</b>' : '') + (Q.red ? ' en <b style="font-size:19px">' + E(Q.red) + '</b>' : ' · temps de qualification <b>non renseigné</b>') + (Q.spec ? ' <small>(' + E(Q.spec) + ')</small>' : '') +
         '<br><small class="note2">' + ((I.courses || 0) > 0 ? 'Le jour où il a gagné le droit de courir.' : 'Il n\'a pas encore couru : sa fiche est en ligne dès sa qualification, sa carrière commence bientôt.') + '</small></p></div>';
     }
     // Palmarès de la carrière (pas de tuiles à zéro pour un poulain seulement qualifié)
