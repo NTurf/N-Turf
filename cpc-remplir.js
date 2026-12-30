@@ -1,5 +1,9 @@
-// Complète le fichier course par course (.xlsm) avec les arrivées et les rapports du PMU,
-// en ne touchant qu'aux cases de valeur : macros, couleurs, formules et mise en page restent intacts.
+// Complète une copie du fichier course par course (.xlsm) avec les arrivées
+// et les rapports du PMU, sous un nom différent : l'original de Bruno n'est
+// jamais réécrit. 30/12/2026 au soir : une case qui contient une formule
+// n'est jamais écrasée ni vidée, sa formule reste exactement telle quelle ;
+// seules les cases de valeur des arrivées et des rapports sont remplies.
+// Macros, couleurs et mise en page restent intacts.
 // Utilisable dans le navigateur (avec XLSX et JSZip chargés) et dans Node pour les essais.
 (function (racine) {
   var COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -106,6 +110,9 @@
     var reCell = new RegExp('<c r="' + ref + '"([^>]*?)(/>|>[\\s\\S]*?</c>)');
     var mc = reCell.exec(corps), neuf;
     if (mc) {
+      // 30/12/2026 au soir : jamais de valeur à la place d'une formule.
+      // La case garde sa formule exactement telle quelle, Excel recalcule.
+      if (/<f[\\s>]/.test(mc[0])) return xml;
       var attrs = mc[1].replace(/\s+t="[^"]*"/, '');
       neuf = '<c r="' + ref + '"' + attrs + typ + '>' + contenu + '</c>';
       corps = corps.slice(0, mc.index) + neuf + corps.slice(mc.index + mc[0].length);
@@ -193,6 +200,8 @@
     var reCell = new RegExp('<c r="' + ref + '"([^>]*?)(/>|>[\\s\\S]*?</c>)');
     var mc = reCell.exec(xml);
     if (!mc) return xml;
+    // 30/12/2026 au soir : une case avec formule n'est jamais vidée.
+    if (/<f[\\s>]/.test(mc[0])) return xml;
     var attrs = mc[1].replace(/\s+t="[^"]*"/, '');
     return xml.slice(0, mc.index) + '<c r="' + ref + '"' + attrs + '/>' + xml.slice(mc.index + mc[0].length);
   }

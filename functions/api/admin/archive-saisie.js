@@ -19,7 +19,19 @@ export async function onRequestPost({ request, env }) {
     ecarts += r.ecarts || 0;
     const cle = 'quinte-' + d.date.split('/').reverse().join('-');
     const old = await lireContenu(env.DB, cle);
-    const fusion = old ? { ...d, ...old, lignes: d.lignes, citations: d.citations, communs: d.communs,
+    // 30/12/2026 au soir (Bruno) : le fichier déposé gagne toujours.
+    // Synthèse, Perso, pondéré et approches du fichier ne sont jamais
+    // remplacés par l'ancienne copie du site ; l'ancienne copie ne sert
+    // qu'à compléter ce que le fichier ne contient pas.
+    const fusion = old ? { ...old, ...d, lignes: d.lignes, citations: d.citations, communs: d.communs,
+      synthese: (d.synthese && d.synthese.length) ? d.synthese : old.synthese,
+      perso: (d.perso && d.perso.length) ? d.perso : old.perso,
+      pondere: (d.pondere && d.pondere.length) ? d.pondere : old.pondere,
+      approches: (d.approches && Object.keys(d.approches).length) ? d.approches : old.approches,
+      discipline: d.discipline || old.discipline,
+      partants: d.partants || old.partants,
+      cotes: (d.cotes && d.cotes.length) ? d.cotes : old.cotes,
+      source: old.source || d.source,
       arrivee: (d.arrivee && d.arrivee.length) ? d.arrivee : old.arrivee,
       rapports: Object.keys(d.rapports || {}).length ? d.rapports : old.rapports } : d;
     delete fusion.maj;

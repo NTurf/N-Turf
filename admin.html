@@ -145,7 +145,7 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 <h3>Quinté — dépose ton fichier, c'est tout</h3>
 <p>Choisis ton fichier avec la course de demain : le site se met à jour tout seul dès le dépôt. Rien d'autre à cliquer, rien à réfléchir.</p>
 <details class="explMq"><summary>Comment ça marche</summary>
-<p>Dépose ton fichier Quinté ci-dessous, et lui seul. Si ton fichier Quinté est rempli, le site se met à jour tout seul dès le dépôt : journée d'aujourd'hui affichée tout de suite, journée de demain gardée en attente et affichée dès que le Quinté du jour est couru. Si sa feuille de saisie est vide, le site le remplira avec toutes les courses que tu as saisies ici, déjà calculées, et tu le récupéreras à l'étape 3.</p>
+<p>Dépose ton fichier Quinté ci-dessous, et lui seul. Si ton fichier Quinté est rempli, le site se met à jour tout seul dès le dépôt : journée d'aujourd'hui affichée tout de suite, journée de demain gardée en attente et affichée dès que le Quinté du jour est couru. Le site lit ton fichier et absorbe synthèse, Perso et tickets côté site : il ne réécrit aucune cellule de ton fichier, tes formules et tes macros restent intactes.</p>
 </details>
 <input type="file" id="fichier" accept=".xlsm,.xlsx,.xls" style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p id="msg" class="msg"></p>
@@ -175,11 +175,11 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 </div>
 </div>
 <div class="etape etapeRecup">
-<h3>Quinté — récupère ton fichier rempli</h3>
+<h3>Quinté — récupère ton fichier à l'identique</h3>
 <details class="explMq"><summary>Comment ça marche</summary>
-<p>Quand tu as déposé ton fichier à l'étape 1, appuie sur le bouton ci-dessous : ton fichier revient rempli avec toutes les journées saisies sur le site, déjà calculées, même après une semaine ou un mois sans ordinateur, sans recliquer CALCULER jour par jour.</p>
+<p>Quand tu as déposé ton fichier à l'étape 1, appuie sur le bouton ci-dessous : tu récupères ton fichier exactement tel que tu l'as déposé, formules, feuilles et macros intactes. Le site ne le remplit pas et ne le corrige pas.</p>
 </details>
-<p><a class="btn ghost" id="exportQuinte" href="/api/admin/quinte-export">⬇ Exporter le fichier Quinté corrigé</a></p>
+<p><a class="btn ghost" id="exportQuinte" href="/api/admin/quinte-export">⬇ Récupérer mon fichier Quinté à l'identique</a></p>
 </div>
 <div class="etape etapeLiens">
 <h3>Autres accès Quinté</h3>
@@ -525,7 +525,7 @@ document.getElementById('detGo').onclick = function(){
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/quinte.js?v=20261229cote-midi-vide-avant-midi"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261229arrivees-29-feuille-vide"></script>
+<script src="/cpc-remplir.js?v=20261230-formules-intactes"></script>
 <script>
 // Le soir (28/12/2026) : absorber les arrivées du course par course depuis
 // la carte principale, au même endroit que le fichier Quinté. L'étape 1
@@ -700,7 +700,7 @@ function traiterDepot(f, origine){
           });
         if (saisieVide) {
           exp.className = 'btn';
-          rendu.innerHTML = '<p><b>Ton fichier est bien reçu, mais sa feuille Saisie est vide ou incomplète.</b> Il n\'y a donc rien à publier depuis ce fichier, et c\'est normal que rien ne change sur le site. Vérifie la date en case B1 et la synthèse en ligne 10 de la feuille Saisie. Pour récupérer ton fichier rempli avec les courses saisies sur le site, appuie sur « Exporter le fichier Quinté corrigé », juste en dessous.</p>';
+          rendu.innerHTML = '<p><b>Ton fichier est bien reçu, mais sa feuille Saisie est vide ou incomplète.</b> Il n\'y a donc rien à publier depuis ce fichier, et c\'est normal que rien ne change sur le site. Vérifie la date en case B1 et la synthèse en ligne 10 de la feuille Saisie. Ton fichier conservé par le site reste exactement tel que tu l\'as déposé : appuie sur « Récupérer mon fichier Quinté à l\'identique », juste en dessous, pour le reprendre sans aucune cellule réécrite.</p>';
           document.getElementById('zoneMaj').hidden = true;
           document.getElementById('majExplique').hidden = true;
           document.getElementById('apercu').dataset.type = 'quinte';

@@ -17,7 +17,7 @@
 <div id="refus" class="note" hidden>🔒 Réservé à l'administration.</div>
 <div id="zone" hidden>
 <section class="card">
-  <p class="sub">Le soir, dépose ton fichier course par course du jour. Le site écrit dans ton fichier, pour chaque course, l'arrivée (les 4 premiers) et les rapports officiels du PMU, puis il te rend le même fichier. Les macros, les couleurs et les formules ne sont pas touchées. Ce n'est pas le dépôt qui publie les pronostics : ici, on absorbe les arrivées du jour pour archiver et basculer sur la journée de demain déjà préparée dans ton fichier.</p>
+  <p class="sub">Le soir, dépose ton fichier course par course du jour. Le site prépare une copie sous un nom différent, avec pour chaque course l'arrivée (les 4 premiers) et les rapports officiels du PMU dans les cases de valeur prévues. Ton fichier d'origine n'est jamais réécrit, et aucune case contenant une formule n'est écrasée ni vidée : macros, couleurs et formules restent intactes. Ce n'est pas le dépôt qui publie les pronostics : ici, on absorbe les arrivées du jour pour archiver et basculer sur la journée de demain déjà préparée dans ton fichier.</p>
   <input type="file" id="fichier" accept=".xlsm,.xlsx" class="big">
   <p class="msg" id="msg"></p>
   <div id="bilan"></div>
@@ -29,7 +29,7 @@
 <script src="/site.js?v=20261230audiopronomenu1"></script>
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/vendor/jszip.min.js"></script>
-<script src="/cpc-remplir.js?v=20261229arrivees-29-feuille-vide"></script>
+<script src="/cpc-remplir.js?v=20261230-formules-intactes"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
