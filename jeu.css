@@ -821,3 +821,16 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
    pleines en haut, réduites dès qu'on descend. Le menu de gauche reste
    par-dessus, l'en-tête reste utilisable. */
 .jw .barresFixes.colle{position:fixed;z-index:20;margin:0;transition:top .25s ease}
+
+/* Synthèse de la barre fixe aux couleurs de la synthèse de la page
+   (30/12/2026, Bruno) : mêmes cases, même ordre, même dégradé bleu
+   marine doux du plus soutenu au plus pâle, chiffres toujours bleu
+   marine, encadrés fins, arrivée encadrée bleu foncé comme plus bas.
+   Cases toujours touchables, pleines comme réduites, téléphone et
+   ordinateur. */
+.jw .barresFixes .b2 .cases button,.jw .barresFixes .b2 .cases .cad{border:1px solid #AFC3E2;color:#174A8B;box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+.jw .barresFixes .b2 .cases button:nth-child(1){background:linear-gradient(180deg,#93B4DC,#7FA6D6)}
+.jw .barresFixes .b2 .cases button:nth-child(2){background:linear-gradient(180deg,#A9C3E4,#93B4DC)}
+.jw .barresFixes .b2 .cases button:nth-child(3){background:linear-gradient(180deg,#BFD2EC,#A9C3E4)}
+.jw .barresFixes .b2 .cases button:nth-child(n+4),.jw .barresFixes .b2 .cases .cad{background:linear-gradient(180deg,#EAF0FA,#D9E4F4);border-color:#CBD6E6}
+.jw .barresFixes .b2 .cases button.hit{border:2px solid #174A8B;box-shadow:inset 0 0 0 1px #174A8B;color:#174A8B}

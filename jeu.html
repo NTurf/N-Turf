@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229telephone-calibre">
-<link rel="stylesheet" href="/jeu.css?v=20261230barres-vraiment-fixes">
+<link rel="stylesheet" href="/jeu.css?v=20261230barres-couleurs-synthese">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -446,13 +446,14 @@ function dessinerCourse(){
   // partants pour laisser plus de place aux chevaux. Elles remplacent
   // l'ancienne rangée des autres courses, la ligne budget répétée et le
   // bloc type de jeu : le disponible n'apparaît qu'une fois, ici.
+  var topBar = {}; (c.arrivee || []).slice(0, limiteArrivee(d.r, d.c)).forEach(function(n){ topBar[n] = 1; });
   var barres = '<div id="barresPlace"><div class="barresFixes' + (window.scrollY > 160 ? ' reduit' : '') + '" id="barresFixes">' +
     '<div class="barre b1"><span class="reu">R' + d.r + ' · ' + E(d.hippo) + '</span><span class="courses">' +
     (d.autres && d.autres.length ? d.autres : [{c:d.c, heure:c.heure}]).map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + (x.heure ? ' <small>' + hm(x.heure) + '</small>' : '') + '</button>'; }).join('') +
     '</span></div>' +
     '<div class="barre b2"><span class="rc">R' + d.r + 'C' + d.c + '<small>' + E(c.libelle || '') + (c.heure ? ' · ' + hm(c.heure) : '') + '</small></span><span class="cases">' +
     (S && S.sel && S.sel.length
-      ? S.sel.map(function(n, k){ return '<button type="button" data-syn="' + n + '" class="' + (k < 3 ? 'piv' : '') + '" title="Aller au n°' + n + ' dans les partants">' + n + '</button>'; }).join('') +
+      ? S.sel.map(function(n, k){ return '<button type="button" data-syn="' + n + '" class="' + (k < 3 ? 'piv' : '') + (topBar[n] ? ' hit' : '') + '" title="Aller au n°' + n + ' dans les partants">' + n + '</button>'; }).join('') +
         (S.masques ? new Array(S.masques + 1).join('<span class="cad" title="Synthèse masquée">🔒</span>') : '')
       : '<span class="barSynVide">' + (VIS ? 'Pas de synthèse publiée sur cette course.' : 'La synthèse arrive.') + '</span>') +
     '</span>' + (CPT ? '<span class="dispo"><small>Disponible</small><b id="barDispo">' + N(dispoProchaine(CPT).dispo) + '</b></span>' : '') + '</div>' +
