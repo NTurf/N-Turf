@@ -63,6 +63,17 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
 .tg-installer[hidden]{display:none}
 .tg-installer button{background:none;border:0;color:#fff;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;padding:6px 2px}
 .tg-installer .tg-installer-x{color:#FFD979;font-size:16px;padding:6px 8px}
+/* Actualisation automatique (30/12/2026, Bruno) : quand une nouveauté paraît
+   pendant qu'on lit plus bas, ce bouton prévient sans faire perdre sa place ;
+   en tête du fil, la nouveauté paraît directement en premier. */
+.tg-nouvelles{position:absolute;z-index:9;top:50px;left:50%;transform:translateX(-50%);min-height:40px;padding:8px 16px;border:2px solid #F0B429;border-radius:999px;background:#0D1E3D;color:#FFD979;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap}
+.tg-nouvelles[hidden]{display:none}
+.tg-fil.tg-sans-anim{scroll-behavior:auto!important}
+/* Suivre un membre (30/12/2026, Bruno, comme TikTok ou Instagram) : petit
+   bouton sous la pastille de l'auteur, doré quand on ne suit pas encore,
+   bleu marine bord doré quand c'est suivi. */
+.tg-rail button.tg-suivre{min-width:52px;min-height:30px;padding:4px 9px;border-radius:999px;background:#F0B429;color:#0D1E3D;font-size:12px;font-weight:900;text-shadow:none;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.tg-rail button.tg-suivre.suivi{background:rgba(13,30,61,.88);color:#FFD979;border:1.5px solid #F0B429}
 .tg-barre{position:relative;z-index:8;display:flex;align-items:stretch;justify-content:space-around;background:#0D1E3D;border-radius:0 0 18px 18px;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .tg-barre a,.tg-barre button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:1;background:none;border:0;color:#fff;font:inherit;font-size:11.5px;font-weight:700;text-decoration:none;cursor:pointer;padding:2px 0}
 .tg-barre .tg-bico{font-size:23px;line-height:1.1}
@@ -171,6 +182,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   .tg-filtres button{min-height:29px;padding:3px 9px;border-width:1px;background:rgba(255,255,255,.92);font-size:12px;font-weight:700}
   .tg-filtres button.on{background:#F0B429}
   .tg-installer{top:58px}
+  .tg-nouvelles{top:104px}
   .tg-wrap{width:100%}
   .tg-fil{height:calc(100dvh - 64px)!important;min-height:0;border-radius:0;box-shadow:none}
   .tg-barre{position:fixed;left:0;right:0;bottom:0;border-radius:0}
@@ -185,6 +197,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
 <div class="tg-wrap">
 <nav class="tg-filtres" aria-label="Choisir ce que TA-GA-DADA montre">
   <button type="button" class="on" data-f="tout">Tout</button>
+  <button type="button" data-f="suivis">⭐ Mes suivis</button>
   <button type="button" data-f="video">🎬 Vidéos</button>
   <button type="button" data-f="photo">📷 Photos</button>
   <button type="button" data-f="vitrine">Pronostiqueurs</button>
@@ -198,6 +211,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   <button type="button" id="tgInstallerBtn">📲 Mettre TA-GA-DADA sur mon téléphone</button>
   <button type="button" class="tg-installer-x" id="tgInstallerX" aria-label="Ne plus proposer l'installation">✕</button>
 </div>
+<button type="button" class="tg-nouvelles" id="tgNouvelles" hidden>⬆ Nouvelles publications</button>
 <section class="tg-fil" id="tgFil" aria-label="Défilement TA-GA-DADA de N-TURF">
   <div class="tg-etat">Chargement de TA-GA-DADA…</div>
 </section>
@@ -319,6 +333,9 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
 (function () {
   var fil = document.getElementById('tgFil');
   var TOUS = [], filtre = 'tout', CONNECTE = false, MOI = null, ADMIN = false, mediaOuvert = null;
+  // Actualisation automatique (30/12/2026, Bruno) : dernier numéro affiché,
+  // nouveautés en attente de lecture quand on est plus bas dans le fil.
+  var dernierId = 0, nouvellesEnAttente = 0, verifEnCours = false, filCharge = false;
   var DIRECT = { catbox: 1, quax: 1, pixeldrain: 1 };
   var CONTEXTES = {
     vitrine: 'Pronostiqueurs',
@@ -376,6 +393,10 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
       '<div class="tg-rail">' +
         '<a class="tg-avatar" href="' + lienOrigine(v) + '" title="Voir sa fiche" aria-label="Voir la fiche de ' + E(nom) + '">' +
           '<span class="tg-rond" aria-hidden="true">' + E(nom.slice(0, 1).toUpperCase()) + '</span></a>' +
+        // Suivre l'auteur (30/12/2026, Bruno) : pas sur ses propres envois.
+        (MOI && MOI === v.userId ? '' :
+          '<button type="button" class="tg-suivre' + (v.suivi ? ' suivi' : '') + '" data-tg-suivre aria-pressed="' + (v.suivi ? 'true' : 'false') + '" ' +
+          'aria-label="' + (v.suivi ? 'Ne plus suivre ' : 'Suivre ') + E(nom) + '">' + (v.suivi ? 'Suivi ✓' : 'Suivre') + '</button>') +
         son +
         '<button type="button" data-tg-like class="' + (v.aime ? 'aime' : '') + '" aria-label="J’aime">' +
           '<span class="tg-ico" aria-hidden="true">' + (v.aime ? '❤️' : '🤍') + '</span>' +
@@ -413,6 +434,29 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
       b.classList.toggle('aime', d.aime);
       b.querySelector('.tg-ico').textContent = d.aime ? '❤️' : '🤍';
       b.querySelector('[data-tg-likes]').textContent = nombre(d.likes);
+    }).catch(function () { toast('Ça n’a pas marché, réessaie.'); });
+  }
+  // Suivre ou ne plus suivre l'auteur (30/12/2026, Bruno) : le choix est
+  // gardé pour le membre connecté, toutes ses fiches du fil se mettent à
+  // jour sans recharger, pour ne pas couper une vidéo ou un son en cours.
+  function suivre(b) {
+    var v = mediaDe(b); if (!v) return;
+    if (!CONNECTE) { toast('Connecte-toi pour suivre ' + qui(v) + ' ⭐'); return; }
+    poster({ action: 'suivre', userId: v.userId }).then(function (d) {
+      if (d.connexion) { toast('Connecte-toi pour suivre ' + qui(v) + ' ⭐'); return; }
+      if (d.erreur) { toast(d.erreur); return; }
+      TOUS.forEach(function (x) { if (x.userId === v.userId) x.suivi = d.suivi; });
+      fil.querySelectorAll('.tg-carte').forEach(function (c) {
+        var x = TOUS.find(function (y) { return String(y.id) === c.getAttribute('data-media'); });
+        if (!x || x.userId !== v.userId) return;
+        var btn = c.querySelector('[data-tg-suivre]');
+        if (!btn) return;
+        btn.classList.toggle('suivi', d.suivi);
+        btn.setAttribute('aria-pressed', d.suivi ? 'true' : 'false');
+        btn.textContent = d.suivi ? 'Suivi ✓' : 'Suivre';
+      });
+      toast(d.suivi ? 'Tu suis ' + qui(v) + ' ⭐ Ses nouveautés passeront dans Mes suivis.'
+                    : 'Tu ne suis plus ' + qui(v) + '.');
     }).catch(function () { toast('Ça n’a pas marché, réessaie.'); });
   }
   function retirerCarte(v) {
@@ -486,12 +530,35 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
     if (carteEl) carteEl.textContent = nombre(v.commentaires);
     document.getElementById('tgFeuilleTitre').textContent = 'Commentaires · ' + nombre(v.commentaires);
   }
+  // Ordre du fil (30/12/2026, Bruno) : strictement du plus récent au plus
+  // ancien, les nouveautés toujours en tête, les anciennes ensuite en
+  // descendant, sans mélanger.
+  function trierRecents(L) {
+    return L.slice().sort(function (a, b) {
+      var da = String(a.valideLe || a.cree || ''), db = String(b.valideLe || b.cree || '');
+      if (da !== db) return da < db ? 1 : -1;
+      return (+b.id || 0) - (+a.id || 0);
+    });
+  }
   function visibles() {
-    return TOUS.filter(function (v) {
-      if (filtre === 'tout') return true;
+    var L = trierRecents(TOUS);
+    if (filtre === 'tout') return L;
+    if (filtre === 'suivis') {
+      // Mes suivis (30/12/2026, Bruno) : d'abord les publications des
+      // membres suivis, du plus récent au plus ancien, puis le fil général
+      // dans le même ordre, sans doublon.
+      return L.filter(function (v) { return v.suivi; })
+        .concat(L.filter(function (v) { return !v.suivi; }));
+    }
+    return L.filter(function (v) {
       if (filtre === 'video' || filtre === 'photo') return v.type === filtre;
       return v.contexte === filtre;
     });
+  }
+  function correspondAuFiltre(v) {
+    if (filtre === 'tout' || filtre === 'suivis') return true;
+    if (filtre === 'video' || filtre === 'photo') return v.type === filtre;
+    return v.contexte === filtre;
   }
   // Fiche avec son : le fichier .mp3.b64 est décodé une seule fois, à la
   // première écoute, puis lu dans la fiche. Un seul son à la fois dans le
@@ -522,9 +589,18 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
     }).catch(function () { b.querySelector('.tg-ico').textContent = '🔇'; toast('Le son n’a pas pu charger, réessaie.'); });
   }
   var observateur = null;
-  function brancher() {
-    if (observateur) observateur.disconnect();
-    fil.querySelectorAll('[data-tg-embed]').forEach(function (b) {
+  // Brancher les boutons d'une liste de fiches. À l'actualisation
+  // automatique, on ne branche que les nouvelles fiches ajoutées en tête :
+  // les fiches déjà à l'écran ne sont ni rechargées ni rebranchées, donc
+  // une vidéo ou un son en cours n'est jamais coupé.
+  function brancher(cartes) {
+    var L = cartes || Array.prototype.slice.call(fil.querySelectorAll('.tg-carte'));
+    function q(sel) {
+      var out = [];
+      L.forEach(function (c) { c.querySelectorAll(sel).forEach(function (x) { out.push(x); }); });
+      return out;
+    }
+    q('[data-tg-embed]').forEach(function (b) {
       b.addEventListener('click', function () {
         var f = document.createElement('iframe');
         f.src = b.getAttribute('data-tg-embed');
@@ -534,7 +610,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
         b.parentNode.replaceChild(f, b);
       });
     });
-    fil.querySelectorAll('[data-tg-son]').forEach(function (b) {
+    q('[data-tg-son]').forEach(function (b) {
       b.addEventListener('click', function () {
         var carteEl = b.closest('.tg-carte');
         var a = carteEl.querySelector('audio[data-tg-audio]');
@@ -547,51 +623,59 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
         if (!v.muted) v.play().catch(function () {});
       });
     });
-    fil.querySelectorAll('[data-tg-like]').forEach(function (b) {
+    q('[data-tg-suivre]').forEach(function (b) {
+      b.addEventListener('click', function () { suivre(b); });
+    });
+    q('[data-tg-like]').forEach(function (b) {
       b.addEventListener('click', function () { aimer(b); });
     });
-    fil.querySelectorAll('[data-tg-coms]').forEach(function (b) {
+    q('[data-tg-coms]').forEach(function (b) {
       b.addEventListener('click', function () { ouvrirCommentaires(b); });
     });
-    fil.querySelectorAll('[data-tg-partage]').forEach(function (b) {
+    q('[data-tg-partage]').forEach(function (b) {
       b.addEventListener('click', function () { partager(b); });
     });
-    fil.querySelectorAll('[data-tg-signaler]').forEach(function (b) {
+    q('[data-tg-signaler]').forEach(function (b) {
       b.addEventListener('click', function () { signaler(b); });
     });
-    fil.querySelectorAll('[data-tg-retirer-media]').forEach(function (b) {
+    q('[data-tg-retirer-media]').forEach(function (b) {
       b.addEventListener('click', function () { retirerMedia(b); });
     });
-    fil.querySelectorAll('.tg-media').forEach(function (m) {
+    q('.tg-media').forEach(function (m) {
       m.addEventListener('dblclick', function () {
         var b = m.closest('.tg-carte').querySelector('[data-tg-like]');
         var v = mediaDe(b);
         if (b && v && !v.aime) aimer(b);
       });
     });
-    fil.querySelectorAll('video[data-tg-video]').forEach(function (v) {
+    q('video[data-tg-video]').forEach(function (v) {
       v.addEventListener('click', function () {
         if (v.paused) v.play().catch(function () {}); else v.pause();
       });
     });
     if ('IntersectionObserver' in window) {
-      observateur = new IntersectionObserver(function (entrees) {
-        entrees.forEach(function (e) {
-          var v = e.target.querySelector('video[data-tg-video]');
-          var a = e.target.querySelector('audio[data-tg-audio]');
-          if (e.isIntersecting && e.intersectionRatio >= 0.55) {
-            if (v) { v.preload = 'auto'; v.play().catch(function () {}); }
-          } else {
-            if (v) v.pause();
-            if (a && !a.paused) a.pause();
-          }
-        });
-      }, { root: fil, threshold: [0, 0.55, 1] });
-      fil.querySelectorAll('.tg-carte').forEach(function (c) { observateur.observe(c); });
+      if (!observateur) {
+        observateur = new IntersectionObserver(function (entrees) {
+          entrees.forEach(function (e) {
+            var v = e.target.querySelector('video[data-tg-video]');
+            var a = e.target.querySelector('audio[data-tg-audio]');
+            if (e.isIntersecting && e.intersectionRatio >= 0.55) {
+              if (v) { v.preload = 'auto'; v.play().catch(function () {}); }
+            } else {
+              if (v) v.pause();
+              if (a && !a.paused) a.pause();
+            }
+          });
+        }, { root: fil, threshold: [0, 0.55, 1] });
+      }
+      L.forEach(function (c) { observateur.observe(c); });
     }
   }
-  function afficher() {
+  function afficher(viseId) {
     var L = visibles();
+    nouvellesEnAttente = 0;
+    majBoutonNouvelles();
+    if (observateur) observateur.disconnect();
     if (!L.length) {
       fil.innerHTML = '<div class="tg-etat"><p style="font-size:52px;margin:0">🐎</p>' +
          '<p><b>TA-GA-DADA attend sa première vidéo ou sa première photo.</b></p>' +
@@ -601,12 +685,128 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
     fil.innerHTML = L.map(function (v, i) { return carte(v, i, L.length); }).join('');
     fil.scrollTop = 0;
     brancher();
+    // Lien partagé ?m= : on ouvre sur la fiche visée sans casser l'ordre
+    // du plus récent au plus ancien.
+    if (viseId) {
+      var cible = fil.querySelector('[data-media="' + viseId + '"]');
+      if (cible) {
+        fil.classList.add('tg-sans-anim');
+        fil.scrollTop = cible.offsetTop;
+        requestAnimationFrame(function () { fil.classList.remove('tg-sans-anim'); });
+      }
+    }
   }
+  function majBoutonNouvelles() {
+    var b = document.getElementById('tgNouvelles');
+    if (!b) return;
+    b.hidden = nouvellesEnAttente <= 0;
+    b.textContent = nouvellesEnAttente > 1
+      ? '⬆ ' + nouvellesEnAttente + ' nouvelles publications'
+      : '⬆ Nouvelles publications';
+  }
+  // Actualisation automatique du fil déjà ouvert (30/12/2026, Bruno) :
+  // vérification légère toutes les 45 secondes quand le fil est visible, et
+  // tout de suite au retour sur l'onglet ou l'application. On ne demande au
+  // serveur que les publications plus récentes que la dernière affichée.
+  // En tête du fil, la nouveauté paraît directement en premier ; plus bas,
+  // elle est ajoutée en tête sans faire perdre sa place, et le bouton
+  // « Nouvelles publications » prévient.
+  function verifierNouveautes() {
+    if (!filCharge || verifEnCours || document.visibilityState !== 'visible') return;
+    verifEnCours = true;
+    fetch('/api/tagada?depuis=' + dernierId, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        CONNECTE = !!d.connecte; MOI = d.moi || MOI; ADMIN = !!d.admin;
+        var connus = {};
+        TOUS.forEach(function (v) { connus[v.id] = 1; });
+        var nouvelles = trierRecents((d.medias || []).filter(function (v) { return !connus[v.id]; }));
+        if (!nouvelles.length) return;
+        nouvelles.forEach(function (v) { if (+v.id > dernierId) dernierId = +v.id; });
+        TOUS = trierRecents(nouvelles.concat(TOUS));
+        var aInserer = nouvelles.filter(correspondAuFiltre);
+        if (!aInserer.length) return;
+        var etatVide = fil.querySelector('.tg-etat');
+        if (etatVide) { afficher(); return; }
+        var enTete = fil.scrollTop < fil.clientHeight * 0.5;
+        // Dans Mes suivis, une nouveauté d'un membre suivi va en tête ; une
+        // nouveauté du fil général va après les fiches des suivis.
+        var suivies = aInserer.filter(function (v) { return filtre !== 'suivis' || v.suivi; });
+        var generales = aInserer.filter(function (v) { return filtre === 'suivis' && !v.suivi; });
+        var avant = fil.scrollTop;
+        var hauteurAjoutee = 0;
+        function inserer(liste, avantEl) {
+          if (!liste.length) return [];
+          var gabarit = document.createElement('div');
+          gabarit.innerHTML = liste.map(function (v, i) { return carte(v, i, liste.length); }).join('');
+          var cartes = Array.prototype.slice.call(gabarit.children);
+          var fragment = document.createDocumentFragment();
+          cartes.forEach(function (c) { fragment.appendChild(c); });
+          // On ne décale la lecture que pour ce qui est ajouté au-dessus de
+          // la fiche en cours de lecture.
+          var auDessus = !avantEl || avantEl.offsetTop <= avant;
+          fil.insertBefore(fragment, avantEl || fil.firstChild);
+          if (auDessus) hauteurAjoutee += cartes.length * fil.clientHeight;
+          return cartes;
+        }
+        var nouvellesCartes = inserer(suivies, fil.firstChild);
+        if (generales.length) {
+          var premiereGenerale = null;
+          var cartesDom = fil.querySelectorAll('.tg-carte');
+          for (var i = 0; i < cartesDom.length; i++) {
+            var x = TOUS.find(function (y) { return String(y.id) === cartesDom[i].getAttribute('data-media'); });
+            if (x && !x.suivi && nouvelles.indexOf(x) < 0) { premiereGenerale = cartesDom[i]; break; }
+          }
+          nouvellesCartes = nouvellesCartes.concat(inserer(generales, premiereGenerale));
+        }
+        brancher(nouvellesCartes);
+        if (enTete && suivies.length) {
+          fil.classList.add('tg-sans-anim');
+          fil.scrollTop = 0;
+          requestAnimationFrame(function () { fil.classList.remove('tg-sans-anim'); });
+          nouvellesEnAttente = 0;
+        } else {
+          // Garder exactement la même fiche sous les yeux.
+          fil.classList.add('tg-sans-anim');
+          fil.scrollTop = avant + hauteurAjoutee;
+          requestAnimationFrame(function () { fil.classList.remove('tg-sans-anim'); });
+          if (suivies.length) nouvellesEnAttente += suivies.length;
+        }
+        majBoutonNouvelles();
+      })
+      .catch(function () { /* prochaine vérification dans 45 secondes */ })
+      .then(function () { verifEnCours = false; });
+  }
+  document.getElementById('tgNouvelles').addEventListener('click', function () {
+    nouvellesEnAttente = 0;
+    majBoutonNouvelles();
+    fil.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  fil.addEventListener('scroll', function () {
+    if (nouvellesEnAttente && fil.scrollTop < fil.clientHeight * 0.5) {
+      nouvellesEnAttente = 0;
+      majBoutonNouvelles();
+    }
+  }, { passive: true });
+  setInterval(verifierNouveautes, 45000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') verifierNouveautes();
+  });
+  window.addEventListener('focus', verifierNouveautes);
+  window.addEventListener('pageshow', verifierNouveautes);
   document.querySelectorAll('.tg-filtres button').forEach(function (b) {
     b.addEventListener('click', function () {
+      var f = b.getAttribute('data-f');
+      if (f === 'suivis' && !CONNECTE) {
+        toast('Connecte-toi pour suivre des membres et retrouver Mes suivis ⭐');
+        return;
+      }
       document.querySelectorAll('.tg-filtres button').forEach(function (x) { x.classList.remove('on'); });
       b.classList.add('on');
-      filtre = b.getAttribute('data-f');
+      filtre = f;
+      if (f === 'suivis' && !TOUS.some(function (v) { return v.suivi; })) {
+        toast('Tu ne suis encore personne : touche Suivre sur une fiche, ses nouveautés passeront ici en premier.');
+      }
       afficher();
     });
   });
@@ -1005,7 +1205,9 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
     function rechargerFil() {
       return fetch('/api/tagada', { cache: 'no-store' }).then(function (r) { return r.json(); })
         .then(function (d) {
-          TOUS = d.medias || []; CONNECTE = !!d.connecte; MOI = d.moi || null; ADMIN = !!d.admin;
+          TOUS = trierRecents(d.medias || []); CONNECTE = !!d.connecte; MOI = d.moi || null; ADMIN = !!d.admin;
+          dernierId = TOUS.reduce(function (m, v) { return Math.max(m, +v.id || 0); }, 0);
+          filCharge = true;
           filtre = 'tout';
           document.querySelectorAll('.tg-filtres button').forEach(function (x) {
             x.classList.toggle('on', x.getAttribute('data-f') === 'tout');
@@ -1138,18 +1340,18 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   fetch('/api/tagada', { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      TOUS = d.medias || []; CONNECTE = !!d.connecte; MOI = d.moi || null; ADMIN = !!d.admin;
+      TOUS = trierRecents(d.medias || []); CONNECTE = !!d.connecte; MOI = d.moi || null; ADMIN = !!d.admin;
+      dernierId = TOUS.reduce(function (m, v) { return Math.max(m, +v.id || 0); }, 0);
+      filCharge = true;
       var vise = new URLSearchParams(location.search).get('m');
-      if (vise) {
-        var i = TOUS.findIndex(function (v) { return String(v.id) === vise; });
-        if (i > 0) TOUS.unshift(TOUS.splice(i, 1)[0]);
-      }
-      afficher();
+      afficher(vise && TOUS.some(function (v) { return String(v.id) === vise; }) ? vise : null);
       if (new URLSearchParams(location.search).get('filmer') === '1' && window.__tgOuvrirAjout) window.__tgOuvrirAjout();
     })
     .catch(function () {
       fil.innerHTML = '<div class="tg-etat"><p><b>TA-GA-DADA n’a pas pu charger les vidéos et les photos.</b></p>' +
-        '<p>Recharge la page dans un instant.</p></div>';
+        '<p>Le fil réessaie tout seul dans un instant, sans fermer ni rouvrir.</p></div>';
+      // L'actualisation automatique réessaiera et remplira le fil.
+      filCharge = true;
     });
 })();
 </script>

@@ -14,6 +14,7 @@
 <main>
 <h1>Coulisses des Courses</h1>
 <p class="acteurs-sous" id="rub">Éleveurs · Entraîneurs · Écuries de propriétaires</p>
+<div id="suivreZone" style="text-align:center;margin:8px 0"></div>
 <div id="zone"><p class="note2">Chargement…</p></div>
 <p><a class="btn ghost" id="retour" href="/acteurs.html">← Retour</a></p>
 </main>
@@ -30,6 +31,30 @@ fetch('/api/acteurs?id=' + encodeURIComponent(id || ''), { cache: 'no-store' }).
   z.innerHTML = NTACT.fiche(d.fiche) + (d.fiche.metier === 'photographe' && /^\d+$/.test(String(d.fiche.id)) ? '<div class="bloc"><div data-com-photo="fiche:' + d.fiche.id + '"></div></div>' : '');
   if (window.NTMedia) NTMedia.brancher(z);
   if (window.NTComPhoto) NTComPhoto.monter(z);
+  // Suivre ce professionnel dans TA-GA-DADA (30/12/2026, Bruno) : seulement
+  // quand il a repris sa fiche avec son compte ; une fiche préparée par
+  // N-TURF sans compte derrière n'a personne à suivre.
+  if (d.fiche.auteurUserId) {
+    fetch('/api/tagada?auteurId=' + d.fiche.auteurUserId, { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(a){
+        if (!a.auteur || a.moi === a.auteur.userId) return;
+        var z2 = document.getElementById('suivreZone');
+        function dessinerBouton(suivi){
+          z2.innerHTML = '<button type="button" class="btn' + (suivi ? ' ghost' : '') + '" id="btnSuivre" aria-pressed="' + (suivi ? 'true' : 'false') + '">' +
+            (suivi ? '⭐ Suivi · ' + NTACT.esc(d.fiche.nom) + ' dans Mes suivis' : '⭐ Suivre ' + NTACT.esc(d.fiche.nom) + ' dans TA-GA-DADA') + '</button>';
+          document.getElementById('btnSuivre').onclick = function(){
+            if (!a.connecte) { location.href = '/inscription.html#connexion'; return; }
+            fetch('/api/tagada', { method: 'POST', headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ action: 'suivre', userId: a.auteur.userId }) })
+              .then(function(r){ return r.json(); })
+              .then(function(x){ if (!x.erreur) dessinerBouton(x.suivi); })
+              .catch(function(){});
+          };
+        }
+        dessinerBouton(a.auteur.suivi);
+      }).catch(function(){});
+  }
   document.title = d.fiche.nom + ' – Coulisses des Courses – N-TURF';
   document.getElementById('rub').textContent = NTACT.TYPES[d.fiche.type] || '';
   document.getElementById('retour').href = PAGES[d.fiche.type] || '/acteurs.html';

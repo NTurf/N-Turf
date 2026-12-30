@@ -30,6 +30,7 @@
 <main>
 <div id="refus" class="note" hidden></div>
 <p class="msg ok" id="vOk" hidden style="text-align:center;font-weight:700"></p>
+<div id="suivreZone" style="text-align:center;margin:8px 0"></div>
 <div id="fiche"><p class="note2" style="text-align:center;padding:40px 0">Chargement de la fiche…</p></div>
 
 <section class="card" id="publier" hidden>
@@ -198,8 +199,37 @@ function dessinerVideos(){
   });
 }
 
+// Suivre ce membre dans TA-GA-DADA (30/12/2026, Bruno, comme TikTok ou
+// Instagram) : bouton sur le profil, choix gardé pour le membre connecté,
+// nouveautés des suivis en premier dans l'onglet « Mes suivis » du fil.
+var SUIVRE_POUR = '';
+function majSuivre(){
+  var z = $('suivreZone'); if (!z || !D || D.moi) { if (z) z.innerHTML = ''; return; }
+  if (SUIVRE_POUR === D.pseudo) return;
+  SUIVRE_POUR = D.pseudo;
+  fetch('/api/tagada?auteur=' + encodeURIComponent(D.pseudo), { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d.auteur || SUIVRE_POUR !== D.pseudo) return;
+      var nom = d.auteur.pseudo;
+      function dessinerBouton(suivi){
+        z.innerHTML = '<button type="button" class="btn' + (suivi ? ' ghost' : '') + '" id="btnSuivre" aria-pressed="' + (suivi ? 'true' : 'false') + '">' +
+          (suivi ? '⭐ Suivi · ' + E(nom) + ' dans Mes suivis' : '⭐ Suivre ' + E(nom) + ' dans TA-GA-DADA') + '</button>';
+        $('btnSuivre').onclick = function(){
+          if (!d.connecte) { location.href = '/inscription.html#connexion'; return; }
+          fetch('/api/tagada', { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ action: 'suivre', userId: d.auteur.userId }) })
+            .then(function(r){ return r.json(); })
+            .then(function(x){ if (!x.erreur) dessinerBouton(x.suivi); })
+            .catch(function(){});
+        };
+      }
+      dessinerBouton(d.auteur.suivi);
+    }).catch(function(){});
+}
 function dessiner(){
   var d = D;
+  majSuivre();
   $('fiche').innerHTML = NTVF.html(d);
   if ($('opPub')) $('opPub').onclick = ouvrirPub;
   if ($('opVideo')) $('opVideo').onclick = ouvrirVideo;

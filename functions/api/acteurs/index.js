@@ -52,7 +52,10 @@ async function publique(env, f0) {
   // Vidéos et photos envoyées directement depuis le téléphone, validées par Bruno
   let medias = [];
   try { await prepVideosVitrine(env.DB); medias = await mediasContexte(env.DB, 'coulisses', f.id); } catch (e) { /* table pas encore là */ }
-  return { id: f.id, type: f.type, maj: f.maj, ...pub, legendes, journees: journeesPropres(pub.journees), enPreparation, photos, medias };
+  // auteurUserId : le compte du professionnel quand il a repris sa fiche,
+  // pour le bouton Suivre de TA-GA-DADA (30/12/2026, Bruno). Une fiche
+  // préparée par N-TURF sans compte derrière n'a pas de bouton Suivre.
+  return { id: f.id, type: f.type, maj: f.maj, auteurUserId: f.user_id || null, ...pub, legendes, journees: journeesPropres(pub.journees), enPreparation, photos, medias };
 }
 function statiquePublique(f) {
   const photos = f.photos || [];
@@ -115,7 +118,7 @@ export async function onRequestGet({ request, env }) {
   if (hip) {
     const st = S.find((f) => f.type === 'hippodrome' && f.hippo === hip);
     if (st) return json({ fiche: st });
-    const r = await env.DB.prepare("SELECT id, type, data, maj FROM acteurs_fiches WHERE type = 'hippodrome' AND visible = 1 AND masque = 0").all();
+    const r = await env.DB.prepare("SELECT id, type, data, maj, user_id FROM acteurs_fiches WHERE type = 'hippodrome' AND visible = 1 AND masque = 0").all();
     const f = (r.results || []).find((x) => JSON.parse(x.data).hippo === hip);
     if (!f) return json({ fiche: null });
     return json({ fiche: await publique(env, f) });

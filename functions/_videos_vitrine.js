@@ -48,6 +48,13 @@ export async function prepVideosVitrine(db) {
       motif TEXT,
       cree TEXT NOT NULL DEFAULT (datetime('now')),
       PRIMARY KEY (media_id, user_id))`),
+    // Suivre un membre dans TA-GA-DADA (30/12/2026, Bruno, comme TikTok ou
+    // Instagram) : choix gardé pour le membre connecté, onglet « Mes suivis ».
+    db.prepare(`CREATE TABLE IF NOT EXISTS fm_media_suivis (
+      suiveur_id INTEGER NOT NULL, suivi_id INTEGER NOT NULL,
+      cree TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (suiveur_id, suivi_id))`),
+    db.prepare('CREATE INDEX IF NOT EXISTS fm_media_suivis_suiveur ON fm_media_suivis (suiveur_id, cree)'),
   ]);
   for (const col of ["type TEXT NOT NULL DEFAULT 'video'", "contexte TEXT NOT NULL DEFAULT 'vitrine'", 'fiche_id INTEGER', 'audio_url TEXT']) {
     try { await db.prepare('ALTER TABLE fm_videos ADD COLUMN ' + col).run(); } catch (e) { /* colonne déjà là */ }
@@ -438,25 +445,67 @@ export async function mesMediasContexte(db, userId, contexte, ficheId) {
 // TA-GA-DADA de N-TURF (28/12/2026, idée de Bruno) : le défilement de toutes les
 // vidéos et photos publiées, des uns et des autres, les plus récentes en
 // premier. Rien de masqué après signalements, rien de refusé, rien d'un membre banni.
-export async function mediasTaGaDada(db, limite, userId) {
+export async function mediasTaGaDada(db, limite, userId, depuisId) {
   const n = Math.min(80, Math.max(1, +limite || 60));
+  // Actualisation automatique du fil ouvert (30/12/2026, Bruno) : avec
+  // depuisId, on ne renvoie que les publications plus récentes que la
+  // dernière déjà affichée, du plus récent au plus ancien, pour garder les
+  // vérifications légères et les coûts Cloudflare maîtrisés.
+  const depuis = Math.max(0, +depuisId || 0);
   const rows = (await db.prepare(
     `SELECT v.*, u.pseudo, af.data AS fiche_data,
        (SELECT COUNT(*) FROM fm_media_likes l WHERE l.media_id = v.id) AS nb_likes,
        (SELECT COUNT(*) FROM fm_media_commentaires c WHERE c.media_id = v.id) AS nb_commentaires,
-       EXISTS(SELECT 1 FROM fm_media_likes l2 WHERE l2.media_id = v.id AND l2.user_id = ?) AS aime
+       EXISTS(SELECT 1 FROM fm_media_likes l2 WHERE l2.media_id = v.id AND l2.user_id = ?) AS aime,
+       EXISTS(SELECT 1 FROM fm_media_suivis s WHERE s.suiveur_id = ? AND s.suivi_id = v.user_id) AS suivi
      FROM fm_videos v
      JOIN users u ON u.id = v.user_id
      LEFT JOIN acteurs_fiches af ON af.id = v.fiche_id
-     WHERE v.statut = 'valide' AND u.banni = 0
+     WHERE v.statut = 'valide' AND u.banni = 0 AND (? = 0 OR v.id > ?)
      ORDER BY COALESCE(v.valide_le, v.cree) DESC, v.id DESC LIMIT ?`
-  ).bind(+userId || 0, n).all()).results || [];
+  ).bind(+userId || 0, +userId || 0, depuis, depuis, n).all()).results || [];
   return rows.map((r) => {
     let ficheNom = null;
     try { ficheNom = JSON.parse(r.fiche_data || '{}').nom || null; } catch (e) { /* fiche illisible */ }
     return { ...vueMedia(r), pseudo: String(r.pseudo || '').toLowerCase() === 'brunoturfiste' ? 'Bruno Turfiste' : r.pseudo, userId: r.user_id, ficheNom, valideLe: r.valide_le || r.cree,
-      likes: r.nb_likes || 0, commentaires: r.nb_commentaires || 0, aime: !!r.aime };
+      likes: r.nb_likes || 0, commentaires: r.nb_commentaires || 0, aime: !!r.aime, suivi: !!r.suivi };
   });
+}
+
+// Suivre ou ne plus suivre un membre (30/12/2026, Bruno) : bouton Suivre sur
+// chaque fiche du fil et sur le profil de l'auteur, choix gardé en base pour
+// le membre connecté. Sans compte, le fil général reste comme aujourd'hui.
+export async function basculerSuiviMedia(db, u, suiviId) {
+  const id = +suiviId || 0;
+  if (!id) return { erreur: 'Membre introuvable.' };
+  if (id === u.id) return { erreur: 'Tu ne peux pas te suivre toi-même.' };
+  const cible = await db.prepare('SELECT id, pseudo FROM users WHERE id = ? AND banni = 0').bind(id).first();
+  if (!cible) return { erreur: 'Membre introuvable.' };
+  const deja = await db.prepare('SELECT 1 AS ok FROM fm_media_suivis WHERE suiveur_id = ? AND suivi_id = ?')
+    .bind(u.id, id).first();
+  if (deja) {
+    await db.prepare('DELETE FROM fm_media_suivis WHERE suiveur_id = ? AND suivi_id = ?').bind(u.id, id).run();
+  } else {
+    await db.prepare('INSERT OR IGNORE INTO fm_media_suivis (suiveur_id, suivi_id) VALUES (?, ?)').bind(u.id, id).run();
+  }
+  return { ok: true, suivi: !deja, userId: id,
+    pseudo: String(cible.pseudo || '').toLowerCase() === 'brunoturfiste' ? 'Bruno Turfiste' : cible.pseudo };
+}
+
+// État du bouton Suivre sur le profil d'un auteur, par pseudo ou par numéro.
+export async function auteurSuiviMedia(db, userId, pseudo, auteurId) {
+  const cible = +auteurId
+    ? await db.prepare('SELECT id, pseudo FROM users WHERE id = ? AND banni = 0').bind(+auteurId).first()
+    : await db.prepare('SELECT id, pseudo FROM users WHERE pseudo = ? COLLATE NOCASE AND banni = 0')
+        .bind(String(pseudo || '')).first();
+  if (!cible) return null;
+  const suivi = userId
+    ? !!(await db.prepare('SELECT 1 AS ok FROM fm_media_suivis WHERE suiveur_id = ? AND suivi_id = ?')
+        .bind(+userId, cible.id).first())
+    : false;
+  return { userId: cible.id,
+    pseudo: String(cible.pseudo || '').toLowerCase() === 'brunoturfiste' ? 'Bruno Turfiste' : cible.pseudo,
+    suivi };
 }
 
 export async function retirerVideo(db, u, id) {
