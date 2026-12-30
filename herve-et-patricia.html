@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hervé et Patricia – écouter N-TURF</title>
-<meta name="description" content="Flash Quinté du mardi 29 décembre 2026 à Paris-Vincennes : Hervé et Patricia vous parlent du Prix de Craon, avec la fiche de chaque cheval cité pendant l’écoute.">
+<title>Audioprono – Hervé et Patricia, Hippodrome · Bruno et Huguette, les bons tuyaux</title>
+<meta name="description" content="Deux regards audio sur N-TURF : Hervé et Patricia, Hippodrome, et Bruno et Huguette, les bons tuyaux. Flash Quinté, Dernière minute et sélection du jour, gratuits, sans compte.">
 <meta name="theme-color" content="#174A8B">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
@@ -82,6 +82,12 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
 .hp-memoire-btn{display:inline-block;min-height:42px;border:2px solid #B8892A;border-radius:0;background:#174A8B;color:#fff;font:700 15px 'Barlow',Arial,sans-serif;cursor:pointer;padding:8px 16px;margin:2px 0 10px}
 .hp-memoire-btn:hover{background:#1A2F58}
 #hpArchiveListe{margin-top:2px}
+/* 30/12/2026 (Bruno) : deux regards nommés en gros, pour qu'aucun membre ne
+   pense à une erreur ou un doublon. Hervé et Patricia · Hippodrome d'un
+   côté, Bruno et Huguette · Les bons tuyaux de l'autre. */
+.hp-qui-regard{margin:0 0 2px;font:700 24px/1.15 'Playfair Display',Georgia,serif;color:var(--nv)}
+.hp-qui-regard .hp-qui-sous{color:#B8892A}
+@media(max-width:700px){.hp-qui-regard{font-size:20px}}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="herve-et-patricia">
@@ -89,8 +95,8 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   <section class="hp-hero">
     <p class="marque">N-TURF.net</p>
     <p class="presente">vous présente</p>
-    <h1>🎧 Hervé et Patricia</h1>
-    <p><strong id="hpHeroJour">Les audios du jour</strong><br>Seuls les audios du jour sont en avant sur cette page. Les jours précédents sont rangés dans la liste mémoire repliée, en bas de page, à ouvrir au choix pour les réécouter.</p>
+    <h1>🎧 Audioprono</h1>
+    <p><strong id="hpHeroJour">Les audios du jour</strong><br>Deux regards, chacun avec ses noms en gros : <strong>Hervé et Patricia · Hippodrome</strong> et <strong>Bruno et Huguette · Les bons tuyaux</strong>. Seuls les audios du jour sont en avant sur cette page. Les jours précédents sont rangés dans la liste mémoire repliée, en bas de page, à ouvrir au choix pour les réécouter.</p>
   </section>
 
   <h2 class="hp-jour-titre" id="hpJourTitre">🎧 Les audios du jour</h2>
@@ -100,6 +106,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
 
   <section class="hp-ecran" data-audio-jour="2026-12-29" aria-label="Dernière minute de midi du 29 décembre 2026">
     <div class="hp-lecteur">
+      <p class="hp-qui-regard">Hervé et Patricia <span class="hp-qui-sous">· Hippodrome</span></p>
       <h2>⏰ Dernière minute de midi · mardi 29 décembre 2026</h2>
       <p class="hp-note" style="margin-top:0">Mise à jour de midi, mardi 29 décembre 2026, Paris-Vincennes, Prix de Craon, départ à 13 h 55 : le <strong>9 Pantocrator</strong> est promu, le 10 recule en fin de sélection et le 12 sort des flexis. La sélection de huit chevaux ne change pas. Durée 1 minute 21.</p>
       <button type="button" class="hp-gros" id="hpDmPlay">▶ Écouter la dernière minute</button>
@@ -110,9 +117,10 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   </section>
 
 
-  <section class="hp-ecran" id="flash-quinte" data-audio-jour="2026-12-30" aria-label="Flash Quinté Hervé et Patricia du 30 décembre 2026">
+  <section class="hp-ecran" id="flash-quinte" data-audio-jour="2026-12-30" aria-label="Hervé et Patricia, Hippodrome, Flash Quinté du 30 décembre 2026">
     <div class="hp-lecteur">
-      <h2>🎧 Flash Quinté Hervé et Patricia · mercredi 30 décembre 2026</h2>
+      <p class="hp-qui-regard">Hervé et Patricia <span class="hp-qui-sous">· Hippodrome</span></p>
+      <h2>🎧 Flash Quinté · mercredi 30 décembre 2026</h2>
       <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026, Quinté+ à Deauville, Prix de Giverny, départ à 13 h 55 : le Flash Quinté du matin d’Hervé et Patricia. Pool de 8 : <strong>12, 16, 10, 7, 3, 13, 5, 14</strong> ; bases <strong>12 Her Christopher</strong> et <strong>16 Rocky Run</strong> ; coup de cœur <strong>10 Piquoiseau</strong> ; aucun non-partant ce matin. Durée 4 minutes 54, gratuit, sans compte, aucune promesse de gain.</p>
       <button type="button" class="hp-gros" id="hpFlash30Play">▶ Écouter Hervé et Patricia</button>
       <audio id="hpFlash30Audio" controls preload="metadata"></audio>
@@ -121,33 +129,36 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     </div>
   </section>
 
-  <section class="hp-ecran" id="quinte-du-jour" data-audio-jour="2026-12-30" aria-label="N-TURF, le Quinté+ du jour, 30 décembre 2026">
+  <section class="hp-ecran" id="quinte-du-jour" data-audio-jour="2026-12-30" aria-label="Bruno et Huguette, les bons tuyaux, le Quinté+ du jour, 30 décembre 2026">
     <div class="hp-lecteur">
-      <h2>🎧 N-TURF, le Quinté+ du jour · mercredi 30 décembre 2026</h2>
-      <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026, Quinté+ à Deauville, Prix de Giverny, départ à 13 h 55 : juste notre sélection détaillée, les huit chevaux retenus dans l’ordre, <strong>12 Her Christopher, 3 Olympic Goal, 14 Hermès Wood, 7 Just Jim, 13 Almaromy, 10 Piquoiseau, 4 Fast Raaj et 15 Memphis Tennessee</strong>, et pourquoi nous les avons retenus. <span id="hpQuinteDuree">Durée 2 minutes 39</span>, gratuit, sans compte, aucune promesse de gain.</p>
-      <button type="button" class="hp-gros" id="hpQuintePlay">▶ Écouter le Quinté+ du jour</button>
+      <p class="hp-qui-regard">Bruno et Huguette <span class="hp-qui-sous">· Les bons tuyaux</span></p>
+      <h2>🎧 Le Quinté+ du jour · mercredi 30 décembre 2026</h2>
+      <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026, Quinté+ à Deauville, Prix de Giverny, départ à 13 h 55 : juste la sélection détaillée de Bruno et Huguette, les huit chevaux retenus dans l’ordre, <strong>12 Her Christopher, 3 Olympic Goal, 14 Hermès Wood, 7 Just Jim, 13 Almaromy, 10 Piquoiseau, 4 Fast Raaj et 15 Memphis Tennessee</strong>, et pourquoi nous les avons retenus. <span id="hpQuinteDuree">Durée 1 minute 44</span>, gratuit, sans compte, aucune promesse de gain.</p>
+      <button type="button" class="hp-gros" id="hpQuintePlay">▶ Écouter Bruno et Huguette</button>
       <audio id="hpQuinteAudio" controls preload="metadata"></audio>
       <p class="hp-alerte" id="hpQuinteAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
       <div class="hp-actions"><button type="button" id="hpQuinteTelecharger">⬇ Télécharger l’audio Quinté+ du jour</button></div>
     </div>
   </section>
 
-  <section class="hp-ecran" id="coup-de-poker" data-audio-jour="2026-12-30" aria-label="Notre coup de poker du 30 décembre 2026">
+  <section class="hp-ecran" id="coup-de-poker" data-audio-jour="2026-12-30" aria-label="Bruno et Huguette, les bons tuyaux, notre coup de poker du 30 décembre 2026">
     <div class="hp-lecteur">
+      <p class="hp-qui-regard">Bruno et Huguette <span class="hp-qui-sous">· Les bons tuyaux</span></p>
       <h2>🎧 Notre coup de poker · mercredi 30 décembre 2026</h2>
-      <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026, Quinté+ à Deauville, Prix de Giverny, départ à 13 h 55 : ce n’est pas du tout un coup sûr, mais c’est un cheval qui nous plaît, faites attention à lui, le <strong>numéro 5, Fève</strong>, à une cote énorme pour une jument qui vient de gagner et qui a déjà gagné deux fois sur ce parcours. Durée 35 secondes, gratuit, sans compte, aucune promesse de gain.</p>
-      <button type="button" class="hp-gros" id="hpPokerPlay">▶ Écouter notre coup de poker</button>
+      <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026, Quinté+ à Deauville, Prix de Giverny, départ à 13 h 55 : ce n’est pas du tout un coup sûr, mais c’est un cheval qui nous plaît, faites attention à lui, le <strong>numéro 5, Fève</strong>, à une cote énorme pour une jument qui vient de gagner et qui a déjà gagné deux fois sur ce parcours. Durée 34 secondes, gratuit, sans compte, aucune promesse de gain.</p>
+      <button type="button" class="hp-gros" id="hpPokerPlay">▶ Écouter Bruno et Huguette</button>
       <audio id="hpPokerAudio" controls preload="metadata"></audio>
       <p class="hp-alerte" id="hpPokerAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
       <div class="hp-actions"><button type="button" id="hpPokerTelecharger">⬇ Télécharger l’audio coup de poker</button></div>
     </div>
   </section>
 
-  <section class="hp-ecran" id="pontchateau" data-audio-jour="2026-12-30" aria-label="N-TURF à Pontchâteau le 30 décembre 2026">
+  <section class="hp-ecran" id="pontchateau" data-audio-jour="2026-12-30" aria-label="Bruno et Huguette, les bons tuyaux, à Pontchâteau le 30 décembre 2026">
     <div class="hp-lecteur">
-      <h2>🎧 N-TURF à Pontchâteau · mercredi 30 décembre 2026</h2>
-      <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026 : nos meilleures chances de la journée à Pontchâteau, en complément des audios d’Hervé et Patricia. Le <strong>17 Mystic Man</strong> dans la première course, départ à 11 h 19 ; le <strong>16 Jazz Jenilou</strong> dans la cinquième, départ à 13 h 27 ; le <strong>13 Jurassic Moire</strong> dans la sixième, départ à 13 h 59 ; et le <strong>3 Julio des Landes</strong> dans la septième, départ à 14 h 31. Durée 1 minute 17, gratuit, sans compte, aucune promesse de gain.</p>
-      <button type="button" class="hp-gros" id="hpPontPlay">▶ Écouter Pontchâteau</button>
+      <p class="hp-qui-regard">Bruno et Huguette <span class="hp-qui-sous">· Les bons tuyaux</span></p>
+      <h2>🎧 À Pontchâteau · mercredi 30 décembre 2026</h2>
+      <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026 : les meilleures chances de Bruno et Huguette pour la journée à Pontchâteau. Le <strong>17 Mystic Man</strong> dans la première course, départ à 11 h 19 ; le <strong>16 Jazz Jenilou</strong> dans la cinquième, départ à 13 h 27 ; le <strong>13 Jurassic Moire</strong> dans la sixième, départ à 13 h 59 ; et le <strong>3 Julio des Landes</strong> dans la septième, départ à 14 h 31. Durée 1 minute 14, gratuit, sans compte, aucune promesse de gain.</p>
+      <button type="button" class="hp-gros" id="hpPontPlay">▶ Écouter Bruno et Huguette</button>
       <audio id="hpPontAudio" controls preload="metadata"></audio>
       <p class="hp-alerte" id="hpPontAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
       <div class="hp-actions"><button type="button" id="hpPontTelecharger">⬇ Télécharger l’audio Pontchâteau</button></div>
@@ -159,12 +170,13 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   <div data-audio-jour="2026-12-29">
   <section class="hp-ecran" aria-label="Flash Hervé et Patricia du 29 décembre 2026">
     <div class="hp-scene" id="hpScene">
-      <div class="qui" id="hpQui">Hervé et Patricia</div>
+      <div class="qui" id="hpQui">Hervé et Patricia · Hippodrome</div>
       <div class="quoi" id="hpQuoi">Pendant l’écoute, quand Hervé ou Patricia citera un cheval, son nom et le bouton de sa fiche apparaîtront ici.</div>
       <a class="fiche" id="hpFiche" href="/chevaux.html" target="_blank" rel="noopener">Voir la fiche du cheval →</a>
     </div>
     <div class="hp-lecteur">
-      <h2>🎧 Flash Quinté Hervé et Patricia · mardi 29 décembre 2026</h2>
+      <p class="hp-qui-regard">Hervé et Patricia <span class="hp-qui-sous">· Hippodrome</span></p>
+      <h2>🎧 Flash Quinté · mardi 29 décembre 2026</h2>
       <p class="hp-note" style="margin-top:0">Mardi 29 décembre 2026, Quinté+ à Paris-Vincennes, Prix de Craon, départ à 13 h 55 : le Flash Quinté du matin d’Hervé et Patricia.</p>
       <button type="button" class="hp-gros" id="hpPlay">▶ Écouter Hervé et Patricia</button>
       <audio id="hpAudio" controls preload="metadata"></audio>
@@ -201,8 +213,8 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   </section>
 
   <section class="card">
-    <h2>Retrouver Hervé et Patricia</h2>
-    <p>Cette page est l'endroit fixe pour écouter Hervé et Patricia sur N-TURF. On la trouve directement par l'onglet « 🎧 Audioprono » dans le menu Pronostics, sur ordinateur comme sur téléphone. Elle est aussi annoncée sur l’accueil du site, en première page de <a href="/gazette">la Gazette de N-TURF</a>, et par le bouton « 🎧 Audio Quinté » sur la page Pronos Quinté, la page concours et le tchat.</p>
+    <h2>Retrouver les audios</h2>
+    <p>Cette page est l'endroit fixe pour écouter les deux regards audio de N-TURF : <strong>Hervé et Patricia · Hippodrome</strong> et <strong>Bruno et Huguette · Les bons tuyaux</strong>. On la trouve directement par l'onglet « 🎧 Audioprono » dans le menu Pronostics, sur ordinateur comme sur téléphone. Elle est aussi annoncée sur l’accueil du site, en première page de <a href="/gazette">la Gazette de N-TURF</a>, et par le bouton « 🎧 Audio Quinté » sur la page Pronos Quinté, la page concours et le tchat.</p>
     <p>Plusieurs disciplines, un seul monde, pour tous les passionnés réunis par la même passion : la passion du cheval, avant tout.</p>
   </section>
 </main>
@@ -267,7 +279,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
       fiche.textContent='Voir la fiche de '+actuel.cheval+' →';
       fiche.classList.add('on');
     } else {
-      qui.textContent='Hervé et Patricia';
+      qui.textContent='Hervé et Patricia · Hippodrome';
       quoi.textContent='Flash Quinté du mardi 29 décembre 2026, Paris-Vincennes, Prix de Craon. Le premier cheval cité apparaîtra ici.';
       fiche.classList.remove('on');
     }
@@ -329,7 +341,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
         bloc.style.cssText='border-top:1px solid #dbe4f2;padding:9px 0';
         var titre=document.createElement('h3');
         titre.style.cssText='margin:0 0 3px;font-size:17px';
-        titre.textContent='🎧 '+(a.titre||'Hervé et Patricia')+(a.jour?' · '+a.jour.split('-').reverse().join('/'):'');
+        titre.textContent='🎧 Hervé et Patricia · Hippodrome — '+(a.titre||'Audio du jour')+(a.jour?' · '+a.jour.split('-').reverse().join('/'):'');
         bloc.appendChild(titre);
         var ou=document.createElement('p'); ou.className='hp-note'; ou.style.marginTop='0';
         if(a.categorie==='course-par-course'&&a.jour&&a.reunion&&a.course){
@@ -370,7 +382,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     if(adresse) return Promise.resolve(adresse);
     if(chargement) return chargement;
     bouton.textContent='Chargement de l’audio…';
-    chargement=fetch('/audio/n-turf-pontchateau-30-12-2026.mp3.b64?v=20261230pontchateau',{cache:'force-cache'})
+    chargement=fetch('/audio/bruno-et-huguette-pontchateau-30-12-2026.mp3.b64?v=20261230bh1',{cache:'force-cache'})
       .then(function(r){ if(!r.ok) throw new Error('audio'); return r.text(); })
       .then(function(b64){
         var propre=b64.replace(/\s/g,''), brut=atob(propre), octets=new Uint8Array(brut.length);
@@ -379,7 +391,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
         audio.src=adresse;
         return adresse;
       })
-      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter Pontchâteau'; throw e; });
+      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter Bruno et Huguette'; throw e; });
     return chargement;
   }
   bouton.addEventListener('click',function(){
@@ -390,14 +402,14 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   document.getElementById('hpPontTelecharger').addEventListener('click',function(){
     charger().then(function(url){
       var a=document.createElement('a'); a.href=url;
-      a.download='n-turf-pontchateau-meilleures-chances-30-12-2026.mp3';
+      a.download='bruno-et-huguette-pontchateau-30-12-2026.mp3';
       document.body.appendChild(a); a.click(); a.remove();
-      if(audio.paused) bouton.textContent='▶ Écouter Pontchâteau';
+      if(audio.paused) bouton.textContent='▶ Écouter Bruno et Huguette';
     }).catch(function(){});
   });
   audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
-  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter Pontchâteau'; });
-  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter Pontchâteau'; });
+  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter Bruno et Huguette'; });
+  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter Bruno et Huguette'; });
 })();
 </script>
 
@@ -412,7 +424,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     if(adresse) return Promise.resolve(adresse);
     if(chargement) return chargement;
     bouton.textContent='Chargement de l’audio…';
-    chargement=fetch('/audio/n-turf-coup-de-poker-feve-30-12-2026.mp3.b64?v=20261230coupdepoker',{cache:'force-cache'})
+    chargement=fetch('/audio/bruno-et-huguette-coup-de-poker-feve-30-12-2026.mp3.b64?v=20261230bh1',{cache:'force-cache'})
       .then(function(r){ if(!r.ok) throw new Error('audio'); return r.text(); })
       .then(function(b64){
         var propre=b64.replace(/\s/g,''), brut=atob(propre), octets=new Uint8Array(brut.length);
@@ -421,7 +433,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
         audio.src=adresse;
         return adresse;
       })
-      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter notre coup de poker'; throw e; });
+      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter Bruno et Huguette'; throw e; });
     return chargement;
   }
   bouton.addEventListener('click',function(){
@@ -432,14 +444,14 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   document.getElementById('hpPokerTelecharger').addEventListener('click',function(){
     charger().then(function(url){
       var a=document.createElement('a'); a.href=url;
-      a.download='n-turf-coup-de-poker-feve-30-12-2026.mp3';
+      a.download='bruno-et-huguette-coup-de-poker-feve-30-12-2026.mp3';
       document.body.appendChild(a); a.click(); a.remove();
-      if(audio.paused) bouton.textContent='▶ Écouter notre coup de poker';
+      if(audio.paused) bouton.textContent='▶ Écouter Bruno et Huguette';
     }).catch(function(){});
   });
   audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
-  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter notre coup de poker'; });
-  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter notre coup de poker'; });
+  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter Bruno et Huguette'; });
+  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter Bruno et Huguette'; });
 })();
 </script>
 
@@ -495,7 +507,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     if(adresse) return Promise.resolve(adresse);
     if(chargement) return chargement;
     bouton.textContent='Chargement de l’audio…';
-    chargement=fetch('/audio/n-turf-quinte-selection-30-12-2026.mp3.b64?v=20261230quinteselection',{cache:'force-cache'})
+    chargement=fetch('/audio/bruno-et-huguette-quinte-30-12-2026.mp3.b64?v=20261230bh1',{cache:'force-cache'})
       .then(function(r){ if(!r.ok) throw new Error('audio'); return r.text(); })
       .then(function(b64){
         var propre=b64.replace(/\s/g,''), brut=atob(propre), octets=new Uint8Array(brut.length);
@@ -504,7 +516,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
         audio.src=adresse;
         return adresse;
       })
-      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter le Quinté+ du jour'; throw e; });
+      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter Bruno et Huguette'; throw e; });
     return chargement;
   }
   bouton.addEventListener('click',function(){
@@ -515,18 +527,28 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   document.getElementById('hpQuinteTelecharger').addEventListener('click',function(){
     charger().then(function(url){
       var a=document.createElement('a'); a.href=url;
-      a.download='n-turf-quinte-selection-30-12-2026.mp3';
+      a.download='bruno-et-huguette-quinte-30-12-2026.mp3';
       document.body.appendChild(a); a.click(); a.remove();
-      if(audio.paused) bouton.textContent='▶ Écouter le Quinté+ du jour';
+      if(audio.paused) bouton.textContent='▶ Écouter Bruno et Huguette';
     }).catch(function(){});
   });
   audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
-  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter le Quinté+ du jour'; });
-  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter le Quinté+ du jour'; });
+  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter Bruno et Huguette'; });
+  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter Bruno et Huguette'; });
 })();
 </script>
 
 <script>
+// Règle durable Audioprono (30/12/2026, Bruno) : deux regards nommés en
+// gros sur chaque bloc. Hervé et Patricia · Hippodrome : un Flash le matin
+// et une Dernière minute à midi par jour maximum, aval automatique de
+// Bruno, pas davantage sans lui demander. Bruno et Huguette · Les bons
+// tuyaux : les audios côté N-TURF, voix propres différentes de celles
+// d'Hervé et Patricia, reconnaissables d'un audio à l'autre, voix d'homme
+// chaleureuse avec un léger accent corse pour Bruno, voix de femme pour
+// Huguette, dialogue vivant, sans imiter Hervé, Patricia ni la voix réelle
+// de Bruno. Anciens audios dans la liste mémoire repliée, rien supprimé.
+//
 // Bascule de journée Audioprono (30/12/2026, Bruno) : seuls les audios du
 // jour, heure de Paris, restent en avant sous la date du jour en gros. Tout
 // audio d'un jour précédent, bloc de page comme audio déposé depuis
