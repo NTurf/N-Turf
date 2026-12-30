@@ -508,7 +508,31 @@ body:not(.vue-fanny) .ch{border-radius:0}
   .pq-partants .pq-pnom small{font-size:10px}
   .pq-partants .pq-mus{font-size:11px!important;white-space:nowrap!important}
 }
+
+/* Partants Quinté+ en blocs lisibles sur téléphone (30/12/2026,
+   Bruno) : le tableau à six colonnes écrasait le nom du cheval et
+   la musique. Sur téléphone, chaque cheval est un bloc clair :
+   première rangée numéro, nom entier en gros et cote ; deuxième
+   rangée la musique entière ; troisième rangée driver ou jockey
+   et entraîneur en toutes lettres. Ordinateur inchangé. */
+@media(max-width:700px){
+  .pq-partants-wrap{overflow-x:hidden!important}
+  .pq-partants,.pq-partants tbody{display:block!important;width:100%!important;min-width:0!important}
+  .pq-partants thead{display:none!important}
+  .pq-partants tr{display:grid!important;grid-template-columns:34px minmax(0,1fr) auto;column-gap:7px;row-gap:2px;padding:7px 6px!important;border-bottom:1px solid #E3EAF5;background:#fff}
+  .pq-partants tr:nth-child(even){background:#F7F9FD}
+  .pq-partants td{display:block!important;border:0!important;padding:0!important;background:transparent!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:13px!important;line-height:1.3!important}
+  .pq-partants td.pq-pn{grid-column:1;grid-row:1/span 3;width:34px!important;font-size:17px!important;font-weight:800;text-align:center}
+  .pq-partants td.pq-pnom{grid-column:2;grid-row:1;font-size:16px!important;font-weight:700;line-height:1.2!important;overflow-wrap:break-word}
+  .pq-partants td.pq-pnom small{font-size:11px!important}
+  .pq-partants td.pq-pcote{grid-column:3;grid-row:1;font-size:15px!important;font-weight:800;text-align:right;white-space:nowrap!important}
+  .pq-partants td.pq-mus{grid-column:2/-1;grid-row:2;font-size:13.5px!important;letter-spacing:.05em;overflow-wrap:break-word}
+  .pq-partants td.pq-mus:not(:empty)::before{content:"Musique : ";font-family:inherit;font-weight:600;color:#3B5078;letter-spacing:0}
+  .pq-partants td.pq-drv{grid-column:2;grid-row:3;font-size:12.5px!important}
+  .pq-partants td.pq-entr{grid-column:3;grid-row:3;font-size:12.5px!important;text-align:right}
+}
 </style>
+
 </head>
 <body class="pronos-uniforme" data-page="membres">
 <main>
