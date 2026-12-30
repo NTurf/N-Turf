@@ -75,6 +75,13 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
 .hp-archive .hp-archive-corps{padding:2px 12px 10px}
 .hp-archive .hp-ecran,.hp-archive section.card{box-shadow:none}
 @media(max-width:700px){.hp-jour-titre{font-size:19px}.hp-archive summary{font-size:14.5px;padding:10px 12px}}
+/* 30/12/2026 (Bruno et Hervé) : liste mémoire repliée en bas. Aucun audio
+   ne paraît avant d'avoir été rangé : seuls ceux du jour en haut, les
+   jours passés dans la liste mémoire, rien supprimé. */
+[data-audio-jour]:not(.hp-range){display:none!important}
+.hp-memoire-btn{display:inline-block;min-height:42px;border:2px solid #B8892A;border-radius:0;background:#174A8B;color:#fff;font:700 15px 'Barlow',Arial,sans-serif;cursor:pointer;padding:8px 16px;margin:2px 0 10px}
+.hp-memoire-btn:hover{background:#1A2F58}
+#hpArchiveListe{margin-top:2px}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="herve-et-patricia">
@@ -83,13 +90,13 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     <p class="marque">N-TURF.net</p>
     <p class="presente">vous présente</p>
     <h1>🎧 Hervé et Patricia</h1>
-    <p><strong id="hpHeroJour">Les audios du jour</strong><br>Seuls les audios du jour sont en avant sur cette page. Les jours précédents sont rangés dans l’archive, en bas de page, à ouvrir au choix.</p>
+    <p><strong id="hpHeroJour">Les audios du jour</strong><br>Seuls les audios du jour sont en avant sur cette page. Les jours précédents sont rangés dans la liste mémoire repliée, en bas de page, à ouvrir au choix pour les réécouter.</p>
   </section>
 
   <h2 class="hp-jour-titre" id="hpJourTitre">🎧 Les audios du jour</h2>
   <p class="hp-jour-note" id="hpJourNote">Touchez le bouton, l’audio démarre tout de suite, sur téléphone comme sur ordinateur. Gratuit, sans compte.</p>
   <div id="hpJour"></div>
-  <p class="hp-note" id="hpJourVide" hidden>Les audios du jour arrivent dans la matinée. En attendant, les audios des jours précédents sont dans l’archive, en bas de page.</p>
+  <p class="hp-note" id="hpJourVide" hidden>Les audios du jour arrivent dans la matinée. En attendant, les audios des jours précédents sont dans la liste mémoire repliée, en bas de page.</p>
 
   <section class="hp-ecran" data-audio-jour="2026-12-29" aria-label="Dernière minute de midi du 29 décembre 2026">
     <div class="hp-lecteur">
@@ -158,6 +165,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     </div>
     <div class="hp-lecteur">
       <h2>🎧 Flash Quinté Hervé et Patricia · mardi 29 décembre 2026</h2>
+      <p class="hp-note" style="margin-top:0">Mardi 29 décembre 2026, Quinté+ à Paris-Vincennes, Prix de Craon, départ à 13 h 55 : le Flash Quinté du matin d’Hervé et Patricia.</p>
       <button type="button" class="hp-gros" id="hpPlay">▶ Écouter Hervé et Patricia</button>
       <audio id="hpAudio" controls preload="metadata"></audio>
       <p class="hp-alerte" id="hpAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
@@ -185,10 +193,11 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
 
   </div>
 
-  <section class="hp-archive" id="hpArchive" aria-label="Archive des audios des jours précédents">
-    <h2>📁 Archive des jours précédents</h2>
-    <p class="hp-jour-note">Les audios des jours précédents quittent le haut de page tout seuls et se rangent ici, par date. Touchez une date pour l’ouvrir.</p>
-    <div id="hpArchiveListe"></div>
+  <section class="hp-archive" id="hpArchive" aria-label="Liste mémoire des audios des jours précédents">
+    <h2>📁 Liste mémoire des audios passés</h2>
+    <p class="hp-jour-note">Seuls les audios du jour restent en haut de page. Les audios des jours précédents se rangent ici tout seuls, par date, avec la course et le titre de chaque épisode, pour pouvoir les réécouter. Rien n’est supprimé.</p>
+    <button type="button" class="hp-memoire-btn" id="hpMemoireBtn" aria-expanded="false" aria-controls="hpArchiveListe">Déplier la liste mémoire</button>
+    <div id="hpArchiveListe" hidden></div>
   </section>
 
   <section class="card">
@@ -550,6 +559,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     var id='hp-archive-'+jour, det=document.getElementById(id);
     if(det) return det.querySelector('.hp-archive-corps');
     det=document.createElement('details'); det.id=id; det.setAttribute('data-archive-jour',jour);
+    det.addEventListener('toggle',function(){ majSommaire(det); });
     var sum=document.createElement('summary');
     sum.textContent='📁 '+(jour==='0000-00-00'?'Audios sans date':dateLongue(jour));
     det.appendChild(sum);
@@ -562,6 +572,25 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     }
     zoneArchive.insertBefore(det,avant);
     return corps;
+  }
+  function majSommaire(det){
+    var jour=det.getAttribute('data-archive-jour'),
+        n=det.querySelectorAll('[data-audio-jour]').length,
+        sum=det.querySelector('summary');
+    if(sum) sum.textContent='📁 '+(jour==='0000-00-00'?'Audios sans date':dateLongue(jour))+' · '+n+' audio'+(n>1?'s':'')+' · '+(det.open?'Replier':'Déplier');
+  }
+  var memoireBtn=document.getElementById('hpMemoireBtn'),
+      memoireSection=document.getElementById('hpArchive');
+  if(memoireBtn) memoireBtn.addEventListener('click',function(){
+    var ouvrir=zoneArchive.hidden;
+    zoneArchive.hidden=!ouvrir;
+    memoireBtn.setAttribute('aria-expanded',ouvrir?'true':'false');
+    majBoutonMemoire();
+  });
+  function majBoutonMemoire(){
+    var n=zoneArchive.querySelectorAll('[data-audio-jour]').length;
+    if(memoireSection) memoireSection.hidden=(n===0);
+    if(memoireBtn) memoireBtn.textContent=(zoneArchive.hidden?'Déplier':'Replier')+' la liste mémoire'+(n?' ('+n+' audio'+(n>1?'s':'')+')':'');
   }
   function majVide(){
     if(vide) vide.hidden=!!zoneJour.querySelector('[data-audio-jour]');
@@ -580,19 +609,22 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     });
     blocs.forEach(function(bloc){
       var jour=bloc.getAttribute('data-audio-jour');
-      if(jour>=AUJOURDHUI) zoneJour.appendChild(bloc);
-      else corpsArchive(jour).appendChild(bloc);
+      if(jour===AUJOURDHUI){ zoneJour.appendChild(bloc); bloc.classList.add('hp-range'); }
+      else if(jour<AUJOURDHUI){ corpsArchive(jour).appendChild(bloc); bloc.classList.add('hp-range'); }
+      else bloc.classList.remove('hp-range'); // jour à venir : pas encore visible
     });
-    // Compteur par date dans l'archive.
-    Array.prototype.forEach.call(zoneArchive.querySelectorAll('details'),function(det){
-      var jour=det.getAttribute('data-archive-jour'),
-          n=det.querySelectorAll('[data-audio-jour]').length,
-          sum=det.querySelector('summary');
-      sum.textContent='📁 '+(jour==='0000-00-00'?'Audios sans date':dateLongue(jour))+' · '+n+' audio'+(n>1?'s':'')+' · ouvrir';
-    });
+    // Compteur par date dans la liste mémoire.
+    Array.prototype.forEach.call(zoneArchive.querySelectorAll('details'),majSommaire);
+    majBoutonMemoire();
     majVide();
   };
   window.hpRangerAudios();
+  // Lien direct du jour (#flash-quinte, #quinte-du-jour, #pontchateau,
+  // #coup-de-poker) : le bloc vient d'être rangé en haut, on y va.
+  if(location.hash.length>1){
+    var cible=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(cible&&zoneJour.contains(cible)) cible.scrollIntoView();
+  }
 })();
 </script>
 </body>
