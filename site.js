@@ -406,13 +406,14 @@ window.lienCheval = function(nom, pays, d){
   // Menu en barre latérale à gauche (toujours visible sur ordinateur, tiroir sur téléphone)
   var side = document.createElement('aside');
   side.className = 'sidenav'; side.id = 'sidenav';
-  side.innerHTML = '<div class="comptitre">' + (estEcurie ? 'Turf Manager' : estActeurs ? 'Coulisses des Courses' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
+  side.innerHTML = '<button type="button" class="menu-fermer" aria-label="Fermer le menu">×</button><div class="comptitre">' + (estEcurie ? 'Turf Manager' : estActeurs ? 'Coulisses des Courses' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
   document.body.insertBefore(side, h.nextSibling);
   var voile = document.createElement('div'); voile.className = 'voile'; document.body.appendChild(voile);
   document.body.classList.add('avec-side');
   function fermer(){ document.body.classList.remove('menu-ouvert'); }
   h.querySelector('#burger').onclick = function(){ document.body.classList.toggle('menu-ouvert'); };
   voile.onclick = fermer;
+  side.querySelector('.menu-fermer').onclick = fermer;
   side.addEventListener('click', function(e){ if (e.target.tagName === 'A') fermer(); });
   function marquer(){ side.querySelectorAll('.mainnav a').forEach(function(a){ a.classList.toggle('on', actif(a.getAttribute('href'))); }); }
   marquer(); window.addEventListener('hashchange', marquer);

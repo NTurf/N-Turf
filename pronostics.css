@@ -117,8 +117,8 @@ body.pronos-uniforme .sidenav .mainnav a.on{font-weight:400!important}
   body.pronos-uniforme nav.tabs a{font-size:13.5px!important;padding:5px 9px!important}
   body.pronos-uniforme table{font-size:12.5px}
   body.pronos-uniforme table th,body.pronos-uniforme table td{padding:3px 5px!important}
-  body.pronos-uniforme .sidenav{width:33.333vw!important;max-width:150px!important}
-  body.pronos-uniforme .sidenav .mainnav a{font-size:12px!important;padding:7px 8px!important}
+  body.pronos-uniforme .sidenav{width:min(66.666vw,340px)!important;max-width:340px!important}
+  body.pronos-uniforme .sidenav .mainnav a{font-size:15px!important;padding:10px 14px!important}
   body.pronos-uniforme img,body.pronos-uniforme video,body.pronos-uniforme audio{max-width:100%}
 }
 
@@ -249,7 +249,7 @@ body.pronos-uniforme .jw .jct .rc{font-size:15px!important;font-weight:600!impor
 body.pronos-uniforme .jw .jct .hp{font-size:16px!important;font-weight:600!important}
 body.pronos-uniforme .jw .alerte{border:1px solid #C9960C!important;background:#EEF3FB!important;color:#174A8B!important;font-weight:600!important;padding:6px 9px!important;font-size:13.5px!important}
 
-/* Téléphone : calibré, rien ne dépasse, menu au tiers */
+/* Téléphone : calibré, rien ne dépasse, menu aux deux tiers */
 @media(max-width:899px){
   body.pronos-uniforme header .ntm a{height:32px!important;font-size:12.5px!important;padding:0 8px 0 3px!important;gap:4px!important}
   body.pronos-uniforme header .ntm a img{width:22px!important}
@@ -272,7 +272,7 @@ body.pronos-uniforme .jw .alerte{border:1px solid #C9960C!important;background:#
   body.pronos-uniforme .pq-hero h2{font-size:16px!important}
   body.pronos-uniforme main>h1{font-size:18px!important}
   body.pronos-uniforme .jw .typ button{min-height:36px!important;font-size:13px!important}
-  body.pronos-uniforme .sidenav{width:33.333vw!important;max-width:150px!important}
+  body.pronos-uniforme .sidenav{width:min(66.666vw,340px)!important;max-width:340px!important}
   body.pronos-uniforme main{overflow-x:hidden}
 }
 
