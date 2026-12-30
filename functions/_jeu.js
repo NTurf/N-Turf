@@ -152,8 +152,12 @@ export async function etatBudgetCourse(db, uid, jour, R, Cn) {
   const b = await db.prepare('SELECT pret FROM bj_budgets WHERE user_id = ? AND jour = ? AND reunion = ? AND course = ?').bind(uid, jour, R, Cn).first();
   const c = await compte(db, uid);
   const engages = await engagesCourse(db, uid, jour, R, Cn);
+  const pretPrevu = b ? 0 : r2(Math.max(0, CREDIT - c.capital));
+  // dispo = disponibilité réelle sur cette course (30/12/2026, Bruno) :
+  // capital actuel, déjà débité des paris posés, plus le prêt Picsou encore
+  // possible si le budget n'est pas ouvert. Jamais un 20 figé après un jeu.
   return { budget: CREDIT, ouvert: !!b, pret: b ? r2(b.pret) : 0,
-    pretPrevu: b ? 0 : r2(Math.max(0, CREDIT - c.capital)),
+    pretPrevu, dispo: r2(c.capital + pretPrevu),
     capital: c.capital, dette: c.dette, engages };
 }
 
