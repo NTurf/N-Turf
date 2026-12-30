@@ -542,7 +542,7 @@ function dessinerCourse(){
     var AL = {}; (S.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF de Bruno' : 'Alerte N-TURF de Bruno'; });
     var mq = function(n){ return (AL[n] ? '<i class="eclair" title="' + AL[n] + '">⚡</i>' : '') + (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + ((S.coeurJoueurs || []).indexOf(n) >= 0 ? '<i class="cc" title="Cœur des joueurs">💛</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
     if (S.hors && S.hors.length) h += '<p class="horsSyn">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>';
-    if (S.stat) h += '<p class="horsSyn">La sélection N-TURF du jour, figée avant le départ. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>';
+    if (S.stat) h += '<p class="horsSyn">La synthèse N-TURF du jour, figée avant le départ. De quatre à huit chevaux selon les partants. <a href="/stats.html#statfr">Son bilan</a></p>';
     if (S.masques) h += d.jouer ? '<p class="horsSyn cadenas">🔒 <b>Tu vois les 3 premiers.</b> Joue cette course ci-dessous, ou ton <a href="/concours.html">Quinté+ au concours</a> : toute la synthèse s\'ouvre aussitôt pour la journée.</p>' : '<p class="horsSyn cadenas">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir toute la synthèse, les coups de cœur et les chevaux repérés.</p>';
     secondaire += pick5Texte(S, c, d);
   }

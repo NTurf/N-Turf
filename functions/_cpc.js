@@ -4,6 +4,7 @@
 import { BASE, norm, memeHippo, cache, get, preparer, trouverReunion, detailReunion } from './_pmu.js';
 import { lireContenu, ecrireContenu } from './_auth.js';
 import { CPC_ARCHIVE_SEED } from './_cpc_archive_seed.js';
+import { statFr, nbSecours } from './_stat_fr.js';
 
 const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
 const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
@@ -588,6 +589,66 @@ async function preparerSecours30_12(db) {
   } catch (e) { /* on réessaiera au prochain passage */ }
 }
 
+
+// Synthèse de secours du lendemain (30/12/2026 au soir, Bruno très fatigué,
+// pronos de demain peut-être pas faits : « le problème de la synthèse,
+// c'est qu'elle a seulement quatre chevaux, alors qu'il en faut selon le
+// nombre de partants de quatre à huit »). Dès la veille, toutes les courses
+// françaises de demain sont mises en attente en synthèse N-TURF de secours,
+// de quatre à huit chevaux selon les partants, bascule du matin sans geste
+// de Bruno. Le fichier de Bruno reste prioritaire : une course déjà là avec
+// sa synthèse n'est jamais touchée, le secours ne remplit que ce qui manque
+// ou une ancienne sélection de secours trop courte. Synthèse seulement en
+// public : aucune provenance, aucune méthode, aucune promesse de gain.
+async function preparerSecoursDemain(db, auj) {
+  try {
+    const dem = new Date(Date.parse(auj + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+    const frDem = dem.slice(8, 10) + '/' + dem.slice(5, 7) + '/' + dem.slice(0, 4);
+    let att = await lireContenu(db, 'cpc_attente');
+    if (att && isoDe(att.date) > dem) return; // une attente plus récente est gardée
+    if (att && isoDe(att.date) === auj) return; // attente du jour : bascule d'abord, demain ensuite
+    if (att && isoDe(att.date) === dem && att.secoursComplet === dem) return;
+    if (!att || isoDe(att.date) !== dem || !Array.isArray(att.reunions)) att = { date: frDem, reunions: [] };
+    await preparer(db);
+    const prog = await cache(db, 'prog-' + pmuDate(dem), 600, () => get(`${BASE}/${pmuDate(dem)}`));
+    const reunions = ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
+    if (!reunions.length) return;
+    let change = false, complet = true;
+    for (const reu of reunions) {
+      const hippo = joliNom((reu.hippodrome && (reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong)) || '');
+      let re = att.reunions.find((x) => memeHippo(x.hippodrome || x.brut, hippo) || numReunion(x) === reu.numOfficiel);
+      if (!re) {
+        re = { nom: 'Réunion ' + reu.numOfficiel, hippodrome: hippo, brut: hippo,
+          discipline: /ATTELE|MONTE/i.test((reu.courses || [])[0] && reu.courses[0].discipline || '') ? 'Trot' : 'Galop', courses: [] };
+        att.reunions.push(re); change = true;
+      }
+      if (!re.hippodrome && hippo) { re.hippodrome = hippo; re.brut = re.brut || hippo; change = true; }
+      if (!Array.isArray(re.courses)) re.courses = [];
+      for (const c of reu.courses || []) {
+        const ici = re.courses.find((x) => numCourse(x.course) === c.numOrdre);
+        // Synthèse de Bruno déjà là : prioritaire, jamais touchée.
+        if (ici && Array.isArray(ici.synthese) && ici.synthese.length && !ici.secours) continue;
+        let y = null;
+        try { y = await statFr(db, dem, reu, c); } catch (e) { y = null; }
+        if (!y || !y.sel || !y.sel.length) { complet = false; continue; }
+        const nb = Math.min(nbSecours(y.partants || y.sel.length), y.partants || y.sel.length);
+        if (y.sel.length < nb) complet = false;
+        if (ici && Array.isArray(ici.synthese) && ici.synthese.length >= nb) continue;
+        const neuf = { course: 'C' + c.numOrdre, synthese: y.sel.slice(0, nb), secours: true,
+          partantsSecours: y.partants || null, choix: [], notes: [], arrivee: [], rapports: {} };
+        if (ici) Object.assign(ici, neuf); else re.courses.push(neuf);
+        change = true;
+      }
+      re.courses.sort((x, y) => numCourse(x.course) - numCourse(y.course));
+    }
+    if (complet && att.secoursComplet !== dem) { att.secoursComplet = dem; change = true; }
+    if (change) {
+      try { await enrichirCpc(db, att); } catch (e) { /* on garde tel quel */ }
+      await ecrireContenu(db, 'cpc_attente', att);
+    }
+  } catch (e) { /* on réessaiera au prochain passage */ }
+}
+
 // Bascule automatique du course par course (28/12/2026, Bruno : pronos insérés
 // la veille, absents du site le lendemain matin). La journée préparée la veille
 // (mise en attente, ou absorbée en privé depuis le fichier) devient la journée
@@ -597,6 +658,7 @@ export async function basculerCpcDuJour(db) {
   try {
     const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
     if (auj === '2026-12-29') await preparerSecours30_12(db);
+    await preparerSecoursDemain(db, auj);
     const pub = await lireContenu(db, 'cpc');
     if (pub && isoDe(pub.date) >= auj) {
       // Journée déjà publiée mais incomplète (29/12/2026, Bruno à 13 h 33 :
@@ -634,7 +696,14 @@ export async function basculerCpcDuJour(db) {
         // à la main pour qu'elle paraisse demain sans geste de sa part.
         // Synthèse seulement : aucune provenance, aucune méthode.
         if (auj === '2026-12-30') { cand = cpcSecours30_12(); }
-        else if (auj !== '2026-12-29') return false;
+        else if (auj !== '2026-12-29') {
+          // Aucune journée préparée : le secours du jour se construit tout
+          // seul, quatre à huit chevaux selon les partants, sans geste.
+          await preparerSecoursDemain(db, new Date(Date.parse(auj + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10));
+          cand = await lireContenu(db, 'cpc_attente');
+          if (!(cand && isoDe(cand.date) === auj && Array.isArray(cand.reunions))) return false;
+          attente = true;
+        }
         else {
         cand = { date: '29/12/2026', reperes: REPERES_CAPTURES_28_12.slice(), reunions: [{ nom: 'Réunion 1', hippodrome: 'Paris-Vincennes', brut: 'Paris-Vincennes', discipline: 'Trot', courses: [
           { course: 'C1', synthese: [5, 11, 6, 2, 1, 4, 10, 9], choix: [], notes: [], arrivee: [], rapports: {} },

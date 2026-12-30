@@ -1,5 +1,6 @@
-// Pronostic N-TURF « établi par les statistiques » pour les courses françaises (05/12/2026, demande d'un membre, accord de Bruno) :
-// chaque course de chaque réunion française a un pronostic de 4 chevaux au plus, calculé comme la synthèse étrangère
+// Synthèse N-TURF de secours pour les courses françaises (05/12/2026, demande d'un membre, accord de Bruno ;
+// 30/12/2026 au soir, Bruno : quatre chevaux seulement ne suffisent pas, il en faut de quatre à huit selon
+// le nombre de partants) : calculée comme la synthèse étrangère
 // (cote, forme, réussite du cheval, du jockey/driver et de l'entraîneur ; au galop aussi le poids et la corde).
 // Il ne remplace jamais la synthèse publiée par Bruno (course par course ou Quinté+) : il s'affiche seulement quand il n'y en a pas.
 // Il est figé au départ et a son propre bilan (1 € gagnant + 1 € placé sur le 1er), jamais mélangé avec celui de Bruno.
@@ -10,7 +11,10 @@ import { prepAnnuaire, slug } from './_annuaire.js';
 const jourParis = (k = 0) => new Date(Date.now() + k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 const J = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
-export const NB = 4;
+export const NB = 8;
+// Nombre de chevaux de la synthèse de secours selon les partants (30/12/2026, Bruno) :
+// 4 jusqu'à 7 partants, 5 de 8 à 10, 6 de 11 à 13, 7 de 14 à 16, 8 au-delà.
+export const nbSecours = (partants) => partants <= 7 ? 4 : partants <= 10 ? 5 : partants <= 13 ? 6 : partants <= 16 ? 7 : 8;
 export const famille = (d) => (/ATTELE|MONTE|trot/i.test(d || '') ? 'Trot' : 'Galop');
 
 let _pret = false;
@@ -34,12 +38,15 @@ export async function statFr(db, jour, reu, c) {
   const R = reu.numOfficiel, C = c.numOrdre, now = Date.now(), heure = c.heureDepart || null;
   const old = await db.prepare('SELECT sel, cotes, maj FROM fr_stat WHERE jour = ? AND r = ? AND c = ?').bind(jour, R, C).first();
   const parti = heure && heure < now;
-  if (old && (parti || now - (old.maj || 0) < 5 * 60000)) return { sel: J(old.sel, []), cotes: !!old.cotes, figee: !!parti };
+  if (parti && old) return { sel: J(old.sel, []), cotes: !!old.cotes, figee: true, partants: J(old.sel, []).length };
   if (parti && !old) return null; // pas de pronostic fait avant le départ : on n'en invente pas après
   const d = pmuDate(jour);
   const parts = await cache(db, `part-${d}-R${R}C${C}`, 300, () => get(`${BASE}/${d}/R${R}/C${C}/participants`));
   const P = ((parts && parts.participants) || []).filter((p) => p.statut !== 'NON_PARTANT');
   if (P.length < 2) return null;
+  const nb = Math.min(nbSecours(P.length), P.length);
+  // Une ancienne sélection de quatre chevaux ne suffit plus sur un gros champ : on la recalcule.
+  if (old && J(old.sel, []).length >= nb && now - (old.maj || 0) < 5 * 60000) return { sel: J(old.sel, []).slice(0, nb), cotes: !!old.cotes, figee: false, partants: P.length };
   // réussite des jockeys/drivers et entraîneurs : leurs fiches de l'annuaire (places officielles enregistrées par le site)
   const ids = [...new Set(P.flatMap((p) => [String(p.driver || p.jockey || '').trim() && slug('jockey', String(p.driver || p.jockey).trim()), String(p.entraineur || '').trim() && slug('entraineur', String(p.entraineur).trim())]).filter(Boolean))];
   const PR = {};
@@ -57,13 +64,13 @@ export async function statFr(db, jour, reu, c) {
         pd: +p.handicapPoids || +p.poidsConditionMonte || null, cd: +p.placeCorde || null } };
   });
   const k = classer(L, cotes, famille(c.discipline) === 'Galop');
-  const sel = k.ordre.slice(0, NB);
+  const sel = k.ordre.slice(0, nb);
   const hippo = (reu.hippodrome && (reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong)) || '';
   const pays = (reu.pays && reu.pays.code) || 'FRA';
   await db.prepare(`INSERT INTO fr_stat (jour, r, c, hippo, disc, heure, sel, cotes, maj, pays) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(jour, r, c) DO UPDATE SET sel = excluded.sel, cotes = excluded.cotes, maj = excluded.maj, heure = excluded.heure, pays = excluded.pays`)
     .bind(jour, R, C, hippo, famille(c.discipline), heure, JSON.stringify(sel), k.avecCote ? 1 : 0, now, pays).run();
-  return { sel, cotes: k.avecCote, figee: false };
+  return { sel, cotes: k.avecCote, figee: false, partants: P.length };
 }
 
 // Pronostics préparés d'avance : les courses françaises qui partent dans les 90 minutes (toutes, même si personne ne les ouvre)

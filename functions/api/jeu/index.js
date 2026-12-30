@@ -150,12 +150,14 @@ export async function onRequestGet({ request, env }) {
     let site = null; try { site = await syntheseSite(db, jour, (p && p.programme && p.programme.reunions) || [], R, b.c, det.partants || []); } catch (e) { site = null; }
     // réunion étrangère du PMU (Belgique, Allemagne, Pays-Bas) : la synthèse N-TURF par les chiffres, la même qu'au Programme international
     const pc = b.reu.pays && b.reu.pays.code, cle = Object.keys(PINT).find((k) => PINT[k].pmu && PINT[k].pmu === pc);
-    // 29/12/2026 (Bruno, 13 h 33) : sur une course française, jamais de
-    // sélection statistique de quatre chevaux à la place de ses pronostics.
-    // Si sa synthèse manque, la page le dit honnêtement au lieu de la
-    // remplacer. Le secours statistique ne reste que pour une réunion
-    // étrangère du PMU hors de nos pays (Argentine…).
-    if (!site && pc !== 'FRA' && !cle) { try { const y = await statFr(db, jour, b.reu, b.c); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'La sélection N-TURF du jour', stat: true, provisoire: !y.cotes, choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* plus tard */ } }
+    // 30/12/2026 au soir (Bruno, très fatigué, pronos de demain peut-être
+    // pas faits) : si sa synthèse manque sur une course française, la
+    // synthèse N-TURF de secours prend le relais, de quatre à huit chevaux
+    // selon les partants, jamais seulement quatre sur un gros champ. Dès
+    // que Bruno pose ses pronos, ils passent devant : le secours ne remplit
+    // que ce qui manque. Même secours pour une réunion étrangère du PMU
+    // hors de nos pays (Argentine…).
+    if (!site && !cle) { try { const y = await statFr(db, jour, b.reu, b.c); if (y && y.sel && y.sel.length) site = { sel: y.sel, nom: 'Synthèse N-TURF', stat: true, provisoire: !y.cotes, choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* plus tard */ } }
     if (!site && cle) { try { const y = await syntheseInt(db, cle, `${jour}_${900 + R}_${Cn}`); if (y && y.sel && y.sel.length) site = { sel: y.sel.slice(0, 4), stat: true, nom: 'La sélection N-TURF du jour', choix: [], notes: [], reperes: [], hors: [] }; } catch (e) { /* pas encore de synthèse */ } }
     // Chevaux repérés par Bruno (captures du 28/12/2026 au soir, étoile bleue sur la
     // liste des partants) : affichés quelle que soit la synthèse de la course, y compris
