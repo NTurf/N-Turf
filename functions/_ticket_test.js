@@ -70,7 +70,11 @@ const QUINTE_SECOURS = {
   '2026-12-31': { discipline: 'Trot', partants: 15,
     A: [9, 9, 14, 12, 5, 4, 8, 8], B: [5, 5, 6, 10, 15, 10, 14, 15],
     C: [10, 9, 10, 9, 10, 9, 10, 9], D: [8, 8, 3, 6, 6, 4, 13, 12],
-    pondere: [9, 10, 14, 5, 12, 6, 4, 3], perso: [],
+    pondere: [9, 10, 14, 5, 12, 6, 4, 3],
+    // 30/12/2026 20:25 : condensation Perso lue dans le fichier envoyé par
+    // Bruno, lecture seule, macros non exécutées, fichier jamais réécrit.
+    perso: [9, 8, 10, 14, 12, 5, 4, 3],
+    synthese: [9, 10, 14, 12, 5, 8, 4, 6],
     cotes: [[1,100],[2,70],[3,24],[4,12],[5,11],[6,13],[7,60],[8,17],[9,4],[10,5],[11,80],[12,10],[13,50],[14,4.5],[15,28]]
       .map(([n, cote]) => ({ n, cote })), cotesMidi: [] },
 };
@@ -79,15 +83,27 @@ export async function preparerQuinteSecours(db, iso) {
   if (!entree) return null;
   const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
   const attente = await lireContenu(db, 'quinte_attente');
-  if (attente && isoDe(attente.date) === iso) return attente;
+  // Un dépôt de Bruno passe toujours devant : on ne remplace que le
+  // secours automatique, quand son Perso ou sa synthèse ont été complétés
+  // depuis son fichier lu en lecture seule.
+  const aCompleter = (x) => x && isoDe(x.date) === iso && x.secours
+    && (JSON.stringify(x.perso || []) !== JSON.stringify(entree.perso || [])
+      || JSON.stringify(x.synthese || []) !== JSON.stringify(entree.synthese || []));
+  if (attente && isoDe(attente.date) === iso && !aCompleter(attente)) return attente;
   const date = await lireContenu(db, 'quinte-' + iso);
-  if (date && isoDe(date.date) === iso) return date;
+  if (date && isoDe(date.date) === iso && !aCompleter(date)) return date;
   const courant = await lireContenu(db, 'quinte');
-  if (courant && isoDe(courant.date) === iso) return courant;
+  if (courant && isoDe(courant.date) === iso && !aCompleter(courant)) return courant;
   const d = calculerQuinteTelephone({ date: iso, ...entree });
+  if (entree.synthese && entree.synthese.length) d.synthese = entree.synthese;
   d.secours = true;
   try { await enrichirQuinte(db, d); } catch (e) { /* synthèse déjà calculée, enrichissement au prochain passage */ }
   await ecrireContenu(db, 'quinte_attente', d);
+  // Complétion du secours déjà rangé sous sa date ou en courant : même
+  // contenu complété aux mêmes endroits, sinon demain matin l'ancienne
+  // copie sans Perso repasserait devant l'attente complétée.
+  if (aCompleter(date)) await ecrireContenu(db, 'quinte-' + iso, d);
+  if (aCompleter(courant)) await ecrireContenu(db, 'quinte', d);
   return d;
 }
 
