@@ -511,8 +511,15 @@ body[data-page="jeu"]{--bg:#EEF3FB!important;background:linear-gradient(180deg,#
   .jw .autres button{padding:4px 7px!important;font-size:11.5px!important;font-weight:400!important}
   .jw .autres button.on{font-weight:600!important}
   .jw .blk{padding:7px 8px!important;margin:0 0 5px!important}
-  .jw .syn .ch{min-width:27px!important;height:27px!important;font-size:12.5px!important}
-  .jw .syn .ch.asso{min-width:25px!important;height:25px!important}
+  /* Synthèse N-TURF lisible d'un coup d'œil (30/12/2026, Bruno,
+     capture Pontchâteau R3C1) : les huit cases remplissent toute la
+     largeur du bloc sur une seule ligne, chiffres nettement plus
+     grands, sans coupure à droite. « Hors synthèse » à la même taille,
+     étoile toujours visible. */
+  .jw .syn .sel{display:flex!important;gap:5px!important;margin-top:6px!important}
+  .jw .syn .sel .ch{flex:1 1 0!important;min-width:0!important;height:44px!important;margin:0!important;padding:0!important;font-size:19px!important}
+  .jw .syn .aide .ch{width:calc((100% - 35px)/8)!important;min-width:0!important;height:44px!important;margin:0 0 0 4px!important;padding:0!important;font-size:19px!important;vertical-align:middle!important}
+  .jw .syn .ch i{font-size:14px!important}
   /* Synthèse des membres : sur téléphone elle se replie proprement dans
      le cadre au lieu d'être coupée à droite. */
   .jw .synmLigne{flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important;gap:4px 6px!important}
