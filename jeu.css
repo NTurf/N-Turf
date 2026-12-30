@@ -925,3 +925,29 @@ body[data-page="jeu"]>header{position:relative!important;top:auto!important}
    foncé : fond clair conservé, trois rangées nettes, téléphone et
    ordinateur. */
 .jw .barresFixes{border:1px solid #7FA6D6!important;outline:1px solid rgba(23,74,139,.35);outline-offset:-1px;box-shadow:0 3px 10px rgba(23,74,139,.18)}
+
+/* 30/12/2026 (Bruno) : dérouleur réunion dans la barre fixe. Le bouton
+   « R3 · Pontchâteau » ouvre la liste des réunions du jour, on change de
+   réunion sans remonter au programme. Liste dans le cadre, boutons
+   carrés bleu marine et doré fin, fond clair, écriture normale,
+   réunion en cours en bleu marine écriture blanche, téléphone et
+   ordinateur. Et le contour bleu marine du cadre des trois barres,
+   pas assez large pour se distinguer, est élargi : cadre bleu marine
+   franc de quelques pixels tout autour, fond clair conservé à
+   l'intérieur, trois rangées nettes. */
+.jw .barresFixes{border:3px solid #174A8B!important;outline:none;box-shadow:0 3px 10px rgba(23,74,139,.22)}
+.jw .barresFixes .b1 .reuBtn{cursor:pointer;border:1px solid #C9A227;border-radius:0;font:inherit}
+.jw .barresFixes .b1 .reuBtn .reuFl{color:#F6D77A}
+.jw .barresFixes .reuMenu{background:#fff;border-top:1px solid #D8E2F2;padding:6px;max-height:46vh;overflow-y:auto;box-sizing:border-box}
+.jw .barresFixes .reuMenu[hidden]{display:none}
+.jw .barresFixes .reuItem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;border:1px solid #C9A227;border-radius:0;background:#fff;color:#174A8B;padding:8px 10px;margin:0 0 5px;cursor:pointer;font:inherit;text-align:left}
+.jw .barresFixes .reuItem:last-child{margin-bottom:0}
+.jw .barresFixes .reuItem.on{background:#174A8B;color:#fff;border-color:#174A8B;box-shadow:inset 0 0 0 1px #F6D77A}
+.jw .barresFixes .reuItemNom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jw .barresFixes .reuItemDet{flex:none;color:#3B5078;white-space:nowrap}
+.jw .barresFixes .reuItem.on .reuItemDet{color:#DCE9FA}
+.jw .barresFixes .reuVide{color:#3B5078;padding:8px 10px}
+@media(max-width:700px){
+  .jw .barresFixes .reuItem{padding:9px 8px}
+  .jw .barresFixes .reuItemDet{white-space:normal;text-align:right}
+}

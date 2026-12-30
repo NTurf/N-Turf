@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230couleurs1">
-<link rel="stylesheet" href="/jeu.css?v=20261230barres-contour">
+<link rel="stylesheet" href="/jeu.css?v=20261230reunion-deroulant">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -448,9 +448,9 @@ function dessinerCourse(){
   // bloc type de jeu : le disponible n'apparaît qu'une fois, ici.
   var topBar = {}; (c.arrivee || []).slice(0, limiteArrivee(d.r, d.c)).forEach(function(n){ topBar[n] = 1; });
   var barres = '<div class="barresFixes' + (window.scrollY > 160 ? ' reduit' : '') + '" id="barresFixes">' +
-    '<div class="barre b1"><span class="reuNom">R' + d.r + ' · ' + E(d.hippo) + '</span><span class="courses">' +
+    '<div class="barre b1"><button type="button" class="reuNom reuBtn" id="reuBtn" aria-haspopup="true" aria-expanded="false" title="Changer de réunion">R' + d.r + ' · ' + E(d.hippo) + ' <span class="reuFl">▾</span></button><span class="courses">' +
     (d.autres && d.autres.length ? d.autres : [{c:d.c, heure:c.heure}]).map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + (x.heure ? ' <small>' + hm(x.heure) + '</small>' : '') + '</button>'; }).join('') +
-    '</span></div>' +
+    '</span></div><div class="reuMenu" id="reuMenu" hidden></div>' +
     '<div class="barre b2"><span class="rc">R' + d.r + 'C' + d.c + '<small>' + E(c.libelle || '') + (c.heure ? ' · ' + hm(c.heure) : '') + '</small></span><span class="cases">' +
     (S && S.sel && S.sel.length
       ? S.sel.map(function(n, k){ return '<button type="button" data-syn="' + n + '" class="' + (k < 3 ? 'piv' : '') + (topBar[n] ? ' hit' : '') + '" title="Aller au n°' + n + ' dans les partants">' + n + '</button>'; }).join('') +
@@ -762,6 +762,47 @@ function jouerReducteur(tickets, code){
 function brancherCourse(){
   $('ret').onclick = function(e){ e.preventDefault(); location.hash = ''; aller('prog'); };
   document.querySelectorAll('[data-ac]').forEach(function(b){ b.onclick = function(){ ouvrir(JP, D.r, +b.getAttribute('data-ac')); }; });
+  // Dérouleur réunion (30/12/2026, Bruno) : le bouton « R3 · Pontchâteau »
+  // ouvre la liste des réunions du jour, on change de réunion sans
+  // remonter au programme, dans la même logique que les trois barres
+  // fixes. Même périmètre que la page : réunions du programme français
+  // (pays étranger repris par le PMU dit à côté du nom), ou réunions du
+  // pays étranger choisi. Aucune réunion ni heure inventée : la liste
+  // vient du programme du jour, chargé au besoin.
+  var reuBtn = $('reuBtn'), reuMenu = $('reuMenu');
+  function fermerReu(){ if (reuMenu) reuMenu.hidden = true; if (reuBtn) reuBtn.setAttribute('aria-expanded', 'false'); }
+  function dessinerReuMenu(){
+    if (!reuMenu) return;
+    var L = (PROG && PROG.jour === JP && PROG.reunions) || [];
+    if (!L.length) { reuMenu.innerHTML = '<div class="reuVide">Pas encore de programme pour ce jour-là.</div>'; return; }
+    reuMenu.innerHTML = L.map(function(re){
+      var cs = re.courses || [], deb = re.debut || (cs.map(function(x){ return x.heure; }).filter(Boolean).sort()[0] || null);
+      var pays = (!PAYS && re.pays && re.pays !== 'FRA') ? ' · ' + ((PPMU[re.pays] || [])[1] || re.pays) : '';
+      return '<button type="button" class="reuItem' + (String(re.r) === String(D.r) ? ' on' : '') + '" data-reu="' + re.r + '">' +
+        '<span class="reuItemNom">R' + re.r + ' · ' + E(re.hippo) + E(pays) + '</span>' +
+        '<span class="reuItemDet">' + (deb ? 'première course ' + hm(deb) + ' · ' : '') + cs.length + ' course' + (cs.length > 1 ? 's' : '') + '</span></button>';
+    }).join('');
+    reuMenu.querySelectorAll('[data-reu]').forEach(function(b){ b.onclick = function(){
+      var r = +b.getAttribute('data-reu'), re = L.filter(function(x){ return String(x.r) === String(r); })[0];
+      var cs = (re && re.courses) || [], meme = cs.filter(function(x){ return String(x.c) === String(D.c); })[0];
+      fermerReu(); ouvrir(JP, r, meme ? meme.c : (cs[0] ? cs[0].c : 1));
+    }; });
+  }
+  if (reuBtn && reuMenu) reuBtn.onclick = function(e){
+    e.stopPropagation();
+    if (!reuMenu.hidden) { fermerReu(); return; }
+    reuMenu.hidden = false; reuBtn.setAttribute('aria-expanded', 'true');
+    if (PROG && PROG.jour === JP && PROG.reunions) dessinerReuMenu();
+    else { reuMenu.innerHTML = '<div class="reuVide">Chargement des réunions…</div>';
+      api('programme=' + JP).then(function(d){ PROG = d; dessinerReuMenu(); })
+        .catch(function(err){ reuMenu.innerHTML = '<div class="reuVide">' + E(msgFr(err)) + '</div>'; }); }
+  };
+  if (!window.__ntReuFermer) { window.__ntReuFermer = 1;
+    document.addEventListener('click', function(e){ var m = $('reuMenu'), b = $('reuBtn');
+      if (m && !m.hidden && !m.contains(e.target) && b && !b.contains(e.target)) { m.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { var m = $('reuMenu'), b = $('reuBtn');
+      if (m && !m.hidden) { m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); } } });
+  }
   document.querySelectorAll('[data-syn]').forEach(function(b){ b.onclick = function(){
     var el = document.querySelector('.jpt[data-n="' + b.getAttribute('data-syn') + '"]'); if (!el) return;
     var bf = $('barresFixes'), haut = (bf ? bf.offsetHeight : 0) + hautEnteteVisible();
