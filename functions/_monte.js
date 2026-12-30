@@ -81,6 +81,12 @@ export async function faireForme(db, uid, d) {
     await db.prepare('UPDATE ec_joueurs SET forme_vu = ? WHERE uid = ? AND forme_vu IS NULL').bind(auj, uid).run();
     return { ok: true, forme: await formeDe(db, uid, auj) };
   }
+  // 30/12/2026 (Bruno) : rappel quotidien Turf Manager vu aujourd'hui — il ne réapparaît plus
+  // de la journée pour ce joueur, quel que soit l'appareil, même si tout n'est pas terminé.
+  if (d.action === 'rappel-tm-vu') {
+    await db.prepare('UPDATE ec_joueurs SET rappel_tm_jour = ? WHERE uid = ?').bind(auj, uid).run();
+    return { ok: true };
+  }
   const t = String(d.tache || '');
   if (!FORME.taches.includes(t)) return { erreur: 'Tâche inconnue.' };
   await db.prepare('UPDATE ec_joueurs SET forme_vu = ? WHERE uid = ? AND forme_vu IS NULL').bind(auj, uid).run();
@@ -99,6 +105,7 @@ export async function prepMonte(db) {
   try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN disc TEXT').run(); } catch (e) { /* déjà là */ }
   try { await db.prepare('ALTER TABLE ec_montes ADD COLUMN forme REAL').run(); } catch (e) { /* déjà là */ }
   try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN forme_vu TEXT').run(); } catch (e) { /* déjà là */ }
+  try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN rappel_tm_jour TEXT').run(); } catch (e) { /* déjà là */ }
   // 26/12/2026 (Bruno) : plusieurs joueurs sur le même cheval — l'ancienne table rendait « cle »
   // (jour|réunion|course|cheval) unique ; on la reconstruit sans cette unicité, données conservées.
   // « cle_uid » reste unique : un seul choix par joueur et par course (anti-double).

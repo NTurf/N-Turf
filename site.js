@@ -582,6 +582,9 @@ window.lienCheval = function(nom, pays, d){
         // 28/12/2026 (Bruno) : rappel quotidien Turf Manager — « Avez-vous pensé à nourrir vos
         // chevaux et à entretenir votre forme de jockey ? » Seulement s'il reste quelque chose à
         // faire aujourd'hui (calculé côté serveur dans /api/moi), fermable pour la journée.
+        // 30/12/2026 (Bruno) : une seule fois par jour et par joueur — dès que la fenêtre est
+        // montrée, on la marque comme vue pour la journée (navigateur et serveur), donc ni les
+        // boutons d'action ni « Plus tard » ne la font revenir ensuite, même si tout n'est pas fini.
         if (m.rappelTM && !NT_POPUP && document.body.getAttribute('data-page') !== 'admin') {
           var rt = m.rappelTM;
           var surEcurie = /^\/(mon-ecurie|palefrenier-manager)(\.html)?$/.test(location.pathname);
@@ -611,6 +614,10 @@ window.lienCheval = function(nom, pays, d){
               '<button type="button" id="rappelTmPlusTard" style="border:2px solid #1F3A24;background:#fff;color:#1F3A24;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;min-height:52px">Plus tard</button></div>';
             var mnr = document.querySelector('main');
             if (mnr) mnr.insertBefore(rb, mnr.firstChild); else document.body.insertBefore(rb, document.body.firstChild);
+            // Montrée une fois aujourd'hui : marquée vue pour la journée, sur cet appareil
+            // et côté serveur (autres appareils du même joueur compris).
+            try { localStorage.setItem(cleRappel, '1'); } catch (e) {}
+            fetch('/api/ecurie/montes', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'rappel-tm-vu' }) }).catch(function(){});
             document.getElementById('rappelTmPlusTard').onclick = function(){
               try { localStorage.setItem(cleRappel, '1'); } catch (e) {}
               rb.remove();

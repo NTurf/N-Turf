@@ -36,6 +36,6 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   const b = await base(env, request); if (b.r) return b.r;
   let d; try { d = await request.json(); } catch (e) { return json({ erreur: 'Demande illisible.' }, 400); }
-  const r = d.action === 'rendre' ? await retirer(b.db, b.u.id, d) : d.action === 'recit_monte' ? await ecrireRecitMonte(b.db, b.u.id, d) : (d.action === 'forme' || d.action === 'forme-alerte') ? await faireForme(b.db, b.u.id, d) : await postuler(b.db, b.u.id, d);
+  const r = d.action === 'rendre' ? await retirer(b.db, b.u.id, d) : d.action === 'recit_monte' ? await ecrireRecitMonte(b.db, b.u.id, d) : (d.action === 'forme' || d.action === 'forme-alerte' || d.action === 'rappel-tm-vu') ? await faireForme(b.db, b.u.id, d) : await postuler(b.db, b.u.id, d);
   return json(r, r.erreur ? 400 : 200);
 }

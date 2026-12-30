@@ -49,8 +49,18 @@ export async function onRequestGet({ request, env }) {
   let rappelTM = null;
   try {
     const joueur = await env.DB.prepare('SELECT forme_vu FROM ec_joueurs WHERE uid = ?').bind(u.id).first();
-    if (joueur) {
-      const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+    const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+    // 30/12/2026 (Bruno) : le rappel apparaît au plus une fois par jour et par joueur. Dès qu'il
+    // a été montré aujourd'hui (rappel_tm_jour = aujourd'hui), on ne le renvoie plus de la journée,
+    // même s'il reste des soins ou de la forme à faire ; il peut revenir demain si besoin.
+    let rappelVuJour = null;
+    try {
+      const r = await env.DB.prepare('SELECT rappel_tm_jour FROM ec_joueurs WHERE uid = ?').bind(u.id).first();
+      rappelVuJour = r && r.rappel_tm_jour;
+    } catch (e) {
+      try { await env.DB.prepare('ALTER TABLE ec_joueurs ADD COLUMN rappel_tm_jour TEXT').run(); } catch (e2) { /* déjà là */ }
+    }
+    if (joueur && rappelVuJour !== auj) {
       const h = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }).slice(0, 2) % 24;
       const matin = ['box', 'foin_m', 'ration_m', 'brossage', 'pieds'];
       const soir = ['foin_s', 'ration_s', 'attention'];
