@@ -1238,3 +1238,52 @@ body.nt-m-e.chatpage .cm.moi{background:#C9DCC2}
   body.nt-m-e .forum .fr{background:#C9DCC2;border-left-color:#1E4D2E}
   body.nt-m-e .forum .fr.frep{background:#EFF4EA;border-left-color:#C9DCC2}
 }
+
+/* 30/12/2026 (Bruno) : balayage de tout le site, plus aucune page aux
+   anciennes couleurs. Fond bleu très clair partout (vert très clair pour
+   Turf Manager), cartes blanches ombre fine, encadrés carrés sans arrondi
+   bord fin, boutons carrés, actif bleu marine écriture blanche, inactifs
+   blancs bord doré fin. Identité par monde gardée : pronostics bleu
+   marine et doré fin, Turf Manager vert profond, Coulisses bleu marine.
+   La page de Fanny garde son rose, TA-GA-DADA garde son fil plein écran. */
+body,body.nt-m-p,body.nt-m-a{--bg:#EEF3FB!important;--line:#C3D0E6!important;--navy2:#F3F6FC!important;
+  background:#EEF3FB!important;color:#1A2F58!important}
+body.nt-m-e{--bg:#EFF4EA!important;--line:#B9CDB4!important;--navy2:#F2F8EA!important;
+  background:#EFF4EA!important;color:#1F3A24!important}
+body:not([data-page="tagada"]):not(.vue-fanny) *:not(.fj):not(.fj *):not(.fe):not(.fe *),
+body:not([data-page="tagada"]):not(.vue-fanny) *:not(.fj):not(.fj *):not(.fe):not(.fe *)::before,
+body:not([data-page="tagada"]):not(.vue-fanny) *:not(.fj):not(.fj *):not(.fe):not(.fe *)::after{border-radius:0!important}
+section.card,details.card,.card,.porte,.apercu,.anc,.hipl,.formules>div,.tile{
+  background:#fff!important;border:1px solid #C3D0E6!important;border-top:3px solid #C9960C!important;
+  box-shadow:0 1px 4px rgba(26,47,88,.07)!important;color:#1A2F58!important}
+body.nt-m-a section.card,body.nt-m-a details.card,body.nt-m-a .card,
+body.nt-m-a .porte,body.nt-m-a .apercu,body.nt-m-a .anc,body.nt-m-a .hipl{border-top-color:#1A2F58!important}
+body.nt-m-e section.card,body.nt-m-e details.card,body.nt-m-e .card,
+body.nt-m-e .porte,body.nt-m-e .apercu,body.nt-m-e .anc,body.nt-m-e .hipl,
+body.nt-m-e .tile{border-color:#B9CDB4!important;border-top-color:#1E4D2E!important;color:#1F3A24!important}
+.btn,.pill,nav.tabs a{background:#fff;color:#174A8B;border:1px solid #C9960C;box-shadow:none}
+.btn.ghost{background:#fff;color:#174A8B;border:1px solid #C9960C}
+body.nt-m-e .btn,body.nt-m-e .pill,body.nt-m-e nav.tabs a{color:#1E4D2E;border-color:#1E4D2E}
+body.nt-m-a .btn,body.nt-m-a .pill,body.nt-m-a nav.tabs a{color:#1A2F58;border-color:#1A2F58}
+button.actif,button.on,.btn.on,.pill.on,nav.tabs a.on,a.actif,.cpcCs button.actif,.bm-cbtn.actif,.bm-reu.actif{
+  background:#1A2F58!important;color:#fff!important;border-color:#1A2F58!important;box-shadow:none!important}
+button.actif small,button.on small,.cpcCs button.actif small{color:#fff!important}
+body.nt-m-e button.actif,body.nt-m-e button.on,body.nt-m-e .btn.on,
+body.nt-m-e .pill.on,body.nt-m-e nav.tabs a.on{background:#1E4D2E!important;border-color:#1E4D2E!important}
+.valider{background:#1A2F58;color:#fff;border:1px solid #C9960C;box-shadow:none}
+body.nt-m-e .valider{background:#1E4D2E;border-color:#1E4D2E}
+input,select,textarea{background:#fff;color:#1A2F58;border:1px solid #C3D0E6}
+body.nt-m-e input,body.nt-m-e select,body.nt-m-e textarea{border-color:#B9CDB4;color:#1F3A24}
+.note,.bilan,.tkt,.clrow,.mode,.legcpc{background:#F3F6FC;border:1px solid #C3D0E6;color:#1A2F58}
+body.nt-m-e .note,body.nt-m-e .bilan{background:#F2F8EA;border-color:#B9CDB4;color:#1F3A24}
+table th{background:#EEF3FB;color:#174A8B}
+body.nt-m-e table th{background:#EFF4EA;color:#1E4D2E}
+/* Boutons de navigation entre les trois mondes : carrés et uniformes partout */
+header .ntm a{border-radius:0!important;background:#fff!important;color:#174A8B!important;
+  border:1px solid #C3D0E6!important;box-shadow:none!important}
+header .ntm a.on{background:#1A2F58!important;color:#fff!important;border:1px solid #C9960C!important}
+body.nt-m-e header .ntm a{color:#1E4D2E!important;border-color:#B9CDB4!important}
+body.nt-m-e header .ntm a.on{background:#1E4D2E!important;color:#fff!important;border-color:#1E4D2E!important}
+body.nt-m-a header .ntm a{color:#1A2F58!important}
+header .ntcr a,header .langB{border-radius:0!important}
+.paysbar a,.pays a{border-radius:0!important}
