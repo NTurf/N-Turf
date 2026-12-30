@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229telephone-calibre">
-<link rel="stylesheet" href="/jeu.css?v=20261230validation-compacte">
+<link rel="stylesheet" href="/jeu.css?v=20261230validation-ecriture">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -683,7 +683,8 @@ function slip(){
   // Outil compact en deux rangées (30/12/2026, Bruno, maquette validée) :
   // rangée 1, type de jeu en toutes lettres et sélection à gauche,
   // combinaisons et total à droite ; rangée 2, mise, validation, panier, corbeille.
-  h += '<div class="l1"><span class="resume"><b>' + nomTicket() + (T !== 'MU' && F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + '</b> · <span class="ec">' + (ecrit() || 'sélectionne tes chevaux') + '</span></span><span class="totwrap"><small id="flx">' + flexiTxt() + '</small>' + nb + ' combinaison' + (nb > 1 ? 's' : '') + ' · <b class="tot">' + N(tot) + ' neurone' + (tot > 1 ? 's' : '') + '</b></span></div>';
+  var ecSel = ecrit();
+  h += '<div class="l1"><span class="resume"><b>' + nomTicket() + (T !== 'MU' && F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + '</b>' + (ecSel ? ' · <span class="ec">' + ecSel + '</span>' : '') + '</span><span class="totwrap"><small id="flx">' + flexiTxt() + '</small>' + nb + ' combinaison' + (nb > 1 ? 's' : '') + ' · <b class="tot">' + N(tot) + ' neurone' + (tot > 1 ? 's' : '') + '</b></span></div>';
   if (!PAYS && D && D.budget) { var bb = D.budget, dispoB = bb.ouvert ? bb.capital : Math.max(bb.capital, bb.budget);
     h += '<p class="msg budgetSlip" id="budgetSlip" style="color:' + (tot + ptot0() > dispoB + 0.001 ? '#b00020' : '#14532d') + '">' + txtBudgetSlip(tot) + '</p>'; }
   // Budget : Picsou prête au plus le complément jusqu'à 20 neurones par course ; au-delà, il faut ton propre capital

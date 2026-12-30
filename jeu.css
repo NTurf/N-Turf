@@ -671,3 +671,19 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{margin:6px 0 0!important;fo
 body.pronos-uniforme[data-page="jeu"] .jw .slip .msg:empty{display:none!important}
 body.pronos-uniforme[data-page="jeu"] .jw .slip .panl{margin:0 0 8px!important;padding:6px 8px!important;font-size:13px!important}
 @media(min-width:700px){body.pronos-uniforme[data-page="jeu"] .jw .slip .l3{margin-right:0!important}}
+
+/* Outil de validation, ecriture legerement plus grosse (30/12/2026,
+   Bruno) : type de jeu, selection, combinaisons et total bien
+   lisibles sur telephone, outil toujours compact en deux rangees,
+   hauteur totale sensiblement inchangee. Le texte « selectionne
+   tes chevaux » a ete retire de jeu.html quand aucun cheval
+   n'est coche ; les numeros choisis restent affiches. */
+body.pronos-uniforme[data-page="jeu"] .jw .slip{padding:8px 10px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .l1{font-size:14.5px!important;line-height:1.25!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .resume b{font-size:15.5px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .ec{font-size:14.5px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip #flx:not(:empty){font-size:12.5px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .l3{margin-top:7px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .mz input{font-size:14px!important;padding:8px 2px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .go{font-size:15px!important;padding:9px 6px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
