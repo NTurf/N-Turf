@@ -594,3 +594,19 @@ body.pronos-uniforme .jw .jch .arrTiret{color:#174A8B!important;font-weight:600!
    carrés, un seul coché à la fois, téléphone et ordinateur. */
 body.pronos-uniforme .jw .typ button{background:#fff!important;color:#174A8B!important;border:1px solid #C9A227!important;border-radius:0!important}
 body.pronos-uniforme .jw .typ button.on{background:#174A8B!important;color:#fff!important;border:1px solid #174A8B!important;box-shadow:inset 0 0 0 1px #F6D77A!important}
+
+/* Outil de validation toujours visible (30/12/2026, Bruno) : le ticket
+   du bas etait colle en bas de l'ecran depuis l'origine
+   (position:sticky, bottom:0, voir « ticket du bas » plus haut), mais
+   les regles telephone recentes overflow-x:hidden sur html, body et
+   main ont casse ce collage : l'outil restait tout en bas de page et
+   il fallait descendre pour valider. overflow-x:clip empeche aussi
+   le debordement a droite, sans creer de zone de defilement, donc le
+   collage en bas remarche pendant le choix des chevaux, sur telephone
+   comme sur ordinateur. L'outil reste dans le flux de la page : le
+   dernier partant et le bas de page restent atteignables, et il
+   disparait avec la course quand elle est terminee, comme avant. */
+html:has(>body[data-page="jeu"]),
+body[data-page="jeu"],
+body.pronos-uniforme[data-page="jeu"] main{overflow-x:clip!important}
+body[data-page="jeu"] .jw .slip{position:sticky!important;bottom:0!important;z-index:6!important;background:#fff!important}
