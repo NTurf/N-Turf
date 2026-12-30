@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/jeu.css?v=20261230arrivee-course">
+<link rel="stylesheet" href="/jeu.css?v=20261230arrivee-blanche">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -469,7 +469,7 @@ function dessinerCourse(){
   // l'ancienne rangée des autres courses, la ligne budget répétée et le
   // bloc type de jeu : le disponible n'apparaît qu'une fois, ici.
   var topBar = {}; (c.arrivee || []).slice(0, limiteArrivee(d.r, d.c)).forEach(function(n){ topBar[n] = 1; });
-  var barres = '<div class="barresFixes' + (window.scrollY > 160 ? ' reduit' : '') + '" id="barresFixes">' +
+  var barres = '<div class="barresFixes' + (window.scrollY > 160 ? ' reduit' : '') + (c.arrivee && c.arrivee.length ? ' courue' : '') + '" id="barresFixes">' +
     '<div class="barre b1"><button type="button" class="reuNom reuBtn" id="reuBtn" aria-haspopup="true" aria-expanded="false" title="Changer de réunion">R' + d.r + ' · ' + E(d.hippo) + ' <span class="reuFl">▾</span></button><span class="courses">' +
     (d.autres && d.autres.length ? d.autres : [{c:d.c, heure:c.heure}]).map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + (x.heure ? ' <small>' + hm(x.heure) + '</small>' : '') + '</button>'; }).join('') +
     '</span></div><div class="reuMenu" id="reuMenu" hidden></div>' +
@@ -523,7 +523,7 @@ function dessinerCourse(){
     if (!synRang[n] && !extra) return '<span class="synpast synpastVide" aria-hidden="true"></span>';
     var long = (synRang[n] ? 'Synthèse n°' + synRang[n] : '') + (synRang[n] && extra ? ' · ' : '') + (extra || '');
     var court = extra || ('n°' + synRang[n]);
-    return '<span class="synpast" title="' + E(long) + '"><span class="synLong">' + E(long) + '</span><span class="synCourt">' + E(court) + '</span></span>';
+    return '<span class="synpast' + (extra && extra !== 'NP' ? ' synpastArr' : '') + '" title="' + E(long) + '"><span class="synLong">' + E(long) + '</span><span class="synCourt">' + E(court) + '</span></span>';
   };
   var legMarques = '';
   var aForme = (c.partants || []).some(function(p){ return p.formeEntr; });

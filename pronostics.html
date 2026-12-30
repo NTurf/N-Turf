@@ -94,7 +94,7 @@ body:not(.vue-fanny) nav.tabs a.on{background:#174A8B;color:#F0B429;border-color
 .pq-hero h2{color:#F0B429!important;margin:0 0 12px;font-size:28px}
 .pq-gros{display:flex;flex-wrap:wrap;gap:8px}
 .pq-gros .ch{min-width:54px;height:54px;font-size:27px;font-weight:900;border-radius:14px;background:linear-gradient(135deg,#C9960C,#F0B429)!important;border-color:#C9960C!important;color:#174A8B!important;margin:0}
-.pq-gros .ch.hit{border-color:#174A8B!important;box-shadow:inset 0 0 0 1.5px #174A8B!important;color:#174A8B!important}
+.pq-gros .ch.hit{background:#fff!important;border:2px solid #174A8B!important;box-shadow:none!important;color:#174A8B!important}
 .pq-gros .ch.lock{background:#fff!important;border-color:#fff!important;font-size:20px}
 .pq-perso{margin:14px 0 0;color:#fff!important;font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .pq-perso .ch{min-width:38px;height:38px;font-size:18px;font-weight:800;background:#fff!important;color:#174A8B!important;margin:0}
@@ -200,7 +200,7 @@ body:not(.vue-fanny) main>h1{font-size:clamp(26px,4vw,34px);margin:0 0 2px}
 .pq-hero{background:#F7F9FD;border:1.5px solid #AFC3E2;border-top:5px solid #C9960C;border-radius:15px;padding:13px 0 11px;margin:0 0 12px;color:#174A8B;box-shadow:none}
 .pq-hero h2{color:#174A8B!important;margin:0 0 9px;padding:0 15px;font-size:23px}
 .pq-gros .ch{background:#EAF0FA!important;border:1.5px solid #AFC3E2!important;color:#174A8B!important;border-radius:0}
-.pq-gros .ch.hit{border-color:#174A8B!important;box-shadow:inset 0 0 0 1.5px #174A8B!important;color:#174A8B!important}
+.pq-gros .ch.hit{background:#fff!important;border:2px solid #174A8B!important;box-shadow:none!important;color:#174A8B!important}
 .pq-perso{color:#174A8B!important}
 .pq-perso b{padding-left:15px}
 .pq-perso .ch{background:#EAF0FA!important;border:1.5px solid #AFC3E2!important;color:#174A8B!important;border-radius:0}
@@ -251,8 +251,8 @@ body:not(.vue-fanny) main>h1{font-size:clamp(24px,3vw,30px);margin:0}
 .pq-sommaire button{min-height:34px;padding:5px 12px;font-size:14px}
 #sQ{padding:10px 12px}
 .pq-course{font-size:16px;padding:6px 10px;margin:0 0 8px;border-radius:8px}
-#sQ .arrivee{margin:2px 0 6px}
-#sQ .arrivee .ch{min-width:34px;height:34px;font-size:16px;margin:2px}
+#sQ .arrivee{margin:6px 0 8px;font-size:16px;font-weight:600;color:#174A8B;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+#sQ .arrivee .ch{min-width:38px;height:38px;font-size:19px;margin:0;background:#fff!important;border:2px solid #174A8B!important;color:#174A8B!important;box-shadow:none!important;border-radius:0}
 .pq-titre{font-size:18px;margin:11px 0 5px;padding-left:9px;border-left-width:5px}
 #sQ .note2{margin:2px 0 6px;font-size:13px}
 .pq-tableau{border-radius:10px}
@@ -583,7 +583,7 @@ fetch('/api/audio-herve?categorie=quinte',{credentials:'same-origin'})
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261230colonnes-partants"></script>
+<script src="/quinte.js?v=20261230arrivee-blanche"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>

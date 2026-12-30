@@ -761,7 +761,7 @@ var NT = (function(){
         // les 3 premiers en grand, les associés en cases aux 3/4 (04/12/2026) ; visiteur : cases cachées 🔒
         else h += '<div class="sel">'+c.synthese.map(function(n, k){
           var clairCpc = Math.min(90, 62 + k * 4);
-          return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'" style="background:linear-gradient(180deg,hsl(214,48%,'+Math.min(96, clairCpc + 5)+'% ),hsl(214,48%,'+clairCpc+'%));color:#174A8B;border-color:#AFC3E2'+(top.indexOf(n)>=0?';box-shadow:inset 0 0 0 1.5px #174A8B':'')+'">'+esc(n)+marques(n)+'</span>';
+          return '<span class="ch '+(k < 3 ? 'piv' : 'asso')+(top.indexOf(n)>=0?' hit':'')+'" style="'+(top.indexOf(n)>=0?'background:#fff;color:#174A8B;border:2px solid #174A8B':'background:linear-gradient(180deg,hsl(214,48%,'+Math.min(96, clairCpc + 5)+'% ),hsl(214,48%,'+clairCpc+'%));color:#174A8B;border-color:#AFC3E2')+'">'+esc(n)+marques(n)+'</span>';
         }).join('')+cadenas(c.masques)+'</div>'+(c.masques ? invite() : '');
         var hors = c.choix.concat(c.notes).concat(c.coeurJoueurs||[]).concat(x.repNums).concat(Object.keys(AL).map(Number)).filter(function(n, k, t){ return c.synthese.indexOf(n) < 0 && t.indexOf(n) === k; });
         if (hors.length) h += '<p class="sub">Hors synthèse : '+hors.map(function(n){ return '<span class="ch bleu'+(top.indexOf(n)>=0?' hit':'')+'">'+esc(n)+marques(n)+'</span>'; }).join('')+'</p>';
@@ -912,7 +912,7 @@ function cpcQuinte(dfr, arr, nbCols){
     if (!d || !d.synthese || !d.synthese.length) return '<div id="cpcQ"></div>';
     var vides = ''; for (var i = d.synthese.length; i < nbCols; i++) vides += '<span class="pq-vide" aria-hidden="true"></span>';
     return '<div id="cpcQ" style="border:1.5px solid #AFC3E2;border-radius:10px;padding:6px 0;margin:7px 0;background:#F7F9FD"><b style="color:#174A8B;padding:0 10px">Synthèse du course par course — même course</b><div class="sel pq-aligne pq-cpc-aligne" style="margin-top:4px;--pq-cols:'+nbCols+'"><span class="pq-vide" aria-hidden="true"></span>' +
-      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="position:relative;background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#174A8B;border-color:#AFC3E2' + ((arr || []).indexOf(n) >= 0 ? ';box-shadow:inset 0 0 0 1.5px #174A8B' : '') + '">' + n + petitPlaceQ(k + 1) + '</span>'; }).join('') + vides + '</div></div>';
+      d.synthese.map(function(n, k){ var clairQ = Math.min(90, 62 + k * 4); return '<span class="ch' + ((arr || []).indexOf(n) >= 0 ? ' hit' : '') + '" style="position:relative;' + ((arr || []).indexOf(n) >= 0 ? 'background:#fff;color:#174A8B;border:2px solid #174A8B' : 'background:linear-gradient(180deg,hsl(214,48%,' + Math.min(96, clairQ + 5) + '%),hsl(214,48%,' + clairQ + '%));color:#174A8B;border-color:#AFC3E2') + '">' + n + petitPlaceQ(k + 1) + '</span>'; }).join('') + vides + '</div></div>';
   }
   if (CPCQ[iso] !== undefined) return rendre(CPCQ[iso]);
   CPCQ[iso] = null;
