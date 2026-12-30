@@ -173,15 +173,18 @@ window.lienCheval = function(nom, pays, d){
   ];
   var GAZETTE = ['/gazette', '📰 La Gazette de N-TURF'];
   var TAGADADA = ['/ta-ga-dada', '<span style="font-size:1em;font-weight:400;white-space:nowrap">🐎 TA-GA-DADA de N-TURF</span>'];
-  var PRONOS = [GAZETTE, TAGADADA, null]
+  // 30/12/2026 (Bruno) : le Tchat juste sous TA-GA-DADA, directement accessible, au lieu du bas du menu
+  var TCHAT = ['/chat.html', 'Tchat'];
+  var PRONOS = [GAZETTE, TAGADADA, TCHAT, null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
-    .concat([null, ['/chat.html', 'Tchat'], ['/outils.html', 'Outils'], null, ['/alertes.html', 'Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
+    .concat([null, ['/outils.html', 'Outils'], null, ['/alertes.html', 'Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
   (function(){ var st = document.createElement('style'); st.textContent = '.mainnav a{font-size:15px;font-weight:600}.mainnav a.on{font-weight:600!important}.mainnav a span,.mainnav a small{font-size:inherit!important;font-weight:inherit!important}@media(max-width:700px){.mainnav a{font-size:14px}}.navh{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:8px 14px 4px;font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1E5BB5}.navh img.drap{width:20px;height:13px;border-radius:2px}.navh span{margin-left:4px}'; document.head.appendChild(st); })();
   // pastille de l'icône de l'appli : carnets + alertes (19/12/2026)
   window.NT_BADGE = { cn: 0, al: 0, maj: function(){ var t = this.cn + this.al; try { if (navigator.setAppBadge) { if (t) navigator.setAppBadge(t); else navigator.clearAppBadge(); } } catch (x) {} } };
   var ACTEURS = [
     GAZETTE,
     TAGADADA,
+    TCHAT,
     ['/acteurs.html', 'Présentation'],
     null,
     ['/chevaux.html', 'Les chevaux'],
@@ -238,6 +241,7 @@ window.lienCheval = function(nom, pays, d){
   var ECURIE = [
     GAZETTE,
     TAGADADA,
+    TCHAT,
     ['/ecurie.html', 'Présentation'],
     ['/ecurie.html#metiers', 'Les quatre métiers'],
     ['/ecurie.html#exemple', 'À quoi ressemble une écurie'],
