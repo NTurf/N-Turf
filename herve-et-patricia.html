@@ -61,6 +61,20 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   .hp audio{width:100%!important;height:40px!important}
   .hp-chapitres{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
 }
+
+/* 30/12/2026 (Bruno) : bascule de journée Audioprono. Seuls les audios du
+   jour restent en avant, datés en gros ; les jours précédents partent tout
+   seuls dans l'archive repliée par date, en bas de page. */
+.hp-jour-titre{margin:12px 0 2px;font-size:22px;line-height:1.2;color:var(--nv)}
+.hp-jour-note{margin:0 0 4px;font-size:14.5px;color:#3B5078}
+.hp-archive{margin:14px 0 0}
+.hp-archive>h2{margin:0 0 6px;font-size:20px}
+.hp-archive details{margin:0 0 8px;background:#fff;border:1px solid #C3D0E6;border-radius:0;overflow:hidden}
+.hp-archive summary{cursor:pointer;list-style:none;padding:11px 14px;background:#174A8B;color:#fff;font:700 15.5px 'Barlow',Arial,sans-serif}
+.hp-archive summary::-webkit-details-marker{display:none}
+.hp-archive .hp-archive-corps{padding:2px 12px 10px}
+.hp-archive .hp-ecran,.hp-archive section.card{box-shadow:none}
+@media(max-width:700px){.hp-jour-titre{font-size:19px}.hp-archive summary{font-size:14.5px;padding:10px 12px}}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="herve-et-patricia">
@@ -69,12 +83,17 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     <p class="marque">N-TURF.net</p>
     <p class="presente">vous présente</p>
     <h1>🎧 Hervé et Patricia</h1>
-    <p><strong>Flash Quinté du mardi 29 décembre 2026</strong><br>Paris-Vincennes, Prix de Craon, départ à 13 h 55. Touchez le bouton, l’audio démarre tout de suite, sur téléphone comme sur ordinateur.</p>
+    <p><strong id="hpHeroJour">Les audios du jour</strong><br>Seuls les audios du jour sont en avant sur cette page. Les jours précédents sont rangés dans l’archive, en bas de page, à ouvrir au choix.</p>
   </section>
 
-  <section class="hp-ecran" aria-label="Dernière minute de midi">
+  <h2 class="hp-jour-titre" id="hpJourTitre">🎧 Les audios du jour</h2>
+  <p class="hp-jour-note" id="hpJourNote">Touchez le bouton, l’audio démarre tout de suite, sur téléphone comme sur ordinateur. Gratuit, sans compte.</p>
+  <div id="hpJour"></div>
+  <p class="hp-note" id="hpJourVide" hidden>Les audios du jour arrivent dans la matinée. En attendant, les audios des jours précédents sont dans l’archive, en bas de page.</p>
+
+  <section class="hp-ecran" data-audio-jour="2026-12-29" aria-label="Dernière minute de midi du 29 décembre 2026">
     <div class="hp-lecteur">
-      <h2>⏰ Dernière minute de midi</h2>
+      <h2>⏰ Dernière minute de midi · mardi 29 décembre 2026</h2>
       <p class="hp-note" style="margin-top:0">Mise à jour de midi, mardi 29 décembre 2026, Paris-Vincennes, Prix de Craon, départ à 13 h 55 : le <strong>9 Pantocrator</strong> est promu, le 10 recule en fin de sélection et le 12 sort des flexis. La sélection de huit chevaux ne change pas. Durée 1 minute 21.</p>
       <button type="button" class="hp-gros" id="hpDmPlay">▶ Écouter la dernière minute</button>
       <audio id="hpDmAudio" controls preload="metadata"></audio>
@@ -84,9 +103,9 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   </section>
 
 
-  <section class="hp-ecran" id="coup-de-poker" aria-label="Notre coup de poker">
+  <section class="hp-ecran" id="coup-de-poker" data-audio-jour="2026-12-30" aria-label="Notre coup de poker du 30 décembre 2026">
     <div class="hp-lecteur">
-      <h2>🎧 Notre coup de poker</h2>
+      <h2>🎧 Notre coup de poker · mercredi 30 décembre 2026</h2>
       <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026, Quinté+ à Deauville, Prix de Giverny, départ à 13 h 55 : ce n’est pas du tout un coup sûr, mais c’est un cheval qui nous plaît, faites attention à lui, le <strong>numéro 5, Fève</strong>, à une cote énorme pour une jument qui vient de gagner et qui a déjà gagné deux fois sur ce parcours. Durée 35 secondes, gratuit, sans compte, aucune promesse de gain.</p>
       <button type="button" class="hp-gros" id="hpPokerPlay">▶ Écouter notre coup de poker</button>
       <audio id="hpPokerAudio" controls preload="metadata"></audio>
@@ -95,9 +114,9 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     </div>
   </section>
 
-  <section class="hp-ecran" id="pontchateau" aria-label="N-TURF à Pontchâteau">
+  <section class="hp-ecran" id="pontchateau" data-audio-jour="2026-12-30" aria-label="N-TURF à Pontchâteau le 30 décembre 2026">
     <div class="hp-lecteur">
-      <h2>🎧 N-TURF à Pontchâteau</h2>
+      <h2>🎧 N-TURF à Pontchâteau · mercredi 30 décembre 2026</h2>
       <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026 : nos meilleures chances de la journée à Pontchâteau, en complément des audios d’Hervé et Patricia. Le <strong>17 Mystic Man</strong> dans la première course, départ à 11 h 19 ; le <strong>16 Jazz Jenilou</strong> dans la cinquième, départ à 13 h 27 ; le <strong>13 Jurassic Moire</strong> dans la sixième, départ à 13 h 59 ; et le <strong>3 Julio des Landes</strong> dans la septième, départ à 14 h 31. Durée 1 minute 17, gratuit, sans compte, aucune promesse de gain.</p>
       <button type="button" class="hp-gros" id="hpPontPlay">▶ Écouter Pontchâteau</button>
       <audio id="hpPontAudio" controls preload="metadata"></audio>
@@ -106,19 +125,17 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     </div>
   </section>
 
-  <section class="card" id="hpDeposes" hidden>
-    <h2>Les derniers audios d’Hervé et Patricia</h2>
-    <p>Les audios déposés depuis l’Administration paraissent ici tout de suite, le plus récent en premier. Touchez le lecteur pour écouter.</p>
-    <div id="hpDeposesListe"></div>
-  </section>
+  <div id="hpDeposesListe" hidden></div>
 
-  <section class="hp-ecran" aria-label="Écouter Hervé et Patricia">
+  <div data-audio-jour="2026-12-29">
+  <section class="hp-ecran" aria-label="Flash Hervé et Patricia du 29 décembre 2026">
     <div class="hp-scene" id="hpScene">
       <div class="qui" id="hpQui">Hervé et Patricia</div>
       <div class="quoi" id="hpQuoi">Pendant l’écoute, quand Hervé ou Patricia citera un cheval, son nom et le bouton de sa fiche apparaîtront ici.</div>
       <a class="fiche" id="hpFiche" href="/chevaux.html" target="_blank" rel="noopener">Voir la fiche du cheval →</a>
     </div>
     <div class="hp-lecteur">
+      <h2>🎧 Flash Quinté Hervé et Patricia · mardi 29 décembre 2026</h2>
       <button type="button" class="hp-gros" id="hpPlay">▶ Écouter Hervé et Patricia</button>
       <audio id="hpAudio" controls preload="metadata"></audio>
       <p class="hp-alerte" id="hpAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
@@ -142,6 +159,14 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
       <button type="button" class="hp-chap" data-seconde="134.3" data-numero="6" data-cheval="Every Time Winner" data-role="En flexi"><span class="num">6</span><span><b>Every Time Winner</b><small>En flexi · écouter à 2:14</small></span></button>
       <button type="button" class="hp-chap" data-seconde="137.3" data-numero="12" data-cheval="Jibi du Fruitier" data-role="En flexi"><span class="num">12</span><span><b>Jibi du Fruitier</b><small>En flexi · écouter à 2:17</small></span></button>
     </div>
+  </section>
+
+  </div>
+
+  <section class="hp-archive" id="hpArchive" aria-label="Archive des audios des jours précédents">
+    <h2>📁 Archive des jours précédents</h2>
+    <p class="hp-jour-note">Les audios des jours précédents quittent le haut de page tout seuls et se rangent ici, par date. Touchez une date pour l’ouvrir.</p>
+    <div id="hpArchiveListe"></div>
   </section>
 
   <section class="card">
@@ -266,8 +291,8 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   fetch('/api/audio-herve',{credentials:'same-origin'})
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
-      if(!d || !d.audios || !d.audios.length) return;
-      var zone=document.getElementById('hpDeposes'), liste=document.getElementById('hpDeposesListe');
+      if(!d || !d.audios || !d.audios.length){ if(window.hpMajJourVide) window.hpMajJourVide(); return; }
+      var liste=document.getElementById('hpDeposesListe');
       d.audios.forEach(function(a){
         var bloc=document.createElement('div');
         bloc.style.cssText='border-top:1px solid #dbe4f2;padding:9px 0';
@@ -294,11 +319,13 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
         lecteur.style.cssText='width:100%;height:40px';
         lecteur.src='/api/audio-herve?id='+encodeURIComponent(a.id)+'&fichier=1';
         bloc.appendChild(lecteur);
+        bloc.setAttribute('data-audio-jour', a.jour || (a.maj||'').slice(0,10) || '0000-00-00');
+        bloc.className='hp-ecran'; bloc.style.padding='10px 14px';
         liste.appendChild(bloc);
       });
-      zone.hidden=false;
+      if(window.hpRangerAudios) window.hpRangerAudios();
     })
-    .catch(function(){ /* la page reste complète sans cette liste */ });
+    .catch(function(){ if(window.hpMajJourVide) window.hpMajJourVide(); });
 })();
 </script>
 <script>
@@ -382,6 +409,85 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
   audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter notre coup de poker'; });
   audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter notre coup de poker'; });
+})();
+</script>
+
+<script>
+// Bascule de journée Audioprono (30/12/2026, Bruno) : seuls les audios du
+// jour, heure de Paris, restent en avant sous la date du jour en gros. Tout
+// audio d'un jour précédent, bloc de page comme audio déposé depuis
+// l'Administration, part tout seul dans l'archive repliée par date, en bas
+// de page. Rien à faire à la main quand on change de journée.
+(function(){
+  function jourParis(){
+    try{
+      var p=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      if(/^\d{4}-\d{2}-\d{2}$/.test(p)) return p;
+    }catch(e){}
+    var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  }
+  function dateLongue(jour){
+    var p=jour.split('-'); if(p.length!==3) return jour;
+    try{
+      return new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'})
+        .format(new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12)));
+    }catch(e){ return p.reverse().join('/'); }
+  }
+  var AUJOURDHUI=jourParis();
+  var zoneJour=document.getElementById('hpJour'),
+      zoneArchive=document.getElementById('hpArchiveListe'),
+      titre=document.getElementById('hpJourTitre'),
+      hero=document.getElementById('hpHeroJour'),
+      vide=document.getElementById('hpJourVide');
+  if(titre) titre.textContent='🎧 Les audios du '+dateLongue(AUJOURDHUI);
+  if(hero) hero.textContent='Les audios du '+dateLongue(AUJOURDHUI);
+  function corpsArchive(jour){
+    var id='hp-archive-'+jour, det=document.getElementById(id);
+    if(det) return det.querySelector('.hp-archive-corps');
+    det=document.createElement('details'); det.id=id; det.setAttribute('data-archive-jour',jour);
+    var sum=document.createElement('summary');
+    sum.textContent='📁 '+(jour==='0000-00-00'?'Audios sans date':dateLongue(jour));
+    det.appendChild(sum);
+    var corps=document.createElement('div'); corps.className='hp-archive-corps';
+    det.appendChild(corps);
+    // Archive triée de la date la plus récente à la plus ancienne.
+    var avant=null, enfants=zoneArchive.children;
+    for(var i=0;i<enfants.length;i++){
+      if(enfants[i].getAttribute('data-archive-jour')<jour){ avant=enfants[i]; break; }
+    }
+    zoneArchive.insertBefore(det,avant);
+    return corps;
+  }
+  function majVide(){
+    if(vide) vide.hidden=!!zoneJour.querySelector('[data-audio-jour]');
+  }
+  window.hpMajJourVide=majVide;
+  window.hpRangerAudios=function(){
+    var blocs=Array.prototype.slice.call(document.querySelectorAll('[data-audio-jour]'));
+    // Audios déposés du jour en premier, puis les blocs du jour dans leur
+    // ordre de page ; les jours précédents dans l'archive, récent d'abord.
+    blocs.sort(function(a,b){
+      var ja=a.getAttribute('data-audio-jour'), jb=b.getAttribute('data-audio-jour');
+      var da=a.parentNode&&a.parentNode.id==='hpDeposesListe'?0:1,
+          db=b.parentNode&&b.parentNode.id==='hpDeposesListe'?0:1;
+      if(ja===AUJOURDHUI&&jb===AUJOURDHUI) return da-db;
+      return ja<jb?1:-1;
+    });
+    blocs.forEach(function(bloc){
+      var jour=bloc.getAttribute('data-audio-jour');
+      if(jour>=AUJOURDHUI) zoneJour.appendChild(bloc);
+      else corpsArchive(jour).appendChild(bloc);
+    });
+    // Compteur par date dans l'archive.
+    Array.prototype.forEach.call(zoneArchive.querySelectorAll('details'),function(det){
+      var jour=det.getAttribute('data-archive-jour'),
+          n=det.querySelectorAll('[data-audio-jour]').length,
+          sum=det.querySelector('summary');
+      sum.textContent='📁 '+(jour==='0000-00-00'?'Audios sans date':dateLongue(jour))+' · '+n+' audio'+(n>1?'s':'')+' · ouvrir';
+    });
+    majVide();
+  };
+  window.hpRangerAudios();
 })();
 </script>
 </body>
