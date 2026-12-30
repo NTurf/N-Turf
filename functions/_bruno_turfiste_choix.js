@@ -43,6 +43,22 @@
 // et l'associé, complétés par les numéros visibles de la synthèse
 // publique de la course. Aucune mise affichée, aucune promesse de gain.
 
+// Fiches spéciales occasionnelles, hors coup de cœur d'une course : une idée
+// ou un geste du site raconté par le personnage, programmée dans une fenêtre
+// libre pour respecter le plafond d'une image toutes les trente minutes et
+// ne jamais retarder le Quinté+ ni le Pick 5. Aucune promesse de gain.
+export const FICHES_SPECIALES_BRUNO_TURFISTE = {
+  // Mercredi 30/12/2026 à 12h30 : fenêtre libre entre Pontchâteau C3
+  // (11h53) et le Trio du Quinté+ (13h25). Bruno a eu l'idée avant de
+  // partir, les membres n'ont sans doute pas vu l'outil de gestion de
+  // capital dans leur espace personnel, en cliquant sur leur pseudo.
+  '2026-12-30': [
+    { cle: 'gestion-capital', publication: '12h30', fond: 3,
+      son: '/audio/bt-2026-12-30-gestion-capital.mp3.b64',
+      titre: "Idée lumineuse : l'outil de gestion de capital est dans mon espace personnel" },
+  ],
+};
+
 export const CHOIX_BRUNO_TURFISTE = {
   // Mercredi 30/12/2026 : Réunion 1 Deauville (galop) et Pontchâteau (trot),
   // courses choisies, huit images dans la journée.

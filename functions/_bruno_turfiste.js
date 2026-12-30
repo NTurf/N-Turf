@@ -17,7 +17,7 @@
 // de cœur et de l'associé, complétés par les numéros visibles de la
 // synthèse publique. Aucune mise affichée, aucune promesse de gain.
 
-import { CHOIX_BRUNO_TURFISTE } from './_bruno_turfiste_choix.js';
+import { CHOIX_BRUNO_TURFISTE, FICHES_SPECIALES_BRUNO_TURFISTE } from './_bruno_turfiste_choix.js';
 import { FONDS_BRUNO_TURFISTE } from './_bruno_turfiste_fonds.js';
 
 export const PSEUDO_BRUNO_TURFISTE = 'brunoturfiste';
@@ -62,7 +62,6 @@ export async function publierCoupsDeCoeurDus(db) {
     const maintenant = Date.now();
     const jour = jourParis(new Date(maintenant));
     const choix = choixDuJour(jour);
-    if (!choix.length) return;
     const u = await db.prepare('SELECT id FROM users WHERE lower(pseudo) = ?').bind(PSEUDO_BRUNO_TURFISTE).first();
     if (!u) return;
     // Ménage : les anciennes images du personnage sortent du fil après deux
@@ -107,6 +106,31 @@ export async function publierCoupsDeCoeurDus(db) {
           sqlUtc(heurePublication), sqlUtc(heurePublication), sqlUtc(heurePublication), c.son || null)
         .run();
     }
+    // Fiches spéciales occasionnelles, programmées dans une fenêtre libre :
+    // elles entrent dans le fil à leur heure, datées de cette heure-là,
+    // sans retarder ni écraser les fiches coup de cœur du jour.
+    const speciales = FICHES_SPECIALES_BRUNO_TURFISTE[jour] || [];
+    for (let i = 0; i < speciales.length; i++) {
+      const s = speciales[i];
+      const heurePublication = instantParis(jour, s.publication);
+      if (!heurePublication || maintenant < heurePublication) continue;
+      const cle = 'bt-' + jour + '-' + s.cle;
+      const deja = await db.prepare('SELECT id FROM fm_videos WHERE user_id = ? AND plateforme = ? AND video_id = ?')
+        .bind(u.id, 'nturf', cle).first();
+      if (deja) {
+        if (s.son) await db.prepare('UPDATE fm_videos SET audio_url = COALESCE(audio_url, ?) WHERE id = ?')
+          .bind(s.son, deja.id).run();
+        continue;
+      }
+      const image = '/api/bruno-turfiste-image?d=' + jour + '&i=' + (100 + i);
+      await db.prepare(`INSERT OR IGNORE INTO fm_videos
+          (user_id, plateforme, video_id, url, embed_url, couverture, titre, description,
+           categorie, jour, statut, cree, maj, valide_le, type, contexte, fiche_id, audio_url)
+        VALUES (?, 'nturf', ?, ?, ?, ?, ?, NULL, 'jour', ?, 'valide', ?, ?, ?, 'photo', 'vitrine', NULL, ?)`)
+        .bind(u.id, cle, image, image, image, s.titre, jour,
+          sqlUtc(heurePublication), sqlUtc(heurePublication), sqlUtc(heurePublication), s.son || null)
+        .run();
+    }
   } catch (e) { /* le fil doit s'ouvrir même si la publication automatique échoue */ }
 }
 
@@ -119,6 +143,14 @@ function echapper(x) {
 // le site, coup de cœur en très gros, associé en bandeau doré bien visible,
 // bas de l'image libre pour l'auteur et les boutons du fil.
 export function imageBrunoTurfiste(jour, index) {
+  // Fiches spéciales : index à partir de 100.
+  if (index >= 100) {
+    const s = (FICHES_SPECIALES_BRUNO_TURFISTE[jour] || [])[index - 100];
+    if (!s) return null;
+    const fondSpecial = FONDS_BRUNO_TURFISTE[(s.fond || 0) % FONDS_BRUNO_TURFISTE.length];
+    if (s.cle === 'gestion-capital') return imageGestionCapitalBrunoTurfiste(fondSpecial);
+    return null;
+  }
   const choix = choixDuJour(jour);
   const c = choix.find((x) => x.index === index);
   if (!c) return null;
@@ -184,5 +216,35 @@ function imageJeuBrunoTurfiste(c, fond) {
 ${noms}
 <text x="60" y="${yApresNoms + 30}" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="600" fill="#ffffff">${echapper(c.prix)} · départ ${echapper(c.depart)}</text>
 <text x="60" y="${yApresNoms + 110}" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
+</svg>`;
+}
+
+// Fiche spéciale « idée lumineuse » : Bruno Turfiste cherche comment gérer
+// son budget, puis découvre l'outil de gestion de capital dans son espace
+// personnel, en cliquant sur son pseudo. Le geste est montré simplement,
+// aucune promesse de gain, pas de martingale.
+function imageGestionCapitalBrunoTurfiste(fond) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><linearGradient id="voile" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0a2547" stop-opacity="0.92"/>
+<stop offset="0.58" stop-color="#0a2547" stop-opacity="0.68"/>
+<stop offset="0.78" stop-color="#0a2547" stop-opacity="0"/>
+</linearGradient></defs>
+<image href="${fond}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
+<rect x="0" y="0" width="1080" height="1500" fill="url(#voile)"/>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#ffffff">N-TURF<tspan fill="#d9a441">.net</tspan></text>
+<text x="62" y="172" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" letter-spacing="8" fill="#d9a441">TA-GA-DADA</text>
+<text x="60" y="292" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="800" fill="#ffffff">JE N'ARRIVAIS PAS</text>
+<text x="60" y="380" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="800" fill="#ffffff">À GÉRER MON BUDGET…</text>
+<text x="60" y="520" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="800" fill="#e8b64c">IDÉE</text>
+<text x="60" y="640" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="800" fill="#e8b64c">LUMINEUSE !</text>
+<rect x="48" y="690" width="984" height="150" rx="18" fill="#d9a441"/>
+<text x="540" y="752" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="800" fill="#0a2547">L'outil de gestion de capital</text>
+<text x="540" y="820" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="800" fill="#0a2547">est déjà sur N-TURF !</text>
+<text x="60" y="940" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#ffffff">1 · Je clique sur mon pseudo</text>
+<text x="60" y="1024" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#ffffff">2 · Mon espace personnel</text>
+<text x="60" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#ffffff">3 · Gestion de capital</text>
+<text x="60" y="1210" font-family="Arial, Helvetica, sans-serif" font-size="50" font-weight="600" fill="#ffffff">Capital · écart · mise de base · plafond</text>
+<text x="60" y="1290" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
 </svg>`;
 }
