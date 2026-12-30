@@ -20,6 +20,8 @@
 import { lireContenu, ecrireContenu } from './_auth.js';
 import { detailCourse } from './_pmu.js';
 import { prog, courseBrute, evaluer, jourParis } from './_jeu.js';
+import { calculerQuinteTelephone } from './_quinte_calcul.js';
+import { enrichirQuinte } from './_quinte.js';
 
 export const TEST_DEBUT = '2026-12-26'; // premier Quinté testé : le lendemain de la publication, rien de rétroactif
 export const TEST_COURSES = 100;
@@ -59,7 +61,38 @@ export function classementCommun(q) {
 // cotes pour exactement ces partants, synthèse et classement dans les partants)
 // et s'il a été mis en ligne après le départ de la veille. Sa date est alors
 // réparée et il est rangé sous sa vraie date ; l'archive de la veille ne bouge pas.
+// Secours Quinté du 31/12/2026 (30/12 au soir, Bruno très fatigué) : entrées
+// reconstruites en interne depuis les pages qu'il a envoyées, calcul du site
+// identique au fichier, synthèse N-TURF seulement en public. Préparé en
+// attente seulement si aucune attente du jour n'existe : le fichier de Bruno,
+// dès qu'il le pose, passe toujours devant et n'est jamais écrasé.
+const QUINTE_SECOURS = {
+  '2026-12-31': { discipline: 'Trot', partants: 15,
+    A: [9, 9, 14, 12, 5, 4, 8, 8], B: [5, 5, 6, 10, 15, 10, 14, 15],
+    C: [10, 9, 10, 9, 10, 9, 10, 9], D: [8, 8, 3, 6, 6, 4, 13, 12],
+    pondere: [9, 10, 14, 5, 12, 6, 4, 3], perso: [],
+    cotes: [[1,100],[2,70],[3,24],[4,12],[5,11],[6,13],[7,60],[8,17],[9,4],[10,5],[11,80],[12,10],[13,50],[14,4.5],[15,28]]
+      .map(([n, cote]) => ({ n, cote })), cotesMidi: [] },
+};
+export async function preparerQuinteSecours(db, iso) {
+  const entree = QUINTE_SECOURS[iso];
+  if (!entree) return null;
+  const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
+  const attente = await lireContenu(db, 'quinte_attente');
+  if (attente && isoDe(attente.date) === iso) return attente;
+  const date = await lireContenu(db, 'quinte-' + iso);
+  if (date && isoDe(date.date) === iso) return date;
+  const courant = await lireContenu(db, 'quinte');
+  if (courant && isoDe(courant.date) === iso) return courant;
+  const d = calculerQuinteTelephone({ date: iso, ...entree });
+  d.secours = true;
+  try { await enrichirQuinte(db, d); } catch (e) { /* synthèse déjà calculée, enrichissement au prochain passage */ }
+  await ecrireContenu(db, 'quinte_attente', d);
+  return d;
+}
+
 export async function quintePourJour(db, iso) {
+  try { await preparerQuinteSecours(db, iso); } catch (e) { /* secours seulement, jamais bloquant */ }
   const frDe = (x) => x.split('-').reverse().join('/');
   const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
   // 29/12/2026 (Bruno) : le Quinté du jour déposé avec la date de la veille
@@ -171,6 +204,7 @@ export async function reconnaitreQuinteDemain(db, d) {
 export async function quinteAAfficher(db) {
   const auj = jourParis();
   const demain = jourParis(1);
+  try { await preparerQuinteSecours(db, demain); } catch (e) { /* secours seulement, jamais bloquant */ }
   const courant = await lireContenu(db, 'quinte');
   const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
   const isoQ = courant && isoDe(courant.date);
