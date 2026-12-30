@@ -485,6 +485,29 @@ body:not(.vue-fanny) .ch{border-radius:0}
   .pq-partants{min-width:620px}
   .pq-partants th:nth-child(6){width:58px}
 }
+
+/* 30/12/2026 (Bruno, capture téléphone course par course) : même
+   lisibilité pour les partants Quinté+ façon journal. Sur téléphone,
+   le tableau tient dans le cadre sans défilement latéral, le nom du
+   cheval passe à la ligne au lieu d'être tronqué, la musique se lit
+   entière, driver ou jockey et entraîneur restent en colonnes
+   alignées, noms trop longs tronqués, nom entier au survol.
+   Ordinateur inchangé. */
+@media(max-width:700px){
+  .pq-partants-wrap{overflow-x:hidden!important}
+  .pq-partants{min-width:0!important;width:100%!important;font-size:11.5px!important}
+  .pq-partants th{font-size:10px!important;padding:3px 2px!important;white-space:normal!important;line-height:1.15}
+  .pq-partants td{padding:4px 3px!important}
+  .pq-partants th:nth-child(1){width:28px}
+  .pq-partants th:nth-child(2){width:37%}
+  .pq-partants th:nth-child(3){width:16%}
+  .pq-partants th:nth-child(4){width:18%}
+  .pq-partants th:nth-child(5){width:19%}
+  .pq-partants th:nth-child(6){width:42px}
+  .pq-partants .pq-pnom{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;overflow-wrap:break-word}
+  .pq-partants .pq-pnom small{font-size:10px}
+  .pq-partants .pq-mus{font-size:11px!important;white-space:nowrap!important}
+}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="membres">

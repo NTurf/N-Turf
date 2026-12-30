@@ -1024,3 +1024,37 @@ body[data-page="jeu"]>header{position:relative!important;top:auto!important}
   .jw .jpt .bt{flex:0 0 52px!important}
   .jw .jpt:has(.bt>div:nth-child(2)) .mu{display:none!important}
 }
+
+/* Partants lisibles sur téléphone (30/12/2026, Bruno, capture
+   Pontchâteau R3C2) : l'alignement des colonnes de ce matin écrasait
+   le nom du cheval à deux ou trois lettres et tronquait la musique.
+   Sur téléphone, chaque cheval tient en une ligne principale et une
+   seconde rangée discrète : première rangée, le nom du cheval entier
+   ou presque entier en priorité, cloche alignée sans grand cadre,
+   pastille Synthèse ; seconde rangée, driver ou jockey et entraîneur
+   toujours alignés en colonnes, puis la musique entière à droite.
+   Numéro et casaque en colonne à gauche, cote et case à cocher dans
+   le cadre, aucun glissement latéral. Ordinateur inchangé :
+   l'alignement des colonnes validé ce matin reste tel quel. */
+body.pronos-uniforme .jw .jpt .ntcl{border:0!important;background:none!important;padding:2px!important;margin-left:2px!important;box-shadow:none!important;color:#8A97AB!important}
+body.pronos-uniforme .jw .jpt .ntcl.on{color:#1E5BB5!important}
+body.pronos-uniforme .jw .jpt .ntcl.court{color:#d62828!important}
+.jw .jpt .ntcl svg{width:16px;height:16px}
+.jw .jpt .in b>span{flex:none}
+@media(max-width:700px){
+  .jw .jpt{align-items:flex-start!important;gap:5px!important;padding:5px 6px!important;min-height:0!important}
+  .jw .jpt .nu{flex:0 0 34px!important;min-width:34px!important;flex-direction:column!important;gap:1px!important;font-size:15px!important}
+  .jw .jpt .csq{width:22px!important;height:22px!important}
+  .jw .jpt .in{flex-wrap:wrap!important;column-gap:5px!important;row-gap:1px!important;align-items:center!important}
+  .jw .jpt .in b{order:1;flex:1 1 0!important;min-width:0!important;font-size:13.5px!important}
+  .jw .jpt .synpast{order:2;flex:0 0 auto!important;min-width:34px;font-size:10px!important;padding:0 3px!important}
+  .jw .jpt .synpastVide{display:none!important}
+  .jw .jpt .in small.infoCols{order:3;flex:1 1 0!important;min-width:0!important;font-size:11px!important}
+  .jw .jpt .colDrv{flex:0 0 44%!important}
+  .jw .jpt .colEntr{flex:1 1 0!important}
+  .jw .jpt .mu{order:4;flex:0 0 68px!important;min-width:68px!important;font-size:11.5px!important;text-align:right}
+  .jw .jpt:has(.bt>div:nth-child(2)) .mu{display:block!important}
+  .jw .jpt .co{flex:0 0 34px!important;min-width:34px!important;font-size:13px!important;padding:3px 2px!important;align-self:center}
+  .jw .jpt .bt{flex:0 0 auto!important;align-self:center}
+  .jw .jpt .bt button{width:30px!important;height:30px!important;padding:0!important}
+}
