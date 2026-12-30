@@ -2,6 +2,7 @@ import { json, initDb, currentUser, lireContenu, ecrireContenu, noDb } from '../
 import { extrasResultats } from '../../_td.js';
 import { quinteVisiteur, limitation } from '../../_acces.js';
 import { classementCommunQuinte } from '../../_quinte_calcul.js';
+import { quinteAAfficher } from '../../_ticket_test.js';
 import { jourParis } from '../../_jeu.js';
 
 // Les tickets du Quinté+. Ce sont toujours les derniers tickets publiés, avec le Quinté+ de LEUR jour (arrivée, rapports, partants).
@@ -47,7 +48,16 @@ export async function onRequestGet({ request, env }) {
   // Les tickets sont ouverts à tous (04/12/2026) ; un visiteur ne reçoit du Quinté+ que les 3 premiers de la synthèse
   const u = await currentUser(env.DB, request);
   let t = await lireContenu(env.DB, 'tickets');
-  const q0 = await lireContenu(env.DB, 'quinte');
+  // 30/12/2026 au soir (Bruno) : le Quinté de demain basculé dès le soir,
+  // celui du jour déjà couru, s'affiche sur la page Pronos Quinté+ via
+  // quinteAAfficher, mais le contenu « quinte » courant reste celui du jour.
+  // Les tickets lisaient ce contenu courant, donc ils restaient ceux du jour
+  // et ceux de demain ne se fabriquaient pas. On lit le Quinté affiché,
+  // comme la page Pronos Quinté+, pour fabriquer les tickets de demain de
+  // suite ce soir. L'archive des tickets du jour reste intacte ci-dessous.
+  let q0 = null;
+  try { q0 = await quinteAAfficher(env.DB); } catch (e) { q0 = null; }
+  if (!q0) q0 = await lireContenu(env.DB, 'quinte');
   // Tickets du Quinté+ en ligne absents, course pas encore courue : on les publie tout de suite.
   const isoQ = isoDe(q0 && q0.date);
   if (q0 && isoQ && isoQ >= jourParis() && !(q0.arrivee || []).length && (!t || t.date !== q0.date)) {
@@ -55,6 +65,12 @@ export async function onRequestGet({ request, env }) {
     const nouveau = (attente && attente.date === q0.date && (attente.tickets || []).length)
       ? attente : ticketsAutomatiques(q0);
     if (nouveau) {
+      // Archive du jour écoulé gardée telle quelle avant la bascule.
+      const isoT = isoDe(t && t.date);
+      if (t && isoT && isoT !== isoQ) {
+        const archive = await lireContenu(env.DB, 'tickets-' + isoT);
+        if (!archive) await ecrireContenu(env.DB, 'tickets-' + isoT, t);
+      }
       await ecrireContenu(env.DB, 'tickets', nouveau);
       await ecrireContenu(env.DB, 'tickets-' + isoQ, nouveau);
       if (nouveau === attente) {
