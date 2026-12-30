@@ -7,42 +7,68 @@
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
+<link rel="stylesheet" href="/nturf.css?v=20261230tchatcarre1">
+<link rel="stylesheet" href="/pronostics.css?v=20261230nav-quinte">
 <style>
-/* Analyse Quinté d'Hippodrome (05/12/2026) : une page « journal », les partants commentés un par un, sans pronostic */
-.hj{background:#fffdf7;color:#1b1b1b;border-radius:14px;padding:18px 18px 10px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-family:Georgia,'Times New Roman',serif}
-.hj .mast{text-align:center;border-bottom:3px double #1b1b1b;padding-bottom:8px;margin-bottom:10px}
-.hj .mast small{display:block;font:700 12px/1.2 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7a5c12}
-.hj .mast b{display:block;font:900 34px/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}
-.hj .mast span{display:block;font:italic 14px Georgia,serif;margin-top:4px}
-.hj h2{font:800 22px/1.2 Georgia,serif;margin:6px 0;color:#1b1b1b;text-align:center}
-.hj .crs{text-align:center;font:600 13px Arial,sans-serif;color:#555;margin:0 0 10px}
-.hj .intro{font-size:16px;line-height:1.55;margin:0 0 12px;white-space:pre-line}
-.hj .intro::first-letter{font:900 40px/1 Georgia,serif;float:left;margin:2px 6px 0 0;color:#7a5c12}
-.hj .hjc{border-top:1px solid #d9cfb8;padding:10px 0}
-.hj .ban{text-align:center;background:#fff;border:1.5px solid #1E5BB5;border-radius:14px;padding:12px 10px;margin:0 0 12px;color:#0D1E3D;font-family:Barlow,Arial,sans-serif}
-.hj .ban .b1{font:700 12px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1E5BB5}
-.hj .ban h2{font:800 24px/1.15 Barlow,Arial,sans-serif;margin:4px 0;color:#0D1E3D;text-transform:uppercase}
-.hj .ban .b2{font-weight:700;font-size:16px}.hj .ban .b3{font-size:14px;color:#3B5078;margin-top:2px}
-.hj .ban .b4{font-size:13px;color:#3B5078;margin-top:6px;text-align:left}.hj .ban .b4 summary{cursor:pointer;text-align:center;color:#1E5BB5;font-weight:700}
-.hj .intro2{font-size:16px;line-height:1.5;margin:0 0 12px}.hj .intro2 p{margin:0 0 6px}.hj .intro2 h3{font:800 16px Barlow,Arial,sans-serif;color:#1E5BB5;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
-.hj .spzone .spbar{justify-content:center;margin:12px 0 4px}
-.hj .hjg{margin:10px 0}.hj .hjx .spb{padding:4px 12px 0}
+/* Analyse Quinté d'Hippodrome, actualisée aux couleurs du site
+   (30/12/2026, Bruno) : fond bleu très clair, carte blanche ombre fine,
+   encadrés carrés sans arrondi, bleu marine et doré fin, écriture normale.
+   Le contenu de l'analyse ne change pas. */
+.hj{background:#fff;color:#1A2F58;border:1px solid #C3D0E6;border-radius:0;padding:14px 16px 10px;box-shadow:0 1px 4px rgba(26,47,88,.07);font-family:'Barlow',Arial,sans-serif;font-size:15px;line-height:1.45}
+.hj .mast{text-align:center;border-bottom:2px solid #C9960C;padding-bottom:8px;margin-bottom:10px}
+.hj .mast small{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#A87C06}
+.hj .mast b{display:block;font-size:26px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#174A8B;line-height:1.15}
+.hj .mast span{display:block;font-size:14px;color:#3B5078;margin-top:2px}
+.hj h2{font-size:18px;font-weight:600;margin:6px 0;color:#1A2F58;text-align:center}
+.hj .crs{text-align:center;font-size:14px;color:#3B5078;margin:0 0 10px}
+.hj .intro{font-size:15px;line-height:1.5;margin:0 0 12px;white-space:pre-line}
+.hj .hjc{border-top:1px solid #E3EAF6;padding:10px 0}
+.hj .ban{text-align:center;background:#F3F6FC;border:1px solid #174A8B;border-radius:0;padding:12px 10px;margin:0 0 12px;color:#1A2F58}
+.hj .ban .b1{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#174A8B}
+.hj .ban h2{font-size:20px;font-weight:700;margin:4px 0;color:#174A8B;text-transform:uppercase}
+.hj .ban .b2{font-weight:600;font-size:15px}.hj .ban .b3{font-size:14px;color:#3B5078;margin-top:2px}
+.hj .ban .b4{font-size:13.5px;color:#3B5078;margin-top:6px;text-align:left}.hj .ban .b4 summary{cursor:pointer;text-align:center;color:#174A8B;font-weight:600}
+.hj .intro2{font-size:15px;line-height:1.5;margin:0 0 12px}.hj .intro2 p{margin:0 0 6px}.hj .intro2 h3{font-size:15px;font-weight:600;color:#174A8B;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+.hj .hjg{margin:10px 0}.hj .hjx .spb{display:block;padding:4px 2px 0;font-size:13.5px;color:#3B5078}
+.hj .hjx .spb .br{border-radius:0}.hj .hjx .spb .rk.best{border-radius:0;background:#174A8B}
+.hj .fxc{border-radius:0;border:1px solid #C3D0E6;box-shadow:0 1px 4px rgba(26,47,88,.07)}
+.hj .fxc .fxn{border-radius:0;border:1.5px solid #C9960C;background:#EEF3FB;color:#174A8B}
+.hj .fxc .fxb,.hj .fxc .fxmu span,.hj .fxc .fxpc div{border-radius:0}
 .hj .hjc .hjt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.hj .hjc .hjn{font:900 26px 'Barlow Condensed',Arial,sans-serif;color:#7a5c12;min-width:30px}
-.hj .hjc .hjnm{font:800 19px 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.hj .hjc .inf{font:12px Arial,sans-serif;color:#666}
-.hj .hjc p{margin:4px 0 0 40px;font-size:15.5px;line-height:1.5;white-space:pre-line}
+.hj .hjc .hjn{font-size:20px;font-weight:700;color:#A87C06;min-width:30px}
+.hj .hjc .hjnm{font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:#1A2F58}
+.hj .hjc .inf{font-size:12.5px;color:#5A6B85}
+.hj .hjc p{margin:4px 0 0 40px;font-size:15px;line-height:1.5;white-space:pre-line}
 .hj .hjc.np{opacity:.5}
-.hj .sig{text-align:right;font:italic 14px Georgia,serif;margin:10px 0 0}
-.hj .prono{margin:0 0 12px;text-align:center;border:2px solid #1b1b1b;border-radius:10px;padding:8px 6px 10px;background:#fff}
-.hj .prono small{display:block;font:700 12px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7a5c12;margin-bottom:6px}
+.hj .sig{text-align:right;font-size:14px;color:#3B5078;margin:10px 0 0}
+.hj .prono{margin:0 0 12px;text-align:center;border:1px solid #174A8B;border-radius:0;padding:8px 6px 10px;background:#F3F6FC}
+.hj .prono small{display:block;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#A87C06;margin-bottom:6px}
 .hj .prono .ps{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
-.hj .prono .pc{min-width:36px;height:36px;box-sizing:border-box;padding:0 2px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;border:1.5px solid #1E5BB5;color:#1E5BB5;font:900 22px 'Barlow Condensed',Arial,sans-serif}
-.hj .prono .pc.a{min-width:30px;height:30px;font-size:17px}
-.hpage{width:100%;border-radius:10px;margin:0 0 10px}
+.hj .prono .pc{min-width:38px;height:38px;box-sizing:border-box;padding:0 2px;display:inline-flex;align-items:center;justify-content:center;border-radius:0;background:#fff;border:1.5px solid #C9960C;color:#174A8B;font-size:19px;font-weight:700}
+.hj .prono .pc.a{min-width:32px;height:32px;font-size:16px}
+.hpage{width:100%;border-radius:0;margin:0 0 10px}
+/* Outil statistiques : filtres sur une rangée, tri sur la suivante,
+   boutons carrés blanc et bleu marine, bord doré fin, comme Études */
+.hj .spbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0 6px;font-size:13.5px}
+.hj .sp-filtres,.hj .sp-tri{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.hj .spbar b{color:#174A8B;min-width:44px;font-weight:600}
+.hj .spbar button{border:1px solid #C9960C!important;border-radius:0!important;background:#fff;color:#174A8B;padding:6px 11px!important;font-size:13.5px!important;font-weight:500!important;cursor:pointer;flex:none}
+.hj .spbar button.on{background:#174A8B!important;color:#fff!important;border-color:#174A8B!important;font-weight:600!important}
+.hj .spbar select{border:1px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:6px 8px;font:inherit;font-weight:500}
+.hj .spbar .aide{color:#5A6B85;font-size:12.5px}
+@media(min-width:900px){
+  .hj .sp-filtres,.hj .sp-tri{flex-wrap:nowrap}
+  .hj .spbar button{flex:1 1 auto}
+  .hj .sp-tri button{flex:0 1 auto}
+}
+@media(max-width:899px){
+  .hj{padding:10px 11px}
+  .hj .mast b{font-size:22px}
+  .hj .ban h2{font-size:17px}
+  .hj .spbar button{padding:5px 8px!important;font-size:13px!important}
+  .hj .hjc p{margin-left:0}
+}
 </style>
-<style>/* outil de stats des partants en plus petit sur la page Hippodrome (Bruno, 06/12/2026) */.spbar{font-size:11px!important;gap:3px!important;margin:4px 0!important}.spbar button{padding:1px 7px!important;border-width:1px!important;border-radius:11px!important}.spb{font-size:11px!important}.spb .br{width:50px!important;height:5px!important}.spb .br i{height:5px!important}</style>
 
 <style>/* 30/12/2026 (Bruno) : même rangée de boutons Quinté+ qu'en haut de la page Pronos Quinté+ (cette page ne charge pas pronostics.css) */
 .pq-boutons-ligne{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:thin;font-family:'Barlow',Arial,sans-serif}
@@ -53,7 +79,7 @@
 @media(max-width:700px){.pq-boutons-ligne{flex-wrap:wrap;overflow:visible;gap:3px;margin:0 0 6px}.pq-boutons-ligne a{flex:1 1 30%;min-width:0;min-height:32px;padding:4px 3px;font-size:11.5px;font-weight:400;white-space:normal;line-height:1.15}.pq-boutons-ligne a.on{font-weight:600}}
 </style>
 </head>
-<body data-page="membres">
+<body class="pronos-uniforme" data-page="membres">
 <main>
 <nav class="pq-boutons-ligne" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/hippodrome.html#quinte" class="on" aria-current="page">Pronos Hippodrome</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
@@ -62,7 +88,7 @@
 <p class="note2" id="pubH" hidden style="text-align:center"><a href="/admin-hippodrome.html">✍ Écrire mon analyse</a> · <a href="/admin-hippodrome.html?demain=1">Préparer demain</a></p>
 </div>
 </main>
-<script src="/site.js?v=20261229menuuniforme"></script>
+<script src="/site.js?v=20261230tchat-sous-tagadada"></script>
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script>
@@ -136,6 +162,31 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
     }
     el.innerHTML = '<article class="hj">' + tete + '<p class="crs">L\'analyse du jour arrive.</p></article>';
   }).catch(function(){ document.getElementById('refus').hidden = false; });
+</script>
+<script>
+// Outil statistiques rangé en deux rangées séparées, filtres puis tri,
+// comme sur la page Études recalibrée (30/12/2026).
+(function(){
+  function ranger(bar){
+    if (bar.querySelector('.sp-filtres')) return;
+    var enfants = Array.prototype.slice.call(bar.childNodes);
+    var tri = enfants.filter(function(n){ return n.nodeType === 1 && (n.getAttribute('data-spt') || (n.tagName === 'LABEL' && n.querySelector('[data-sp="t"]'))); });
+    if (!tri.length) return;
+    var etiquette = enfants.filter(function(n){ return n.nodeType === 1 && n.tagName === 'B'; })[1];
+    var filtres = document.createElement('div'); filtres.className = 'sp-filtres';
+    var triDiv = document.createElement('div'); triDiv.className = 'sp-tri';
+    enfants.forEach(function(n){
+      if (n.nodeType === 1 && n.classList && n.classList.contains('aide')) return;
+      if (n === etiquette || tri.indexOf(n) >= 0) triDiv.appendChild(n); else filtres.appendChild(n);
+    });
+    bar.insertBefore(filtres, bar.firstChild);
+    bar.insertBefore(triDiv, filtres.nextSibling);
+    bar.dataset.range = '1';
+  }
+  function scanner(){ document.querySelectorAll('.spbar').forEach(ranger); }
+  if (window.MutationObserver) new MutationObserver(scanner).observe(document.documentElement, { childList: true, subtree: true });
+  scanner();
+})();
 </script>
 </body>
 </html>
