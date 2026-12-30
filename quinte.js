@@ -52,6 +52,29 @@ var NT = (function(){
     var jourParis = morceaux.year + '-' + morceaux.month + '-' + morceaux.day;
     return iso < jourParis || (iso === jourParis && Number(morceaux.hour) >= 12);
   }
+  // 30/12/2026 (Bruno) : le choix d'ouvrir ou de fermer « Citations et
+  // croisements » (et le bloc voisin des cases en couleur) est gardé sur
+  // l'appareil. Le bloc est régénéré à chaque rafraîchissement de la page,
+  // donc sans cette mémoire il se rouvrait tout seul après fermeture.
+  // Sans choix enregistré, chaque bloc garde son état habituel.
+  function attributDetails(id, ouvertParDefaut){
+    var ouvert = ouvertParDefaut;
+    try {
+      var choix = localStorage.getItem('nt_details_' + id);
+      if (choix === 'ouvert') ouvert = true;
+      else if (choix === 'ferme') ouvert = false;
+    } catch (e) {}
+    return ouvert ? ' open' : '';
+  }
+  if (typeof document !== 'undefined' && document.addEventListener && !window.__ntDetailsChoix) {
+    window.__ntDetailsChoix = 1;
+    document.addEventListener('toggle', function(e){
+      var d = e.target;
+      if (d && d.tagName === 'DETAILS' && (d.id === 'pq-citations' || d.id === 'pq-couleurs')) {
+        try { localStorage.setItem('nt_details_' + d.id, d.open ? 'ouvert' : 'ferme'); } catch (x) {}
+      }
+    }, true);
+  }
   function lireApproche(wb, feuille){
     var ws = wb.Sheets[feuille]; if (!ws) return null;
     return { selection: rangee(ws, 22, 'B', 'M') };
@@ -431,7 +454,7 @@ var NT = (function(){
     }
     function blocCroisements(){
       if (!q.citations && !q.communs) return '';
-      var b = '<details class="pq-details" id="pq-citations" open><summary>Citations et croisements</summary>';
+      var b = '<details class="pq-details" id="pq-citations"' + attributDetails('pq-citations', true) + '><summary>Citations et croisements</summary>';
       if (q.communs){
         var m = q.communs;
         b += '<p class="pq-mini-titre">Croisements</p>' + tableauNums([
@@ -462,7 +485,7 @@ var NT = (function(){
     // juste sous le tableau, avant les croisements et le pondéré.
     function blocCouleurs(){
       if (!mc.parPlace.length) return '';
-      var b = '<details class="pq-details" id="pq-couleurs"><summary>Les cases en couleur du tableau et les chevaux par place, à ouvrir au choix</summary>';
+      var b = '<details class="pq-details" id="pq-couleurs"' + attributDetails('pq-couleurs', false) + '><summary>Les cases en couleur du tableau et les chevaux par place, à ouvrir au choix</summary>';
       b += '<p class="note2">Les cases soutenues en bleu marine doux sont les meilleures cases du tableau ; le petit chiffre doré en bas à droite de la case indique la place concernée, de 1 à 5. Une seule famille de couleurs, bleu marine et doré fin.</p>';
       b += '<p class="note2">Les chevaux par place, du meilleur au moins bon (3 au moins) :</p>' +
         tableauNums(mc.parPlace.map(function(a, p){ return [['1er','2e','3e','4e','5e'][p], a]; }), nbCols, arr) + '</details>';

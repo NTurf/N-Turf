@@ -446,6 +446,26 @@ body:not(.vue-fanny) .ch{border-radius:0}
   .pq-boutons-ligne{gap:3px}
   .pq-boutons-ligne a,.pq-boutons-ligne button{font-size:11.5px;font-weight:600;padding:5px 2px;letter-spacing:0}
 }
+
+/* 30/12/2026 (Bruno, capture téléphone) : les libellés des tableaux
+   débordaient sur les cases des numéros (« Croisement » sur le premier
+   chiffre, « Classement pondéré » sur la première case). La colonne des
+   libellés passe de 58 à 86px sur téléphone, écriture des libellés
+   ramenée à 11,5px malgré la règle générale à 13px de pronostics.css,
+   texte qui passe à la ligne dans sa colonne sans jamais chevaucher.
+   Les cases des numéros restent de même largeur, chiffres centrés, et
+   la ligne la plus longue (Tiercé champ réduit, 15 cases) tient dans
+   le cadre sans défilement latéral. Ordinateur inchangé. */
+.pq-nums th,#sQ .pq-tableau table.saisie th{box-sizing:border-box;overflow-wrap:break-word}
+@media(max-width:700px){
+  .pq-nums col.pq-nums-libelle{width:86px!important}
+  .pq-nums th{font-size:11.5px!important;padding:4px 5px!important;line-height:1.25!important}
+  .pq-nums td.pq-num{font-size:clamp(11px,3.6vw,13px)!important;padding:3px 0!important}
+  .pq-nums td.pq-num-vide{padding-left:5px!important}
+  #sQ .pq-tableau table.saisie th{width:86px!important;font-size:11.5px!important;padding:4px 5px!important;line-height:1.25!important}
+  #sQ .pq-approches-table th{font-size:11.5px!important}
+  .pq-aligne{grid-template-columns:86px repeat(var(--pq-cols,8),minmax(0,1fr))!important}
+}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="membres">
@@ -497,7 +517,7 @@ fetch('/api/audio-herve?categorie=quinte',{credentials:'same-origin'})
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261229cote-midi-vide-avant-midi"></script>
+<script src="/quinte.js?v=20261230citations-fermees-gardees"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>
