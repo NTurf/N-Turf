@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229telephone-calibre">
-<link rel="stylesheet" href="/jeu.css?v=20261230barres-propres-alignees">
+<link rel="stylesheet" href="/jeu.css?v=20261230barres-sous-bandeau">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -844,10 +844,23 @@ function brancherCourse(){
 // rien ne saute et rien n'est masqué à moitié. Variante B inchangée :
 // pleines en haut de la page, réduites dès qu'on descend dans les
 // partants.
+// 30/12/2026 (Bruno, capture Pontchâteau R3C1) : la première rangée,
+// le choix des courses, passait sous le bandeau bleu défilant du
+// concours Quinté+, on n'en voyait que le bas coupé. Le bandeau arrive
+// après coup dans l'en-tête (rempli par site.js une fois les données
+// reçues), donc la hauteur mesurée au départ était trop courte d'une
+// rangée. On mesure maintenant le bas réel de l'en-tête ET du bandeau,
+// et on remesure dès que l'en-tête change de hauteur, pour que les
+// trois rangées entières restent visibles juste sous le bandeau,
+// ordinateur comme téléphone (en-tête rangé : les barres remontent
+// tout en haut).
 function hautEnteteVisible(){
   var h = document.querySelector('body>header');
   if (!h || h.classList.contains('nt-range')) return 0;
-  return Math.max(0, Math.round(h.getBoundingClientRect().bottom));
+  var bas = h.getBoundingClientRect().bottom;
+  var tk = h.querySelector('.ticker');
+  if (tk && !tk.hidden) bas = Math.max(bas, tk.getBoundingClientRect().bottom);
+  return Math.max(0, Math.round(bas));
 }
 function majBarresFixes(){
   var bf = $('barresFixes');
@@ -857,6 +870,14 @@ function majBarresFixes(){
 }
 window.addEventListener('scroll', majBarresFixes, {passive:true});
 window.addEventListener('resize', majBarresFixes);
+window.addEventListener('load', majBarresFixes);
+(function(){
+  var h = document.querySelector('body>header');
+  if (h && window.ResizeObserver) new ResizeObserver(majBarresFixes).observe(h);
+  // filet de sécurité : bandeau, logo ou police arrivés après coup
+  setInterval(function(){ if ($('barresFixes')) majBarresFixes(); }, 600);
+  majBarresFixes();
+})();
 var HT = null;
 function horloge(){
   clearInterval(HT);

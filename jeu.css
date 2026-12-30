@@ -848,7 +848,13 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
    Variante B conservée : pleines en haut, réduites dès qu'on descend
    dans les partants, toujours visibles pendant le défilement,
    téléphone et ordinateur. */
-.jw .barresFixes{position:sticky;top:0;z-index:9;width:auto;box-sizing:border-box;margin:0 0 6px;background:#fff;border:1px solid #AFC3E2;border-bottom:2px solid #C9A227;border-radius:0;box-shadow:0 3px 10px rgba(23,74,139,.12);transition:top .25s ease}
+/* 30/12/2026 (Bruno) : première rangée cachée sous le bandeau bleu
+   défilant du concours. La hauteur exacte sous l'en-tête et le bandeau
+   est mesurée en direct dans jeu.html et remesurée dès que l'en-tête
+   change de hauteur (le bandeau arrive après coup) ; la valeur ici
+   n'est que le point de départ, proche du réel, et il n'y a plus de
+   transition sur top, qui faisait traîner le bloc sous le bandeau. */
+.jw .barresFixes{position:sticky;top:138px;z-index:9;width:auto;box-sizing:border-box;margin:0 0 6px;background:#fff;border:1px solid #AFC3E2;border-bottom:2px solid #C9A227;border-radius:0;box-shadow:0 3px 10px rgba(23,74,139,.12)}
 .jw .barresFixes .barre{display:flex;align-items:center;gap:6px;padding:6px 8px;box-sizing:border-box}
 .jw .barresFixes .b1{background:#EEF3FB;color:#174A8B;border-bottom:1px solid #D8E2F2}
 .jw .barresFixes .b1 .reu{flex:none;background:#174A8B;color:#fff;border:1px solid #174A8B;padding:6px 10px;white-space:nowrap;font-weight:600!important}
