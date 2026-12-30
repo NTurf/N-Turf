@@ -59,10 +59,22 @@
 .hj .spbar button.on{background:#174A8B!important;color:#fff!important;border-color:#174A8B!important;font-weight:600!important}
 .hj .spbar select{border:1px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:6px 8px;font:inherit;font-weight:500}
 .hj .spbar .aide{color:#5A6B85;font-size:12.5px}
+/* Recalibrage 30/12/2026 (Bruno) : les deux rangées de l'outil ont la
+   même hauteur de boutons et remplissent la largeur, alignées à gauche
+   et à droite ; les cartes chevaux tiennent dans leur cadre. */
+.hj .spbar button{height:38px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:normal;min-width:0}
+.hj .sp-filtres button,.hj .sp-tri button{flex:1 1 0}
+.hj .fxg{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.hj .hjx{min-width:0}
+.hj .fxc{height:100%;box-sizing:border-box;min-width:0}
+.hj .fxc .fxnom,.hj .fxc .fxs,.hj .fxc .fxi,.hj .fxc .fxi span,.hj .fxc .fxcom,.hj .fxc .fxpc div,.hj .spb{overflow-wrap:anywhere;min-width:0}
 @media(min-width:900px){
   .hj .sp-filtres,.hj .sp-tri{flex-wrap:nowrap}
-  .hj .spbar button{flex:1 1 auto}
-  .hj .sp-tri button{flex:0 1 auto}
+}
+@media(max-width:899px){
+  .hj .sp-filtres button{flex:1 1 30%}
+  .hj .sp-tri button{flex:1 1 22%}
+  .hj .spbar select{height:38px;box-sizing:border-box;max-width:100%}
 }
 @media(max-width:899px){
   .hj{padding:10px 11px}

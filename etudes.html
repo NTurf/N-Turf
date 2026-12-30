@@ -31,6 +31,16 @@ body.pronos-uniforme .spbar button.on{background:#174A8B!important;color:#fff!im
 body.pronos-uniforme .spbar select{border:1px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:6px 8px;font:inherit;font-weight:500}
 body.pronos-uniforme .spbar .aide{color:#5A6B85;font-size:12.5px}
 body.pronos-uniforme .sp-filtres > span{flex-basis:100%}
+/* Recalibrage 30/12/2026 (Bruno) : même outil que sur Analyse Quinté
+   Hippodrome, deux rangées de même hauteur de boutons remplissant la
+   largeur, alignées à gauche et à droite. */
+body.pronos-uniforme .spbar button{height:38px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:normal;min-width:0}
+body.pronos-uniforme .sp-filtres button,body.pronos-uniforme .sp-tri button{flex:1 1 0}
+@media(max-width:899px){
+  body.pronos-uniforme .sp-filtres button{flex:1 1 30%}
+  body.pronos-uniforme .sp-tri button{flex:1 1 22%}
+  body.pronos-uniforme .spbar select{height:38px;box-sizing:border-box;max-width:100%}
+}
 /* Lignes de chevaux des Outsiders : numéro, nom, cote, statistiques */
 body.pronos-uniforme #outZone section.card p[data-n]{display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;margin:0!important;padding:8px 0;border-top:1px solid #E3EAF6;font-size:15px}
 body.pronos-uniforme #outZone section.card p[data-n] > b{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1.5px solid #C9960C;background:#EEF3FB;color:#174A8B;font-size:16px}
@@ -58,8 +68,6 @@ body.pronos-uniforme .ph-note{text-align:center;color:#5A6B85;font-size:12.5px;m
   body.pronos-uniforme .pq-boutons-ligne{position:sticky;top:0;z-index:9;background:#EEF3FB;padding:6px 0;margin:0}
   body.pronos-uniforme nav.tabs{position:sticky;top:var(--pq-h,44px);z-index:8;background:#EEF3FB;padding:4px 0 8px}
   body.pronos-uniforme .sp-filtres,body.pronos-uniforme .sp-tri{flex-wrap:nowrap}
-  body.pronos-uniforme .spbar button{flex:1 1 auto}
-  body.pronos-uniforme .sp-tri button{flex:0 1 auto}
 }
 @media(max-width:899px){
   body.pronos-uniforme #pages section.card{padding:10px 11px!important}
