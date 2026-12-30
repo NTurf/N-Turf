@@ -195,7 +195,10 @@ var TY = {
 var FNOM = {unitaire:'Unitaire', combine:'Combiné', reduit:'Réduit', total:'Total'};
 if (PAYS) { ['SG','SP','SGP','CG','CO','TO','MU'].forEach(function(k){ TY[k].f = ['unitaire']; }); TY.CG.n = 'Couplé gagnant (désordre)'; }
 // Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
-function typesCourse(P){ var L = []; P.forEach(function(k){ if (k === 'P5') return; /* Pick 5 : réducteur seulement (30/12/2026, Bruno), pas dans l'outil de validation */ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
+function typesCourse(P){ var L = []; (P || []).forEach(function(k){ if (k === 'P5' || !TY[k]) return; /* Pick 5 : réducteur seulement (30/12/2026, Bruno), pas dans l'outil de validation ; un type inconnu de cette page est ignoré au lieu de planter l'affichage de la course (30/12/2026, R1C8) */ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
+// Message d'erreur toujours en français simple pour le membre (30/12/2026,
+// Bruno : l'erreur technique en anglais s'affichait en clair sur R1C8).
+function msgFr(e){ var m = (e && e.message) || ''; return /cannot|undefined|is not|failed to fetch|network|unexpected/i.test(m) ? 'Cette course ne peut pas s’afficher pour le moment. Ferme complètement la page et rouvre-la dans un instant.' : (m || 'Cette course ne peut pas s’afficher pour le moment.'); }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
 var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4; // EN : Multi en 4, 5, 6 ou 7
 
@@ -329,7 +332,7 @@ function dessinerProg(){
 function ouvrir(j, r, c){ JP = j; D = {r:r, c:c, charge:true}; T = ''; F = 'unitaire'; SEL = []; B = []; AS = []; PL = []; PCUR = 0; TOUT = false; MSG = ''; location.hash = 'course/' + j + '/' + r + '/' + c; aller('course'); }
 function vCourse(){
   $('vue').innerHTML = '<div class="blk">Chargement de la course…</div>';
-  api('course=1&jour=' + JP + '&r=' + D.r + '&c=' + D.c).then(function(d){ D = d; if (d.compte) compte(d.compte); d.types = typesCourse(d.paris); if (!T || d.types.indexOf(T) < 0) T = d.types[0] || ''; dessinerCourse(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(e.message) + ' <a href="#" id="ret">Retour au programme</a></div>'; $('ret').onclick = function(ev){ ev.preventDefault(); aller('prog'); }; });
+  api('course=1&jour=' + JP + '&r=' + D.r + '&c=' + D.c).then(function(d){ D = d; if (d.compte) compte(d.compte); d.types = typesCourse(d.paris); if (!T || d.types.indexOf(T) < 0) T = d.types[0] || ''; dessinerCourse(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(msgFr(e)) + ' <a href="#" id="ret">Retour au programme</a></div>'; $('ret').onclick = function(ev){ ev.preventDefault(); aller('prog'); }; });
 }
 // Tiercé, Quarté+, Quinté+, Super 4 en réduit ou total : chaque base à la place choisie (sauf « bases sans place fixe »)
 var PLC = ['TI', 'QU', 'QN', 'S4', 'CO', 'TO'];
@@ -506,9 +509,9 @@ function dessinerCourse(){
   }
   if (d.mesParis.length) h += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   // 4. La Balançoire (membres, course ouverte) : on joue directement sur la course
-  if (!VIS && d.ouvert && d.paris.length) {
+  if (!VIS && d.ouvert && d.paris.length && d.types.length && t) {
     h += blocBudget();
-    h += '<div class="blk jeuType"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" aria-pressed="' + (k === T ? 'true' : 'false') + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide jeuTypeNom">' + t.n + '</p></div>';
+    h += '<div class="blk jeuType"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.filter(function(k){ return TY[k]; }).map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" aria-pressed="' + (k === T ? 'true' : 'false') + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide jeuTypeNom">' + t.n + '</p></div>';
     h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
     h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div><div class="spzone"></div></div>' + legForme + legMarques;
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
