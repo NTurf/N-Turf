@@ -46,7 +46,10 @@
 .hj .prono .ps{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 .hj .prono .pc{min-width:38px;height:38px;box-sizing:border-box;padding:0 2px;display:inline-flex;align-items:center;justify-content:center;border-radius:0;background:#fff;border:1.5px solid #C9960C;color:#174A8B;font-size:19px;font-weight:700}
 .hj .prono .pc.a{min-width:32px;height:32px;font-size:16px}
-.hpage{width:100%;border-radius:0;margin:0 0 10px}
+/* Photos recalibrées comme sur Études (30/12/2026) : entières dans le
+   cadre, taille raisonnable, centrées, bord doré fin, coins carrés */
+.hpage{display:block;width:auto;max-width:100%;max-height:min(54vh,560px);object-fit:contain;margin:0 auto 10px;border:1px solid #C9960C;border-radius:0;background:#fff}
+@media(max-width:899px){.hpage{max-height:48vh}}
 /* Outil statistiques : filtres sur une rangée, tri sur la suivante,
    boutons carrés blanc et bleu marine, bord doré fin, comme Études */
 .hj .spbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0 6px;font-size:13.5px}
