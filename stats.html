@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/nturf.css?v=20261227gazette4">
 <link rel="stylesheet" href="/pronostics.css?v=20261230nav-quinte">
 <style>#fDisc .pill{background:#1E5BB5!important;color:#fff!important;border-color:#1E5BB5!important}#fDisc .pill.on{background:#0B3A8C!important;border-color:#0B3A8C!important}.tb{border-collapse:collapse;width:100%;font-size:14px}.tb th,.tb td{padding:5px 7px;text-align:center;border-bottom:1px solid rgba(127,127,127,.25)}
+.sq-choix{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}.sq-choix a{flex:1 1 160px;text-align:center;padding:10px 12px;border:1px solid #c9a227;background:#fff;color:#123a6d;text-decoration:none;font-size:15px}.sq-choix a.on{background:#123a6d;color:#fff;border-color:#123a6d}.sq-resume{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.sq-resume>div{border:1px solid #c9a227;background:#f4f8ff;padding:10px;text-align:center}.sq-resume b{font-size:22px;color:#123a6d}.sq-resume small{display:block;color:#123a6d;margin-top:2px}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="membres">
@@ -19,6 +20,8 @@
 <nav class="pq-boutons-ligne" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte" class="on" aria-current="page">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/hippodrome.html#quinte">Pronos Hippodrome</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
+<nav class="sq-choix" aria-label="Choisir les statistiques"><a href="#quinte" id="choixQuinte">Stats Quinté+</a><a href="#cpc" id="choixCpc">Stats course par course</a></nav>
+<div id="partieCpc">
 <p class="lead">Course par course : tout ce que notre synthèse a donné, en toute transparence, qu'on gagne ou qu'on perde.</p>
 <div class="pills" id="fDisc" style="display:none"></div>
 <div class="pills" id="fPer"></div>
@@ -34,10 +37,13 @@
 <section class="card" id="statfr"><h2>La sélection N-TURF, course par course</h2>
 <p class="note2">Sur chaque course, la sélection N-TURF du jour : <b>4 chevaux au plus</b>, figés avant le départ et suivis en toute transparence. Mise de référence : <b>1 € gagnant + 1 € placé sur le 1er</b>.</p>
 <div id="renduStat"><p class="empty">Chargement…</p></div></section>
+</div>
+<div id="partieQuinte">
 <section class="card" id="quinte"><h2>📊 Le Quinté+ de Bruno : le bilan</h2>
 <p class="note2" id="sqHist">Le Quinté+ de Bruno, suivi jour après jour depuis plus d'un an. Arrivées et rapports officiels du PMU, en toute transparence.</p>
 <div id="sqRendu"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="cTk"><h2>Bilan cumulé des tickets du Quinté+</h2><div id="renduTk"><p class="empty">Chargement…</p></div></section>
+</div>
 <p class="note2" id="maj"></p>
 <p class="note2">Pour revoir ce qui a été donné un jour précis : <a href="/archives.html">Archives</a>.</p>
 </div>
@@ -45,6 +51,23 @@
 <script src="/site.js?v=20261229menuuniforme"></script>
 <script src="/tickets.js?v=20261217b"></script>
 <script>
+// Stats Quinté+ en premier quand on arrive par le bouton « Stats Quinté+ » (#quinte),
+// course par course en premier sinon (menu Statistiques) : les deux parties restent
+// sur la page, strictement séparées, choix clair en haut (Bruno, 30/12/2026).
+function ordonnerStats(){
+  var z = document.getElementById('zone'), q = document.getElementById('partieQuinte'), c = document.getElementById('partieCpc');
+  if (!z || !q || !c) return;
+  var quinteDabord = location.hash === '#quinte';
+  var maj = document.getElementById('maj');
+  var archives = maj && maj.nextElementSibling;
+  if (quinteDabord) z.insertBefore(q, c); else z.insertBefore(c, q);
+  if (maj) z.appendChild(maj);
+  if (archives) z.appendChild(archives);
+  document.getElementById('choixQuinte').className = quinteDabord ? 'on' : '';
+  document.getElementById('choixCpc').className = quinteDabord ? '' : 'on';
+}
+ordonnerStats();
+window.addEventListener('hashchange', function(){ ordonnerStats(); });
 // Trot et Galop dans deux onglets (05/12/2026) : les statistiques et la répartition de chaque discipline séparément
 var DISC = 'Trot';
 function fam(d){ return /trot/i.test(d || '') ? 'Trot' : d ? 'Galop' : 'Trot'; }
@@ -246,7 +269,9 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
   function p(v){ return v === null || v === undefined ? '–' : String(v).replace('.', ',') + ' %'; }
   function pills(L, cur, attr){ return '<div class="pills">' + L.map(function(x){ return '<button type="button" class="pill' + (x[0] === cur ? ' on' : '') + '" ' + attr + '="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
   function dessinerSQ(){
-    var h = '<h3 style="margin:10px 0 4px">TCR, ALGO et PERSO, rang par rang</h3>' + pills([['TCR','TCR'],['ALGO','ALGO'],['PERSO','PERSO']], LISTE, 'data-sql');
+    var h = '<div class="sq-resume">' + ['TCR','ALGO','PERSO'].map(function(k){ var l = D.listes[k]; if (!l || !l.courses) return ''; var a = l.aplat || {};
+      return '<div><b>' + k + '</b><small>' + l.courses + ' Quinté+ comptés</small><small>Tiercé dans la liste : <b>' + (a.tierce || 0) + '</b> fois</small><small>Quarté : <b>' + (a.quarte || 0) + '</b> fois · Quinté : <b>' + (a.quinte || 0) + '</b> fois</small></div>'; }).join('') + '</div>';
+    h += '<h3 style="margin:10px 0 4px">TCR, ALGO et PERSO, rang par rang</h3>' + pills([['TCR','TCR'],['ALGO','ALGO'],['PERSO','PERSO']], LISTE, 'data-sql');
     var L = D.listes[LISTE];
     if (!L || !L.courses) h += '<p class="empty">Pas encore de course.</p>';
     else {
@@ -276,7 +301,6 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
   fetch('/api/membres/stats-quinte', {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); }).then(function(x){
     if (!x.ok) { z.innerHTML = '<p class="note">🔒 ' + (x.d && x.d.erreur || 'Réservé aux membres.') + ' <a href="/inscription.html#connexion">Se connecter</a></p>'; return; }
     D = x.d; dessinerSQ();
-    if (location.hash === '#quinte') setTimeout(function(){ var s = document.getElementById('quinte'); if (s) s.scrollIntoView(); }, 300);
   }).catch(function(){ z.innerHTML = '<p class="empty">Résultats indisponibles pour le moment.</p>'; });
 })();
 </script>
