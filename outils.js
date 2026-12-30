@@ -90,18 +90,25 @@
       if (n && c > 1) ch.push({ n: n, c: c, td: r.querySelector('.rm') });
     });
     var res = $('repRes'), v = parseFloat($('repVal').value.replace(',', '.'));
-    if (ch.length < 2 || !(v > 0)) { res.innerHTML = '<p class="empty">Entre au moins 2 chevaux avec leur cote, puis le montant.</p>'; return; }
-    var inv = ch.reduce(function(s, x){ return s + 1/x.c; }, 0), K;
-    if (rep.mode === 'mise') K = v / inv;
-    else {
+    if (ch.length < 2 || !(v > 0)) { res.innerHTML = '<p class="empty">Entre au moins 2 chevaux avec leur cote, puis le montant. En simple gagnant, la mise minimum est de 1 € par cheval, en euros entiers.</p>'; return; }
+    var inv = ch.reduce(function(s, x){ return s + 1/x.c; }, 0), total;
+    // 30/12/2026 (Bruno) : en jeu simple, minimum 1 € par cheval et mises en
+    // euros entiers, comme au PMU. Plus de 0,75 ou de 1,25 impossibles à jouer.
+    if (rep.mode === 'mise') {
+      total = Math.round(v);
+      if (total < ch.length) { res.innerHTML = '<p class="msg err">Impossible avec ' + eur(v) + ' sur ' + ch.length + ' chevaux : il faut au moins 1 € par cheval, donc au moins ' + ch.length + ' € en tout. Augmente le montant ou retire un cheval.</p>'; return; }
+    } else {
       if (inv >= 1) { res.innerHTML = '<p class="msg err">Impossible : avec ces cotes, on ne peut pas viser un bénéfice sur tous les chevaux. Retire un cheval ou attends de meilleures cotes.</p>'; return; }
-      K = v / (1 - inv);
+      total = Math.max(ch.length, Math.round(v / (1 - inv) * inv));
     }
     var tot = 0;
-    ch.forEach(function(x){ x.m = Math.round(K / x.c * 10) / 10; tot += x.m; x.td.textContent = eur(x.m); });
+    ch.forEach(function(x){ x.ideal = total * (1 / x.c) / inv; x.m = Math.max(1, Math.floor(x.ideal)); tot += x.m; });
+    while (tot < total) { var plus = ch[0]; ch.forEach(function(x){ if (x.ideal - x.m > plus.ideal - plus.m) plus = x; }); plus.m++; tot++; }
+    while (tot > total) { var moins = null; ch.forEach(function(x){ if (x.m > 1 && (!moins || x.m - x.ideal > moins.m - moins.ideal)) moins = x; }); if (!moins) break; moins.m--; tot--; }
+    ch.forEach(function(x){ x.td.textContent = eur(x.m); });
     var h = '<div class="bilan"><div class="tot"><b>Mise totale</b><b>'+eur(tot)+'</b></div>';
     ch.forEach(function(x){ var enc = x.m * x.c; h += '<div><span>Si le '+esc(x.n)+' gagne : encaisse '+eur(enc)+'</span><span class="'+(enc-tot>=0?'pos':'neg')+'">'+eurS(enc - tot)+'</span></div>'; });
-    h += '<div><span>Si aucun ne gagne</span><span class="neg">'+eurS(-tot)+'</span></div></div><p class="note2">Les mises sont arrondies à 0,10 €. Prends la cote du moment, juste avant la course.</p>';
+    h += '<div><span>Si aucun ne gagne</span><span class="neg">'+eurS(-tot)+'</span></div></div><p class="note2">Mises en euros entiers, 1 € minimum par cheval, comme en simple gagnant au PMU. Prends la cote du moment, juste avant la course.</p>';
     res.innerHTML = h;
   }
 

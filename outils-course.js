@@ -50,35 +50,93 @@
   };
   var ORDRE_RD = ['QN', 'P5', 'QU', 'TI', 'MU'];
 
-  function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '' }, rd: { txt: '', bases: [], mode: 'multi', jeu: 'MU', syn: [], amorce: false, msg: '', msgErr: false, confirme: false, sig: '' } }); }
+  function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '', msg: '', msgErr: false, confirme: false, sig: '', paris: [] }, rd: { txt: '', bases: [], mode: 'multi', jeu: 'MU', syn: [], amorce: false, msg: '', msgErr: false, confirme: false, sig: '' } }); }
 
   // ---------- Répartition ----------
-  function repCalc(z, s, cotes){
+  // 30/12/2026 (Bruno) : en jeu simple, la mise minimum est 1, comme au PMU,
+  // et elle se joue en euros entiers (neurones entiers à La Balançoire).
+  // Le calculateur ne propose donc plus de 0,75 ou de 1,25 : chaque cheval
+  // reçoit au moins 1, en nombre entier, et le total demandé est respecté.
+  // Exemple : 10 sur trois chevaux peut donner 8, 1 et 1, total 10.
+  function repartEntiere(ch, total){
+    var inv = ch.reduce(function(a, x){ return a + 1 / x.c; }, 0), somme = 0;
+    ch.forEach(function(x){ x.ideal = total * (1 / x.c) / inv; x.m = Math.max(1, Math.floor(x.ideal)); somme += x.m; });
+    while (somme < total) {
+      var plus = ch[0];
+      ch.forEach(function(x){ if (x.ideal - x.m > plus.ideal - plus.m) plus = x; });
+      plus.m++; somme++;
+    }
+    while (somme > total) {
+      var moins = null;
+      ch.forEach(function(x){ if (x.m > 1 && (!moins || x.m - x.ideal > moins.m - moins.ideal)) moins = x; });
+      if (!moins) break;
+      moins.m--; somme--;
+    }
+    return somme;
+  }
+  function repCalc(z, s, cotes, noms){
     var res = z.querySelector('.oc-rres'), ch = [];
-    s.rep.lignes.forEach(function(n){ var c = cotes[n]; if (n && c > 1) ch.push({ n: n, c: c }); });
+    s.rep.lignes.forEach(function(n){ var c = cotes[n]; if (n && c > 1) ch.push({ n: n, nom: (noms && noms[n]) || '', c: c }); });
     var v = parseFloat(String(s.rep.val).replace(',', '.'));
-    if (ch.length < 2 || !(v > 0)) { res.innerHTML = '<p class="note2">Choisis au moins 2 chevaux qui ont une cote, puis le nombre de neurones.</p>'; return; }
-    var inv = ch.reduce(function(a, x){ return a + 1 / x.c; }, 0), K;
-    if (s.rep.mode === 'mise') K = v / inv;
-    else { if (inv >= 1) { res.innerHTML = '<p class="msg err">Impossible avec ces cotes : on ne peut pas viser un bénéfice sur tous ces chevaux. Retire un cheval.</p>'; return; } K = v / (1 - inv); }
-    var tot = 0;
-    ch.forEach(function(x){ x.m = Math.max(0.25, Math.round(K / x.c * 4) / 4); tot += x.m; }); // par 0,25 neurone (mise minimum du jeu)
+    if (ch.length < 2 || !(v > 0)) { res.innerHTML = '<p class="note2">Choisis au moins 2 chevaux qui ont une cote, puis le nombre de neurones. En simple gagnant, la mise minimum est de 1 neurone par cheval, en nombre entier.</p>'; return; }
+    var inv = ch.reduce(function(a, x){ return a + 1 / x.c; }, 0), total;
+    if (s.rep.mode === 'mise') {
+      total = Math.round(v);
+      if (total < ch.length) { res.innerHTML = '<p class="msg err">Impossible avec ' + nr(v) + ' neurones sur ' + ch.length + ' chevaux : en simple gagnant, il faut au moins 1 neurone par cheval, donc au moins ' + ch.length + ' neurones en tout. Augmente le montant ou retire un cheval.</p>'; return; }
+    } else {
+      if (inv >= 1) { res.innerHTML = '<p class="msg err">Impossible avec ces cotes : on ne peut pas viser un bénéfice sur tous ces chevaux. Retire un cheval.</p>'; return; }
+      total = Math.max(ch.length, Math.round(v / (1 - inv) * inv));
+    }
+    var tot = repartEntiere(ch, total);
+    var sig = s.rep.mode + '|' + s.rep.val + '|' + ch.map(function(x){ return x.n + ':' + x.m; }).join('/');
+    if (s.rep.sig !== sig) { s.rep.sig = sig; s.rep.confirme = false; s.rep.msg = ''; s.rep.msgErr = false; }
+    s.rep.paris = ch.map(function(x){ return { n: x.n, nom: x.nom, mise: x.m }; });
     var h = '<table class="st"><tr><th>Cheval</th><th>Cote</th><th>À jouer</th><th>Si il gagne</th></tr>';
-    ch.forEach(function(x){ var enc = x.m * x.c; h += '<tr><td><b>' + x.n + '</b></td><td>' + nr(x.c) + '</td><td><b>' + nr(x.m) + '</b></td><td class="' + (enc - tot >= 0 ? 'pos' : 'neg') + '">' + (enc - tot >= 0 ? '+' : '−') + nr(Math.abs(enc - tot)) + '</td></tr>'; });
-    h += '</table><p class="note2">Total : <b>' + nr(tot) + ' neurones</b>. Si aucun ne gagne : −' + nr(tot) + '. Joue chaque cheval en <b>Simple gagnant</b> avec la mise indiquée. Les cotes bougent jusqu\'au départ.</p>';
+    ch.forEach(function(x){ var enc = x.m * x.c; h += '<tr><td><b>' + x.n + (x.nom ? ' ' + E(x.nom) : '') + '</b></td><td>' + nr(x.c) + '</td><td><b>' + x.m + '</b></td><td class="' + (enc - tot >= 0 ? 'pos' : 'neg') + '">' + (enc - tot >= 0 ? '+' : '−') + nr(Math.abs(enc - tot)) + '</td></tr>'; });
+    h += '</table><p class="note2" style="font-size:1.2em">Total : <b>' + tot + ' neurones</b>' + (s.rep.mode === 'mise' && tot !== v ? ' (arrondi à l\'entier le plus proche des ' + nr(v) + ' demandés)' : '') + '. Si aucun ne gagne : −' + tot + '. Mises en neurones entiers, 1 minimum par cheval, comme en simple gagnant au PMU. Les cotes bougent jusqu\'au départ.</p>';
+    // 30/12/2026 (Bruno) : jouer la répartition directement depuis le course
+    // par course, comme les tickets du réducteur, en un seul coup.
+    if (s.jouerRep) {
+      var trop = s.dispo != null && tot > s.dispo + 0.001;
+      if (trop) s.rep.confirme = false;
+      if (s.rep.msg) h += '<p class="note2" style="font-size:1.05em">' + s.rep.msg + '</p>';
+      if (trop) h += '<p class="note2" style="font-size:1.05em;color:#8a5a00">⚠ <b>Répartition = ' + tot + ' neurones</b>, et tu n\'as que <b>' + nr(s.dispo) + ' neurones disponibles</b> sur cette course. Réduis le montant ou retire un cheval : dès que le total rentre, ce message disparaît et tu peux jouer.</p>';
+      if (!s.rep.confirme) { if (!s.rep.msg || s.rep.msgErr) h += '<p style="margin:10px 0"><button type="button" class="btn" data-rpj="1"' + (trop ? ' disabled' : '') + ' style="font-size:1.1em;padding:10px 16px' + (trop ? ';opacity:.45;cursor:not-allowed' : '') + '">🎯 Jouer cette répartition en simple gagnant — ' + tot + ' neurones</button></p>'; }
+      else h += '<div style="background:#fff3cc;border:2px solid #c98a00;border-radius:10px;padding:10px 12px;margin:10px 0"><b style="font-size:1.2em">⚠️ Confirme avant de jouer</b><br>' +
+        ch.length + ' paris simple gagnant en un seul coup, dans La Balançoire (aucun argent réel) :<br>' +
+        ch.map(function(x){ return '<b>' + x.n + (x.nom ? ' ' + E(x.nom) : '') + '</b> : ' + x.m + ' neurone' + (x.m > 1 ? 's' : ''); }).join('<br>') +
+        '<br>Total : <b style="font-size:1.2em">' + tot + ' neurones</b>' +
+        '<p style="margin:10px 0 0"><button type="button" class="btn" data-rpjoui="1" style="font-size:1.1em;padding:10px 16px">✅ Oui, je joue cette répartition (' + tot + ' neurones)</button> ' +
+        '<button type="button" class="btn ghost" data-rpjnon="1" style="padding:10px 16px">Non, annuler</button></p></div>';
+    }
     res.innerHTML = h;
+    var bj = res.querySelector('[data-rpj]'); if (bj) bj.onclick = function(){ s.rep.confirme = true; repCalc(z, s, cotes, noms); };
+    var bn = res.querySelector('[data-rpjnon]'); if (bn) bn.onclick = function(){ s.rep.confirme = false; repCalc(z, s, cotes, noms); };
+    var bo = res.querySelector('[data-rpjoui]'); if (bo) bo.onclick = function(){
+      bo.disabled = true; bo.textContent = '⏳ Enregistrement…';
+      s.jouerRep(s.rep.paris || []).then(function(){
+        s.rep.confirme = false; s.rep.msgErr = false;
+        s.rep.msg = '<span class="pos"><b>✅ Répartition jouée en simple gagnant.</b> Tes paris sont dans tes sélections sur cette course. Bonne chance !</span>';
+        repCalc(z, s, cotes, noms);
+      }).catch(function(e){
+        s.rep.confirme = false; s.rep.msgErr = true;
+        s.rep.msg = '<span style="color:#8a5a00"><b>⚠ Pas joué : ' + E(e && e.message || 'erreur') + '</b> Tu peux réduire le montant ci-dessus, puis réessayer avec le bouton ci-dessous.</span>';
+        repCalc(z, s, cotes, noms);
+      });
+    };
   }
   function repRendu(z, s, P){
-    var cotes = {}; P.forEach(function(p){ if (!p.np && p.cote) cotes[p.n] = +p.cote; });
-    var h = '<p class="note2">Touche les chevaux à jouer : leur cote PMU récente est reprise toute seule (elle bouge jusqu\'au départ, recharge la course pour l\'actualiser).</p><div class="oc-ch">' +
+    var cotes = {}, noms = {}; P.forEach(function(p){ noms[p.n] = p.nom || ''; if (!p.np && p.cote) cotes[p.n] = +p.cote; });
+    var h = '<p class="note2">Touche les chevaux à jouer : leur cote PMU récente est reprise toute seule (elle bouge jusqu\'au départ, recharge la course pour l\'actualiser). En simple gagnant, la mise minimum est de 1 neurone par cheval, en nombre entier.</p><div class="oc-ch">' +
       P.filter(function(p){ return !p.np; }).map(function(p){ var on = s.rep.lignes.indexOf(p.n) >= 0; return '<button type="button" data-rn="' + p.n + '" class="' + (on ? 'on' : '') + '">' + p.n + '<small>' + (cotes[p.n] ? nr(cotes[p.n]) : '–') + '</small></button>'; }).join('') + '</div>' +
       '<div class="oc-mode"><label><input type="radio" name="ocm" value="mise"' + (s.rep.mode === 'mise' ? ' checked' : '') + '> Je joue en tout</label><label><input type="radio" name="ocm" value="gain"' + (s.rep.mode === 'gain' ? ' checked' : '') + '> Je veux gagner</label>' +
       ' <input class="oc-val" inputmode="decimal" placeholder="neurones" value="' + E(s.rep.val) + '" style="width:90px"></div><div class="oc-rres"></div>';
     z.querySelector('.oc-p').innerHTML = h;
-    z.querySelectorAll('[data-rn]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rn'), k = s.rep.lignes.indexOf(n); if (k >= 0) s.rep.lignes.splice(k, 1); else s.rep.lignes.push(n); b.classList.toggle('on', k < 0); repCalc(z, s, cotes); }; });
-    z.querySelectorAll('[name=ocm]').forEach(function(r){ r.onchange = function(){ s.rep.mode = r.value; repCalc(z, s, cotes); }; });
-    z.querySelector('.oc-val').oninput = function(){ s.rep.val = this.value; repCalc(z, s, cotes); };
-    repCalc(z, s, cotes);
+    function touche(){ s.rep.msg = ''; s.rep.msgErr = false; s.rep.confirme = false; }
+    z.querySelectorAll('[data-rn]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rn'), k = s.rep.lignes.indexOf(n); if (k >= 0) s.rep.lignes.splice(k, 1); else s.rep.lignes.push(n); b.classList.toggle('on', k < 0); touche(); repCalc(z, s, cotes, noms); }; });
+    z.querySelectorAll('[name=ocm]').forEach(function(r){ r.onchange = function(){ s.rep.mode = r.value; touche(); repCalc(z, s, cotes, noms); }; });
+    z.querySelector('.oc-val').oninput = function(){ s.rep.val = this.value; touche(); repCalc(z, s, cotes, noms); };
+    repCalc(z, s, cotes, noms);
   }
 
   // ---------- Réducteur ----------
@@ -170,19 +228,23 @@
   // jeux : types de jeu proposés sur cette course parmi QN, P5, QU, TI, MU (30/12/2026, Bruno) ;
   // P5 seulement sur la course du Pick 5 et sur celle du Quinté+ ;
   // sans liste, Multi seul comme avant ; liste vide = aucun jeu du réducteur sur la course
-  window.NTOC = { monter: function(z, cle, P, choisis, synthese, jouer, dispo, jeux){
+  // jouerRep : fonction(paris) → Promise, joue la répartition simple gagnant
+  // directement depuis le course par course (30/12/2026, Bruno), paris =
+  // [{n, nom, mise}] en neurones entiers, 1 minimum par cheval
+  window.NTOC = { monter: function(z, cle, P, choisis, synthese, jouer, dispo, jeux, jouerRep){
     if (!z) return;
     var s = etat(cle);
     s.jeux = ORDRE_RD.filter(function(k){ return (jeux || ['MU']).indexOf(k) >= 0; });
     if (s.jeux.indexOf(s.rd.jeu) < 0) s.rd.jeu = s.jeux.indexOf('MU') >= 0 ? 'MU' : s.jeux[0];
     s.jouer = s.jeux.length ? (jouer || null) : null;
+    s.jouerRep = jouerRep || null;
     s.dispo = typeof dispo === 'number' && isFinite(dispo) ? dispo : null;
     if (!s.rep.lignes.length && choisis && choisis.length) s.rep.lignes = choisis.slice(0, 6);
     if (synthese && synthese.length) s.rd.syn = synthese.slice(0, 11);
     if (!s.rd.amorce && s.rd.syn.length) { s.rd.txt = s.rd.syn.join(' '); s.rd.amorce = true; }
     else if (!s.rd.txt && choisis && choisis.length >= 8) s.rd.txt = choisis.join(' ');
     z.innerHTML = '<div class="et"><span>2</span><b>Les outils</b> <small class="note2">(facultatif)</small></div><div class="oc-bar"><button type="button" data-oc="rep" class="' + (s.ouvert === 'rep' ? 'on' : '') + '">Répartition simple gagnant</button><button type="button" data-oc="rd" class="' + (s.ouvert === 'rd' ? 'on' : '') + '">Réducteur de chevaux</button></div><div class="oc-p"></div>';
-    z.querySelectorAll('[data-oc]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-oc'); s.ouvert = s.ouvert === k ? '' : k; NTOC.monter(z, cle, P, choisis, synthese, jouer, dispo, jeux); }; });
+    z.querySelectorAll('[data-oc]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-oc'); s.ouvert = s.ouvert === k ? '' : k; NTOC.monter(z, cle, P, choisis, synthese, jouer, dispo, jeux, jouerRep); }; });
     if (s.ouvert === 'rep') repRendu(z, s, P); else if (s.ouvert === 'rd') rdRendu(z, s, P);
   } };
 })();

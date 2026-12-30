@@ -1105,3 +1105,16 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .lflex button{flex:none!importan
 body.pronos-uniforme[data-page="jeu"] .jw .slip .lflex button.on{background:#fff!important;color:#1d4e89!important;border-color:#c9a227!important;font-weight:700!important}
 body.pronos-uniforme[data-page="jeu"] .jw .slip .lflex button:disabled{opacity:.45!important;cursor:default!important}
 body.pronos-uniforme[data-page="jeu"] .jw .slip .flexNote{flex:1 1 140px!important;color:#dce9fa!important;font-size:12.5px!important}
+
+/* Répartition simple gagnant jouable directement (30/12/2026, Bruno) :
+   mises en neurones entiers, 1 minimum par cheval, bouton jouer carré
+   bleu marine bord doré fin, tableau dans le cadre téléphone et
+   ordinateur, aucun glissement latéral. */
+.jw .oc .oc-rres table.st{width:100%;max-width:100%;table-layout:auto}
+.jw .oc .oc-rres table.st td:first-child{overflow-wrap:break-word}
+.jw .oc .oc-rres .btn{border-radius:0!important;background:#174A8B!important;color:#fff!important;border:1px solid #C9A227!important;box-shadow:none!important;max-width:100%;white-space:normal}
+.jw .oc .oc-rres .btn.ghost{background:#fff!important;color:#174A8B!important}
+@media(max-width:700px){
+  .jw .oc .oc-rres table.st th,.jw .oc .oc-rres table.st td{padding:4px 3px;font-size:12.5px}
+  .jw .oc .oc-rres .btn{width:100%}
+}
