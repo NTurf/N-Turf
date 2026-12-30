@@ -11,7 +11,7 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229cote-midi-vide-avant-midi">
 <link rel="stylesheet" href="/fiches.css?v=20261218a">
-<link rel="stylesheet" href="/pronostics.css?v=20261229etudes-telephone">
+<link rel="stylesheet" href="/pronostics.css?v=20261230nav-quinte">
 <style>
 /* Repérés de Fanny : même mise en page « quotidien papier » que le Ticket du jour, couleur rose de Fanny */
 .fj{background:#fdf0f5;border:1px solid #efc6d6;border-top:8px solid #f3b3cb;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px 16px 18px;margin:0;color:#1b1b1b;font-family:Georgia,'Times New Roman',serif}
@@ -541,7 +541,7 @@ fetch('/api/membres/quinte', {credentials:'same-origin'})
     if (x.d.visiteur) document.getElementById('inviteV').hidden = false;
     var q = x.d.quinte, elQ = document.getElementById('rendu');
     function majSommaire(){ document.querySelectorAll('#sommaireQ button').forEach(function(b){ b.style.display = document.getElementById(b.getAttribute('data-cible')) ? '' : 'none'; }); }
-    elQ.innerHTML = NT.afficher(q); majSommaire();
+    elQ.innerHTML = NT.afficher(q); majSommaire(); allerAncreQ();
     function majQ(){ NT.chargerQuinte(q, function(l){ if (l) { elQ.innerHTML = NT.afficher(q, l); majSommaire(); } }); }
     majQ(); setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden)) majQ(); }, 60000);
     return fetch('/api/membres/cpc', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
@@ -572,8 +572,13 @@ function onglet(k){
   if (k === 'F') chargerFanny();
 }
 document.querySelectorAll('#liensQ a.on, #liensC a.on').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); }; });
+// 30/12/2026 (Bruno) : les boutons Tableau A·B·C·D, Croisements, Pondéré · Synthèse · Perso,
+// Les approches et Cotes et rapports, présents aussi sur Tickets, Stats, Étude et Hippodrome,
+// ramènent ici à la bonne rubrique (les blocs sont dessinés après le chargement des données).
+function allerAncreQ(){ if (location.hash.indexOf('#pq-') !== 0) return; var x = document.getElementById(location.hash.slice(1));
+  if (x) { if (x.tagName === 'DETAILS') x.open = true; x.scrollIntoView({behavior:'smooth', block:'start'}); } }
 function depuisHash(){ if (location.hash === '#cpc') { location.replace('/jeu.html'); return; } // 05/12/2026 : le course par course a sa page, avec La Balançoire intégrée
-  onglet(location.hash === '#fanny' ? 'F' : 'Q'); }
+  onglet(location.hash === '#fanny' ? 'F' : 'Q'); allerAncreQ(); }
 document.getElementById('oQ').onclick = function(e){ e.preventDefault(); location.hash = 'quinte'; };
 document.getElementById('oC').onclick = function(e){ e.preventDefault(); location.hash = 'cpc'; };
 document.getElementById('oF').onclick = function(e){ e.preventDefault(); location.hash = 'fanny'; };

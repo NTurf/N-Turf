@@ -348,3 +348,23 @@ body.pronos-uniforme footer .reseaux a{
   body.pronos-uniforme td.ett-resultat{font-size:12.5px!important;padding:5px 6px!important}
   body.pronos-uniforme .ett-mise{font-size:12.5px!important}
 }
+
+/* 30/12/2026 (Bruno) : la rangée de boutons Quinté+ de la page Pronos
+   Quinté+ reste en haut des pages qu'elle dessert (Tickets, Stats
+   Quinté+, Étude Quinté+), même ordre, mêmes libellés, boutons carrés
+   blanc et bleu marine, bord doré fin, page courante bleu marine et
+   doré. Ordinateur : une seule ligne. Téléphone : comme sur la page
+   Pronos Quinté+, boutons dans le cadre sans débordement. */
+body.pronos-uniforme .pq-boutons-ligne{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:thin}
+body.pronos-uniforme .pq-boutons-ligne a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:0;border:1.5px solid #C9960C;background:#fff;color:#174A8B;font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 #fff;overflow:hidden;text-overflow:ellipsis}
+body.pronos-uniforme .pq-boutons-ligne a:hover{background:#EAF0FA;border-color:#174A8B}
+body.pronos-uniforme .pq-boutons-ligne a.on{background:#174A8B;color:#F0B429;border-color:#174A8B}
+@media(min-width:900px){
+  body.pronos-uniforme .pq-boutons-ligne{overflow:visible;gap:3px}
+  body.pronos-uniforme .pq-boutons-ligne a{flex:1 1 auto;min-width:0;padding:5px 2px;font-size:11.5px;font-weight:600;letter-spacing:0}
+}
+@media(max-width:700px){
+  body.pronos-uniforme .pq-boutons-ligne{flex-wrap:wrap;overflow:visible;gap:3px;margin:0 0 6px}
+  body.pronos-uniforme .pq-boutons-ligne a{flex:1 1 30%;min-width:0;min-height:32px;padding:4px 3px;font-size:11.5px;font-weight:400;white-space:normal;line-height:1.15}
+  body.pronos-uniforme .pq-boutons-ligne a.on{font-weight:600}
+}
