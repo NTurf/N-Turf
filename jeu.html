@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/jeu.css?v=20261230dispo-course">
+<link rel="stylesheet" href="/jeu.css?v=20261230arrivee-course">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -200,7 +200,7 @@ function typesCourse(P){ var L = []; (P || []).forEach(function(k){ if (k === 'P
 // Bruno : l'erreur technique en anglais s'affichait en clair sur R1C8).
 function msgFr(e){ var m = (e && e.message) || ''; return /cannot|undefined|is not|failed to fetch|network|unexpected/i.test(m) ? 'Cette course ne peut pas s’afficher pour le moment. Ferme complètement la page et rouvre-la dans un instant.' : (m || 'Cette course ne peut pas s’afficher pour le moment.'); }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
-var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4; // EN : Multi en 4, 5, 6 ou 7
+var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4, ARRIVEE_COURSE = false; // EN : Multi en 4, 5, 6 ou 7
 
 function jj(n){ n = n || 0; return n + ' jour' + (n > 1 ? 's' : '') + ' de jeu'; }
 // Disponible pour jouer la prochaine course, en gros sur la tuile « Disponible »
@@ -352,7 +352,7 @@ function dessinerProg(){
 }
 
 // ---------- Course ----------
-function ouvrir(j, r, c){ JP = j; D = {r:r, c:c, charge:true}; T = ''; F = 'unitaire'; SEL = []; B = []; AS = []; PL = []; PCUR = 0; TOUT = false; MSG = ''; location.hash = 'course/' + j + '/' + r + '/' + c; aller('course'); }
+function ouvrir(j, r, c){ ARRIVEE_COURSE = true; JP = j; D = {r:r, c:c, charge:true}; T = ''; F = 'unitaire'; SEL = []; B = []; AS = []; PL = []; PCUR = 0; TOUT = false; MSG = ''; location.hash = 'course/' + j + '/' + r + '/' + c; aller('course'); }
 function vCourse(){
   $('vue').innerHTML = '<div class="blk">Chargement de la course…</div>';
   api('course=1&jour=' + JP + '&r=' + D.r + '&c=' + D.c).then(function(d){ D = d; if (d.compte) compte(d.compte); d.types = typesCourse(d.paris); if (!T || d.types.indexOf(T) < 0) T = d.types[0] || ''; dessinerCourse(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(msgFr(e)) + ' <a href="#" id="ret">Retour au programme</a></div>'; $('ret').onclick = function(ev){ ev.preventDefault(); aller('prog'); }; });
@@ -486,13 +486,19 @@ function dessinerCourse(){
       : '') +
     '</div>';
   var arr5 = (c.arrivee || []).slice(0, limiteArrivee(d.r, d.c)), top = {}; arr5.forEach(function(n){ top[n] = 1; });
-  var h = barres + '<div class="jch"><div class="jct"><a href="#" id="ret" style="font-size:22px;text-decoration:none;color:#174A8B">‹</a><span class="rc">R' + d.r + 'C' + d.c + '</span><span class="hp">' + E(d.hippo) + '</span><span class="hr">' + hm(c.heure) + '</span>' + (estQuinteCourse(d.r, d.c) ? '<span style="background:#C8102E;color:#fff;border-radius:0;padding:2px 8px;font-weight:900;margin-left:6px">Quinté+</span>' : '') + (estPick5Course(d.r, d.c) ? '<span style="background:#6A1B9A;color:#fff;border-radius:0;padding:2px 8px;font-weight:900;margin-left:6px">Super Pick 5</span>' : '') + '</div>' +
-    '<h2>' + E(c.libelle) + '</h2><div class="chips">' + [c.discipline && c.discipline.charAt(0) + c.discipline.slice(1).toLowerCase().replace(/_/g, ' '), c.allocation && Number(c.allocation).toLocaleString('fr-FR') + ' €', c.distance && c.distance + ' m', c.depart, c.partants.filter(function(p){ return !p.np; }).length + ' partants', {CORDE_GAUCHE:'corde à gauche', CORDE_DROITE:'corde à droite'}[c.corde]].filter(Boolean).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div>';
+  // Arrivée sur la course (30/12/2026, Bruno, capture Vincennes R4C1) :
+  // bandeau fixe, puis conditions en ligne discrète avec le nom du prix,
+  // puis les partants de suite, sans manipulation. La synthèse N-TURF
+  // est déjà dans le bandeau, plus de bloc synthèse en gros dans la page.
+  var cond = [c.discipline && c.discipline.charAt(0) + c.discipline.slice(1).toLowerCase().replace(/_/g, ' '), c.distance && c.distance + ' m', c.allocation && Number(c.allocation).toLocaleString('fr-FR') + ' €', c.depart, {CORDE_GAUCHE:'corde à gauche', CORDE_DROITE:'corde à droite'}[c.corde], c.partants.filter(function(p){ return !p.np; }).length + ' partants'].filter(Boolean);
+  var h = barres + '<div class="condCourse"><a href="#" id="ret" title="Retour au programme">‹</a><span class="condTitre">R' + d.r + 'C' + d.c + ' · ' + E(d.hippo) + (c.libelle ? ' · ' + E(c.libelle) : '') + (c.heure ? ' · départ ' + hm(c.heure) : '') + '</span>' +
+    (estQuinteCourse(d.r, d.c) ? '<span class="condBadge" style="background:#C8102E">Quinté+</span>' : '') + (estPick5Course(d.r, d.c) ? '<span class="condBadge" style="background:#6A1B9A">Super Pick 5</span>' : '') +
+    (cond.length ? '<span class="condDet">' + cond.map(function(x){ return E(x); }).join(' · ') + '</span>' : '');
   if (c.arrivee && c.arrivee.length) {
     var mes = {}; d.mesParis.forEach(function(p){ String(p.ecrit).split(/[^0-9]+/).forEach(function(n){ if (n) mes[+n] = 1; }); });
     var cites = {}; ((d.site && d.site.sel) || []).concat((d.site && d.site.hors) || []).forEach(function(n){ cites[n] = 1; });
-    h += '<div class="clo">Arrivée' + (c.definitive ? '' : ' <small>(provisoire)</small>') + ' : <span class="arrv">' + c.arrivee.slice(0, limiteArrivee(d.r, d.c)).map(function(n){ return '<span class="arrCase' + (mes[n] || cites[n] ? ' hit' : '') + '">' + n + '</span>'; }).join('<span class="arrTiret">-</span>') + '</span></div>';
-  } else h += '<div class="clo' + (d.ouvert ? '' : ' non') + '" id="clo"></div>';
+    h += '<span class="condArr">Arrivée' + (c.definitive ? '' : ' (provisoire)') + ' : <span class="arrv">' + c.arrivee.slice(0, limiteArrivee(d.r, d.c)).map(function(n){ return '<span class="arrCase' + (mes[n] || cites[n] ? ' hit' : '') + '">' + n + '</span>'; }).join('<span class="arrTiret">-</span>') + '</span></span>';
+  } else h += '<span class="condArr' + (d.ouvert ? '' : ' non') + '" id="clo"></span>';
   h += '</div>';
   // 1. Synthèse N-TURF (course par course publié, ou Quinté+), avec les marques de Bruno ; visiteur : les 3 premiers
   // Marques de Bruno sur la liste des partants (29/12/2026) : ❤ coup de cœur,
@@ -531,41 +537,41 @@ function dessinerCourse(){
       ((S.alerte || []).length ? '⚡ alerte N-TURF de Bruno · ' : '') +
       'aucune promesse de gain.</p>';
   }
+  var secondaire = '';
   if (S && S.sel && S.sel.length) {
     var AL = {}; (S.alerte || []).forEach(function(x){ AL[x.n] = x.t === 'o' ? 'Alerte N-TURF de Bruno' : 'Alerte N-TURF de Bruno'; });
     var mq = function(n){ return (AL[n] ? '<i class="eclair" title="' + AL[n] + '">⚡</i>' : '') + (S.choix.indexOf(n) >= 0 ? '<i class="cc">❤</i>' : '') + ((S.coeurJoueurs || []).indexOf(n) >= 0 ? '<i class="cc" title="Cœur des joueurs">💛</i>' : '') + (S.notes.indexOf(n) >= 0 ? '<i class="st">★</i>' : '') + (S.reperes.indexOf(n) >= 0 ? '<i class="rb">★</i>' : ''); };
-    h += '<div class="blk syn"><b>' + E(S.nom) + '</b>' + (S.stat ? '<p class="aide" style="margin:2px 0 0">La sélection N-TURF du jour, figée avant le départ. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>' : '') + '<div class="sel">' + S.sel.map(function(n, k){ return '<span class="ch ' + (k < 3 ? 'piv' : 'asso') + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') +
-      (S.masques ? new Array(S.masques + 1).join('<span class="ch asso cad">🔒</span>') : '') + '</div>' +
-      (S.hors && S.hors.length ? '<p class="aide" style="margin:6px 0 0">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>' : '') +
-      (S.masques ? (d.jouer ? '<div style="background:#fff3cc;border:2px solid #c98a00;border-radius:0;padding:8px 10px;margin:6px 0 0"><b>🔒 Tu vois les 3 premiers.</b> Joue cette course ci-dessous, ou ton <a href="/concours.html">Quinté+ au concours</a> : toute la synthèse s\'ouvre aussitôt pour la journée.</div>' : '<p class="aide" style="margin:6px 0 0">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir toute la synthèse, les coups de cœur et les chevaux repérés.</p>') : '') + pick5Texte(S, c, d) + '</div>';
-  } else h += '<div class="blk syn"><b>Synthèse N-TURF</b><p class="aide" style="margin:4px 0 0">' + (VIS ? 'Pas de synthèse publiée sur cette course.' : 'La synthèse arrive.') + '</p></div>';
+    if (S.hors && S.hors.length) h += '<p class="horsSyn">Hors synthèse : ' + S.hors.map(function(n){ return '<span class="ch bleu' + (top[n] ? ' hit' : '') + '">' + n + mq(n) + '</span>'; }).join('') + '</p>';
+    if (S.stat) h += '<p class="horsSyn">La sélection N-TURF du jour, figée avant le départ. 4 chevaux au plus. <a href="/stats.html#statfr">Son bilan</a></p>';
+    if (S.masques) h += d.jouer ? '<p class="horsSyn cadenas">🔒 <b>Tu vois les 3 premiers.</b> Joue cette course ci-dessous, ou ton <a href="/concours.html">Quinté+ au concours</a> : toute la synthèse s\'ouvre aussitôt pour la journée.</p>' : '<p class="horsSyn cadenas">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir toute la synthèse, les coups de cœur et les chevaux repérés.</p>';
+    secondaire += pick5Texte(S, c, d);
+  }
   // Audio dernière minute de cette course précise (29/12/2026, Bruno) :
   // déposé depuis l'Administration avec le bouton « Course par course »,
   // réunion et course écrites, par exemple Réunion 1, Course 4. Il paraît
   // ici, sur cette course et pas une autre, juste sous la synthèse.
-  h += '<div class="blk" id="audioCourse" hidden style="border:2px solid #E3B341"></div>';
+  secondaire += '<div class="blk" id="audioCourse" hidden style="border:2px solid #E3B341"></div>';
   // Mini discussion de la course (28/12/2026, Bruno) : avant ou après, immédiate, sans fer
-  h += '<div class="blk" id="discCourse"></div>';
+  secondaire += '<div class="blk" id="discCourse"></div>';
   // 2. Synthèse des membres et étude « 5 dernières perfs »
-  h += '<div class="blk" id="synm" hidden></div><div id="perfs"></div>';
+  secondaire += '<div class="blk" id="synm" hidden></div><div id="perfs"></div>';
   // Compte rendu visible des chevaux du jour (29/12/2026, Bruno) : comment ils ont couru, sans avoir à survoler
-  h += '<div class="blk" id="compteRendu" hidden></div>';
+  secondaire += '<div class="blk" id="compteRendu" hidden></div>';
   // 3. Après la course : rapports officiels et répartition 20 € sur les 3 premiers de la synthèse
   if (c.arrivee && c.arrivee.length && d.rapports && d.rapports.length) {
-    h += '<details class="blk rapDepli"><summary><span class="rapTitre">Rapports officiels' + (PAYS ? ' <span class="aide">(pour 1 ' + UNITE + ')</span>' : '') + '</span><span class="rapBouton"><span class="rapMot"></span><span class="rapFleche">▾</span></span></summary><table class="rap" style="width:100%">' + d.rapports.map(function(r, i, T2){ var nm = r.comb && r.comb.length && T2.filter(function(y){ return y.nom === r.nom; }).length > 1 ? r.nom + ' ' + r.comb.join('-') : r.nom; return '<tr><td>' + E(nm) + '</td><td style="text-align:right">' + N(r.euros) + ' ' + UNITE + '</td></tr>'; }).join('') + '</table>';
+    secondaire += '<details class="blk rapDepli"><summary><span class="rapTitre">Rapports officiels' + (PAYS ? ' <span class="aide">(pour 1 ' + UNITE + ')</span>' : '') + '</span><span class="rapBouton"><span class="rapMot"></span><span class="rapFleche">▾</span></span></summary><table class="rap" style="width:100%">' + d.rapports.map(function(r, i, T2){ var nm = r.comb && r.comb.length && T2.filter(function(y){ return y.nom === r.nom; }).length > 1 ? r.nom + ' ' + r.comb.join('-') : r.nom; return '<tr><td>' + E(nm) + '</td><td style="text-align:right">' + N(r.euros) + ' ' + UNITE + '</td></tr>'; }).join('') + '</table>';
     if (window.NTREP && c.definitive && S && S.sel && S.sel.length >= 3 && !S.masques && !S.stat) {
       var ex1 = (c.exaequo || []).filter(function(e){ return e.rang === 1; })[0];
       var rs = NTREP.calculer(S.sel, c.partants, ex1 ? ex1.chevaux : [c.arrivee[0]], d.rapports);
-      if (rs.etat === 'joue') h += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' class="pos"' : '') + '>' + ch.n + ' (' + N(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N(rs.mise) + ' € · rapporté ' + N(rs.retour) + ' € · net <b class="' + (rs.net >= 0 ? 'pos' : 'neg') + '">' + (rs.net >= 0 ? '+' : '−') + N(Math.abs(rs.net)) + ' €</b> <a href="' + (PAYS ? '/stats-int.html?pays=' + PAYS : '/stats.html#repart') + '">Bilan</a></p>';
-      else if (rs.etat === 'nonjouable') h += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> : non jouable (' + E(rs.raison) + ')</p>';
+      if (rs.etat === 'joue') secondaire += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> sur les 3 premiers : ' + rs.chevaux.map(function(ch){ return '<span' + (ch.gagne ? ' class="pos"' : '') + '>' + ch.n + ' (' + N(ch.mise) + ' €)</span>'; }).join(' · ') + '<br>Misé ' + N(rs.mise) + ' € · rapporté ' + N(rs.retour) + ' € · net <b class="' + (rs.net >= 0 ? 'pos' : 'neg') + '">' + (rs.net >= 0 ? '+' : '−') + N(Math.abs(rs.net)) + ' €</b> <a href="' + (PAYS ? '/stats-int.html?pays=' + PAYS : '/stats.html#repart') + '">Bilan</a></p>';
+      else if (rs.etat === 'nonjouable') secondaire += '<p class="aide" style="margin:8px 0 0"><b>Répartition simple gagnant ' + NTREP.MISE + ' €</b> : non jouable (' + E(rs.raison) + ')</p>';
     }
-    h += '</details>';
+    secondaire += '</details>';
   }
-  if (d.mesParis.length) h += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
+  if (d.mesParis.length) secondaire += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   // 4. La Balançoire (membres, course ouverte) : on joue directement sur la course
   if (!VIS && d.ouvert && d.paris.length && d.types.length && t) {
     // Type de jeu choisi dans la barre fixe du haut (étape 1), repris dans l'outil de validation en bas.
-    h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
     h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div><div class="spzone"></div></div>' + legForme + legMarques;
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (T === 'MU' && !PAYS) h += '<div class="form">' + [4, 5, 6, 7].map(function(k){ return '<button type="button" data-en="' + k + '" class="' + (k === EN ? 'on' : '') + '">MULTI EN ' + k + '</button>'; }).join('') + '</div>';
@@ -593,12 +599,20 @@ function dessinerCourse(){
       return '<div class="jpt' + (p.np ? ' np' : '') + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n, p.np ? 'NP' : (pl >= 0 && pl < 5 ? (pl + 1) + (pl ? 'e' : 'er') : '')) + '<small class="infoCols">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '<div class="co coVide" aria-hidden="true"></div>') + '</div>';
     }).join('') + '</div>';
   }
+  if (!VIS && d.ouvert && d.paris.length && d.types.length && t) secondaire += '<div class="blk oc" id="outilsC"></div>';
+  h += secondaire;
   var DIR = PAYS ? ({SE:['https://www.atg.se', 'ATG (clients connectés)'], FI:['https://www.veikkaus.fi/fi/toto', 'Veikkaus TotoTV (clients connectés)'], NO:['https://www.rikstoto.no', 'Norsk Rikstoto'], DK:['https://www.atg.se', 'ATG (clients connectés)']})[PAYS] : ['https://www.equidia.fr', 'Equidia, gratuit'];
   h += '<p style="text-align:center;margin:10px 0"><a href="' + DIR[0] + '" target="_blank" rel="noopener" style="font-weight:700">▶ Voir les courses en direct (' + DIR[1] + ')</a></p>';
   var vue = $('vue'), sy = window.scrollY, ancienne = vue.offsetHeight;
   vue.style.minHeight = ancienne + 'px'; // évite que la page rétrécisse pendant le rechargement des blocs
   vue.innerHTML = h;
-  window.scrollTo(0, sy);
+  if (ARRIVEE_COURSE) {
+    // Arrivée sur la course : bandeau fixe en haut de l'écran et partants
+    // de suite, comme sur la capture de Bruno, sans manipulation.
+    ARRIVEE_COURSE = false;
+    var bf = $('barresFixes');
+    window.scrollTo(0, bf ? Math.max(0, bf.getBoundingClientRect().top + window.scrollY) : 0);
+  } else window.scrollTo(0, sy);
   setTimeout(function(){ vue.style.minHeight = ''; }, 2500);
   brancherCourse();
   majBarresFixes();

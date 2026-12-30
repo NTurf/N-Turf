@@ -1118,3 +1118,29 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .flexNote{flex:1 1 140px!importa
   .jw .oc .oc-rres table.st th,.jw .oc .oc-rres table.st td{padding:4px 3px;font-size:12.5px}
   .jw .oc .oc-rres .btn{width:100%}
 }
+
+/* Arrivée sur la course (30/12/2026, Bruno, capture Vincennes R4C1) :
+   bandeau fixe, conditions en ligne discrète avec le nom du prix,
+   hippodrome, heure, discipline, distance et conditions essentielles,
+   puis les partants de suite. Plus de synthèse en gros dans la page,
+   elle est dans le bandeau ; hors synthèse en ligne discrète.
+   Discussion, synthèse des membres, projet d'études, Comment ils ont
+   couru, rapports et outils après les partants. Ordinateur et
+   téléphone, aucun glissement latéral. */
+.jw .condCourse{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:#fff;border:1px solid #AFC3E2;border-radius:0;padding:6px 10px;margin:0 0 6px;color:#174A8B;font-size:14px;line-height:1.35;box-sizing:border-box}
+.jw .condCourse #ret{flex:none;font-size:20px;line-height:1;text-decoration:none;color:#174A8B;padding:0 2px}
+.jw .condTitre{font-weight:600}
+.jw .condBadge{flex:none;color:#fff;border-radius:0;padding:2px 8px;font-size:12.5px;font-weight:600}
+.jw .condDet{color:#3B5078}
+.jw .condArr{flex-basis:100%;font-size:13px;font-weight:600}
+.jw .condArr.non{color:#b3261e}
+.jw .condArr:empty{display:none}
+.jw .horsSyn{margin:0 0 6px;padding:4px 10px;background:#EEF3FB;border:1px solid #D8E2F2;border-radius:0;color:#174A8B;font-size:13.5px;line-height:1.4}
+.jw .horsSyn .ch{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;margin:0 0 0 5px;padding:0 5px;border:1px solid #AFC3E2;background:#fff;color:#174A8B;font-weight:600;vertical-align:middle}
+.jw .horsSyn .ch.hit{border:2px solid #174A8B}
+.jw .horsSyn.cadenas{background:#fff3cc;border-color:#c98a00;color:#5c4300}
+@media(max-width:700px){
+  .jw .condCourse{padding:6px 8px;font-size:13.5px;gap:3px 8px}
+  .jw .condDet{flex-basis:100%}
+  .jw .horsSyn{padding:4px 8px;font-size:13px}
+}
