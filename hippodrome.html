@@ -48,8 +48,7 @@
 .hj .prono .pc.a{min-width:32px;height:32px;font-size:16px}
 /* Photos recalibrées comme sur Études (30/12/2026) : entières dans le
    cadre, taille raisonnable, centrées, bord doré fin, coins carrés */
-.hpage{display:block;width:auto;max-width:100%;max-height:min(54vh,560px);object-fit:contain;margin:0 auto 10px;border:1px solid #C9960C;border-radius:0;background:#fff}
-@media(max-width:899px){.hpage{max-height:48vh}}
+.hpage{display:block;width:min(640px,100%);height:auto;margin:0 auto 10px;border:1px solid #C9960C;border-radius:0;background:#fff;cursor:zoom-in}
 /* Outil statistiques : filtres sur une rangée, tri sur la suivante,
    boutons carrés blanc et bleu marine, bord doré fin, comme Études */
 .hj .spbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0 6px;font-size:13.5px}
@@ -105,6 +104,7 @@
 </main>
 <script src="/site.js?v=20261230couleurs1"></script>
 <script src="/statsp.js?v=20261215a"></script>
+<script src="/visionneuse.js?v=20261230a"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script>
 function E(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
