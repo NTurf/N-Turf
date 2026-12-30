@@ -188,6 +188,7 @@ export async function imageBrunoTurfiste(jour, index, db) {
     if (!s) return null;
     const fondSpecial = FONDS_BRUNO_TURFISTE[(s.fond || 0) % FONDS_BRUNO_TURFISTE.length];
     if (s.cle === 'gestion-capital') return imageGestionCapitalBrunoTurfiste(fondSpecial);
+    if (s.cle === 'reducteur-quinte') return imageReducteurBrunoTurfiste(fondSpecial);
     if (s.cle === 'bilan-journee') {
       const bilan = await bilanJourneeBrunoTurfiste(db, jour);
       return bilan ? imageBilanBrunoTurfiste(bilan, fondSpecial) : null;
@@ -289,6 +290,39 @@ function imageGestionCapitalBrunoTurfiste(fond) {
 <text x="60" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#ffffff">3 · Gestion de capital</text>
 <text x="60" y="1210" font-family="Arial, Helvetica, sans-serif" font-size="50" font-weight="600" fill="#ffffff">Capital · écart · mise de base · plafond</text>
 <text x="60" y="1290" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
+</svg>`;
+}
+
+// Fiche spéciale « ça sert, de se servir du réducteur sur N-TURF »
+// (30/12/2026, Bruno après l'arrivée du Quinté+ de Deauville) : arrivée
+// réelle en gros, ticket Multi rentré, bases gardées, Flexi sans
+// exploser le budget de course, les deux autres tickets non rentrés dit
+// honnêtement. Aucune promesse de gain, aucun argent réel.
+function imageReducteurBrunoTurfiste(fond) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><linearGradient id="voile" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0a2547" stop-opacity="0.92"/>
+<stop offset="0.58" stop-color="#0a2547" stop-opacity="0.68"/>
+<stop offset="0.8" stop-color="#0a2547" stop-opacity="0"/>
+</linearGradient></defs>
+<image href="${fond}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
+<rect x="0" y="0" width="1080" height="1550" fill="url(#voile)"/>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#ffffff">N-TURF<tspan fill="#d9a441">.net</tspan></text>
+<text x="62" y="172" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" letter-spacing="8" fill="#d9a441">TA-GA-DADA</text>
+<text x="60" y="292" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#ffffff">ÇA SERT, DE SE SERVIR</text>
+<text x="60" y="392" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#e8b64c">DU RÉDUCTEUR</text>
+<text x="60" y="492" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#ffffff">SUR N-TURF !</text>
+<text x="60" y="600" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="700" fill="#ffffff">Quinté+ de Deauville · Prix de Giverny</text>
+<rect x="48" y="640" width="984" height="130" rx="18" fill="#d9a441"/>
+<text x="540" y="700" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="800" fill="#0a2547">ARRIVÉE</text>
+<text x="540" y="758" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#0a2547">4 · 7 · 12 · 14 · 16</text>
+<text x="60" y="880" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#ffffff">Mes bases gardées,</text>
+<text x="60" y="962" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#ffffff">mon Multi est rentré :</text>
+<text x="540" y="1090" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="120" font-weight="800" fill="#e8b64c">12 · 7 · 8 · 4 · 14</text>
+<text x="60" y="1180" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="600" fill="#ffffff">En Flexi, sans exploser mon budget de course.</text>
+<text x="60" y="1256" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="600" fill="#ffffff">Les deux autres tickets, non : je vous le dis.</text>
+<text x="60" y="1340" font-family="Arial, Helvetica, sans-serif" font-size="50" font-weight="700" fill="#ffffff">Le réducteur, c'est dans le course par course.</text>
+<text x="60" y="1420" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
 </svg>`;
 }
 

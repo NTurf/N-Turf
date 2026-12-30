@@ -56,6 +56,16 @@ export const FICHES_SPECIALES_BRUNO_TURFISTE = {
     { cle: 'gestion-capital', publication: '12h30', fond: 3,
       son: '/audio/bt-2026-12-30-gestion-capital.mp3.b64',
       titre: "Idée lumineuse : l'outil de gestion de capital est dans mon espace personnel" },
+    // Mercredi 30/12/2026 à 14h30 : fenêtre libre entre Deauville C2
+    // (14h00) et Deauville C5 (15h45), plafond d'une image toutes les
+    // trente minutes respecté. Bruno, après l'arrivée du Quinté+ de
+    // Deauville (4, 7, 12, 14, 16) et sa capture de ses tickets du
+    // réducteur : « ça sert de se servir du réducteur sur N-TURF », à
+    // mettre sur le fil. Son Multi 12, 7, 8, 4, 14 est rentré, les
+    // deux autres tickets non, dit honnêtement. Aucune promesse de gain.
+    { cle: 'reducteur-quinte', publication: '14h30', fond: 1,
+      son: '/audio/bt-2026-12-30-reducteur.mp3.b64',
+      titre: "Ça sert, de se servir du réducteur sur N-TURF ! Quinté de Deauville, arrivée 4-7-12-14-16" },
     // Mercredi 30/12/2026 à 19h00, après le Pick 5 (départ 18h00) :
     // bilan de la journée raconté par Bruno Turfiste, idée de Bruno le
     // 30/12/2026 avant de partir. Publiée seulement quand toutes les
