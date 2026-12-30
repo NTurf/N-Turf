@@ -610,3 +610,33 @@ html:has(>body[data-page="jeu"]),
 body[data-page="jeu"],
 body.pronos-uniforme[data-page="jeu"] main{overflow-x:clip!important}
 body[data-page="jeu"] .jw .slip{position:sticky!important;bottom:0!important;z-index:6!important;background:#fff!important}
+
+/* Outil de validation marine franc (30/12/2026, Bruno, exemple B
+   choisi sur maquette) : fond bleu marine franc #1d4e89, nettement
+   plus fonce que le fond bleu tres clair de la page, ecriture
+   blanche, bouton de validation blanc avec ecriture #1d4e89, pas de
+   dore. Meme taille, meme place : l'outil reste colle en bas pendant
+   le defilement. Telephone et ordinateur, meme rendu. */
+body[data-page="jeu"] .jw .slip{background:#1d4e89!important;color:#fff!important;border-top:2px solid #1d4e89!important;border-radius:0!important}
+body[data-page="jeu"] .jw .slip .bdg{background:#fff!important;color:#1d4e89!important;border-radius:0!important}
+body[data-page="jeu"] .jw .slip .ec{color:#fff!important}
+body[data-page="jeu"] .jw .slip .ec i{color:#fff!important}
+body[data-page="jeu"] .jw .slip .ec span{color:#dce9fa!important}
+body[data-page="jeu"] .jw .slip .poub{color:#fff!important}
+body[data-page="jeu"] .jw .slip .l2{color:#fff!important}
+body[data-page="jeu"] .jw .slip .mz{border:1px solid #fff!important;border-radius:0!important}
+body[data-page="jeu"] .jw .slip .mz button{background:#fff!important;color:#1d4e89!important;border-radius:0!important}
+body[data-page="jeu"] .jw .slip .mz input{background:#fff!important;color:#1d4e89!important}
+body[data-page="jeu"] .jw .slip #flx:not(:empty){background:#fff!important;color:#1d4e89!important;border-radius:0!important}
+body[data-page="jeu"] .jw .slip .tot{color:#fff!important}
+body[data-page="jeu"] .jw .slip .pan{background:#fff!important;border:1px solid #fff!important;color:#1d4e89!important;border-radius:0!important}
+body[data-page="jeu"] .jw .slip .pan span{background:#102a4c!important;color:#fff!important;border:1px solid #fff!important}
+body[data-page="jeu"] .jw .slip .go{background:#fff!important;color:#1d4e89!important;border:1px solid #fff!important;border-radius:0!important;box-shadow:none!important}
+body[data-page="jeu"] .jw .slip .go:disabled{background:rgba(255,255,255,.45)!important;color:#1d4e89!important;border-color:transparent!important}
+body[data-page="jeu"] .jw .slip .panl{color:#fff!important;border-color:rgba(255,255,255,.55)!important;border-radius:0!important}
+body[data-page="jeu"] .jw .slip .panl .it{border-bottom-color:rgba(255,255,255,.35)!important}
+body[data-page="jeu"] .jw .slip .panl .it button{color:#fff!important}
+body[data-page="jeu"] .jw .slip .msg{color:#fff!important}
+body[data-page="jeu"] .jw .slip .msg .pos{color:#b9f0c8!important}
+body[data-page="jeu"] .jw .slip .msg .neg{color:#ffd2d2!important}
+body[data-page="jeu"] .jw .slip .budgetSlip{color:#ffd9d9!important;font-weight:600!important}
