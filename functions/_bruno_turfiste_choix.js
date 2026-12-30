@@ -22,6 +22,15 @@
 // ]
 // L'heure de départ est l'heure de Paris. Les anciennes journées peuvent
 // rester ici, elles ne sont plus publiées une fois la course courue.
+//
+// Variante fun occasionnelle (demande de Bruno le 30/12/2026) : une ou deux
+// courses par jour au maximum peuvent porter en plus un champ
+//   jeu: { type: 'Trio', chevaux: [{ num: 12, nom: 'Her Christopher' }, ...] }
+// ou type 'Multi'. L'image de cette course devient alors « Allez, j'ai
+// pété les câbles ! Je fais un Trio / un Multi », à la place du coup de
+// cœur, même heure et même cadence. Composition honnête : le coup de cœur
+// et l'associé, complétés par les numéros visibles de la synthèse
+// publique de la course. Aucune mise affichée, aucune promesse de gain.
 
 export const CHOIX_BRUNO_TURFISTE = {
   // Mercredi 30/12/2026 : Réunion 1 Deauville (galop) et Pontchâteau (trot),
@@ -33,8 +42,15 @@ export const CHOIX_BRUNO_TURFISTE = {
       coeur: { num: 13, nom: 'Lubie de Celiniere' }, associe: { num: 18, nom: 'Lara de Chenu' } },
     { hippo: 'Pontchâteau', reunion: 3, course: 3, prix: 'Prix de la Société du Trotteur Français', depart: '12h23', discipline: 'trot',
       coeur: { num: 10, nom: 'Kalathas du Bocage' }, associe: { num: 13, nom: 'Kontessa Dream' } },
+    // Variante fun du jour : Trio sur la course du Quinté+, coup de cœur,
+    // associé et troisième numéro visible de la synthèse publique.
     { hippo: 'Deauville', reunion: 1, course: 1, prix: 'Prix de Giverny', depart: '13h55', discipline: 'galop',
-      coeur: { num: 12, nom: 'Her Christopher' }, associe: { num: 3, nom: 'Olympic Goal' } },
+      coeur: { num: 12, nom: 'Her Christopher' }, associe: { num: 3, nom: 'Olympic Goal' },
+      jeu: { type: 'Trio', chevaux: [
+        { num: 12, nom: 'Her Christopher' },
+        { num: 3, nom: 'Olympic Goal' },
+        { num: 14, nom: 'Hermes Wood' },
+      ] } },
     { hippo: 'Deauville', reunion: 1, course: 2, prix: "Prix de l'Hermeraie", depart: '14h30', discipline: 'galop',
       coeur: { num: 9, nom: 'The Little Swan' }, associe: { num: 7, nom: 'Sainte Marthe' } },
     { hippo: 'Deauville', reunion: 1, course: 5, prix: 'Prix de la Pierre aux Fées', depart: '16h15', discipline: 'galop',

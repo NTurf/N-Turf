@@ -9,6 +9,13 @@
 // venue et dont la course n'est pas encore courue entrent dans le fil sous le
 // compte brunoturfiste, affichées « Bruno Turfiste ». Modération après coup
 // comme pour tout le monde, retrait possible depuis l'Administration.
+// Variante fun occasionnelle (demande de Bruno le 30/12/2026) : une ou deux
+// fois par jour au maximum, une course choisie porte un champ « jeu »
+// (Multi ou Trio) et l'image devient « Allez, j'ai pété les câbles ! Je
+// fais un Multi / un Trio », numéros du jeu en très gros, à la place de
+// l'image coup de cœur de cette course, même cadence. Le jeu part du coup
+// de cœur et de l'associé, complétés par les numéros visibles de la
+// synthèse publique. Aucune mise affichée, aucune promesse de gain.
 
 import { CHOIX_BRUNO_TURFISTE } from './_bruno_turfiste_choix.js';
 import { FONDS_BRUNO_TURFISTE } from './_bruno_turfiste_fonds.js';
@@ -63,6 +70,7 @@ export async function publierCoupsDeCoeurDus(db) {
     await db.prepare("DELETE FROM fm_videos WHERE user_id = ? AND plateforme = 'nturf' AND cree < datetime('now','-14 days')")
       .bind(u.id).run();
     let dernierePublication = 0;
+    let jeuxPublies = 0;
     for (const c of choix) {
       const heurePublication = c.departMs - 30 * 60 * 1000;
       if (maintenant < heurePublication) continue;      // pas encore l'heure
@@ -74,7 +82,13 @@ export async function publierCoupsDeCoeurDus(db) {
         .bind(u.id, 'nturf', cle).first();
       if (deja) continue;
       const image = '/api/bruno-turfiste-image?d=' + jour + '&i=' + c.index;
-      const titre = 'Mon coup de cœur à ' + c.hippo + ' : le ' + c.coeur.num + ' ' + c.coeur.nom;
+      // Variante fun : deux fois par jour au maximum, sinon coup de cœur.
+      const jeu = c.jeu && jeuxPublies < 2 ? c.jeu : null;
+      if (jeu) jeuxPublies++;
+      const titre = jeu
+        ? "Allez, j'ai pété les câbles ! Je fais un " + jeu.type + ' à ' + c.hippo + ' : '
+          + jeu.chevaux.map((x) => x.num).join('-')
+        : 'Mon coup de cœur à ' + c.hippo + ' : le ' + c.coeur.num + ' ' + c.coeur.nom;
       await db.prepare(`INSERT OR IGNORE INTO fm_videos
           (user_id, plateforme, video_id, url, embed_url, couverture, titre, description,
            categorie, jour, statut, cree, maj, valide_le, type, contexte, fiche_id)
@@ -95,9 +109,14 @@ function echapper(x) {
 // le site, coup de cœur en très gros, associé en bandeau doré bien visible,
 // bas de l'image libre pour l'auteur et les boutons du fil.
 export function imageBrunoTurfiste(jour, index) {
-  const c = choixDuJour(jour).find((x) => x.index === index);
+  const choix = choixDuJour(jour);
+  const c = choix.find((x) => x.index === index);
   if (!c) return null;
   const fond = FONDS_BRUNO_TURFISTE[index % FONDS_BRUNO_TURFISTE.length];
+  // Variante fun « j'ai pété les câbles » : deux fois par jour au maximum,
+  // les suivantes retombent sur l'image coup de cœur habituelle.
+  const rangJeu = choix.filter((x) => x.jeu).findIndex((x) => x.index === index);
+  if (c.jeu && rangJeu >= 0 && rangJeu < 2) return imageJeuBrunoTurfiste(c, fond);
   const nomCoeur = echapper(c.coeur.nom);
   const tailleNom = nomCoeur.length > 18 ? 62 : nomCoeur.length > 13 ? 74 : 88;
   const associe = 'Associé : ' + c.associe.num + ' ' + echapper(c.associe.nom);
@@ -123,4 +142,37 @@ export function imageBrunoTurfiste(jour, index) {
 <text x="60" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
 </svg>`;
   return svg;
+}
+
+// L'image fun occasionnelle : « Allez, j'ai pété les câbles ! Je fais un
+// Multi / un Trio », numéros du jeu en très gros et noms des chevaux,
+// même personnage en fond, situation en rotation comme les autres images.
+function imageJeuBrunoTurfiste(c, fond) {
+  const chevaux = c.jeu.chevaux.slice(0, 5);
+  const numeros = chevaux.map((x) => x.num).join(' - ');
+  const tailleNumeros = numeros.length > 12 ? 150 : numeros.length > 8 ? 185 : 225;
+  const noms = chevaux.map((x, i) =>
+    `<text x="60" y="${950 + i * 68}" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700" fill="#ffffff">${x.num} · ${echapper(x.nom)}</text>`
+  ).join('\n');
+  const yApresNoms = 950 + chevaux.length * 68;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><linearGradient id="voile" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0a2547" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#0a2547" stop-opacity="0.6"/>
+<stop offset="0.75" stop-color="#0a2547" stop-opacity="0"/>
+</linearGradient></defs>
+<image href="${fond}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
+<rect x="0" y="0" width="1080" height="1450" fill="url(#voile)"/>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#ffffff">N-TURF<tspan fill="#d9a441">.net</tspan></text>
+<text x="62" y="172" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" letter-spacing="8" fill="#d9a441">TA-GA-DADA</text>
+<text x="60" y="300" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="800" fill="#ffffff">ALLEZ,</text>
+<text x="60" y="425" font-family="Arial, Helvetica, sans-serif" font-size="118" font-weight="800" fill="#e8b64c">J'AI PÉTÉ</text>
+<text x="60" y="550" font-family="Arial, Helvetica, sans-serif" font-size="118" font-weight="800" fill="#e8b64c">LES CÂBLES !</text>
+<rect x="48" y="590" width="984" height="110" rx="18" fill="#d9a441"/>
+<text x="540" y="666" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="800" fill="#0a2547">Je fais un ${echapper(c.jeu.type)} à ${echapper(c.hippo)}</text>
+<text x="540" y="815" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${tailleNumeros}" font-weight="800" fill="#e8b64c">${numeros}</text>
+${noms}
+<text x="60" y="${yApresNoms + 30}" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="600" fill="#ffffff">${echapper(c.prix)} · départ ${echapper(c.depart)}</text>
+<text x="60" y="${yApresNoms + 110}" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
+</svg>`;
 }
