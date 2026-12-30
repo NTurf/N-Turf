@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229telephone-calibre">
-<link rel="stylesheet" href="/jeu.css?v=20261230stats-dans-cadre">
+<link rel="stylesheet" href="/jeu.css?v=20261230reducteur-jeux">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -122,7 +122,7 @@
 <script src="/site.js?v=20261229telephone-calibre"></script>
 <script src="/statsp.js?v=20261215a"></script>
 <script src="/repart.js?v=20261204a"></script>
-<script src="/outils-course.js?v=20261230a"></script>
+<script src="/outils-course.js?v=20261230reducteur-jeux"></script>
 <script src="/discussion-course.js?v=20261229texte-uniforme"></script>
 <script>
 function $(i){ return document.getElementById(i); }
@@ -545,7 +545,7 @@ function dessinerCourse(){
   window.scrollTo(0, sy);
   setTimeout(function(){ vue.style.minHeight = ''; }, 2500);
   brancherCourse();
-  if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS), (d.site && d.site.sel) || [], PAYS ? null : jouerReducteur, (!PAYS && d.budget) ? Math.round((d.budget.capital + (d.budget.pretPrevu || 0)) * 100) / 100 : null);
+  if (!VIS && window.NTOC && $('outilsC')) NTOC.monter($('outilsC'), JP + '-' + d.r + '-' + d.c, c.partants, SEL.concat(B, AS), (d.site && d.site.sel) || [], PAYS ? null : jouerReducteur, (!PAYS && d.budget) ? Math.round((d.budget.capital + (d.budget.pretPrevu || 0)) * 100) / 100 : null, ['QN', 'QU', 'TI', 'MU'].filter(function(k){ return d.paris.indexOf(k) >= 0; }));
   if (window.NTDiscussion && $('discCourse')) NTDiscussion.monter($('discCourse'), {pays:PAYS || 'FR', jour:JP, reunion:d.r, course:d.c}, (d.hippo || '') + ' R' + d.r + 'C' + d.c + ' · ' + (c.libelle || ''));
   synthese(); perfs(); compteRendu(); audioCourse();
 }
@@ -695,10 +695,18 @@ function slip(){
 }
 function jeuCourant(){ var j = {t:T, formule:F, chevaux:SEL.slice(), bases:B.slice(), associes:AS.slice(), toutOrdre:TOUT, places: parPlace() ? PL.map(function(v){ return v || 'X'; }) : null, mise:miseU()}; if (T === 'MU' && !PAYS) j.en = EN; return j; }
 // Réducteur (26/12/2026, Bruno) : jouer tous les tickets de 5 en un seul coup, en neurones.
-// Chaque ticket = Multi en 4 combiné 5 chevaux, Flexi 25 % : 5 combinaisons × 0,75 = 3,75 neurones.
-function jouerReducteur(tickets){
-  if (!D || D.paris.indexOf('MU') < 0) return Promise.reject(new Error('pas de Multi proposé sur cette course'));
-  var jeux = tickets.map(function(l){ return {t:'MU', formule:'combine', en:4, chevaux:l.slice(), bases:[], associes:[], toutOrdre:false, places:null, mise:0.75}; });
+// 30/12/2026 (Bruno) : le joueur choisit le type de jeu, le Multi n'est plus imposé.
+// Chaque ticket de 5 chevaux, aux vrais tarifs, Flexi le plus bas quand il s'applique :
+// Quinté+ en ligne 2 · Quarté+ combiné 5 chevaux, 5 combinaisons × 0,75 (Flexi 50 %) = 3,75 ·
+// Tiercé combiné 5 chevaux, 10 combinaisons × 0,50 (Flexi 50 %) = 5 ·
+// Multi en 4 combiné 5 chevaux, 5 combinaisons × 0,75 (Flexi 25 %) = 3,75.
+function jouerReducteur(tickets, code){
+  var RDJ = { QN:{nom:'Quinté+', mise:2}, QU:{nom:'Quarté+', mise:0.75}, TI:{nom:'Tiercé', mise:0.5}, MU:{nom:'Multi', mise:0.75} };
+  var j = RDJ[code] || RDJ.MU; code = RDJ[code] ? code : 'MU';
+  if (!D || D.paris.indexOf(code) < 0) return Promise.reject(new Error('pas de ' + j.nom + ' proposé sur cette course'));
+  var jeux = tickets.map(function(l){ return code === 'MU'
+    ? {t:'MU', formule:'combine', en:4, chevaux:l.slice(), bases:[], associes:[], toutOrdre:false, places:null, mise:j.mise}
+    : {t:code, formule:'unitaire', chevaux:l.slice(), bases:[], associes:[], toutOrdre:false, places:null, mise:j.mise}; });
   return post({action:'parier', jour:JP, r:D.r, c:D.c, jeux:jeux}).then(function(x){
     compte(x.compte);
     if (x.pret > 0) MSG = '<span class="pos">Budget de la course ouvert : Picsou t\'a prêté ' + N(x.pret) + ' neurones pour revenir à 20 (dette +' + N(x.pret) + ').</span>';

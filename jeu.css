@@ -724,3 +724,13 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
   .jw .partantsTete .spbar button,.jw .partantsTete .spbar select{font-size:11px!important;padding:2px 4px!important}
   .jw .partantsTete .spbar label{font-size:11px!important}
 }
+
+/* Choix du type de jeu dans le reducteur (30/12/2026, Bruno) : le
+   Multi n'est plus impose, Quinté+, Quarté+, Tiercé et Multi sont
+   proposables quand la course les propose. Boutons carres, blanc
+   ecriture bleu marine bord fin dore, choisi bleu marine ecriture
+   blanche, comme les boutons de type de jeu. Rangee repliee dans le
+   cadre, telephone et ordinateur. */
+.jw .oc .oc-jeux{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px;max-width:100%}
+.jw .oc .oc-jeux button{flex:1 1 auto;min-width:70px;border:1px solid #C9A227;border-radius:0;background:#fff;color:#174A8B;padding:5px 8px;font:400 13px 'Barlow',Arial,sans-serif;cursor:pointer}
+.jw .oc .oc-jeux button.on{background:#174A8B;color:#fff;border-color:#174A8B;box-shadow:inset 0 0 0 1px #F6D77A}
