@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, noDb, pseudoAffiche } from '../../_auth.js';
 import { initChat, salonsDe, avecTM } from './_chat.js';
 
 const COLS = `m.id, m.user_id, m.pseudo, m.modo, m.texte, m.cree, m.supprime, m.reponse_a,
@@ -32,13 +32,13 @@ export async function onRequestGet({ request, env }) {
     if (ids.length) for (const x of ((await env.DB.prepare(`SELECT uid, nom FROM ec_joueurs WHERE uid IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results || [])) ecu[x.uid] = x.nom;
   }
   const msgs = (r.results || []).map((m) => m.supprime ? { id: m.id, supprime: 1, cree: m.cree } : {
-    id: m.id, uid: m.user_id, pseudo: m.pseudo, ecurie: ecu[m.user_id] || undefined, modo: !!m.modo, admin: m.a_role === 'admin', texte: m.texte, cree: m.cree,
+    id: m.id, uid: m.user_id, pseudo: pseudoAffiche(m.pseudo), ecurie: ecu[m.user_id] || undefined, modo: !!m.modo, admin: m.a_role === 'admin', texte: m.texte, cree: m.cree,
     // le message cité, en petit au-dessus de la réponse
-    rep: m.reponse_a ? { id: m.reponse_a, pseudo: m.r_pseudo || '', texte: m.r_sup ? '' : String(m.r_texte || '').slice(0, 140), sup: !!m.r_sup || !m.r_pseudo } : null,
+    rep: m.reponse_a ? { id: m.reponse_a, pseudo: pseudoAffiche(m.r_pseudo || ''), texte: m.r_sup ? '' : String(m.r_texte || '').slice(0, 140), sup: !!m.r_sup || !m.r_pseudo } : null,
   });
   let signalements = 0;
   if (u.moderateur) signalements = (await env.DB.prepare('SELECT COUNT(DISTINCT message_id) AS n FROM chat_signalements WHERE traite = 0').first()).n;
-  return json({ moi: { id: u.id, pseudo: u.pseudo, modo: u.moderateur, admin: u.role === 'admin' }, salons: L, messages: msgs, supprimes: sup, signalements });
+  return json({ moi: { id: u.id, pseudo: u.pseudoAffiche || u.pseudo, modo: u.moderateur, admin: u.role === 'admin' }, salons: L, messages: msgs, supprimes: sup, signalements });
 }
 
 // Écrire un message (éventuellement en réponse à un autre : { reponse: id })

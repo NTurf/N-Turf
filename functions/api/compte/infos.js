@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, noDb, pseudoAffiche } from '../../_auth.js';
 import { initConcours, parisJour, bornesMois, classement, miseDu } from '../../_concours.js';
 import { initMail, mailPret } from '../../_mail.js';
 
@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   const jj = (await db.prepare(`SELECT p.date, p.gains FROM concours_pronos p JOIN concours_jours j ON j.date = p.date AND j.statut = 'calcule' WHERE p.user_id = ?`).bind(u.id).all()).results || [];
   const tot = { n: jj.length, g: jj.reduce((s, x) => s + (x.gains || 0), 0), m: jj.reduce((s, x) => s + miseDu(x.date), 0) };
   return json({
-    pseudo: r.pseudo, email: r.email, inscrit: r.created_at, emailVerifie: !!r.email_verifie, infoOk: !!r.info_ok, mailPret: mailPret(env),
+    pseudo: pseudoAffiche(r.pseudo), email: r.email, inscrit: r.created_at, emailVerifie: !!r.email_verifie, infoOk: !!r.info_ok, mailPret: mailPret(env),
     mois: moi ? { rang: rang + 1, sur: mois.liste.length, joues: moi.joues, jours: moi.jours, mises: moi.mises, gains: moi.gains, net: moi.net } : null,
     total: { joues: tot.n, gains: Math.round(tot.g * 100) / 100, misesJouees: Math.round(tot.m * 100) / 100 },
   });

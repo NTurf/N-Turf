@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, noDb, pseudoAffiche } from '../../_auth.js';
 import { prepSocial, membreParPseudo, contact, EN_LIGNE_MS } from '../../_social.js';
 
 const champ = (v, n) => String(v || '').trim().slice(0, n);
@@ -16,7 +16,7 @@ export async function onRequestGet({ request, env }) {
   const vu = await db.prepare('SELECT vu FROM users WHERE id = ?').bind(m.id).first();
   const c = m.id === moi.id ? null : await contact(db, moi.id, m.id);
   return json({
-    pseudo: m.pseudo, moi: m.id === moi.id, modo: m.role === 'admin' || !!m.moderateur, inscrit: m.created_at,
+    pseudo: pseudoAffiche(m.pseudo), moi: m.id === moi.id, modo: m.role === 'admin' || !!m.moderateur, inscrit: m.created_at,
     enLigne: !!(vu && vu.vu && Date.now() - vu.vu < EN_LIGNE_MS),
     region: f.region || '', depuis: f.depuis || '', jeux: f.jeux || '', bio: f.bio || '',
     contact: c ? { statut: c.statut, parMoi: c.demandeur === moi.id } : null,

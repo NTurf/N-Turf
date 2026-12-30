@@ -51,6 +51,13 @@ export async function hashPassword(password, saltHex) {
   return { hash: hex(bits), salt: hex(salt) };
 }
 
+// 30/12/2026 (Bruno) : rien que pour le compte brunoturfiste, pseudo affiché « Sulky »
+// (tout le monde le prenait pour Bruno). Nom de connexion, mot de passe et historique inchangés,
+// changement de pseudo toujours fermé aux autres membres.
+export function pseudoAffiche(pseudo) {
+  return String(pseudo || '').trim().toLowerCase() === 'brunoturfiste' ? 'Sulky' : pseudo;
+}
+
 export function sameText(a, b) {
   if (a.length !== b.length) return false;
   let r = 0;
@@ -84,7 +91,7 @@ export async function currentUser(db, request) {
   // présence : « vu » mis à jour au plus une fois par minute
   if (!row.vu || Date.now() - row.vu > 60000) { try { await db.prepare('UPDATE users SET vu = ? WHERE id = ?').bind(Date.now(), row.id).run(); } catch (e) {} }
   const admin = row.role === 'admin';
-  return { id: row.id, pseudo: row.pseudo, role: row.role, moderateur: admin || !!row.moderateur, publier: admin || !!row.publier, hippo: admin || !!row.publier || !!row.hippo, redacteur: admin || !!row.redacteur,
+  return { id: row.id, pseudo: row.pseudo, pseudoAffiche: pseudoAffiche(row.pseudo), role: row.role, moderateur: admin || !!row.moderateur, publier: admin || !!row.publier, hippo: admin || !!row.publier || !!row.hippo, redacteur: admin || !!row.redacteur,
     // Repérés de Fanny : droit limité à sa seule page de publication
     fanny: admin || !!row.publier || !!row.fanny,
     // tchat de l'équipe : administrateur, modérateurs et personnes autorisées par l'administrateur

@@ -16,7 +16,8 @@ export async function prepSocial(db) {
 export const EN_LIGNE_MS = 5 * 60000;
 export const paire = (x, y) => (x < y ? [x, y] : [y, x]);
 export async function membreParPseudo(db, pseudo) {
-  return db.prepare("SELECT id, pseudo, role, moderateur, created_at FROM users WHERE pseudo_lc = ? AND role != 'robot' AND banni = 0").bind(String(pseudo || '').trim().toLowerCase()).first();
+  const p = String(pseudo || '').trim().toLowerCase();
+  return db.prepare("SELECT id, pseudo, role, moderateur, created_at FROM users WHERE pseudo_lc = ? AND role != 'robot' AND banni = 0").bind(p === 'sulky' ? 'brunoturfiste' : p).first();
 }
 export async function contact(db, x, y) {
   const [a, b] = paire(x, y);
