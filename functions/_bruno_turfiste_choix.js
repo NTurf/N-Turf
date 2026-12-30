@@ -74,6 +74,7 @@ export const FICHES_SPECIALES_BRUNO_TURFISTE = {
     // résultat inventé. Le son raconté, même voix d'homme, est ajouté
     // ce soir une fois les arrivées connues.
     { cle: 'bilan-journee', publication: '19h00', fond: 2,
+      son: '/audio/bt-2026-12-30-bilan.mp3.b64',
       titre: 'Alors, vous avez suivi ? Le bilan de ma journée' },
   ],
 };
