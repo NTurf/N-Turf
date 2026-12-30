@@ -10,6 +10,52 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229contour-bleu-fonce">
 <link rel="stylesheet" href="/pronostics.css?v=20261230nav-quinte">
+<style>
+/* 30/12/2026 (Bruno) : page Études recalibrée. Rangées du haut alignées
+   dans la largeur de la page et jamais masquées par l'en-tête, outil
+   statistiques propre dans le cadre, filtres et tri séparés, lignes de
+   chevaux équilibrées sans grand vide à droite. Règles propres à cette
+   page, les autres pages qui utilisent l'outil ne bougent pas. */
+body.pronos-uniforme main{padding-top:14px}
+body.pronos-uniforme nav.tabs{max-width:none!important;margin:0!important;width:100%;justify-content:flex-start;padding:0 0 8px}
+body.pronos-uniforme .pills{justify-content:flex-start;width:100%}
+body.pronos-uniforme .pq-boutons-ligne a{font-size:13px}
+body.pronos-uniforme #pages h2{font-size:17px!important;letter-spacing:.04em;border-bottom:2px solid #C9960C;padding-bottom:3px;margin:20px 0 8px!important}
+body.pronos-uniforme #pages section.card{padding:14px 16px!important}
+/* Outil statistiques : filtres sur une rangée, tri sur la suivante */
+body.pronos-uniforme .spbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:10px 0 6px;font-size:13.5px}
+body.pronos-uniforme .sp-filtres,body.pronos-uniforme .sp-tri{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+body.pronos-uniforme .spbar b{color:#174A8B;min-width:44px}
+body.pronos-uniforme .spbar button{border:1px solid #C9960C!important;border-radius:0!important;background:#fff;color:#174A8B;padding:6px 11px!important;font-size:13.5px!important;font-weight:500!important;cursor:pointer;flex:none}
+body.pronos-uniforme .spbar button.on{background:#174A8B!important;color:#fff!important;border-color:#174A8B!important;font-weight:600!important}
+body.pronos-uniforme .spbar select{border:1px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:6px 8px;font:inherit;font-weight:500}
+body.pronos-uniforme .spbar .aide{color:#5A6B85;font-size:12.5px}
+body.pronos-uniforme .sp-filtres > span{flex-basis:100%}
+/* Lignes de chevaux des Outsiders : numéro, nom, cote, statistiques */
+body.pronos-uniforme #outZone section.card p[data-n]{display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;margin:0!important;padding:8px 0;border-top:1px solid #E3EAF6;font-size:15px}
+body.pronos-uniforme #outZone section.card p[data-n] > b{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1.5px solid #C9960C;background:#EEF3FB;color:#174A8B;font-size:16px}
+body.pronos-uniforme #outZone section.card p[data-n] > a{font-weight:600;color:#1A2F58;text-decoration:none}
+body.pronos-uniforme #outZone .spb{grid-column:2/-1;display:block;font-size:13.5px;margin-top:3px;line-height:1.4;color:#3B5078}
+body.pronos-uniforme #outZone .spb .br{width:150px;height:8px;border-radius:0;margin-left:8px}
+body.pronos-uniforme #outZone .spb .br i{height:8px}
+body.pronos-uniforme #outZone .spb .rk.best{border-radius:0}
+@media(min-width:900px){
+  /* Les deux rangées du haut restent visibles sous l'en-tête, entières */
+  body.pronos-uniforme .pq-boutons-ligne{position:sticky;top:var(--entete-h,0px);z-index:9;background:#EEF3FB;padding:6px 0;margin:0}
+  body.pronos-uniforme nav.tabs{position:sticky;top:calc(var(--entete-h,0px) + var(--pq-h,44px));z-index:8;background:#EEF3FB;padding:4px 0 8px}
+  body.pronos-uniforme .sp-filtres,body.pronos-uniforme .sp-tri{flex-wrap:nowrap}
+  body.pronos-uniforme .spbar button{flex:1 1 auto}
+  body.pronos-uniforme .sp-tri button{flex:0 1 auto}
+}
+@media(max-width:899px){
+  body.pronos-uniforme #pages section.card{padding:10px 11px!important}
+  body.pronos-uniforme #outZone section.card p[data-n]{grid-template-columns:36px 1fr auto;column-gap:9px;font-size:14.5px}
+  body.pronos-uniforme #outZone section.card p[data-n] > b{width:32px;height:32px;font-size:15px}
+  body.pronos-uniforme #outZone .spb{font-size:13px}
+  body.pronos-uniforme #outZone .spb .br{width:90px}
+  body.pronos-uniforme .spbar button{padding:5px 8px!important;font-size:13px!important}
+}
+</style>
 </head>
 <body class="pronos-uniforme" data-page="membres">
 <main>
@@ -261,6 +307,38 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
     function depart(){ var hh = location.hash.slice(1); montrer(['etout','ettrot','etperfs','ettickets','etpcif'].indexOf(hh) >= 0 ? hh : 'etquinte'); }
     depart(); window.addEventListener('hashchange', depart);
   }).catch(function(){ document.getElementById('refus').hidden = false; });
+</script>
+<script>
+// Recalibrage page Études (30/12/2026) : hauteur réelle de l'en-tête pour
+// caler les rangées du haut juste dessous, et filtres / tri de l'outil
+// statistiques rangés en deux rangées séparées.
+(function(){
+  function mesurer(){
+    var h = document.querySelector('header'), pq = document.querySelector('.pq-boutons-ligne');
+    if (h) document.documentElement.style.setProperty('--entete-h', h.offsetHeight + 'px');
+    if (pq) document.documentElement.style.setProperty('--pq-h', pq.offsetHeight + 'px');
+  }
+  mesurer(); window.addEventListener('resize', mesurer); setTimeout(mesurer, 800);
+  function ranger(bar){
+    if (bar.querySelector('.sp-filtres')) return;
+    var enfants = Array.prototype.slice.call(bar.childNodes);
+    var tri = enfants.filter(function(n){ return n.nodeType === 1 && (n.getAttribute('data-spt') || (n.tagName === 'LABEL' && n.querySelector('[data-sp="t"]'))); });
+    if (!tri.length) return;
+    var etiquette = enfants.filter(function(n){ return n.nodeType === 1 && n.tagName === 'B'; })[1];
+    var filtres = document.createElement('div'); filtres.className = 'sp-filtres';
+    var triDiv = document.createElement('div'); triDiv.className = 'sp-tri';
+    enfants.forEach(function(n){
+      if (n.nodeType === 1 && n.classList && n.classList.contains('aide')) return;
+      if (n === etiquette || tri.indexOf(n) >= 0) triDiv.appendChild(n); else filtres.appendChild(n);
+    });
+    bar.insertBefore(filtres, bar.firstChild);
+    bar.insertBefore(triDiv, filtres.nextSibling);
+    bar.dataset.range = '1';
+  }
+  function scanner(){ document.querySelectorAll('.spbar').forEach(ranger); }
+  if (window.MutationObserver) new MutationObserver(scanner).observe(document.documentElement, { childList: true, subtree: true });
+  scanner();
+})();
 </script>
 </body>
 </html>
