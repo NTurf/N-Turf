@@ -809,3 +809,15 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
   .jw .barresFixes .b2 .rc small{max-width:82px}
   .jw .barresFixes .b3 .etq{display:none}
 }
+
+/* Trois barres vraiment fixes (30/12/2026, Bruno, après essai chez lui) :
+   en position collante tout en haut, elles se collaient sous l'en-tête
+   du site, lui aussi collé en haut et par-dessus elles, donc on ne les
+   voyait plus en descendant dans les partants. Elles passent maintenant
+   en position fixe dès qu'on descend, juste sous l'en-tête visible
+   (mesuré en direct dans jeu.html : en-tête entier sur ordinateur,
+   en-tête rangé sur téléphone quand on descend), avec leur place
+   réservée dans la page pour que rien ne saute. Variante B inchangée :
+   pleines en haut, réduites dès qu'on descend. Le menu de gauche reste
+   par-dessus, l'en-tête reste utilisable. */
+.jw .barresFixes.colle{position:fixed;z-index:20;margin:0;transition:top .25s ease}
