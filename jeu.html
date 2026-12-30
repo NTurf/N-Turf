@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230couleurs1">
-<link rel="stylesheet" href="/jeu.css?v=20261230reunion-deroulant">
+<link rel="stylesheet" href="/jeu.css?v=20261230colonnes-partants">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -488,7 +488,15 @@ function dessinerCourse(){
     return h;
   };
   var synRang = {}; if (S && S.sel) S.sel.forEach(function(n, k){ synRang[n] = k + 1; });
-  var synPast = function(n){ return synRang[n] ? ' <span class="synpast">Synthèse n°' + synRang[n] + '</span>' : ''; };
+  var synPast = function(n, extra){
+    // Emplacement fixe (30/12/2026, Bruno) : la pastille Synthèse, ou la
+    // place à l'arrivée, occupe toujours la même colonne, vide sinon,
+    // pour que driver et entraîneur partent au même endroit sur chaque ligne.
+    if (!synRang[n] && !extra) return '<span class="synpast synpastVide" aria-hidden="true"></span>';
+    var long = (synRang[n] ? 'Synthèse n°' + synRang[n] : '') + (synRang[n] && extra ? ' · ' : '') + (extra || '');
+    var court = extra || ('n°' + synRang[n]);
+    return '<span class="synpast" title="' + E(long) + '"><span class="synLong">' + E(long) + '</span><span class="synCourt">' + E(court) + '</span></span>';
+  };
   var legMarques = '';
   var aForme = (c.partants || []).some(function(p){ return p.formeEntr; });
   var legForme = aForme ? '<p class="aide" style="margin:4px 12px 2px;font-size:13px;line-height:1.45">Forme de l\'entraîneur, devant son nom : <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#1E9E4A;border:1.5px solid #174A8B;vertical-align:-1px"></span>🐎 en forme · <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#F28C13;border:1.5px solid #174A8B;vertical-align:-1px"></span>🐎 moyen · <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#D92626;border:1.5px solid #174A8B;vertical-align:-1px"></span>🐎 froid · <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#9AA7B8;border:1.5px solid #174A8B;vertical-align:-1px"></span>🐎 pas assez de recul. Le détail au survol du nom.</p>' : '';
@@ -550,7 +558,7 @@ function dessinerCourse(){
       else { bt = '<div><span class="lb">B</span><button type="button" data-b="' + p.n + '" class="' + (B.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (B.indexOf(p.n) >= 0 ? (parPlace() ? nomPlace(PL.indexOf(p.n)) : B.indexOf(p.n) + 1) : '') + '</button></div>'; if (F === 'reduit') bt += '<div><span class="lb">C</span><button type="button" data-a="' + p.n + '" class="' + (AS.indexOf(p.n) >= 0 ? 'on' : '') + '">' + (AS.indexOf(p.n) >= 0 ? '✓' : '') + '</button></div>'; }
       var choisi = SEL.indexOf(p.n) >= 0 || B.indexOf(p.n) >= 0 || AS.indexOf(p.n) >= 0;
       var cs = B.indexOf(p.n) >= 0 ? ' sb' : AS.indexOf(p.n) >= 0 ? ' sc' : '';
-      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + cs + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n) + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '<div class="bt">' + bt + '</div></div>';
+      return '<div class="jpt' + (p.np ? ' np' : '') + (choisi ? ' sel' : '') + cs + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n) + '<small class="infoCols">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '<div class="co coVide" aria-hidden="true"></div>') + '<div class="bt">' + bt + '</div></div>';
     }).join('') + '</div>';
     h += slip();
   }
@@ -560,7 +568,7 @@ function dessinerCourse(){
     else if (!(c.arrivee && c.arrivee.length)) h += '<div class="blk">' + (d.paris.length ? 'Sélections closes : on ne joue plus 5 minutes avant le départ.' : 'Pas de jeu proposé sur cette course.') + '</div>';
     h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><b>Partants</b><div class="spzone"></div></div>' + legForme + legMarques + c.partants.map(function(p, ip){
       var pl = c.arrivee ? c.arrivee.indexOf(p.n) : -1;
-      return '<div class="jpt' + (p.np ? ' np' : '') + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n) + (pl >= 0 && pl < 5 ? ' <small style="color:#174A8B;font-weight:600;display:inline">(' + (pl + 1) + (pl ? 'e' : 'er') + ')</small>' : '') + (p.np ? ' <small style="display:inline">(NP)</small>' : '') + '<small style="white-space:normal">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '') + '</div>';
+      return '<div class="jpt' + (p.np ? ' np' : '') + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n, p.np ? 'NP' : (pl >= 0 && pl < 5 ? (pl + 1) + (pl ? 'e' : 'er') : '')) + '<small class="infoCols">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '<div class="co coVide" aria-hidden="true"></div>') + '</div>';
     }).join('') + '</div>';
   }
   var DIR = PAYS ? ({SE:['https://www.atg.se', 'ATG (clients connectés)'], FI:['https://www.veikkaus.fi/fi/toto', 'Veikkaus TotoTV (clients connectés)'], NO:['https://www.rikstoto.no', 'Norsk Rikstoto'], DK:['https://www.atg.se', 'ATG (clients connectés)']})[PAYS] : ['https://www.equidia.fr', 'Equidia, gratuit'];
@@ -598,19 +606,27 @@ function audioCourse(){
     }).catch(function(){ /* pas d'audio, la course reste complète */ });
 }
 // Nom du cheval : lien vers sa fiche (05/12/2026)
-function nomC(nom){ var pp = PAYS || ((PPMU[D && D.paysR] || [])[0]) || 'FR'; return '<a href="/cheval.html?nom=' + encodeURIComponent(nom) + '&pays=' + pp + '&d=' + (/ATTELE|MONTE|TROT/i.test((D && D.course && D.course.discipline) || '') ? 'Trot' : 'Galop') + '" style="color:inherit;text-decoration:none">' + E(nom) + '</a>' + (pp === 'FR' && window.NT_CLOCHE ? NT_CLOCHE(nom) : ''); }
+function nomC(nom){ var pp = PAYS || ((PPMU[D && D.paysR] || [])[0]) || 'FR'; return '<a href="/cheval.html?nom=' + encodeURIComponent(nom) + '&pays=' + pp + '&d=' + (/ATTELE|MONTE|TROT/i.test((D && D.course && D.course.discipline) || '') ? 'Trot' : 'Galop') + '" style="color:inherit;text-decoration:none" title="' + E(nom) + '">' + E(nom) + '</a>' + (pp === 'FR' && window.NT_CLOCHE ? NT_CLOCHE(nom) : ''); }
 function spUrl(){ var pp = PPMU[D && D.paysR]; if (!PAYS && pp) return '/api/stats-partants?pays=' + pp[0] + '&rid=' + encodeURIComponent(JP + '_' + (900 + D.r) + '_' + D.c); return PAYS ? '/api/stats-partants?pays=' + PAYS + '&rid=' + encodeURIComponent(D.rid || '') : '/api/stats-partants?jour=' + JP + '&r=' + D.r + '&c=' + D.c; }
 function lienP(type, nom, id){ return id ? '<a class="lpro" style="color:inherit;text-decoration:underline dotted" href="/pro.html?id=' + encodeURIComponent(id) + '">' + E(nom) + '</a>' : window.lienPro && !PAYS ? lienPro(type, nom) : E(nom); }
 // Détail d'un partant : sexe/âge, driver et entraîneur (liens vers leur fiche), ferrure, recul, poids, corde, œillères
 function infoP(p){
-  var L = [];
-  if (p.sexe && p.age) L.push(E(p.sexe + '/' + p.age));
-  if (p.monte) L.push('<span style="font-weight:700">' + lienP('jockey', p.monte, p.idM) + '</span>');
-  if (/ATTELE|MONTE/.test((D.course && D.course.discipline) || '')) { L.push(p.fer ? '<span class="fer">' + E(p.fer) + '</span>' : 'Ferré'); if (p.recul) L.push('<span class="rec">+' + p.recul + ' m</span>'); }
-  else { if (p.poids) L.push(String(p.poids).replace('.', ',') + ' kg'); if (p.corde) L.push('corde ' + p.corde); }
-  if (p.oeil) L.push(E(p.oeil));
-  if (p.entr) { var fe = p.formeEntr, coul = fe ? ({verte:'#1E9E4A',orange:'#F28C13',rouge:'#D92626',grise:'#9AA7B8'}[fe.cls] || '#9AA7B8') : ''; L.push('entr. ' + (fe ? '<span title="' + E(fe.txt) + '" aria-label="' + E(fe.txt) + '" style="white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:' + coul + ';border:1.5px solid #174A8B;vertical-align:-1px;margin-right:2px"></span>🐎</span> ' : '') + lienP('entraineur', p.entr, p.idE)); }
-  return L.join(' · ');
+  // Colonnes fixes (30/12/2026, Bruno) : comme les cloches alignées ce
+  // matin, l'âge, le driver ou jockey, le détail et l'entraîneur partent
+  // chacun au même endroit d'une ligne à l'autre. Nom trop long tronqué
+  // avec des points de suspension, nom entier au survol sur ordinateur
+  // et au premier appui sur téléphone (voir .colNom dans jeu.css).
+  var age = (p.sexe && p.age) ? E(p.sexe + '/' + p.age) : '';
+  var drv = p.monte ? '<span class="colNom" data-full="' + E(p.monte) + '" title="' + E(p.monte) + '">' + lienP('jockey', p.monte, p.idM) + '</span>' : '';
+  var det = [];
+  if (/ATTELE|MONTE/.test((D.course && D.course.discipline) || '')) { det.push(p.fer ? '<span class="fer">' + E(p.fer) + '</span>' : 'Ferré'); if (p.recul) det.push('<span class="rec">+' + p.recul + ' m</span>'); }
+  else { if (p.poids) det.push(String(p.poids).replace('.', ',') + ' kg'); if (p.corde) det.push('corde ' + p.corde); }
+  if (p.oeil) det.push(E(p.oeil));
+  var entr = '';
+  if (p.entr) { var fe = p.formeEntr, coul = fe ? ({verte:'#1E9E4A',orange:'#F28C13',rouge:'#D92626',grise:'#9AA7B8'}[fe.cls] || '#9AA7B8') : '';
+    entr = '<span class="entrMot">entr. </span>' + (fe ? '<span title="' + E(fe.txt) + '" aria-label="' + E(fe.txt) + '" style="white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:' + coul + ';border:1.5px solid #174A8B;vertical-align:-1px;margin-right:2px"></span>🐎</span> ' : '') +
+      '<span class="colNom" data-full="' + E(p.entr) + '" title="' + E(p.entr) + '">' + lienP('entraineur', p.entr, p.idE) + '</span>'; }
+  return '<span class="colAge">' + age + '</span><span class="colDrv">' + drv + '</span><span class="colDet">' + det.join(' · ') + '</span><span class="colEntr">' + entr + '</span>';
 }
 // Étude « 5 dernières perfs » (membres)
 function perfs(){
@@ -797,6 +813,17 @@ function brancherCourse(){
       api('programme=' + JP).then(function(d){ PROG = d; dessinerReuMenu(); })
         .catch(function(err){ reuMenu.innerHTML = '<div class="reuVide">' + E(msgFr(err)) + '</div>'; }); }
   };
+  if (!window.__ntColNom) { window.__ntColNom = 1;
+    // Nom tronqué dans les partants : au premier appui, le nom entier
+    // s'affiche par-dessus la ligne ; au deuxième, le lien vers la fiche
+    // du professionnel fonctionne comme avant.
+    document.addEventListener('click', function(e){
+      var c = e.target.closest && e.target.closest('.jpt .colNom');
+      document.querySelectorAll('.jpt .colNom.ouvert').forEach(function(x){ if (x !== c) x.classList.remove('ouvert'); });
+      if (!c || c.classList.contains('ouvert')) return;
+      if (c.scrollWidth > c.clientWidth + 1) { e.preventDefault(); c.classList.add('ouvert'); }
+    });
+  }
   if (!window.__ntReuFermer) { window.__ntReuFermer = 1;
     document.addEventListener('click', function(e){ var m = $('reuMenu'), b = $('reuBtn');
       if (m && !m.hidden && !m.contains(e.target) && b && !b.contains(e.target)) { m.hidden = true; b.setAttribute('aria-expanded', 'false'); } });

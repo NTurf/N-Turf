@@ -466,6 +466,25 @@ body:not(.vue-fanny) .ch{border-radius:0}
   #sQ .pq-approches-table th{font-size:11.5px!important}
   .pq-aligne{grid-template-columns:86px repeat(var(--pq-cols,8),minmax(0,1fr))!important}
 }
+
+/* 30/12/2026 (Bruno) : colonnes des partants alignées comme dans le
+   course par course, driver ou jockey et entraîneur en colonnes de
+   largeur fixe, départs alignés d'une ligne à l'autre, noms trop
+   longs tronqués avec des points de suspension, nom entier au survol.
+   Téléphone : tableau dans son cadre défilant, colonnes gardées. */
+.pq-partants{table-layout:fixed}
+.pq-partants th:nth-child(1){width:38px}
+.pq-partants th:nth-child(2){width:29%}
+.pq-partants th:nth-child(3){width:16%}
+.pq-partants th:nth-child(4){width:18%}
+.pq-partants th:nth-child(5){width:19%}
+.pq-partants th:nth-child(6){width:72px}
+.pq-partants td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pq-partants .pq-mus{white-space:nowrap}
+@media(max-width:760px){
+  .pq-partants{min-width:620px}
+  .pq-partants th:nth-child(6){width:58px}
+}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="membres">
@@ -517,7 +536,7 @@ fetch('/api/audio-herve?categorie=quinte',{credentials:'same-origin'})
 <script src="/vitrine.js?v=20261228pronos1"></script>
 <script src="/repart.js?v=20261204a"></script>
 <script src="/statsp.js?v=20261215a"></script>
-<script src="/quinte.js?v=20261230alerte-feve"></script>
+<script src="/quinte.js?v=20261230colonnes-partants"></script>
 <script src="/fc.js?v=20261216a"></script>
 <script src="/media-direct.js?v=20261228direct2"></script>
 <script>

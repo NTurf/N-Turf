@@ -951,3 +951,76 @@ body[data-page="jeu"]>header{position:relative!important;top:auto!important}
   .jw .barresFixes .reuItem{padding:9px 8px}
   .jw .barresFixes .reuItemDet{white-space:normal;text-align:right}
 }
+
+/* Colonnes des partants alignées (30/12/2026, Bruno) : après les
+   cloches alignées en colonne ce matin, même chose pour les noms des
+   drivers et des entraîneurs. Chaque élément de la ligne a sa colonne
+   de largeur fixe, numéro et casaque, nom du cheval et cloche toujours
+   à la même place, pastille Synthèse ou place, âge et sexe, driver ou
+   jockey, détail ferrure recul poids corde, entraîneur avec sa
+   pastille de forme, musique, statistiques, cote et case à cocher.
+   Les départs de colonnes sont alignés d'une ligne à l'autre. Nom trop
+   long tronqué avec des points de suspension, nom entier au survol sur
+   ordinateur et au premier appui sur téléphone, par-dessus la ligne,
+   sans la casser ; au deuxième appui, le lien vers la fiche marche.
+   Téléphone : colonnes plus étroites en proportions, driver et
+   entraîneur enfin visibles, rien ne dépasse, aucun glissement
+   latéral, une ligne par cheval comme un journal. */
+.jw .jpt .nu{flex:0 0 54px!important}
+.jw .jpt .in{column-gap:8px!important}
+.jw .jpt .synpast{flex:0 0 104px!important;box-sizing:border-box!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11px!important;padding:0 4px!important}
+.jw .jpt .synpastVide{background:transparent!important;border-color:transparent!important}
+.jw .jpt .synCourt{display:none}
+.jw .jpt .in small.infoCols{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;column-gap:7px!important;white-space:nowrap!important;overflow:hidden!important}
+.jw .jpt .colAge{flex:0 0 32px;overflow:hidden;text-overflow:ellipsis}
+.jw .jpt .colDrv{flex:0 0 122px;min-width:0;overflow:hidden}
+.jw .jpt .colDet{flex:0 0 82px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.jw .jpt .colEntr{flex:0 0 160px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.jw .jpt .colNom{display:inline-block;max-width:100%;vertical-align:bottom;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.jw .jpt .colDrv .colNom{font-weight:600}
+.jw .jpt .colNom.ouvert{overflow:visible}
+.jw .jpt .colNom.ouvert::after{content:attr(data-full);position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:5;background:#174A8B;color:#fff;border:1px solid #C9A227;padding:3px 8px;white-space:nowrap;font-weight:600;box-shadow:0 3px 10px rgba(23,74,139,.30)}
+.jw .jpt .mu{flex:0 0 110px!important;min-width:0!important}
+.jw .jpt .spb{flex:0 0 132px!important;min-width:0!important}
+.jw .jpt .spb:empty{display:block!important}
+.jw .jpt .co{flex:0 0 48px!important;box-sizing:border-box!important;text-align:center!important}
+.jw .jpt .coVide{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.jw .jpt .bt{flex:0 0 72px!important;justify-content:flex-end!important}
+@media(max-width:1100px) and (min-width:701px){
+  .jw .jpt .in b{flex-basis:150px!important}
+  .jw .jpt .synpast{flex-basis:84px!important;font-size:10px!important}
+  .jw .jpt .colAge{flex-basis:28px}
+  .jw .jpt .colDrv{flex-basis:96px}
+  .jw .jpt .colDet{flex-basis:64px}
+  .jw .jpt .colEntr{flex-basis:128px}
+  .jw .jpt .mu{flex-basis:92px!important}
+  .jw .jpt .spb{flex-basis:90px!important}
+}
+@media(max-width:900px) and (min-width:701px){
+  .jw .jpt .in b{flex-basis:132px!important}
+  .jw .jpt .synpast{flex-basis:76px!important}
+  .jw .jpt .colDet{display:none}
+  .jw .jpt .colDrv{flex-basis:88px}
+  .jw .jpt .colEntr{flex-basis:112px}
+  .jw .jpt .mu{flex-basis:84px!important}
+  .jw .jpt .spb{display:none!important}
+}
+@media(max-width:700px){
+  .jw .jpt{gap:4px!important;padding:4px 5px!important}
+  .jw .jpt .nu{flex:0 0 36px!important;min-width:36px!important}
+  .jw .jpt .in{column-gap:4px!important}
+  .jw .jpt .in b{flex:0 0 31%!important;font-size:12px!important}
+  .jw .jpt .synpast{flex:0 0 11%!important;font-size:9.5px!important;padding:0 2px!important}
+  .jw .jpt .synLong{display:none}
+  .jw .jpt .synCourt{display:inline}
+  .jw .jpt .in small.infoCols{display:flex!important;flex:0 0 36%!important;column-gap:4px!important;font-size:10px!important}
+  .jw .jpt .colAge,.jw .jpt .colDet{display:none}
+  .jw .jpt .colDrv{flex:1 1 0}
+  .jw .jpt .colEntr{flex:1 1 0}
+  .jw .jpt .entrMot{display:none}
+  .jw .jpt .mu{flex:1 1 0!important;min-width:0!important;font-size:10px!important}
+  .jw .jpt .spb{display:none!important}
+  .jw .jpt .co{flex:0 0 30px!important;min-width:30px!important}
+  .jw .jpt .bt{flex:0 0 52px!important}
+  .jw .jpt:has(.bt>div:nth-child(2)) .mu{display:none!important}
+}
