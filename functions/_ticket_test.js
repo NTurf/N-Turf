@@ -220,13 +220,18 @@ export async function quinteAAfficher(db) {
     const p = await prog(db, auj);
     for (const re of (p && p.programme && p.programme.reunions) || []) for (const c of re.courses || [])
       if ((c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) {
-        const arriveeProg = Array.isArray(c.ordreArrivee) ? c.ordreArrivee.flat() : [];
+        const arriveeProg = Array.isArray(c.ordreArrivee)
+          ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])).filter((n) => +n > 0) : [];
         if (arriveeProg.length >= 5) return attente;
         if (c.heureDepart) return Date.now() > c.heureDepart + 45 * 60000 ? attente : courant;
       }
   } catch (e) { /* programme illisible : repli sur l'heure du soir ci-dessous */ }
+  // 30/12/2026 au soir (Bruno) : celui d'aujourd'hui ayant déjà couru, on
+  // bascule de suite ce soir sur celui de demain, sans attendre 20 h ni le
+  // matin. Repli seulement, quand ni l'arrivée ni le programme n'ont pu
+  // le dire : à partir de 19 h, c'est demain qui s'affiche.
   const heureParis = Number(new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }));
-  return heureParis >= 20 ? attente : courant;
+  return heureParis >= 19 ? attente : courant;
 }
 
 // Répare la date d'un Quinté courant daté de la veille seulement s'il
