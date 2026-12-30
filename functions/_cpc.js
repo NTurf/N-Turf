@@ -613,7 +613,7 @@ async function preparerSecoursDemain(db, auj) {
     const prog = await cache(db, 'prog-' + pmuDate(dem), 600, () => get(`${BASE}/${pmuDate(dem)}`));
     const reunions = ((prog && prog.programme && prog.programme.reunions) || []).filter((r) => r.pays && r.pays.code === 'FRA');
     if (!reunions.length) return;
-    let change = false, complet = true;
+    let change = false, complet = true, budget = 4; // préparation progressive : jamais une page bloquée
     for (const reu of reunions) {
       const hippo = joliNom((reu.hippodrome && (reu.hippodrome.libelleCourt || reu.hippodrome.libelleLong)) || '');
       let re = att.reunions.find((x) => memeHippo(x.hippodrome || x.brut, hippo) || numReunion(x) === reu.numOfficiel);
@@ -628,6 +628,10 @@ async function preparerSecoursDemain(db, auj) {
         const ici = re.courses.find((x) => numCourse(x.course) === c.numOrdre);
         // Synthèse de Bruno déjà là : prioritaire, jamais touchée.
         if (ici && Array.isArray(ici.synthese) && ici.synthese.length && !ici.secours) continue;
+        if (ici && ici.secours && Array.isArray(ici.synthese) && ici.partantsSecours
+          && ici.synthese.length >= Math.min(nbSecours(ici.partantsSecours), ici.partantsSecours)) continue;
+        if (budget <= 0) { complet = false; continue; }
+        budget--;
         let y = null;
         try { y = await statFr(db, dem, reu, c); } catch (e) { y = null; }
         if (!y || !y.sel || !y.sel.length) { complet = false; continue; }
@@ -643,7 +647,7 @@ async function preparerSecoursDemain(db, auj) {
     }
     if (complet && att.secoursComplet !== dem) { att.secoursComplet = dem; change = true; }
     if (change) {
-      try { await enrichirCpc(db, att); } catch (e) { /* on garde tel quel */ }
+      if (complet) { try { await enrichirCpc(db, att); } catch (e) { /* on garde tel quel */ } }
       await ecrireContenu(db, 'cpc_attente', att);
     }
   } catch (e) { /* on réessaiera au prochain passage */ }
