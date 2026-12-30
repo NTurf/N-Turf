@@ -890,3 +890,18 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
   .jw .barresFixes .b2 .dispo b{font-size:16px!important}
   .jw .barresFixes.reduit .barre{padding:3px 6px}
 }
+
+/* 30/12/2026 (Bruno, capture Pontchâteau R3C2, page rechargée deux
+   fois) : la première rangée restait cachée sous le bandeau bleu
+   défilant. La mesure de la hauteur de l'en-tête en direct s'est
+   révélée fragile chez lui, on ne s'y fie plus. Solution simple et
+   définitive, sur cette page seulement : l'en-tête du site n'est plus
+   collé en haut, il défile normalement avec la page, et les trois
+   barres se collent tout en haut de l'écran, top:0, trois rangées
+   entières toujours visibles pendant le défilement, variante B
+   réduite dans les partants. Le menu de gauche, fixe, reste
+   accessible, et en remontant en haut de la page on retrouve
+   l'en-tête entier, recherche, mondes et bandeau. Téléphone :
+   même principe, les barres tout en haut. */
+body[data-page="jeu"]>header{position:relative!important;top:auto!important}
+.jw .barresFixes{top:0!important}
