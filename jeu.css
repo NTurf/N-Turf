@@ -704,3 +704,23 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
 @media(max-width:700px){
   .jw .jpt .in b{flex:0 0 118px!important}
 }
+
+/* Outil de statistiques entier dans le cadre (30/12/2026, Bruno) :
+   a cote du titre Partants, la rangee des boutons de statistiques
+   etait en une seule ligne defilante sans barre visible, et
+   l'ecriture portee a 12,5px partout hier l'a fait depasser du
+   cadre : les derniers boutons ne se voyaient pas. La rangee se
+   replie maintenant proprement dans le cadre, boutons tous
+   visibles, carres sans arrondi, ecriture normale lisible, meme
+   ordre et memes libelles. Ordinateur et telephone. */
+.jw .partantsTete{flex-wrap:wrap!important}
+.jw .partantsTete .spzone{flex:1 1 320px!important;min-width:0!important}
+.jw .partantsTete .spbar{flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important;gap:3px!important;font-size:11.5px!important}
+.jw .partantsTete .spbar button,.jw .partantsTete .spbar select{font-size:11.5px!important;padding:2px 5px!important;border-radius:0!important;max-width:100%!important}
+.jw .partantsTete .spbar label{font-size:11.5px!important}
+@media(max-width:700px){
+  .jw .partantsTete .spzone{flex-basis:100%!important}
+  .jw .partantsTete .spbar{font-size:11px!important}
+  .jw .partantsTete .spbar button,.jw .partantsTete .spbar select{font-size:11px!important;padding:2px 4px!important}
+  .jw .partantsTete .spbar label{font-size:11px!important}
+}
