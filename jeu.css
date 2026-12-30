@@ -687,3 +687,20 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .l3{margin-top:7px!important}
 body.pronos-uniforme[data-page="jeu"] .jw .slip .mz input{font-size:14px!important;padding:8px 2px!important}
 body.pronos-uniforme[data-page="jeu"] .jw .slip .go{font-size:15px!important;padding:9px 6px!important}
 body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
+
+/* Cloches des partants alignees en colonne (30/12/2026, Bruno,
+   capture ordinateur Deauville R1C1) : la cloche suivait la longueur
+   du nom du cheval, donc elle n'etait jamais sous celle du dessus.
+   La colonne du nom a maintenant une largeur fixe, le nom long est
+   tronque proprement avec des points de suspension, et la cloche est
+   toujours a la meme place, a droite du nom, en colonne droite.
+   Le reste de la ligne ne bouge pas : numero, casaque, etiquette
+   Synthese, age et sexe, driver ou jockey, poids, corde, entraineur,
+   musique, victoires et places, cote, case a cocher. Telephone et
+   ordinateur, partants toujours sur une seule ligne. */
+.jw .jpt .in b{flex:0 0 192px!important;display:flex!important;align-items:center!important;min-width:0!important;overflow:hidden!important}
+.jw .jpt .in b>a{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.jw .jpt .in b .ntcl{flex:none!important;margin-left:auto!important}
+@media(max-width:700px){
+  .jw .jpt .in b{flex:0 0 118px!important}
+}
