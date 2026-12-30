@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/jeu.css?v=20261230repartition-entiere">
+<link rel="stylesheet" href="/jeu.css?v=20261230flexi-clic">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -345,7 +345,7 @@ function nbComb(){ var t = TY[T]; return t ? nbBase() * (t.duo ? 2 : 1) : 0; }
 // (sauf simples), 25 % en plus au Quinté+. Gain = rapport officiel pour 1 × mise réellement engagée. Étranger : 0,25 comme avant.
 var TARIF = {SG:1, SP:1, SGP:1, CG:2, CP:2, CGP:2, CO:2, TR:2, TO:2, DQ:3, MU:3, S4:1, TI:1, QU:1.5, QN:2};
 function tarif(){ return PAYS ? 0.25 : (TARIF[T] || 1); }
-function coefs(){ var L = [], nb = nbBase(); if (!PAYS && T !== 'SG' && T !== 'SP' && T !== 'SGP' && (nb > 1 || (T === 'MU' && F === 'unitaire' && EN > 4))) { if (T === 'QN' || (T === 'MU' && nb > 1)) L.push(0.25); L.push(0.5); } return L; }
+function coefs(){ var L = [], nb = nbBase(); if (!PAYS && T !== 'SG' && T !== 'SP' && T !== 'SGP' && (nb > 1 || (T === 'MU' && F === 'unitaire' && EN > 4))) { if (T === 'QN' || T === 'DQ' || (T === 'MU' && nb > 1)) L.push(0.25); L.push(0.5); } return L; }
 function coefOk(){ var L = coefs(); if (COEF < 1 && L.indexOf(COEF) < 0) COEF = 1; return COEF; }
 function miseU(){ return Math.round(tarif() * coefOk() * 100) / 100; }
 function flexiTxt(){ var c = coefOk(); return c < 1 ? 'Flexi ' + (c * 100) + ' %' : ''; }
@@ -752,12 +752,12 @@ function slip(){
   // ticket ne permet pas encore de descendre (simples, ticket unitaire).
   if (!PAYS && t) {
     var Lfx = coefs(), simples = (T === 'SG' || T === 'SP' || T === 'SGP');
-    var pot = simples ? [] : ((T === 'QN' || T === 'MU') ? [0.5, 0.25] : [0.5]);
+    var pot = simples ? [] : ((T === 'QN' || T === 'MU' || T === 'DQ') ? [0.5, 0.25] : [0.5]);
     h += '<div class="lflex"><span class="flexLab">Mise par combinaison :</span>' +
       '<button type="button" data-flexi="1" class="' + (COEF === 1 ? 'on' : '') + '" aria-pressed="' + (COEF === 1) + '">Plein ' + N(tarif()) + '</button>' +
       pot.map(function(c){ var ok = Lfx.indexOf(c) >= 0; return '<button type="button" data-flexi="' + c + '" class="' + (COEF === c ? 'on' : '') + '" aria-pressed="' + (COEF === c) + '"' + (ok ? '' : ' disabled title="Flexi dès 2 combinaisons, en combiné ou en champ"') + '>Flexi ' + (c * 100) + ' % · ' + N(Math.round(tarif() * c * 100) / 100) + '</button>'; }).join('') +
       (simples ? '<span class="flexNote">Pas de Flexi sur les simples, mise au − / +.</span>'
-        : (!Lfx.length ? '<span class="flexNote">Flexi dès 2 combinaisons, en combiné ou en champ.</span>' : '')) +
+        : (!Lfx.length ? '<span class="flexNote">' + (T === 'MU' ? 'Flexi dès 2 combinaisons : passe en combiné, par exemple Multi en 4 avec 5 chevaux = 5 combinaisons.' : 'Flexi dès 2 combinaisons, en combiné ou en champ.') + '</span>' : '')) +
       '</div>';
   }
   if (!PAYS && D && D.budget) { var bb = D.budget, dispoB = bb.ouvert ? bb.capital : Math.max(bb.capital, bb.budget);
@@ -911,7 +911,20 @@ function brancherCourse(){
     $('parier').textContent = 'VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '');
   }
   $('mise').onchange = function(){ lireMise(); majMise(); };
-  document.querySelectorAll('[data-flexi]').forEach(function(b){ b.onclick = function(){ if (b.disabled) return; COEF = +b.getAttribute('data-flexi'); majMise(); }; });
+  // Flexi (30/12/2026, Bruno : boutons sans effet chez lui) : un seul
+  // écouteur délégué, posé une fois, qui survit aux redessins de la page,
+  // et redessin complet au clic pour que le total et le bouton choisi se
+  // voient aussitôt. Multi en 4 combiné avec 5 chevaux : 15 en plein,
+  // 7,50 en Flexi 50 %, 3,75 en Flexi 25 %.
+  if (!window.__ntFlexi) { window.__ntFlexi = 1;
+    document.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('[data-flexi]');
+      if (!b || b.disabled) return;
+      e.preventDefault();
+      COEF = +b.getAttribute('data-flexi');
+      if (D && D.course) dessinerCourse();
+    });
+  }
   $('mm').onclick = function(e){ e.preventDefault(); lireMise(); var L = coefs(), i; if (COEF > 1) COEF--; else { i = L.indexOf(COEF); if (COEF === 1 && L.length) COEF = L[L.length - 1]; else if (i > 0) COEF = L[i - 1]; } majMise(); };
   $('mp').onclick = function(e){ e.preventDefault(); lireMise(); var L = coefs(), i = L.indexOf(COEF); if (COEF < 1 && i >= 0 && i < L.length - 1) COEF = L[i + 1]; else if (COEF < 1) COEF = 1; else COEF++; majMise(); };
   $('ajout').onclick = function(){

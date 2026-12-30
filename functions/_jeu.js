@@ -21,7 +21,8 @@ export function flexisPermis(t, nb, nChevaux) {
   if (t === 'SG' || t === 'SP' || t === 'P5') return []; // Pick 5 : ligne à 2 neurones, pas de Flexi
   if (!(nb > 1 || (t === 'MU' && nChevaux > 4))) return [];
   // Multi : Flexi 50 % et 25 % sur les formules à plusieurs combinaisons (combiné, champ réduit/total), comme au PMU
-  return (t === 'QN' || (t === 'MU' && nb > 1)) ? [0.25, 0.5] : [0.5];
+  // 2 sur 4 : Flexi 50 % et 25 % aussi, comme au PMU.
+  return (t === 'QN' || t === 'DQ' || (t === 'MU' && nb > 1)) ? [0.25, 0.5] : [0.5];
 }
 // Remise à zéro de La Balançoire (Bruno, 18/12/2026) : au premier passage du 19/12, cagnottes, dettes, sélections,
 // mouvements, classements et statistiques repartent de zéro. Avant, les sélections du 19/12 attendent minuit.
