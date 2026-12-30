@@ -26,7 +26,7 @@
 <div class="pills" id="fDisc" style="display:none"></div>
 <div class="pills" id="fPer"></div>
 <div id="rendu"></div>
-<section class="card" id="cpc"><h2>Synthèse course par course : bilan</h2>
+<section class="card" id="bilanCpc"><h2>Synthèse course par course : bilan</h2>
 <p class="note2">La sélection de Bruno, course après course, suivie en toute transparence sur plus de 1 000 courses. Aucune promesse de gain : le rendement reste inférieur à 1.</p>
 <div id="renduCpc"><p class="empty">Chargement…</p></div></section>
 <p><a class="btn ghost" href="/stats-int.html">🌍 Nos sélections à l'étranger : les résultats</a></p>
@@ -39,7 +39,7 @@
 <div id="renduStat"><p class="empty">Chargement…</p></div></section>
 </div>
 <div id="partieQuinte">
-<section class="card" id="quinte"><h2>📊 Le Quinté+ de Bruno : le bilan</h2>
+<section class="card" id="bilanQuinte"><h2>📊 Le Quinté+ de Bruno : le bilan</h2>
 <p class="note2" id="sqHist">Le Quinté+ de Bruno, suivi jour après jour depuis plus d'un an. Arrivées et rapports officiels du PMU, en toute transparence.</p>
 <div id="sqRendu"><p class="empty">Chargement…</p></div></section>
 <section class="card" id="cTk"><h2>Bilan cumulé des tickets du Quinté+</h2><div id="renduTk"><p class="empty">Chargement…</p></div></section>
@@ -63,8 +63,15 @@ function ordonnerStats(){
   if (quinteDabord) z.insertBefore(q, c); else z.insertBefore(c, q);
   if (maj) z.appendChild(maj);
   if (archives) z.appendChild(archives);
+  // Une seule partie visible à la fois (30/12/2026) : avant, les deux parties
+  // restaient affichées l'une sous l'autre et l'ancre #quinte faisait défiler
+  // la page loin du premier écran, si bien qu'on tombait sur le course par
+  // course sans voir les statistiques Quinté ni le choix en haut.
+  q.hidden = !quinteDabord;
+  c.hidden = quinteDabord;
   document.getElementById('choixQuinte').className = quinteDabord ? 'on' : '';
   document.getElementById('choixCpc').className = quinteDabord ? '' : 'on';
+  if (!z.hidden) window.scrollTo(0, 0);
 }
 ordonnerStats();
 window.addEventListener('hashchange', function(){ ordonnerStats(); });
@@ -250,7 +257,7 @@ function dessinerCpc(B){
 fetch('/api/membres/stats', {credentials:'same-origin'})
   .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
   .then(function(d){
-    $('zone').hidden = false;
+    $('zone').hidden = false; ordonnerStats();
     C = d.archive && d.archive.courses || [];
     C.sort(function(a, b){ return (jour(a.d) || 0) - (jour(b.d) || 0); });
     if (!C.length) { $('rendu').innerHTML = '<p class="empty">Les résultats arrivent.</p>'; return; }
@@ -300,7 +307,7 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
   }
   fetch('/api/membres/stats-quinte', {credentials:'same-origin'}).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); }).then(function(x){
     if (!x.ok) { z.innerHTML = '<p class="note">🔒 ' + (x.d && x.d.erreur || 'Réservé aux membres.') + ' <a href="/inscription.html#connexion">Se connecter</a></p>'; return; }
-    D = x.d; dessinerSQ();
+    D = x.d; var zz = document.getElementById('zone'); if (zz && zz.hidden) { zz.hidden = false; ordonnerStats(); } dessinerSQ();
   }).catch(function(){ z.innerHTML = '<p class="empty">Résultats indisponibles pour le moment.</p>'; });
 })();
 </script>
