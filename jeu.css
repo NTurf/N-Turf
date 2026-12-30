@@ -750,3 +750,62 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{font-size:14px!important}
   .jw .syn .aide .ch{width:calc((100% - 42px)/8)!important;min-width:0!important;height:60px!important;margin:0 0 0 6px!important;padding:0!important;font-size:26px!important;vertical-align:middle!important;border-radius:0!important}
   .jw .syn .ch i{font-size:18px!important}
 }
+
+/* Trois barres fixes en haut du course par course (30/12/2026, Bruno,
+   variante B validée sur maquette) : choix des courses, synthèse de la
+   course, choix du type de jeu, les unes sous les autres, collées en
+   haut comme l'outil de validation collé en bas. Pleines en haut de la
+   page, environ 145px sur téléphone ; réduites dès qu'on descend dans
+   les partants, environ 110px, heures des courses masquées et cases de
+   synthèse plus basses, pour laisser plus de place aux chevaux. Sur
+   ordinateur, même principe, ligne entière dans le cadre. Boutons
+   carrés sans arrondi, bleu marine et doré fin, écriture normale.
+   La barre du compte est masquée dans la vue course : le disponible
+   n'apparaît qu'une fois, dans la barre synthèse ; engagés, banque et
+   dette Picsou restent dans Mon bilan, l'alerte dette reste en haut. */
+.jw .vue-course .cpt{display:none!important}
+.jw .barresFixes{position:sticky;top:0;z-index:7;margin:0 0 6px;box-shadow:0 4px 10px rgba(23,74,139,.25)}
+.jw .barresFixes .barre{display:flex;align-items:center;gap:6px;padding:5px 8px}
+.jw .barresFixes .b1{background:#174A8B;color:#fff}
+.jw .barresFixes .b1 .reu{flex:none;background:#F0B429;color:#174A8B;padding:5px 9px;white-space:nowrap;font-weight:600!important}
+.jw .barresFixes .b1 .courses{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.jw .barresFixes .b1 .courses::-webkit-scrollbar{display:none}
+.jw .barresFixes .b1 .courses button{flex:none;border:1px solid #F0B429;border-radius:0;background:#fff;color:#174A8B;padding:5px 9px;cursor:pointer;white-space:nowrap;font-weight:400!important}
+.jw .barresFixes .b1 .courses button.on{background:#F0B429;font-weight:600!important}
+.jw .barresFixes .b1 .courses button small{color:#3B5078}
+.jw .barresFixes .b2{background:#1d4e89;color:#fff;border-top:1px solid #F0B429}
+.jw .barresFixes .b2 .rc{flex:none;line-height:1.15;white-space:nowrap;font-weight:600!important}
+.jw .barresFixes .b2 .rc small{display:block;color:#FFE9A8;font-size:11px!important;max-width:118px;overflow:hidden;text-overflow:ellipsis}
+.jw .barresFixes .b2 .cases{display:flex;gap:4px;flex:1;min-width:0}
+.jw .barresFixes .b2 .cases button{flex:1 1 0;min-width:0;height:42px;border:1px solid #F0B429;border-radius:0;background:#fff;color:#174A8B;font-size:19px!important;font-weight:600!important;cursor:pointer;padding:0}
+.jw .barresFixes .b2 .cases button.piv{background:#F0B429}
+.jw .barresFixes .b2 .cases .cad{flex:1 1 0;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid #F0B429;background:#EEF3FB;font-size:15px!important}
+.jw .barresFixes .b2 .barSynVide{flex:1;color:#FFE9A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jw .barresFixes .b2 .dispo{flex:none;text-align:right;line-height:1.15}
+.jw .barresFixes .b2 .dispo small{display:block;font-size:11px!important;color:#B5D4F4}
+.jw .barresFixes .b2 .dispo b{color:#F0B429;font-size:18px!important;font-weight:600!important}
+.jw .barresFixes .b3{background:#fff;border-bottom:3px solid #F0B429}
+.jw .barresFixes .b3 .etq{flex:none;color:#3B5078;white-space:nowrap}
+.jw .barresFixes .b3 .types{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.jw .barresFixes .b3 .types::-webkit-scrollbar{display:none}
+.jw .barresFixes .b3 .types button{flex:1 0 auto;border:1px solid #C9A227;border-radius:0;background:#fff;color:#174A8B;padding:7px 10px;cursor:pointer;white-space:nowrap;font-weight:400!important}
+.jw .barresFixes .b3 .types button.on{background:#174A8B;color:#fff;border-color:#174A8B;box-shadow:inset 0 0 0 1px #F6D77A;font-weight:600!important}
+.jw .jpt.flash{background:#fff4d6!important}
+/* Réduites au défilement : on regagne de la place pour les partants */
+.jw .barresFixes.reduit .barre{padding:3px 8px}
+.jw .barresFixes.reduit .b1 .reu{padding:3px 8px}
+.jw .barresFixes.reduit .b1 .courses button{padding:3px 8px}
+.jw .barresFixes.reduit .b1 .courses button small{display:none}
+.jw .barresFixes.reduit .b2 .rc small{display:none}
+.jw .barresFixes.reduit .b2 .cases button{height:32px;font-size:17px!important}
+.jw .barresFixes.reduit .b2 .cases .cad{height:32px}
+.jw .barresFixes.reduit .b3 .types button{padding:4px 9px}
+@media(min-width:701px){
+  .jw .barresFixes .b1 .courses,.jw .barresFixes .b3 .types{overflow-x:visible}
+  .jw .barresFixes .b1 .courses button,.jw .barresFixes .b3 .types button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px}
+  .jw .barresFixes .b2 .rc small{max-width:220px}
+}
+@media(max-width:700px){
+  .jw .barresFixes .b2 .rc small{max-width:82px}
+  .jw .barresFixes .b3 .etq{display:none}
+}

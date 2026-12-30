@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261229telephone-calibre">
-<link rel="stylesheet" href="/jeu.css?v=20261230synthese-ordinateur">
+<link rel="stylesheet" href="/jeu.css?v=20261230barres-fixes">
 <link rel="stylesheet" href="/pronostics.css?v=20261229arrivees-max">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -284,6 +284,7 @@ function compte(c){
     '</div><div class="formPicsou" id="formPicsou"' + (PICSOU_OUVERT ? '' : ' hidden') + '></div>';
   var bp = $('btnRembourserPicsou'); if (bp) bp.onclick = function(){ basculerRemboursement(); };
   if (PICSOU_OUVERT) remplirFormPicsou(false);
+  var bd = $('barDispo'); if (bd) bd.textContent = N(dp.dispo);
   var rg = c.regularisation, rel = $('regul');
   if (rel) { rel.hidden = !rg; if (rg) {
     var rp = rg.pari, det = '';
@@ -294,7 +295,7 @@ function compte(c){
     rel.innerHTML = '✅ Régularisation N-TURF : <b>+' + N(rg.montant) + ' neurones</b> crédités sur ton capital le ' + E(rg.quand.slice(8, 10) + '/' + rg.quand.slice(5, 7)) + '.' + det;
   } }
 }
-function aller(v){ VUE = v; document.querySelectorAll('#ong [data-v]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (v === 'course' ? 'prog' : v)); }); ({prog:vProg, course:vCourse, paris:vParis, compte:vCompte, stats:vStats, regles:vRegles})[v](); window.scrollTo(0, 0); }
+function aller(v){ VUE = v; var ap = $('app'); if (ap) ap.classList.toggle('vue-course', v === 'course'); document.querySelectorAll('#ong [data-v]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (v === 'course' ? 'prog' : v)); }); ({prog:vProg, course:vCourse, paris:vParis, compte:vCompte, stats:vStats, regles:vRegles})[v](); window.scrollTo(0, 0); }
 
 // ---------- Programme ----------
 function vProg(){
@@ -436,19 +437,41 @@ function pick5Texte(S, c, d){
     (rp ? '. Joué en ' + n + ' chevaux (' + lignes + ' ligne' + (lignes > 1 ? 's' : '') + ' à 2 €, ' + N(lignes * 2) + ' €), il rapporte <b>' + N(rp.euros * 2) + ' €</b> (' + E(rp.nom.replace('Super Pick 5 ', '')) + ' ' + N(rp.euros) + ' € pour 1 €).' : ' (rapport en attente).') + '</p>';
 }
 function dessinerCourse(){
-  var d = D, c = d.course, t = TY[T];
+  var d = D, c = d.course, t = TY[T], S = d.site;
   prepPL();
+  // Trois barres fixes en haut (30/12/2026, Bruno, variante B validée sur
+  // maquette) : choix des courses, synthèse de la course, choix du type de
+  // jeu, les unes sous les autres, comme l'outil de validation fixe en bas.
+  // Pleines en haut de la page, réduites dès qu'on descend dans les
+  // partants pour laisser plus de place aux chevaux. Elles remplacent
+  // l'ancienne rangée des autres courses, la ligne budget répétée et le
+  // bloc type de jeu : le disponible n'apparaît qu'une fois, ici.
+  var barres = '<div class="barresFixes' + (window.scrollY > 160 ? ' reduit' : '') + '" id="barresFixes">' +
+    '<div class="barre b1"><span class="reu">R' + d.r + ' · ' + E(d.hippo) + '</span><span class="courses">' +
+    (d.autres && d.autres.length ? d.autres : [{c:d.c, heure:c.heure}]).map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + (x.heure ? ' <small>' + hm(x.heure) + '</small>' : '') + '</button>'; }).join('') +
+    '</span></div>' +
+    '<div class="barre b2"><span class="rc">R' + d.r + 'C' + d.c + '<small>' + E(c.libelle || '') + (c.heure ? ' · ' + hm(c.heure) : '') + '</small></span><span class="cases">' +
+    (S && S.sel && S.sel.length
+      ? S.sel.map(function(n, k){ return '<button type="button" data-syn="' + n + '" class="' + (k < 3 ? 'piv' : '') + '" title="Aller au n°' + n + ' dans les partants">' + n + '</button>'; }).join('') +
+        (S.masques ? new Array(S.masques + 1).join('<span class="cad" title="Synthèse masquée">🔒</span>') : '')
+      : '<span class="barSynVide">' + (VIS ? 'Pas de synthèse publiée sur cette course.' : 'La synthèse arrive.') + '</span>') +
+    '</span>' + (CPT ? '<span class="dispo"><small>Disponible</small><b id="barDispo">' + N(dispoProchaine(CPT).dispo) + '</b></span>' : '') + '</div>' +
+    (!VIS && d.ouvert && d.paris.length && d.types.length && t
+      ? '<div class="barre b3"><span class="etq">1 · Type de jeu</span><span class="types">' +
+        d.types.filter(function(k){ return TY[k]; }).map(function(k){ return '<button type="button" class="' + (k === T ? 'on' : '') + '" data-t="' + k + '" aria-pressed="' + (k === T ? 'true' : 'false') + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') +
+        '</span></div>'
+      : '') +
+    '</div>';
   var arr5 = (c.arrivee || []).slice(0, limiteArrivee(d.r, d.c)), top = {}; arr5.forEach(function(n){ top[n] = 1; });
-  var h = '<div class="jch"><div class="jct"><a href="#" id="ret" style="font-size:22px;text-decoration:none;color:#174A8B">‹</a><span class="rc">R' + d.r + 'C' + d.c + '</span><span class="hp">' + E(d.hippo) + '</span><span class="hr">' + hm(c.heure) + '</span>' + (estQuinteCourse(d.r, d.c) ? '<span style="background:#C8102E;color:#fff;border-radius:0;padding:2px 8px;font-weight:900;margin-left:6px">Quinté+</span>' : '') + (estPick5Course(d.r, d.c) ? '<span style="background:#6A1B9A;color:#fff;border-radius:0;padding:2px 8px;font-weight:900;margin-left:6px">Super Pick 5</span>' : '') + '</div>' +
+  var h = barres + '<div class="jch"><div class="jct"><a href="#" id="ret" style="font-size:22px;text-decoration:none;color:#174A8B">‹</a><span class="rc">R' + d.r + 'C' + d.c + '</span><span class="hp">' + E(d.hippo) + '</span><span class="hr">' + hm(c.heure) + '</span>' + (estQuinteCourse(d.r, d.c) ? '<span style="background:#C8102E;color:#fff;border-radius:0;padding:2px 8px;font-weight:900;margin-left:6px">Quinté+</span>' : '') + (estPick5Course(d.r, d.c) ? '<span style="background:#6A1B9A;color:#fff;border-radius:0;padding:2px 8px;font-weight:900;margin-left:6px">Super Pick 5</span>' : '') + '</div>' +
     '<h2>' + E(c.libelle) + '</h2><div class="chips">' + [c.discipline && c.discipline.charAt(0) + c.discipline.slice(1).toLowerCase().replace(/_/g, ' '), c.allocation && Number(c.allocation).toLocaleString('fr-FR') + ' €', c.distance && c.distance + ' m', c.depart, c.partants.filter(function(p){ return !p.np; }).length + ' partants', {CORDE_GAUCHE:'corde à gauche', CORDE_DROITE:'corde à droite'}[c.corde]].filter(Boolean).map(function(x){ return '<span>' + E(x) + '</span>'; }).join('') + '</div>';
   if (c.arrivee && c.arrivee.length) {
     var mes = {}; d.mesParis.forEach(function(p){ String(p.ecrit).split(/[^0-9]+/).forEach(function(n){ if (n) mes[+n] = 1; }); });
     var cites = {}; ((d.site && d.site.sel) || []).concat((d.site && d.site.hors) || []).forEach(function(n){ cites[n] = 1; });
     h += '<div class="clo">Arrivée' + (c.definitive ? '' : ' <small>(provisoire)</small>') + ' : <span class="arrv">' + c.arrivee.slice(0, limiteArrivee(d.r, d.c)).map(function(n){ return '<span class="arrCase' + (mes[n] || cites[n] ? ' hit' : '') + '">' + n + '</span>'; }).join('<span class="arrTiret">-</span>') + '</span></div>';
   } else h += '<div class="clo' + (d.ouvert ? '' : ' non') + '" id="clo"></div>';
-  h += '</div><div class="autres">' + d.autres.map(function(x){ return '<button type="button" data-ac="' + x.c + '" class="' + (x.c === d.c ? 'on' : '') + '">C' + x.c + ' <small>' + hm(x.heure) + '</small></button>'; }).join('') + '</div>';
+  h += '</div>';
   // 1. Synthèse N-TURF (course par course publié, ou Quinté+), avec les marques de Bruno ; visiteur : les 3 premiers
-  var S = d.site;
   // Marques de Bruno sur la liste des partants (29/12/2026) : ❤ coup de cœur,
   // ★ rouge cheval noté, ★ bleue cheval repéré, 💛 Cœur des joueurs, ⚡ alerte.
   // Devant le nom, en gros, pour être vues au premier regard sur téléphone.
@@ -510,8 +533,7 @@ function dessinerCourse(){
   if (d.mesParis.length) h += '<div class="blk"><h2>Mes sélections sur cette course</h2>' + d.mesParis.map(carte).join('') + '</div>';
   // 4. La Balançoire (membres, course ouverte) : on joue directement sur la course
   if (!VIS && d.ouvert && d.paris.length && d.types.length && t) {
-    h += blocBudget();
-    h += '<div class="blk jeuType"><div class="et"><span>1</span><b>Choisis ton type de jeu</b></div><div class="typ">' + d.types.filter(function(k){ return TY[k]; }).map(function(k){ return '<button type="button" class="' + TY[k].cl + (k === T ? ' on' : '') + '" data-t="' + k + '" aria-pressed="' + (k === T ? 'true' : 'false') + '" title="' + TY[k].n + '">' + TY[k].c + '</button>'; }).join('') + '</div><p class="aide jeuTypeNom">' + t.n + '</p></div>';
+    // Type de jeu choisi dans la barre fixe du haut (étape 1), repris dans l'outil de validation en bas.
     h += '<div class="blk oc" id="outilsC"></div>'; // étape 2 : outils intégrés (répartition, réducteur) : le joueur reste sur sa course
     h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div><div class="spzone"></div></div>' + legForme + legMarques;
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
@@ -738,6 +760,12 @@ function jouerReducteur(tickets, code){
 function brancherCourse(){
   $('ret').onclick = function(e){ e.preventDefault(); location.hash = ''; aller('prog'); };
   document.querySelectorAll('[data-ac]').forEach(function(b){ b.onclick = function(){ ouvrir(JP, D.r, +b.getAttribute('data-ac')); }; });
+  document.querySelectorAll('[data-syn]').forEach(function(b){ b.onclick = function(){
+    var el = document.querySelector('.jpt[data-n="' + b.getAttribute('data-syn') + '"]'); if (!el) return;
+    var bf = $('barresFixes'), haut = bf ? bf.offsetHeight : 0;
+    window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - haut - 8, behavior:'smooth'});
+    el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 1600);
+  }; });
   document.querySelectorAll('[data-an]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); annuler(a, function(){ vCourse(); }); }; });
   if (!$('vider')) { horloge(); return; }
   document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ T = b.getAttribute('data-t'); COEF = 1; if (TY[T].f.indexOf(F) < 0) F = 'unitaire'; SEL = []; B = []; AS = []; PL = []; PCUR = 0; TOUT = false; MSG = ''; dessinerCourse(); }; });
@@ -803,6 +831,10 @@ function brancherCourse(){
   };
   horloge();
 }
+// Barres fixes réduites dès qu'on descend dans les partants (variante B)
+window.addEventListener('scroll', function(){
+  var bf = $('barresFixes'); if (bf) bf.classList.toggle('reduit', window.scrollY > 160);
+}, {passive:true});
 var HT = null;
 function horloge(){
   clearInterval(HT);
