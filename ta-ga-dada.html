@@ -346,7 +346,10 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   }
   function mediaHtml(v) {
     if (v.type === 'photo') {
-      return '<div class="tg-media"><img src="' + E(v.embedUrl) + '" alt="' + E(v.titre) + '" loading="lazy"></div>';
+      // Fiche avec son (30/12/2026) : image plein écran plus la voix du
+      // personnage, lue dans la fiche par le bouton Son, sans quitter le fil.
+      return '<div class="tg-media"><img src="' + E(v.embedUrl) + '" alt="' + E(v.titre) + '" loading="lazy">' +
+        (v.audioUrl ? '<audio data-tg-audio preload="none" src="' + E(v.audioUrl) + '"></audio>' : '') + '</div>';
     }
     if (DIRECT[v.plateforme]) {
       return '<div class="tg-media"><video data-tg-video src="' + E(v.embedUrl) + '"' +
@@ -361,7 +364,7 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
   function nombre(n) { return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + ' k' : String(n || 0); }
   function carte(v, i, total) {
     var nom = qui(v);
-    var son = v.type !== 'photo' && DIRECT[v.plateforme]
+    var son = (v.type !== 'photo' && DIRECT[v.plateforme]) || v.audioUrl
       ? '<button type="button" class="tg-son" data-tg-son aria-label="Mettre ou couper le son" title="Son">' +
         '<span class="tg-ico" aria-hidden="true">🔇</span><span class="tg-son-mot">Son</span></button>' : '';
     return '<article class="tg-carte" data-media="' + v.id + '">' + mediaHtml(v) +
@@ -490,6 +493,34 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
       return v.contexte === filtre;
     });
   }
+  // Fiche avec son : le fichier .mp3.b64 est décodé une seule fois, à la
+  // première écoute, puis lu dans la fiche. Un seul son à la fois dans le
+  // fil, et il s'arrête dès qu'on fait défiler vers une autre fiche.
+  function basculerSonFiche(a, b) {
+    function majBouton() {
+      var enLecture = !a.paused && !a.ended;
+      b.querySelector('.tg-ico').textContent = enLecture ? '🔊' : '🔇';
+      b.classList.toggle('actif', enLecture);
+    }
+    if (!a.paused) { a.pause(); majBouton(); return; }
+    fil.querySelectorAll('audio[data-tg-audio]').forEach(function (x) { if (x !== a) x.pause(); });
+    fil.querySelectorAll('video[data-tg-video]').forEach(function (x) { x.muted = true; });
+    function jouer() { a.play().then(majBouton).catch(function () { toast('Le son n’a pas pu démarrer, réessaie.'); }); }
+    if (a.dataset.pret) { jouer(); return; }
+    var src = a.getAttribute('src') || '';
+    if (!/\.b64(\?|$)/.test(src)) { a.dataset.pret = '1'; jouer(); return; }
+    b.querySelector('.tg-ico').textContent = '⏳';
+    fetch(src, { cache: 'force-cache' }).then(function (r) { return r.text(); }).then(function (txt) {
+      var brut = atob(txt.replace(/\s/g, ''));
+      var octets = new Uint8Array(brut.length);
+      for (var i = 0; i < brut.length; i++) octets[i] = brut.charCodeAt(i);
+      a.src = URL.createObjectURL(new Blob([octets], { type: 'audio/mpeg' }));
+      a.dataset.pret = '1';
+      a.addEventListener('ended', majBouton);
+      a.addEventListener('pause', majBouton);
+      jouer();
+    }).catch(function () { b.querySelector('.tg-ico').textContent = '🔇'; toast('Le son n’a pas pu charger, réessaie.'); });
+  }
   var observateur = null;
   function brancher() {
     if (observateur) observateur.disconnect();
@@ -505,7 +536,10 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
     });
     fil.querySelectorAll('[data-tg-son]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var v = b.closest('.tg-carte').querySelector('video');
+        var carteEl = b.closest('.tg-carte');
+        var a = carteEl.querySelector('audio[data-tg-audio]');
+        if (a) { basculerSonFiche(a, b); return; }
+        var v = carteEl.querySelector('video');
         if (!v) return;
         v.muted = !v.muted;
         b.querySelector('.tg-ico').textContent = v.muted ? '🔇' : '🔊';
@@ -544,12 +578,12 @@ body[data-page="tagada"] .pub-partenaire,body[data-page="tagada"]>footer,body[da
       observateur = new IntersectionObserver(function (entrees) {
         entrees.forEach(function (e) {
           var v = e.target.querySelector('video[data-tg-video]');
-          if (!v) return;
+          var a = e.target.querySelector('audio[data-tg-audio]');
           if (e.isIntersecting && e.intersectionRatio >= 0.55) {
-            v.preload = 'auto';
-            v.play().catch(function () {});
+            if (v) { v.preload = 'auto'; v.play().catch(function () {}); }
           } else {
-            v.pause();
+            if (v) v.pause();
+            if (a && !a.paused) a.pause();
           }
         });
       }, { root: fil, threshold: [0, 0.55, 1] });

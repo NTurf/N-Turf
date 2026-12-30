@@ -80,7 +80,11 @@ export async function publierCoupsDeCoeurDus(db) {
       const cle = 'bt-' + jour + '-r' + c.reunion + 'c' + c.course;
       const deja = await db.prepare('SELECT id FROM fm_videos WHERE user_id = ? AND plateforme = ? AND video_id = ?')
         .bind(u.id, 'nturf', cle).first();
-      if (deja) continue;
+      if (deja) {
+        if (c.son) await db.prepare('UPDATE fm_videos SET audio_url = COALESCE(audio_url, ?) WHERE id = ?')
+          .bind(c.son, deja.id).run();
+        continue;
+      }
       const image = '/api/bruno-turfiste-image?d=' + jour + '&i=' + c.index;
       // Variante fun : deux fois par jour au maximum, sinon coup de cœur.
       const jeu = c.jeu && jeuxPublies < 2 ? c.jeu : null;
@@ -91,10 +95,10 @@ export async function publierCoupsDeCoeurDus(db) {
         : 'Mon coup de cœur à ' + c.hippo + ' : le ' + c.coeur.num + ' ' + c.coeur.nom;
       await db.prepare(`INSERT OR IGNORE INTO fm_videos
           (user_id, plateforme, video_id, url, embed_url, couverture, titre, description,
-           categorie, jour, statut, cree, maj, valide_le, type, contexte, fiche_id)
-        VALUES (?, 'nturf', ?, ?, ?, ?, ?, NULL, 'jour', ?, 'valide', ?, ?, ?, 'photo', 'vitrine', NULL)`)
+           categorie, jour, statut, cree, maj, valide_le, type, contexte, fiche_id, audio_url)
+        VALUES (?, 'nturf', ?, ?, ?, ?, ?, NULL, 'jour', ?, 'valide', ?, ?, ?, 'photo', 'vitrine', NULL, ?)`)
         .bind(u.id, cle, image, image, image, titre, jour,
-          sqlUtc(heurePublication), sqlUtc(heurePublication), sqlUtc(heurePublication))
+          sqlUtc(heurePublication), sqlUtc(heurePublication), sqlUtc(heurePublication), c.son || null)
         .run();
     }
   } catch (e) { /* le fil doit s'ouvrir même si la publication automatique échoue */ }

@@ -49,7 +49,7 @@ export async function prepVideosVitrine(db) {
       cree TEXT NOT NULL DEFAULT (datetime('now')),
       PRIMARY KEY (media_id, user_id))`),
   ]);
-  for (const col of ["type TEXT NOT NULL DEFAULT 'video'", "contexte TEXT NOT NULL DEFAULT 'vitrine'", 'fiche_id INTEGER']) {
+  for (const col of ["type TEXT NOT NULL DEFAULT 'video'", "contexte TEXT NOT NULL DEFAULT 'vitrine'", 'fiche_id INTEGER', 'audio_url TEXT']) {
     try { await db.prepare('ALTER TABLE fm_videos ADD COLUMN ' + col).run(); } catch (e) { /* colonne déjà là */ }
   }
   await db.prepare('CREATE INDEX IF NOT EXISTS fm_videos_contexte ON fm_videos (contexte, fiche_id, statut, jour)').run();
@@ -189,7 +189,7 @@ export async function resoudreLienVideo(brut) {
 export const vueMedia = (r) => ({
   id: r.id, type: r.type || 'video', contexte: r.contexte || 'vitrine', ficheId: r.fiche_id || null,
   plateforme: r.plateforme, plateformeNom: nomPlateforme(r.plateforme),
-  url: r.url, embedUrl: r.embed_url, couverture: r.couverture || null,
+  url: r.url, embedUrl: r.embed_url, couverture: r.couverture || null, audioUrl: r.audio_url || null,
   titre: r.titre, description: r.description || '', categorie: r.categorie,
   jour: r.jour || null, statut: r.statut, cree: r.cree,
 });

@@ -26,6 +26,17 @@
 // Variante fun occasionnelle (demande de Bruno le 30/12/2026) : une ou deux
 // courses par jour au maximum peuvent porter en plus un champ
 //   jeu: { type: 'Trio', chevaux: [{ num: 12, nom: 'Her Christopher' }, ...] }
+// Fiche avec son (demande de Bruno le 30/12/2026) : chaque course porte
+// aussi un champ son: '/audio/bt-AAAA-MM-JJ-rNcN.mp3.b64', la voix d'homme
+// du personnage, même voix chaleureuse d'une fiche à l'autre (voix de
+// synthèse masculine française « Heartfelt Violin », avocado_v2:vdc_2561_fr_fr,
+// jamais la voix réelle de Bruno ni celle d'Hervé), qui annonce le coup de
+// cœur et l'associé en une douzaine de secondes. Chaque soir, l'agent qui
+// ajoute la journée du lendemain génère les sons avec cette même voix,
+// les allège en mono 48 kb/s, les encode en base64 dans audio/, et retire
+// les sons de plus de deux semaines. Sans champ son, la fiche reste une
+// image seule, rien n'est inventé.
+//
 // ou type 'Multi'. L'image de cette course devient alors « Allez, j'ai
 // pété les câbles ! Je fais un Trio / un Multi », à la place du coup de
 // cœur, même heure et même cadence. Composition honnête : le coup de cœur
@@ -37,14 +48,18 @@ export const CHOIX_BRUNO_TURFISTE = {
   // courses choisies, huit images dans la journée.
   '2026-12-30': [
     { hippo: 'Pontchâteau', reunion: 3, course: 1, prix: 'Prix du Café PMU « Le Myros »', depart: '11h19', discipline: 'trot',
+      son: '/audio/bt-2026-12-30-r3c1.mp3.b64',
       coeur: { num: 17, nom: 'Mystic Man' }, associe: { num: 3, nom: 'Mae Scott' } },
     { hippo: 'Pontchâteau', reunion: 3, course: 2, prix: 'Prix de la Ville de Pontchâteau', depart: '11h51', discipline: 'trot',
+      son: '/audio/bt-2026-12-30-r3c2.mp3.b64',
       coeur: { num: 13, nom: 'Lubie de Celiniere' }, associe: { num: 18, nom: 'Lara de Chenu' } },
     { hippo: 'Pontchâteau', reunion: 3, course: 3, prix: 'Prix de la Société du Trotteur Français', depart: '12h23', discipline: 'trot',
+      son: '/audio/bt-2026-12-30-r3c3.mp3.b64',
       coeur: { num: 10, nom: 'Kalathas du Bocage' }, associe: { num: 13, nom: 'Kontessa Dream' } },
     // Variante fun du jour : Trio sur la course du Quinté+, coup de cœur,
     // associé et troisième numéro visible de la synthèse publique.
     { hippo: 'Deauville', reunion: 1, course: 1, prix: 'Prix de Giverny', depart: '13h55', discipline: 'galop',
+      son: '/audio/bt-2026-12-30-r1c1.mp3.b64',
       coeur: { num: 12, nom: 'Her Christopher' }, associe: { num: 3, nom: 'Olympic Goal' },
       jeu: { type: 'Trio', chevaux: [
         { num: 12, nom: 'Her Christopher' },
@@ -52,12 +67,16 @@ export const CHOIX_BRUNO_TURFISTE = {
         { num: 14, nom: 'Hermes Wood' },
       ] } },
     { hippo: 'Deauville', reunion: 1, course: 2, prix: "Prix de l'Hermeraie", depart: '14h30', discipline: 'galop',
+      son: '/audio/bt-2026-12-30-r1c2.mp3.b64',
       coeur: { num: 9, nom: 'The Little Swan' }, associe: { num: 7, nom: 'Sainte Marthe' } },
     { hippo: 'Deauville', reunion: 1, course: 5, prix: 'Prix de la Pierre aux Fées', depart: '16h15', discipline: 'galop',
+      son: '/audio/bt-2026-12-30-r1c5.mp3.b64',
       coeur: { num: 2, nom: 'Lovely Warrior' }, associe: { num: 1, nom: 'Divo Two Times' } },
     { hippo: 'Deauville', reunion: 1, course: 6, prix: 'Prix du Pont Japonais', depart: '16h50', discipline: 'galop',
+      son: '/audio/bt-2026-12-30-r1c6.mp3.b64',
       coeur: { num: 6, nom: 'Neuschwanstein' }, associe: { num: 5, nom: 'Timea' } },
     { hippo: 'Deauville', reunion: 1, course: 8, prix: "Prix de l'Atelier des Nymphéas", depart: '18h00', discipline: 'galop',
+      son: '/audio/bt-2026-12-30-r1c8.mp3.b64',
       coeur: { num: 3, nom: 'Marques' }, associe: { num: 11, nom: 'Dari River' } },
   ],
 };
