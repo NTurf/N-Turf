@@ -93,12 +93,14 @@ async function vedettesHier(db, hier) {
     { col: 'monte', autre: 'entr', titre: '⭐ L’homme de la journée — driver / jockey', autreNom: 'entraîneur' },
   ];
   const blocs = [];
+  let vedette = null;
   for (const r of roles) {
     const top = await q(db, `SELECT p.id,p.nom,COUNT(*) partants,SUM(CASE WHEN x.place=1 THEN 1 ELSE 0 END) victoires,SUM(CASE WHEN x.place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) places FROM an_partants x JOIN an_pros p ON p.id=x.${r.col} WHERE x.jour=? AND x.place IS NOT NULL AND p.masque=0 GROUP BY p.id HAVING places>0 ORDER BY victoires DESC,places DESC,partants ASC,p.nom LIMIT 3`, hier);
     if (!top.length) continue;
     const detail = async (id, queVictoires) => q(db, `SELECT x.cheval,x.disc,x.hippo,x.prix,x.reunion,x.course,x.place,a.nom autre_nom,x.${r.autre} autre_id FROM an_partants x LEFT JOIN an_pros a ON a.id=x.${r.autre} WHERE x.jour=? AND x.${r.col}=? AND x.place BETWEEN 1 AND ${queVictoires ? 1 : 3} ORDER BY x.place,x.reunion,x.course`, hier, id);
     const ligne = (x) => `<li><b>${x.place === 1 ? '1er' : x.place + 'e'}</b> ${lienCheval(x.cheval, x.disc)} — R${x.reunion}C${x.course} ${esc(x.hippo)}${x.prix ? ', ' + esc(x.prix) : ''}${x.autre_nom ? ' · ' + r.autreNom + ' ' + lienPro(x.autre_id, x.autre_nom) : ''}</li>`;
     const v = top[0];
+    if (!vedette) vedette = v;
     const ses = await detail(v.id, false);
     const aussi = [];
     for (const x of top.slice(1)) {
@@ -112,7 +114,7 @@ async function vedettesHier(db, hier) {
       + (aussi.length ? `<p><b>Aussi en vue :</b> ${aussi.join(' · ')}.</p>` : '')
       + `</aside>`);
   }
-  return blocs.join('\n');
+  return { html: blocs.join('\n'), vedette };
 }
 
 async function texteRecap(db, auj, hier) {
@@ -134,8 +136,8 @@ async function texteRecap(db, auj, hier) {
     H.push(`<p><b>Quinté+</b> à ${esc(hippoDe(qHier.re))}${qHier.c.libelle ? ' (' + esc(qHier.c.libelle) + ')' : ''} : arrivée ${await nomsCourse(db, hier, qHier, arrHier)}.</p>`);
   else if (qHier) H.push(`<p><b>Quinté+</b> à ${esc(hippoDe(qHier.re))} : arrivée pas encore connue au moment de cette note.</p>`);
   if (auj === '2026-12-28') H.push(`<p><b>Lord du Bassin en route pour l'Amérique.</b> Vainqueur du Prix Ténor de Baune hier à Paris-Vincennes en 1'10"9, record de la course, déferré des quatre pieds pour la première fois, il est le <b>seul qualifié</b> pour le Prix d'Amérique. Derrière lui, Frank Gio, L'As Desbois et Liberté de Choisel complètent l'arrivée. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p>`);
-  const vedettes = await vedettesHier(db, hier).catch(() => '');
-  if (vedettes) H.push(vedettes);
+  const vedettes = await vedettesHier(db, hier).catch(() => null);
+  if (vedettes && vedettes.html) H.push(vedettes.html);
   const tHier = tt && (tt.historique || []).find((t) => t.date === hier);
   if (tHier) H.push(`<p><b>Ticket test</b> d'hier (${esc(tHier.hippodrome)} ${esc(tHier.course)}) : ${statutTicket(tHier.multi, 'Multi en 4')} ; ${statutTicket(tHier.tierce, 'Tiercé')} ; ${statutTicket(tHier.deuxSurQuatre, '2 sur 4')}.</p>`);
   const cHier = cdj && (cdj.historique || []).find((x) => x.date === hier);
@@ -300,7 +302,7 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     + `<ul>${ligne('Ticket test, Multi en 4', tt && tt.bilan)}${ligne('Ticket test, Tiercé', tt && tt.bilanTierce)}${ligne('Ticket test, 2 sur 4', tt && tt.bilanDQ)}`
     + (c ? `<li><b>Cheval du Quinté N-TURF</b> : ${c.regles} réglé${c.regles > 1 ? 's' : ''}, ${c.gagnants} gagnant${c.gagnants > 1 ? 's' : ''}, ${c.dans3} dans les 3, misé ${eur(c.mise)}, perçu ${eur(c.percu)}, <b>net ${eur(c.net)}</b></li>` : '')
     + (v ? `<li><b>Cheval du jour N-TURF</b> : ${v.regles} réglé${v.regles > 1 ? 's' : ''}, ${v.gagnants} gagnant${v.gagnants > 1 ? 's' : ''}, ${v.dans3} dans les 3, misé ${eur(v.mise)}, perçu ${eur(v.percu)}, <b>net ${eur(v.net)}</b> (toutes réunions)</li>` : '')
-    + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v11 -->`;
+    + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v12 -->`;
 }
 
 async function textePro(db, auj, hier) {
@@ -313,21 +315,25 @@ async function textePro(db, auj, hier) {
     q1(db,`SELECT (SELECT COALESCE(SUM(faites),0) FROM an_histo_jours)+(SELECT COALESCE(SUM(faites),0) FROM an_histo_galop_jours) courses,(SELECT COUNT(DISTINCT pro_id) FROM an_agregats) pros,(SELECT COUNT(*) FROM an_pros WHERE type='entraineur' AND masque=0) entraineurs`)
   ]);
 
-  const vedettes = await vedettesHier(db, hier).catch(() => '');
-  if (vedettes) H.push(vedettes); else H.push(`<p>Résultats d'hier en cours de rattrapage sur le site.</p>`);
+  const vedettes = await vedettesHier(db, hier).catch(() => null);
+  if (vedettes && vedettes.html) H.push(vedettes.html); else H.push(`<p>Résultats d'hier en cours de rattrapage sur le site.</p>`);
   if (elevHier[0]) { const e = elevHier[0]; H.push(`<p><b>Éleveur en vue :</b> ${lienPro(e.id, e.nom)} (${e.victoires} victoire${e.victoires > 1 ? 's' : ''}, ${e.places} dans les 3, ${e.partants} partant${e.partants > 1 ? 's' : ''}).</p>`); }
 
   if(hippos.length) A.push(`<p><b>Réunions du jour :</b> `+hippos.map(x=>`${esc(x.hippo)} (${x.courses} courses, ${x.partants} partants relevés)`).join(' · ')+`.</p>`);
   const engages=(titre,rows)=>{ if(rows.length) A.push(`<p><b>${titre} :</b> `+rows.map(x=>`${lienPro(x.id,x.nom)} (${x.partants} partant${x.partants>1?'s':''})`).join(' · ')+`.</p>`); };
   engages('Entraîneurs les plus engagés',entrAuj); engages('Drivers et jockeys les plus engagés',monteAuj);
   A.push(`<p>Votre fiche existe peut-être déjà : cherchez votre nom ou celui de votre cheval, puis nourrissez-la avec vos photos et vos nouvelles.</p>`);
-  const vedette = entrHier[0] || monteHier[0] || entrAuj[0];
+  // Titre de la une (30/12/2026, Bruno) : seulement la personne réellement
+  // mise en avant juste en dessous, avec ses chiffres — l'homme de la journée
+  // d'hier, sinon l'éleveur en vue s'il a des places. Sinon titre général :
+  // jamais un nom que le contenu de la page ne justifie pas.
+  const vedette = (vedettes && vedettes.vedette) || (elevHier[0] && elevHier[0].places > 0 ? elevHier[0] : null);
   const uneTitre = vedette ? `${esc(vedette.nom)} en pleine lumière` : 'Les professionnels en pleine lumière';
   const chiffres = tot ? `<div class="gazette-chiffres"><div><b>${nb(tot.courses)}</b><span>courses d’historique</span></div><div><b>${nb(tot.pros)}</b><span>professionnels couverts</span></div><div><b>${nb(tot.entraineurs)}</b><span>fiches d’entraîneurs</span></div></div>` : '';
   return uneJournal('pro', '🐴 Le Journal des Pros', uneTitre, 'Entraîneurs, drivers, jockeys, éleveurs et chevaux : les résultats d’hier, les forces en présence aujourd’hui, et les fiches qui n’attendent plus que vous.', '/img/coulisses-coucher.svg', 'Dans les coulisses, là où se préparent les victoires.')
     + sommaireJournal('Ceux qui ont gagné', 'Ceux qui partent', 'La mémoire N-TURF')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','pro',`Hier, ils ont fait la journée`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','pro',`Aujourd’hui, les forces en présence`, A.join('\n'))}</div>`
-    + `<aside class="gazette-encadre pro" id="gaz-encadre"><h3>La mémoire N-TURF, 2014-2025</h3>${chiffres}<p><a href="/classements-historiques.html">Classements historiques</a> · <a href="/acteurs.html">Les Coulisses des Courses</a></p></aside><!-- gazette-v11 -->`;
+    + `<aside class="gazette-encadre pro" id="gaz-encadre"><h3>La mémoire N-TURF, 2014-2025</h3>${chiffres}<p><a href="/classements-historiques.html">Classements historiques</a> · <a href="/acteurs.html">Les Coulisses des Courses</a></p></aside><!-- gazette-v12 -->`;
 }
 
 async function texteManager(db, auj, hier) {
@@ -359,7 +365,7 @@ async function texteManager(db, auj, hier) {
   return uneJournal('manager', '🐎 Le Journal des Écuries', uneTitre, 'Montes des joueurs, cœurs des joueurs, trésoreries et vie des écuries : le journal de Turf Manager, jeu gratuit, aucun argent réel.', '/img/ecurie-piste.jpg', 'À l’écurie comme en piste, chaque journée compte.')
     + sommaireJournal('Montes et cœurs', 'Écuries en tête', 'Les chiffres du jeu')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','manager',`Hier, les joueurs ont parlé`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','manager',`Aujourd’hui, qui prendra la tête ?`, A.join('\n'))}</div>`
-    + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v11 -->`;
+    + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v12 -->`;
 }
 
 // Notes de la veille (28/12/2026, Bruno) : chaque matin, le compte rendu course
@@ -517,22 +523,22 @@ export async function assurerRecapJournal(db) {
       if (!deja) {
         // D'abord le journal du jour, tout de suite, puis il se complète : jamais celui d'hier à la place.
         const secours = j.type === 'recap' && auj === '2026-12-28'
-          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v11 -->'
-          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v11 -->`;
+          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v12 -->'
+          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v12 -->`;
         const r0 = await db.prepare(`INSERT OR IGNORE INTO billets (titre, texte, auteur_id, statut, type, recap_jour, publie_le, modifie)
           VALUES (?, ?, ?, 'publie', ?, ?, datetime('now'), datetime('now', '-31 minutes'))`).bind(j.titre, secours, admin.id, j.type, j.cle).run();
         deja = { id: (r0.meta && r0.meta.last_row_id) || null, texte: secours, modifie: null };
         if (!deja.id) deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
       }
       // Rafraîchissement forcé si le Journal des Courses du jour n'a pas encore les favoris du matin
-      const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v11');
+      const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v12');
       if (deja && !manqueFavoris && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
       let texte;
       try { texte = await j.texte(); } catch (e) {
         // Le journal du jour doit exister même si une rubrique échoue : jamais celui d'hier à la place.
         texte = j.type === 'recap' && auj === '2026-12-28'
-          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v11 -->'
-          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v11 -->`;
+          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v12 -->'
+          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v12 -->`;
       }
       if (deja) {
         await db.prepare("UPDATE billets SET titre = ?, texte = ?, type = ?, modifie = datetime('now') WHERE id = ?").bind(j.titre, texte, j.type, deja.id).run();
