@@ -168,6 +168,14 @@ export async function onRequestGet({ request, env }) {
       site.reperes = [...new Set((site.reperes || []).concat(nums))];
       site.hors = [...new Set((site.hors || []).concat(site.reperes.filter((n) => !(site.sel || []).includes(n))))];
     }
+    // Alerte ⚡ de Bruno du 30/12/2026 : le n°5 Fève dans le Quinté+ de
+    // Deauville (R1C1). Marque seule, sans explication publique.
+    if (jour === '2026-12-30' && R === 1 && Cn === 1) {
+      if (!site) site = { sel: [], nom: 'Synthèse N-TURF', choix: [], notes: [], reperes: [], hors: [] };
+      const avant = Array.isArray(site.alerte) ? site.alerte : [];
+      if (!avant.some((x) => Number(x && x.n) === 5)) site.alerte = avant.concat([{ n: 5, t: 'b' }]);
+      site.hors = [...new Set((site.hors || []).concat(site.alerte.map((x) => x.n).filter((n) => !(site.sel || []).includes(n))))];
+    }
     // visiteur : les 3 premiers seulement, sans les marques de Bruno (règle des trois niveaux d'accès, _acces.js)
     // 15/12/2026 : membre qui n'a pas encore joué ce jour-là : 3 premiers aussi (une course jouée ici ouvre tout)
     const lim = site ? await limitation(db, u, jour) : false;

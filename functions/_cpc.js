@@ -339,6 +339,31 @@ export function fusionReperesCaptures(cpc) {
   return true;
 }
 
+// Alerte ⚡ demandée par Bruno le 30/12/2026 au matin : le n°5 Fève dans
+// le Quinté+ de Deauville (R1C1, Prix de Giverny), cheval qu'il suit
+// depuis longtemps et dont il juge la cote énorme. Marque seule, sans
+// explication publique, réservée aux participants du jour et à
+// l'administration comme les autres repérages. Ajoutée à la journée du
+// course par course sans doublon, sans rien retirer.
+export function fusionAlertesBruno(cpc) {
+  if (!cpc || !Array.isArray(cpc.reunions)) return false;
+  if (isoDe(cpc.date) !== '2026-12-30') return false;
+  let change = false;
+  for (const re of cpc.reunions) {
+    const nom = String(re.brut || re.hippodrome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (!nom.includes('DEAUVILLE')) continue;
+    for (const c of re.courses || []) {
+      if (parseInt(String(c.course).replace(/\D/g, ''), 10) !== 1) continue;
+      const avant = Array.isArray(c.alerte) ? c.alerte : [];
+      if (!avant.some((x) => Number(x && x.n) === 5)) {
+        c.alerte = avant.concat([{ n: 5, t: 'b' }]);
+        change = true;
+      }
+    }
+  }
+  return change;
+}
+
 // Pronostics de Bruno à Deauville le 29/12/2026, envoyés en captures le
 // 28/12/2026 au soir et oubliés dans la bascule du matin (seule Vincennes
 // avait été publiée, Deauville tombait donc sur la sélection statistique
@@ -548,6 +573,7 @@ async function preparerSecours30_12(db) {
     const att = await lireContenu(db, 'cpc_attente');
     if (att && isoDe(att.date) === '2026-12-30' && Array.isArray(att.reunions)) {
       let change = fusionReperesCaptures(att);
+      if (fusionAlertesBruno(att)) change = true;
       if (fusionSecours30_12(att)) change = true;
       if (change) {
         try { await enrichirCpc(db, att); } catch (e) { /* on garde tel quel */ }
@@ -581,6 +607,7 @@ export async function basculerCpcDuJour(db) {
       // ni aux arrivées.
       if (isoDe(pub.date) === auj) {
         let change = fusionReperesCaptures(pub);
+        if (fusionAlertesBruno(pub)) change = true;
         if (fusionDeauvilleCaptures(pub)) change = true;
         if (fusionCagnesCaptures(pub)) change = true;
         if (await fusionReunionsManquantes(db, pub, auj)) change = true;

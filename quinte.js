@@ -428,6 +428,10 @@ var NT = (function(){
       if (raps.length) h += '<h3>Rapports (pour 1 €)</h3><table class="rap">'+raps.map(function(r, i, T){ return '<tr><td>'+esc(nomRap(T, r))+'</td><td>'+euros(r.euros)+'</td></tr>'; }).join('')+'</table>';
       return h;
     }
+    // Alerte ⚡ de Bruno du 30/12/2026 : le n°5 Fève dans le Quinté+ de
+    // Deauville. Marque seule, sans explication, membres participants.
+    var alerteBruno = (q.date === '30/12/2026') ? [5] : [];
+    if (alerteBruno.length) h += '<p class="sub">⚡ <b>Alerte N-TURF de Bruno</b> : ' + alerteBruno.map(function(n){ return '<span class="ch bleu">' + esc(n) + '<i class="eclair" title="Alerte N-TURF de Bruno">⚡</i></span>' + (noms[n] ? ' ' + esc(noms[n].nom) : ''); }).join('') + ' — aucune promesse de gain.</p>';
     var mc = meilleuresCases(q);
     // 29/12/2026 (Bruno) : plus de synthèse ni de Pronos Perso en en-tête,
     // ils sont déjà dans le tableau « Le pondéré, la synthèse et le perso »
@@ -576,7 +580,7 @@ var NT = (function(){
           var rangS = rangSynthese[p.n], dansSynthese = rangS !== undefined && !p.np;
           var classeLigne = (p.np ? 'np' : '') + (dansSynthese ? (p.np ? ' ' : '') + 'pq-partant-syn' : '');
           var styleTrait = dansSynthese ? ' style="box-shadow:inset 5px 0 0 ' + fondApprocheUni(q, 'SYNTHESE', rangS, (q.synthese || []).length) + '"' : '';
-          return '<tr'+(classeLigne ? ' class="'+classeLigne+'"' : '')+'><td class="pq-pn"'+styleTrait+'>'+esc(p.n)+'</td><td class="pq-pnom">'+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'')+(dansSynthese?' <small class="pq-syn-rang">Synthèse n°'+(rangS + 1)+'</small>':'')+(p.age?' <small>'+esc(p.sexe)+esc(p.age)+'</small>':'')+(det.length?' <small>'+esc(det.join(' · '))+'</small>':'')+'</td><td>'+(p.monte ? lienPro('jockey', p.monte) : '')+'</td><td>'+(p.entr ? lienPro('entraineur', p.entr) : '')+'</td><td class="pq-mus">'+esc(p.musique || '')+'</td><td class="pq-pcote">'+esc(cote)+'</td></tr>';
+          return '<tr'+(classeLigne ? ' class="'+classeLigne+'"' : '')+'><td class="pq-pn"'+styleTrait+'>'+esc(p.n)+'</td><td class="pq-pnom">'+(alerteBruno.indexOf(p.n)>=0?'<span title="Alerte N-TURF de Bruno">⚡</span> ':'')+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'')+(dansSynthese?' <small class="pq-syn-rang">Synthèse n°'+(rangS + 1)+'</small>':'')+(p.age?' <small>'+esc(p.sexe)+esc(p.age)+'</small>':'')+(det.length?' <small>'+esc(det.join(' · '))+'</small>':'')+'</td><td>'+(p.monte ? lienPro('jockey', p.monte) : '')+'</td><td>'+(p.entr ? lienPro('entraineur', p.entr) : '')+'</td><td class="pq-mus">'+esc(p.musique || '')+'</td><td class="pq-pcote">'+esc(cote)+'</td></tr>';
         }).join('') + '</tbody></table></div></section>';
     } else if (q.cotes && q.cotes.length){
       h += '<section id="pq-cotes"><h3 class="pq-titre">Cotes du matin</h3><table class="rap cotes">'+q.cotes.map(function(c){ var p = noms[c.n]; return '<tr'+(p && p.np ? ' class="np"' : '')+'><td><b>'+c.n+'</b> '+(p ? (window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(p.np?' (NP)':'') : '')+'</td><td>'+esc(c.cote)+'</td></tr>'; }).join('')+'</table></section>';
@@ -783,7 +787,7 @@ var NT = (function(){
             if (p.oeil) inf.push(esc(p.oeil));
             if (p.entr) inf.push('entr. '+lienPro('entraineur', p.entr));
             var rangCpc = c.synthese.indexOf(p.n), dansCpc = rangCpc >= 0 && !p.np;
-            return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'" data-n="'+esc(p.n)+'"'+(dansCpc?' style="box-shadow:inset 5px 0 0 hsl(214,48%,'+Math.min(90, 62 + rangCpc * 4)+'%)"':'')+'><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+((c.coeurJoueurs||[]).indexOf(p.n)>=0?'<span class="pcoeur">💛</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(dansCpc?' <small class="pq-syn-rang">Synthèse n°'+(rangCpc + 1)+'</small>':'')+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
+            return '<div class="pt'+(p.np?' np':'')+(c.choix.indexOf(p.n)>=0?' coeur':'')+'" data-n="'+esc(p.n)+'"'+(dansCpc?' style="box-shadow:inset 5px 0 0 hsl(214,48%,'+Math.min(90, 62 + rangCpc * 4)+'%)"':'')+'><div class="l1"><span class="pn">'+esc(p.n)+'</span><span class="pnom">'+(AL[p.n]?'<span title="Alerte N-TURF de Bruno">⚡</span> ':'')+(c.choix.indexOf(p.n)>=0?'<span class="pcoeur">❤</span> ':'')+((c.coeurJoueurs||[]).indexOf(p.n)>=0?'<span class="pcoeur">💛</span> ':'')+(c.notes.indexOf(p.n)>=0?'<span class="pnote">★</span> ':'')+(window.lienCheval ? lienCheval(p.nom) : esc(p.nom))+(dansCpc?' <small class="pq-syn-rang">Synthèse n°'+(rangCpc + 1)+'</small>':'')+(x.repNums.indexOf(p.n)>=0?' <span class="rbs">★</span>':'')+(p.np?' (NP)':'')+(p.age?' <small>'+esc(p.sexe)+p.age+'</small>':'')+'</span>'+(p.cote?'<span class="pc2"><small>cote </small>'+String(p.cote).replace('.', ',')+'</span>':'')+'</div>'+
               '<div class="l2">'+inf.join(' · ')+'</div>'+(p.musique?'<div class="l2 mus">'+esc(p.musique)+'</div>':'')+'<span class="spb" data-n="'+esc(p.n)+'"></span></div>';
           }).join('')+'</div></details>';
         }
