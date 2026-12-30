@@ -1303,3 +1303,79 @@ window.NT_PARTAGER = function(url, titre, bouton){
   }
   if (window.NTURF_MOI) window.NTURF_MOI.then(afficher).catch(function(){});
 })();
+
+/* Alerte nouvel audio Audioprono (30/12/2026, Bruno) : quand un audio du
+   jour n'a pas encore été vu sur cet appareil, les boutons audio et
+   l'onglet Audioprono du menu passent en doré soutenu avec pastille
+   « Nouveau » et bascule douce, respiration lente entre doré et bleu
+   marine, jamais de clignotement rapide. L'alerte s'éteint dès que la
+   page Audioprono est ouverte ou un audio écouté, choix gardé sur
+   l'appareil. Si l'appareil réduit les animations, couleur fixe. */
+(function(){
+  var STATIQUES = [
+    { id:'statique-2026-12-30-pontchateau', jour:'2026-12-30', maj:'2026-12-30 06:40:00' },
+    { id:'statique-2026-12-30-coup-de-poker', jour:'2026-12-30', maj:'2026-12-30 06:50:00' },
+    { id:'statique-2026-12-30-quinte-selection', jour:'2026-12-30', maj:'2026-12-30 08:45:00' }
+  ];
+  function jourParis(){
+    try { return new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+    catch(e){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  }
+  function cle(a){ return a.jour + '|' + (a.maj || '') + '|' + a.id; }
+  function dernier(liste){
+    var jour = jourParis(), best = null;
+    liste.forEach(function(a){
+      if (!a || a.jour !== jour) return;
+      if (!best || cle(a) > cle(best)) best = a;
+    });
+    return best;
+  }
+  function peindre(actif){
+    document.querySelectorAll('a[href="/herve-et-patricia"], a[href="/herve-et-patricia.html"]').forEach(function(a){
+      a.classList.toggle('nt-audio-nouveau', !!actif);
+      var p = a.querySelector('.nt-audio-pastille');
+      if (actif && !p) {
+        p = document.createElement('span');
+        p.className = 'nt-audio-pastille'; p.textContent = 'Nouveau';
+        a.appendChild(document.createTextNode(' ')); a.appendChild(p);
+      } else if (!actif && p) { p.remove(); }
+    });
+  }
+  var st = document.createElement('style');
+  st.textContent = [
+    'a.nt-audio-nouveau{background:#C9960C!important;color:#0D1E3D!important;border-color:#0D1E3D!important;animation:ntAudioRespiration 2.8s ease-in-out infinite}',
+    '@keyframes ntAudioRespiration{0%,100%{background-color:#C9960C;color:#0D1E3D}50%{background-color:#1A2F58;color:#fff}}',
+    '.nt-audio-pastille{display:inline-block;background:#0D1E3D;color:#F3C94C;border:1px solid #F3C94C;padding:0 6px;margin-left:4px;font-size:.72em;font-weight:800;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}',
+    '@media (prefers-reduced-motion: reduce){a.nt-audio-nouveau{animation:none;background:#C9960C!important;color:#0D1E3D!important}}'
+  ].join('\n');
+  document.head.appendChild(st);
+  function appliquer(liste){
+    var d = dernier(liste);
+    if (!d) { peindre(false); return; }
+    var vu = '';
+    try { vu = localStorage.getItem('nt_audio_vu') || ''; } catch(e){}
+    var surPageAudio = /\/herve-et-patricia(\.html)?$/.test(location.pathname);
+    if (surPageAudio) {
+      try { localStorage.setItem('nt_audio_vu', cle(d)); } catch(e){}
+      peindre(false);
+      document.querySelectorAll('audio').forEach(function(audio){
+        audio.addEventListener('play', function(){
+          try { localStorage.setItem('nt_audio_vu', cle(d)); } catch(e){}
+          peindre(false);
+        });
+      });
+      return;
+    }
+    peindre(vu !== cle(d));
+  }
+  appliquer(STATIQUES);
+  fetch('/api/audio-herve', { credentials:'same-origin' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var deposes = (d && d.audios ? d.audios : []).map(function(a){
+        return { id:'depose-' + a.id, jour:a.jour || (a.maj || '').slice(0,10), maj:a.maj || '' };
+      });
+      appliquer(STATIQUES.concat(deposes));
+    })
+    .catch(function(){});
+})();
