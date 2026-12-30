@@ -640,3 +640,34 @@ body[data-page="jeu"] .jw .slip .msg{color:#fff!important}
 body[data-page="jeu"] .jw .slip .msg .pos{color:#b9f0c8!important}
 body[data-page="jeu"] .jw .slip .msg .neg{color:#ffd2d2!important}
 body[data-page="jeu"] .jw .slip .budgetSlip{color:#ffd9d9!important;font-weight:600!important}
+
+/* Outil de validation compact, deux rangées (30/12/2026, Bruno,
+   maquette validée après sa capture) : fond bleu marine franc
+   #1d4e89, écriture blanche. Rangée 1 : type de jeu en toutes
+   lettres et sélection à gauche, combinaisons et total à droite,
+   Flexi en petit quand il s'applique. Rangée 2 : mise compacte,
+   bouton de validation blanc écriture marine occupant le reste,
+   panier et corbeille en petits boutons blancs. Bouton blanc dès
+   le départ, même sans cheval coché ; en attente, il reste blanc
+   et marine, seulement atténué, jamais pâle gris-bleu. Hauteur
+   nettement réduite par rapport aux trois rangées précédentes.
+   Téléphone et ordinateur, même rendu ; place gardée à droite sur
+   téléphone pour le bouton flottant de discussion. */
+body.pronos-uniforme[data-page="jeu"] .jw .slip{padding:9px 10px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .l1{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;font-size:13px!important;line-height:1.25!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .resume{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .ec{display:inline!important;font:inherit!important;word-spacing:normal!important;color:#fff!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .totwrap{flex:none!important;white-space:nowrap!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip #flx:not(:empty){display:inline-block!important;background:#fff!important;color:#1d4e89!important;border-radius:0!important;padding:1px 6px!important;margin-right:6px!important;font-size:12px!important;font-weight:700!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .l3{display:flex!important;align-items:stretch!important;gap:6px!important;margin:8px 56px 0 0!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .mz{display:flex!important;align-items:stretch!important;flex:none!important;border:1px solid #fff!important;border-radius:0!important;overflow:hidden!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .mz button{width:26px!important;height:auto!important;background:#fff!important;color:#1d4e89!important;border:0!important;border-radius:0!important;font-size:15px!important;cursor:pointer!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .mz input{width:50px!important;background:#fff!important;color:#1d4e89!important;border:0!important;text-align:center!important;font-size:13px!important;padding:8px 2px!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .go{flex:1!important;min-width:0!important;background:#fff!important;color:#1d4e89!important;border:1px solid #fff!important;border-radius:0!important;box-shadow:none!important;padding:10px 6px!important;font-size:14px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;cursor:pointer!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .go:disabled{background:#fff!important;color:#1d4e89!important;border-color:#fff!important;opacity:.72!important;cursor:default!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .pan{flex:none!important;width:38px!important;height:auto!important;background:#fff!important;border:1px solid #fff!important;color:#1d4e89!important;border-radius:0!important;font-size:16px!important;cursor:pointer!important;position:relative!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .poub{flex:none!important;width:38px!important;background:#fff!important;border:1px solid #fff!important;color:#1d4e89!important;border-radius:0!important;font-size:16px!important;cursor:pointer!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .msg{margin:6px 0 0!important;font-size:13px!important;min-height:0!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .msg:empty{display:none!important}
+body.pronos-uniforme[data-page="jeu"] .jw .slip .panl{margin:0 0 8px!important;padding:6px 8px!important;font-size:13px!important}
+@media(min-width:700px){body.pronos-uniforme[data-page="jeu"] .jw .slip .l3{margin-right:0!important}}
