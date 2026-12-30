@@ -587,3 +587,15 @@ body.pronos-uniforme .jw .jch .arrTiret{color:#174A8B!important;font-weight:600!
   body.pronos-uniforme .jw .jch .clo{font-size:13px!important}
   body.pronos-uniforme .jw .jch .arrCase{width:27px!important;height:27px!important;font-size:13.5px!important}
 }
+
+/* Type de jeu coché évident (30/12/2026, Bruno) : le bouton choisi
+   passe en bleu marine du site avec écriture blanche, les autres
+   restent blancs avec écriture bleu marine et bord fin doré. Boutons
+   carrés, un seul coché à la fois, téléphone et ordinateur. Le petit
+   chiffre à côté de chaque jeu est le prix d'une combinaison, en
+   neurones, expliqué en une ligne sous le titre. */
+.jw .jeuTypePrix{display:block;margin:0 0 6px;font-size:12.5px;color:#3B5078}
+body.pronos-uniforme .jw .typ button{background:#fff!important;color:#174A8B!important;border:1px solid #C9A227!important;border-radius:0!important}
+body.pronos-uniforme .jw .typ button small{color:#174A8B!important;opacity:1!important}
+body.pronos-uniforme .jw .typ button.on{background:#174A8B!important;color:#fff!important;border:1px solid #174A8B!important;box-shadow:inset 0 0 0 1px #F6D77A!important}
+body.pronos-uniforme .jw .typ button.on small{color:#fff!important;opacity:1!important}
