@@ -83,6 +83,17 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     </div>
   </section>
 
+  <section class="hp-ecran" id="pontchateau" aria-label="N-TURF à Pontchâteau">
+    <div class="hp-lecteur">
+      <h2>🎧 N-TURF à Pontchâteau</h2>
+      <p class="hp-note" style="margin-top:0">Mercredi 30 décembre 2026 : nos meilleures chances de la journée à Pontchâteau, en complément des audios d’Hervé et Patricia. Le <strong>17 Mystic Man</strong> dans la première course, départ à 11 h 19 ; le <strong>16 Jazz Jenilou</strong> dans la cinquième, départ à 13 h 27 ; le <strong>13 Jurassic Moire</strong> dans la sixième, départ à 13 h 59 ; et le <strong>3 Julio des Landes</strong> dans la septième, départ à 14 h 31. Durée 1 minute 17, gratuit, sans compte, aucune promesse de gain.</p>
+      <button type="button" class="hp-gros" id="hpPontPlay">▶ Écouter Pontchâteau</button>
+      <audio id="hpPontAudio" controls preload="metadata"></audio>
+      <p class="hp-alerte" id="hpPontAlerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
+      <div class="hp-actions"><button type="button" id="hpPontTelecharger">⬇ Télécharger l’audio Pontchâteau</button></div>
+    </div>
+  </section>
+
   <section class="card" id="hpDeposes" hidden>
     <h2>Les derniers audios d’Hervé et Patricia</h2>
     <p>Les audios déposés depuis l’Administration paraissent ici tout de suite, le plus récent en premier. Touchez le lecteur pour écouter.</p>
@@ -276,6 +287,47 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
       zone.hidden=false;
     })
     .catch(function(){ /* la page reste complète sans cette liste */ });
+})();
+</script>
+<script>
+// Audio N-TURF à Pontchâteau (30/12/2026) : bloc séparé, en complément
+// des audios d'Hervé et Patricia, sans les remplacer.
+(function(){
+  var audio=document.getElementById('hpPontAudio'), bouton=document.getElementById('hpPontPlay'),
+      alerte=document.getElementById('hpPontAlerte');
+  var chargement=null, adresse='';
+  function charger(){
+    if(adresse) return Promise.resolve(adresse);
+    if(chargement) return chargement;
+    bouton.textContent='Chargement de l’audio…';
+    chargement=fetch('/audio/n-turf-pontchateau-30-12-2026.mp3.b64?v=20261230pontchateau',{cache:'force-cache'})
+      .then(function(r){ if(!r.ok) throw new Error('audio'); return r.text(); })
+      .then(function(b64){
+        var propre=b64.replace(/\s/g,''), brut=atob(propre), octets=new Uint8Array(brut.length);
+        for(var i=0;i<brut.length;i++) octets[i]=brut.charCodeAt(i);
+        adresse=URL.createObjectURL(new Blob([octets],{type:'audio/mpeg'}));
+        audio.src=adresse;
+        return adresse;
+      })
+      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter Pontchâteau'; throw e; });
+    return chargement;
+  }
+  bouton.addEventListener('click',function(){
+    if(!audio.paused){ audio.pause(); return; }
+    charger().then(function(){ alerte.classList.remove('on'); return audio.play(); })
+      .catch(function(){ alerte.classList.add('on'); });
+  });
+  document.getElementById('hpPontTelecharger').addEventListener('click',function(){
+    charger().then(function(url){
+      var a=document.createElement('a'); a.href=url;
+      a.download='n-turf-pontchateau-meilleures-chances-30-12-2026.mp3';
+      document.body.appendChild(a); a.click(); a.remove();
+      if(audio.paused) bouton.textContent='▶ Écouter Pontchâteau';
+    }).catch(function(){});
+  });
+  audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
+  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter Pontchâteau'; });
+  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter Pontchâteau'; });
 })();
 </script>
 </body>
