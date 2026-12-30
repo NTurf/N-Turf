@@ -461,10 +461,19 @@ var NT = (function(){
       var b = '<details class="pq-details" id="pq-citations"' + attributDetails('pq-citations', true) + '><summary>Citations et croisements</summary>';
       if (q.communs){
         var m = q.communs;
+        // 30/12/2026 (Bruno) : X délimiteur après les chevaux communs,
+        // seulement s'il y a un commun, sinon ligne inchangée.
+        var avecX = function(liste, X, Y){
+          liste = liste || []; X = X || []; Y = Y || [];
+          if (!liste.length || liste.indexOf('X') >= 0) return liste;
+          var communs = X.filter(function(n, i){ return X.indexOf(n) === i && Y.indexOf(n) >= 0; });
+          if (!communs.length || liste.length <= communs.length) return liste;
+          return liste.slice(0, communs.length).concat(['X'], liste.slice(communs.length));
+        };
         b += '<p class="pq-mini-titre">Croisements</p>' + tableauNums([
-          ['Croisement A et B', m.ab],
+          ['Croisement A et B', avecX(m.ab, (q.lignes || {}).A, (q.lignes || {}).B)],
           ['Croisement A et B · Rang+4', m.abR4],
-          ['Croisement C et D', m.cd],
+          ['Croisement C et D', avecX(m.cd, (q.lignes || {}).C, (q.lignes || {}).D)],
           ['Croisement C et D · Rang+4', m.cdR4],
           ['Tiercé champ réduit', (m.tierce && m.tierce.length > 1 ? [m.tierce[0], 'X'].concat(m.tierce.slice(1)) : m.tierce)]
         ], nbCols, arr);
