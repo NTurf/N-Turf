@@ -917,3 +917,11 @@ body[data-page="jeu"]>header{position:relative!important;top:auto!important}
    téléphone et ordinateur. Le « Hors synthèse » de la synthèse en gros
    reste entier dans son bloc, sous les barres, rien ne le coupe. */
 .jw .syn{scroll-margin-top:150px}
+
+/* 30/12/2026 (Bruno) : le cadre des trois barres bloqué en haut doit
+   avoir un contour bleu marine léger, encadrement fin bleu marine,
+   pour être plus lisible et bien délimité par rapport à la page qui
+   défile dessous. Contour léger seulement, pas de gros fond bleu
+   foncé : fond clair conservé, trois rangées nettes, téléphone et
+   ordinateur. */
+.jw .barresFixes{border:1px solid #7FA6D6!important;outline:1px solid rgba(23,74,139,.35);outline-offset:-1px;box-shadow:0 3px 10px rgba(23,74,139,.18)}
