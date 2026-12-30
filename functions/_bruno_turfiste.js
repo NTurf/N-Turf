@@ -19,6 +19,7 @@
 
 import { CHOIX_BRUNO_TURFISTE, FICHES_SPECIALES_BRUNO_TURFISTE } from './_bruno_turfiste_choix.js';
 import { FONDS_BRUNO_TURFISTE } from './_bruno_turfiste_fonds.js';
+import { prog, courseBrute } from './_jeu.js';
 
 export const PSEUDO_BRUNO_TURFISTE = 'brunoturfiste';
 export const NOM_BRUNO_TURFISTE = 'Bruno Turfiste';
@@ -53,6 +54,37 @@ export function choixDuJour(jour) {
   return liste.map((c, i) => ({ ...c, jour, index: i, departMs: instantParis(jour, c.depart) }))
     .filter((c) => c.departMs)
     .sort((x, y) => x.departMs - y.departMs);
+}
+
+
+// Bilan de la journée (30/12/2026, Bruno) : raconter honnêtement les
+// fiches coup de cœur publiées, depuis les arrivées réelles du site.
+// Si une arrivée manque encore, rien n'est publié, on réessaiera à la
+// prochaine ouverture du fil. Aucune mise, aucune promesse de gain.
+export async function bilanJourneeBrunoTurfiste(db, jour) {
+  const choix = choixDuJour(jour);
+  if (!choix.length || !db) return null;
+  const p = await prog(db, jour);
+  const lignes = [];
+  for (const c of choix) {
+    const b = courseBrute(p, c.reunion, c.course);
+    const arr = b && Array.isArray(b.c.ordreArrivee)
+      ? b.c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])).map(Number) : [];
+    if (!arr.length) return null;
+    const place = (n) => { const i = arr.indexOf(+n); return i >= 0 ? i + 1 : 0; };
+    lignes.push({ c, arr, placeCoeur: place(c.coeur.num), placeAssocie: place(c.associe.num) });
+  }
+  const dit = (pl) => pl === 1 ? '1er' : pl ? pl + 'e' : "pas dans l'arrivée";
+  const victoires = lignes.filter((l) => l.placeCoeur === 1).length;
+  const quatre = lignes.filter((l) => l.placeCoeur && l.placeCoeur <= 4).length;
+  const texte = 'Alors, vous avez suivi ? ' + lignes.map((l) =>
+    'À ' + l.c.hippo + ' R' + l.c.reunion + 'C' + l.c.course + ', mon coup de cœur le '
+    + l.c.coeur.num + ' ' + l.c.coeur.nom + ' finit ' + dit(l.placeCoeur)
+    + ', associé le ' + l.c.associe.num + ' ' + l.c.associe.nom + ' ' + dit(l.placeAssocie) + '.'
+  ).join(' ') + ' Au bout du compte : ' + victoires + ' victoire' + (victoires > 1 ? 's' : '')
+    + ', ' + quatre + ' coup' + (quatre > 1 ? 's' : '') + ' de cœur dans les quatre premiers sur '
+    + lignes.length + ' courses. On se retrouve demain, même passion !';
+  return { lignes, texte };
 }
 
 // Publie les images dont l'heure est venue. Appelé à l'ouverture du fil,
@@ -114,6 +146,13 @@ export async function publierCoupsDeCoeurDus(db) {
       const s = speciales[i];
       const heurePublication = instantParis(jour, s.publication);
       if (!heurePublication || maintenant < heurePublication) continue;
+      // Bilan de la journée : seulement quand toutes les arrivées sont
+      // connues, texte généré depuis les arrivées réelles.
+      let bilan = null;
+      if (s.cle === 'bilan-journee') {
+        bilan = await bilanJourneeBrunoTurfiste(db, jour);
+        if (!bilan) continue;
+      }
       const cle = 'bt-' + jour + '-' + s.cle;
       const deja = await db.prepare('SELECT id FROM fm_videos WHERE user_id = ? AND plateforme = ? AND video_id = ?')
         .bind(u.id, 'nturf', cle).first();
@@ -126,8 +165,8 @@ export async function publierCoupsDeCoeurDus(db) {
       await db.prepare(`INSERT OR IGNORE INTO fm_videos
           (user_id, plateforme, video_id, url, embed_url, couverture, titre, description,
            categorie, jour, statut, cree, maj, valide_le, type, contexte, fiche_id, audio_url)
-        VALUES (?, 'nturf', ?, ?, ?, ?, ?, NULL, 'jour', ?, 'valide', ?, ?, ?, 'photo', 'vitrine', NULL, ?)`)
-        .bind(u.id, cle, image, image, image, s.titre, jour,
+        VALUES (?, 'nturf', ?, ?, ?, ?, ?, ?, 'jour', ?, 'valide', ?, ?, ?, 'photo', 'vitrine', NULL, ?)`)
+        .bind(u.id, cle, image, image, image, s.titre, bilan ? bilan.texte : null, jour,
           sqlUtc(heurePublication), sqlUtc(heurePublication), sqlUtc(heurePublication), s.son || null)
         .run();
     }
@@ -142,13 +181,17 @@ function echapper(x) {
 // L'image d'une course : fond du personnage en rotation, texte incrusté par
 // le site, coup de cœur en très gros, associé en bandeau doré bien visible,
 // bas de l'image libre pour l'auteur et les boutons du fil.
-export function imageBrunoTurfiste(jour, index) {
+export async function imageBrunoTurfiste(jour, index, db) {
   // Fiches spéciales : index à partir de 100.
   if (index >= 100) {
     const s = (FICHES_SPECIALES_BRUNO_TURFISTE[jour] || [])[index - 100];
     if (!s) return null;
     const fondSpecial = FONDS_BRUNO_TURFISTE[(s.fond || 0) % FONDS_BRUNO_TURFISTE.length];
     if (s.cle === 'gestion-capital') return imageGestionCapitalBrunoTurfiste(fondSpecial);
+    if (s.cle === 'bilan-journee') {
+      const bilan = await bilanJourneeBrunoTurfiste(db, jour);
+      return bilan ? imageBilanBrunoTurfiste(bilan, fondSpecial) : null;
+    }
     return null;
   }
   const choix = choixDuJour(jour);
@@ -246,5 +289,37 @@ function imageGestionCapitalBrunoTurfiste(fond) {
 <text x="60" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#ffffff">3 · Gestion de capital</text>
 <text x="60" y="1210" font-family="Arial, Helvetica, sans-serif" font-size="50" font-weight="600" fill="#ffffff">Capital · écart · mise de base · plafond</text>
 <text x="60" y="1290" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
+</svg>`;
+}
+
+// L'image du bilan de la journée : chaque coup de cœur du jour et sa
+// place réelle à l'arrivée, associé compris, générée depuis les
+// arrivées du site. N-TURF.net en gros, TA-GA-DADA plus petit.
+function imageBilanBrunoTurfiste(bilan, fond) {
+  const dit = (pl) => pl === 1 ? '1er' : pl ? pl + 'e' : 'pas à l\'arrivée';
+  const lignes = bilan.lignes.slice(0, 8).map((l, i) => {
+    const y = 640 + i * 92;
+    return `<text x="60" y="${y}" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" fill="#ffffff">R${l.c.reunion}C${l.c.course} · ${l.c.coeur.num} ${echapper(l.c.coeur.nom)} : ${dit(l.placeCoeur)}</text>`
+      + `<text x="60" y="${y + 44}" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="600" fill="#d9a441">associé ${l.c.associe.num} ${echapper(l.c.associe.nom)} : ${dit(l.placeAssocie)}</text>`;
+  }).join('\n');
+  const victoires = bilan.lignes.filter((l) => l.placeCoeur === 1).length;
+  const quatre = bilan.lignes.filter((l) => l.placeCoeur && l.placeCoeur <= 4).length;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><linearGradient id="voile" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0a2547" stop-opacity="0.94"/>
+<stop offset="0.72" stop-color="#0a2547" stop-opacity="0.78"/>
+<stop offset="0.9" stop-color="#0a2547" stop-opacity="0"/>
+</linearGradient></defs>
+<image href="${fond}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
+<rect x="0" y="0" width="1080" height="1650" fill="url(#voile)"/>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="84" font-weight="800" fill="#ffffff">N-TURF<tspan fill="#d9a441">.net</tspan></text>
+<text x="62" y="172" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" letter-spacing="8" fill="#d9a441">TA-GA-DADA</text>
+<text x="60" y="300" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="800" fill="#ffffff">ALORS, VOUS</text>
+<text x="60" y="392" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="800" fill="#ffffff">AVEZ SUIVI ?</text>
+<rect x="48" y="440" width="984" height="96" rx="18" fill="#d9a441"/>
+<text x="540" y="506" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="800" fill="#0a2547">Le bilan de ma journée</text>
+${lignes}
+<text x="60" y="1440" font-family="Arial, Helvetica, sans-serif" font-size="50" font-weight="800" fill="#e8b64c">${victoires} victoire${victoires > 1 ? 's' : ''} · ${quatre} dans les quatre premiers</text>
+<text x="60" y="1520" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste · à demain, même passion !</text>
 </svg>`;
 }

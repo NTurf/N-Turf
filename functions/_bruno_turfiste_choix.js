@@ -56,6 +56,15 @@ export const FICHES_SPECIALES_BRUNO_TURFISTE = {
     { cle: 'gestion-capital', publication: '12h30', fond: 3,
       son: '/audio/bt-2026-12-30-gestion-capital.mp3.b64',
       titre: "Idée lumineuse : l'outil de gestion de capital est dans mon espace personnel" },
+    // Mercredi 30/12/2026 à 19h00, après le Pick 5 (départ 18h00) :
+    // bilan de la journée raconté par Bruno Turfiste, idée de Bruno le
+    // 30/12/2026 avant de partir. Publiée seulement quand toutes les
+    // arrivées des fiches coup de cœur du jour sont connues, texte et
+    // image générés depuis les arrivées réelles du site, jamais un
+    // résultat inventé. Le son raconté, même voix d'homme, est ajouté
+    // ce soir une fois les arrivées connues.
+    { cle: 'bilan-journee', publication: '19h00', fond: 2,
+      titre: 'Alors, vous avez suivi ? Le bilan de ma journée' },
   ],
 };
 
