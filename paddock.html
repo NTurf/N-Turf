@@ -37,9 +37,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#243a56}
 .gift b{display:block;font-family:Copperplate,'Copperplate Gothic Light',Georgia,serif;font-weight:400;letter-spacing:2px;font-size:18px;color:#243a56;margin-bottom:6px}
 .gift span{display:block;font-size:14px;line-height:1.5}
 .install{margin:4px 14px 0;background:rgba(255,255,255,.94);border:2px solid #d3b878;padding:12px;text-align:center}
-.install .choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.install button,.install a{display:block;width:100%;padding:16px 8px;background:#fff;color:#243a56;border:2px solid #d3b878;font-size:17px;cursor:pointer;border-radius:0;text-align:center;text-decoration:none}
-.install a{background:#243a56;color:#fff}
+.install button{display:block;width:100%;padding:16px 8px;background:#fff;color:#243a56;border:2px solid #d3b878;font-size:17px;cursor:pointer;border-radius:0;text-align:center}
 .install p{margin:8px 0 0;font-size:13px;line-height:1.45;color:#52677f}
 .install .aide{display:none;text-align:left;margin-top:10px;font-size:14px;line-height:1.55;color:#243a56}
 .install .aide.on{display:block}
@@ -109,8 +107,7 @@ input[type=file]{display:none}
 <section class="screen" data-s="0">
 <div class="stories" id="stories"></div>
 <div class="install" id="install-zone">
-<div class="choix"><a href="https://n-turf.net/">N-TURF</a>
-<button type="button" id="install-paddock">Paddock</button></div>
+<button type="button" id="install-paddock">Enregistrer Paddock sur mon téléphone</button>
 <div class="aide" id="install-aide"></div>
 </div>
 <div class="gift"><b>Cadeau de fin d’année</b><div class="giftline"></div>
@@ -213,7 +210,7 @@ document.getElementById('notif').onclick=function(){go(2)};
  function dire(html){aide.innerHTML=html;aide.classList.add('on')}
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();invite=e});
  window.addEventListener('appinstalled',function(){
-  invite=null;bouton.textContent='Paddock';
+  invite=null;bouton.textContent='Enregistrer Paddock sur mon téléphone';
   dire('L’icône <b>Paddock</b> est sur votre téléphone.');
  });
  bouton.onclick=function(){

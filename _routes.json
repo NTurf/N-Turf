@@ -10,7 +10,8 @@
     "/etudes-img/*",
     "/icone-ta-ga-dada/*",
     "/icone-paddock/*",
-    "/gazette"
+    "/gazette",
+    "/ta-ga-dada"
   ],
   "exclude": []
 }
