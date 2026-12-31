@@ -44,23 +44,15 @@ details.expl{margin:0}details.expl>summary{cursor:pointer;color:color-mix(in srg
 details.expl .note,details.expl .core{margin:2px 0}
 #rangs label.chk{min-width:36px;justify-content:center}
 #designPanel{margin:0 0 calc(var(--espace) + 3px)}
-#designPanel .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:3px 10px;margin-top:3px}
+#designPanel .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 18px;margin-top:3px}
 #designPanel label{display:flex;align-items:center;gap:5px;white-space:nowrap}
-#designPanel input[type=color]{width:34px;height:22px;padding:0;border:var(--bord) solid var(--encadre);background:var(--carte);cursor:pointer}
+#designPanel .ligne-design{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px solid var(--encadre)}
+#designPanel .ligne-design>span{flex:0 0 190px}
+#designPanel .pastilles{display:flex;gap:4px;flex-wrap:wrap}
+#designPanel button.pastille{width:26px;height:20px;min-height:20px;padding:0;border:1px solid #9db2c8;border-radius:0}
+#designPanel button.pastille[aria-pressed="true"]{outline:3px solid var(--dore);outline-offset:1px}
 #designPanel input[type=range]{flex:1;min-width:70px;accent-color:var(--dore)}
 #designPanel .val{min-width:34px;color:color-mix(in srgb,var(--texte) 72%,var(--carte))}
-#designModeBar{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;margin:0 0 calc(var(--espace) + 3px)}
-body.design-clic,body.design-clic *{cursor:crosshair!important}
-.design-survol{outline:2px dashed var(--dore)!important;outline-offset:2px}
-.design-choisi{outline:3px solid var(--dore)!important;outline-offset:2px}
-#designClickPanel{position:fixed;z-index:60;width:238px;max-height:calc(100vh - 16px);overflow:auto;background:var(--carte);color:var(--texte);border:2px solid var(--dore);border-radius:var(--coin);padding:6px 8px;box-shadow:0 4px 18px rgba(36,58,86,.28);font-size:var(--taille)}
-#designClickPanel h3{font-size:calc(var(--taille) + 1px);margin:0 24px 3px 0;font-weight:normal}
-#designClickPanel label{display:flex;align-items:center;gap:5px;margin:3px 0;white-space:nowrap}
-#designClickPanel input[type=color]{width:38px;height:24px;padding:0;border:var(--bord) solid var(--encadre);background:var(--carte);cursor:pointer!important}
-#designClickPanel input[type=range]{flex:1;min-width:60px;accent-color:var(--dore);cursor:pointer!important}
-#designClickPanel .val{min-width:34px;color:color-mix(in srgb,var(--texte) 72%,var(--carte))}
-#designClickPanel .fermer{position:absolute;top:3px;right:3px;min-width:24px;padding:0 4px}
-#designClickPanel .actions{margin-top:5px}
 @media(max-width:900px){
  #zone{grid-template-columns:minmax(0,1fr);gap:3px}
  .c-titre,.c-res,.c-cal,.c-etapes,.c-tableau,.c-test{grid-column:1;grid-row:auto}
@@ -68,8 +60,7 @@ body.design-clic,body.design-clic *{cursor:crosshair!important}
  .big{min-width:180px;font-size:18px}.cols{flex-basis:100%;grid-template-columns:1fr 1fr 1.3fr}
  .cal .box button{width:100%;margin:2px 0 0}
  label.chk{font-size:11px;padding:1px 3px}
- #designClickPanel{left:6px!important;right:6px;top:auto!important;bottom:6px;width:auto;max-height:52vh}
-}
+ }
 </style>
 </head><body>
 <header><div class="brand">N-TURF.net</div><div class="sub">Pronostics Quinté+ · Outil en test, sur invitation seulement</div></header>
@@ -447,8 +438,23 @@ function melanger(hex,part){
  var f=function(v){return Math.round(v+(255-v)*part)};
  return '#'+[f(r),f(g),f(b)].map(function(v){return v.toString(16).padStart(2,'0')}).join('');
 }
+var DESIGN_PALETTES={
+ fond:['#f6f8fb','#eef3f8','#e8eef5','#f7f3ea','#ffffff'],
+ carte:['#ffffff','#fbfcfe','#f4f7fb','#fdfaf2'],
+ entete:['#243a56','#2a4d77','#3a628c','#5b7fa3'],
+ marine:['#243a56','#2a4d77','#3a628c','#5b7fa3'],
+ tableau:['#243a56','#2a4d77','#3a628c','#5b7fa3'],
+ encadre:['#d3deeb','#b9cadd','#c9d4e2','#e3d9bd'],
+ dore:['#c2a15c','#b08d45','#d3b878','#a98a52'],
+ texte:['#243a56','#1f334d','#334e6e'],
+ resultat:['#ffffff','#fdf6e3','#eef3f8','#f7f3ea']};
 function appliquerDesign(d){
  designActuel=Object.assign({},DESIGN_DEFAUT,d||{});
+ /* Couleurs douces prédéfinies seulement : une ancienne couleur libre
+    ou folle retombe sur le doux par défaut, jamais d'abracadabrant. */
+ Object.keys(DESIGN_PALETTES).forEach(function(k){
+  if(DESIGN_PALETTES[k].indexOf(String(designActuel[k]).toLowerCase())<0)designActuel[k]=DESIGN_DEFAUT[k];});
+ designActuel.coin=0;
  var doux=Math.min(80,Math.max(0,+designActuel.douceur||0))/100*0.55;
  var racine=document.documentElement.style;
  ['fond','carte'].forEach(function(k){racine.setProperty('--'+k,designActuel[k])});
@@ -465,8 +471,7 @@ var DESIGN_COULEURS=[['fond','Fond autour de la feuille'],['carte','Blocs et tab
  ['marine','Boutons et cases cochées'],['tableau','Tableau, ligne du haut seulement'],
  ['encadre','Encadrements'],['dore','Doré'],['texte','Texte'],['resultat','Résultat en gros']];
 var DESIGN_CURSEURS=[['taille','Grosseur du texte',10,16,.5,'px'],['douceur','Douceur, contraste adouci',0,80,5,'%'],
- ['bord','Épaisseur des encadrements',0,3,.5,'px'],['espace','Espacements',0,10,1,'px'],
- ['coin','Coins des boutons, 0 = carrés',0,8,1,'px']];
+ ['bord','Épaisseur des encadrements',0,3,.5,'px'],['espace','Espacements',0,10,1,'px']];
 function etatDesign(){
  var el=$('designEtat');if(!el)return;
  var brouillonDifferent=designBrouillon&&JSON.stringify(designBrouillon)!==JSON.stringify(designPublie||DESIGN_DEFAUT);
@@ -475,16 +480,12 @@ function etatDesign(){
   :(designPublie?'État : design publié et validé, gardé sur le serveur. La future page membres reprendra ce réglage tel quel.'
    :'État : design doux par défaut, pas encore publié. Règle à ton goût, puis « Publier le design » quand tu es satisfait.');
 }
-/* Mode « Modifier le design en cliquant sur la page » (31/12/2026) :
-   Bruno administrateur seulement, jamais le lien d'invitation. Il clique
-   directement un élément créé (fond autour de la feuille, bloc, tableau,
-   en-tête, bouton, case, encadrement, résultat), un petit panneau
-   s'ouvre à côté, chaque réglage s'applique tout de suite, puis
-   Enregistrer le brouillon ou Publier le design quand il est satisfait. */
-var designModeClic=false,designClicInstalle=false;
+/* Panneau simple en liste claire (31/12/2026) : le mode clic direct,
+   jugé abracadabrant par Bruno, est retiré. Une ligne par zone,
+   pastilles de couleurs douces prédéfinies, effet immédiat distinct. */
 function synchroniserDesign(){
  document.querySelectorAll('[data-design-couleur]').forEach(function(x){
-  if(designActuel[x.dataset.designCouleur])x.value=designActuel[x.dataset.designCouleur]});
+  x.setAttribute('aria-pressed',designActuel[x.dataset.designCouleur]===x.dataset.valeur?'true':'false')});
  document.querySelectorAll('[data-design-curseur]').forEach(function(x){
   x.value=designActuel[x.dataset.designCurseur]});
  DESIGN_CURSEURS.forEach(function(c){
@@ -493,7 +494,7 @@ function synchroniserDesign(){
   document.querySelectorAll('[data-design-val="'+c[0]+'"]').forEach(function(s){s.textContent=txt})});
 }
 function messageDesign(txt){
- ['designMsg','designClickMsg'].forEach(function(id){var el=$(id);if(el)el.textContent=txt});
+ ['designMsg'].forEach(function(id){var el=$(id);if(el)el.textContent=txt});
 }
 function envoyerDesign(etat){
  fetch(API_OUTIL,{method:'POST',headers:{'content-type':'application/json'},
@@ -508,114 +509,28 @@ function envoyerDesign(etat){
   }else messageDesign(j.erreur||'Enregistrement impossible.');
  }).catch(function(){messageDesign('Enregistrement impossible pour le moment.')});
 }
-function cibleDesign(t){
- if(!t||!t.closest)return null;
- if(t.closest('#designPanel,#designClickPanel,#designModeBar'))return null;
- var el;
- if(el=t.closest('header'))return{el:el,cle:'entete',label:'En-tête du haut'};
- if(el=t.closest('th'))return{el:el.closest('table')||el,cle:'tableau',label:'Tableau, ligne du haut'};
- if(el=t.closest('.big,#croisRes,#ligneColRes'))return{el:el,cle:'resultat',label:'Résultat en gros'};
- if(el=t.closest('button.gold'))return{el:el,cle:'dore',label:'Bouton doré'};
- if(el=t.closest('button.plain'))return{el:el,cle:'carte',label:'Bouton clair, fond des blocs'};
- if(el=t.closest('button'))return{el:el,cle:'marine',label:'Bouton'};
- if(el=t.closest('label.chk'))return{el:el,cle:'marine',label:'Case à cocher, quand elle est cochée'};
- if(el=t.closest('table,td'))return{el:el.closest('table')||el,cle:'carte',label:'Tableau des partants, fond des blocs'};
- if(el=t.closest('.note,.core,.tag'))return{el:el,cle:'resultat',label:'Encadré du résultat et des notes'};
- if(el=t.closest('#res'))return{el:el,cle:'carte',label:'Bloc du résultat, fond des blocs'};
- if(el=t.closest('.card,.groupe,.box'))return{el:el,cle:'carte',label:'Bloc, fond des blocs et tableaux'};
- return{el:document.querySelector('main'),cle:'fond',label:'Fond autour de la feuille'};
-}
-function fermerPanneauClic(){
- var p=$('designClickPanel');if(p)p.remove();
- document.querySelectorAll('.design-choisi').forEach(function(x){x.classList.remove('design-choisi')});
-}
-function afficherPanneauClic(cible,x,y){
- fermerPanneauClic();
- if(cible.el)cible.el.classList.add('design-choisi');
- var noms={};DESIGN_COULEURS.forEach(function(c){noms[c[0]]=c[1]});
- var secondaires=['encadre','dore','texte'].filter(function(k){return k!==cible.cle});
- var p=document.createElement('div');p.id='designClickPanel';
- p.innerHTML='<button class="plain fermer" id="btnClickFermer" title="Fermer ce petit panneau">×</button>'
-  +'<h3>'+esc(cible.label)+'</h3>'
-  +'<p class="legend">Règle cet élément, l’aperçu est immédiat. Enregistre le brouillon, ou publie le design quand tu es satisfait.</p>'
-  +'<label><input type="color" data-design-couleur="'+cible.cle+'" value="'+esc(designActuel[cible.cle])+'"> Couleur de cet élément</label>'
-  +secondaires.map(function(k){return '<label><input type="color" data-design-couleur="'+k+'" value="'+esc(designActuel[k])+'"> '+esc(noms[k])+'</label>'}).join('')
-  +DESIGN_CURSEURS.map(function(c){return '<label>'+esc(c[1])+' <input type="range" data-design-curseur="'+c[0]+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+designActuel[c[0]]+'"> <span class="val" data-design-val="'+c[0]+'"></span></label>'}).join('')
-  +'<div class="actions"><button class="plain" id="btnClickBrouillon">Enregistrer le brouillon</button>'
-  +'<button class="gold" id="btnClickPublier">Publier le design</button></div>'
-  +'<p class="legend" id="designClickMsg"></p>';
- document.body.appendChild(p);
- if(window.innerWidth>900){
-  p.style.left=Math.max(6,Math.min(x+14,window.innerWidth-252))+'px';
-  p.style.top=Math.max(6,Math.min(y+14,window.innerHeight-p.offsetHeight-8))+'px';
- }
- synchroniserDesign();
- p.querySelectorAll('[data-design-couleur]').forEach(function(inp){
-  inp.oninput=function(){designActuel[inp.dataset.designCouleur]=inp.value;
-   appliquerDesign(designActuel);synchroniserDesign();
-   messageDesign('Aperçu en direct, pas encore enregistré.');}});
- p.querySelectorAll('[data-design-curseur]').forEach(function(inp){
-  inp.oninput=function(){designActuel[inp.dataset.designCurseur]=+inp.value;
-   appliquerDesign(designActuel);synchroniserDesign();
-   messageDesign('Aperçu en direct, pas encore enregistré.');}});
- $('btnClickFermer').onclick=fermerPanneauClic;
- $('btnClickBrouillon').onclick=function(){envoyerDesign('brouillon')};
- $('btnClickPublier').onclick=function(){envoyerDesign('publie')};
-}
-function basculerModeClic(actif){
- designModeClic=!!actif;
- document.body.classList.toggle('design-clic',designModeClic);
- var b=$('btnDesignMode'),m=$('designModeMsg');
- if(b)b.textContent=designModeClic?'Arrêter de modifier en cliquant':'Modifier le design en cliquant sur la page';
- if(m)m.textContent=designModeClic
-  ?'Mode actif : clique un bloc, un tableau, un bouton, une case, le résultat ou le fond autour de la feuille. Le réglage s’ouvre à côté, rien n’est coché ni joué pendant ce mode.'
-  :'Bruno seulement : active, puis clique un bloc, un tableau, un bouton, le résultat ou le fond autour de la feuille. Le réglage s’ouvre à côté.';
- if(!designModeClic){
-  fermerPanneauClic();
-  document.querySelectorAll('.design-survol').forEach(function(x){x.classList.remove('design-survol')});
- }
-}
-function installerModeClic(){
- if(designClicInstalle)return;designClicInstalle=true;
- document.addEventListener('mouseover',function(e){
-  if(!designModeClic)return;
-  document.querySelectorAll('.design-survol').forEach(function(x){x.classList.remove('design-survol')});
-  var c=cibleDesign(e.target);
-  if(c&&c.el&&!c.el.classList.contains('design-choisi'))c.el.classList.add('design-survol');
- },true);
- document.addEventListener('click',function(e){
-  if(!designModeClic)return;
-  var c=cibleDesign(e.target);if(!c)return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  document.querySelectorAll('.design-survol').forEach(function(x){x.classList.remove('design-survol')});
-  afficherPanneauClic(c,e.clientX,e.clientY);
- },true);
- document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&designModeClic)basculerModeClic(false);
- });
-}
 function dessinerPanneauDesign(){
  if(!D||!D.estAdmin)return;
- $('designZone').innerHTML='<div id="designModeBar"><button class="gold" id="btnDesignMode">Modifier le design en cliquant sur la page</button>'
-  +'<span class="legend" id="designModeMsg"></span></div>'
-  +'<section class="card" id="designPanel"><details class="expl">'
-  +'<summary>Réglages design, Bruno seulement : couleurs, grosseur du texte, encadrements, douceur</summary>'
-  +'<p class="legend">Chaque réglage s’applique tout de suite sur la page, téléphone et ordinateur. '
-  +'« Enregistrer le brouillon » garde ton essai sur le serveur, pour toi seul. '
-  +'« Publier le design » enregistre le réglage validé : les invités le voient, et la future page membres le reprendra tel quel. '
+ $('designZone').innerHTML='<section class="card" id="designPanel"><details class="expl" open>'
+  +'<summary>Réglages design, Bruno seulement : couleurs douces, grosseur du texte, encadrements, douceur</summary>'
+  +'<p class="legend">Une ligne par zone : clique une pastille, seule cette zone change, tout de suite. '
+  +'Couleurs douces prédéfinies bleu marine, doré et fond clair, pas de couleurs folles. '
+  +'« Enregistrer le brouillon » garde ton essai pour toi seul. '
+  +'« Publier le design » quand tu es satisfait : les invités le voient, la future page membres le reprendra tel quel. '
   +'Ce panneau n’est visible ni avec le lien d’invitation, ni par les membres.</p>'
   +'<p class="legend" id="designEtat"></p><div class="grille">'
-  +DESIGN_COULEURS.map(function(c){return '<label><input type="color" data-design-couleur="'+c[0]+'" value="'+esc(designActuel[c[0]])+'"> '+esc(c[1])+'</label>'}).join('')
-  +DESIGN_CURSEURS.map(function(c){return '<label>'+esc(c[1])+' <input type="range" data-design-curseur="'+c[0]+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+designActuel[c[0]]+'"> <span class="val" id="designVal-'+c[0]+'"></span></label>'}).join('')
+  +DESIGN_COULEURS.map(function(c){return '<div class="ligne-design"><span>'+esc(c[1])+'</span><span class="pastilles">'
+   +DESIGN_PALETTES[c[0]].map(function(v){return '<button type="button" class="pastille" title="'+esc(c[1])+'" aria-label="'+esc(c[1])+' '+v+'" aria-pressed="false" data-design-couleur="'+c[0]+'" data-valeur="'+v+'" style="background:'+v+'"></button>'}).join('')
+   +'</span></div>'}).join('')
+  +DESIGN_CURSEURS.map(function(c){return '<label class="ligne-design"><span>'+esc(c[1])+'</span><input type="range" data-design-curseur="'+c[0]+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+designActuel[c[0]]+'"> <span class="val" id="designVal-'+c[0]+'"></span></label>'}).join('')
   +'</div><div class="actions">'
   +'<button class="plain" id="btnDesignBrouillon">Enregistrer le brouillon</button>'
   +'<button class="gold" id="btnDesignPublier">Publier le design</button>'
   +'<button class="plain" id="btnDesignReset">Réinitialiser, doux par défaut</button>'
   +'<span class="legend" id="designMsg"></span></div></details></section>';
- synchroniserDesign();etatDesign();installerModeClic();basculerModeClic(false);
- $('btnDesignMode').onclick=function(){basculerModeClic(!designModeClic)};
+ synchroniserDesign();etatDesign();
  document.querySelectorAll('#designPanel [data-design-couleur]').forEach(function(x){
-  x.oninput=function(){designActuel[x.dataset.designCouleur]=x.value;appliquerDesign(designActuel);synchroniserDesign();messageDesign('Aperçu en direct, pas encore enregistré.');}});
+  x.onclick=function(){designActuel[x.dataset.designCouleur]=x.dataset.valeur;appliquerDesign(designActuel);synchroniserDesign();messageDesign('Aperçu en direct, pas encore enregistré.');}});
  document.querySelectorAll('#designPanel [data-design-curseur]').forEach(function(x){
   x.oninput=function(){designActuel[x.dataset.designCurseur]=+x.value;appliquerDesign(designActuel);synchroniserDesign();messageDesign('Aperçu en direct, pas encore enregistré.');}});
  $('btnDesignBrouillon').onclick=function(){envoyerDesign('brouillon')};
