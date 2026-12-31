@@ -21,6 +21,8 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#243a56}
 .brand b{display:block;font-size:18px;line-height:1.15;letter-spacing:2px;color:#243a56;font-family:Copperplate,'Copperplate Gothic Light',Georgia,serif;font-weight:400}
 .brand span{display:block;font-size:12px;letter-spacing:3px;color:#8a6d2f}
 .heart{font-size:24px;color:#b08d3e;background:none;border:0;cursor:pointer}
+.retourbar{flex:none;background:#fdf6e3;border-bottom:2px solid #d3b878;padding:8px 14px}
+.retourbar a{display:block;text-align:center;background:#fff;color:#243a56;border:2px solid #d3b878;padding:10px 12px;font-size:15px;line-height:1.2;text-decoration:none;border-radius:0}
 .screen{flex:1;overflow:auto;display:none;background:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='560' viewBox='0 0 390 560'%3E%3Ctext x='195' y='300' text-anchor='middle' transform='rotate(-24 195 280)' font-family='Georgia,serif' font-size='54' letter-spacing='7' fill='%23d3b878' fill-opacity='0.13'%3EPADDOCK%3C/text%3E%3C/svg%3E");background-repeat:repeat;background-position:center}
 .screen.on{display:block}
 .bottom{flex:none;height:66px;border-top:2px solid #d3b878;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
@@ -103,6 +105,7 @@ input[type=file]{display:none}
 <header class="top"><button class="plus" id="plus" title="Créer" aria-label="Créer">+</button>
 <div class="brand"><b>PADDOCK</b><span>N-TURF</span></div>
 <button class="heart" id="notif" title="Messagerie" aria-label="Messagerie">♡</button></header>
+<nav class="retourbar" aria-label="Retour au site"><a href="https://n-turf.net/">Retour N-TURF</a></nav>
 
 <section class="screen" data-s="0">
 <div class="stories" id="stories"></div>
