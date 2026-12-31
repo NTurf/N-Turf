@@ -155,16 +155,30 @@ function lignesCoches(){return Array.prototype.map.call(document.querySelectorAl
 function colonnesCoches(){return Array.prototype.map.call(document.querySelectorAll('#colonnesSel input:checked'),function(x){return +x.dataset.col})}
 function listeLigne(k){return k==='pondere'?D.pondere:k==='synthese'?D.synthese:(D.lignes[k]||[])}
 function resultatLigneColonne(){
- var lignes=lignesCoches(),cols=colonnesCoches(); if(!lignes.length||!cols.length)return null;
+ var lignes=lignesCoches(),cols=colonnesCoches();
+ if(!lignes.length&&!cols.length)return null;
+ /* Une ligne cochée seule travaille sur toutes ses colonnes, une colonne
+    cochée seule travaille sur les quatre lignes : chaque coche compte. */
+ var lignesEff=lignes.length?lignes:['A','B','C','D'];
+ var colsEff=cols.length?cols:[1,2,3,4,5,6,7,8];
  var compte={},pos={};
- lignes.forEach(function(k){var l=listeLigne(k)||[];cols.forEach(function(c){var n=l[c-1];if(n){compte[n]=(compte[n]||0)+1;pos[n]=(pos[n]||0)+c}})});
- var chevaux=Object.keys(compte).map(Number).sort(function(a,b){return compte[b]-compte[a]||pos[a]-pos[b]||a-b});
- return{lignes:lignes,cols:cols,chevaux:chevaux,compte:compte};
+ lignesEff.forEach(function(k){var l=listeLigne(k)||[];colsEff.forEach(function(c){var n=l[c-1];if(n){compte[n]=(compte[n]||0)+1;pos[n]=(pos[n]||0)+c}})});
+ var crit=criteresCoches(),scores={};
+ (D.chevaux||[]).forEach(function(ch){scores[ch.n]=scoreCheval(ch,crit)});
+ var rangSynthLC={};(D.synthese||[]).forEach(function(n,i){rangSynthLC[n]=i});
+ var chevaux=Object.keys(compte).map(Number).sort(function(a,b){
+  return compte[b]-compte[a]||pos[a]-pos[b]
+   ||((rangSynthLC[a]==null?99:rangSynthLC[a])-(rangSynthLC[b]==null?99:rangSynthLC[b]))
+   ||(scores[b]||0)-(scores[a]||0)||a-b});
+ return{lignes:lignes,cols:cols,lignesEff:lignesEff,colsEff:colsEff,chevaux:chevaux,compte:compte};
 }
 function montrerLigneColonne(){
  var r=resultatLigneColonne(),noms={A:'Ligne A',B:'Ligne B',C:'Ligne C',D:'Ligne D',pondere:'Pondéré',synthese:'Synthèse'};
- if(!r){$('ligneColRes').textContent='Coche une ligne ou plusieurs et des colonnes, par exemple Ligne A colonnes 1, 2, 3, ou Lignes A et B colonnes 1 à 4.';return}
- $('ligneColRes').textContent=r.lignes.map(function(k){return noms[k]}).join(' + ')+' · Colonnes '+r.cols.join(' ')+' : '+(r.chevaux.length?r.chevaux.map(function(n){return r.compte[n]>1?n+'×'+r.compte[n]:n}).join(' · '):'aucun cheval');
+ if(!r){$('ligneColRes').textContent='Coche une ligne, des colonnes, ou les deux : par exemple Ligne A colonnes 1, 2, 3, ou Ligne C seule. Les chevaux cochés passent devant la sélection.';return}
+ $('ligneColRes').textContent=(r.lignes.length?r.lignes.map(function(k){return noms[k]}).join(' + '):'Lignes A B C D')
+  +' · Colonnes '+(r.cols.length?r.cols.join(' '):'1 à 8')
+  +' : '+(r.chevaux.length?r.chevaux.map(function(n){return r.compte[n]>1?n+'×'+r.compte[n]:n}).join(' · '):'aucun cheval')
+  +' — devant la sélection';
 }
 function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,croisements:croisementsCoches(),lignes:lignesCoches(),colonnes:colonnesCoches()}}
 function appliquerCalibrage(c){
@@ -217,8 +231,6 @@ function scoreCheval(ch,crit){
   if(D.communs.ab.indexOf(n)>=0)s+=3; if(D.communs.cd.indexOf(n)>=0)s+=3;
   if(D.communs.abRang4.indexOf(n)>=0)s+=2; if(D.communs.cdRang4.indexOf(n)>=0)s+=2;}
  if(crit.indexOf('cotes')>=0&&ch.cote>0)s+=Math.max(0,4-Math.log(ch.cote))*1.5;
- var rg2=rangsCoches(); if(rg2.length){var srcsRg2=croisementsCoches().length?croisementsCoches():['synthese'];
-  srcsRg2.forEach(function(src){var cl=classementCroise(src)||[];rg2.forEach(function(r){if(cl[r-1]===n)tags.push(NOMS_CLASSEMENTS[src]+' position '+r+' testée')})})}
  if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)s+=2.5;
  if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)s+=2.5;
  if(crit.indexOf('regularite')>=0&&ch.courses>0)s+=((ch.places||0)+(ch.victoires||0)*2)/ch.courses*4;
@@ -230,7 +242,11 @@ function scoreCheval(ch,crit){
   if((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0)s+=3;
   if((D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0)s+=3;}
  if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)s+=2;
- lignesCoches().forEach(function(k){var l=listeLigne(k)||[];colonnesCoches().forEach(function(c){if(l[c-1]===n)s+=5-c*0.25})});
+ var lcLignes=lignesCoches(),lcCols=colonnesCoches();
+ if(lcLignes.length||lcCols.length){
+  (lcLignes.length?lcLignes:['A','B','C','D']).forEach(function(k){var l=listeLigne(k)||[];
+   (lcCols.length?lcCols:[1,2,3,4,5,6,7,8]).forEach(function(c){if(l[c-1]===n)s+=30-c})});
+ }
  return s;
 }
 function classementCroise(k){return k==='tcr'?(D.approches.tcr||[]):k==='algo'?(D.approches.algo||[]):(D[k]||[])}
@@ -256,9 +272,17 @@ function triDuJour(){
  var cro=resultatCroisement(), groupe={}, ordreCro={};
  if(cro){cro.communs.forEach(function(n,i){groupe[n]=0;ordreCro[n]=i});
   cro.reste.forEach(function(n,i){groupe[n]=1;ordreCro[n]=i})}
+ /* Lignes et colonnes cochées : leurs chevaux passent devant, dans
+    l'ordre répétés d'abord puis colonnes les plus à gauche. Décocher
+    retire l'effet immédiatement. */
+ var lc=resultatLigneColonne(), ordreLC={};
+ if(lc)lc.chevaux.forEach(function(n,i){ordreLC[n]=i});
  return D.chevaux.filter(function(ch){return !ch.np})
   .map(function(ch){return{n:ch.n,score:scoreCheval(ch,crit)}})
   .sort(function(a,b){
+   if(lc){var la=ordreLC[a.n]==null?999:ordreLC[a.n],lb=ordreLC[b.n]==null?999:ordreLC[b.n];
+    if((la<999)!==(lb<999))return la<999?-1:1;
+    if(la<999&&lb<999)return la-lb}
    if(cro){var ga=groupe[a.n]==null?2:groupe[a.n],gb=groupe[b.n]==null?2:groupe[b.n];
     if(ga!==gb)return ga-gb;
     if(ga===0)return ordreCro[a.n]-ordreCro[b.n]}
@@ -299,8 +323,13 @@ function pourquoi(ch){
  if(crit.indexOf('ferrure')>=0&&ch.fer)tags.push('ferrure '+ch.fer);
  if(crit.indexOf('driver')>=0&&D.driver&&((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0||(D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0))tags.push('driver compté');
  if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)tags.push('entraîneur compté');
+ var rgP=rangsCoches(); if(rgP.length){var srcsP=croisementsCoches().length?croisementsCoches():['synthese'];
+  srcsP.forEach(function(src){var cl=classementCroise(src)||[];rgP.forEach(function(r){if(cl[r-1]===n)tags.push(NOMS_CLASSEMENTS[src]+' position '+r+' testée')})})}
  var cro2=resultatCroisement(); if(cro2&&cro2.communs.indexOf(n)>=0)tags.push('commun '+cro2.coches.map(function(k){return{tcr:'TCR',algo:'ALGO',perso:'Perso',synthese:'Synthèse',pondere:'Pondéré'}[k]}).join(' × '));
- lignesCoches().forEach(function(k){var l=listeLigne(k)||[];colonnesCoches().forEach(function(c){if(l[c-1]===n)tags.push((k==='pondere'?'Pondéré':k==='synthese'?'Synthèse':'Ligne '+k)+' col '+c)})});
+ var lc2=resultatLigneColonne();
+ if(lc2)lc2.lignesEff.forEach(function(k){var l=listeLigne(k)||[],colsTrouvees=[];
+  lc2.colsEff.forEach(function(c){if(l[c-1]===n)colsTrouvees.push(c)});
+  if(colsTrouvees.length)tags.push((k==='pondere'?'Pondéré':k==='synthese'?'Synthèse':'Ligne '+k)+' col '+colsTrouvees.join('·'))});
  return tags.length?tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join(''):'<small>aucune coche ne l’aide</small>';
 }
 function barre(v,max){var w=max>0?Math.round(v/max*100):0;return '<div class="bar"><i style="width:'+w+'%"></i></div>'}
