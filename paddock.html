@@ -203,7 +203,7 @@ document.getElementById('notif').onclick=function(){go(2)};
 // Le navigateur propose l'installation directe quand il le permet ; sinon le
 // geste exact du téléphone s'affiche dans l'enveloppe, sans ouvrir de page du site.
 (function(){
- if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js',{scope:'/paddock'}).catch(function(){});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js',{scope:location.hostname==='paddock.n-turf.net'?'/':'/paddock'}).catch(function(){});
  var invite=null,bouton=document.getElementById('install-paddock'),aide=document.getElementById('install-aide');
  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  var deja=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
