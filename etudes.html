@@ -44,14 +44,20 @@ body.pronos-uniforme .spbar button.on{background:#174A8B!important;color:#fff!im
 body.pronos-uniforme .spbar select{border:1px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:6px 8px;font:inherit;font-weight:500}
 body.pronos-uniforme .spbar .aide{color:#5A6B85;font-size:12.5px}
 body.pronos-uniforme .sp-filtres > span{flex-basis:100%}
-/* Recalibrage 30/12/2026 (Bruno) : même outil que sur Analyse Quinté
-   Hippodrome, deux rangées de même hauteur de boutons remplissant la
-   largeur, alignées à gauche et à droite. */
-body.pronos-uniforme .spbar button{height:38px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:normal;min-width:0}
-body.pronos-uniforme .sp-filtres button,body.pronos-uniforme .sp-tri button{flex:1 1 0}
-@media(max-width:899px){
-  body.pronos-uniforme .sp-filtres button,body.pronos-uniforme .sp-tri button{flex:none}
-  body.pronos-uniforme .spbar select{height:38px;box-sizing:border-box;max-width:100%}
+/* Recalibrage 31/12/2026 (Bruno) : boutons de l'outil de statistiques
+   et du tri compacts, à la même hauteur et à la même taille d'écriture
+   que la barre de navigation du haut, sans grands vides. Chaque rangée
+   tient sur une seule ligne dans le cadre sur ordinateur et défile du
+   doigt sur téléphone, libellés entiers. */
+body.pronos-uniforme .spbar{gap:5px;font-size:11.5px}
+body.pronos-uniforme .sp-filtres,body.pronos-uniforme .sp-tri{gap:4px}
+body.pronos-uniforme .spbar b{min-width:0;font-size:11.5px}
+body.pronos-uniforme .spbar button{height:36px;min-height:36px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:nowrap;min-width:0;padding:5px 10px!important;font-size:11.5px!important}
+body.pronos-uniforme .sp-filtres button,body.pronos-uniforme .sp-tri button{flex:none}
+body.pronos-uniforme .spbar .aide{font-size:11.5px}
+@media(max-width:700px){
+  body.pronos-uniforme .spbar button{height:32px;min-height:32px;padding:4px 8px!important;font-size:11.5px!important}
+  body.pronos-uniforme .spbar select{height:32px;box-sizing:border-box;max-width:100%}
 }
 /* Lignes de chevaux des Outsiders : numéro, nom, cote, statistiques */
 body.pronos-uniforme #outZone section.card p[data-n]{display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;margin:0!important;padding:8px 0;border-top:1px solid #E3EAF6;font-size:15px}
@@ -84,7 +90,7 @@ body.pronos-uniforme .ph-note{text-align:center;color:#5A6B85;font-size:12.5px;m
   body.pronos-uniforme #outZone section.card p[data-n] > b{width:32px;height:32px;font-size:15px}
   body.pronos-uniforme #outZone .spb{font-size:13px}
   body.pronos-uniforme #outZone .spb .br{width:90px}
-  body.pronos-uniforme .spbar button{padding:5px 8px!important;font-size:13px!important}
+  body.pronos-uniforme .spbar button{padding:4px 8px!important;font-size:11.5px!important}
 }
 </style>
 </head>
