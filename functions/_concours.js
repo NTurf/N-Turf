@@ -32,8 +32,35 @@ export async function jourConcours(db) {
   // (programme absent ou illisible) : les pronos du jour resteraient en base
   // sous leur date, invisibles, et la page redemanderait de tout refaire.
   try {
-    const ligne = await db.prepare('SELECT statut FROM concours_jours WHERE date = ?').bind(auj).first();
-    if (ligne && ligne.statut !== 'calcule') return auj;
+    const ligne = await db.prepare('SELECT statut, partants FROM concours_jours WHERE date = ?').bind(auj).first();
+    if (ligne && ligne.statut !== 'calcule') {
+      // 31/12/2026 (Bruno, prono du matin introuvable) : avant la correction de
+      // 6 h 31, un incident PMU tôt le matin faisait basculer le jour du concours
+      // au lendemain et le prono validé le matin même était enregistré sous la
+      // date du lendemain, invisible le jour de la course. Un prono daté demain
+      // mais saisi aujourd'hui, alors que la course du jour n'est pas calculée,
+      // ne peut pas être un prono de demain préparé à l'avance (la page ne
+      // l'ouvre qu'après le calcul du jour) : on le remet à sa vraie date,
+      // seulement si ses 8 chevaux sont partants aujourd'hui et si le membre
+      // n'a pas déjà un prono aujourd'hui. Robots du site exclus.
+      try {
+        const t = new Date(auj + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1);
+        const dem = t.toISOString().slice(0, 10);
+        const parts = new Set(JSON.parse(ligne.partants || '[]').filter((x) => !x.np).map((x) => x.n));
+        if (parts.size) {
+          const rows = (await db.prepare(`SELECT p.user_id, p.chevaux, p.saisi FROM concours_pronos p JOIN users u ON u.id = p.user_id
+            WHERE p.date = ? AND u.role != 'robot' AND date(p.saisi, '+1 hour') = ?`).bind(dem, auj).all()).results || [];
+          for (const r of rows) {
+            let ch = []; try { ch = JSON.parse(r.chevaux); } catch (e) {}
+            if (!Array.isArray(ch) || ch.length !== 8 || !ch.every((n) => parts.has(n))) continue;
+            const deja = await db.prepare('SELECT 1 FROM concours_pronos WHERE date = ? AND user_id = ?').bind(auj, r.user_id).first();
+            if (deja) continue;
+            await db.prepare('UPDATE concours_pronos SET date = ? WHERE date = ? AND user_id = ?').bind(auj, dem, r.user_id).run();
+          }
+        }
+      } catch (e) {}
+      return auj;
+    }
     if (!ligne) {
       const n = await db.prepare('SELECT COUNT(*) AS n FROM concours_pronos WHERE date = ?').bind(auj).first();
       if (n && n.n > 0) return auj;

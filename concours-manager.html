@@ -270,21 +270,25 @@
       }).catch(function(){ btn.disabled = false; pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = 'Connexion impossible, réessaie.'; });
   };
 
-  // Compte à rebours jusqu'à la clôture
+  // 31/12/2026 (Bruno : « ça arrête pas de sauter ») : le titre du compte à
+  // rebours n'est réécrit que s'il change, plus chaque seconde ; seule
+  // l'horloge bouge, la page ne saute plus sous les yeux.
+  var cdtVu = '';
+  function majCdt(h){ if (h !== cdtVu) { cdtVu = h; document.getElementById('cdt').innerHTML = h; } }
   function tic(){
     var cd = document.getElementById('cd');
     if (!D || !D.course || !D.course.heure) { cd.hidden = true; return; }
     var c = D.course, now = Date.now() + ecart;
     cd.hidden = false;
     var titre = 'Quinté+ — ' + E(c.hippodrome) + ' R' + c.reunion + ' C' + c.course;
-    if (c.calcule) { document.getElementById('cdt').innerHTML = titre + '<br><small>Arrivée validée, gains calculés</small>'; document.getElementById('cdn').textContent = '🏁'; return; }
+    if (c.calcule) { majCdt(titre + '<br><small>Arrivée validée, gains calculés</small>'); document.getElementById('cdn').textContent = '🏁'; return; }
     var reste = c.cloture - now;
     if (reste > 0) {
       var h = Math.floor(reste / 3600000), mn = Math.floor(reste % 3600000 / 60000), s = Math.floor(reste % 60000 / 1000);
-      document.getElementById('cdt').innerHTML = titre + '<br><small>Clôture des pronostics dans</small>';
+      majCdt(titre + '<br><small>Clôture des pronostics dans</small>');
       document.getElementById('cdn').textContent = (h ? h + 'h' + String(mn).padStart(2, '0') : mn) + ':' + String(s).padStart(2, '0');
     } else {
-      document.getElementById('cdt').innerHTML = titre + '<br><small>Pronostics fermés, en attente de l\'arrivée</small>';
+      majCdt(titre + '<br><small>Pronostics fermés, en attente de l\'arrivée</small>');
       document.getElementById('cdn').textContent = '🔒';
       if (ouvertAvant) { ouvertAvant = false; dessinerJeu(); }
     }
@@ -336,7 +340,11 @@
   document.getElementById('jSuiv').onclick = function(){ var J = D && D.jours || [], i = J.indexOf(D.date); if (i > 0) changerJour(J[i - 1]); };
   chargerJour().then(chargerCl).then(tic);
   // Rafraîchit toutes les minutes : dès que l'arrivée est validée, les résultats apparaissent
-  setInterval(function(){ if ((window.NT_ACTIF ? NT_ACTIF() : !document.hidden) && D && D.course && !D.course.calcule && (Date.now() + ecart) > D.course.cloture) chargerJour().then(chargerCl); }, 60000);
+  setInterval(function(){ if (!(window.NT_ACTIF ? NT_ACTIF() : !document.hidden) || !D || !D.course || D.course.calcule) return;
+    // Avant la clôture aussi : la liste des validés se met à jour toute seule,
+    // sans perdre les chevaux en cours de choix ni la place dans la page.
+    var y = window.pageYOffset, garde = choix.slice(), pret = pretValider;
+    chargerJour().then(function(){ if (!D.moi && garde.some(Boolean)) { choix = garde; pretValider = pret; dessinerJeu(); } window.scrollTo(0, y); }).then(chargerCl); }, 60000);
 })();
 </script>
 </body>
