@@ -574,6 +574,9 @@ function dessinerCourse(){
   // 4. La Balançoire (membres, course ouverte) : on joue directement sur la course
   if (!VIS && d.ouvert && d.paris.length && d.types.length && t) {
     // Type de jeu choisi dans la barre fixe du haut (étape 1), repris dans l'outil de validation en bas.
+    // Étape 2, les outils (31/12/2026, Bruno) : juste après le type de jeu
+    // et avant le choix des chevaux, pas tout en bas de la course.
+    h += '<div class="blk oc" id="outilsC"></div>';
     h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div><div class="spzone"></div></div>' + legForme + legMarques;
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (T === 'MU' && !PAYS) h += '<div class="form">' + [4, 5, 6, 7].map(function(k){ return '<button type="button" data-en="' + k + '" class="' + (k === EN ? 'on' : '') + '">MULTI EN ' + k + '</button>'; }).join('') + '</div>';
@@ -601,7 +604,6 @@ function dessinerCourse(){
       return '<div class="jpt' + (p.np ? ' np' : '') + (synRang[p.n] ? ' syn-n' : '') + '" data-n="' + p.n + '"><div class="nu">' + p.n + (p.casaque ? '<img class="csq" src="' + E(p.casaque) + '" alt="" loading="lazy">' : '') + '</div><div class="in"><b>' + mqP(p.n) + nomC(p.nom) + '</b>' + synPast(p.n, p.np ? 'NP' : (pl >= 0 && pl < 5 ? (pl + 1) + (pl ? 'e' : 'er') : '')) + '<small class="infoCols">' + infoP(p) + '</small><span class="mu">' + E(p.musique || '') + '</span><span class="spb" data-n="' + p.n + '"></span></div>' + (p.cote ? '<div class="co">' + String(p.cote).replace('.', ',') + '</div>' : '<div class="co coVide" aria-hidden="true"></div>') + '</div>';
     }).join('') + '</div>';
   }
-  if (!VIS && d.ouvert && d.paris.length && d.types.length && t) secondaire += '<div class="blk oc" id="outilsC"></div>';
   h += secondaire;
   var DIR = PAYS ? ({SE:['https://www.atg.se', 'ATG (clients connectés)'], FI:['https://www.veikkaus.fi/fi/toto', 'Veikkaus TotoTV (clients connectés)'], NO:['https://www.rikstoto.no', 'Norsk Rikstoto'], DK:['https://www.atg.se', 'ATG (clients connectés)']})[PAYS] : ['https://www.equidia.fr', 'Equidia, gratuit'];
   h += '<p style="text-align:center;margin:10px 0"><a href="' + DIR[0] + '" target="_blank" rel="noopener" style="font-weight:700">▶ Voir les courses en direct (' + DIR[1] + ')</a></p>';
