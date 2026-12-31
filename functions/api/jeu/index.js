@@ -220,15 +220,19 @@ export async function onRequestGet({ request, env }) {
     const annee = jourParis().slice(0, 4);
     const S = await cache(db, 'jeu-stats-' + annee, 300, () => statsJeu(db, null, annee + '-01-01'));
     const SH = await cache(db, 'jeu-stats-historique', 300, () => statsJeu(db));
+    // 31/12/2026 (Bruno) : bilan personnel final de l'année passée, gardé en détail pour chaque membre.
+    const anneePrecedente = String(+annee - 1);
+    const SP = await cache(db, 'jeu-stats-' + anneePrecedente, 300, () => statsJeu(db, anneePrecedente + '-12-31', anneePrecedente + '-01-01'));
     const moi = S.find((x) => x.id === u.id) || null;
+    const moiAnneePrecedente = SP.find((x) => x.id === u.id) || null;
     const moiHistorique = SH.find((x) => x.id === u.id) || null;
     const a = await synthesesOuvertes(db, u); // participants du jour seulement
     const regles = { minType: MIN_TYPE, minTout: MIN_TOUT, minJours: MIN_JOURS, serie: SERIE };
-    if (!a) return json({ verrou: true, annee, moi, moiHistorique, regles });
+    if (!a) return json({ verrou: true, annee, anneePrecedente, moi, moiAnneePrecedente, moiHistorique, regles });
     const sans = (i) => { const o = { ...i }; delete o.mise; delete o.gains; delete o.net; return o; };
     const membres = S.map((x) => ({ pseudo: x.pseudo, moi: x.id === u.id, tout: x.id === u.id ? x.tout : sans(x.tout), familles: x.familles.map((f) => (x.id === u.id ? f : sans(f))), valeur: x.valeur }))
       .sort((a, b) => b.tout.paris - a.tout.paris);
-    return json({ annee, moi, moiHistorique, membres, classements: classements(S), regles });
+    return json({ annee, anneePrecedente, moi, moiAnneePrecedente, moiHistorique, membres, classements: classements(S), regles });
   }
 
 
