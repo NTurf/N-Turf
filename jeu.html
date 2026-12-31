@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/jeu.css?v=20261231validation-sans-detail">
+<link rel="stylesheet" href="/jeu.css?v=20261231validation-alignee">
 <link rel="stylesheet" href="/pronostics.css?v=20261231nav-cpc">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -1093,11 +1093,18 @@ function accrocherValidation(){
   // Encadré de validation accroché en bas de l'écran, aligné sur la
   // largeur de la course, avec la place réservée en bas de page pour
   // que le dernier partant et les blocs suivants restent atteignables.
-  var slipEl = document.querySelector('.jw .slip'), vue = $('vue');
-  if (!slipEl || !vue) { document.body.style.paddingBottom = ''; return; }
-  var r = vue.getBoundingClientRect();
-  slipEl.style.left = Math.max(0, Math.round(r.left)) + 'px';
-  slipEl.style.width = Math.round(r.width) + 'px';
+  // La page ordinateur est réduite par un zoom CSS : les mesures
+  // visuelles seraient donc réduites une seconde fois si on les
+  // recopiait telles quelles. On mesure la course en pixels de mise
+  // en page, comme les blocs affichés, pour garder exactement le
+  // même bord gauche et la même largeur.
+  var slipEl = document.querySelector('.jw .slip');
+  var ref = $('barresFixes') || document.querySelector('.jw .partantsBlk') || $('vue');
+  if (!slipEl || !ref) { document.body.style.paddingBottom = ''; return; }
+  var gauche = 0, el = ref;
+  while (el) { gauche += el.offsetLeft || 0; el = el.offsetParent; }
+  slipEl.style.left = Math.max(0, Math.round(gauche)) + 'px';
+  slipEl.style.width = Math.round(ref.offsetWidth) + 'px';
   document.body.style.paddingBottom = (slipEl.offsetHeight + 14) + 'px';
 }
 function majBarresFixes(){
