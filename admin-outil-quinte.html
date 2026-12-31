@@ -17,8 +17,8 @@ label.chk{display:inline-flex;align-items:center;gap:3px;border:1px solid #102a4
 label.chk:has(input:checked){background:#102a4c;color:#fff}
 input[type=checkbox]{width:12px;height:12px;accent-color:#c9a44a;margin:0}
 select{font-size:11.5px;padding:1px 3px;border:1px solid #102a4c;background:#fff;color:#102a4c;border-radius:0;min-height:22px}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:11.5px;line-height:1.1}th,td{border:1px solid #c9d6e8;padding:1px 3px;text-align:center}th{background:#102a4c;color:#fff;font-weight:normal}td:first-child,th:first-child{text-align:left;white-space:nowrap}
-.bar{height:4px;background:#e3ebf5;position:relative;min-width:24px}.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#102a4c,#2f5f9e)}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:11px;line-height:1.05}th,td{border:1px solid #c9d6e8;padding:0 2px;text-align:center}th{background:#102a4c;color:#fff;font-weight:normal}td:first-child,th:first-child{text-align:left;white-space:nowrap}
+.bar{height:3px;background:#e3ebf5;position:relative;min-width:24px}.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#102a4c,#2f5f9e)}
 button{border:1px solid #102a4c;background:#102a4c;color:#fff;padding:2px 6px;font-size:11.5px;cursor:pointer;border-radius:0;min-height:23px}
 button.gold{background:#c9a44a;color:#102a4c;border-color:#c9a44a}button.plain{background:#fff;color:#102a4c}
 .actions{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;align-items:center}
@@ -35,7 +35,7 @@ small{color:#52657d}.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:3p
 .core{border:1px solid #102a4c;background:#eef4fb;padding:2px 5px;margin:2px 0}.neg{color:#7a1f1f}.pos{color:#1d5c2e}
 .warn{background:#fff8e6;border-left:3px solid #c9a44a;padding:3px 6px}
 .ligne{display:flex;flex-wrap:wrap;gap:1px 8px;align-items:center}
-.crois{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin-top:2px;border-top:1px solid #c9d6e8;padding-top:2px}.crois b{font-weight:normal;color:#102a4c}#croisRes{font-size:15px;letter-spacing:1px;color:#102a4c;background:#fff8e6;border:1px solid #c9a44a;padding:1px 7px}
+.crois{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin-top:2px;border-top:1px solid #c9d6e8;padding-top:2px}.crois b{font-weight:normal;color:#102a4c}#croisRes,#ligneColRes{font-size:14px;letter-spacing:1px;color:#102a4c;background:#fff8e6;border:1px solid #c9a44a;padding:1px 7px}
 .groupe{border:1px solid #c9d6e8;padding:2px 4px;margin:2px 0;background:#fbfdff}
 .groupe h3{font-size:11.5px;margin:0;font-weight:normal;color:#102a4c}.groupe>p{display:none}
 .effet{font-size:10.5px;text-align:left}.effet span{display:inline-block;border:1px solid #c9a44a;background:#fff8e6;padding:0 2px;margin:0 1px 1px 0;white-space:nowrap}
@@ -64,6 +64,7 @@ details.expl .note,details.expl .core{margin:2px 0}
 <details class="expl"><summary>Test réservé à Bruno, non publié.</summary><p class="note"><strong>Test réservé à Bruno, non publié.</strong> Je coche mes choix du tableau, je dis combien de chevaux je veux, de 1 à 8, la liste ressort triée. Aucune promesse de gain.</p></details>
 <p id="synthesePublique"></p>
 <div class="crois"><b>Je croise :</b><span class="crit" id="crois" style="margin:0"></span><span id="croisRes">Coche deux classements ou plus, par exemple TCR et Perso, ou TCR, Perso et ALGO ensemble.</span></div>
+<div class="crois"><b>Je travaille sur :</b><span class="crit" id="lignesSel" style="margin:0"></span><b>Colonnes :</b><span class="crit" id="colonnesSel" style="margin:0"></span><span id="ligneColRes">Coche une ligne ou plusieurs et des colonnes, par exemple Ligne A colonnes 1, 2, 3, ou Lignes A et B colonnes 1 à 4.</span></div>
 </section>
 <section class="card c-res" id="res" hidden>
 <details class="expl"><summary>Ma sélection ressortie</summary><p class="legend">C’est le résultat de mes coches ci-dessous : les chevaux ressortent dans cet ordre, bases devant.</p></details>
@@ -141,6 +142,7 @@ var CRITERES=[
  [1,'ferrure','Ferrure compte : déferré ou plaqué favorisé','Ferrure compte'],
  [1,'driver','Driver ou jockey compte dans le tri','Driver compte'],
  [1,'entraineur','Entraîneur compte dans le tri','Entraîneur compte']];
+var LIGNES_SEL=[['A','Ligne A'],['B','Ligne B'],['C','Ligne C'],['D','Ligne D'],['pondere','Pondéré'],['synthese','Synthèse']];
 var CROISEMENTS=[['tcr','TCR'],['algo','ALGO'],['perso','Perso'],['synthese','Synthèse'],['pondere','Pondéré']];
 var DEFAUTS={
  '1':{criteres:['place1','place2','positions'],nombre:3,source:'synthese',rangs:[1,2,4,6,9],nom:'Régulier'},
@@ -152,11 +154,28 @@ function eur(v){return (Math.round(v*100)/100).toLocaleString('fr-FR',{minimumFr
 function criteresCoches(){return Array.prototype.map.call(document.querySelectorAll('#crit input:checked'),function(x){return x.dataset.c})}
 function rangsCoches(){return Array.prototype.map.call(document.querySelectorAll('#rangs input:checked'),function(x){return +x.dataset.r})}
 function croisementsCoches(){return Array.prototype.map.call(document.querySelectorAll('#crois input:checked'),function(x){return x.dataset.x})}
-function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,source:$('source').value,rangs:rangsCoches(),croisements:croisementsCoches()}}
+function lignesCoches(){return Array.prototype.map.call(document.querySelectorAll('#lignesSel input:checked'),function(x){return x.dataset.l})}
+function colonnesCoches(){return Array.prototype.map.call(document.querySelectorAll('#colonnesSel input:checked'),function(x){return +x.dataset.col})}
+function listeLigne(k){return k==='pondere'?D.pondere:k==='synthese'?D.synthese:(D.lignes[k]||[])}
+function resultatLigneColonne(){
+ var lignes=lignesCoches(),cols=colonnesCoches(); if(!lignes.length||!cols.length)return null;
+ var compte={},pos={};
+ lignes.forEach(function(k){var l=listeLigne(k)||[];cols.forEach(function(c){var n=l[c-1];if(n){compte[n]=(compte[n]||0)+1;pos[n]=(pos[n]||0)+c}})});
+ var chevaux=Object.keys(compte).map(Number).sort(function(a,b){return compte[b]-compte[a]||pos[a]-pos[b]||a-b});
+ return{lignes:lignes,cols:cols,chevaux:chevaux,compte:compte};
+}
+function montrerLigneColonne(){
+ var r=resultatLigneColonne(),noms={A:'Ligne A',B:'Ligne B',C:'Ligne C',D:'Ligne D',pondere:'Pondéré',synthese:'Synthèse'};
+ if(!r){$('ligneColRes').textContent='Coche une ligne ou plusieurs et des colonnes, par exemple Ligne A colonnes 1, 2, 3, ou Lignes A et B colonnes 1 à 4.';return}
+ $('ligneColRes').textContent=r.lignes.map(function(k){return noms[k]}).join(' + ')+' · Colonnes '+r.cols.join(' ')+' : '+(r.chevaux.length?r.chevaux.map(function(n){return r.compte[n]>1?n+'×'+r.compte[n]:n}).join(' · '):'aucun cheval');
+}
+function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,source:$('source').value,rangs:rangsCoches(),croisements:croisementsCoches(),lignes:lignesCoches(),colonnes:colonnesCoches()}}
 function appliquerCalibrage(c){
  document.querySelectorAll('#crit input').forEach(function(x){x.checked=c.criteres.indexOf(x.dataset.c)>=0});
  document.querySelectorAll('#rangs input').forEach(function(x){x.checked=c.rangs.indexOf(+x.dataset.r)>=0});
  document.querySelectorAll('#crois input').forEach(function(x){x.checked=(c.croisements||[]).indexOf(x.dataset.x)>=0});
+ document.querySelectorAll('#lignesSel input').forEach(function(x){x.checked=(c.lignes||[]).indexOf(x.dataset.l)>=0});
+ document.querySelectorAll('#colonnesSel input').forEach(function(x){x.checked=(c.colonnes||[]).indexOf(+x.dataset.col)>=0});
  $('source').value=c.source||'synthese'; setCount(c.nombre||3); montrerResultat(); if(D&&D.chevaux)dessinerTableau();
 }
 function dessinerCalibrages(){
@@ -205,7 +224,6 @@ function scoreCheval(ch,crit){
   if(D.communs.ab.indexOf(n)>=0)s+=3; if(D.communs.cd.indexOf(n)>=0)s+=3;
   if(D.communs.abRang4.indexOf(n)>=0)s+=2; if(D.communs.cdRang4.indexOf(n)>=0)s+=2;}
  if(crit.indexOf('cotes')>=0&&ch.cote>0)s+=Math.max(0,4-Math.log(ch.cote))*1.5;
- var cro=resultatCroisement(); if(cro&&cro.communs.indexOf(n)>=0)tags.push('commun '+cro.coches.map(function(k){return{tcr:'TCR',algo:'ALGO',perso:'Perso',synthese:'Synthèse',pondere:'Pondéré'}[k]}).join(' × '));
  if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)s+=2.5;
  if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)s+=2.5;
  if(crit.indexOf('regularite')>=0&&ch.courses>0)s+=((ch.places||0)+(ch.victoires||0)*2)/ch.courses*4;
@@ -217,6 +235,7 @@ function scoreCheval(ch,crit){
   if((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0)s+=3;
   if((D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0)s+=3;}
  if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)s+=2;
+ lignesCoches().forEach(function(k){var l=listeLigne(k)||[];colonnesCoches().forEach(function(c){if(l[c-1]===n)s+=5-c*0.25})});
  return s;
 }
 function classementCroise(k){return k==='tcr'?(D.approches.tcr||[]):k==='algo'?(D.approches.algo||[]):(D[k]||[])}
@@ -255,7 +274,7 @@ function triDuJour(){
 }
 function combinaisons(n,k){if(k>n)return 0;var r=1;for(var i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r)}
 function montrerResultat(){
- montrerCroisement();
+ montrerCroisement();montrerLigneColonne();
  var sel=triDuJour().slice(0,voulu);
  $('res').hidden=false;
  $('bigRes').textContent=sel.join(' · ')||'—';
@@ -287,6 +306,8 @@ function pourquoi(ch){
  if(crit.indexOf('ferrure')>=0&&ch.fer)tags.push('ferrure '+ch.fer);
  if(crit.indexOf('driver')>=0&&D.driver&&((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0||(D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0))tags.push('driver compté');
  if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)tags.push('entraîneur compté');
+ var cro2=resultatCroisement(); if(cro2&&cro2.communs.indexOf(n)>=0)tags.push('commun '+cro2.coches.map(function(k){return{tcr:'TCR',algo:'ALGO',perso:'Perso',synthese:'Synthèse',pondere:'Pondéré'}[k]}).join(' × '));
+ lignesCoches().forEach(function(k){var l=listeLigne(k)||[];colonnesCoches().forEach(function(c){if(l[c-1]===n)tags.push((k==='pondere'?'Pondéré':k==='synthese'?'Synthèse':'Ligne '+k)+' col '+c)})});
  return tags.length?tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join(''):'<small>aucune coche ne l’aide</small>';
 }
 function barre(v,max){var w=max>0?Math.round(v/max*100):0;return '<div class="bar"><i style="width:'+w+'%"></i></div>'}
@@ -349,13 +370,15 @@ function init(){
    +CRITERES.filter(function(c){return c[0]===gi}).map(function(c){
      return '<label class="chk" title="'+esc(c[2])+'"><input type="checkbox" data-c="'+c[1]+'"> '+esc(c[3]||c[2])+'</label>'}).join('')
    +'</div></div>'}).join('');
+ $('lignesSel').innerHTML=LIGNES_SEL.map(function(c){return '<label class="chk"><input type="checkbox" data-l="'+c[0]+'"> '+c[1]+'</label>'}).join('');
+ $('colonnesSel').innerHTML=[1,2,3,4,5,6,7,8].map(function(c){return '<label class="chk"><input type="checkbox" data-col="'+c+'"> '+c+'</label>'}).join('');
  $('crois').innerHTML=CROISEMENTS.map(function(c){return '<label class="chk"><input type="checkbox" data-x="'+c[0]+'"> '+c[1]+'</label>'}).join('');
  $('rangs').innerHTML=[1,2,3,4,5,6,7,8,9,10,11,12].map(function(r){
   return '<label class="chk"><input type="checkbox" data-r="'+r+'"> '+r+'</label>'}).join('');
  $('count').innerHTML=[1,2,3,4,5,6,7,8].map(function(n){
   return '<button data-n="'+n+'">'+n+'</button>'}).join('');
  document.querySelectorAll('#count button').forEach(function(b){b.onclick=function(){setCount(+b.dataset.n)}});
- document.querySelectorAll('#crit input,#rangs input,#crois input').forEach(function(x){
+ document.querySelectorAll('#crit input,#rangs input,#crois input,#lignesSel input,#colonnesSel input').forEach(function(x){
   x.onchange=function(){if(D){montrerResultat();dessinerTableau()}}});
  $('source').onchange=function(){if(D){montrerResultat();dessinerTableau()}};
  $('btnAlgo').onclick=function(){montrerResultat();$('res').scrollIntoView({behavior:'smooth'})};

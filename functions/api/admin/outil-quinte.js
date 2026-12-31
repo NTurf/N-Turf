@@ -142,6 +142,9 @@ export async function onRequestPost({ request, env }) {
       rangs: nums(c.rangs).filter((n) => n <= 12).slice(0, 12),
       croisements: (Array.isArray(c.croisements) ? c.croisements : [])
         .filter((x) => ['tcr', 'algo', 'perso', 'synthese', 'pondere'].includes(x)).slice(0, 5),
+      lignes: (Array.isArray(c.lignes) ? c.lignes : [])
+        .filter((x) => ['A', 'B', 'C', 'D', 'pondere', 'synthese'].includes(x)).slice(0, 6),
+      colonnes: nums(c.colonnes).filter((n) => n >= 1 && n <= 8).slice(0, 8),
     };
   }
   await ecrireContenu(env.DB, cleCalibrages(u.id), { choix: propre });
