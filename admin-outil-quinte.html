@@ -1,6 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon algorithme Quinté+ · N-TURF.net</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
 <style>
 :root{--fond:#f6f8fb;--carte:#ffffff;--texte:#243a56;--marine:#2a4d77;--entete:#2a4d77;--tableau:#2a4d77;--dore:#c2a15c;--encadre:#d3deeb;--note:#ffffff;--resultat:#ffffff;--taille:11.5px;--bord:1px;--espace:3px;--coin:0px}
 *{box-sizing:border-box}html{background:var(--fond)}body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;background:var(--fond);color:var(--texte);font-size:var(--taille);line-height:1.15}
@@ -53,6 +54,8 @@ details.expl .note,details.expl .core{margin:2px 0}
 #designPanel button.pastille[aria-pressed="true"]{outline:3px solid var(--dore);outline-offset:1px}
 #designPanel input[type=range]{flex:1;min-width:70px;accent-color:var(--dore)}
 #designPanel .val{min-width:34px;color:color-mix(in srgb,var(--texte) 72%,var(--carte))}
+body{background:var(--fond)!important;color:var(--texte)}main{color:var(--texte)}main>h1,main>h2,main>h3{color:var(--texte)}
+@media(max-width:899px){main{padding:calc(var(--espace) + 7px)!important}h1{font-size:calc(var(--taille) + 2.5px)!important}h2{font-size:calc(var(--taille) + .5px)!important}.card,section.card{padding:var(--espace) calc(var(--espace) + 2px)!important;margin-bottom:0!important}}
 .navq{display:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;padding:5px 8px;background:var(--fond);scrollbar-width:thin}.navq a{flex:1 0 auto;min-width:max-content;white-space:nowrap;text-align:center;padding:5px 4px;border:1.5px solid var(--dore);background:#fff;color:var(--texte);text-decoration:none;font-size:11.5px}.navq a.on{background:var(--marine);color:#fff}
 @media(max-width:900px){
  #zone{grid-template-columns:minmax(0,1fr);gap:3px}
@@ -66,8 +69,7 @@ details.expl .note,details.expl .core{margin:2px 0}
  #designPanel button.pastille{width:34px;height:30px;min-height:30px}
  }
 </style>
-</head><body>
-<header><div class="brand">N-TURF.net</div><div class="sub">Pronostics Quinté+ · Réservé aux membres connectés</div></header>
+</head><body data-page="membres">
 <nav class="navq" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a class="on" aria-current="page" href="/admin-outil-quinte.html">Mon algorithme</a><a href="/hippodrome.html#quinte">Pronos Hippodrome</a><a href="/hippodrome.html#photos">Photos</a><a href="/ticket-du-jour.html">Ticket Bruno</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
 <main>
 <section class="card" id="refus" hidden>
@@ -129,6 +131,7 @@ details.expl .note,details.expl .core{margin:2px 0}
 
 </div>
 </main>
+<script src="/site.js?v=20261230audiopronomenu1"></script>
 <script>
 var ACCES=new URLSearchParams(location.search).get('acces');
 var API_OUTIL='/api/admin/outil-quinte'+(ACCES?'?acces='+encodeURIComponent(ACCES):'');
