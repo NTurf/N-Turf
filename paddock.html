@@ -3,9 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paddock — N-TURF</title>
 <meta name="description" content="Paddock, le fil visuel du monde hippique chez N-TURF : vidéos et photos des membres, des pronostiqueurs et des professionnels, trot et galop.">
-<link rel="manifest" href="/manifest-paddock.webmanifest">
+<link rel="manifest" href="/manifest-paddock.webmanifest?v=20261231icone">
 <meta name="theme-color" content="#ffffff">
-<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icone-paddock/192.png">
+<link rel="apple-touch-icon" href="/icone-paddock/180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paddock">
@@ -203,7 +204,7 @@ document.getElementById('notif').onclick=function(){go(2)};
 // Le navigateur propose l'installation directe quand il le permet ; sinon le
 // geste exact du téléphone s'affiche dans l'enveloppe, sans ouvrir de page du site.
 (function(){
- if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js',{scope:'/paddock'}).catch(function(){});
  var invite=null,bouton=document.getElementById('install-paddock'),aide=document.getElementById('install-aide');
  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  var deja=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -223,14 +224,14 @@ document.getElementById('notif').onclick=function(){go(2)};
    return;
   }
   if(deja&&!ios){
-   dire('Paddock est déjà ouvert en plein écran sur ce téléphone. Si l’icône <b>Paddock</b> seule n’est pas encore sur votre écran d’accueil, ouvrez <b>n-turf.net/paddock</b> dans Chrome, puis touchez ce bouton : le téléphone proposera l’enregistrement direct.');
+   dire('Paddock est déjà ouvert en plein écran sur ce téléphone, depuis l’icône N-TURF. Pour avoir en plus l’icône <b>Paddock</b> seule, ouvrez <b>n-turf.net/paddock</b> dans Chrome, sans passer par l’icône N-TURF, puis touchez ce bouton. Si le téléphone ne propose pas l’enregistrement direct, touchez les trois points en haut à droite de Chrome, puis <b>« Ajouter à l’écran d’accueil »</b>, puis <b>Ajouter</b> : l’icône blanche et dorée <b>Paddock</b> arrive à côté de l’icône N-TURF.');
    return;
   }
   if(ios){
    dire('Sur iPhone :<br>1. Touchez <b>Partager</b>, le carré avec une flèche vers le haut, en bas de Safari.<br>2. Descendez et choisissez <b>« Sur l’écran d’accueil »</b>.<br>3. Touchez <b>Ajouter</b>.<br>L’icône <b>Paddock</b> arrive sur votre écran d’accueil et ouvre Paddock seul.');
    return;
   }
-  dire('Le téléphone ne propose pas encore l’enregistrement direct ici. Ouvrez <b>n-turf.net/paddock</b> dans Chrome, puis touchez ce bouton : l’enregistrement se fera en un clic. Si Chrome affiche seulement son menu, choisissez <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>, puis confirmez.');
+  dire('Le téléphone ne propose pas l’enregistrement direct ici, parce que l’application N-TURF est déjà sur ce téléphone. Le geste qui met quand même l’icône <b>Paddock</b> seule, à côté de l’icône N-TURF :<br>1. Touchez les trois points en haut à droite de Chrome.<br>2. Choisissez <b>« Ajouter à l’écran d’accueil »</b>.<br>3. Touchez <b>Ajouter</b>.<br>L’icône blanche et dorée <b>Paddock</b> arrive sur votre écran d’accueil et ouvre Paddock seul. Si Chrome propose <b>« Installer l’application »</b>, choisissez cette ligne à la place.');
  };
 })();
 function mediaHtml(m){
