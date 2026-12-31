@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paddock — N-TURF</title>
+<meta name="description" content="Paddock, le fil visuel du monde hippique chez N-TURF : vidéos et photos des membres, des pronostiqueurs et des professionnels, trot et galop.">
+<link rel="manifest" href="/manifest-paddock.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#243a56}
+.phone{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:#fff;border-left:2px solid #d3b878;border-right:2px solid #d3b878;position:relative}
+@media(min-width:760px){.phone{max-width:640px}}
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 8px;border-bottom:2px solid #d3b878;background:#fff}
+.plus{font-size:30px;line-height:1;background:none;border:0;color:#243a56;cursor:pointer;padding:0 4px}
+.brand{flex:1;text-align:center}
+.brand b{display:block;font-size:18px;line-height:1.15;letter-spacing:2px;color:#243a56;font-family:Copperplate,'Copperplate Gothic Light',Georgia,serif;font-weight:400}
+.brand span{display:block;font-size:12px;letter-spacing:3px;color:#8a6d2f}
+.heart{font-size:24px;color:#b08d3e;background:none;border:0;cursor:pointer}
+.screen{flex:1;overflow:auto;display:none;background:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='560' viewBox='0 0 390 560'%3E%3Ctext x='195' y='300' text-anchor='middle' transform='rotate(-24 195 280)' font-family='Georgia,serif' font-size='54' letter-spacing='7' fill='%23d3b878' fill-opacity='0.13'%3EPADDOCK%3C/text%3E%3C/svg%3E");background-repeat:repeat;background-position:center}
+.screen.on{display:block}
+.bottom{flex:none;height:66px;border-top:2px solid #d3b878;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.bottom button{background:#fff;border:0;color:#243a56;font-size:11px;cursor:pointer;border-radius:0;position:relative}
+.bottom button i{display:block;font-style:normal;font-size:21px;line-height:1.1;color:#b08d3e}
+.bottom button.on{background:#fdf6e3;box-shadow:inset 0 3px 0 #d3b878}
+.badge{position:absolute;top:4px;right:calc(50% - 22px);background:#b3261e;color:#fff;font-size:10px;min-width:17px;height:17px;line-height:17px;padding:0 4px;border-radius:9px;display:none}
+.h{font-size:20px;margin:14px}.sub{margin:0 14px 12px;color:#52677f;font-size:14px;line-height:1.45}
+.stories{display:flex;gap:14px;padding:12px 14px;overflow-x:auto}
+.story{text-align:center;font-size:11px;width:68px;flex:none;background:none;border:0;color:#243a56;cursor:pointer;padding:0}
+.ring{width:64px;height:64px;border-radius:50%;border:3px solid #d3b878;background:#fdf6e3;color:#243a56;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px;overflow:hidden}
+.ring img{width:100%;height:100%;object-fit:cover}
+.gift{margin:12px 14px;padding:16px;background:#fff;border:2px solid #d3b878;text-align:center}
+.gift b{display:block;font-family:Copperplate,'Copperplate Gothic Light',Georgia,serif;font-weight:400;letter-spacing:2px;font-size:18px;color:#243a56;margin-bottom:6px}
+.gift span{display:block;font-size:14px;line-height:1.5}
+.giftline{width:54px;height:2px;background:#d3b878;margin:10px auto}
+.post{border-top:1px solid #e8dcc0;margin-top:8px;background:rgba(255,255,255,.94)}
+.posthead{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.avatar{width:38px;height:38px;border-radius:50%;border:2px solid #d3b878;background:#fdf6e3;color:#243a56;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.follow{margin-left:auto;background:#fff;border:1px solid #d3b878;padding:8px 14px;color:#243a56;border-radius:0;cursor:pointer}
+.media{position:relative;background:#fff;border-top:1px solid #e8dcc0;border-bottom:1px solid #e8dcc0}
+.media img,.media video,.media iframe{display:block;width:100%;max-height:68dvh;object-fit:contain;background:#fff;border:0}
+.media iframe{height:52dvh}
+.caption{padding:10px 14px 4px;font-size:14px;line-height:1.45}
+.acts{display:flex;gap:6px;padding:8px 14px 14px;flex-wrap:wrap}
+.acts button{background:#fff;border:1px solid #d3b878;color:#243a56;padding:8px 12px;border-radius:0;cursor:pointer;font-size:13px}
+.acts button.aime{background:#fdf6e3}
+.reelwrap{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}
+.reel{min-height:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
+.reel .media img,.reel .media video{max-height:62dvh}
+.tabs{text-align:center;font-size:16px;padding:12px}
+.search{margin:14px;background:rgba(255,255,255,.94);border:1px solid #d3b878;padding:12px;color:#243a56;width:calc(100% - 28px);font:inherit}
+.row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #e8dcc0;font-size:14px;background:rgba(255,255,255,.94);width:100%;text-align:left;border-left:0;border-right:0;border-top:0;color:#243a56;cursor:pointer}
+.row small{display:block;color:#6b7f96;margin-top:3px}
+.pills{display:flex;gap:8px;padding:0 14px 10px;flex-wrap:wrap}
+.pills button{border:1px solid #d3b878;padding:7px 12px;font-size:13px;border-radius:0;background:#fff;color:#243a56;cursor:pointer}
+.pills button.on{background:#fdf6e3}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 3px 14px}
+.tile{height:128px;border:1px solid #d3b878;background:#fdf6e3;color:#243a56;position:relative;cursor:pointer;padding:0;overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile small{position:absolute;left:6px;bottom:5px;font-size:11px;background:rgba(255,255,255,.92);border:1px solid #d3b878;padding:2px 5px}
+.big{margin:0 14px;border:1px solid #d3b878;background:#fff}
+.big img,.big video{width:100%;max-height:46dvh;object-fit:contain;display:block}
+.profile{text-align:center;padding:16px;background:rgba(255,255,255,.94)}
+.profile .ring{width:88px;height:88px;font-size:34px}
+.stats{display:flex;justify-content:space-around;margin:14px 0;font-size:13px}.stats b{display:block;font-size:19px}
+.btn{display:block;width:calc(100% - 28px);margin:10px 14px;padding:13px;background:#fff;color:#243a56;border:1px solid #d3b878;font-size:15px;cursor:pointer;border-radius:0}
+.btn:disabled{opacity:.55}
+.menurow{display:flex;gap:14px;align-items:center;padding:16px;border-bottom:1px solid #e8dcc0;font-size:17px;cursor:pointer;background:rgba(255,255,255,.94);width:100%;border-left:0;border-right:0;border-top:0;color:#243a56;text-align:left;border-radius:0}
+.menurow i{font-style:normal;font-size:24px;width:30px;text-align:center;color:#b08d3e}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px}
+.tools button{background:#fff;color:#243a56;border:1px solid #d3b878;text-align:center;padding:14px 4px;font-size:13px;border-radius:0;cursor:pointer}
+.tools button.on{background:#fdf6e3}
+textarea{width:calc(100% - 28px);margin:0 14px;height:90px;border:1px solid #d3b878;padding:12px;font:inherit;background:rgba(255,255,255,.94)}
+.notice{margin:14px;background:#fff;border:1px solid #d3b878;padding:14px;line-height:1.5;font-size:14px}
+.choice{margin:0 14px;border:1px solid #d3b878;background:#fff;position:relative;min-height:240px;display:flex;align-items:center;justify-content:center}
+.choice img,.choice video{width:100%;max-height:52dvh;object-fit:contain;display:block}
+.choice.cover img,.choice.cover video{object-fit:cover}
+.choice.filtre img,.choice.filtre video{filter:contrast(1.12) saturate(1.12)}
+.overlaytxt{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;color:#243a56;background:rgba(255,255,255,.92);border:1px solid #d3b878;padding:8px;font-size:16px;display:none}
+.conv{padding:14px;display:flex;flex-direction:column;gap:8px}
+.bulle{max-width:82%;padding:10px 12px;border:1px solid #d3b878;background:#fff;line-height:1.45;font-size:14px}
+.bulle.moi{align-self:flex-end;background:#fdf6e3}
+.envoi{display:flex;gap:8px;padding:0 14px 14px}
+.envoi input{flex:1;border:1px solid #d3b878;padding:12px;font:inherit;min-width:0}
+.envoi button{background:#fff;border:1px solid #d3b878;color:#243a56;padding:12px 16px;cursor:pointer;border-radius:0}
+.comms{border-top:1px solid #e8dcc0;padding:10px 14px;display:none}
+.comms.on{display:block}
+.comms p{margin:6px 0;font-size:14px;line-height:1.45}
+.vide{margin:14px;border:1px solid #d3b878;background:#fff;padding:16px;line-height:1.55;font-size:14px}
+input[type=file]{display:none}
+</style></head><body>
+<main class="phone" aria-label="Paddock">
+<header class="top"><button class="plus" id="plus" title="Créer" aria-label="Créer">+</button>
+<div class="brand"><b>PADDOCK</b><span>N-TURF</span></div>
+<button class="heart" id="notif" title="Messagerie" aria-label="Messagerie">♡</button></header>
+
+<section class="screen" data-s="0">
+<div class="stories" id="stories"></div>
+<div class="gift"><b>Cadeau de fin d’année</b><div class="giftline"></div>
+<span>Pour les membres de N-TURF, avec toute notre reconnaissance.<br>La passion du cheval, avant tout.</span></div>
+<div id="accueil"></div>
+</section>
+
+<section class="screen" data-s="1"><div class="tabs"><b>Pour vous</b> &nbsp; Ami(e)s</div>
+<div class="reelwrap" id="defilement"></div></section>
+
+<section class="screen" data-s="2"><h2 class="h">Messagerie</h2>
+<div id="messagerie"></div></section>
+
+<section class="screen" data-s="3">
+<input class="search" id="recherche" type="search" placeholder="Rechercher un membre, un cheval, un titre">
+<div id="loupe-grand"></div><div class="grid" id="loupe"></div></section>
+
+<section class="screen" data-s="4"><div id="profil"></div>
+<div class="grid" id="profil-grille"></div></section>
+
+<section class="screen" data-s="5"><h2 class="h">Créer</h2>
+<button class="menurow" data-creer="video"><i>▶</i>Reel</button>
+<button class="menurow" data-creer="photo"><i>▦</i>Publication</button>
+<button class="menurow" data-creer="photo"><i>◎</i>Story</button>
+<button class="menurow" data-creer="video"><i>☆</i>Instants</button>
+<p class="sub">Choisissez une vidéo ou une photo déjà sur votre téléphone. Elle sera publiée directement dans Paddock, avec modération après coup.</p>
+</section>
+
+<section class="screen" data-s="6"><h2 class="h">Nouvelle publication</h2>
+<p class="sub">Choisissez dans les fichiers de votre téléphone.</p>
+<button class="btn" id="choisir">Choisir une vidéo ou une photo</button>
+<input type="file" id="fichier" accept="video/*,image/*">
+<div class="notice">Rien n’est hébergé sur N-TURF : le fichier part chez un hébergeur gratuit extérieur, et Paddock garde seulement le lien, la couverture et votre légende.</div>
+</section>
+
+<section class="screen" data-s="7"><h2 class="h">Nouvelle publication</h2>
+<div class="choice" id="choix-apercu"></div>
+<p class="sub">Le fichier choisi s’affiche en grand.</p>
+<button class="btn" id="changer">Changer de fichier</button>
+<button class="btn" onclick="go(8)">Suivant</button></section>
+
+<section class="screen" data-s="8"><h2 class="h">Préparer</h2>
+<div class="choice" id="preparer-apercu"></div>
+<div class="tools">
+<button id="outil-audio">Audio</button><button id="outil-texte">Texte</button>
+<button id="outil-super">Superposition</button><button id="outil-filtre">Filtre</button>
+<button id="outil-ratio">Ratio</button><button id="outil-modifier">Modifier</button></div>
+<input class="search" id="texte-super" placeholder="Texte à poser sur l’image" style="display:none">
+<p class="sub" id="outil-note">Le son de votre vidéo est gardé tel quel.</p>
+<button class="btn" onclick="go(9)">Suivant</button></section>
+
+<section class="screen" data-s="9"><h2 class="h">Partage de publications</h2>
+<div class="notice">Votre publication est publique dans Paddock. Tout le monde peut la découvrir et vous suivre.</div>
+<div class="notice">Publication directe, sans validation préalable. En cas de souci, elle pourra être signalée puis retirée après contrôle.</div>
+<button class="btn" onclick="go(10)">OK</button></section>
+
+<section class="screen" data-s="10"><h2 class="h">Nouvelle publication</h2>
+<div class="choice" id="legende-apercu" style="min-height:180px"></div>
+<p class="sub">Ajouter une légende…</p>
+<textarea id="legende" placeholder="Écrivez votre légende ici"></textarea>
+<button class="menurow" id="identifier"><i>◎</i>Identifier des personnes</button>
+<button class="menurow" id="lieu"><i>⌖</i>Ajouter un lieu</button>
+<p class="sub" id="envoi-note"></p>
+<button class="btn" id="partager">Partager</button></section>
+
+<section class="screen" data-s="11">
+<div class="notice"><b>Publié.</b> Votre publication est visible dans l’accueil, sans quitter Paddock.</div>
+<div id="publie"></div>
+<button class="btn" onclick="go(0)">Retour à l’accueil</button></section>
+
+<nav class="bottom">
+<button data-b="0" onclick="go(0)"><i>⌂</i>Accueil</button>
+<button data-b="1" onclick="go(1)"><i>▶</i>Défilement</button>
+<button data-b="2" onclick="go(2)"><i>➤</i>Messagerie<span class="badge" id="badge-mp"></span></button>
+<button data-b="3" onclick="go(3)"><i>⌕</i>Loupe</button>
+<button data-b="4" onclick="go(4)"><i>○</i>Profil</button>
+</nav>
+</main>
+<script src="/media-direct.js"></script>
+<script>
+var medias=[],connecte=false,moi=null,auteurProfil=null,fichierChoisi=null,urlApercu=null;
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function go(n){
+ document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',+s.dataset.s===n)});
+ document.querySelectorAll('.bottom button').forEach(function(b){b.classList.toggle('on',+b.dataset.b===n)});
+ if(n===2)chargerMessagerie();
+ if(n===4)afficherProfil();
+ var sc=document.querySelector('.screen.on');if(sc)sc.scrollTop=0;
+}
+document.getElementById('plus').onclick=function(){go(5)};
+document.getElementById('notif').onclick=function(){go(2)};
+function mediaHtml(m){
+ if(m.type==='photo')return '<img src="'+E(m.embedUrl)+'" alt="'+E(m.titre)+'" loading="lazy">';
+ if(['catbox','quax','pixeldrain','nturf'].indexOf(m.plateforme)>=0)
+  return '<video src="'+E(m.embedUrl)+'" '+(m.couverture?'poster="'+E(m.couverture)+'" ':'')+'controls playsinline preload="metadata"></video>';
+ return '<iframe src="'+E(m.embedUrl)+'" title="'+E(m.titre)+'" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+function initiale(p){return E(String(p||'N').trim().charAt(0).toUpperCase()||'N')}
+function postHtml(m){
+ return '<article class="post"><div class="posthead"><div class="avatar">'+initiale(m.pseudo)+'</div>'+
+ '<div><b>'+E(m.pseudo)+'</b>'+(m.ficheNom?'<br><small>'+E(m.ficheNom)+'</small>':'')+'</div>'+
+ (moi&&m.userId!==moi?'<button class="follow" data-suivre="'+m.userId+'">'+(m.suivi?'Suivi':'Suivre')+'</button>':'')+'</div>'+
+ '<div class="media">'+mediaHtml(m)+'</div>'+
+ '<p class="caption"><b>'+E(m.pseudo)+'</b> '+E(m.titre)+(m.description?'<br>'+E(m.description):'')+'</p>'+
+ '<div class="acts"><button data-like="'+m.id+'" class="'+(m.aime?'aime':'')+'">♡ '+(m.likes||0)+'</button>'+
+ '<button data-comms="'+m.id+'">Commentaires '+(m.commentaires||0)+'</button>'+
+ '<button data-partage="'+m.id+'">Partager</button>'+
+ (moi&&m.userId!==moi?'<button data-signaler="'+m.id+'">Signaler</button>':'')+
+ (moi&&m.userId===moi?'<button data-retirer="'+m.id+'">Retirer</button>':'')+'</div>'+
+ '<div class="comms" id="comms-'+m.id+'"></div></article>';
+}
+function brancherPosts(root){
+ root.querySelectorAll('[data-like]').forEach(function(b){b.onclick=function(){actionMedia({action:'like',mediaId:+b.dataset.like})}});
+ root.querySelectorAll('[data-suivre]').forEach(function(b){b.onclick=function(){actionMedia({action:'suivre',userId:+b.dataset.suivre})}});
+ root.querySelectorAll('[data-signaler]').forEach(function(b){b.onclick=function(){actionMedia({action:'signaler',mediaId:+b.dataset.signaler})}});
+ root.querySelectorAll('[data-retirer]').forEach(function(b){b.onclick=function(){actionMedia({action:'retirer-media',mediaId:+b.dataset.retirer})}});
+ root.querySelectorAll('[data-partage]').forEach(function(b){b.onclick=function(){
+  var lien=location.origin+'/paddock?m='+b.dataset.partage;
+  if(navigator.share)navigator.share({title:'Paddock — N-TURF',url:lien}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(lien).then(function(){b.textContent='Lien copié'});
+ }});
+ root.querySelectorAll('[data-comms]').forEach(function(b){b.onclick=function(){ouvrirCommentaires(+b.dataset.comms)}});
+}
+function actionMedia(corps){
+ if(!connecte){alert('Connectez-vous à votre compte N-TURF pour aimer, commenter et suivre dans Paddock.');return}
+ fetch('/api/tagada',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corps)})
+ .then(function(r){return r.json()}).then(function(d){
+  if(d.erreur){alert(d.erreur);return}chargerFil();
+ }).catch(function(){alert('Action impossible pour le moment. Réessayez dans un instant.')});
+}
+function ouvrirCommentaires(id){
+ var zone=document.getElementById('comms-'+id);if(!zone)return;
+ if(zone.classList.contains('on')){zone.classList.remove('on');return}
+ zone.classList.add('on');zone.innerHTML='<p>Chargement…</p>';
+ fetch('/api/tagada?commentaires='+id).then(function(r){return r.json()}).then(function(d){
+  var html=(d.commentaires||[]).map(function(c){return '<p><b>'+E(c.pseudo)+'</b> '+E(c.texte)+'</p>'}).join('')||'<p>Aucun commentaire pour le moment.</p>';
+  html+='<div class="envoi" style="padding:8px 0 0"><input id="com-texte-'+id+'" placeholder="Écrire un commentaire"><button id="com-envoi-'+id+'">Envoyer</button></div>';
+  zone.innerHTML=html;
+  document.getElementById('com-envoi-'+id).onclick=function(){
+   var t=document.getElementById('com-texte-'+id).value.trim();if(!t)return;
+   if(!connecte){alert('Connectez-vous à votre compte N-TURF pour commenter dans Paddock.');return}
+   fetch('/api/tagada',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'commentaire',mediaId:id,texte:t})})
+   .then(function(r){return r.json()}).then(function(r){if(r.erreur)alert(r.erreur);else ouvrirCommentaires(id),zone.classList.remove('on'),ouvrirCommentaires(id)});
+  };
+ }).catch(function(){zone.innerHTML='<p>Commentaires indisponibles pour le moment.</p>'});
+}
+function afficherFil(){
+ var auteurs=[],vus={};
+ medias.forEach(function(m){if(!vus[m.userId]){vus[m.userId]=1;auteurs.push(m)}});
+ document.getElementById('stories').innerHTML=
+  '<button class="story" id="story-plus"><span class="ring">+</span>Votre story</button>'+
+  auteurs.slice(0,12).map(function(m){
+   var img=m.type==='photo'?m.embedUrl:m.couverture;
+   return '<button class="story" data-auteur="'+m.userId+'" data-pseudo="'+E(m.pseudo)+'"><span class="ring">'+
+   (img?'<img src="'+E(img)+'" alt="">':initiale(m.pseudo))+'</span>'+E(m.pseudo)+'</button>'}).join('');
+ var sp=document.getElementById('story-plus');if(sp)sp.onclick=function(){go(5)};
+ document.querySelectorAll('[data-auteur]').forEach(function(b){b.onclick=function(){
+  auteurProfil={userId:+b.dataset.auteur,pseudo:b.dataset.pseudo};go(4)}});
+ var vide='<div class="vide">Le fil Paddock se remplit. Touchez la croix en haut à gauche pour publier une vidéo ou une photo depuis votre téléphone.</div>';
+ document.getElementById('accueil').innerHTML=medias.length?medias.map(postHtml).join(''):vide;
+ document.getElementById('defilement').innerHTML=medias.length?
+  medias.map(function(m){return '<div class="reel">'+postHtml(m)+'</div>'}).join(''):vide;
+ brancherPosts(document.getElementById('accueil'));
+ brancherPosts(document.getElementById('defilement'));
+ afficherLoupe('');
+}
+function afficherLoupe(q){
+ q=String(q||'').toLowerCase();
+ var liste=medias.filter(function(m){return !q||(m.titre+' '+m.pseudo+' '+(m.description||'')+' '+(m.ficheNom||'')).toLowerCase().indexOf(q)>=0});
+ document.getElementById('loupe-grand').innerHTML=liste.length?
+  '<div class="big">'+mediaHtml(liste[0])+'</div><p class="caption"><b>'+E(liste[0].pseudo)+'</b> '+E(liste[0].titre)+'</p>':'';
+ document.getElementById('loupe').innerHTML=liste.map(function(m){
+  var img=m.type==='photo'?m.embedUrl:m.couverture;
+  return '<button class="tile" data-voir="'+m.id+'">'+(img?'<img src="'+E(img)+'" alt="" loading="lazy">':initiale(m.pseudo))+
+  '<small>'+E(m.pseudo)+'</small></button>'}).join('');
+ document.querySelectorAll('[data-voir]').forEach(function(b){b.onclick=function(){
+  var m=medias.find(function(x){return x.id===+b.dataset.voir});if(!m)return;
+  document.getElementById('loupe-grand').innerHTML='<div class="big">'+mediaHtml(m)+'</div><p class="caption"><b>'+E(m.pseudo)+'</b> '+E(m.titre)+'</p>';
+  document.querySelector('[data-s="3"]').scrollTop=0;
+ }});
+}
+document.getElementById('recherche').addEventListener('input',function(e){afficherLoupe(e.target.value)});
+function afficherProfil(){
+ var cible=auteurProfil;
+ var liste=cible?medias.filter(function(m){return m.userId===cible.userId})
+   :(moi?medias.filter(function(m){return m.userId===moi}):medias);
+ var nom=cible?cible.pseudo:(liste[0]?liste[0].pseudo:'N-TURF');
+ var likes=liste.reduce(function(s,m){return s+(m.likes||0)},0);
+ var comms=liste.reduce(function(s,m){return s+(m.commentaires||0)},0);
+ document.getElementById('profil').innerHTML='<div class="profile"><div class="ring">'+initiale(nom)+'</div>'+
+ '<h2>'+E(nom)+'</h2><div class="stats"><span><b>'+liste.length+'</b>publications</span>'+
+ '<span><b>'+likes+'</b>j’aime reçus</span><span><b>'+comms+'</b>commentaires</span></div>'+
+ '<p>La passion du cheval, avant tout.<br>Paddock, le fil hippique. Trot et galop.</p></div>'+
+ (cible&&moi&&cible.userId!==moi?'<button class="btn" id="profil-suivre">Suivre</button>':'')+
+ (cible?'<button class="btn" id="profil-moi">Voir mon profil</button>':'');
+ var ps=document.getElementById('profil-suivre');
+ if(ps)ps.onclick=function(){actionMedia({action:'suivre',userId:cible.userId})};
+ var pm=document.getElementById('profil-moi');
+ if(pm)pm.onclick=function(){auteurProfil=null;afficherProfil()};
+ document.getElementById('profil-grille').innerHTML=liste.map(function(m){
+  var img=m.type==='photo'?m.embedUrl:m.couverture;
+  return '<button class="tile" data-profil-voir="'+m.id+'">'+(img?'<img src="'+E(img)+'" alt="" loading="lazy">':initiale(m.pseudo))+'</button>'}).join('');
+ document.querySelectorAll('[data-profil-voir]').forEach(function(b){b.onclick=function(){
+  go(1);var reels=document.querySelectorAll('.reel');
+  var i=medias.findIndex(function(x){return x.id===+b.dataset.profilVoir});
+  if(reels[i])reels[i].scrollIntoView();
+ }});
+}
+function chargerFil(){
+ return fetch('/api/tagada').then(function(r){return r.json()}).then(function(d){
+  medias=d.medias||[];connecte=!!d.connecte;moi=d.moi||null;afficherFil();
+ }).catch(function(){
+  document.getElementById('accueil').innerHTML='<div class="vide">Le fil Paddock est indisponible pour le moment. Fermez puis rouvrez Paddock dans un instant.</div>';
+ });
+}
+function chargerMessagerie(){
+ var zone=document.getElementById('messagerie');
+ if(!connecte){zone.innerHTML='<div class="vide">Connectez-vous à votre compte N-TURF pour retrouver vos messages privés ici, sans quitter Paddock.</div>';return}
+ zone.innerHTML='<p class="sub">Chargement…</p>';
+ fetch('/api/social/mp').then(function(r){return r.json()}).then(function(d){
+  if(d.erreur){zone.innerHTML='<div class="vide">'+E(d.erreur)+'</div>';return}
+  var badge=document.getElementById('badge-mp');
+  badge.textContent=d.nonlus||'';badge.style.display=d.nonlus?'block':'none';
+  var conv=d.conversations||[];
+  zone.innerHTML='<input class="search" id="mp-recherche" placeholder="Rechercher un membre">'+
+   '<div class="pills"><button class="on">Principal</button><button>Demandes'+(d.demandes?' ('+d.demandes+')':'')+'</button><button>Général</button></div>'+
+   (conv.length?conv.map(function(c){
+    return '<button class="row" data-conv="'+E(c.pseudo)+'"><span class="avatar">'+initiale(c.pseudo)+'</span>'+
+    '<span><b>'+E(c.pseudo)+'</b><small>'+(c.statut==='attente'?(c.parMoi?'Demande envoyée, en attente de réponse':'Demande de contact reçue'):'Conversation')+
+    (c.nonlus?' · '+c.nonlus+' non lu'+(c.nonlus>1?'s':''):'')+'</small></span></button>'}).join('')
+   :'<div class="vide">Aucune conversation pour le moment. Écrivez le pseudo exact d’un membre ci-dessus, puis touchez son nom dans le fil pour lui écrire depuis son profil.</div>')+
+   '<h2 class="h">Comptes à suivre</h2><div id="mp-suggestions"></div>';
+  zone.querySelectorAll('[data-conv]').forEach(function(b){b.onclick=function(){ouvrirConversation(b.dataset.conv)}});
+  var auteurs=[],vus={};
+  medias.forEach(function(m){if(m.userId!==moi&&!vus[m.userId]){vus[m.userId]=1;auteurs.push(m)}});
+  document.getElementById('mp-suggestions').innerHTML=auteurs.slice(0,6).map(function(m){
+   return '<button class="row" data-conv="'+E(m.pseudo)+'"><span class="avatar">'+initiale(m.pseudo)+'</span>'+
+   '<span><b>'+E(m.pseudo)+'</b><small>Lui écrire dans Paddock</small></span></button>'}).join('');
+  zone.querySelectorAll('#mp-suggestions [data-conv]').forEach(function(b){b.onclick=function(){ouvrirConversation(b.dataset.conv)}});
+ }).catch(function(){zone.innerHTML='<div class="vide">Messagerie indisponible pour le moment.</div>'});
+}
+function ouvrirConversation(pseudo){
+ var zone=document.getElementById('messagerie');
+ zone.innerHTML='<p class="sub">Chargement…</p>';
+ fetch('/api/social/mp?avec='+encodeURIComponent(pseudo)).then(function(r){return r.json()}).then(function(d){
+  if(d.erreur){zone.innerHTML='<div class="vide">'+E(d.erreur)+'</div><button class="btn" onclick="chargerMessagerie()">Retour</button>';return}
+  var html='<button class="btn" onclick="chargerMessagerie()">Retour à la messagerie</button>'+
+   '<h2 class="h">'+E(d.pseudo)+'</h2>';
+  if(d.contact&&d.contact.statut==='attente'&&!d.contact.parMoi)
+   html+='<div class="notice">Ce membre vous a écrit. Répondre vaut acceptation.<br><button class="follow" id="mp-refuser">Refuser</button></div>';
+  html+='<div class="conv">'+(d.messages||[]).map(function(m){
+   return '<div class="bulle'+(m.moi?' moi':'')+'">'+E(m.texte)+'</div>'}).join('')+'</div>'+
+   '<div class="envoi"><input id="mp-texte" placeholder="Écrire un message"><button id="mp-envoi">Envoyer</button></div>';
+  zone.innerHTML=html;
+  var ref=document.getElementById('mp-refuser');
+  if(ref)ref.onclick=function(){
+   fetch('/api/social/mp',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({action:'repondre',pseudo:pseudo,accepte:false})}).then(chargerMessagerie)};
+  document.getElementById('mp-envoi').onclick=function(){
+   var t=document.getElementById('mp-texte').value.trim();if(!t)return;
+   fetch('/api/social/mp',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({pseudo:pseudo,texte:t})}).then(function(r){return r.json()})
+   .then(function(r){if(r.erreur)alert(r.erreur);else ouvrirConversation(pseudo)});
+  };
+ }).catch(function(){zone.innerHTML='<div class="vide">Conversation indisponible pour le moment.</div>'});
+}
+document.querySelectorAll('[data-creer]').forEach(function(b){b.onclick=function(){
+ document.getElementById('fichier').accept=b.dataset.creer==='photo'?'image/*':'video/*,image/*';go(6)}});
+document.getElementById('choisir').onclick=function(){document.getElementById('fichier').click()};
+document.getElementById('changer').onclick=function(){document.getElementById('fichier').click()};
+document.getElementById('fichier').addEventListener('change',function(e){
+ var f=e.target.files&&e.target.files[0];if(!f)return;
+ fichierChoisi=f;
+ if(urlApercu)URL.revokeObjectURL(urlApercu);
+ urlApercu=URL.createObjectURL(f);
+ var html=/^image\//.test(f.type)?'<img src="'+urlApercu+'" alt="">'
+  :'<video src="'+urlApercu+'" controls playsinline></video>';
+ html+='<div class="overlaytxt" id="overlay-apercu"></div>';
+ ['choix-apercu','preparer-apercu','legende-apercu'].forEach(function(id){
+  document.getElementById(id).innerHTML=html});
+ go(7);
+});
+function basculerOutil(id,fn){var b=document.getElementById(id);b.onclick=function(){b.classList.toggle('on');fn(b.classList.contains('on'))}}
+basculerOutil('outil-filtre',function(on){document.getElementById('preparer-apercu').classList.toggle('filtre',on)});
+basculerOutil('outil-ratio',function(on){document.getElementById('preparer-apercu').classList.toggle('cover',on);
+ document.getElementById('outil-note').textContent=on?'Image plein cadre.':'Image entière, sans recadrage.'});
+basculerOutil('outil-texte',function(on){document.getElementById('texte-super').style.display=on?'block':'none'});
+basculerOutil('outil-super',function(on){document.getElementById('texte-super').style.display=on?'block':'none'});
+document.getElementById('texte-super').addEventListener('input',function(e){
+ document.querySelectorAll('.overlaytxt').forEach(function(o){
+  o.textContent=e.target.value;o.style.display=e.target.value?'block':'none'})});
+document.getElementById('outil-audio').onclick=function(){
+ document.getElementById('outil-note').textContent='Le son de votre vidéo est gardé tel quel. Pour une photo, aucune musique n’est ajoutée.'};
+document.getElementById('outil-modifier').onclick=function(){
+ document.getElementById('outil-note').textContent='Filtre et ratio se règlent ici, avant de toucher Suivant.'};
+document.getElementById('identifier').onclick=function(){
+ var p=prompt('Pseudo du membre à identifier :');if(!p)return;
+ var l=document.getElementById('legende');l.value=(l.value+' @'+p.trim()).trim()};
+document.getElementById('lieu').onclick=function(){
+ var p=prompt('Lieu à ajouter :');if(!p)return;
+ var l=document.getElementById('legende');l.value=(l.value+' — '+p.trim()).trim()};
+document.getElementById('partager').onclick=function(){
+ var note=document.getElementById('envoi-note'),btn=document.getElementById('partager');
+ if(!fichierChoisi){note.textContent='Choisissez d’abord une vidéo ou une photo.';go(6);return}
+ if(!connecte){note.textContent='Connectez-vous à votre compte N-TURF pour publier dans Paddock.';return}
+ if(!window.NTMedia){note.textContent='Envoi indisponible pour le moment. Fermez puis rouvrez Paddock.';return}
+ btn.disabled=true;note.textContent='Envoi en cours…';
+ var legende=document.getElementById('legende').value.trim();
+ var superTxt=document.getElementById('texte-super').value.trim();
+ var titre=(legende.split('\n')[0]||superTxt||'Ma publication Paddock').slice(0,90);
+ NTMedia.envoyer(fichierChoisi,function(pct){note.textContent='Envoi en cours : '+pct+' %'})
+ .then(function(r){
+  var jour=new Date().toLocaleDateString('fr-CA',{timeZone:'Europe/Paris'});
+  return fetch('/api/fiches',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({action:'media_direct',type:r.type,url:r.url,ext:r.ext,
+   couverture:r.couverture,titre:titre,description:legende,categorie:'jour',jour:jour})})
+   .then(function(x){return x.json()});
+ }).then(function(d){
+  btn.disabled=false;
+  if(d.erreur){note.textContent=d.erreur;return}
+  note.textContent='';
+  chargerFil().then(function(){
+   var mien=medias.find(function(m){return m.userId===moi})||medias[0];
+   document.getElementById('publie').innerHTML=mien?postHtml(mien):'';
+   brancherPosts(document.getElementById('publie'));go(11);
+  });
+ }).catch(function(e){btn.disabled=false;note.textContent=e.message||'Envoi impossible. Réessayez dans un instant.'});
+};
+chargerFil().then(function(){
+ var m=new URLSearchParams(location.search).get('m');
+ go(0);
+ if(m){var i=medias.findIndex(function(x){return x.id===+m});
+  if(i>=0){go(1);var reels=document.querySelectorAll('.reel');
+   if(reels[i])reels[i].scrollIntoView()}}
+});
+setInterval(function(){if(document.querySelector('[data-s="0"]').classList.contains('on'))chargerFil()},60000);
+</script></body></html>

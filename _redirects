@@ -1,5 +1,7 @@
-/tagada /ta-ga-dada 301
-/tagada.html /ta-ga-dada 301
+/ta-ga-dada /paddock 301
+/ta-ga-dada.html /paddock 301
+/tagada /paddock 301
+/tagada.html /paddock 301
 /balancoire /jeu.html 302
 /balancoire/* /jeu.html 302
 /fr / 301

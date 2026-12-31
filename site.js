@@ -189,7 +189,7 @@ window.lienCheval = function(nom, pays, d){
     ['/stats-int.html', 'Statistiques']
   ];
   var GAZETTE = ['/gazette', '📰 La Gazette de N-TURF'];
-  var TAGADADA = ['/ta-ga-dada', '<span style="font-size:1em;font-weight:400;white-space:nowrap">🐎 TA-GA-DADA de N-TURF</span>'];
+  var TAGADADA = ['/paddock', 'Paddock'];
   // 30/12/2026 (Bruno) : Audioprono juste sous TA-GA-DADA, puis le Tchat,
   // directement accessibles dans les trois mondes, au lieu du bas du menu
   var AUDIOPRONO = ['/herve-et-patricia', '🎧 Audioprono'];
