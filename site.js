@@ -172,7 +172,8 @@ window.lienCheval = function(nom, pays, d){
   // directement accessibles dans les trois mondes, au lieu du bas du menu
   var AUDIOPRONO = ['/herve-et-patricia', '🎧 Audioprono'];
   var TCHAT = ['/chat.html', 'Tchat'];
-  var PRONOS = [GAZETTE, TAGADADA, AUDIOPRONO, TCHAT, null]
+  var CREATEURS = ['/lives.html', 'Créateurs de contenu', 'navcrea'];
+  var PRONOS = [GAZETTE, TAGADADA, AUDIOPRONO, TCHAT, CREATEURS, null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
     .concat([null, ['/outils.html', 'Outils'], null, ['/alertes.html', 'Mes alertes'], ['/membres.html', 'Espace membres'], ['/rejoindre.html', 'Rejoindre N-TURF']]);
   (function(){ var st = document.createElement('style'); st.textContent = '.mainnav a{font-size:15px;font-weight:600}.mainnav a.on{font-weight:600!important}.mainnav a span,.mainnav a small{font-size:inherit!important;font-weight:inherit!important}@media(max-width:700px){.mainnav a{font-size:14px}}.navh{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:8px 14px 4px;font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1E5BB5}.navh img.drap{width:20px;height:13px;border-radius:2px}.navh span{margin-left:4px}'; document.head.appendChild(st); })();
@@ -183,6 +184,7 @@ window.lienCheval = function(nom, pays, d){
     TAGADADA,
     AUDIOPRONO,
     TCHAT,
+    CREATEURS,
     ['/acteurs.html', 'Présentation'],
     null,
     ['/chevaux.html', 'Les chevaux'],
@@ -241,6 +243,7 @@ window.lienCheval = function(nom, pays, d){
     TAGADADA,
     AUDIOPRONO,
     TCHAT,
+    CREATEURS,
     ['/ecurie.html', 'Présentation'],
     ['/ecurie.html#metiers', 'Les quatre métiers'],
     ['/ecurie.html#exemple', 'À quoi ressemble une écurie'],
@@ -308,12 +311,13 @@ window.lienCheval = function(nom, pays, d){
       '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Coulisses des Courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
       '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +
+    '<div class="ntcr"><a id="cpbCrea" href="/lives.html"' + (estCrea ? ' class="on"' : '') + '>Créateurs de contenu</a></div>' +
     (estAccueil ? '' : (function(){ var m = NT_MONDE;
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
         '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>' +
         '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
         '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/img/turf-manager-logo.webp?v=2" alt="" class="lg tm"><span>Turf Manager</span></a></nav>' +
-        (m === 'p' ? '<div class="ntcr"><a id="cpbCrea" href="/lives.html"' + (estCrea ? ' class="on"' : '') + '>Créateurs de contenu</a></div>' : ''); })()) +
+        ''; })()) +
     '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
@@ -344,7 +348,7 @@ window.lienCheval = function(nom, pays, d){
   // Les trois mondes en petit sur chaque page (18/12/2026, Bruno : passer facilement d'un compartiment à l'autre)
   stl.textContent += '.ntq{display:block;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#FFF3DD;border:1.5px solid #C8942E;color:#3A2615;font:600 14.5px/1.4 Barlow,Arial,sans-serif;text-decoration:none}.ntq b{color:#8A5A2B}';
   stl.textContent += '/* Ambiances par monde */body.nt-m-a{--blue:#8A5A2B;--blue2:#A0692F;--bg:#F6EFE4;--navy:#3A2615;--dark:#5A3A1E;--line:#E2D2B8;--soft:#6B5340;--gold:#C8942E}body.nt-m-e{--blue:#1E4D2E;--blue2:#2F6B45;--bg:#F1F6EA;--navy:#1F3A24;--dark:#2F5233;--line:#CFE0C3;--soft:#4F6B52;--gold:#B8892A}body.nt-m-a header,body.nt-m-e header{border-bottom-color:var(--gold)}body.nt-m-a header .bar,body.nt-m-e header .bar{background-size:cover;background-position:center 45%}body.nt-m-a header .bar{background-image:linear-gradient(90deg,rgba(58,38,21,.25),rgba(58,38,21,.05)),url(/img/accueil-coucher-720.jpg)}body.nt-m-e header .bar{background:radial-gradient(ellipse at center,#2F6B45 0%,#1E4D2E 35%,#1F3A24 100%)}.bar img.tmlogo{display:block;height:42px;width:auto;border:0;border-radius:0;margin:2px 0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}@media(min-width:900px){.bar img.tmlogo{height:46px}}@media(max-width:600px){.bar img.tmlogo{height:34px}}body.nt-m-a .bar img.banniere,body.nt-m-e .bar img.banniere{display:none}.ntml{display:flex;flex-direction:column;align-items:center;font:700 21px/1.05 \'Playfair Display\',Georgia,serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55);padding:3px 6px;text-align:center}.ntml small{font:800 9px \'Barlow\',Arial,sans-serif;letter-spacing:.1em;color:#FFD979;margin-top:4px;text-transform:uppercase}body.nt-m-e .ntml{color:#fff}@media(max-width:420px){.ntml{font-size:19px;padding:6px 2px}}body.nt-m-a header .burger,body.nt-m-e header .burger{background:rgba(255,255,255,.85);border-radius:10px}body.nt-m-a .devise b,body.nt-m-e .devise b{color:var(--blue)}body.nt-m-a .sidenav,body.nt-m-e .sidenav{background:var(--bg)}body.nt-m-a .ntm a.on{background:#1A2F58;color:#fff}body.nt-m-e .ntm a.on{background:#1E4D2E;color:#fff}body.nt-m-a h1,body.nt-m-a h2{font-family:\'Playfair Display\',Georgia,serif}body.nt-m-a .mainnav a,body.nt-m-e .mainnav a{color:var(--navy)}body.nt-m-a .mainnav a.on,body.nt-m-e .mainnav a.on{color:var(--blue);border-left-color:var(--blue);background:rgba(0,0,0,.05)}body.nt-m-a .sidenav,body.nt-m-e .sidenav{border-right-color:var(--line)}body.nt-m-a .comptitre,body.nt-m-e .comptitre,body.nt-m-a .navh,body.nt-m-e .navh{color:var(--blue)}body.nt-m-a .langT,body.nt-m-e .langT{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}body.nt-m-a .paysbar a{border-color:var(--blue)!important;color:var(--navy)!important}body.nt-m-a .paysbar a.on,body.nt-m-a .paysbar a[aria-current]{background:var(--blue)!important;color:#fff!important}';
-  stl.textContent += 'header .compart{display:none!important}.ntcr{text-align:center;margin:0 0 6px}.ntcr a{display:inline-block;font:700 14px Barlow,Arial,sans-serif;color:#174A8B;text-decoration:none;padding:4px 12px;border:1px solid #C3D0E6;border-radius:0;background:#fff}.ntcr a.on,.ntcr a:hover{border-color:#B8892A}.ntcr a.crea-live{color:#C62828;border-color:#C62828}.ntm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:820px;margin:8px auto 6px;padding:0 8px}.ntm a{display:flex;align-items:center;gap:8px;height:54px;border-radius:0;background:#fff;border:1px solid #C3D0E6;overflow:hidden;text-decoration:none;color:#0e2a5c;font:700 16px/1.1 Barlow,Arial,sans-serif;padding-right:6px}.ntm a img{width:64px;height:100%;object-fit:cover;flex:none}.ntm a img.lg{object-fit:contain;background:#fff;padding:2px}.ntm a img.lg.tm{background:radial-gradient(ellipse at center,#2F6B45,#1F3A24);padding:1px}.ntm a span{overflow:hidden;line-height:1.05}.ntm a.on{border:1px solid #C9960C;font-weight:800;background:#1A2F58;color:#fff}.ntm a:hover{border-color:#B8892A}@media(max-width:420px){.ntm{gap:5px;padding:0 6px}.ntm a{height:50px;font-size:13.5px;gap:4px;padding-right:3px;letter-spacing:-.01em}.ntm a img{width:28px}.ntm a img.lg{width:30px;padding:1px}}';
+  stl.textContent += 'header .compart{display:none!important}.ntcr{text-align:center;margin:0 0 6px}.ntcr a{display:inline-block;font:700 14px Barlow,Arial,sans-serif;color:#174A8B;text-decoration:none;padding:4px 12px;border:1px solid #C3D0E6;border-radius:0;background:#fff}.ntcr a.on,.ntcr a:hover{border-color:#B8892A}.ntcr a.crea-live{background:#e5243b;color:#fff;border-color:#e5243b;animation:crealive 1.4s ease-in-out infinite}.mainnav a.navcrea.crea-live{border-radius:0!important}body[data-page="tagada"]>header .ntcr{display:none!important}.ntm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:820px;margin:8px auto 6px;padding:0 8px}.ntm a{display:flex;align-items:center;gap:8px;height:54px;border-radius:0;background:#fff;border:1px solid #C3D0E6;overflow:hidden;text-decoration:none;color:#0e2a5c;font:700 16px/1.1 Barlow,Arial,sans-serif;padding-right:6px}.ntm a img{width:64px;height:100%;object-fit:cover;flex:none}.ntm a img.lg{object-fit:contain;background:#fff;padding:2px}.ntm a img.lg.tm{background:radial-gradient(ellipse at center,#2F6B45,#1F3A24);padding:1px}.ntm a span{overflow:hidden;line-height:1.05}.ntm a.on{border:1px solid #C9960C;font-weight:800;background:#1A2F58;color:#fff}.ntm a:hover{border-color:#B8892A}@media(max-width:420px){.ntm{gap:5px;padding:0 6px}.ntm a{height:50px;font-size:13.5px;gap:4px;padding-right:3px;letter-spacing:-.01em}.ntm a img{width:28px}.ntm a img.lg{width:30px;padding:1px}}';
   stl.textContent += '/* 26/12/2026 (Bruno) : en-tête compact partout, le contenu dès le premier écran */header .bar{padding:2px 12px}header .bar img.banniere{height:36px}header .devise{padding:0 10px 2px}header .devise b{font-size:13px;line-height:1.15}header .devise span{display:none}header .ntm{margin:4px auto 3px;gap:6px}header .ntm a{height:38px;font-size:15px}header .ntm a img{width:46px}header .ntcr{margin:0 0 3px}header .ntcr a{font-size:12.5px;padding:2px 10px}header .ntrech{padding:2px 10px 4px}header .ntrech input{padding:4px 12px;font-size:14px}header .ticker span{padding:3px 0;padding-left:100%;font-size:13.5px}header .enligne{padding:0 10px}header .enligne button{font-size:11.5px;padding:0}@media(max-width:700px){header .bar{padding:2px 8px}header .bar img.banniere{height:30px}header .devise b{font-size:11px}header .ntm{margin:3px auto 2px;padding:0 6px;gap:5px}header .ntm a{height:36px;font-size:13px}header .ntm a img{width:26px}header .ntcr a{font-size:11.5px;padding:1px 9px}header .ntrech{padding:2px 6px 3px}header .ntrech input{padding:4px 11px;font-size:13.5px}header .ticker span{padding:2px 0;padding-left:100%;font-size:12.5px}}';
   document.head.appendChild(stl);
   // Téléphone (06/12/2026, Bruno : « sur tel, quasi 1/3 de la visibilité est prise par N-TURF etc. ») :
@@ -358,7 +362,7 @@ window.lienCheval = function(nom, pays, d){
     +'header .bar{display:grid!important;box-sizing:border-box;width:100%;max-width:none;margin:0;grid-template-columns:auto minmax(150px,210px) minmax(280px,1fr) auto auto;grid-template-areas:"burger logo rech pays compte" ". . mondes . ." "ticker ticker ticker ticker ticker";align-items:center;gap:5px 14px;padding:6px 16px 0!important;background:#fff!important}'
     +'header .bar>*{min-width:0}header .bar .sp{display:none!important}header .bar .burger{grid-area:burger;justify-self:start}header .bar .logo{grid-area:logo;justify-self:start;display:flex;align-items:center;overflow:visible}'
     +'header .bar img.banniere{display:block!important;height:50px!important;width:auto!important;max-width:200px;object-fit:contain;object-position:left center}header .bar .tmlogo,header .bar .ntml{display:none!important}'
-    +'header .devise,header .ntcr{display:none!important}'
+    +'header .devise{display:none!important}'
     +'header .bar .ntm{grid-area:mondes;justify-self:center;width:auto;display:flex;justify-content:center;gap:8px;max-width:100%;margin:0;padding:0}'
     +'header .bar .ntm a{height:44px;width:auto;flex:none;font-size:16.5px;gap:7px;justify-content:center;padding:0 16px 0 6px;border-radius:0}header .bar .ntm a img{width:44px}header .bar .ntm a span{white-space:nowrap}'
     +'header .bar .ntrech{grid-area:rech;justify-self:stretch;width:100%;max-width:560px;margin:0 auto;padding:0!important;position:relative}header .bar .ntrech input{width:100%;box-sizing:border-box;padding:9px 14px!important;font-size:15.5px!important}'
@@ -401,8 +405,10 @@ window.lienCheval = function(nom, pays, d){
     NTC('/api/createurs', 170).then(function(d){
       var n = d ? (d.enLive || 0) : 0;
       document.querySelectorAll('#cpbCrea, .mainnav a.navcrea, #burger').forEach(function(a){ a.classList.toggle('crea-live', n > 0); });
-      var b = document.getElementById('cpbCrea'); if (b) b.textContent = n > 0 ? '● En live' : 'Créateurs de contenu';
-      if (b) b.title = n > 0 ? (n > 1 ? n + ' créateurs en live' : 'Un créateur est en live') : '';
+      document.querySelectorAll('#cpbCrea, .mainnav a.navcrea').forEach(function(b){
+        b.textContent = n > 0 ? '● En live' : 'Créateurs de contenu';
+        b.title = n > 0 ? (n > 1 ? n + ' créateurs en live' : 'Un créateur est en live') : '';
+      });
     }).catch(function(){});
   }
   setTimeout(majLive, 800); setInterval(function(){ if (NT_ACTIF()) majLive(); }, 180000);
