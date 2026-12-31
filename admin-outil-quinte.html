@@ -439,7 +439,7 @@ function melanger(hex,part){
  return '#'+[f(r),f(g),f(b)].map(function(v){return v.toString(16).padStart(2,'0')}).join('');
 }
 var DESIGN_PALETTES={
- fond:['#f6f8fb','#eef3f8','#e8eef5','#f7f3ea','#ffffff'],
+ fond:['#ffffff','#f6f8fb','#eef3f8','#e8eef5','#f7f3ea','#dbe7f2','#b9cadd','#7fa0bd','#5b7fa3','#3a628c','#2a4d77','#243a56','#1a2c44'],
  carte:['#ffffff','#fbfcfe','#f4f7fb','#fdfaf2'],
  entete:['#243a56','#2a4d77','#3a628c','#5b7fa3'],
  marine:['#243a56','#2a4d77','#3a628c','#5b7fa3'],
@@ -514,7 +514,7 @@ function dessinerPanneauDesign(){
  $('designZone').innerHTML='<section class="card" id="designPanel"><details class="expl" open>'
   +'<summary>Réglages design, Bruno seulement : couleurs douces, grosseur du texte, encadrements, douceur</summary>'
   +'<p class="legend">Une ligne par zone : clique une pastille, seule cette zone change, tout de suite. '
-  +'Couleurs douces prédéfinies bleu marine, doré et fond clair, pas de couleurs folles. '
+  +'Couleurs prédéfinies bleu marine et doré, pas de couleurs folles. Le fond autour de la feuille va du très clair au bleu marine foncé, pour essayer le rendu plus foncé. '
   +'« Enregistrer le brouillon » garde ton essai pour toi seul. '
   +'« Publier le design » quand tu es satisfait : les invités le voient, la future page membres le reprendra tel quel. '
   +'Ce panneau n’est visible ni avec le lien d’invitation, ni par les membres.</p>'
