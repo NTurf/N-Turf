@@ -70,17 +70,24 @@ main .navq{display:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;overflow-y:hidd
 
 /* 31/12/2026 : les styles de l'outil restent dans main, l'en-tête et le menu du site gardent leur hauteur et leur écriture */
 body>header{position:sticky;top:0;z-index:10;height:auto;min-height:0;font-family:'Barlow',Arial,sans-serif;font-size:15px;line-height:1.5}body>header .bar{height:auto;min-height:0}body>aside,body>footer{font-family:'Barlow',Arial,sans-serif;font-size:15px;line-height:1.5}main{position:relative;z-index:0;clear:both}
-/* 31/12/2026 : tableau du jour lisible, colonnes réparties, aucun chevauchement, aucun glissement latéral */
+/* 31/12/2026 : tableau du jour lisible. Ordinateur : tableau entier dans le cadre.
+   Téléphone : chaque cheval dans son cadre, nom entier, aucun glissement latéral. */
+#tableau{min-width:0;max-width:100%}
 #tableau table{table-layout:fixed;width:100%}
-#tableau th,#tableau td{vertical-align:top;padding:2px 3px;overflow-wrap:break-word}
+#tableau th,#tableau td{vertical-align:top;padding:2px 3px;overflow-wrap:break-word;word-break:normal}
 #tableau td:first-child,#tableau th:first-child{white-space:normal;line-height:1.2}
 #tableau .tag,#tableau .effet span{white-space:normal;max-width:100%}
 #tableau .qbar{min-width:0;width:100%}
-#tableau th:nth-child(1){width:20%}#tableau th:nth-child(2){width:7%}#tableau th:nth-child(3){width:14%}#tableau th:nth-child(4){width:14%}#tableau th:nth-child(5){width:6%}#tableau th:nth-child(6){width:8%}#tableau th:nth-child(7){width:7%}#tableau th:nth-child(8){width:7%}#tableau th:nth-child(9){width:8%}#tableau th:nth-child(10){width:9%}
+#tableau th:nth-child(1){width:18%}#tableau th:nth-child(2){width:9%}#tableau th:nth-child(3){width:13%}#tableau th:nth-child(4){width:13%}#tableau th:nth-child(5){width:6%}#tableau th:nth-child(6){width:7%}#tableau th:nth-child(7){width:7%}#tableau th:nth-child(8){width:7%}#tableau th:nth-child(9){width:9%}#tableau th:nth-child(10){width:11%}
 @media(max-width:900px){
- #tableau table{font-size:11px}
- #tableau th,#tableau td{padding:3px 2px;line-height:1.2}
- #tableau th:nth-child(1){width:27%}#tableau th:nth-child(2){width:11%}#tableau th:nth-child(3){width:19%}#tableau th:nth-child(5){width:9%}#tableau th:nth-child(6){width:9%}#tableau th:nth-child(7){width:9%}#tableau th:nth-child(10){width:16%}
+ #tableau table,#tableau tbody{display:block;width:100%}
+ #tableau tr:first-child{display:none}
+ #tableau tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 12px;border:var(--bord) solid var(--encadre);border-top:2px solid var(--dore);background:var(--carte);padding:6px 8px;margin:0 0 6px}
+ #tableau td,#tableau td.hidephone{display:block;width:auto!important;min-width:0;border:0;padding:1px 0;text-align:left;font-size:12.5px;line-height:1.3;overflow-wrap:normal;word-break:normal;white-space:normal}
+ #tableau td:first-child{grid-column:1/-1;font-size:14px;line-height:1.25}
+ #tableau td.effet{grid-column:1/-1;font-size:11.5px}
+ #tableau td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;line-height:1.2;color:color-mix(in srgb,var(--texte) 68%,var(--carte))}
+ #tableau .qbar{margin-top:3px}
 }
 </style>
 </head><body data-page="membres">
@@ -132,7 +139,7 @@ body>header{position:sticky;top:0;z-index:10;height:auto;min-height:0;font-famil
 <section class="card c-tableau">
 <details class="expl"><summary>Tableau du jour : tous les partants, et pourquoi chacun ressort</summary><p class="legend">Les trois colonnes « Souvent 1er / 2e / 3e dans le tableau » correspondent aux trois premières coches du groupe « Le tableau ». La dernière colonne, « Pourquoi il ressort », se remplit selon mes coches : si elle est vide pour un cheval, aucune de mes coches ne l’a aidé.</p></details>
 <div id="tableau"></div>
-<details class="expl"><summary>Ferrure : D4, DA, DP, P</summary><p class="legend">Ferrure : D4 = déferré des quatre pieds, DA = déferré des antérieurs, DP = déferré des postérieurs, P = plaqué, rien = ferré. Les barres montrent à quel point le cheval revient souvent à cette place dans le tableau, ce ne sont pas des statistiques brutes.</p></details>
+<details class="expl"><summary>Ferrure : D4, DA, DP, P</summary><p class="legend">Ferrure : D4 = déferré des quatre pieds, DA = déferré des antérieurs, DP = déferré des postérieurs, P = plaqué, Prot. = protégé, ant. = antérieurs, post. = postérieurs, rien = ferré. Les barres montrent à quel point le cheval revient souvent à cette place dans le tableau, ce ne sont pas des statistiques brutes.</p></details>
 </section>
 <section class="card c-test">
 <details class="expl"><summary>Tester ce réglage sur les Quinté déjà courus.</summary><div class="warn">
@@ -378,6 +385,15 @@ function montrerResultat(){
  if(voulu>=4)lignes.push('Multi en 4 avec '+voulu+' chevaux : '+combinaisons(voulu,4)+' combinaisons, '+eur(combinaisons(voulu,4)*3));
  $('ticketRes').innerHTML=lignes.length?lignes.map(esc).join('<br>'):'Jeu simple sur le cheval de base, selon la cote.';
 }
+/* Ferrure en écriture courte et lisible : D4, DA, DP, P, ou par exemple
+   « Prot. ant. déf. post. » au lieu du texte long qui débordait. */
+function ferCourt(fer){
+ var f=String(fer||'').trim(); if(!f)return '—'; if(f.length<=3)return f.toUpperCase();
+ var s=f.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/_/g,' ');
+ s=s.replace(/protege/g,'prot.').replace(/anterieurs/g,'ant.').replace(/posterieurs/g,'post.')
+    .replace(/defere/g,'déf.').replace(/plaque/g,'plaqué').replace(/\s+/g,' ').trim();
+ return s.charAt(0).toUpperCase()+s.slice(1);
+}
 function pourquoi(ch){
  var crit=criteresCoches(),n=ch.n,tags=[];
  if(crit.indexOf('place1')>=0&&colonne(0,n)>0)tags.push('souvent 1er');
@@ -397,7 +413,7 @@ function pourquoi(ch){
  if(crit.indexOf('dernieres')>=0){var m2=String(ch.musique||'').replace(/[^0-9]/g,'').slice(0,5),bonnes=0;
   for(var j=0;j<m2.length;j++){if(+m2[j]>=1&&+m2[j]<=3)bonnes++}
   if(bonnes)tags.push('bonnes dernières ×'+bonnes)}
- if(crit.indexOf('ferrure')>=0&&ch.fer)tags.push('ferrure '+ch.fer);
+ if(crit.indexOf('ferrure')>=0&&ch.fer)tags.push('ferrure '+ferCourt(ch.fer));
  if(crit.indexOf('driver')>=0&&D.driver&&((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0||(D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0))tags.push('driver compté');
  if(crit.indexOf('entraineur')>=0&&entraineurDriver(ch))tags.push('entraîneur-driver');
  var rgP=rangsCoches(); if(rgP.length){var srcsP=croisementsCoches().length?croisementsCoches():['synthese'];
@@ -420,13 +436,13 @@ function dessinerTableau(){
   +'<th class="hidephone">Souvent 3e</th><th class="hidephone">Lecture de joueur</th><th>Pourquoi il ressort</th></tr>'
   +D.chevaux.map(function(ch){
    return '<tr><td><strong>'+ch.n+'</strong> '+esc(ch.nom)+(ch.np?' <small>non-partant</small>':'')+'</td>'
-    +'<td>'+(ch.fer?'<span class="tag">'+esc(ch.fer)+'</span>':'—')+'</td>'
-    +'<td>'+esc(ch.monte||'—')+'</td><td class="hidephone">'+esc(ch.entr||'—')+'</td>'
-    +'<td>'+(ch.cote?String(ch.cote).replace('.',','):'—')+'</td>'
-    +'<td>'+barre(colonne(0,ch.n)*3+(D.synthese[0]===ch.n?2:0),max[0])+'</td>'
-    +'<td>'+barre(colonne(1,ch.n)*3+(D.synthese[1]===ch.n?2:0),max[1])+'</td>'
-    +'<td class="hidephone">'+barre(colonne(2,ch.n)*3+(D.synthese[2]===ch.n?2:0),max[2])+'</td>'
-    +'<td class="hidephone">'+lecture(ch.n)+'</td><td class="effet">'+pourquoi(ch)+'</td></tr>'}).join('')+'</table>';
+    +'<td data-l="Ferrure">'+(ch.fer?'<span class="tag">'+esc(ferCourt(ch.fer))+'</span>':'—')+'</td>'
+    +'<td data-l="Driver / jockey">'+esc(ch.monte||'—')+'</td><td class="hidephone" data-l="Entraîneur">'+esc(ch.entr||'—')+'</td>'
+    +'<td data-l="Cote">'+(ch.cote?String(ch.cote).replace('.',','):'—')+'</td>'
+    +'<td data-l="Souvent 1er">'+barre(colonne(0,ch.n)*3+(D.synthese[0]===ch.n?2:0),max[0])+'</td>'
+    +'<td data-l="Souvent 2e">'+barre(colonne(1,ch.n)*3+(D.synthese[1]===ch.n?2:0),max[1])+'</td>'
+    +'<td class="hidephone" data-l="Souvent 3e">'+barre(colonne(2,ch.n)*3+(D.synthese[2]===ch.n?2:0),max[2])+'</td>'
+    +'<td class="hidephone" data-l="Lecture de joueur">'+lecture(ch.n)+'</td><td class="effet" data-l="Pourquoi il ressort">'+pourquoi(ch)+'</td></tr>'}).join('')+'</table>';
 }
 function rapport(raps,nom){
  var cle=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')};
