@@ -35,6 +35,7 @@ small{color:#52657d}.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:3p
 .core{border:1px solid #102a4c;background:#eef4fb;padding:2px 5px;margin:2px 0}.neg{color:#7a1f1f}.pos{color:#1d5c2e}
 .warn{background:#fff8e6;border-left:3px solid #c9a44a;padding:3px 6px}
 .ligne{display:flex;flex-wrap:wrap;gap:1px 8px;align-items:center}
+.crois{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin-top:2px;border-top:1px solid #c9d6e8;padding-top:2px}.crois b{font-weight:normal;color:#102a4c}#croisRes{font-size:15px;letter-spacing:1px;color:#102a4c;background:#fff8e6;border:1px solid #c9a44a;padding:1px 7px}
 .groupe{border:1px solid #c9d6e8;padding:2px 4px;margin:2px 0;background:#fbfdff}
 .groupe h3{font-size:11.5px;margin:0;font-weight:normal;color:#102a4c}.groupe>p{display:none}
 .effet{font-size:10.5px;text-align:left}.effet span{display:inline-block;border:1px solid #c9a44a;background:#fff8e6;padding:0 2px;margin:0 1px 1px 0;white-space:nowrap}
@@ -62,6 +63,7 @@ details.expl .note,details.expl .core{margin:2px 0}
 <div class="ligne"><h1>Mon algorithme Quinté+</h1><span id="courseTitre">Chargement du Quinté du jour…</span></div>
 <details class="expl"><summary>Test réservé à Bruno, non publié.</summary><p class="note"><strong>Test réservé à Bruno, non publié.</strong> Je coche mes choix du tableau, je dis combien de chevaux je veux, de 1 à 8, la liste ressort triée. Aucune promesse de gain.</p></details>
 <p id="synthesePublique"></p>
+<div class="crois"><b>Je croise :</b><span class="crit" id="crois" style="margin:0"></span><span id="croisRes">Coche deux classements ou plus, par exemple TCR et Perso, ou TCR, Perso et ALGO ensemble.</span></div>
 </section>
 <section class="card c-res" id="res" hidden>
 <details class="expl"><summary>Ma sélection ressortie</summary><p class="legend">C’est le résultat de mes coches ci-dessous : les chevaux ressortent dans cet ordre, bases devant.</p></details>
@@ -139,6 +141,7 @@ var CRITERES=[
  [1,'ferrure','Ferrure compte : déferré ou plaqué favorisé','Ferrure compte'],
  [1,'driver','Driver ou jockey compte dans le tri','Driver compte'],
  [1,'entraineur','Entraîneur compte dans le tri','Entraîneur compte']];
+var CROISEMENTS=[['tcr','TCR'],['algo','ALGO'],['perso','Perso'],['synthese','Synthèse'],['pondere','Pondéré']];
 var DEFAUTS={
  '1':{criteres:['place1','place2','positions'],nombre:3,source:'synthese',rangs:[1,2,4,6,9],nom:'Régulier'},
  '2':{criteres:['positions','rangs','outsiders','ecartes'],nombre:8,source:'synthese',rangs:[1,2,4,6,9],nom:'Outsiders'},
@@ -148,10 +151,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function eur(v){return (Math.round(v*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
 function criteresCoches(){return Array.prototype.map.call(document.querySelectorAll('#crit input:checked'),function(x){return x.dataset.c})}
 function rangsCoches(){return Array.prototype.map.call(document.querySelectorAll('#rangs input:checked'),function(x){return +x.dataset.r})}
-function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,source:$('source').value,rangs:rangsCoches()}}
+function croisementsCoches(){return Array.prototype.map.call(document.querySelectorAll('#crois input:checked'),function(x){return x.dataset.x})}
+function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,source:$('source').value,rangs:rangsCoches(),croisements:croisementsCoches()}}
 function appliquerCalibrage(c){
  document.querySelectorAll('#crit input').forEach(function(x){x.checked=c.criteres.indexOf(x.dataset.c)>=0});
  document.querySelectorAll('#rangs input').forEach(function(x){x.checked=c.rangs.indexOf(+x.dataset.r)>=0});
+ document.querySelectorAll('#crois input').forEach(function(x){x.checked=(c.croisements||[]).indexOf(x.dataset.x)>=0});
  $('source').value=c.source||'synthese'; setCount(c.nombre||3); montrerResultat(); if(D&&D.chevaux)dessinerTableau();
 }
 function dessinerCalibrages(){
@@ -200,6 +205,7 @@ function scoreCheval(ch,crit){
   if(D.communs.ab.indexOf(n)>=0)s+=3; if(D.communs.cd.indexOf(n)>=0)s+=3;
   if(D.communs.abRang4.indexOf(n)>=0)s+=2; if(D.communs.cdRang4.indexOf(n)>=0)s+=2;}
  if(crit.indexOf('cotes')>=0&&ch.cote>0)s+=Math.max(0,4-Math.log(ch.cote))*1.5;
+ var cro=resultatCroisement(); if(cro&&cro.communs.indexOf(n)>=0)tags.push('commun '+cro.coches.map(function(k){return{tcr:'TCR',algo:'ALGO',perso:'Perso',synthese:'Synthèse',pondere:'Pondéré'}[k]}).join(' × '));
  if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)s+=2.5;
  if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)s+=2.5;
  if(crit.indexOf('regularite')>=0&&ch.courses>0)s+=((ch.places||0)+(ch.victoires||0)*2)/ch.courses*4;
@@ -213,18 +219,43 @@ function scoreCheval(ch,crit){
  if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)s+=2;
  return s;
 }
+function classementCroise(k){return k==='tcr'?(D.approches.tcr||[]):k==='algo'?(D.approches.algo||[]):(D[k]||[])}
+function resultatCroisement(){
+ var coches=croisementsCoches(); if(coches.length<2)return null;
+ var listes=coches.map(classementCroise), union=[];
+ listes.forEach(function(l){l.forEach(function(n){if(union.indexOf(n)<0)union.push(n)})});
+ var poids=function(n){return listes.reduce(function(t,l){var i=l.indexOf(n);return t+(i<0?l.length+2:i)},0)};
+ var tri=function(a,b){return poids(a)-poids(b)||a-b};
+ var communs=union.filter(function(n){return listes.every(function(l){return l.indexOf(n)>=0})}).sort(tri);
+ var reste=union.filter(function(n){return communs.indexOf(n)<0}).sort(tri);
+ return{coches:coches,communs:communs,reste:reste};
+}
+function montrerCroisement(){
+ var r=resultatCroisement(), noms={tcr:'TCR',algo:'ALGO',perso:'Perso',synthese:'Synthèse',pondere:'Pondéré'};
+ if(!r){$('croisRes').textContent='Coche deux classements ou plus, par exemple TCR et Perso, ou TCR, Perso et ALGO ensemble.';return}
+ $('croisRes').textContent=r.coches.map(function(k){return noms[k]}).join(' × ')+' : '
+  +(r.communs.length?r.communs.join(' · '):'aucun cheval commun')+' · X · '+r.reste.join(' · ');
+}
 function triDuJour(){
  var crit=criteresCoches();
  var rangSynth={};D.synthese.forEach(function(n,i){rangSynth[n]=i});
+ var cro=resultatCroisement(), groupe={}, ordreCro={};
+ if(cro){cro.communs.forEach(function(n,i){groupe[n]=0;ordreCro[n]=i});
+  cro.reste.forEach(function(n,i){groupe[n]=1;ordreCro[n]=i})}
  return D.chevaux.filter(function(ch){return !ch.np})
   .map(function(ch){return{n:ch.n,score:scoreCheval(ch,crit)}})
-  .sort(function(a,b){return b.score-a.score
+  .sort(function(a,b){
+   if(cro){var ga=groupe[a.n]==null?2:groupe[a.n],gb=groupe[b.n]==null?2:groupe[b.n];
+    if(ga!==gb)return ga-gb;
+    if(ga===0)return ordreCro[a.n]-ordreCro[b.n]}
+   return b.score-a.score
    ||((rangSynth[a.n]==null?99:rangSynth[a.n])-(rangSynth[b.n]==null?99:rangSynth[b.n]))
    ||a.n-b.n})
   .map(function(x){return x.n});
 }
 function combinaisons(n,k){if(k>n)return 0;var r=1;for(var i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r)}
 function montrerResultat(){
+ montrerCroisement();
  var sel=triDuJour().slice(0,voulu);
  $('res').hidden=false;
  $('bigRes').textContent=sel.join(' · ')||'—';
@@ -318,12 +349,13 @@ function init(){
    +CRITERES.filter(function(c){return c[0]===gi}).map(function(c){
      return '<label class="chk" title="'+esc(c[2])+'"><input type="checkbox" data-c="'+c[1]+'"> '+esc(c[3]||c[2])+'</label>'}).join('')
    +'</div></div>'}).join('');
+ $('crois').innerHTML=CROISEMENTS.map(function(c){return '<label class="chk"><input type="checkbox" data-x="'+c[0]+'"> '+c[1]+'</label>'}).join('');
  $('rangs').innerHTML=[1,2,3,4,5,6,7,8,9,10,11,12].map(function(r){
   return '<label class="chk"><input type="checkbox" data-r="'+r+'"> '+r+'</label>'}).join('');
  $('count').innerHTML=[1,2,3,4,5,6,7,8].map(function(n){
   return '<button data-n="'+n+'">'+n+'</button>'}).join('');
  document.querySelectorAll('#count button').forEach(function(b){b.onclick=function(){setCount(+b.dataset.n)}});
- document.querySelectorAll('#crit input,#rangs input').forEach(function(x){
+ document.querySelectorAll('#crit input,#rangs input,#crois input').forEach(function(x){
   x.onchange=function(){if(D){montrerResultat();dessinerTableau()}}});
  $('source').onchange=function(){if(D){montrerResultat();dessinerTableau()}};
  $('btnAlgo').onclick=function(){montrerResultat();$('res').scrollIntoView({behavior:'smooth'})};

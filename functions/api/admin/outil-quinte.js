@@ -140,6 +140,8 @@ export async function onRequestPost({ request, env }) {
       nombre: Math.min(8, Math.max(1, parseInt(c.nombre, 10) || 3)),
       source: ['synthese', 'pondere', 'perso', 'tcr', 'algo'].includes(c.source) ? c.source : 'synthese',
       rangs: nums(c.rangs).filter((n) => n <= 12).slice(0, 12),
+      croisements: (Array.isArray(c.croisements) ? c.croisements : [])
+        .filter((x) => ['tcr', 'algo', 'perso', 'synthese', 'pondere'].includes(x)).slice(0, 5),
     };
   }
   await ecrireContenu(env.DB, cleCalibrages(u.id), { choix: propre });
