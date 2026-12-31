@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, validerRecit, eligiblesEleveur, compteursEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, SEUIL_PERMIS,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, validerRecit, eligiblesEleveur, compteursEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, seuilPermis,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, MAX_PRINCIPALE, MAX_COTE, choisirSpecialite, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsMonteCheval } from '../../_monte.js';
@@ -85,7 +85,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
       compteursEleveur(b.db).then((x) => { compteurs = x; }).catch(() => {}),
     ]);
     return json({ fam, dispo: dispo.slice(0, 300), compteurs, erreurListe: err, ...dj, annonces: ann,
-      regles: { max: MAX_DROITS, part: PART_DROIT, taux: TAUX_ELEVEUR, seuil: SEUIL_PERMIS }, joueur });
+      regles: { max: MAX_DROITS, part: PART_DROIT, taux: TAUX_ELEVEUR, seuil: seuilPermis() }, joueur });
   }
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   // 20/12/2026 : les montes des jockeys / drivers du jeu, payées après la course

@@ -77,7 +77,7 @@ export async function prepEcurie(db) {
   ]);
   // 21/12/2026 (Bruno) : la monnaie du jeu devient le « fer à cheval » (1 € = 1 fer). Trésorerie de concours à part,
   // avec 2 500 fers offerts à chaque joueur (anciens et nouveaux) ; comptes rendus payés après validation ;
-  // droits d'éleveur (primes mises de côté jusqu'au million de fers de fortune).
+  // droits d'éleveur (primes mises de côté jusqu'au seuil de fortune).
   try { await db.prepare('ALTER TABLE ec_joueurs ADD COLUMN tresor_c INTEGER NOT NULL DEFAULT ' + CADEAU_CONCOURS).run(); } catch (e) { /* déjà là */ }
   for (const col of ["statut TEXT NOT NULL DEFAULT 'attente'", 'paye INTEGER NOT NULL DEFAULT 0']) { try { await db.prepare('ALTER TABLE ec_recits ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
   await db.batch([
@@ -120,7 +120,12 @@ export async function prepEcurie(db) {
 
 // ===== Fers à cheval, grades, trésorerie de concours (21/12/2026, Bruno) =====
 export const CADEAU_CONCOURS = 2500;
-export const SEUIL_PERMIS = 1000000;
+// 31/12/2026 (Bruno) : à partir du 01/01/2027 à 00 h 01 (Paris), le seuil commun
+// des permis d'entraîner et d'élever et du versement des primes d'éleveur passe à 150 000 fers.
+// Avant cette heure, rien ne change et rien n'est annoncé aux membres.
+export function seuilPermis() {
+  return Date.now() >= Date.parse('2027-01-01T00:01:00+01:00') ? 150000 : 1000000;
+}
 export const GRADES = [
   { cle: 'bronze', nom: 'Fer de bronze', min: 0, couleur: '#A0612A' },
   { cle: 'argent', nom: "Fer d'argent", min: 50000, couleur: '#6E7B87' },
@@ -1009,7 +1014,7 @@ export async function calculJour(db) {
       await vendreBanque(db, j.uid, der.cheval, true); forcees++;
     }
   }
-  // 21/12/2026 : primes d'éleveur (mises de côté, versées au million de fers)
+  // 21/12/2026 : primes d'éleveur (mises de côté, versées au seuil de fortune)
   try { await primesEleveur(db); } catch (e) { /* reprises demain */ }
   await db.prepare("UPDATE ec_joueurs SET calc = ?").bind(auj).run();
   return { chevaux: chevaux.length, gains: Math.round(gainsTot), frais: Math.round(fraisTot), forcees };
@@ -1154,7 +1159,7 @@ export async function etatJoueur(db, uid) {
   const credit = j.tresor < 0 && j.credit ? { debut: j.credit, fin: finCredit(j.credit), dette: -j.tresor, supMois: Math.round(-j.tresor * SUPPLEMENT_MOIS) } : (j.tresor < 0 ? { debut: null, fin: null, dette: -j.tresor, supMois: Math.round(-j.tresor * SUPPLEMENT_MOIS) } : null);
   const gr = gradeDe(fortune);
   return { nom: j.nom, casaque: j.casaque ? JSON.parse(j.casaque) : null, tresor: j.tresor, tresorC: j.tresor_c || 0, cree: j.cree, chevaux, mouvs, cmouvs, moisFrais: Math.round(moisFrais), credit,
-    fortune, grade: { cle: gr.cle, nom: gr.nom, couleur: gr.couleur }, primesReserve: reserve, seuilPermis: SEUIL_PERMIS,
+    fortune, grade: { cle: gr.cle, nom: gr.nom, couleur: gr.couleur }, primesReserve: reserve, seuilPermis: seuilPermis(),
     // soins : alerte à la première connexion après le lancement, grâce de 14 jours à partir de cette alerte
     soinsAlerte: !j.soins_vu, soinsVu: j.soins_vu || null,
     soinsGraceFin: j.soins_vu && diffJours(j.soins_vu, jourParis(0)) < SOINS.graceJours ? jPlus(j.soins_vu, SOINS.graceJours - 1) : null };
@@ -1746,7 +1751,7 @@ export function casaqueValide(c) {
 // Galop : 2 et 3 ans qui n'ont jamais couru. Un seul détenteur par cheval (le premier qui achète). Prix : 15 % de la valeur
 // estimée du cheval selon ses origines. Prime : 12 % des allocations au trot, 15 % au galop, toute sa carrière, en plus de
 // l'allocation du propriétaire. Les primes sont mises de côté et versées D'UN COUP quand la fortune globale du joueur
-// atteint 1 000 000 de fers (seuil des permis). Revente des droits par annonce, au prix choisi.
+// atteint le seuil des permis. Revente des droits par annonce, au prix choisi.
 export const MAX_DROITS = 5, PART_DROIT = 0.15, TAUX_ELEVEUR = { Trot: 0.12, Galop: 0.15 };
 async function galopsSansCourse(db) {
   // 26/12/2026 (Bruno) : galop, les 3 ans sans course — gardé 10 min (requête lourde, page Éleveur en timeout)
@@ -1865,7 +1870,7 @@ export async function droitsJoueur(db, uid) {
 export async function annoncesDroits(db, uid) {
   return ((await db.prepare("SELECT d.id, d.nom, d.fam, d.annonce, d.valeur, j.nom ecurie FROM ec_droits d JOIN ec_joueurs j ON j.uid = d.uid WHERE d.etat = 'actif' AND d.annonce IS NOT NULL AND d.uid <> ? ORDER BY d.id DESC LIMIT 40").bind(uid).all()).results || []);
 }
-// Calcul des primes d'éleveur (une fois par jour, avec le calcul du jour), puis versement au million de fers
+// Calcul des primes d'éleveur (une fois par jour, avec le calcul du jour), puis versement au seuil de fortune
 export async function primesEleveur(db) {
   const auj = jourParis(0);
   const D = (await db.prepare("SELECT * FROM ec_droits WHERE etat = 'actif'").all()).results || [];
@@ -1891,10 +1896,11 @@ export async function primesEleveur(db) {
   if (!R.length) return;
   let F = {}; try { F = (await classements(db)).fortunes || {}; } catch (e) {}
   for (const r of R) {
-    if ((F[r.uid] || 0) < SEUIL_PERMIS) continue;
+    const seuil = seuilPermis();
+    if ((F[r.uid] || 0) < seuil) continue;
     const max = ((await db.prepare('SELECT MAX(id) m FROM ec_eprimes WHERE uid = ? AND paye = 0').bind(r.uid).first()) || {}).m || 0;
     await db.batch([db.prepare('UPDATE ec_eprimes SET paye = 1 WHERE uid = ? AND paye = 0 AND id <= ?').bind(r.uid, max),
-      ...mouv(db, r.uid, auj, 'eleveur', r.s, `Primes d'éleveur versées : vous avez atteint ${fmt(SEUIL_PERMIS)} fers de fortune`, null, `epv-${r.uid}-${max}`)]);
+      ...mouv(db, r.uid, auj, 'eleveur', r.s, `Primes d'éleveur versées : vous avez atteint ${fmt(seuil)} fers de fortune`, null, `epv-${r.uid}-${max}`)]);
     await fil(db, 'eleveur', `🐣 ${await nomEcurie(db, r.uid)} touche ${fmt(r.s)} fers de primes d'éleveur mises de côté`);
   }
 }

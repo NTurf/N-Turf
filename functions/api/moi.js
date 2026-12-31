@@ -48,6 +48,19 @@ export async function onRequestGet({ request, env }) {
   // et à entretenir votre forme de jockey ? » Seulement s'il reste vraiment quelque chose à faire
   // aujourd'hui : chevaux dont le joueur assure les soins (tournée du matin, tournée du soir à partir
   // de 16h, carotte, nettoyage du box s'il est dû) et/ou forme de driver/jockey incomplète.
+  // Cadeau et modification Turf Manager du nouvel an : rien avant le 01/01/2027 à 00 h 01 (Paris).
+  // Ensuite, l'alerte n'est envoyée qu'aux comptes déjà inscrits avant cette heure.
+  let cadeauNouvelAn = null;
+  if (Date.now() >= Date.parse('2027-01-01T00:01:00+01:00')) {
+    try {
+      const compte = await env.DB.prepare('SELECT created_at, role FROM users WHERE id = ?').bind(u.id).first();
+      if (compte && compte.role !== 'robot' && compte.created_at < '2026-12-31 23:01:00') {
+        let joueur = null;
+        try { joueur = await env.DB.prepare('SELECT cree FROM ec_joueurs WHERE uid = ?').bind(u.id).first(); } catch (e) {}
+        cadeauNouvelAn = { balancoire: true, turfManager: !!(joueur && joueur.cree <= '2026-12-31') };
+      }
+    } catch (e) { cadeauNouvelAn = null; }
+  }
   let rappelTM = null;
   try {
     const joueur = await env.DB.prepare('SELECT forme_vu FROM ec_joueurs WHERE uid = ?').bind(u.id).first();
@@ -100,5 +113,5 @@ export async function onRequestGet({ request, env }) {
       if (nbChevaux || formeAFaire) rappelTM = { chevaux: nbChevaux, matin: nbMatin, soir: nbSoir, carotte: nbCarotte, nettoyage: nbNettoyage, forme: formeAFaire, formeNb };
     }
   } catch (e) { rappelTM = null; }
-  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, annoncesAttente: annonces, statut, banc, formeAlerte, rappelTM });
+  return json({ connecte: true, ...u, demandesMdp, analyses, acteursDemandes: acteurs.demandes, acteursMajs: acteurs.majs, annoncesAttente: annonces, statut, banc, formeAlerte, rappelTM, cadeauNouvelAn });
 }

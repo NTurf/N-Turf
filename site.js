@@ -22,6 +22,23 @@ window.NTC = function(url, ttl, opts, suffixe){
 window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:') === 0) localStorage.removeItem(k); }); } catch (e) {} };
 // Fiche d'un cheval / d'un pro ouverte dans une fenêtre par-dessus la page (06/12/2026) : la page elle-même est alors « encadrée »
 window.NT_POPUP = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
+// Modification Turf Manager du nouvel an : les textes des permis et des primes ne basculent
+// qu'à partir du 01/01/2027 à 00 h 01 (Paris), en même temps que le bonus de fin d'année.
+(function(){
+  function basculer(){
+    if (Date.now() < Date.parse('2027-01-01T00:01:00+01:00')) return;
+    document.querySelectorAll('.nt-seuil-permis').forEach(function(e){ e.textContent = '150 000'; });
+    document.querySelectorAll('.nt-reglement-permis').forEach(function(e){ e.textContent = 'RÈGLEMENT · 1ER JANVIER 2027'; });
+    document.querySelectorAll('.nt-preparation-permis').forEach(function(e){
+      e.innerHTML = '<b>En préparation</b> : les montants (création, fonctionnement et agrandissement du centre, accueil des chevaux extérieurs) seront fixés avant l\'ouverture du permis.';
+    });
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta && /permis d'entraîner et d'élever/.test(meta.content)) {
+      meta.content = "Turf Manager : le règlement des permis d'entraîner et d'élever (150 000 de fers de fortune) et des droits d'éleveur, ouverts à tous.";
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basculer); else basculer();
+})();
 // Pages qui existent dans chaque langue (adresses /sv/ /fi/ /no/ /da/), à garder identique à tools/langues.py
 window.NT_PAGES_LANGUES = ['', 'acteurs', 'eleveurs', 'entraineurs', 'ecuries', 'hippodromes', 'fiche-hippodrome', 'concours', 'inscription', 'rejoindre', 'ticket-du-jour', 'installer', 'contact', 'plan', 'confidentialite', 'metiers', 'chevaux', 'cheval', 'famille', 'etalons', 'etalon', 'croisement', 'engagements', 'ecoles', 'qualifications', 'cheval-it', 'jockeys', 'pro', 'fiche-acteur', 'annonces', 'annonce', 'mentions-legales'];
 // Adresse d'une page dans une langue (null si la page n'a pas de version par langue)
@@ -632,6 +649,32 @@ window.lienCheval = function(nom, pays, d){
               rb.remove();
             };
           }
+        }
+        // Bonus et modification du nouvel an : alerte une seule fois par membre déjà inscrit,
+        // seulement à partir du 01/01/2027 à 00 h 01 (Paris), rien avant.
+        if (m.cadeauNouvelAn) {
+          (function(){
+            var cle = 'nt_nouvel_an_2027_' + String(m.pseudo || '').toLowerCase();
+            try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) { return; }
+            var v = document.createElement('div');
+            v.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(8,20,45,.62);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+            v.innerHTML = '<div style="background:#fff;color:#14243d;max-width:460px;width:100%;border:3px solid #c9a45c;font-size:16px;line-height:1.45;box-sizing:border-box">' +
+              '<div style="background:#1f3a24;color:#fff;font-size:21px;font-weight:800;padding:12px 16px">Bonne année 2027 !</div>' +
+              '<div style="padding:14px 16px">' +
+              '<p style="margin:0 0 10px">Pour remercier les membres déjà inscrits, <b>500 neurones</b> ont été crédités sur votre compte La Balançoire.</p>' +
+              (m.cadeauNouvelAn.turfManager ? '<p style="margin:0 0 10px">Votre écurie Turf Manager reçoit aussi une prime de <b>5 000 fers</b> sur sa trésorerie.</p>' : '') +
+              '<p style="margin:0 0 10px"><b>Modification Turf Manager :</b> les primes d\'éleveur mises de côté sont versées quand la fortune globale atteint <b>150 000 fers</b>. Le permis d\'entraîner et le permis d\'élever démarrent aussi à <b>150 000 fers</b> de fortune globale.</p>' +
+              '<p style="margin:0 0 14px">Les droits d\'éleveur restent ouverts à tous, avec cinq chevaux maximum par joueur et sans plafond de gains pour les acheter.</p>' +
+              '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">' +
+              '<a href="/jeu.html" style="display:inline-block;background:#243a56;color:#fff;padding:11px 14px;font-weight:700;text-decoration:none">La Balançoire</a>' +
+              '<a href="/metiers-manager.html" style="display:inline-block;background:#1f3a24;color:#fff;padding:11px 14px;font-weight:700;text-decoration:none">Les permis Turf Manager</a>' +
+              '<button type="button" id="nouvelAnFerme" style="border:2px solid #243a56;background:#fff;color:#243a56;padding:10px 14px;font-size:16px;font-weight:700;cursor:pointer">Fermer</button></p>' +
+              '</div></div>';
+            document.body.appendChild(v);
+            function fermer(){ if (v.parentNode) v.parentNode.removeChild(v); }
+            document.getElementById('nouvelAnFerme').onclick = fermer;
+            v.addEventListener('click', function(e){ if (e.target === v) fermer(); });
+          })();
         }
         // Annonce du 30/11/2026 (fiches des membres + La Balançoire) : une seule fois par membre, 1 minute à l'écran
         (function(){
