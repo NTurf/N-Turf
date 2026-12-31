@@ -2,51 +2,59 @@
 <title>Mon algorithme Quinté+ (test Bruno) · N-TURF.net</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:#10233f;font-size:14px;line-height:1.35}
-header{background:#102a4c;color:#fff;padding:7px 12px;border-bottom:3px solid #c9a44a;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
-header .brand{font-size:17px;letter-spacing:.5px}header .sub{color:#dbe7f5;font-size:13px}
-main{max-width:1180px;margin:0 auto;padding:8px}
-.card{background:#fff;border:1px solid #c9d6e8;border-top:3px solid #c9a44a;padding:10px 12px;margin:0 0 8px}
-.card p{margin:4px 0}
-h1{font-size:17px;margin:0;font-weight:normal;display:inline}h2{font-size:15px;margin:0 0 6px;font-weight:normal;color:#102a4c}
-.note{background:#eef4fb;border-left:3px solid #c9a44a;padding:6px 9px;margin:6px 0}
-.crit{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
-label.chk{display:flex;align-items:center;gap:5px;border:1px solid #102a4c;background:#fff;padding:4px 8px;cursor:pointer;min-height:30px;font-size:13.5px}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:#10233f;font-size:12.5px;line-height:1.2}
+header{background:#102a4c;color:#fff;padding:3px 10px;border-bottom:2px solid #c9a44a;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+header .brand{font-size:15px;letter-spacing:.5px}header .sub{color:#dbe7f5;font-size:12px}
+main{max-width:1320px;margin:0 auto;padding:4px}
+#zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:5px;align-items:start}
+#zone[hidden],#res[hidden]{display:none}
+.c-titre,.c-res,.c-test{grid-column:1/-1}
+.c-cal{grid-column:1}.c-etapes{grid-column:1}.c-tableau{grid-column:2;grid-row:3/span 2}
+.card{background:#fff;border:1px solid #c9d6e8;border-top:2px solid #c9a44a;padding:5px 7px;margin:0}
+.card p{margin:2px 0}
+h1{font-size:15px;margin:0;font-weight:normal;display:inline}h2{font-size:13px;margin:0 0 3px;font-weight:normal;color:#102a4c}
+.note{background:#eef4fb;border-left:3px solid #c9a44a;padding:3px 6px;margin:3px 0}
+.crit{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0}
+label.chk{display:flex;align-items:center;gap:4px;border:1px solid #102a4c;background:#fff;padding:2px 5px;cursor:pointer;min-height:22px;font-size:12px}
 label.chk:has(input:checked){background:#102a4c;color:#fff}
-input[type=checkbox]{width:15px;height:15px;accent-color:#c9a44a;margin:0}
-select{font-size:14px;padding:4px 6px;border:1px solid #102a4c;background:#fff;color:#102a4c;border-radius:0;min-height:32px}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}th,td{border:1px solid #c9d6e8;padding:4px 6px;text-align:center}th{background:#102a4c;color:#fff;font-weight:normal}td:first-child,th:first-child{text-align:left;white-space:nowrap}
-.bar{height:7px;background:#e3ebf5;position:relative;min-width:38px}.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#102a4c,#2f5f9e)}
-button{border:1px solid #102a4c;background:#102a4c;color:#fff;padding:6px 12px;font-size:14px;cursor:pointer;border-radius:0;min-height:34px}
+input[type=checkbox]{width:13px;height:13px;accent-color:#c9a44a;margin:0}
+select{font-size:12.5px;padding:2px 4px;border:1px solid #102a4c;background:#fff;color:#102a4c;border-radius:0;min-height:24px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:12px;line-height:1.15}th,td{border:1px solid #c9d6e8;padding:1px 4px;text-align:center}th{background:#102a4c;color:#fff;font-weight:normal}td:first-child,th:first-child{text-align:left;white-space:nowrap}
+.bar{height:5px;background:#e3ebf5;position:relative;min-width:30px}.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#102a4c,#2f5f9e)}
+button{border:1px solid #102a4c;background:#102a4c;color:#fff;padding:3px 8px;font-size:12.5px;cursor:pointer;border-radius:0;min-height:26px}
 button.gold{background:#c9a44a;color:#102a4c;border-color:#c9a44a}
 button.plain{background:#fff;color:#102a4c}
-.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
-.big{font-size:24px;letter-spacing:2px;color:#102a4c;background:#eef4fb;border:1px solid #c9d6e8;padding:7px;text-align:center}
-.cols{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin-top:8px}
-.box{border:1px solid #c9d6e8;padding:8px;background:#fbfdff}.box b{font-weight:normal;color:#8a6d1f}.box p{margin:3px 0}
+.actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
+.big{font-size:20px;letter-spacing:2px;color:#102a4c;background:#eef4fb;border:1px solid #c9d6e8;padding:3px;text-align:center}
+.cols{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:4px;margin-top:4px}
+.box{border:1px solid #c9d6e8;padding:4px 6px;background:#fbfdff}.box b{font-weight:normal;color:#8a6d1f}.box p{margin:1px 0}
 small{color:#52657d}
-.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cal .box button{width:100%;margin-top:5px;padding:5px 6px;min-height:32px}
-.tag{display:inline-block;border:1px solid #c9a44a;padding:0 5px;background:#fff8e6;color:#102a4c;white-space:nowrap}
-.legend{font-size:13px;color:#52657d}
-.count{display:inline-flex;flex-wrap:wrap;gap:5px;vertical-align:middle}.count button{min-width:40px;background:#fff;color:#102a4c;padding:5px 0}.count button.on{background:#c9a44a;border-color:#c9a44a}
-.core{border:1px solid #102a4c;background:#eef4fb;padding:6px 9px;margin:6px 0}
+.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.cal .box button{width:49%;margin-top:3px;padding:2px 3px;min-height:24px;font-size:12px}
+.tag{display:inline-block;border:1px solid #c9a44a;padding:0 4px;background:#fff8e6;color:#102a4c;white-space:nowrap}
+.legend{font-size:12px;color:#52657d}
+.count{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}.count button{min-width:30px;background:#fff;color:#102a4c;padding:2px 0}.count button.on{background:#c9a44a;border-color:#c9a44a}
+.core{border:1px solid #102a4c;background:#eef4fb;padding:3px 6px;margin:3px 0}
 .neg{color:#7a1f1f}.pos{color:#1d5c2e}
-.warn{background:#fff8e6;border-left:3px solid #c9a44a;padding:8px 10px}
-.ligne{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
-.groupe{border:1px solid #c9d6e8;padding:7px 9px;margin:7px 0;background:#fbfdff}
-.groupe h3{font-size:14px;margin:0;font-weight:normal;color:#102a4c}
-.groupe p{margin:2px 0 4px;color:#33475f;font-size:13px}
-.effet{font-size:12px;text-align:left}
-.effet span{display:inline-block;border:1px solid #c9a44a;background:#fff8e6;padding:0 4px;margin:1px 2px 1px 0;white-space:nowrap}
+.warn{background:#fff8e6;border-left:3px solid #c9a44a;padding:4px 7px}
+.ligne{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.groupe{border:1px solid #c9d6e8;padding:4px 6px;margin:4px 0;background:#fbfdff}
+.groupe h3{font-size:12.5px;margin:0;font-weight:normal;color:#102a4c}
+.groupe p{margin:1px 0 2px;color:#33475f;font-size:12px}
+.effet{font-size:11px;text-align:left}
+.effet span{display:inline-block;border:1px solid #c9a44a;background:#fff8e6;padding:0 3px;margin:0 1px 1px 0;white-space:nowrap}
+details.expl{margin:2px 0}details.expl>summary{cursor:pointer;color:#52657d;font-size:12px;list-style-position:inside}
+details.expl .note,details.expl .core{margin:2px 0}
 @media(max-width:760px){
- main{padding:6px}.card{padding:8px}
- .hidephone{display:none}table{table-layout:fixed;font-size:13px}th,td{padding:3px 4px;overflow-wrap:break-word}
+ main{padding:3px}.card{padding:4px 5px}
+ #zone{grid-template-columns:minmax(0,1fr);gap:4px}
+ .c-titre,.c-res,.c-cal,.c-etapes,.c-tableau,.c-test{grid-column:1;grid-row:auto}
+ .hidephone{display:none}table{table-layout:fixed;font-size:11.5px}th,td{padding:1px 2px;overflow-wrap:break-word}
  td:first-child{white-space:normal}
- .cols{grid-template-columns:1fr 1fr}.cols .box:last-child{grid-column:span 2}
- .cal{grid-template-columns:repeat(3,1fr);gap:6px}.cal .box{padding:6px}.cal .box button{font-size:13px;padding:4px 2px}
- .big{font-size:22px}
- label.chk{padding:3px 6px;min-height:29px}
+ .cols{grid-template-columns:1fr 1fr 1.2fr;gap:3px}.box{padding:3px 4px}
+ .cal{grid-template-columns:repeat(3,1fr);gap:3px}.cal .box{padding:3px}.cal .box button{width:100%;font-size:11.5px;padding:2px 1px}
+ .big{font-size:19px}
+ label.chk{padding:2px 4px;min-height:22px;font-size:11.5px}
 }
 </style>
 </head><body>
@@ -57,13 +65,13 @@ small{color:#52657d}
 <p>Cette page est en test et réservée à Bruno pour le moment. Connecte-toi avec ton compte habituel, puis ferme et rouvre cette page.</p>
 </section>
 <div id="zone" hidden>
-<section class="card">
+<section class="card c-titre">
 <div class="ligne"><h1>Mon algorithme Quinté+</h1><span id="courseTitre">Chargement du Quinté du jour…</span></div>
-<p class="note"><strong>Test réservé à Bruno, non publié.</strong> Je coche mes choix du tableau, je dis combien de chevaux je veux, de 1 à 8, la liste ressort triée. Aucune promesse de gain.</p>
+<details class="expl"><summary>Test réservé à Bruno, non publié.</summary><p class="note"><strong>Test réservé à Bruno, non publié.</strong> Je coche mes choix du tableau, je dis combien de chevaux je veux, de 1 à 8, la liste ressort triée. Aucune promesse de gain.</p></details>
 <p id="synthesePublique"></p>
 </section>
-<section class="card" id="res" hidden>
-<h2>Ma sélection ressortie</h2><p class="legend">C’est le résultat de mes coches ci-dessous : les chevaux ressortent dans cet ordre, bases devant.</p>
+<section class="card c-res" id="res" hidden>
+<details class="expl"><summary>Ma sélection ressortie</summary><p class="legend">C’est le résultat de mes coches ci-dessous : les chevaux ressortent dans cet ordre, bases devant.</p></details>
 <div class="big" id="bigRes"></div>
 <p id="resPhrase"></p>
 <div class="cols">
@@ -73,21 +81,18 @@ small{color:#52657d}
 </div>
 </section>
 
-<section class="card">
-<h2>Mes réglages gardés : Choix 1, Choix 2, Choix 3</h2>
-<p>Un réglage, c’est mes coches + mon nombre de chevaux, gardés sur ton compte et retrouvés instantanément téléphone et ordinateur. « Utiliser ce réglage » coche tout à ma place et ressort la sélection. « Garder mon réglage actuel ici » remplace ce Choix par ce que je viens de cocher.</p>
+<section class="card c-cal">
+<details class="expl"><summary>Mes réglages gardés : Choix 1, Choix 2, Choix 3</summary><p>Un réglage, c’est mes coches + mon nombre de chevaux, gardés sur ton compte et retrouvés instantanément téléphone et ordinateur. « Utiliser ce réglage » coche tout à ma place et ressort la sélection. « Garder mon réglage actuel ici » remplace ce Choix par ce que je viens de cocher.</p></details>
 <div class="cal" id="calibrages"></div>
 <p class="legend" id="calMsg"></p>
 </section>
 
-<section class="card">
-<h2>Étape 1 : je coche ce qui doit compter pour ressortir mes chevaux</h2>
-<p class="core"><strong>Le tableau d’abord.</strong> Chaque coche dit au tri : « favorise les chevaux comme ça ». Dans le tableau du jour plus bas, la colonne <strong>« Pourquoi il ressort »</strong> montre, cheval par cheval, quelles coches l’ont aidé.</p>
+<section class="card c-etapes">
+<details class="expl"><summary>Étape 1 : je coche ce qui doit compter pour ressortir mes chevaux</summary><p class="core"><strong>Le tableau d’abord.</strong> Chaque coche dit au tri : « favorise les chevaux comme ça ». Dans le tableau du jour plus bas, la colonne <strong>« Pourquoi il ressort »</strong> montre, cheval par cheval, quelles coches l’ont aidé.</p></details>
 <div class="ligne"><h2 style="margin:0">Étape 2 : combien de chevaux je veux ressortir ?</h2><div class="count" id="count" aria-label="Nombre de chevaux à obtenir"></div><span class="legend">1 base seule · 3 Tiercé ou couplé champ réduit · 8 sélection complète</span></div>
 <div class="crit" id="crit"></div>
-<p class="note">Ferrure, driver ou jockey, entraîneur : <strong>toujours affichés</strong> dans le tableau pour lire la course. Cochés dans le groupe « La course du jour », ils comptent en plus dans le tri ; non cochés, ils restent visibles sans compter.</p>
-<h2>Étape 3 : je garde quels numéros de rang ?</h2>
-<p>Comme dans ton testeur. Je choisis d’abord un classement, puis je coche des numéros de rang dans ce classement : 1 veut dire le premier cheval du classement, 2 le deuxième, et ainsi de suite. Exemple : cocher 1, 2, 4, 6, 9 favorise les chevaux placés 1er, 2e, 4e, 6e et 9e du classement choisi. Ces mêmes rangs se testent sur les courses passées, tout en bas.</p>
+<details class="expl"><summary>Ferrure, driver ou jockey, entraîneur : toujours affichés</summary><p class="note">Ferrure, driver ou jockey, entraîneur : <strong>toujours affichés</strong> dans le tableau pour lire la course. Cochés dans le groupe « La course du jour », ils comptent en plus dans le tri ; non cochés, ils restent visibles sans compter.</p></details>
+<details class="expl"><summary>Étape 3 : je garde quels numéros de rang ?</summary><p>Comme dans ton testeur. Je choisis d’abord un classement, puis je coche des numéros de rang dans ce classement : 1 veut dire le premier cheval du classement, 2 le deuxième, et ainsi de suite. Exemple : cocher 1, 2, 4, 6, 9 favorise les chevaux placés 1er, 2e, 4e, 6e et 9e du classement choisi. Ces mêmes rangs se testent sur les courses passées, tout en bas.</p></details>
 <p><label>Je pars de quel classement ? <select id="source">
 <option value="synthese">La synthèse N-TURF du jour</option><option value="pondere">Le pondéré</option>
 <option value="perso">Mon Perso</option><option value="tcr">TCR</option><option value="algo">ALGO</option>
@@ -101,20 +106,19 @@ small{color:#52657d}
 </div>
 </section>
 
-<section class="card">
-<h2>Tableau du jour : tous les partants, et pourquoi chacun ressort</h2>
-<p class="legend">Les trois colonnes « Souvent 1er / 2e / 3e dans le tableau » correspondent aux trois premières coches du groupe « Le tableau ». La dernière colonne, « Pourquoi il ressort », se remplit selon mes coches : si elle est vide pour un cheval, aucune de mes coches ne l’a aidé.</p>
+<section class="card c-tableau">
+<details class="expl"><summary>Tableau du jour : tous les partants, et pourquoi chacun ressort</summary><p class="legend">Les trois colonnes « Souvent 1er / 2e / 3e dans le tableau » correspondent aux trois premières coches du groupe « Le tableau ». La dernière colonne, « Pourquoi il ressort », se remplit selon mes coches : si elle est vide pour un cheval, aucune de mes coches ne l’a aidé.</p></details>
 <div id="tableau"></div>
-<p class="legend">Ferrure : D4 = déferré des quatre pieds, DA = déferré des antérieurs, DP = déferré des postérieurs, P = plaqué, rien = ferré. Les barres montrent à quel point le cheval revient souvent à cette place dans le tableau, ce ne sont pas des statistiques brutes.</p>
+<details class="expl"><summary>Ferrure : D4, DA, DP, P</summary><p class="legend">Ferrure : D4 = déferré des quatre pieds, DA = déferré des antérieurs, DP = déferré des postérieurs, P = plaqué, rien = ferré. Les barres montrent à quel point le cheval revient souvent à cette place dans le tableau, ce ne sont pas des statistiques brutes.</p></details>
 </section>
-<section class="card">
-<div class="warn">
+<section class="card c-test">
+<details class="expl"><summary>Tester ce réglage sur les Quinté déjà courus.</summary><div class="warn">
 <strong>Tester ce réglage sur les Quinté déjà courus.</strong><p>Ça prend mon classement et mes numéros de rang de l’étape 3, et ça regarde ce que ça aurait donné sur les courses passées de l’archive : combien de fois touché, mise, gain et net, en combiné désordre.</p>
 <p id="testIntro"></p>
 <div class="actions"><button id="btnTest">Lancer le test sur les courses passées</button></div>
 <div id="testRes"></div>
 <p>Un net négatif reste affiché en négatif, sans promesse de gain. Un schéma choisi après coup sur les courses passées peut flatter le passé : il sert à comparer, pas à jouer les yeux fermés.</p>
-</div>
+</div></details>
 </section>
 
 </div>
