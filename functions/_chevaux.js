@@ -346,7 +346,10 @@ export async function apercuCheval(db, nom, fam, remplir) {
       ORDER BY x.jour DESC, x.reunion, x.course LIMIT 30`).bind(nomBase).all()).results || [])
       .filter((x) => !fam || famille(x.disc) === fam).slice(0, 5);
   } catch (e) { rows = []; }
-  const manquantes = rows.filter((x) => !x.note);
+  // « remplir » (« Comment ils ont couru », demandé pour chaque cheval de la
+  // synthèse dès l'ouverture de la course) ne lit que la dernière course ;
+  // l'aperçu d'un cheval regardé remplit ses cinq dernières courses.
+  const manquantes = rows.filter((x) => !x.note && (!remplir || x === rows[0]));
   if (manquantes.length) {
     const cibles = manquantes.map((x) => ({ jour: x.jour, r: x.reunion, c: x.course, num: x.num,
       place: x.place, hippo: x.hippo || '', prix: x.prix || '', ligne: x }));
