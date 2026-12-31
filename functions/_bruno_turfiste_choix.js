@@ -56,6 +56,12 @@ export const FICHES_SPECIALES_BRUNO_TURFISTE = {
     { cle: 'nouvel-algorithme-quinte', publication: '15h50', fond: 0,
       titre: 'Nouveau sur N-TURF : Mon algorithme Quinté+, pour les membres connectés',
       description: 'Croisez les classements, les lignes et les colonnes du tableau, les 1ers cités des croisements, la ferrure, le driver et la cote. Choisissez de 1 à 8 chevaux, vos réglages restent gardés sur votre compte. Onglet « Mon algorithme », dans la barre Quinté+.' },
+    // Jeudi 31/12/2026 à 16h10 : nouvelle fiche demandée par Bruno, image
+    // agrandie pour voir le résultat de l'algorithme du jour, avec
+    // l'arrivée du jour marquée. Aucune promesse de gain.
+    { cle: 'nouvel-algorithme-quinte-arrivee', publication: '16h10', fond: 0,
+      titre: 'Mon algorithme Quinté+ : la sélection du jour et l’arrivée 14-12-9-4-8',
+      description: 'Sélection ressortie aujourd’hui : 9 · 14 · 5 · 8 · 10 · 12 · 4. Arrivée du jour : 14 · 12 · 9 · 4 · 8. Croisez les classements, les lignes, les colonnes et les 1ers cités des croisements, choisissez de 1 à 8 chevaux, vos réglages restent gardés sur votre compte. Onglet « Mon algorithme », dans la barre Quinté+.' },
   ],
   // Mercredi 30/12/2026 à 12h30 : fenêtre libre entre Pontchâteau C3
   // (11h53) et le Trio du Quinté+ (13h25). Bruno a eu l'idée avant de

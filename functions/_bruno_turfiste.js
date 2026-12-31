@@ -20,6 +20,7 @@
 import { CHOIX_BRUNO_TURFISTE, FICHES_SPECIALES_BRUNO_TURFISTE } from './_bruno_turfiste_choix.js';
 import { FONDS_BRUNO_TURFISTE } from './_bruno_turfiste_fonds.js';
 import { IMAGE_ALGORITHME_QUINTE } from './_bruno_turfiste_algorithme_image.js';
+import { IMAGE_ALGORITHME_QUINTE_ARRIVEE } from './_bruno_turfiste_algorithme_arrivee_image.js';
 import { prog, courseBrute } from './_jeu.js';
 
 export const PSEUDO_BRUNO_TURFISTE = 'brunoturfiste';
@@ -189,6 +190,7 @@ export async function imageBrunoTurfiste(jour, index, db) {
     if (!s) return null;
     const fondSpecial = FONDS_BRUNO_TURFISTE[(s.fond || 0) % FONDS_BRUNO_TURFISTE.length];
     if (s.cle === 'nouvel-algorithme-quinte') return imageAlgorithmeQuinteBrunoTurfiste();
+    if (s.cle === 'nouvel-algorithme-quinte-arrivee') return imageAlgorithmeQuinteArriveeBrunoTurfiste();
     if (s.cle === 'gestion-capital') return imageGestionCapitalBrunoTurfiste(fondSpecial);
     if (s.cle === 'reducteur-quinte') return imageReducteurBrunoTurfiste(fondSpecial);
     if (s.cle === 'bilan-journee') {
@@ -273,6 +275,15 @@ ${noms}
 function imageAlgorithmeQuinteBrunoTurfiste() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
 <image href="${IMAGE_ALGORITHME_QUINTE}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
+</svg>`;
+}
+
+// Fiche spéciale « algorithme et arrivée du jour » (31/12/2026, demande
+// de Bruno) : capture agrandie, sélection ressortie et arrivée du jour
+// en très gros. Aucune provenance, aucune méthode, aucune promesse.
+function imageAlgorithmeQuinteArriveeBrunoTurfiste() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<image href="${IMAGE_ALGORITHME_QUINTE_ARRIVEE}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
 </svg>`;
 }
 
