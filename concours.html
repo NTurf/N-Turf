@@ -93,6 +93,12 @@
   var D = null, choix = [], ecart = 0, globeMoi = null;
 
   var DATE = '';
+  // 31/12/2026 : le brouillon est gardé sur l'appareil dès le premier cheval choisi.
+  // Quitter la page avant le second clic ne fait plus tout disparaître.
+  function cleBrouillon(){ return D ? 'nt_concours_brouillon_pro_' + D.date : ''; }
+  function garderBrouillon(){ try { if (D && !D.moi) localStorage.setItem(cleBrouillon(), JSON.stringify(choix)); } catch (e) {} }
+  function oublierBrouillon(){ try { if (D) localStorage.removeItem(cleBrouillon()); } catch (e) {} }
+  function relireBrouillon(){ try { var b = JSON.parse(localStorage.getItem(cleBrouillon()) || 'null'); if (Array.isArray(b)) { var vus = {}; choix = b.slice(0, 8).map(function(x){ x = parseInt(x, 10); if (!x || vus[x]) return undefined; vus[x] = 1; return x; }); } } catch (e) {} }
   function frD(iso){ return iso.split('-').reverse().join('/'); }
   function changerJour(iso){ DATE = iso === (D && D.jourCourant) ? '' : iso; choix = []; document.getElementById('msg').textContent = ''; chargerJour(); }
   function chargerJour(){
@@ -104,7 +110,8 @@
       D = d; ecart = d.maintenant - Date.now(); PL = d.format === 7 ? PL7 : PL8;
       document.getElementById('miseJ').textContent = F(d.miseJour) + ' fers';
       document.getElementById('zJeu').hidden = false;
-      if (d.moi && !choix.length) choix = d.moi.chevaux.slice();
+      if (d.moi) { oublierBrouillon(); if (!choix.length) choix = d.moi.chevaux.slice(); }
+      else if (!choix.length && d.date === d.jourCourant) relireBrouillon();
       // archives : tous les jours du concours ; un jour passé montre mon ticket, l'arrivée, les gains et les pronostics de tous
       var J = d.jours || [d.date];
       document.getElementById('jSel').innerHTML = J.map(function(j){ return '<option value="' + j + '"' + (j === d.date ? ' selected' : '') + '>' + frD(j) + (j === d.jourCourant ? ' (en cours)' : '') + '</option>'; }).join('');
@@ -220,8 +227,8 @@
       var n = parseInt(pa.getAttribute('data-n'), 10), k = choix.indexOf(n);
       if (k >= 0) choix[k] = undefined;
       else { var libre = -1; for (var i = 0; i < 8; i++) if (!choix[i]) { libre = i; break; } if (libre < 0) return; choix[libre] = n; }
-      pretValider = ''; document.getElementById('valider').textContent = '✓ Valider mon pronostic'; dessinerJeu();
-    } else if (pc && modifiable()) { choix[parseInt(pc.getAttribute('data-i'), 10)] = undefined; pretValider = ''; document.getElementById('valider').textContent = '✓ Valider mon pronostic'; dessinerJeu(); }
+      pretValider = ''; garderBrouillon(); document.getElementById('valider').textContent = '✓ Valider mon pronostic'; dessinerJeu();
+    } else if (pc && modifiable()) { choix[parseInt(pc.getAttribute('data-i'), 10)] = undefined; pretValider = ''; garderBrouillon(); document.getElementById('valider').textContent = '✓ Valider mon pronostic'; dessinerJeu(); }
   });
   // 31/12/2026 : confirmation dans la page, en deux clics, sans fenêtre du navigateur
   // (la fenêtre confirm() pouvait être refusée en silence, le pronostic n'était jamais envoyé).
@@ -239,14 +246,16 @@
     }
     btn.disabled = true;
     m.className = 'msg'; m.textContent = 'Enregistrement…';
-    fetch('/api/concours/prono', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({chevaux: L})})
+    fetch('/api/concours/prono', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({chevaux: L, date: D.date})})
       .then(function(r){ return r.json(); }).then(function(d){
         btn.disabled = false;
         if (d.ok) {
-          D.moi = {chevaux: d.chevaux, saisi: d.saisi};
+          oublierBrouillon();
+          var garde = {chevaux: d.chevaux, saisi: d.saisi};
+          D.moi = garde; choix = d.chevaux.slice(); dessinerJeu();
           chargerJour().then(function(){
-            if (D.moi) { m.className = 'msg ok'; m.textContent = '🔒 Pronostic validé' + (D.moi.saisi ? ' le ' + quand(D.moi.saisi) : '') + ' : ' + D.moi.chevaux.join(' - ') + '. Il est verrouillé.'; }
-            else { pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = 'Le pronostic ne s\'est pas enregistré, réessaie de valider.'; }
+            if (!D.moi) { D.moi = garde; choix = garde.chevaux.slice(); dessinerJeu(); }
+            m.className = 'msg ok'; m.textContent = '🔒 Pronostic validé' + (D.moi.saisi ? ' le ' + quand(D.moi.saisi) : '') + ' : ' + D.moi.chevaux.join(' - ') + '. Il est verrouillé.';
             chargerCl();
           });
         } else { pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }

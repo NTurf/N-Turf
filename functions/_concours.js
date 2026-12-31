@@ -26,8 +26,22 @@ export const parisJour = () => new Date().toLocaleDateString('fr-CA', { timeZone
 export async function jourConcours(db) {
   const auj = parisJour();
   await rattraper(db, auj);
-  let j = null;
-  try { j = await calculerSiPret(db, auj); } catch (e) {}
+  // 31/12/2026 (Bruno : pronos du concours disparus, redemandés à chaque fois) :
+  // tant que la course du jour n'est pas calculée, ou que des pronos du jour
+  // sont déjà validés, on ne bascule JAMAIS au lendemain sur un incident PMU
+  // (programme absent ou illisible) : les pronos du jour resteraient en base
+  // sous leur date, invisibles, et la page redemanderait de tout refaire.
+  try {
+    const ligne = await db.prepare('SELECT statut FROM concours_jours WHERE date = ?').bind(auj).first();
+    if (ligne && ligne.statut !== 'calcule') return auj;
+    if (!ligne) {
+      const n = await db.prepare('SELECT COUNT(*) AS n FROM concours_pronos WHERE date = ?').bind(auj).first();
+      if (n && n.n > 0) return auj;
+    }
+  } catch (e) {}
+  let j = null, erreur = false;
+  try { j = await calculerSiPret(db, auj); } catch (e) { erreur = true; }
+  if (erreur) return auj; // incident PMU : on reste sur aujourd'hui, pas de bascule
   if (j && j.statut !== 'calcule') return auj;
   const t = new Date(auj + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1);
   return t.toISOString().slice(0, 10);
