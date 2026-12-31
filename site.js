@@ -265,9 +265,8 @@ window.lienCheval = function(nom, pays, d){
     GAZETTE,
     TAGADADA,
     AUDIOPRONO,
-    TCHAT,
-    CREATEURS,
     TCHAT_TM,
+    CREATEURS,
     ['/ecurie.html', 'Présentation'],
     ['/ecurie.html#metiers', 'Les quatre métiers'],
     ['/ecurie.html#exemple', 'À quoi ressemble une écurie'],
@@ -732,7 +731,7 @@ window.lienCheval = function(nom, pays, d){
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
-        if (!NT_POPUP && !/\/(chat|tchat-manager)(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261231tchats1'; document.body.appendChild(cs); }
+        if (!NT_POPUP && !/\/(chat|tchat-manager)(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261231tchats2'; document.body.appendChild(cs); }
         // Banc d'essai (13/12/2026) : visible seulement pour l'administrateur et les membres choisis, sous « Course par course »
         if (m.banc && NT_MONDE === 'p') { var nav3 = side.querySelector('.mainnav'); if (nav3 && !nav3.querySelector('a[href="/banc.html"]')) { var ref = nav3.querySelector('a[href="/jeu.html"]'); var lb = document.createElement('a'); lb.href = '/banc.html'; lb.innerHTML = '🧪 Banc d\'essai'; if (/^\/banc(\.html)?$/.test(location.pathname)) lb.className = 'on'; if (ref && ref.parentNode) ref.parentNode.insertBefore(lb, ref.nextSibling); else nav3.appendChild(lb); } }
         // Administration : lien direct pour ceux qui ont le droit de publier
