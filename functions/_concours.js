@@ -396,8 +396,11 @@ export async function calculerSiPret(db, iso) {
 function ajoute(iso, k) { const t = new Date(iso + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + k); return t.toISOString().slice(0, 10); }
 export function bornesSemaine(iso) { const t = new Date(iso + 'T12:00:00Z'); const j = (t.getUTCDay() + 6) % 7; return [ajoute(iso, -j), ajoute(iso, 6 - j)]; }
 export function bornesMois(iso) { const [a, m] = iso.split('-').map(Number); const fin = new Date(Date.UTC(a, m, 0)).getUTCDate(); return [`${a}-${String(m).padStart(2, '0')}-01`, `${a}-${String(m).padStart(2, '0')}-${String(fin).padStart(2, '0')}`]; }
+// 31/12/2026 (Bruno) : bilan annuel clôturé au 31 décembre, nouveau bilan à zéro au 1er janvier,
+// sans effacer les pronostics ni les résultats des années passées.
+export function bornesAnnee(iso) { const a = iso.slice(0, 4); return [`${a}-01-01`, `${a}-12-31`]; }
 
-export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro') {
+export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro', minForce = null) {
   const T = tablePronos(salle);
   const jours = ((await db.prepare("SELECT date FROM concours_jours WHERE statut = 'calcule' AND date BETWEEN ? AND ? ORDER BY date").bind(du, au).all()).results || []).map((x) => x.date);
   const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.gains${salle === 'tm' ? ', p.mise' : ''} FROM ${T} p JOIN users u ON u.id = p.user_id
@@ -426,7 +429,7 @@ export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro') 
     if (!x) { x = { id: r.user_id, pseudo: pseudoAffiche(r.pseudo), robot: r.role === 'robot', gains: 0, mises: 0, joues: 0 }; J.set(r.user_id, x); }
     x.gains += r.gains || 0; x.mises += miseDu(r.date); x.joues++;
   }
-  const min = depuisDebutPeriode ? MIN_MOIS : MIN_SEMAINE;
+  const min = minForce || (depuisDebutPeriode ? MIN_MOIS : MIN_SEMAINE);
   const T2 = [...J.values()].map((x) => ({ ...x, jours: jours.length, gains: r2(x.gains), mises: r2(x.mises), net: r2(x.gains - x.mises), rend: x.mises ? Math.round(x.gains / x.mises * 100) / 100 : 0, min }));
   const liste = T2.filter((x) => x.joues >= min).sort((a, b) => b.rend - a.rend || b.net - a.net || a.pseudo.localeCompare(b.pseudo));
   const nonClasses = T2.filter((x) => x.joues < min).sort((a, b) => b.joues - a.joues || b.rend - a.rend || a.pseudo.localeCompare(b.pseudo));

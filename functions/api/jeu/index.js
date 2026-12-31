@@ -217,21 +217,24 @@ export async function onRequestGet({ request, env }) {
   // Statistiques (cahier des charges, points 13 à 15) : chacun voit toujours les siennes ; celles des autres et les classements
   // sont réservés à ceux qui ont déjà joué. Les mises réelles des autres ne sont jamais montrées (seulement à masse égale).
   if (q.get('stats')) {
-    const S = await cache(db, 'jeu-stats', 300, () => statsJeu(db));
+    const annee = jourParis().slice(0, 4);
+    const S = await cache(db, 'jeu-stats-' + annee, 300, () => statsJeu(db, null, annee + '-01-01'));
+    const SH = await cache(db, 'jeu-stats-historique', 300, () => statsJeu(db));
     const moi = S.find((x) => x.id === u.id) || null;
+    const moiHistorique = SH.find((x) => x.id === u.id) || null;
     const a = await synthesesOuvertes(db, u); // participants du jour seulement
     const regles = { minType: MIN_TYPE, minTout: MIN_TOUT, minJours: MIN_JOURS, serie: SERIE };
-    if (!a) return json({ verrou: true, moi, regles });
+    if (!a) return json({ verrou: true, annee, moi, moiHistorique, regles });
     const sans = (i) => { const o = { ...i }; delete o.mise; delete o.gains; delete o.net; return o; };
     const membres = S.map((x) => ({ pseudo: x.pseudo, moi: x.id === u.id, tout: x.id === u.id ? x.tout : sans(x.tout), familles: x.familles.map((f) => (x.id === u.id ? f : sans(f))), valeur: x.valeur }))
       .sort((a, b) => b.tout.paris - a.tout.paris);
-    return json({ moi, membres, classements: classements(S), regles });
+    return json({ annee, moi, moiHistorique, membres, classements: classements(S), regles });
   }
 
 
   // Bilan comptable du joueur (25/12/2026, Bruno) : calcul partagé avec la vue administrateur
   // d'un joueur (bilanJoueur dans _jeu.js), mêmes chiffres des deux côtés.
-  // GET ?bilan=jour|mois|tout
+  // GET ?bilan=jour|mois|annee|anneePrecedente|tout
   if (q.get('bilan')) return json(await bilanJoueur(db, u.id, q.get('bilan')));
 
   if (q.get('mouvements')) {

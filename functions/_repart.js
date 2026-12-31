@@ -129,10 +129,12 @@ export async function bilanRepart(db, disc) {
   const parJour = {};
   for (const x of L) (parJour[x.jour] = parJour[x.jour] || []).push(x);
   return {
-    mise: MISE, debut: DEBUT, discs, disc: disc || null,
+    mise: MISE, debut: DEBUT, discs, disc: disc || null, annee: auj.slice(0, 4), anneePrecedente: String(+auj.slice(0, 4) - 1),
     jour: totaux(L.filter((x) => x.jour === auj)),
-    semaine: totaux(L.filter((x) => x.jour >= lundi)),
+    semaine: totaux(L.filter((x) => x.jour >= (lundi < auj.slice(0, 4) + '-01-01' ? auj.slice(0, 4) + '-01-01' : lundi) && x.jour.slice(0, 4) === auj.slice(0, 4))),
     mois: totaux(L.filter((x) => x.jour.slice(0, 7) === auj.slice(0, 7))),
+    bilanAnnee: totaux(L.filter((x) => x.jour.slice(0, 4) === auj.slice(0, 4))),
+    bilanAnneePrecedente: totaux(L.filter((x) => x.jour.slice(0, 4) === String(+auj.slice(0, 4) - 1))),
     tout: totaux(L),
     jours: Object.keys(parJour).sort().reverse().map((j) => ({ jour: j, ...totaux(parJour[j]) })),
   };

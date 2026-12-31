@@ -16,7 +16,7 @@ export async function statsConcours(db) {
   const J = new Map();
   for (const r of rows) {
     let x = J.get(r.user_id);
-    if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', courses: 0, mises: 0, gains: 0, cat: {}, chevaux: { sg: [], sp: [] }, mois: {}, courbe: [], histo: [], premier: r.date, dernier: r.date }; CATS.forEach((c) => { x.cat[c] = vide(); }); J.set(r.user_id, x); }
+    if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', courses: 0, mises: 0, gains: 0, cat: {}, chevaux: { sg: [], sp: [] }, mois: {}, annees: {}, courbe: [], histo: [], premier: r.date, dernier: r.date }; CATS.forEach((c) => { x.cat[c] = vide(); }); J.set(r.user_id, x); }
     const M = misesDu(r.date), fmt = formatDu(r.date);
     const misesJ = { sg: 8, sp: 32, couple: M.couple, tierce: M.tierce, quarte: M.quarte, multi: M.multi, quinte: M.quinte };
     const totJ = Object.values(misesJ).reduce((s, v) => s + v, 0);
@@ -50,6 +50,8 @@ export async function statsConcours(db) {
     const m = r.date.slice(0, 7);
     const mo = x.mois[m] || (x.mois[m] = { courses: 0, mises: 0, gains: 0 });
     mo.courses++; mo.mises += totJ; mo.gains += r.gains || 0;
+    const aa = x.annees[r.date.slice(0, 4)] || (x.annees[r.date.slice(0, 4)] = { courses: 0, mises: 0, gains: 0 });
+    aa.courses++; aa.mises += totJ; aa.gains += r.gains || 0;
     x.courbe.push({ date: r.date, net: r2(x.gains - x.mises) });
     x.format8 = (x.format8 || 0) + (fmt === 8 ? 1 : 0);
     // Historique jour par jour (05/12/2026, demande d'un membre) : son pronostic, l'arrivée officielle, mise et rapports du jour
@@ -63,7 +65,7 @@ export async function statsConcours(db) {
     const top = (L) => L.sort((a, b) => b.fers - a.fers).slice(0, 3);
     return { id: x.id, pseudo: x.pseudo, robot: x.robot, courses: x.courses, premier: x.premier, dernier: x.dernier,
       mises: r2(x.mises), gains: r2(x.gains), net: r2(x.gains - x.mises), cat, chevaux: { sg: top(x.chevaux.sg), sp: top(x.chevaux.sp) },
-      histo: x.histo.slice().reverse(), mois: Object.keys(x.mois).sort().map((k) => ({ mois: k, ...x.mois[k], mises: r2(x.mois[k].mises), gains: r2(x.mois[k].gains), net: r2(x.mois[k].gains - x.mois[k].mises) })),
+      histo: x.histo.slice().reverse(), mois: Object.keys(x.mois).sort().map((k) => ({ mois: k, ...x.mois[k], mises: r2(x.mois[k].mises), gains: r2(x.mois[k].gains), net: r2(x.mois[k].gains - x.mois[k].mises) })), annees: Object.keys(x.annees).sort().map((k) => ({ annee: k, ...x.annees[k], mises: r2(x.annees[k].mises), gains: r2(x.annees[k].gains), net: r2(x.annees[k].gains - x.annees[k].mises) })),
       courbe: x.courbe };
   });
   // Classements par spécialité : bilan net de la catégorie, seulement à partir de MIN_COURSES courses

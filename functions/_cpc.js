@@ -306,7 +306,13 @@ export async function bilanCpc(db) {
       chevauxRattaches += parts.filter((p) => cites.has(p.num) && (p.monte || p.entr)).length;
     }
   } catch (e) { /* annuaire pas encore créé */ }
+  const annee = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }).slice(0, 4);
+  const anneePrecedente = String(+annee - 1);
   return {
+    annee, anneePrecedente,
+    bilanAnnee: bilanListe(L.filter((x) => x.d.slice(0, 4) === annee)),
+    bilanAnneePrecedente: bilanListe(L.filter((x) => x.d.slice(0, 4) === anneePrecedente)),
+    bilanHistorique: bilanListe(L),
     courses: L.length,
     depuis: L.length ? L[0].d : null, jusqua: L.length ? L[L.length - 1].d : null,
     archiveImportee: CPC_ARCHIVE_SEED.length,

@@ -1164,7 +1164,7 @@ function vParis(){
 }
 
 // ---------- Mon bilan comptable et banque de Picsou (25/12/2026, Bruno) ----------
-var BPER = 'tout', BFILTRE = 'tout', BDATA = null;
+var BPER = 'annee', BFILTRE = 'tout', BDATA = null;
 function vCompte(){
   $('vue').innerHTML = '<div class="blk">Chargement de ton bilan…</div>';
   if (PAYS) { // jeu international : compte simple, pas encore de bilan détaillé
@@ -1209,7 +1209,7 @@ function blocBanquePicsou(c){
 }
 function dessinerBilan(){
   var d = BDATA, c = d.compte, so = d.solde, T = d.totaux;
-  var per = [['jour', "Aujourd'hui"], ['mois', 'Ce mois'], ['tout', 'Depuis le début']];
+  var per = [['jour', "Aujourd'hui"], ['mois', 'Ce mois'], ['annee', 'Cette année'], ['anneePrecedente', 'Année passée'], ['tout', 'Depuis le début']];
   var fil = [['tout', 'Tout'], ['mise', 'Mises'], ['gain', 'Gains'], ['picsou', 'Picsou'], ['regul', 'Régularisations']];
   var h = '<div class="blk"><h2>📒 Mon bilan comptable</h2>' +
     '<div class="gr"><div>Capital disponible<b>' + N(so.capital) + '</b></div><div>Banque de Picsou<b>' + N(so.banque) + '</b></div>' +
@@ -1286,16 +1286,16 @@ function blocStats(t, reel){
 }
 function dessinerStats(){
   var d = STD, h = '';
-  h += '<div class="blk"><h2>Mes statistiques</h2>' + (d.moi ? blocStats(d.moi.tout, true) + '<p class="aide" style="margin:8px 0 4px"><b>À masse égale</b> : chaque sélection est comptée pour 1 neurone par combinaison, quel que soit ce que tu as engagé. C\'est la qualité de tes pronos. Le <b>net réel</b> montre ta gestion du capital.</p>' + tabFam(d.moi.familles, true) : '<p class="aide">Tes statistiques apparaîtront dès que tes premières sélections seront réglées.</p>') + '</div>';
+  h += '<div class="blk"><h2>Mes statistiques ' + E(d.annee || '') + '</h2>' + (d.moi ? blocStats(d.moi.tout, true) + '<p class="aide" style="margin:8px 0 4px"><b>À masse égale</b> : chaque sélection est comptée pour 1 neurone par combinaison, quel que soit ce que tu as engagé. C\'est la qualité de tes pronos. Le <b>net réel</b> montre ta gestion du capital.</p>' + tabFam(d.moi.familles, true) : '<p class="aide">Tes statistiques de l’année apparaîtront dès que tes premières sélections seront réglées. Ton historique complet reste gardé dans Mon bilan, avec « Depuis le début ».</p>') + (d.moiHistorique ? '<p class="aide">Historique complet gardé : ' + d.moiHistorique.tout.paris + ' sélections réglées, net à masse égale <b class="' + cls(d.moiHistorique.tout.refNet) + '">' + sg(d.moiHistorique.tout.refNet) + '</b>.</p>' : '') + '</div>';
   if (d.verrou) { $('vue').innerHTML = h + '<div class="blk">🔒 Les statistiques des autres joueurs et les classements sont réservés aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</div>'; return; }
   var C = d.classements, K = [['general','Général'],['gestion','Gestion du capital'],['regularite','Régularité']].concat(Object.keys(C.familles).filter(function(k){ return C.familles[k].length; }).map(function(k){ return [k, ({SG:'Simple gagnant',SP:'Simple placé',CO:'Couplé',TR:'Trio',DQ:'2 sur 4',MU:'Multi',S4:'Super 4',TI:'Tiercé',QU:'Quarté+',QN:'Quinté+'})[k]]; }));
-  h += '<div class="blk"><h2>Classements</h2><div class="jrs" style="flex-wrap:wrap">' + K.map(function(k){ return '<button type="button" data-ck="' + k[0] + '" class="' + (k[0] === STK ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>';
+  h += '<div class="blk"><h2>Classements ' + E(d.annee || '') + '</h2><p class="aide">Les classements repartent à zéro chaque 1er janvier. Les soldes, la banque et les dettes ne sont pas effacés.</p><div class="jrs" style="flex-wrap:wrap">' + K.map(function(k){ return '<button type="button" data-ck="' + k[0] + '" class="' + (k[0] === STK ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>';
   var L, ligne;
   if (STK === 'gestion') { L = C.gestion; ligne = function(x){ return '<b>' + N(x.valeur) + '</b> neurones <small>(' + x.paris + ' sélections · ' + (x.dette > 0 ? 'dette Picsou ' + N(x.dette) + ' en ' + jj(x.joursJeu) : 'aucune dette') + ')</small>'; }; h += '<p class="aide">Valeur du compte : disponible + banque + sélections en cours − <b>2 fois</b> la dette envers Picsou. La dette compte double : rembourser Picsou fait monter au classement. ' + d.regles.minTout + ' sélections minimum.</p>'; }
   else if (STK === 'regularite') { L = C.regularite; ligne = function(x){ return '<b>' + x.joursGagnants + ' jours gagnants sur ' + x.jours + '</b> <small>(pire série : ' + x.pireSerie + ')</small>'; }; h += '<p class="aide">Jours gagnants à masse égale. ' + d.regles.minJours + ' jours joués minimum.</p>'; }
   else { L = STK === 'general' ? C.general : C.familles[STK]; ligne = function(x){ return '<b class="' + cls(x.refNet) + '">' + sg(x.refNet) + '</b> à masse égale <small>(' + x.gagnes + ' gagnées sur ' + x.paris + ')</small>'; }; h += '<p class="aide">Net à masse égale (1 neurone par combinaison). ' + (STK === 'general' ? d.regles.minTout : d.regles.minType) + ' sélections minimum.</p>'; }
   h += (L && L.length ? L.map(function(x, i){ return '<div class="mv"><span>' + (['🥇','🥈','🥉'][i] || (i + 1) + '.') + ' <b>' + E(x.pseudo) + '</b></span><span>' + ligne(x) + '</span></div>'; }).join('') : '<p class="aide">Personne n\'a encore assez joué pour ce classement.</p>') + '</div>';
-  h += '<div class="blk"><h2>Les joueurs</h2><p class="aide">Touche un joueur pour voir ses statistiques. Ce que chacun engage n\'est jamais affiché.</p>' + d.membres.map(function(m, i){ return '<div class="mv" data-jo="' + i + '" style="cursor:pointer"><span><b>' + E(m.pseudo) + '</b>' + (m.moi ? ' (toi)' : '') + '</span><span>' + m.tout.paris + ' sélections · <b class="' + cls(m.tout.refNet) + '">' + sg(m.tout.refNet) + '</b></span></div><div id="jo' + i + '" hidden style="padding:6px 0 10px"></div>'; }).join('') + '</div>';
+  h += '<div class="blk"><h2>Les joueurs en ' + E(d.annee || '') + '</h2><p class="aide">Touche un joueur pour voir ses statistiques. Ce que chacun engage n\'est jamais affiché.</p>' + d.membres.map(function(m, i){ return '<div class="mv" data-jo="' + i + '" style="cursor:pointer"><span><b>' + E(m.pseudo) + '</b>' + (m.moi ? ' (toi)' : '') + '</span><span>' + m.tout.paris + ' sélections · <b class="' + cls(m.tout.refNet) + '">' + sg(m.tout.refNet) + '</b></span></div><div id="jo' + i + '" hidden style="padding:6px 0 10px"></div>'; }).join('') + '</div>';
   $('vue').innerHTML = h;
   document.querySelectorAll('[data-ck]').forEach(function(b){ b.onclick = function(){ STK = b.getAttribute('data-ck'); dessinerStats(); }; });
   document.querySelectorAll('[data-jo]').forEach(function(x){ x.onclick = function(){ var i = +x.getAttribute('data-jo'), z = $('jo' + i), m = d.membres[i]; z.hidden = !z.hidden; if (!z.hidden) z.innerHTML = blocStats(m.tout, m.moi) + '<div style="margin-top:6px">' + tabFam(m.familles, m.moi) + '</div>'; }; });

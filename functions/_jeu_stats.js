@@ -43,9 +43,9 @@ function indicateurs(L) {
 }
 
 // Tous les joueurs : stats générales et par famille de jeu. Paris réglés seulement, jusqu'à « au » inclus.
-export async function statsJeu(db, au) {
+export async function statsJeu(db, au, debut = '0000-01-01') {
   const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, p.jour, p.t, p.nb, p.mise, p.total, p.statut, p.gains FROM bj_paris p JOIN users u ON u.id = p.user_id
-    WHERE p.statut IN ('gagne', 'perdu', 'rembourse') AND u.banni = 0 AND p.jour <= ? ORDER BY p.jour, COALESCE(p.heure, 0), p.id`).bind(au || jourParis(1)).all()).results || [];
+    WHERE p.statut IN ('gagne', 'perdu', 'rembourse') AND u.banni = 0 AND p.jour >= ? AND p.jour <= ? ORDER BY p.jour, COALESCE(p.heure, 0), p.id`).bind(debut, au || jourParis(1)).all()).results || [];
   const J = new Map();
   for (const r of rows) {
     let x = J.get(r.user_id); if (!x) { x = { id: r.user_id, pseudo: r.pseudo, tout: [], f: {} }; J.set(r.user_id, x); }

@@ -115,7 +115,7 @@ export function multApres(suite) {
   return m;
 }
 async function multJour(db, uid, avant) {
-  const L = (await db.prepare("SELECT res FROM ec_cdj WHERE uid = ? AND jeu = 'jour' AND mise IS NOT NULL AND statut = 'regle' AND jour < ? ORDER BY jour").bind(uid, avant).all()).results || [];
+  const L = (await db.prepare("SELECT res FROM ec_cdj WHERE uid = ? AND jeu = 'jour' AND mise IS NOT NULL AND statut = 'regle' AND jour >= ? AND jour < ? ORDER BY jour").bind(uid, avant.slice(0, 4) + '-01-01', avant).all()).results || []; // multiplicateur reparti à zéro chaque année (31/12/2026, Bruno)
   return multApres(L.map((x) => x.res));
 }
 
@@ -322,8 +322,15 @@ export async function podiums(db, mois) {
 // Versement des podiums du mois écoulé (une seule fois, au premier passage du mois suivant)
 export async function payerPodiums(db) {
   const auj = jourParis(0), t = new Date(auj.slice(0, 7) + '-01T12:00:00Z'); t.setUTCDate(0);
-  const mois = t.toISOString().slice(0, 7);
-  if (mois < '2026-12') return;
+  const dernier = t.toISOString().slice(0, 7);
+  if (dernier < '2026-12') return;
+  // Rattrapage de tous les mois écoulés, pour ne jamais perdre la clôture de décembre.
+  for (let mois = '2026-12'; mois <= dernier;) {
+    await payerPodiumsMois(db, auj, mois);
+    const d = new Date(mois + '-01T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + 1); mois = d.toISOString().slice(0, 7);
+  }
+}
+async function payerPodiumsMois(db, auj, mois) {
   const fait = await db.prepare("SELECT valeur FROM ec_meta WHERE cle = ?").bind('podium-' + mois).first();
   if (fait) return;
   const lock = await db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES (?, ?)").bind('podium-' + mois, auj).run();

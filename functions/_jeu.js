@@ -496,15 +496,19 @@ export function vuePari(x) {
 // pour que Bruno voie exactement les mêmes chiffres que le joueur. per = 'jour'|'mois'|'tout'.
 export async function bilanJoueur(db, uid, per) {
   // Bilan comptable du joueur (25/12/2026, Bruno) : tout vient de bj_mouv et bj_paris, aucun chiffre inventé.
-  // GET ?bilan=jour|mois|tout
+  // GET ?bilan=jour|mois|annee|anneePrecedente|tout
   // Comptabilité par paris de la période : mises des paris du jour/du mois, gains et régularisations
   // réellement perçus sur ces paris (correction comprise). Les régularisations sans pari sont comptées
   // à leur date, sur leur propre ligne, pour que le total des stats retombe sur les totaux du bilan.
-  per = ['jour', 'mois', 'tout'].includes(per) ? per : 'tout';
+  per = ['jour', 'mois', 'annee', 'anneePrecedente', 'tout'].includes(per) ? per : 'annee';
     const auj = jourParis();
-    const debut = per === 'jour' ? auj : per === 'mois' ? auj.slice(0, 8) + '01' : '0000-01-01';
+    // 31/12/2026 (Bruno) : bilan annuel clôturé au 31 décembre, nouveau bilan à zéro au 1er janvier.
+    // Le solde, la banque et la dette ne sont pas remis à zéro ; l'historique complet reste lisible.
+    const an = +auj.slice(0, 4);
+    const debut = per === 'jour' ? auj : per === 'mois' ? auj.slice(0, 8) + '01' : per === 'annee' ? an + '-01-01' : per === 'anneePrecedente' ? (an - 1) + '-01-01' : '0000-01-01';
     const fin = per === 'jour' ? jourParis(1)
-      : per === 'mois' ? (auj.slice(5, 7) === '12' ? (+auj.slice(0, 4) + 1) + '-01-01' : auj.slice(0, 5) + String(+auj.slice(5, 7) + 1).padStart(2, '0') + '-01')
+      : per === 'mois' ? (auj.slice(5, 7) === '12' ? (an + 1) + '-01-01' : auj.slice(0, 5) + String(+auj.slice(5, 7) + 1).padStart(2, '0') + '-01')
+      : per === 'annee' ? (an + 1) + '-01-01' : per === 'anneePrecedente' ? an + '-01-01'
       : '9999-12-31';
     const mouv = (await db.prepare(`SELECT m.id, m.quand, m.type, m.montant, m.texte, m.pari_id,
         p.jour AS pjour, p.reunion, p.course, p.hippo, p.t, p.statut, p.total AS pmise, p.gains AS pgains, p.jeu

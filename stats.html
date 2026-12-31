@@ -100,7 +100,7 @@ function chargerStat(){
         '<br>Gagnant dans les 4 : ' + t.gIn4 + '<br>Couplé dans les 4 : ' + t.couple + ' · tiercé : ' + t.tierce +
         '<br><small>Gagnant : misé ' + e(t.miseG) + ', rapporté ' + e(t.retourG) + ', net ' + n(t.netG) + '<br>Placé : misé ' + e(t.miseP) + ', rapporté ' + e(t.retourP) + ', net ' + n(t.netP) + '</small></div>';
     }
-    z.innerHTML = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0">' + bloc(d.j7, '7 derniers jours') + bloc(d.j30, '30 derniers jours') + bloc(d.tout, 'Depuis le début') + '</div>' +
+    z.innerHTML = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0">' + bloc(d.bilanAnnee, 'Bilan ' + d.annee) + bloc(d.bilanAnneePrecedente, 'Bilan final ' + d.anneePrecedente) + bloc(d.j7, '7 derniers jours') + bloc(d.j30, '30 derniers jours') + bloc(d.tout, 'Depuis le début') + '</div>' +
       (d.debut ? '' : '<p class="note2">Les premières sélections sont en ligne sur les courses à venir : le bilan se remplit après les arrivées.</p>');
   }).catch(function(){ z.innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; });
 }
@@ -112,7 +112,7 @@ function chargerRep(){
   function bloc(t, titre){ return '<div><b>'+titre+'</b><br>'+(t.jouees ? t.jouees+' course'+(t.jouees>1?'s':'')+' jouée'+(t.jouees>1?'s':'')+(t.nonjouables?' · '+t.nonjouables+' non jouable'+(t.nonjouables>1?'s':''):'')+'<br>'+t.gagnantes+' gagnante'+(t.gagnantes>1?'s':'')+'<br>Misé '+e(t.mise)+' · rapporté '+e(t.retour)+'<br>Net '+n(t.net) : '<span class="note2">Pas encore de course jouée</span>')+'</div>'; }
   fetch('/api/repart?disc=' + DISC, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
     var z = document.getElementById('renduRep'); if (!z) return;
-    var h = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0">'+bloc(d.jour,"Aujourd'hui")+bloc(d.semaine,'Cette semaine')+bloc(d.mois,'Ce mois-ci')+bloc(d.tout,'Depuis le 24/11/2026')+'</div>';
+    var h = '<div class="gr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0">'+bloc(d.jour,"Aujourd'hui")+bloc(d.semaine,'Cette semaine')+bloc(d.mois,'Ce mois-ci')+bloc(d.bilanAnnee,'Bilan '+d.annee)+bloc(d.bilanAnneePrecedente,'Bilan final '+d.anneePrecedente)+bloc(d.tout,'Depuis le 24/11/2026')+'</div>';
     if (d.jours.length) h += '<table class="st"><tr><th>Jour</th><th>Jouées</th><th>Gagnantes</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>'+d.jours.map(function(j){ return '<tr data-j="'+j.jour+'" style="cursor:pointer"><td><b>'+fr(j.jour)+'</b>'+(j.nonjouables?'<br><small class="note2">'+j.nonjouables+' non jouable'+(j.nonjouables>1?'s':'')+'</small>':'')+'</td><td>'+j.jouees+'</td><td>'+j.gagnantes+'</td><td>'+e(j.mise)+'</td><td>'+e(j.retour)+'</td><td>'+n(j.net)+'</td></tr><tr hidden id="rj'+j.jour+'"><td colspan="6"></td></tr>'; }).join('')+'</table><p class="note2">Touche un jour pour voir le détail, course par course.</p>';
     else h += '<p class="empty">Le calcul des journées depuis le 24/11/2026 est en cours : revenez un peu plus tard.</p>';
     z.innerHTML = h;
@@ -130,16 +130,16 @@ function chargerRep(){
   }).catch(function(){ var z = document.getElementById('renduRep'); if (z) z.innerHTML = '<p class="empty">Bilan indisponible pour le moment.</p>'; });
 }
 chargerRep();
-var C = [], F = { per: 'tout' };
+var C = [], F = { per: 'annee' };
 function $(i){ return document.getElementById(i); }
 function eur(v){ return (Math.round(v*100)/100).toFixed(2).replace('.', ',') + ' €'; }
 function net(v){ return '<span class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'−')+eur(Math.abs(v))+'</span>'; }
 function num(v){ return typeof v === 'number' && v > 0 ? v : null; }
 function jour(d){ var m = String(d).match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? new Date(+m[3], +m[2]-1, +m[1]) : null; }
 function filtrer(){
-  var lim = null;
-  if (F.per !== 'tout') { lim = new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate() - (F.per === '7' ? 6 : 29)); }
-  return C.filter(function(c){ return fam(c.di) === DISC && (!lim || (jour(c.d) && jour(c.d) >= lim)); });
+  var lim = null, an = new Date().getFullYear();
+  if (F.per === '7' || F.per === '30') { lim = new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate() - (F.per === '7' ? 6 : 29)); }
+  return C.filter(function(c){ var d = jour(c.d); return fam(c.di) === DISC && (!lim || (d && d >= lim)) && (F.per !== 'annee' || (d && d.getFullYear() === an)) && (F.per !== 'anneePrecedente' || (d && d.getFullYear() === an - 1)); });
 }
 function pills(id, liste, cle){
   $(id).innerHTML = liste.map(function(x){ return '<button type="button" class="pill'+(F[cle]===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('');
@@ -191,11 +191,13 @@ function dessiner(){
 // ---- Bilan cumulé des tickets (Tiercé, Quarté+, Quinté+) ----
 var TJ = [], REPORT = null;
 function dessinerTickets(){
-  var lim = null;
-  if (F.per !== 'tout') { lim = new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate() - (F.per === '7' ? 6 : 29)); }
+  var lim = null, an = new Date().getFullYear();
+  if (F.per === '7' || F.per === '30') { lim = new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate() - (F.per === '7' ? 6 : 29)); }
   var B = {}, jours = 0, attente = 0;
   TJ.forEach(function(j){
     var d = new Date(j.jour + 'T12:00:00'); if (lim && d < lim) return;
+    if (F.per === 'annee' && d.getFullYear() !== an) return;
+    if (F.per === 'anneePrecedente' && d.getFullYear() !== an - 1) return;
     if (!j.ctx || !j.ctx.arrivee || j.ctx.arrivee.length < 3) return;
     jours++;
     (j.tickets.tickets || []).forEach(function(t){
@@ -266,7 +268,7 @@ fetch('/api/membres/stats', {credentials:'same-origin'})
     if (!C.length) { $('rendu').innerHTML = '<p class="empty">Les résultats arrivent.</p>'; return; }
     var dd = {}; C.forEach(function(c){ dd[fam(c.di)] = 1; });
     ongletsDisc(['Trot', 'Galop'].filter(function(x){ return dd[x]; }));
-    pills('fPer', [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']], 'per');
+    pills('fPer', [['annee','Cette année'],['anneePrecedente','Année passée'],['30','30 derniers jours'],['7','7 derniers jours'],['tout','Depuis le début']], 'per');
     $('maj').textContent = 'Historique depuis le ' + C[0].d + '.';
     dessiner();
     dessinerCpc(d.bilan);

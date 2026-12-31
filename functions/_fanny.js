@@ -117,6 +117,9 @@ export async function bilanFanny(db) {
       if (t.courses || t.attente) { t.jours = 1; jours.push(t); ajouter(total, t); total.jours++; total.attente += t.attente; }
     }
     for (const t of [...jours, total]) for (const k of ['miseS', 'gainS', 'miseC', 'gainC']) t[k] = arr2(t[k]);
-    return { depuis: jours.length ? jours[0].date : null, jours, total };
+    const parAnnee = {};
+    for (const t of jours) { const a = t.date.slice(6); const x = parAnnee[a] || (parAnnee[a] = vide()); ajouter(x, t); x.jours++; x.attente += t.attente; }
+    for (const x of Object.values(parAnnee)) for (const k of ['miseS', 'gainS', 'miseC', 'gainC']) x[k] = arr2(x[k]);
+    return { depuis: jours.length ? jours[0].date : null, jours, total, parAnnee };
   });
 }

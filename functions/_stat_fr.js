@@ -150,5 +150,9 @@ export async function bilanStatFr(db, disc) {
     return t;
   };
   const lim = (k) => { const d = new Date(Date.now() - k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); return L.filter((x) => x.jour >= d); };
-  return { disc: disc || null, discs, nb: NB, tout: tot(L), j30: tot(lim(29)), j7: tot(lim(6)), debut: L.length ? L[0].jour : null };
+  const an = jourParis().slice(0, 4), prec = String(+an - 1);
+  return { disc: disc || null, discs, nb: NB, annee: an, anneePrecedente: prec,
+    bilanAnnee: tot(L.filter((x) => x.jour.slice(0, 4) === an)),
+    bilanAnneePrecedente: tot(L.filter((x) => x.jour.slice(0, 4) === prec)),
+    tout: tot(L), j30: tot(lim(29)), j7: tot(lim(6)), debut: L.length ? L[0].jour : null };
 }
