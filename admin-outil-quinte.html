@@ -52,16 +52,16 @@ details.expl .note,details.expl .core{margin:2px 0}
 }
 </style>
 </head><body>
-<header><div class="brand">N-TURF.net</div><div class="sub">Pronostics Quinté+ · Outil en test, visible par Bruno seulement</div></header>
+<header><div class="brand">N-TURF.net</div><div class="sub">Pronostics Quinté+ · Outil en test, sur invitation seulement</div></header>
 <main>
 <section class="card" id="refus" hidden>
 <h1>Mon algorithme Quinté+</h1>
-<p>Cette page est en test et réservée à Bruno pour le moment. Connecte-toi avec ton compte habituel, puis ferme et rouvre cette page.</p>
+<p>Cette page est en test, accessible seulement avec le lien accordé par Bruno, ou connecté avec son compte. Sans ce lien, elle reste fermée.</p>
 </section>
 <div id="zone" hidden>
 <section class="card c-titre">
 <div class="ligne"><h1>Mon algorithme Quinté+</h1><span id="courseTitre">Chargement du Quinté du jour…</span></div>
-<details class="expl"><summary>Test réservé à Bruno, non publié.</summary><p class="note"><strong>Test réservé à Bruno, non publié.</strong> Je coche mes choix du tableau, je dis combien de chevaux je veux, de 1 à 8, la liste ressort triée. Aucune promesse de gain.</p></details>
+<details class="expl"><summary>Test sur invitation, non publié.</summary><p class="note"><strong>Test sur invitation, non publié.</strong> Je coche mes choix du tableau, je dis combien de chevaux je veux, de 1 à 8, la liste ressort triée. Aucune promesse de gain.</p></details>
 <p id="synthesePublique"></p>
 <div class="crois"><b>Je croise :</b><span class="crit" id="crois" style="margin:0"></span><span id="croisRes">Coche deux classements ou plus, par exemple TCR et Perso, ou TCR, Perso et ALGO ensemble.</span></div>
 <div class="crois"><b>Je travaille sur :</b><span class="crit" id="lignesSel" style="margin:0"></span><b>Colonnes :</b><span class="crit" id="colonnesSel" style="margin:0"></span><span id="ligneColRes">Coche une ligne ou plusieurs et des colonnes, par exemple Ligne A colonnes 1, 2, 3, ou Lignes A et B colonnes 1 à 4.</span></div>
@@ -114,6 +114,8 @@ details.expl .note,details.expl .core{margin:2px 0}
 </div>
 </main>
 <script>
+var ACCES=new URLSearchParams(location.search).get('acces');
+var API_OUTIL='/api/admin/outil-quinte'+(ACCES?'?acces='+encodeURIComponent(ACCES):'');
 var D=null, voulu=3, choixActif=null;
 var GROUPES=[
  ['Le tableau : où les chevaux reviennent dans tes lignes',
@@ -192,7 +194,7 @@ function dessinerCalibrages(){
 }
 function enregistrer(k){
  var choix=Object.assign({},(D.calibrages||{})); choix[k]=calibrageActuel();
- fetch('/api/admin/outil-quinte',{method:'POST',headers:{'content-type':'application/json'},
+ fetch(API_OUTIL,{method:'POST',headers:{'content-type':'application/json'},
   body:JSON.stringify({action:'calibrages',choix:choix})})
  .then(function(r){return r.json()}).then(function(j){
   if(j.ok){D.calibrages=j.calibrages;dessinerCalibrages();
@@ -383,7 +385,7 @@ function init(){
  $('btnRien').onclick=function(){document.querySelectorAll('#crit input,#rangs input').forEach(function(x){x.checked=false});montrerResultat();dessinerTableau()};
  $('btnTout').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=true});montrerResultat();dessinerTableau()};
  $('btnTest').onclick=testerArchive;
- fetch('/api/admin/outil-quinte').then(function(r){
+ fetch(API_OUTIL).then(function(r){
   if(r.status===403){$('refus').hidden=false;throw new Error('refus')}
   return r.json();
  }).then(function(j){

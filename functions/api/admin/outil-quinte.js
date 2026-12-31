@@ -3,22 +3,34 @@ import { recalculerQuinte, enrichirQuinte, isoDe, initQuinte } from '../../_quin
 import { completerCalculQuinte } from '../../_quinte_calcul.js';
 import { jourParis } from '../../_jeu.js';
 
-// Outil « Mon algorithme Quinté+ » (31/12/2026) : créé pour Bruno seul,
-// le temps de le tester et de l'affiner avant une éventuelle publication
-// aux membres. Administrateur strictement (compte Enthurf) : ni visiteur,
-// ni membre lambda, aucun lien dans les menus publics. Les entrées du
-// tableau Quinté ne sortent que par cette route réservée ; rien n'est
-// ajouté aux pages publiques. Les calibrages Choix 1, 2 et 3 sont gardés
-// sur le compte, retrouvés instantanément à la connexion.
+// Outil « Mon algorithme Quinté+ » (31/12/2026) : en test, aucun lien
+// dans les menus publics, page noindex. Accès : administrateur (compte
+// Enthurf), ou lien d'invitation accordé par Bruno (Hervé, pour tester).
+// Seule l'empreinte SHA-256 du lien est ici, jamais le lien lui-même :
+// Bruno révoque l'accès en changeant cette empreinte. Sans lien valide,
+// visiteur et membre lambda sont refusés. Les entrées du tableau Quinté
+// ne sortent que par cette route réservée ; rien n'est ajouté aux pages
+// publiques. Calibrages gardés par compte, l'invité a les siens à part.
 const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
 const cleCalibrages = (uid) => 'outil-quinte-calibrages-' + uid;
+
+const EMPREINTE_LIEN_INVITE = '77449c626d8234d58074338ee9f19f28702acc5d6748d84fd0b3c7b38b8282ae';
+
+async function lienInviteValide(request) {
+  const acces = new URL(request.url).searchParams.get('acces') || '';
+  if (acces.length < 32) return false;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(acces));
+  const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex === EMPREINTE_LIEN_INVITE;
+}
 
 async function adminSeul(env, request) {
   if (!env.DB) return { erreur: noDb() };
   await initDb(env.DB);
   const u = await currentUser(env.DB, request);
-  if (!u || u.role !== 'admin') return { erreur: json({ erreur: 'Réservé à Bruno pour le moment.' }, 403) };
-  return { u };
+  if (u && u.role === 'admin') return { u };
+  if (await lienInviteValide(request)) return { u: { id: 'invite-herve', role: 'invite' } };
+  return { erreur: json({ erreur: 'Outil en test, accès sur invitation de Bruno seulement.' }, 403) };
 }
 
 // La saisie Quinté à tester : celle du jour, sinon celle de demain déjà
