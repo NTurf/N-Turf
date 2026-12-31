@@ -19,7 +19,7 @@ label.chk:has(input:checked){background:var(--marine);color:#fff}
 input[type=checkbox]{width:12px;height:12px;accent-color:var(--dore);margin:0}
 select{font-size:var(--taille);padding:1px 3px;border:var(--bord) solid var(--encadre);background:var(--carte);color:var(--texte);border-radius:var(--coin);min-height:22px}
 table{width:100%;border-collapse:collapse;background:var(--carte);font-size:calc(var(--taille) - .5px);line-height:1.05}th,td{border:var(--bord) solid var(--encadre);padding:0 2px;text-align:center}th{background:var(--tableau);color:#fff;font-weight:normal}td:first-child,th:first-child{text-align:left;white-space:nowrap}
-.bar{height:3px;background:var(--note);position:relative;min-width:24px}.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--dore)}
+.qbar{height:3px;background:var(--note);position:relative;min-width:24px}.qbar i{position:absolute;left:0;top:0;bottom:0;background:var(--dore)}
 button{border:var(--bord) solid var(--marine);background:var(--marine);color:#fff;padding:2px 6px;font-size:var(--taille);cursor:pointer;border-radius:var(--coin);min-height:23px}
 button.gold{background:var(--dore);color:var(--texte);border-color:var(--dore)}button.plain{background:var(--carte);color:var(--texte);border-color:var(--encadre)}
 .actions{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;align-items:center}
@@ -365,7 +365,7 @@ function pourquoi(ch){
   if(colsTrouvees.length)tags.push((k==='pondere'?'Pondéré':k==='synthese'?'Synthèse':'Ligne '+k)+' col '+colsTrouvees.join('·'))});
  return tags.length?tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join(''):'<small>aucune coche ne l’aide</small>';
 }
-function barre(v,max){var w=max>0?Math.round(v/max*100):0;return '<div class="bar"><i style="width:'+w+'%"></i></div>'}
+function barre(v,max){var w=max>0?Math.round(v/max*100):0;return '<div class="qbar"><i style="width:'+w+'%"></i></div>'}
 function dessinerTableau(){
  var max=[0,1,2].map(function(k){return Math.max.apply(null,D.chevaux.map(function(ch){
   return colonne(k,ch.n)*3+(D.synthese[k]===ch.n?2:0)}).concat([1]))});
