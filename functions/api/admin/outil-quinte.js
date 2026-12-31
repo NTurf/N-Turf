@@ -19,11 +19,14 @@ const cleCalibrages = (uid) => 'outil-quinte-calibrages-' + uid;
 // aux membres pour autant.
 const CLE_DESIGN_BROUILLON = 'outil-quinte-design-brouillon';
 const CLE_DESIGN_PUBLIE = 'outil-quinte-design-publie';
-const COULEURS_DESIGN = ['fond', 'carte', 'texte', 'marine', 'entete', 'tableau', 'dore', 'encadre'];
+const COULEURS_DESIGN = ['fond', 'carte', 'texte', 'marine', 'entete', 'tableau', 'dore', 'encadre', 'resultat'];
 function designPropre(d) {
   if (!d || typeof d !== 'object') return null;
   const propre = {};
   for (const k of COULEURS_DESIGN) {
+    // « resultat » est arrivé avec le mode clic (31/12/2026) : un design
+    // déjà enregistré sans lui reste valable, fond du résultat en blanc.
+    if (k === 'resultat' && !d[k]) { propre[k] = '#ffffff'; continue; }
     if (!/^#[0-9a-f]{6}$/i.test(String(d[k] || ''))) return null;
     propre[k] = String(d[k]).toLowerCase();
   }
