@@ -43,7 +43,7 @@ var NTSP = (function(){
     var fil = filtres(D), f0 = fil.some(function(x){ return x[0] === etat.f; }) ? etat.f : 'tout', best = meilleur(D, f0);
     // 06/12/2026 (Bruno : « sur ordi impec, mais sur tel ça bouffe beaucoup de place ») : boutons sur ordinateur,
     // deux listes déroulantes sur une ligne sur téléphone (écran de moins de 700 px)
-    if (window.innerWidth >= 700) {
+    if (window.innerWidth >= 700 || window.NTSP_BOUTONS_TEL) {
       bar.innerHTML = '<b>Stats</b>' + fil.map(function(x){ return '<button type="button" data-spf="' + x[0] + '"' + (f0 === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
         ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" data-spt="' + x[0] + '"' + (etat.t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
         (best ? '<span class="aide">⏱ = meilleure réduction kilométrique connue' + (D.spec ? ' (' + String(D.spec).toLowerCase() + ')' : '') + ' ; en foncé, la plus rapide de la course.</span>' : '');
@@ -75,7 +75,7 @@ var NTSP = (function(){
   function verrou(z){
     var bar = z.querySelector('.spbar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'spbar'; var zone = z.querySelector('.spzone'), first = z.querySelector('[data-n]'); if (zone) zone.appendChild(bar); else if (first) first.parentNode.insertBefore(bar, first); else return; }
-    if (window.innerWidth >= 700) bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
+    if (window.innerWidth >= 700 || window.NTSP_BOUTONS_TEL) bar.innerHTML = '<b>Stats</b>' + FIL.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
       ' <b>Trier</b>' + TRI.map(function(x){ return '<button type="button" disabled style="opacity:.55;cursor:not-allowed">' + x[1] + '</button>'; }).join('') +
       '<span style="flex-basis:100%;font-weight:700;color:#0e2a5c">🔒 <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les statistiques de chaque cheval (victoires, places, avec ce driver, cet entraîneur, sur cet hippodrome).</span>';
     else bar.innerHTML = '<label><b>📊 Stats</b><select disabled style="opacity:.55">' + FIL.map(function(x){ return '<option>' + x[1] + '</option>'; }).join('') + '</select></label>' +
