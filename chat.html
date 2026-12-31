@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tchat – N-TURF</title>
+<title>Tchat N-TURF</title>
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
@@ -11,7 +11,7 @@
 </head>
 <body data-page="membres" class="chatpage">
 <main>
-<h1>Tchat</h1>
+<h1>Tchat N-TURF</h1>
 <p style="margin:0 0 14px"><a href="/herve-et-patricia" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:0;background:#1A2F58;color:#fff;border:1px solid #C9960C;font-weight:600;font-size:15px;text-decoration:none">🎧 Audio Quinté · Hervé et Patricia</a></p>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
@@ -39,7 +39,7 @@
 <script src="/site.js?v=20261230audiopronomenu1"></script>
 <script>
 var S = { salon: 'general', dernier: 0, moi: null, msgs: {}, ordre: [], rep: null, page: 0 }, PARPAGE = 30;
-try { S.salon = localStorage.getItem('nt_salon') || 'general'; } catch(e) {}
+try { S.salon = localStorage.getItem('nt_salon') || 'general'; if (S.salon === 'manager') S.salon = 'general'; } catch(e) {}
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 // liens cliquables : seulement dans les messages de l'administrateur (07/12/2026)

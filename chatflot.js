@@ -4,7 +4,7 @@
   var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   // 20/12/2026 (Bruno) : dans le monde Turf Manager, la bulle ouvre le tchat Turf Manager (réservé aux joueurs inscrits),
   // et lui seul ; ailleurs, le tchat N-TURF habituel. Les deux ne se mélangent jamais.
-  var TM = document.body.classList.contains('nt-m-e'), CTX = TM ? '&ctx=manager' : '', KO = TM ? 'nt_flot_m' : 'nt_flot';
+  var TM = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(location.pathname), CTX = TM ? '&ctx=manager' : '', KO = TM ? 'nt_flot_m' : 'nt_flot';
   var salon0 = TM ? 'manager' : LS.get('nt_salon', 'general'); if (!TM && salon0 === 'manager') salon0 = 'general';
   var FERME = false;
   var S = { salon: salon0, ouvert: LS.get(KO, '0') === '1', dernier: 0, msgs: {}, ordre: [], moi: null, salons: null, enCours: false, rep: null };
@@ -18,7 +18,7 @@
   bulle.innerHTML = '💬<span class="cf-nb" hidden></span>';
   var fen = document.createElement('div');
   fen.className = 'cf-fen'; fen.hidden = true;
-  fen.innerHTML = '<div class="cf-tete"><span class="cf-titre">Tchat</span><select class="cf-sal" aria-label="Salon" hidden></select><a href="/chat.html" class="cf-grand" title="Ouvrir la page Tchat">⤢</a><button type="button" class="cf-red" aria-label="Réduire">–</button></div>' +
+  fen.innerHTML = '<div class="cf-tete"><span class="cf-titre">Tchat N-TURF</span><select class="cf-sal" aria-label="Salon" hidden></select><a href="/chat.html" class="cf-grand" title="Ouvrir la page Tchat">⤢</a><button type="button" class="cf-red" aria-label="Réduire">–</button></div>' +
     '' + (TM ? '' : '<a href="/tchat-manager.html" style="display:block;padding:6px 10px;background:#1F3A24;color:#FFD979;font-size:13px;font-weight:700;text-decoration:none">🐎 Joueur de Turf Manager ? Votre tchat est ici ›</a>') + '<div class="cf-fil"><p class="empty">Chargement…</p></div>' +
     '<div class="repbar" hidden style="margin:0 8px"><span></span><button type="button" aria-label="Annuler la réponse">✕</button></div><form class="cf-env"><textarea rows="1" maxlength="500" placeholder="Ton message…"></textarea><button type="submit" class="btn">Envoyer</button></form><p class="cf-msg"></p>';
   if (TM) { fen.classList.add('cf-tm'); bulle.classList.add('cf-tm'); bulle.hidden = true; fen.querySelector('.cf-titre').textContent = 'Tchat Turf Manager'; fen.querySelector('.cf-grand').href = '/tchat-manager.html'; fen.querySelector('.cf-grand').title = 'Ouvrir la page du tchat Turf Manager'; fen.querySelector('textarea').placeholder = 'Ton message aux autres écuries…'; }
@@ -53,7 +53,7 @@
         if (d.ferme) { FERME = true; bulle.remove(); fen.remove(); return; }
         if (TM && !S.vu) { S.vu = 1; if (S.ouvert) fen.hidden = false; else bulle.hidden = false; }
         S.moi = d.moi;
-        if (!S.salons) { S.salons = d.salons; if (!d.salons[S.salon]) S.salon = 'general'; var plus = Object.keys(d.salons).length > 1; sel.hidden = !plus; titre.hidden = plus; sel.innerHTML = Object.keys(d.salons).map(function (k) { return '<option value="' + k + '"' + (k === S.salon ? ' selected' : '') + '>' + esc(d.salons[k]) + '</option>'; }).join(''); }
+        if (!S.salons) { S.salons = d.salons; if (TM && !d.salons.manager) { FERME = true; bulle.remove(); fen.remove(); return; } if (!TM && !d.salons[S.salon]) S.salon = 'general'; var plus = Object.keys(d.salons).length > 1; sel.hidden = TM || !plus; titre.hidden = !TM && plus; sel.innerHTML = Object.keys(d.salons).map(function (k) { return '<option value="' + k + '"' + (k === S.salon ? ' selected' : '') + '>' + esc(d.salons[k]) + '</option>'; }).join(''); }
         var neuf = false;
         d.messages.forEach(function (m) { if (!S.msgs[m.id]) { S.ordre.push(m.id); neuf = true; } S.msgs[m.id] = m; if (m.id > S.dernier) S.dernier = m.id; });
         (d.supprimes || []).forEach(function (id) { if (S.msgs[id] && !S.msgs[id].supprime) { S.msgs[id].supprime = 1; neuf = true; } });
@@ -70,7 +70,7 @@
   }
   bulle.onclick = function () { ouvrir(true); };
   fen.querySelector('.cf-red').onclick = function () { ouvrir(false); };
-  sel.onchange = function () { finRep(); S.salon = sel.value; LS.set('nt_salon', S.salon); S.dernier = 0; S.msgs = {}; S.ordre = []; fil.innerHTML = '<p class="empty">Chargement…</p>'; charger(true); };
+  sel.onchange = function () { if (TM) { sel.value = 'manager'; return; } finRep(); S.salon = sel.value === 'manager' ? 'general' : sel.value; LS.set('nt_salon', S.salon); S.dernier = 0; S.msgs = {}; S.ordre = []; fil.innerHTML = '<p class="empty">Chargement…</p>'; charger(true); };
   txt.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(min-width:700px)').matches) { e.preventDefault(); fen.querySelector('form').requestSubmit(); } });
   // liens cliquables : seulement dans les messages de l'administrateur (07/12/2026)
   function liens(h){ return h.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|n-turf\.net[^\s<]*)/gi, function(u){ var t = u.replace(/[.,;:!?)]+$/, ''), r = u.slice(t.length), href = /^https?:/i.test(t) ? t : 'https://' + t; return '<a href="' + href + '" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">' + t + '</a>' + r; }); }

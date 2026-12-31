@@ -193,7 +193,8 @@ window.lienCheval = function(nom, pays, d){
   // 30/12/2026 (Bruno) : Audioprono juste sous TA-GA-DADA, puis le Tchat,
   // directement accessibles dans les trois mondes, au lieu du bas du menu
   var AUDIOPRONO = ['/herve-et-patricia', '🎧 Audioprono'];
-  var TCHAT = ['/chat.html', 'Tchat'];
+  var TCHAT = ['/chat.html', 'Tchat N-TURF'];
+  var TCHAT_TM = ['/tchat-manager.html', '💬 Le tchat Turf Manager'];
   var CREATEURS = ['/lives.html', 'Créateurs de contenu', 'navcrea'];
   var PRONOS = [GAZETTE, TAGADADA, AUDIOPRONO, TCHAT, CREATEURS, null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
@@ -266,6 +267,7 @@ window.lienCheval = function(nom, pays, d){
     AUDIOPRONO,
     TCHAT,
     CREATEURS,
+    TCHAT_TM,
     ['/ecurie.html', 'Présentation'],
     ['/ecurie.html#metiers', 'Les quatre métiers'],
     ['/ecurie.html#exemple', 'À quoi ressemble une écurie'],
@@ -273,7 +275,6 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['#h', '<span>Le jeu</span>'],
     ['/mon-ecurie.html#chevaux', 'Mon écurie'],
-    ['/tchat-manager.html', '💬 Le tchat Turf Manager'],
     ['/palefrenier-manager.html', '🧑‍🌾 Palefrenier'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/montes.html', '🏇 Driver / jockey : montes et forme'],
@@ -731,7 +732,7 @@ window.lienCheval = function(nom, pays, d){
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
-        if (!NT_POPUP && !/\/(chat|tchat-manager)(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261220d'; document.body.appendChild(cs); }
+        if (!NT_POPUP && !/\/(chat|tchat-manager)(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261231tchats1'; document.body.appendChild(cs); }
         // Banc d'essai (13/12/2026) : visible seulement pour l'administrateur et les membres choisis, sous « Course par course »
         if (m.banc && NT_MONDE === 'p') { var nav3 = side.querySelector('.mainnav'); if (nav3 && !nav3.querySelector('a[href="/banc.html"]')) { var ref = nav3.querySelector('a[href="/jeu.html"]'); var lb = document.createElement('a'); lb.href = '/banc.html'; lb.innerHTML = '🧪 Banc d\'essai'; if (/^\/banc(\.html)?$/.test(location.pathname)) lb.className = 'on'; if (ref && ref.parentNode) ref.parentNode.insertBefore(lb, ref.nextSibling); else nav3.appendChild(lb); } }
         // Administration : lien direct pour ceux qui ont le droit de publier

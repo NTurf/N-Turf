@@ -14,7 +14,7 @@
 <body data-page="ecurie" class="chatpage">
 <main>
 <h1>Tchat Turf Manager</h1>
-<p style="margin:-4px 0 10px;color:var(--soft)">Le tchat des joueurs de Turf Manager, à part des tchats Coulisses des Coursesno et Coulisses des Courses.</p>
+<p style="margin:-4px 0 10px;color:var(--soft)">Le tchat des joueurs de Turf Manager, séparé du tchat N-TURF.</p>
 <div id="refus" class="note" hidden>🔒 Réservé aux joueurs inscrits à Turf Manager. <a href="/mon-ecurie.html">Créer mon écurie</a> (il faut d'abord <a href="/inscription.html">s'inscrire sur N-TURF</a> ou <a href="/inscription.html#connexion">se connecter</a>).</div>
 <div id="zone" hidden>
 <details class="charte"><summary>Règles du tchat</summary>
@@ -166,7 +166,7 @@ function salons(L){
   if (!L[S.salon]) S.salon = 'manager';
   $('salons').hidden = Object.keys(L).length < 2; $('eqNote').hidden = S.salon !== 'equipe';
   $('salons').innerHTML = Object.keys(L).map(function(k){ return '<a href="#" data-s="'+k+'" class="'+(k===S.salon?'on':'')+'">'+esc(L[k])+'</a>'; }).join('');
-  $('salons').querySelectorAll('a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); S.salon = a.getAttribute('data-s'); try { localStorage.setItem('nt_salon', S.salon); } catch(x) {} finRep(); S.dernier = 0; S.msgs = {}; S.ordre = []; S.page = 0; $('fil').innerHTML = '<p class="empty">Chargement…</p>'; charger(true); }; });
+  $('salons').querySelectorAll('a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); S.salon = a.getAttribute('data-s'); try { localStorage.setItem('nt_salon', 'general'); } catch(x) {} finRep(); S.dernier = 0; S.msgs = {}; S.ordre = []; S.page = 0; $('fil').innerHTML = '<p class="empty">Chargement…</p>'; charger(true); }; });
 }
 var enCours = false;
 function charger(premier){
