@@ -1,7 +1,8 @@
 import { json, initDb, currentUser, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
 import { recalculerQuinte, enrichirQuinte, isoDe, initQuinte } from '../../_quinte.js';
 import { completerCalculQuinte } from '../../_quinte_calcul.js';
-import { jourParis } from '../../_jeu.js';
+import { jourParis, prog } from '../../_jeu.js';
+import { reconnaitreQuinteDemain } from '../../_ticket_test.js';
 
 // Outil « Mon algorithme Quinté+ » (31/12/2026) : publié aux membres
 // connectés, accès depuis la barre Quinté+. Le lien d'invitation accordé
@@ -60,22 +61,53 @@ async function membreOuInvite(env, request) {
   return { erreur: json({ erreur: 'Connecte-toi avec ton compte membre pour ouvrir Mon algorithme Quinté+.' }, 403) };
 }
 
-// La saisie Quinté à tester : celle du jour, sinon celle de demain déjà
-// basculée le soir, sinon la plus récente. Quinté seulement, jamais le
-// course par course.
+// La saisie Quinté à travailler (31/12/2026, Bruno) : celle du jour
+// seulement avant le départ, ou quand celle de demain n'est pas encore
+// déposée. Dès que la course du jour est partie ou courue et que le
+// Quinté de demain est présent, l'algorithme bascule sur demain : date,
+// hippodrome, partants, lignes, croisements, ferrure, driver et cotes
+// de demain. Quinté seulement, jamais le course par course.
 async function saisieATester(db) {
   const jour = jourParis();
-  const candidates = [];
-  for (const cle of ['quinte', 'quinte_attente']) {
+  const demain = jourParis(1);
+  let courant = null, attente = null;
+  try { courant = await lireContenu(db, 'quinte'); } catch (e) { /* clé absente */ }
+  try { attente = await lireContenu(db, 'quinte_attente'); } catch (e) { /* clé absente */ }
+  // Attente déposée avec la date du jour encore dans le fichier : si son
+  // contenu est bien celui de demain, on la lit sous sa vraie date, comme
+  // sur la page Pronos Quinté+.
+  if (attente && isoDe(attente.date) !== demain) {
     try {
-      const d = await lireContenu(db, cle);
-      if (d && isoDe(d.date)) candidates.push(d);
-    } catch (e) { /* clé absente */ }
+      const reconnu = await reconnaitreQuinteDemain(db, attente);
+      if (reconnu) attente = reconnu;
+    } catch (e) { /* attente lue telle quelle */ }
   }
-  if (!candidates.length) return null;
-  const aVenir = candidates.filter((d) => isoDe(d.date) >= jour)
+  const saisies = [attente, courant].filter((d) => d && isoDe(d.date));
+  if (!saisies.length) return null;
+  // L'attente passe devant à date égale : c'est le dernier dépôt de Bruno.
+  const saisieDemain = saisies.find((d) => isoDe(d.date) === demain) || null;
+  const saisieJour = saisies.find((d) => isoDe(d.date) === jour) || null;
+  if (saisieDemain && !saisieJour) return saisieDemain;
+  if (saisieDemain && saisieJour) {
+    if ((saisieJour.arrivee || []).filter((n) => +n > 0).length >= 5) return saisieDemain;
+    try {
+      const p = await prog(db, jour);
+      for (const re of (p && p.programme && p.programme.reunions) || []) for (const c of re.courses || []) {
+        if (!(c.paris || []).some((x) => x.codePari === 'QUINTE_PLUS')) continue;
+        const arriveeProg = Array.isArray(c.ordreArrivee)
+          ? c.ordreArrivee.flatMap((x) => (Array.isArray(x) ? x : [x])).filter((n) => +n > 0) : [];
+        if (arriveeProg.length >= 5) return saisieDemain;
+        if (c.heureDepart) return Date.now() > c.heureDepart ? saisieDemain : saisieJour;
+      }
+    } catch (e) { /* programme illisible : repli sur l'heure du soir */ }
+    const heureParis = Number(new Date().toLocaleString('fr-FR',
+      { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }));
+    return heureParis >= 19 ? saisieDemain : saisieJour;
+  }
+  if (saisieJour) return saisieJour;
+  const aVenir = saisies.filter((d) => isoDe(d.date) > jour)
     .sort((a, b) => isoDe(a.date).localeCompare(isoDe(b.date)));
-  return aVenir[0] || candidates.sort((a, b) => isoDe(b.date).localeCompare(isoDe(a.date)))[0];
+  return aVenir[0] || saisies.sort((a, b) => isoDe(b.date).localeCompare(isoDe(a.date)))[0];
 }
 
 export async function onRequestGet({ request, env }) {
