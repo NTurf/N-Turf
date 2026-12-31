@@ -25,7 +25,7 @@ export async function calculer(db) {
     pmu[x.jour] = { arr, sg: g ? +g.euros || 0 : 0, sp: pl };
   }
   // les listes publiées (fichier du jour ou Archive du fichier)
-  const C = (await db.prepare("SELECT cle, data FROM contenu WHERE cle LIKE 'quinte-2026-%'").all()).results || [];
+  const C = (await db.prepare("SELECT cle, data FROM contenu WHERE cle LIKE 'quinte-____-__-__'").all()).results || [];
   const L = { TCR: [], ALGO: [], PERSO: [] };
   let score = null, scoreJour = '', scoreCourses = null;
   for (const c of C) {

@@ -499,7 +499,7 @@ export async function listeAnnuaire(db, type, q, tri, page, disc) {
     } catch (e) { /* totaux à la prochaine visite */ }
   }
   // étiquette honnête : les totaux des cartes sont ceux de 2026, l'historique 2014-2025 arrive fiche par fiche
-  return { total: n, page: page || 0, fiches: L, periode: '2026' };
+  return { total: n, page: page || 0, fiches: L, periode: 'depuis 2026' };
 }
 export async function ficheAnnuaire(db, id) {
   await prepAnnuaire(db);
@@ -539,16 +539,20 @@ export async function ficheAnnuaire(db, id) {
     for (const disc of ['Trot', 'Plat', 'Obstacle']) {
       const annees = (await db.prepare('SELECT annee, partants, victoires, places, allocations FROM an_agregats WHERE pro_id = ? AND disc = ? ORDER BY annee DESC').bind(id, disc).all()).results || [];
       const curseur = (await metaLire(db, disc === 'Trot' ? 'histo_curseur' : 'histo_galop_curseur')) || HISTO_FIN;
+      const anCourante = auj.slice(0, 4);
       const a2026 = await db.prepare(`SELECT COUNT(*) AS partants, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS victoires,
-        SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS places FROM an_partants WHERE ${col} = ? AND disc = ? AND jour >= '2026-01-01'`).bind(id, disc).first();
+        SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS places FROM an_partants WHERE ${col} = ? AND disc = ? AND jour >= '2026-01-01' AND jour < '2027-01-01'`).bind(id, disc).first();
+      const aCourante = await db.prepare(`SELECT COUNT(*) AS partants, SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) AS victoires,
+        SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) AS places FROM an_partants WHERE ${col} = ? AND disc = ? AND jour >= ? AND jour < ?`).bind(id, disc, anCourante + '-01-01', String(+anCourante + 1) + '-01-01').first();
       disciplines.push({ disc, annees, curseur, termine: curseur < HISTO_DEBUT, debut: HISTO_DEBUT,
+        anneeCourante: { annee: +anCourante, partants: aCourante && aCourante.partants || 0, victoires: aCourante && aCourante.victoires || 0, places: aCourante && aCourante.places || 0, allocations: null },
         annee2026: a2026 && a2026.partants ? { annee: 2026, partants: a2026.partants, victoires: a2026.victoires || 0, places: a2026.places || 0, allocations: null } : null });
     }
     const trotH = disciplines[0];
-    historique = { annees: trotH.annees, curseur: trotH.curseur, termine: trotH.termine, debut: HISTO_DEBUT, annee2026: trotH.annee2026, disciplines };
+    historique = { annees: trotH.annees, curseur: trotH.curseur, termine: trotH.termine, debut: HISTO_DEBUT, anneeCourante: trotH.anneeCourante, annee2026: trotH.annee2026, disciplines };
   } catch (e) { /* historique à la prochaine visite */ }
   return {
-    fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier, periode: '2026' },
+    fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier, periode: 'depuis 2026' },
     prochains: courses.filter((c) => c.place === null && c.jour >= auj).reverse(), resultats: courses.filter((c) => c.place !== null).slice(0, 30), chevaux, liens, historique,
   };
 }

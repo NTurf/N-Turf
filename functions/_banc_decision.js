@@ -464,7 +464,7 @@ export async function testArchiveCotes(db) {
     const synthese = new Map(), coeurs = new Map(), reperes = new Map();
     try {
       const C = (await db.prepare(
-        "SELECT cle, data FROM contenu WHERE cle LIKE 'cpc-2026-%' OR cle LIKE 'coeurs-2026-%' OR cle LIKE 'fanny-2026-%'").all()).results || [];
+        "SELECT cle, data FROM contenu WHERE cle LIKE 'cpc-____-__-__' OR cle LIKE 'coeurs-____-__-__' OR cle LIKE 'fanny-____-__-__'").all()).results || [];
       for (const row of C) {
         let d; try { d = JSON.parse(row.data); } catch (e) { continue; }
         const iso = isoDe(d && d.date); if (!iso || iso < '2026-11-01') continue;
