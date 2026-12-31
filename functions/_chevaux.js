@@ -317,16 +317,16 @@ async function ficheInt(db, pays, nom, fam) {
   };
 }
 
-// Aperçu léger au survol d'un cheval (28/12/2026, Bruno) : le commentaire de
-// ses 5 dernières courses, lu seulement dans ce que le site a déjà gardé.
-// Aucune page extérieure n'est lue au survol : le site reste rapide et les
-// coûts restent bas. Si une note n'est pas encore gardée, on donne les faits
-// officiels de la course, sans rien inventer ; la fiche complète la lira.
-// Exception « remplir » (29/12/2026, Bruno) : dans le course par course,
-// quand les rapports sont connus, « Comment ils ont couru » doit être rempli
-// pour cette course même, sans attendre le lendemain matin ni l'ouverture
-// de la fiche. On lit alors le parcours de la dernière course seulement,
-// une fois pour tous les chevaux de la course, et on le garde en base.
+// Aperçu au survol d'un cheval (28/12/2026, Bruno) : le commentaire de ses
+// 5 dernières courses. Les notes gardées sont relues en base ; celles qui
+// manquent sont lues et gardées comme sur la fiche complète (31/12/2026,
+// Bruno : les partants du jour dont les dernières sorties datent de
+// plusieurs semaines n'avaient aucun passé lisible, les notes n'étant
+// fabriquées que pour la veille et à l'ouverture d'une fiche). Chaque
+// course lue remplit les notes de tous ses partants en une fois, donc le
+// passé se complète au fil des consultations. Si le parcours d'une sortie
+// reste illisible, on donne les faits officiels, sans rien inventer.
+// « remplir » (29/12/2026) reste accepté pour « Comment ils ont couru ».
 export async function apercuCheval(db, nom, fam, remplir) {
   nom = String(nom || '').trim(); if (!nom) return null;
   // 29/12/2026 (Bruno) : le compte rendu manquait dans le course par course.
@@ -346,11 +346,12 @@ export async function apercuCheval(db, nom, fam, remplir) {
       ORDER BY x.jour DESC, x.reunion, x.course LIMIT 30`).bind(nomBase).all()).results || [])
       .filter((x) => !fam || famille(x.disc) === fam).slice(0, 5);
   } catch (e) { rows = []; }
-  if (remplir && rows.length && !rows[0].note) {
-    const x = rows[0];
-    const cible = { jour: x.jour, r: x.reunion, c: x.course, num: x.num, place: x.place, hippo: x.hippo || '', prix: x.prix || '' };
-    await assurerNotesCheval(db, nomBase, [cible]).catch(() => {});
-    if (cible.note) x.note = cible.note;
+  const manquantes = rows.filter((x) => !x.note);
+  if (manquantes.length) {
+    const cibles = manquantes.map((x) => ({ jour: x.jour, r: x.reunion, c: x.course, num: x.num,
+      place: x.place, hippo: x.hippo || '', prix: x.prix || '', ligne: x }));
+    await assurerNotesCheval(db, nomBase, cibles).catch(() => {});
+    for (const cible of cibles) if (cible.note) cible.ligne.note = cible.note;
   }
   return { nom, courses: rows.map((x) => ({ jour: x.jour, hippo: x.hippo, prix: x.prix,
     place: x.place, partants: x.partants || null, note: x.note || '' })) };

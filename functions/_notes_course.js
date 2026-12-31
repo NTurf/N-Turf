@@ -269,7 +269,7 @@ async function enregistrerNotesCourseInterne(db, course) {
       ops.push(db.prepare(`INSERT INTO notes_chevaux (jour, reunion, course, num, cheval, hippo, prix, place, texte)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(jour, reunion, course, num) DO UPDATE SET cheval = excluded.cheval, hippo = excluded.hippo,
-          prix = excluded.prix, place = excluded.place,
+          prix = excluded.prix, place = excluded.place, cree = datetime('now'),
           texte = CASE WHEN excluded.texte <> '' THEN excluded.texte ELSE notes_chevaux.texte END`)
         .bind(course.jour, course.reunion, course.course, p.n, p.nom || '', course.hippo || '', course.prix || '', p.place != null ? p.place : null, note));
     }
@@ -286,13 +286,22 @@ export async function assurerNotesCheval(db, nom, courses) {
   if (!cinq.length) return;
   try {
     await prepNotes(db);
-    const rows = (await db.prepare(`SELECT jour, reunion, course, num, texte FROM notes_chevaux
+    const rows = (await db.prepare(`SELECT jour, reunion, course, num, texte, cree FROM notes_chevaux
       WHERE (jour, reunion, course, num) IN (${cinq.map(() => '(?, ?, ?, ?)').join(', ')})`)
       .bind(...cinq.flatMap((x) => [x.jour, x.r, x.c, x.num])).all()).results || [];
     const connues = new Map(rows.map((x) => [`${x.jour}|${x.reunion}|${x.course}|${x.num}`, x.texte || '']));
     // Une ligne gardée avec un texte vide n'est pas une note : on réessaie de
     // lire le parcours, sinon la fiche reste sans compte rendu pour toujours.
-    const manquantes = cinq.filter((x) => !connues.get(`${x.jour}|${x.r}|${x.c}|${x.num}`));
+    // Mais pas à chaque survol (31/12/2026) : une course relue sans succès il
+    // y a moins d'une heure attend la prochaine heure avant un nouvel essai.
+    const essayees = new Map(rows.filter((x) => !x.texte && x.cree)
+      .map((x) => [`${x.jour}|${x.reunion}|${x.course}|${x.num}`, Date.parse(String(x.cree).replace(' ', 'T') + 'Z')]));
+    const manquantes = cinq.filter((x) => {
+      const cle = `${x.jour}|${x.r}|${x.c}|${x.num}`;
+      if (connues.get(cle)) return false;
+      const essai = essayees.get(cle);
+      return !(essai && Date.now() - essai < 3600000);
+    });
     await Promise.all(manquantes.map(async (x) => {
       // tous les partants de la course, pour reconnaître chaque commentaire
       let partants = [{ n: x.num, nom, place: x.place, cote: x.cote }];
