@@ -19,9 +19,13 @@
 .jrs button.on{background:#1E4D2E;color:#fff}
 .bx{background:#fff;border:1px solid #d9e3d6;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}
 .bx h2{font-size:18px;margin:0 0 6px;color:#1F3A24}
-.mon{background:#f2f7f0;border:2px solid #B8892A;border-radius:14px;padding:12px 14px;margin:0 0 12px;color:#1F3A24}
-.mon .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#B8892A;font-weight:800}
+.mon{margin:0 0 12px;color:#1F3A24}
+.mon .k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#1F3A24;font-weight:800;margin:0 0 6px}
 .mon .nm{font-size:20px;font-weight:800;margin:2px 0}
+.monte-carte{background:#fbfdfb;border:1px solid #b9c9b9;border-left:4px solid #1F3A24;padding:8px 10px;margin:0 0 8px;color:#1F3A24;font-size:15px;line-height:1.4}
+.monte-carte [data-com-tm] button{border-radius:0!important;background:#1F3A24!important;color:#fff!important;min-height:40px}
+.monte-carte [data-com-tm] textarea{border-radius:0!important;font-size:15px;line-height:1.4}
+@media(max-width:640px){.monte-carte{padding:8px}.monte-carte .res{font-size:15px}}
 .crs{border:1px solid #d9e3d6;border-radius:12px;margin:0 0 8px;background:#fff;color:#1F3A24}
 .crs summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center}
 .crs summary::-webkit-details-marker{display:none}
@@ -162,10 +166,10 @@ table.cl tr.moi td{background:#fff7e3}
     // mes montes du jour
     var nb = D.mes.filter(function(m){ return m.statut !== 'annule'; }).length;
     var mesHtml = '<div class="mon"><div class="k">' + T('Mes montes', 'My rides') + ' · ' + nb + '/' + D.max + '</div>' + (D.mes.length ? D.mes.map(function(m){
-      return '<div class="ml"><div style="flex:1;min-width:0"><b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b><div style="font-size:16px;margin:2px 0"><b>' + E(jourLib(D.jour)) + ' ' + E(String(D.jour || '').split('-').reverse().join('/')) + '</b> · ' + E(m.hippo) + ' · R' + m.reunion + 'C' + m.course + ' · ' + (m.fam === 'Galop' ? T('jockey', 'jockey') : T('driver', 'driver')) + '</div><div class="res">' + resultat(m) + '</div></div>' +
+      return '<article class="monte-carte"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b><div style="font-size:15px;margin:1px 0 0"><b>' + E(jourLib(D.jour)) + ' ' + E(String(D.jour || '').split('-').reverse().join('/')) + '</b> · ' + E(m.hippo) + ' · R' + m.reunion + 'C' + m.course + ' · ' + (m.fam === 'Galop' ? T('jockey', 'jockey') : T('driver', 'driver')) + '</div><div class="res">' + resultat(m) + '</div></div>' +
         (m.statut === 'attente' && !m.parti ? '<span class="st">🔒 ' + T('gelé', 'locked') + '</span>' : '') + '</div>' +
-        (m.statut !== 'annule' ? '<div data-com-tm="monte:' + D.jour + '|' + m.reunion + '|' + m.course + '" data-com-titre="💬 Commenter ma monte" data-com-libelle="Ma monte sur ' + E(titre(m.cheval)) + ' le ' + E(String(D.jour || '').split('-').reverse().join('/')) + ' à ' + E(m.hippo) + ' R' + m.reunion + 'C' + m.course + '"></div>' : '');
-    }).join('') : '<div class="st">' + T('Aucune monte pour ce jour. Choisissez une réunion, ouvrez une course et touchez le cheval que vous voulez driver ou monter.', 'No rides for this day. Choose a meeting, open a race and tap the horse you want to drive or ride.') + '</div>') + '</div>';
+        (m.statut !== 'annule' ? '<div data-com-tm="monte:' + D.jour + '|' + m.reunion + '|' + m.course + '" data-com-titre="💬 Commenter ma monte" data-com-libelle="Ma monte sur ' + E(titre(m.cheval)) + ' le ' + E(String(D.jour || '').split('-').reverse().join('/')) + ' à ' + E(m.hippo) + ' R' + m.reunion + 'C' + m.course + '"></div>' : '') + '</article>';
+    }).join('') : '<div class="monte-carte st">' + T('Aucune monte pour ce jour. Choisissez une réunion, ouvrez une course et touchez le cheval que vous voulez driver ou monter.', 'No rides for this day. Choose a meeting, open a race and tap the horse you want to drive or ride.') + '</div>') + '</div>';
     // 31/12/2026 (Bruno) : chaque cheval dans son cadre compact, bien séparé des autres ;
     // 5 mots minimum partout, validation et 500 fers inchangés.
     var recitsHtml = '';
