@@ -1186,3 +1186,60 @@ body[data-page="jeu"] .jw .slip .creditSlip b.neg{color:#b00020!important}
   body[data-page="jeu"] .jw .slip .creditSlip small{font-size:11px!important}
   body[data-page="jeu"] .jw .slip .creditSlip b{font-size:16px!important}
 }
+
+/* Barre de validation compacte (31/12/2026, Bruno, après sa vidéo) :
+   l'ancien encadré prenait un pavé en bas de la page et bougeait avec
+   le défilement parmi les chevaux. La barre reste maintenant collée
+   en bas, à hauteur fixe, avec seulement le montant de la sélection,
+   ce qui restera après validation, le bouton Détail et le bouton
+   Valider. Les barres du haut restent collées en haut, les partants
+   défilent entre les deux. Le détail complet se déplie au-dessus de
+   la barre, en surimpression avec son propre défilement, sans changer
+   la hauteur de la barre ni faire monter et descendre la page.
+   Alertes et messages restent lisibles au-dessus de la barre, détail
+   fermé comme ouvert. Boutons carrés, bleu marine et doré fin,
+   écriture normale, téléphone et ordinateur. */
+body[data-page="jeu"] .jw .slip{position:sticky!important;bottom:0!important;z-index:12!important;display:block!important;background:#1d4e89!important;color:#fff!important;border-top:2px solid #C9A227!important;border-radius:0!important;padding:6px 8px!important;margin-top:6px!important;box-shadow:0 -4px 14px rgba(23,74,139,.28)!important;box-sizing:border-box!important}
+body[data-page="jeu"] .jw .slipCompact{display:grid!important;grid-template-columns:minmax(132px,auto) minmax(154px,auto) auto minmax(0,1fr)!important;gap:6px!important;align-items:stretch!important}
+body[data-page="jeu"] .jw .slipMontant,body[data-page="jeu"] .jw .slipReste{display:block!important;min-width:0!important;background:#fff!important;border:1px solid #C9A227!important;border-radius:0!important;padding:3px 9px!important;text-align:center!important;color:#174A8B!important;box-sizing:border-box!important}
+body[data-page="jeu"] .jw .slipMontant small,body[data-page="jeu"] .jw .slipReste small{display:block!important;font-size:11.5px!important;line-height:1.2!important;color:#3B5078!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body[data-page="jeu"] .jw .slipMontant b,body[data-page="jeu"] .jw .slipReste b{display:block!important;font-size:18px!important;line-height:1.2!important;font-weight:600!important;color:#174A8B!important;white-space:nowrap!important}
+body[data-page="jeu"] .jw .slipReste b.neg{color:#b00020!important}
+body[data-page="jeu"] .jw .slipDetailBtn{flex:none!important;background:#fff!important;color:#174A8B!important;border:1px solid #C9A227!important;border-radius:0!important;padding:6px 12px!important;font:inherit!important;font-size:14px!important;cursor:pointer!important;white-space:nowrap!important}
+body[data-page="jeu"] .jw .slipCompact .go{min-width:0!important;background:#fff!important;color:#1d4e89!important;border:1px solid #fff!important;border-radius:0!important;box-shadow:none!important;padding:8px 10px!important;font-size:15px!important;font-weight:600!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;cursor:pointer!important}
+body[data-page="jeu"] .jw .slipCompact .go:disabled{background:#fff!important;color:#1d4e89!important;border-color:#fff!important;opacity:.72!important;cursor:default!important}
+body[data-page="jeu"] .jw .slipHaut{position:absolute!important;left:0!important;right:0!important;bottom:100%!important;display:flex!important;flex-direction:column!important;gap:6px!important;max-height:min(62vh,560px)!important;pointer-events:none!important}
+body[data-page="jeu"] .jw .slipMessages,body[data-page="jeu"] .jw .slipDetail{pointer-events:auto!important}
+body[data-page="jeu"] .jw .slipMessages{display:flex!important;flex-direction:column!important;gap:6px!important;flex:none!important}
+body[data-page="jeu"] .jw .slipMessages .msg{margin:0!important;font-size:13.5px!important;line-height:1.35!important;font-weight:400!important;white-space:normal!important;overflow:visible!important}
+body[data-page="jeu"] .jw .slipMessages .msg:empty{display:none!important}
+body[data-page="jeu"] .jw .slipMessages .budgetSlip{background:#fff!important;color:#8f1020!important;border:1px solid #8f1020!important;border-radius:0!important;padding:6px 9px!important;box-shadow:0 3px 10px rgba(23,74,139,.18)!important}
+body[data-page="jeu"] .jw .slipMessages .slipGros{background:#fff!important;color:#7a4a00!important;border:1px solid #b7791f!important;border-radius:0!important;padding:6px 9px!important;box-shadow:0 3px 10px rgba(23,74,139,.18)!important}
+body[data-page="jeu"] .jw .slipMessages .slipMsg{background:#174A8B!important;color:#fff!important;border:1px solid #C9A227!important;border-radius:0!important;padding:6px 9px!important;box-shadow:0 3px 10px rgba(23,74,139,.18)!important}
+body[data-page="jeu"] .jw .slipMessages .slipMsg .pos{color:#b9f0c8!important}
+body[data-page="jeu"] .jw .slipMessages .slipMsg .neg{color:#ffd2d2!important}
+body[data-page="jeu"] .jw .slipDetail{background:#1d4e89!important;color:#fff!important;border:1px solid #C9A227!important;border-bottom:0!important;border-radius:0!important;padding:8px 10px!important;box-shadow:0 -4px 14px rgba(23,74,139,.28)!important;overflow-y:auto!important;min-height:0!important;box-sizing:border-box!important}
+body[data-page="jeu"] .jw .slipDetail[hidden]{display:none!important}
+body[data-page="jeu"] .jw .slipDetail .l1{font-size:14px!important}
+body[data-page="jeu"] .jw .slipDetail .lflex{margin-top:6px!important}
+body[data-page="jeu"] .jw .slipDetail .lflex button{min-height:34px!important;padding:6px 10px!important}
+body[data-page="jeu"] .jw .slipDetail .creditSlip{margin-top:6px!important}
+body[data-page="jeu"] .jw .slipDetail .creditSlip>span{padding:4px 8px!important}
+body[data-page="jeu"] .jw .slipDetail .creditSlip b{font-size:16px!important}
+body[data-page="jeu"] .jw .slipDetail .l3{display:flex!important;align-items:stretch!important;gap:6px!important;margin:7px 0 0!important}
+body[data-page="jeu"] .jw .slipDetail .mz{display:flex!important;align-items:stretch!important;flex:none!important;border:1px solid #fff!important;border-radius:0!important;overflow:hidden!important}
+body[data-page="jeu"] .jw .slipDetail .mz button{width:28px!important;background:#fff!important;color:#1d4e89!important;border:0!important;border-radius:0!important;font-size:15px!important;cursor:pointer!important}
+body[data-page="jeu"] .jw .slipDetail .mz input{width:54px!important;background:#fff!important;color:#1d4e89!important;border:0!important;text-align:center!important;font-size:14px!important;padding:7px 2px!important}
+body[data-page="jeu"] .jw .slipDetail .pan,body[data-page="jeu"] .jw .slipDetail .poub{flex:none!important;width:40px!important;background:#fff!important;border:1px solid #fff!important;color:#1d4e89!important;border-radius:0!important;font-size:16px!important;cursor:pointer!important;position:relative!important}
+body[data-page="jeu"] .jw .slipDetail .pan span{background:#102a4c!important;color:#fff!important;border:1px solid #fff!important}
+@media(max-width:700px){
+  body[data-page="jeu"] .jw .slip{padding:6px 62px 6px 6px!important}
+  body[data-page="jeu"] .jw .slipCompact{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;gap:5px!important}
+  body[data-page="jeu"] .jw .slipMontant,body[data-page="jeu"] .jw .slipReste{padding:3px 5px!important}
+  body[data-page="jeu"] .jw .slipMontant small,body[data-page="jeu"] .jw .slipReste small{font-size:11px!important}
+  body[data-page="jeu"] .jw .slipMontant b,body[data-page="jeu"] .jw .slipReste b{font-size:16px!important}
+  body[data-page="jeu"] .jw .slipDetailBtn{padding:6px 9px!important;font-size:13.5px!important}
+  body[data-page="jeu"] .jw .slipCompact .go{grid-column:1/-1!important;padding:8px 6px!important;font-size:14.5px!important}
+  body[data-page="jeu"] .jw .slipHaut{max-height:min(58vh,520px)!important}
+  body[data-page="jeu"] .jw .slipDetail{padding:7px 8px!important}
+}

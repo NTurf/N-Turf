@@ -202,7 +202,7 @@ function typesCourse(P){ var L = []; (P || []).forEach(function(k){ if (k === 'P
 // Bruno : l'erreur technique en anglais s'affichait en clair sur R1C8).
 function msgFr(e){ var m = (e && e.message) || ''; return /cannot|undefined|is not|failed to fetch|network|unexpected/i.test(m) ? 'Cette course ne peut pas s’afficher pour le moment. Ferme complètement la page et rouvre-la dans un instant.' : (m || 'Cette course ne peut pas s’afficher pour le moment.'); }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
-var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4, ARRIVEE_COURSE = false, RD_GARDER = false; // EN : Multi en 4, 5, 6 ou 7 ; RD_GARDER : changement de type de jeu ou de formule, la liste du réducteur est recochée telle quelle
+var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4, ARRIVEE_COURSE = false, RD_GARDER = false, SLIP_DETAIL = false; // EN : Multi en 4, 5, 6 ou 7 ; RD_GARDER : changement de type de jeu ou de formule, la liste du réducteur est recochée telle quelle ; SLIP_DETAIL : détail de validation déplié, gardé pendant le choix des chevaux
 
 function jj(n){ n = n || 0; return n + ' jour' + (n > 1 ? 's' : '') + ' de jeu'; }
 // Disponible pour jouer la prochaine course, en gros sur la tuile « Disponible »
@@ -824,37 +824,55 @@ function blocCredit(tot){
 }
 function slip(){
   var nb = nbComb(), MISE = miseU(), tot = Math.round(nb * MISE * 100) / 100, t = TY[T];
-  var h = '<div class="slip">';
-  if (PAN.length) h += '<div class="panl"><b>Panier</b>' + PAN.map(function(p, i){ return '<div class="it"><span>' + E(p.lib) + '<br><small>' + p.nb + ' × ' + N(p.jeu.mise) + ' = <b>' + N(p.total) + '</b></small></span><button type="button" data-pr="' + i + '" aria-label="Retirer">✕</button></div>'; }).join('') + '</div>';
-  // Outil compact en deux rangées (30/12/2026, Bruno, maquette validée) :
-  // rangée 1, type de jeu en toutes lettres et sélection à gauche,
-  // combinaisons et total à droite ; rangée 2, mise, validation, panier, corbeille.
+  var ptot = ptot0(), montant = Math.round(((nb ? tot : 0) + ptot) * 100) / 100;
+  var dispo = dispoCourse(), reste = dispo == null ? null : Math.round((dispo - montant) * 100) / 100;
+  // Barre de validation compacte (31/12/2026, Bruno) : toujours visible
+  // en bas pendant le choix des chevaux, avec seulement le montant de
+  // la sélection, ce qui restera après validation, le bouton Détail et
+  // le bouton Valider. Le détail complet se déplie au-dessus de la
+  // barre, sans changer sa hauteur ni faire monter et descendre la
+  // page : résumé du ticket, Flexi, décompte complet, mise, panier et
+  // corbeille y restent accessibles. Les alertes et les messages
+  // restent lisibles au-dessus de la barre, détail fermé comme ouvert.
+  var messages = '';
+  if (!PAYS && D && D.budget) {
+    messages += '<p class="msg budgetSlip" id="budgetSlip">' + txtBudgetSlip(tot) + '</p>';
+  }
+  // Budget : Picsou prête au plus le complément jusqu'à 20 neurones par course ; au-delà, il faut ton propre capital
+  if (!PAYS && tot > 20) messages += '<p class="msg slipGros">⚠ Gros ticket : ' + N(tot) + ' neurones. Picsou prête au plus jusqu\'à 20 neurones par course ; le reste doit venir de ton capital accumulé' + (CPT ? ' (tu as ' + N(CPT.capital) + ' neurones disponibles)' : '') + (nb > 1 ? '. Le Flexi 50 % ou 25 % peut le faire rentrer.' : '.') + '</p>';
+  messages += '<p class="msg slipMsg" id="msg">' + MSG + '</p>';
+
+  var detail = '';
+  if (PAN.length) detail += '<div class="panl"><b>Panier</b>' + PAN.map(function(p, i){ return '<div class="it"><span>' + E(p.lib) + '<br><small>' + p.nb + ' × ' + N(p.jeu.mise) + ' = <b>' + N(p.total) + '</b></small></span><button type="button" data-pr="' + i + '" aria-label="Retirer">✕</button></div>'; }).join('') + '</div>';
   var ecSel = ecrit();
-  h += '<div class="l1"><span class="resume"><b>' + nomTicket() + (T !== 'MU' && F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + '</b>' + (ecSel ? ' · <span class="ec">' + ecSel + '</span>' : '') + '</span><span class="totwrap"><small id="flx">' + flexiTxt() + '</small>' + nb + ' combinaison' + (nb > 1 ? 's' : '') + ' × <span id="miseComb">' + N(MISE) + '</span> = <b class="tot">' + N(tot) + ' neurone' + (tot > 1 ? 's' : '') + '</b></span></div>';
+  detail += '<div class="l1"><span class="resume"><b>' + nomTicket() + (T !== 'MU' && F !== 'unitaire' ? ' ' + FNOM[F].toLowerCase() : '') + '</b>' + (ecSel ? ' · <span class="ec">' + ecSel + '</span>' : '') + '</span><span class="totwrap"><small id="flx">' + flexiTxt() + '</small>' + nb + ' combinaison' + (nb > 1 ? 's' : '') + ' × <span id="miseComb">' + N(MISE) + '</span> = <b class="tot">' + N(tot) + ' neurone' + (tot > 1 ? 's' : '') + '</b></span></div>';
   // Flexi visible (30/12/2026, Bruno) : jouer moins cher se choisit en
-  // boutons Plein / Flexi 50 % / Flexi 25 % dans l'outil, au lieu d'être
-  // caché derrière le bouton moins de la mise. Exemple : Multi en 4
-  // combiné avec 5 chevaux, 5 combinaisons à 3 = 15, Flexi 50 % = 7,50,
-  // Flexi 25 % = 3,75. Bouton grisé avec la raison quand le jeu ou le
-  // ticket ne permet pas encore de descendre (simples, ticket unitaire).
+  // boutons Plein / Flexi 50 % / Flexi 25 % dans le détail, au lieu
+  // d'être caché derrière le bouton moins de la mise. Bouton grisé
+  // avec la raison quand le jeu ou le ticket ne permet pas encore de
+  // descendre (simples, ticket unitaire).
   if (!PAYS && t) {
     var Lfx = coefs(), simples = (T === 'SG' || T === 'SP' || T === 'SGP');
     var pot = simples ? [] : ((T === 'QN' || T === 'MU' || T === 'DQ') ? [0.5, 0.25] : [0.5]);
-    h += '<div class="lflex"><span class="flexLab">Mise par combinaison :</span>' +
+    detail += '<div class="lflex"><span class="flexLab">Mise par combinaison :</span>' +
       '<button type="button" data-flexi="1" class="' + (COEF === 1 ? 'on' : '') + '" aria-pressed="' + (COEF === 1) + '">Plein ' + N(tarif()) + '</button>' +
       pot.map(function(c){ var ok = Lfx.indexOf(c) >= 0; return '<button type="button" data-flexi="' + c + '" class="' + (COEF === c ? 'on' : '') + '" aria-pressed="' + (COEF === c) + '"' + (ok ? '' : ' disabled title="Flexi dès 2 combinaisons, en combiné ou en champ"') + '>Flexi ' + (c * 100) + ' % · ' + N(Math.round(tarif() * c * 100) / 100) + '</button>'; }).join('') +
       (simples ? '<span class="flexNote">Pas de Flexi sur les simples, mise au − / +.</span>'
         : (!Lfx.length ? '<span class="flexNote">' + (T === 'MU' ? 'Flexi dès 2 combinaisons : passe en combiné, par exemple Multi en 4 avec 5 chevaux = 5 combinaisons.' : 'Flexi dès 2 combinaisons, en combiné ou en champ.') + '</span>' : '')) +
       '</div>';
   }
-  if (!PAYS && D && D.budget) { var dispoB = dispoCourse();
-    h += '<p class="msg budgetSlip" id="budgetSlip" style="color:' + (tot + ptot0() > dispoB + 0.001 ? '#b00020' : '#14532d') + '">' + txtBudgetSlip(tot) + '</p>'; }
-  // Budget : Picsou prête au plus le complément jusqu'à 20 neurones par course ; au-delà, il faut ton propre capital
-  if (!PAYS && tot > 20) h += '<p class="msg" style="color:#8a5a00">⚠ Gros ticket : ' + N(tot) + ' neurones. Picsou prête au plus jusqu\'à 20 neurones par course ; le reste doit venir de ton capital accumulé' + (CPT ? ' (tu as ' + N(CPT.capital) + ' neurones disponibles)' : '') + (nb > 1 ? '. Le Flexi 50 % ou 25 % peut le faire rentrer.' : '.') + '</p>';
-  var ptot = PAN.reduce(function(s, p){ return s + p.total; }, 0);
-  h += blocCredit(nb ? tot : 0);
-  h += '<div class="l3"><span class="mz"><button type="button" id="mm" aria-label="Mise moins">−</button><input id="mise" inputmode="decimal" aria-label="Mise en neurones" value="' + N(MISE) + '"><button type="button" id="mp" aria-label="Mise plus">+</button></span><button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '') + '</button><button type="button" class="pan" id="ajout" title="Ajouter au panier" aria-label="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button></div><p class="msg" id="msg">' + MSG + '</p></div>';
-  return h;
+  detail += blocCredit(nb ? tot : 0);
+  detail += '<div class="l3"><span class="mz"><button type="button" id="mm" aria-label="Mise moins">−</button><input id="mise" inputmode="decimal" aria-label="Mise en neurones" value="' + N(MISE) + '"><button type="button" id="mp" aria-label="Mise plus">+</button></span><button type="button" class="pan" id="ajout" title="Ajouter au panier" aria-label="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button></div>';
+
+  return '<div class="slip' + (SLIP_DETAIL ? ' detailOuvert' : '') + '">' +
+    '<div class="slipHaut"><div class="slipMessages">' + messages + '</div>' +
+    '<div class="slipDetail" id="slipDetail"' + (SLIP_DETAIL ? '' : ' hidden') + '>' + detail + '</div></div>' +
+    '<div class="slipCompact">' +
+      '<span class="slipMontant"><small>' + (PAN.length ? 'Montant à valider, panier compris' : 'Montant de la sélection') + '</small><b id="creditMontantCompact">' + N(montant) + '</b></span>' +
+      '<span class="slipReste"><small>Il restera après validation</small><b id="creditResteCompact"' + (reste != null && reste < 0 ? ' class="neg"' : '') + '>' + (reste == null ? '—' : N(reste)) + '</b></span>' +
+      '<button type="button" class="slipDetailBtn" id="slipDetailBtn" aria-expanded="' + (SLIP_DETAIL ? 'true' : 'false') + '" aria-controls="slipDetail">Détail ' + (SLIP_DETAIL ? '▴' : '▾') + '</button>' +
+      '<button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(montant) + ')' : '') + '</button>' +
+    '</div></div>';
 }
 function jeuCourant(){ var j = {t:T, formule:F, chevaux:SEL.slice(), bases:B.slice(), associes:AS.slice(), toutOrdre:TOUT, places: parPlace() ? PL.map(function(v){ return v || 'X'; }) : null, mise:miseU()}; if (T === 'MU' && !PAYS) j.en = EN; return j; }
 // Réducteur (26/12/2026, Bruno) : jouer tous les tickets de 5 en un seul coup, en neurones.
@@ -985,6 +1003,18 @@ function brancherCourse(){
   document.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-a'); var k = B.indexOf(n); if (k >= 0) B.splice(k, 1); var q = PL.indexOf(n); if (q >= 0) PL[q] = null; bascule(AS, n); MSG = ''; dessinerCourse(); }; });
   document.querySelectorAll('[data-pr]').forEach(function(b){ b.onclick = function(){ PAN.splice(+b.getAttribute('data-pr'), 1); dessinerCourse(); }; });
   $('vider').onclick = function(){ SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = ''; dessinerCourse(); };
+  // Détail de validation (31/12/2026, Bruno) : il se déplie au-dessus
+  // de la barre compacte, sans redessiner la course et sans déplacer
+  // la page. L'état ouvert ou fermé est gardé pendant le choix des
+  // chevaux, d'un redessin à l'autre.
+  if ($('slipDetailBtn')) $('slipDetailBtn').onclick = function(){
+    SLIP_DETAIL = !SLIP_DETAIL;
+    var det = $('slipDetail'), barre = document.querySelector('.jw .slip');
+    if (det) det.hidden = !SLIP_DETAIL;
+    if (barre) barre.classList.toggle('detailOuvert', SLIP_DETAIL);
+    this.setAttribute('aria-expanded', SLIP_DETAIL ? 'true' : 'false');
+    this.textContent = 'Détail ' + (SLIP_DETAIL ? '▴' : '▾');
+  };
   // la mise saisie est ramenée au montant permis le plus proche : Flexi (si permis), puis 1, 2, 3… fois le tarif
   function lireMise(){ var v = parseFloat(String($('mise').value).replace(',', '.')); if (isNaN(v)) return; var k = v / tarif(), L = coefs(); COEF = k >= 1 ? Math.max(1, Math.round(k)) : (L.length ? L.reduce(function(a, b){ return Math.abs(b - k) < Math.abs(a - k) ? b : a; }, 1) : 1); }
   // + / − et saisie de la mise : on ne met à jour que la mise et les totaux, sans redessiner la course (la page ne saute plus, 18/12/2026)
@@ -994,7 +1024,7 @@ function brancherCourse(){
     if ($('flx')) $('flx').textContent = flexiTxt();
     document.querySelectorAll('[data-flexi]').forEach(function(b){ var on = +b.getAttribute('data-flexi') === COEF; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     var zt = document.querySelector('.slip .tot'); if (zt) zt.textContent = N(tot) + ' neurone' + (tot > 1 ? 's' : '');
-    var zb = $('budgetSlip'); if (zb && D && D.budget) { var dispoB = dispoCourse(); zb.innerHTML = txtBudgetSlip(tot); zb.style.color = (tot + ptot > dispoB + 0.001 ? '#b00020' : '#14532d');
+    var zb = $('budgetSlip'); if (zb && D && D.budget) { var dispoB = dispoCourse(); zb.innerHTML = txtBudgetSlip(tot);
       // 30/12/2026 (Bruno) : dès que le ticket rentre dans le disponible, l'ancien
       // message d'erreur s'efface, on peut valider aussitôt sans écran figé.
       if (tot + ptot <= dispoB + 0.001 && MSG.indexOf('class="neg"') >= 0) { MSG = ''; if ($('msg')) $('msg').innerHTML = ''; } }
@@ -1002,12 +1032,13 @@ function brancherCourse(){
     // Décompte du crédit (31/12/2026) : la mise changée au + / − ou
     // saisie met aussi à jour le montant et le reste, sans redessin.
     var dispoC = dispoCourse(), montantC = Math.round(((nb ? tot : 0) + ptot) * 100) / 100;
-    if (dispoC != null && $('creditReste')) {
+    if ($('creditMontantCompact')) $('creditMontantCompact').textContent = N(montantC);
+    if (dispoC != null) {
       var resteC = Math.round((dispoC - montantC) * 100) / 100;
-      $('creditDispo').textContent = N(dispoC);
-      $('creditMontant').textContent = N(montantC);
-      $('creditReste').textContent = N(resteC);
-      $('creditReste').classList.toggle('neg', resteC < 0);
+      if ($('creditDispo')) $('creditDispo').textContent = N(dispoC);
+      if ($('creditMontant')) $('creditMontant').textContent = N(montantC);
+      if ($('creditReste')) { $('creditReste').textContent = N(resteC); $('creditReste').classList.toggle('neg', resteC < 0); }
+      if ($('creditResteCompact')) { $('creditResteCompact').textContent = N(resteC); $('creditResteCompact').classList.toggle('neg', resteC < 0); }
     }
   }
   $('mise').onchange = function(){ lireMise(); majMise(); };
