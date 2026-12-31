@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mon algorithme Quinté+ (test Bruno) · N-TURF.net</title>
+<title>Mon algorithme Quinté+ · N-TURF.net</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{--fond:#f6f8fb;--carte:#ffffff;--texte:#243a56;--marine:#2a4d77;--entete:#2a4d77;--tableau:#2a4d77;--dore:#c2a15c;--encadre:#d3deeb;--note:#ffffff;--resultat:#ffffff;--taille:11.5px;--bord:1px;--espace:3px;--coin:0px}
@@ -53,6 +53,7 @@ details.expl .note,details.expl .core{margin:2px 0}
 #designPanel button.pastille[aria-pressed="true"]{outline:3px solid var(--dore);outline-offset:1px}
 #designPanel input[type=range]{flex:1;min-width:70px;accent-color:var(--dore)}
 #designPanel .val{min-width:34px;color:color-mix(in srgb,var(--texte) 72%,var(--carte))}
+.navq{display:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;padding:5px 8px;background:var(--fond);scrollbar-width:thin}.navq a{flex:1 0 auto;min-width:max-content;white-space:nowrap;text-align:center;padding:5px 4px;border:1.5px solid var(--dore);background:#fff;color:var(--texte);text-decoration:none;font-size:11.5px}.navq a.on{background:var(--marine);color:#fff}
 @media(max-width:900px){
  #zone{grid-template-columns:minmax(0,1fr);gap:3px}
  .c-titre,.c-res,.c-cal,.c-etapes,.c-tableau,.c-test{grid-column:1;grid-row:auto}
@@ -66,17 +67,18 @@ details.expl .note,details.expl .core{margin:2px 0}
  }
 </style>
 </head><body>
-<header><div class="brand">N-TURF.net</div><div class="sub">Pronostics Quinté+ · Outil en test, sur invitation seulement</div></header>
+<header><div class="brand">N-TURF.net</div><div class="sub">Pronostics Quinté+ · Réservé aux membres connectés</div></header>
+<nav class="navq" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a href="/hippodrome.html#quinte">Pronos Hippodrome</a><a href="/hippodrome.html#photos">Photos</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a class="on" aria-current="page" href="/admin-outil-quinte.html">Mon algorithme</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
 <main>
 <section class="card" id="refus" hidden>
 <h1>Mon algorithme Quinté+</h1>
-<p>Cette page est en test, accessible seulement avec le lien accordé par Bruno, ou connecté avec son compte. Sans ce lien, elle reste fermée.</p>
+<p>Cette page est réservée aux membres connectés. <a href="/inscription.html#connexion">Connecte-toi</a> ou <a href="/inscription.html">inscris-toi gratuitement</a>.</p>
 </section>
 <div id="designZone"></div>
 <div id="zone" hidden>
 <section class="card c-titre">
 <div class="ligne"><h1>Mon algorithme Quinté+</h1><span id="courseTitre">Chargement du Quinté du jour…</span></div>
-<details class="expl"><summary>Test sur invitation, non publié.</summary><p class="note"><strong>Test sur invitation, non publié.</strong> Je coche mes choix du tableau, je dis combien de chevaux je veux, de 1 à 8, la liste ressort triée. Aucune promesse de gain.</p></details>
+<details class="expl"><summary>Comment ça marche.</summary><p class="note">Je coche mes choix du tableau, je dis combien de chevaux je veux, de 1 à 8, la liste ressort triée. Aucune promesse de gain.</p></details>
 <p id="synthesePublique"></p>
 <div class="crois"><b>Je croise :</b><span class="crit" id="crois" style="margin:0"></span><span id="croisRes">Coche deux classements ou plus, par exemple TCR et Perso, ou TCR, Perso et ALGO ensemble.</span></div>
 <div class="crois"><b>Je travaille sur :</b><span class="crit" id="lignesSel" style="margin:0"></span><b>Colonnes :</b><span class="crit" id="colonnesSel" style="margin:0"></span><span id="ligneColRes">Coche une ligne ou plusieurs et des colonnes, par exemple Ligne A colonnes 1, 2, 3, ou Lignes A et B colonnes 1 à 4.</span></div>
@@ -429,8 +431,7 @@ function testerArchive(){
    membres. Aperçu immédiat, Enregistrer garde un brouillon sur le
    serveur (Bruno seul le voit), Publier le design enregistre le
    réglage validé sur le serveur : c'est celui que voient les invités
-   et celui qui sera repris tel quel sur la future page membres.
-   L'outil lui-même n'est pas publié aux membres ce tour. */
+   et celui qui est repris tel quel sur la page membres. */
 var DESIGN_DEFAUT={fond:'#f6f8fb',carte:'#ffffff',texte:'#243a56',marine:'#2a4d77',
  entete:'#2a4d77',tableau:'#2a4d77',dore:'#c2a15c',encadre:'#d3deeb',resultat:'#ffffff',
  taille:11.5,douceur:0,bord:1,espace:3,coin:0};
@@ -479,8 +480,8 @@ function etatDesign(){
  var el=$('designEtat');if(!el)return;
  var brouillonDifferent=designBrouillon&&JSON.stringify(designBrouillon)!==JSON.stringify(designPublie||DESIGN_DEFAUT);
  el.textContent=brouillonDifferent
-  ?'État : brouillon non publié. Toi seul vois ce brouillon, les invités gardent le design publié. Quand tu es satisfait, clique « Publier le design ».'
-  :(designPublie?'État : design publié et validé, gardé sur le serveur. La future page membres reprendra ce réglage tel quel.'
+  ?'État : brouillon non publié. Toi seul vois ce brouillon, les membres gardent le design publié. Quand tu es satisfait, clique « Publier le design ».'
+  :(designPublie?'État : design publié et validé, gardé sur le serveur. La page membres reprend ce réglage tel quel.'
    :'État : design doux par défaut, pas encore publié. Règle à ton goût, puis « Publier le design » quand tu es satisfait.');
 }
 /* Panneau simple en liste claire (31/12/2026) : le mode clic direct,
@@ -505,9 +506,9 @@ function envoyerDesign(etat){
  .then(function(r){return r.json()}).then(function(j){
   if(j.ok){
    if(etat==='publie'){designPublie=j.design;designBrouillon=j.design;
-    messageDesign('Design publié et validé, gardé sur le serveur. La future page membres reprendra ce réglage tel quel.');}
+    messageDesign('Design publié et validé, gardé sur le serveur. La page membres reprend ce réglage tel quel.');}
    else{designBrouillon=j.design;
-    messageDesign('Brouillon enregistré sur le serveur, pour toi seul. Les invités gardent le design publié.');}
+    messageDesign('Brouillon enregistré sur le serveur, pour toi seul. Les membres gardent le design publié.');}
    etatDesign();
   }else messageDesign(j.erreur||'Enregistrement impossible.');
  }).catch(function(){messageDesign('Enregistrement impossible pour le moment.')});
@@ -519,7 +520,7 @@ function dessinerPanneauDesign(){
   +'<p class="legend">Une ligne par zone : clique une pastille, seule cette zone change, tout de suite. '
   +'Couleurs prédéfinies bleu marine et doré, pas de couleurs folles. Le fond autour de la feuille va du très clair au bleu marine foncé, pour essayer le rendu plus foncé. '
   +'« Enregistrer le brouillon » garde ton essai pour toi seul. '
-  +'« Publier le design » quand tu es satisfait : les invités le voient, la future page membres le reprendra tel quel. '
+  +'« Publier le design » quand tu es satisfait : les membres le voient. '
   +'Ce panneau n’est visible ni avec le lien d’invitation, ni par les membres.</p>'
   +'<p class="legend" id="designEtat"></p><div class="grille">'
   +DESIGN_COULEURS.map(function(c){return '<div class="ligne-design"><span class="nom-zone">'+esc(c[1])+'</span><span class="pastilles">'

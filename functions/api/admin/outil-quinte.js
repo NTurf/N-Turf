@@ -3,20 +3,19 @@ import { recalculerQuinte, enrichirQuinte, isoDe, initQuinte } from '../../_quin
 import { completerCalculQuinte } from '../../_quinte_calcul.js';
 import { jourParis } from '../../_jeu.js';
 
-// Outil « Mon algorithme Quinté+ » (31/12/2026) : en test, aucun lien
-// dans les menus publics, page noindex. Accès : administrateur (compte
-// Enthurf), ou lien d'invitation accordé par Bruno (Hervé, pour tester).
+// Outil « Mon algorithme Quinté+ » (31/12/2026) : publié aux membres
+// connectés, accès depuis la barre Quinté+. Le lien d'invitation accordé
+// par Bruno reste valable.
 // Seule l'empreinte SHA-256 du lien est ici, jamais le lien lui-même :
 // Bruno révoque l'accès en changeant cette empreinte. Sans lien valide,
-// visiteur et membre lambda sont refusés. Les entrées du tableau Quinté
-// ne sortent que par cette route réservée ; rien n'est ajouté aux pages
-// publiques. Calibrages gardés par compte, l'invité a les siens à part.
+// visiteur non connecté est refusé. Les entrées du tableau Quinté ne
+// sortent que par cette route réservée aux membres ; rien n'est ajouté
+// aux pages publiques. Calibrages gardés par compte, l'invité a les siens.
 const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
 const cleCalibrages = (uid) => 'outil-quinte-calibrages-' + uid;
 // Design de la page (31/12/2026) : brouillon visible par Bruno seul,
-// design publié et validé gardé sur le serveur, vu par les invités et
-// repris tel quel sur la future page membres. L'outil n'est pas publié
-// aux membres pour autant.
+// design publié et validé gardé sur le serveur, vu par les membres et
+// les invités.
 const CLE_DESIGN_BROUILLON = 'outil-quinte-design-brouillon';
 const CLE_DESIGN_PUBLIE = 'outil-quinte-design-publie';
 const COULEURS_DESIGN = ['fond', 'carte', 'texte', 'marine', 'entete', 'tableau', 'dore', 'encadre', 'resultat'];
@@ -52,13 +51,13 @@ async function lienInviteValide(request) {
   return hex === EMPREINTE_LIEN_INVITE;
 }
 
-async function adminSeul(env, request) {
+async function membreOuInvite(env, request) {
   if (!env.DB) return { erreur: noDb() };
   await initDb(env.DB);
   const u = await currentUser(env.DB, request);
-  if (u && u.role === 'admin') return { u };
+  if (u) return { u };
   if (await lienInviteValide(request)) return { u: { id: 'invite-herve', role: 'invite' } };
-  return { erreur: json({ erreur: 'Outil en test, accès sur invitation de Bruno seulement.' }, 403) };
+  return { erreur: json({ erreur: 'Connecte-toi avec ton compte membre pour ouvrir Mon algorithme Quinté+.' }, 403) };
 }
 
 // La saisie Quinté à tester : celle du jour, sinon celle de demain déjà
@@ -80,7 +79,7 @@ async function saisieATester(db) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const { u, erreur } = await adminSeul(env, request);
+  const { u, erreur } = await membreOuInvite(env, request);
   if (erreur) return erreur;
   const db = env.DB;
   const saisie = await saisieATester(db);
@@ -172,14 +171,14 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const { u, erreur } = await adminSeul(env, request);
+  const { u, erreur } = await membreOuInvite(env, request);
   if (erreur) return erreur;
   let b;
   try { b = await request.json(); } catch { return json({ erreur: 'Demande illisible.' }, 400); }
   if (b && b.action === 'design') {
     // Réglages design : Bruno administrateur seulement, jamais le lien
-    // d'invitation. Brouillon pour lui seul, ou design publié et validé
-    // gardé sur le serveur pour la future page membres.
+    // d'invitation ni les membres. Brouillon pour lui seul, ou design
+    // publié et validé gardé sur le serveur pour la page membres.
     if (u.role !== 'admin') {
       return json({ erreur: 'Réglages design réservés à Bruno.' }, 403);
     }
