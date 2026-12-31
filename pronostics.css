@@ -424,12 +424,15 @@ body.pronos-uniforme table.etq-table td small{color:#5A6B85!important;font-size:
    doré. Ordinateur : une seule ligne. Téléphone : comme sur la page
    Pronos Quinté+, boutons dans le cadre sans débordement. */
 body.pronos-uniforme .pq-boutons-ligne{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:thin}
-body.pronos-uniforme .pq-boutons-ligne a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:0;border:1.5px solid #C9960C;background:#fff;color:#174A8B;font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 #fff;overflow:hidden;text-overflow:ellipsis}
+body.pronos-uniforme .pq-boutons-ligne a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:0;border:1.5px solid #C9960C;background:#fff;color:#174A8B;font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 0 #fff;overflow:visible}
 body.pronos-uniforme .pq-boutons-ligne a:hover{background:#EAF0FA;border-color:#174A8B}
 body.pronos-uniforme .pq-boutons-ligne a.on{background:#174A8B;color:#F0B429;border-color:#174A8B}
 @media(min-width:900px){
-  body.pronos-uniforme .pq-boutons-ligne{overflow:visible;gap:3px}
-  body.pronos-uniforme .pq-boutons-ligne a{flex:1 1 auto;min-width:0;padding:5px 2px;font-size:11.5px;font-weight:600;letter-spacing:0}
+  /* 31/12/2026 (Bruno) : écriture des boutons adaptée, largeur de chaque
+     bouton proportionnelle à son libellé, libellés entiers jamais coupés,
+     une seule ligne dans le cadre. */
+  body.pronos-uniforme .pq-boutons-ligne{overflow-x:auto;overflow-y:hidden;gap:3px}
+  body.pronos-uniforme .pq-boutons-ligne a{flex:1 0 auto;min-width:max-content;padding:5px 4px;font-size:11.5px;font-weight:600;letter-spacing:0;overflow:visible}
 }
 @media(max-width:700px){
   body.pronos-uniforme .pq-boutons-ligne{flex-wrap:nowrap;overflow-x:auto;gap:3px;margin:0 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}

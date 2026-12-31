@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/pronostics.css?v=20261231nav-quinte-photos">
+<link rel="stylesheet" href="/pronostics.css?v=20261231nav-quinte-ecriture">
 <style>
 /* Analyse Quinté d'Hippodrome, actualisée aux couleurs du site
    (30/12/2026, Bruno) : fond bleu très clair, carte blanche ombre fine,
@@ -86,10 +86,10 @@
 
 <style>/* 30/12/2026 (Bruno) : même rangée de boutons Quinté+ qu'en haut de la page Pronos Quinté+ (cette page ne charge pas pronostics.css) */
 .pq-boutons-ligne{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:thin;font-family:'Barlow',Arial,sans-serif}
-.pq-boutons-ligne a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:0;border:1.5px solid #C9960C;background:#fff;color:#174A8B;font-size:13.5px;font-weight:700;text-decoration:none;box-shadow:inset 0 1px 0 #fff;overflow:hidden;text-overflow:ellipsis}
+.pq-boutons-ligne a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px 10px;border-radius:0;border:1.5px solid #C9960C;background:#fff;color:#174A8B;font-size:13.5px;font-weight:700;text-decoration:none;box-shadow:inset 0 1px 0 #fff;overflow:visible}
 .pq-boutons-ligne a:hover{background:#EAF0FA;border-color:#174A8B}
 .pq-boutons-ligne a.on{background:#174A8B;color:#F0B429;border-color:#174A8B}
-@media(min-width:900px){.pq-boutons-ligne{overflow:visible;gap:3px}.pq-boutons-ligne a{flex:1 1 auto;min-width:0;padding:5px 2px;font-size:11.5px;font-weight:600}}
+@media(min-width:900px){.pq-boutons-ligne{overflow-x:auto;overflow-y:hidden;gap:3px}.pq-boutons-ligne a{flex:1 0 auto;min-width:max-content;padding:5px 4px;font-size:11.5px;font-weight:600;overflow:visible}}
 @media(max-width:700px){.pq-boutons-ligne{flex-wrap:nowrap;overflow-x:auto;gap:3px;margin:0 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.pq-boutons-ligne a{flex:none;min-width:0;min-height:32px;padding:4px 8px;font-size:11.5px;font-weight:400;white-space:nowrap;line-height:1.15}.pq-boutons-ligne a.on{font-weight:600}}
 </style>
 </head>
