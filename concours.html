@@ -153,7 +153,7 @@
       if (D.tous && D.tous.length) {
         t.innerHTML = '<h2>Les pronostics validés (' + D.tous.length + ')</h2>' + D.tous.map(function(p){
           return '<div class="ptous"><div class="summ"><b>' + (p.robot ? '🤖 ' : '') + E(p.pseudo) + '</b> <span class="lst">' + p.chevaux.slice(0, F7() ? 7 : 8).map(function(n){ return '<i>' + n + '</i>'; }).join('') + '</span>' + (F7() ? ' <small>compl. ' + p.chevaux[7] + '</small>' : '') + (p.saisi ? '<br><small class="note2">validé le ' + quand(p.saisi) + '</small>' : '') + (p.corrige ? ' <small class="note2">· ✎ corrigé par l\'administrateur</small>' : '') + '</div></div>';
-        }).join('') + '<p class="note2">Tu les vois parce que tu participes aujourd\'hui. Les gains apparaîtront dès l\'arrivée validée.</p>';
+        }).join('') + '<p class="note2">' + (D.moi ? 'Ton pronostic est validé, tu vois ceux des autres.' : 'Tu les vois parce que tu as joué aujourd\'hui, mais ton pronostic du concours n\'est pas encore validé : remplis les 8 cases et valide ci-dessus.') + ' Les gains apparaîtront dès l\'arrivée validée.</p>';
         t.hidden = false;
       } else verrouTous(t);
       return;
@@ -220,20 +220,37 @@
       var n = parseInt(pa.getAttribute('data-n'), 10), k = choix.indexOf(n);
       if (k >= 0) choix[k] = undefined;
       else { var libre = -1; for (var i = 0; i < 8; i++) if (!choix[i]) { libre = i; break; } if (libre < 0) return; choix[libre] = n; }
-      dessinerJeu();
-    } else if (pc && modifiable()) { choix[parseInt(pc.getAttribute('data-i'), 10)] = undefined; dessinerJeu(); }
+      pretValider = ''; document.getElementById('valider').textContent = '✓ Valider mon pronostic'; dessinerJeu();
+    } else if (pc && modifiable()) { choix[parseInt(pc.getAttribute('data-i'), 10)] = undefined; pretValider = ''; document.getElementById('valider').textContent = '✓ Valider mon pronostic'; dessinerJeu(); }
   });
+  // 31/12/2026 : confirmation dans la page, en deux clics, sans fenêtre du navigateur
+  // (la fenêtre confirm() pouvait être refusée en silence, le pronostic n'était jamais envoyé).
+  var pretValider = '';
   document.getElementById('valider').onclick = function(){
-    var m = document.getElementById('msg'), L = [];
+    var m = document.getElementById('msg'), L = [], btn = this;
     for (var i = 0; i < 8; i++) L.push(choix[i]);
     if (L.some(function(x){ return !x; })) { m.className = 'msg err'; m.textContent = 'Il faut remplir les 8 cases.'; return; }
-    if (!confirm('Valider ce pronostic : ' + (F7() ? L.slice(0, 7).join(' - ') + ' (complément ' + L[7] + ')' : L.join(' - ')) + ' ?\n\nUne fois validé, il ne pourra plus être modifié. En échange, tu verras les pronostics des autres et la synthèse.')) return;
+    var cle = L.join('-');
+    if (pretValider !== cle) {
+      pretValider = cle;
+      btn.textContent = '✓ Confirmer définitivement : ' + L.join(' - ');
+      m.className = 'msg'; m.textContent = 'Pronostic : ' + (F7() ? L.slice(0, 7).join(' - ') + ' (complément ' + L[7] + ')' : L.join(' - ')) + '. Une fois confirmé, il ne pourra plus être modifié. Clique encore une fois sur le bouton pour confirmer, ou change un cheval pour corriger.';
+      return;
+    }
+    btn.disabled = true;
     m.className = 'msg'; m.textContent = 'Enregistrement…';
     fetch('/api/concours/prono', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({chevaux: L})})
       .then(function(r){ return r.json(); }).then(function(d){
-        if (d.ok) { D.moi = {chevaux: d.chevaux, saisi: d.saisi}; chargerJour().then(chargerCl); } // le prono débloque aussitôt synthèse et classements
-        else { m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
-      }).catch(function(){ m.className = 'msg err'; m.textContent = 'Connexion impossible, réessaie.'; });
+        btn.disabled = false;
+        if (d.ok) {
+          D.moi = {chevaux: d.chevaux, saisi: d.saisi};
+          chargerJour().then(function(){
+            if (D.moi) { m.className = 'msg ok'; m.textContent = '🔒 Pronostic validé' + (D.moi.saisi ? ' le ' + quand(D.moi.saisi) : '') + ' : ' + D.moi.chevaux.join(' - ') + '. Il est verrouillé.'; }
+            else { pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = 'Le pronostic ne s\'est pas enregistré, réessaie de valider.'; }
+            chargerCl();
+          });
+        } else { pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
+      }).catch(function(){ btn.disabled = false; pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = 'Connexion impossible, réessaie.'; });
   };
 
   // Compte à rebours jusqu'à la clôture

@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, noDb, pseudoAffiche } from '../../_auth.js';
 import { initConcours, initCorrections, calculerSiPret, courseDuJour, ajouterRobots, jourConcours, isoVersFr, misesDu, miseDu, formatDu, syntheseCollective, tablePronos, joueurTM, JEUX_TM } from '../../_concours.js';
 import { prepEcurie } from '../../_ecurie.js';
 import { exAequo } from '../../_pmu.js';
@@ -46,7 +46,7 @@ export async function onRequestGet({ request, env }) {
     await initCorrections(db);
     const corr = salle === 'tm' ? new Set() : new Set(((await db.prepare('SELECT DISTINCT user_id FROM concours_corrections WHERE date = ?').bind(iso).all()).results || []).map((x) => x.user_id));
     const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.chevaux, p.retenu, p.gains, p.detail, p.saisi${salle === 'tm' ? ', p.mise, p.jeux' : ''} FROM ${T} p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
-    out.tous = rows.map((r) => ({ pseudo: r.pseudo, robot: r.role === 'robot', chevaux: JSON.parse(r.chevaux), saisi: r.role === 'robot' ? null : r.saisi, corrige: corr.has(r.id),
+    out.tous = rows.map((r) => ({ pseudo: pseudoAffiche(r.pseudo), robot: r.role === 'robot', chevaux: JSON.parse(r.chevaux), saisi: r.role === 'robot' ? null : r.saisi, corrige: corr.has(r.id),
       retenu: calc && r.retenu ? JSON.parse(r.retenu) : null, gains: calc ? r.gains || 0 : null, net: calc ? Math.round(((r.gains || 0) - (r.mise != null ? r.mise : miseDu(iso))) * 100) / 100 : null, mise: r.mise != null ? r.mise : null, jeux: r.jeux ? JSON.parse(r.jeux) : null, detail: calc && r.detail ? JSON.parse(r.detail) : [] }))
       .sort((a, b) => calc ? (b.gains - a.gains || a.pseudo.localeCompare(b.pseudo)) : ((a.robot - b.robot) || String(a.saisi).localeCompare(String(b.saisi))));
     out.synthese = await syntheseCollective(db, iso, salle);

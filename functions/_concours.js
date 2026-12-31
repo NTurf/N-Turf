@@ -1,7 +1,7 @@
 // Concours Quinté+ N-TURF : règles validées par Bruno le 23/11/2026
 // Monnaie : fers à cheval. Gain = rapport PMU pour 1 € × mise d'une combinaison.
 import { BASE, cache, get, preparer, groupesArrivee, variantesArrivee } from './_pmu.js';
-import { lireContenu } from './_auth.js';
+import { lireContenu, pseudoAffiche } from './_auth.js';
 import { limites, classer, chevauxFormule, estTrot } from './_formule.js';
 import ETUDES from './_etude_liste.js';
 import { cmouv } from './_ecurie.js';
@@ -367,7 +367,7 @@ export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro') 
     for (const r of rows) {
       if (r.date < du || !jours.includes(r.date)) continue;
       let x = M.get(r.user_id);
-      if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', gains: 0, mises: 0, joues: 0, jouesFers: 0 }; M.set(r.user_id, x); }
+      if (!x) { x = { id: r.user_id, pseudo: pseudoAffiche(r.pseudo), robot: r.role === 'robot', gains: 0, mises: 0, joues: 0, jouesFers: 0 }; M.set(r.user_id, x); }
       x.gains += r.gains || 0; x.mises += r.mise != null ? r.mise : miseDu(r.date); x.joues++; if (r.mise != null) x.jouesFers++;
     }
     const L = [...M.values()].map((x) => ({ ...x, jours: x.joues, gains: r2(x.gains), mises: r2(x.mises), net: r2(x.gains - x.mises) }))
@@ -382,7 +382,7 @@ export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro') 
   for (const r of rows) {
     if (r.date < du || !jours.includes(r.date)) continue;
     let x = J.get(r.user_id);
-    if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', gains: 0, mises: 0, joues: 0 }; J.set(r.user_id, x); }
+    if (!x) { x = { id: r.user_id, pseudo: pseudoAffiche(r.pseudo), robot: r.role === 'robot', gains: 0, mises: 0, joues: 0 }; J.set(r.user_id, x); }
     x.gains += r.gains || 0; x.mises += miseDu(r.date); x.joues++;
   }
   const min = depuisDebutPeriode ? MIN_MOIS : MIN_SEMAINE;
@@ -396,7 +396,7 @@ export const MIN_SEMAINE = 3, MIN_MOIS = 10;
 export async function classementJour(db, iso, salle = 'pro') {
   const rows = (await db.prepare(`SELECT u.id, u.pseudo, u.role, p.gains${salle === 'tm' ? ', p.mise' : ''} FROM ${tablePronos(salle)} p JOIN users u ON u.id = p.user_id WHERE p.date = ?`).bind(iso).all()).results || [];
   const mz = (r) => (r.mise != null ? r.mise : miseDu(iso));
-  return rows.map((r) => ({ id: r.id, pseudo: r.pseudo, robot: r.role === 'robot', joues: 1, jours: 1, mises: mz(r), gains: r2(r.gains || 0), net: r2((r.gains || 0) - mz(r)) }))
+  return rows.map((r) => ({ id: r.id, pseudo: pseudoAffiche(r.pseudo), robot: r.role === 'robot', joues: 1, jours: 1, mises: mz(r), gains: r2(r.gains || 0), net: r2((r.gains || 0) - mz(r)) }))
     .sort((a, b) => b.net - a.net || a.pseudo.localeCompare(b.pseudo));
 }
 
@@ -498,7 +498,7 @@ export async function syntheseCollective(db, iso, salle = 'pro') {
   for (const r of rows) {
     const ch = JSON.parse(r.chevaux || '[]');
     const pj = P.parJoueur.get(r.user_id) || { courses: 0, touches: 0, poids: 1 };
-    joueurs.push({ pseudo: r.pseudo, courses: pj.courses, touches: pj.touches, poids: pj.poids });
+    joueurs.push({ pseudo: pseudoAffiche(r.pseudo), courses: pj.courses, touches: pj.touches, poids: pj.poids });
     ch.forEach((h, i) => {
       const x = C.get(h) || { n: h, nb: 0, rangs: 0, points: 0 };
       x.nb++; x.rangs += i + 1; x.points += pj.poids; C.set(h, x);

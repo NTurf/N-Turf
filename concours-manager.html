@@ -227,22 +227,38 @@
       var n = parseInt(pa.getAttribute('data-n'), 10), k = choix.indexOf(n);
       if (k >= 0) choix[k] = undefined;
       else { var libre = -1; for (var i = 0; i < 8; i++) if (!choix[i]) { libre = i; break; } if (libre < 0) return; choix[libre] = n; }
-      dessinerJeu();
-    } else if (pc && modifiable()) { choix[parseInt(pc.getAttribute('data-i'), 10)] = undefined; dessinerJeu(); }
+      pretValider = ''; document.getElementById('valider').textContent = '✓ Valider mon pronostic'; dessinerJeu();
+    } else if (pc && modifiable()) { choix[parseInt(pc.getAttribute('data-i'), 10)] = undefined; pretValider = ''; document.getElementById('valider').textContent = '✓ Valider mon pronostic'; dessinerJeu(); }
   });
+  // 31/12/2026 : confirmation dans la page, en deux clics, sans fenêtre du navigateur
+  var pretValider = '';
   document.getElementById('valider').onclick = function(){
-    var m = document.getElementById('msg'), L = [];
+    var m = document.getElementById('msg'), L = [], btn = this;
     for (var i = 0; i < 8; i++) L.push(choix[i]);
     if (L.some(function(x){ return !x; })) { m.className = 'msg err'; m.textContent = 'Il faut remplir les 8 cases.'; return; }
     if (!JEUX.length) { m.className = 'msg err'; m.textContent = 'Choisis au moins un pari.'; return; }
     var NJ = { tierce: 'Tiercé', quarte: 'Quarté+', quinte: 'Quinté+', multi: 'Multi en 4' };
-    if (!confirm('Valider ce pronostic : ' + L.join(' - ') + ' ?\nParis : ' + JEUX.map(function(k){ return NJ[k]; }).join(', ') + ' — mise ' + document.getElementById('miseJ').textContent + ', retirée tout de suite.\n\nUne fois validé, il ne pourra plus être modifié. En échange, tu verras les pronostics des autres et la synthèse.')) return;
+    var cle = L.join('-') + '|' + JEUX.join(',');
+    if (pretValider !== cle) {
+      pretValider = cle;
+      btn.textContent = '✓ Confirmer définitivement : ' + L.join(' - ');
+      m.className = 'msg'; m.textContent = 'Pronostic : ' + L.join(' - ') + '. Paris : ' + JEUX.map(function(k){ return NJ[k]; }).join(', ') + ' — mise ' + document.getElementById('miseJ').textContent + ', retirée tout de suite. Une fois confirmé, il ne pourra plus être modifié. Clique encore une fois sur le bouton pour confirmer, ou change un cheval pour corriger.';
+      return;
+    }
+    btn.disabled = true;
     m.className = 'msg'; m.textContent = 'Enregistrement…';
     fetch('/api/concours/prono', {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({chevaux: L, salle: 'tm', jeux: JEUX})})
       .then(function(r){ return r.json(); }).then(function(d){
-        if (d.ok) { D.moi = {chevaux: d.chevaux, saisi: d.saisi}; chargerJour().then(chargerCl); } // le prono débloque aussitôt synthèse et classements
-        else { m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
-      }).catch(function(){ m.className = 'msg err'; m.textContent = 'Connexion impossible, réessaie.'; });
+        btn.disabled = false;
+        if (d.ok) {
+          D.moi = {chevaux: d.chevaux, saisi: d.saisi, jeux: d.jeux, mise: d.mise};
+          chargerJour().then(function(){
+            if (D.moi) { m.className = 'msg ok'; m.textContent = '🔒 Pronostic validé' + (D.moi.saisi ? ' le ' + quand(D.moi.saisi) : '') + ' : ' + D.moi.chevaux.join(' - ') + '. Il est verrouillé.'; }
+            else { pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = 'Le pronostic ne s\'est pas enregistré, réessaie de valider.'; }
+            chargerCl();
+          });
+        } else { pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = d.erreur || 'Erreur.'; }
+      }).catch(function(){ btn.disabled = false; pretValider = ''; btn.textContent = '✓ Valider mon pronostic'; m.className = 'msg err'; m.textContent = 'Connexion impossible, réessaie.'; });
   };
 
   // Compte à rebours jusqu'à la clôture
