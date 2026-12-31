@@ -218,35 +218,39 @@ function enregistrer(k){
 }
 function setCount(n){voulu=n;document.querySelectorAll('#count button').forEach(function(b,i){b.classList.toggle('on',i===n-1)});if(D)montrerResultat()}
 function colonne(k,n){var c=0;['A','B','C','D'].forEach(function(L){if((D.lignes[L]||[])[k]===n)c++});return c}
+function entraineurDriver(ch){
+ if(D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(ch.n)>=0)return true;
+ var nom=function(x){return String(x||'').toUpperCase().replace(/^(MLLE|MME|M\.)\s+/,'').replace(/^[A-Z]\.?\s+/,'').trim()};
+ return !!(ch.monte&&ch.entr&&nom(ch.monte)&&nom(ch.monte)===nom(ch.entr));
+}
 function scoreCheval(ch,crit){
- var n=ch.n,s=0,L=D.lignes;
- if(crit.indexOf('place1')>=0)s+=colonne(0,n)*3+(D.synthese[0]===n?2:0);
- if(crit.indexOf('place2')>=0)s+=colonne(1,n)*3+(D.synthese[1]===n?2:0);
- if(crit.indexOf('place3')>=0)s+=colonne(2,n)*3+(D.synthese[2]===n?2:0);
- if(crit.indexOf('positions')>=0)s+=(D.frequences[n]||0)*1.5;
+ var n=ch.n,s=0,tab=0,L=D.lignes;
+ /* Le tableau donne la base. Les critères de la course du jour comptent
+    ensuite en points pleins : cocher ou décocher doit se voir dans
+    l'ordre ressorti, sans écraser lignes, colonnes ni croisements. */
+ if(crit.indexOf('place1')>=0)tab+=colonne(0,n)*3+(D.synthese[0]===n?2:0);
+ if(crit.indexOf('place2')>=0)tab+=colonne(1,n)*3+(D.synthese[1]===n?2:0);
+ if(crit.indexOf('place3')>=0)tab+=colonne(2,n)*3+(D.synthese[2]===n?2:0);
+ if(crit.indexOf('positions')>=0)tab+=(D.frequences[n]||0)*1.5;
+ if(crit.indexOf('premiers')>=0){[L.A[0],L.B[0],L.C[0],L.D[0]].forEach(function(x){if(x===n)tab+=3})}
+ s+=tab*0.6;
  var rg=rangsCoches(); if(rg.length){var srcsRg=croisementsCoches().length?croisementsCoches():['synthese'];
   srcsRg.forEach(function(src){var cl=classementCroise(src)||[];rg.forEach(function(r){if(cl[r-1]===n)s+=4})})}
- if(crit.indexOf('premiers')>=0){[L.A[0],L.B[0],L.C[0],L.D[0]].forEach(function(x){if(x===n)s+=3})}
  if(crit.indexOf('croisements')>=0){
-  if(D.communs.ab.indexOf(n)>=0)s+=3; if(D.communs.cd.indexOf(n)>=0)s+=3;
-  if(D.communs.abRang4.indexOf(n)>=0)s+=2; if(D.communs.cdRang4.indexOf(n)>=0)s+=2;}
- if(crit.indexOf('cotes')>=0&&ch.cote>0)s+=Math.max(0,4-Math.log(ch.cote))*1.5;
- if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)s+=2.5;
- if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)s+=2.5;
- if(crit.indexOf('regularite')>=0&&ch.courses>0)s+=((ch.places||0)+(ch.victoires||0)*2)/ch.courses*4;
+  if(D.communs.ab.indexOf(n)>=0)s+=7.5; if(D.communs.cd.indexOf(n)>=0)s+=7.5;
+  if(D.communs.abRang4.indexOf(n)>=0)s+=4; if(D.communs.cdRang4.indexOf(n)>=0)s+=4;}
+ if(crit.indexOf('cotes')>=0&&ch.cote>0)s+=Math.max(0,4-Math.log(ch.cote))*2.6;
+ if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)s+=5;
+ if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)s+=5;
+ if(crit.indexOf('regularite')>=0&&ch.courses>0)s+=((ch.places||0)+(ch.victoires||0)*2)/ch.courses*5;
  if(crit.indexOf('dernieres')>=0){var m=String(ch.musique||'').replace(/[^0-9]/g,'').slice(0,5);
-  for(var i=0;i<m.length;i++){var p=+m[i];if(p>=1&&p<=3)s+=1.2}}
+  for(var i=0;i<m.length;i++){var p=+m[i];if(p>=1&&p<=3)s+=1.6}}
  if(crit.indexOf('ferrure')>=0){var f=String(ch.fer||'').toUpperCase();
-  s+=f==='D4'?3:(f==='DA'||f==='DP')?2:f==='P'?1:0}
+  s+=f==='D4'?4:(f==='DA'||f==='DP')?2.5:f.indexOf('P')===0?1.5:0}
  if(crit.indexOf('driver')>=0&&D.driver){
-  if((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0)s+=3;
-  if((D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0)s+=3;}
- if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)s+=2;
- var lcLignes=lignesCoches(),lcCols=colonnesCoches();
- if(lcLignes.length||lcCols.length){
-  (lcLignes.length?lcLignes:['A','B','C','D']).forEach(function(k){var l=listeLigne(k)||[];
-   (lcCols.length?lcCols:[1,2,3,4,5,6,7,8]).forEach(function(c){if(l[c-1]===n)s+=30-c})});
- }
+  if((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0)s+=4;
+  if((D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0)s+=4;}
+ if(crit.indexOf('entraineur')>=0&&entraineurDriver(ch))s+=3.5;
  return s;
 }
 function classementCroise(k){return k==='tcr'?(D.approches.tcr||[]):k==='algo'?(D.approches.algo||[]):(D[k]||[])}
@@ -269,23 +273,27 @@ function montrerCroisement(){
 function triDuJour(){
  var crit=criteresCoches();
  var rangSynth={};D.synthese.forEach(function(n,i){rangSynth[n]=i});
- var cro=resultatCroisement(), groupe={}, ordreCro={};
- if(cro){cro.communs.forEach(function(n,i){groupe[n]=0;ordreCro[n]=i});
-  cro.reste.forEach(function(n,i){groupe[n]=1;ordreCro[n]=i})}
- /* Lignes et colonnes cochées : leurs chevaux passent devant, dans
-    l'ordre répétés d'abord puis colonnes les plus à gauche. Décocher
-    retire l'effet immédiatement. */
- var lc=resultatLigneColonne(), ordreLC={};
- if(lc)lc.chevaux.forEach(function(n,i){ordreLC[n]=i});
+ var cro=resultatCroisement();
+ var lc=resultatLigneColonne();
+ /* Tri pondéré, plus de blocs absolus : lignes et colonnes cochées et
+    chevaux communs des classements croisés gardent les plus gros points,
+    les critères de la course du jour ajoutent les leurs par-dessus.
+    Chaque coche peut donc faire bouger l'ordre, décocher retire
+    l'effet immédiatement, et rien n'écrase le reste. */
  return D.chevaux.filter(function(ch){return !ch.np})
-  .map(function(ch){return{n:ch.n,score:scoreCheval(ch,crit)}})
+  .map(function(ch){
+   var total=scoreCheval(ch,crit);
+   if(cro){
+    var ic=cro.communs.indexOf(ch.n),ir=cro.reste.indexOf(ch.n);
+    if(ic>=0)total+=8-ic*0.7; else if(ir>=0)total+=3-ir*0.4;
+   }
+   if(lc){
+    lc.lignesEff.forEach(function(k){var l=listeLigne(k)||[];
+     lc.colsEff.forEach(function(c){if(l[c-1]===ch.n)total+=7+(9-c)*1.1})});
+   }
+   return{n:ch.n,score:total};
+  })
   .sort(function(a,b){
-   if(lc){var la=ordreLC[a.n]==null?999:ordreLC[a.n],lb=ordreLC[b.n]==null?999:ordreLC[b.n];
-    if((la<999)!==(lb<999))return la<999?-1:1;
-    if(la<999&&lb<999)return la-lb}
-   if(cro){var ga=groupe[a.n]==null?2:groupe[a.n],gb=groupe[b.n]==null?2:groupe[b.n];
-    if(ga!==gb)return ga-gb;
-    if(ga===0)return ordreCro[a.n]-ordreCro[b.n]}
    return b.score-a.score
    ||((rangSynth[a.n]==null?99:rangSynth[a.n])-(rangSynth[b.n]==null?99:rangSynth[b.n]))
    ||a.n-b.n})
@@ -318,11 +326,17 @@ function pourquoi(ch){
  if(crit.indexOf('positions')>=0&&(D.frequences[n]||0)>1)tags.push('revient souvent');
  if(crit.indexOf('premiers')>=0&&[D.lignes.A[0],D.lignes.B[0],D.lignes.C[0],D.lignes.D[0]].indexOf(n)>=0)tags.push('cité en premier');
  if(crit.indexOf('croisements')>=0&&(D.communs.ab.indexOf(n)>=0||D.communs.cd.indexOf(n)>=0))tags.push('dans les deux lignes');
+ if(crit.indexOf('croisements')>=0&&(D.communs.abRang4.indexOf(n)>=0||D.communs.cdRang4.indexOf(n)>=0))tags.push('croisement rang 4');
+ if(crit.indexOf('cotes')>=0&&ch.cote)tags.push('cote '+String(ch.cote).replace('.',','));
  if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)tags.push('outsider cité');
  if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)tags.push('hors synthèse mais cité');
+ if(crit.indexOf('regularite')>=0&&ch.courses>0&&((ch.places||0)+(ch.victoires||0))>0)tags.push('régulier');
+ if(crit.indexOf('dernieres')>=0){var m2=String(ch.musique||'').replace(/[^0-9]/g,'').slice(0,5),bonnes=0;
+  for(var j=0;j<m2.length;j++){if(+m2[j]>=1&&+m2[j]<=3)bonnes++}
+  if(bonnes)tags.push('bonnes dernières ×'+bonnes)}
  if(crit.indexOf('ferrure')>=0&&ch.fer)tags.push('ferrure '+ch.fer);
  if(crit.indexOf('driver')>=0&&D.driver&&((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0||(D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0))tags.push('driver compté');
- if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)tags.push('entraîneur compté');
+ if(crit.indexOf('entraineur')>=0&&entraineurDriver(ch))tags.push('entraîneur-driver');
  var rgP=rangsCoches(); if(rgP.length){var srcsP=croisementsCoches().length?croisementsCoches():['synthese'];
   srcsP.forEach(function(src){var cl=classementCroise(src)||[];rgP.forEach(function(r){if(cl[r-1]===n)tags.push(NOMS_CLASSEMENTS[src]+' position '+r+' testée')})})}
  var cro2=resultatCroisement(); if(cro2&&cro2.communs.indexOf(n)>=0)tags.push('commun '+cro2.coches.map(function(k){return{tcr:'TCR',algo:'ALGO',perso:'Perso',synthese:'Synthèse',pondere:'Pondéré'}[k]}).join(' × '));

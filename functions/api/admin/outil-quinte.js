@@ -64,19 +64,19 @@ export async function onRequestGet({ request, env }) {
   await initQuinte(db);
   // Partants réels du jour (nom, ferrure, driver/jockey, entraîneur, cote) :
   // déjà enrichis sur le site, sinon enrichissement comme à la publication.
-  let course = null, chevaux = [];
+  let course = null, chevaux = [], marqueursPrive = null;
   try {
     const r = await db.prepare('SELECT data FROM quinte_prive WHERE date = ?').bind(iso).first();
     const prive = r ? JSON.parse(r.data) : null;
     if (prive && prive.course && (prive.chevaux || []).some((x) => x.nom)) {
-      course = prive.course; chevaux = prive.chevaux;
+      course = prive.course; chevaux = prive.chevaux; marqueursPrive = prive.marqueurs || null;
     }
   } catch (e) { /* pas encore enrichi */ }
   if (!chevaux.length) {
     try {
       const copie = JSON.parse(JSON.stringify(d));
       const { prive } = await enrichirQuinte(db, copie);
-      if (prive && prive.course) { course = prive.course; chevaux = prive.chevaux || []; }
+      if (prive && prive.course) { course = prive.course; chevaux = prive.chevaux || []; marqueursPrive = prive.marqueurs || null; }
     } catch (e) { /* programme pas encore là : tableau seul */ }
   }
   if (!chevaux.length) {
@@ -122,7 +122,7 @@ export async function onRequestGet({ request, env }) {
     frequences: marqueurs.frequences,
     communs: { ab: marqueurs.ab.communs, abRang4: marqueurs.ab.rang4,
       cd: marqueurs.cd.communs, cdRang4: marqueurs.cd.rang4 },
-    driver: marqueurs.driver || null,
+    driver: (marqueursPrive && marqueursPrive.driver) || marqueurs.driver || null,
     chevaux: chevaux.filter((x) => x && x.n > 0).map((x) => ({
       n: x.n, nom: x.nom || '', np: !!x.np, cote: x.cote || null,
       monte: x.monte || '', entr: x.entr || '', fer: x.fer || '',
