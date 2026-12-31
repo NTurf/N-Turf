@@ -34,6 +34,11 @@ small{color:#52657d}
 .neg{color:#7a1f1f}.pos{color:#1d5c2e}
 .warn{background:#fff8e6;border-left:3px solid #c9a44a;padding:8px 10px}
 .ligne{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.groupe{border:1px solid #c9d6e8;padding:7px 9px;margin:7px 0;background:#fbfdff}
+.groupe h3{font-size:14px;margin:0;font-weight:normal;color:#102a4c}
+.groupe p{margin:2px 0 4px;color:#33475f;font-size:13px}
+.effet{font-size:12px;text-align:left}
+.effet span{display:inline-block;border:1px solid #c9a44a;background:#fff8e6;padding:0 4px;margin:1px 2px 1px 0;white-space:nowrap}
 @media(max-width:760px){
  main{padding:6px}.card{padding:8px}
  .hidephone{display:none}table{table-layout:fixed;font-size:13px}th,td{padding:3px 4px;overflow-wrap:break-word}
@@ -58,53 +63,55 @@ small{color:#52657d}
 <p id="synthesePublique"></p>
 </section>
 <section class="card" id="res" hidden>
-<h2>Résultat de mon algorithme</h2>
+<h2>Ma sélection ressortie</h2><p class="legend">C’est le résultat de mes coches ci-dessous : les chevaux ressortent dans cet ordre, bases devant.</p>
 <div class="big" id="bigRes"></div>
 <p id="resPhrase"></p>
 <div class="cols">
-<div class="box"><b>Bases</b><p id="basesRes"></p><small>Le cœur de la sélection.</small></div>
-<div class="box"><b>Compléments</b><p id="compRes"></p><small>Pour le champ réduit, sans alourdir le ticket.</small></div>
-<div class="box"><b>Ticket en combiné, coût</b><p id="ticketRes"></p><small>Formule complète réservée au Tiercé. Coût calculé aux tarifs de base, avant tout jeu.</small></div>
+<div class="box"><b>Mes bases, devant</b><p id="basesRes"></p><small>Le cœur de la sélection.</small></div>
+<div class="box"><b>Pour compléter, derrière</b><p id="compRes"></p><small>Pour le champ réduit, sans alourdir le ticket.</small></div>
+<div class="box"><b>Si je joue cette sélection en combiné, ça coûte</b><p id="ticketRes"></p><small>Formule complète réservée au Tiercé. Coût calculé aux tarifs de base, avant tout jeu.</small></div>
 </div>
 </section>
 
 <section class="card">
-<h2>Mes calibrages enregistrés</h2>
-<p>Gardé sur ton compte, retrouvé instantanément téléphone et ordinateur. Un clic, le tri se fait tout seul. Modifiable, puis enregistrer par-dessus.</p>
+<h2>Mes réglages gardés : Choix 1, Choix 2, Choix 3</h2>
+<p>Un réglage, c’est mes coches + mon nombre de chevaux, gardés sur ton compte et retrouvés instantanément téléphone et ordinateur. « Utiliser ce réglage » coche tout à ma place et ressort la sélection. « Garder mon réglage actuel ici » remplace ce Choix par ce que je viens de cocher.</p>
 <div class="cal" id="calibrages"></div>
 <p class="legend" id="calMsg"></p>
 </section>
 
 <section class="card">
-<h2>Je coche mes choix du tableau</h2>
-<p class="core"><strong>Le tableau d’abord :</strong> chances par place, positions qui reviennent, rangs gardés, premiers cités, croisements.</p>
-<div class="ligne"><h2 style="margin:0">Combien de chevaux ?</h2><div class="count" id="count" aria-label="Nombre de chevaux à obtenir"></div><span class="legend">1 base seule · 3 Tiercé ou couplé champ réduit · 8 sélection complète</span></div>
+<h2>Étape 1 : je coche ce qui doit compter pour ressortir mes chevaux</h2>
+<p class="core"><strong>Le tableau d’abord.</strong> Chaque coche dit au tri : « favorise les chevaux comme ça ». Dans le tableau du jour plus bas, la colonne <strong>« Pourquoi il ressort »</strong> montre, cheval par cheval, quelles coches l’ont aidé.</p>
+<div class="ligne"><h2 style="margin:0">Étape 2 : combien de chevaux je veux ressortir ?</h2><div class="count" id="count" aria-label="Nombre de chevaux à obtenir"></div><span class="legend">1 base seule · 3 Tiercé ou couplé champ réduit · 8 sélection complète</span></div>
 <div class="crit" id="crit"></div>
-<p class="note">Ferrure, driver ou jockey, entraîneur : <strong>toujours affichés</strong> dans le tableau. Cochés, ils pèsent dans le tri ; non cochés, visibles sans peser.</p>
-<h2>Mes rangs gardés</h2>
-<p>Comme dans ton testeur : un classement et des rangs, par exemple 1, 2, 4, 6, 9, testables sur les courses passées plus bas.</p>
-<p><label>Classement : <select id="source">
-<option value="synthese">Synthèse</option><option value="pondere">Pondéré</option>
-<option value="perso">Perso</option><option value="tcr">TCR</option><option value="algo">ALGO</option>
+<p class="note">Ferrure, driver ou jockey, entraîneur : <strong>toujours affichés</strong> dans le tableau pour lire la course. Cochés dans le groupe « La course du jour », ils comptent en plus dans le tri ; non cochés, ils restent visibles sans compter.</p>
+<h2>Étape 3 : je garde quels numéros de rang ?</h2>
+<p>Comme dans ton testeur. Je choisis d’abord un classement, puis je coche des numéros de rang dans ce classement : 1 veut dire le premier cheval du classement, 2 le deuxième, et ainsi de suite. Exemple : cocher 1, 2, 4, 6, 9 favorise les chevaux placés 1er, 2e, 4e, 6e et 9e du classement choisi. Ces mêmes rangs se testent sur les courses passées, tout en bas.</p>
+<p><label>Je pars de quel classement ? <select id="source">
+<option value="synthese">La synthèse N-TURF du jour</option><option value="pondere">Le pondéré</option>
+<option value="perso">Mon Perso</option><option value="tcr">TCR</option><option value="algo">ALGO</option>
 </select></label></p>
+<p class="legend">Je coche les numéros de rang que je garde :</p>
 <div class="crit" id="rangs"></div>
 <div class="actions">
-<button class="gold" id="btnAlgo">Créer mon algorithme</button>
-<button class="plain" id="btnRien">Tout décocher</button>
-<button class="plain" id="btnTout">Tout cocher</button>
+<button class="gold" id="btnAlgo">Voir ma sélection ressortie</button>
+<button class="plain" id="btnRien">Décocher tous mes choix</button>
+<button class="plain" id="btnTout">Cocher tous mes choix</button>
 </div>
 </section>
 
 <section class="card">
-<h2>Tableau du jour</h2>
+<h2>Tableau du jour : tous les partants, et pourquoi chacun ressort</h2>
+<p class="legend">Les trois colonnes « Souvent 1er / 2e / 3e dans le tableau » correspondent aux trois premières coches du groupe « Le tableau ». La dernière colonne, « Pourquoi il ressort », se remplit selon mes coches : si elle est vide pour un cheval, aucune de mes coches ne l’a aidé.</p>
 <div id="tableau"></div>
-<p class="legend">Ferrure : D4 déferré des quatre, DA antérieurs, DP postérieurs, P plaqué. Barres : chances par place, lectures et non statistiques brutes.</p>
+<p class="legend">Ferrure : D4 = déferré des quatre pieds, DA = déferré des antérieurs, DP = déferré des postérieurs, P = plaqué, rien = ferré. Les barres montrent à quel point le cheval revient souvent à cette place dans le tableau, ce ne sont pas des statistiques brutes.</p>
 </section>
 <section class="card">
 <div class="warn">
-<strong>Tester mon calibrage sur les courses passées.</strong>
+<strong>Tester ce réglage sur les Quinté déjà courus.</strong><p>Ça prend mon classement et mes numéros de rang de l’étape 3, et ça regarde ce que ça aurait donné sur les courses passées de l’archive : combien de fois touché, mise, gain et net, en combiné désordre.</p>
 <p id="testIntro"></p>
-<div class="actions"><button id="btnTest">Tester mes rangs sur l’archive</button></div>
+<div class="actions"><button id="btnTest">Lancer le test sur les courses passées</button></div>
 <div id="testRes"></div>
 <p>Un net négatif reste affiché en négatif, sans promesse de gain. Un schéma choisi après coup sur les courses passées peut flatter le passé : il sert à comparer, pas à jouer les yeux fermés.</p>
 </div>
@@ -114,14 +121,27 @@ small{color:#52657d}
 </main>
 <script>
 var D=null, voulu=3, choixActif=null;
+var GROUPES=[
+ ['Le tableau : où les chevaux reviennent dans tes lignes',
+  'Correspond aux colonnes « Souvent 1er / 2e / 3e dans le tableau » et à la colonne « Pourquoi il ressort » du tableau du jour.'],
+ ['La course du jour : ce qu’on voit sur les partants',
+  'Correspond aux colonnes Ferrure, Driver / jockey, Entraîneur et Cote du tableau du jour, toujours affichées. Cochées ici, elles comptent en plus dans le tri.']];
 var CRITERES=[
- ['place1','Meilleures chances 1re place'],['place2','Meilleures chances 2e place'],
- ['place3','Meilleures chances 3e place'],['positions','Positions qui reviennent souvent'],
- ['rangs','Mes rangs gardés'],['premiers','Premiers cités'],['croisements','Croisements'],
- ['cotes','Cotes du moment'],['outsiders','Outsiders à surveiller'],['ecartes','Chevaux écartés'],
- ['regularite','Régularité à l’arrivée'],['dernieres','Dernières courses'],
- ['ferrure','Ferrure pèse'],
- ['driver','Driver ou jockey pèse'],['entraineur','Entraîneur pèse']];
+ [0,'place1','Chevaux souvent premiers dans le tableau'],
+ [0,'place2','Chevaux souvent deuxièmes dans le tableau'],
+ [0,'place3','Chevaux souvent troisièmes dans le tableau'],
+ [0,'positions','Numéros qui reviennent souvent dans le tableau, toutes places'],
+ [0,'premiers','Chevaux cités en premier dans chaque ligne du tableau'],
+ [0,'croisements','Chevaux présents dans les deux lignes à la fois (croisements)'],
+ [0,'rangs','Mes numéros de rang gardés à l’étape 3 comptent aussi'],
+ [1,'cotes','Cote du moment : favoriser les chevaux les plus joués'],
+ [1,'outsiders','Outsiders : grosse cote, mais déjà cités dans le tableau'],
+ [1,'ecartes','Chevaux hors synthèse, mais cités dans le tableau'],
+ [1,'regularite','Chevaux réguliers à l’arrivée, places et victoires'],
+ [1,'dernieres','Bonnes dernières courses : 1er, 2e ou 3e récemment'],
+ [1,'ferrure','Ferrure compte : déferré ou plaqué favorisé'],
+ [1,'driver','Driver ou jockey compte dans le tri'],
+ [1,'entraineur','Entraîneur compte dans le tri']];
 var DEFAUTS={
  '1':{criteres:['place1','place2','positions'],nombre:3,source:'synthese',rangs:[1,2,4,6,9],nom:'Régulier'},
  '2':{criteres:['positions','rangs','outsiders','ecartes'],nombre:8,source:'synthese',rangs:[1,2,4,6,9],nom:'Outsiders'},
@@ -135,16 +155,16 @@ function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,source:
 function appliquerCalibrage(c){
  document.querySelectorAll('#crit input').forEach(function(x){x.checked=c.criteres.indexOf(x.dataset.c)>=0});
  document.querySelectorAll('#rangs input').forEach(function(x){x.checked=c.rangs.indexOf(+x.dataset.r)>=0});
- $('source').value=c.source||'synthese'; setCount(c.nombre||3); montrerResultat();
+ $('source').value=c.source||'synthese'; setCount(c.nombre||3); montrerResultat(); if(D&&D.chevaux)dessinerTableau();
 }
 function dessinerCalibrages(){
  var gardes=(D&&D.calibrages)||{};
  $('calibrages').innerHTML=['1','2','3'].map(function(k){
   var c=gardes[k]||DEFAUTS[k];
   return '<div class="box"><b>Choix '+k+' · '+esc(DEFAUTS[k].nom)+' · '+c.nombre+' ch.</b>'
-   +'<p><small>'+(gardes[k]?'Calibrage gardé sur ton compte, retrouvé tel quel.':'Calibrage de départ, pas encore enregistré.')+'</small></p>'
-   +'<button data-appliquer="'+k+'">Appliquer</button>'
-   +'<button class="plain" data-enregistrer="'+k+'">Enregistrer ici</button></div>';
+   +'<p><small>'+(gardes[k]?'Réglage gardé sur ton compte, retrouvé tel quel.':'Réglage de départ, pas encore gardé par toi.')+'</small></p>'
+   +'<button data-appliquer="'+k+'">Utiliser ce réglage</button>'
+   +'<button class="plain" data-enregistrer="'+k+'">Garder mon réglage actuel ici</button></div>';
  }).join('');
  document.querySelectorAll('[data-appliquer]').forEach(function(b){b.onclick=function(){
   var k=b.dataset.appliquer; choixActif=k;
@@ -224,6 +244,23 @@ function montrerResultat(){
  if(voulu>=4)lignes.push('Multi en 4 avec '+voulu+' chevaux : '+combinaisons(voulu,4)+' combinaisons, '+eur(combinaisons(voulu,4)*3));
  $('ticketRes').innerHTML=lignes.length?lignes.map(esc).join('<br>'):'Jeu simple sur le cheval de base, selon la cote.';
 }
+function pourquoi(ch){
+ var crit=criteresCoches(),n=ch.n,tags=[];
+ if(crit.indexOf('place1')>=0&&colonne(0,n)>0)tags.push('souvent 1er');
+ if(crit.indexOf('place2')>=0&&colonne(1,n)>0)tags.push('souvent 2e');
+ if(crit.indexOf('place3')>=0&&colonne(2,n)>0)tags.push('souvent 3e');
+ if(crit.indexOf('positions')>=0&&(D.frequences[n]||0)>1)tags.push('revient souvent');
+ if(crit.indexOf('premiers')>=0&&[D.lignes.A[0],D.lignes.B[0],D.lignes.C[0],D.lignes.D[0]].indexOf(n)>=0)tags.push('cité en premier');
+ if(crit.indexOf('croisements')>=0&&(D.communs.ab.indexOf(n)>=0||D.communs.cd.indexOf(n)>=0))tags.push('dans les deux lignes');
+ if(crit.indexOf('rangs')>=0){var cl=classementSource($('source').value,true);
+  rangsCoches().forEach(function(r){if(cl[r-1]===n)tags.push('rang '+r+' gardé')})}
+ if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)tags.push('outsider cité');
+ if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)tags.push('hors synthèse mais cité');
+ if(crit.indexOf('ferrure')>=0&&ch.fer)tags.push('ferrure '+ch.fer);
+ if(crit.indexOf('driver')>=0&&D.driver&&((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0||(D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0))tags.push('driver compté');
+ if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)tags.push('entraîneur compté');
+ return tags.length?tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join(''):'<small>aucune coche ne l’aide</small>';
+}
 function barre(v,max){var w=max>0?Math.round(v/max*100):0;return '<div class="bar"><i style="width:'+w+'%"></i></div>'}
 function dessinerTableau(){
  var max=[0,1,2].map(function(k){return Math.max.apply(null,D.chevaux.map(function(ch){
@@ -231,8 +268,8 @@ function dessinerTableau(){
  var lecture=function(n){var i=D.synthese.indexOf(n);
   return i===0?'Base solide':i>0&&i<3?'Associé de premier plan':i>=3?'Pour compléter':'À surveiller'};
  $('tableau').innerHTML='<table><tr><th>Cheval</th><th>Ferrure</th><th>Driver / jockey</th>'
-  +'<th class="hidephone">Entraîneur</th><th>Cote</th><th>1re place</th><th>2e place</th>'
-  +'<th class="hidephone">3e place</th><th>Lecture de joueur</th></tr>'
+  +'<th class="hidephone">Entraîneur</th><th>Cote</th><th>Souvent 1er dans le tableau</th><th>Souvent 2e</th>'
+  +'<th class="hidephone">Souvent 3e</th><th class="hidephone">Lecture de joueur</th><th>Pourquoi il ressort</th></tr>'
   +D.chevaux.map(function(ch){
    return '<tr><td><strong>'+ch.n+'</strong> '+esc(ch.nom)+(ch.np?' <small>non-partant</small>':'')+'</td>'
     +'<td>'+(ch.fer?'<span class="tag">'+esc(ch.fer)+'</span>':'—')+'</td>'
@@ -241,7 +278,7 @@ function dessinerTableau(){
     +'<td>'+barre(colonne(0,ch.n)*3+(D.synthese[0]===ch.n?2:0),max[0])+'</td>'
     +'<td>'+barre(colonne(1,ch.n)*3+(D.synthese[1]===ch.n?2:0),max[1])+'</td>'
     +'<td class="hidephone">'+barre(colonne(2,ch.n)*3+(D.synthese[2]===ch.n?2:0),max[2])+'</td>'
-    +'<td>'+lecture(ch.n)+'</td></tr>'}).join('')+'</table>';
+    +'<td class="hidephone">'+lecture(ch.n)+'</td><td class="effet">'+pourquoi(ch)+'</td></tr>'}).join('')+'</table>';
 }
 function rapport(raps,nom){
  var cle=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')};
@@ -279,19 +316,22 @@ function testerArchive(){
     +'</td><td class="'+(net<0?'neg':'pos')+'">'+eur(net)+'</td></tr>'}).join('')+'</table>';
 }
 function init(){
- $('crit').innerHTML=CRITERES.map(function(c){
-  return '<label class="chk"><input type="checkbox" data-c="'+c[0]+'"> '+esc(c[1])+'</label>'}).join('');
+ $('crit').innerHTML=GROUPES.map(function(g,gi){
+  return '<div class="groupe"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><div class="crit">'
+   +CRITERES.filter(function(c){return c[0]===gi}).map(function(c){
+     return '<label class="chk"><input type="checkbox" data-c="'+c[1]+'"> '+esc(c[2])+'</label>'}).join('')
+   +'</div></div>'}).join('');
  $('rangs').innerHTML=[1,2,3,4,5,6,7,8,9,10,11,12].map(function(r){
   return '<label class="chk"><input type="checkbox" data-r="'+r+'"> '+r+'</label>'}).join('');
  $('count').innerHTML=[1,2,3,4,5,6,7,8].map(function(n){
   return '<button data-n="'+n+'">'+n+'</button>'}).join('');
  document.querySelectorAll('#count button').forEach(function(b){b.onclick=function(){setCount(+b.dataset.n)}});
  document.querySelectorAll('#crit input,#rangs input').forEach(function(x){
-  x.onchange=function(){if(D)montrerResultat()}});
- $('source').onchange=function(){if(D)montrerResultat()};
+  x.onchange=function(){if(D){montrerResultat();dessinerTableau()}}});
+ $('source').onchange=function(){if(D){montrerResultat();dessinerTableau()}};
  $('btnAlgo').onclick=function(){montrerResultat();$('res').scrollIntoView({behavior:'smooth'})};
- $('btnRien').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=false});montrerResultat()};
- $('btnTout').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=true});montrerResultat()};
+ $('btnRien').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=false});montrerResultat();dessinerTableau()};
+ $('btnTout').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=true});montrerResultat();dessinerTableau()};
  $('btnTest').onclick=testerArchive;
  fetch('/api/admin/outil-quinte').then(function(r){
   if(r.status===403){$('refus').hidden=false;throw new Error('refus')}
