@@ -1747,12 +1747,49 @@ export function casaqueValide(c) {
 }
 
 // ===== Droits d'éleveur (21/12/2026, Bruno — compte rendu « Les permis professionnels ») =====
-// Ouverts à TOUT joueur, 5 chevaux au maximum. Trot : poulains qualifiés depuis moins de 3 mois qui n'ont pas encore couru.
+// Ouverts à TOUT joueur, sans plafond de gains pour les acheter. Trot : poulains qualifiés depuis moins de 3 mois qui n'ont pas encore couru.
 // Galop : 2 et 3 ans qui n'ont jamais couru. Un seul détenteur par cheval (le premier qui achète). Prix : 15 % de la valeur
 // estimée du cheval selon ses origines. Prime : 12 % des allocations au trot, 15 % au galop, toute sa carrière, en plus de
 // l'allocation du propriétaire. Les primes sont mises de côté et versées D'UN COUP quand la fortune globale du joueur
 // atteint le seuil des permis. Revente des droits par annonce, au prix choisi.
 export const MAX_DROITS = 5, PART_DROIT = 0.15, TAUX_ELEVEUR = { Trot: 0.12, Galop: 0.15 };
+// 31/12/2026 (Bruno) : paliers éleveur selon la fortune globale, en vigueur à partir du
+// 01/01/2027 à 00 h 01 (Paris), en même temps que le seuil de 150 000 fers et le bonus du nouvel an.
+// Avant cette heure, la limite reste de 5 chevaux pour tous et rien n'est annoncé.
+export const PALIERS_DROITS = [
+  { min: 0, max: 5 },
+  { min: 150000, max: 8 },
+  { min: 300000, max: 12 },
+  { min: 500000, max: 16 },
+  { min: 1000000, max: 20 },
+];
+export function paliersDroitsActifs() {
+  return Date.now() >= Date.parse('2027-01-01T00:01:00+01:00');
+}
+export function maxDroits(fortune) {
+  if (!paliersDroitsActifs()) return MAX_DROITS;
+  let m = MAX_DROITS;
+  for (const p of PALIERS_DROITS) if ((+fortune || 0) >= p.min) m = p.max;
+  return m;
+}
+// Fortune globale du joueur (trésoreries + valeur des chevaux et des parts + parts de groupe),
+// la même que celle des classements, des permis et du versement des primes d'éleveur.
+export async function limiteDroits(db, uid, joueur) {
+  let fortune = null;
+  try { const C = await classements(db); fortune = C.fortunes ? C.fortunes[uid] : null; } catch (e) {}
+  if (fortune == null) {
+    const j = joueur || await db.prepare('SELECT tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+    fortune = j ? (j.tresor || 0) + (j.tresor_c || 0) : 0;
+  }
+  const actifs = paliersDroitsActifs();
+  const max = maxDroits(fortune);
+  const prochain = actifs ? (PALIERS_DROITS.find((p) => fortune < p.min) || null) : null;
+  return { max, fortune, paliers: actifs ? PALIERS_DROITS : null, prochain };
+}
+function erreurLimiteDroits(lim) {
+  if (lim.prochain) return `Limite atteinte : ${lim.max} chevaux en droits d'éleveur à votre palier actuel. À ${fmt(lim.prochain.min)} fers de fortune globale, vous pourrez passer à ${lim.prochain.max} chevaux.`;
+  return `Maximum ${lim.max} chevaux en droits d'éleveur.`;
+}
 async function galopsSansCourse(db) {
   // 26/12/2026 (Bruno) : galop, les 3 ans sans course — gardé 10 min (requête lourde, page Éleveur en timeout)
   return cache(db, 'ec:galops3ans:v1', 600, async () =>
@@ -1821,7 +1858,8 @@ export async function acheterDroit(db, uid, { nom, fam }) {
   if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
   if (j.tresor < 0) return { erreur: 'Trésorerie à découvert : achats bloqués tant que le crédit de l\'entraîneur n\'est pas réglé.' };
   const n = ((await db.prepare("SELECT COUNT(*) n FROM ec_droits WHERE uid = ? AND etat = 'actif'").bind(uid).first()) || {}).n || 0;
-  if (n >= MAX_DROITS) return { erreur: `Maximum ${MAX_DROITS} chevaux en droits d'éleveur.` };
+  const lim = await limiteDroits(db, uid, j);
+  if (n >= lim.max) return { erreur: erreurLimiteDroits(lim) };
   const x = (await eligiblesEleveur(db, fam, nom)).find((y) => y.nom === nom);
   if (!x) return { erreur: 'Ce cheval n\'est pas (ou plus) disponible en droits d\'éleveur : il a déjà couru, ou un autre joueur a déjà ses droits.' };
   if (x.prix > j.tresor) return { erreur: `Trésorerie insuffisante : il faut ${fmt(x.prix)} fers, vous avez ${fmt(j.tresor)} fers.` };
@@ -1851,7 +1889,8 @@ export async function acheterAnnonceDroit(db, uid, id) {
   if (j.tresor < 0) return { erreur: 'Trésorerie à découvert : achats bloqués.' };
   if (d.annonce > j.tresor) return { erreur: `Trésorerie insuffisante : il faut ${fmt(d.annonce)} fers, vous avez ${fmt(j.tresor)} fers.` };
   const n = ((await db.prepare("SELECT COUNT(*) n FROM ec_droits WHERE uid = ? AND etat = 'actif'").bind(uid).first()) || {}).n || 0;
-  if (n >= MAX_DROITS) return { erreur: `Maximum ${MAX_DROITS} chevaux en droits d'éleveur.` };
+  const lim = await limiteDroits(db, uid, j);
+  if (n >= lim.max) return { erreur: erreurLimiteDroits(lim) };
   const r = await db.prepare('UPDATE ec_droits SET uid = ?, annonce = NULL WHERE id = ? AND uid = ? AND annonce = ?').bind(uid, d.id, d.uid, d.annonce).run();
   if (!r.meta || !r.meta.changes) return { erreur: 'Trop tard : ces droits viennent d\'être vendus.' };
   const auj = jourParis(0), k = Date.now();

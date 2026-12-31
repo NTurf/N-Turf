@@ -35,7 +35,11 @@ var L = function(nom, fam){ return '<a href="/cheval.html?nom=' + encodeURICompo
   function dessiner(){
     var d = D, R = d.regles, h = MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '';
     if (!d.joueur) h += '<div class="bx">Créez d\'abord votre écurie. <a href="/mon-ecurie.html">Mon écurie</a></div>';
-    h += '<div class="bx"><h2>Mes droits (' + d.droits.length + ' sur ' + R.max + ')</h2>' + (d.droits.length ? d.droits.map(function(x){
+    h += '<div class="bx"><h2>Mes droits (' + d.droits.length + ' sur ' + R.max + ')</h2>' +
+      (R.paliers ? '<p style="margin:0 0 8px">Votre fortune globale : <b>' + F(R.fortune) + ' fers</b>. Votre palier actuel vous permet <b>' + R.max + ' chevaux</b> en droits d\'éleveur.' +
+        (R.prochain ? ' À <b>' + F(R.prochain.min) + ' fers</b> de fortune globale, vous pourrez passer à <b>' + R.prochain.max + ' chevaux</b>.' : ' Vous êtes au palier le plus haut.') +
+        '<br><span class="st">Les paliers : 5 chevaux au départ, 8 à 150 000 fers, 12 à 300 000 fers, 16 à 500 000 fers, 20 à 1 000 000 de fers de fortune globale.</span></p>' : '') +
+      (d.droits.length ? d.droits.map(function(x){
       return '<div class="ln"><div>' + L(x.nom, x.fam) + ' <span class="st">' + x.fam + ' · acquis le ' + x.acquis.split('-').reverse().join('/') + ' pour ' + F(x.prix) + ' fers · primes : ' + F(x.primes) + ' fers</span>' + (x.annonce ? '<br><span class="st">📢 En vente à ' + F(x.annonce) + ' fers</span>' : '') + '</div>' +
         '<div style="display:flex;gap:4px;align-items:center"><input type="number" min="10" step="10" placeholder="Prix" style="width:90px" data-px="' + x.id + '" value="' + (x.annonce || '') + '"><button type="button" class="bt or" data-an="' + x.id + '">' + (x.annonce ? 'Changer' : 'Vendre') + '</button>' + (x.annonce ? '<button type="button" class="bt cl" data-ret="' + x.id + '">Retirer</button>' : '') + '</div></div>';
     }).join('') : '<p class="empty">Aucun pour le moment.</p>') +

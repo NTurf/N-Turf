@@ -29,6 +29,11 @@ window.NT_POPUP = (function(){ try { return window.self !== window.top; } catch 
     if (Date.now() < Date.parse('2027-01-01T00:01:00+01:00')) return;
     document.querySelectorAll('.nt-seuil-permis').forEach(function(e){ e.textContent = '150 000'; });
     document.querySelectorAll('.nt-reglement-permis').forEach(function(e){ e.textContent = 'RÈGLEMENT · 1ER JANVIER 2027'; });
+    document.querySelectorAll('.nt-limite-droits').forEach(function(e){
+      e.innerHTML = '<b>Limite par paliers</b> : 5 chevaux en droits d\'éleveur au départ, sans plafond de gains pour les acheter. ' +
+        'Quand votre fortune globale atteint <b>150 000 fers</b>, vous pouvez passer à <b>8 chevaux</b> ; à <b>300 000 fers</b>, <b>12 chevaux</b> ; ' +
+        'à <b>500 000 fers</b>, <b>16 chevaux</b> ; à <b>1 000 000 de fers</b>, <b>20 chevaux</b>.';
+    });
     document.querySelectorAll('.nt-preparation-permis').forEach(function(e){
       e.innerHTML = '<b>En préparation</b> : les montants (création, fonctionnement et agrandissement du centre, accueil des chevaux extérieurs) seront fixés avant l\'ouverture du permis.';
     });
@@ -664,7 +669,7 @@ window.lienCheval = function(nom, pays, d){
               '<p style="margin:0 0 10px">Pour remercier les membres déjà inscrits, <b>500 neurones</b> ont été crédités sur votre compte La Balançoire.</p>' +
               (m.cadeauNouvelAn.turfManager ? '<p style="margin:0 0 10px">Votre écurie Turf Manager reçoit aussi une prime de <b>5 000 fers</b> sur sa trésorerie.</p>' : '') +
               '<p style="margin:0 0 10px"><b>Modification Turf Manager :</b> les primes d\'éleveur mises de côté sont versées quand la fortune globale atteint <b>150 000 fers</b>. Le permis d\'entraîner et le permis d\'élever démarrent aussi à <b>150 000 fers</b> de fortune globale.</p>' +
-              '<p style="margin:0 0 14px">Les droits d\'éleveur restent ouverts à tous, avec cinq chevaux maximum par joueur et sans plafond de gains pour les acheter.</p>' +
+              '<p style="margin:0 0 14px">Les droits d\'éleveur restent ouverts à tous, sans plafond de gains pour les acheter, avec des paliers selon la fortune globale : 5 chevaux au départ, 8 à 150 000 fers, 12 à 300 000 fers, 16 à 500 000 fers, 20 à 1 000 000 de fers.</p>' +
               '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">' +
               '<a href="/jeu.html" style="display:inline-block;background:#243a56;color:#fff;padding:11px 14px;font-weight:700;text-decoration:none">La Balançoire</a>' +
               '<a href="/metiers-manager.html" style="display:inline-block;background:#1f3a24;color:#fff;padding:11px 14px;font-weight:700;text-decoration:none">Les permis Turf Manager</a>' +
