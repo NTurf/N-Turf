@@ -13,6 +13,31 @@ import { jourParis } from '../../_jeu.js';
 // publiques. Calibrages gardés par compte, l'invité a les siens à part.
 const nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter((n) => n > 0);
 const cleCalibrages = (uid) => 'outil-quinte-calibrages-' + uid;
+// Design de la page (31/12/2026) : brouillon visible par Bruno seul,
+// design publié et validé gardé sur le serveur, vu par les invités et
+// repris tel quel sur la future page membres. L'outil n'est pas publié
+// aux membres pour autant.
+const CLE_DESIGN_BROUILLON = 'outil-quinte-design-brouillon';
+const CLE_DESIGN_PUBLIE = 'outil-quinte-design-publie';
+const COULEURS_DESIGN = ['fond', 'carte', 'texte', 'marine', 'entete', 'tableau', 'dore', 'encadre'];
+function designPropre(d) {
+  if (!d || typeof d !== 'object') return null;
+  const propre = {};
+  for (const k of COULEURS_DESIGN) {
+    if (!/^#[0-9a-f]{6}$/i.test(String(d[k] || ''))) return null;
+    propre[k] = String(d[k]).toLowerCase();
+  }
+  const borne = (v, min, max, defaut) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : defaut;
+  };
+  propre.taille = borne(d.taille, 10, 16, 11.5);
+  propre.douceur = borne(d.douceur, 0, 80, 0);
+  propre.bord = borne(d.bord, 0, 3, 1);
+  propre.espace = borne(d.espace, 0, 10, 3);
+  propre.coin = borne(d.coin, 0, 8, 0);
+  return propre;
+}
 
 const EMPREINTE_LIEN_INVITE = '77449c626d8234d58074338ee9f19f28702acc5d6748d84fd0b3c7b38b8282ae';
 
@@ -105,6 +130,12 @@ export async function onRequestGet({ request, env }) {
   } catch (e) { archive = []; }
   let calibrages = null;
   try { calibrages = await lireContenu(db, cleCalibrages(u.id)); } catch (e) { /* aucun calibrage gardé */ }
+  const estAdmin = u.role === 'admin';
+  let designPublie = null, designBrouillon = null;
+  try { designPublie = designPropre(await lireContenu(db, CLE_DESIGN_PUBLIE)); } catch (e) { /* pas encore publié */ }
+  if (estAdmin) {
+    try { designBrouillon = designPropre(await lireContenu(db, CLE_DESIGN_BROUILLON)); } catch (e) { /* aucun brouillon */ }
+  }
   return json({
     jour: iso,
     dateAffichee: d.date,
@@ -131,6 +162,9 @@ export async function onRequestGet({ request, env }) {
     })),
     archive,
     calibrages: (calibrages && calibrages.choix) || null,
+    estAdmin,
+    designPublie,
+    designBrouillon,
   });
 }
 
@@ -139,6 +173,25 @@ export async function onRequestPost({ request, env }) {
   if (erreur) return erreur;
   let b;
   try { b = await request.json(); } catch { return json({ erreur: 'Demande illisible.' }, 400); }
+  if (b && b.action === 'design') {
+    // Réglages design : Bruno administrateur seulement, jamais le lien
+    // d'invitation. Brouillon pour lui seul, ou design publié et validé
+    // gardé sur le serveur pour la future page membres.
+    if (u.role !== 'admin') {
+      return json({ erreur: 'Réglages design réservés à Bruno.' }, 403);
+    }
+    const design = designPropre(b.design);
+    if (!design || !['brouillon', 'publie'].includes(b.etat)) {
+      return json({ erreur: 'Design illisible.' }, 400);
+    }
+    if (b.etat === 'publie') {
+      await ecrireContenu(env.DB, CLE_DESIGN_PUBLIE, design);
+      await ecrireContenu(env.DB, CLE_DESIGN_BROUILLON, design);
+    } else {
+      await ecrireContenu(env.DB, CLE_DESIGN_BROUILLON, design);
+    }
+    return json({ ok: true, etat: b.etat, design });
+  }
   if (!b || b.action !== 'calibrages' || !b.choix || typeof b.choix !== 'object') {
     return json({ erreur: 'Action inconnue.' }, 400);
   }
