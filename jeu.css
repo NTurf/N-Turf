@@ -1168,3 +1168,21 @@ body.pronos-uniforme[data-page="jeu"] .jw .slip .flexNote{flex:1 1 140px!importa
   .jw .condArr{font-size:15px;gap:5px}
   .jw .condArr .arrCase{width:34px;height:34px;font-size:17px}
 }
+
+/* Décompte du crédit dans l'outil de validation (31/12/2026, Bruno) :
+   trois montants en gros juste au-dessus du bouton Valider, disponible
+   avant de jouer, montant de la sélection, reste après validation.
+   Cases blanches carrées bord doré fin sur le fond bleu marine,
+   chiffres bleu marine, reste négatif en rouge. Téléphone et
+   ordinateur, aucun glissement latéral. */
+body[data-page="jeu"] .jw .slip .creditSlip{display:flex!important;flex:1 1 100%!important;gap:6px!important;margin:7px 0 0!important}
+body[data-page="jeu"] .jw .slip .creditSlip>span{flex:1 1 0!important;min-width:0!important;background:#fff!important;border:1px solid #C9A227!important;border-radius:0!important;padding:5px 8px!important;text-align:center!important;color:#174A8B!important}
+body[data-page="jeu"] .jw .slip .creditSlip small{display:block!important;font-size:12px!important;line-height:1.2!important;color:#3B5078!important}
+body[data-page="jeu"] .jw .slip .creditSlip b{display:block!important;font-size:19px!important;line-height:1.2!important;font-weight:600!important;color:#174A8B!important;white-space:nowrap!important}
+body[data-page="jeu"] .jw .slip .creditSlip b.neg{color:#b00020!important}
+@media(max-width:640px){
+  body[data-page="jeu"] .jw .slip .creditSlip{gap:4px!important}
+  body[data-page="jeu"] .jw .slip .creditSlip>span{padding:4px 3px!important}
+  body[data-page="jeu"] .jw .slip .creditSlip small{font-size:11px!important}
+  body[data-page="jeu"] .jw .slip .creditSlip b{font-size:16px!important}
+}

@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/jeu.css?v=20261230arrivee-blanche">
+<link rel="stylesheet" href="/jeu.css?v=20261231credit-reste">
 <link rel="stylesheet" href="/pronostics.css?v=20261231nav-cpc">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -773,6 +773,21 @@ function blocBudget(){
   }
   return h + '</div></div>';
 }
+// Décompte du crédit (31/12/2026, Bruno) : dans l'encadré du bas,
+// juste au-dessus du bouton Valider, trois montants en gros, le
+// disponible avant de jouer sur cette course (capital réel, prêt
+// Picsou encore possible compris si le budget n'est pas ouvert), le
+// montant de la sélection (panier compris quand il y en a un) et ce
+// qu'il restera après validation. Le reste passe en rouge quand le
+// ticket dépasse le disponible. Aucun argent réel, neurones seulement.
+function blocCredit(tot){
+  var dispo = dispoCourse(); if (dispo == null) return '';
+  var montant = Math.round((tot + ptot0()) * 100) / 100;
+  var reste = Math.round((dispo - montant) * 100) / 100;
+  return '<div class="creditSlip"><span><small>Disponible avant de jouer</small><b id="creditDispo">' + N(dispo) + '</b></span>' +
+    '<span><small>' + (PAN.length ? 'Montant à valider, panier compris' : 'Montant de la sélection') + '</small><b id="creditMontant">' + N(montant) + '</b></span>' +
+    '<span><small>Il restera après validation</small><b id="creditReste"' + (reste < 0 ? ' class="neg"' : '') + '>' + N(reste) + '</b></span></div>';
+}
 function slip(){
   var nb = nbComb(), MISE = miseU(), tot = Math.round(nb * MISE * 100) / 100, t = TY[T];
   var h = '<div class="slip">';
@@ -803,6 +818,7 @@ function slip(){
   // Budget : Picsou prête au plus le complément jusqu'à 20 neurones par course ; au-delà, il faut ton propre capital
   if (!PAYS && tot > 20) h += '<p class="msg" style="color:#8a5a00">⚠ Gros ticket : ' + N(tot) + ' neurones. Picsou prête au plus jusqu\'à 20 neurones par course ; le reste doit venir de ton capital accumulé' + (CPT ? ' (tu as ' + N(CPT.capital) + ' neurones disponibles)' : '') + (nb > 1 ? '. Le Flexi 50 % ou 25 % peut le faire rentrer.' : '.') + '</p>';
   var ptot = PAN.reduce(function(s, p){ return s + p.total; }, 0);
+  h += blocCredit(nb ? tot : 0);
   h += '<div class="l3"><span class="mz"><button type="button" id="mm" aria-label="Mise moins">−</button><input id="mise" inputmode="decimal" aria-label="Mise en neurones" value="' + N(MISE) + '"><button type="button" id="mp" aria-label="Mise plus">+</button></span><button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '') + '</button><button type="button" class="pan" id="ajout" title="Ajouter au panier" aria-label="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button></div><p class="msg" id="msg">' + MSG + '</p></div>';
   return h;
 }
@@ -949,6 +965,16 @@ function brancherCourse(){
       // message d'erreur s'efface, on peut valider aussitôt sans écran figé.
       if (tot + ptot <= dispoB + 0.001 && MSG.indexOf('class="neg"') >= 0) { MSG = ''; if ($('msg')) $('msg').innerHTML = ''; } }
     $('parier').textContent = 'VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(ptot + (nb ? tot : 0)) + ')' : '');
+    // Décompte du crédit (31/12/2026) : la mise changée au + / − ou
+    // saisie met aussi à jour le montant et le reste, sans redessin.
+    var dispoC = dispoCourse(), montantC = Math.round(((nb ? tot : 0) + ptot) * 100) / 100;
+    if (dispoC != null && $('creditReste')) {
+      var resteC = Math.round((dispoC - montantC) * 100) / 100;
+      $('creditDispo').textContent = N(dispoC);
+      $('creditMontant').textContent = N(montantC);
+      $('creditReste').textContent = N(resteC);
+      $('creditReste').classList.toggle('neg', resteC < 0);
+    }
   }
   $('mise').onchange = function(){ lireMise(); majMise(); };
   // Flexi (30/12/2026, Bruno : boutons sans effet chez lui) : un seul
