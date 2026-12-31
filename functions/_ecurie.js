@@ -1406,7 +1406,7 @@ export async function ecrireRecit(db, uid, { cheval, jour, reunion, course, text
   } catch (e) {}
   return { ok: true };
 }
-export const RECIT_MOTS = 15, RECIT_PRIME = 400;
+export const RECIT_MOTS = 5, RECIT_PRIME = 400; // 31/12/2026 (Bruno) : 5 mots minimum partout, un cheval disqualifié se raconte en quelques mots
 export const mots = (t) => String(t || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter((w) => /[A-Za-zÀ-ÿ0-9]/.test(w)).length;
 // 21/12/2026 (Bruno) : 400 fers par compte rendu, après sa validation. UN SEUL compte rendu payé par cheval et par course :
 // le premier écrit (si plusieurs propriétaires racontent la même course, les suivants sont publiés mais pas payés).
