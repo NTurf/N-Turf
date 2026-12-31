@@ -29,9 +29,8 @@ body.pronos-uniforme .pq-boutons-ligne button.on{background:#174A8B;color:#F0B42
 @media(max-width:899px){body.pronos-uniforme .pq-boutons-ligne button{min-height:32px;padding:4px 8px;font-size:11.5px;font-weight:400}body.pronos-uniforme .pq-boutons-ligne button.on{font-weight:600}}
 body.pronos-uniforme #pages h2{font-size:17px!important;letter-spacing:.04em;border-bottom:2px solid #C9960C;padding-bottom:3px;margin:20px 0 8px!important}
 body.pronos-uniforme #pages section.card{padding:14px 16px!important}
-/* Outil statistiques : filtres sur une rangée, tri sur la suivante */
-body.pronos-uniforme .spbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:10px 0 6px;font-size:13.5px}
-body.pronos-uniforme .sp-filtres,body.pronos-uniforme .sp-tri{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:5px;align-items:center;scrollbar-width:thin}
+/* Outil statistiques : filtres et tri sur une seule et même ligne */
+body.pronos-uniforme .spbar{display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-items:center;gap:4px;margin:10px 0 6px;font-size:13.5px;scrollbar-width:thin}
 body.pronos-uniforme .spbar button{white-space:nowrap}
 body.pronos-uniforme .spbar b{flex:none}
 /* 31/12/2026 (Bruno) : choix Réunion puis Course en haut des études course par course, une seule course affichée, plus de défilement sans fin. */
@@ -43,17 +42,15 @@ body.pronos-uniforme .spbar button{border:1px solid #C9960C!important;border-rad
 body.pronos-uniforme .spbar button.on{background:#174A8B!important;color:#fff!important;border-color:#174A8B!important;font-weight:600!important}
 body.pronos-uniforme .spbar select{border:1px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:6px 8px;font:inherit;font-weight:500}
 body.pronos-uniforme .spbar .aide{color:#5A6B85;font-size:12.5px}
-body.pronos-uniforme .sp-filtres > span{flex-basis:100%}
+body.pronos-uniforme .spbar .aide{flex:none;white-space:nowrap}
 /* Recalibrage 31/12/2026 (Bruno) : boutons de l'outil de statistiques
    et du tri compacts, à la même hauteur et à la même taille d'écriture
-   que la barre de navigation du haut, sans grands vides. Chaque rangée
-   tient sur une seule ligne dans le cadre sur ordinateur et défile du
-   doigt sur téléphone, libellés entiers. */
-body.pronos-uniforme .spbar{gap:5px;font-size:11.5px}
-body.pronos-uniforme .sp-filtres,body.pronos-uniforme .sp-tri{gap:4px}
-body.pronos-uniforme .spbar b{min-width:0;font-size:11.5px}
-body.pronos-uniforme .spbar button{height:36px;min-height:36px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:nowrap;min-width:0;padding:5px 10px!important;font-size:11.5px!important}
-body.pronos-uniforme .sp-filtres button,body.pronos-uniforme .sp-tri button{flex:none}
+   que la barre de navigation du haut, sans grands vides. Filtres et tri
+   sur une seule et même ligne dans le cadre sur ordinateur, défilable
+   du doigt sur téléphone, libellés entiers. */
+body.pronos-uniforme .spbar{gap:4px;font-size:11px}
+body.pronos-uniforme .spbar b{min-width:0;font-size:11px;flex:none}
+body.pronos-uniforme .spbar button{height:36px;min-height:36px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:nowrap;min-width:0;padding:5px 7px!important;font-size:11px!important;flex:none}
 body.pronos-uniforme .spbar .aide{font-size:11.5px}
 @media(max-width:700px){
   body.pronos-uniforme .spbar button{height:32px;min-height:32px;padding:4px 8px!important;font-size:11.5px!important}
@@ -82,7 +79,6 @@ body.pronos-uniforme .ph-note{text-align:center;color:#5A6B85;font-size:12.5px;m
   body.pronos-uniforme>header{position:relative!important;top:auto!important}
   body.pronos-uniforme .pq-boutons-ligne{position:sticky;top:0;z-index:9;background:#EEF3FB;padding:6px 0;margin:0}
   body.pronos-uniforme nav.tabs{position:sticky;top:var(--pq-h,44px);z-index:8;background:#EEF3FB;padding:4px 0 8px}
-  body.pronos-uniforme .sp-filtres,body.pronos-uniforme .sp-tri{flex-wrap:nowrap}
 }
 @media(max-width:899px){
   body.pronos-uniforme #pages section.card{padding:10px 11px!important}
@@ -381,8 +377,8 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
 </script>
 <script>
 // Recalibrage page Études (30/12/2026) : hauteur réelle de l'en-tête pour
-// caler les rangées du haut juste dessous, et filtres / tri de l'outil
-// statistiques rangés en deux rangées séparées.
+// caler les rangées du haut juste dessous. Filtres et tri de l'outil
+// statistiques restent sur une seule et même ligne (31/12/2026).
 (function(){
   function mesurer(){
     var h = document.querySelector('header'), pq = document.querySelector('.pq-boutons-ligne:not([hidden])');
@@ -390,25 +386,6 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
     if (pq) document.documentElement.style.setProperty('--pq-h', pq.offsetHeight + 'px');
   }
   mesurer(); window.addEventListener('resize', mesurer); setTimeout(mesurer, 800);
-  function ranger(bar){
-    if (bar.querySelector('.sp-filtres')) return;
-    var enfants = Array.prototype.slice.call(bar.childNodes);
-    var tri = enfants.filter(function(n){ return n.nodeType === 1 && (n.getAttribute('data-spt') || (n.tagName === 'LABEL' && n.querySelector('[data-sp="t"]'))); });
-    if (!tri.length) return;
-    var etiquette = enfants.filter(function(n){ return n.nodeType === 1 && n.tagName === 'B'; })[1];
-    var filtres = document.createElement('div'); filtres.className = 'sp-filtres';
-    var triDiv = document.createElement('div'); triDiv.className = 'sp-tri';
-    enfants.forEach(function(n){
-      if (n.nodeType === 1 && n.classList && n.classList.contains('aide')) return;
-      if (n === etiquette || tri.indexOf(n) >= 0) triDiv.appendChild(n); else filtres.appendChild(n);
-    });
-    bar.insertBefore(filtres, bar.firstChild);
-    bar.insertBefore(triDiv, filtres.nextSibling);
-    bar.dataset.range = '1';
-  }
-  function scanner(){ document.querySelectorAll('.spbar').forEach(ranger); }
-  if (window.MutationObserver) new MutationObserver(scanner).observe(document.documentElement, { childList: true, subtree: true });
-  scanner();
 })();
 </script>
 </body>
