@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/pronostics.css?v=20261230nav-quinte">
+<link rel="stylesheet" href="/pronostics.css?v=20261231nav-quinte-photos">
 <style>
 /* Analyse Quinté d'Hippodrome, actualisée aux couleurs du site
    (30/12/2026, Bruno) : fond bleu très clair, carte blanche ombre fine,
@@ -90,12 +90,12 @@
 .pq-boutons-ligne a:hover{background:#EAF0FA;border-color:#174A8B}
 .pq-boutons-ligne a.on{background:#174A8B;color:#F0B429;border-color:#174A8B}
 @media(min-width:900px){.pq-boutons-ligne{overflow:visible;gap:3px}.pq-boutons-ligne a{flex:1 1 auto;min-width:0;padding:5px 2px;font-size:11.5px;font-weight:600}}
-@media(max-width:700px){.pq-boutons-ligne{flex-wrap:wrap;overflow:visible;gap:3px;margin:0 0 6px}.pq-boutons-ligne a{flex:1 1 30%;min-width:0;min-height:32px;padding:4px 3px;font-size:11.5px;font-weight:400;white-space:normal;line-height:1.15}.pq-boutons-ligne a.on{font-weight:600}}
+@media(max-width:700px){.pq-boutons-ligne{flex-wrap:nowrap;overflow-x:auto;gap:3px;margin:0 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.pq-boutons-ligne a{flex:none;min-width:0;min-height:32px;padding:4px 8px;font-size:11.5px;font-weight:400;white-space:nowrap;line-height:1.15}.pq-boutons-ligne a.on{font-weight:600}}
 </style>
 </head>
 <body class="pronos-uniforme" data-page="membres">
 <main>
-<nav class="pq-boutons-ligne" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/hippodrome.html#quinte" class="on" aria-current="page">Pronos Hippodrome</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
+<nav class="pq-boutons-ligne" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a href="/hippodrome.html#quinte" class="on" aria-current="page">Pronos Hippodrome</a><a href="/hippodrome.html#photos">Photos</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
 <div id="pages"></div>
@@ -161,6 +161,7 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
           return '<div class="hjx" data-n="' + x.n + '">' + carteH(x, null, null) + '<span class="spb" data-n="' + x.n + '"></span></div>';
         }).join('') + '</div><p class="sig">— Hippodrome</p></article>';
       el.innerHTML = s;
+      if (location.hash === '#photos') { var gp = document.getElementById('hjGrille'); if (gp) setTimeout(function(){ gp.scrollIntoView({behavior:'smooth', block:'start'}); }, 60); }
       // infos PMU (entraîneur, propriétaire, gains…) et ses fiches cheval (statut, Pour, Contre) : la fiche se complète
       if (c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso)) fetch('/api/fc?qui=td:hippodrome&jour=' + iso + '&courses=' + c.r + '-' + c.c, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(D){
         var I = (D.infos || {})[c.r + '-' + c.c] || {}, F = {};
@@ -202,6 +203,17 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
   if (window.MutationObserver) new MutationObserver(scanner).observe(document.documentElement, { childList: true, subtree: true });
   scanner();
 })();
+</script>
+<script>
+// Bouton Photos (31/12/2026, Bruno) : accès direct aux fiches Hippodrome du jour, bouton actif visible.
+(function(){ function majPhotos(){ var photos = location.hash === '#photos';
+  document.querySelectorAll('.pq-boutons-ligne a').forEach(function(a){ var estPhotos = a.getAttribute('href') === '/hippodrome.html#photos';
+    if (photos && estPhotos) { a.classList.add('on'); a.setAttribute('aria-current','page'); }
+    else if (photos && a.getAttribute('href') === '/hippodrome.html#quinte') { a.classList.remove('on'); a.removeAttribute('aria-current'); }
+    else if (!photos && estPhotos) { a.classList.remove('on'); a.removeAttribute('aria-current'); }
+    else if (!photos && a.getAttribute('href') === '/hippodrome.html#quinte') { a.classList.add('on'); a.setAttribute('aria-current','page'); } });
+  if (photos) { var g = document.getElementById('hjGrille'); if (g) g.scrollIntoView({behavior:'smooth', block:'start'}); } }
+  window.addEventListener('hashchange', majPhotos); majPhotos(); })();
 </script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
 <link rel="stylesheet" href="/fiches.css?v=20261218a">
-<link rel="stylesheet" href="/pronostics.css?v=20261230nav-quinte">
+<link rel="stylesheet" href="/pronostics.css?v=20261231nav-quinte-photos">
 <style>
 /* Repérés de Fanny : même mise en page « quotidien papier » que le Ticket du jour, couleur rose de Fanny */
 .fj{background:#fdf0f5;border:1px solid #efc6d6;border-top:8px solid #f3b3cb;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px 16px 18px;margin:0;color:#1b1b1b;font-family:Georgia,'Times New Roman',serif}
@@ -402,8 +402,8 @@ body:not(.vue-fanny) .legcpc[open] ul{border:1px solid #CBD6E6;box-shadow:0 4px 
   .pq-sous{font-size:12.5px!important;margin:0 0 5px!important}
   .pq-audio a{min-height:32px!important;padding:0 10px!important;font-size:12.5px!important;font-weight:600!important}
   .pq-flash{font-size:12.5px!important;line-height:1.35!important;padding:6px 8px!important;margin:0 0 6px!important}
-  .pq-boutons-ligne{flex-wrap:wrap!important;overflow:visible!important;gap:3px!important;margin:0 0 6px!important}
-  .pq-boutons-ligne a,.pq-boutons-ligne button{flex:1 1 30%!important;min-width:0!important;min-height:32px!important;padding:4px 3px!important;font-size:11.5px!important;font-weight:400!important;white-space:normal!important;line-height:1.15!important}
+  .pq-boutons-ligne{flex-wrap:nowrap!important;overflow-x:auto!important;gap:3px!important;margin:0 0 6px!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .pq-boutons-ligne a,.pq-boutons-ligne button{flex:none!important;min-width:0!important;min-height:32px!important;padding:4px 8px!important;font-size:11.5px!important;font-weight:400!important;white-space:nowrap!important;line-height:1.15!important}
   .pq-boutons-ligne a.on{font-weight:600!important}
   .pq-course{font-size:13px!important;padding:6px 8px!important;margin:0 0 6px!important}
   .pq-hero{padding:8px 0 7px!important;margin:0 0 6px!important}
@@ -563,14 +563,14 @@ fetch('/api/audio-herve?categorie=quinte',{credentials:'same-origin'})
 <div id="inviteV" class="note" hidden>👋 Tu visites N-TURF sans compte : tu vois les 3 premiers chevaux de chaque synthèse. <a href="/inscription.html">Inscris-toi gratuitement</a> pour voir les sélections complètes, le tableau du Quinté+, les études et participer au concours et à La Balançoire. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
 <div class="pq-boutons-ligne">
-<nav class="tabs" id="liensQ"><a href="#" class="on">Quinté+</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/hippodrome.html#quinte" title="Pronos Hippodrome du Quinté+">Pronos Hippodrome</a></nav>
+<nav class="tabs" id="liensQ"><a href="#" class="on" style="order:1">Quinté+</a><a href="/hippodrome.html#quinte" title="Pronos Hippodrome du Quinté+" style="order:3">Pronos Hippodrome</a><a href="/hippodrome.html#photos" title="Photos : fiches Hippodrome du Quinté+ du jour" style="order:4">Photos</a><a href="/tickets.html" style="order:5">Tickets</a><a href="/stats.html#quinte" style="order:6">📊 Stats Quinté+</a><a href="/etudes.html#etquinte" style="order:7">Étude Quinté+</a></nav>
 <nav class="tabs" id="liensC" style="display:none"><a href="#" class="on">Course par course</a><a href="/fiches-membres.html">Les pronostiqueurs</a><a href="/jeu.html">🎯 La Balançoire</a><a href="/etudes.html#etout">Outsiders du jour</a></nav>
 <nav class="pq-sommaire" id="sommaireQ" aria-label="Sommaire des Pronos Quinté+">
-<button type="button" data-cible="pq-lignes">Tableau A·B·C·D</button>
-<button type="button" data-cible="pq-citations">Croisements</button>
-<button type="button" data-cible="pq-classements">Pondéré · Synthèse · Perso</button>
-<button type="button" data-cible="pq-approches">Les approches</button>
-<button type="button" data-cible="pq-cotes">Cotes et rapports</button>
+<button type="button" data-cible="pq-lignes" style="order:2">Tableau A·B·C·D</button>
+<button type="button" data-cible="pq-citations" style="order:8">Croisements</button>
+<button type="button" data-cible="pq-classements" style="order:9">Pondéré · Synthèse · Perso</button>
+<button type="button" data-cible="pq-approches" style="order:10">Les approches</button>
+<button type="button" data-cible="pq-cotes" style="order:11">Cotes et rapports</button>
 </nav>
 </div>
 <span id="oQ" hidden></span><span id="oC" hidden></span><span id="oF" hidden></span>
