@@ -4,6 +4,7 @@ import { nbOuvertes } from '../_mdp.js';
 import { compteurs } from '../_acteurs.js';
 import { statutDuJour } from '../_acces.js';
 import { nbAttente } from '../_annonces.js';
+import { appliquerCadeauNouvelAn } from '../_cadeau_nouvel_an.js';
 
 // Onglet Analyses : visible seulement s'il y a une analyse pour aujourd'hui ou demain
 async function analysesDuJour(db) {
@@ -14,6 +15,7 @@ async function analysesDuJour(db) {
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB);
+  try { await appliquerCadeauNouvelAn(env.DB); } catch (e) { /* repris à la prochaine visite */ }
   const u = await currentUser(env.DB, request);
   let analyses = await analysesDuJour(env.DB);
   if (!u) return json({ connecte: false, analyses });

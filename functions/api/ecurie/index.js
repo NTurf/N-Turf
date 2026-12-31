@@ -11,11 +11,13 @@ import { avancer as avancerPartants } from '../../_alertes.js';
 import { avancerAnnuaire } from '../../_annuaire.js';
 import { commentairesAValider, validerCommentaireTM } from '../../_commentaires_tm.js';
 import { initConcours, calculerSiPret, parisJour, grosScoreJour } from '../../_concours.js';
+import { appliquerCadeauNouvelAn } from '../../_cadeau_nouvel_an.js';
 
 // Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
 async function base(env, request) {
   if (!env.DB) return { r: noDb() };
   await initDb(env.DB); await preparer(env.DB); await prepChevaux(env.DB); await prepEcurie(env.DB);
+  try { await appliquerCadeauNouvelAn(env.DB); } catch (e) { /* repris à la prochaine visite */ }
   const u = await currentUser(env.DB, request);
   let testeur = false; try { testeur = await peutBanc(env.DB, u); } catch (e) { testeur = false; }
   const ouvert = await estOuvert(env.DB);

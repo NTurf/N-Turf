@@ -11,6 +11,7 @@ import { PAYS as PINT, syntheseInt } from '../../_annuaire_int.js';
 import { statFr, bilanStatFr } from '../../_stat_fr.js';
 import { coeurJoueurCourse } from '../../_monte.js';
 import { slug } from '../../_annuaire.js';
+import { appliquerCadeauNouvelAn } from '../../_cadeau_nouvel_an.js';
 
 // Pastille de forme de l'entraîneur (29/12/2026, Bruno : « les émoticônes
 // que donnent les entraîneurs, aujourd'hui on ne les affiche pas ») :
@@ -112,6 +113,7 @@ const nf = (x) => r2(x).toFixed(2).replace('.', ',');
 async function base(env, request, visiteurOk) {
   if (!env.DB) return { err: noDb() };
   const db = env.DB; await initDb(db); await preparer(db); await prepJeu(db); await razSiBesoin(db);
+  try { await appliquerCadeauNouvelAn(db); } catch (e) { /* repris à la prochaine visite */ }
   const u = await currentUser(db, request);
   if (!u && !visiteurOk) return { err: json({ erreur: 'Connecte-toi pour jouer à La Balançoire.' }, 401) };
   return { db, u };
