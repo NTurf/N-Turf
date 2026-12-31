@@ -116,6 +116,18 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     </div>
   </section>
 
+  <section class="hp-ecran" id="derniere-minute" data-audio-jour="2026-12-31" aria-label="Hervé et Patricia, Hippodrome, Dernière minute de midi du 31 décembre 2026">
+    <div class="hp-lecteur">
+      <p class="hp-qui-regard">Hervé et Patricia <span class="hp-qui-sous">· Hippodrome</span></p>
+      <h2>⏰ Dernière minute de midi · jeudi 31 décembre 2026 <span class="nt-audio-pastille" style="background:#C9960C;color:#0D1E3D;border:1px solid #0D1E3D;padding:1px 7px;font-size:12.5px;font-weight:800;vertical-align:middle">Nouveau</span></h2>
+      <p class="hp-note" style="margin-top:0">Mise à jour de midi, jeudi 31 décembre 2026, Quinté+ à Paris-Vincennes, Prix de Salvanhac, Réunion 1 course 6, départ à 15 h 15 : la Dernière minute d’Hervé et Patricia avant le départ. Durée 1 minute 22, gratuit, sans compte, aucune promesse de gain.</p>
+      <button type="button" class="hp-gros" id="hpDm31Play">▶ Écouter la dernière minute</button>
+      <audio id="hpDm31Audio" controls preload="metadata"></audio>
+      <p class="hp-alerte" id="hpDm31Alerte" role="alert">L’audio ne se charge pas sur votre appareil pour le moment. Vérifiez votre connexion, puis touchez de nouveau le bouton.</p>
+      <div class="hp-actions"><button type="button" id="hpDm31Telecharger">⬇ Télécharger la dernière minute</button></div>
+    </div>
+  </section>
+
   <section class="hp-ecran" data-audio-jour="2026-12-29" aria-label="Dernière minute de midi du 29 décembre 2026">
     <div class="hp-lecteur">
       <p class="hp-qui-regard">Hervé et Patricia <span class="hp-qui-sous">· Hippodrome</span></p>
@@ -129,7 +141,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   </section>
 
 
-  <section class="hp-ecran" id="derniere-minute" data-audio-jour="2026-12-30" aria-label="Hervé et Patricia, Hippodrome, Dernière minute de midi du 30 décembre 2026">
+  <section class="hp-ecran" id="derniere-minute-2026-12-30" data-audio-jour="2026-12-30" aria-label="Hervé et Patricia, Hippodrome, Dernière minute de midi du 30 décembre 2026">
     <div class="hp-lecteur">
       <p class="hp-qui-regard">Hervé et Patricia <span class="hp-qui-sous">· Hippodrome</span></p>
       <h2>⏰ Dernière minute de midi · mercredi 30 décembre 2026</h2>
@@ -242,7 +254,7 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
     <p>Plusieurs disciplines, un seul monde, pour tous les passionnés réunis par la même passion : la passion du cheval, avant tout.</p>
   </section>
 </main>
-<script src="/site.js?v=20261231flashherve1"></script>
+<script src="/site.js?v=20261231dmherve1"></script>
 <script>
 (function(){
   var audio=document.getElementById('hpAudio'), bouton=document.getElementById('hpPlay'),
@@ -646,6 +658,49 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
   audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
   audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter Hervé et Patricia'; });
   audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter Hervé et Patricia'; });
+})();
+</script>
+
+<script>
+// Dernière minute de midi Hervé et Patricia (31/12/2026) : bloc du jour,
+// aval automatique de Bruno, une Dernière minute par jour maximum, sans
+// écraser le Flash du matin ni les audios des jours précédents.
+(function(){
+  var audio=document.getElementById('hpDm31Audio'), bouton=document.getElementById('hpDm31Play'),
+      alerte=document.getElementById('hpDm31Alerte');
+  var chargement=null, adresse='';
+  function charger(){
+    if(adresse) return Promise.resolve(adresse);
+    if(chargement) return chargement;
+    bouton.textContent='Chargement de l’audio…';
+    chargement=fetch('/audio/derniere-minute-vincennes-prix-de-salvanhac-2026-12-31.mp3.b64?v=20261231midi',{cache:'force-cache'})
+      .then(function(r){ if(!r.ok) throw new Error('audio'); return r.text(); })
+      .then(function(b64){
+        var propre=b64.replace(/\s/g,''), brut=atob(propre), octets=new Uint8Array(brut.length);
+        for(var i=0;i<brut.length;i++) octets[i]=brut.charCodeAt(i);
+        adresse=URL.createObjectURL(new Blob([octets],{type:'audio/mpeg'}));
+        audio.src=adresse;
+        return adresse;
+      })
+      .catch(function(e){ chargement=null; alerte.classList.add('on'); bouton.textContent='▶ Écouter la dernière minute'; throw e; });
+    return chargement;
+  }
+  bouton.addEventListener('click',function(){
+    if(!audio.paused){ audio.pause(); return; }
+    charger().then(function(){ alerte.classList.remove('on'); return audio.play(); })
+      .catch(function(){ alerte.classList.add('on'); });
+  });
+  document.getElementById('hpDm31Telecharger').addEventListener('click',function(){
+    charger().then(function(url){
+      var a=document.createElement('a'); a.href=url;
+      a.download='derniere-minute-vincennes-prix-de-salvanhac-2026-12-31.mp3';
+      document.body.appendChild(a); a.click(); a.remove();
+      if(audio.paused) bouton.textContent='▶ Écouter la dernière minute';
+    }).catch(function(){});
+  });
+  audio.addEventListener('play',function(){ bouton.textContent='⏸ Mettre en pause'; alerte.classList.remove('on'); });
+  audio.addEventListener('pause',function(){ if(!audio.ended) bouton.textContent='▶ Écouter la dernière minute'; });
+  audio.addEventListener('ended',function(){ bouton.textContent='▶ Réécouter la dernière minute'; });
 })();
 </script>
 
