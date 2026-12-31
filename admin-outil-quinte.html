@@ -151,6 +151,9 @@ var CRITERES=[
  [0,'positions','Numéros qui reviennent souvent dans le tableau, toutes places','Reviennent souvent'],
  [0,'premiers','Chevaux cités en premier dans chaque ligne du tableau','Cités en premier'],
  [0,'croisements','Chevaux présents dans les deux lignes à la fois (croisements)','Croisements'],
+ [0,'premCroisAB','Premiers cités du croisement A et B, les chevaux avant le X','1ers croisement A et B'],
+ [0,'premCroisCD','Premiers cités du croisement C et D, les chevaux avant le X quand il y en a','1ers croisement C et D'],
+ [0,'premCroisTous','Premiers cités de tous les croisements, A et B et C et D ensemble','1ers de tous les croisements'],
  [1,'cotes','Cote du moment : favoriser les chevaux les plus joués','Cote du moment'],
  [1,'outsiders','Outsiders : grosse cote, mais déjà cités dans le tableau','Outsiders cités'],
  [1,'ecartes','Chevaux hors synthèse, mais cités dans le tableau','Hors synthèse cités'],
@@ -245,6 +248,18 @@ function entraineurDriver(ch){
  var nom=function(x){return String(x||'').toUpperCase().replace(/^(MLLE|MME|M\.)\s+/,'').replace(/^[A-Z]\.?\s+/,'').trim()};
  return !!(ch.monte&&ch.entr&&nom(ch.monte)&&nom(ch.monte)===nom(ch.entr));
 }
+/* Premiers cités d'un croisement : les chevaux communs aux deux lignes,
+   cités en premier, avant le X. Quand les deux lignes n'ont aucun cheval
+   commun, il n'y a pas de X : les premiers cités sont les deux premiers
+   chevaux de la liste du croisement. */
+function premiersCroisement(x,y){
+ var communs=[];(D.lignes[x]||[]).forEach(function(n){
+  if((D.lignes[y]||[]).indexOf(n)>=0&&communs.indexOf(n)<0)communs.push(n)});
+ if(communs.length)return communs;
+ var reste=[];(D.lignes[x]||[]).concat(D.lignes[y]||[]).forEach(function(n){
+  if(reste.indexOf(n)<0)reste.push(n)});
+ return reste.sort(function(a,b){return a-b}).slice(0,2);
+}
 function scoreCheval(ch,crit){
  var n=ch.n,s=0,tab=0,L=D.lignes;
  /* Le tableau donne la base. Les critères de la course du jour comptent
@@ -261,6 +276,17 @@ function scoreCheval(ch,crit){
  if(crit.indexOf('croisements')>=0){
   if(D.communs.ab.indexOf(n)>=0)s+=7.5; if(D.communs.cd.indexOf(n)>=0)s+=7.5;
   if(D.communs.abRang4.indexOf(n)>=0)s+=4; if(D.communs.cdRang4.indexOf(n)>=0)s+=4;}
+ /* Premiers cités des croisements : poids plein, le premier cité devant
+    le deuxième. Cocher fait bouger la sélection, décocher retire l'effet.
+    « Tous les croisements » compte chaque croisement où le cheval est
+    premier cité : présent dans les deux, il passe encore devant. */
+ if(crit.indexOf('premCroisAB')>=0){var pab=premiersCroisement('A','B').indexOf(n);
+  if(pab>=0)s+=10-pab*1.5}
+ if(crit.indexOf('premCroisCD')>=0){var pcd=premiersCroisement('C','D').indexOf(n);
+  if(pcd>=0)s+=10-pcd*1.5}
+ if(crit.indexOf('premCroisTous')>=0){
+  var tab2=premiersCroisement('A','B').indexOf(n),tcd2=premiersCroisement('C','D').indexOf(n);
+  if(tab2>=0)s+=8-tab2; if(tcd2>=0)s+=8-tcd2;}
  if(crit.indexOf('cotes')>=0&&ch.cote>0)s+=Math.max(0,4-Math.log(ch.cote))*2.6;
  if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)s+=5;
  if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)s+=5;
@@ -349,6 +375,9 @@ function pourquoi(ch){
  if(crit.indexOf('premiers')>=0&&[D.lignes.A[0],D.lignes.B[0],D.lignes.C[0],D.lignes.D[0]].indexOf(n)>=0)tags.push('cité en premier');
  if(crit.indexOf('croisements')>=0&&(D.communs.ab.indexOf(n)>=0||D.communs.cd.indexOf(n)>=0))tags.push('dans les deux lignes');
  if(crit.indexOf('croisements')>=0&&(D.communs.abRang4.indexOf(n)>=0||D.communs.cdRang4.indexOf(n)>=0))tags.push('croisement rang 4');
+ if(crit.indexOf('premCroisAB')>=0&&premiersCroisement('A','B').indexOf(n)>=0)tags.push('1er du croisement A et B');
+ if(crit.indexOf('premCroisCD')>=0&&premiersCroisement('C','D').indexOf(n)>=0)tags.push('1er du croisement C et D');
+ if(crit.indexOf('premCroisTous')>=0&&(premiersCroisement('A','B').indexOf(n)>=0||premiersCroisement('C','D').indexOf(n)>=0))tags.push('1er des croisements');
  if(crit.indexOf('cotes')>=0&&ch.cote)tags.push('cote '+String(ch.cote).replace('.',','));
  if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)tags.push('outsider cité');
  if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)tags.push('hors synthèse mais cité');
