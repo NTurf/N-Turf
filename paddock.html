@@ -106,10 +106,6 @@ input[type=file]{display:none}
 
 <section class="screen" data-s="0">
 <div class="stories" id="stories"></div>
-<div class="install" id="install-zone">
-<button type="button" id="install-paddock">Enregistrer Paddock sur mon téléphone</button>
-<div class="aide" id="install-aide"></div>
-</div>
 <div class="gift"><b>Cadeau de fin d’année</b><div class="giftline"></div>
 <span>Pour les membres de N-TURF, avec toute notre reconnaissance.<br>La passion du cheval, avant tout.</span></div>
 <div id="accueil"></div>
@@ -199,32 +195,7 @@ function go(n){
 }
 document.getElementById('plus').onclick=function(){go(5)};
 document.getElementById('notif').onclick=function(){go(2)};
-// Enregistrer Paddock seul sur le téléphone (Bruno, 31/12/2026) : un bouton, un clic.
-// Le navigateur propose l'installation directe quand il le permet ; sinon le
-// geste exact du téléphone s'affiche dans l'enveloppe, sans ouvrir de page du site.
-(function(){
- if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js',{scope:location.hostname==='paddock.n-turf.net'?'/':'/paddock'}).catch(function(){});
- var invite=null,bouton=document.getElementById('install-paddock'),aide=document.getElementById('install-aide');
- var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- var deja=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
- function dire(html){aide.innerHTML=html;aide.classList.add('on')}
- window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();invite=e});
- window.addEventListener('appinstalled',function(){
-  invite=null;bouton.textContent='Enregistrer Paddock sur mon téléphone';
-  dire('L’icône <b>Paddock</b> est sur votre téléphone.');
- });
- bouton.onclick=function(){
-  if(invite&&invite.prompt){
-   var e=invite;invite=null;
-   e.prompt();
-   e.userChoice.then(function(c){
-    if(c.outcome!=='accepted')dire('Vous êtes dans Paddock.');
-   }).catch(function(){});
-   return;
-  }
-  dire('Vous êtes dans Paddock.');
- };
-})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js',{scope:location.hostname==='paddock.n-turf.net'?'/':'/paddock'}).catch(function(){});
 function mediaHtml(m){
  if(m.type==='photo')return '<img src="'+E(m.embedUrl)+'" alt="'+E(m.titre)+'" loading="lazy">';
  if(['catbox','quax','pixeldrain','nturf'].indexOf(m.plateforme)>=0)
