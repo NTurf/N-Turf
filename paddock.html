@@ -6,6 +6,9 @@
 <link rel="manifest" href="/manifest-paddock.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="/icone-nturf-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paddock">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#243a56}
@@ -32,6 +35,11 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#243a56}
 .gift{margin:12px 14px;padding:16px;background:#fff;border:2px solid #d3b878;text-align:center}
 .gift b{display:block;font-family:Copperplate,'Copperplate Gothic Light',Georgia,serif;font-weight:400;letter-spacing:2px;font-size:18px;color:#243a56;margin-bottom:6px}
 .gift span{display:block;font-size:14px;line-height:1.5}
+.install{margin:4px 14px 0;background:rgba(255,255,255,.94);border:2px solid #d3b878;padding:12px;text-align:center}
+.install button{display:block;width:100%;padding:14px;background:#fff;color:#243a56;border:2px solid #d3b878;font-size:16px;cursor:pointer;border-radius:0}
+.install p{margin:8px 0 0;font-size:13px;line-height:1.45;color:#52677f}
+.install .aide{display:none;text-align:left;margin-top:10px;font-size:14px;line-height:1.55;color:#243a56}
+.install .aide.on{display:block}
 .giftline{width:54px;height:2px;background:#d3b878;margin:10px auto}
 .post{border-top:1px solid #e8dcc0;margin-top:8px;background:rgba(255,255,255,.94)}
 .posthead{display:flex;align-items:center;gap:10px;padding:10px 14px}
@@ -97,6 +105,11 @@ input[type=file]{display:none}
 
 <section class="screen" data-s="0">
 <div class="stories" id="stories"></div>
+<div class="install" id="install-zone">
+<button type="button" id="install-paddock">Enregistrer Paddock sur mon téléphone</button>
+<p>Un seul clic : une icône Paddock seule sur votre téléphone, sans les pronostics et sans le reste du site. Même compte membre, que vous soyez déjà enregistré sur N-TURF ou pas encore.</p>
+<div class="aide" id="install-aide"></div>
+</div>
 <div class="gift"><b>Cadeau de fin d’année</b><div class="giftline"></div>
 <span>Pour les membres de N-TURF, avec toute notre reconnaissance.<br>La passion du cheval, avant tout.</span></div>
 <div id="accueil"></div>
@@ -186,6 +199,40 @@ function go(n){
 }
 document.getElementById('plus').onclick=function(){go(5)};
 document.getElementById('notif').onclick=function(){go(2)};
+// Enregistrer Paddock seul sur le téléphone (Bruno, 31/12/2026) : un bouton, un clic.
+// Le navigateur propose l'installation directe quand il le permet ; sinon le
+// geste exact du téléphone s'affiche dans l'enveloppe, sans ouvrir de page du site.
+(function(){
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+ var invite=null,bouton=document.getElementById('install-paddock'),aide=document.getElementById('install-aide');
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ var deja=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ function dire(html){aide.innerHTML=html;aide.classList.add('on')}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();invite=e});
+ window.addEventListener('appinstalled',function(){
+  invite=null;bouton.textContent='Paddock est enregistré sur votre téléphone';
+  dire('L’icône <b>Paddock</b> est maintenant sur l’écran d’accueil de votre téléphone. Elle ouvre Paddock seul, sans les pronostics et sans le reste du site.');
+ });
+ bouton.onclick=function(){
+  if(invite&&invite.prompt){
+   var e=invite;invite=null;
+   e.prompt();
+   e.userChoice.then(function(c){
+    if(c.outcome!=='accepted')dire('Vous pourrez enregistrer Paddock quand vous voudrez, avec ce même bouton.');
+   }).catch(function(){});
+   return;
+  }
+  if(deja&&!ios){
+   dire('Paddock est déjà ouvert en plein écran sur ce téléphone. Si l’icône <b>Paddock</b> seule n’est pas encore sur votre écran d’accueil, ouvrez <b>n-turf.net/paddock</b> dans Chrome, puis touchez ce bouton : le téléphone proposera l’enregistrement direct.');
+   return;
+  }
+  if(ios){
+   dire('Sur iPhone :<br>1. Touchez <b>Partager</b>, le carré avec une flèche vers le haut, en bas de Safari.<br>2. Descendez et choisissez <b>« Sur l’écran d’accueil »</b>.<br>3. Touchez <b>Ajouter</b>.<br>L’icône <b>Paddock</b> arrive sur votre écran d’accueil et ouvre Paddock seul.');
+   return;
+  }
+  dire('Le téléphone ne propose pas encore l’enregistrement direct ici. Ouvrez <b>n-turf.net/paddock</b> dans Chrome, puis touchez ce bouton : l’enregistrement se fera en un clic. Si Chrome affiche seulement son menu, choisissez <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>, puis confirmez.');
+ };
+})();
 function mediaHtml(m){
  if(m.type==='photo')return '<img src="'+E(m.embedUrl)+'" alt="'+E(m.titre)+'" loading="lazy">';
  if(['catbox','quax','pixeldrain','nturf'].indexOf(m.plateforme)>=0)
