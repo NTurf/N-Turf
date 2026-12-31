@@ -48,6 +48,15 @@
 // libre pour respecter le plafond d'une image toutes les trente minutes et
 // ne jamais retarder le Quinté+ ni le Pick 5. Aucune promesse de gain.
 export const FICHES_SPECIALES_BRUNO_TURFISTE = {
+  // Jeudi 31/12/2026 à 15h50 : Bruno demande une image de présentation du
+  // nouvel algorithme Quinté+ des membres, publiée dans TA-GA-DADA depuis
+  // sa capture de la page. Aucune provenance, aucune méthode, aucune
+  // promesse de gain.
+  '2026-12-31': [
+    { cle: 'nouvel-algorithme-quinte', publication: '15h50', fond: 0,
+      titre: 'Nouveau sur N-TURF : Mon algorithme Quinté+, pour les membres connectés',
+      description: 'Croisez les classements, les lignes et les colonnes du tableau, les 1ers cités des croisements, la ferrure, le driver et la cote. Choisissez de 1 à 8 chevaux, vos réglages restent gardés sur votre compte. Onglet « Mon algorithme », dans la barre Quinté+.' },
+  ],
   // Mercredi 30/12/2026 à 12h30 : fenêtre libre entre Pontchâteau C3
   // (11h53) et le Trio du Quinté+ (13h25). Bruno a eu l'idée avant de
   // partir, les membres n'ont sans doute pas vu l'outil de gestion de

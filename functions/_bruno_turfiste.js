@@ -19,6 +19,7 @@
 
 import { CHOIX_BRUNO_TURFISTE, FICHES_SPECIALES_BRUNO_TURFISTE } from './_bruno_turfiste_choix.js';
 import { FONDS_BRUNO_TURFISTE } from './_bruno_turfiste_fonds.js';
+import { IMAGE_ALGORITHME_QUINTE } from './_bruno_turfiste_algorithme_image.js';
 import { prog, courseBrute } from './_jeu.js';
 
 export const PSEUDO_BRUNO_TURFISTE = 'brunoturfiste';
@@ -166,7 +167,7 @@ export async function publierCoupsDeCoeurDus(db) {
           (user_id, plateforme, video_id, url, embed_url, couverture, titre, description,
            categorie, jour, statut, cree, maj, valide_le, type, contexte, fiche_id, audio_url)
         VALUES (?, 'nturf', ?, ?, ?, ?, ?, ?, 'jour', ?, 'valide', ?, ?, ?, 'photo', 'vitrine', NULL, ?)`)
-        .bind(u.id, cle, image, image, image, s.titre, bilan ? bilan.texte : null, jour,
+        .bind(u.id, cle, image, image, image, s.titre, bilan ? bilan.texte : (s.description || null), jour,
           sqlUtc(heurePublication), sqlUtc(heurePublication), sqlUtc(heurePublication), s.son || null)
         .run();
     }
@@ -187,6 +188,7 @@ export async function imageBrunoTurfiste(jour, index, db) {
     const s = (FICHES_SPECIALES_BRUNO_TURFISTE[jour] || [])[index - 100];
     if (!s) return null;
     const fondSpecial = FONDS_BRUNO_TURFISTE[(s.fond || 0) % FONDS_BRUNO_TURFISTE.length];
+    if (s.cle === 'nouvel-algorithme-quinte') return imageAlgorithmeQuinteBrunoTurfiste();
     if (s.cle === 'gestion-capital') return imageGestionCapitalBrunoTurfiste(fondSpecial);
     if (s.cle === 'reducteur-quinte') return imageReducteurBrunoTurfiste(fondSpecial);
     if (s.cle === 'bilan-journee') {
@@ -260,6 +262,17 @@ function imageJeuBrunoTurfiste(c, fond) {
 ${noms}
 <text x="60" y="${yApresNoms + 30}" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="600" fill="#ffffff">${echapper(c.prix)} · départ ${echapper(c.depart)}</text>
 <text x="60" y="${yApresNoms + 110}" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
+</svg>`;
+}
+
+// Fiche spéciale « nouvel algorithme Quinté+ » (31/12/2026, demande de
+// Bruno) : affiche verticale fabriquée depuis la vraie capture de la page
+// Mon algorithme, N-TURF.net en gros et TA-GA-DADA plus petit, choix du
+// membre en phrases courtes, bas de l'image libre pour l'auteur et les
+// boutons du fil. Aucune provenance, aucune méthode, aucune promesse.
+function imageAlgorithmeQuinteBrunoTurfiste() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<image href="${IMAGE_ALGORITHME_QUINTE}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
 </svg>`;
 }
 
