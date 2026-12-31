@@ -311,6 +311,50 @@ export async function nettoyerPronosImpossibles(db, iso, j) {
   return supprimes;
 }
 
+// 31/12/2026 (Bruno) : son pronostic du concours du 01/01/2027 a été fait pour
+// la course d'après-demain, sans numéro absent des partants : il demande de le
+// supprimer pour le refaire. On supprime seulement le pronostic de
+// l'administrateur déposé avant sa demande (18 h 17, heure de Paris), dans les
+// deux concours, avec la mise Turf Manager rendue et la suppression tracée.
+// Un pronostic refait après coup porte une heure de saisie plus tardive et
+// n'est jamais touché ; les autres membres ne sont pas concernés.
+export async function supprimerPronoAdmin01Janvier(db, iso, j) {
+  if (iso !== '2027-01-01' || !j || j.statut === 'calcule') return 0;
+  const adm = await db.prepare("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1").first();
+  if (!adm) return 0;
+  let supprimes = 0;
+  await initCorrections(db);
+  for (const T of ['concours_pronos', 'concours_pronos_tm']) {
+    let p = null;
+    try { p = await db.prepare(`SELECT * FROM ${T} WHERE date = ? AND user_id = ? AND saisi <= '2026-12-31 17:17:44'`).bind(iso, adm.id).first(); } catch (e) { continue; }
+    if (!p) continue;
+    const ops = [];
+    if (T === 'concours_pronos_tm' && p.mise) {
+      let c = 0, t = 0;
+      try {
+        const mc = await db.prepare('SELECT montant FROM ec_cmouv WHERE cle = ?').bind(`cqm-${iso}-${p.user_id}-c`).first();
+        if (mc) c = Math.abs(mc.montant || 0);
+      } catch (e) {}
+      try {
+        const mt = await db.prepare('SELECT montant FROM ec_mouv WHERE cle = ?').bind(`cqm-${iso}-${p.user_id}-t`).first();
+        if (mt) t = Math.abs(mt.montant || 0);
+      } catch (e) {}
+      if (!c && !t) c = Math.round(p.mise);
+      ops.push(...opsRembourse(db, p.user_id, parisJour(), c, t,
+        `Mise rendue : pronostic du concours Quinté+ du ${isoVersFr(iso)} supprimé à la demande de Bruno, fait pour une autre course, à refaire`,
+        `cqr-${iso}-${p.user_id}`));
+    }
+    ops.push(
+      db.prepare('INSERT INTO concours_corrections (date, user_id, ancien, nouveau, motif, par) VALUES (?, ?, ?, ?, ?, 0)')
+        .bind(iso, p.user_id, p.chevaux, '[]', 'Pronostic supprimé à la demande de Bruno : fait pour une autre course, à refaire'),
+      db.prepare(`DELETE FROM ${T} WHERE date = ? AND user_id = ?`).bind(iso, p.user_id),
+    );
+    await db.batch(ops);
+    supprimes++;
+  }
+  return supprimes;
+}
+
 // ---------- Le Quinté+ du jour d'après le PMU ----------
 export async function courseDuJour(db, iso) {
   const ligne = await db.prepare('SELECT * FROM concours_jours WHERE date = ?').bind(iso).first();
@@ -330,10 +374,11 @@ export async function courseDuJour(db, iso) {
         .bind(iso, r.numOfficiel, c.numOrdre, hippo, c.libelle || '', c.heureDepart || null, JSON.stringify(partants), JSON.stringify(arrivee), JSON.stringify(G)).run();
       const jour = await db.prepare('SELECT * FROM concours_jours WHERE date = ?').bind(iso).first();
       try { await nettoyerPronosImpossibles(db, iso, jour); } catch (e) { /* repris au prochain passage */ }
+      try { await supprimerPronoAdmin01Janvier(db, iso, jour); } catch (e) { /* repris au prochain passage */ }
       return jour;
     }
   }
-  if (ligne) { try { await nettoyerPronosImpossibles(db, iso, ligne); } catch (e) { /* repris au prochain passage */ } }
+  if (ligne) { try { await nettoyerPronosImpossibles(db, iso, ligne); } catch (e) { /* repris au prochain passage */ } try { await supprimerPronoAdmin01Janvier(db, iso, ligne); } catch (e) { /* repris au prochain passage */ } }
   return ligne || null;
 }
 
