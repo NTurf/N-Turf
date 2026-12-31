@@ -12,26 +12,12 @@
 <meta property="og:image" content="https://n-turf.net/banniere.png">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0D1E3D">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=3">
 <link rel="icon" href="/icone-nturf-192.png">
-<link rel="apple-touch-icon" href="/icone-ta-ga-dada/180.png">
+<link rel="apple-touch-icon" href="/icone-nturf-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="TA-GA-DADA">
-<script>
-/* 28/12/2026 (Bruno) : personne ne va desinstaller pour reinstaller. L'icone
-   deja sur le telephone devient TA-GA-DADA toute seule (meme application,
-   manifeste mis a jour), et en attendant elle ouvre deja directement le fil
-   visuel. Ensuite, Accueil dans la barre du bas mene a tout le site. */
-(function(){try{
-  var installe=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  if(!installe)return;
-  if(new URLSearchParams(location.search).has('accueil')){sessionStorage.setItem('tg_ouvert','1');return;}
-  if(sessionStorage.getItem('tg_ouvert'))return;
-  sessionStorage.setItem('tg_ouvert','1');
-  location.replace('/ta-ga-dada?source=application&v=20261228boutons');
-}catch(e){}})();
-</script>
+<meta name="apple-mobile-web-app-title" content="N-TURF">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
 <link rel="stylesheet" href="/fiches.css?v=20261218a">
 <style>

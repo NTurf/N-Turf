@@ -1,73 +1,48 @@
 {
-  "id": "/",
-  "name": "TA-GA-DADA de N-TURF",
-  "short_name": "TA-GA-DADA",
-  "description": "TA-GA-DADA, le visuel réservé au monde hippique : les vidéos et les photos des membres, des pronostiqueurs, des professionnels et de Fanny, à faire défiler plein écran, chez N-TURF. La barre du bas mène ensuite à tout le site.",
-  "start_url": "/ta-ga-dada?source=application&v=20261228boutons",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0D1E3D",
-  "theme_color": "#0D1E3D",
-  "lang": "fr",
-  "dir": "ltr",
   "categories": [
-    "entertainment",
     "sports",
-    "social"
+    "social",
+    "entertainment"
   ],
+  "description": "N-TURF, le collectif des passionnés de courses hippiques : pronostics, concours Quinté+ gratuit, Coulisses des Courses, Turf Manager et Paddock, le fil visuel du monde hippique. La passion du cheval, avant tout.",
+  "dir": "ltr",
+  "display": "standalone",
   "icons": [
     {
-      "src": "/icone-ta-ga-dada/192.png",
+      "purpose": "any",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "/icone-nturf-192.png",
+      "type": "image/png"
     },
     {
-      "src": "/icone-ta-ga-dada/512.png",
+      "purpose": "any",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icone-ta-ga-dada/192-masque.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/icone-ta-ga-dada/512-masque.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "/icone-nturf-512.png",
+      "type": "image/png"
     }
   ],
+  "id": "/",
+  "lang": "fr",
+  "name": "N-TURF",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "N-TURF",
   "shortcuts": [
     {
-      "name": "Filmer pour TA-GA-DADA",
-      "short_name": "Filmer",
-      "description": "Filmer maintenant, petit montage ludique, puis publier de suite dans TA-GA-DADA",
-      "url": "/ta-ga-dada?filmer=1",
+      "description": "Ouvrir Paddock, le fil visuel du monde hippique",
       "icons": [
         {
-          "src": "/icone-ta-ga-dada/192.png",
           "sizes": "192x192",
+          "src": "/icone-paddock/192.png",
           "type": "image/png"
         }
-      ]
-    },
-    {
-      "name": "Accueil N-TURF",
-      "short_name": "N-TURF",
-      "description": "Ouvrir l'accueil de N-TURF et naviguer sur tout le site",
-      "url": "/?accueil=1",
-      "icons": [
-        {
-          "src": "/icone-nturf-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      ],
+      "name": "Paddock",
+      "short_name": "Paddock",
+      "url": "/paddock"
     }
-  ]
+  ],
+  "start_url": "/?source=application",
+  "theme_color": "#0D1E3D"
 }
