@@ -362,7 +362,7 @@ function ouvrirConversation(pseudo){
  }).catch(function(){zone.innerHTML='<div class="vide">Conversation indisponible pour le moment.</div>'});
 }
 document.querySelectorAll('[data-creer]').forEach(function(b){b.onclick=function(){
- document.getElementById('fichier').accept=b.dataset.creer==='photo'?'image/*':'video/*,image/*';go(6)}});
+ document.getElementById('fichier').accept='video/*,image/*';go(6)}});
 document.getElementById('choisir').onclick=function(){document.getElementById('fichier').click()};
 document.getElementById('changer').onclick=function(){document.getElementById('fichier').click()};
 document.getElementById('fichier').addEventListener('change',function(e){
