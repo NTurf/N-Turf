@@ -1,0 +1,303 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon algorithme Quinté+ (test Bruno) · N-TURF.net</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:#10233f;font-size:16px;line-height:1.45}
+header{background:#102a4c;color:#fff;padding:18px 20px;border-bottom:4px solid #c9a44a}header .brand{font-size:28px;letter-spacing:.5px}header .sub{color:#dbe7f5;margin-top:4px}
+main{max-width:1120px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid #c9d6e8;border-top:4px solid #c9a44a;padding:18px;margin:0 0 16px}
+h1{font-size:26px;margin:0 0 6px;font-weight:normal}h2{font-size:20px;margin:0 0 12px;font-weight:normal;color:#102a4c}
+.note{background:#eef4fb;border-left:4px solid #c9a44a;padding:12px 14px}
+.crit{display:flex;flex-wrap:wrap;gap:8px}
+label.chk{display:flex;align-items:center;gap:8px;border:1px solid #102a4c;background:#fff;padding:10px 12px;cursor:pointer;min-height:44px}
+label.chk:has(input:checked){background:#102a4c;color:#fff}
+input[type=checkbox]{width:18px;height:18px;accent-color:#c9a44a}
+select{font-size:16px;padding:10px;border:1px solid #102a4c;background:#fff;color:#102a4c;border-radius:0;min-height:44px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #c9d6e8;padding:9px 8px;text-align:center}th{background:#102a4c;color:#fff;font-weight:normal}td:first-child,th:first-child{text-align:left}
+.bar{height:10px;background:#e3ebf5;position:relative;min-width:60px}.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#102a4c,#2f5f9e)}
+button{border:1px solid #102a4c;background:#102a4c;color:#fff;padding:13px 18px;font-size:16px;cursor:pointer;border-radius:0;min-height:44px}
+button.gold{background:#c9a44a;color:#102a4c;border-color:#c9a44a}
+button.plain{background:#fff;color:#102a4c}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.big{font-size:34px;letter-spacing:2px;color:#102a4c;background:#eef4fb;border:1px solid #c9d6e8;padding:14px;text-align:center}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:760px){.cols{grid-template-columns:1fr}table{font-size:14px}th,td{padding:7px 5px}.big{font-size:26px}}
+.box{border:1px solid #c9d6e8;padding:14px;background:#fbfdff}.box b{font-weight:normal;color:#8a6d1f}
+small{color:#52657d}
+.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:760px){.cal{grid-template-columns:1fr}}
+.cal .box button{width:100%;margin-top:8px}
+.tag{display:inline-block;border:1px solid #c9a44a;padding:2px 7px;background:#fff8e6;color:#102a4c;white-space:nowrap}
+.legend{font-size:14px;color:#52657d}.count{display:flex;flex-wrap:wrap;gap:8px}.count button{min-width:52px;background:#fff;color:#102a4c}.count button.on{background:#c9a44a;border-color:#c9a44a}
+.core{border:2px solid #102a4c;background:#eef4fb;padding:14px}.neg{color:#7a1f1f}.pos{color:#1d5c2e}
+.warn{background:#fff8e6;border-left:4px solid #c9a44a;padding:12px 14px;margin-top:14px}
+@media(max-width:760px){.hidephone{display:none}table{table-layout:fixed}td,th{overflow-wrap:break-word}}
+</style></head><body>
+<header><div class="brand">N-TURF.net</div><div class="sub">Pronostics Quinté+ · Outil en test, visible par Bruno seulement</div></header>
+<main>
+<section class="card" id="refus" hidden>
+<h1>Mon algorithme Quinté+</h1>
+<p>Cette page est en test et réservée à Bruno pour le moment. Connecte-toi avec ton compte habituel, puis ferme et rouvre cette page.</p>
+</section>
+<div id="zone" hidden>
+<section class="card">
+<h1>Mon algorithme Quinté+</h1>
+<p id="courseTitre">Chargement du Quinté du jour…</p>
+<p class="note"><strong>Test réservé à Bruno, non publié.</strong> Aucun visiteur ni membre ne voit cette page ni ses données. Le cœur de l’outil, ce sont les choix du tableau Quinté : je coche mes choix, je dis combien de chevaux je veux obtenir, de 1 à 8, et l’outil ressort ma liste triée automatiquement. Aucune promesse de gain.</p>
+<p id="synthesePublique"></p>
+</section>
+
+<section class="card">
+<h2>Mes calibrages enregistrés</h2>
+<p>Le calibrage est gardé sur ton compte et retrouvé instantanément à la connexion, sur téléphone comme sur ordinateur, sans rien refaire. Un clic sur Choix 1, 2 ou 3, le tri se fait automatiquement sur le Quinté du jour, avec le nombre de chevaux enregistré. Tu peux modifier ensuite, puis enregistrer par-dessus.</p>
+<div class="cal" id="calibrages"></div>
+<p class="legend" id="calMsg"></p>
+</section>
+
+<section class="card">
+<h2>1. Je coche mes choix du tableau</h2>
+<p class="core"><strong>Le tableau d’abord.</strong> L’outil travaille essentiellement sur les choix du tableau Quinté : chances par place, positions qui reviennent, rangs gardés, premiers cités et croisements. Ferrure, driver ou jockey, entraîneur et cotes sont affichés pour lire la course ; je coche seulement ceux que je veux faire peser en plus.</p>
+<h2>Combien de chevaux je veux obtenir ?</h2>
+<div class="count" id="count" aria-label="Nombre de chevaux à obtenir"></div>
+<p class="legend">1 cheval : le cheval de base. 3 chevaux : bases pour Tiercé ou couplé en champ réduit. 8 chevaux : sélection complète Quinté. Ce nombre fait partie du calibrage gardé en mémoire.</p>
+<div class="crit" id="crit"></div>
+<p class="note">Ferrure, driver ou jockey et entraîneur sont <strong>toujours affichés</strong> dans le tableau pour lire la course. Case cochée, l’information pèse dans le tri et la liste ressortie peut changer. Case non cochée, elle reste visible, sans peser.</p>
+<h2>Mes rangs gardés</h2>
+<p>Comme dans ton testeur : je choisis un classement et des rangs, par exemple 1, 2, 4, 6, 9. Cochés dans les critères ci-dessus, ces rangs pèsent dans le tri du jour, et je peux tester le même schéma sur les courses passées plus bas.</p>
+<p><label>Classement : <select id="source">
+<option value="synthese">Synthèse</option><option value="pondere">Pondéré</option>
+<option value="perso">Perso</option><option value="tcr">TCR</option><option value="algo">ALGO</option>
+</select></label></p>
+<div class="crit" id="rangs"></div>
+<div class="actions">
+<button class="gold" id="btnAlgo">Créer mon algorithme</button>
+<button class="plain" id="btnRien">Tout décocher</button>
+<button class="plain" id="btnTout">Tout cocher</button>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Tableau du jour</h2>
+<div id="tableau"></div>
+<p class="legend">Légende ferrure : D4 déferré des quatre, DA déferré des antérieurs, DP déferré des postérieurs, P plaqué, Ferré ferré. Les barres lisent les chances par place dans le tableau du jour ; ce sont des lectures, pas des statistiques brutes.</p>
+</section>
+
+<section class="card" id="res" hidden>
+<h2>3. Résultat de mon algorithme</h2>
+<div class="big" id="bigRes"></div>
+<p id="resPhrase"></p>
+<div class="cols">
+<div class="box"><b>Bases</b><p id="basesRes"></p><small>Le cœur de la sélection.</small></div>
+<div class="box"><b>Compléments</b><p id="compRes"></p><small>Pour le champ réduit, sans alourdir le ticket.</small></div>
+<div class="box"><b>Ticket en combiné, coût</b><p id="ticketRes"></p><small>Formule complète réservée au Tiercé. Coût calculé aux tarifs de base, avant tout jeu.</small></div>
+</div>
+<div class="warn">
+<strong>Tester mon calibrage sur les courses passées.</strong>
+<p id="testIntro"></p>
+<div class="actions"><button id="btnTest">Tester mes rangs sur l’archive</button></div>
+<div id="testRes"></div>
+<p>Un net négatif reste affiché en négatif, sans promesse de gain. Un schéma choisi après coup sur les courses passées peut flatter le passé : il sert à comparer, pas à jouer les yeux fermés.</p>
+</div>
+</section>
+</div>
+</main>
+<script>
+var D=null, voulu=3, choixActif=null;
+var CRITERES=[
+ ['place1','Meilleures chances 1re place'],['place2','Meilleures chances 2e place'],
+ ['place3','Meilleures chances 3e place'],['positions','Positions qui reviennent souvent'],
+ ['rangs','Mes rangs gardés'],['premiers','Premiers cités'],['croisements','Croisements'],
+ ['cotes','Cotes du moment'],['outsiders','Outsiders à surveiller'],['ecartes','Chevaux écartés'],
+ ['regularite','Régularité à l’arrivée'],['dernieres','Dernières courses'],
+ ['ferrure','Ferrure : déferré, plaqué, ferré — pèse dans mon tri'],
+ ['driver','Driver ou jockey — pèse dans mon tri'],['entraineur','Entraîneur — pèse dans mon tri']];
+var DEFAUTS={
+ '1':{criteres:['place1','place2','positions'],nombre:3,source:'synthese',rangs:[1,2,4,6,9],nom:'Régulier'},
+ '2':{criteres:['positions','rangs','outsiders','ecartes'],nombre:8,source:'synthese',rangs:[1,2,4,6,9],nom:'Outsiders'},
+ '3':{criteres:['place1','place2','place3','ferrure','driver'],nombre:6,source:'synthese',rangs:[1,2,4,6,9],nom:'Ferrure et driver'}};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function eur(v){return (Math.round(v*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+function criteresCoches(){return Array.prototype.map.call(document.querySelectorAll('#crit input:checked'),function(x){return x.dataset.c})}
+function rangsCoches(){return Array.prototype.map.call(document.querySelectorAll('#rangs input:checked'),function(x){return +x.dataset.r})}
+function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,source:$('source').value,rangs:rangsCoches()}}
+function appliquerCalibrage(c){
+ document.querySelectorAll('#crit input').forEach(function(x){x.checked=c.criteres.indexOf(x.dataset.c)>=0});
+ document.querySelectorAll('#rangs input').forEach(function(x){x.checked=c.rangs.indexOf(+x.dataset.r)>=0});
+ $('source').value=c.source||'synthese'; setCount(c.nombre||3); montrerResultat();
+}
+function dessinerCalibrages(){
+ var gardes=(D&&D.calibrages)||{};
+ $('calibrages').innerHTML=['1','2','3'].map(function(k){
+  var c=gardes[k]||DEFAUTS[k];
+  return '<div class="box"><b>Choix '+k+' · '+esc(DEFAUTS[k].nom)+' · '+c.nombre+' chevaux</b>'
+   +'<p><small>'+(gardes[k]?'Calibrage gardé sur ton compte, retrouvé tel quel.':'Calibrage de départ, pas encore enregistré.')+'</small></p>'
+   +'<button data-appliquer="'+k+'">Appliquer Choix '+k+'</button>'
+   +'<button class="plain" data-enregistrer="'+k+'">Enregistrer le réglage actuel en Choix '+k+'</button></div>';
+ }).join('');
+ document.querySelectorAll('[data-appliquer]').forEach(function(b){b.onclick=function(){
+  var k=b.dataset.appliquer; choixActif=k;
+  appliquerCalibrage(((D.calibrages||{})[k])||DEFAUTS[k]);
+  $('calMsg').textContent='Choix '+k+' appliqué : le tri du Quinté du jour est fait.';
+  $('res').scrollIntoView({behavior:'smooth'});
+ }});
+ document.querySelectorAll('[data-enregistrer]').forEach(function(b){b.onclick=function(){enregistrer(b.dataset.enregistrer)}});
+}
+function enregistrer(k){
+ var choix=Object.assign({},(D.calibrages||{})); choix[k]=calibrageActuel();
+ fetch('/api/admin/outil-quinte',{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({action:'calibrages',choix:choix})})
+ .then(function(r){return r.json()}).then(function(j){
+  if(j.ok){D.calibrages=j.calibrages;dessinerCalibrages();
+   $('calMsg').textContent='Choix '+k+' enregistré sur ton compte : tu le retrouveras tel quel à la prochaine connexion.';}
+  else $('calMsg').textContent=j.erreur||'Enregistrement impossible.';
+ }).catch(function(){$('calMsg').textContent='Enregistrement impossible pour le moment.'});
+}
+function setCount(n){voulu=n;document.querySelectorAll('#count button').forEach(function(b,i){b.classList.toggle('on',i===n-1)});if(D)montrerResultat()}
+function colonne(k,n){var c=0;['A','B','C','D'].forEach(function(L){if((D.lignes[L]||[])[k]===n)c++});return c}
+function classementSource(src,jour){
+ if(jour){return src==='tcr'?D.approches.tcr:src==='algo'?D.approches.algo:D[src]||[]}
+ return null;
+}
+function scoreCheval(ch,crit){
+ var n=ch.n,s=0,L=D.lignes;
+ if(crit.indexOf('place1')>=0)s+=colonne(0,n)*3+(D.synthese[0]===n?2:0);
+ if(crit.indexOf('place2')>=0)s+=colonne(1,n)*3+(D.synthese[1]===n?2:0);
+ if(crit.indexOf('place3')>=0)s+=colonne(2,n)*3+(D.synthese[2]===n?2:0);
+ if(crit.indexOf('positions')>=0)s+=(D.frequences[n]||0)*1.5;
+ if(crit.indexOf('rangs')>=0){var cl=classementSource($('source').value,true);
+  rangsCoches().forEach(function(r){if(cl[r-1]===n)s+=4})}
+ if(crit.indexOf('premiers')>=0){[L.A[0],L.B[0],L.C[0],L.D[0]].forEach(function(x){if(x===n)s+=3})}
+ if(crit.indexOf('croisements')>=0){
+  if(D.communs.ab.indexOf(n)>=0)s+=3; if(D.communs.cd.indexOf(n)>=0)s+=3;
+  if(D.communs.abRang4.indexOf(n)>=0)s+=2; if(D.communs.cdRang4.indexOf(n)>=0)s+=2;}
+ if(crit.indexOf('cotes')>=0&&ch.cote>0)s+=Math.max(0,4-Math.log(ch.cote))*1.5;
+ if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)s+=2.5;
+ if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)s+=2.5;
+ if(crit.indexOf('regularite')>=0&&ch.courses>0)s+=((ch.places||0)+(ch.victoires||0)*2)/ch.courses*4;
+ if(crit.indexOf('dernieres')>=0){var m=String(ch.musique||'').replace(/[^0-9]/g,'').slice(0,5);
+  for(var i=0;i<m.length;i++){var p=+m[i];if(p>=1&&p<=3)s+=1.2}}
+ if(crit.indexOf('ferrure')>=0){var f=String(ch.fer||'').toUpperCase();
+  s+=f==='D4'?3:(f==='DA'||f==='DP')?2:f==='P'?1:0}
+ if(crit.indexOf('driver')>=0&&D.driver){
+  if((D.driver.rang4DejaGagnant||[]).indexOf(n)>=0)s+=3;
+  if((D.driver.outsiderCiteDejaGagnant||[]).indexOf(n)>=0)s+=3;}
+ if(crit.indexOf('entraineur')>=0&&D.driver&&(D.driver.entraineurDriverTrot||[]).indexOf(n)>=0)s+=2;
+ return s;
+}
+function triDuJour(){
+ var crit=criteresCoches();
+ var rangSynth={};D.synthese.forEach(function(n,i){rangSynth[n]=i});
+ return D.chevaux.filter(function(ch){return !ch.np})
+  .map(function(ch){return{n:ch.n,score:scoreCheval(ch,crit)}})
+  .sort(function(a,b){return b.score-a.score
+   ||((rangSynth[a.n]==null?99:rangSynth[a.n])-(rangSynth[b.n]==null?99:rangSynth[b.n]))
+   ||a.n-b.n})
+  .map(function(x){return x.n});
+}
+function combinaisons(n,k){if(k>n)return 0;var r=1;for(var i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r)}
+function montrerResultat(){
+ var sel=triDuJour().slice(0,voulu);
+ $('res').hidden=false;
+ $('bigRes').textContent=sel.join(' · ')||'—';
+ var bases=sel.slice(0,Math.min(3,voulu)),comp=sel.slice(3);
+ $('basesRes').textContent=bases.join(' · ')||'—';
+ $('compRes').textContent=comp.length?comp.join(' · '):'—';
+ $('resPhrase').textContent=voulu===1?'Lecture en une phrase : un seul cheval de base, le reste est écarté par ce calibrage.'
+  :voulu===8?'Lecture en une phrase : sélection complète de 8 chevaux, bases devant et compléments derrière.'
+  :'Lecture en une phrase : '+voulu+' chevaux ressortis du tableau, bases devant, compléments derrière.';
+ var lignes=[];
+ if(voulu>=3)lignes.push('Tiercé combiné '+voulu+' chevaux : '+combinaisons(voulu,3)+' combinaisons, '+eur(combinaisons(voulu,3)*1));
+ if(voulu>=4)lignes.push('Quarté+ combiné '+voulu+' chevaux : '+combinaisons(voulu,4)+' combinaisons, '+eur(combinaisons(voulu,4)*1.5));
+ if(voulu>=5)lignes.push('Quinté+ combiné '+voulu+' chevaux : '+combinaisons(voulu,5)+' combinaisons, '+eur(combinaisons(voulu,5)*2));
+ if(voulu>=4)lignes.push('Multi en 4 avec '+voulu+' chevaux : '+combinaisons(voulu,4)+' combinaisons, '+eur(combinaisons(voulu,4)*3));
+ $('ticketRes').innerHTML=lignes.length?lignes.map(esc).join('<br>'):'Jeu simple sur le cheval de base, selon la cote.';
+}
+function barre(v,max){var w=max>0?Math.round(v/max*100):0;return '<div class="bar"><i style="width:'+w+'%"></i></div>'}
+function dessinerTableau(){
+ var max=[0,1,2].map(function(k){return Math.max.apply(null,D.chevaux.map(function(ch){
+  return colonne(k,ch.n)*3+(D.synthese[k]===ch.n?2:0)}).concat([1]))});
+ var lecture=function(n){var i=D.synthese.indexOf(n);
+  return i===0?'Base solide':i>0&&i<3?'Associé de premier plan':i>=3?'Pour compléter':'À surveiller'};
+ $('tableau').innerHTML='<table><tr><th>Cheval</th><th>Ferrure</th><th>Driver / jockey</th>'
+  +'<th class="hidephone">Entraîneur</th><th>Cote</th><th>1re place</th><th>2e place</th>'
+  +'<th class="hidephone">3e place</th><th>Lecture de joueur</th></tr>'
+  +D.chevaux.map(function(ch){
+   return '<tr><td><strong>'+ch.n+'</strong> '+esc(ch.nom)+(ch.np?' <small>non-partant</small>':'')+'</td>'
+    +'<td>'+(ch.fer?'<span class="tag">'+esc(ch.fer)+'</span>':'—')+'</td>'
+    +'<td>'+esc(ch.monte||'—')+'</td><td class="hidephone">'+esc(ch.entr||'—')+'</td>'
+    +'<td>'+(ch.cote?String(ch.cote).replace('.',','):'—')+'</td>'
+    +'<td>'+barre(colonne(0,ch.n)*3+(D.synthese[0]===ch.n?2:0),max[0])+'</td>'
+    +'<td>'+barre(colonne(1,ch.n)*3+(D.synthese[1]===ch.n?2:0),max[1])+'</td>'
+    +'<td class="hidephone">'+barre(colonne(2,ch.n)*3+(D.synthese[2]===ch.n?2:0),max[2])+'</td>'
+    +'<td>'+lecture(ch.n)+'</td></tr>'}).join('')+'</table>';
+}
+function rapport(raps,nom){
+ var cle=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')};
+ var k=cle(nom);
+ for(var nomR in raps||{}){if(cle(nomR)===k&&Number(raps[nomR])>0)return Number(raps[nomR])}
+ return null;
+}
+function testerArchive(){
+ var src=$('source').value,rangs=rangsCoches();
+ var jeux=[['Tiercé',3,1,'Tiercé désordre'],['Quarté+',4,1.5,'Quarté désordre'],
+  ['Quinté+',5,2,'Quinté désordre'],['Multi en 4',4,3,null]];
+ var res=jeux.map(function(j){return{nom:j[0],k:j[1],base:j[2],rap:j[3],touches:0,mise:0,gain:0,sansRapport:0}});
+ var courses=0;
+ (D.archive||[]).forEach(function(c){
+  var cl=c[src]||[]; if(!cl.length||c.arrivee.length<3)return;
+  var sel=[];rangs.forEach(function(r){if(cl[r-1]&&sel.indexOf(cl[r-1])<0)sel.push(cl[r-1])});
+  if(sel.length<3)return; courses++;
+  res.forEach(function(x){
+   if(sel.length<x.k)return;
+   x.mise+=combinaisons(sel.length,x.k)*x.base;
+   var top=c.arrivee.slice(0,x.k);
+   if(top.every(function(n){return sel.indexOf(n)>=0})){
+    x.touches++;
+    var r=x.rap?rapport(c.rapports,x.rap)
+     :(rapport(c.rapports,'Multi en '+sel.length)||rapport(c.rapports,'Multi'));
+    if(r)x.gain+=r*x.base; else x.sansRapport++;
+   }});
+ });
+ $('testRes').innerHTML='<p>Classement testé : '+esc($('source').selectedOptions[0].text)
+  +', rangs '+esc(rangs.join(', ')||'aucun')+', sur '+courses+' courses passées de l’archive du site.</p>'
+  +'<table><tr><th>Jeu en combiné désordre</th><th>Touché</th><th>Mise</th><th>Gain</th><th>Net</th></tr>'
+  +res.map(function(x){var net=x.gain-x.mise;
+   return '<tr><td>'+x.nom+'</td><td>'+x.touches+' fois</td><td>'+eur(x.mise)+'</td><td>'+eur(x.gain)
+    +(x.sansRapport?'<br><small>'+x.sansRapport+' touché(s) sans rapport connu, gain non compté</small>':'')
+    +'</td><td class="'+(net<0?'neg':'pos')+'">'+eur(net)+'</td></tr>'}).join('')+'</table>';
+}
+function init(){
+ $('crit').innerHTML=CRITERES.map(function(c){
+  return '<label class="chk"><input type="checkbox" data-c="'+c[0]+'"> '+esc(c[1])+'</label>'}).join('');
+ $('rangs').innerHTML=[1,2,3,4,5,6,7,8,9,10,11,12].map(function(r){
+  return '<label class="chk"><input type="checkbox" data-r="'+r+'"> Rang '+r+'</label>'}).join('');
+ $('count').innerHTML=[1,2,3,4,5,6,7,8].map(function(n){
+  return '<button data-n="'+n+'">'+n+'</button>'}).join('');
+ document.querySelectorAll('#count button').forEach(function(b){b.onclick=function(){setCount(+b.dataset.n)}});
+ document.querySelectorAll('#crit input,#rangs input').forEach(function(x){
+  x.onchange=function(){if(D)montrerResultat()}});
+ $('source').onchange=function(){if(D)montrerResultat()};
+ $('btnAlgo').onclick=function(){montrerResultat();$('res').scrollIntoView({behavior:'smooth'})};
+ $('btnRien').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=false});montrerResultat()};
+ $('btnTout').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=true});montrerResultat()};
+ $('btnTest').onclick=testerArchive;
+ fetch('/api/admin/outil-quinte').then(function(r){
+  if(r.status===403){$('refus').hidden=false;throw new Error('refus')}
+  return r.json();
+ }).then(function(j){
+  if(j.erreur){$('refus').hidden=false;$('refus').querySelector('p').textContent=j.erreur;return}
+  D=j;$('zone').hidden=false;
+  var c=D.course||{};
+  $('courseTitre').textContent=(D.dateAffichee||D.jour)+' · '+(c.hippo||'Quinté+')
+   +(c.libelle?' · '+c.libelle:'')
+   +(c.heure?' · départ '+new Date(c.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}):'')
+   +' · '+(c.partants||D.chevaux.filter(function(x){return !x.np}).length)+' partants';
+  $('synthesePublique').innerHTML='Synthèse N-TURF du jour : <strong>'
+   +esc(D.synthese.slice(0,3).join(' · '))+'</strong> devant, puis les chevaux masqués pour le visiteur.';
+  $('testIntro').textContent='Archive du site : '+(D.archive||[]).length
+   +' Quinté déjà courus avec classement, arrivée et rapports. Je choisis mon classement et mes rangs ci-dessus, je teste, puis je garde le schéma qui me convient dans Choix 1, 2 ou 3.';
+  dessinerCalibrages();dessinerTableau();
+  appliquerCalibrage(((D.calibrages||{})['1'])||DEFAUTS['1']);
+ }).catch(function(e){if(e.message!=='refus'){$('refus').hidden=false}});
+}
+init();
+</script></body></html>
