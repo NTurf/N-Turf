@@ -639,7 +639,7 @@ body[data-page="jeu"] .jw .slip .panl .it button{color:#fff!important}
 body[data-page="jeu"] .jw .slip .msg{color:#fff!important}
 body[data-page="jeu"] .jw .slip .msg .pos{color:#b9f0c8!important}
 body[data-page="jeu"] .jw .slip .msg .neg{color:#ffd2d2!important}
-body[data-page="jeu"] .jw .slip .budgetSlip{color:#ffd9d9!important;font-weight:600!important}
+body[data-page="jeu"] .jw .slip .budgetSlip{background:#fff!important;color:#8f1020!important;border:1px solid #8f1020!important;border-radius:0!important;font-weight:400!important}
 
 /* Outil de validation compact, deux rangées (30/12/2026, Bruno,
    maquette validée après sa capture) : fond bleu marine franc
