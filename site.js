@@ -153,7 +153,6 @@ window.lienCheval = function(nom, pays, d){
     ['/jeu.html', 'Course par course'],
     ['/analyses.html', 'Analyses'],
     null,
-    ['/hippodrome.html', 'Analyse Quinté Hippodrome'],
     ['/pronostics.html#fanny', 'Repérés Fanny'],
     ['/fiches-membres.html', 'Les pronostiqueurs'],
     null,
