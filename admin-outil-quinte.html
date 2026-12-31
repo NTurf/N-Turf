@@ -44,12 +44,12 @@ details.expl{margin:0}details.expl>summary{cursor:pointer;color:color-mix(in srg
 details.expl .note,details.expl .core{margin:2px 0}
 #rangs label.chk{min-width:36px;justify-content:center}
 #designPanel{margin:0 0 calc(var(--espace) + 3px)}
-#designPanel .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 18px;margin-top:3px}
+#designPanel .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:0 18px;margin-top:3px}
 #designPanel label{display:flex;align-items:center;gap:5px;white-space:nowrap}
-#designPanel .ligne-design{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px solid var(--encadre)}
-#designPanel .ligne-design>span{flex:0 0 190px}
-#designPanel .pastilles{display:flex;gap:4px;flex-wrap:wrap}
-#designPanel button.pastille{width:26px;height:20px;min-height:20px;padding:0;border:1px solid #9db2c8;border-radius:0}
+#designPanel .ligne-design{display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid var(--encadre)}
+#designPanel .ligne-design>.nom-zone{flex:0 0 165px}
+#designPanel .pastilles{display:flex;gap:5px;flex-wrap:wrap;flex:1 1 auto}
+#designPanel button.pastille{width:36px;height:28px;min-height:28px;padding:0;border:1px solid #9db2c8;border-radius:0;font-size:0;color:transparent;cursor:pointer}
 #designPanel button.pastille[aria-pressed="true"]{outline:3px solid var(--dore);outline-offset:1px}
 #designPanel input[type=range]{flex:1;min-width:70px;accent-color:var(--dore)}
 #designPanel .val{min-width:34px;color:color-mix(in srgb,var(--texte) 72%,var(--carte))}
@@ -60,6 +60,9 @@ details.expl .note,details.expl .core{margin:2px 0}
  .big{min-width:180px;font-size:18px}.cols{flex-basis:100%;grid-template-columns:1fr 1fr 1.3fr}
  .cal .box button{width:100%;margin:2px 0 0}
  label.chk{font-size:11px;padding:1px 3px}
+ #designPanel .grille{grid-template-columns:minmax(0,1fr)}
+ #designPanel .ligne-design>.nom-zone{flex:0 0 125px;white-space:normal}
+ #designPanel button.pastille{width:34px;height:30px;min-height:30px}
  }
 </style>
 </head><body>
@@ -519,10 +522,10 @@ function dessinerPanneauDesign(){
   +'« Publier le design » quand tu es satisfait : les invités le voient, la future page membres le reprendra tel quel. '
   +'Ce panneau n’est visible ni avec le lien d’invitation, ni par les membres.</p>'
   +'<p class="legend" id="designEtat"></p><div class="grille">'
-  +DESIGN_COULEURS.map(function(c){return '<div class="ligne-design"><span>'+esc(c[1])+'</span><span class="pastilles">'
-   +DESIGN_PALETTES[c[0]].map(function(v){return '<button type="button" class="pastille" title="'+esc(c[1])+'" aria-label="'+esc(c[1])+' '+v+'" aria-pressed="false" data-design-couleur="'+c[0]+'" data-valeur="'+v+'" style="background:'+v+'"></button>'}).join('')
+  +DESIGN_COULEURS.map(function(c){return '<div class="ligne-design"><span class="nom-zone">'+esc(c[1])+'</span><span class="pastilles">'
+   +DESIGN_PALETTES[c[0]].map(function(v){return '<button type="button" class="pastille" aria-label="'+esc(c[1])+'" aria-pressed="false" data-design-couleur="'+c[0]+'" data-valeur="'+v+'" style="background:'+v+'"></button>'}).join('')
    +'</span></div>'}).join('')
-  +DESIGN_CURSEURS.map(function(c){return '<label class="ligne-design"><span>'+esc(c[1])+'</span><input type="range" data-design-curseur="'+c[0]+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+designActuel[c[0]]+'"> <span class="val" id="designVal-'+c[0]+'"></span></label>'}).join('')
+  +DESIGN_CURSEURS.map(function(c){return '<label class="ligne-design"><span class="nom-zone">'+esc(c[1])+'</span><input type="range" data-design-curseur="'+c[0]+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+designActuel[c[0]]+'"> <span class="val" id="designVal-'+c[0]+'"></span></label>'}).join('')
   +'</div><div class="actions">'
   +'<button class="plain" id="btnDesignBrouillon">Enregistrer le brouillon</button>'
   +'<button class="gold" id="btnDesignPublier">Publier le design</button>'
