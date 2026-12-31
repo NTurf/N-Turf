@@ -37,8 +37,9 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#243a56}
 .gift b{display:block;font-family:Copperplate,'Copperplate Gothic Light',Georgia,serif;font-weight:400;letter-spacing:2px;font-size:18px;color:#243a56;margin-bottom:6px}
 .gift span{display:block;font-size:14px;line-height:1.5}
 .install{margin:4px 14px 0;background:rgba(255,255,255,.94);border:2px solid #d3b878;padding:12px;text-align:center}
-.install button,.install a{display:block;width:100%;padding:14px;background:#fff;color:#243a56;border:2px solid #d3b878;font-size:16px;cursor:pointer;border-radius:0;text-align:center;text-decoration:none}
-.install a{margin-bottom:10px;background:#243a56;color:#fff}
+.install .choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.install button,.install a{display:block;width:100%;padding:16px 8px;background:#fff;color:#243a56;border:2px solid #d3b878;font-size:17px;cursor:pointer;border-radius:0;text-align:center;text-decoration:none}
+.install a{background:#243a56;color:#fff}
 .install p{margin:8px 0 0;font-size:13px;line-height:1.45;color:#52677f}
 .install .aide{display:none;text-align:left;margin-top:10px;font-size:14px;line-height:1.55;color:#243a56}
 .install .aide.on{display:block}
@@ -108,9 +109,8 @@ input[type=file]{display:none}
 <section class="screen" data-s="0">
 <div class="stories" id="stories"></div>
 <div class="install" id="install-zone">
-<a href="https://n-turf.net/">Aller sur N-TURF</a>
-<button type="button" id="install-paddock">Enregistrer Paddock sur mon téléphone</button>
-<p>Deux icônes différentes : N-TURF d’un côté, Paddock seul de l’autre, avec le même compte membre.</p>
+<div class="choix"><a href="https://n-turf.net/">N-TURF</a>
+<button type="button" id="install-paddock">Paddock</button></div>
 <div class="aide" id="install-aide"></div>
 </div>
 <div class="gift"><b>Cadeau de fin d’année</b><div class="giftline"></div>
@@ -213,27 +213,19 @@ document.getElementById('notif').onclick=function(){go(2)};
  function dire(html){aide.innerHTML=html;aide.classList.add('on')}
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();invite=e});
  window.addEventListener('appinstalled',function(){
-  invite=null;bouton.textContent='Paddock est enregistré sur votre téléphone';
-  dire('L’icône <b>Paddock</b> est maintenant sur l’écran d’accueil de votre téléphone. Elle ouvre Paddock seul, sans les pronostics et sans le reste du site.');
+  invite=null;bouton.textContent='Paddock';
+  dire('L’icône <b>Paddock</b> est sur votre téléphone.');
  });
  bouton.onclick=function(){
   if(invite&&invite.prompt){
    var e=invite;invite=null;
    e.prompt();
    e.userChoice.then(function(c){
-    if(c.outcome!=='accepted')dire('Vous pourrez enregistrer Paddock quand vous voudrez, avec ce même bouton.');
+    if(c.outcome!=='accepted')dire('Vous êtes dans Paddock.');
    }).catch(function(){});
    return;
   }
-  if(deja&&!ios){
-   dire('Vous êtes dans Paddock. Pour le site, touchez <b>« Aller sur N-TURF »</b> juste au-dessus, puis <b>« Enregistrer N-TURF sur mon téléphone »</b> sur l’accueil. L’icône <b>Paddock</b> restera à part.');
-   return;
-  }
-  if(ios){
-   dire('Sur iPhone :<br>1. Touchez <b>Partager</b>, le carré avec une flèche vers le haut, en bas de Safari.<br>2. Descendez et choisissez <b>« Sur l’écran d’accueil »</b>.<br>3. Touchez <b>Ajouter</b>.<br>L’icône <b>Paddock</b> arrive sur votre écran d’accueil et ouvre Paddock seul.');
-   return;
-  }
-  dire('Le téléphone ne propose pas l’enregistrement direct ici. Touchez les trois points en haut à droite de Chrome, puis <b>« Ajouter à l’écran d’accueil »</b>, puis <b>Ajouter</b> : l’icône <b>Paddock</b> arrive à côté de l’icône N-TURF.');
+  dire('Vous êtes dans Paddock.');
  };
 })();
 function mediaHtml(m){

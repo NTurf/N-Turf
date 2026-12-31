@@ -404,25 +404,17 @@
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();invite=e});
   window.addEventListener('appinstalled',function(){
     invite=null;bouton.textContent='N-TURF est enregistré sur votre téléphone';
-    dire('L’icône <b>N-TURF</b> est maintenant sur l’écran d’accueil de votre téléphone. Elle ouvre N-TURF, et Paddock garde son icône à part.');
+    dire('L’icône <b>N-TURF</b> est sur votre téléphone.');
   });
   bouton.onclick=function(){
     if(invite&&invite.prompt){
       var e=invite;invite=null;e.prompt();
       e.userChoice.then(function(c){
-        if(c.outcome!=='accepted')dire('Vous pourrez enregistrer N-TURF quand vous voudrez, avec ce même bouton.');
+        if(c.outcome!=='accepted')dire('Vous êtes sur N-TURF.');
       }).catch(function(){});
       return;
     }
-    if(deja){
-      dire('Vous êtes déjà dans l’application <b>N-TURF</b> de ce téléphone. Paddock garde son icône à part, depuis le bouton <b>« Enregistrer Paddock sur mon téléphone »</b> dans Paddock.');
-      return;
-    }
-    if(ios){
-      dire('Sur iPhone : touchez <b>Partager</b>, le carré avec une flèche vers le haut, en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>, puis <b>Ajouter</b>. L’icône <b>N-TURF</b> arrive sur votre écran d’accueil.');
-      return;
-    }
-    dire('Le téléphone ne propose pas l’enregistrement direct ici. Touchez les trois points en haut à droite de Chrome, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>, puis <b>Ajouter</b> : l’icône <b>N-TURF</b> arrive sur votre écran d’accueil.');
+    dire(deja?'Vous êtes sur N-TURF.':'Le téléphone ne propose pas l’enregistrement direct ici.');
   };
 })();
 </script>
