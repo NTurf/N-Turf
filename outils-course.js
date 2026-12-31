@@ -50,7 +50,15 @@
   };
   var ORDRE_RD = ['QN', 'P5', 'QU', 'TI', 'MU'];
 
-  function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '', msg: '', msgErr: false, confirme: false, sig: '', paris: [] }, rd: { txt: '', bases: [], mode: 'multi', jeu: 'MU', syn: [], amorce: false, msg: '', msgErr: false, confirme: false, sig: '' } }); }
+  function etat(cle){ return S[cle] || (S[cle] = { ouvert: '', rep: { lignes: [], mode: 'mise', val: '', msg: '', msgErr: false, confirme: false, sig: '', paris: [] }, rd: { txt: '', bases: [], mode: 'multi', jeu: 'MU', syn: [], amorce: false, msg: '', msgErr: false, confirme: false, sig: '', syncPret: false } }); }
+  // 31/12/2026 (Bruno) : la liste du réducteur et les cases des partants
+  // se suivent dans les deux sens. Même ensemble de chevaux, quel que
+  // soit l'ordre d'écriture, donc pas de boucle entre les deux affichages.
+  function memeListe(a, b){
+    var x = (a || []).slice().sort(function(p, q){ return p - q; }).join(' ');
+    var y = (b || []).slice().sort(function(p, q){ return p - q; }).join(' ');
+    return x === y;
+  }
 
   // ---------- Répartition ----------
   // 30/12/2026 (Bruno) : en jeu simple, la mise minimum est 1, comme au PMU,
@@ -148,12 +156,13 @@
     // 26/12/2026 (Bruno) : la synthèse N-TURF est déjà cochée et affichée en gros, ajout/retrait libre ensuite
     var syn = (s.rd.syn || []).filter(function(n){ return P.some(function(p){ return p.n === n && !p.np; }); });
     var h = (syn.length ? '<div style="background:#e7f6ec;border:2px solid #1d7a3a;border-radius:10px;padding:8px 10px;margin:6px 0"><b style="font-size:1.25em">🎯 Synthèse N-TURF déjà cochée : ' + syn.join(' · ') + '</b><br><span class="note2">Ajoute ou retire les chevaux que tu veux' + (ch.length < 8 ? ' — encore ' + (8 - ch.length) + ' à ajouter pour arriver à 8' : '') + '.</span></div>' : '') +
-      '<p class="note2">Touche de 8 à 11 chevaux (ou tape-les : 4 7 1 12… avec espaces, virgules ou tirets), puis touche 0 à 3 bases si tu veux. ★ = synthèse N-TURF.</p>' +
+      '<div style="font-size:1.45em;margin:8px 0"><b>' + ch.length + ' cheval' + (ch.length > 1 ? 'aux' : '') + ' gardé' + (ch.length > 1 ? 's' : '') + '</b>' + (ch.length ? ' : ' + ch.join(' · ') : '') + '</div>' +
+      '<p class="note2">Touche de 8 à 11 chevaux (ou tape-les : 4 7 1 12… avec espaces, virgules ou tirets), puis touche 0 à 3 bases si tu veux. ★ = synthèse N-TURF. Les mêmes chevaux sont cochés dans les partants, et cocher ou décocher un partant met cette liste à jour.</p>' +
       '<div class="oc-ch oc-pick">' + P.filter(function(p){ return !p.np; }).map(function(p){ return '<button type="button" data-rp="' + p.n + '" class="' + (ch.indexOf(p.n) >= 0 ? 'on' : '') + '">' + p.n + (syn.indexOf(p.n) >= 0 ? '★' : '') + '</button>'; }).join('') + '</div>' +
       '<input class="oc-rdl" inputmode="text" autocomplete="off" value="' + E(s.rd.txt) + '" placeholder="n° des chevaux" style="width:100%;box-sizing:border-box">' +
       '<p class="note2" style="margin:6px 0 2px"><b>Bases</b> (touche un cheval de ta liste) :</p>' +
       '<div class="oc-ch">' + ch.map(function(n){ return '<button type="button" data-rb="' + n + '" class="' + (s.rd.bases.indexOf(n) >= 0 ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
-      '<p class="note2">' + (ch.length ? ch.length + ' chevaux' + (ok ? '' : ' (il en faut de 8 à 11)') + (s.rd.bases.length ? ' · base' + (s.rd.bases.length > 1 ? 's' : '') + ' : ' + s.rd.bases.join(', ') : ' · sans base') : '') + '</p>';
+      '<p class="note2">' + (ch.length ? (ok ? '' : 'Il en faut de 8 à 11 · ') + (s.rd.bases.length ? 'base' + (s.rd.bases.length > 1 ? 's' : '') + ' : ' + s.rd.bases.join(', ') : 'sans base') : '') + '</p>';
     // Choix du type de jeu des tickets (30/12/2026, Bruno) : seulement les jeux proposés
     // sur cette course, Quinté+ compris sur la course du Quinté+. Changer de jeu ne perd
     // ni la liste de chevaux ni les bases, le total se recalcule aussitôt.
@@ -196,8 +205,16 @@
     // 30/12/2026 (Bruno) : toucher à la sélection efface toujours l'ancien message,
     // même si les tickets calculés ne changent pas, pour pouvoir réessayer aussitôt.
     function touche(){ s.rd.msg = ''; s.rd.msgErr = false; s.rd.confirme = false; }
-    inp.onchange = function(){ s.rd.txt = this.value; touche(); rdRendu(z, s, P); };
-    z.querySelectorAll('[data-rp]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rp'), L = nums(s.rd.txt), k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else if (L.length < 11) L.push(n); s.rd.txt = L.join(' '); touche(); rdRendu(z, s, P); }; });
+    // Liste touchée ici : les partants se cochent ou se décochent aussitôt.
+    // La page redessine alors la course et remonte l'outil à jour ; si rien
+    // n'a changé côté partants, on redessine seulement le réducteur.
+    function syncPartants(){
+      var L = nums(s.rd.txt).filter(function(n){ return P.some(function(p){ return p.n === n && !p.np; }); }).slice(0, 11);
+      s.rd.txt = L.join(' ');
+      if (!(s.syncRd && s.syncRd(L))) rdRendu(z, s, P);
+    }
+    inp.onchange = function(){ s.rd.txt = this.value; touche(); syncPartants(); };
+    z.querySelectorAll('[data-rp]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rp'), L = nums(s.rd.txt), k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else if (L.length < 11) L.push(n); s.rd.txt = L.join(' '); touche(); syncPartants(); }; });
     z.querySelectorAll('[data-rb]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-rb'), k = s.rd.bases.indexOf(n); if (k >= 0) s.rd.bases.splice(k, 1); else if (s.rd.bases.length < 3) s.rd.bases.push(n); touche(); rdRendu(z, s, P); }; });
     z.querySelectorAll('[name=ocr]').forEach(function(r){ r.onchange = function(){ s.rd.mode = r.value; touche(); rdRendu(z, s, P); }; });
     z.querySelectorAll('[data-rjeu]').forEach(function(b){ b.onclick = function(){ s.rd.jeu = b.getAttribute('data-rjeu'); touche(); rdRendu(z, s, P); }; });
@@ -231,20 +248,62 @@
   // jouerRep : fonction(paris) → Promise, joue la répartition simple gagnant
   // directement depuis le course par course (30/12/2026, Bruno), paris =
   // [{n, nom, mise}] en neurones entiers, 1 minimum par cheval
-  window.NTOC = { monter: function(z, cle, P, choisis, synthese, jouer, dispo, jeux, jouerRep){
+  // syncRd : fonction(liste) → vrai si la page a redessiné la course avec
+  // ces chevaux cochés dans les partants (31/12/2026, Bruno). choisis à
+  // null veut dire : la page vient de changer de type de jeu ou de
+  // formule, la liste du réducteur est gardée et recochée telle quelle.
+  window.NTOC = { monter: function(z, cle, P, choisis, synthese, jouer, dispo, jeux, jouerRep, syncRd){
     if (!z) return;
     var s = etat(cle);
     s.jeux = ORDRE_RD.filter(function(k){ return (jeux || ['MU']).indexOf(k) >= 0; });
     if (s.jeux.indexOf(s.rd.jeu) < 0) s.rd.jeu = s.jeux.indexOf('MU') >= 0 ? 'MU' : s.jeux[0];
     s.jouer = s.jeux.length ? (jouer || null) : null;
     s.jouerRep = jouerRep || null;
+    s.syncRd = syncRd || null;
     s.dispo = typeof dispo === 'number' && isFinite(dispo) ? dispo : null;
     if (!s.rep.lignes.length && choisis && choisis.length) s.rep.lignes = choisis.slice(0, 6);
     if (synthese && synthese.length) s.rd.syn = synthese.slice(0, 11);
     if (!s.rd.amorce && s.rd.syn.length) { s.rd.txt = s.rd.syn.join(' '); s.rd.amorce = true; }
     else if (!s.rd.txt && choisis && choisis.length >= 8) s.rd.txt = choisis.join(' ');
+    if (s.ouvert !== 'rd' && s.rd.syncPret && choisis != null) {
+      // Réducteur déjà ouvert puis refermé : cocher ou décocher un partant
+      // continue de mettre sa liste à jour, pour la retrouver juste.
+      var choisisF = [];
+      choisis.forEach(function(n){ if (choisisF.indexOf(n) < 0 && P.some(function(p){ return p.n === n && !p.np; })) choisisF.push(n); });
+      var listeF = nums(s.rd.txt).filter(function(n){ return P.some(function(p){ return p.n === n && !p.np; }); }).slice(0, 11);
+      if (!memeListe(listeF, choisisF)) {
+        s.rd.txt = choisisF.slice(0, 11).join(' ');
+        s.rd.bases = s.rd.bases.filter(function(n){ return choisisF.indexOf(n) >= 0; });
+        s.rd.msg = ''; s.rd.msgErr = false; s.rd.confirme = false;
+      }
+    }
+    if (s.ouvert === 'rd' && s.syncRd) {
+      var listeRd = nums(s.rd.txt).filter(function(n){ return P.some(function(p){ return p.n === n && !p.np; }); }).slice(0, 11);
+      if (choisis == null) {
+        // Changement de type de jeu ou de formule : la liste gardée reste,
+        // les partants se recochent dessus.
+        s.rd.syncPret = true;
+        if (s.syncRd(listeRd)) return;
+      } else {
+        var choisisU = [];
+        choisis.forEach(function(n){ if (choisisU.indexOf(n) < 0 && P.some(function(p){ return p.n === n && !p.np; })) choisisU.push(n); });
+        if (!s.rd.syncPret) {
+          // Ouverture du réducteur : sa liste, synthèse comprise, se coche
+          // dans les partants.
+          s.rd.syncPret = true;
+          if (!memeListe(listeRd, choisisU) && s.syncRd(listeRd)) return;
+        } else if (!memeListe(listeRd, choisisU)) {
+          // Un partant vient d'être coché ou décoché, ou la sélection
+          // vidée : la liste du réducteur suit, bases comprises.
+          s.rd.txt = choisisU.slice(0, 11).join(' ');
+          s.rd.bases = s.rd.bases.filter(function(n){ return choisisU.indexOf(n) >= 0; });
+          s.rd.msg = ''; s.rd.msgErr = false; s.rd.confirme = false;
+          if (choisisU.length > 11 && s.syncRd(choisisU.slice(0, 11))) return;
+        }
+      }
+    }
     z.innerHTML = '<div class="et"><span>2</span><b>Les outils</b> <small class="note2">(facultatif)</small></div><div class="oc-bar"><button type="button" data-oc="rep" class="' + (s.ouvert === 'rep' ? 'on' : '') + '">Répartition simple gagnant</button><button type="button" data-oc="rd" class="' + (s.ouvert === 'rd' ? 'on' : '') + '">Réducteur de chevaux</button></div><div class="oc-p"></div>';
-    z.querySelectorAll('[data-oc]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-oc'); s.ouvert = s.ouvert === k ? '' : k; NTOC.monter(z, cle, P, choisis, synthese, jouer, dispo, jeux, jouerRep); }; });
+    z.querySelectorAll('[data-oc]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-oc'); s.ouvert = s.ouvert === k ? '' : k; if (s.ouvert === 'rd') s.rd.syncPret = false; NTOC.monter(z, cle, P, choisis, synthese, jouer, dispo, jeux, jouerRep, syncRd); }; });
     if (s.ouvert === 'rep') repRendu(z, s, P); else if (s.ouvert === 'rd') rdRendu(z, s, P);
   } };
 })();
