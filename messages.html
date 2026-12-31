@@ -16,6 +16,7 @@
 .m{max-width:80%;margin:6px 0;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #c9d6ea;white-space:pre-wrap}
 .m.moi{margin-left:auto;background:#dce8f7}
 .m small{display:block;color:var(--soft);font-size:.75em}
+.m a.lien{color:#174a8b;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-word}
 textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
 .m img.ph{display:block;max-width:100%;width:320px;border-radius:8px;margin:2px 0 4px}
 #apercu{margin:8px 0}
@@ -46,6 +47,30 @@ textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit}
 <script>
 function $(i){ return document.getElementById(i); }
 function E(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+// Rend cliquables les seules adresses http:// et https:// d'un message privé.
+// Tout le reste du texte reste échappé comme avant : aucun HTML envoyé par un
+// membre ne peut s'exécuter, et un schéma du type javascript: n'est jamais lié.
+function texteAvecLiens(s){
+  var brut = String(s || '');
+  var re = /https?:\/\/[^\s<>"']+/gi;
+  var out = '', dernier = 0, m;
+  while ((m = re.exec(brut)) !== null) {
+    var url = m[0], suffixe = '';
+    // La ponctuation qui termine la phrase ne fait pas partie de l'adresse.
+    while (url && /[.,;:!?]$/.test(url)) { suffixe = url.slice(-1) + suffixe; url = url.slice(0, -1); }
+    while (url && /[)\]}]$/.test(url)) {
+      var ferme = url.slice(-1), ouvre = ferme === ')' ? '(' : (ferme === ']' ? '[' : '{');
+      if (url.split(ferme).length <= url.split(ouvre).length) break;
+      suffixe = ferme + suffixe; url = url.slice(0, -1);
+    }
+    if (!/^https?:\/\/[^\/\s]+/i.test(url)) continue;
+    out += E(brut.slice(dernier, m.index));
+    out += '<a class="lien" href="' + E(url) + '" target="_blank" rel="noopener noreferrer">' + E(url) + '</a>' + E(suffixe);
+    dernier = m.index + m[0].length;
+  }
+  out += E(brut.slice(dernier));
+  return out;
+}
 function h(c){ return new Date(String(c).replace(' ', 'T') + 'Z').toLocaleString('fr-FR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}); }
 var QMSG = new URLSearchParams(location.search);
 var AVEC = QMSG.get('avec');
@@ -83,7 +108,7 @@ function conv(){
     var d = x.d; $('titre').textContent = 'Messages avec ' + d.pseudo;
     $('fil').innerHTML = d.messages.map(function(m){
       var ph = m.photo ? '<a href="/api/social/mp-photo?id=' + m.photo + '" target="_blank" rel="noopener"><img class="ph" loading="lazy" src="/api/social/mp-photo?id=' + m.photo + '" alt="Photo envoyée dans cette conversation"></a>' : '';
-      return '<div class="m' + (m.moi ? ' moi' : '') + '">' + ph + E(m.texte) + '<small>' + E(m.moi ? 'Moi' : d.pseudo) + ' · ' + h(m.cree) + '</small></div>';
+      return '<div class="m' + (m.moi ? ' moi' : '') + '">' + ph + texteAvecLiens(m.texte) + '<small>' + E(m.moi ? 'Moi' : d.pseudo) + ' · ' + h(m.cree) + '</small></div>';
     }).join('') || '<p class="note2">Pas encore de message. Ton premier message sera envoyé comme demande de contact.</p>';
     $('fil').scrollTop = 1e6;
     var c = d.contact; $('dem').innerHTML = ''; $('ecr').hidden = false;
