@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/jeu.css?v=20261231credit-reste">
+<link rel="stylesheet" href="/jeu.css?v=20261231validation-complete">
 <link rel="stylesheet" href="/pronostics.css?v=20261231nav-cpc">
 <style>/* 29/12/2026 (Bruno) : boutons de tous les pays sur une seule ligne pour gagner de la place, carrés sans arrondi, écriture normale, bleu marine et doré fin. Ordinateur : les neuf tiennent dans la largeur. Téléphone : une seule ligne qui défile du doigt, boutons lisibles. */
 #bjPays{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;justify-content:stretch!important}
@@ -202,7 +202,7 @@ function typesCourse(P){ var L = []; (P || []).forEach(function(k){ if (k === 'P
 // Bruno : l'erreur technique en anglais s'affichait en clair sur R1C8).
 function msgFr(e){ var m = (e && e.message) || ''; return /cannot|undefined|is not|failed to fetch|network|unexpected/i.test(m) ? 'Cette course ne peut pas s’afficher pour le moment. Ferme complètement la page et rouvre-la dans un instant.' : (m || 'Cette course ne peut pas s’afficher pour le moment.'); }
 function eclater(j){ var t = TY[j.t]; return t && t.duo ? t.duo.map(function(k){ var x = {}; for (var c in j) x[c] = j[c]; x.t = k; return x; }) : [j]; }
-var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4, ARRIVEE_COURSE = false, RD_GARDER = false, SLIP_DETAIL = false; // EN : Multi en 4, 5, 6 ou 7 ; RD_GARDER : changement de type de jeu ou de formule, la liste du réducteur est recochée telle quelle ; SLIP_DETAIL : détail de validation déplié, gardé pendant le choix des chevaux
+var VIS = false, CPT = null, VUE = 'prog', JOUR = iso(0), PROG = null, OUV = {}, D = null, T = '', F = 'unitaire', SEL = [], B = [], AS = [], PL = [], PCUR = 0, LIBP = false, TOUT = false, COEF = 1, PAN = [], MSG = '', JP = '', EN = 4, ARRIVEE_COURSE = false, RD_GARDER = false; // EN : Multi en 4, 5, 6 ou 7 ; RD_GARDER : changement de type de jeu ou de formule, la liste du réducteur est recochée telle quelle
 
 function jj(n){ n = n || 0; return n + ' jour' + (n > 1 ? 's' : '') + ' de jeu'; }
 // Disponible pour jouer la prochaine course, en gros sur la tuile « Disponible »
@@ -826,14 +826,15 @@ function slip(){
   var nb = nbComb(), MISE = miseU(), tot = Math.round(nb * MISE * 100) / 100, t = TY[T];
   var ptot = ptot0(), montant = Math.round(((nb ? tot : 0) + ptot) * 100) / 100;
   var dispo = dispoCourse(), reste = dispo == null ? null : Math.round((dispo - montant) * 100) / 100;
-  // Barre de validation compacte (31/12/2026, Bruno) : toujours visible
-  // en bas pendant le choix des chevaux, avec seulement le montant de
-  // la sélection, ce qui restera après validation, le bouton Détail et
-  // le bouton Valider. Le détail complet se déplie au-dessus de la
-  // barre, sans changer sa hauteur ni faire monter et descendre la
-  // page : résumé du ticket, Flexi, décompte complet, mise, panier et
-  // corbeille y restent accessibles. Les alertes et les messages
-  // restent lisibles au-dessus de la barre, détail fermé comme ouvert.
+  // Validation complète accrochée en bas (31/12/2026, Bruno) : tout
+  // le contenu d'avant reste visible, rien n'est caché derrière un
+  // bouton Détail : résumé du ticket, Flexi, décompte complet du
+  // crédit, mise au plus et au moins, panier, corbeille, alertes,
+  // messages et bouton Valider. La présentation est seulement mieux
+  // organisée et réduite. L'encadré est accroché en bas de l'écran
+  // pendant le choix des chevaux (voir accrocherValidation), les
+  // barres du haut sont accrochées en haut, et les partants défilent
+  // entre les deux sans que toute la page monte et descende.
   var messages = '';
   if (!PAYS && D && D.budget) {
     messages += '<p class="msg budgetSlip" id="budgetSlip">' + txtBudgetSlip(tot) + '</p>';
@@ -862,17 +863,9 @@ function slip(){
       '</div>';
   }
   detail += blocCredit(nb ? tot : 0);
-  detail += '<div class="l3"><span class="mz"><button type="button" id="mm" aria-label="Mise moins">−</button><input id="mise" inputmode="decimal" aria-label="Mise en neurones" value="' + N(MISE) + '"><button type="button" id="mp" aria-label="Mise plus">+</button></span><button type="button" class="pan" id="ajout" title="Ajouter au panier" aria-label="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button></div>';
+  detail += '<div class="l3"><span class="mz"><button type="button" id="mm" aria-label="Mise moins">−</button><input id="mise" inputmode="decimal" aria-label="Mise en neurones" value="' + N(MISE) + '"><button type="button" id="mp" aria-label="Mise plus">+</button></span><button type="button" class="pan" id="ajout" title="Ajouter au panier" aria-label="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button><button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(montant) + ')' : '') + '</button></div>';
 
-  return '<div class="slip' + (SLIP_DETAIL ? ' detailOuvert' : '') + '">' +
-    '<div class="slipHaut"><div class="slipMessages">' + messages + '</div>' +
-    '<div class="slipDetail" id="slipDetail"' + (SLIP_DETAIL ? '' : ' hidden') + '>' + detail + '</div></div>' +
-    '<div class="slipCompact">' +
-      '<span class="slipMontant"><small>' + (PAN.length ? 'Montant à valider, panier compris' : 'Montant de la sélection') + '</small><b id="creditMontantCompact">' + N(montant) + '</b></span>' +
-      '<span class="slipReste"><small>Il restera après validation</small><b id="creditResteCompact"' + (reste != null && reste < 0 ? ' class="neg"' : '') + '>' + (reste == null ? '—' : N(reste)) + '</b></span>' +
-      '<button type="button" class="slipDetailBtn" id="slipDetailBtn" aria-expanded="' + (SLIP_DETAIL ? 'true' : 'false') + '" aria-controls="slipDetail">Détail ' + (SLIP_DETAIL ? '▴' : '▾') + '</button>' +
-      '<button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(montant) + ')' : '') + '</button>' +
-    '</div></div>';
+  return '<div class="slip"><div class="slipMessages">' + messages + '</div>' + detail + '</div>';
 }
 function jeuCourant(){ var j = {t:T, formule:F, chevaux:SEL.slice(), bases:B.slice(), associes:AS.slice(), toutOrdre:TOUT, places: parPlace() ? PL.map(function(v){ return v || 'X'; }) : null, mise:miseU()}; if (T === 'MU' && !PAYS) j.en = EN; return j; }
 // Réducteur (26/12/2026, Bruno) : jouer tous les tickets de 5 en un seul coup, en neurones.
@@ -1003,18 +996,6 @@ function brancherCourse(){
   document.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-a'); var k = B.indexOf(n); if (k >= 0) B.splice(k, 1); var q = PL.indexOf(n); if (q >= 0) PL[q] = null; bascule(AS, n); MSG = ''; dessinerCourse(); }; });
   document.querySelectorAll('[data-pr]').forEach(function(b){ b.onclick = function(){ PAN.splice(+b.getAttribute('data-pr'), 1); dessinerCourse(); }; });
   $('vider').onclick = function(){ SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = ''; dessinerCourse(); };
-  // Détail de validation (31/12/2026, Bruno) : il se déplie au-dessus
-  // de la barre compacte, sans redessiner la course et sans déplacer
-  // la page. L'état ouvert ou fermé est gardé pendant le choix des
-  // chevaux, d'un redessin à l'autre.
-  if ($('slipDetailBtn')) $('slipDetailBtn').onclick = function(){
-    SLIP_DETAIL = !SLIP_DETAIL;
-    var det = $('slipDetail'), barre = document.querySelector('.jw .slip');
-    if (det) det.hidden = !SLIP_DETAIL;
-    if (barre) barre.classList.toggle('detailOuvert', SLIP_DETAIL);
-    this.setAttribute('aria-expanded', SLIP_DETAIL ? 'true' : 'false');
-    this.textContent = 'Détail ' + (SLIP_DETAIL ? '▴' : '▾');
-  };
   // la mise saisie est ramenée au montant permis le plus proche : Flexi (si permis), puis 1, 2, 3… fois le tarif
   function lireMise(){ var v = parseFloat(String($('mise').value).replace(',', '.')); if (isNaN(v)) return; var k = v / tarif(), L = coefs(); COEF = k >= 1 ? Math.max(1, Math.round(k)) : (L.length ? L.reduce(function(a, b){ return Math.abs(b - k) < Math.abs(a - k) ? b : a; }, 1) : 1); }
   // + / − et saisie de la mise : on ne met à jour que la mise et les totaux, sans redessiner la course (la page ne saute plus, 18/12/2026)
@@ -1032,13 +1013,11 @@ function brancherCourse(){
     // Décompte du crédit (31/12/2026) : la mise changée au + / − ou
     // saisie met aussi à jour le montant et le reste, sans redessin.
     var dispoC = dispoCourse(), montantC = Math.round(((nb ? tot : 0) + ptot) * 100) / 100;
-    if ($('creditMontantCompact')) $('creditMontantCompact').textContent = N(montantC);
     if (dispoC != null) {
       var resteC = Math.round((dispoC - montantC) * 100) / 100;
       if ($('creditDispo')) $('creditDispo').textContent = N(dispoC);
       if ($('creditMontant')) $('creditMontant').textContent = N(montantC);
       if ($('creditReste')) { $('creditReste').textContent = N(resteC); $('creditReste').classList.toggle('neg', resteC < 0); }
-      if ($('creditResteCompact')) { $('creditResteCompact').textContent = N(resteC); $('creditResteCompact').classList.toggle('neg', resteC < 0); }
     }
   }
   $('mise').onchange = function(){ lireMise(); majMise(); };
@@ -1110,15 +1089,28 @@ function hautEnteteVisible(){
   if (tk && !tk.hidden) bas = Math.max(bas, tk.getBoundingClientRect().bottom);
   return Math.max(0, Math.round(bas));
 }
+function accrocherValidation(){
+  // Encadré de validation accroché en bas de l'écran, aligné sur la
+  // largeur de la course, avec la place réservée en bas de page pour
+  // que le dernier partant et les blocs suivants restent atteignables.
+  var slipEl = document.querySelector('.jw .slip'), vue = $('vue');
+  if (!slipEl || !vue) { document.body.style.paddingBottom = ''; return; }
+  var r = vue.getBoundingClientRect();
+  slipEl.style.left = Math.max(0, Math.round(r.left)) + 'px';
+  slipEl.style.width = Math.round(r.width) + 'px';
+  document.body.style.paddingBottom = (slipEl.offsetHeight + 14) + 'px';
+}
 function majBarresFixes(){
   var bf = $('barresFixes');
-  if (!bf) return;
-  bf.classList.toggle('reduit', window.scrollY > 160);
-  // 30/12/2026 : plus de top mesuré en direct, fragile chez Bruno
-  // (première rangée cachée sous le bandeau). Sur cette page,
-  // l'en-tête défile avec la page et les barres se collent tout en
-  // haut, top:0 dans jeu.css, trois rangées entières visibles.
-  bf.style.top = '';
+  if (bf) {
+    bf.classList.toggle('reduit', window.scrollY > 160);
+    // Barres du haut accrochées juste sous l'en-tête visible : si
+    // l'en-tête reste en haut, elles se collent sous lui au lieu de
+    // passer dessous ; s'il défile avec la page, elles remontent
+    // tout en haut. Mesuré en direct, bandeau compris.
+    bf.style.top = hautEnteteVisible() + 'px';
+  }
+  accrocherValidation();
 }
 window.addEventListener('scroll', majBarresFixes, {passive:true});
 window.addEventListener('resize', majBarresFixes);
@@ -1127,7 +1119,7 @@ window.addEventListener('load', majBarresFixes);
   var h = document.querySelector('body>header');
   if (h && window.ResizeObserver) new ResizeObserver(majBarresFixes).observe(h);
   // filet de sécurité : bandeau, logo ou police arrivés après coup
-  setInterval(function(){ if ($('barresFixes')) majBarresFixes(); }, 600);
+  setInterval(majBarresFixes, 600);
   majBarresFixes();
 })();
 var HT = null;
