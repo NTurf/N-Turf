@@ -88,9 +88,7 @@ details.expl .note,details.expl .core{margin:2px 0}
 <div class="ligne"><h2 style="margin:0">Étape 2 : combien de chevaux je veux ressortir ?</h2><div class="count" id="count" aria-label="Nombre de chevaux à obtenir"></div><span class="legend">1 base seule · 3 Tiercé ou couplé champ réduit · 8 sélection complète</span></div>
 <div class="crit" id="crit"></div>
 <details class="expl"><summary>Ferrure, driver ou jockey, entraîneur : toujours affichés</summary><p class="note">Ferrure, driver ou jockey, entraîneur : <strong>toujours affichés</strong> dans le tableau pour lire la course. Cochés dans le groupe « La course du jour », ils comptent en plus dans le tri ; non cochés, ils restent visibles sans compter.</p></details>
-<details class="expl"><summary>Étape 3 : je garde quels numéros de rang ?</summary><p>Comme dans ton testeur. Les numéros de rang cochés s’appliquent aux classements cochés dans « Je croise », en haut : 1 veut dire le premier cheval du classement, 2 le deuxième, et ainsi de suite. Exemple : TCR et Perso cochés, rangs 1, 2, 4, 6, 9 favorisent les chevaux placés 1er, 2e, 4e, 6e et 9e dans TCR et dans Perso. Si aucun classement n’est coché, les rangs s’appliquent à la Synthèse. Ces mêmes rangs se testent sur les courses passées, tout en bas.</p></details>
-<p class="legend">Je coche les numéros de rang que je garde, appliqués aux classements cochés dans « Je croise » ; aucun coché : Synthèse.</p>
-<div class="crit" id="rangs"></div>
+<details class="expl"><summary>Optionnel, replié : tester des positions précises dans les classements cochés</summary><p class="legend">Vide et non coché à l’arrivée : l’algorithme choisit seul depuis « Je croise », les lignes, les colonnes et les critères. Déplie seulement si tu veux tester des positions précises : coche des numéros, par exemple 1, 2, 4, 6, 9, ils favorisent ces positions dans les classements cochés dans « Je croise » (Synthèse si aucun coché), et le testeur courses passées les utilise. Décoche tout pour revenir au choix de l’algorithme seul.</p><div class="crit" id="rangs"></div></details>
 <div class="actions">
 <button class="gold" id="btnAlgo">Voir ma sélection ressortie</button>
 <button class="plain" id="btnRien">Décocher tous mes choix</button>
@@ -105,7 +103,7 @@ details.expl .note,details.expl .core{margin:2px 0}
 </section>
 <section class="card c-test">
 <details class="expl"><summary>Tester ce réglage sur les Quinté déjà courus.</summary><div class="warn">
-<strong>Tester ce réglage sur les Quinté déjà courus.</strong><p>Ça prend les classements cochés dans « Je croise » (Synthèse si aucun coché) et mes numéros de rang de l’étape 3, et ça regarde ce que ça aurait donné sur les courses passées de l’archive : combien de fois touché, mise, gain et net, en combiné désordre.</p>
+<strong>Tester ce réglage sur les Quinté déjà courus.</strong><p>Ça prend mon réglage actuel : les classements cochés dans « Je croise » (Synthèse si moins de deux cochés) et le nombre de chevaux que je veux ressortir. L’algorithme ressort la sélection tout seul sur chaque course passée de l’archive, sans cocher de chevaux : combien de fois touché, mise, gain et net, en combiné désordre. Si le bloc optionnel des positions est déplié et coché, le test utilise ces positions ; sinon, l’algorithme choisit seul. Les coches lignes, colonnes, ferrure et driver du jour ne sont pas rejouées sur l’archive, qui ne les contient pas.</p>
 <p id="testIntro"></p>
 <div class="actions"><button id="btnTest">Lancer le test sur les courses passées</button></div>
 <div id="testRes"></div>
@@ -129,7 +127,6 @@ var CRITERES=[
  [0,'positions','Numéros qui reviennent souvent dans le tableau, toutes places','Reviennent souvent'],
  [0,'premiers','Chevaux cités en premier dans chaque ligne du tableau','Cités en premier'],
  [0,'croisements','Chevaux présents dans les deux lignes à la fois (croisements)','Croisements'],
- [0,'rangs','Mes numéros de rang gardés à l’étape 3 comptent aussi','Rangs gardés'],
  [1,'cotes','Cote du moment : favoriser les chevaux les plus joués','Cote du moment'],
  [1,'outsiders','Outsiders : grosse cote, mais déjà cités dans le tableau','Outsiders cités'],
  [1,'ecartes','Chevaux hors synthèse, mais cités dans le tableau','Hors synthèse cités'],
@@ -141,9 +138,9 @@ var CRITERES=[
 var LIGNES_SEL=[['A','Ligne A'],['B','Ligne B'],['C','Ligne C'],['D','Ligne D'],['pondere','Pondéré'],['synthese','Synthèse']];
 var CROISEMENTS=[['tcr','TCR'],['algo','ALGO'],['perso','Perso'],['synthese','Synthèse'],['pondere','Pondéré']];
 var DEFAUTS={
- '1':{criteres:['place1','place2','positions'],nombre:3,croisements:[],rangs:[1,2,4,6,9],nom:'Régulier'},
- '2':{criteres:['positions','rangs','outsiders','ecartes'],nombre:8,croisements:[],rangs:[1,2,4,6,9],nom:'Outsiders'},
- '3':{criteres:['place1','place2','place3','ferrure','driver'],nombre:6,croisements:[],rangs:[1,2,4,6,9],nom:'Ferrure et driver'}};
+ '1':{criteres:['place1','place2','positions'],nombre:3,croisements:[],nom:'Régulier'},
+ '2':{criteres:['positions','outsiders','ecartes'],nombre:8,croisements:[],nom:'Outsiders'},
+ '3':{criteres:['place1','place2','place3','ferrure','driver'],nombre:6,croisements:[],nom:'Ferrure et driver'}};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function eur(v){return (Math.round(v*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
@@ -151,7 +148,7 @@ function criteresCoches(){return Array.prototype.map.call(document.querySelector
 function rangsCoches(){return Array.prototype.map.call(document.querySelectorAll('#rangs input:checked'),function(x){return +x.dataset.r})}
 function croisementsCoches(){return Array.prototype.map.call(document.querySelectorAll('#crois input:checked'),function(x){return x.dataset.x})}
 var NOMS_CLASSEMENTS={tcr:'TCR',algo:'ALGO',perso:'Perso',synthese:'Synthèse',pondere:'Pondéré'};
-function classementsRangs(){var c=croisementsCoches();return c.length?c:['synthese']}
+function classementsTest(){var c=croisementsCoches();return c.length>=2?c:['synthese']}
 function lignesCoches(){return Array.prototype.map.call(document.querySelectorAll('#lignesSel input:checked'),function(x){return x.dataset.l})}
 function colonnesCoches(){return Array.prototype.map.call(document.querySelectorAll('#colonnesSel input:checked'),function(x){return +x.dataset.col})}
 function listeLigne(k){return k==='pondere'?D.pondere:k==='synthese'?D.synthese:(D.lignes[k]||[])}
@@ -167,10 +164,9 @@ function montrerLigneColonne(){
  if(!r){$('ligneColRes').textContent='Coche une ligne ou plusieurs et des colonnes, par exemple Ligne A colonnes 1, 2, 3, ou Lignes A et B colonnes 1 à 4.';return}
  $('ligneColRes').textContent=r.lignes.map(function(k){return noms[k]}).join(' + ')+' · Colonnes '+r.cols.join(' ')+' : '+(r.chevaux.length?r.chevaux.map(function(n){return r.compte[n]>1?n+'×'+r.compte[n]:n}).join(' · '):'aucun cheval');
 }
-function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,source:classementsRangs()[0],rangs:rangsCoches(),croisements:croisementsCoches(),lignes:lignesCoches(),colonnes:colonnesCoches()}}
+function calibrageActuel(){return{criteres:criteresCoches(),nombre:voulu,croisements:croisementsCoches(),lignes:lignesCoches(),colonnes:colonnesCoches()}}
 function appliquerCalibrage(c){
  document.querySelectorAll('#crit input').forEach(function(x){x.checked=c.criteres.indexOf(x.dataset.c)>=0});
- document.querySelectorAll('#rangs input').forEach(function(x){x.checked=c.rangs.indexOf(+x.dataset.r)>=0});
  var croisCal=c.croisements===undefined?(c.source?[c.source]:[]):c.croisements;
  document.querySelectorAll('#crois input').forEach(function(x){x.checked=croisCal.indexOf(x.dataset.x)>=0});
  document.querySelectorAll('#lignesSel input').forEach(function(x){x.checked=(c.lignes||[]).indexOf(x.dataset.l)>=0});
@@ -206,23 +202,21 @@ function enregistrer(k){
 }
 function setCount(n){voulu=n;document.querySelectorAll('#count button').forEach(function(b,i){b.classList.toggle('on',i===n-1)});if(D)montrerResultat()}
 function colonne(k,n){var c=0;['A','B','C','D'].forEach(function(L){if((D.lignes[L]||[])[k]===n)c++});return c}
-function classementSource(src,jour){
- if(jour){return src==='tcr'?D.approches.tcr:src==='algo'?D.approches.algo:D[src]||[]}
- return null;
-}
 function scoreCheval(ch,crit){
  var n=ch.n,s=0,L=D.lignes;
  if(crit.indexOf('place1')>=0)s+=colonne(0,n)*3+(D.synthese[0]===n?2:0);
  if(crit.indexOf('place2')>=0)s+=colonne(1,n)*3+(D.synthese[1]===n?2:0);
  if(crit.indexOf('place3')>=0)s+=colonne(2,n)*3+(D.synthese[2]===n?2:0);
  if(crit.indexOf('positions')>=0)s+=(D.frequences[n]||0)*1.5;
- if(crit.indexOf('rangs')>=0){classementsRangs().forEach(function(src){var cl=classementSource(src,true)||[];
-  rangsCoches().forEach(function(r){if(cl[r-1]===n)s+=4})})}
+ var rg=rangsCoches(); if(rg.length){var srcsRg=croisementsCoches().length?croisementsCoches():['synthese'];
+  srcsRg.forEach(function(src){var cl=classementCroise(src)||[];rg.forEach(function(r){if(cl[r-1]===n)s+=4})})}
  if(crit.indexOf('premiers')>=0){[L.A[0],L.B[0],L.C[0],L.D[0]].forEach(function(x){if(x===n)s+=3})}
  if(crit.indexOf('croisements')>=0){
   if(D.communs.ab.indexOf(n)>=0)s+=3; if(D.communs.cd.indexOf(n)>=0)s+=3;
   if(D.communs.abRang4.indexOf(n)>=0)s+=2; if(D.communs.cdRang4.indexOf(n)>=0)s+=2;}
  if(crit.indexOf('cotes')>=0&&ch.cote>0)s+=Math.max(0,4-Math.log(ch.cote))*1.5;
+ var rg2=rangsCoches(); if(rg2.length){var srcsRg2=croisementsCoches().length?croisementsCoches():['synthese'];
+  srcsRg2.forEach(function(src){var cl=classementCroise(src)||[];rg2.forEach(function(r){if(cl[r-1]===n)tags.push(NOMS_CLASSEMENTS[src]+' position '+r+' testée')})})}
  if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)s+=2.5;
  if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)s+=2.5;
  if(crit.indexOf('regularite')>=0&&ch.courses>0)s+=((ch.places||0)+(ch.victoires||0)*2)/ch.courses*4;
@@ -298,8 +292,6 @@ function pourquoi(ch){
  if(crit.indexOf('positions')>=0&&(D.frequences[n]||0)>1)tags.push('revient souvent');
  if(crit.indexOf('premiers')>=0&&[D.lignes.A[0],D.lignes.B[0],D.lignes.C[0],D.lignes.D[0]].indexOf(n)>=0)tags.push('cité en premier');
  if(crit.indexOf('croisements')>=0&&(D.communs.ab.indexOf(n)>=0||D.communs.cd.indexOf(n)>=0))tags.push('dans les deux lignes');
- if(crit.indexOf('rangs')>=0){classementsRangs().forEach(function(src){var cl=classementSource(src,true)||[];
-  rangsCoches().forEach(function(r){if(cl[r-1]===n)tags.push(NOMS_CLASSEMENTS[src]+' rang '+r+' gardé')})})}
  if(crit.indexOf('outsiders')>=0&&ch.cote>=10&&(D.frequences[n]||0)>0)tags.push('outsider cité');
  if(crit.indexOf('ecartes')>=0&&D.synthese.indexOf(n)<0&&(D.frequences[n]||0)>0)tags.push('hors synthèse mais cité');
  if(crit.indexOf('ferrure')>=0&&ch.fer)tags.push('ferrure '+ch.fer);
@@ -335,15 +327,22 @@ function rapport(raps,nom){
  return null;
 }
 function testerArchive(){
- var srcs=classementsRangs(),rangs=rangsCoches();
+ var srcs=classementsTest(),nombreTest=Math.max(3,voulu),rangsTest=rangsCoches();
  var jeux=[['Tiercé',3,1,'Tiercé désordre'],['Quarté+',4,1.5,'Quarté désordre'],
   ['Quinté+',5,2,'Quinté désordre'],['Multi en 4',4,3,null]];
  var res=jeux.map(function(j){return{nom:j[0],k:j[1],base:j[2],rap:j[3],touches:0,mise:0,gain:0,sansRapport:0}});
  var courses=0;
  (D.archive||[]).forEach(function(c){
   if(c.arrivee.length<3)return;
-  var sel=[];srcs.forEach(function(src){var cl=c[src]||[];
-   rangs.forEach(function(r){if(cl[r-1]&&sel.indexOf(cl[r-1])<0)sel.push(cl[r-1])})});
+  var listes=srcs.map(function(src){return c[src]||[]}),union=[];
+  if(rangsTest.length){var selR=[];listes.forEach(function(l){rangsTest.forEach(function(r){if(l[r-1]&&selR.indexOf(l[r-1])<0)selR.push(l[r-1])})});var sel=selR}
+  else {
+  listes.forEach(function(l){l.forEach(function(n){if(union.indexOf(n)<0)union.push(n)})});
+  var poids=function(n){return listes.reduce(function(t,l){var i=l.indexOf(n);return t+(i<0?l.length+2:i)},0)};
+  var communs=union.filter(function(n){return listes.every(function(l){return l.indexOf(n)>=0})});
+  var sel=union.slice().sort(function(a,b){
+   var ga=communs.indexOf(a)>=0?0:1,gb=communs.indexOf(b)>=0?0:1;
+   return ga-gb||poids(a)-poids(b)||a-b}).slice(0,nombreTest)}
   if(sel.length<3)return; courses++;
   res.forEach(function(x){
    if(sel.length<x.k)return;
@@ -357,7 +356,7 @@ function testerArchive(){
    }});
  });
  $('testRes').innerHTML='<p>Classements testés : '+esc(srcs.map(function(src){return NOMS_CLASSEMENTS[src]}).join(' + '))
-  +', rangs '+esc(rangs.join(', ')||'aucun')+', sur '+courses+' courses passées de l’archive du site.</p>'
+  +(rangsTest.length?', positions testées '+esc(rangsTest.join(', ')):', '+nombreTest+' chevaux ressortis par l’algorithme à chaque course')+', sur '+courses+' courses passées de l’archive du site.</p>'
   +'<table><tr><th>Jeu en combiné désordre</th><th>Touché</th><th>Mise</th><th>Gain</th><th>Net</th></tr>'
   +res.map(function(x){var net=x.gain-x.mise;
    return '<tr><td>'+x.nom+'</td><td>'+x.touches+' fois</td><td>'+eur(x.mise)+'</td><td>'+eur(x.gain)
@@ -381,7 +380,7 @@ function init(){
  document.querySelectorAll('#crit input,#rangs input,#crois input,#lignesSel input,#colonnesSel input').forEach(function(x){
   x.onchange=function(){if(D){montrerResultat();dessinerTableau()}}});
  $('btnAlgo').onclick=function(){montrerResultat();$('res').scrollIntoView({behavior:'smooth'})};
- $('btnRien').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=false});montrerResultat();dessinerTableau()};
+ $('btnRien').onclick=function(){document.querySelectorAll('#crit input,#rangs input').forEach(function(x){x.checked=false});montrerResultat();dessinerTableau()};
  $('btnTout').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=true});montrerResultat();dessinerTableau()};
  $('btnTest').onclick=testerArchive;
  fetch('/api/admin/outil-quinte').then(function(r){
@@ -398,7 +397,7 @@ function init(){
   $('synthesePublique').innerHTML='Synthèse N-TURF du jour : <strong>'
    +esc(D.synthese.slice(0,3).join(' · '))+'</strong> devant, puis les chevaux masqués pour le visiteur.';
   $('testIntro').textContent='Archive du site : '+(D.archive||[]).length
-   +' Quinté déjà courus avec classement, arrivée et rapports. Je coche mes classements dans « Je croise » et mes rangs ci-dessus, je teste, puis je garde le schéma qui me convient dans Choix 1, 2 ou 3.';
+   +' Quinté déjà courus avec classement, arrivée et rapports. Je coche mes classements dans « Je croise », je choisis combien de chevaux ressortir, je teste, puis je garde le réglage qui me convient dans Choix 1, 2 ou 3.';
   dessinerCalibrages();dessinerTableau();
   appliquerCalibrage(((D.calibrages||{})['1'])||DEFAUTS['1']);
  }).catch(function(e){if(e.message!=='refus'){$('refus').hidden=false}});
