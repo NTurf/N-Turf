@@ -82,7 +82,7 @@ table.cl tr.moi td{background:#fff7e3}
 </ul></div>
 </main>
 <script src="/site.js?v=20261231tchattm2"></script>
-<script src="/commentaires-tm.js?v=20270101com1"></script>
+<script src="/commentaires-tm.js?v=20270101fiche1"></script>
 <script>
 (function(){
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -168,14 +168,14 @@ table.cl tr.moi td{background:#fff7e3}
     var mesHtml = '<div class="mon"><div class="k">' + T('Mes montes', 'My rides') + ' · ' + nb + '/' + D.max + '</div>' + (D.mes.length ? D.mes.map(function(m){
       return '<article class="monte-carte"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b><div style="font-size:15px;margin:1px 0 0"><b>' + E(jourLib(D.jour)) + ' ' + E(String(D.jour || '').split('-').reverse().join('/')) + '</b> · ' + E(m.hippo) + ' · R' + m.reunion + 'C' + m.course + ' · ' + (m.fam === 'Galop' ? T('jockey', 'jockey') : T('driver', 'driver')) + '</div><div class="res">' + resultat(m) + '</div></div>' +
         (m.statut === 'attente' && !m.parti ? '<span class="st">🔒 ' + T('gelé', 'locked') + '</span>' : '') + '</div>' +
-        (m.statut !== 'annule' ? '<div data-com-tm="monte:' + D.jour + '|' + m.reunion + '|' + m.course + '" data-com-titre="💬 Commenter ma monte" data-com-libelle="Ma monte sur ' + E(titre(m.cheval)) + ' le ' + E(String(D.jour || '').split('-').reverse().join('/')) + ' à ' + E(m.hippo) + ' R' + m.reunion + 'C' + m.course + '"></div>' : '') + '</article>';
+        (m.statut !== 'annule' ? '<div data-com-tm="monte:' + D.jour + '|' + m.reunion + '|' + m.course + '"' + ((D.recitsMonte || []).some(function(r){ return r.jour === D.jour && r.reunion === m.reunion && r.course === m.course && r.texte; }) ? ' data-com-lecture-seule="1"' : '') + ' data-com-titre="💬 Commenter ma monte" data-com-libelle="Ma monte sur ' + E(titre(m.cheval)) + ' le ' + E(String(D.jour || '').split('-').reverse().join('/')) + ' à ' + E(m.hippo) + ' R' + m.reunion + 'C' + m.course + '"></div>' : '') + '</article>';
     }).join('') : '<div class="monte-carte st">' + T('Aucune monte pour ce jour. Choisissez une réunion, ouvrez une course et touchez le cheval que vous voulez driver ou monter.', 'No rides for this day. Choose a meeting, open a race and tap the horse you want to drive or ride.') + '</div>') + '</div>';
     // 31/12/2026 (Bruno) : chaque cheval dans son cadre compact, bien séparé des autres ;
     // 5 mots minimum partout, validation et 500 fers inchangés.
     var recitsHtml = '';
     if (D.recitsMonte && D.recitsMonte.length) {
       recitsHtml = '<div class="bx" style="border:1px solid #b9c9b9;padding:10px 12px"><h2 style="margin:0 0 2px;font-size:17px">✍️ ' + T('Mes comptes rendus de monte', 'My ride reports') + '</h2>' +
-        '<p style="margin:0 0 4px;font-size:15px;line-height:1.4">' + T('Après une monte, racontez comment s\'est comporté votre cheval (' + D.recitMots + ' mots minimum) : après validation par N-TURF, <b>' + D.recitPrime + ' fers + ' + D.recitSurplus + ' fers de surplus = ' + D.recitPrimeMonte + ' fers</b> et votre texte sur la fiche du cheval.', 'After a ride, tell how your horse behaved (' + D.recitMots + ' words minimum): once approved by N-TURF, <b>' + D.recitPrime + ' + ' + D.recitSurplus + ' bonus = ' + D.recitPrimeMonte + ' horseshoes</b> and your text on the horse page.') + '</p>' +
+        '<p style="margin:0 0 4px;font-size:15px;line-height:1.4">' + T('<b>Une seule fiche par cheval et par course.</b> Racontez comment s\'est comporté votre cheval (' + D.recitMots + ' mots minimum) : si ce cheval était aussi à vous ou sélectionné en concours, cette fiche compte partout et, après validation, vous êtes payé <b>pour chaque chose</b>, dont <b>' + D.recitPrimeMonte + ' fers</b> pour la monte.', 'After a ride, tell how your horse behaved (' + D.recitMots + ' words minimum): once approved by N-TURF, <b>' + D.recitPrime + ' + ' + D.recitSurplus + ' bonus = ' + D.recitPrimeMonte + ' horseshoes</b> and your text on the horse page.') + '</p>' +
         D.recitsMonte.map(function(m){
           var cadre = 'border:1px solid #b9c9b9;border-left:4px solid #1F3A24;background:#fbfdfb;padding:8px 10px;margin:8px 0 0';
           var tete = '<b>' + m.num + ' · ' + E(titre(m.cheval)) + '</b><div style="font-size:15px;margin:1px 0 0"><b>' + E(m.jour ? jourLib(m.jour) : '') + ' ' + E(String(m.jour || '').split('-').reverse().join('/')) + '</b>' + (m.hippo ? ' · ' + E(m.hippo) : '') + ' · R' + m.reunion + 'C' + m.course + (m.place ? ' · ' + ord(m.place) : ' · ' + T('non placé', 'unplaced')) + '</div>';
@@ -238,7 +238,7 @@ table.cl tr.moi td{background:#fff7e3}
       ETAT_RECIT[mid] = { envoi: true }; b.disabled = true; b.textContent = T('⏳ Envoi en cours…', '⏳ Sending…');
       api({ action: 'recit_monte', monte: +mid, texte: ta ? ta.value : '' }).then(function(r){
         if (!r.erreur) { delete BROUILLONS[mid]; sauverBrouillons(); }
-        ETAT_RECIT[mid] = r.erreur ? { ok: false, msg: '❌ ' + r.erreur } : { ok: true, msg: T('✅ Compte rendu envoyé, en attente de validation. 500 fers après validation.', '✅ Report sent, awaiting approval. 500 horseshoes after approval.') };
+        ETAT_RECIT[mid] = r.erreur ? { ok: false, msg: '❌ ' + r.erreur } : { ok: true, msg: T('✅ Fiche unique envoyée, en attente de validation. Elle compte partout où ce cheval était sélectionné et sera payée pour chaque chose.', '✅ Single report sent, awaiting approval. It counts everywhere this horse was selected and will be paid for each one.') };
         charger();
       }).catch(function(){ ETAT_RECIT[mid] = { ok: false, msg: T('❌ Envoi impossible : le site ne répond pas. Votre texte est gardé, réessayez.', '❌ Could not send: the site is not responding. Your text is kept, please retry.') }; dessiner(); }); return; }
     if (b.hasAttribute('data-forme')) { b.disabled = true; api({ action: 'forme', tache: b.getAttribute('data-forme') }).then(function(r){ MSG = r.erreur ? { ok: false, t: r.erreur } : { ok: true, t: T('Fait ! Votre forme monte.', 'Done! Your fitness rises.') }; charger(); }); return; }

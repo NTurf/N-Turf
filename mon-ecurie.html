@@ -99,7 +99,7 @@
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
 <script src="/site.js?v=20261231tchattm2"></script>
-<script src="/commentaires-tm.js?v=20270101com1"></script>
+<script src="/commentaires-tm.js?v=20270101fiche1"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '', tri: '', pmin: '', pmax: '' }, MSG = null;
@@ -424,11 +424,11 @@
     P.querySelectorAll('[data-rc]').forEach(function(b){ b.onclick = function(){
       var k = b.closest('.k'), z = k.querySelector('.rcz'); if (z.innerHTML) { z.innerHTML = ''; return; }
       var c = parId[b.getAttribute('data-rc')], x = c.courses[+b.getAttribute('data-i')], mien = (x.recits || []).filter(function(r){ return r.moi; })[0];
-      z.innerHTML = '<textarea maxlength="600" placeholder="Racontez la course de votre cheval : au moins 5 mots, 600 caractères au plus">' + h(mien ? mien.texte : '') + '</textarea><small style="display:block;color:#6b756d;margin-top:4px">400 fers après validation par N-TURF. Un seul compte rendu payé par cheval et par course : le premier écrit.</small><button type="button" class="btn or2" style="margin-top:6px;padding:7px 12px;font-size:14px">Publier mon récit</button><div class="rM"></div>';
+      z.innerHTML = '<textarea maxlength="600" placeholder="Racontez la course de votre cheval : au moins 5 mots, 600 caractères au plus">' + h(mien ? mien.texte : '') + '</textarea><small style="display:block;color:#6b756d;margin-top:4px"><b>Une seule fiche par cheval et par course.</b> Si ce cheval était aussi sélectionné en monte ou en concours, cette fiche compte partout et, après validation, tu es payé pour chaque chose.</small><button type="button" class="btn or2" style="margin-top:6px;padding:7px 12px;font-size:14px">Publier mon récit</button><div class="rM"></div>';
       z.querySelector('button').onclick = function(){ var g = this; g.disabled = true;
         api('', { action: 'recit', cheval: c.id, jour: x.jour, reunion: x.reunion, course: x.course, texte: z.querySelector('textarea').value }).then(function(r){
           if (r.erreur) { g.disabled = false; z.querySelector('.rM').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; return; }
-          D.joueur = r.joueur; MSG = { ok: true, t: r.efface ? 'Récit effacé.' : 'Votre récit est publié : on le retrouve aussi sur la fiche du cheval. 400 fers après validation (si c\'est le premier compte rendu de cette course).' }; dessiner(); });
+          D.joueur = r.joueur; MSG = { ok: true, t: r.efface ? 'Fiche effacée.' : 'Votre fiche unique est enregistrée : elle compte aussi en monte et en concours si ce cheval y était sélectionné. Après validation, vous êtes payé pour chaque chose.' }; dessiner(); });
       };
     }; });
   }
@@ -439,7 +439,7 @@
       return '<div class="k">' + dt(x.jour) + ' · ' + h(titre(x.hippo || '')) + ' · ' + (+x.place > 0 ? (+x.place === 1 ? '1er' : x.place + 'e') : 'non placé') + ' · ' +
         '<button type="button" class="lien" data-rc="' + c.id + '" data-i="' + i + '">' + (mien ? 'Modifier mon récit' : 'Raconter la course') + '</button>' +
         (x.recits || []).map(function(r){ return '<div class="rc"><small>' + h(r.ecurie) + (r.moi ? ' · ' + (r.paye ? '✅ validé, 400 fers versés' : r.statut === 'valide' ? '✅ validé (un autre compte rendu de cette course a été payé)' : r.statut === 'refuse' ? '✖ refusé' : '⏳ en attente de validation') : '') + '</small>' + h(r.texte) + '</div>'; }).join('') + '<div class="rcz"></div>' +
-        '<div data-com-tm="course-cheval:' + c.fam + '|' + h(c.nom) + '|' + x.jour + '|' + x.reunion + '|' + x.course + '" data-com-titre="💬 Commenter cette course" data-com-libelle="Course de ' + h(titre(c.nom)) + ' le ' + dt(x.jour) + ' à ' + h(titre(x.hippo || '')) + ' (R' + x.reunion + 'C' + x.course + ')"></div></div>'; }).join('') + '</div>';
+        '<div data-com-tm="course-cheval:' + c.fam + '|' + h(c.nom) + '|' + x.jour + '|' + x.reunion + '|' + x.course + '"' + (mien ? ' data-com-lecture-seule="1"' : '') + ' data-com-titre="💬 Commenter cette course" data-com-libelle="Course de ' + h(titre(c.nom)) + ' le ' + dt(x.jour) + ' à ' + h(titre(x.hippo || '')) + ' (R' + x.reunion + 'C' + x.course + ')"></div></div>'; }).join('') + '</div>';
   }
 
   function marche(P){

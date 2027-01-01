@@ -5,6 +5,7 @@
 // par cible (course d'un cheval ou sélection), jamais payé deux fois (clé unique).
 import { jourParis } from './_acces.js';
 import { mouv, mots } from './_ecurie.js';
+import { ficheVerrouillee, synchroniserFiche, effacerFiche, validerFiche, refuserFiche, retrouverFiche, retrouverFicheConcours } from './_fiche_unique.js';
 
 export const COM_PRIME = 50;
 export const COM_MOTS = 5;
@@ -50,6 +51,22 @@ export function cibleValide(cible) {
   if (m) return { cible: `monte:${m[1]}|${+m[2]}|${+m[3]}`, type: 'monte', jour: m[1], r: +m[2], c: +m[3] };
   return null;
 }
+// Fiche unique : même cheval, même course, une seule fiche à remplir.
+function entreeFiche(v) {
+  if (!v) return null;
+  if (v.type === 'course-cheval') return { jour: v.jour, reunion: v.r, course: v.c, nom: v.nom, fam: v.fam };
+  if (v.type === 'monte') return { jour: v.jour, reunion: v.r, course: v.c };
+  if (v.type === 'un-par-course-cheval') return { jour: v.jour, reunion: 1, course: v.course, nom: v.nom, num: v.cheval, unParCourse: true };
+  return null;
+}
+async function nomMonte(db, uid, v) {
+  if (!v || v.type !== 'monte') return null;
+  try {
+    const m = await db.prepare("SELECT cheval, fam, num FROM ec_montes WHERE uid = ? AND jour = ? AND reunion = ? AND course = ? AND statut <> 'annule'")
+      .bind(uid, v.jour, v.r, v.c).first();
+    return m ? { jour: v.jour, reunion: v.r, course: v.c, nom: m.cheval, fam: m.fam, num: m.num } : null;
+  } catch (e) { return null; }
+}
 function jourOk(jour) {
   if (!JOUR.test(jour)) return false;
   // aujourd'hui et demain toujours acceptés (règle du site), passé récent pour commenter après la course
@@ -67,6 +84,17 @@ export async function commentairesTM(db, cibles, u) {
   const valides = [...new Map((cibles || []).map((c) => { const v = cibleValide(c); return v ? [v.cible, v] : null; }).filter(Boolean)).values()].slice(0, 80);
   const liste = valides.map((v) => v.cible);
   if (!liste.length) return [];
+  if (u) {
+    for (const v of valides) {
+      try {
+        if (v.type === 'concours-tm') await retrouverFicheConcours(db, u.id, v.jour);
+        else {
+          const entree = v.type === 'monte' ? await nomMonte(db, u.id, v) : entreeFiche(v);
+          if (entree && entree.nom) await retrouverFiche(db, u.id, entree);
+        }
+      } catch (e) { /* lecture des commentaires inchangée */ }
+    }
+  }
   const q = liste.map(() => '?').join(',');
   // 01/01/2027 (Bruno) : un commentaire écrit ne doit pas disparaître si la réunion
   // ou le numéro de course a été corrigé après coup. Pour la course d'un cheval,
@@ -120,6 +148,9 @@ export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
     try { x = await db.prepare("SELECT 1 FROM ec_montes WHERE uid = ? AND jour = ? AND reunion = ? AND course = ? AND statut != 'annule'").bind(u.id, v.jour, v.r, v.c).first(); } catch (e) {}
     if (!x) return { erreur: 'Choisis d\'abord ton cheval en monte dans Racing Life, puis commente ta monte.' };
   }
+  const entree = v.type === 'monte' ? await nomMonte(db, u.id, v) : entreeFiche(v);
+  if (entree && entree.nom && await ficheVerrouillee(db, u.id, entree))
+    return { erreur: 'Cette fiche unique a déjà été validée : elle ne peut plus être modifiée.' };
   const deja = await db.prepare("SELECT * FROM ec_commentaires WHERE uid = ? AND cible = ? AND statut <> 'refuse'").bind(u.id, v.cible).first();
   if (deja && deja.paye) return { erreur: 'Ton commentaire a déjà été validé et payé : il ne peut plus être modifié.' };
   // anti-spam : au plus 12 commentaires par heure et par joueur (un par cheval possible)
@@ -133,8 +164,10 @@ export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
     await db.prepare('INSERT INTO ec_commentaires (cible, libelle, uid, auteur, ecurie, texte) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(v.cible, libelle, u.id, u.pseudo, j.nom, texte).run();
   }
+  const fiche = entree && entree.nom ? await synchroniserFiche(db, u.id, entree, texte, 'attente') : null;
   const x = await db.prepare("SELECT * FROM ec_commentaires WHERE uid = ? AND cible = ? AND statut <> 'refuse'").bind(u.id, v.cible).first();
-  return { ok: true, commentaire: x ? propre(x, u) : null, prime: COM_PRIME };
+  return { ok: true, commentaire: x ? propre(x, u) : null, prime: COM_PRIME,
+    fiche: fiche ? { contextes: fiche.contextes, primeTotale: fiche.primeTotale } : null };
 }
 
 export async function supprimerCommentaireTM(db, u, id) {
@@ -143,6 +176,11 @@ export async function supprimerCommentaireTM(db, u, id) {
   if (!x) return { erreur: 'Commentaire introuvable.' };
   if (!(u.role === 'admin' || u.moderateur || u.id === x.uid)) return { erreur: 'Tu ne peux pas supprimer ce commentaire.' };
   if (x.paye && u.id === x.uid && u.role !== 'admin') return { erreur: 'Commentaire validé et payé : demande à Bruno si tu veux le retirer.' };
+  if (u.id === x.uid && x.statut !== 'valide') {
+    const v = cibleValide(x.cible);
+    const entree = v && v.type === 'monte' ? await nomMonte(db, u.id, v) : entreeFiche(v);
+    if (entree && entree.nom) { await effacerFiche(db, u.id, entree); return { ok: true, supprime: x.id }; }
+  }
   await db.prepare('DELETE FROM ec_commentaires WHERE id = ?').bind(x.id).run();
   return { ok: true, supprime: x.id };
 }
@@ -160,12 +198,28 @@ export async function validerCommentaireTM(db, id, ok) {
   await prepCommentairesTM(db);
   const x = await db.prepare('SELECT * FROM ec_commentaires WHERE id = ?').bind(parseInt(id, 10) || 0).first();
   if (!x) return { erreur: 'Commentaire introuvable.' };
-  if (!ok) { await db.prepare("UPDATE ec_commentaires SET statut = 'refuse' WHERE id = ?").bind(x.id).run(); return { ok: true }; }
+  const v = cibleValide(x.cible);
+  let entree = v && v.type === 'monte' ? await nomMonte(db, x.uid, v) : entreeFiche(v);
+  if (v && v.type === 'concours-tm') {
+    const f = await retrouverFicheConcours(db, x.uid, v.jour);
+    if (f && f.contexte) entree = { jour: f.contexte.jour, reunion: f.contexte.reunion, course: f.contexte.course,
+      nom: f.contexte.nom, fam: f.contexte.fam, num: f.contexte.num };
+  }
+  if (!ok) {
+    if (entree && entree.nom) await refuserFiche(db, x.uid, entree, x.texte);
+    else await db.prepare("UPDATE ec_commentaires SET statut = 'refuse' WHERE id = ?").bind(x.id).run();
+    return { ok: true };
+  }
+  if (entree && entree.nom) {
+    const fiche = await validerFiche(db, x.uid, entree, x.texte);
+    const paye = !!(fiche && fiche.payes.length);
+    return { ok: true, paye, prime: fiche ? fiche.total : 0,
+      fiche: fiche ? { contextes: fiche.contextes, payes: fiche.payes, total: fiche.total } : null };
+  }
   if (x.statut === 'valide') return { ok: true, paye: !!x.paye };
   const j = await db.prepare('SELECT nom FROM ec_joueurs WHERE uid = ?').bind(x.uid).first();
   const ops = [db.prepare("UPDATE ec_commentaires SET statut = 'valide', paye = ?, valide = datetime('now') WHERE id = ? AND statut = 'attente'")
     .bind(j ? 1 : 0, x.id)];
-  // prime en fers, une seule fois : la clé unique du mouvement empêche tout double paiement
   if (j) ops.push(...mouv(db, x.uid, jourParis(0), 'commentaire', COM_PRIME,
     `Commentaire validé · ${x.libelle}`, null, `com-${x.uid}-${x.cible}`));
   await db.batch(ops);

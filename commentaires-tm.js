@@ -91,9 +91,11 @@ var NTComTM = (function () {
           z.innerHTML = '<div style="margin-top:10px;border-top:2px solid #CFE0C3;padding-top:8px">' +
             '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + ' ' + badge(mienTous, d.connecte, d.ecurie) + '</div>' +
             (cheval ? '<div style="margin:7px 0 2px;padding:10px 12px;border:2px solid #CFE0C3;border-radius:12px;background:#F2F7F0;text-align:left;font-size:17px">Vous commentez : <b style="font-size:20px">' + esc(cheval) + '</b></div>' : '') +
-            '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left">Un commentaire court, au moins ' + (d.mots || 5) + ' mots. Après validation par Bruno, il est visible par tous et tu reçois <b>' + (d.prime || 50) + ' fers</b> en compensation, une fois par course, par monte ou par concours.</p>' +
+             '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left"><b>Une seule fiche par cheval et par course.</b> Si tu l\'as déjà remplie comme propriétaire, en monte ou en concours, elle est reprise ici : rien à réécrire. Après validation par Bruno, tu es payé <b>pour chaque chose</b> où ce cheval était sélectionné.</p>' +
             '<div data-com-liste>' + (liste.length ? liste.map(ligne).join('') : '<p style="margin:4px 0;font-size:13px;color:#5B6B85;text-align:left">Aucun commentaire validé pour le moment. À toi de commencer.</p>') + '</div>' +
-            (!d.connecte
+            (z.getAttribute('data-com-lecture-seule')
+              ? '<p style="margin:6px 0 0;font-size:13.5px;font-weight:700;text-align:left">✅ Fiche unique déjà remplie ci-dessus : rien d\'autre à écrire ici. Après validation, elle est payée pour chaque chose où ce cheval était sélectionné.</p>'
+              : !d.connecte
               ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left"><a href="/compte.html">Connecte-toi</a> pour commenter et recevoir la prime en fers.</p>'
               : !d.ecurie
                 ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left">Crée d\'abord ton écurie dans <a href="/mon-ecurie.html">Racing Life</a> : la prime du commentaire est versée en fers, sur ton compte du jeu.</p>'
@@ -143,7 +145,7 @@ var NTComTM = (function () {
           if (r.erreur) { msg.textContent = '❌ ' + r.erreur; return; }
           garderBrouillon(cle, '');
           var lib = z.getAttribute('data-com-libelle') || '';
-          msg.textContent = '✅ Merci ! Ton commentaire' + (lib ? ' sur ' + lib : '') + ' attend la validation de Bruno. Une fois validé, il sera visible par tous et tu recevras ta prime en fers.';
+          msg.textContent = '✅ Merci ! Ta fiche unique' + (lib ? ' sur ' + lib : '') + ' attend la validation de Bruno. Elle est reprise partout où ce cheval était sélectionné, et après validation tu seras payé pour chaque chose.';
           marquerCible(cle, 'attente');
           var bg2 = z.querySelector('[data-com-badge]');
           if (bg2) bg2.outerHTML = badge({ statut: 'attente' }, true, true);

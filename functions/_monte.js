@@ -12,6 +12,7 @@ import { cache, get, BASE, detailReunion, groupesArrivee, rangDe, memeHippo } fr
 import { jourParis } from './_acces.js';
 import { famille } from './_chevaux.js';
 import { fil, mouv, cmouv, mots, RECIT_MOTS, RECIT_PRIME, RECIT_MAX } from './_ecurie.js';
+import { ficheVerrouillee, synchroniserFiche, effacerFiche, validerFiche, refuserFiche, retrouverFiche } from './_fiche_unique.js';
 
 export const MAX_JOUR = 4, FERME_MS = 60000, PART = { Trot: 0.05, Galop: 0.085 };
 // 20/12/2026 (Bruno : « je payais le driver 200 € par course et il touchait un pourcentage ») : un fixe par monte courue,
@@ -276,6 +277,10 @@ export async function etat(db, uid, iso, R) {
     FROM ec_montes m LEFT JOIN ec_joueurs j ON j.uid = m.uid WHERE m.statut = 'regle' AND m.jour >= ? AND m.jour <= ? GROUP BY m.uid
     ORDER BY gains DESC, victoires DESC, places DESC LIMIT 100`).bind(mois + '-01', mois + '-31').all()).results || [];
   const NV = await stats30(db, cl.map((x) => x.uid).concat([uid]));
+  try {
+    const recentes = ((await db.prepare("SELECT jour, reunion, course, num, cheval, fam FROM ec_montes WHERE uid = ? AND statut = 'regle' ORDER BY jour DESC, heure DESC LIMIT 20").bind(uid).all()).results || []);
+    for (const m of recentes) await retrouverFiche(db, uid, { jour: m.jour, reunion: m.reunion, course: m.course, nom: m.cheval, fam: m.fam, num: m.num });
+  } catch (e) { /* la page reste lisible */ }
   const aRaconter = ((await db.prepare(`SELECT m.id monte, m.jour, m.reunion, m.course, m.num, m.cheval, m.hippo, m.fam, m.place,
       r.texte, r.statut, r.paye FROM ec_montes m LEFT JOIN ec_recits_monte r ON r.monte = m.id
       WHERE m.uid = ? AND m.statut = 'regle' ORDER BY m.jour DESC, m.heure DESC LIMIT 20`).bind(uid).all()).results || []);
@@ -445,9 +450,9 @@ export async function ecrireRecitMonte(db, uid, d) {
   if (!m) return { erreur: 'Monte introuvable ou pas encore réglée.' };
   let texte = String(d.texte || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, RECIT_MAX);
   if (texte && mots(texte) < RECIT_MOTS) return { erreur: `Votre compte rendu doit faire au moins ${RECIT_MOTS} mots (il en fait ${mots(texte)}).` };
-  const deja = await db.prepare('SELECT paye FROM ec_recits_monte WHERE monte = ?').bind(m.id).first();
-  if (deja && deja.paye) return { erreur: 'Ce compte rendu a déjà été validé et payé : il ne peut plus être modifié.' };
-  if (!texte) { await db.prepare('DELETE FROM ec_recits_monte WHERE monte = ? AND uid = ?').bind(m.id, uid).run(); return { ok: true, efface: true }; }
+  const entreeFiche = { jour: m.jour, reunion: m.reunion, course: m.course, nom: m.cheval, fam: m.fam, num: m.num };
+  if (await ficheVerrouillee(db, uid, entreeFiche)) return { erreur: 'Cette fiche unique a déjà été validée : elle ne peut plus être modifiée.' };
+  if (!texte) { await effacerFiche(db, uid, entreeFiche); return { ok: true, efface: true }; }
   await db.prepare(`INSERT INTO ec_recits_monte (monte, uid, jour, reunion, course, num, cheval, fam, hippo, place, disc, texte, cree)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(monte) DO UPDATE SET texte = excluded.texte, cree = excluded.cree, statut = 'attente'`)
@@ -459,7 +464,8 @@ export async function ecrireRecitMonte(db, uid, d) {
       .bind(`✍️ ${(e && e.nom) || 'Une écurie'} (${role} virtuel) raconte la course de ${capN(m.cheval)}${m.hippo ? ' à ' + capN(m.hippo) : ''} le ${m.jour.split('-').reverse().slice(0, 2).join('/')}`,
         texte, m.cheval, m.fam, `rcm-${m.id}`).run();
   } catch (err) {}
-  return { ok: true };
+  const fiche = await synchroniserFiche(db, uid, entreeFiche, texte, 'attente');
+  return { ok: true, fiche: fiche ? { contextes: fiche.contextes, primeTotale: fiche.primeTotale } : null };
 }
 export async function recitsMonteAValider(db) {
   await prepMonte(db);
@@ -471,13 +477,11 @@ export async function validerRecitMonte(db, id, ok) {
   await prepMonte(db);
   const r = await db.prepare('SELECT * FROM ec_recits_monte WHERE id = ?').bind(id).first();
   if (!r) return { erreur: 'Compte rendu introuvable.' };
-  if (!ok) { await db.prepare("UPDATE ec_recits_monte SET statut = 'refuse' WHERE id = ?").bind(id).run(); return { ok: true }; }
-  const paye = !r.paye;
-  const ops = [db.prepare("UPDATE ec_recits_monte SET statut = 'valide', paye = 1 WHERE id = ?").bind(id)];
-  if (paye) ops.push(...mouv(db, r.uid, jourParis(0), 'recit', RECIT_PRIME + RECIT_MONTE_SURPLUS,
-    `Compte rendu de monte validé · ${r.cheval} (${r.jour.split('-').reverse().join('/')}) : ${RECIT_PRIME} fers + ${RECIT_MONTE_SURPLUS} de surplus`, null, `rpm-${r.id}`));
-  await db.batch(ops);
-  return { ok: true, paye };
+  const entreeFiche = { jour: r.jour, reunion: r.reunion, course: r.course, nom: r.cheval, fam: r.fam, num: r.num };
+  if (!ok) { await refuserFiche(db, r.uid, entreeFiche, r.texte); return { ok: true }; }
+  const fiche = await validerFiche(db, r.uid, entreeFiche, r.texte);
+  const paye = !!(fiche && fiche.payes.some((x) => x.cle === 'monte'));
+  return { ok: true, paye, fiche: fiche ? { contextes: fiche.contextes, payes: fiche.payes, total: fiche.total } : null };
 }
 // Publics, fiche du cheval : uniquement les validés, rétroactif, les plus récents d'abord.
 export async function recitsMonteCheval(db, nom, fam) {

@@ -8,6 +8,7 @@ import { jourParis } from './_acces.js';
 import { programmeJour, famille } from './_chevaux.js';
 import { cache, get, BASE, groupesArrivee, rangDe } from './_pmu.js';
 import { calendrier, resultats, resultatsGardes, rattraper, publierFiches } from './_qualifs.js';
+import { ficheVerrouillee, synchroniserFiche, effacerFiche, validerFiche, refuserFiche, retrouverFiche } from './_fiche_unique.js';
 
 export const CAPITAL = 50000;
 export const PARTS = 10;
@@ -1142,6 +1143,9 @@ export async function etatJoueur(db, uid) {
     // ses courses depuis l'achat, avec les récits des propriétaires
     const cs = (await db.prepare('SELECT jour, reunion, course, hippo, place FROM an_partants WHERE cheval = ? AND jour >= ? AND place IS NOT NULL ORDER BY jour DESC, reunion, course LIMIT 6').bind(c.nom, c.achete).all()).results || [];
     for (const x of cs) {
+      // Fiche unique : un texte déjà écrit en monte ou en concours remplit aussi
+      // le compte rendu propriétaire, sans le réécrire.
+      try { await retrouverFiche(db, uid, { jour: x.jour, reunion: x.reunion, course: x.course, nom: c.nom, fam: c.fam }); } catch (e) {}
       x.recits = ((await db.prepare('SELECT r.uid, r.texte, r.statut, r.paye, j.nom ecurie FROM ec_recits r JOIN ec_joueurs j ON j.uid = r.uid WHERE r.cheval = ? AND r.jour = ? AND r.reunion = ? AND r.course = ? ORDER BY r.id')
         .bind(c.id, x.jour, x.reunion, x.course).all()).results || []).map((y) => ({ ecurie: y.ecurie, texte: y.texte, moi: y.uid === uid, statut: y.statut, paye: y.paye }));
     }
@@ -1418,9 +1422,9 @@ export async function ecrireRecit(db, uid, { cheval, jour, reunion, course, text
   if (!x) return { erreur: 'Course introuvable (seules les courses courues depuis votre achat peuvent être racontées).' };
   texte = String(texte || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, RECIT_MAX);
   if (texte && mots(texte) < RECIT_MOTS) return { erreur: `Votre compte rendu doit faire au moins ${RECIT_MOTS} mots (il en fait ${mots(texte)}).` };
-  const dejaPaye = await db.prepare('SELECT 1 FROM ec_recits WHERE cheval = ? AND uid = ? AND jour = ? AND reunion = ? AND course = ? AND paye = 1').bind(c.id, uid, jour, reunion, course).first();
-  if (dejaPaye) return { erreur: 'Ce compte rendu a déjà été validé et payé : il ne peut plus être modifié.' };
-  if (!texte) { await db.prepare('DELETE FROM ec_recits WHERE cheval = ? AND uid = ? AND jour = ? AND reunion = ? AND course = ?').bind(c.id, uid, jour, reunion, course).run(); return { ok: true, efface: true }; }
+  const entreeFiche = { jour, reunion, course, nom: c.nom, fam: c.fam };
+  if (await ficheVerrouillee(db, uid, entreeFiche)) return { erreur: 'Cette fiche unique a déjà été validée : elle ne peut plus être modifiée.' };
+  if (!texte) { await effacerFiche(db, uid, entreeFiche); return { ok: true, efface: true }; }
   await db.prepare(`INSERT INTO ec_recits (cheval, uid, jour, reunion, course, texte, cree) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(cheval, uid, jour, reunion, course) DO UPDATE SET texte = excluded.texte, cree = excluded.cree, statut = 'attente'`).bind(c.id, uid, jour, reunion, course, texte, jourParis(0)).run();
   // un seul message par récit dans le fil (une correction met à jour le texte)
@@ -1430,7 +1434,8 @@ export async function ecrireRecit(db, uid, { cheval, jour, reunion, course, text
     await db.prepare("INSERT INTO ec_fil (quand, type, texte, detail, cheval, fam, cle) VALUES (datetime('now'), 'recit', ?, ?, ?, ?, ?) ON CONFLICT(cle) DO UPDATE SET detail = excluded.detail")
       .bind(tete, texte, c.nom, c.fam, `rc-${c.id}-${uid}-${jour}-${reunion}-${course}`).run();
   } catch (e) {}
-  return { ok: true };
+  const fiche = await synchroniserFiche(db, uid, entreeFiche, texte, 'attente');
+  return { ok: true, fiche: fiche ? { contextes: fiche.contextes, primeTotale: fiche.primeTotale } : null };
 }
 export const RECIT_MOTS = 5, RECIT_PRIME = 400; // 31/12/2026 (Bruno) : 5 mots minimum partout, un cheval disqualifié se raconte en quelques mots
 export const mots = (t) => String(t || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter((w) => /[A-Za-zÀ-ÿ0-9]/.test(w)).length;
@@ -1459,14 +1464,11 @@ export async function recitsTraites(db) {
 export async function validerRecit(db, id, ok) {
   const r = await db.prepare("SELECT r.*, COALESCE(c.nom, 'Cheval introuvable') cheval_nom FROM ec_recits r LEFT JOIN ec_chevaux c ON c.id = r.cheval WHERE r.id = ?").bind(id).first();
   if (!r) return { erreur: 'Compte rendu introuvable.' };
-  if (!ok) { await db.prepare("UPDATE ec_recits SET statut = 'refuse' WHERE id = ?").bind(id).run(); return { ok: true }; }
-  const deja = await db.prepare('SELECT 1 FROM ec_recits WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND paye = 1').bind(r.cheval, r.jour, r.reunion, r.course).first();
-  const premier = await db.prepare('SELECT MIN(id) m FROM ec_recits WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ?').bind(r.cheval, r.jour, r.reunion, r.course).first();
-  const paye = !deja && premier && premier.m === r.id;
-  const ops = [db.prepare("UPDATE ec_recits SET statut = 'valide', paye = ? WHERE id = ?").bind(paye ? 1 : 0, id)];
-  if (paye) ops.push(...mouv(db, r.uid, jourParis(0), 'recit', RECIT_PRIME, `Compte rendu validé · ${r.cheval_nom} (${r.jour.split('-').reverse().join('/')})`, r.cheval, `rp-${r.cheval}-${r.jour}-${r.reunion}-${r.course}`));
-  await db.batch(ops);
-  return { ok: true, paye };
+  const entreeFiche = { jour: r.jour, reunion: r.reunion, course: r.course, nom: r.cheval_nom };
+  if (!ok) { await refuserFiche(db, r.uid, entreeFiche, r.texte); return { ok: true }; }
+  const fiche = await validerFiche(db, r.uid, entreeFiche, r.texte);
+  const paye = !!(fiche && fiche.payes.some((x) => x.cle === 'proprietaire'));
+  return { ok: true, paye, fiche: fiche ? { contextes: fiche.contextes, payes: fiche.payes, total: fiche.total } : null };
 }
 // Comptes rendus publics d'un cheval (25/12/2026, Bruno : ils se glissent dans la fiche du cheval,
 // c'est pour cela qu'ils doivent être rédigés proprement). UNIQUEMENT les comptes rendus validés par
