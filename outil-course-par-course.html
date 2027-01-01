@@ -41,6 +41,8 @@ th{background:#2a4d77;color:#fff;font-weight:normal}
 .arr .cheval{background:#fff;color:#243a56;border:1px solid #d3b878;padding:8px 12px;font-size:19px;line-height:1.25}
 .arr .cheval .rang{color:#2a4d77;font-size:15px}
 .arr .cheval strong{font-size:26px}
+.arr .cheval.choisi{background:#d3b878;border:2px solid #fff;color:#243a56}
+.arr .cheval.choisi .rang{color:#243a56}
 .arr .maselection{margin-top:10px;font-size:18px;color:#fff}
 .arr .maselection .place{font-size:16px;padding:3px 10px}
 .place{display:inline-block;background:#2a4d77;color:#fff;padding:1px 6px;margin-left:4px;font-size:12px;vertical-align:2px}
@@ -141,8 +143,9 @@ function rendre(){
  if(arr.length){
   var noms={};(D.partants||[]).forEach(function(p){noms[p.n]=p.nom});
   var places={};arr.forEach(function(n,i){places[n]=i+1});
+  var choisis={};top.forEach(function(x){choisis[x.p.n]=1});
   $('arriveeCourse').innerHTML='<h3>ARRIVÉE OFFICIELLE</h3><div class="ligne">'+arr.slice(0,4).map(function(n,i){
-   return '<span class="cheval"><span class="rang">'+(i+1)+(i===0?'er':'e')+'</span> <strong>'+n+'</strong> '+E(noms[n]||'')+'</span>'}).join('')
+   return '<span class="cheval'+(choisis[n]?' choisi':'')+'"><span class="rang">'+(i+1)+(i===0?'er':'e')+'</span> <strong>'+n+'</strong> '+E(noms[n]||'')+(choisis[n]?' · ton choix':'')+'</span>'}).join('')
    +'</div><div class="maselection">Ta sélection à l’arrivée : '+top.map(function(x){
    return 'le <strong>'+x.p.n+'</strong>'+placeBadge(places[x.p.n]||0)}).join(' &nbsp; ')+'</div>';
  }else $('arriveeCourse').innerHTML='';
