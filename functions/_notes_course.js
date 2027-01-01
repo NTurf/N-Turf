@@ -43,9 +43,9 @@ function htmlEnTexte(html) {
   return t.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n');
 }
 
-const MOTS_PARCOURS = /(en tete|a la corde|corde|wagon|nez au vent|a l'abri|dans le dos|en dehors|en dedans|queue de peloton|peloton|ligne droite|dernier tournant|tournant final|montee|plaine|descente|fautif|fautive|galop|bloque|gene|ouverture|effort|termine|finit|sprint|prolonge|soutenu|domine|plafonne|coince|resiste|ajuste|echoue|menacant|rythme|rapproche|progresse|decale|relaye|rabattu|anime|animateur|animatrice|patient|attente|lutte|courage|pointe|obstacle|haie|steeple|fence|poursuite|sur le plat|accessit|detache|ligne opposee|ligne d'en face|tour du but|chute|arrete|faute|saute|sillage|faiblir|cede|debord|relancer|tenace|lassitude|brillante|figure|position|retrait|terrain|mouvement|kilometre|phase finale|second plan|contact des premiers|poteau|endigu|incliner|conserve|serrant|lache|calque|cale|epaule|depose|file au|bon rang|mi-peloton|dernier tiers|avant-postes|plein centre|couloir|acceleration|penche|s'allonge|sollicite|en mains|intraitable|roue libre|trio de tete|brook|relance|foulees|gagne des rangs|parmi les derniers|dans son action|derobe|demarrage|rush)/g;
+const MOTS_PARCOURS = /(en tete|a la corde|corde|wagon|nez au vent|a l'abri|dans le dos|en dehors|en dedans|queue de peloton|peloton|ligne droite|dernier tournant|tournant final|montee|plaine|descente|fautif|fautive|galop|bloque|gene|ouverture|effort|termine|finit|sprint|prolonge|soutenu|domine|plafonne|coince|resiste|ajuste|echoue|menacant|rythme|rapproche|progresse|decale|relaye|rabattu|anime|animateur|animatrice|patient|attente|lutte|courage|pointe|obstacle|haie|steeple|fence|poursuite|sur le plat|accessit|detache|ligne opposee|ligne d'en face|tour du but|chute|arrete|faute|saute|sillage|faiblir|cede|debord|relancer|tenace|lassitude|brillante|figure|position|retrait|terrain|mouvement|kilometre|phase finale|second plan|contact des premiers|poteau|endigu|incliner|conserve|serrant|lache|calque|cale|epaule|depose|file au|bon rang|mi-peloton|dernier tiers|avant-postes|plein centre|couloir|acceleration|penche|s'allonge|sollicite|en mains|intraitable|roue libre|trio de tete|brook|relance|foulees|gagne des rangs|parmi les derniers|dans son action|derobe|demarrage|rush|attentiste|fini|compromis|chances|regrets|commandement|sulkys|contenance|epaisseur|honora|plaisamment|passage|tromper|hesitation|pavillon|meilleur|relais|avance|impression|malchance|degager|enferme|ramene|maintenu|installe|prudent|contrainte|accroch|temps de galop|allure|tribunes|intersection|decisif|accessit|bonne contenance|joli bout|bonne fin)/g;
 const MOTS_AVANT = /(devrait|pourrait|peut esp|chance|prono|favori de|a suivre|base|outsider|surprise possible|demain|aujourd'hui il)/g;
-const DEBUTS = /(Vite|Longtemps|Rapproch|Rabattu|Relégu|Après|A figuré|S'est|Très|Progressivement|En tête|Au sein|Parti|Venu|Venue|Placé|Placée|Couvert|Couverte|Piégé|Piégée|Animateur|Animatrice|Patient|Attentiste|Bien parti|Mal parti|Fautif|Fautive|Gêné|Gênée|Bloqué|Bloquée|Relayé|Relayée|Décalé|Décalée|Progressé|Progressée|Tardé|Contraint|Contrainte|Installé|Installée|Assuré|Assurée|Mené|Menée|Pointé|Pointée|Un peu|Calé|Calée|Rapidement|Fortement|Patiemment|A chuté|A commis|Monté|Montée|Au début|Dans le|En retrait|Le favori|Son parcours|Sa course|Toujours|Constamment|Patiente|Animatrice d)/;
+const DEBUTS = /(Vite|Longtemps|Rapproch|Rabattu|Relégu|Après|A figuré|S'est|Très|Progressivement|En tête|Au sein|Parti|Venu|Venue|Placé|Placée|Couvert|Couverte|Piégé|Piégée|Animateur|Animatrice|Patient|Attentiste|Bien parti|Mal parti|Fautif|Fautive|Gêné|Gênée|Bloqué|Bloquée|Relayé|Relayée|Décalé|Décalée|Progressé|Progressée|Tardé|Contraint|Contrainte|Installé|Installée|Assuré|Assurée|Mené|Menée|Pointé|Pointée|Un peu|Calé|Calée|Rapidement|Fortement|Patiemment|A chuté|A commis|Monté|Montée|Au début|Dans le|En retrait|Le favori|Son parcours|Sa course|Toujours|Constamment|Patiente|Animatrice d|En troisième|En deuxième|En quatrième|Prudent|Ramené|Ramenée|Maintenu|Maintenue|A perdu|A rapidement|Jamais loin)/;
 
 // Pour chaque partant connu, le commentaire de son parcours dans la page.
 // partants : [{ n, nom }] — retourne { num: texteBrut } (faits seulement,
@@ -95,7 +95,11 @@ export function commentairesParcours(html, partants) {
         if (/\b(a|de|par|devant|derriere|sur|avec)\s*$/i.test(bas(avant).trim())) score -= 18;
         if (seg.length >= 35 && seg.length <= 700) score += 4;
         if (/^(vite|longtemps|rapproch|rabattu|relégu|après|a figuré|s'est|très|progressivement|en tête|parti|venu|venue|placé|placée|piégé|piégée|patient|attentiste|bien parti|mal parti|fautif|fautive|gêné|gênée|bloqué|bloquée|pointé|pointée|un peu|calé|calée|rapidement|fortement|patiemment|a chuté|a commis|animateur|animatrice|au début|en retrait)/i.test(seg)) score += 5;
-        if (parcours >= 2 && (!meilleur || score > meilleur.score)) meilleur = { score, seg };
+        // Commentaires trot très courts (01/01/2027) : « S'est vite montré
+        // fautif », « A rapidement compromis ses chances » ne portent qu'un
+        // mot de parcours ; la ligne de résultat propre au cheval (numéro
+        // juste avant le nom, +20) suffit à les reconnaître sans risque.
+        if (parcours >= 1 && (!meilleur || score > meilleur.score)) meilleur = { score, seg };
         i = haut.indexOf(variante, i + variante.length);
       }
     }
@@ -196,6 +200,34 @@ const FAITS = [
   [/comme a la parade|nette superiorite|belle superiorite|superiorite|detache facilement|detache nettement|imperial|autorite/, 'supérieur à ses rivaux ce jour-là'],
   [/bon effort final|effort final/, 'bon effort final malgré le parcours'],
   [/rentree/, 'course de rentrée'],
+  // vocabulaire trot des commentaires courts (01/01/2027, notes du 31/12) :
+  // un tiers des encadrés de Vincennes restaient sans parcours alors que la
+  // page publique le donnait, en phrases brèves.
+  [/compromis ses chances|perdu toute chance/, 'a rapidement compromis ses chances'],
+  [/fautive au depart|fautif au depart/, 'fautif au départ'],
+  [/montre fautif|montree fautive|vite au galop|temps de galop/, 'vite fautif, parti sur un temps de galop'],
+  [/laisse des regrets/, 'a laissé des regrets en retrait'],
+  [/attentiste/, 'course d\'attente, gardé pour la fin'],
+  [/installee au commandement|au commandement|pris le meilleur/, 'installé au commandement'],
+  [/plusieurs sulkys d'avance|sulkys d'avance/, 'plusieurs sulkys d\'avance sur le peloton'],
+  [/effectuant un relais|effectuer un relais/, 'relais effectué pendant le parcours'],
+  [/ramene.*wagon|ramener le wagon|tete du wagon|deuxieme epaisseur/, 'dans le wagon de la deuxième épaisseur, en dehors'],
+  [/bonne contenance/, 'a fait bonne contenance jusqu\'au bout'],
+  [/fini vite|fini le mieux|finit fort|a fini vite/, 'a fini vite, en avançant jusqu\'au poteau'],
+  [/fini plaisamment|fini honorablement|fini convenablement|termine convenablement|terminant convenablement/, 'a fini convenablement'],
+  [/sans avoir le passage|sans passage/, 'sans avoir le passage en fin de course'],
+  [/manquer de se tromper|hesitation/, 'une hésitation dans les derniers mètres, maintenu après enquête'],
+  [/baisse pavillon|baisse de pied/, 'a baissé pavillon dans le tournant final'],
+  [/accroch/, 'accroché au départ, puis revenu dans la course'],
+  [/troisieme ligne cote corde/, 'relégué sur une troisième ligne côté corde'],
+  [/en troisieme position|en deuxieme position|en quatrieme position/, 'bien placé dans un peloton étiré'],
+  [/prudent en debut/, 'prudent en début de course'],
+  [/avantage decisif|faisant impression/, 'avantage décisif dans le tournant final, en faisant impression'],
+  [/joli bout/, 'beau rapproché dans le tournant final'],
+  [/malchance/, 'un moment malchanceux, puis bien relancé'],
+  [/enfermee|enferme/, 'enfermé un moment, sans passage'],
+  [/se degager|degager dans/, 'a pu se dégager dans le tournant final'],
+  [/bonne fin de course|plaisant effort final/, 'bonne fin de course, en avançant jusqu\'au poteau'],
 ];
 
 export function noteDetaillee(brut, contexte) {
@@ -213,6 +245,7 @@ export function noteDetaillee(brut, contexte) {
     // des animateurs dit déjà l'abri dans un dos
     .filter((f, i, L) => !(f === 'dans le tournant final' && L.some((x) => /poursuite du leader/.test(x))))
     .filter((f, i, L) => !(f === 'patienté à l\'abri, dans un dos' && L.some((x) => /sillage des animateurs/.test(x))))
+    .filter((f, i, L) => !(f === 'sur une troisième ligne pendant le parcours' && L.some((x) => /troisième ligne côté corde/.test(x))))
     .slice(0, 6);
   if (!faits.length) return '';
   const parcours = faits.slice(0, 3).join(', ');

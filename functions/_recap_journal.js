@@ -405,8 +405,9 @@ async function notesReunion(db, admin, hier, dateFr, p, re) {
     const existantes = (await db.prepare("SELECT id, texte FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC")
       .bind('%notes du ' + dateFr + ' - ' + hippo + '%').all()).results || [];
     const dejaAuto = existantes.find((b) => String(b.texte || '').includes('Le compte rendu N-TURF')) || null;
-    // notes-v6 (29/12/2026, Bruno) : vocabulaire trot, galop et obstacle complet.
-    if (dejaAuto && String(dejaAuto.texte || '').includes('<!--notes-v6-->')) return dejaAuto.id;
+    // notes-v7 (01/01/2027, Bruno) : vocabulaire trot des commentaires
+    // courts, un tiers des encadrés de Vincennes du 31/12 sans parcours.
+    if (dejaAuto && String(dejaAuto.texte || '').includes('<!--notes-v7-->')) return dejaAuto.id;
     const deja = dejaAuto;
     const courses = (re.courses || []).filter((c) => arriveeDe(c).length);
     if (!courses.length) return null;
@@ -475,7 +476,7 @@ async function notesReunion(db, admin, hier, dateFr, p, re) {
         + '</section>');
     }))).filter(Boolean);
     if (!blocs.length) return null;
-    const texte = `<!--notes-v6--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : le déroulement de chaque course, puis pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
+    const texte = `<!--notes-v7--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : le déroulement de chaque course, puis pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
     if (deja && String(deja.texte || '').includes('Le compte rendu N-TURF')) {
       await db.prepare("UPDATE billets SET titre = ?, texte = ?, modifie = datetime('now') WHERE id = ?").bind(titre, texte, deja.id).run();
       return deja.id;
