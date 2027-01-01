@@ -362,17 +362,25 @@ window.lienCheval = function(nom, pays, d){
   // 26/12/2026 (Bruno) : tout l'en-tête sur un seul socle, logo lisible, hauteur divisée par deux
   (function(){ var bar=h.querySelector('.bar'); ['.ntm','.ntrech','.ticker'].forEach(function(sel){ var el=h.querySelector(sel); if(el) bar.appendChild(el); }); })();
   document.body.classList.add('nt-m-' + NT_MONDE);
-  // 25/12/2026 (Bruno) : dans Racing Life, les entrées de gestion doivent se voir sans ouvrir le menu
-  // latéral sur téléphone. Le menu de gauche reste la navigation complète sur ordinateur.
+  if (estRacingLifeAutonome) document.body.classList.add('nt-racing-autonome');
+  // 01/01/2027 (Bruno) : barre du haut Racing Life visible sur toutes les pages du jeu,
+  // ordinateur et téléphone, en plus du menu de gauche qui reste la navigation complète.
   if (estEcurie) {
     var qst = document.createElement('style');
-    qst.textContent = '.ntjeu{display:none}@media(max-width:899px){.ntjeu{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:820px;margin:0 auto 8px;padding:0 8px}.ntjeu a{display:block;text-align:center;text-decoration:none;background:#fff;border:1px solid #B9CDB4;border-radius:0;padding:9px 4px;color:#1F3A24;font:800 13.5px Barlow,Arial,sans-serif}.ntjeu a.on{background:#1F3A24;color:#fff;border-color:#1F3A24}}';
+    qst.textContent = 'body.nt-racing-autonome header .bar .ntml{display:flex!important;flex-direction:row;align-items:center;color:#1F3A24;text-shadow:none;font-size:20px;white-space:nowrap}body.nt-racing-autonome header .bar .ntml-img{height:38px;width:auto}' +
+      '.ntjeu{display:flex;gap:6px;align-items:stretch;overflow-x:auto;scrollbar-width:none;padding:6px 10px 8px;background:#fff;border-top:1px solid #DCE8D8}.ntjeu::-webkit-scrollbar{display:none}' +
+      '.ntjeu a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;background:#fff;border:1px solid #B9CDB4;border-radius:0;padding:9px 12px;color:#1F3A24;font:700 14.5px Barlow,Arial,sans-serif;white-space:nowrap}.ntjeu a:hover{border-color:#B8892A}.ntjeu a.on{background:#1F3A24;color:#fff;border-color:#1F3A24}.ntjeu a.ntjeu-nturf{color:#174A8B;border-color:#C3D0E6}' +
+      '@media(max-width:899px){.ntjeu{padding:5px 6px 7px;gap:5px}.ntjeu a{flex:0 0 auto;padding:8px 10px;font-size:13.5px}}';
     document.head.appendChild(qst);
-    var qnav = document.createElement('nav'); qnav.className = 'ntjeu'; qnav.setAttribute('aria-label', 'Gestion Racing Life');
-    qnav.innerHTML = '<a href="/mon-ecurie.html#chevaux"' + (/^\/mon-ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🐎 Mon écurie</a>' +
-      '<a href="/tchat-manager.html"' + (/^\/tchat-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>💬 Tchat</a>' +
-      '<a href="/palefrenier-manager.html"' + (/^\/palefrenier-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🧑‍🌾 Palefrenier</a>' +
-      '<a href="/montes.html"' + (/^\/montes(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🏇 Jockey</a>';
+    var qnav = document.createElement('nav'); qnav.className = 'ntjeu'; qnav.setAttribute('aria-label', 'Racing Life');
+    qnav.innerHTML = '<a href="/mon-ecurie.html#chevaux"' + (/^\/mon-ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Mon écurie</a>' +
+      '<a href="/ecurie.html"' + (/^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Présentation</a>' +
+      '<a href="/palefrenier-manager.html"' + (/^\/palefrenier-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Palefrenier</a>' +
+      '<a href="/montes.html"' + (/^\/montes(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Driver / Jockey</a>' +
+      '<a href="/concours-manager.html"' + (/^\/concours-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Concours</a>' +
+      '<a href="/tchat-manager.html"' + (/^\/tchat-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Tchat</a>' +
+      '<a href="/fil-manager.html"' + (/^\/fil-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Fil des écuries</a>' +
+      (estRacingLifeAutonome ? '<a class="ntjeu-nturf" href="https://n-turf.net/">Ajouter aussi N-TURF</a>' : '<a class="ntjeu-nturf" href="/">N-TURF</a>');
     h.appendChild(qnav);
   }
   // 20/12/2026 (Bruno) : le logo Racing Life (vert et or) en bannière du monde Racing Life
