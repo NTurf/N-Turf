@@ -10,7 +10,6 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230audioalerte1">
-<link rel="stylesheet" href="/pronostics.css?v=20261229etudes-telephone">
 <style>
 .ong{display:flex;gap:6px;margin:8px 0 10px}
 .ong button{flex:1;border:2px solid #1F3A24;background:#fff;color:#1F3A24;border-radius:12px;padding:10px 6px;font-size:15px;font-weight:800;cursor:pointer}
@@ -27,7 +26,7 @@
 .crs summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center}
 .crs summary::-webkit-details-marker{display:none}
 .crs .cn{background:#1F3A24;color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;font-size:14px}
-.crs.fini .cn{background:#1E5BB5}
+.crs.fini .cn{background:#B8892A;color:#1F3A24}
 .crs .ch{font-size:13px;color:#6b756d;white-space:nowrap}
 .crs .lb{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crs .mc{font-size:13px;font-weight:800;color:#B8892A;white-space:nowrap}
@@ -55,9 +54,19 @@ table.cl tr.moi td{background:#fff7e3}
 .comchip.on{outline:3px solid #C9A227;outline-offset:1px}
 .comchip .etat{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.25)}
 .comchip.afaire .etat{background:#FFE3AE;color:#7A4A00}
+/* Racing Life : vert, doré fin, fond clair (01/01/2027, Bruno) */
+body{background:#F1F6EA;color:#1F3A24}
+main{max-width:1180px;margin:0 auto;padding:10px 12px 32px}
+h1{color:#1E4D2E;font-size:20px;font-weight:600;margin:6px 0 4px}
+.lead{color:#4F6B52;font-size:15px}.lead a{color:#1E4D2E}
+.ong button,.jrs button,.pts button,.comchip{border-radius:0}
+.ong button.on{background:#1E4D2E;border-color:#C9960C;color:#fff}
+.jrs button.on{background:#1E4D2E;border-color:#C9960C;color:#fff}
+.crs .lb{color:#1E4D2E;font-weight:600}
+.bx,.mon,.crs{border-radius:0}
 </style>
 </head>
-<body class="pronos-uniforme" data-page="ecurie">
+<body data-page="ecurie">
 <main>
 <h1>⭐ Les jeux de la réunion 1</h1>
 <p class="lead">Entre écuries de Racing Life, sur la réunion 1 de chaque jour. Mises et gains en fers à cheval, avec les vrais rapports du PMU, et un multiplicateur qui grimpe à chaque réussite. <a href="/podiums-manager.html">🏆 Les podiums du mois</a></p>
