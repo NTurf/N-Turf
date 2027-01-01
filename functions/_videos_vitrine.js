@@ -60,6 +60,12 @@ export async function prepVideosVitrine(db) {
     try { await db.prepare('ALTER TABLE fm_videos ADD COLUMN ' + col).run(); } catch (e) { /* colonne déjà là */ }
   }
   await db.prepare('CREATE INDEX IF NOT EXISTS fm_videos_contexte ON fm_videos (contexte, fiche_id, statut, jour)').run();
+  // Vidéo gestion de capital du 01/01/2027 : le montage initial coupait la
+  // fin de chaque scène de voix (55,8 s au lieu de 61,4 s). Version corrigée,
+  // voix entière, même publication dans le fil.
+  await db.prepare(`UPDATE fm_videos SET video_id = 'lFFk8', url = 'https://qu.ax/lFFk8',
+    embed_url = 'https://qu.ax/x/lFFk8.mp4'
+    WHERE id = 37 AND url = 'https://qu.ax/v8FaD'`).run();
   _pret = true;
 }
 
