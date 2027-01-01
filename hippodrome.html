@@ -51,6 +51,9 @@
 body.pronos-uniforme img.hpage{display:block;width:auto;height:auto;max-width:min(640px,100%);max-height:72vh;margin:0 auto 10px;border:1px solid #C9960C;border-radius:0;background:#fff;cursor:zoom-in}
 /* Photos (01/01/2027, Bruno) : vue directe, sans le doublon de l'analyse */
 .hj.mode-photos .mast,.hj.mode-photos .prono,.hj.mode-photos .intro2,.hj.mode-photos .sig{display:none}
+/* Photos (01/01/2027, Bruno) : si aucune photo n'est déposée, la page
+   Photos est vide et claire, sans fiches ni outil statistiques */
+.hj.mode-photos.photos-absentes .ban,.hj.mode-photos.photos-absentes .spzone,.hj.mode-photos.photos-absentes .fxg{display:none}
 .hj .photos-titre{text-align:center;margin:0 0 10px}
 .hj .photos-titre small{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#A87C06}
 .hj .photos-titre b{display:block;font-size:26px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#174A8B;line-height:1.15}
@@ -146,7 +149,7 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
       // outil de statistiques des partants (05/12/2026) : comme sur toutes les pages de courses
       var iso = String(h.date || '').split('/').reverse().join('-'), sp = c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? ' data-spurl="/api/stats-partants?jour=' + iso + '&r=' + c.r + '&c=' + c.c + '"' : '';
       // 11/12/2026 (Bruno) : l'en-tête de la course (prix, hippodrome, heure, distance, conditions) est mis d'office par le site
-      var s = '<article class="hj' + (location.hash === '#photos' ? ' mode-photos' : '') + '"' + sp + '>' + tete +
+      var s = '<article class="hj photos-absentes' + (location.hash === '#photos' ? ' mode-photos' : '') + '"' + sp + '>' + tete +
         '<div class="photos-titre" id="hjPhotosTitre" hidden><small>Quinté+</small><b>Photos</b><span>' + E(h.date || '') + '</span></div>' +
         '<div id="hjBan">' + banniere(c, null, h.date) + '</div>' +
         '<div id="hjPhotos" hidden><p class="photos-vide">Chargement des photos du Quinté affiché…</p></div>' +
@@ -172,9 +175,10 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
         var datePh = ph && ph.date, m = String(ph && ph.titre || '').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
         if (!datePh && m) datePh = ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + (m[3] || String(h.date || '').slice(-4));
         if (!ph || !ph.n || datePh !== h.date) {
-          zone.innerHTML = '<p class="photos-vide">Les photos du Quinté affiché arrivent. Les fiches des partants sont juste dessous.</p>';
+          zone.innerHTML = '<p class="photos-vide">Aucune photo n\'a encore été déposée pour ce Quinté.</p>';
           return;
         }
+        var artPh = document.querySelector('article.hj'); if (artPh) artPh.classList.remove('photos-absentes');
         var imgs = ph.titre ? '<h2>' + E(ph.titre) + '</h2>' : '';
         for (var k = 0; k < ph.n; k++) imgs += '<img class="hpage" loading="lazy" src="' + (ph.depot ? '/etudes-img/etquinte-' + (k + 1) + '.jpg?v=' + encodeURIComponent(ph.v) : '/api/membres/hippo-image?g=etquinte&i=' + k + '&v=' + encodeURIComponent(ph.v || '')) + '" alt="Photo ' + (k + 1) + ' du Quinté affiché">';
         zone.innerHTML = imgs + '<p class="photos-vide">Touchez la photo pour l\'agrandir en plein écran, texte lisible, zoom possible.</p>';
