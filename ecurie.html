@@ -159,10 +159,10 @@
   </div>
   <p style="text-align:center;margin:18px 20px 0"><a class="btn" href="/journal?j=manager">🐎 Journal des Écuries</a></p>
   <div id="ouverture" style="scroll-margin-top:90px;margin:28px 20px 30px;border-top:2px solid #B8892A;padding-top:20px;text-align:center;display:flex;flex-direction:column;gap:10px">
-    <div class="pf" style="font-size:22px;font-weight:700;color:#0e2a5c">Les portes ouvrent bientôt</div>
-    <div style="font-size:14.5px;color:#3d4a40">Le jeu se prépare. Inscrivez-vous sur N-TURF pour être prévenu à l'ouverture.</div>
+    <div class="pf" style="font-size:22px;font-weight:700;color:#0e2a5c">Bienvenue dans Racing Life</div>
+    <div style="font-size:14.5px;color:#3d4a40">Créez votre écurie, choisissez vos chevaux et vivez les courses de l'intérieur, au trot comme au galop.</div>
     <a href="/inscription.html" id="ecuIns" style="display:block;border-radius:10px;background:#0e2a5c;color:#fff;font-weight:700;font-size:16px;padding:12px;text-decoration:none">Créer mon compte N-TURF</a>
-    <button type="button" disabled aria-disabled="true" style="border:1px solid #DDD6C4;border-radius:10px;background:#EEE8DA;color:#8a8574;font-family:'Barlow',sans-serif;font-size:16px;letter-spacing:.12em;font-weight:700;padding:13px">BIENTÔT DISPONIBLE</button>
+    <button type="button" disabled aria-disabled="true" style="border:1px solid #DDD6C4;border-radius:10px;background:#EEE8DA;color:#8a8574;font-family:'Barlow',sans-serif;font-size:16px;letter-spacing:.12em;font-weight:700;padding:13px">ENTRER DANS MON ÉCURIE</button>
   </div>
 </div>
 </main>
@@ -175,7 +175,7 @@ fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.
   // 19/12/2026 : ouverture programmée (dimanche 20/12 à midi) puis version d'essai
   var O = document.getElementById('ouverture'), t1 = O && O.querySelector('.pf'), t2 = t1 && t1.nextElementSibling;
   if (d && d.ouvert) { var hb0 = document.getElementById('ecuBadge'); if (hb0) { hb0.textContent = 'OUVERT'; hb0.style.background = '#1E4D2E'; } }
-  if (d && d.ouvert && t1) { t1.textContent = 'Le jeu est ouvert !'; t2.innerHTML = '<b>Version d\'essai</b> : le jeu vient d\'ouvrir, certains réglages pourront encore évoluer dans les prochains jours. Vos remarques sont les bienvenues.'; }
+  if (d && d.ouvert && t1) { t1.textContent = 'Bienvenue dans Racing Life'; t2.textContent = 'Créez votre écurie, choisissez vos chevaux et vivez les courses de l\'intérieur, au trot comme au galop.'; }
   else if (d && d.ouverture && t1) {
     var fin = d.ouverture, dt = new Date(fin);
     var jour = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
