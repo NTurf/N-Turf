@@ -221,8 +221,17 @@
     // Racing Life (25/12/2026, Bruno) : les comptes rendus de ses propriétaires virtuels, glissés dans sa fiche.
     // Seuls les comptes rendus validés par N-TURF arrivent ici (filtre côté serveur) ; rien si aucun.
     if (f.pays === 'FR') fetch('/api/ecurie?recits=' + encodeURIComponent(f.nom) + '&fam=' + (f.fam || ''), { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
-      if (!d || ((!d.recits || !d.recits.length) && (!d.recitsMonte || !d.recitsMonte.length))) return;
+      if (!d || ((!d.recits || !d.recits.length) && (!d.recitsMonte || !d.recitsMonte.length) && (!d.commentaires || !d.commentaires.length))) return;
       var k = '';
+      // Fiche unique : le même texte déjà affiché en compte rendu ne doit pas
+      // réapparaître une deuxième fois en commentaire sur la fiche du cheval.
+      var deja = {};
+      (d.recits || []).concat(d.recitsMonte || []).forEach(function(x){
+        deja[[x.jour, x.reunion, x.course, String(x.texte || '').trim()].join('|')] = 1;
+      });
+      var commentaires = (d.commentaires || []).filter(function(x){
+        return !deja[[x.jour, x.reunion, x.course, String(x.texte || '').trim()].join('|')];
+      });
       if (d.recitsMonte && d.recitsMonte.length) k += '<div class="bloc"><h3 class="fc-h">🏇 Comptes rendus de ses drivers et jockeys</h3><p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Écrits par ses drivers et jockeys virtuels dans le jeu Racing Life, validés par N-TURF</p>' + d.recitsMonte.map(function(x){
         var course = x.jour.split('-').reverse().join('/') + (x.hippo ? ' · ' + E(x.hippo) : '') + (x.reunion ? ' · R' + x.reunion + 'C' + x.course : '') + (+x.place > 0 ? ' · ' + (+x.place === 1 ? '1er' : x.place + 'e') : '');
         var auteur = (x.pseudo ? E(x.pseudo) : E(x.ecurie)) + (x.pseudo && x.ecurie ? ' (' + E(x.ecurie) + ')' : '');
@@ -231,6 +240,10 @@
         var course = x.jour.split('-').reverse().join('/') + (x.hippo ? ' · ' + E(x.hippo) : '') + (x.reunion ? ' · R' + x.reunion + 'C' + x.course : '') + (x.prix ? ' · ' + E(x.prix) : '') + (+x.place > 0 ? ' · ' + (+x.place === 1 ? '1er' : x.place + 'e') : '');
         var auteur = (x.pseudo ? E(x.pseudo) : E(x.ecurie)) + (x.pseudo && x.ecurie ? ' (' + E(x.ecurie) + ')' : '');
         return '<div style="padding:10px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + course + '</b></div><div style="white-space:pre-wrap;margin-top:4px;line-height:1.5">' + E(x.texte) + '</div><div style="font-size:13px;color:#5B6B85;margin-top:4px">— <b>' + auteur + '</b>, propriétaire virtuel Racing Life</div></div>'; }).join('') + '</div>';
+      if (commentaires.length) k += '<div class="bloc"><h3 class="fc-h">💬 Commentaires sur ses courses</h3><p style="margin:0 0 6px;font-size:13px;color:#5B6B85">Écrits dans le jeu Racing Life, validés par N-TURF, et rattachés à la vraie fiche de ' + E(f.nom) + '</p>' + commentaires.map(function(x){
+        var course = x.jour.split('-').reverse().join('/') + (x.hippo ? ' · ' + E(x.hippo) : '') + (x.reunion ? ' · R' + x.reunion + 'C' + x.course : '') + (x.contexte ? ' · ' + E(x.contexte) : '');
+        var auteur = (x.pseudo ? E(x.pseudo) : E(x.ecurie || x.auteur)) + (x.pseudo && x.ecurie ? ' (' + E(x.ecurie) + ')' : '');
+        return '<div style="padding:10px 0;border-top:1px solid #C3D0E6"><div style="font-size:13px;color:#5B6B85"><b>' + course + '</b></div><div style="white-space:pre-wrap;margin-top:4px;line-height:1.5">' + E(x.texte) + '</div><div style="font-size:13px;color:#5B6B85;margin-top:4px">— <b>' + auteur + '</b>, joueur Racing Life</div></div>'; }).join('') + '</div>';
       var cta = z.querySelector('.fc-cta'), w = document.createElement('div'); w.innerHTML = k;
       while (w.firstChild) { if (cta) cta.parentNode.insertBefore(w.firstChild, cta); else z.appendChild(w.firstChild); }
     }).catch(function(){});

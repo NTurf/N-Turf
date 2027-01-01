@@ -9,7 +9,7 @@ import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsM
 import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins, changerContratSoins } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
 import { avancerAnnuaire } from '../../_annuaire.js';
-import { commentairesAValider, validerCommentaireTM } from '../../_commentaires_tm.js';
+import { commentairesAValider, validerCommentaireTM, commentairesCheval } from '../../_commentaires_tm.js';
 import { initConcours, calculerSiPret, parisJour, grosScoreJour } from '../../_concours.js';
 import { appliquerCadeauNouvelAn } from '../../_cadeau_nouvel_an.js';
 
@@ -51,7 +51,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   }
   // récits des propriétaires d'un cheval : publics (fiche du cheval)
   if (url.searchParams.has('recits')) return json({ recits: await recitsCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')),
-    recitsMonte: await recitsMonteCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
+    recitsMonte: await recitsMonteCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')),
+    commentaires: await commentairesCheval(b.db, url.searchParams.get('recits'), url.searchParams.get('fam')) });
   // 25/12/2026 (Bruno) : fiche publique d'une écurie — l'économie du jeu est visible pour tout un chacun
   if (url.searchParams.has('fiche')) { const f = await ficheEcurie(b.db, url.searchParams.get('fiche')); return f ? json({ fiche: f }) : json({ erreur: 'Écurie introuvable.' }, 404); }
   // 20/12/2026 (Bruno) : allocations versées le jour même, une demi-heure après la course (le bandeau appelle souvent cette adresse)

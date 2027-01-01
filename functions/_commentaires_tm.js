@@ -226,6 +226,59 @@ export async function validerCommentaireTM(db, id, ok) {
   return { ok: true, paye: !!j, prime: j ? COM_PRIME : 0 };
 }
 
+// Vraie fiche du cheval (01/01/2027, Bruno) : les commentaires validés doivent
+// alimenter la fiche du cheval concerné, pas rester seulement dans la case où
+// ils ont été écrits. Course du cheval, Un cheval par course et monte sont
+// rattachés au cheval précis ; le commentaire de sélection du concours, qui
+// porte sur plusieurs chevaux, n'est pas recopié sur chaque fiche.
+export async function commentairesCheval(db, nom, fam) {
+  await prepCommentairesTM(db);
+  nom = String(nom || '').trim().toUpperCase();
+  fam = fam === 'Galop' ? 'Galop' : 'Trot';
+  if (!nom) return [];
+  let r;
+  try {
+    r = await db.prepare(`SELECT c.id, c.cible, c.libelle, c.texte, c.cree, c.auteur,
+        COALESCE(j.nom, c.ecurie) ecurie, u.pseudo,
+        m.jour monte_jour, m.reunion monte_reunion, m.course monte_course, m.hippo monte_hippo
+      FROM ec_commentaires c
+      LEFT JOIN ec_joueurs j ON j.uid = c.uid
+      LEFT JOIN users u ON u.id = c.uid
+      LEFT JOIN ec_montes m ON m.uid = c.uid
+        AND c.cible = 'monte:' || m.jour || '|' || m.reunion || '|' || m.course
+        AND UPPER(m.cheval) = ? AND m.fam = ?
+      WHERE c.statut = 'valide' AND (j.uid IS NULL OR j.bloque = 0)
+        AND (
+          substr(c.cible, 1, length(?)) = ?
+          OR (substr(c.cible, 1, 23) = 'un-par-course-cheval:'
+              AND substr(c.cible, length(c.cible) - length(?)) = '|' || ?)
+          OR m.id IS NOT NULL
+        )
+      ORDER BY c.cree DESC, c.id DESC LIMIT 60`)
+      .bind(nom, fam, `course-cheval:${fam}|${nom}|`, `course-cheval:${fam}|${nom}|`, nom, nom).all();
+  } catch (e) { return []; }
+  return (r.results || []).map((x) => {
+    const v = cibleValide(x.cible);
+    if (!v) return null;
+    if (v.type === 'course-cheval') {
+      if (v.nom !== nom || v.fam !== fam) return null;
+      return { id: x.id, jour: v.jour, reunion: v.r, course: v.c, texte: x.texte,
+        libelle: x.libelle, auteur: x.auteur, ecurie: x.ecurie, pseudo: x.pseudo, cree: x.cree, contexte: 'course du cheval' };
+    }
+    if (v.type === 'un-par-course-cheval') {
+      if (v.nom !== nom) return null;
+      return { id: x.id, jour: v.jour, reunion: 1, course: v.course, texte: x.texte,
+        libelle: x.libelle, auteur: x.auteur, ecurie: x.ecurie, pseudo: x.pseudo, cree: x.cree, contexte: 'Un cheval par course' };
+    }
+    if (v.type === 'monte' && x.monte_jour) {
+      return { id: x.id, jour: x.monte_jour, reunion: x.monte_reunion, course: x.monte_course,
+        hippo: x.monte_hippo, texte: x.texte, libelle: x.libelle, auteur: x.auteur,
+        ecurie: x.ecurie, pseudo: x.pseudo, cree: x.cree, contexte: 'monte' };
+    }
+    return null;
+  }).filter(Boolean).slice(0, 30);
+}
+
 // Page « Mes commentaires » (28/12/2026, Bruno) : retrouver ses commentaires et
 // commenter ses chevaux sélectionnés dans « Un cheval par course », hier compris,
 // sans avoir à chercher dans les pages du concours.
