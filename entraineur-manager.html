@@ -40,7 +40,7 @@
 <fieldset><legend>Piste de 1 500 m</legend><div class="opts">
 <label class="opt"><input type="checkbox" name="piste-achat" value="oui"> Acheter la piste · 50 000 fers de suite</label>
 </div><p><small>Non cochée : pas de piste achetée. En matériel loué, la piste reste louée 500 fers / mois dans le matériel. Cochée : la piste est à toi, plus de location de piste ensuite.</small></p></fieldset>
-<fieldset><legend>Ensuite : acheter du matériel spécifique, au choix</legend><div class="opts"><label class="opt"><input type="checkbox" name="materiel-specifique" value="Terrain et paddocks" data-prix="40000"> Terrain et paddocks · 40 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Marcheur" data-prix="18000"> Marcheur · 18 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Rond de longe" data-prix="12000"> Rond de longe · 12 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sulky de course" data-prix="6000"> Sulky de course · 6 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Matériel galop complet" data-prix="6000"> Matériel galop complet · 6 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Douche chaude et aire de pansage" data-prix="8000"> Douche chaude et aire de pansage · 8 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sellerie complète" data-prix="15000"> Sellerie complète · 15 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Entretien des installations" data-prix="45000"> Entretien des installations · 45 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Van de transport" data-prix="45000"> Van de transport · 45 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Pack performance" data-prix="60000"> Pack performance · 60 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sécurité renforcée" data-prix="12000"> Sécurité renforcée · 12 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Bureau et suivi des chevaux" data-prix="8000"> Bureau et suivi des chevaux · 8 000 fers</label></div><p><small>Coche seulement ce que tu veux acheter en plus : chaque case s’ajoute de suite au prix et à ton solde, sans rien payer à cette étape.</small></p></fieldset>
+<fieldset><legend>Ensuite : acheter du matériel spécifique, au choix</legend><div class="opts"><label class="opt"><input type="checkbox" name="materiel-specifique" value="Terrain et paddocks" data-gain="0.3" data-prix="40000"> Terrain et paddocks · 40 000 fers · fait gagner +0,3 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Marcheur" data-gain="0.3" data-prix="18000"> Marcheur · 18 000 fers · fait gagner +0,3 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Rond de longe" data-gain="0.2" data-prix="12000"> Rond de longe · 12 000 fers · fait gagner +0,2 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sulky de course" data-gain="0.1" data-prix="6000"> Sulky de course · 6 000 fers · fait gagner +0,1 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Matériel galop complet" data-gain="0.1" data-prix="6000"> Matériel galop complet · 6 000 fers · fait gagner +0,1 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Douche chaude et aire de pansage" data-gain="0.1" data-prix="8000"> Douche chaude et aire de pansage · 8 000 fers · fait gagner +0,1 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sellerie complète" data-gain="0.1" data-prix="15000"> Sellerie complète · 15 000 fers · fait gagner +0,1 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Entretien des installations" data-gain="0.1" data-prix="45000"> Entretien des installations · 45 000 fers · fait gagner +0,1 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Van de transport" data-gain="0.1" data-prix="45000"> Van de transport · 45 000 fers · fait gagner +0,1 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Pack performance" data-gain="0.4" data-prix="60000"> Pack performance · 60 000 fers · fait gagner +0,4 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sécurité renforcée" data-gain="0.1" data-prix="12000"> Sécurité renforcée · 12 000 fers · fait gagner +0,1 point de %</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Bureau et suivi des chevaux" data-gain="0.1" data-prix="8000"> Bureau et suivi des chevaux · 8 000 fers · fait gagner +0,1 point de %</label></div><p><small>Coche seulement ce que tu veux acheter en plus : chaque case s’ajoute de suite au prix, à ton solde et au pourcentage de l’entraîneur, sans rien payer à cette étape. Exemple : le Pack performance fait gagner +0,4 point de pourcentage. Tout le matériel spécifique coché fait gagner +2 points au maximum, jusqu’au centre complet : 20 % trot · 19 % galop.</small></p></fieldset>
 <div class="total" aria-live="polite">
 <div id="resume-choix">1 box en location, sans matériel</div>
 <div class="gros" id="prix-global">750 fers / mois</div>
@@ -49,6 +49,7 @@
 <div class="row"><span>À payer de suite à la commande</span><b id="detail-suite">3 000 fers</b></div>
 <div class="row"><span><b>Ton solde actuel</b></span><b id="detail-solde">chargement…</b></div>
 <div class="row"><span><b>Il te restera après ce paiement</b></span><b id="detail-reste">—</b></div>
+<div class="row"><span><b>Pourcentage gagné avec ce matériel spécifique</b></span><b id="detail-gain">+0 point de %</b></div>
 <p id="detail-note"><small>Location : 1 loyer d’avance + 3 mois de caution par box, caution rendue en fin de location.</small></p>
 </div>
 <div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Valider mon choix — étape suivante</button></div>
@@ -177,26 +178,26 @@
 <h3>Les rajouts possibles, quand l’écurie grandit</h3>
 <section class="card">
 <div class="row3 head"><span>Rajout</span><span>Louer</span><span>Acheter</span></div>
-<div class="row3"><span><b>Terrain et paddocks</b> · herbe, détente, paddocks clôturés</span><b>400 fers / mois</b><b>40 000 fers</b></div>
-<div class="row3"><span><b>Marcheur</b> · récupération, échauffement, repos actif</span><b>300 fers / mois</b><b>18 000 fers</b></div>
+<div class="row3"><span><b>Terrain et paddocks</b> · fait gagner +0,3 point de % · herbe, détente, paddocks clôturés</span><b>400 fers / mois</b><b>40 000 fers</b></div>
+<div class="row3"><span><b>Marcheur</b> · fait gagner +0,3 point de % · récupération, échauffement, repos actif</span><b>300 fers / mois</b><b>18 000 fers</b></div>
 <p><b>Règle du marcheur, bien claire :</b> on a la possibilité de faire marcher ses chevaux soi-même, <b>mais pas avec le même ratio que le marcheur</b>. Le marcheur fait marcher plusieurs chevaux, régulièrement, sans prendre le temps de l’entraîneur ; soi-même, c’est un cheval après l’autre, donc moins complet.</p>
 <div class="row3 head"><span>Façon de faire marcher les chevaux</span><span>Ratio</span><span>Points de marche</span></div>
 <div class="row3"><span><b>Avec un marcheur</b> · régulier, plusieurs chevaux</span><b>1,00</b><b>100 points</b></div>
 <div class="row3"><span><b>Les faire marcher soi-même</b> · possible, un par un, moins régulier</span><b>0,60</b><b>60 points</b></div>
 <div class="row3"><span><b>Ne pas les faire marcher</b> · sans marcheur et sans marche à la main</span><b>0</b><b>0 point · perte de points</b></div>
 <p><small>Donc : <b>soi-même, ça dépanne et ça évite le zéro, mais ça ne vaut pas le marcheur</b> — 60 points au lieu de 100. Ratios en préparation.</small></p>
-<div class="row3"><span><b>Rond de longe</b> · jeunes chevaux, reprise du travail</span><b>200 fers / mois</b><b>12 000 fers</b></div>
-<div class="row3"><span><b>Sulky de course</b> · roues et pneus de secours, détaillé au 4<sup>e</sup> point</span><b>150 fers / mois</b><b>6 000 fers</b></div>
-<div class="row3"><span><b>Matériel galop complet</b> · selles de course, casaques, toques, protections</span><b>150 fers / mois</b><b>6 000 fers</b></div>
-<div class="row3"><span><b>Douche chaude et aire de pansage</b> · soins après l’effort</span><b>100 fers / mois</b><b>8 000 fers</b></div>
-<div class="row3"><span><b>Sellerie complète</b> · harnais, couvertures, outils, rangement</span><b>250 fers / mois</b><b>15 000 fers</b></div>
-<div class="row3"><span><b>Entretien des installations</b> · herse, rouleau, arrosage, tracteur, tondeuse</span><b>500 fers / mois</b><b>45 000 fers</b></div>
-<div class="row3"><span><b>Van de transport</b> · rampes, séparations, protections de voyage, assurance, détaillé au 4<sup>e</sup> point</span><b>600 fers / mois</b><b>45 000 fers</b></div>
-<div class="row3"><span><b>Pack performance</b> · cardio, balance chevaux, solarium, chronomètre</span><b>700 fers / mois</b><b>60 000 fers</b></div>
-<div class="row3"><span><b>Sécurité renforcée</b> · clôtures électriques, caméras, éclairage de nuit</span><b>200 fers / mois</b><b>12 000 fers</b></div>
-<div class="row3"><span><b>Bureau et suivi des chevaux</b> · ordinateur, planning, carnets de soins, dossiers propriétaires</span><b>150 fers / mois</b><b>8 000 fers</b></div>
+<div class="row3"><span><b>Rond de longe</b> · fait gagner +0,2 point de % · jeunes chevaux, reprise du travail</span><b>200 fers / mois</b><b>12 000 fers</b></div>
+<div class="row3"><span><b>Sulky de course</b> · fait gagner +0,1 point de % · roues et pneus de secours, détaillé au 4<sup>e</sup> point</span><b>150 fers / mois</b><b>6 000 fers</b></div>
+<div class="row3"><span><b>Matériel galop complet</b> · fait gagner +0,1 point de % · selles de course, casaques, toques, protections</span><b>150 fers / mois</b><b>6 000 fers</b></div>
+<div class="row3"><span><b>Douche chaude et aire de pansage</b> · fait gagner +0,1 point de % · soins après l’effort</span><b>100 fers / mois</b><b>8 000 fers</b></div>
+<div class="row3"><span><b>Sellerie complète</b> · fait gagner +0,1 point de % · harnais, couvertures, outils, rangement</span><b>250 fers / mois</b><b>15 000 fers</b></div>
+<div class="row3"><span><b>Entretien des installations</b> · fait gagner +0,1 point de % · herse, rouleau, arrosage, tracteur, tondeuse</span><b>500 fers / mois</b><b>45 000 fers</b></div>
+<div class="row3"><span><b>Van de transport</b> · fait gagner +0,1 point de % · rampes, séparations, protections de voyage, assurance, détaillé au 4<sup>e</sup> point</span><b>600 fers / mois</b><b>45 000 fers</b></div>
+<div class="row3"><span><b>Pack performance</b> · fait gagner +0,4 point de % · cardio, balance chevaux, solarium, chronomètre</span><b>700 fers / mois</b><b>60 000 fers</b></div>
+<div class="row3"><span><b>Sécurité renforcée</b> · fait gagner +0,1 point de % · clôtures électriques, caméras, éclairage de nuit</span><b>200 fers / mois</b><b>12 000 fers</b></div>
+<div class="row3"><span><b>Bureau et suivi des chevaux</b> · fait gagner +0,1 point de % · ordinateur, planning, carnets de soins, dossiers propriétaires</span><b>150 fers / mois</b><b>8 000 fers</b></div>
 <div class="row3"><span><b>Suivi santé, par cheval</b> · vétérinaire, dentiste, maréchal-ferrant</span><b>150 fers / mois</b><b>—</b></div>
-<p><small>Chaque rajout se loue ou s’achète séparément, payable de suite à la commande pour l’achat, chaque mois pour la location. Plus l’équipement est complet, plus les chevaux sont performants, et plus le pourcentage de l’entraîneur monte. Prix en préparation.</small></p>
+<p><small>Chaque rajout se loue ou s’achète séparément, payable de suite à la commande pour l’achat, chaque mois pour la location. Chaque rajout acheté fait gagner le pourcentage indiqué à côté de son nom, +2 points au maximum pour tout le matériel spécifique, jusqu’au centre complet 20 % trot · 19 % galop. Plus l’équipement est complet, plus les chevaux sont performants, et plus le pourcentage de l’entraîneur monte. Prix en préparation.</small></p>
 <div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Louer un rajout — en préparation</button><button class="gele" type="button" disabled aria-disabled="true">Acheter un rajout — en préparation</button></div>
 </section>
 
@@ -265,8 +266,8 @@
 </section>
 <section class="card"><h3>Exemple clair, 1 cheval au trot le jour de course</h3>
 <div class="row3 head"><span>Besoin du jour de course</span><span>Louer / prendre</span><span>Acheter</span></div>
-<div class="row3"><span><b>Sulky de course</b> · roues et pneus de secours</span><b>150 fers / mois</b><b>6 000 fers</b></div>
-<div class="row3"><span><b>Van de transport</b> · cheval, sulky et matériel</span><b>600 fers / mois</b><b>45 000 fers</b></div>
+<div class="row3"><span><b>Sulky de course</b> · fait gagner +0,1 point de % · roues et pneus de secours</span><b>150 fers / mois</b><b>6 000 fers</b></div>
+<div class="row3"><span><b>Van de transport</b> · fait gagner +0,1 point de % · cheval, sulky et matériel</span><b>600 fers / mois</b><b>45 000 fers</b></div>
 <div class="row3"><span><b>Garçon de voyage</b> · par cheval et par déplacement</span><b>150 fers</b><b>—</b></div>
 <div class="row3"><span><b>Total matériel de course</b> · sulky de course + van</span><b>750 fers / mois</b><b>51 000 fers</b></div>
 <p><small>Donc, en location : <b>750 fers par mois</b> pour le sulky de course et le van, plus <b>150 fers par déplacement</b> si on prend un garçon de voyage. En achat : <b>51 000 fers</b> pour le sulky de course et le van, payable de suite à la commande, plus le garçon de voyage à chaque déplacement. Prix en préparation.</small></p></section>
@@ -353,6 +354,7 @@
   var specEls=[].slice.call(document.querySelectorAll('input[name="materiel-specifique"]:checked'));
   var specTotal=specEls.reduce(function(t,e){return t+(parseInt(e.getAttribute('data-prix'),10)||0);},0);
   var specNoms=specEls.map(function(e){return e.value;});
+  var specGain=Math.min(2,specEls.reduce(function(t,e){return t+(parseFloat(e.getAttribute('data-gain'))||0);},0));
   var matLoc=matMode==='louer'?(830+100*b):0;
   var matAch=matMode==='acheter'?(11600+3500*b):0;
   var mensuel=(mode==='location'?750*b:0)+matLoc;
@@ -364,7 +366,7 @@
   else if(matMode==='acheter')parts.push('matériel acheté hors piste : '+fmt(matAch)+' de suite');
   else parts.push('sans matériel : box vide, matériel à louer ou acheter à part');
   if(piste)parts.push('piste de 1 500 m achetée : 50 000 fers de suite');
-  if(specTotal>0)parts.push('matériel spécifique acheté ('+specNoms.join(', ')+') : '+fmt(specTotal)+' de suite');
+  if(specTotal>0)parts.push('matériel spécifique acheté ('+specNoms.join(', ')+') : '+fmt(specTotal)+' de suite, fait gagner +'+specGain.toFixed(1).replace('.',',')+' point'+(specGain>1?'s':'')+' de pourcentage entraîneur, plafond centre complet 20 % trot · 19 % galop');
   var note=parts.join(' ; ')+'.';
   if(mensuel>0){
    document.getElementById('prix-global').textContent=fmt(mensuel)+' / mois';
@@ -378,6 +380,7 @@
   document.getElementById('resume-choix').textContent=b+(b>1?' boxes':' box')+(mode==='location'?' loués':' achetés')+(matMode==='louer'?', matériel loué':matMode==='acheter'?', matériel acheté':', sans matériel')+(piste?', avec piste achetée':', sans piste achetée')+(specTotal>0?', + '+specEls.length+' matériel'+(specEls.length>1?'s':'')+' spécifique'+(specEls.length>1?'s':'')+' ('+fmt(specTotal)+')':'');
   document.getElementById('detail-conso').textContent=fmt(650*b)+' / mois';
   document.getElementById('detail-suite').textContent=fmt(suite);
+  document.getElementById('detail-gain').textContent='+'+specGain.toFixed(1).replace('.',',')+' point'+(specGain>1?'s':'')+' de %';
   suiteActuelle=suite; majSolde();
   document.getElementById('detail-note').innerHTML='<small>'+note+' Rien n’est payé à cette étape.</small>';
  }
