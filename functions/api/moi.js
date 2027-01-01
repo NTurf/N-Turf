@@ -23,11 +23,14 @@ export async function onRequestGet({ request, env }) {
   // (il écrit depuis l'Administration, lien « Écrire une analyse »)
   if (!analyses) { try { analyses = !!(await env.DB.prepare('SELECT 1 AS o FROM analystes WHERE user_id = ?').bind(u.id).first()); } catch (e) {} }
   // Administrateur : nombre de demandes « mot de passe oublié » en attente
-  const demandesMdp = u.role === 'admin' ? await nbOuvertes(env.DB) : 0;
-  // Administrateur : Coulisses des Courses, demandes d'accès en attente et fiches mises à jour
-  const acteurs = u.role === 'admin' ? await compteurs(env.DB) : { demandes: 0, majs: 0 };
-  // Administrateur : petites annonces à valider (05/12/2026)
-  const annonces = u.role === 'admin' ? await nbAttente(env.DB) : 0;
+  // Compteurs d'administration : un compteur qui échoue ne doit jamais faire
+  // échouer /api/moi, sinon le membre connecté paraît déconnecté partout.
+  let demandesMdp = 0, acteurs = { demandes: 0, majs: 0 }, annonces = 0;
+  if (u.role === 'admin') {
+    try { demandesMdp = await nbOuvertes(env.DB); } catch (e) {}
+    try { acteurs = await compteurs(env.DB); } catch (e) {}
+    try { annonces = await nbAttente(env.DB); } catch (e) {}
+  }
   // Statut du jour (niveaux d'accès du 04/12/2026) : participant du jour = synthèses collectives ouvertes
   // Banc d'essai (13/12/2026) : lien dans le menu de gauche pour l'administrateur et les membres qu'il a choisis
   let banc = false; try { banc = await peutBanc(env.DB, u); } catch (e) { banc = false; }

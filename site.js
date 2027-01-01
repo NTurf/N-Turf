@@ -609,9 +609,18 @@ window.lienCheval = function(nom, pays, d){
   });
 
   // Membre connecté : afficher son pseudo à la place de « S'inscrire »
-  window.NTURF_MOI = fetch('/api/moi', {credentials:'same-origin'})
-    .then(function(r){ return r.ok ? r.json() : {connecte:false, horsService: r.status === 404 || r.status >= 500}; })
-    .catch(function(){ return {connecte:false, horsService: true}; })
+  // Un échec ponctuel de /api/moi ne doit ni déconnecter en apparence ni
+  // afficher le bandeau rouge : on réessaie deux fois avant de conclure.
+  function lireMoi(essai) {
+    return fetch('/api/moi', {credentials:'same-origin'})
+      .then(function(r){ return r.ok ? r.json() : {connecte:false, horsService: r.status === 404 || r.status >= 500}; })
+      .catch(function(){ return {connecte:false, horsService: true}; })
+      .then(function(m){
+        if (m.horsService && essai < 2) return new Promise(function(res){ setTimeout(function(){ res(lireMoi(essai + 1)); }, 1200); });
+        return m;
+      });
+  }
+  window.NTURF_MOI = lireMoi(0)
     .then(function(m){
       // Serveur du site indisponible (ex. plafond gratuit de Cloudflare atteint) : on prévient au lieu d'afficher des pages vides
       if (m.horsService) {
