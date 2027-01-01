@@ -73,7 +73,7 @@ export async function createSession(db, userId) {
   const expires = Date.now() + DAYS * 86400000;
   await db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
     .bind(await sha256(token), userId, expires).run();
-  return `session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DAYS * 86400}`;
+  return `session=${token}; Domain=.n-turf.net; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DAYS * 86400}`;
 }
 
 function readToken(request) {
@@ -101,7 +101,7 @@ export async function currentUser(db, request) {
 export async function endSession(db, request) {
   const token = readToken(request);
   if (token) await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
-  return 'session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+  return 'session=; Domain=.n-turf.net; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
 }
 
 export function noDb() {

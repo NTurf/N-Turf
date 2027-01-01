@@ -158,8 +158,10 @@
 
   function dessiner(){
     if (!D || !D.acces) {
-      R.innerHTML = '<div class="carte" style="text-align:center"><div class="kick">Racing Life</div><h1 class="pf" style="color:#1F3A24;margin:6px 0">Les portes ouvrent bientôt</h1>' +
-        '<p>' + (D && !D.connecte ? 'Connectez-vous à N-TURF, puis revenez ici le jour de l\'ouverture.' : 'Le jeu est en préparation. Vous serez prévenu à l\'ouverture.') + '</p>' +
+      var compte = location.hostname === 'racing-life.n-turf.net' ? '/#compte' : '/racing-life.html#compte';
+      R.innerHTML = '<div class="carte" style="text-align:center"><div class="kick">Racing Life</div><h1 class="pf" style="color:#1F3A24;margin:6px 0">Se connecter à Racing Life</h1>' +
+        '<p>' + (D && !D.connecte ? 'Entrez avec votre compte membre, le même que sur N-TURF, sans double inscription. Votre écurie vous attend juste après la connexion.' : 'Votre compte est connecté. Rechargez la page pour retrouver votre écurie.') + '</p>' +
+        '<p><a class="btn or2" href="' + compte + '">Se connecter</a> <a class="btn clair" href="' + compte + '">Créer mon compte</a></p>' +
         '<a class="btn" href="/ecurie.html">Découvrir le jeu</a></div>';
       return;
     }
