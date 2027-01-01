@@ -17,13 +17,13 @@ button{border:1px solid #243a56;background:#fff;color:#243a56;padding:7px 10px;b
 button.on{background:#243a56;color:#fff}button.gold{background:#d3b878;border-color:#d3b878}
 select{font:inherit;padding:7px;border:1px solid #9db2c8;border-radius:0;background:#fff;color:#243a56;max-width:100%}
 /* Critères compacts horizontaux, colonnes repliées (01/01/2027, Bruno) */
-.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-details.groupe{border:1px solid #d3deeb;background:#fbfdff;padding:6px 8px}
-details.groupe>summary{cursor:pointer;font-size:14px;color:#243a56;list-style-position:inside}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-button.chk{display:inline-flex;align-items:center;gap:4px;border:1px solid #d3deeb;background:#fff;color:#243a56;padding:4px 7px;cursor:pointer;font-size:13px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:start}
+details.groupe{border:1px solid #d3deeb;background:#fbfdff;padding:5px 7px;min-width:0}
+details.groupe>summary{cursor:pointer;font-size:13.5px;line-height:1.2;color:#243a56;list-style-position:inside;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+button.chk{display:inline-flex;align-items:center;gap:3px;max-width:100%;border:1px solid #d3deeb;background:#fff;color:#243a56;padding:3px 6px;cursor:pointer;font-size:12.5px;line-height:1.15;text-align:left;white-space:normal}
 button.chk.on{background:#2a4d77;color:#fff}
-button.chk .case{display:inline-block;width:13px;height:13px;border:1px solid #9db2c8;background:#fff;color:#243a56;line-height:11px;text-align:center;font-size:11px}
+button.chk .case{flex:0 0 auto;display:inline-block;width:12px;height:12px;border:1px solid #9db2c8;background:#fff;color:#243a56;line-height:10px;text-align:center;font-size:10px}
 button.chk.on .case{background:#d3b878;border-color:#d3b878}
 .result{background:#fdf6e3;border:1px solid #d3b878;padding:10px 12px;margin:0 0 8px}
 .sel{font-size:32px;letter-spacing:.04em;margin:4px 0}
@@ -53,7 +53,7 @@ th{background:#2a4d77;color:#fff;font-weight:normal}
 .bilan b{display:block;font-size:20px;color:#243a56}
 tr.choisi td{background:#fdf6e3}td.pts,th.pts{text-align:center;white-space:nowrap}.neg{color:#9c2b2b}.pos{color:#1e6b3a}
 @media(max-width:900px){.cols{grid-template-columns:1fr 1fr}.game{grid-template-columns:1fr 1fr}h1{font-size:19px}.sel{font-size:27px}}
-@media(max-width:560px){.cols{grid-template-columns:1fr}.game{grid-template-columns:1fr}}
+@media(max-width:560px){.cols{grid-template-columns:1fr 1fr;gap:5px}button.chk{font-size:12px;padding:3px 5px}details.groupe{padding:4px 6px}.game{grid-template-columns:1fr}}
 </style></head><body data-page="membres">
 <main>
 <nav class="navc" aria-label="Navigation course par course"><a href="/jeu.html">Course par course</a><a class="on" aria-current="page" href="/outil-course-par-course.html">Mon algorithme</a><a href="/etudes.html#etout">Études course par course</a><a href="/etudes.html#etout">Outsiders</a><a href="/etudes.html#ettrot">Trotteurs</a><a href="/etudes.html#etperfs">5 dernières performances</a><a href="/stats.html#cpc">Statistiques</a><a href="/arrivees">Arrivées et rapports</a><a href="/archives.html">Archives</a></nav>
