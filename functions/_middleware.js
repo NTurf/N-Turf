@@ -49,6 +49,7 @@ const MANIFESTE_RACING_LIFE_RACINE = {
   name: 'Racing Life',
   orientation: 'portrait',
   prefer_related_applications: false,
+  handle_links: 'not-preferred',
   scope: '/',
   short_name: 'Racing Life',
   start_url: '/',
