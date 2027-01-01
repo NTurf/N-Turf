@@ -35,6 +35,13 @@ label.chk input{width:13px;height:13px;accent-color:#d3b878;margin:0}
 .game b{display:block;margin-bottom:3px}.game .pick{border:2px solid #d3b878;background:#fdf6e3}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #d3deeb;padding:4px 6px;text-align:left}
 th{background:#2a4d77;color:#fff;font-weight:normal}
+.arr{margin-top:6px;font-size:15px}.arr b{color:#243a56}
+.place{display:inline-block;background:#2a4d77;color:#fff;padding:1px 6px;margin-left:4px;font-size:12px;vertical-align:2px}
+.place.p1{background:#d3b878;color:#243a56}.place.hors{background:#fff;color:#5a6b80;border:1px solid #d3deeb}
+.bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:8px 0}
+.bilan div{border:1px solid #d3deeb;background:#fbfdff;padding:8px;font-size:13px}
+.bilan b{display:block;font-size:20px;color:#243a56}
+.neg{color:#9c2b2b}.pos{color:#1e6b3a}
 @media(max-width:900px){.cols{grid-template-columns:1fr 1fr}.game{grid-template-columns:1fr 1fr}h1{font-size:19px}.sel{font-size:27px}}
 @media(max-width:560px){.cols{grid-template-columns:1fr}.game{grid-template-columns:1fr}}
 </style></head><body data-page="membres">
@@ -54,10 +61,16 @@ th{background:#2a4d77;color:#fff;font-weight:normal}
 <button type="button" class="gold" data-cal="1">Mon Choix 1</button><button type="button" data-cal="2">Mon Choix 2</button><button type="button" data-cal="3">Mon Choix 3</button>
 <span class="note" id="calMsg"></span></div></section>
 
-<section class="result"><h2>Ma sélection ressortie</h2><div class="sel" id="sel">—</div><p id="selPhrase" class="note"></p></section>
+<section class="result"><h2>Ma sélection ressortie</h2><div class="sel" id="sel">—</div><p id="selPhrase" class="note"></p><div class="arr" id="arriveeCourse"></div></section>
 <section class="card"><h2>Pourquoi ils ressortent</h2><div class="cards" id="cartes"></div></section>
 <section class="card"><h2>Quel jeu pour cette course ?</h2><div class="game" id="jeu"></div>
 <p class="note">Lecture d’aide seulement, le choix reste le tien. Aucune promesse de gain.</p></section>
+<section class="card"><h2>Tester mon réglage sur les courses déjà courues</h2>
+<p class="note">Ton réglage actuel est rejoué sur les dernières courses course par course déjà courues, avec les arrivées officielles. Ta sélection est marquée à sa vraie place, pour voir ce qui aurait marché et mieux régler tes paramètres. Mises comptées : 1 € gagnant + 1 € placé par cheval ressorti, rapports officiels. Un réglage choisi après coup peut flatter le passé, il ne promet rien pour la suite.</p>
+<div class="row" style="margin-top:6px"><select id="testNb" aria-label="Nombre de courses testées">
+<option value="30">30 dernières courses</option><option value="60" selected>60 dernières courses</option><option value="100">100 dernières courses</option></select>
+<button type="button" class="gold" id="testBtn">Tester mon réglage</button><span class="note" id="testMsg"></span></div>
+<div id="testResultat"></div></section>
 <section class="card"><h2>Tous les partants, dans l’ordre de mon réglage</h2><div id="tableau"></div></section>
 </div>
 </main>
@@ -111,10 +124,21 @@ function scores(){
   return {p:p,s:s,pourquoi:pourquoi};
  }).sort(function(x,y){return y.s-x.s||x.p.n-y.p.n});
 }
+function placeTxt(pl){return pl===1?'1er':pl===2?'2e':pl===3?'3e':pl===4?'4e':pl>4?pl+'e':'non placé'}
+function placeBadge(pl){return '<span class="place'+(pl===1?' p1':pl>=2&&pl<=4?'':' hors')+'">'+placeTxt(pl)+'</span>'}
 function rendre(){
  if(!D||!D.partants)return;
  var R=scores(), top=R.slice(0,Math.min(nombre,R.length));
  $('sel').textContent=top.map(function(x){return x.p.n}).join(' · ')||'—';
+ var arr=(D.course&&D.course.arrivee)||[];
+ if(arr.length){
+  var noms={};(D.partants||[]).forEach(function(p){noms[p.n]=p.nom});
+  var places={};arr.forEach(function(n,i){places[n]=i+1});
+  $('arriveeCourse').innerHTML='<b>Arrivée officielle :</b> '+arr.slice(0,4).map(function(n,i){
+   return (i+1)+(i===0?'er':'e')+' <strong>'+n+'</strong> '+E(noms[n]||'')}).join(' · ')
+   +'<br><span class="note">Ta sélection à l’arrivée : '+top.map(function(x){
+   return 'le '+x.p.n+placeBadge(places[x.p.n]||0)}).join(' ')+'</span>';
+ }else $('arriveeCourse').innerHTML='';
  $('selPhrase').textContent=top.length?('Base devant : le '+top[0].p.n+' '+top[0].p.nom+(top.length>1?'. Associés derrière : '+top.slice(1).map(function(x){return 'le '+x.p.n}).join(', ')+'.':'.')):'';
  $('cartes').innerHTML=top.map(function(x,i){var p=x.p,a=p.arch||{};
   return '<article class="hcard"><span class="num">'+p.n+'</span><h3>'+E(p.nom)+'</h3><div class="muted">'
@@ -137,7 +161,8 @@ function criteresHtml(){
   +g.c.map(function(c){return '<label class="chk"><input type="checkbox" data-crit="'+c[0]+'"'+(coches[c[0]]?' checked':'')+'>'+c[1]+'</label>'}).join('')
   +'</div></details>'}).join('');
  document.querySelectorAll('[data-crit]').forEach(function(x){x.onchange=function(){
-  if(x.checked)coches[x.dataset.crit]=1;else delete coches[x.dataset.crit];rendre()}});
+  if(x.checked)coches[x.dataset.crit]=1;else delete coches[x.dataset.crit];rendre();
+  if(testFait)$('testMsg').textContent='Réglage changé : relance le test pour le nouveau réglage.'}});
  $('nombre').innerHTML=[1,2,3,4,5,6,7,8].map(function(n){
   return '<button type="button" data-n="'+n+'"'+(n===nombre?' class="on"':'')+'>'+n+'</button>'}).join('');
  document.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){nombre=+b.dataset.n;criteresHtml();rendre()}});
@@ -172,6 +197,38 @@ function chargerJour(){
   remplirCourses();
  }).catch(function(e){$('refus').hidden=false;$('zone').hidden=true});
 }
+var testFait=false;
+function euros(v){return Number(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+$('testBtn').onclick=function(){
+ $('testMsg').textContent='Test en cours sur les courses déjà courues…';$('testBtn').disabled=true;
+ api('test=1&criteres='+Object.keys(coches).join(',')+'&nombre='+nombre+'&courses='+$('testNb').value)
+ .then(function(d){
+  $('testBtn').disabled=false;testFait=true;
+  if(!d.courses||!d.bilan){$('testMsg').textContent='';
+   $('testResultat').innerHTML='<p class="note">Aucune course déjà courue testable pour le moment : il faut la synthèse, les partants officiels et l’arrivée. Réessaie après les prochaines courses.</p>';return}
+  var b=d.bilan;
+  $('testMsg').textContent=d.courses+' courses testées, du '+d.debut.split('-').reverse().join('/')+' au '+d.fin.split('-').reverse().join('/')+'.';
+  var netCls=b.net>=0?'pos':'neg';
+  $('testResultat').innerHTML='<div class="bilan">'
+   +'<div><b>'+b.courses+'</b>courses testées</div>'
+   +'<div><b>'+b.baseGagnante+' / '+b.courses+'</b>base gagnante</div>'
+   +'<div><b>'+b.basePlacee+' / '+b.courses+'</b>base dans les 3 premiers</div>'
+   +'<div><b>'+b.gagnantDansSelection+' / '+b.courses+'</b>gagnant dans ta sélection</div>'
+   +'<div><b>'+b.deuxDans3+' / '+b.courses+'</b>au moins 2 dans les 3 premiers</div>'
+   +'<div><b>'+euros(b.mise)+'</b>mises comptées ('+b.avecRapports+' courses avec rapports)</div>'
+   +'<div><b>'+euros(b.retour)+'</b>retours</div>'
+   +'<div><b class="'+netCls+'">'+(b.net>=0?'+':'')+euros(b.net)+'</b>net</div>'
+   +'<div><b>'+(b.rendement==null?'—':String(b.rendement).replace('.',','))+'</b>rendement</div></div>'
+   +(d.ecartees?'<p class="note">'+d.ecartees+' courses écartées faute de partants officiels complets ou d’arrivée, elles ne sont pas comptées.</p>':'')
+   +'<table><tr><th>Course</th><th>Ta sélection, place à l’arrivée</th><th>Arrivée officielle</th><th>Mise / retour</th></tr>'
+   +d.liste.map(function(c){return '<tr><td>'+c.jour.slice(8,10)+'/'+c.jour.slice(5,7)+' · '+E(c.hippo)+' C'+c.course
+    +(c.libelle?'<br><span class="note">'+E(c.libelle)+'</span>':'')+'</td><td>'
+    +c.selection.map(function(x){return '<strong>'+x.n+'</strong> '+E(x.nom)+placeBadge(x.place)}).join('<br>')
+    +'</td><td>'+c.arrivee.map(function(x){return placeTxt(x.place)+' <strong>'+x.n+'</strong> '+E(x.nom)}).join('<br>')
+    +'</td><td>'+(c.mise==null?'rapports absents':euros(c.mise)+' / '+euros(c.retour))+'</td></tr>'}).join('')
+   +'</table><p class="note">Liste des '+d.liste.length+' courses les plus récentes du test. Change tes critères puis relance le test pour comparer.</p>';
+ }).catch(function(e){$('testBtn').disabled=false;$('testMsg').textContent=e.message});
+};
 document.querySelectorAll('[data-cal]').forEach(function(b){b.onclick=function(){
  var k=b.dataset.cal;
  if(cal[k]&&cal[k].criteres&&cal[k].criteres.length&&!b.dataset.arme){

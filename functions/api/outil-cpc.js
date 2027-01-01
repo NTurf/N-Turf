@@ -108,10 +108,235 @@ async function archives(db, jour, hippo, disc, distance, partants, piste) {
   }
 }
 
+// ---------- Test du réglage sur les courses déjà courues (01/01/2027, Bruno) ----------
+// Même notation que la page, appliquée aux courses course par course déjà
+// courues : synthèse publiée, partants officiels (an_partants), faits connus
+// avant le départ seulement (historique strictement avant le jour de la
+// course, cote/musique/gains figés à la publication quand ils existent).
+// L'arrivée officielle ne sert qu'à marquer les places et compter touches,
+// mises, retours, net et rendement (1 € gagnant + 1 € placé par cheval
+// ressorti, rapports officiels, même convention que le bilan course par
+// course). Aucune provenance ni méthode : synthèse N-TURF seulement.
+const CRITERES_OK = ['synthese', 'souvent', 'regularite', 'discipline', 'outsiders', 'objectif',
+  'chronos', 'ferrure', 'ageSexe', 'gains', 'repos', 'oeilleres',
+  'driver', 'entraineur', 'cote', 'parcours', 'terrain', 'corde', 'distance', 'recul'];
+const isoDeTest = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
+const numDe = (c) => parseInt(String(c || '').replace(/\D/g, ''), 10) || 0;
+const lots = (L, n) => { const o = []; for (let i = 0; i < L.length; i += n) o.push(L.slice(i, i + n)); return o; };
+
+function musiqueScoreTest(m) {
+  const L = String(m || '').match(/[0-9]+[a-zA-Z]/g) || []; let s = 0, n = 0;
+  L.slice(0, 5).forEach((x, i) => { const p = parseInt(x, 10); if (p > 0) { s += (p === 1 ? 10 : p === 2 ? 8 : p === 3 ? 6 : p === 4 ? 4 : p === 5 ? 2 : 0) / (i + 1); n++; } });
+  return n ? s : 0;
+}
+const tauxTest = (pl, n) => (n >= 2 ? pl / n : 0);
+
+// Notation identique à celle de la page outil-course-par-course.html.
+function noterTest(coches, jour, partants, site) {
+  const sel = (site && site.sel) || [], choix = (site && site.choix) || [], notes = (site && site.notes) || [];
+  const cotes = partants.map((p) => p.cote || 0).filter(Boolean).sort((a, b) => a - b);
+  const rks = partants.map((p) => (p.arch && p.arch.rkMin) || 0).filter(Boolean).sort((a, b) => a - b);
+  const gains = partants.map((p) => (p.arch && p.arch.gains) || 0).filter(Boolean).sort((a, b) => b - a);
+  return partants.map((p) => {
+    const a = p.arch || {}; let s = 0;
+    const add = (k, v) => { if (coches[k] && v) s += v; };
+    const i = sel.indexOf(p.n); add('synthese', i >= 0 ? (8 - i) * 3 : 0);
+    add('souvent', tauxTest(a.places, a.courses) * 18);
+    add('regularite', musiqueScoreTest(p.musique) * 1.4);
+    add('discipline', tauxTest(a.plDisc, a.nDisc) * 14);
+    const ri = rks.indexOf(a.rkMin); add('chronos', a.rkMin && ri >= 0 ? Math.max(0, 12 - ri * 2) : 0);
+    add('driver', a.formeMonte != null ? a.formeMonte / 6 : 0);
+    add('entraineur', a.formeEntr != null ? a.formeEntr / 6 : 0);
+    add('parcours', tauxTest(a.plHippo, a.nHippo) * 14);
+    add('terrain', tauxTest(a.plPiste, a.nPiste) * 12);
+    add('corde', p.corde && p.corde <= 5 ? 6 + tauxTest(a.plCordeIn, a.nCordeIn) * 8 : (p.corde ? 1 : 0));
+    add('distance', tauxTest(a.plDist, a.nDist) * 12);
+    add('recul', p.recul ? -Math.min(10, p.recul / 5) : 4);
+    add('ageSexe', p.age >= 4 && p.age <= 7 ? 4 : 1);
+    const gi = gains.indexOf(a.gains); add('gains', a.gains && gi >= 0 ? Math.max(0, 10 - gi) : 0);
+    const repos = a.dernier ? Math.round((Date.parse(jour) - Date.parse(a.dernier)) / 86400000) : null;
+    add('repos', repos != null ? (repos >= 14 && repos <= 60 ? 6 : repos > 90 ? 2 : 3) : 0);
+    add('oeilleres', p.oeil ? 5 : 0);
+    add('ferrure', /D4|DA|DP/.test(p.fer || '') ? 7 : (p.fer ? 3 : 0));
+    const ci = cotes.indexOf(p.cote); add('cote', p.cote && ci >= 0 ? Math.max(0, 12 - ci * 1.5) : 0);
+    add('outsiders', p.cote >= 8 && p.cote <= 25 ? 7 : 0);
+    add('objectif', (choix.includes(p.n) ? 10 : 0) + (notes.includes(p.n) ? 8 : 0) + (repos > 60 ? 5 : 0) + (/D4/.test(p.fer || '') ? 4 : 0));
+    return { p, s };
+  }).sort((x, y) => y.s - x.s || x.p.n - y.p.n);
+}
+
+async function testReglage(db, coches, nombre, maxCourses) {
+  const auj = jourParis();
+  // Courses course par course déjà courues : synthèse + arrivée connues.
+  let snaps = [];
+  try {
+    const r = await db.prepare("SELECT cle, data FROM contenu WHERE cle LIKE 'cpc-20%' ORDER BY cle DESC LIMIT 60").all();
+    snaps = (r.results || []).map((x) => { try { return JSON.parse(x.data); } catch (e) { return null; } }).filter(Boolean);
+  } catch (e) { snaps = []; }
+  const candidates = [];
+  for (const d of snaps) {
+    const iso = isoDeTest(d.date);
+    if (!iso || iso > auj) continue;
+    for (const re of d.reunions || []) for (const c of re.courses || []) {
+      const arr = (c.resultat && c.resultat.arrivee) || c.arrivee || [];
+      const reunion = (c.enrichissement && c.enrichissement.course && c.enrichissement.course.reunion) || numDe(re.nom);
+      if (!Array.isArray(c.synthese) || !c.synthese.length || arr.length < 2 || !reunion) continue;
+      const rp = (c.resultat && c.resultat.rapports) || {};
+      candidates.push({
+        jour: iso, reunion, course: numDe(c.course), hippo: re.hippodrome || re.brut || '',
+        libelle: (c.enrichissement && c.enrichissement.course && c.enrichissement.course.libelle) || '',
+        sel: c.synthese.slice(0, 8).map(Number), choix: (c.choix || []).map(Number), notes: (c.notes || []).map(Number),
+        enrichis: new Map((((c.enrichissement || {}).chevaux) || []).map((x) => [x.n, x])),
+        g: Number(rp.g || (c.rapports && c.rapports.Gagnant)) || null,
+        p: (rp.p || [c.rapports && c.rapports['Placé 1er'], c.rapports && c.rapports['Placé 2e'], c.rapports && c.rapports['Placé 3e']]).map((v) => Number(v) || null),
+      });
+    }
+  }
+  candidates.sort((a, b) => b.jour.localeCompare(a.jour) || b.reunion - a.reunion || b.course - a.course);
+  // Partants officiels de ces courses (places officielles comprises).
+  const parCourse = new Map();
+  for (const lot of lots(candidates.slice(0, 220), 30)) {
+    const cond = lot.map(() => '(x.jour=? AND x.reunion=? AND x.course=?)').join(' OR ');
+    const binds = lot.flatMap((c) => [c.jour, c.reunion, c.course]);
+    try {
+      const rows = ((await db.prepare(
+        `SELECT x.jour, x.reunion, x.course, x.num, x.hippo, x.prix, x.disc, x.cheval, x.entr, x.monte,
+                x.place, x.dist, x.corde, x.piste, x.fer, x.recul, e.nom AS entrNom, m.nom AS monteNom
+         FROM an_partants x LEFT JOIN an_pros e ON e.id=x.entr LEFT JOIN an_pros m ON m.id=x.monte
+         WHERE x.place IS NOT NULL AND (${cond})`).bind(...binds).all()).results || []);
+      for (const r of rows) {
+        const k = r.jour + '|' + r.reunion + '|' + r.course;
+        if (!parCourse.has(k)) parCourse.set(k, []);
+        parCourse.get(k).push(r);
+      }
+    } catch (e) { /* annuaire indisponible : aucune course testable, dit honnêtement */ }
+  }
+  const testables = [];
+  let ecartees = 0;
+  for (const c of candidates) {
+    const parts = parCourse.get(c.jour + '|' + c.reunion + '|' + c.course) || [];
+    if (parts.length >= 4 && parts.some((p) => p.place === 1)) testables.push({ ...c, parts });
+    else ecartees++;
+    if (testables.length >= maxCourses) break;
+  }
+  if (!testables.length) return { courses: 0, ecartees, bilan: null, liste: [] };
+  // Historique des chevaux concernés, strictement avant chaque course ensuite.
+  const noms = [...new Set(testables.flatMap((c) => c.parts.map((p) => p.cheval)).filter(Boolean))];
+  const histo = new Map();
+  for (const lot of lots(noms, 90)) {
+    const ph = lot.map(() => '?').join(',');
+    try {
+      const rows = ((await db.prepare(
+        `SELECT cheval, jour, hippo, disc, dist, piste, corde, rk, place FROM an_partants
+         WHERE cheval IN (${ph}) AND jour < ? AND place IS NOT NULL`).bind(...lot, auj).all()).results || []);
+      for (const r of rows) { if (!histo.has(r.cheval)) histo.set(r.cheval, []); histo.get(r.cheval).push(r); }
+    } catch (e) { /* sans historique inventé */ }
+  }
+  // Forme driver/jockey et entraîneur, jour par jour (90 jours avant chaque course ensuite).
+  const formeJours = async (col, ids) => {
+    const map = new Map();
+    for (const lot of lots([...new Set(ids.filter(Boolean))], 90)) {
+      const ph = lot.map(() => '?').join(',');
+      try {
+        const rows = ((await db.prepare(
+          `SELECT ${col} id, jour, COUNT(*) n, SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) pl
+           FROM an_partants WHERE ${col} IN (${ph}) AND jour < ? AND place IS NOT NULL GROUP BY ${col}, jour`)
+          .bind(...lot, auj).all()).results || []);
+        for (const r of rows) { if (!map.has(r.id)) map.set(r.id, []); map.get(r.id).push(r); }
+      } catch (e) { /* sans forme inventée */ }
+    }
+    return map;
+  };
+  const fMonte = await formeJours('monte', testables.flatMap((c) => c.parts.map((p) => p.monte)));
+  const fEntr = await formeJours('entr', testables.flatMap((c) => c.parts.map((p) => p.entr)));
+  const formePct = (map, id, jour) => {
+    if (!id) return null;
+    const debut = new Date(Date.parse(jour + 'T12:00:00Z') - 90 * 86400000).toISOString().slice(0, 10);
+    let n = 0, pl = 0;
+    for (const r of map.get(id) || []) if (r.jour >= debut && r.jour < jour) { n += r.n; pl += r.pl || 0; }
+    return n >= 3 ? Math.round(100 * pl / n) : null;
+  };
+  const bilan = { courses: 0, avecRapports: 0, baseGagnante: 0, basePlacee: 0, gagnantDansSelection: 0,
+    deuxDans3: 0, mise: 0, retour: 0 };
+  const liste = [];
+  for (const c of testables) {
+    const partants = c.parts.map((r) => {
+      const en = c.enrichis.get(r.num) || {};
+      const avant = (histo.get(r.cheval) || []).filter((h) => h.jour < c.jour);
+      const pl3 = (L) => L.filter((h) => h.place >= 1 && h.place <= 3).length;
+      const hippo = r.hippo || c.hippo, dist = r.dist || 0;
+      const arch = {
+        courses: avant.length, places: pl3(avant),
+        rkMin: avant.reduce((m, h) => (h.rk > 0 && (!m || h.rk < m) ? h.rk : m), null),
+        dernier: avant.reduce((m, h) => (!m || h.jour > m ? h.jour : m), null),
+        nHippo: avant.filter((h) => h.hippo === hippo).length,
+        plHippo: pl3(avant.filter((h) => h.hippo === hippo)),
+        nDist: avant.filter((h) => dist && h.dist >= dist - 200 && h.dist <= dist + 200).length,
+        plDist: pl3(avant.filter((h) => dist && h.dist >= dist - 200 && h.dist <= dist + 200)),
+        nDisc: avant.filter((h) => h.disc === r.disc).length,
+        plDisc: pl3(avant.filter((h) => h.disc === r.disc)),
+        nPiste: avant.filter((h) => r.piste && h.piste === r.piste).length,
+        plPiste: pl3(avant.filter((h) => r.piste && h.piste === r.piste)),
+        nCordeIn: avant.filter((h) => +h.corde >= 1 && +h.corde <= 5).length,
+        plCordeIn: pl3(avant.filter((h) => +h.corde >= 1 && +h.corde <= 5)),
+        gains: en.gains || null,
+        formeMonte: formePct(fMonte, r.monte, c.jour),
+        formeEntr: formePct(fEntr, r.entr, c.jour),
+      };
+      return {
+        n: r.num, nom: r.cheval, monte: r.monteNom || en.monte || '', entr: r.entrNom || en.entr || '',
+        fer: r.fer || en.fer || '', corde: +r.corde || en.corde || null, recul: r.recul || en.recul || 0,
+        cote: en.cote || null, musique: en.musique || '', age: en.age || null, sexe: en.sexe || '',
+        oeil: en.oeil || '', place: r.place, arch,
+      };
+    });
+    const top = noterTest(coches, c.jour, partants, c).slice(0, Math.min(nombre, partants.length));
+    const arrivee = partants.filter((p) => p.place >= 1 && p.place <= 4)
+      .sort((a, b) => a.place - b.place || a.n - b.n);
+    bilan.courses++;
+    if (top[0] && top[0].p.place === 1) bilan.baseGagnante++;
+    if (top[0] && top[0].p.place >= 1 && top[0].p.place <= 3) bilan.basePlacee++;
+    if (top.some((x) => x.p.place === 1)) bilan.gagnantDansSelection++;
+    if (top.filter((x) => x.p.place >= 1 && x.p.place <= 3).length >= 2) bilan.deuxDans3++;
+    let mise = null, retour = null;
+    if (c.g > 0 && c.p && c.p[0] > 0) {
+      bilan.avecRapports++; mise = 2 * top.length; retour = 0;
+      for (const x of top) {
+        if (x.p.place === 1) retour += c.g;
+        if (x.p.place >= 1 && x.p.place <= 3 && c.p[x.p.place - 1] > 0) retour += c.p[x.p.place - 1];
+      }
+      bilan.mise += mise; bilan.retour += retour;
+    }
+    liste.push({
+      jour: c.jour, hippo: c.hippo, course: c.course, libelle: c.libelle || (c.parts[0] && c.parts[0].prix) || '',
+      selection: top.map((x) => ({ n: x.p.n, nom: x.p.nom, place: x.p.place })),
+      arrivee: arrivee.map((p) => ({ n: p.n, nom: p.nom, place: p.place })),
+      mise, retour: retour == null ? null : Math.round(retour * 100) / 100,
+    });
+  }
+  bilan.mise = Math.round(bilan.mise * 100) / 100;
+  bilan.retour = Math.round(bilan.retour * 100) / 100;
+  bilan.net = Math.round((bilan.retour - bilan.mise) * 100) / 100;
+  bilan.rendement = bilan.mise ? Math.round((bilan.retour / bilan.mise) * 1000) / 1000 : null;
+  return {
+    courses: bilan.courses, ecartees, bilan,
+    debut: liste.length ? liste[liste.length - 1].jour : null,
+    fin: liste.length ? liste[0].jour : null,
+    liste: liste.slice(0, 40),
+  };
+}
+
 export async function onRequestGet({ request, env }) {
   const { u, db, erreur } = await membre(env, request);
   if (erreur) return erreur;
   const q = new URL(request.url).searchParams;
+  if (q.get('test')) {
+    const coches = {};
+    for (const k of String(q.get('criteres') || '').split(',')) if (CRITERES_OK.includes(k)) coches[k] = 1;
+    const nombre = Math.min(8, Math.max(1, parseInt(q.get('nombre'), 10) || 3));
+    const maxCourses = [30, 60, 100].includes(+q.get('courses')) ? +q.get('courses') : 60;
+    return json(await testReglage(db, coches, nombre, maxCourses));
+  }
   const jour = isoOk(q.get('jour')) ? q.get('jour') : jourParis();
   let p = null;
   try { p = await prog(db, jour); } catch (e) { return json({ erreur: 'Programme indisponible pour le moment.' }, 502); }
