@@ -297,6 +297,7 @@ window.lienCheval = function(nom, pays, d){
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/montes.html', '🏇 Driver / jockey : montes et forme'],
     ['/eleveur-manager.html', '🐣 Éleveur : mes droits d\'éleveur'],
+    ['/entraineur-manager.html', 'Entraîneur'],
     ['/metiers-manager.html', '📜 Permis d\'entraîner et d\'élever'],
     ['/reportage-manager.html', '📸 Écrire un reportage'],
     ['/mon-ecurie.html#annonces', '📢 Les petites annonces'],
@@ -382,6 +383,7 @@ window.lienCheval = function(nom, pays, d){
       '<a href="/ecurie.html"' + (/^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Présentation</a>' +
       '<a href="/palefrenier-manager.html"' + (/^\/palefrenier-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Palefrenier</a>' +
       '<a href="/montes.html"' + (/^\/montes(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Driver / Jockey</a>' +
+      '<a href="/entraineur-manager.html"' + (/^\/entraineur-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Entraîneur</a>' +
       '<a href="/concours-manager.html"' + (/^\/concours-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Concours</a>' +
       '<a href="/tchat-manager.html"' + (/^\/tchat-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Tchat</a>' +
       '<a href="/fil-manager.html"' + (/^\/fil-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Fil des écuries</a>' +

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entraîneur – Racing Life</title>
+<meta name="description" content="Racing Life : votre interface entraîneur, votre fortune, le permis d'entraîner et vos chevaux.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="canonical" href="https://n-turf.net/entraineur-manager">
+<link rel="stylesheet" href="/nturf.css?v=20261230boutonstm1">
+<style>.bx{background:#fff;border:1px solid #d9e3d6;border-top:3px solid #B8892A;padding:12px 14px;margin:0 0 12px;color:#1F3A24}.bx h2{font-size:19px;margin:0 0 6px}.gros{font-size:34px;font-weight:800;line-height:1.1}.ln{display:flex;gap:8px;justify-content:space-between;border-top:1px solid #eef2ec;padding:8px 0;flex-wrap:wrap}.st{color:#6b756d;font-size:13px}.barre{height:14px;background:#eef2ec;border:1px solid #cfd9cc}.barre i{display:block;height:100%;background:#2F8F5B}.liens{display:flex;gap:6px;flex-wrap:wrap}.liens a{border:1px solid #B9CDB4;background:#fff;color:#1F3A24;text-decoration:none;padding:7px 10px;font-weight:700}</style>
+</head>
+<body data-page="ecurie">
+<main>
+<h1>Entraîneur</h1>
+<p class="lead">Votre centre d’entraînement Racing Life : où vous en êtes pour le permis, vos chevaux et leurs soins. <a href="/metiers-manager.html">Le règlement des permis</a></p>
+<div id="z"><p class="empty">Chargement…</p></div>
+</main>
+<script src="/site.js?v=20270101entraineur1"></script>
+<script>
+(function(){
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var F=function(n){return Math.round(n||0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');};
+var T=function(s){return String(s||'').toLowerCase().replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase();});};
+fetch('/api/ecurie',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+ var z=document.getElementById('z');
+ if(d.acces===false||d.erreur){z.innerHTML='<div class="bx">'+(d.connecte?'Le jeu n’est pas encore ouvert.':'Connectez-vous pour ouvrir votre interface entraîneur. <a href="/inscription.html#connexion">Se connecter</a>')+'</div>';return;}
+ if(!d.joueur){z.innerHTML='<div class="bx">Créez d’abord votre écurie. <a href="/mon-ecurie.html">Mon écurie</a></div>';return;}
+ var j=d.joueur,seuil=j.seuilPermis||150000,fortune=j.fortune||0,pct=Math.min(100,Math.round(fortune/seuil*100));
+ var h='<div class="bx"><h2>Mon permis d’entraîner</h2><div class="gros">'+F(fortune)+' fers</div><p>de fortune globale, sur '+F(seuil)+' fers pour le permis d’entraîner.</p><div class="barre"><i style="width:'+pct+'%"></i></div><p>'+(fortune>=seuil?'<b>Seuil atteint.</b> Le permis d’entraîner peut être délivré selon le règlement.':'Il vous manque <b>'+F(seuil-fortune)+' fers</b> de fortune globale.')+'</p><p class="st">Le centre démarre avec 3 boxes. Pension normale : 15 % des allocations au trot, 14 % au galop, en plus de la pension. Carrière 70/30 : l’entraîneur reçoit 70 % des allocations et assume les frais du contrat.</p></div>';
+ h+='<div class="bx"><h2>Mes chevaux à l’entraînement ('+(j.chevaux?j.chevaux.length:0)+')</h2>'+(j.chevaux&&j.chevaux.length?j.chevaux.map(function(c){return '<div class="ln"><span><b>'+E(T(c.nom))+'</b> <span class="st">'+E(c.fam||'')+(c.entraineur?' · chez '+E(c.entraineur):'')+'</span></span><span>'+(c.carriere?'Carrière 70/30':'Pension '+F(c.pension)+' fers / mois')+(c.prochaine?'<br><span class="st">Prochaine course : '+E(c.prochaine.jour.split('-').reverse().join('/'))+' '+E(T(c.prochaine.hippo||''))+'</span>':'')+'</span></div>';}).join(''):'<p>Aucun cheval pour le moment.</p>')+'</div>';
+ h+='<div class="bx"><h2>Aller plus loin</h2><div class="liens"><a href="/mon-ecurie.html#chevaux">Mon écurie</a><a href="/mon-ecurie.html#soins">Les soins</a><a href="/palefrenier-manager.html">Palefrenier</a><a href="/eleveur-manager.html">Éleveur</a><a href="/metiers-manager.html">Permis d’entraîner et d’élever</a></div></div>';
+ z.innerHTML=h;
+}).catch(function(){document.getElementById('z').innerHTML='<div class="bx">La page ne répond pas, rechargez dans un instant.</div>';});
+})();
+</script>
+</body>
+</html>
