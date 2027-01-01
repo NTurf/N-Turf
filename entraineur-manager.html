@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/nturf.css?v=20261230boutonstm1">
 <style>.bx{background:#fff;border:1px solid #d9e3d6;border-top:3px solid #B8892A;padding:12px 14px;margin:0 0 12px;color:#1F3A24}.gele{display:inline-block;border:1px solid #B8892A;background:#fdf6e3;color:#6b5a1e;padding:7px 10px;font-weight:700;font:inherit;cursor:not-allowed;opacity:.85}
 .ent .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.ent .card{background:#fff;border:1px solid #cfe3d4;border-top:3px solid #d3b878;padding:14px;margin:0 0 12px}.ent .big{font-size:26px;color:#1f6b3a;font-variant-numeric:tabular-nums}.ent .row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:baseline;border-bottom:1px solid #e5eee7;padding:8px 0}.ent .row>*{min-width:0}.ent .row>:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ent .row3{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;gap:12px;align-items:baseline;border-bottom:1px solid #e5eee7;padding:8px 0}.ent .row3>*{min-width:0}.ent .row3>:nth-child(2),.ent .row3>:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ent .head{font-weight:bold;color:#1f6b3a;border-bottom:2px solid #d3b878}.ent .clarity{background:#fdf6e3;border:2px solid #d3b878;padding:16px;margin:14px 0;text-align:center}.ent .clarity .gros{font-size:32px;line-height:1.15;color:#1f6b3a;font-weight:bold}.ent .clarity .suite{font-size:18px;line-height:1.35;margin-top:8px}.ent .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.ent .compare .card{border:2px solid #d3b878}.ent .compare .fourni{background:#fdf6e3}.ent .prixglobal{font-size:36px;line-height:1.1;color:#1f6b3a;font-weight:bold;font-variant-numeric:tabular-nums}.ent .prixglobal small{font-size:16px;color:#17351f}.ent .gold{background:#fdf6e3}.ent .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ent h2{color:#1f6b3a}.ent small{color:#555}
+.ent .choix{border:2px solid #2F8F5B;background:#f4faf5;padding:14px;margin:14px 0}.ent .choix h2{margin-top:0}.ent fieldset{border:1px solid #cfe3d4;margin:10px 0;padding:10px}.ent legend{font-weight:bold;color:#1f6b3a;padding:0 6px}.ent .opts{display:flex;flex-wrap:wrap;gap:8px}.ent .opt{display:inline-flex;align-items:center;gap:7px;border:1px solid #9db8a5;background:#fff;padding:8px 11px;cursor:pointer}.ent .opt:has(input:checked){background:#dff2e4;border-color:#2F8F5B;box-shadow:inset 0 0 0 1px #2F8F5B}.ent .opt input{width:18px;height:18px;accent-color:#2F8F5B}.ent .total{background:#fdf6e3;border:2px solid #d3b878;padding:14px;margin-top:12px}.ent .total .gros{font-size:30px;color:#1f6b3a;font-weight:bold;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.ent .row{grid-template-columns:minmax(0,1fr) 125px;gap:8px;font-size:14px}.ent .row3{grid-template-columns:minmax(0,1fr) 102px 102px;gap:7px;font-size:13.5px}.ent .big{font-size:22px}.ent .clarity .gros{font-size:26px}.ent .clarity .suite{font-size:16px}.ent .compare{grid-template-columns:1fr}.ent .prixglobal{font-size:30px}}</style>
 </head>
 <body data-page="ecurie">
@@ -17,12 +18,34 @@
 <h1>Entraîneur</h1>
 <p class="lead">Le module entraîneurs Racing Life se prépare : voici les boxes, le matériel, les prix et les tâches quotidiennes, pour comprendre la suite. <a href="/metiers-manager.html">Le règlement des permis</a></p>
 <section class="bx" aria-label="Module entraîneurs en préparation">
-<p><b>En préparation, actions gelées :</b> on peut regarder les prix et les tâches, rien ne s’achète, rien ne se loue et rien ne se paie pour l’instant. Les boutons s’ouvriront quand le module sera prêt.</p>
+<p><b>Première étape ouverte :</b> coche tes boxes, location ou achat, avec ou sans matériel, et vois le prix global. <b>Rien ne se paie encore</b> : la validation viendra à l’étape suivante, petit à petit. Le reste du module reste en préparation.</p>
 </section>
 <div class="ent">
 
 
 
+<section class="choix" id="choix-boxes" aria-label="Choisir ses boxes">
+<h2>Étape 1 : coche tes boxes</h2>
+<p>Choisis le nombre de boxes, location ou achat, matériel fourni ou non. Le prix se calcule de suite, <b>sans rien payer</b>.</p>
+<fieldset><legend>Nombre de boxes</legend><div class="opts" id="nb-boxes"></div></fieldset>
+<fieldset><legend>Location ou achat</legend><div class="opts">
+<label class="opt"><input type="radio" name="mode-box" value="location" checked> Louer · 750 fers / mois par box + caution</label>
+<label class="opt"><input type="radio" name="mode-box" value="achat"> Acheter · 15 000 fers par box</label>
+</div></fieldset>
+<fieldset><legend>Matériel de base</legend><div class="opts">
+<label class="opt"><input type="radio" name="materiel-box" value="sans" checked> Sans matériel · box vide</label>
+<label class="opt"><input type="radio" name="materiel-box" value="avec"> Avec matériel de base fourni</label>
+</div></fieldset>
+<div class="total" aria-live="polite">
+<div id="resume-choix">1 box en location, sans matériel</div>
+<div class="gros" id="prix-global">750 fers / mois</div>
+<div class="row"><span id="detail-mensuel-label">Prix global hors consommables</span><b id="detail-mensuel">750 fers / mois</b></div>
+<div class="row"><span>Consommables, par cheval et par mois</span><b id="detail-conso">650 fers / mois</b></div>
+<div class="row"><span>À payer de suite à la commande</span><b id="detail-suite">3 000 fers</b></div>
+<p id="detail-note"><small>Location : 1 loyer d’avance + 3 mois de caution par box, caution rendue en fin de location.</small></p>
+</div>
+<div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Valider mon choix — étape suivante</button></div>
+</section>
 <h2>1<sup>er</sup> point : ma structure d’entraîneur, box par box</h2>
 <p>Un entraîneur a besoin d’une structure. <b>On démarre box par box : soit il loue, soit il achète.</b> Sans box, il ne peut pas recevoir de chevaux à l’entraînement. <b>Le matériel n’est pas inclus</b> : il se loue ou s’achète à part, au point suivant. <b>En location : 1 loyer d’avance payé de suite + 3 mois de caution encaissable de suite, à la commande. En fin de location, la caution est rendue.</b> <b>Achat payable de suite à la commande.</b></p>
 <div class="clarity"><div class="gros">Louer un box : 750 fers / mois + caution</div><div class="suite">À la commande, par box : <b>1 loyer d’avance, 750 fers</b>, + <b>caution 3 mois, 2 250 fers</b>, encaissable de suite.<br><b>Total à payer de suite : 3 000 fers par box.</b><br>En fin de location, <b>la caution de 2 250 fers est rendue</b>.</div></div>
@@ -298,6 +321,38 @@
 </div>
 <section class="bx"><p>Module entraîneurs en préparation, actions gelées. Les modules s’ouvriront un par un, quand ils seront prêts.</p></section>
 </main>
+<script>
+(function(){
+ var nb=document.getElementById('nb-boxes'); if(!nb)return;
+ for(var i=1;i<=12;i++){var l=document.createElement('label');l.className='opt';l.innerHTML='<input type="radio" name="nb-box" value="'+i+'"'+(i===1?' checked':'')+'> '+i+(i>1?' boxes':' box');nb.appendChild(l);}
+ function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:'';}
+ function fmt(n){return n.toLocaleString('fr-FR')+' fers';}
+ function calc(){
+  var b=parseInt(val('nb-box'),10)||1, mode=val('mode-box'), mat=val('materiel-box')==='avec';
+  var mensuel, suite, note;
+  if(mode==='location'){
+   var matLoc=mat?(830+100*b):0;
+   mensuel=750*b+matLoc; suite=3000*b+matLoc;
+   note='Location : 1 loyer d’avance + 3 mois de caution par box ('+fmt(2250*b)+' de caution rendue en fin de location)'+(mat?', plus le premier mois du matériel fourni.':'. Box vide : matériel à louer ou acheter à part.');
+   document.getElementById('prix-global').textContent=fmt(mensuel)+' / mois';
+   document.getElementById('detail-mensuel-label').textContent='Prix global hors consommables';
+   document.getElementById('detail-mensuel').textContent=fmt(mensuel)+' / mois';
+  }else{
+   var matAch=mat?(11600+3500*b):0;
+   suite=15000*b+matAch; mensuel=0;
+   note='Achat payable de suite, hors piste de 1 500 m'+(mat?'. Matériel de base inclus : '+fmt(matAch)+'.':'. Box vide, sans matériel.');
+   document.getElementById('prix-global').textContent=fmt(suite)+' de suite';
+   document.getElementById('detail-mensuel-label').textContent='Loyer ensuite';
+   document.getElementById('detail-mensuel').textContent='0 fers / mois';
+  }
+  document.getElementById('resume-choix').textContent=b+(b>1?' boxes':' box')+(mode==='location'?' en location':' en achat')+(mat?', avec matériel de base':', sans matériel');
+  document.getElementById('detail-conso').textContent=fmt(650*b)+' / mois';
+  document.getElementById('detail-suite').textContent=fmt(suite);
+  document.getElementById('detail-note').innerHTML='<small>'+note+' Rien n’est payé à cette étape.</small>';
+ }
+ document.getElementById('choix-boxes').addEventListener('change',calc); calc();
+})();
+</script>
 <script src="/site.js?v=20270101entraineur1"></script>
 </body>
 </html>
