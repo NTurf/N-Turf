@@ -42,6 +42,8 @@
 <div class="row"><span id="detail-mensuel-label">Prix global hors consommables</span><b id="detail-mensuel">750 fers / mois</b></div>
 <div class="row"><span>Consommables, par cheval et par mois</span><b id="detail-conso">650 fers / mois</b></div>
 <div class="row"><span>À payer de suite à la commande</span><b id="detail-suite">3 000 fers</b></div>
+<div class="row"><span><b>Ton solde actuel</b></span><b id="detail-solde">chargement…</b></div>
+<div class="row"><span><b>Il te restera après ce paiement</b></span><b id="detail-reste">—</b></div>
 <p id="detail-note"><small>Location : 1 loyer d’avance + 3 mois de caution par box, caution rendue en fin de location.</small></p>
 </div>
 <div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Valider mon choix — étape suivante</button></div>
@@ -327,6 +329,19 @@
  for(var i=1;i<=12;i++){var l=document.createElement('label');l.className='opt';l.innerHTML='<input type="radio" name="nb-box" value="'+i+'"'+(i===1?' checked':'')+'> '+i+(i>1?' boxes':' box');nb.appendChild(l);}
  function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:'';}
  function fmt(n){return n.toLocaleString('fr-FR')+' fers';}
+ var solde=null, suiteActuelle=3000;
+ function majSolde(){
+  var s=document.getElementById('detail-solde'), r=document.getElementById('detail-reste');
+  if(solde===null){s.textContent='connecte-toi pour voir ton solde';r.textContent='—';return;}
+  s.textContent=fmt(solde);
+  var reste=solde-suiteActuelle;
+  r.textContent=fmt(reste)+(reste<0?' · pas assez':'');
+  r.style.color=reste<0?'#b00020':'#1f6b3a';
+ }
+ fetch('/api/ecurie',{credentials:'same-origin'}).then(function(x){return x.json();}).then(function(d){
+  if(d&&d.joueur&&typeof d.joueur.tresor==='number')solde=d.joueur.tresor;
+  majSolde();
+ }).catch(function(){majSolde();});
  function calc(){
   var b=parseInt(val('nb-box'),10)||1, mode=val('mode-box'), mat=val('materiel-box')==='avec';
   var mensuel, suite, note;
@@ -348,6 +363,7 @@
   document.getElementById('resume-choix').textContent=b+(b>1?' boxes':' box')+(mode==='location'?' en location':' en achat')+(mat?', avec matériel de base':', sans matériel');
   document.getElementById('detail-conso').textContent=fmt(650*b)+' / mois';
   document.getElementById('detail-suite').textContent=fmt(suite);
+  suiteActuelle=suite; majSolde();
   document.getElementById('detail-note').innerHTML='<small>'+note+' Rien n’est payé à cette étape.</small>';
  }
  document.getElementById('choix-boxes').addEventListener('change',calc); calc();
