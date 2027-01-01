@@ -12,7 +12,7 @@
 <body data-page="admin">
 <main>
 <h1>Études</h1>
-<div id="refus" class="note" hidden>Cette page est réservée à l'administrateur.</div>
+<div id="refus" class="note" hidden>Cette page est réservée à l'administration et à Hippodrome.</div>
 <div id="zone" hidden>
 <div id="modeJour"></div>
 <section class="card">
@@ -62,7 +62,8 @@ function dessiner(){
   $('pubAtt').disabled = !IMGS.length;
 }
 NTURF_MOI.then(function(m){
-  if (!(m.connecte && m.publier)) { $('refus').hidden = false; return; }
+  if (!(m.connecte && (m.publier || m.hippo))) { $('refus').hidden = false; return; }
+  if (!m.publier) { document.querySelectorAll('.pill[data-g]').forEach(function(b){ if (b.getAttribute('data-g') !== 'etquinte') b.hidden = true; }); }
   $('zone').hidden = false; NTA.barre($('modeJour'));
   document.querySelectorAll('.pill[data-g]').forEach(function(b){
     b.onclick = function(){

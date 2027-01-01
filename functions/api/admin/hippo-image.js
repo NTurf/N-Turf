@@ -10,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch { return json({ erreur: 'Données illisibles.' }, 400); }
   const g = ['quinte', 'pick5', 'etquinte', 'etr1', 'etout', 'ettrot'].includes(b.g) ? b.g : null;
   if (!g) return json({ erreur: 'Rubrique inconnue.' }, 400);
-  if (!peutPublier(u) && !['quinte', 'pick5'].includes(g)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
+  if (!peutPublier(u) && !['quinte', 'pick5', 'etquinte'].includes(g)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const i = parseInt(b.i, 10);
   if (!(i >= 0 && i < 40)) return json({ erreur: 'Numéro d\'image invalide.' }, 400);
   if (typeof b.data !== 'string' || !b.data.startsWith('data:image/jpeg;base64,')) return json({ erreur: 'Image invalide.' }, 400);

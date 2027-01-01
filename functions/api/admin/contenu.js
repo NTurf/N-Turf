@@ -12,7 +12,7 @@ async function admin(env, request, cle) {
   const u = await currentUser(env.DB, request);
   if (peutPublier(u)) return u;
   if (peutFanny(u) && cle === 'fanny') return u;
-  return peutHippo(u) && ['hippo_quinte', 'hippo_pick5'].includes(cle) ? u : null;
+  return peutHippo(u) && ['hippo_quinte', 'hippo_pick5', 'hippo_etquinte'].includes(cle) ? u : null;
 }
 
 export async function onRequestGet({ request, env }) {

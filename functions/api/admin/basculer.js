@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, peutPublier, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, peutPublier, peutHippo, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
 import { enrichirCpc } from '../../_cpc.js';
 import { figerMarqueurs } from '../../_banc_marqueurs.js';
 import { enrichirQuinte } from '../../_quinte.js';
@@ -12,13 +12,15 @@ const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').rever
 async function droit(env, request) {
   if (!env.DB) return false;
   await initDb(env.DB);
-  return peutPublier(await currentUser(env.DB, request));
+  const u = await currentUser(env.DB, request);
+  return peutPublier(u) ? u : (peutHippo(u) ? u : false);
 }
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
-  if (!(await droit(env, request))) return json({ erreur: 'Réservé à l\'administration.' }, 403);
+  const uGet = await droit(env, request);
+  if (!uGet) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const out = [];
-  for (const k of LISTE) {
+  for (const k of (peutPublier(uGet) ? LISTE : ['hippo_quinte', 'hippo_pick5', 'hippo_etquinte'])) {
     if (k === 'tickets_brouillon') continue;
     const d = await lireContenu(env.DB, k + '_attente');
     if (!d) continue;
@@ -35,11 +37,13 @@ export async function onRequestGet({ request, env }) {
 }
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return noDb();
-  if (!(await droit(env, request))) return json({ erreur: 'Réservé à l\'administration.' }, 403);
+  const uBasc = await droit(env, request);
+  if (!uBasc) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const db = env.DB, fait = [];
   // { cle } : ne publier que cette rubrique (ce qu'on avait mis en attente), le reste ne bouge pas
   let b = {}; try { b = await request.json(); } catch (e) { b = {}; }
   const seule = b && LISTE.includes(b.cle) ? (b.cle === 'tickets' ? ['tickets', 'tickets_brouillon'] : [b.cle]) : null;
+  if (!peutPublier(uBasc) && !(seule && seule.length === 1 && ['hippo_quinte', 'hippo_pick5', 'hippo_etquinte'].includes(seule[0]))) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const qa = await lireContenu(db, 'quinte_attente');
   for (const k of (seule || LISTE)) {
     const d = await lireContenu(db, k + '_attente');
