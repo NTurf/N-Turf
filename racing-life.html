@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Racing Life – N-TURF</title>
 <meta name="description" content="Racing Life chez N-TURF : vivez le rêve de propriétaire, de driver, de palefrenier et d'éleveur, en virtuel, trot et galop.">
-<meta name="theme-color" content="#1F3A24">
-<link rel="manifest" href="/manifest-racing-life.webmanifest?v=20270101racinglife">
-<link rel="icon" href="/icone-racing-life/192.png?v=20270101racinglife">
-<link rel="apple-touch-icon" href="/icone-racing-life/180.png?v=20270101racinglife">
+<meta name="theme-color" content="#2F8F5B">
+<link rel="manifest" href="/manifest-racing-life.webmanifest?v=20270101design3">
+<link rel="icon" href="/icone-racing-life/192.png?v=20270101design3">
+<link rel="apple-touch-icon" href="/icone-racing-life/180.png?v=20270101design3">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#F1F6EA;color:#1F3A24;font-family:Barlow,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#F1F6EA;color:#216B43;font-family:Barlow,Arial,sans-serif}
 .wrap{max-width:640px;margin:0 auto;background:#fff;min-height:100vh;border-left:1px solid #CFE0C3;border-right:1px solid #CFE0C3}
-.hero{background:radial-gradient(ellipse at center,#2F6B45 0%,#1E4D2E 45%,#122E1E 100%);color:#fff;text-align:center;padding:28px 18px 22px;border-bottom:3px solid #D3B878}
+.hero{background:#fff;color:#216B43;text-align:center;padding:18px 18px 20px;border-bottom:3px solid #D3B878}.hero img{width:min(300px,78vw);height:auto;display:block;margin:0 auto}
 .hero h1{font-family:'Playfair Display',Georgia,serif;font-size:44px;line-height:1;margin:0;letter-spacing:.04em}
-.hero .sous{color:#E9C46A;font-weight:800;letter-spacing:.28em;margin-top:8px}
+.hero .sous{color:#B8892A;font-weight:800;letter-spacing:.28em;margin-top:8px}
 .hero p{font-size:16px;line-height:1.45;margin:16px auto 0;max-width:520px}
 .retour{display:block;margin:14px 16px 0;padding:12px;border:1px solid #D3B878;color:#1F3A24;text-align:center;text-decoration:none;font-weight:800;background:#FDF6E3}
 main{padding:16px}
 .install{border:1px solid #D3B878;background:#FDF6E3;padding:14px;text-align:center;margin-bottom:16px}
-.install button,.auth button{width:100%;padding:14px;border:0;background:#1E4D2E;color:#fff;font:800 16px Barlow,Arial,sans-serif;cursor:pointer}
+.install button,.auth button{width:100%;padding:14px;border:0;background:#2F8F5B;color:#fff;font:800 16px Barlow,Arial,sans-serif;cursor:pointer}
 .install p,.aide{margin:9px 0 0;line-height:1.4}.aide{font-weight:700}
 .grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grille a{display:block;padding:16px 12px;border:1px solid #B9CDB4;color:#1F3A24;text-decoration:none;font-weight:800;text-align:center;background:#F7FBF2}
@@ -29,7 +29,7 @@ main{padding:16px}
 .auth p{line-height:1.45}.auth label{display:block;font-weight:800;margin:12px 0 5px}
 .auth input{width:100%;padding:12px;border:1px solid #9DB79B;font:16px Barlow,Arial,sans-serif}
 .auth .msg{min-height:22px;font-weight:800;margin:10px 0}
-.onglets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.onglets button{padding:11px;border:1px solid #1E4D2E;background:#fff;color:#1E4D2E;font-weight:800;cursor:pointer}.onglets button.on{background:#1E4D2E;color:#fff}
+.onglets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.onglets button{padding:11px;border:1px solid #2F8F5B;background:#fff;color:#216B43;font-weight:800;cursor:pointer}.onglets button.on{background:#2F8F5B;color:#fff}
 .majeur{display:flex!important;gap:9px;align-items:flex-start;font-weight:600!important}.majeur input{width:auto;margin-top:3px}
 footer{text-align:center;padding:18px;color:#4F6B52}
 @media(max-width:460px){.hero h1{font-size:38px}.grille{grid-template-columns:1fr}}
@@ -37,7 +37,7 @@ footer{text-align:center;padding:18px;color:#4F6B52}
 </head>
 <body>
 <div class="wrap">
-<header class="hero"><h1>RACING LIFE</h1><div class="sous">N-TURF</div><p>Vivez le rêve de propriétaire, de driver, de palefrenier et d’éleveur, en virtuel. Trot et galop, vrais chevaux, vraies courses, aucun argent réel.</p></header>
+<header class="hero"><img src="/icone-racing-life/512.png?v=20270101design3" alt="Racing Life"><h1>RACING LIFE</h1><div class="sous">N-TURF</div><p>Vivez le rêve de propriétaire, de driver, de palefrenier et d’éleveur, en virtuel. Trot et galop, vrais chevaux, vraies courses, aucun argent réel.</p></header>
 <a class="retour" href="https://n-turf.net/">Retour N-TURF</a>
 <main>
 <section class="install" id="install-racing-life">
@@ -82,7 +82,7 @@ document.getElementById('btn-install').onclick=async function(){
   if(inviteInstall){inviteInstall.prompt();const choix=await inviteInstall.userChoice;if(choix&&choix.outcome==='accepted')aide.textContent='Racing Life est enregistré sur votre téléphone.';inviteInstall=null;return;}
   aide.textContent=/iPhone|iPad/i.test(navigator.userAgent)?'Sur iPhone : touchez Partager, puis Sur l’écran d’accueil.':'Dans Chrome : ouvrez le menu, puis Installer l’application.';
 };
-if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw-racing-life.js?v=20270101racinglife',{scope:'/',updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw-racing-life.js?v=20270101design3',{scope:'/',updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
 function onglet(insc){document.getElementById('bloc-conn').hidden=insc;document.getElementById('bloc-insc').hidden=!insc;document.getElementById('ong-conn').classList.toggle('on',!insc);document.getElementById('ong-insc').classList.toggle('on',insc);}
 document.getElementById('ong-conn').onclick=function(){onglet(false)};document.getElementById('ong-insc').onclick=function(){onglet(true)};
 async function envoyer(url,corps,msgId,bouton){

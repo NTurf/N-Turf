@@ -32,17 +32,17 @@ const MANIFESTE_PADDOCK_RACINE = {
 };
 
 const MANIFESTE_RACING_LIFE_RACINE = {
-  background_color: '#122E1E',
+  background_color: '#FFFFFF',
   categories: ['entertainment', 'sports', 'social'],
   description: 'Racing Life chez N-TURF : le jeu du propriétaire virtuel, trot et galop, aucun argent réel.',
   dir: 'ltr',
   display: 'standalone',
   display_override: ['standalone', 'minimal-ui'],
   icons: [
-    { src: '/icone-racing-life/192.png?v=20270101racinglife', sizes: '192x192', type: 'image/png', purpose: 'any' },
-    { src: '/icone-racing-life/512.png?v=20270101racinglife', sizes: '512x512', type: 'image/png', purpose: 'any' },
-    { src: '/icone-racing-life/192-masque.png?v=20270101racinglife', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-    { src: '/icone-racing-life/512-masque.png?v=20270101racinglife', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: '/icone-racing-life/192.png?v=20270101design3', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icone-racing-life/512.png?v=20270101design3', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icone-racing-life/192-masque.png?v=20270101design3', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+    { src: '/icone-racing-life/512-masque.png?v=20270101design3', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
   id: '/',
   lang: 'fr',
@@ -52,7 +52,7 @@ const MANIFESTE_RACING_LIFE_RACINE = {
   scope: '/',
   short_name: 'Racing Life',
   start_url: '/',
-  theme_color: '#1F3A24',
+  theme_color: '#2F8F5B',
 };
 
 export async function onRequest({ request, next, env }) {

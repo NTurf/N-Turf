@@ -1,6 +1,6 @@
-// Service worker Racing Life, version 20270101racinglife.
-const CACHE = 'racing-life-20270101racinglife';
-const COQUILLE = ['/', '/racing-life', '/manifest-racing-life.webmanifest?v=20270101racinglife', '/icone-racing-life/192.png?v=20270101racinglife', '/icone-racing-life/512.png?v=20270101racinglife'];
+// Service worker Racing Life, version 20270101design3.
+const CACHE = 'racing-life-20270101design3';
+const COQUILLE = ['/', '/racing-life', '/manifest-racing-life.webmanifest?v=20270101design3', '/icone-racing-life/192.png?v=20270101design3', '/icone-racing-life/512.png?v=20270101design3'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(COQUILLE); }).catch(function(){}).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(noms){ return Promise.all(noms.filter(function(n){ return n !== CACHE && n.indexOf('racing-life-') === 0; }).map(function(n){ return caches.delete(n); })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener('fetch', function(e){

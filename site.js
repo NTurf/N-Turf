@@ -338,7 +338,7 @@ window.lienCheval = function(nom, pays, d){
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
         '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>' +
         '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
-        '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101racinglife" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
+        '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
         ''; })()) +
     '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
@@ -360,7 +360,7 @@ window.lienCheval = function(nom, pays, d){
     h.appendChild(qnav);
   }
   // 20/12/2026 (Bruno) : le logo Racing Life (vert et or) en bannière du monde Racing Life
-  if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<span class="ntml">Racing Life<small>N-TURF</small></span>' : '<span class="ntml">Coulisses des Courses<small>L\'espace des professionnels des courses</small></span>'); }
+  if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<span class="ntml"><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="ntml-img">Racing Life<small>N-TURF</small></span>' : '<span class="ntml">Coulisses des Courses<small>L\'espace des professionnels des courses</small></span>'); }
   // Choix de la langue (drapeaux de l'en-tête)
   var stl = document.createElement('style');
   stl.textContent = '.langs{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin:0 6px}header .bar .langs{grid-column:3;grid-row:1;justify-self:end}.langT{font-size:10.5px;font-weight:700;color:#0D1E3D;margin-top:2px;white-space:nowrap;line-height:1.1;text-align:center}@media (max-width:420px){.langT{font-size:9.5px;white-space:normal;max-width:76px}}.langH{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6B7A99;padding:6px 8px 2px}.langB{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #C9960C;border-radius:0;padding:3px 4px;cursor:pointer}.langB i{font-style:normal;font-size:12px;color:#0D1E3D}.langL{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid #C3D0E6;border-radius:0;box-shadow:0 8px 20px rgba(13,30,61,.2);padding:4px;display:flex;flex-direction:column;min-width:140px}.langL[hidden]{display:none}.langL button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;font-weight:700;color:#0D1E3D;text-align:left}.langL button.on{background:#EEF3FB}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}' +
