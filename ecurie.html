@@ -172,7 +172,7 @@
 if (window.NTURF_MOI) NTURF_MOI.then(function(m){ var a = document.getElementById('ecuIns'); if (a && m && m.connecte) a.remove(); }).catch(function(){});
 // Accès au jeu (testeurs, puis tout le monde à l'ouverture) : le bouton grisé devient « Entrer dans mon écurie »
 fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
-  // 19/12/2026 : ouverture programmée (dimanche 20/12 à midi) puis version d'essai
+  // Accès au jeu ouvert
   var O = document.getElementById('ouverture'), t1 = O && O.querySelector('.pf'), t2 = t1 && t1.nextElementSibling;
   if (d && d.ouvert) { var hb0 = document.getElementById('ecuBadge'); if (hb0) { hb0.textContent = 'OUVERT'; hb0.style.background = '#1E4D2E'; } }
   if (d && d.ouvert && t1) { t1.textContent = 'Bienvenue dans Racing Life'; t2.textContent = 'Créez votre écurie, choisissez vos chevaux et vivez les courses de l\'intérieur, au trot comme au galop.'; }
@@ -189,9 +189,9 @@ fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.
     var top = document.createElement('a'); top.href = '#ouverture';
     top.style.cssText = 'display:block;max-width:720px;margin:0 auto 12px;padding:12px 14px;border-radius:12px;background:#1E4D2E;color:#fff;text-align:center;text-decoration:none;font:700 16px Barlow,Arial,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.12)';
     var main = document.querySelector('main'); if (main) main.insertBefore(top, main.firstChild);
-    var tic0 = tic; tic = function(){ tic0(); top.innerHTML = '🏇 Racing Life ouvre ' + jour + ' à midi · <span style="font-size:19px">' + cd.textContent + '</span><br><small style="font-weight:600">Version d\'essai : certains réglages pourront encore évoluer</small>'; };
+    var tic0 = tic; tic = function(){ tic0(); top.innerHTML = '🏇 Racing Life ouvre ' + jour + ' à midi · <span style="font-size:19px">' + cd.textContent + '</span><br><small style="font-weight:600">Bienvenue dans Racing Life</small>'; };
     var iv = setInterval(tic, 1000); tic();
-    t2.innerHTML = 'Le jeu ouvre à tous les membres, en <b>version d\'essai</b> : certains réglages pourront encore évoluer. Inscrivez-vous sur N-TURF pour être prêt.';
+    t2.textContent = 'Créez votre écurie et vivez les courses de l\'intérieur.';
   }
   // 20/12/2026 : jeu ouvert, visiteur pas connecté : le bouton grisé devient « Se connecter pour jouer »
   if (d && d.ouvert && !d.acces && !d.connecte) { var b0 = document.querySelector('#ouverture button[disabled]'); if (b0) { var a0 = document.createElement('a'); a0.href = '/inscription.html#connexion'; a0.textContent = 'SE CONNECTER POUR JOUER';
