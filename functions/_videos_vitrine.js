@@ -69,19 +69,21 @@ export async function prepVideosVitrine(db) {
   // Vidéo animée « Comment tu as fait ? » du 01/01/2027, scénario validé
   // par Bruno : deux turfistes, outils N-TURF, Paddock, Racing Life et
   // Coulisses des Courses. Publication directe dans le fil Paddock.
-  // Version GRATUIT bien visible, même publication remplacée en place.
-  await db.prepare(`UPDATE fm_videos SET video_id = 'vitrine:Qvwwx', url = 'https://qu.ax/Qvwwx',
-    embed_url = 'https://qu.ax/x/Qvwwx.mp4',
-    titre = 'Comment tu as fait ? N-TURF GRATUIT, Paddock, Racing Life et les Coulisses',
-    description = 'Deux turfistes, les outils N-TURF GRATUIT, le fil visuel Paddock, le jeu d’écurie Racing Life et surtout l’espace des professionnels. N-TURF.net, la passion du cheval, avant tout.'
-    WHERE url = 'https://qu.ax/nZR9K'`).run();
+  // Sans bandeau GRATUIT (01/01/2027, Bruno) : il est dit par la voix, et le
+  // bandeau effaçait l'adresse N-TURF.net. Version d'origine, adresse visible,
+  // même publication remplacée en place.
+  await db.prepare(`UPDATE fm_videos SET video_id = 'vitrine:nZR9K', url = 'https://qu.ax/nZR9K',
+    embed_url = 'https://qu.ax/x/nZR9K.mp4',
+    titre = 'Comment tu as fait ? N-TURF, Paddock, Racing Life et les Coulisses',
+    description = 'Deux turfistes, les outils N-TURF, le fil visuel Paddock, le jeu d’écurie Racing Life et surtout l’espace des professionnels. N-TURF.net, la passion du cheval, avant tout.'
+    WHERE url = 'https://qu.ax/Qvwwx'`).run();
   await db.prepare(`INSERT OR IGNORE INTO fm_videos
       (user_id, plateforme, video_id, url, embed_url, couverture, titre, description,
        categorie, jour, statut, valide_le, type, contexte, fiche_id)
-    SELECT id, 'quax', 'vitrine:Qvwwx', 'https://qu.ax/Qvwwx',
-      'https://qu.ax/x/Qvwwx.mp4', NULL,
-      'Comment tu as fait ? N-TURF GRATUIT, Paddock, Racing Life et les Coulisses',
-      'Deux turfistes, les outils N-TURF GRATUIT, le fil visuel Paddock, le jeu d’écurie Racing Life et surtout l’espace des professionnels. N-TURF.net, la passion du cheval, avant tout.',
+    SELECT id, 'quax', 'vitrine:nZR9K', 'https://qu.ax/nZR9K',
+      'https://qu.ax/x/nZR9K.mp4', NULL,
+      'Comment tu as fait ? N-TURF, Paddock, Racing Life et les Coulisses',
+      'Deux turfistes, les outils N-TURF, le fil visuel Paddock, le jeu d’écurie Racing Life et surtout l’espace des professionnels. N-TURF.net, la passion du cheval, avant tout.',
       'jour', '2027-01-01', 'valide', datetime('now'), 'video', 'vitrine', NULL
     FROM users WHERE lower(pseudo) = 'brunoturfiste'`).run();
   _pret = true;
