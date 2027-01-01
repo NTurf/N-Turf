@@ -545,7 +545,7 @@
   function grp(P){
     P.innerHTML = '<p class="vide">Chargement…</p>';
     api('?groupes=1').then(function(d){
-      if (!d.groupes) { P.innerHTML = '<p class="vide">Bientôt disponible.</p>'; return; }
+      if (!d.groupes) { P.innerHTML = '<p class="vide">Aucun groupe pour le moment.</p>'; return; }
       var j = D.joueur, html = '';
       if (d.admin) html += '<div class="carte" style="background:#FFF6DC;border-color:#E0C46C"><b>Administrateur</b> : les écuries de groupe et la carrière de course sont ' + (d.grOuv ? '<b>ouvertes à tous les joueurs</b>' : '<b>visibles seulement par toi et les testeurs</b>') + '. <button type="button" class="btn clair" id="gOuv" style="padding:6px 10px;font-size:13.5px;margin-top:6px">' + (d.grOuv ? 'Les refermer' : 'Les ouvrir aux joueurs') + '</button></div>';
       html += '<div class="carte"><div class="kick">Le principe</div><p style="margin:6px 0 0;font-size:14.5px">Un fondateur achète d\'abord lui-même un ou plusieurs chevaux, les met dans son écurie de groupe, puis vend des parts au prix qu\'il fixe. L\'argent des parts va au fondateur, qui paie toutes les charges du cheval, même s\'il ne vend aucune part ; chaque actionnaire lui verse la pension mensuelle fixée pour ses parts et touche exactement sa part des gains.</p></div>';
