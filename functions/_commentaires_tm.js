@@ -124,8 +124,15 @@ export async function ecrireCommentaireTM(db, u, { cible, libelle, texte }) {
       WHERE p.uid = ? AND c.fam = ? AND c.nom = ?`).bind(u.id, v.fam, v.nom).first();
     if (!c) return { erreur: 'Ce cheval n\'est pas dans ton écurie : tu peux commenter la course de tes chevaux, tes montes et tes chevaux du concours Racing Life.' };
     let x = null;
-    try { x = await db.prepare('SELECT 1 FROM an_partants WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND place IS NOT NULL AND jour >= ?')
+    try { x = await db.prepare('SELECT 1 FROM an_partants WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND place IS NOT NULL AND jour >= substr(?, 1, 10)')
       .bind(v.nom, v.jour, v.r, v.c, c.achete).first(); } catch (e) { /* partants pas encore lus */ }
+    if (!x) {
+      // 01/01/2027 (Bruno, galopeurs) : même cheval le même jour, réunion ou
+      // numéro de course corrigé après coup, ou achat enregistré avec l'heure
+      // le jour de la course : le commentaire doit s'enregistrer, pas se perdre.
+      try { x = await db.prepare('SELECT 1 FROM an_partants WHERE UPPER(cheval) = ? AND jour = ? AND place IS NOT NULL AND jour >= substr(?, 1, 10)')
+        .bind(v.nom, v.jour, c.achete).first(); } catch (e) { /* partants pas encore lus */ }
+    }
     if (!x) return { erreur: 'Course introuvable, ou pas encore courue depuis ton achat.' };
   }
   if (v.type === 'concours-tm') {

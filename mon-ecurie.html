@@ -99,7 +99,7 @@
 <div class="me" id="me"><p class="vide">Chargement de votre écurie…</p></div>
 </main>
 <script src="/site.js?v=20261231tchattm2"></script>
-<script src="/commentaires-tm.js?v=20270101fiche3"></script>
+<script src="/commentaires-tm.js?v=20270101galop1"></script>
 <script>
 (function(){
   var R = document.getElementById('me'), D = null, MAR = null, ONG = 'chevaux', FIL = { fam: 'Trot', age: '', q: '', tri: '', pmin: '', pmax: '' }, MSG = null;
@@ -436,7 +436,7 @@
     if (!c.courses || !c.courses.length) return '';
     return '<div class="crs"><b style="font-size:13px;color:#4f6b52">SES COURSES DEPUIS VOTRE ACHAT</b>' + c.courses.map(function(x, i){
       var mien = (x.recits || []).some(function(r){ return r.moi; });
-      return '<div class="k">' + dt(x.jour) + ' · ' + h(titre(x.hippo || '')) + ' · ' + (+x.place > 0 ? (+x.place === 1 ? '1er' : x.place + 'e') : 'non placé') + ' · ' +
+      return '<div class="k"><b>' + dt(x.jour) + ' · ' + h(titre(x.hippo || '')) + ' · Réunion ' + (+x.reunion || '?') + ' · Course ' + (+x.course || '?') + ' (R' + (+x.reunion || '?') + 'C' + (+x.course || '?') + ')</b> · ' + (+x.place > 0 ? (+x.place === 1 ? '1er' : x.place + 'e') : 'non placé') + ' · ' +
         '<button type="button" class="lien" data-rc="' + c.id + '" data-i="' + i + '">' + (mien ? 'Modifier mon récit' : 'Raconter la course') + '</button>' +
         (x.recits || []).map(function(r){ return '<div class="rc"><small>' + h(r.ecurie) + (r.moi ? ' · ' + (r.paye ? '✅ validé, 400 fers versés' : r.statut === 'valide' ? '✅ validé (un autre compte rendu de cette course a été payé)' : r.statut === 'refuse' ? '✖ refusé' : '⏳ en attente de validation') : '') + '</small>' + h(r.texte) + '</div>'; }).join('') + '<div class="rcz"></div>' +
         '<div data-com-tm="course-cheval:' + c.fam + '|' + h(c.nom) + '|' + x.jour + '|' + x.reunion + '|' + x.course + '"' + (mien ? ' data-com-lecture-seule="1"' : '') + ' data-com-titre="💬 Commenter cette course" data-com-libelle="Course de ' + h(titre(c.nom)) + ' le ' + dt(x.jour) + ' à ' + h(titre(x.hippo || '')) + ' (R' + x.reunion + 'C' + x.course + ')"></div></div>'; }).join('') + '</div>';

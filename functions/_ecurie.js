@@ -1141,7 +1141,7 @@ export async function etatJoueur(db, uid) {
     c.banque = Math.round(c.valeur * c.nb / PARTS / 2);
     c.annonce = await db.prepare("SELECT id, prix, cree FROM ec_annonces WHERE cheval = ? AND uid = ? AND etat = 'ouverte'").bind(c.id, uid).first();
     // ses courses depuis l'achat, avec les récits des propriétaires
-    const cs = (await db.prepare('SELECT jour, reunion, course, hippo, place FROM an_partants WHERE cheval = ? AND jour >= ? AND place IS NOT NULL ORDER BY jour DESC, reunion, course LIMIT 6').bind(c.nom, c.achete).all()).results || [];
+    const cs = (await db.prepare('SELECT jour, reunion, course, hippo, place FROM an_partants WHERE cheval = ? AND jour >= substr(?, 1, 10) AND place IS NOT NULL ORDER BY jour DESC, reunion, course LIMIT 6').bind(c.nom, c.achete).all()).results || [];
     for (const x of cs) {
       // Fiche unique : un texte déjà écrit en monte ou en concours remplit aussi
       // le compte rendu propriétaire, sans le réécrire.
@@ -1431,7 +1431,8 @@ export async function ecrireRecit(db, uid, { cheval, jour, reunion, course, text
   const c = await db.prepare('SELECT c.* FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND p.cheval = ?').bind(uid, parseInt(cheval, 10) || 0).first();
   if (!c) return { erreur: 'Cheval introuvable dans votre écurie.' };
   jour = String(jour || ''); reunion = parseInt(reunion, 10) || 0; course = parseInt(course, 10) || 0;
-  const x = await db.prepare('SELECT 1 FROM an_partants WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND place IS NOT NULL AND jour >= ?').bind(c.nom, jour, reunion, course, c.achete).first();
+  let x = await db.prepare('SELECT 1 FROM an_partants WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND place IS NOT NULL AND jour >= substr(?, 1, 10)').bind(c.nom, jour, reunion, course, c.achete).first();
+  if (!x) x = await db.prepare('SELECT 1 FROM an_partants WHERE UPPER(cheval) = ? AND jour = ? AND place IS NOT NULL AND jour >= substr(?, 1, 10)').bind(String(c.nom || '').toUpperCase(), jour, c.achete).first();
   if (!x) return { erreur: 'Course introuvable (seules les courses courues depuis votre achat peuvent être racontées).' };
   texte = String(texte || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, RECIT_MAX);
   if (texte && mots(texte) < RECIT_MOTS) return { erreur: `Votre compte rendu doit faire au moins ${RECIT_MOTS} mots (il en fait ${mots(texte)}).` };

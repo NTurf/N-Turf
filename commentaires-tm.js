@@ -90,10 +90,25 @@ var NTComTM = (function () {
           var mienTous = mien || liste.filter(function (c) { return c.moi; })[0];
           var titre = z.getAttribute('data-com-titre') || '💬 Commentaires des joueurs';
           var cheval = z.getAttribute('data-com-cheval') || '';
+          // 01/01/2027 (Bruno) : avant d'écrire, on doit voir en gros de quel
+          // cheval, de quelle date, de quelle réunion et de quelle course il
+          // s'agit, galopeurs compris. L'identification vient de la cible et
+          // du libellé, jamais devinée.
+          var libelle = z.getAttribute('data-com-libelle') || '';
+          var ident = '';
+          var mc = cle.match(/^course-cheval:(Trot|Galop)\|([^|]+)\|(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
+          var mm = cle.match(/^monte:(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})$/);
+          var mu = cle.match(/^un-par-course-cheval:(\d{4}-\d{2}-\d{2})\|(\d{1,2})\|(\d{1,2})\|([^|]+)$/);
+          var mk = cle.match(/^concours-tm:(\d{4}-\d{2}-\d{2})$/);
+          if (mc) ident = mc[2] + ' · ' + mc[1] + ' · ' + dateFr(mc[3]) + ' · Réunion ' + (+mc[4]) + ' · Course ' + (+mc[5]) + ' (R' + (+mc[4]) + 'C' + (+mc[5]) + ')';
+          else if (mm) ident = (libelle ? libelle + ' · ' : '') + dateFr(mm[1]) + ' · Réunion ' + (+mm[2]) + ' · Course ' + (+mm[3]) + ' (R' + (+mm[2]) + 'C' + (+mm[3]) + ')';
+          else if (mu) ident = mu[4] + ' · ' + dateFr(mu[1]) + ' · Réunion 1 · Course ' + (+mu[2]) + ' (R1C' + (+mu[2]) + ') · n° ' + (+mu[3]);
+          else if (mk) ident = 'Concours Racing Life · ' + dateFr(mk[1]);
+          else if (libelle) ident = libelle;
           var ficheDejaRemplie = !!z.getAttribute('data-com-lecture-seule');
           z.innerHTML = '<div style="margin-top:10px;border-top:2px solid #CFE0C3;padding-top:8px">' +
             '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + ' ' + badge(mienTous, d.connecte, d.ecurie, ficheDejaRemplie) + '</div>' +
-            (cheval ? '<div style="margin:7px 0 2px;padding:10px 12px;border:2px solid #CFE0C3;border-radius:12px;background:#F2F7F0;text-align:left;font-size:17px">Vous commentez : <b style="font-size:20px">' + esc(cheval) + '</b></div>' : '') +
+            (ident ? '<div data-com-ident style="margin:7px 0 2px;padding:10px 12px;border:2px solid #CFE0C3;background:#F2F7F0;text-align:left;font-size:16px;line-height:1.45">Vous commentez :<br><b style="font-size:19px">' + esc(ident) + '</b>' + (libelle && ident.indexOf(libelle) < 0 ? '<br><span style="font-size:14px;color:#5B6B85">' + esc(libelle) + '</span>' : '') + '</div>' : cheval ? '<div style="margin:7px 0 2px;padding:10px 12px;border:2px solid #CFE0C3;background:#F2F7F0;text-align:left;font-size:17px">Vous commentez : <b style="font-size:20px">' + esc(cheval) + '</b></div>' : '') +
              '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left"><b>Une seule fiche par cheval et par course.</b> Si tu l\'as déjà remplie comme propriétaire, en monte ou en concours, elle est reprise ici : rien à réécrire. Après validation par Bruno, tu es payé <b>pour chaque chose</b> où ce cheval était sélectionné.</p>' +
             '<div data-com-liste>' + (liste.length ? liste.map(ligne).join('') : ficheDejaRemplie ? '' : '<p style="margin:4px 0;font-size:13px;color:#5B6B85;text-align:left">Aucun commentaire validé pour le moment. À toi de commencer.</p>') + '</div>' +
             (ficheDejaRemplie
