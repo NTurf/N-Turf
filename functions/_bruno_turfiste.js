@@ -21,6 +21,7 @@ import { CHOIX_BRUNO_TURFISTE, FICHES_SPECIALES_BRUNO_TURFISTE } from './_bruno_
 import { FONDS_BRUNO_TURFISTE } from './_bruno_turfiste_fonds.js';
 import { IMAGE_ALGORITHME_QUINTE } from './_bruno_turfiste_algorithme_image.js';
 import { IMAGE_ALGORITHME_QUINTE_ARRIVEE } from './_bruno_turfiste_algorithme_arrivee_image.js';
+import { IMAGE_PADDOCK_ANNONCE } from './_paddock_annonce_image.js';
 import { prog, courseBrute } from './_jeu.js';
 
 export const PSEUDO_BRUNO_TURFISTE = 'brunoturfiste';
@@ -189,6 +190,7 @@ export async function imageBrunoTurfiste(jour, index, db) {
     const s = (FICHES_SPECIALES_BRUNO_TURFISTE[jour] || [])[index - 100];
     if (!s) return null;
     const fondSpecial = FONDS_BRUNO_TURFISTE[(s.fond || 0) % FONDS_BRUNO_TURFISTE.length];
+    if (s.cle === 'paddock-annonce-adresse') return imagePaddockAnnonce();
     if (s.cle === 'nouvel-algorithme-quinte') return imageAlgorithmeQuinteBrunoTurfiste();
     if (s.cle === 'nouvel-algorithme-quinte-arrivee') return imageAlgorithmeQuinteArriveeBrunoTurfiste();
     if (s.cle === 'gestion-capital') return imageGestionCapitalBrunoTurfiste(fondSpecial);
@@ -264,6 +266,13 @@ function imageJeuBrunoTurfiste(c, fond) {
 ${noms}
 <text x="60" y="${yApresNoms + 30}" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="600" fill="#ffffff">${echapper(c.prix)} · départ ${echapper(c.depart)}</text>
 <text x="60" y="${yApresNoms + 110}" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Bruno Turfiste</text>
+</svg>`;
+}
+
+// Annonce Paddock validée par Bruno : image entière, sans recadrage.
+function imagePaddockAnnonce() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<image href="${IMAGE_PADDOCK_ANNONCE}" x="0" y="0" width="1080" height="1350" preserveAspectRatio="xMidYMid meet"/>
 </svg>`;
 }
 

@@ -48,6 +48,13 @@
 // libre pour respecter le plafond d'une image toutes les trente minutes et
 // ne jamais retarder le Quinté+ ni le Pick 5. Aucune promesse de gain.
 export const FICHES_SPECIALES_BRUNO_TURFISTE = {
+  // Vendredi 01/01/2027 : annonce validée par Bruno après l'installation
+  // prouvée de l'icône Paddock sur son téléphone.
+  '2027-01-01': [
+    { cle: 'paddock-annonce-adresse', publication: '10h35', fond: 0,
+      titre: 'Nouveau : Paddock a son adresse',
+      description: 'Ouvrez paddock.n-turf.net dans Chrome, touchez « Enregistrer Paddock sur mon téléphone », puis acceptez l’installation. Une icône Paddock, rien que Paddock. N-TURF reste à sa place.' },
+  ],
   // Jeudi 31/12/2026 à 15h50 : Bruno demande une image de présentation du
   // nouvel algorithme Quinté+ des membres, publiée dans TA-GA-DADA depuis
   // sa capture de la page. Aucune provenance, aucune méthode, aucune
