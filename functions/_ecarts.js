@@ -13,20 +13,27 @@ export async function ecartsPros(db, col, ids, avant) {
     const ph = lot.map(() => '?').join(',');
     const condJour = avant ? 'AND jour < ?' : '';
     try {
+      // Deux lectures indexées plutôt qu'une sous-requête corrélée par ligne :
+      // d'abord la dernière victoire de chacun, ensuite le compte après elle.
       const rows = ((await db.prepare(
         `SELECT ${col} id, COUNT(*) total,
           MAX(CASE WHEN place = 1 THEN jour END) derniereVictoire,
-          SUM(CASE WHEN (${cle}) > COALESCE((SELECT MAX(${cle}) FROM an_partants w
-            WHERE w.${col} = an_partants.${col} AND w.place = 1 ${avant ? 'AND w.jour < ?' : ''}), '')
-            THEN 1 ELSE 0 END) ecart
+          MAX(CASE WHEN place = 1 THEN ${cle} END) derniereCle
          FROM an_partants WHERE ${col} IN (${ph}) AND place IS NOT NULL ${condJour}
          GROUP BY ${col}`)
-        .bind(...(avant ? [avant, ...lot, avant] : lot)).all()).results || []);
-      for (const r of rows) map[r.id] = {
-        ecart: r.ecart || 0, total: r.total || 0,
-        derniereVictoire: r.derniereVictoire || null,
-        sansVictoire: !r.derniereVictoire,
-      };
+        .bind(...lot, ...(avant ? [avant] : [])).all()).results || []);
+      const comptes = await db.batch(rows.map((r) => db.prepare(
+        `SELECT COUNT(*) ecart FROM an_partants
+         WHERE ${col} = ? AND place IS NOT NULL ${condJour} AND (${cle}) > ?`)
+        .bind(r.id, ...(avant ? [avant] : []), r.derniereCle || '')));
+      rows.forEach((r, i) => {
+        const c = comptes[i] && comptes[i].results && comptes[i].results[0];
+        map[r.id] = {
+          ecart: (c && c.ecart) || 0, total: r.total || 0,
+          derniereVictoire: r.derniereVictoire || null,
+          sansVictoire: !r.derniereVictoire,
+        };
+      });
     } catch (e) { /* sans écart inventé */ }
   }
   return map;

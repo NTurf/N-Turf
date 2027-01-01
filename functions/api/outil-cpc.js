@@ -403,7 +403,15 @@ export async function onRequestGet({ request, env }) {
   if (site && lim) site = { sel: site.sel.slice(0, 3), masques: Math.max(0, site.sel.length - 3), choix: [], notes: [] };
   const partants = (det.partants || []).filter((x) => !x.np);
   const piste = (() => { try { return infosCourse(b.c).piste || ''; } catch (e) { return ''; } })();
-  await archives(db, jour, hippo, det.discipline || '', det.distance || 0, partants, piste);
+  // Les archives enrichissent, elles ne doivent jamais bloquer les partants :
+  // passé cinq secondes, la sélection part avec les faits du jour seuls.
+  for (const p of partants) p.arch = p.arch || {};
+  try {
+    await Promise.race([
+      archives(db, jour, hippo, det.discipline || '', det.distance || 0, partants, piste),
+      new Promise((res) => setTimeout(res, 5000)),
+    ]);
+  } catch (e) { /* faits du jour seulement */ }
   return json({
     jour, r: R, c: Cn, hippo, site,
     course: { libelle: det.libelle, heure: det.heure, discipline: det.discipline, distance: det.distance,

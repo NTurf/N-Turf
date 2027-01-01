@@ -212,8 +212,12 @@ function criteresHtml(){
   return '<button type="button" data-n="'+n+'"'+(n===nombre?' class="on"':'')+'>'+n+'</button>'}).join('');
  document.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){nombre=+b.dataset.n;criteresHtml();rendre()}});
 }
-function api(q){return fetch('/api/outil-cpc?'+q,{credentials:'same-origin',cache:'no-store'}).then(function(r){
- return r.json().then(function(d){if(!r.ok)throw new Error(d.erreur||'Erreur');return d})})}
+function api(q,essai){essai=essai||0;
+ return fetch('/api/outil-cpc?'+q,{credentials:'same-origin',cache:'no-store'}).then(function(r){
+  return r.json().then(function(d){if(!r.ok)throw new Error(d.erreur||'Erreur');return d})})
+ .catch(function(e){
+  if(essai<2)return new Promise(function(res){setTimeout(res,1200*(essai+1))}).then(function(){return api(q,essai+1)});
+  throw e})}
 var reunions=[];
 function remplirCourses(){
  var re=reunions[+$('reuSel').value];if(!re)return;
@@ -225,6 +229,7 @@ function chargerCourse(){
  var re=reunions[+$('reuSel').value];if(!re)return;
  var c=(re.courses||[])[+$('courseSel').value];if(!c)return;
  $('courseTitre').textContent='Chargement…';
+ $('sel').textContent='Chargement…';$('selPhrase').textContent='Je charge les partants de cette course.';
  api('course=1&jour='+$('jourSel').value+'&r='+re.r+'&c='+c.c).then(function(d){
   D=d;cal=d.calibrages||cal;
   var h=d.course.heure?new Date(d.course.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
@@ -232,7 +237,8 @@ function chargerCourse(){
    +(d.course.distance?' · '+d.course.distance+' m':'')+(d.course.piste?' · '+d.course.piste:'')
    +(d.site&&d.site.masques?' · synthèse complète après participation du jour':'');
   rendre();
- }).catch(function(e){$('courseTitre').textContent=e.message});
+ }).catch(function(e){$('courseTitre').textContent=e.message;
+  $('sel').textContent='—';$('selPhrase').textContent='Les partants ne sont pas arrivés. Change de course ou recharge la page, ta connexion et tes réglages sont gardés.'});
 }
 function chargerJour(){
  api('jour='+$('jourSel').value).then(function(d){
