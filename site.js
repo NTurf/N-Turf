@@ -6,8 +6,9 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
 // uniquement sur ordinateur. Sur téléphone, le lien direct est inchangé.
 document.addEventListener('click', function(e){
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  if (!window.matchMedia('(min-width: 901px) and (pointer: fine)').matches) return;
   var a = e.target && e.target.closest ? e.target.closest('a[href^="https://racing-life.n-turf.net/"]') : null;
+  if (a && location.hostname !== 'racing-life.n-turf.net') { var u=new URL(a.href); if(u.pathname==='/'||u.pathname===''){u.pathname='/mon-ecurie.html';u.search='?de=nturf';u.hash='#chevaux';a.href=u.href;} }
+  if (!window.matchMedia('(min-width: 901px) and (pointer: fine)').matches) return;
   if (!a || location.hostname === 'racing-life.n-turf.net') return;
   e.preventDefault();
   var onglet = window.open(a.href, '_blank');
@@ -242,6 +243,9 @@ window.lienCheval = function(nom, pays, d){
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
   var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
   var estRacingLifeAutonome = location.hostname === 'racing-life.n-turf.net';
+  var vientDeNturf = false;
+  if (estRacingLifeAutonome) { try { if (new URLSearchParams(location.search).get('de')==='nturf' || /^https:\/\/n-turf\.net\//.test(document.referrer||'')) sessionStorage.setItem('nt_de_nturf','1'); vientDeNturf = sessionStorage.getItem('nt_de_nturf')==='1'; } catch(e) {} }
+  var libelleNturf = vientDeNturf ? 'Retour N-TURF' : 'Ajouter aussi N-TURF';
   if (estRacingLifeAutonome) estEcurie = true;
   // 26/12/2026 (Bruno) : la messagerie garde l'enveloppe du monde d'où l'on vient
   // (Racing Life, Coulisses des Courses ou Pronostics), onglets de gauche compris.
@@ -312,7 +316,7 @@ window.lienCheval = function(nom, pays, d){
     ['/reglements-manager.html', '📜 Les règlements des concours']
   ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
-  var tabs = estRacingLifeAutonome ? [['/', 'Racing Life'], null].concat(ECURIE.slice(5), [null, ['https://n-turf.net/', 'Ajouter aussi N-TURF']])
+  var tabs = estRacingLifeAutonome ? [['/', 'Racing Life'], null].concat(ECURIE.slice(5), [null, ['https://n-turf.net/', libelleNturf]])
            : estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
            : [['/', 'Accueil']].concat(PRONOS);
   function liens(l){ return l.map(function(t){ return t && t[0] === '#h' ? '<div class="navh">' + t[1] + '</div>' : t && t[0] === '#s' ? '<span style="display:block;padding:7px 14px;opacity:.55;font-size:.95em">' + t[1] + '</span>' : t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
@@ -380,7 +384,7 @@ window.lienCheval = function(nom, pays, d){
       '<a href="/concours-manager.html"' + (/^\/concours-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Concours</a>' +
       '<a href="/tchat-manager.html"' + (/^\/tchat-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Tchat</a>' +
       '<a href="/fil-manager.html"' + (/^\/fil-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Fil des écuries</a>' +
-      (estRacingLifeAutonome ? '<a class="ntjeu-nturf" href="https://n-turf.net/">Ajouter aussi N-TURF</a>' : '<a class="ntjeu-nturf" href="/">N-TURF</a>');
+      (estRacingLifeAutonome ? '<a class="ntjeu-nturf" href="https://n-turf.net/">' + libelleNturf + '</a>' : '<a class="ntjeu-nturf" href="/">N-TURF</a>');
     h.appendChild(qnav);
   }
   // 20/12/2026 (Bruno) : le logo Racing Life (vert et or) en bannière du monde Racing Life
@@ -578,7 +582,7 @@ window.lienCheval = function(nom, pays, d){
   // Retrouvez-nous sur les réseaux (07/12/2026) : ajouter une ligne ici pour un nouveau réseau
   var RESEAUX = [['Facebook', 'https://www.facebook.com/share/1EupX2bB8X/', '#1E5BB5'], ['TikTok', 'https://www.tiktok.com/@zenico2a', '#0D1E3D']];
   f.innerHTML = estRacingLifeAutonome ?
-    '<p>Racing Life — la passion du cheval, avant tout.<br><a href="https://n-turf.net/">Ajouter aussi N-TURF</a></p>' :
+     '<p>Racing Life — la passion du cheval, avant tout.<br><a href="https://n-turf.net/">' + libelleNturf + '</a></p>' :
     '<p class="reseaux"><b>Retrouvez-nous</b>' + RESEAUX.map(function(r){ return '<a href="' + r[1] + '" target="_blank" rel="noopener" style="background:' + r[2] + '">' + r[0] + '</a>'; }).join('') + '</p>' +
     '<p>Jeu responsable · Interdit aux mineurs<br>Joueurs Info Service : 09 74 75 13 13</p>' +
     '<p><a href="/a-propos.html">À propos</a>·<a href="/partenariats.html">Partenariats</a>·<a href="/installer.html">Installer l\'application</a>·<a href="/contact.html">Contactez-nous</a>·<a href="/plan.html">Plan du site</a>·<a href="/mentions-legales.html">Mentions légales</a>·<a href="/confidentialite.html">Confidentialité</a></p>' +
@@ -617,6 +621,7 @@ window.lienCheval = function(nom, pays, d){
       }
       if (m.analyses || /\/analyses(\.html)?$/.test(location.pathname)) lienAna.forEach(function(a){ a.style.display = ''; });
       if (m.connecte) {
+        if (estRacingLifeAutonome) document.querySelectorAll('a').forEach(function(a){ if(a.textContent.trim()==='Ajouter aussi N-TURF') a.textContent='Retour N-TURF'; });
         // 26/12/2026 (Bruno) : forme driver/jockey — encadré en gros à la prochaine visite de chaque
         // joueur, quelle que soit la page, jusqu'au clic « J'ai compris » qui mène à l'entraînement.
         // Bonus +10 % si forme entretenue, malus −10 % si négligée, aucune pénalité avant, 14 jours de grâce.
