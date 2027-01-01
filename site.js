@@ -354,11 +354,12 @@ window.lienCheval = function(nom, pays, d){
       '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +
     (estRacingLifeAutonome ? '' : '<div class="ntcr"><a id="cpbCrea" href="/lives.html"' + (estCrea ? ' class="on"' : '') + '>Créateurs de contenu</a></div>') +
-    (estAccueil || estRacingLifeAutonome ? '' : (function(){ var m = NT_MONDE;
+    (estAccueil && !estRacingLifeAutonome ? '' : (function(){ var m = estRacingLifeAutonome ? 'e' : NT_MONDE;
+      var base = estRacingLifeAutonome ? 'https://n-turf.net' : '';
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
-        '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>' +
-        '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
-        '<a href="https://racing-life.n-turf.net/"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
+        '<a href="' + base + '/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>' +
+        '<a href="' + base + '/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
+        '<a href="https://racing-life.n-turf.net/mon-ecurie.html?de=nturf#chevaux"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
         ''; })()) +
     (estRacingLifeAutonome ? '' : '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>') +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';

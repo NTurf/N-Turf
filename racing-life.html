@@ -17,6 +17,10 @@
 .hero .sous{color:#B8892A;font-weight:800;letter-spacing:.18em;margin-top:8px;text-transform:uppercase}
 .hero p{font-size:17px;line-height:1.5;margin:16px auto 0;max-width:540px}
 .hero .par{margin-top:12px;font-size:14px;color:#5B735F}.hero .par a{color:#243A56;font-weight:800;text-decoration:none}
+.mondes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;background:#fff;border-bottom:1px solid #DCE8D8}
+.mondes a{display:flex;align-items:center;justify-content:center;gap:7px;height:40px;border:1px solid #C3D0E6;background:#fff;color:#0e2a5c;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden}
+.mondes a img{width:40px;height:100%;object-fit:cover;flex:none}.mondes a img.lg{object-fit:contain;padding:2px}.mondes a.on{background:#1E4D2E;color:#fff;border-color:#C9960C}.mondes a:hover{border-color:#B8892A}
+@media(max-width:700px){.mondes{gap:4px;padding:4px}.mondes a{height:36px;font-size:12.5px;gap:3px}.mondes a img{width:22px}}
 .menu-racing{position:sticky;top:0;z-index:60;display:flex;gap:4px;align-items:center;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:5px 6px;background:rgba(255,255,255,.98);border-bottom:2px solid #D3B878}
 .menu-racing::-webkit-scrollbar{display:none}
 .menu-racing a{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid #B9CDB4;background:#F7FBF2;color:#216B43;text-decoration:none;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap}
@@ -56,6 +60,11 @@ footer{text-align:center;padding:18px;color:#4F6B52;line-height:1.6}footer a{col
 </head>
 <body>
 <div class="wrap">
+<nav class="mondes" aria-label="Les trois mondes N-TURF">
+<a href="https://n-turf.net/acteurs.html"><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>
+<a href="https://n-turf.net/#pronos"><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>
+<a href="/mon-ecurie.html#chevaux" class="on"><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg"><span>Racing Life</span></a>
+</nav>
 <nav class="menu-racing" aria-label="Menu Racing Life">
 <a href="/mon-ecurie.html#chevaux">Mon écurie</a>
 <a href="/ecurie.html">Présentation</a>
