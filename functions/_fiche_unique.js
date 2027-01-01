@@ -71,6 +71,16 @@ export async function contexteFiche(db, uid, entree = {}) {
             .bind(jour, reunion, course, num).first()
         : null;
   } catch (e) { /* partants pas encore lus */ }
+  if (!partant && nom) {
+    // Réunion ou numéro de course corrigé après coup : retrouver quand même
+    // la course réelle du même cheval le même jour, sans inventer de sélection.
+    try {
+      partant = await db.prepare(`SELECT num, cheval, hippo, place, disc FROM an_partants
+        WHERE jour = ? AND UPPER(cheval) = ? AND place IS NOT NULL
+        ORDER BY (reunion = ? AND course = ?) DESC, reunion, course LIMIT 1`)
+        .bind(jour, nom, reunion, course).first();
+    } catch (e) { /* partants pas encore lus */ }
+  }
   if (partant) {
     nom = haut(partant.cheval) || nom;
     num = num || partant.num || 0;
@@ -98,6 +108,10 @@ export async function contexteFiche(db, uid, entree = {}) {
   try {
     monte = await db.prepare(`SELECT * FROM ec_montes WHERE uid = ? AND jour = ? AND reunion = ? AND course = ?
       AND UPPER(cheval) = ? AND statut <> 'annule' ORDER BY id LIMIT 1`).bind(uid, jour, reunion, course, nom).first();
+    if (!monte) {
+      monte = await db.prepare(`SELECT * FROM ec_montes WHERE uid = ? AND jour = ?
+        AND UPPER(cheval) = ? AND statut <> 'annule' ORDER BY id LIMIT 1`).bind(uid, jour, nom).first();
+    }
     if (monte) {
       num = num || monte.num || 0;
       fam = fam || monte.fam || '';
@@ -160,6 +174,60 @@ export async function contexteFiche(db, uid, entree = {}) {
   return ctx.contextes.length ? ctx : null;
 }
 
+// Fiche déjà écrite ailleurs pour le même cheval le même jour, même si la
+// réunion ou le numéro de course a été corrigé, ou si elle vient d'« Un cheval
+// par course » / du concours : elle doit remplir la fiche unique, pas rester
+// invisible pendant que l'écran redemande un commentaire « à faire ».
+async function sourcesSupplementaires(db, ctx) {
+  const out = [];
+  const ajouter = (table, rows) => {
+    for (const r of rows || []) out.push({ cle: 'source-' + table, table, ...r });
+  };
+  try {
+    ajouter('ec_recits', ((await db.prepare(`SELECT r.* FROM ec_recits r JOIN ec_chevaux c ON c.id = r.cheval
+      WHERE r.uid = ? AND r.jour = ? AND UPPER(c.nom) = ? AND c.fam = ? ORDER BY r.id`)
+      .bind(ctx.uid, ctx.jour, ctx.nom, ctx.fam).all()).results || []));
+  } catch (e) {}
+  try {
+    ajouter('ec_recits_monte', ((await db.prepare(`SELECT * FROM ec_recits_monte
+      WHERE uid = ? AND jour = ? AND UPPER(cheval) = ? ORDER BY id`)
+      .bind(ctx.uid, ctx.jour, ctx.nom).all()).results || []));
+  } catch (e) {}
+  try {
+    ajouter('ec_commentaires', ((await db.prepare(`SELECT * FROM ec_commentaires
+      WHERE uid = ? AND (cible LIKE ? OR cible LIKE ?) ORDER BY id`)
+      .bind(ctx.uid, `course-cheval:${ctx.fam}|${ctx.nom}|${ctx.jour}|%`,
+        `un-par-course-cheval:${ctx.jour}|%|${ctx.nom}`).all()).results || []));
+  } catch (e) {}
+  try {
+    ajouter('ec_commentaires', ((await db.prepare(`SELECT c.* FROM ec_commentaires c
+      JOIN ec_montes m ON m.uid = c.uid AND c.cible = 'monte:' || m.jour || '|' || m.reunion || '|' || m.course
+      WHERE c.uid = ? AND m.jour = ? AND UPPER(m.cheval) = ? ORDER BY c.id`)
+      .bind(ctx.uid, ctx.jour, ctx.nom).all()).results || []));
+  } catch (e) {}
+  try {
+    const j = await db.prepare('SELECT partants FROM concours_jours WHERE date = ?').bind(ctx.jour).first();
+    const p = await db.prepare('SELECT chevaux FROM concours_pronos_tm WHERE user_id = ? AND date = ?').bind(ctx.uid, ctx.jour).first();
+    if (j && p) {
+      let partants = [];
+      try { partants = JSON.parse(j.partants || '[]'); } catch (e) {}
+      const ligne = partants.find((x) => haut(x.nom) === ctx.nom);
+      const choisis = String(p.chevaux || '').split(/[^0-9]+/).filter(Boolean).map(Number);
+      if (ligne && ligne.n && choisis.includes(+ligne.n)) {
+        ajouter('ec_commentaires', ((await db.prepare('SELECT * FROM ec_commentaires WHERE uid = ? AND cible = ? ORDER BY id')
+          .bind(ctx.uid, `concours-tm:${ctx.jour}`).all()).results || []));
+      }
+    }
+  } catch (e) {}
+  const vus = new Set();
+  return out.filter((r) => {
+    const k = r.table + ':' + r.id;
+    if (vus.has(k)) return false;
+    vus.add(k);
+    return true;
+  });
+}
+
 async function enregistrements(db, ctx) {
   const out = [];
   if (ctx.proprietaire) {
@@ -188,6 +256,7 @@ async function enregistrements(db, ctx) {
       if (c) out.push({ cle: c.cle, ...x });
     }
   }
+  out.push(...await sourcesSupplementaires(db, ctx));
   return out;
 }
 
@@ -223,16 +292,42 @@ export async function synchroniserFiche(db, uid, entree, texte, statut = 'attent
   const id = await identite(db, uid);
   const ops = [];
   for (const c of ctx.contextes) {
-    const deja = recs.filter((r) => r.cle === c.cle).sort((a, b) => (b.statut !== 'refuse') - (a.statut !== 'refuse') || b.id - a.id)[0];
+    let deja = recs.filter((r) => r.cle === c.cle).sort((a, b) => (b.statut !== 'refuse') - (a.statut !== 'refuse') || b.id - a.id)[0];
+    if (!deja) {
+      // Ancienne fiche du même cheval le même jour, sous un doublon ou une
+      // réunion/course corrigée : la consolider au lieu d'en créer une deuxième.
+      const sources = recs.filter((r) => r.table && r.statut !== 'refuse');
+      if (c.cle === 'proprietaire') deja = sources.filter((r) => r.table === 'ec_recits').sort((a, b) => b.id - a.id)[0];
+      else if (c.cle === 'monte') deja = sources.filter((r) => r.table === 'ec_recits_monte').sort((a, b) => b.id - a.id)[0];
+      else if (c.cible) {
+        const prefixe = c.cible.split(':')[0] + ':';
+        deja = sources.filter((r) => r.table === 'ec_commentaires' && String(r.cible || '').startsWith(prefixe))
+          .sort((a, b) => b.id - a.id)[0];
+      }
+      if (deja && (deja.statut === 'valide' || deja.paye)) {
+        if (c.cle === 'proprietaire' && deja.cheval !== ctx.proprietaire.id)
+          ops.push(db.prepare('UPDATE ec_recits SET cheval = ?, reunion = ?, course = ? WHERE id = ?')
+            .bind(ctx.proprietaire.id, ctx.reunion, ctx.course, deja.id));
+        else if (c.cle === 'monte' && deja.monte !== ctx.monte.id)
+          ops.push(db.prepare('UPDATE ec_recits_monte SET monte = ?, reunion = ?, course = ? WHERE id = ?')
+            .bind(ctx.monte.id, ctx.reunion, ctx.course, deja.id));
+        else if (c.cible && deja.cible !== c.cible)
+          ops.push(db.prepare('UPDATE ec_commentaires SET cible = ? WHERE id = ?').bind(c.cible, deja.id));
+        continue;
+      }
+    }
     if (deja && (deja.statut === 'valide' || deja.paye)) continue;
     if (c.cle === 'proprietaire' && deja && deja.cheval !== ctx.proprietaire.id) {
-      ops.push(db.prepare('UPDATE ec_recits SET texte = ?, cree = ?, statut = ? WHERE id = ?')
-        .bind(texte, jourParis(0), statut, deja.id));
+      ops.push(db.prepare('UPDATE ec_recits SET cheval = ?, reunion = ?, course = ?, texte = ?, cree = ?, statut = ? WHERE id = ?')
+        .bind(ctx.proprietaire.id, ctx.reunion, ctx.course, texte, jourParis(0), statut, deja.id));
     } else if (c.cle === 'proprietaire') {
       ops.push(db.prepare(`INSERT INTO ec_recits (cheval, uid, jour, reunion, course, texte, cree, statut, paye)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)
         ON CONFLICT(cheval, uid, jour, reunion, course) DO UPDATE SET texte = excluded.texte, cree = excluded.cree, statut = excluded.statut`)
         .bind(ctx.proprietaire.id, uid, ctx.jour, ctx.reunion, ctx.course, texte, jourParis(0), statut));
+    } else if (c.cle === 'monte' && deja && deja.monte !== ctx.monte.id) {
+      ops.push(db.prepare('UPDATE ec_recits_monte SET monte = ?, reunion = ?, course = ?, texte = ?, cree = ?, statut = ? WHERE id = ?')
+        .bind(ctx.monte.id, ctx.reunion, ctx.course, texte, jourParis(0), statut, deja.id));
     } else if (c.cle === 'monte') {
       ops.push(db.prepare(`INSERT INTO ec_recits_monte (monte, uid, jour, reunion, course, num, cheval, fam, hippo, place, disc, texte, cree, statut, paye)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
@@ -240,8 +335,8 @@ export async function synchroniserFiche(db, uid, entree, texte, statut = 'attent
         .bind(ctx.monte.id, uid, ctx.jour, ctx.reunion, ctx.course, ctx.num, ctx.nom, ctx.fam, ctx.hippo || null,
           ctx.place, ctx.disc, texte, jourParis(0), statut));
     } else if (deja && deja.statut !== 'refuse') {
-      ops.push(db.prepare("UPDATE ec_commentaires SET texte = ?, libelle = ?, ecurie = ?, statut = ?, cree = datetime('now') WHERE id = ?")
-        .bind(texte.slice(0, 500), libelleCommentaire(ctx, c.cle), id.ecurie, statut, deja.id));
+      ops.push(db.prepare("UPDATE ec_commentaires SET cible = ?, texte = ?, libelle = ?, ecurie = ?, statut = ?, cree = datetime('now') WHERE id = ?")
+        .bind(c.cible, texte.slice(0, 500), libelleCommentaire(ctx, c.cle), id.ecurie, statut, deja.id));
     } else {
       ops.push(db.prepare('INSERT INTO ec_commentaires (cible, libelle, uid, auteur, ecurie, texte, statut) VALUES (?, ?, ?, ?, ?, ?, ?)')
         .bind(c.cible, libelleCommentaire(ctx, c.cle), uid, id.auteur, id.ecurie, texte.slice(0, 500), statut));
@@ -263,6 +358,8 @@ export async function effacerFiche(db, uid, entree) {
   const cibles = ctx.contextes.filter((c) => c.cible).map((c) => c.cible);
   if (cibles.length) ops.push(db.prepare(`DELETE FROM ec_commentaires WHERE uid = ? AND cible IN (${cibles.map(() => '?').join(',')}) AND statut <> 'valide' AND paye = 0`)
     .bind(uid, ...cibles));
+  for (const r of recs.filter((x) => x.table && x.statut !== 'valide' && !x.paye))
+    ops.push(db.prepare(`DELETE FROM ${r.table} WHERE id = ? AND uid = ?`).bind(r.id, uid));
   if (ops.length) await db.batch(ops);
   return { ok: true, contexte: ctx };
 }
@@ -271,6 +368,7 @@ export async function refuserFiche(db, uid, entree, texte) {
   const s = await synchroniserFiche(db, uid, entree, texte, 'refuse');
   if (!s) return null;
   const ctx = s.contexte;
+  const recs = await enregistrements(db, ctx);
   const ops = [];
   if (ctx.proprietaire) ops.push(db.prepare("UPDATE ec_recits SET statut = 'refuse' WHERE cheval = ? AND uid = ? AND jour = ? AND reunion = ? AND course = ? AND statut <> 'valide' AND paye = 0")
     .bind(ctx.proprietaire.id, uid, ctx.jour, ctx.reunion, ctx.course));
@@ -279,6 +377,8 @@ export async function refuserFiche(db, uid, entree, texte) {
   const cibles = ctx.contextes.filter((c) => c.cible).map((c) => c.cible);
   if (cibles.length) ops.push(db.prepare(`UPDATE ec_commentaires SET statut = 'refuse' WHERE uid = ? AND cible IN (${cibles.map(() => '?').join(',')}) AND statut <> 'valide' AND paye = 0`)
     .bind(uid, ...cibles));
+  for (const r of recs.filter((x) => x.table && x.statut !== 'valide' && !x.paye))
+    ops.push(db.prepare(`UPDATE ${r.table} SET statut = 'refuse' WHERE id = ? AND uid = ?`).bind(r.id, uid));
   if (ops.length) await db.batch(ops);
   return { ok: true, contexte: ctx, contextes: ctx.contextes };
 }
@@ -300,8 +400,9 @@ export async function validerFiche(db, uid, entree, texte) {
     if (!r) continue;
     let prime = 0;
     if (c.cle === 'proprietaire') {
-      const deja = await db.prepare('SELECT 1 FROM ec_recits WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND paye = 1')
-        .bind(ctx.proprietaire.id, ctx.jour, ctx.reunion, ctx.course).first();
+      const deja = await db.prepare(`SELECT 1 FROM ec_recits r JOIN ec_chevaux c ON c.id = r.cheval
+        WHERE r.jour = ? AND UPPER(c.nom) = ? AND c.fam = ? AND r.paye = 1 LIMIT 1`)
+        .bind(ctx.jour, ctx.nom, ctx.fam).first();
       const premier = await db.prepare('SELECT MIN(id) m FROM ec_recits WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ?')
         .bind(ctx.proprietaire.id, ctx.jour, ctx.reunion, ctx.course).first();
       prime = !r.paye && !deja && premier && premier.m === r.id ? PRIME_PROPRIO : 0;
@@ -314,9 +415,20 @@ export async function validerFiche(db, uid, entree, texte) {
       if (prime) ops.push(...mouv(db, uid, prime,
         `Compte rendu de monte validé · ${titre(ctx.nom)} (${fr(ctx.jour)}) : 400 fers + 100 de surplus`, null, `rpm-${r.id}`));
     } else {
-      prime = !r.paye && id.joueur ? PRIME_COMMENTAIRE : 0;
+      let dejaPaye = false;
+      try {
+        const motifs = {
+          'commentaire-course': `com-${uid}-course-cheval:${ctx.fam}|${ctx.nom}|${ctx.jour}|%`,
+          'commentaire-monte': `com-${uid}-monte:${ctx.jour}|%`,
+          'commentaire-un-par-course': `com-${uid}-un-par-course-cheval:${ctx.jour}|%|${ctx.nom}`,
+          'commentaire-concours': `com-${uid}-concours-tm:${ctx.jour}`,
+        };
+        dejaPaye = !!(motifs[c.cle] && await db.prepare('SELECT 1 FROM ec_mouv WHERE uid = ? AND cle LIKE ? LIMIT 1')
+          .bind(uid, motifs[c.cle]).first());
+      } catch (e) {}
+      prime = !r.paye && !dejaPaye && id.joueur ? PRIME_COMMENTAIRE : 0;
       ops.push(db.prepare("UPDATE ec_commentaires SET statut = 'valide', paye = ?, valide = datetime('now') WHERE id = ?")
-        .bind(r.paye || prime ? 1 : 0, r.id));
+        .bind(r.paye || prime || dejaPaye ? 1 : 0, r.id));
       if (prime) ops.push(...mouv(db, uid, prime, `Commentaire validé · ${libelleCommentaire(ctx, c.cle)}`, null, `com-${uid}-${c.cible}`));
     }
     if (prime) { payes.push({ ...c, prime }); total += prime; }

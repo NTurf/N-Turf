@@ -1146,8 +1146,21 @@ export async function etatJoueur(db, uid) {
       // Fiche unique : un texte déjà écrit en monte ou en concours remplit aussi
       // le compte rendu propriétaire, sans le réécrire.
       try { await retrouverFiche(db, uid, { jour: x.jour, reunion: x.reunion, course: x.course, nom: c.nom, fam: c.fam }); } catch (e) {}
-      x.recits = ((await db.prepare('SELECT r.uid, r.texte, r.statut, r.paye, j.nom ecurie FROM ec_recits r JOIN ec_joueurs j ON j.uid = r.uid WHERE r.cheval = ? AND r.jour = ? AND r.reunion = ? AND r.course = ? ORDER BY r.id')
-        .bind(c.id, x.jour, x.reunion, x.course).all()).results || []).map((y) => ({ ecurie: y.ecurie, texte: y.texte, moi: y.uid === uid, statut: y.statut, paye: y.paye }));
+      // Même cheval en doublon ou réunion/course corrigée : le compte rendu déjà
+      // écrit doit rester visible au-dessus du commentaire, sinon l'écran
+      // redemande une fiche pourtant remplie.
+      const recitsBruts = ((await db.prepare(`SELECT r.uid, r.texte, r.statut, r.paye, j.nom ecurie
+        FROM ec_recits r JOIN ec_chevaux ch ON ch.id = r.cheval JOIN ec_joueurs j ON j.uid = r.uid
+        WHERE UPPER(ch.nom) = UPPER(?) AND ch.fam = ? AND r.jour = ?
+        ORDER BY (r.cheval = ? AND r.reunion = ? AND r.course = ?) DESC, r.id`)
+        .bind(c.nom, c.fam, x.jour, c.id, x.reunion, x.course).all()).results || []);
+      const vusRecits = new Set();
+      x.recits = recitsBruts.filter((y) => {
+        const k = y.uid + '|' + y.texte;
+        if (vusRecits.has(k)) return false;
+        vusRecits.add(k);
+        return true;
+      }).map((y) => ({ ecurie: y.ecurie, texte: y.texte, moi: y.uid === uid, statut: y.statut, paye: y.paye }));
     }
     c.courses = cs;
     // 20/12/2026 : sa prochaine course déjà au programme (aujourd'hui ou demain), d'après les partants lus pour les alertes
