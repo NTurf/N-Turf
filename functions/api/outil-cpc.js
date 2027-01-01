@@ -134,35 +134,49 @@ const tauxTest = (pl, n) => (n >= 2 ? pl / n : 0);
 // Notation identique à celle de la page outil-course-par-course.html.
 function noterTest(coches, jour, partants, site) {
   const sel = (site && site.sel) || [], choix = (site && site.choix) || [], notes = (site && site.notes) || [];
-  const cotes = partants.map((p) => p.cote || 0).filter(Boolean).sort((a, b) => a - b);
-  const rks = partants.map((p) => (p.arch && p.arch.rkMin) || 0).filter(Boolean).sort((a, b) => a - b);
-  const gains = partants.map((p) => (p.arch && p.arch.gains) || 0).filter(Boolean).sort((a, b) => b - a);
-  return partants.map((p) => {
-    const a = p.arch || {}; let s = 0;
-    const add = (k, v) => { if (coches[k] && v) s += v; };
-    const i = sel.indexOf(p.n); add('synthese', i >= 0 ? (8 - i) * 3 : 0);
-    add('souvent', tauxTest(a.places, a.courses) * 18);
-    add('regularite', musiqueScoreTest(p.musique) * 1.4);
-    add('discipline', tauxTest(a.plDisc, a.nDisc) * 14);
-    const ri = rks.indexOf(a.rkMin); add('chronos', a.rkMin && ri >= 0 ? Math.max(0, 12 - ri * 2) : 0);
-    add('driver', a.formeMonte != null ? a.formeMonte / 6 : 0);
-    add('entraineur', a.formeEntr != null ? a.formeEntr / 6 : 0);
-    add('parcours', tauxTest(a.plHippo, a.nHippo) * 14);
-    add('terrain', tauxTest(a.plPiste, a.nPiste) * 12);
-    add('corde', p.corde && p.corde <= 5 ? 6 + tauxTest(a.plCordeIn, a.nCordeIn) * 8 : (p.corde ? 1 : 0));
-    add('distance', tauxTest(a.plDist, a.nDist) * 12);
-    add('recul', p.recul ? -Math.min(10, p.recul / 5) : 4);
-    add('ageSexe', p.age >= 4 && p.age <= 7 ? 4 : 1);
-    const gi = gains.indexOf(a.gains); add('gains', a.gains && gi >= 0 ? Math.max(0, 10 - gi) : 0);
+  const actifs = Object.keys(coches);
+  const tauxL = (pl, n) => (n >= 1 ? (pl + 0.5) / (n + 2) : null);
+  const brutes = partants.map((p) => {
+    const a = p.arch || {}; const i = sel.indexOf(p.n);
     const repos = a.dernier ? Math.round((Date.parse(jour) - Date.parse(a.dernier)) / 86400000) : null;
-    add('repos', repos != null ? (repos >= 14 && repos <= 60 ? 6 : repos > 90 ? 2 : 3) : 0);
-    add('oeilleres', p.oeil ? 5 : 0);
-    add('ferrure', /D4|DA|DP/.test(p.fer || '') ? 7 : (p.fer ? 3 : 0));
-    const ci = cotes.indexOf(p.cote); add('cote', p.cote && ci >= 0 ? Math.max(0, 12 - ci * 1.5) : 0);
-    add('outsiders', p.cote >= 8 && p.cote <= 25 ? 7 : 0);
-    add('objectif', (choix.includes(p.n) ? 10 : 0) + (notes.includes(p.n) ? 8 : 0) + (repos > 60 ? 5 : 0) + (/D4/.test(p.fer || '') ? 4 : 0));
-    return { p, s };
-  }).sort((x, y) => y.s - x.s || x.p.n - y.p.n);
+    return {
+      synthese: i >= 0 ? 100 - i * 10 : 0,
+      souvent: a.courses >= 1 ? tauxL(a.places, a.courses) : null,
+      regularite: p.musique ? musiqueScoreTest(p.musique) : null,
+      discipline: tauxL(a.plDisc, a.nDisc),
+      outsiders: p.cote ? -Math.abs(p.cote - 15) : null,
+      objectif: (choix.includes(p.n) ? 3 : 0) + (notes.includes(p.n) ? 2 : 0) + (repos > 60 ? 1 : 0) + (/D4/.test(p.fer || '') ? 1 : 0),
+      chronos: a.rkMin ? -a.rkMin : null,
+      ferrure: /D4/.test(p.fer || '') ? 3 : /DA|DP/.test(p.fer || '') ? 2 : (p.fer ? 1 : 0),
+      ageSexe: p.age ? -Math.abs(p.age - 5.5) : null,
+      gains: a.gains ? Math.log(a.gains) : null,
+      repos: repos != null ? -Math.abs(repos - 35) : null,
+      oeilleres: p.oeil ? 1 : 0,
+      driver: a.formeMonte != null ? a.formeMonte : null,
+      entraineur: a.formeEntr != null ? a.formeEntr : null,
+      cote: p.cote ? -Math.log(p.cote) : null,
+      parcours: tauxL(a.plHippo, a.nHippo),
+      terrain: tauxL(a.plPiste, a.nPiste),
+      corde: p.corde ? -p.corde + (a.nCordeIn >= 1 ? tauxL(a.plCordeIn, a.nCordeIn) * 2 : 0) : null,
+      distance: tauxL(a.plDist, a.nDist),
+      recul: -(p.recul || 0),
+    };
+  });
+  const points = partants.map(() => ({}));
+  for (const k of actifs) {
+    const vals = brutes.map((b) => b[k]).filter((v) => v != null && isFinite(v));
+    const distinct = [...new Set(vals)];
+    partants.forEach((p, idx) => {
+      const v = brutes[idx][k];
+      if (v == null || !isFinite(v) || distinct.length < 2 || (v === 0 && ['synthese','objectif','oeilleres'].includes(k))) { points[idx][k] = 0; return; }
+      const moins = vals.filter((x) => x < v).length;
+      const egaux = vals.filter((x) => x === v).length;
+      points[idx][k] = Math.round(100 * (moins + (egaux - 1) / 2) / (vals.length - 1));
+    });
+  }
+  return partants.map((p, idx) => ({
+    p, s: actifs.length ? actifs.reduce((t, k) => t + points[idx][k], 0) / actifs.length : 0,
+  })).sort((x, y) => y.s - x.s || x.p.n - y.p.n);
 }
 
 async function testReglage(db, coches, nombre, maxCourses) {
