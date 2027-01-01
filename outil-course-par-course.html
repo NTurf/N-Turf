@@ -94,7 +94,7 @@ var D=null, cal={}, nombre=3;
 var GROUPES=[
  {t:'La base',c:[['synthese','Synthèse N-TURF'],['souvent','Souvent devant'],['regularite','Régularité récente'],['discipline','Forme dans la discipline'],['outsiders','Outsiders possibles'],['objectif','Cheval à l’objectif']]},
  {t:'Le cheval',c:[['chronos','Chronos'],['ferrure','Ferrure'],['ageSexe','Âge et sexe'],['gains','Gains et classe'],['repos','Repos'],['oeilleres','Œillères et équipement']]},
- {t:'L’entourage',c:[['driver','Driver / jockey'],['entraineur','Entraîneur'],['cote','Cote']]},
+ {t:'L’entourage',c:[['driver','Driver / jockey'],['entraineur','Entraîneur'],['ecartGrand','Écart entourage important'],['ecartPetit','Entourage en réussite'],['cote','Cote']]},
  {t:'Les conditions',c:[['parcours','Aptitude au parcours'],['terrain','Aptitude au terrain (galop)'],['corde','Corde (galop)'],['distance','Distance du jour'],['recul','Recul (trot)']]}
 ];
 var coches={synthese:1,souvent:1,regularite:1};
@@ -124,6 +124,8 @@ function valeursBrutes(p,ctx){
   oeilleres:p.oeil?1:0,
   driver:a.formeMonte!=null?a.formeMonte:null,
   entraineur:a.formeEntr!=null?a.formeEntr:null,
+  ecartGrand:Math.max(a.ecartMonte==null?-1:a.ecartMonte,a.ecartEntr==null?-1:a.ecartEntr)>=0?Math.max(a.ecartMonte==null?-1:a.ecartMonte,a.ecartEntr==null?-1:a.ecartEntr):null,
+  ecartPetit:Math.min(a.ecartMonte==null?9999:a.ecartMonte,a.ecartEntr==null?9999:a.ecartEntr)<9999?-Math.min(a.ecartMonte==null?9999:a.ecartMonte,a.ecartEntr==null?9999:a.ecartEntr):null,
   cote:p.cote?-Math.log(p.cote):null,
   parcours:tauxL(a.plHippo,a.nHippo),
   terrain:tauxL(a.plPiste,a.nPiste),
@@ -177,7 +179,7 @@ function rendre(){
  $('selPhrase').textContent=top.length?('Base devant : le '+top[0].p.n+' '+top[0].p.nom+(top.length>1?'. Associés derrière : '+top.slice(1).map(function(x){return 'le '+x.p.n}).join(', ')+'.':'.')):'';
  $('cartes').innerHTML=top.map(function(x,i){var p=x.p,a=p.arch||{};
   return '<article class="hcard"><span class="num">'+p.n+'</span><h3>'+E(p.nom)+'</h3><div class="muted">'
-  +[p.monte,p.entr,p.fer?'ferrure '+p.fer:'',p.cote?'cote '+p.cote:'',a.rkMin?'chrono '+rkTxt(a.rkMin):'',p.corde?'corde '+p.corde:'',p.recul?'recul '+p.recul+' m':'',p.oeil||'',(p.sexe||'')+' '+(p.age||'')+' ans'].filter(Boolean).map(E).join(' · ')
+  +[p.monte+(a.ecartMonte!=null?' (écart '+a.ecartMonte+')':''),p.entr+(a.ecartEntr!=null?' (écart '+a.ecartEntr+')':''),p.fer?'ferrure '+p.fer:'',p.cote?'cote '+p.cote:'',a.rkMin?'chrono '+rkTxt(a.rkMin):'',p.corde?'corde '+p.corde:'',p.recul?'recul '+p.recul+' m':'',p.oeil||'',(p.sexe||'')+' '+(p.age||'')+' ans'].filter(Boolean).map(E).join(' · ')
   +'</div><p class="muted"><strong>'+(i===0?'Base.':'Associé.')+'</strong> '+E(x.pourquoi.slice(0,4).join(', ')||'ressort dans ton réglage')+'.</p></article>'}).join('');
  var base=top[0], ecart=top.length>1?top[0].s-top[1].s:99;
  var jeuPick=ecart>=8?'Simple':top.length>=4?'Multi':top.length>=3?'Couplé':'Passer';
@@ -195,7 +197,7 @@ function rendre(){
   +R.map(function(x,idx){var p=x.p;var choisi=idx<top.length;
    return '<tr'+(choisi?' class="choisi"':'')+'><td>'+(idx+1)+'</td><td><strong>'+p.n+'</strong> '+E(p.nom)+(choisi?' · ton choix':'')+'</td><td class="pts"><strong>'+String(x.s).replace('.',',')+'</strong></td>'
    +actifs.map(function(k){return '<td class="pts">'+x.points[k]+'</td>'}).join('')
-   +'<td>'+E(p.monte)+'</td><td>'+E(p.entr)+'</td><td>'+E(p.fer)+'</td><td>'+(p.cote||'')+'</td><td>'+rkTxt(p.arch&&p.arch.rkMin)+'</td></tr>'}).join('')+'</table>';
+   +'<td>'+E(p.monte)+(p.arch&&p.arch.ecartMonte!=null?' · écart '+p.arch.ecartMonte:'')+'</td><td>'+E(p.entr)+(p.arch&&p.arch.ecartEntr!=null?' · écart '+p.arch.ecartEntr:'')+'</td><td>'+E(p.fer)+'</td><td>'+(p.cote||'')+'</td><td>'+rkTxt(p.arch&&p.arch.rkMin)+'</td></tr>'}).join('')+'</table>';
 }
 function criteresHtml(){
  $('criteres').innerHTML=GROUPES.map(function(g,gi){

@@ -11,6 +11,7 @@
 // des jours passés lancé depuis l'administration.
 import { BASE, cache, get } from './_pmu.js';
 import { prepChevaux, fichePmuStmt, infosCourse, infosPartant, detailsCourse } from './_chevaux.js';
+import { ecartsPros, engagementsJour } from './_ecarts.js';
 
 let _pret = false;
 export async function prepAnnuaire(db) {
@@ -551,7 +552,13 @@ export async function ficheAnnuaire(db, id) {
     const trotH = disciplines[0];
     historique = { annees: trotH.annees, curseur: trotH.curseur, termine: trotH.termine, debut: HISTO_DEBUT, anneeCourante: trotH.anneeCourante, annee2026: trotH.annee2026, disciplines };
   } catch (e) { /* historique à la prochaine visite */ }
+  let ecart = null;
+  try {
+    const m = await ecartsPros(db, col, [id], null);
+    if (m[id]) ecart = { ...m[id], engagementsAujourdhui: await engagementsJour(db, col, id, auj) };
+  } catch (e) { /* écart à la prochaine visite */ }
   return {
+    ecart,
     fiche: { id: p.id, type: p.type, nom: p.nom, disc: p.disc, casaque, amateur: !!p.amateur, partants: p.partants, victoires: p.victoires, places: p.places, premier: p.premier, dernier: p.dernier, periode: 'depuis 2026' },
     prochains: courses.filter((c) => c.place === null && c.jour >= auj).reverse(), resultats: courses.filter((c) => c.place !== null).slice(0, 30), chevaux, liens, historique,
   };

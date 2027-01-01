@@ -3,6 +3,8 @@ import { recalculerQuinte, enrichirQuinte, isoDe, initQuinte } from '../../_quin
 import { completerCalculQuinte } from '../../_quinte_calcul.js';
 import { jourParis, prog } from '../../_jeu.js';
 import { reconnaitreQuinteDemain } from '../../_ticket_test.js';
+import { slug } from '../../_annuaire.js';
+import { ecartsPros } from '../../_ecarts.js';
 
 // Outil « Mon algorithme Quinté+ » (31/12/2026) : publié aux membres
 // connectés, accès depuis la barre Quinté+. Le lien d'invitation accordé
@@ -162,6 +164,8 @@ export async function onRequestGet({ request, env }) {
       });
     }
   } catch (e) { archive = []; }
+  const eMonte = await ecartsPros(db, 'monte', chevaux.map((x) => x.monte && slug('jockey', x.monte)), iso);
+  const eEntr = await ecartsPros(db, 'entr', chevaux.map((x) => x.entr && slug('entraineur', x.entr)), iso);
   let calibrages = null;
   try { calibrages = await lireContenu(db, cleCalibrages(u.id)); } catch (e) { /* aucun calibrage gardé */ }
   const estAdmin = u.role === 'admin';
@@ -192,6 +196,8 @@ export async function onRequestGet({ request, env }) {
       n: x.n, nom: x.nom || '', np: !!x.np, cote: x.cote || null,
       monte: x.monte || '', entr: x.entr || '', fer: x.fer || '',
       musique: x.musique || '', courses: x.courses || null,
+      ecartMonte: x.monte && eMonte[slug('jockey', x.monte)] ? eMonte[slug('jockey', x.monte)].ecart : null,
+      ecartEntr: x.entr && eEntr[slug('entraineur', x.entr)] ? eEntr[slug('entraineur', x.entr)].ecart : null,
       victoires: x.victoires || null, places: x.places || null,
     })),
     archive,

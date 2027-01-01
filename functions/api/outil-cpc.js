@@ -5,6 +5,7 @@ import { appliquerRegleCpc } from '../_cpc.js';
 import { limitation } from '../_acces.js';
 import { slug } from '../_annuaire.js';
 import { infosCourse } from '../_chevaux.js';
+import { ecartsPros } from '../_ecarts.js';
 
 // Mon algorithme course par course (01/01/2027, Bruno) : outil membres,
 // inséré dans le course par course. Données et calibrages strictement
@@ -93,6 +94,8 @@ async function archives(db, jour, hippo, disc, distance, partants, piste) {
   };
   const fMonte = await forme('monte', 'jockey', partants.map((p) => p.monte));
   const fEntr = await forme('entr', 'entraineur', partants.map((p) => p.entr));
+  const eMonte = await ecartsPros(db, 'monte', partants.map((p) => p.monte && slug('jockey', p.monte)), jour);
+  const eEntr = await ecartsPros(db, 'entr', partants.map((p) => p.entr && slug('entraineur', p.entr)), jour);
   for (const p of partants) {
     const a = out[p.nom] || {};
     const fm = p.monte ? fMonte[slug('jockey', p.monte)] : null;
@@ -104,6 +107,8 @@ async function archives(db, jour, hippo, disc, distance, partants, piste) {
       gains: a.gains || null, nPiste: a.nPiste || 0, plPiste: a.plPiste || 0, nCordeIn: a.nCordeIn || 0, plCordeIn: a.plCordeIn || 0,
       formeMonte: fm && fm.n >= 3 ? Math.round(100 * fm.pl / fm.n) : null,
       formeEntr: fe && fe.n >= 3 ? Math.round(100 * fe.pl / fe.n) : null,
+      ecartMonte: p.monte && eMonte[slug('jockey', p.monte)] ? eMonte[slug('jockey', p.monte)].ecart : null,
+      ecartEntr: p.entr && eEntr[slug('entraineur', p.entr)] ? eEntr[slug('entraineur', p.entr)].ecart : null,
     };
   }
 }
@@ -119,7 +124,7 @@ async function archives(db, jour, hippo, disc, distance, partants, piste) {
 // course). Aucune provenance ni méthode : synthèse N-TURF seulement.
 const CRITERES_OK = ['synthese', 'souvent', 'regularite', 'discipline', 'outsiders', 'objectif',
   'chronos', 'ferrure', 'ageSexe', 'gains', 'repos', 'oeilleres',
-  'driver', 'entraineur', 'cote', 'parcours', 'terrain', 'corde', 'distance', 'recul'];
+  'driver', 'entraineur', 'ecartGrand', 'ecartPetit', 'cote', 'parcours', 'terrain', 'corde', 'distance', 'recul'];
 const isoDeTest = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
 const numDe = (c) => parseInt(String(c || '').replace(/\D/g, ''), 10) || 0;
 const lots = (L, n) => { const o = []; for (let i = 0; i < L.length; i += n) o.push(L.slice(i, i + n)); return o; };
@@ -154,6 +159,8 @@ function noterTest(coches, jour, partants, site) {
       oeilleres: p.oeil ? 1 : 0,
       driver: a.formeMonte != null ? a.formeMonte : null,
       entraineur: a.formeEntr != null ? a.formeEntr : null,
+      ecartGrand: Math.max(a.ecartMonte ?? -1, a.ecartEntr ?? -1) >= 0 ? Math.max(a.ecartMonte ?? -1, a.ecartEntr ?? -1) : null,
+      ecartPetit: Math.min(a.ecartMonte ?? 9999, a.ecartEntr ?? 9999) < 9999 ? -Math.min(a.ecartMonte ?? 9999, a.ecartEntr ?? 9999) : null,
       cote: p.cote ? -Math.log(p.cote) : null,
       parcours: tauxL(a.plHippo, a.nHippo),
       terrain: tauxL(a.plPiste, a.nPiste),
@@ -263,6 +270,31 @@ async function testReglage(db, coches, nombre, maxCourses) {
   };
   const fMonte = await formeJours('monte', testables.flatMap((c) => c.parts.map((p) => p.monte)));
   const fEntr = await formeJours('entr', testables.flatMap((c) => c.parts.map((p) => p.entr)));
+  const ecartJours = async (col, ids) => {
+    const map = new Map();
+    for (const lot of lots([...new Set(ids.filter(Boolean))], 90)) {
+      const ph = lot.map(() => '?').join(',');
+      try {
+        const rows = ((await db.prepare(
+          `SELECT ${col} id, jour, reunion, course, num, place FROM an_partants
+           WHERE ${col} IN (${ph}) AND jour < ? AND place IS NOT NULL ORDER BY jour, reunion, course, num`)
+          .bind(...lot, auj).all()).results || []);
+        for (const r of rows) { if (!map.has(r.id)) map.set(r.id, []); map.get(r.id).push(r); }
+      } catch (e) { /* sans écart inventé */ }
+    }
+    return map;
+  };
+  const eMonteT = await ecartJours('monte', testables.flatMap((c) => c.parts.map((p) => p.monte)));
+  const eEntrT = await ecartJours('entr', testables.flatMap((c) => c.parts.map((p) => p.entr)));
+  const ecartAvant = (map, id, c) => {
+    if (!id || !map.has(id)) return null;
+    let ecart = 0, vu = false;
+    for (const r of map.get(id)) {
+      if (r.jour > c.jour || (r.jour === c.jour && (r.reunion > c.reunion || (r.reunion === c.reunion && r.course >= c.course)))) break;
+      vu = true; ecart = r.place === 1 ? 0 : ecart + 1;
+    }
+    return vu ? ecart : null;
+  };
   const formePct = (map, id, jour) => {
     if (!id) return null;
     const debut = new Date(Date.parse(jour + 'T12:00:00Z') - 90 * 86400000).toISOString().slice(0, 10);
@@ -296,6 +328,8 @@ async function testReglage(db, coches, nombre, maxCourses) {
         gains: en.gains || null,
         formeMonte: formePct(fMonte, r.monte, c.jour),
         formeEntr: formePct(fEntr, r.entr, c.jour),
+        ecartMonte: ecartAvant(eMonteT, r.monte, c),
+        ecartEntr: ecartAvant(eEntrT, r.entr, c),
       };
       return {
         n: r.num, nom: r.cheval, monte: r.monteNom || en.monte || '', entr: r.entrNom || en.entr || '',
