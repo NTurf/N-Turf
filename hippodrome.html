@@ -55,37 +55,25 @@ body.pronos-uniforme img.hpage{display:block;width:auto;height:auto;max-width:mi
 .hj .photos-titre small{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#A87C06}
 .hj .photos-titre b{display:block;font-size:26px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#174A8B;line-height:1.15}
 .hj .photos-vide{text-align:center;color:#3B5078;margin:12px 0}
-/* Outil statistiques : filtres sur une rangée, tri sur la suivante,
-   boutons carrés blanc et bleu marine, bord doré fin, comme Études */
-.hj .spbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0 6px;font-size:13.5px}
-.hj .sp-filtres,.hj .sp-tri{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.hj .spbar b{color:#174A8B;min-width:44px;font-weight:600}
-.hj .spbar button{border:1px solid #C9960C!important;border-radius:0!important;background:#fff;color:#174A8B;padding:6px 11px!important;font-size:13.5px!important;font-weight:500!important;cursor:pointer;flex:none}
+/* Outil statistiques et tri : calibrage validé par Bruno, une seule
+   ligne compacte, boutons carrés à la taille de leur libellé, jamais
+   étirés pleine largeur. Sur téléphone, la ligne glisse du doigt. */
+.hj .spbar{display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-items:center;gap:3px;margin:10px 0 6px;font-size:11.5px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.hj .sp-filtres,.hj .sp-tri{display:contents}
+.hj .spbar b{color:#174A8B;min-width:0;font-weight:600;flex:none;white-space:nowrap}
+.hj .spbar button{border:1px solid #C9960C!important;border-radius:0!important;background:#fff;color:#174A8B;padding:4px 6px!important;font-size:11.5px!important;font-weight:500!important;cursor:pointer;flex:none;height:32px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:nowrap;min-width:0}
 .hj .spbar button.on{background:#174A8B!important;color:#fff!important;border-color:#174A8B!important;font-weight:600!important}
-.hj .spbar select{border:1px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:6px 8px;font:inherit;font-weight:500}
-.hj .spbar .aide{color:#5A6B85;font-size:12.5px}
-/* Recalibrage 30/12/2026 (Bruno) : les deux rangées de l'outil ont la
-   même hauteur de boutons et remplissent la largeur, alignées à gauche
-   et à droite ; les cartes chevaux tiennent dans leur cadre. */
-.hj .spbar button{height:38px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:normal;min-width:0}
-.hj .sp-filtres button,.hj .sp-tri button{flex:1 1 0}
+.hj .spbar label{flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.hj .spbar select{border:1px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:4px 6px;font:inherit;font-weight:500;height:32px;box-sizing:border-box;max-width:42vw}
+.hj .spbar .aide{color:#5A6B85;font-size:11.5px;flex:none;white-space:nowrap}
 .hj .fxg{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
 .hj .hjx{min-width:0}
 .hj .fxc{height:100%;box-sizing:border-box;min-width:0}
 .hj .fxc .fxnom,.hj .fxc .fxs,.hj .fxc .fxi,.hj .fxc .fxi span,.hj .fxc .fxcom,.hj .fxc .fxpc div,.hj .spb{overflow-wrap:anywhere;min-width:0}
-@media(min-width:900px){
-  .hj .sp-filtres,.hj .sp-tri{flex-wrap:nowrap}
-}
-@media(max-width:899px){
-  .hj .sp-filtres button{flex:1 1 30%}
-  .hj .sp-tri button{flex:1 1 22%}
-  .hj .spbar select{height:38px;box-sizing:border-box;max-width:100%}
-}
 @media(max-width:899px){
   .hj{padding:10px 11px}
   .hj .mast b{font-size:22px}
   .hj .ban h2{font-size:17px}
-  .hj .spbar button{padding:5px 8px!important;font-size:13px!important}
   .hj .hjc p{margin-left:0}
 }
 </style>
@@ -215,8 +203,8 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
   }).catch(function(){ document.getElementById('refus').hidden = false; });
 </script>
 <script>
-// Outil statistiques rangé en deux rangées séparées, filtres puis tri,
-// comme sur la page Études recalibrée (30/12/2026).
+// Outil statistiques : filtres puis tri sur la même ligne compacte,
+// calibrage validé par Bruno, boutons jamais étirés pleine largeur.
 (function(){
   function ranger(bar){
     if (bar.querySelector('.sp-filtres')) return;
