@@ -228,6 +228,8 @@ window.lienCheval = function(nom, pays, d){
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
   var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
+  var estRacingLifeAutonome = location.hostname === 'racing-life.n-turf.net';
+  if (estRacingLifeAutonome) estEcurie = true;
   // 26/12/2026 (Bruno) : la messagerie garde l'enveloppe du monde d'où l'on vient
   // (Racing Life, Coulisses des Courses ou Pronostics), onglets de gauche compris.
   var estMessages = /^\/messages(\.html)?$/.test(NT_CHEMIN);
@@ -297,7 +299,8 @@ window.lienCheval = function(nom, pays, d){
     ['/reglements-manager.html', '📜 Les règlements des concours']
   ];
   var estCrea = /^\/lives(\.html)?$/.test(NT_CHEMIN);
-  var tabs = estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
+  var tabs = estRacingLifeAutonome ? [['/', 'Racing Life'], null].concat(ECURIE.slice(5), [null, ['https://n-turf.net/', 'Ajouter aussi N-TURF']])
+           : estEcurie ? [['/', 'Accueil'], null].concat(ECURIE) : estActeurs ? [['/', 'Accueil'], null].concat(ACTEURS)
            : [['/', 'Accueil']].concat(PRONOS);
   function liens(l){ return l.map(function(t){ return t && t[0] === '#h' ? '<div class="navh">' + t[1] + '</div>' : t && t[0] === '#s' ? '<span style="display:block;padding:7px 14px;opacity:.55;font-size:.95em">' + t[1] + '</span>' : t ? '<a href="'+t[0]+'"'+(t[2] ? ' class="'+t[2]+'"' : '')+'>'+t[1]+'</a>' : '<hr class="navsep">'; }).join(''); }
   function actif(u){
@@ -321,26 +324,26 @@ window.lienCheval = function(nom, pays, d){
     || { t: 'Choisissez votre pays', p: 'Pays', l: 'Langue', DE: 'Allemagne', NL: 'Pays-Bas', HK: 'Hong Kong', FR: 'France', BE: 'Belgique', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark', IT: 'Italie' };
   var h = document.createElement('header');
   h.innerHTML =
-    '<div class="bar"><button type="button" class="burger" id="burger" aria-label="Menu"><span class="bico">☰</span><span class="blab">Menu</span></button><a class="logo" href="/"><img class="banniere" src="/banniere.png?v=3" alt="N-TURF – Le collectif des passionnés de courses hippiques"></a><span class="sp"></span>' +
+    '<div class="bar"><button type="button" class="burger" id="burger" aria-label="Menu"><span class="bico">☰</span><span class="blab">Menu</span></button><a class="logo" href="/">' + (estRacingLifeAutonome ? '<span class="ntml"><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="ntml-img">Racing Life</span>' : '<img class="banniere" src="/banniere.png?v=3" alt="N-TURF – Le collectif des passionnés de courses hippiques">') + '</a><span class="sp"></span>' +
     '<span class="langs" translate="no"><button type="button" class="langB" id="langB" title="' + TXL.t + '">' + NT_DRAP(NT_PAYS) + '<i>▾</i></button><span class="langT">' + TXL.t + '</span><span class="langL" id="langL" hidden>' +
       '<b class="langH">' + TXL.p + '</b>' + ['FR', 'BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK', 'IT'].map(function(c){ return '<button type="button" data-p="' + c + '"' + (NT_PAYS === c ? ' class="on"' : '') + '>' + NT_DRAP(c) + ' ' + TXL[c] + '</button>'; }).join('') +
       '<b class="langH">' + TXL.l + '</b>' + [['fr', 'FR', 'Français'], ['sv', 'SE', 'Svenska'], ['fi', 'FI', 'Suomi'], ['no', 'NO', 'Norsk'], ['da', 'DK', 'Dansk']].map(function(x){ return '<button type="button" data-l="' + x[0] + '"' + (NT_LANG === x[0] ? ' class="on"' : '') + '>' + NT_DRAP(x[1]) + ' ' + x[2] + '</button>'; }).join('') + '</span></span>' +
-    '<span class="compte"><a class="btn" href="/inscription.html">S\'inscrire</a></span></div>' +
-    '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques de tous horizons</b><span>Réunis par une même passion</span></a>' +
+    '<span class="compte"><a class="btn" href="' + (estRacingLifeAutonome ? '/#compte' : '/inscription.html') + '">S\'inscrire</a></span></div>' +
+    (estRacingLifeAutonome ? '<a class="devise" href="https://n-turf.net/" style="text-align:right"><b style="font-size:12px">N-TURF, si vous le souhaitez →</b></a>' : '<a class="devise" href="/rejoindre.html"><b>Le collectif des passionnés de courses hippiques de tous horizons</b><span>Réunis par une même passion</span></a>') +
     '<nav class="compart" id="compart">' +
       '<a class="cpb' + (estAccueil ? ' on' : '') + '" href="/">Accueil</a>' +
       '<div class="cpd"><button type="button" class="cpb' + (!estActeurs && !estAccueil && !estCrea && !estEcurie ? ' on' : '') + '" aria-expanded="false">Pronostics ▾</button><div class="cpm">' + liens(PRONOS) + '</div></div>' +
       '<div class="cpd"><button type="button" class="cpb' + (estActeurs ? ' on' : '') + '" aria-expanded="false">Coulisses des Courses ▾</button><div class="cpm">' + liens(ACTEURS) + '</div></div>' +
       '<a class="cpb cpcrea' + (estCrea ? ' on' : '') + '" href="/lives.html">Créateurs de contenu</a>' +
     '</nav>' +
-    '<div class="ntcr"><a id="cpbCrea" href="/lives.html"' + (estCrea ? ' class="on"' : '') + '>Créateurs de contenu</a></div>' +
-    (estAccueil ? '' : (function(){ var m = NT_MONDE;
+    (estRacingLifeAutonome ? '' : '<div class="ntcr"><a id="cpbCrea" href="/lives.html"' + (estCrea ? ' class="on"' : '') + '>Créateurs de contenu</a></div>') +
+    (estAccueil || estRacingLifeAutonome ? '' : (function(){ var m = NT_MONDE;
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
         '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>' +
         '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
-        '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
+        '<a href="https://racing-life.n-turf.net/"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
         ''; })()) +
-    '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>' +
+    (estRacingLifeAutonome ? '' : '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>') +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
   document.body.insertBefore(h, document.body.firstChild);
   // 26/12/2026 (Bruno) : tout l'en-tête sur un seul socle, logo lisible, hauteur divisée par deux
@@ -360,7 +363,7 @@ window.lienCheval = function(nom, pays, d){
     h.appendChild(qnav);
   }
   // 20/12/2026 (Bruno) : le logo Racing Life (vert et or) en bannière du monde Racing Life
-  if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<span class="ntml"><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="ntml-img">Racing Life<small>N-TURF</small></span>' : '<span class="ntml">Coulisses des Courses<small>L\'espace des professionnels des courses</small></span>'); }
+  if (NT_MONDE !== 'p' && !estRacingLifeAutonome) { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<span class="ntml"><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="ntml-img">Racing Life<small>N-TURF</small></span>' : '<span class="ntml">Coulisses des Courses<small>L\'espace des professionnels des courses</small></span>'); }
   // Choix de la langue (drapeaux de l'en-tête)
   var stl = document.createElement('style');
   stl.textContent = '.langs{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin:0 6px}header .bar .langs{grid-column:3;grid-row:1;justify-self:end}.langT{font-size:10.5px;font-weight:700;color:#0D1E3D;margin-top:2px;white-space:nowrap;line-height:1.1;text-align:center}@media (max-width:420px){.langT{font-size:9.5px;white-space:normal;max-width:76px}}.langH{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6B7A99;padding:6px 8px 2px}.langB{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #C9960C;border-radius:0;padding:3px 4px;cursor:pointer}.langB i{font-style:normal;font-size:12px;color:#0D1E3D}.langL{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid #C3D0E6;border-radius:0;box-shadow:0 8px 20px rgba(13,30,61,.2);padding:4px;display:flex;flex-direction:column;min-width:140px}.langL[hidden]{display:none}.langL button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;font-weight:700;color:#0D1E3D;text-align:left}.langL button.on{background:#EEF3FB}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}' +
@@ -543,7 +546,7 @@ window.lienCheval = function(nom, pays, d){
       + '@media(min-width:1750px){.pub-partenaire{position:fixed;right:18px;top:150px;width:184px;margin:0;z-index:20}.pub-partenaire a{flex-direction:column;gap:7px;padding:18px 13px}.pub-partenaire b{font-size:19px;white-space:normal}.pub-partenaire span{font-size:14.5px;line-height:1.35}}';
     document.head.appendChild(stPub);
     var p1 = document.createElement('div'); p1.className = 'pub pub-partenaire'; p1.setAttribute('data-pub', 'haut');
-    if (!/partenariats|admin/.test(NT_CHEMIN)) {
+    if (!estRacingLifeAutonome && !/partenariats|admin/.test(NT_CHEMIN)) {
       p1.innerHTML = '<a href="/partenariats.html" aria-label="Devenir partenaire de N-TURF"><b>🤝 Votre bannière ici</b><span>Partenaire des métiers du cheval ? Échange de visibilité pour commencer</span></a>';
     } else { p1.hidden = true; }
     main.insertBefore(p1, main.firstChild);
@@ -553,7 +556,8 @@ window.lienCheval = function(nom, pays, d){
   var f = document.createElement('footer');
   // Retrouvez-nous sur les réseaux (07/12/2026) : ajouter une ligne ici pour un nouveau réseau
   var RESEAUX = [['Facebook', 'https://www.facebook.com/share/1EupX2bB8X/', '#1E5BB5'], ['TikTok', 'https://www.tiktok.com/@zenico2a', '#0D1E3D']];
-  f.innerHTML =
+  f.innerHTML = estRacingLifeAutonome ?
+    '<p>Racing Life — la passion du cheval, avant tout.<br><a href="https://n-turf.net/">Ajouter aussi N-TURF</a></p>' :
     '<p class="reseaux"><b>Retrouvez-nous</b>' + RESEAUX.map(function(r){ return '<a href="' + r[1] + '" target="_blank" rel="noopener" style="background:' + r[2] + '">' + r[0] + '</a>'; }).join('') + '</p>' +
     '<p>Jeu responsable · Interdit aux mineurs<br>Joueurs Info Service : 09 74 75 13 13</p>' +
     '<p><a href="/a-propos.html">À propos</a>·<a href="/partenariats.html">Partenariats</a>·<a href="/installer.html">Installer l\'application</a>·<a href="/contact.html">Contactez-nous</a>·<a href="/plan.html">Plan du site</a>·<a href="/mentions-legales.html">Mentions légales</a>·<a href="/confidentialite.html">Confidentialité</a></p>' +
@@ -571,7 +575,7 @@ window.lienCheval = function(nom, pays, d){
   if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261227c'; document.body.appendChild(tsv); }
 
   // Application : enregistrement et bouton « Installer »
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
+  if ('serviceWorker' in navigator && !estRacingLifeAutonome) navigator.serviceWorker.register('/sw.js').catch(function(){});
   window.NTURF_INSTALL = null;
   window.addEventListener('beforeinstallprompt', function(e){
     e.preventDefault(); window.NTURF_INSTALL = e;
