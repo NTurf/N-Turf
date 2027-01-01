@@ -1416,14 +1416,27 @@ export const mots = (t) => String(t || '').replace(/<[^>]+>/g, ' ').split(/\s+/)
 // 21/12/2026 (Bruno) : 400 fers par compte rendu, après sa validation. UN SEUL compte rendu payé par cheval et par course :
 // le premier écrit (si plusieurs propriétaires racontent la même course, les suivants sont publiés mais pas payés).
 export async function recitsAValider(db) {
-  return ((await db.prepare(`SELECT r.id, r.jour, r.reunion, r.course, r.texte, r.statut, r.paye, j.nom ecurie, c.nom cheval,
+  // 01/01/2027 (Bruno : « je ne vois rien à valider ») : aucun compte rendu en attente ne doit
+  // disparaître de l'Administration. Jointures externes (un cheval revendu ou une écurie absente
+  // ne cache plus le récit) et tout statut qui n'est ni validé ni refusé compte comme en attente.
+  return ((await db.prepare(`SELECT r.id, r.jour, r.reunion, r.course, r.texte, r.statut, r.paye, r.cree,
+      COALESCE(j.nom, 'Écurie introuvable') ecurie, COALESCE(c.nom, 'Cheval introuvable') cheval,
       (SELECT COUNT(*) FROM ec_recits r2 WHERE r2.cheval = r.cheval AND r2.jour = r.jour AND r2.reunion = r.reunion AND r2.course = r.course AND r2.paye = 1) dejaPaye,
       (SELECT MIN(r3.id) FROM ec_recits r3 WHERE r3.cheval = r.cheval AND r3.jour = r.jour AND r3.reunion = r.reunion AND r3.course = r.course) premier
-    FROM ec_recits r JOIN ec_joueurs j ON j.uid = r.uid JOIN ec_chevaux c ON c.id = r.cheval WHERE r.statut = 'attente' ORDER BY r.id LIMIT 60`).all()).results || [])
+    FROM ec_recits r LEFT JOIN ec_joueurs j ON j.uid = r.uid LEFT JOIN ec_chevaux c ON c.id = r.cheval
+    WHERE r.statut IS NULL OR r.statut NOT IN ('valide', 'refuse') ORDER BY r.id LIMIT 60`).all()).results || [])
     .map((x) => ({ ...x, payable: !x.dejaPaye && x.premier === x.id }));
 }
+// 01/01/2027 (Bruno) : l'historique des comptes rendus déjà traités, pour retrouver en un coup
+// d'œil ce qui a été validé (et payé 400 fers ou non) ou refusé, au lieu d'un simple « aucun ».
+export async function recitsTraites(db) {
+  return ((await db.prepare(`SELECT r.id, r.jour, r.reunion, r.course, r.texte, r.statut, r.paye, r.cree,
+      COALESCE(j.nom, 'Écurie introuvable') ecurie, COALESCE(c.nom, 'Cheval introuvable') cheval
+    FROM ec_recits r LEFT JOIN ec_joueurs j ON j.uid = r.uid LEFT JOIN ec_chevaux c ON c.id = r.cheval
+    WHERE r.statut IN ('valide', 'refuse') ORDER BY r.id DESC LIMIT 30`).all()).results || []);
+}
 export async function validerRecit(db, id, ok) {
-  const r = await db.prepare('SELECT r.*, c.nom cheval_nom FROM ec_recits r JOIN ec_chevaux c ON c.id = r.cheval WHERE r.id = ?').bind(id).first();
+  const r = await db.prepare("SELECT r.*, COALESCE(c.nom, 'Cheval introuvable') cheval_nom FROM ec_recits r LEFT JOIN ec_chevaux c ON c.id = r.cheval WHERE r.id = ?").bind(id).first();
   if (!r) return { erreur: 'Compte rendu introuvable.' };
   if (!ok) { await db.prepare("UPDATE ec_recits SET statut = 'refuse' WHERE id = ?").bind(id).run(); return { ok: true }; }
   const deja = await db.prepare('SELECT 1 FROM ec_recits WHERE cheval = ? AND jour = ? AND reunion = ? AND course = ? AND paye = 1').bind(r.cheval, r.jour, r.reunion, r.course).first();
