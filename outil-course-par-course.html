@@ -21,9 +21,10 @@ select{font:inherit;padding:7px;border:1px solid #9db2c8;border-radius:0;backgro
 details.groupe{border:1px solid #d3deeb;background:#fbfdff;padding:6px 8px}
 details.groupe>summary{cursor:pointer;font-size:14px;color:#243a56;list-style-position:inside}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-label.chk{display:inline-flex;align-items:center;gap:4px;border:1px solid #d3deeb;background:#fff;padding:4px 7px;cursor:pointer;font-size:13px;white-space:nowrap}
-label.chk:has(input:checked){background:#2a4d77;color:#fff}
-label.chk input{width:13px;height:13px;accent-color:#d3b878;margin:0}
+button.chk{display:inline-flex;align-items:center;gap:4px;border:1px solid #d3deeb;background:#fff;color:#243a56;padding:4px 7px;cursor:pointer;font-size:13px;white-space:nowrap}
+button.chk.on{background:#2a4d77;color:#fff}
+button.chk .case{display:inline-block;width:13px;height:13px;border:1px solid #9db2c8;background:#fff;color:#243a56;line-height:11px;text-align:center;font-size:11px}
+button.chk.on .case{background:#d3b878;border-color:#d3b878}
 .result{background:#fdf6e3;border:1px solid #d3b878;padding:10px 12px;margin:0 0 8px}
 .sel{font-size:32px;letter-spacing:.04em;margin:4px 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
@@ -168,10 +169,11 @@ function rendre(){
 function criteresHtml(){
  $('criteres').innerHTML=GROUPES.map(function(g,gi){
   return '<details class="groupe"'+(gi<2?' open':'')+'><summary>'+g.t+'</summary><div class="chips">'
-  +g.c.map(function(c){return '<label class="chk"><input type="checkbox" data-crit="'+c[0]+'"'+(coches[c[0]]?' checked':'')+'>'+c[1]+'</label>'}).join('')
+  +g.c.map(function(c){return '<button type="button" class="chk'+(coches[c[0]]?' on':'')+'" data-crit="'+c[0]+'" aria-pressed="'+(coches[c[0]]?'true':'false')+'"><span class="case">'+(coches[c[0]]?'✓':'')+'</span>'+c[1]+'</button>'}).join('')
   +'</div></details>'}).join('');
- document.querySelectorAll('[data-crit]').forEach(function(x){x.onchange=function(){
-  if(x.checked)coches[x.dataset.crit]=1;else delete coches[x.dataset.crit];rendre();
+ document.querySelectorAll('[data-crit]').forEach(function(x){x.onclick=function(){
+  if(coches[x.dataset.crit])delete coches[x.dataset.crit];else coches[x.dataset.crit]=1;
+  criteresHtml();rendre();
   if(testFait)$('testMsg').textContent='Réglage changé : relance le test pour le nouveau réglage.'}});
  $('nombre').innerHTML=[1,2,3,4,5,6,7,8].map(function(n){
   return '<button type="button" data-n="'+n+'"'+(n===nombre?' class="on"':'')+'>'+n+'</button>'}).join('');
@@ -239,11 +241,18 @@ $('testBtn').onclick=function(){
    +'</table><p class="note">Liste des '+d.liste.length+' courses les plus récentes du test. Change tes critères puis relance le test pour comparer.</p>';
  }).catch(function(e){$('testBtn').disabled=false;$('testMsg').textContent=e.message});
 };
+var calActif=null;
 document.querySelectorAll('[data-cal]').forEach(function(b){b.onclick=function(){
  var k=b.dataset.cal;
+ if(calActif===k&&!b.dataset.arme){
+  calActif=null;b.classList.remove('on');b.dataset.arme='1';
+  $('calMsg').textContent='Choix '+k+' décoché. Tes critères restent libres, coche ou décoche ce que tu veux. Retouche encore pour enregistrer par-dessus.';
+  setTimeout(function(){delete b.dataset.arme},4000);return;
+ }
  if(cal[k]&&cal[k].criteres&&cal[k].criteres.length&&!b.dataset.arme){
-  coches={};cal[k].criteres.forEach(function(c){coches[c]=1});nombre=cal[k].nombre||3;
-  criteresHtml();rendre();b.dataset.arme='1';$('calMsg').textContent='Choix '+k+' chargé. Retouche encore pour enregistrer par-dessus.';
+  coches={};cal[k].criteres.forEach(function(c){coches[c]=1});nombre=cal[k].nombre||3;calActif=k;
+  document.querySelectorAll('[data-cal]').forEach(function(x){x.classList.toggle('on',x===b)});
+  criteresHtml();rendre();b.dataset.arme='1';$('calMsg').textContent='Choix '+k+' chargé. Retouche le bouton pour le décocher, ou décoche les critères un par un.';
   setTimeout(function(){delete b.dataset.arme},4000);return;
  }
  cal[k]={criteres:Object.keys(coches),nombre:nombre};
