@@ -2,7 +2,7 @@ import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { peutBanc } from '../../_banc.js';
 import { preparer, cache } from '../../_pmu.js';
 import { prepChevaux } from '../../_chevaux.js';
-import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, recitsTraites, validerRecit, eligiblesEleveur, compteursEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, seuilPermis, limiteDroits,
+import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, associations, etatJoueur, etatEntraineur, acheter, vendreBanque, annoncer, retirerAnnonce, annonces, acheterAnnonce, ecrireRecit, recitsCheval, creerGroupe, chevalGroupe, campagneGroupe, acheterPartsGroupe, groupes, formuleCarriere, annoncerParts, retirerAnnonceParts, acheterAnnonceParts, casserGroupe, nomValide, casaqueValide, meta, setMeta, fil, filLire, classements, ficheEcurie, recitsAValider, recitsTraites, validerRecit, eligiblesEleveur, compteursEleveur, acheterDroit, annoncerDroit, acheterAnnonceDroit, droitsJoueur, annoncesDroits, virerConcours, MAX_DROITS, PART_DROIT, TAUX_ELEVEUR, seuilPermis, limiteDroits,
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, MAX_PRINCIPALE, MAX_COTE, choisirSpecialite, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsMonteCheval } from '../../_monte.js';
@@ -55,7 +55,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // 25/12/2026 (Bruno) : fiche publique d'une écurie — l'économie du jeu est visible pour tout un chacun
   if (url.searchParams.has('fiche')) { const f = await ficheEcurie(b.db, url.searchParams.get('fiche')); return f ? json({ fiche: f }) : json({ erreur: 'Écurie introuvable.' }, 404); }
   // 20/12/2026 (Bruno) : allocations versées le jour même, une demi-heure après la course (le bandeau appelle souvent cette adresse)
-  if (url.searchParams.has('eleveur')) { const fond2 = (async () => { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) {} })(); if (waitUntil) waitUntil(fond2); }
+  if (url.searchParams.has('eleveur') || url.searchParams.has('entraineur')) { const fond2 = (async () => { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) {} })(); if (waitUntil) waitUntil(fond2); }
   else { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) { /* repris au prochain passage */ } }
   try { const p = avancerAnnuaire(b.db, 3).catch(() => {}); if (waitUntil) waitUntil(p); } catch (e) {} // marché à jour, sans latence d'affichage
   // 20/12/2026 : le fil des écuries (public) et le bandeau de Racing Life (?fil=1&n=…&avant=id)
@@ -88,6 +88,12 @@ export async function onRequestGet({ request, env, waitUntil }) {
     const lim = joueur ? await limiteDroits(b.db, b.u.id, joueur).catch(() => null) : null;
     return json({ fam, dispo: dispo.slice(0, 300), compteurs, erreurListe: err, ...dj, annonces: ann,
       regles: { max: lim ? lim.max : MAX_DROITS, fortune: lim ? lim.fortune : null, paliers: lim ? lim.paliers : null, prochain: lim ? lim.prochain : null, part: PART_DROIT, taux: TAUX_ELEVEUR, seuil: seuilPermis() }, joueur });
+  }
+  if (url.searchParams.has('entraineur')) {
+    if (!b.u) return json({ erreur: 'connexion' }, 401);
+    const fond = (async () => { try { await calculJour(b.db); } catch (e) {} try { await reglerMontes(b.db); } catch (e) {} })();
+    if (waitUntil) waitUntil(fond);
+    return json({ acces: true, ouvert: b.ouvert, joueur: await etatEntraineur(b.db, b.u.id) });
   }
   try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
   // 20/12/2026 : les montes des jockeys / drivers du jeu, payées après la course

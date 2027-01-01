@@ -22,7 +22,8 @@
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var F=function(n){return Math.round(n||0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');};
 var T=function(s){return String(s||'').toLowerCase().replace(/(^|[\s'-])(\S)/g,function(m,a,b){return a+b.toUpperCase();});};
-fetch('/api/ecurie',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+function charge(n){var ctl=('AbortController' in window)?new AbortController():null;var t=ctl?setTimeout(function(){ctl.abort();},12000):null;return fetch('/api/ecurie?entraineur=1',{credentials:'same-origin',cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(t)clearTimeout(t);return r.json();}).catch(function(e){if(t)clearTimeout(t);if(n<2)return charge(n+1);throw e;});}
+charge(0).then(function(d){
  var z=document.getElementById('z');
  if(d.acces===false||d.erreur){z.innerHTML='<div class="bx">'+(d.connecte?'Le jeu n’est pas encore ouvert.':'Connectez-vous pour ouvrir votre interface entraîneur. <a href="/inscription.html#connexion">Se connecter</a>')+'</div>';return;}
  if(!d.joueur){z.innerHTML='<div class="bx">Créez d’abord votre écurie. <a href="/mon-ecurie.html">Mon écurie</a></div>';return;}

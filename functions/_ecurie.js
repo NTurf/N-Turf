@@ -1168,6 +1168,23 @@ export async function etatJoueur(db, uid) {
     soinsGraceFin: j.soins_vu && diffJours(j.soins_vu, jourParis(0)) < SOINS.graceJours ? jPlus(j.soins_vu, SOINS.graceJours - 1) : null };
 }
 
+// 01/01/2027 (Bruno) : page Entraîneur légère, fortune et chevaux seuls, en parallèle,
+// sans les gros calculs de Mon écurie qui bloquaient le chargement.
+export async function etatEntraineur(db, uid) {
+  const j = await db.prepare('SELECT nom, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  if (!j) return null;
+  const chevaux = (await db.prepare(`SELECT c.id, c.nom, c.fam, c.pays, c.entr, c.carriere, c.prix, p.nb FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif' ORDER BY c.id`).bind(uid).all()).results || [];
+  let gparts = 0; try { gparts = ((await db.prepare('SELECT COALESCE(SUM(paye),0) v FROM ec_gparts WHERE uid = ?').bind(uid).first()) || {}).v || 0; } catch (e) {}
+  const valeurs = await Promise.all(chevaux.map(async (c) => {
+    c.pension = c.carriere ? 0 : pensionDe(c.entr);
+    try { const fe = await db.prepare('SELECT entr FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first(); c.entraineur = (fe && fe.entr) || ''; } catch (e) { c.entraineur = ''; }
+    try { const pr = await db.prepare("SELECT jour, hippo FROM al_partants WHERE UPPER(cheval) = UPPER(?) AND jour >= ? AND np = 0 AND place IS NULL ORDER BY jour, heure LIMIT 1").bind(c.nom, jourParis(0)).first(); c.prochaine = pr ? { jour: pr.jour, hippo: pr.hippo } : null; } catch (e) { c.prochaine = null; }
+    try { return Math.round((await valeurDuJour(db, c)) * c.nb / PARTS); } catch (e) { return Math.round((c.prix || 0) * c.nb / PARTS); }
+  }));
+  const fortune = j.tresor + (j.tresor_c || 0) + valeurs.reduce((t, v) => t + v, 0) + gparts;
+  return { nom: j.nom, fortune, seuilPermis: seuilPermis(), chevaux: chevaux.map((c) => ({ nom: c.nom, fam: c.fam, entraineur: c.entraineur, carriere: c.carriere, pension: c.pension, prochaine: c.prochaine })) };
+}
+
 // 25/12/2026 (Bruno) : la fiche publique d'une écurie. L'économie du jeu est visible pour tout un chacun :
 // solde, dette, fortune, chevaux, parts, prix d'achat, gains virtuels, comme un classement vivant.
 // Seules les données personnelles hors jeu (e-mail, mot de passe, messagerie) restent privées :
