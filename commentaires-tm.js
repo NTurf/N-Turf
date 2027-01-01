@@ -19,8 +19,10 @@ var NTComTM = (function () {
   }
   // Marque claire demandée par Bruno (28/12/2026) : on doit voir d'un coup d'œil
   // si le commentaire est déjà fait ou encore à faire, sans ouvrir la case.
-  function badge(mien, connecte, ecurie) {
+  function badge(mien, connecte, ecurie, ficheDejaRemplie) {
     var base = 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;vertical-align:middle';
+    if (ficheDejaRemplie && !(mien && mien.statut === 'refuse'))
+      return '<span data-com-badge style="' + base + ';background:#1E7A34;color:#fff">✅ Fiche déjà remplie · rien à réécrire</span>';
     if (mien && mien.statut === 'valide')
       return '<span data-com-badge style="' + base + ';background:#1E7A34;color:#fff">✅ Commentaire fait' + (mien.paye ? ' · validé, prime versée' : ' · validé') + '</span>';
     if (mien && mien.statut === 'refuse')
@@ -88,12 +90,13 @@ var NTComTM = (function () {
           var mienTous = mien || liste.filter(function (c) { return c.moi; })[0];
           var titre = z.getAttribute('data-com-titre') || '💬 Commentaires des joueurs';
           var cheval = z.getAttribute('data-com-cheval') || '';
+          var ficheDejaRemplie = !!z.getAttribute('data-com-lecture-seule');
           z.innerHTML = '<div style="margin-top:10px;border-top:2px solid #CFE0C3;padding-top:8px">' +
-            '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + ' ' + badge(mienTous, d.connecte, d.ecurie) + '</div>' +
+            '<div style="font-weight:800;font-size:15px;text-align:left">' + esc(titre) + (liste.length ? ' (' + liste.length + ')' : '') + ' ' + badge(mienTous, d.connecte, d.ecurie, ficheDejaRemplie) + '</div>' +
             (cheval ? '<div style="margin:7px 0 2px;padding:10px 12px;border:2px solid #CFE0C3;border-radius:12px;background:#F2F7F0;text-align:left;font-size:17px">Vous commentez : <b style="font-size:20px">' + esc(cheval) + '</b></div>' : '') +
              '<p style="margin:3px 0 0;font-size:13px;color:#5B6B85;text-align:left"><b>Une seule fiche par cheval et par course.</b> Si tu l\'as déjà remplie comme propriétaire, en monte ou en concours, elle est reprise ici : rien à réécrire. Après validation par Bruno, tu es payé <b>pour chaque chose</b> où ce cheval était sélectionné.</p>' +
-            '<div data-com-liste>' + (liste.length ? liste.map(ligne).join('') : '<p style="margin:4px 0;font-size:13px;color:#5B6B85;text-align:left">Aucun commentaire validé pour le moment. À toi de commencer.</p>') + '</div>' +
-            (z.getAttribute('data-com-lecture-seule')
+            '<div data-com-liste>' + (liste.length ? liste.map(ligne).join('') : ficheDejaRemplie ? '' : '<p style="margin:4px 0;font-size:13px;color:#5B6B85;text-align:left">Aucun commentaire validé pour le moment. À toi de commencer.</p>') + '</div>' +
+            (ficheDejaRemplie
               ? '<p style="margin:6px 0 0;font-size:13.5px;font-weight:700;text-align:left">✅ Fiche unique déjà remplie ci-dessus : rien d\'autre à écrire ici. Après validation, elle est payée pour chaque chose où ce cheval était sélectionné.</p>'
               : !d.connecte
               ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left"><a href="/compte.html">Connecte-toi</a> pour commenter et recevoir la prime en fers.</p>'
@@ -106,6 +109,7 @@ var NTComTM = (function () {
                     '<p data-com-msg style="margin:5px 0 0;font-size:13.5px;font-weight:700;text-align:left"></p></div>') +
             '</div>';
           if (mienTous) marquerCible(cle, mienTous.statut);
+          else if (ficheDejaRemplie) marquerCible(cle, 'attente');
           brancher(z, cle);
         });
       }).catch(function () { /* commentaires indisponibles : la page reste lisible */ });

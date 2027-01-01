@@ -80,12 +80,16 @@ export async function contexteFiche(db, uid, entree = {}) {
 
   let proprietaire = null;
   try {
-    proprietaire = await db.prepare(`SELECT c.id, c.fam, c.nom, c.achete FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
-      WHERE p.uid = ? AND UPPER(c.nom) = ? ${fam ? 'AND c.fam = ?' : ''} ORDER BY c.id LIMIT 1`)
-      .bind(...(fam ? [uid, nom, fam] : [uid, nom])).first();
+    proprietaire = await db.prepare(`SELECT c.id, c.fam, c.nom, c.achete, r.id recit_id
+      FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
+      LEFT JOIN ec_recits r ON r.cheval = c.id AND r.uid = p.uid AND r.jour = ? AND r.reunion = ? AND r.course = ?
+      WHERE p.uid = ? AND UPPER(c.nom) = ? ${fam ? 'AND c.fam = ?' : ''}
+      ORDER BY (r.id IS NULL), c.id LIMIT 1`)
+      .bind(jour, reunion, course, ...(fam ? [uid, nom, fam] : [uid, nom])).first();
     if (proprietaire) {
       fam = proprietaire.fam;
-      const courue = partant && partant.place != null && jour >= proprietaire.achete;
+      const courue = proprietaire.recit_id ||
+        (partant && partant.place != null && jour >= String(proprietaire.achete || '').slice(0, 10));
       if (!courue) proprietaire = null;
     }
   } catch (e) { proprietaire = null; }
@@ -104,7 +108,7 @@ export async function contexteFiche(db, uid, entree = {}) {
   if (!proprietaire && monte && monte.statut === 'regle') {
     try {
       proprietaire = await db.prepare(`SELECT c.id, c.fam, c.nom, c.achete FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
-        WHERE p.uid = ? AND UPPER(c.nom) = ? AND c.fam = ? AND c.achete <= ? ORDER BY c.id LIMIT 1`)
+        WHERE p.uid = ? AND UPPER(c.nom) = ? AND c.fam = ? AND substr(c.achete, 1, 10) <= ? ORDER BY c.id LIMIT 1`)
         .bind(uid, nom, fam || monte.fam || 'Trot', jour).first();
       if (proprietaire) fam = proprietaire.fam;
     } catch (e) { proprietaire = null; }
@@ -159,8 +163,16 @@ export async function contexteFiche(db, uid, entree = {}) {
 async function enregistrements(db, ctx) {
   const out = [];
   if (ctx.proprietaire) {
-    const r = await db.prepare('SELECT * FROM ec_recits WHERE cheval = ? AND uid = ? AND jour = ? AND reunion = ? AND course = ?')
+    let r = await db.prepare('SELECT * FROM ec_recits WHERE cheval = ? AND uid = ? AND jour = ? AND reunion = ? AND course = ?')
       .bind(ctx.proprietaire.id, ctx.uid, ctx.jour, ctx.reunion, ctx.course).first();
+    if (!r) {
+      // Reprise d'une fiche déjà écrite : même si le cheval existe en doublon,
+      // retrouver le compte rendu par le nom, la discipline et la course exacte.
+      r = await db.prepare(`SELECT r.* FROM ec_recits r JOIN ec_chevaux c ON c.id = r.cheval
+        WHERE r.uid = ? AND r.jour = ? AND r.reunion = ? AND r.course = ?
+          AND UPPER(c.nom) = ? AND c.fam = ? ORDER BY r.id DESC LIMIT 1`)
+        .bind(ctx.uid, ctx.jour, ctx.reunion, ctx.course, ctx.nom, ctx.fam).first();
+    }
     if (r) out.push({ cle: 'proprietaire', ...r });
   }
   if (ctx.monte) {
@@ -213,7 +225,10 @@ export async function synchroniserFiche(db, uid, entree, texte, statut = 'attent
   for (const c of ctx.contextes) {
     const deja = recs.filter((r) => r.cle === c.cle).sort((a, b) => (b.statut !== 'refuse') - (a.statut !== 'refuse') || b.id - a.id)[0];
     if (deja && (deja.statut === 'valide' || deja.paye)) continue;
-    if (c.cle === 'proprietaire') {
+    if (c.cle === 'proprietaire' && deja && deja.cheval !== ctx.proprietaire.id) {
+      ops.push(db.prepare('UPDATE ec_recits SET texte = ?, cree = ?, statut = ? WHERE id = ?')
+        .bind(texte, jourParis(0), statut, deja.id));
+    } else if (c.cle === 'proprietaire') {
       ops.push(db.prepare(`INSERT INTO ec_recits (cheval, uid, jour, reunion, course, texte, cree, statut, paye)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)
         ON CONFLICT(cheval, uid, jour, reunion, course) DO UPDATE SET texte = excluded.texte, cree = excluded.cree, statut = excluded.statut`)
