@@ -452,6 +452,79 @@
     };
     var perTxt = function(nom, x){ return x ? '<b>' + nom + '</b> : ' + x.regles + ' réglée' + (x.regles > 1 ? 's' : '') + ', misé ' + EUR(x.mise) + ', perçu ' + EUR(x.percu) + ', net ' + netH(x.net) : ''; };
     var P = t.periodes || {};
+    var gestion500Html = function(){
+      var g = t.gestion500;
+      if (!g || !g.caisses) return '';
+      var lignesJour = (g.jour && g.jour.length ? g.jour : (g.prochain || []));
+      var dateLignes = lignesJour.length ? lignesJour[0].date : null;
+      var parJeu = {};
+      lignesJour.forEach(function(x){ parJeu[x.jeu] = x; });
+      var statutTxt = { attente:'Figé avant le départ, en attente du résultat', gagne:'Touché', perdu:'Perdu', rembourse:'Remboursé', arret:'Non joué par la gestion : caisse arrêtée' };
+      var cartes = g.caisses.map(function(c){
+        var x = parJeu[c.id];
+        var sel = '';
+        if (x) {
+          var chips = (x.selection || []).map(function(n){ return '<span style="display:inline-block;min-width:32px;text-align:center;padding:5px 3px;margin:2px;background:#243a56;color:#f5c542;font-size:17px">' + n + '</span>'; }).join('');
+          var noms = (x.selection || []).filter(function(n){ return x.noms && x.noms[n]; }).map(function(n){ return '<b>' + n + '</b> ' + E(x.noms[n]); }).join(' · ');
+          sel = '<div style="margin:8px 0">' + chips + '</div>' + (noms ? '<div><small>' + noms + '</small></div>' : '') +
+            '<div style="margin-top:6px"><small>R' + x.r + 'C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + (x.hippodrome ? ' · ' + E(x.hippodrome) : '') + '</small></div>' +
+            '<div style="margin-top:6px;background:#fdf6e3;border:1px solid #d3b878;padding:8px;text-align:center"><b style="font-size:19px">' + EUR(x.mise) + '</b><br>' + E(x.formule || '') + '</div>' +
+            '<div style="margin-top:6px"><small>' + (statutTxt[x.statut] || x.statut) + '</small></div>' +
+            ((x.statut === 'gagne' || x.statut === 'perdu' || x.statut === 'rembourse')
+              ? '<div style="margin-top:4px">Rapporté <b>' + EUR(x.gain || 0) + '</b> · net ' + netH((x.gain || 0) - x.mise) +
+                ((x.arrivee || []).length ? '<br><small>Arrivée : ' + x.arrivee.slice(0, 5).join(' - ') + '</small>' : '') +
+                ((x.detail || []).length ? '<br><small>' + x.detail.map(E).join(' · ') + '</small>' : '') + '</div>' : '');
+        } else {
+          sel = '<p style="margin:8px 0"><small>Pas encore figé pour ce jour : la ligne part dès que la sélection du jour est publiée, toujours avant le départ. On ne rattrape jamais après coup.</small></p>' +
+            '<div style="background:#fdf6e3;border:1px solid #d3b878;padding:8px;text-align:center">Mise de base<br><b style="font-size:19px">' + E(c.baseTexte) + '</b></div>';
+        }
+        return '<article style="flex:1 1 190px;border:1px solid #d3deeb;border-top:5px solid #c9a227;background:#fff;padding:12px;min-width:0">' +
+          '<h3 style="margin:0 0 4px;font-size:19px">' + E(c.nom) + '</h3>' +
+          '<div style="font-size:30px;line-height:1.1;color:#243a56">' + EUR(c.capital) + '</div>' +
+          '<small>capital de la caisse · départ ' + EUR(c.allocation) + (c.engage ? ' · engagé aujourd’hui ' + EUR(c.engage) : '') + '</small>' +
+          sel +
+          '<dl style="margin:10px 0 0;display:grid;grid-template-columns:1fr auto;gap:5px 8px;font-size:14px">' +
+          '<dt style="color:#52657d">Écart connu</dt><dd style="margin:0;text-align:right">' + c.ecartConnu + '</dd>' +
+          '<dt style="color:#52657d">Écart en cours</dt><dd style="margin:0;text-align:right">' + c.ecartEnCours + '</dd>' +
+          '<dt style="color:#52657d">Plafond du jour</dt><dd style="margin:0;text-align:right">' + EUR(c.plafond) + '</dd>' +
+          '<dt style="color:#52657d">Palier gagné à</dt><dd style="margin:0;text-align:right">' + EUR(c.seuilPalier) + '</dd></dl>' +
+          '<p style="margin:8px 0 0"><small>Palier : ' + E(c.palierTexte) + '.</small></p></article>';
+      }).join('');
+      var bilanLigne = function(c){
+        return '<tr><td style="text-align:left">' + E(c.nom) + '</td><td>' + EUR(c.allocation) + '</td><td>' + netH(c.mois.net) + '</td><td>' + netH(c.annee.net) + '</td><td><b>' + EUR(c.capital) + '</b></td></tr>';
+      };
+      var histo = (g.historique || []).map(function(x){
+        var c = g.caisses.filter(function(y){ return y.id === x.jeu; })[0];
+        return '<div style="border-top:1px solid #e5d9ae;padding:7px 0"><b>' + fr(x.date) + ' · ' + E(c ? c.nom : x.jeu) + '</b> · ' +
+          (x.selection || []).join(' - ') + ' · ' + E(x.formule || '') + ' · misé ' + EUR(x.mise) +
+          ((x.statut === 'gagne' || x.statut === 'perdu' || x.statut === 'rembourse')
+            ? ' · rapporté ' + EUR(x.gain || 0) + ' · net ' + netH((x.gain || 0) - x.mise)
+            : ' · ' + (statutTxt[x.statut] || x.statut)) +
+          ((x.arrivee || []).length ? '<br><small>Arrivée : ' + x.arrivee.slice(0, 5).join(' - ') + '</small>' : '') + '</div>';
+      }).join('');
+      return '<div style="border-top:2px solid #c9a227;padding-top:10px;margin-top:10px">' +
+        '<b style="font-size:22px">Gestion d’étude 2027 : 500 €, cinq caisses séparées</b>' +
+        '<p style="margin:6px 0">Pas une gestion globale : chaque jeu a sa caisse, son écart connu, sa mise de base et son plafond. Les gains reviennent dans la caisse du jeu qui les a produits. Une caisse qui ne peut plus payer sa mise de base s’arrête et ne pioche jamais dans les autres. Capital fictif d’étude, aucun argent réel engagé par le site, aucune promesse de gain.</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;text-align:center">' +
+        '<div style="flex:1 1 140px;border:1px solid #d3deeb;background:#f7fafd;padding:10px"><b style="display:block;font-size:26px">500 €</b>capital de départ 2027</div>' +
+        '<div style="flex:1 1 140px;border:1px solid #d3deeb;background:#f7fafd;padding:10px"><b style="display:block;font-size:26px">' + EUR(g.capitalRestant) + '</b>capital total des caisses</div>' +
+        '<div style="flex:1 1 140px;border:1px solid #d3deeb;background:#f7fafd;padding:10px"><b style="display:block;font-size:26px">' + EUR(g.engage) + '</b>engagé sur les lignes en attente</div>' +
+        '<div style="flex:1 1 140px;border:1px solid #d3deeb;background:#f7fafd;padding:10px"><b style="display:block;font-size:26px">18 €</b>si les cinq jeux partent le même jour aux mises de base</div></div>' +
+        '<p style="margin:6px 0;background:#fdf6e3;border-left:5px solid #c9a227;padding:10px"><b>Lecture honnête :</b> jouer les cinq jeux tous les jours aux mises de base coûterait 18 € par jour, donc les 500 € partiraient en moins de 28 jours sans retours. Le déclenchement est donc écrit et toujours le même : chaque jour où la sélection est figée avant le départ, une caisse joue sa mise de base si elle peut la payer ; elle ne passe au palier supérieur que si elle a gagné et atteint 150 % de son capital de départ ; l’écart en cours est affiché à côté de l’écart connu, mais il ne fait jamais doubler la mise. Pas de martingale.</p>' +
+        (dateLignes ? '<p style="margin:8px 0 0"><b>Lignes figées du ' + fr(dateLignes) + '</b>, réglées aux rapports officiels.</p>' : '') +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">' + cartes + '</div>' +
+        '<b style="font-size:19px">Bilan du mois et de l’année en cours</b>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><thead><tr style="background:#243a56;color:#fff">' +
+        '<th style="text-align:left;padding:8px 5px">Jeu</th><th style="padding:8px 5px">Départ</th><th style="padding:8px 5px">Mois</th><th style="padding:8px 5px">Année</th><th style="padding:8px 5px">Capital</th></tr></thead><tbody>' +
+        g.caisses.map(bilanLigne).join('') +
+        '<tr><td style="text-align:left"><b>Total</b></td><td><b>500,00 €</b></td><td>' + netH(g.mois.net) + '</td><td>' + netH(g.annee.net) + '</td><td><b>' + EUR(g.capitalRestant) + '</b></td></tr>' +
+        '</tbody></table>' +
+        '<p style="margin:6px 0"><small>Au départ de l’année, le mois et l’année sont à zéro en vue directe. Chaque mois terminé part ensuite dans les archives.</small></p>' +
+        '<details style="border:1px solid #d3deeb;padding:10px 12px;background:#fff"><summary style="cursor:pointer;font-weight:700">Archives de la gestion : mois passé, année passée et historique jour par jour</summary>' +
+        '<p style="margin:8px 0">Mois passé : misé ' + EUR(g.moisPrecedent.mise) + ', rapporté ' + EUR(g.moisPrecedent.percu) + ', net ' + netH(g.moisPrecedent.net) +
+        ' · Année passée : misé ' + EUR(g.anneePrecedente.mise) + ', rapporté ' + EUR(g.anneePrecedente.percu) + ', net ' + netH(g.anneePrecedente.net) + '.</p>' +
+        (histo || '<p>Aucune ligne réglée pour le moment.</p>') + '</details></div>';
+    };
     h += '<div style="border-top:2px solid #c9a227;padding-top:8px;margin-top:8px"><b style="font-size:20px">La base à ne pas oublier</b>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
       '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">28 / 101</div>gagnants sur les Quintés suivis</div>' +
@@ -459,6 +532,7 @@
       '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">197 €</div>de retours pour 101 € engagés, à 1 € gagnant par course</div></div>' +
       '<p style="margin:6px 0">Sur les 101 Quintés suivis du 13 septembre au 28 décembre 2026, cette base a gagné 28 fois et terminé 55 fois dans les trois premiers. À 1 € gagnant par course, cela représente 197 € de retours pour 101 € engagés, soit un retour de 195 % des mises engagées et un bénéfice net de +95 %. C\'est un résultat passé, suivi en toute transparence : il ne promet rien pour aujourd\'hui, mais c\'est pour cela qu\'elle reste notre base quasi obligatoire.</p>' +
       '<p style="margin:6px 0"><b>Le jeu associé, à titre d\'étude :</b> simple gagnant-placé sur la base, répartition adaptée à la cote du jour ; couplé en champ réduit à base unique, un seul choix, gagnant ou placé selon la course ; Tiercé ou Multi seulement si quatre chevaux solides sont réellement identifiés, sinon on passe.</p></div>';
+    h += gestion500Html();
     h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>Ce mois-ci et cette année, repartis à zéro</b><br>' +
       perTxt('Ticket test Multi, ce mois-ci', P.mois && P.mois.multi) + ' · ' + perTxt('cette année', P.annee && P.annee.multi) + '<br>' +
       (cj && cj.periodes ? perTxt('Cheval du Quinté, ce mois-ci', cj.periodes.mois) + ' · ' + perTxt('cette année', cj.periodes.annee) + '<br>' : '') +
