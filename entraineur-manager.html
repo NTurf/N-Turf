@@ -18,7 +18,7 @@
 <h1>Entraîneur</h1>
 <p class="lead">Le module entraîneurs Racing Life se prépare : voici les boxes, le matériel, les prix et les tâches quotidiennes, pour comprendre la suite. <a href="/metiers-manager.html">Le règlement des permis</a></p>
 <section class="bx" aria-label="Module entraîneurs en préparation">
-<p><b>Première étape ouverte :</b> coche tes boxes, location ou achat, avec ou sans matériel, et vois le prix global. <b>Rien ne se paie encore</b> : la validation viendra à l’étape suivante, petit à petit. Le reste du module reste en préparation.</p>
+<p><b>Première étape ouverte :</b> coche tes boxes, location ou achat, avec ou sans matériel, avec ou sans piste achetée, et vois le prix global et ton solde. <b>Rien ne se paie encore</b> : la validation viendra à l’étape suivante, petit à petit. Le reste du module reste en préparation.</p>
 </section>
 <div class="ent">
 
@@ -26,7 +26,7 @@
 
 <section class="choix" id="choix-boxes" aria-label="Choisir ses boxes">
 <h2>Étape 1 : coche tes boxes</h2>
-<p>Choisis le nombre de boxes, location ou achat, matériel fourni ou non. Le prix se calcule de suite, <b>sans rien payer</b>.</p>
+<p>Choisis le nombre de boxes, location ou achat, matériel fourni ou non, piste achetée ou non. Le prix et ton solde se calculent de suite, <b>sans rien payer</b>.</p>
 <fieldset><legend>Nombre de boxes</legend><div class="opts" id="nb-boxes"></div></fieldset>
 <fieldset><legend>Location ou achat</legend><div class="opts">
 <label class="opt"><input type="radio" name="mode-box" value="location" checked> Louer · 750 fers / mois par box + caution</label>
@@ -36,6 +36,9 @@
 <label class="opt"><input type="radio" name="materiel-box" value="sans" checked> Sans matériel · box vide</label>
 <label class="opt"><input type="radio" name="materiel-box" value="avec"> Avec matériel de base fourni</label>
 </div></fieldset>
+<fieldset><legend>Piste de 1 500 m</legend><div class="opts">
+<label class="opt"><input type="checkbox" name="piste-achat" value="oui"> Acheter la piste · 50 000 fers de suite</label>
+</div><p><small>Non cochée : pas de piste achetée. En matériel fourni, la piste reste louée 500 fers / mois dans le matériel. Cochée : la piste est à toi, plus de location de piste ensuite.</small></p></fieldset>
 <div class="total" aria-live="polite">
 <div id="resume-choix">1 box en location, sans matériel</div>
 <div class="gros" id="prix-global">750 fers / mois</div>
@@ -344,23 +347,25 @@
  }).catch(function(){majSolde();});
  function calc(){
   var b=parseInt(val('nb-box'),10)||1, mode=val('mode-box'), mat=val('materiel-box')==='avec';
+  var piste=!!document.querySelector('input[name="piste-achat"]:checked');
   var mensuel, suite, note;
   if(mode==='location'){
    var matLoc=mat?(830+100*b):0;
    mensuel=750*b+matLoc; suite=3000*b+matLoc;
-   note='Location : 1 loyer d’avance + 3 mois de caution par box ('+fmt(2250*b)+' de caution rendue en fin de location)'+(mat?', plus le premier mois du matériel fourni.':'. Box vide : matériel à louer ou acheter à part.');
+   if(piste){suite+=50000; if(mat){mensuel-=500; suite-=500;}}
+   note='Location : 1 loyer d’avance + 3 mois de caution par box ('+fmt(2250*b)+' de caution rendue en fin de location)'+(mat?', plus le premier mois du matériel fourni':'')+(piste?', plus l’achat de la piste de 1 500 m, 50 000 fers'+(mat?', et la piste n’est plus louée 500 fers / mois':'')+'.':(mat?'.':'. Box vide : matériel à louer ou acheter à part.'));
    document.getElementById('prix-global').textContent=fmt(mensuel)+' / mois';
    document.getElementById('detail-mensuel-label').textContent='Prix global hors consommables';
    document.getElementById('detail-mensuel').textContent=fmt(mensuel)+' / mois';
   }else{
    var matAch=mat?(11600+3500*b):0;
-   suite=15000*b+matAch; mensuel=0;
-   note='Achat payable de suite, hors piste de 1 500 m'+(mat?'. Matériel de base inclus : '+fmt(matAch)+'.':'. Box vide, sans matériel.');
+   suite=15000*b+matAch+(piste?50000:0); mensuel=0;
+   note='Achat payable de suite'+(piste?', avec la piste de 1 500 m achetée 50 000 fers':', hors piste de 1 500 m')+(mat?'. Matériel de base inclus : '+fmt(matAch)+'.':'. Box vide, sans matériel.');
    document.getElementById('prix-global').textContent=fmt(suite)+' de suite';
    document.getElementById('detail-mensuel-label').textContent='Loyer ensuite';
    document.getElementById('detail-mensuel').textContent='0 fers / mois';
   }
-  document.getElementById('resume-choix').textContent=b+(b>1?' boxes':' box')+(mode==='location'?' en location':' en achat')+(mat?', avec matériel de base':', sans matériel');
+  document.getElementById('resume-choix').textContent=b+(b>1?' boxes':' box')+(mode==='location'?' en location':' en achat')+(mat?', avec matériel de base':', sans matériel')+(piste?', avec piste achetée':', sans piste achetée');
   document.getElementById('detail-conso').textContent=fmt(650*b)+' / mois';
   document.getElementById('detail-suite').textContent=fmt(suite);
   suiteActuelle=suite; majSolde();
