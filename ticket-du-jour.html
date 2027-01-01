@@ -375,8 +375,8 @@
         '<div style="margin-top:6px"><small>' + sousTitre + '</small></div>' + res + '</div>';
     };
     var afficheQuinte = function(date){
-      return afficheCheval(cj, date, '⭐ CHEVAL DU QUINTÉ N-TURF',
-        'Dans la course du Quinté+ seulement : le cheval avec le maximum de chances d\'être dans les trois · 1 € gagnant + 1 € placé, à titre d\'étude',
+      return afficheCheval(cj, date, '⭐ LE CHEVAL DU QUINTÉ DE BRUNO',
+        'La base à ne pas oublier, quasi obligatoire · figée avant le départ · 1 € gagnant + 1 € placé, à titre d\'étude',
         'linear-gradient(160deg,#0D1E3D,#16305e)', '#c9a227', '#f5c542');
     };
     var afficheVraiJour = function(date){
@@ -452,6 +452,13 @@
     };
     var perTxt = function(nom, x){ return x ? '<b>' + nom + '</b> : ' + x.regles + ' réglée' + (x.regles > 1 ? 's' : '') + ', misé ' + EUR(x.mise) + ', perçu ' + EUR(x.percu) + ', net ' + netH(x.net) : ''; };
     var P = t.periodes || {};
+    h += '<div style="border-top:2px solid #c9a227;padding-top:8px;margin-top:8px"><b style="font-size:20px">La base à ne pas oublier</b>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
+      '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">28 / 101</div>gagnants sur les Quintés suivis</div>' +
+      '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">55 / 101</div>fois dans les trois premiers</div>' +
+      '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">197 €</div>de retours pour 101 € engagés, à 1 € gagnant par course</div></div>' +
+      '<p style="margin:6px 0">Sur les 101 Quintés suivis du 13 septembre au 28 décembre 2026, cette base a gagné 28 fois et terminé 55 fois dans les trois premiers. À 1 € gagnant par course, cela représente 197 € de retours pour 101 € engagés, soit un retour de 195 % des mises engagées et un bénéfice net de +95 %. C\'est un résultat passé, suivi en toute transparence : il ne promet rien pour aujourd\'hui, mais c\'est pour cela qu\'elle reste notre base quasi obligatoire.</p>' +
+      '<p style="margin:6px 0"><b>Le jeu associé, à titre d\'étude :</b> simple gagnant-placé sur la base, répartition adaptée à la cote du jour ; couplé en champ réduit à base unique, un seul choix, gagnant ou placé selon la course ; Tiercé ou Multi seulement si quatre chevaux solides sont réellement identifiés, sinon on passe.</p></div>';
     h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>Ce mois-ci et cette année, repartis à zéro</b><br>' +
       perTxt('Ticket test Multi, ce mois-ci', P.mois && P.mois.multi) + ' · ' + perTxt('cette année', P.annee && P.annee.multi) + '<br>' +
       (cj && cj.periodes ? perTxt('Cheval du Quinté, ce mois-ci', cj.periodes.mois) + ' · ' + perTxt('cette année', cj.periodes.annee) + '<br>' : '') +
@@ -460,6 +467,7 @@
       perTxt('Ticket test Multi, mois passé', P.moisPrecedent && P.moisPrecedent.multi) + ' · ' + perTxt('année passée', P.anneePrecedente && P.anneePrecedente.multi) + '<br>' +
       (cj && cj.periodes ? perTxt('Cheval du Quinté, mois passé', cj.periodes.moisPrecedent) + ' · ' + perTxt('année passée', cj.periodes.anneePrecedente) + '<br>' : '') +
       (vj && vj.periodes ? perTxt('Cheval du jour, mois passé', vj.periodes.moisPrecedent) + ' · ' + perTxt('année passée', vj.periodes.anneePrecedente) : '') +
+    '<div style="border-top:1px solid #e5d9ae;margin-top:8px;padding-top:8px"><b>Historique suivi de la base du Quinté</b><br>101 Quintés suivis du 13 septembre au 28 décembre 2026 : 28 gagnants, 55 fois dans les trois premiers, 66 fois dans les cinq premiers. À 1 € gagnant par course : 101 € engagés, 197 € de retours, net +96 €, retour de 195 % des mises engagées, bénéfice net de +95 %. Résultat passé, aucune promesse. Le détail mois par mois rejoindra ces archives dès qu\'il sera entièrement vérifié.</div>' +
     '<div style="border-top:1px solid #e5d9ae;margin-top:8px;padding-top:8px"><b>Cumul du test</b> (depuis le ' + fr(t.debut) + (b.termine ? ', test terminé' : ', en cours') + '), un par approche, jamais mélangés :' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">' +
       carteBilan('🎯 Multi en 4 combiné · ' + EUR(t.cout) + ' / course', b) +
