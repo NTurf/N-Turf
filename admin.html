@@ -379,13 +379,13 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <section class="card"><h2>🌙 Absorber les arrivées du course par course</h2><p style="color:var(--soft)">Le soir : dépose ton fichier course par course du jour, le site y met les arrivées et les rapports du PMU et te le rend, prêt à archiver puis à basculer sur demain. Le même geste est aussi dans « Course par course », en haut de l'Administration, là où tu déposes ton fichier course par course.</p><p><a class="btn" href="/admin-cpc-completer.html">Absorber les arrivées</a></p></section>
 </div></details>
 <details class="fam" id="famManager"><summary class="famt">🐎 Turf Manager et La Balançoire</summary><div class="grille">
-<section class="card" id="cManager" hidden style="border-color:var(--blue)">
+<section class="card" id="cManager" style="border-color:var(--blue)">
 <h2>🐎 Turf Manager</h2>
 <p style="color:var(--soft)">Tableau de bord du jeu, sans quitter l'Administration : comptes rendus à valider (400 fers), reportages en attente et ouverture du jeu.</p>
 <div id="managerStats" style="line-height:1.6">Chargement…</div>
 <p><button type="button" class="btn" id="managerOuv" hidden></button></p>
 </section>
-<section class="card" id="cBalancoire" hidden style="border:2px solid var(--gold)"><h2>🎢 La Balançoire — créditer un membre</h2><p style="color:var(--soft)">Un gain qui n'apparaît pas sur le compte d'un joueur ? Cherche son pseudo, règle sa course, corrige son gain ou crédite-le à la main, avec un motif. Tout est tracé dans ses mouvements.</p><p><a class="btn" href="/admin-membres.html#balancoire">🎢 Ouvrir l'outil Balançoire</a></p></section>
+<section class="card" id="cBalancoire" style="border:2px solid var(--gold)"><h2>🎢 La Balançoire — créditer un membre</h2><p style="color:var(--soft)">Un gain qui n'apparaît pas sur le compte d'un joueur ? Cherche son pseudo, règle sa course, corrige son gain ou crédite-le à la main, avec un motif. Tout est tracé dans ses mouvements.</p><p><a class="btn" href="/admin-membres.html#balancoire">🎢 Ouvrir l'outil Balançoire</a></p></section>
 </div></details>
 <details class="fam" id="famPros"><summary class="famt">🐴 Professionnels et annuaire</summary><div class="grille">
 <section class="card" id="cPro" style="border-color:var(--blue)"><h2>🐴 Coulisses des Courses</h2><span class="alerte" id="badgePro" hidden></span><p style="color:var(--soft)">Demandes de fiche des éleveurs, entraîneurs et écuries, et fiches mises à jour par les pros.</p><p><a class="btn" href="/admin-acteurs.html">Coulisses des Courses</a> <a class="btn ghost" href="/admin-annonces.html">Petites annonces à valider</a></p></section>
@@ -896,7 +896,7 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
   function charger(){
     var stats = document.getElementById('managerStats'), ouv = document.getElementById('managerOuv');
     fetch('/api/ecurie?admin=1', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){
-      if (!r.ok) throw 0;
+      if (!r.ok) throw r.status;
       return r.json();
     }).then(function(d){
       stats.innerHTML = 'Jeu : <b>' + (d.ouvert ? 'ouvert à tous' : 'fermé (testeurs du Banc d\'essai seulement)' + (d.ouverture ? ', ouverture programmée le ' + new Date(d.ouverture).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }) : '')) + '</b><br>' +
@@ -938,16 +938,23 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
         ouv.disabled = true;
         fetch('/api/ecurie', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: d.ouvert ? 'fermer' : 'ouvrir' }) }).then(function(){ ouv.disabled = false; charger(); }).catch(function(){ ouv.disabled = false; charger(); });
       };
-    }).catch(function(){
-      stats.textContent = 'Tableau de bord indisponible pour le moment, réessaie dans un instant.';
+    }).catch(function(statut){
+      stats.innerHTML = (statut === 403
+        ? 'Le tableau de bord Turf Manager est réservé au compte administrateur. Vérifie que tu es bien connecté avec ton compte administrateur, puis réessaie.'
+        : 'Tableau de bord indisponible pour le moment, réessaie dans un instant.') +
+        '<br><button type="button" class="btn" id="managerReessayer" style="margin-top:8px">Réessayer</button>';
       ouv.hidden = true;
+      var b = document.getElementById('managerReessayer');
+      if (b) b.onclick = function(){ stats.textContent = 'Chargement…'; charger(); };
     });
   }
-  NTURF_MOI.then(function(m){
-    if (!m || !m.connecte || m.role !== 'admin') return;
-    document.getElementById('cManager').hidden = false;
-    charger();
-  });
+  // La carte reste visible dans l'Administration : l'API vérifie elle-même
+  // le rôle administrateur avant de renvoyer chiffres et comptes rendus.
+  if (/^#(turf-manager|comptes-rendus)$/.test(location.hash)) {
+    var partie = document.getElementById('famManager');
+    if (partie) partie.open = true;
+  }
+  charger();
 })();
 </script>
 
