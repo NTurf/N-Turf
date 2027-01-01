@@ -3,6 +3,7 @@
   "include": [
     "/",
     "/manifest-paddock.webmanifest",
+    "/manifest-ta-ga-dada.webmanifest",
     "/api/*",
     "/arrivees",
     "/arrivees/*",

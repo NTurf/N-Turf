@@ -1,7 +1,9 @@
-// Service worker propre à Paddock (Bruno, 31/12/2026) : il ne couvre que
-// l'enveloppe Paddock, pour que le téléphone puisse l'enregistrer à part de
-// N-TURF, avec sa propre icône. Il ne garde rien en mémoire : le contenu est
-// toujours celui du site, à jour.
+// Service worker Paddock, version 20270101paddock : nouvelle identité d'installation,
+// nom Paddock, icône distincte. Aucun ancien cache TA-GA-DADA n'est gardé.
 self.addEventListener('install', function(){ self.skipWaiting(); });
-self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', function(e){
+  e.waitUntil(caches.keys().then(function(noms){
+    return Promise.all(noms.map(function(nom){ return caches.delete(nom); }));
+  }).then(function(){ return self.clients.claim(); }));
+});
 self.addEventListener('fetch', function(){ /* tout passe directement par le réseau */ });

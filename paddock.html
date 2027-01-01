@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paddock — N-TURF</title>
+<title>Paddock</title>
 <meta name="description" content="Paddock, le fil visuel du monde hippique chez N-TURF : vidéos et photos des membres, des pronostiqueurs et des professionnels, trot et galop.">
-<link rel="manifest" href="/manifest-paddock.webmanifest?v=20261231icone">
+<link rel="manifest" href="/manifest-paddock.webmanifest?v=20270101paddock">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/png" sizes="192x192" href="/icone-paddock/192.png">
-<link rel="apple-touch-icon" href="/icone-paddock/180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icone-paddock/192.png?v=20270101paddock">
+<link rel="apple-touch-icon" href="/icone-paddock/180.png?v=20270101paddock">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paddock">
@@ -200,7 +200,7 @@ function go(n){
 }
 document.getElementById('plus').onclick=function(){go(5)};
 document.getElementById('notif').onclick=function(){go(2)};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js',{scope:location.hostname==='paddock.n-turf.net'?'/':'/paddock'}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js?v=20270101paddock',{scope:location.hostname==='paddock.n-turf.net'?'/':'/paddock',updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){});
 var inviteInstall=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();inviteInstall=e});
 window.addEventListener('appinstalled',function(){var b=document.getElementById('install-paddock');if(b)b.style.display='none'});

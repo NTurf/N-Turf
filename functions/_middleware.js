@@ -14,19 +14,20 @@ const MANIFESTE_PADDOCK_RACINE = {
   dir: 'ltr',
   display: 'standalone',
   icons: [
-    { src: '/icone-paddock/192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-    { src: '/icone-paddock/512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-    { src: '/icone-paddock/192-masque.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-    { src: '/icone-paddock/512-masque.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: '/icone-paddock/192.png?v=20270101paddock', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icone-paddock/512.png?v=20270101paddock', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icone-paddock/192-masque.png?v=20270101paddock', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+    { src: '/icone-paddock/512-masque.png?v=20270101paddock', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
-  id: '/',
+  id: '/paddock-application',
   lang: 'fr',
-  name: 'Paddock — N-TURF',
+  name: 'Paddock',
   orientation: 'portrait',
   scope: '/',
   short_name: 'Paddock',
   start_url: '/?source=application',
   theme_color: '#ffffff',
+  prefer_related_applications: false,
 };
 
 export async function onRequest({ request, next, env }) {
@@ -36,7 +37,7 @@ export async function onRequest({ request, next, env }) {
     return Response.redirect(u.toString(), request.method === 'GET' || request.method === 'HEAD' ? 301 : 308);
   }
   if (u.hostname === 'paddock.n-turf.net') {
-    if (u.pathname === '/manifest-paddock.webmanifest') {
+    if (u.pathname === '/manifest-paddock.webmanifest' || u.pathname === '/manifest-ta-ga-dada.webmanifest') {
       return new Response(JSON.stringify(MANIFESTE_PADDOCK_RACINE), {
         headers: {
           'content-type': 'application/manifest+json; charset=utf-8',
