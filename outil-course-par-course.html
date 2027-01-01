@@ -35,7 +35,14 @@ label.chk input{width:13px;height:13px;accent-color:#d3b878;margin:0}
 .game b{display:block;margin-bottom:3px}.game .pick{border:2px solid #d3b878;background:#fdf6e3}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #d3deeb;padding:4px 6px;text-align:left}
 th{background:#2a4d77;color:#fff;font-weight:normal}
-.arr{margin-top:6px;font-size:15px}.arr b{color:#243a56}
+.arr{margin-top:10px;background:#243a56;color:#fff;border:2px solid #d3b878;padding:12px 14px}
+.arr h3{margin:0 0 8px;font-size:18px;color:#d3b878;letter-spacing:.04em}
+.arr .ligne{display:flex;flex-wrap:wrap;gap:8px}
+.arr .cheval{background:#fff;color:#243a56;border:1px solid #d3b878;padding:8px 12px;font-size:19px;line-height:1.25}
+.arr .cheval .rang{color:#2a4d77;font-size:15px}
+.arr .cheval strong{font-size:26px}
+.arr .maselection{margin-top:10px;font-size:18px;color:#fff}
+.arr .maselection .place{font-size:16px;padding:3px 10px}
 .place{display:inline-block;background:#2a4d77;color:#fff;padding:1px 6px;margin-left:4px;font-size:12px;vertical-align:2px}
 .place.p1{background:#d3b878;color:#243a56}.place.hors{background:#fff;color:#5a6b80;border:1px solid #d3deeb}
 .bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:8px 0}
@@ -134,10 +141,10 @@ function rendre(){
  if(arr.length){
   var noms={};(D.partants||[]).forEach(function(p){noms[p.n]=p.nom});
   var places={};arr.forEach(function(n,i){places[n]=i+1});
-  $('arriveeCourse').innerHTML='<b>Arrivée officielle :</b> '+arr.slice(0,4).map(function(n,i){
-   return (i+1)+(i===0?'er':'e')+' <strong>'+n+'</strong> '+E(noms[n]||'')}).join(' · ')
-   +'<br><span class="note">Ta sélection à l’arrivée : '+top.map(function(x){
-   return 'le '+x.p.n+placeBadge(places[x.p.n]||0)}).join(' ')+'</span>';
+  $('arriveeCourse').innerHTML='<h3>ARRIVÉE OFFICIELLE</h3><div class="ligne">'+arr.slice(0,4).map(function(n,i){
+   return '<span class="cheval"><span class="rang">'+(i+1)+(i===0?'er':'e')+'</span> <strong>'+n+'</strong> '+E(noms[n]||'')+'</span>'}).join('')
+   +'</div><div class="maselection">Ta sélection à l’arrivée : '+top.map(function(x){
+   return 'le <strong>'+x.p.n+'</strong>'+placeBadge(places[x.p.n]||0)}).join(' &nbsp; ')+'</div>';
  }else $('arriveeCourse').innerHTML='';
  $('selPhrase').textContent=top.length?('Base devant : le '+top[0].p.n+' '+top[0].p.nom+(top.length>1?'. Associés derrière : '+top.slice(1).map(function(x){return 'le '+x.p.n}).join(', ')+'.':'.')):'';
  $('cartes').innerHTML=top.map(function(x,i){var p=x.p,a=p.arch||{};
