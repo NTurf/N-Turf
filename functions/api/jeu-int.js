@@ -4,6 +4,7 @@ import { PAYS, programmeInt, avancerInt, completerMusique, syntheseInt } from '.
 import { syntheseMembresInt } from '../_bilan_int.js';
 import { synthesesOuvertes, limitation } from '../_acces.js';
 import { prepJeuInt, compteInt, courseInt, controlerInt, ecrireInt, reglerInt, classementInt, jourParis, TYPES, ORDRE, CREDIT, MISE_MIN, CLOTURE } from '../_jeu_int.js';
+import { appliquerCadeauNouvelAn } from '../_cadeau_nouvel_an.js';
 
 // La Balançoire à l'étranger (Suède, Finlande) — réservée aux membres connectés, une tirelire et un classement par pays
 // GET ?pays=SE&compte=1 · ?pays=SE&programme=AAAA-MM-JJ · ?pays=SE&course=<rid> · ?pays=SE&paris=1 · ?pays=SE&mouvements=1 · ?pays=SE&classement=1
@@ -16,6 +17,7 @@ const ridOk = (r) => /^\d{4}-\d{2}-\d{2}_\d+_\d+$/.test(r || '');
 async function base(env, request, pays, visiteurOk) {
   if (!env.DB) return { err: noDb() };
   const db = env.DB; await initDb(db); await preparer(db); await prepJeuInt(db);
+  try { await appliquerCadeauNouvelAn(db); } catch (e) { /* repris à la prochaine visite */ }
   const u = await currentUser(db, request);
   if (!u && !visiteurOk) return { err: json({ erreur: 'Connecte-toi pour jouer à La Balançoire.' }, 401) };
   if (!PAYS[pays] || PAYS[pays].source !== 'ATG') return { err: json({ erreur: 'Pays inconnu.' }, 400) };

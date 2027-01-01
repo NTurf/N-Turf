@@ -1224,6 +1224,7 @@ function dessinerBilan(){
     '<div>Total misé<b>' + N(T.mise) + '</b></div><div>Gains perçus<b class="pos">+' + N(T.gains) + '</b></div>' +
     '<div>Remboursé (paris remboursés)<b>+' + N(T.rembourse) + '</b></div><div>Régularisations N-TURF<b class="' + (T.regularisations >= 0 ? 'pos' : 'neg') + '">' + (T.regularisations >= 0 ? '+' : '−') + N(Math.abs(T.regularisations)) + '</b></div>' +
     '<div>Prêts de Picsou<b>+' + N(T.prets) + '</b></div><div>Remboursé à Picsou<b>−' + N(T.remboursePicsou) + '</b></div>' +
+    (T.dettesEffacees > 0 ? '<div>Dette Picsou d’avant 2027 effacée<b>−' + N(T.dettesEffacees) + '</b></div>' : '') +
     '<div style="grid-column:1/-1">Résultat net des jeux sur la période (gains + remboursés + régularisations − mises)<b class="' + (T.resultatNet >= 0 ? 'pos' : 'neg') + '">' + (T.resultatNet >= 0 ? '+' : '−') + N(Math.abs(T.resultatNet)) + ' neurones</b></div></div>' +
     (d.tronque ? '<p class="aide">Historique très long : les 500 derniers mouvements de la période sont montrés.</p>' : '') + '</div>';
 
@@ -1231,7 +1232,7 @@ function dessinerBilan(){
     if (BFILTRE === 'tout') return true;
     if (BFILTRE === 'mise') return m.type === 'mise' || m.type === 'annulation';
     if (BFILTRE === 'gain') return m.type === 'gain';
-    if (BFILTRE === 'picsou') return ['pret', 'remboursement', 'banque', 'retrait'].indexOf(m.type) >= 0;
+    if (BFILTRE === 'picsou') return ['pret', 'remboursement', 'effacement', 'banque', 'retrait'].indexOf(m.type) >= 0;
     if (BFILTRE === 'regul') return m.type === 'ajustement' || m.type === 'correction';
     return true;
   };
@@ -1291,7 +1292,7 @@ function dessinerStats(){
   if (d.moiAnneePrecedente) h += '<div class="blk"><h2>Mon bilan final ' + E(d.anneePrecedente || '') + '</h2><p class="aide">Année clôturée au 31 décembre, gardée en détail. Le bilan ' + E(d.annee || '') + ' repart à zéro, sans effacer celui-ci.</p>' + blocStats(d.moiAnneePrecedente.tout, true) + '<div style="margin-top:6px">' + tabFam(d.moiAnneePrecedente.familles, true) + '</div></div>';
   if (d.verrou) { $('vue').innerHTML = h + '<div class="blk">🔒 Les statistiques des autres joueurs et les classements sont réservés aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</div>'; return; }
   var C = d.classements, K = [['general','Général'],['gestion','Gestion du capital'],['regularite','Régularité']].concat(Object.keys(C.familles).filter(function(k){ return C.familles[k].length; }).map(function(k){ return [k, ({SG:'Simple gagnant',SP:'Simple placé',CO:'Couplé',TR:'Trio',DQ:'2 sur 4',MU:'Multi',S4:'Super 4',TI:'Tiercé',QU:'Quarté+',QN:'Quinté+'})[k]]; }));
-  h += '<div class="blk"><h2>Classements ' + E(d.annee || '') + '</h2><p class="aide">Les classements repartent à zéro chaque 1er janvier. Les soldes, la banque et les dettes ne sont pas effacés.</p><div class="jrs" style="flex-wrap:wrap">' + K.map(function(k){ return '<button type="button" data-ck="' + k[0] + '" class="' + (k[0] === STK ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>';
+  h += '<div class="blk"><h2>Classements ' + E(d.annee || '') + '</h2><p class="aide">Les classements repartent à zéro chaque 1er janvier. Les soldes et la banque sont conservés ; les dettes Picsou d’avant 2027 ont été effacées, un prêt pris en 2027 reste dû.</p><div class="jrs" style="flex-wrap:wrap">' + K.map(function(k){ return '<button type="button" data-ck="' + k[0] + '" class="' + (k[0] === STK ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>';
   var L, ligne;
   if (STK === 'gestion') { L = C.gestion; ligne = function(x){ return '<b>' + N(x.valeur) + '</b> neurones <small>(' + x.paris + ' sélections · ' + (x.dette > 0 ? 'dette Picsou ' + N(x.dette) + ' en ' + jj(x.joursJeu) : 'aucune dette') + ')</small>'; }; h += '<p class="aide">Valeur du compte : disponible + banque + sélections en cours − <b>2 fois</b> la dette envers Picsou. La dette compte double : rembourser Picsou fait monter au classement. ' + d.regles.minTout + ' sélections minimum.</p>'; }
   else if (STK === 'regularite') { L = C.regularite; ligne = function(x){ return '<b>' + x.joursGagnants + ' jours gagnants sur ' + x.jours + '</b> <small>(pire série : ' + x.pireSerie + ')</small>'; }; h += '<p class="aide">Jours gagnants à masse égale. ' + d.regles.minJours + ' jours joués minimum.</p>'; }
@@ -1306,7 +1307,7 @@ function vRegles(){
   $('vue').innerHTML = '<div class="blk"><h2>Les règles</h2>' +
     '<p><b>Le neurone</b> est une unité fictive de N-TURF, sans aucune valeur en argent. Pas de dépôt, pas de retrait, pas d\'achat : c\'est un jeu pour apprendre.</p>' +
     '<p><b>20 neurones de budget par course.</b> Si ton capital est en dessous de 20 quand tu joues une course, Picsou te prête le complément pour revenir à 20 : ce que tu perds augmente ta dette envers lui. Picsou ne prête jamais au-delà de ces 20 neurones par course, mais si tu as accumulé un gros capital grâce à tes gains, rien ne t\'interdit un gros ticket payé avec ton propre capital.</p>' +
-    '<p><b>La banque de Picsou</b> garde ta réserve. Ta dette ne baisse que quand tu rembourses toi-même. Au classement « Gestion du capital », la dette compte double : chaque neurone remboursé te fait monter.</p>' +
+    '<p><b>La banque de Picsou</b> garde ta réserve. Ta dette baisse quand tu rembourses toi-même ; celle d’avant 2027 a été effacée pour la nouvelle année, sans toucher ton capital ni ta banque. Au classement « Gestion du capital », la dette compte double : chaque neurone remboursé te fait monter.</p>' +
     '<p><b>Les jeux</b> sont ceux proposés sur chaque course (simple, couplé, trio, multi, tiercé, quarté+, quinté+…), avec les résultats officiels : chaque combinaison gagnante rapporte selon le rapport officiel pour 1 neurone engagé.' + (PAYS ? ' Minimum : 0,25 neurone par combinaison.' : '') + '</p>' + (PAYS ? '' : '<p><b>Prix d\'une combinaison</b>, comme au PMU : simple gagnant ou placé 1 · couplé 2 · trio 2 · 2 sur 4 3 · multi 3 · super 4 1 · tiercé 1 · quarté+ 1,50 · quinté+ 2. Tu peux jouer 2, 3… fois ce prix. <b>Flexi</b> : sur un ticket de plusieurs combinaisons (sauf simples), tu peux jouer à 50 % du prix, et aussi à 25 % au Quinté+ ; ton gain est alors réduit d\'autant.</p>') + '' +
     '<p><b>Clôture</b> 5 minutes avant le départ : jusque-là, tu peux annuler une sélection (tes neurones te sont rendus). Ensuite, plus rien ne change. Course annulée ou reportée : remboursée.</p>' +
     '<p><b>Gagnant-placé</b> : la case SGP (simple) ou CGP (couplé) joue d\'un seul coup le gagnant et le placé, au même montant. Tu retrouves ensuite tes deux sélections (gagnant et placé) dans Mes sélections.</p>' +

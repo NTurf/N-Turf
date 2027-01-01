@@ -503,7 +503,8 @@ export async function bilanJoueur(db, uid, per) {
   per = ['jour', 'mois', 'moisPrecedent', 'annee', 'anneePrecedente', 'tout'].includes(per) ? per : 'annee';
     const auj = jourParis();
     // 31/12/2026 (Bruno) : bilan annuel clôturé au 31 décembre, nouveau bilan à zéro au 1er janvier.
-    // Le solde, la banque et la dette ne sont pas remis à zéro ; l'historique complet reste lisible.
+    // Le solde et la banque sont conservés ; correction du 01/01/2027 : la dette
+    // Picsou d'avant 2027 est effacée, un prêt pris en 2027 reste dû. Historique gardé.
     const an = +auj.slice(0, 4);
     const moisPrec = new Date(Date.UTC(an, +auj.slice(5, 7) - 2, 1)).toISOString().slice(0, 7);
     const debut = per === 'jour' ? auj : per === 'mois' ? auj.slice(0, 8) + '01' : per === 'moisPrecedent' ? moisPrec + '-01' : per === 'annee' ? an + '-01-01' : per === 'anneePrecedente' ? (an - 1) + '-01-01' : '0000-01-01';
@@ -524,12 +525,14 @@ export async function bilanJoueur(db, uid, per) {
     const sansPari = await db.prepare(`SELECT COALESCE(SUM(CASE WHEN type IN ('ajustement', 'correction') AND pari_id IS NULL THEN montant ELSE 0 END), 0) AS regul,
         COALESCE(SUM(CASE WHEN type = 'pret' THEN montant ELSE 0 END), 0) AS prets,
         COALESCE(SUM(CASE WHEN type = 'remboursement' THEN -montant ELSE 0 END), 0) AS remboursePicsou,
+        COALESCE(SUM(CASE WHEN type = 'effacement' THEN montant ELSE 0 END), 0) AS dettesEffacees,
         COALESCE(SUM(CASE WHEN type IN ('banque', 'retrait') THEN -montant ELSE 0 END), 0) AS banqueNet
       FROM bj_mouv WHERE user_id = ? AND substr(quand, 1, 10) >= ? AND substr(quand, 1, 10) < ?
-        AND (type IN ('pret', 'remboursement', 'banque', 'retrait')
+        AND (type IN ('pret', 'remboursement', 'effacement', 'banque', 'retrait')
           OR (type IN ('ajustement', 'correction') AND pari_id IS NULL))`).bind(uid, debut, fin).first();
     const T = { mise: 0, gains: 0, rembourse: 0, prets: r2(sansPari && sansPari.prets),
-      remboursePicsou: r2(sansPari && sansPari.remboursePicsou), regularisations: r2(sansPari && sansPari.regul),
+      remboursePicsou: r2(sansPari && sansPari.remboursePicsou),
+      dettesEffacees: r2(sansPari && sansPari.dettesEffacees), regularisations: r2(sansPari && sansPari.regul),
       banqueNet: r2(sansPari && sansPari.banqueNet), annulations: 0 };
     const parType = {};
     const ligneType = (cle, nom) => parType[cle] || (parType[cle] = { cle, nom, paris: 0, gagnants: 0, regles: 0, mise: 0, percu: 0 });
