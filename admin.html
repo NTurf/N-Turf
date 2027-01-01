@@ -116,6 +116,7 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 #cAttente p:has(#basculer){display:none}
 #msg2.ok{font-size:16px;line-height:1.6}
 @media(max-width:640px){main>h1{font-size:22px}.sommaire button{font-size:14px;padding:7px 10px}details.fam{padding:0 9px}}
+.hippoSeul .sommaire,.hippoSeul details.fam{display:none}
 </style>
 </head>
 <body data-page="admin">
@@ -123,6 +124,7 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 <h1>Administration</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
+<section class="card" id="cHippoPhotos" hidden style="border:2px solid var(--gold);margin-bottom:12px"><h2>📸 Hippodrome · Mes photos Quinté</h2><p style="color:var(--soft)">Le bouton spécial Hippodrome : accès direct à l'éditeur photos du Quinté, en mode demain.</p><p><a class="btn" href="/admin-etudes.html?demain=1" style="display:inline-block;padding:14px 20px;font-size:17px">📸 Hippodrome · Mes photos Quinté</a></p></section>
 <nav class="sommaire" id="sommaireAdmin" tabindex="-1" aria-label="Sommaire de l'Administration">
 <button type="button" data-cible="famQuinte" class="actif">Mon Quinté</button>
 <button type="button" data-cible="famCpc">Course par course</button>
@@ -617,7 +619,7 @@ window.completerCpcAuto = function(f, buf){
 <script>
 var donnees = null, typeF = null, fichierBrut = null;
 NTURF_MOI.then(function(m){
-  if (m.connecte && m.publier) { document.getElementById('zone').hidden = false; if (m.role === 'admin') { document.getElementById('cMembres').hidden = false; document.getElementById('cBalancoire').hidden = false; document.getElementById('cConcours').hidden = false; document.getElementById('cManager').hidden = false; document.getElementById('cHisto').hidden = false; } }
+  if (m.connecte && (m.publier || m.hippo)) { document.getElementById('zone').hidden = false; document.getElementById('cHippoPhotos').hidden = false; if (!m.publier) document.getElementById('zone').className = 'hippoSeul'; if (m.role === 'admin') { document.getElementById('cMembres').hidden = false; document.getElementById('cBalancoire').hidden = false; document.getElementById('cConcours').hidden = false; document.getElementById('cManager').hidden = false; document.getElementById('cHisto').hidden = false; } }
   else document.getElementById('refus').hidden = false;
 });
 function ouvrirPartie(id){
