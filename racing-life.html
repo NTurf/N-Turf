@@ -17,7 +17,12 @@
 .hero .sous{color:#B8892A;font-weight:800;letter-spacing:.18em;margin-top:8px;text-transform:uppercase}
 .hero p{font-size:17px;line-height:1.5;margin:16px auto 0;max-width:540px}
 .hero .par{margin-top:12px;font-size:14px;color:#5B735F}.hero .par a{color:#243A56;font-weight:800;text-decoration:none}
-.retour{position:sticky;top:0;z-index:50;display:block;margin:0;padding:8px 16px;color:#5B735F;text-align:right;text-decoration:none;font-size:14px;font-weight:700;background:rgba(255,255,255,.96);border-bottom:1px solid #E3EBDD}
+.menu-racing{position:sticky;top:0;z-index:60;display:flex;gap:6px;align-items:stretch;overflow-x:auto;scrollbar-width:none;padding:8px;background:rgba(255,255,255,.98);border-bottom:2px solid #D3B878}
+.menu-racing::-webkit-scrollbar{display:none}
+.menu-racing a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;padding:11px 14px;border:1px solid #B9CDB4;background:#F7FBF2;color:#216B43;text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
+.menu-racing a:hover,.menu-racing a:focus{background:#EAF4E2}
+.menu-racing a.connexion{background:#2F8F5B;border-color:#2F8F5B;color:#fff}
+.menu-racing a.retour-nturf{background:#fff;border-color:#E3EBDD;color:#5B735F;font-weight:700;font-size:14px}
 main{padding:16px}
 .install{border:1px solid #D3B878;background:#fff;padding:16px;margin-bottom:16px}
 .install h2{font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:1.1;margin:0;text-align:center;color:#216B43}
@@ -50,8 +55,17 @@ footer{text-align:center;padding:18px;color:#4F6B52;line-height:1.6}footer a{col
 </head>
 <body>
 <div class="wrap">
+<nav class="menu-racing" aria-label="Menu Racing Life">
+<a href="/mon-ecurie.html#chevaux">Mon écurie</a>
+<a href="/ecurie.html">Présentation</a>
+<a href="/montes.html">Driver / Jockey</a>
+<a href="/palefrenier-manager.html">Palefrenier</a>
+<a href="/concours-manager.html">Concours</a>
+<a href="/tchat-manager.html">Tchat</a>
+<a href="#compte" class="connexion">Connexion</a>
+<a href="https://n-turf.net/" class="retour-nturf">N-TURF →</a>
+</nav>
 <header class="hero"><img src="/icone-racing-life/512.png?v=20270101design3" alt="Racing Life"><h1>RACING LIFE</h1><div class="sous">Le jeu du propriétaire virtuel</div><p>Votre écurie, vos chevaux, vos couleurs. Achetez, soignez, montez, élevez et vivez chaque course au trot comme au galop, avec de vrais chevaux et de vraies courses, sans argent réel.</p><p class="par">Une création <a href="https://n-turf.net/">N-TURF</a>, à prendre seule ou avec N-TURF, selon votre choix.</p></header>
-<a class="retour" href="https://n-turf.net/">N-TURF, si vous le souhaitez →</a>
 <main>
 <section class="install" id="install-racing-life" aria-labelledby="choix-titre">
 <h2 id="choix-titre">Votre choix</h2>
