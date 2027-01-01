@@ -18,7 +18,7 @@
 <h1>Entraîneur</h1>
 <p class="lead">Le module entraîneurs Racing Life se prépare : voici les boxes, le matériel, les prix et les tâches quotidiennes, pour comprendre la suite. <a href="/metiers-manager.html">Le règlement des permis</a></p>
 <section class="bx" aria-label="Module entraîneurs en préparation">
-<p><b>Première étape ouverte :</b> coche tes boxes, location ou achat, puis le matériel séparément, sans, loué ou acheté, avec ou sans piste achetée, et vois le prix global et ton solde. On peut par exemple acheter l’écurie et louer le matériel. <b>Rien ne se paie encore</b> : la validation viendra à l’étape suivante, petit à petit. Le reste du module reste en préparation.</p>
+<p><b>Première étape ouverte :</b> coche tes boxes, location ou achat, puis le matériel séparément, sans, loué ou acheté, avec ou sans piste achetée, puis coche le matériel spécifique que tu veux acheter, et vois le prix global et ton solde. On peut par exemple acheter l’écurie et louer le matériel. <b>Rien ne se paie encore</b> : la validation viendra à l’étape suivante, petit à petit. Le reste du module reste en préparation.</p>
 </section>
 <div class="ent">
 
@@ -40,6 +40,7 @@
 <fieldset><legend>Piste de 1 500 m</legend><div class="opts">
 <label class="opt"><input type="checkbox" name="piste-achat" value="oui"> Acheter la piste · 50 000 fers de suite</label>
 </div><p><small>Non cochée : pas de piste achetée. En matériel loué, la piste reste louée 500 fers / mois dans le matériel. Cochée : la piste est à toi, plus de location de piste ensuite.</small></p></fieldset>
+<fieldset><legend>Ensuite : acheter du matériel spécifique, au choix</legend><div class="opts"><label class="opt"><input type="checkbox" name="materiel-specifique" value="Terrain et paddocks" data-prix="40000"> Terrain et paddocks · 40 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Marcheur" data-prix="18000"> Marcheur · 18 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Rond de longe" data-prix="12000"> Rond de longe · 12 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sulky de course" data-prix="6000"> Sulky de course · 6 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Matériel galop complet" data-prix="6000"> Matériel galop complet · 6 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Douche chaude et aire de pansage" data-prix="8000"> Douche chaude et aire de pansage · 8 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sellerie complète" data-prix="15000"> Sellerie complète · 15 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Entretien des installations" data-prix="45000"> Entretien des installations · 45 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Van de transport" data-prix="45000"> Van de transport · 45 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Pack performance" data-prix="60000"> Pack performance · 60 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Sécurité renforcée" data-prix="12000"> Sécurité renforcée · 12 000 fers</label><label class="opt"><input type="checkbox" name="materiel-specifique" value="Bureau et suivi des chevaux" data-prix="8000"> Bureau et suivi des chevaux · 8 000 fers</label></div><p><small>Coche seulement ce que tu veux acheter en plus : chaque case s’ajoute de suite au prix et à ton solde, sans rien payer à cette étape.</small></p></fieldset>
 <div class="total" aria-live="polite">
 <div id="resume-choix">1 box en location, sans matériel</div>
 <div class="gros" id="prix-global">750 fers / mois</div>
@@ -349,10 +350,13 @@
  function calc(){
   var b=parseInt(val('nb-box'),10)||1, mode=val('mode-box'), matMode=val('materiel-box');
   var piste=!!document.querySelector('input[name="piste-achat"]:checked');
+  var specEls=[].slice.call(document.querySelectorAll('input[name="materiel-specifique"]:checked'));
+  var specTotal=specEls.reduce(function(t,e){return t+(parseInt(e.getAttribute('data-prix'),10)||0);},0);
+  var specNoms=specEls.map(function(e){return e.value;});
   var matLoc=matMode==='louer'?(830+100*b):0;
   var matAch=matMode==='acheter'?(11600+3500*b):0;
   var mensuel=(mode==='location'?750*b:0)+matLoc;
-  var suite=(mode==='location'?3000*b:15000*b)+matLoc+matAch+(piste?50000:0);
+  var suite=(mode==='location'?3000*b:15000*b)+matLoc+matAch+(piste?50000:0)+specTotal;
   if(piste&&matMode==='louer'){mensuel-=500; suite-=500;}
   var parts=[];
   parts.push(mode==='location'?'Boxes loués : 1 loyer d’avance + 3 mois de caution par box ('+fmt(2250*b)+' de caution rendue en fin de location)':'Écurie achetée : '+fmt(15000*b)+' de suite, plus de loyer de boxes ensuite');
@@ -360,6 +364,7 @@
   else if(matMode==='acheter')parts.push('matériel acheté hors piste : '+fmt(matAch)+' de suite');
   else parts.push('sans matériel : box vide, matériel à louer ou acheter à part');
   if(piste)parts.push('piste de 1 500 m achetée : 50 000 fers de suite');
+  if(specTotal>0)parts.push('matériel spécifique acheté ('+specNoms.join(', ')+') : '+fmt(specTotal)+' de suite');
   var note=parts.join(' ; ')+'.';
   if(mensuel>0){
    document.getElementById('prix-global').textContent=fmt(mensuel)+' / mois';
@@ -370,7 +375,7 @@
    document.getElementById('detail-mensuel-label').textContent='Loyer ensuite';
    document.getElementById('detail-mensuel').textContent='0 fers / mois';
   }
-  document.getElementById('resume-choix').textContent=b+(b>1?' boxes':' box')+(mode==='location'?' loués':' achetés')+(matMode==='louer'?', matériel loué':matMode==='acheter'?', matériel acheté':', sans matériel')+(piste?', avec piste achetée':', sans piste achetée');
+  document.getElementById('resume-choix').textContent=b+(b>1?' boxes':' box')+(mode==='location'?' loués':' achetés')+(matMode==='louer'?', matériel loué':matMode==='acheter'?', matériel acheté':', sans matériel')+(piste?', avec piste achetée':', sans piste achetée')+(specTotal>0?', + '+specEls.length+' matériel'+(specEls.length>1?'s':'')+' spécifique'+(specEls.length>1?'s':'')+' ('+fmt(specTotal)+')':'');
   document.getElementById('detail-conso').textContent=fmt(650*b)+' / mois';
   document.getElementById('detail-suite').textContent=fmt(suite);
   suiteActuelle=suite; majSolde();
