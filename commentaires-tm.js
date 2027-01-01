@@ -45,6 +45,17 @@ var NTComTM = (function () {
         : statut === 'refuse' ? '✖ commentaire à refaire' : '✍️ commentaire à faire';
     });
   }
+  // Brouillon gardé sur l'appareil tant que l'envoi n'est pas confirmé par le site :
+  // un commentaire écrit ne doit plus se perdre en quittant la page.
+  function brouillon(cle) {
+    try { return localStorage.getItem('nt-com-brouillon:' + cle) || ''; } catch (e) { return ''; }
+  }
+  function garderBrouillon(cle, texte) {
+    try {
+      if (texte) localStorage.setItem('nt-com-brouillon:' + cle, texte);
+      else localStorage.removeItem('nt-com-brouillon:' + cle);
+    } catch (e) { /* stockage refusé : le commentaire reste dans la case */ }
+  }
   function ligne(c) {
     return '<div data-com-id="' + c.id + '"' + (c.moi ? ' data-com-moi="1"' : '') + ' style="padding:6px 0;border-top:1px solid #E3EAF5;text-align:left">' +
       '<div style="font-size:13px;color:#5B6B85"><b>' + esc(c.ecurie || c.auteur) + '</b>' +
@@ -60,9 +71,19 @@ var NTComTM = (function () {
     fetch('/api/commentaires-tm?cibles=' + encodeURIComponent(cibles.join(',')), { cache: 'no-store', credentials: 'same-origin' })
       .then(function (r) { return r.json(); }).then(function (d) {
         var par = {};
-        (d.commentaires || []).forEach(function (c) { (par[c.cible] = par[c.cible] || []).push(c); });
+        (d.commentaires || []).forEach(function (c) {
+          (par[c.cible] = par[c.cible] || []).push(c);
+          // même cheval, même jour : retrouver le commentaire même si la réunion
+          // ou le numéro de course a été corrigé après l'écriture
+          var m = String(c.cible || '').match(/^(course-cheval:(?:Trot|Galop)\|[^|]+\|\d{4}-\d{2}-\d{2})\|/);
+          if (m) (par[m[1]] = par[m[1]] || []).push(c);
+        });
         zones.forEach(function (z) {
-          var cle = z.getAttribute('data-com-tm'), liste = par[cle] || [];
+          var cle = z.getAttribute('data-com-tm');
+          var prefixe = (cle.match(/^(course-cheval:(?:Trot|Galop)\|[^|]+\|\d{4}-\d{2}-\d{2})\|/) || [])[1];
+          var vus = {}, liste = (par[cle] || []).concat(prefixe ? (par[prefixe] || []) : []).filter(function (c) {
+            if (vus[c.id]) return false; vus[c.id] = 1; return true;
+          });
           var mien = liste.filter(function (c) { return c.moi && c.statut !== 'refuse'; })[0];
           var mienTous = mien || liste.filter(function (c) { return c.moi; })[0];
           var titre = z.getAttribute('data-com-titre') || '💬 Commentaires des joueurs';
@@ -78,7 +99,7 @@ var NTComTM = (function () {
                 ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left">Crée d\'abord ton écurie dans <a href="/mon-ecurie.html">Racing Life</a> : la prime du commentaire est versée en fers, sur ton compte du jeu.</p>'
                 : mien && mien.paye
                   ? '<p style="margin:6px 0 0;font-size:13.5px;font-weight:700;text-align:left">✅ Ton commentaire est validé et ta prime en fers est versée.</p>'
-                  : '<div style="margin-top:7px"><textarea maxlength="500" rows="2" data-com-texte placeholder="' + (cheval ? 'Ton commentaire sur ' + esc(cheval) + '…' : 'Ton commentaire, en quelques mots…') + '" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #C3D0E6;border-radius:10px;font:inherit">' + esc(mien ? mien.texte : '') + '</textarea>' +
+                  : '<div style="margin-top:7px"><textarea maxlength="500" rows="2" data-com-texte placeholder="' + (cheval ? 'Ton commentaire sur ' + esc(cheval) + '…' : 'Ton commentaire, en quelques mots…') + '" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #C3D0E6;border-radius:10px;font:inherit">' + esc(mien ? mien.texte : brouillon(cle)) + '</textarea>' +
                     '<button type="button" class="btn" data-com-envoyer style="margin-top:6px;padding:10px 16px;min-height:44px">' + (mien ? 'Corriger mon commentaire' : 'Envoyer mon commentaire') + '</button>' +
                     '<p data-com-msg style="margin:5px 0 0;font-size:13.5px;font-weight:700;text-align:left"></p></div>') +
             '</div>';
@@ -88,6 +109,10 @@ var NTComTM = (function () {
       }).catch(function () { /* commentaires indisponibles : la page reste lisible */ });
   }
   function brancher(z, cle) {
+    z.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute('data-com-texte'))
+        garderBrouillon(cle, ev.target.value.trim());
+    });
     z.addEventListener('click', function (ev) {
       var suppr = ev.target.closest && ev.target.closest('[data-com-suppr]');
       if (suppr) {
@@ -116,6 +141,7 @@ var NTComTM = (function () {
         .then(function (r) { return r.json(); }).then(function (r) {
           btn.disabled = false;
           if (r.erreur) { msg.textContent = '❌ ' + r.erreur; return; }
+          garderBrouillon(cle, '');
           var lib = z.getAttribute('data-com-libelle') || '';
           msg.textContent = '✅ Merci ! Ton commentaire' + (lib ? ' sur ' + lib : '') + ' attend la validation de Bruno. Une fois validé, il sera visible par tous et tu recevras ta prime en fers.';
           marquerCible(cle, 'attente');

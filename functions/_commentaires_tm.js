@@ -64,12 +64,18 @@ const propre = (x, u) => ({
 // Lecture : les validés pour tout le monde ; l'auteur voit aussi le sien en attente ou refusé.
 export async function commentairesTM(db, cibles, u) {
   await prepCommentairesTM(db);
-  const liste = [...new Set((cibles || []).map((c) => { const v = cibleValide(c); return v ? v.cible : null; }).filter(Boolean))].slice(0, 80);
+  const valides = [...new Map((cibles || []).map((c) => { const v = cibleValide(c); return v ? [v.cible, v] : null; }).filter(Boolean)).values()].slice(0, 80);
+  const liste = valides.map((v) => v.cible);
   if (!liste.length) return [];
   const q = liste.map(() => '?').join(',');
-  const r = await db.prepare(`SELECT * FROM ec_commentaires WHERE cible IN (${q})
+  // 01/01/2027 (Bruno) : un commentaire écrit ne doit pas disparaître si la réunion
+  // ou le numéro de course a été corrigé après coup. Pour la course d'un cheval,
+  // on retrouve aussi la même discipline, le même cheval et le même jour.
+  const courses = valides.filter((v) => v.type === 'course-cheval');
+  const motifs = courses.map(() => 'cible LIKE ?');
+  const r = await db.prepare(`SELECT * FROM ec_commentaires WHERE (cible IN (${q})${motifs.length ? ` OR ${motifs.join(' OR ')}` : ''})
     AND (statut = 'valide' OR (? IS NOT NULL AND uid = ?)) ORDER BY cree ASC, id ASC LIMIT 800`)
-    .bind(...liste, u ? u.id : null, u ? u.id : null).all();
+    .bind(...liste, ...courses.map((v) => `course-cheval:${v.fam}|${v.nom}|${v.jour}|%`), u ? u.id : null, u ? u.id : null).all();
   return (r.results || []).map((x) => propre(x, u));
 }
 
