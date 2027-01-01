@@ -10,25 +10,25 @@
   "display": "standalone",
   "icons": [
     {
-      "src": "/icone-paddock/192.png?v=20270101paddock",
+      "src": "/icone-paddock/192.png?v=20270101paddock2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icone-paddock/512.png?v=20270101paddock",
+      "src": "/icone-paddock/512.png?v=20270101paddock2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icone-paddock/192-masque.png?v=20270101paddock",
+      "src": "/icone-paddock/192-masque.png?v=20270101paddock2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icone-paddock/512-masque.png?v=20270101paddock",
+      "src": "/icone-paddock/512-masque.png?v=20270101paddock2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -40,14 +40,11 @@
   "short_name": "Paddock",
   "theme_color": "#ffffff",
   "prefer_related_applications": false,
-  "id": "/paddock-application",
+  "id": "/paddock",
   "scope": "/paddock",
   "start_url": "/paddock?source=application",
-  "related_applications": [
-    {
-      "platform": "webapp",
-      "url": "/manifest-paddock.webmanifest",
-      "id": "/paddock-application"
-    }
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }

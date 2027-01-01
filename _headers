@@ -99,6 +99,7 @@
   Cloudflare-CDN-Cache-Control: no-store
 
 /sw-paddock.js
+  Service-Worker-Allowed: /
   Cache-Control: no-store, must-revalidate
   CDN-Cache-Control: no-store
   Cloudflare-CDN-Cache-Control: no-store

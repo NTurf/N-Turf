@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paddock</title>
 <meta name="description" content="Paddock, le fil visuel du monde hippique chez N-TURF : vidéos et photos des membres, des pronostiqueurs et des professionnels, trot et galop.">
-<link rel="manifest" href="/manifest-paddock.webmanifest?v=20270101paddock">
+<link rel="manifest" href="/manifest-paddock.webmanifest?v=20270101paddock2">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/png" sizes="192x192" href="/icone-paddock/192.png?v=20270101paddock">
-<link rel="apple-touch-icon" href="/icone-paddock/180.png?v=20270101paddock">
+<link rel="icon" type="image/png" sizes="192x192" href="/icone-paddock/192.png?v=20270101paddock2">
+<link rel="apple-touch-icon" href="/icone-paddock/180.png?v=20270101paddock2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paddock">
@@ -200,11 +200,12 @@ function go(n){
 }
 document.getElementById('plus').onclick=function(){go(5)};
 document.getElementById('notif').onclick=function(){go(2)};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js?v=20270101paddock',{scope:location.hostname==='paddock.n-turf.net'?'/':'/paddock',updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js?v=20270101paddock2',{scope:location.hostname==='paddock.n-turf.net'?'/':'/paddock',updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){});
 var inviteInstall=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();inviteInstall=e});
 window.addEventListener('appinstalled',function(){var b=document.getElementById('install-paddock');if(b)b.style.display='none'});
 document.getElementById('btn-install').onclick=function(){
+ if(location.hostname!=='paddock.n-turf.net'){location.href='https://paddock.n-turf.net/?installer=1';return}
  var aide=document.getElementById('install-aide');
  if(inviteInstall){inviteInstall.prompt();inviteInstall.userChoice.then(function(){inviteInstall=null});return}
  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
