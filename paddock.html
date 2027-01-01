@@ -43,6 +43,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#243a56}
 .install p{margin:8px 0 0;font-size:13px;line-height:1.45;color:#52677f}
 .install .aide{display:none;text-align:left;margin-top:10px;font-size:14px;line-height:1.55;color:#243a56}
 .install .aide.on{display:block}
+.auth{margin:14px;background:rgba(255,255,255,.94);border:2px solid #d3b878;padding:16px;text-align:left}.auth h2{margin:0 0 8px;font-size:20px}.auth p{font-size:14px;line-height:1.5}.auth label{display:block;margin:12px 0 5px;font-size:14px}.auth input{width:100%;padding:12px;border:1px solid #d3b878;font:inherit;border-radius:0}.auth .msg{font-size:14px;min-height:20px}.auth .onglets{display:grid;grid-template-columns:1fr 1fr;gap:8px}.auth .onglets button{padding:12px;background:#fff;border:1px solid #d3b878;color:#243a56;cursor:pointer;border-radius:0}.auth .onglets button.on{background:#fdf6e3}
 .giftline{width:54px;height:2px;background:#d3b878;margin:10px auto}
 .post{border-top:1px solid #e8dcc0;margin-top:8px;background:rgba(255,255,255,.94)}
 .posthead{display:flex;align-items:center;gap:10px;padding:10px 14px}
@@ -111,6 +112,7 @@ input[type=file]{display:none}
 <div class="stories" id="stories"></div>
 <div class="gift"><b>Cadeau de fin d’année</b><div class="giftline"></div>
 <span>Pour les membres de N-TURF, avec toute notre reconnaissance.<br>La passion du cheval, avant tout.</span></div>
+<div class="install" id="install-paddock"><button id="btn-install">Enregistrer Paddock sur mon téléphone</button><p>Une icône Paddock à part, rien que Paddock. Votre compte membre N-TURF reste le même.</p><div class="aide" id="install-aide"></div></div>
 <div id="accueil"></div>
 </section>
 
@@ -199,6 +201,18 @@ function go(n){
 document.getElementById('plus').onclick=function(){go(5)};
 document.getElementById('notif').onclick=function(){go(2)};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-paddock.js',{scope:location.hostname==='paddock.n-turf.net'?'/':'/paddock'}).catch(function(){});
+var inviteInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();inviteInstall=e});
+window.addEventListener('appinstalled',function(){var b=document.getElementById('install-paddock');if(b)b.style.display='none'});
+if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){var bi=document.getElementById('install-paddock');if(bi)bi.style.display='none'}
+document.getElementById('btn-install').onclick=function(){
+ var aide=document.getElementById('install-aide');
+ if(inviteInstall){inviteInstall.prompt();inviteInstall.userChoice.then(function(){inviteInstall=null});return}
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ aide.innerHTML=ios?'Sur iPhone : touchez <b>Partager</b> en bas de Safari, puis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>. L’icône Paddock apparaîtra à part de N-TURF.'
+  :'Sur ce téléphone, l’enregistrement direct n’est pas proposé ici. Ouvrez <b>paddock.n-turf.net</b> dans Chrome, touchez les trois points en haut à droite, puis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.';
+ aide.classList.add('on');
+};
 function mediaHtml(m){
  if(m.type==='photo')return '<img src="'+E(m.embedUrl)+'" alt="'+E(m.titre)+'" loading="lazy">';
  if(['catbox','quax','pixeldrain','nturf'].indexOf(m.plateforme)>=0)
@@ -290,7 +304,44 @@ function afficherLoupe(q){
  }});
 }
 document.getElementById('recherche').addEventListener('input',function(e){afficherLoupe(e.target.value)});
+function afficherAuth(){
+ document.getElementById('profil').innerHTML='<div class="auth"><h2>Mon compte Paddock</h2>'+
+ '<p>Le même compte membre N-TURF sert dans Paddock et sur N-TURF. Tout se fait ici, sans quitter Paddock.</p>'+
+ '<div class="onglets"><button id="auth-onglet-conn" class="on">Se connecter</button><button id="auth-onglet-insc">Créer un compte</button></div>'+
+ '<div id="auth-conn"><label for="auth-login">Pseudo ou adresse e-mail</label><input id="auth-login" autocomplete="username">'+
+ '<label for="auth-pass">Mot de passe</label><input id="auth-pass" type="password" autocomplete="current-password">'+
+ '<p class="msg" id="auth-msg-conn"></p><button class="btn" id="auth-btn-conn" style="width:100%;margin:8px 0">Se connecter</button></div>'+
+ '<div id="auth-insc" style="display:none"><label for="auth-pseudo">Pseudo</label><input id="auth-pseudo" autocomplete="nickname" maxlength="20">'+
+ '<label for="auth-email">Adresse e-mail</label><input id="auth-email" type="email" autocomplete="email">'+
+ '<label for="auth-pass2">Mot de passe, 8 caractères minimum</label><input id="auth-pass2" type="password" autocomplete="new-password" minlength="8">'+
+ '<label style="display:flex;gap:10px;align-items:flex-start"><input id="auth-maj" type="checkbox" style="width:auto;margin-top:3px"><span>Je suis majeur et j’accepte la politique de confidentialité de N-TURF.</span></label>'+
+ '<p class="msg" id="auth-msg-insc"></p><button class="btn" id="auth-btn-insc" style="width:100%;margin:8px 0">Créer mon compte</button></div></div>';
+ document.getElementById('profil-grille').innerHTML='';
+ function onglet(insc){
+  document.getElementById('auth-conn').style.display=insc?'none':'block';
+  document.getElementById('auth-insc').style.display=insc?'block':'none';
+  document.getElementById('auth-onglet-conn').className=insc?'':'on';
+  document.getElementById('auth-onglet-insc').className=insc?'on':'';
+ }
+ document.getElementById('auth-onglet-conn').onclick=function(){onglet(false)};
+ document.getElementById('auth-onglet-insc').onclick=function(){onglet(true)};
+ function envoyer(url,corps,msgId,btn){
+  var m=document.getElementById(msgId);m.textContent='Un instant…';btn.disabled=true;
+  fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corps)})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+  .then(function(x){
+   if(x.ok){m.textContent='Bienvenue '+(x.d.pseudo||'')+' !';chargerFil().then(function(){afficherProfil()});}
+   else{m.textContent=x.d.erreur||'Une erreur est survenue.';btn.disabled=false}
+  }).catch(function(){m.textContent='Connexion impossible, réessayez.';btn.disabled=false});
+ }
+ document.getElementById('auth-btn-conn').onclick=function(){
+  envoyer('/api/connexion',{login:document.getElementById('auth-login').value,password:document.getElementById('auth-pass').value},'auth-msg-conn',this)};
+ document.getElementById('auth-btn-insc').onclick=function(){
+  envoyer('/api/inscription',{pseudo:document.getElementById('auth-pseudo').value,email:document.getElementById('auth-email').value,password:document.getElementById('auth-pass2').value,majeur:document.getElementById('auth-maj').checked},'auth-msg-insc',this)};
+}
+
 function afficherProfil(){
+ if(!connecte&&!auteurProfil){afficherAuth();return}
  var cible=auteurProfil;
  var liste=cible?medias.filter(function(m){return m.userId===cible.userId})
    :(moi?medias.filter(function(m){return m.userId===moi}):medias);

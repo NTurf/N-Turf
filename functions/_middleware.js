@@ -46,7 +46,7 @@ export async function onRequest({ request, next, env }) {
     }
     if (u.pathname === '/' || u.pathname === '/paddock' || u.pathname === '/paddock.html') {
       if (env && env.ASSETS) {
-        return env.ASSETS.fetch(new Request(new URL('/paddock.html', u.origin), request));
+        return env.ASSETS.fetch(new Request(new URL('/paddock', u.origin), request));
       }
       return next();
     }
