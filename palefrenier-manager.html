@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palefrenier – Turf Manager</title>
-<meta name="description" content="Turf Manager : devenez palefrenier, soignez les chevaux des autres propriétaires et touchez des fers pour chaque tournée réellement faite.">
+<title>Palefrenier – Racing Life</title>
+<meta name="description" content="Racing Life : devenez palefrenier, soignez les chevaux des autres propriétaires et touchez des fers pour chaque tournée réellement faite.">
 <meta name="theme-color" content="#1F3A24">
 <link rel="canonical" href="https://n-turf.net/palefrenier-manager">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -182,7 +182,7 @@
         (p.presentation?'<p style="margin:4px 0">'+E(p.presentation)+'</p>':'')+
         '<div class="st">'+(p.disponibilite?'Disponibilité : '+E(p.disponibilite)+' · ':'')+p.chevaux+' cheva'+(p.chevaux>1?'ux':'l')+' en charge'+
         (p.bienEtreMoyen!=null?' · bien-être moyen des chevaux suivis : <b>'+p.bienEtreMoyen+' %</b>':'')+(p.complet?' · <b>complet</b>':'')+'</div></div>';
-    }).join(''):'<p class="st">Personne n’est encore inscrit. Le premier palefrenier de Turf Manager, ce peut être toi.</p>')+'</section>';
+    }).join(''):'<p class="st">Personne n’est encore inscrit. Le premier palefrenier de Racing Life, ce peut être toi.</p>')+'</section>';
     document.getElementById('z').innerHTML=h;
   }
   function fin(r,t){if(r.erreur){MSG={ok:false,t:r.erreur};dessiner();return;}if(r.palefrenier)D=r.palefrenier;MSG={ok:true,t:t};if(r.palefrenier)dessiner();else charger();}

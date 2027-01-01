@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Racing Life – N-TURF</title>
+<meta name="description" content="Racing Life chez N-TURF : vivez le rêve de propriétaire, de driver, de palefrenier et d'éleveur, en virtuel, trot et galop.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="manifest" href="/manifest-racing-life.webmanifest?v=20270101racinglife">
+<link rel="icon" href="/icone-racing-life/192.png?v=20270101racinglife">
+<link rel="apple-touch-icon" href="/icone-racing-life/180.png?v=20270101racinglife">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F1F6EA;color:#1F3A24;font-family:Barlow,Arial,sans-serif}
+.wrap{max-width:640px;margin:0 auto;background:#fff;min-height:100vh;border-left:1px solid #CFE0C3;border-right:1px solid #CFE0C3}
+.hero{background:radial-gradient(ellipse at center,#2F6B45 0%,#1E4D2E 45%,#122E1E 100%);color:#fff;text-align:center;padding:28px 18px 22px;border-bottom:3px solid #D3B878}
+.hero h1{font-family:'Playfair Display',Georgia,serif;font-size:44px;line-height:1;margin:0;letter-spacing:.04em}
+.hero .sous{color:#E9C46A;font-weight:800;letter-spacing:.28em;margin-top:8px}
+.hero p{font-size:16px;line-height:1.45;margin:16px auto 0;max-width:520px}
+.retour{display:block;margin:14px 16px 0;padding:12px;border:1px solid #D3B878;color:#1F3A24;text-align:center;text-decoration:none;font-weight:800;background:#FDF6E3}
+main{padding:16px}
+.install{border:1px solid #D3B878;background:#FDF6E3;padding:14px;text-align:center;margin-bottom:16px}
+.install button,.auth button{width:100%;padding:14px;border:0;background:#1E4D2E;color:#fff;font:800 16px Barlow,Arial,sans-serif;cursor:pointer}
+.install p,.aide{margin:9px 0 0;line-height:1.4}.aide{font-weight:700}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grille a{display:block;padding:16px 12px;border:1px solid #B9CDB4;color:#1F3A24;text-decoration:none;font-weight:800;text-align:center;background:#F7FBF2}
+.grille a small{display:block;font-weight:600;color:#4F6B52;margin-top:5px;line-height:1.3}
+.auth{margin-top:18px;border:1px solid #CFE0C3;padding:16px}
+.auth h2{font-family:'Playfair Display',Georgia,serif;margin:0 0 6px;font-size:26px}
+.auth p{line-height:1.45}.auth label{display:block;font-weight:800;margin:12px 0 5px}
+.auth input{width:100%;padding:12px;border:1px solid #9DB79B;font:16px Barlow,Arial,sans-serif}
+.auth .msg{min-height:22px;font-weight:800;margin:10px 0}
+.onglets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.onglets button{padding:11px;border:1px solid #1E4D2E;background:#fff;color:#1E4D2E;font-weight:800;cursor:pointer}.onglets button.on{background:#1E4D2E;color:#fff}
+.majeur{display:flex!important;gap:9px;align-items:flex-start;font-weight:600!important}.majeur input{width:auto;margin-top:3px}
+footer{text-align:center;padding:18px;color:#4F6B52}
+@media(max-width:460px){.hero h1{font-size:38px}.grille{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><h1>RACING LIFE</h1><div class="sous">N-TURF</div><p>Vivez le rêve de propriétaire, de driver, de palefrenier et d’éleveur, en virtuel. Trot et galop, vrais chevaux, vraies courses, aucun argent réel.</p></header>
+<a class="retour" href="https://n-turf.net/">Retour N-TURF</a>
+<main>
+<section class="install" id="install-racing-life">
+<button id="btn-install" type="button">Enregistrer Racing Life sur mon téléphone</button>
+<p>Une icône Racing Life à part, rien que le jeu. Votre compte membre N-TURF reste le même.</p>
+<div class="aide" id="install-aide"></div>
+</section>
+<nav class="grille" aria-label="Racing Life">
+<a href="/mon-ecurie.html#chevaux">Mon écurie<small>Mes chevaux, soins, marché et relevé</small></a>
+<a href="/ecurie.html">Présentation<small>Les métiers et les règles du jeu</small></a>
+<a href="/montes.html">Driver / Jockey<small>Mes montes et ma forme</small></a>
+<a href="/palefrenier-manager.html">Palefrenier<small>Soigner les chevaux confiés</small></a>
+<a href="/concours-manager.html">Concours<small>Le concours des propriétaires</small></a>
+<a href="/tchat-manager.html">Tchat Racing Life<small>Discuter entre joueurs</small></a>
+</nav>
+<section class="auth" id="compte">
+<h2>Mon compte membre</h2>
+<p>Le même compte que N-TURF. Connectez-vous ici, ou créez votre compte membre sans quitter Racing Life.</p>
+<div class="onglets"><button type="button" id="ong-conn" class="on">Se connecter</button><button type="button" id="ong-insc">Créer mon compte</button></div>
+<div id="bloc-conn">
+<label for="auth-login">Pseudo ou e-mail</label><input id="auth-login" autocomplete="username">
+<label for="auth-pass">Mot de passe</label><input id="auth-pass" type="password" autocomplete="current-password">
+<div class="msg" id="auth-msg-conn"></div><button type="button" id="btn-conn">Se connecter</button>
+</div>
+<div id="bloc-insc" hidden>
+<label for="auth-pseudo">Pseudo</label><input id="auth-pseudo" autocomplete="username">
+<label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email">
+<label for="auth-pass2">Mot de passe</label><input id="auth-pass2" type="password" autocomplete="new-password">
+<label class="majeur"><input id="auth-maj" type="checkbox"> Je certifie être majeur.</label>
+<div class="msg" id="auth-msg-insc"></div><button type="button" id="btn-insc">Créer mon compte membre</button>
+</div>
+</section>
+</main>
+<footer>La passion du cheval, avant tout.</footer>
+</div>
+<script>
+let inviteInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();inviteInstall=e;});
+document.getElementById('btn-install').onclick=async function(){
+  const aide=document.getElementById('install-aide');
+  if(location.hostname!=='racing-life.n-turf.net'){aide.textContent='Ouverture de racing-life.n-turf.net : touchez ensuite Enregistrer Racing Life sur mon téléphone.';location.href='https://racing-life.n-turf.net/';return;}
+  if(inviteInstall){inviteInstall.prompt();const choix=await inviteInstall.userChoice;if(choix&&choix.outcome==='accepted')aide.textContent='Racing Life est enregistré sur votre téléphone.';inviteInstall=null;return;}
+  aide.textContent=/iPhone|iPad/i.test(navigator.userAgent)?'Sur iPhone : touchez Partager, puis Sur l’écran d’accueil.':'Dans Chrome : ouvrez le menu, puis Installer l’application.';
+};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw-racing-life.js?v=20270101racinglife',{scope:'/',updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
+function onglet(insc){document.getElementById('bloc-conn').hidden=insc;document.getElementById('bloc-insc').hidden=!insc;document.getElementById('ong-conn').classList.toggle('on',!insc);document.getElementById('ong-insc').classList.toggle('on',insc);}
+document.getElementById('ong-conn').onclick=function(){onglet(false)};document.getElementById('ong-insc').onclick=function(){onglet(true)};
+async function envoyer(url,corps,msgId,bouton){
+  const msg=document.getElementById(msgId);bouton.disabled=true;msg.textContent='Un instant…';
+  try{const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(corps)});const d=await r.json().catch(function(){return{}});
+    if(r.ok&&d.ok!==false){msg.textContent='Bienvenue dans Racing Life.';setTimeout(function(){location.href='/mon-ecurie.html#chevaux'},600);}
+    else{msg.textContent=d.erreur||d.message||'Cela n’a pas fonctionné, vérifiez vos informations.';bouton.disabled=false;}
+  }catch(e){msg.textContent='Connexion impossible pour le moment.';bouton.disabled=false;}
+}
+document.getElementById('btn-conn').onclick=function(){envoyer('/api/connexion',{login:document.getElementById('auth-login').value,password:document.getElementById('auth-pass').value},'auth-msg-conn',this)};
+document.getElementById('btn-insc').onclick=function(){envoyer('/api/inscription',{pseudo:document.getElementById('auth-pseudo').value,email:document.getElementById('auth-email').value,password:document.getElementById('auth-pass2').value,majeur:document.getElementById('auth-maj').checked},'auth-msg-insc',this)};
+</script>
+</body>
+</html>

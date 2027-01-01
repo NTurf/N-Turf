@@ -5,7 +5,7 @@ import { prepEcurie, accesJeu } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { prepMonte, programme, postuler, retirer, regler, etat, payerPrimesOr, figerCoeursJoueurs, faireForme, ecrireRecitMonte, MAX_JOUR, PART } from '../../_monte.js';
 
-// Turf Manager (20/12/2026) — 🏇 le métier de jockey / driver
+// Racing Life (20/12/2026) — 🏇 le métier de jockey / driver
 async function base(env, request) {
   if (!env.DB) return { r: noDb() };
   const db = env.DB;
@@ -13,7 +13,7 @@ async function base(env, request) {
   const u = await currentUser(db, request);
   if (!u) return { r: json({ erreur: 'connexion' }, 401) };
   let testeur = false; try { testeur = await peutBanc(db, u); } catch (e) {}
-  if (!(await accesJeu(db, u, testeur))) return { r: json({ erreur: 'Turf Manager n\'est pas encore ouvert.' }, 403) };
+  if (!(await accesJeu(db, u, testeur))) return { r: json({ erreur: 'Racing Life n\'est pas encore ouvert.' }, 403) };
   const ecurie = !!(await db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(u.id).first());
   return { db, u, ecurie };
 }

@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
     if (!cible) return json({ erreur: 'Billet introuvable.' }, 404);
     if (b.action === 'valider') {
       await db.prepare("UPDATE billets SET statut = 'publie', publie_le = COALESCE(publie_le, datetime('now')) WHERE id = ?").bind(cible.id).run();
-      // 21/12/2026 : un reportage Turf Manager publié rapporte 10 000 fers à son auteur (une seule fois)
+      // 21/12/2026 : un reportage Racing Life publié rapporte 10 000 fers à son auteur (une seule fois)
       const rp = await db.prepare("SELECT id, titre, auteur_id, type, paye FROM billets WHERE id = ?").bind(cible.id).first();
       if (rp && rp.type === 'reportage' && !rp.paye) {
         await prepEcurie(db);

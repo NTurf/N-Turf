@@ -2,7 +2,7 @@
 (function () {
   if (window.NTURF_CHATFLOT) return; window.NTURF_CHATFLOT = 1;
   var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  // 20/12/2026 (Bruno) : dans le monde Turf Manager, la bulle ouvre le tchat Turf Manager (réservé aux joueurs inscrits),
+  // 20/12/2026 (Bruno) : dans le monde Racing Life, la bulle ouvre le tchat Racing Life (réservé aux joueurs inscrits),
   // et lui seul ; ailleurs, le tchat N-TURF habituel. Les deux ne se mélangent jamais.
   var TM = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(location.pathname), CTX = TM ? '&ctx=manager' : '', KO = TM ? 'nt_flot_m' : 'nt_flot';
   var salon0 = TM ? 'manager' : LS.get('nt_salon', 'general'); if (!TM && salon0 === 'manager') salon0 = 'general';
@@ -19,9 +19,9 @@
   var fen = document.createElement('div');
   fen.className = 'cf-fen'; fen.hidden = true;
   fen.innerHTML = '<div class="cf-tete"><span class="cf-titre">Tchat N-TURF</span><select class="cf-sal" aria-label="Salon" hidden></select><a href="/chat.html" class="cf-grand" title="Ouvrir la page Tchat">⤢</a><button type="button" class="cf-red" aria-label="Réduire">–</button></div>' +
-    '' + (TM ? '' : '<a href="/tchat-manager.html" style="display:block;padding:6px 10px;background:#1F3A24;color:#FFD979;font-size:13px;font-weight:700;text-decoration:none">🐎 Joueur de Turf Manager ? Votre tchat est ici ›</a>') + '<div class="cf-fil"><p class="empty">Chargement…</p></div>' +
+    '' + (TM ? '' : '<a href="/tchat-manager.html" style="display:block;padding:6px 10px;background:#1F3A24;color:#FFD979;font-size:13px;font-weight:700;text-decoration:none">🐎 Joueur de Racing Life ? Votre tchat est ici ›</a>') + '<div class="cf-fil"><p class="empty">Chargement…</p></div>' +
     '<div class="repbar" hidden style="margin:0 8px"><span></span><button type="button" aria-label="Annuler la réponse">✕</button></div><form class="cf-env"><textarea rows="1" maxlength="500" placeholder="Ton message…"></textarea><button type="submit" class="btn">Envoyer</button></form><p class="cf-msg"></p>';
-  if (TM) { fen.classList.add('cf-tm'); bulle.classList.add('cf-tm'); bulle.hidden = true; fen.querySelector('.cf-titre').textContent = 'Tchat Turf Manager'; fen.querySelector('.cf-grand').href = '/tchat-manager.html'; fen.querySelector('.cf-grand').title = 'Ouvrir la page du tchat Turf Manager'; fen.querySelector('textarea').placeholder = 'Ton message aux autres écuries…'; }
+  if (TM) { fen.classList.add('cf-tm'); bulle.classList.add('cf-tm'); bulle.hidden = true; fen.querySelector('.cf-titre').textContent = 'Tchat Racing Life'; fen.querySelector('.cf-grand').href = '/tchat-manager.html'; fen.querySelector('.cf-grand').title = 'Ouvrir la page du tchat Racing Life'; fen.querySelector('textarea').placeholder = 'Ton message aux autres écuries…'; }
   document.body.appendChild(fen); document.body.appendChild(bulle);
   var fil0 = fen.querySelector('.cf-fil'); fil0.parentNode.insertBefore(fen.querySelector('.repbar'), fil0); fil0.parentNode.insertBefore(fen.querySelector('.cf-env'), fil0); fen.querySelector('.cf-env').style.cssText = 'border-top:0;border-bottom:1px solid var(--line)';
   var rb = fen.querySelector('.repbar'), titre = fen.querySelector('.cf-titre'), fil = fen.querySelector('.cf-fil'), txt = fen.querySelector('textarea'), sel = fen.querySelector('.cf-sal'), info = fen.querySelector('.cf-msg');
@@ -49,7 +49,7 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d) return;
-        // pas inscrit à Turf Manager : aucune bulle dans ce monde
+        // pas inscrit à Racing Life : aucune bulle dans ce monde
         if (d.ferme) { FERME = true; bulle.remove(); fen.remove(); return; }
         if (TM && !S.vu) { S.vu = 1; if (S.ouvert) fen.hidden = false; else bulle.hidden = false; }
         S.moi = d.moi;
@@ -115,7 +115,7 @@
     });
   });
 
-  // un lien « Le tchat Turf Manager » du menu ouvre la fenêtre
+  // un lien « Le tchat Racing Life » du menu ouvre la fenêtre
   window.NT_TCHAT_OUVRIR = function () { ouvrir(true); };
   ouvrir(S.ouvert);
   if (TM && !S.vu) { bulle.hidden = true; fen.hidden = true; } // rien n'apparaît avant que l'accès soit vérifié

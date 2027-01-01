@@ -29,7 +29,7 @@ const titreUne = (b) => {
 const VISIONS = [
   { type: 'recap', classe: '', nom: '🏇 Le Journal des Courses', accroche: 'Favoris du matin, Quinté+, ticket et cheval du jour. Hier, l’arrivée a parlé.', page: 2 },
   { type: 'recap-pro', classe: 'pro', nom: '🐴 Le Journal des Pros', accroche: 'Entraîneurs, drivers, jockeys, éleveurs et chevaux en vue, hier et aujourd’hui.', page: 3 },
-  { type: 'recap-manager', classe: 'manager', nom: '🐎 Le Journal des Écuries', accroche: 'Montes des joueurs, cœurs des joueurs, trésoreries et vie de Turf Manager.', page: 4 },
+  { type: 'recap-manager', classe: 'manager', nom: '🐎 Le Journal des Écuries', accroche: 'Montes des joueurs, cœurs des joueurs, trésoreries et vie de Racing Life.', page: 4 },
 ];
 
 // ── Page Courses dense : réunion par réunion, course par course ──
@@ -477,16 +477,12 @@ export async function onRequestGet({ request, env }) {
   const hierFr = hierIso.split('-').reverse().join('-');
   const hierFr2 = hierIso.split('-').reverse().join('/');
   // Seulement les notes de la veille (28/12/2026, Bruno) : jamais celles d'avant-hier à la place.
-  // Toutes les réunions françaises de la veille (29/12/2026, Bruno) : un
-  // billet de notes par réunion, celle du Quinté+ créée en premier donc en
-  // tête (plus petit id), les autres ensuite dans l'ordre du programme.
   const notesHier = billets.filter((b) => /notes/i.test(b.titre || '')
-      && ((b.titre || '').includes(hierFr) || (b.titre || '').includes(hierFr2))
-      && /récapitulatif complet/i.test(b.titre || ''))
-    .sort((a, b) => a.id - b.id);
+      && ((b.titre || '').includes(hierFr) || (b.titre || '').includes(hierFr2)))
+    .sort((a, b) => ((/récapitulatif complet/i.test(b.titre || '') ? 1 : 0) - (/récapitulatif complet/i.test(a.titre || '') ? 1 : 0)) || b.id - a.id)[0] || null;
   const pageNotes = `<div class="gz-feuille">
       ${bandeau('📝 Les notes d’hier', 6)}
-      ${notesHier.length ? notesHier.map((n) => `<div class="gz-dense"><article class="billet"><h2 style="font-family:'Playfair Display',Georgia,serif;color:#0D1E3D;font-size:30px;margin:10px 0 4px">${esc(n.titre)}</h2><p class="note2">Par ${esc(n.auteur || 'N-TURF')} · récapitulatif course par course de la veille</p><div class="txt">${n.texte}</div></article></div><p class="gazette-signature"><a href="${lienBillet(n)}">Ces notes dans le Journal N-TURF →</a></p>`).join('')
+      ${notesHier ? `<div class="gz-dense"><article class="billet"><h2 style="font-family:'Playfair Display',Georgia,serif;color:#0D1E3D;font-size:30px;margin:10px 0 4px">${esc(notesHier.titre)}</h2><p class="note2">Par ${esc(notesHier.auteur || 'N-TURF')} · récapitulatif course par course de la veille</p><div class="txt">${notesHier.texte}</div></article></div><p class="gazette-signature"><a href="${lienBillet(notesHier)}">Ces notes dans le Journal N-TURF →</a></p>`
         : '<aside class="gazette-encadre"><h3>📝 Les notes d’hier</h3><p>Le récapitulatif course par course de la veille arrive chaque matin, ici, en dernière page de la Gazette.</p></aside>'}
       <div class="gz-pied"><span>La Gazette de N-TURF — ${esc(date)}</span><span>Page 6 / 6 · Les notes d’hier</span></div>
     </div>`;
@@ -523,7 +519,7 @@ export async function onRequestGet({ request, env }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Gazette de N-TURF — le journal du jour, à feuilleter et imprimer</title>
-<meta name="description" content="La Gazette de N-TURF : un seul journal, trois visions — courses et pronostics, professionnels, écuries Turf Manager. Tableaux des partants course par course, à feuilleter chaque matin et à imprimer à la maison.">
+<meta name="description" content="La Gazette de N-TURF : un seul journal, trois visions — courses et pronostics, professionnels, écuries Racing Life. Tableaux des partants course par course, à feuilleter chaque matin et à imprimer à la maison.">
 <link rel="canonical" href="https://n-turf.net/gazette">
 <meta property="og:title" content="La Gazette de N-TURF">
 <meta property="og:description" content="Un seul journal, trois visions : la passion du cheval, avant tout.">

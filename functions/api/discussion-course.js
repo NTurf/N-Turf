@@ -4,7 +4,7 @@ import { cibleDiscussion, discussionCourse, ecrireDiscussionCourse,
 
 // Mini discussion de la course (28/12/2026, Bruno) : avant ou après la course,
 // messages immédiats, sans validation et sans fer à gagner. Lecture pour tous,
-// écriture pour les membres connectés. Séparé des commentaires Turf Manager.
+// écriture pour les membres connectés. Séparé des commentaires Racing Life.
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB);

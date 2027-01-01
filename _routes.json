@@ -14,7 +14,9 @@
     "/icone-ta-ga-dada/*",
     "/icone-paddock/*",
     "/gazette",
-    "/ta-ga-dada"
+    "/ta-ga-dada",
+    "/manifest-racing-life.webmanifest",
+    "/icone-racing-life/*"
   ],
   "exclude": []
 }

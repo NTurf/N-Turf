@@ -9,7 +9,7 @@ export async function prepJournal(db) {
       cree TEXT NOT NULL DEFAULT (datetime('now')), modifie TEXT, publie_le TEXT)`),
     db.prepare('CREATE INDEX IF NOT EXISTS billets_statut ON billets (statut, publie_le)'),
   ]);
-  // 21/12/2026 (Bruno) : les reportages des joueurs de Turf Manager paraissent aussi dans le Journal (type 'reportage'),
+  // 21/12/2026 (Bruno) : les reportages des joueurs de Racing Life paraissent aussi dans le Journal (type 'reportage'),
   // payés 10 000 fers à l'auteur quand l'administrateur les publie ; photo d'illustration pour l'accueil
   for (const col of ['type TEXT', 'photo INTEGER', 'paye INTEGER NOT NULL DEFAULT 0', 'recap_jour TEXT']) { try { await db.prepare('ALTER TABLE billets ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
   // 27/12/2026 (Bruno) : récapitulatif quotidien automatique, un seul billet par jour
@@ -51,7 +51,7 @@ export async function billetsPublies(db, limite = 200) {
   return (r.results || []).map((b) => ({ ...b, texte: textePropre(b.texte) }));
 }
 
-// Reportages Turf Manager : 500 mots au moins, un par semaine au plus, 10 000 fers à la publication
+// Reportages Racing Life : 500 mots au moins, un par semaine au plus, 10 000 fers à la publication
 export const REPORTAGE_MOTS = 500, REPORTAGE_PRIME = 10000, REPORTAGE_PHOTOS = 6;
 
 // ── Notes du Journal sur la fiche du cheval (25/12/2026, Bruno) ─────────────────────────────

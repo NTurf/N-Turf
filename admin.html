@@ -128,7 +128,7 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 <button type="button" data-cible="famCpc">Course par course</button>
 <button type="button" data-cible="famPronos">Autres pronostics</button>
 <button type="button" data-cible="famAudioprono" data-ancre="cAudioHerve">Audioprono</button>
-<button type="button" data-cible="famManager">Turf Manager</button>
+<button type="button" data-cible="famManager">Racing Life</button>
 <button type="button" data-cible="famPros">Professionnels</button>
 <button type="button" data-cible="famMembres">Membres</button>
 <button type="button" data-cible="famOutils">Outils</button>
@@ -378,9 +378,9 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <section class="card"><h2>Analyse Quinté · Hippodrome</h2><p style="color:var(--soft)">L'analyse écrite des partants du Quinté+, cheval par cheval (plus de pronostic ni de ticket).</p><p><a class="btn" href="/admin-hippodrome.html">Écrire l'analyse du jour</a> <a class="btn ghost" href="/admin-hippodrome.html?demain=1">Préparer demain</a></p></section>
 <section class="card"><h2>🌙 Absorber les arrivées du course par course</h2><p style="color:var(--soft)">Le soir : dépose ton fichier course par course du jour, le site y met les arrivées et les rapports du PMU et te le rend, prêt à archiver puis à basculer sur demain. Le même geste est aussi dans « Course par course », en haut de l'Administration, là où tu déposes ton fichier course par course.</p><p><a class="btn" href="/admin-cpc-completer.html">Absorber les arrivées</a></p></section>
 </div></details>
-<details class="fam" id="famManager"><summary class="famt">🐎 Turf Manager et La Balançoire</summary><div class="grille">
+<details class="fam" id="famManager"><summary class="famt">🐎 Racing Life et La Balançoire</summary><div class="grille">
 <section class="card" id="cManager" style="border-color:var(--blue)">
-<h2>🐎 Turf Manager</h2>
+<h2>🐎 Racing Life</h2>
 <p style="color:var(--soft)">Tableau de bord du jeu, sans quitter l'Administration : comptes rendus à valider (400 fers), reportages en attente et ouverture du jeu.</p>
 <div id="managerStats" style="line-height:1.6">Chargement…</div>
 <p><button type="button" class="btn" id="managerOuv" hidden></button></p>
@@ -888,7 +888,7 @@ document.getElementById('basculer').onclick = function(){
 NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier)) etatAttente(); });
 </script>
 <script>
-// Tableau de bord Turf Manager (25/12/2026) : tout se fait ici, dans l'Administration,
+// Tableau de bord Racing Life (25/12/2026) : tout se fait ici, dans l'Administration,
 // sans aller sur la page du jeu. Chargé pour l'administrateur seulement.
 (function(){
   var e = function(n){ return Math.round(n || 0).toLocaleString('fr-FR') + ' fers'; };
@@ -944,7 +944,7 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
       };
     }).catch(function(statut){
       stats.innerHTML = (statut === 403
-        ? 'Le tableau de bord Turf Manager est réservé au compte administrateur. Vérifie que tu es bien connecté avec ton compte administrateur, puis réessaie.'
+        ? 'Le tableau de bord Racing Life est réservé au compte administrateur. Vérifie que tu es bien connecté avec ton compte administrateur, puis réessaie.'
         : 'Tableau de bord indisponible pour le moment, réessaie dans un instant.') +
         '<br><button type="button" class="btn" id="managerReessayer" style="margin-top:8px">Réessayer</button>';
       ouv.hidden = true;

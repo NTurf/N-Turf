@@ -983,7 +983,7 @@ section.card .regs a,.card .regs a{background:#fff;color:#1E5BB5}
 .empty,.note2{color:#B9C6DE}section.card .empty,.card .empty,section.card .note2,.card .note2{color:#5A6B85}
 
 /* 27/12/2026 (Bruno) : base commune classieuse, identité propre à chaque monde.
-   Pronostics doré, Turf Manager vert profond (pas criard), Coulisses bleu marine. */
+   Pronostics doré, Racing Life vert profond (pas criard), Coulisses bleu marine. */
 body.nt-m-p{--accent:#C9960C;--accent2:#F0B429;--accent-txt:#0D1E3D;--fond1:#21406E;--fond2:#0D1E3D;--fond3:#071222;--menu1:#12264A;--menu2:#0A1830;--carte-bord:#E3C878;--carte-top:#C9960C}
 body.nt-m-e{--accent:#1E4D2E;--accent2:#2F6B45;--accent-txt:#FFFFFF;--fond1:#1E4D2E;--fond2:#122E1E;--fond3:#081A10;--menu1:#163824;--menu2:#0B2114;--carte-bord:#B9CDB4;--carte-top:#1E4D2E;--blue:#1E4D2E!important;--blue2:#2F6B45!important;--gold:#B8892A!important;--line:#B9CDB4!important}
 body.nt-m-a{--accent:#1A2F58;--accent2:#1E5BB5;--accent-txt:#FFFFFF;--fond1:#1A2F58;--fond2:#0D1E3D;--fond3:#050F22;--menu1:#0D1E3D;--menu2:#050F22;--carte-bord:#9FB6D9;--carte-top:#1A2F58;--blue:#1E5BB5!important;--blue2:#2470D4!important}
@@ -1032,7 +1032,7 @@ footer{color:#5A6B85!important}footer a{color:#1E5BB5!important}
 section.card,details.card,.card,.porte,.apercu,.anc,.hipl,.formules>div{box-shadow:0 8px 22px rgba(13,30,61,.14)}
 
 /* 27/12/2026 (Bruno) : tchats aux couleurs de leur monde.
-   Pronostics bleu N-TURF et doré, Turf Manager vert profond, Coulisses bleu marine. */
+   Pronostics bleu N-TURF et doré, Racing Life vert profond, Coulisses bleu marine. */
 body,body.nt-m-p{--chat:#1E5BB5;--chat2:#2470D4;--chat-bg:#D7E6FA;--chat-pale:#EEF4FD;--chat-txt:#0D1E3D}
 body.nt-m-p .chatpage .fil{box-shadow:inset 0 3px 0 #F0B429}
 body.nt-m-p .chatpage nav.tabs a.on{box-shadow:inset 0 -3px 0 #F0B429}
@@ -1195,7 +1195,7 @@ body:not(.vue-fanny) .arrivee .ch.hit,body:not(.vue-fanny) .arr .n .cite,body:no
 
 /* 30/12/2026 (Bruno) : tchat remis aux codes de l'ensemble du site.
    Fond bleu très clair comme partout, boutons carrés sans arrondi,
-   bleu marine et doré fin ; identité par monde gardée (Turf Manager
+   bleu marine et doré fin ; identité par monde gardée (Racing Life
    vert profond, Coulisses bleu marine) via --chat. */
 body.chatpage{background:#EEF3FB!important}
 body.nt-m-e.chatpage{background:#EFF4EA!important}
@@ -1241,10 +1241,10 @@ body.nt-m-e.chatpage .cm.moi{background:#C9DCC2}
 
 /* 30/12/2026 (Bruno) : balayage de tout le site, plus aucune page aux
    anciennes couleurs. Fond bleu très clair partout (vert très clair pour
-   Turf Manager), cartes blanches ombre fine, encadrés carrés sans arrondi
+   Racing Life), cartes blanches ombre fine, encadrés carrés sans arrondi
    bord fin, boutons carrés, actif bleu marine écriture blanche, inactifs
    blancs bord doré fin. Identité par monde gardée : pronostics bleu
-   marine et doré fin, Turf Manager vert profond, Coulisses bleu marine.
+   marine et doré fin, Racing Life vert profond, Coulisses bleu marine.
    La page de Fanny garde son rose, TA-GA-DADA garde son fil plein écran. */
 body,body.nt-m-p,body.nt-m-a{--bg:#EEF3FB!important;--line:#C3D0E6!important;--navy2:#F3F6FC!important;
   background:#EEF3FB!important;color:#1A2F58!important}
@@ -1288,7 +1288,7 @@ body.nt-m-a header .ntm a{color:#1A2F58!important}
 header .ntcr a,header .langB{border-radius:0!important}
 .paysbar a,.pays a{border-radius:0!important}
 
-/* 30/12/2026 (Bruno) : boutons Turf Manager lisibles, plus aucun vert
+/* 30/12/2026 (Bruno) : boutons Racing Life lisibles, plus aucun vert
    sur vert foncé. Cause : le style local de Mon écurie mettait un fond
    vert foncé aux boutons pendant que le socle commun mettait l'écriture
    verte par-dessus, Les concours, Mes montes, Éleveur et Écrire un

@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env }) {
   // Niveaux d'accès (04/12/2026) : les classements sont réservés aux participants du jour.
   // Exception : les podiums de la page d'accueil (?accueil=1), vitrine du concours, restent visibles de tous.
   const sp = new URL(request.url).searchParams, accueil = sp.get('accueil') === '1';
-  // 20/12/2026 : ?salle=tm → classements du concours de Turf Manager, visibles des joueurs de Turf Manager
+  // 20/12/2026 : ?salle=tm → classements du concours de Racing Life, visibles des joueurs de Racing Life
   const salle = sp.get('salle') === 'tm' ? 'tm' : 'pro';
   if (salle === 'tm' ? !(await joueurTM(db, u)) : (!accueil && !(await synthesesOuvertes(db, u, jourParis(1))))) return json({ verrou: true, connecte: !!u });
   const dj = await dernierJourCalcule(db);

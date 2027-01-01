@@ -12,9 +12,9 @@ export async function onRequestPost({ request, env }) {
   const u = await currentUser(db, request);
   if (!u) return json({ erreur: 'Réservé aux membres.' }, 401);
   let b; try { b = await request.json(); } catch (e) { return json({ erreur: 'Demande illisible.' }, 400); }
-  // 20/12/2026 : salle 'tm' = concours de Turf Manager (réservé aux joueurs qui possèdent un cheval ou des parts)
+  // 20/12/2026 : salle 'tm' = concours de Racing Life (réservé aux joueurs qui possèdent un cheval ou des parts)
   const salle = b.salle === 'tm' ? 'tm' : 'pro', T = tablePronos(salle);
-  if (salle === 'tm' && !(await joueurTM(db, u))) return json({ erreur: 'Pour jouer le concours de Turf Manager, il faut posséder au moins un cheval ou une part.' }, 403);
+  if (salle === 'tm' && !(await joueurTM(db, u))) return json({ erreur: 'Pour jouer le concours de Racing Life, il faut posséder au moins un cheval ou une part.' }, 403);
   // La page envoie la date qu'elle affiche : on enregistre sous cette date-là
   // (aujourd'hui ou demain préparé le soir), jamais sous une autre date devinée.
   const auj = parisJour(), demain = new Date(auj + 'T12:00:00Z'); demain.setUTCDate(demain.getUTCDate() + 1);
@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   const ch = (b.chevaux || []).map((x) => parseInt(x, 10));
   const partants = JSON.parse(j.partants || '[]').filter((p) => !p.np).map((p) => p.n);
   if (ch.length !== 8 || ch.some((x) => !partants.includes(x)) || new Set(ch).size !== 8) return json({ erreur: 'Il faut classer 8 chevaux différents, tous partants (pas de non-partant).' }, 400);
-  // 21/12/2026 (Bruno) : Turf Manager en fers — le joueur choisit ses paris, la mise est retirée tout de suite
+  // 21/12/2026 (Bruno) : Racing Life en fers — le joueur choisit ses paris, la mise est retirée tout de suite
   // (trésorerie de concours, puis compte principal quand elle est vide). Tout ou rien : pronostic et mise ensemble.
   if (salle === 'tm') {
     await prepEcurie(db);

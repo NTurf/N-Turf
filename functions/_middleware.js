@@ -31,6 +31,30 @@ const MANIFESTE_PADDOCK_RACINE = {
   prefer_related_applications: false,
 };
 
+const MANIFESTE_RACING_LIFE_RACINE = {
+  background_color: '#122E1E',
+  categories: ['entertainment', 'sports', 'social'],
+  description: 'Racing Life chez N-TURF : le jeu du propriétaire virtuel, trot et galop, aucun argent réel.',
+  dir: 'ltr',
+  display: 'standalone',
+  display_override: ['standalone', 'minimal-ui'],
+  icons: [
+    { src: '/icone-racing-life/192.png?v=20270101racinglife', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icone-racing-life/512.png?v=20270101racinglife', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icone-racing-life/192-masque.png?v=20270101racinglife', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+    { src: '/icone-racing-life/512-masque.png?v=20270101racinglife', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+  id: '/',
+  lang: 'fr',
+  name: 'Racing Life',
+  orientation: 'portrait',
+  prefer_related_applications: false,
+  scope: '/',
+  short_name: 'Racing Life',
+  start_url: '/',
+  theme_color: '#1F3A24',
+};
+
 export async function onRequest({ request, next, env }) {
   const u = new URL(request.url);
   if (u.hostname === 'n-turf.pages.dev') {
@@ -49,6 +73,22 @@ export async function onRequest({ request, next, env }) {
     if (u.pathname === '/' || u.pathname === '/paddock' || u.pathname === '/paddock.html') {
       if (env && env.ASSETS) {
         return env.ASSETS.fetch(new Request(new URL('/paddock', u.origin), request));
+      }
+      return next();
+    }
+  }
+  if (u.hostname === 'racing-life.n-turf.net') {
+    if (u.pathname === '/manifest-racing-life.webmanifest') {
+      return new Response(JSON.stringify(MANIFESTE_RACING_LIFE_RACINE), {
+        headers: {
+          'content-type': 'application/manifest+json; charset=utf-8',
+          'cache-control': 'no-store, must-revalidate',
+        },
+      });
+    }
+    if (u.pathname === '/' || u.pathname === '/racing-life' || u.pathname === '/racing-life.html') {
+      if (env && env.ASSETS) {
+        return env.ASSETS.fetch(new Request(new URL('/racing-life', u.origin), request));
       }
       return next();
     }

@@ -13,7 +13,7 @@ import { commentairesAValider, validerCommentaireTM } from '../../_commentaires_
 import { initConcours, calculerSiPret, parisJour, grosScoreJour } from '../../_concours.js';
 import { appliquerCadeauNouvelAn } from '../../_cadeau_nouvel_an.js';
 
-// Turf Manager (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
+// Racing Life (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
 async function base(env, request) {
   if (!env.DB) return { r: noDb() };
   await initDb(env.DB); await preparer(env.DB); await prepChevaux(env.DB); await prepEcurie(env.DB);
@@ -58,12 +58,12 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (url.searchParams.has('eleveur')) { const fond2 = (async () => { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) {} })(); if (waitUntil) waitUntil(fond2); }
   else { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) { /* repris au prochain passage */ } }
   try { const p = avancerAnnuaire(b.db, 3).catch(() => {}); if (waitUntil) waitUntil(p); } catch (e) {} // marché à jour, sans latence d'affichage
-  // 20/12/2026 : le fil des écuries (public) et le bandeau de Turf Manager (?fil=1&n=…&avant=id)
+  // 20/12/2026 : le fil des écuries (public) et le bandeau de Racing Life (?fil=1&n=…&avant=id)
   if (url.searchParams.has('fil')) {
     const n = Math.max(1, Math.min(100, parseInt(url.searchParams.get('n') || '60', 10) || 60));
     let tete = null, teteT = null;
     try { const C = await classements(b.db); tete = C.patrimoine[0] || null; teteT = C.tresorerie[0] || null; } catch (e) {}
-    // 28/12/2026 (Bruno) : le gros score du concours Quinté+ Turf Manager dans le bandeau, automatique chaque jour
+    // 28/12/2026 (Bruno) : le gros score du concours Quinté+ Racing Life dans le bandeau, automatique chaque jour
     let grosScore = null;
     try { await initConcours(b.db); await calculerSiPret(b.db, parisJour()); grosScore = await grosScoreJour(b.db, 'tm'); } catch (e) {}
     let ecuries = []; try { ecuries = ((await b.db.prepare('SELECT nom FROM ec_joueurs WHERE bloque = 0 ORDER BY LENGTH(nom) DESC LIMIT 200').all()).results || []).map((x) => x.nom); } catch (e) {}
@@ -156,7 +156,7 @@ export async function onRequestPost({ request, env }) {
     const nom = nomValide(d.nom), cas = casaqueValide(d.casaque);
     if (!nom) return json({ erreur: 'Nom d\'écurie : 3 à 40 caractères (lettres, chiffres, espaces).' }, 400);
     if (!cas) return json({ erreur: 'Choisissez les deux couleurs de votre casaque.' }, 400);
-    if (d.majeur !== true) return json({ erreur: 'Cochez la case « Je certifie avoir 18 ans ou plus » : Turf Manager est réservé aux personnes majeures.' }, 400);
+    if (d.majeur !== true) return json({ erreur: 'Cochez la case « Je certifie avoir 18 ans ou plus » : Racing Life est réservé aux personnes majeures.' }, 400);
     if (await b.db.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(b.u.id).first()) return json({ erreur: 'Vous avez déjà une écurie.' }, 400);
     if (await b.db.prepare('SELECT 1 FROM ec_joueurs WHERE nom = ?').bind(nom).first()) return json({ erreur: 'Ce nom d\'écurie est déjà pris.' }, 400);
     const auj = jourParis(0);

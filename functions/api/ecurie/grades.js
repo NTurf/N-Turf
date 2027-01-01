@@ -2,7 +2,7 @@ import { json, initDb, noDb } from '../../_auth.js';
 import { preparer } from '../../_pmu.js';
 import { prepEcurie, classements, GRADES } from '../../_ecurie.js';
 
-// Turf Manager (21/12/2026) : le grade de chaque écurie et de chaque pseudo, pour colorer les noms (public, gardé 15 minutes)
+// Racing Life (21/12/2026) : le grade de chaque écurie et de chaque pseudo, pour colorer les noms (public, gardé 15 minutes)
 export async function onRequestGet({ env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB); await preparer(env.DB); await prepEcurie(env.DB);

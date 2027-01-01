@@ -1,4 +1,4 @@
-// Turf Manager — les concours de la réunion 1 (20/12/2026, Bruno ; en fers à cheval depuis le 21/12/2026)
+// Racing Life — les concours de la réunion 1 (20/12/2026, Bruno ; en fers à cheval depuis le 21/12/2026)
 //  ⭐ Le cheval du jour : un seul cheval par jour dans la réunion 1. Mise 30 fers.
 //     Gain : 1er = rapport simple gagnant × 30 ; 2e = rapport simple placé × 20 ; 3e = rapport simple placé × 10.
 //     Multiplicateur de jour en jour (sans plafond) : chaque victoire +1, chaque 2e ou 3e place +0,5 ;

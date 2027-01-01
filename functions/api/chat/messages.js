@@ -25,7 +25,7 @@ export async function onRequestGet({ request, env }) {
   else r = await env.DB.prepare(`SELECT * FROM (SELECT ${COLS} ${FROM} WHERE m.salon = ? ORDER BY m.id DESC LIMIT ?) ORDER BY id`).bind(salon, nb).all();
   // messages supprimés depuis la dernière lecture (pour les retirer de l'écran)
   const sup = apres ? (await env.DB.prepare('SELECT id FROM chat_messages WHERE salon = ? AND supprime = 1 AND id <= ? ORDER BY id DESC LIMIT 200').bind(salon, apres).all()).results.map((x) => x.id) : [];
-  // Turf Manager : le nom de l'écurie du joueur à côté de son pseudo
+  // Racing Life : le nom de l'écurie du joueur à côté de son pseudo
   const ecu = {};
   if (salon === 'manager') {
     const ids = [...new Set((r.results || []).map((m) => m.user_id))];
@@ -52,7 +52,7 @@ export async function onRequestPost({ request, env }) {
   const ctx = b.ctx === 'manager' ? 'manager' : '';
   if (ctx) await avecTM(env.DB, u);
   const L = salonsDe(u, ctx);
-  if (!Object.keys(L).length) return json({ erreur: 'Le tchat Turf Manager est réservé aux joueurs inscrits au jeu.' }, 403);
+  if (!Object.keys(L).length) return json({ erreur: 'Le tchat Racing Life est réservé aux joueurs inscrits au jeu.' }, 403);
   const salon = L[b.salon] ? b.salon : Object.keys(L)[0];
   const texte = String(b.texte || '').replace(/\s+$/,'').replace(/^\s+/,'').slice(0, 500);
   if (!texte) return json({ erreur: 'Message vide.' }, 400);

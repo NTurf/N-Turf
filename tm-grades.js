@@ -1,4 +1,4 @@
-// Turf Manager (21/12/2026, Bruno) : la couleur du grade sur les noms d'écurie et les pseudos, partout dans le jeu, sans texte.
+// Racing Life (21/12/2026, Bruno) : la couleur du grade sur les noms d'écurie et les pseudos, partout dans le jeu, sans texte.
 // Fer de bronze, Fer d'argent, Fer d'or, Sabot de platine, Sabot de diamant (fortune globale en fers à cheval).
 (function(){
   var COUL = { bronze: '#A0612A', argent: '#6E7B87', or: '#B8860B', platine: '#2E86AB', diamant: '#7B3FC4' };

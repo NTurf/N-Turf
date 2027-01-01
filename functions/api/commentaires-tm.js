@@ -3,8 +3,8 @@ import { prepEcurie } from '../_ecurie.js';
 import { commentairesTM, ecrireCommentaireTM, supprimerCommentaireTM, mesCommentairesTM, mesSelectionsUnParCourse, COM_PRIME, COM_MOTS } from '../_commentaires_tm.js';
 import { jourParis } from '../_acces.js';
 
-// Commentaires Turf Manager seulement (28/12/2026, Bruno) : course de ses chevaux,
-// ses montes et ses chevaux du concours Turf Manager. Rien sur les pronostics. Lecture publique des commentaires validés ; écriture pour les
+// Commentaires Racing Life seulement (28/12/2026, Bruno) : course de ses chevaux,
+// ses montes et ses chevaux du concours Racing Life. Rien sur les pronostics. Lecture publique des commentaires validés ; écriture pour les
 // joueurs connectés, validation par Bruno, prime en fers après validation.
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();

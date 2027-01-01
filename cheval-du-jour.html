@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Le cheval du jour – Turf Manager</title>
-<meta name="description" content="Turf Manager : le cheval du jour et un cheval par course, sur la réunion 1. Mises et gains en fers à cheval, multiplicateur de série, podiums du mois.">
+<title>Le cheval du jour – Racing Life</title>
+<meta name="description" content="Racing Life : le cheval du jour et un cheval par course, sur la réunion 1. Mises et gains en fers à cheval, multiplicateur de série, podiums du mois.">
 <meta name="theme-color" content="#1F3A24">
 <link rel="canonical" href="https://n-turf.net/cheval-du-jour">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -60,7 +60,7 @@ table.cl tr.moi td{background:#fff7e3}
 <body class="pronos-uniforme" data-page="ecurie">
 <main>
 <h1>⭐ Les jeux de la réunion 1</h1>
-<p class="lead">Entre écuries de Turf Manager, sur la réunion 1 de chaque jour. Mises et gains en fers à cheval, avec les vrais rapports du PMU, et un multiplicateur qui grimpe à chaque réussite. <a href="/podiums-manager.html">🏆 Les podiums du mois</a></p>
+<p class="lead">Entre écuries de Racing Life, sur la réunion 1 de chaque jour. Mises et gains en fers à cheval, avec les vrais rapports du PMU, et un multiplicateur qui grimpe à chaque réussite. <a href="/podiums-manager.html">🏆 Les podiums du mois</a></p>
 <div class="ong" id="ong"><button type="button" data-o="jour" class="on">⭐ Le cheval du jour</button><button type="button" data-o="course">🎯 Un cheval par course</button></div>
 <div id="z"><p class="empty">Chargement…</p></div>
 <div class="bx" id="zcom" hidden></div>
@@ -158,7 +158,7 @@ table.cl tr.moi td{background:#fff7e3}
   function entete(){
     var h = (MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '');
     h += '<div class="jrs">' + D.jours.map(function(j, i){ return '<button type="button" data-jr="' + j + '"' + (j === D.jour ? ' class="on"' : '') + '>' + (i === 0 ? T('Aujourd\'hui', 'Today') : T('Demain', 'Tomorrow')) + ' · ' + E(jourLib(j)) + '</button>'; }).join('') + '</div>';
-    if (!D.tm) h += '<div class="bx">🐎 Pour jouer, il faut posséder au moins un cheval ou une part dans Turf Manager. <a href="/mon-ecurie.html#marche">Acheter un cheval ou des parts</a></div>';
+    if (!D.tm) h += '<div class="bx">🐎 Pour jouer, il faut posséder au moins un cheval ou une part dans Racing Life. <a href="/mon-ecurie.html#marche">Acheter un cheval ou des parts</a></div>';
     if (D.erreurPmu) h += '<div class="bx">Le programme du PMU ne répond pas pour le moment. Réessayez dans un instant.</div>';
     else if (!D.hippo) h += '<div class="bx">Pas encore de réunion 1 au programme du PMU pour ce jour.</div>';
     else h += '<h2 style="margin:6px 0 8px;color:#1F3A24">Réunion 1 · ' + E(D.hippo) + '</h2>';
@@ -237,7 +237,7 @@ table.cl tr.moi td{background:#fff7e3}
     if (COMCLE === cle) return; // meme jour : ne pas effacer un commentaire en cours d'ecriture
     COMCLE = cle; zc.hidden = false;
     zc.innerHTML = '<h2>💬 Commenter mes chevaux sélectionnés</h2>' +
-      '<p class="st" style="margin:0"><b>1. Touchez le cheval que vous voulez commenter.</b> Son nom s\'affichera en gros, puis vous écrirez votre commentaire sur ce cheval précis, et pas sur un autre. <b>✅ En vert : commentaire déjà fait. ✍️ En orange : commentaire encore à faire.</b> Pour commenter ceux d\'hier, ou retrouver tous vos commentaires, ouvrez <a href="/mes-commentaires.html"><b>Mes commentaires</b></a> dans le menu Turf Manager.</p>' +
+      '<p class="st" style="margin:0"><b>1. Touchez le cheval que vous voulez commenter.</b> Son nom s\'affichera en gros, puis vous écrirez votre commentaire sur ce cheval précis, et pas sur un autre. <b>✅ En vert : commentaire déjà fait. ✍️ En orange : commentaire encore à faire.</b> Pour commenter ceux d\'hier, ou retrouver tous vos commentaires, ouvrez <a href="/mes-commentaires.html"><b>Mes commentaires</b></a> dans le menu Racing Life.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">' + D.moi.courses.map(function(x){
         var cleB = 'un-par-course-cheval:' + D.jour + '|' + x.course + '|' + x.cheval + '|' + String(x.nomCheval || '').toUpperCase();
         return '<button type="button" class="comchip" data-choisir-cheval data-com-cible="' + E(cleB) + '" data-course="' + x.course + '" data-numero="' + x.cheval + '" data-nom="' + E(String(x.nomCheval || '').toUpperCase()) + '">C' + x.course + ' · ' + x.cheval + ' ' + E(titre(x.nomCheval)) + ' <span class="etat" data-com-etat>💬 commentaire</span></button>';

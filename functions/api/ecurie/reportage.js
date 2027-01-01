@@ -3,7 +3,7 @@ import { preparer } from '../../_pmu.js';
 import { prepEcurie } from '../../_ecurie.js';
 import { prepJournal, lienBillet, REPORTAGE_MOTS, REPORTAGE_PRIME, REPORTAGE_PHOTOS } from '../../_journal.js';
 
-// Turf Manager — les reportages des joueurs (21/12/2026, Bruno) : texte et photos personnels, 500 mots au moins,
+// Racing Life — les reportages des joueurs (21/12/2026, Bruno) : texte et photos personnels, 500 mots au moins,
 // un par semaine au plus. Validé par l'administrateur dans le Journal ; publié, il rapporte 10 000 fers à son auteur.
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const mots = (t) => String(t || '').split(/\s+/).filter((w) => /[A-Za-zÀ-ÿ0-9]/.test(w)).length;
@@ -29,7 +29,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const b = await base(env, request); if (b.r) return b.r;
-  if (!b.e) return json({ erreur: 'Créez d\'abord votre écurie dans Turf Manager.' }, 400);
+  if (!b.e) return json({ erreur: 'Créez d\'abord votre écurie dans Racing Life.' }, 400);
   let d; try { d = await request.json(); } catch (e) { return json({ erreur: 'Demande illisible (photos trop lourdes ?).' }, 400); }
   const titre = String(d.titre || '').replace(/\s+/g, ' ').trim().slice(0, 140);
   const texte = String(d.texte || '').replace(/\r/g, '').trim().slice(0, 30000);
@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
   const ids = [];
   for (const x of P) ids.push((await b.db.prepare('INSERT INTO billet_photos (uid, data) VALUES (?, ?)').bind(b.u.id, x.replace(/^data:[^,]*,/, '')).run()).meta.last_row_id);
   const para = texte.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
-  let html = `<p><i>Reportage de ${esc(b.e.nom)}, joueur de Turf Manager.</i></p>`;
+  let html = `<p><i>Reportage de ${esc(b.e.nom)}, joueur de Racing Life.</i></p>`;
   para.forEach((x, i) => {
     html += `<p>${esc(x).replace(/\n/g, '<br>')}</p>`;
     // une photo après le 1er paragraphe, puis réparties dans le texte

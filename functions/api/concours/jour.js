@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(db, request);
   if (!u) return json({ erreur: 'Réservé aux membres.' }, 401);
   const sp = new URL(request.url).searchParams, q = sp.get('date');
-  // 20/12/2026 : ?salle=tm → le concours de Turf Manager (grilles et classement à part, réservé aux propriétaires)
+  // 20/12/2026 : ?salle=tm → le concours de Racing Life (grilles et classement à part, réservé aux propriétaires)
   const salle = sp.get('salle') === 'tm' ? 'tm' : 'pro', T = tablePronos(salle);
   const tmOk = salle === 'tm' ? await joueurTM(db, u) : true;
   const iso = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : await jourConcours(db);
@@ -28,7 +28,7 @@ export async function onRequestGet({ request, env }) {
       exaequo: (() => { try { return exAequo(JSON.parse(j.groupes || '[]')); } catch (e) { return []; } })() };
   }
   if (moi) out.moi = { chevaux: JSON.parse(moi.chevaux), retenu: moi.retenu ? JSON.parse(moi.retenu) : null, gains: moi.gains, detail: moi.detail ? JSON.parse(moi.detail) : null, saisi: moi.saisi };
-  // 21/12/2026 : Turf Manager en fers — paris au choix, mise retirée de la trésorerie de concours
+  // 21/12/2026 : Racing Life en fers — paris au choix, mise retirée de la trésorerie de concours
   if (salle === 'tm') {
     out.jeuxTM = JEUX_TM;
     if (moi) { out.moi.jeux = moi.jeux ? JSON.parse(moi.jeux) : null; out.moi.mise = moi.mise; }
@@ -37,7 +37,7 @@ export async function onRequestGet({ request, env }) {
   // Les pronostics des autres, la synthèse et le classement du jour : réservés aux participants du jour
   // (concours Quinté+ ou une course à La Balançoire), à l'administrateur et aux modérateurs (04/12/2026)
   const calc = j && j.statut === 'calcule';
-  // Turf Manager : on voit les autres grilles une fois la sienne validée (ce jour-là), comme dans l'autre salle
+  // Racing Life : on voit les autres grilles une fois la sienne validée (ce jour-là), comme dans l'autre salle
   const ouvert = salle === 'tm'
     ? (u.role === 'admin' || u.moderateur || !!moi || !!(await db.prepare(`SELECT 1 FROM ${T} WHERE user_id = ? AND date >= ? LIMIT 1`).bind(u.id, new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })).first()))
     : await synthesesOuvertes(db, u, iso);

@@ -6,7 +6,7 @@ import { joueurTM, initConcours } from '../../_concours.js';
 import { jourParis } from '../../_acces.js';
 import { prepCdj, jourParDefaut, reglerJour, reglerRetard, courses, choisir, retirer, etat, payerPodiums, MISE, MALUS, MISE_JOUR, MISE_COURSE, MIN_COURSES, COEF } from '../../_cdj.js';
 
-// Turf Manager (20/12/2026) — ⭐ Le cheval du jour et 🎯 Un cheval par course, sur la réunion 1.
+// Racing Life (20/12/2026) — ⭐ Le cheval du jour et 🎯 Un cheval par course, sur la réunion 1.
 async function base(env, request) {
   if (!env.DB) return { r: noDb() };
   const db = env.DB;
@@ -14,7 +14,7 @@ async function base(env, request) {
   const u = await currentUser(db, request);
   if (!u) return { r: json({ erreur: 'connexion', message: 'Connectez-vous à N-TURF pour jouer.' }, 401) };
   let testeur = false; try { testeur = await peutBanc(db, u); } catch (e) {}
-  if (!(await accesJeu(db, u, testeur))) return { r: json({ erreur: 'Turf Manager n\'est pas encore ouvert.' }, 403) };
+  if (!(await accesJeu(db, u, testeur))) return { r: json({ erreur: 'Racing Life n\'est pas encore ouvert.' }, 403) };
   return { db, u, tm: await joueurTM(db, u) };
 }
 
@@ -38,7 +38,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const b = await base(env, request); if (b.r) return b.r;
-  if (!b.tm) return json({ erreur: 'Pour jouer, il faut posséder au moins un cheval ou une part dans Turf Manager.' }, 403);
+  if (!b.tm) return json({ erreur: 'Pour jouer, il faut posséder au moins un cheval ou une part dans Racing Life.' }, 403);
   let d; try { d = await request.json(); } catch (e) { return json({ erreur: 'Demande illisible.' }, 400); }
   if (d.action === 'retirer') { const r = await retirer(b.db, b.u.id, d); return json(r, r.erreur ? 400 : 200); }
   if (![jourParis(0), jourParis(1)].includes(String(d.jour || ''))) return json({ erreur: 'On ne joue que la réunion 1 d\'aujourd\'hui ou de demain.' }, 400);

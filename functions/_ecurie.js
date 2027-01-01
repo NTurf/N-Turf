@@ -1,4 +1,4 @@
-// Turf Manager — le moteur du jeu (armature posée le 18/12/2026, Bruno).
+// Racing Life — le moteur du jeu (armature posée le 18/12/2026, Bruno).
 // Jeu GRATUIT en argent virtuel : aucun achat, aucun lot. Les montants sont gardés en euros virtuels entiers.
 // Vrais chevaux (fiches ch_fiches) et vraies courses (an_partants + allocations officielles du programme PMU).
 // Règles validées par Bruno : capital 50 000 € ; 10 parts par cheval ; pension selon l'entraîneur
@@ -71,7 +71,7 @@ export async function prepEcurie(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_gannonces (id INTEGER PRIMARY KEY AUTOINCREMENT, groupe INTEGER NOT NULL, uid INTEGER NOT NULL, nb INTEGER NOT NULL,
       prix_part INTEGER NOT NULL, cree TEXT NOT NULL, etat TEXT NOT NULL DEFAULT 'ouverte')`),
     db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS ec_gannonces_ouv ON ec_gannonces (groupe, uid) WHERE etat = 'ouverte'"),
-    // 20/12/2026 (Bruno) : le fil des écuries (achats, ventes, annonces, courses, récits…) et le bandeau de Turf Manager
+    // 20/12/2026 (Bruno) : le fil des écuries (achats, ventes, annonces, courses, récits…) et le bandeau de Racing Life
     db.prepare(`CREATE TABLE IF NOT EXISTS ec_fil (id INTEGER PRIMARY KEY AUTOINCREMENT, quand TEXT NOT NULL, type TEXT NOT NULL, texte TEXT NOT NULL,
       detail TEXT, cheval TEXT, fam TEXT, cle TEXT UNIQUE)`),
   ]);
@@ -313,7 +313,7 @@ export async function classements(db) {
       const pat = j.tresor + (j.tresor_c || 0) + chevaux + g;
       return { uid: j.uid, nom: j.nom, casaque: j.casaque ? JSON.parse(j.casaque) : null, tresor: j.tresor, tresor_c: j.tresor_c || 0, chevaux: mes.length, valeur: chevaux + g, patrimoine: pat, grade: gradeDe(pat).cle };
     });
-    // 21/12/2026 : le grade de chaque joueur (couleur de son nom d'écurie et de son pseudo dans Turf Manager)
+    // 21/12/2026 : le grade de chaque joueur (couleur de son nom d'écurie et de son pseudo dans Racing Life)
     const pseudos = (await db.prepare('SELECT u.id, u.pseudo FROM users u JOIN ec_joueurs e ON e.uid = u.id').all()).results || [];
     const grades = {}, fortunes = {};
     out.forEach((x) => { grades[x.nom] = x.grade; fortunes[x.uid] = x.patrimoine; const p = pseudos.find((y) => y.id === x.uid); if (p && p.pseudo) grades[p.pseudo] = x.grade; });
@@ -885,7 +885,7 @@ export async function etatPalefrenier(db, uid) {
     monProfil, palefreniers: profils, mesChevaux, enCharge, paiements, gains, depenses };
 }
 
-// Suivi pour l'Administration (carte Turf Manager) : alerte vue, soins du jour
+// Suivi pour l'Administration (carte Racing Life) : alerte vue, soins du jour
 export async function suiviSoins(db) {
   const auj = jourParis(0);
   const q = async (s, ...a) => (await db.prepare(s).bind(...a).first()) || {};

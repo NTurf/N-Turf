@@ -22,7 +22,7 @@ window.NTC = function(url, ttl, opts, suffixe){
 window.NTC_VIDER = function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ntc:') === 0) localStorage.removeItem(k); }); } catch (e) {} };
 // Fiche d'un cheval / d'un pro ouverte dans une fenêtre par-dessus la page (06/12/2026) : la page elle-même est alors « encadrée »
 window.NT_POPUP = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
-// Modification Turf Manager du nouvel an : les textes des permis et des primes ne basculent
+// Modification Racing Life du nouvel an : les textes des permis et des primes ne basculent
 // qu'à partir du 01/01/2027 à 00 h 01 (Paris), en même temps que le bonus de fin d'année.
 (function(){
   function basculer(){
@@ -39,7 +39,7 @@ window.NT_POPUP = (function(){ try { return window.self !== window.top; } catch 
     });
     var meta = document.querySelector('meta[name="description"]');
     if (meta && /permis d'entraîner et d'élever/.test(meta.content)) {
-      meta.content = "Turf Manager : le règlement des permis d'entraîner et d'élever (150 000 de fers de fortune) et des droits d'éleveur, ouverts à tous.";
+      meta.content = "Racing Life : le règlement des permis d'entraîner et d'élever (150 000 de fers de fortune) et des droits d'éleveur, ouverts à tous.";
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basculer); else basculer();
@@ -194,7 +194,7 @@ window.lienCheval = function(nom, pays, d){
   // directement accessibles dans les trois mondes, au lieu du bas du menu
   var AUDIOPRONO = ['/herve-et-patricia', '🎧 Audioprono'];
   var TCHAT = ['/chat.html', 'Tchat N-TURF'];
-  var TCHAT_TM = ['/tchat-manager.html', '💬 Le tchat Turf Manager'];
+  var TCHAT_TM = ['/tchat-manager.html', '💬 Le tchat Racing Life'];
   var CREATEURS = ['/lives.html', 'Créateurs de contenu', 'navcrea'];
   var PRONOS = [GAZETTE, TAGADADA, AUDIOPRONO, TCHAT, CREATEURS, null]
     .concat(NT_PAYS === 'FR' ? FRANCE.concat([null], ETRANGER) : ETRANGER.concat([null], FRANCE))
@@ -229,7 +229,7 @@ window.lienCheval = function(nom, pays, d){
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
   var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
   // 26/12/2026 (Bruno) : la messagerie garde l'enveloppe du monde d'où l'on vient
-  // (Turf Manager, Coulisses des Courses ou Pronostics), onglets de gauche compris.
+  // (Racing Life, Coulisses des Courses ou Pronostics), onglets de gauche compris.
   var estMessages = /^\/messages(\.html)?$/.test(NT_CHEMIN);
   if (estMessages) {
     var qm = new URLSearchParams(location.search), mm = qm.get('monde'), rm = qm.get('retour');
@@ -338,7 +338,7 @@ window.lienCheval = function(nom, pays, d){
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
         '<a href="/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>' +
         '<a href="/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
-        '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/img/turf-manager-logo.webp?v=2" alt="" class="lg tm"><span>Turf Manager</span></a></nav>' +
+        '<a href="/ecurie.html"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101racinglife" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
         ''; })()) +
     '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>' +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
@@ -346,21 +346,21 @@ window.lienCheval = function(nom, pays, d){
   // 26/12/2026 (Bruno) : tout l'en-tête sur un seul socle, logo lisible, hauteur divisée par deux
   (function(){ var bar=h.querySelector('.bar'); ['.ntm','.ntrech','.ticker'].forEach(function(sel){ var el=h.querySelector(sel); if(el) bar.appendChild(el); }); })();
   document.body.classList.add('nt-m-' + NT_MONDE);
-  // 25/12/2026 (Bruno) : dans Turf Manager, les entrées de gestion doivent se voir sans ouvrir le menu
+  // 25/12/2026 (Bruno) : dans Racing Life, les entrées de gestion doivent se voir sans ouvrir le menu
   // latéral sur téléphone. Le menu de gauche reste la navigation complète sur ordinateur.
   if (estEcurie) {
     var qst = document.createElement('style');
     qst.textContent = '.ntjeu{display:none}@media(max-width:899px){.ntjeu{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:820px;margin:0 auto 8px;padding:0 8px}.ntjeu a{display:block;text-align:center;text-decoration:none;background:#fff;border:1px solid #B9CDB4;border-radius:0;padding:9px 4px;color:#1F3A24;font:800 13.5px Barlow,Arial,sans-serif}.ntjeu a.on{background:#1F3A24;color:#fff;border-color:#1F3A24}}';
     document.head.appendChild(qst);
-    var qnav = document.createElement('nav'); qnav.className = 'ntjeu'; qnav.setAttribute('aria-label', 'Gestion Turf Manager');
+    var qnav = document.createElement('nav'); qnav.className = 'ntjeu'; qnav.setAttribute('aria-label', 'Gestion Racing Life');
     qnav.innerHTML = '<a href="/mon-ecurie.html#chevaux"' + (/^\/mon-ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🐎 Mon écurie</a>' +
       '<a href="/tchat-manager.html"' + (/^\/tchat-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>💬 Tchat</a>' +
       '<a href="/palefrenier-manager.html"' + (/^\/palefrenier-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🧑‍🌾 Palefrenier</a>' +
       '<a href="/montes.html"' + (/^\/montes(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>🏇 Jockey</a>';
     h.appendChild(qnav);
   }
-  // 20/12/2026 (Bruno) : le logo Turf Manager (vert et or) en bannière du monde Turf Manager
-  if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<img class="tmlogo" src="/img/turf-manager-logo.webp?v=2" alt="Turf Manager – Devenez propriétaire, gérez vos chevaux, vivez votre passion">' : '<span class="ntml">Coulisses des Courses<small>L\'espace des professionnels des courses</small></span>'); }
+  // 20/12/2026 (Bruno) : le logo Racing Life (vert et or) en bannière du monde Racing Life
+  if (NT_MONDE !== 'p') { var lg = h.querySelector('.bar .logo'); if (lg) lg.insertAdjacentHTML('beforeend', NT_MONDE === 'e' ? '<span class="ntml">Racing Life<small>N-TURF</small></span>' : '<span class="ntml">Coulisses des Courses<small>L\'espace des professionnels des courses</small></span>'); }
   // Choix de la langue (drapeaux de l'en-tête)
   var stl = document.createElement('style');
   stl.textContent = '.langs{position:relative;display:inline-flex;flex-direction:column;align-items:center;margin:0 6px}header .bar .langs{grid-column:3;grid-row:1;justify-self:end}.langT{font-size:10.5px;font-weight:700;color:#0D1E3D;margin-top:2px;white-space:nowrap;line-height:1.1;text-align:center}@media (max-width:420px){.langT{font-size:9.5px;white-space:normal;max-width:76px}}.langH{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6B7A99;padding:6px 8px 2px}.langB{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #C9960C;border-radius:0;padding:3px 4px;cursor:pointer}.langB i{font-style:normal;font-size:12px;color:#0D1E3D}.langL{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid #C3D0E6;border-radius:0;box-shadow:0 8px 20px rgba(13,30,61,.2);padding:4px;display:flex;flex-direction:column;min-width:140px}.langL[hidden]{display:none}.langL button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;font-weight:700;color:#0D1E3D;text-align:left}.langL button.on{background:#EEF3FB}.drap{display:inline-block;width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-2px}.bar img.drap,.langs .drap{width:28px;height:19px;border:0;border-radius:2px}' +
@@ -437,7 +437,7 @@ window.lienCheval = function(nom, pays, d){
   // Menu en barre latérale à gauche (toujours visible sur ordinateur, tiroir sur téléphone)
   var side = document.createElement('aside');
   side.className = 'sidenav'; side.id = 'sidenav';
-  side.innerHTML = '<button type="button" class="menu-fermer" aria-label="Fermer le menu">×</button><div class="comptitre">' + (estEcurie ? 'Turf Manager' : estActeurs ? 'Coulisses des Courses' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
+  side.innerHTML = '<button type="button" class="menu-fermer" aria-label="Fermer le menu">×</button><div class="comptitre">' + (estEcurie ? 'Racing Life' : estActeurs ? 'Coulisses des Courses' : 'Pronostics') + '</div><nav class="mainnav">' + liens(tabs) + '</nav>';
   document.body.insertBefore(side, h.nextSibling);
   var voile = document.createElement('div'); voile.className = 'voile'; document.body.appendChild(voile);
   document.body.classList.add('avec-side');
@@ -470,7 +470,7 @@ window.lienCheval = function(nom, pays, d){
     var sp = document.getElementById('tickerText');
     requestAnimationFrame(function(){ sp.style.animationDuration = Math.max(25, Math.round(sp.scrollWidth / 55)) + 's'; });
   }).catch(function(){});
-  // 20/12/2026 (Bruno) : le bandeau défilant de Turf Manager, vert, seulement dans le monde Turf Manager : les dernières nouvelles
+  // 20/12/2026 (Bruno) : le bandeau défilant de Racing Life, vert, seulement dans le monde Racing Life : les dernières nouvelles
   // du fil des écuries (achats, ventes, courses, récits) et l'écurie en tête. Un appui ouvre le fil complet.
   if (NT_MONDE === 'e') fetch('/api/ecurie?fil=1&n=15', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
     var e = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -480,7 +480,7 @@ window.lienCheval = function(nom, pays, d){
     if (d && d.tete && d.tete.nom) T.unshift('🏆 En tête du patrimoine : ' + d.tete.nom + ' (' + mil(d.tete.patrimoine) + ' €)');
     // 28/12/2026 (Bruno) : le gros score du concours Quinté+ en premier dans le bandeau, pour donner envie de jouer
     if (d && d.grosScore && d.grosScore.pseudo) T.unshift('🔥 Gros score au concours Quinté+ ' + d.grosScore.quand + ' : ' + d.grosScore.pseudo + ' a gagné ' + Number(d.grosScore.gains).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' fers ! À vous de jouer pour faire mieux 🏆');
-    if (!T.length) T = ['🏇 Turf Manager : créez votre écurie, achetez de vrais chevaux et vivez leurs courses en virtuel'];
+    if (!T.length) T = ['🏇 Racing Life : créez votre écurie, achetez de vrais chevaux et vivez leurs courses en virtuel'];
     var tk = document.getElementById('ticker'), sp = document.getElementById('tickerText');
     if (!tk || !sp) return;
     tk.style.background = '#1F3A24'; tk.style.cursor = 'pointer';
@@ -562,10 +562,10 @@ window.lienCheval = function(nom, pays, d){
   stR.textContent = 'footer .reseaux{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}footer .reseaux b{width:100%;text-align:center;font-family:\'Playfair Display\',Georgia,serif;font-size:17px;color:inherit}footer .reseaux a{color:#fff!important;text-decoration:none!important;font-weight:800;border-radius:20px;padding:7px 18px;margin:0!important;border:2px solid #F0B429}';
   document.head.appendChild(stR);
   document.body.appendChild(f);
-  // 21/12/2026 (Bruno) : dans Turf Manager, chaque nom d'écurie et chaque pseudo prend la couleur de son grade (sans texte)
+  // 21/12/2026 (Bruno) : dans Racing Life, chaque nom d'écurie et chaque pseudo prend la couleur de son grade (sans texte)
   if (estEcurie) { var tg = document.createElement('script'); tg.src = '/tm-grades.js?v=20261221a'; document.body.appendChild(tg); }
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
-  // 20/12/2026 : Turf Manager en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
+  // 20/12/2026 : Racing Life en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
   var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
   if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261227c'; document.body.appendChild(tsv); }
@@ -610,7 +610,7 @@ window.lienCheval = function(nom, pays, d){
               .catch(function(){ location.href = '/montes.html'; });
           };
         }
-        // 28/12/2026 (Bruno) : rappel quotidien Turf Manager — « Avez-vous pensé à nourrir vos
+        // 28/12/2026 (Bruno) : rappel quotidien Racing Life — « Avez-vous pensé à nourrir vos
         // chevaux et à entretenir votre forme de jockey ? » Seulement s'il reste quelque chose à
         // faire aujourd'hui (calculé côté serveur dans /api/moi), fermable pour la journée.
         // 30/12/2026 (Bruno) : une seule fois par jour et par joueur — dès que la fenêtre est
@@ -667,12 +667,12 @@ window.lienCheval = function(nom, pays, d){
               '<div style="background:#1f3a24;color:#fff;font-size:21px;font-weight:800;padding:12px 16px">Bonne année 2027 !</div>' +
               '<div style="padding:14px 16px">' +
               '<p style="margin:0 0 10px">Pour remercier les membres déjà inscrits, <b>500 neurones</b> ont été crédités sur votre compte La Balançoire.</p>' +
-              (m.cadeauNouvelAn.turfManager ? '<p style="margin:0 0 10px">Votre écurie Turf Manager reçoit aussi une prime de <b>5 000 fers</b> sur sa trésorerie.</p>' : '') +
-              '<p style="margin:0 0 10px"><b>Modification Turf Manager :</b> les primes d\'éleveur mises de côté sont versées quand la fortune globale atteint <b>150 000 fers</b>. Le permis d\'entraîner et le permis d\'élever démarrent aussi à <b>150 000 fers</b> de fortune globale.</p>' +
+              (m.cadeauNouvelAn.turfManager ? '<p style="margin:0 0 10px">Votre écurie Racing Life reçoit aussi une prime de <b>5 000 fers</b> sur sa trésorerie.</p>' : '') +
+              '<p style="margin:0 0 10px"><b>Modification Racing Life :</b> les primes d\'éleveur mises de côté sont versées quand la fortune globale atteint <b>150 000 fers</b>. Le permis d\'entraîner et le permis d\'élever démarrent aussi à <b>150 000 fers</b> de fortune globale.</p>' +
               '<p style="margin:0 0 14px">Les droits d\'éleveur restent ouverts à tous, sans plafond de gains pour les acheter, avec des paliers selon la fortune globale : 5 chevaux au départ, 8 à 150 000 fers, 12 à 300 000 fers, 16 à 500 000 fers, 20 à 1 000 000 de fers.</p>' +
               '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">' +
               '<a href="/jeu.html" style="display:inline-block;background:#243a56;color:#fff;padding:11px 14px;font-weight:700;text-decoration:none">La Balançoire</a>' +
-              '<a href="/metiers-manager.html" style="display:inline-block;background:#1f3a24;color:#fff;padding:11px 14px;font-weight:700;text-decoration:none">Les permis Turf Manager</a>' +
+              '<a href="/metiers-manager.html" style="display:inline-block;background:#1f3a24;color:#fff;padding:11px 14px;font-weight:700;text-decoration:none">Les permis Racing Life</a>' +
               '<button type="button" id="nouvelAnFerme" style="border:2px solid #243a56;background:#fff;color:#243a56;padding:10px 14px;font-size:16px;font-weight:700;cursor:pointer">Fermer</button></p>' +
               '</div></div>';
             document.body.appendChild(v);
@@ -1342,7 +1342,7 @@ window.NT_PARTAGER = function(url, titre, bouton){
       '<div class="gazette-front" style="margin:0 0 14px">' +
       '<a class="gazette-card" href="/gazette#p2" data-gazette><small>🏇 Journal des Courses</small><h2>Qui tiendra son rang aujourd’hui ?</h2><p>Favoris du matin réunion par réunion, Quinté+, ticket et cheval du jour. Hier, l’arrivée a parlé.</p><strong>Lire le journal →</strong></a>' +
       '<a class="gazette-card pro" href="/gazette#p3" data-gazette><small>🐴 Journal des Pros</small><h2>Les professionnels en pleine lumière</h2><p>Entraîneurs, drivers, jockeys, éleveurs et chevaux en vue, hier et aujourd’hui.</p><strong>Lire le journal →</strong></a>' +
-      '<a class="gazette-card manager" href="/gazette#p4" data-gazette><small>🐎 Journal des Écuries</small><h2>Qui prendra la tête des écuries ?</h2><p>Montes des joueurs, cœurs des joueurs, trésoreries et vie de Turf Manager.</p><strong>Lire le journal →</strong></a>' +
+      '<a class="gazette-card manager" href="/gazette#p4" data-gazette><small>🐎 Journal des Écuries</small><h2>Qui prendra la tête des écuries ?</h2><p>Montes des joueurs, cœurs des joueurs, trésoreries et vie de Racing Life.</p><strong>Lire le journal →</strong></a>' +
       '</div>' +
       '<a href="/gazette" data-gazette style="display:block;margin:0 auto 10px;max-width:420px;text-align:center;border:2px solid #A87C06;background:#A87C06;color:#fff;padding:13px 22px;font-size:17px;font-weight:900;text-decoration:none;min-height:52px">📰 Feuilleter la Gazette</a>' +
       '<button type="button" id="gazetteFerme" style="display:block;margin:0 auto;border:2px solid #0D1E3D;background:#0D1E3D;color:#fff;padding:13px 22px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px">Fermer, je lirai plus tard</button>' +

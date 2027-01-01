@@ -49,7 +49,7 @@ export async function onRequestGet({ env, params, request }) {
   const L = types ? tous.filter((b)=>types.includes(b.type)) : tous;
   const boutons = `<nav class="gazette-nav"><a class="pronos" href="/journal?j=pronos">🏇 Journal des Courses</a><a class="pro" href="/journal?j=pro">🐴 Journal des Pros</a><a class="manager" href="/journal?j=manager">🐎 Journal des Écuries</a><a href="/journal">Tous les billets</a><a href="/gazette">📰 Feuilleter / imprimer la Gazette</a></nav>`;
   const masthead = (sous) => `<div class="gazette-mast"><div class="gm-date"><span>N-TURF</span><span>Édition du jour</span><span>Gratuit</span></div><h1>La Gazette de N-TURF</h1><div class="gm-devise">${sous}</div></div>`;
-  const meta = { recap:['','🏇 Journal des Courses','Favoris, Quinté+ et arrivées'], 'recap-pro':['pro','🐴 Journal des Pros','Entraîneurs et drivers en vue'], 'recap-manager':['manager','🐎 Journal des Écuries','La vie de Turf Manager'] };
+  const meta = { recap:['','🏇 Journal des Courses','Favoris, Quinté+ et arrivées'], 'recap-pro':['pro','🐴 Journal des Pros','Entraîneurs et drivers en vue'], 'recap-manager':['manager','🐎 Journal des Écuries','La vie de Racing Life'] };
   const titreUne = (b) => { const m = String(b.texte||'').match(/<h2>([\s\S]*?)<\/h2>/); return m ? m[1].replace(/<[^>]+>/g,'') : b.titre.replace(/^[^—]+—\s*/,''); };
 
   if (!p.length) {

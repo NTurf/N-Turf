@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Le Concours Quinté+ des propriétaires – Turf Manager</title>
+<title>Le Concours Quinté+ des propriétaires – Racing Life</title>
 <meta name="theme-color" content="#0D1E3D">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/icone-nturf-192.png">
@@ -13,13 +13,13 @@
 <body data-page="ecurie">
 <main>
 <h1>🏆 Le Concours Quinté+ des propriétaires</h1>
-<p class="lead">Chaque jour, entre écuries de Turf Manager : classe 8 chevaux du Quinté+ et choisis tes paris. Ta mise est retirée de ta trésorerie de concours, tes gains y sont versés, aux vrais rapports du PMU (1 fer = 1 €).</p>
+<p class="lead">Chaque jour, entre écuries de Racing Life : classe 8 chevaux du Quinté+ et choisis tes paris. Ta mise est retirée de ta trésorerie de concours, tes gains y sont versés, aux vrais rapports du PMU (1 fer = 1 €).</p>
 <p><a class="btn ghost" href="#reglement" id="lienRegl">📜 Lire le règlement du concours</a> <a class="btn ghost" href="/mon-ecurie.html#chevaux">🐎 Mon écurie</a></p>
 
 <div class="cd" id="cd" hidden><span>⏱️</span><div class="cdt" id="cdt"></div><div class="cdn" id="cdn"></div></div>
 
 <div id="refus" class="note" hidden>🔒 Pour jouer, il faut être membre de N-TURF (gratuit). <a href="/inscription.html">S'inscrire</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
-<div id="refusTM" class="note" hidden>🐎 Le concours est réservé aux propriétaires de Turf Manager : il faut posséder au moins un cheval ou une part. <a href="/mon-ecurie.html#marche">Acheter un cheval ou des parts</a></div>
+<div id="refusTM" class="note" hidden>🐎 Le concours est réservé aux propriétaires de Racing Life : il faut posséder au moins un cheval ou une part. <a href="/mon-ecurie.html#marche">Acheter un cheval ou des parts</a></div>
 
 <section id="zJeu" hidden>
   <div class="sectit"><span>📚 Archives : choisis un jour</span></div>
@@ -52,7 +52,7 @@
 <details id="dRegl"><summary><b>📜 Le règlement du concours</b></summary>
 <ul class="regl">
 <li>Concours gratuit, réservé aux membres inscrits (un seul compte par personne, majeurs uniquement). Monnaie du jeu : les fers à cheval.</li>
-<li><b>Réservé aux propriétaires</b> : pour jouer, ton écurie doit posséder au moins un cheval ou une part (cheval entier, parts ou écurie de groupe). Le classement ne réunit que les joueurs de Turf Manager, à part de celui des Coulisses des Coursesnostics.</li>
+<li><b>Réservé aux propriétaires</b> : pour jouer, ton écurie doit posséder au moins un cheval ou une part (cheval entier, parts ou écurie de groupe). Le classement ne réunit que les joueurs de Racing Life, à part de celui des Coulisses des Coursesnostics.</li>
 <li>Chaque jour, tu classes 8 chevaux du Quinté+, du 1er au 8e. Les 8 jouent. Les pronostics ferment 5 minutes avant le départ.</li>
 <li><b>Pronostic verrouillé</b> : une fois validé, ton pronostic ne peut plus être modifié. La date et l'heure de validation sont enregistrées et affichées. Seul l'administrateur peut, en cas exceptionnel, corriger un pronostic : la correction est enregistrée et signalée à côté du pronostic.</li>
 <li><b>Chacun s'engage avant de voir les autres</b> : dès que tu as validé ton pronostic, tu vois ceux des autres joueurs et la synthèse collective (brute et pondérée). Tant que tu n'as pas validé, tu ne vois rien. Une fois l'arrivée validée, tout le monde voit les pronostics, les gains et le classement.</li>
@@ -151,7 +151,7 @@
     }
     dessinerResultat();
     var zc = document.getElementById('cCommentaire');
-    if (D.moi) { zc.hidden = false; zc.innerHTML = '<div data-com-tm="concours-tm:' + D.date + '" data-com-titre="💬 Commenter mes chevaux du concours" data-com-libelle="Mes chevaux sélectionnés dans le concours Turf Manager du ' + D.dateFr + '"></div>'; if (window.NTComTM) NTComTM.monter(zc); }
+    if (D.moi) { zc.hidden = false; zc.innerHTML = '<div data-com-tm="concours-tm:' + D.date + '" data-com-titre="💬 Commenter mes chevaux du concours" data-com-libelle="Mes chevaux sélectionnés dans le concours Racing Life du ' + D.dateFr + '"></div>'; if (window.NTComTM) NTComTM.monter(zc); }
     else { zc.hidden = true; zc.innerHTML = ''; }
   }
 
@@ -302,7 +302,7 @@
   function chargerCl(){
     return fetch('/api/concours/classements?salle=tm', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
       CL = d;
-      if (d.verrou) { document.getElementById('cl').innerHTML = '<div class="note">🔒 Les podiums et le Globe de Cristal de Turf Manager sont réservés aux propriétaires (au moins un cheval ou une part).</div>'; return; }
+      if (d.verrou) { document.getElementById('cl').innerHTML = '<div class="note">🔒 Les podiums et le Globe de Cristal de Racing Life sont réservés aux propriétaires (au moins un cheval ou une part).</div>'; return; }
       document.getElementById('gRest').textContent = d.globe.restants;
       
       dessinerCl();

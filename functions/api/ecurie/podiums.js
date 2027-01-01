@@ -6,7 +6,7 @@ import { prepCdj, podiums, payerPodiums, reglerRetard, PODIUM, TITRES } from '..
 import { jourParis } from '../../_acces.js';
 import { prepMonte, classementsOr, classementsOrMois, payerPrimesOr, regler as reglerMontes, PRIMES_OR_MOIS, PRIMES_OR_ANNEE } from '../../_monte.js';
 
-// Turf Manager — les podiums du mois (21/12/2026, Bruno) : un par concours, visibles de tous
+// Racing Life — les podiums du mois (21/12/2026, Bruno) : un par concours, visibles de tous
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   const db = env.DB;

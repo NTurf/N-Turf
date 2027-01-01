@@ -1,4 +1,4 @@
-// Turf Manager — le métier de jockey / driver (20/12/2026, Bruno)
+// Racing Life — le métier de jockey / driver (20/12/2026, Bruno)
 // Sur les vraies courses françaises du jour ou du lendemain, le joueur postule pour la monte d'un cheval.
 //  · plusieurs joueurs peuvent choisir le même cheval : personne ne reste sur le carreau (26/12/2026, Bruno) ;
 //  · choix en aveugle, comme un concours : on ne voit pas les choix des autres avant d'avoir joué
@@ -81,7 +81,7 @@ export async function faireForme(db, uid, d) {
     await db.prepare('UPDATE ec_joueurs SET forme_vu = ? WHERE uid = ? AND forme_vu IS NULL').bind(auj, uid).run();
     return { ok: true, forme: await formeDe(db, uid, auj) };
   }
-  // 30/12/2026 (Bruno) : rappel quotidien Turf Manager vu aujourd'hui — il ne réapparaît plus
+  // 30/12/2026 (Bruno) : rappel quotidien Racing Life vu aujourd'hui — il ne réapparaît plus
   // de la journée pour ce joueur, quel que soit l'appareil, même si tout n'est pas terminé.
   if (d.action === 'rappel-tm-vu') {
     await db.prepare('UPDATE ec_joueurs SET rappel_tm_jour = ? WHERE uid = ?').bind(auj, uid).run();

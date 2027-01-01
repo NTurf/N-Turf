@@ -84,9 +84,9 @@ export async function rattraper(db, auj) {
     for (const x of L.slice(0, 3)) { try { await calculerSiPret(db, x.date); } catch (e) {} }
   } catch (e) {}
 }
-// Deux salles, un seul moteur : 'pro' = Coulisses des Coursesnostics (concours_pronos), 'tm' = Turf Manager (concours_pronos_tm)
+// Deux salles, un seul moteur : 'pro' = Coulisses des Coursesnostics (concours_pronos), 'tm' = Racing Life (concours_pronos_tm)
 export const tablePronos = (salle) => (salle === 'tm' ? 'concours_pronos_tm' : 'concours_pronos');
-// Turf Manager : pour jouer le concours, il faut posséder un cheval (ou des parts), ou des parts d'une écurie de groupe
+// Racing Life : pour jouer le concours, il faut posséder un cheval (ou des parts), ou des parts d'une écurie de groupe
 export async function joueurTM(db, u) {
   if (!u) return false;
   if (u.role === 'admin' || u.moderateur) return true;
@@ -111,20 +111,20 @@ export async function initConcours(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS concours_pronos (
       date TEXT NOT NULL, user_id INTEGER NOT NULL, chevaux TEXT NOT NULL, saisi TEXT NOT NULL,
       retenu TEXT, gains REAL, detail TEXT, PRIMARY KEY (date, user_id))`),
-    // 20/12/2026 (Bruno) : le même concours dans Turf Manager, avec ses propres grilles et son propre classement
+    // 20/12/2026 (Bruno) : le même concours dans Racing Life, avec ses propres grilles et son propre classement
     db.prepare(`CREATE TABLE IF NOT EXISTS concours_pronos_tm (
       date TEXT NOT NULL, user_id INTEGER NOT NULL, chevaux TEXT NOT NULL, saisi TEXT NOT NULL,
       retenu TEXT, gains REAL, detail TEXT, PRIMARY KEY (date, user_id))`),
   ]);
   // arrivée place par place (dead-heat) : [[10],[2],[15],[3,14]]
   try { await db.prepare('ALTER TABLE concours_jours ADD COLUMN groupes TEXT').run(); } catch (e) { /* déjà là */ }
-  // 21/12/2026 (Bruno) : Turf Manager en fers à cheval — le joueur choisit ses paris (Tiercé, Quarté+, Quinté+, Multi en 4),
+  // 21/12/2026 (Bruno) : Racing Life en fers à cheval — le joueur choisit ses paris (Tiercé, Quarté+, Quinté+, Multi en 4),
   // la mise est retirée de sa trésorerie de concours à la validation, les gains y sont versés au calcul
   for (const col of ['jeux TEXT', 'mise REAL', 'paye INTEGER NOT NULL DEFAULT 0']) { try { await db.prepare('ALTER TABLE concours_pronos_tm ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ } }
   _pret_initConcours = true;
 }
 
-// Paris au choix du concours de Turf Manager (sur les 8 chevaux ; Multi en 4 sur les 6 premiers), aux tarifs de base du PMU
+// Paris au choix du concours de Racing Life (sur les 8 chevaux ; Multi en 4 sur les 6 premiers), aux tarifs de base du PMU
 export const JEUX_TM = { tierce: 'Tiercé', quarte: 'Quarté+', quinte: 'Quinté+', multi: 'Multi en 4' };
 export function miseTM(iso, jeux) { const M = misesDu(iso); return (jeux || []).reduce((t, k) => t + (M[k] || 0), 0); }
 export function jeuxValides(L) { const S = [...new Set((Array.isArray(L) ? L : []).filter((k) => JEUX_TM[k]))]; return Object.keys(JEUX_TM).filter((k) => S.includes(k)); }
@@ -266,7 +266,7 @@ export function calculer(liste, arr, R, fmt, V) {
 // 01/01/2027 compte 16 partants), est impossible à calculer. On supprime
 // seulement ces pronostics-là, avant le calcul, pour que le membre puisse le
 // refaire ; les pronostics valides et les non-partants déclarés sont gardés.
-// La suppression est tracée, et la mise Turf Manager est rendue.
+// La suppression est tracée, et la mise Racing Life est rendue.
 export async function nettoyerPronosImpossibles(db, iso, j) {
   if (!j || j.statut === 'calcule') return 0;
   let partants = [];
@@ -315,7 +315,7 @@ export async function nettoyerPronosImpossibles(db, iso, j) {
 // la course d'après-demain, sans numéro absent des partants : il demande de le
 // supprimer pour le refaire. On supprime seulement le pronostic de
 // l'administrateur déposé avant sa demande (18 h 17, heure de Paris), dans les
-// deux concours, avec la mise Turf Manager rendue et la suppression tracée.
+// deux concours, avec la mise Racing Life rendue et la suppression tracée.
 // Un pronostic refait après coup porte une heure de saisie plus tardive et
 // n'est jamais touché ; les autres membres ne sont pas concernés.
 export async function supprimerPronoAdmin01Janvier(db, iso, j) {
@@ -471,7 +471,7 @@ export async function calculerSiPret(db, iso) {
     for (const p of pr.results || []) {
       const ret = pronoRetenu(JSON.parse(p.chevaux), np, formatDu(iso));
       const c = calculer(ret, arr, R, formatDu(iso), V);
-      // Turf Manager en fers : seuls les paris choisis comptent, les gains vont dans la trésorerie de concours
+      // Racing Life en fers : seuls les paris choisis comptent, les gains vont dans la trésorerie de concours
       if (T === 'concours_pronos_tm' && p.jeux) {
         const noms = jeuxValides(JSON.parse(p.jeux)).map((k) => JEUX_TM[k]);
         c.detail = c.detail.filter((x) => noms.includes(x.pari));
@@ -503,7 +503,7 @@ export async function classement(db, du, au, depuisDebutPeriode, salle = 'pro', 
   const jours = ((await db.prepare("SELECT date FROM concours_jours WHERE statut = 'calcule' AND date BETWEEN ? AND ? ORDER BY date").bind(du, au).all()).results || []).map((x) => x.date);
   const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.gains${salle === 'tm' ? ', p.mise' : ''} FROM ${T} p JOIN users u ON u.id = p.user_id
     WHERE p.date BETWEEN ? AND ?`).bind(depuisDebutPeriode ? du : '0000', au).all()).results || [];
-  // 21/12/2026 : Turf Manager en fers — chaque joueur paie la mise de SES paris, seulement les jours où il joue
+  // 21/12/2026 : Racing Life en fers — chaque joueur paie la mise de SES paris, seulement les jours où il joue
   if (salle === 'tm') {
     const M = new Map();
     for (const r of rows) {
@@ -563,7 +563,7 @@ export async function grosScoreJour(db, salle = 'pro') {
 }
 
 // 28/12/2026 (Bruno) : flash spécial sur la page des pronostics quand Bruno fait mieux que TCR et ALGO
-// au concours Quinté+ du jour (son meilleur score, Turf Manager ou pronostics, contre les deux joueurs
+// au concours Quinté+ du jour (son meilleur score, Racing Life ou pronostics, contre les deux joueurs
 // du site). Automatique, le jour même puis le lendemain, et seulement si c'est vrai : aucun flash sinon.
 // On annonce le résultat, jamais la méthode ni la provenance des pronostics.
 export async function flashBrunoJour(db) {

@@ -259,7 +259,7 @@ const estQuinte = (c) => (c.paris || []).some((p) => p.codePari === 'QUINTE_PLUS
 // Rapports complets ? (pour une course Quinté+, le PMU publie le Quinté+ après les simples)
 // 28/12/2026 (Bruno : Réunion 1 en attente alors que les résultats sont tombés) : on ne garde
 // les rapports un jour entier que si les simples gagnant ET placé sont là. Sinon, une lecture
-// trop tôt (rapports publiés par morceaux) restait en cache et bloquait les règlements Turf Manager.
+// trop tôt (rapports publiés par morceaux) restait en cache et bloquait les règlements Racing Life.
 const complets = (c, rapports) => rapports.length > 0
   && rapports.some((x) => String(x.nom || '') === 'Gagnant')
   && rapports.some((x) => /^Plac[ée]\s+\d+$/.test(String(x.nom || '')))

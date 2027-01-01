@@ -6,3 +6,6 @@
 /fr / 301
 /fr/* /:splat 301
 /admin-test-jeux.html /banc.html 301
+/turf-manager /racing-life 301
+/turf-manager.html /racing-life 301
+/racing-life.html /racing-life 301

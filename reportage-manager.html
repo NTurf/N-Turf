@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Écrire un reportage – Turf Manager</title>
-<meta name="description" content="Turf Manager : racontez une journée d'entraînement, un centre, une journée aux courses ou le portrait d'un cheval. 10 000 fers par reportage publié.">
+<title>Écrire un reportage – Racing Life</title>
+<meta name="description" content="Racing Life : racontez une journée d'entraînement, un centre, une journée aux courses ou le portrait d'un cheval. 10 000 fers par reportage publié.">
 <meta name="theme-color" content="#1F3A24">
 <link rel="canonical" href="https://n-turf.net/reportage-manager">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
@@ -42,7 +42,7 @@ var T = function(s){ return String(s || '').toLowerCase().replace(/(^|[\s'-])(\S
   function dessiner(){
     var d = D, h = MSG ? '<div class="msgz ' + (MSG.ok ? 'ok' : 'ko') + '">' + E(MSG.t) + '</div>' : '';
     if (d.erreur === 'connexion') { document.getElementById('z').innerHTML = '<div class="bx">🔒 Connectez-vous à N-TURF. <a href="/inscription.html#connexion">Se connecter</a></div>'; return; }
-    if (!d.ecurie) h += '<div class="bx">Créez d\'abord votre écurie dans Turf Manager. <a href="/mon-ecurie.html">Mon écurie</a></div>';
+    if (!d.ecurie) h += '<div class="bx">Créez d\'abord votre écurie dans Racing Life. <a href="/mon-ecurie.html">Mon écurie</a></div>';
     else if (d.semaineFaite) h += '<div class="bx">✅ Vous avez déjà envoyé votre reportage de la semaine. Le prochain pourra être envoyé lundi.</div>';
     else h += '<div class="bx"><h2>Mon reportage</h2><p><input id="ti" maxlength="140" placeholder="Titre du reportage" style="width:100%"></p>' +
       '<p><textarea id="tx" style="width:100%;min-height:320px" placeholder="Votre texte. Laissez une ligne vide entre deux paragraphes."></textarea></p><p class="st" id="nb">0 mot sur ' + d.mots + ' au minimum</p>' +

@@ -41,14 +41,14 @@ export async function onRequestGet({ request, env }) {
     formeAlerte = !!(j && !j.forme_vu);
   } catch (e) {
     // colonne pas encore créée (personne n'a ouvert les montes depuis le lancement) :
-    // tout joueur Turf Manager existant doit quand même être averti
+    // tout joueur Racing Life existant doit quand même être averti
     try { formeAlerte = !!(await env.DB.prepare('SELECT 1 FROM ec_joueurs WHERE uid = ?').bind(u.id).first()); } catch (e2) {}
   }
-  // 28/12/2026 (Bruno) : rappel quotidien Turf Manager — « Avez-vous pensé à nourrir vos chevaux
+  // 28/12/2026 (Bruno) : rappel quotidien Racing Life — « Avez-vous pensé à nourrir vos chevaux
   // et à entretenir votre forme de jockey ? » Seulement s'il reste vraiment quelque chose à faire
   // aujourd'hui : chevaux dont le joueur assure les soins (tournée du matin, tournée du soir à partir
   // de 16h, carotte, nettoyage du box s'il est dû) et/ou forme de driver/jockey incomplète.
-  // Cadeau et modification Turf Manager du nouvel an : rien avant le 01/01/2027 à 00 h 01 (Paris).
+  // Cadeau et modification Racing Life du nouvel an : rien avant le 01/01/2027 à 00 h 01 (Paris).
   // Ensuite, l'alerte n'est envoyée qu'aux comptes déjà inscrits avant cette heure.
   let cadeauNouvelAn = null;
   if (Date.now() >= Date.parse('2027-01-01T00:01:00+01:00')) {

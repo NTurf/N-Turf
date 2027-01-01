@@ -1,6 +1,6 @@
 // Mini discussion de chaque course (28/12/2026, Bruno) : avant ou après la course,
 // messages immédiats, sans validation à faire par Bruno et sans aucun fer à gagner.
-// C'est séparé des commentaires Turf Manager, qui eux restent validés et primés.
+// C'est séparé des commentaires Racing Life, qui eux restent validés et primés.
 // Bruno et les modérateurs sont prévenus par la cloche et la page « Mes alertes »
 // dès qu'un message arrive ; ils peuvent supprimer après coup si besoin.
 import { jourParis } from './_acces.js';

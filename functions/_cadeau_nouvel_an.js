@@ -1,7 +1,7 @@
 // Cadeau de fin d'année décidé par Bruno le 31/12/2026 : effectif le
 // 01/01/2027 à 00 h 01 (heure de Paris), sans annonce avant l'heure.
 // 500 neurones à La Balançoire pour les membres déjà inscrits avant l'heure,
-// 5 000 fers Turf Manager pour les joueurs déjà inscrits avant l'heure.
+// 5 000 fers Racing Life pour les joueurs déjà inscrits avant l'heure.
 // Les nouveaux arrivants après l'heure ne le reçoivent pas. Le registre
 // cadeaux_nouvel_an rend l'opération idempotente : un seul crédit par compte.
 const HEURE_CADEAU = Date.parse('2027-01-01T00:01:00+01:00');
@@ -45,7 +45,7 @@ export async function appliquerCadeauNouvelAn(db) {
     db.prepare(`UPDATE bj_comptes SET capital = ROUND(capital + 500, 2)
       WHERE user_id IN (SELECT user_id FROM cadeaux_nouvel_an WHERE cle = 'balancoire-2027' AND applique = 0)`),
     db.prepare(`UPDATE cadeaux_nouvel_an SET applique = 1 WHERE cle = 'balancoire-2027' AND applique = 0`),
-    // Turf Manager : prime de 5 000 fers sur la trésorerie de chaque joueur déjà inscrit.
+    // Racing Life : prime de 5 000 fers sur la trésorerie de chaque joueur déjà inscrit.
     // Les gains, chevaux, écuries et trésoreries existants sont conservés tels quels.
     db.prepare(`INSERT OR IGNORE INTO cadeaux_nouvel_an (cle, user_id, montant)
       SELECT 'turf-manager-2027', j.uid, 5000 FROM ec_joueurs j JOIN users u ON u.id = j.uid

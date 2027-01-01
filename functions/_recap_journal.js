@@ -220,8 +220,8 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
       const carte = (titre, x, lien) => x ? `<div style="flex:1;min-width:220px;text-align:center;background:#fdf6e3;border:2px solid #d3b878;padding:14px 10px"><div style="font-size:40px;line-height:1">🔮</div><div style="font-weight:900;color:#0D1E3D">${titre}</div><div style="font-size:30px;font-weight:900;color:#0D1E3D;overflow-wrap:anywhere">${esc(x.pseudo)}</div><div>${x.joues} pronostic${x.joues > 1 ? 's' : ''} · mises ${nb(Math.round(x.mises))} fers · gains ${nb(Math.round(x.gains))} fers<br><b>net ${x.net >= 0 ? '+' : '−'}${nb(Math.abs(Math.round(x.net)))} fers</b>${x.rend != null ? ' · rendement ' + String(x.rend).replace('.', ',') + ' par fer misé' : ''}</div><p style="margin:8px 0 0"><a href="${lien}">Voir le classement complet en archive</a></p></div>` : '';
       globeHtml = `<h4>🔮 Globe de Cristal — clôture de ${esc(moisNom)}${hier.slice(0,4) !== aujG.slice(0,4) ? ' et de l’année ' + hier.slice(0,4) : ''}</h4>`
         + `<p>Le mois passé est clôturé et classé en archive. <b>Ce mois-ci et cette année repartent à zéro</b>, sans effacer les résultats passés.</p>`
-        + `<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">${carte('Globe de Cristal du concours Quinté+ — ' + moisNom, gPro, '/concours.html')}${carte('Globe de Cristal Turf Manager — ' + moisNom, gTm, '/concours-manager.html')}</div>`
-        + (hier.slice(0,4) !== aujG.slice(0,4) ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">${carte('Bilan final ' + hier.slice(0,4) + ' du concours Quinté+', aPro, '/concours.html')}${carte('Bilan final ' + hier.slice(0,4) + ' Turf Manager', aTm, '/concours-manager.html')}</div>` : '');
+        + `<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">${carte('Globe de Cristal du concours Quinté+ — ' + moisNom, gPro, '/concours.html')}${carte('Globe de Cristal Racing Life — ' + moisNom, gTm, '/concours-manager.html')}</div>`
+        + (hier.slice(0,4) !== aujG.slice(0,4) ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">${carte('Bilan final ' + hier.slice(0,4) + ' du concours Quinté+', aPro, '/concours.html')}${carte('Bilan final ' + hier.slice(0,4) + ' Racing Life', aTm, '/concours-manager.html')}</div>` : '');
     }
   } catch (e) { globeHtml = ''; }
   const medailles = ['🥇', '🥈', '🥉'];
@@ -381,7 +381,7 @@ async function texteManager(db, auj, hier) {
   const uneTitre = vedette ? `${esc(vedette.nom)} mène la danse` : 'Les écuries entrent en piste';
   const ma2 = montesAuj[0];
   const chiffres = `<div class="gazette-chiffres"><div><b>${joueurs ? nb(joueurs.n) : '—'}</b><span>écuries en jeu</span></div><div><b>${joueurs ? nb(joueurs.tresor) : '—'}</b><span>fers de trésorerie</span></div><div><b>${ma2 ? nb(ma2.n) : '0'}</b><span>montes gelées</span></div></div>`;
-  return uneJournal('manager', '🐎 Le Journal des Écuries', uneTitre, 'Montes des joueurs, cœurs des joueurs, trésoreries et vie des écuries : le journal de Turf Manager, jeu gratuit, aucun argent réel.', '/img/ecurie-piste.jpg', 'À l’écurie comme en piste, chaque journée compte.')
+  return uneJournal('manager', '🐎 Le Journal des Écuries', uneTitre, 'Montes des joueurs, cœurs des joueurs, trésoreries et vie des écuries : le journal de Racing Life, jeu gratuit, aucun argent réel.', '/img/ecurie-piste.jpg', 'À l’écurie comme en piste, chaque journée compte.')
     + sommaireJournal('Montes et cœurs', 'Écuries en tête', 'Les chiffres du jeu')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','manager',`Hier, les joueurs ont parlé`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','manager',`Aujourd’hui, qui prendra la tête ?`, A.join('\n'))}</div>`
     + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v13 -->`;

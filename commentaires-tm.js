@@ -1,6 +1,6 @@
-// Commentaires Turf Manager (27/12/2026, Bruno) : commenter la course de ses chevaux
-// ses montes et ses chevaux du concours Turf Manager seulement. Usage :
-//   <div data-com-tm="concours-tm:2026-12-28" data-com-libelle="Mes chevaux du concours Turf Manager du 28/12/2026"></div>
+// Commentaires Racing Life (27/12/2026, Bruno) : commenter la course de ses chevaux
+// ses montes et ses chevaux du concours Racing Life seulement. Usage :
+//   <div data-com-tm="concours-tm:2026-12-28" data-com-libelle="Mes chevaux du concours Racing Life du 28/12/2026"></div>
 // puis NTComTM.monter() après l'affichage. Commentaire court, validation par Bruno,
 // prime en fers après validation. Compact : téléphone comme ordinateur, rien à
 // descendre sans fin, les commentaires validés d'abord, le formulaire en dessous.
@@ -75,7 +75,7 @@ var NTComTM = (function () {
             (!d.connecte
               ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left"><a href="/compte.html">Connecte-toi</a> pour commenter et recevoir la prime en fers.</p>'
               : !d.ecurie
-                ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left">Crée d\'abord ton écurie dans <a href="/mon-ecurie.html">Turf Manager</a> : la prime du commentaire est versée en fers, sur ton compte du jeu.</p>'
+                ? '<p style="margin:6px 0 0;font-size:13.5px;text-align:left">Crée d\'abord ton écurie dans <a href="/mon-ecurie.html">Racing Life</a> : la prime du commentaire est versée en fers, sur ton compte du jeu.</p>'
                 : mien && mien.paye
                   ? '<p style="margin:6px 0 0;font-size:13.5px;font-weight:700;text-align:left">✅ Ton commentaire est validé et ta prime en fers est versée.</p>'
                   : '<div style="margin-top:7px"><textarea maxlength="500" rows="2" data-com-texte placeholder="' + (cheval ? 'Ton commentaire sur ' + esc(cheval) + '…' : 'Ton commentaire, en quelques mots…') + '" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #C3D0E6;border-radius:10px;font:inherit">' + esc(mien ? mien.texte : '') + '</textarea>' +
