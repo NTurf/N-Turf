@@ -170,6 +170,7 @@
       (j.grade ? '<div style="margin-top:4px"><span style="display:inline-block;background:' + j.grade.couleur + ';color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800">🐎 ' + h(j.grade.nom) + '</span> <small style="opacity:.9">fortune ' + e(j.fortune) + '</small></div>' : '') + '</div>' +
       '<div class="tr"><span style="font-size:12.5px;opacity:.9">Trésorerie</span><b>' + e(j.tresor) + '</b><span style="font-size:12px;opacity:.9;margin-top:4px">Concours : ' + e(j.tresorC) + '</span></div></div>' +
       creditTxt(j) + capaciteHtml(j) +
+      '<div style="margin:0 0 10px"><button type="button" id="bascConcours" style="border:1px solid #B8892A;background:#B8892A;color:#fff;border-radius:0;padding:9px 14px;font:700 14.5px Barlow,Arial,sans-serif;cursor:pointer">Basculer mon solde concours vers ma trésorerie</button></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><button type="button" data-achat="Trot" style="flex:1;min-width:150px;border:1px solid #0e2a5c;text-align:center;background:#0e2a5c;color:#fff;border-radius:0;padding:10px;font:700 15px Barlow,Arial,sans-serif;cursor:pointer">Choisir ses trotteurs</button><button type="button" data-achat="Galop" style="flex:1;min-width:150px;border:1px solid #0e2a5c;text-align:center;background:#0e2a5c;color:#fff;border-radius:0;padding:10px;font:700 15px Barlow,Arial,sans-serif;cursor:pointer">Choisir ses galopeurs</button></div>' +
       '<a href="/palefrenier-manager.html" style="display:block;text-align:center;text-decoration:none;background:#1E4D2E;color:#fff;border-radius:14px;padding:16px 12px;margin:0 0 10px;font:800 20px Barlow,Arial,sans-serif;box-shadow:0 3px 10px rgba(31,58,36,.22)">🧑‍🌾 Palefrenier<br><span style="font-size:14px;font-weight:700">Mes soins, déléguer, exercer le métier</span></a>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><a class="btn or2" href="/tchat-manager.html" style="flex:1;text-align:center;text-decoration:none">💬 Le tchat des joueurs</a><a class="btn ghost" href="/cheval-du-jour.html#jour" style="flex:1;text-align:center;text-decoration:none">⭐ Les concours</a><a class="btn ghost" href="/montes.html" style="flex:1;text-align:center;text-decoration:none">🏇 Mes montes</a><a class="btn ghost" href="/eleveur-manager.html" style="flex:1;text-align:center;text-decoration:none">🐣 Éleveur</a><a class="btn ghost" href="/reportage-manager.html" style="flex:1 1 100%;text-align:center;text-decoration:none">📸 Écrire un reportage (10 000 fers)</a></div>' +
@@ -182,6 +183,7 @@
       api('', { action: 'specialite', fam: b.getAttribute('data-spec') }).then(function(r){
         if (r.erreur) { MSG = { ok: false, t: r.erreur }; dessiner(); return; }
         if (r.joueur) D.joueur = r.joueur; MSG = { ok: true, t: 'Votre spécialité est enregistrée.' }; dessiner(); }); }; });
+    document.getElementById('bascConcours').onclick = function(){ ONG = 'concours'; MSG = null; history.replaceState(null, '', '#concours'); dessiner(); window.scrollTo(0, 0); };
     R.querySelectorAll('[data-achat]').forEach(function(b){ b.onclick = function(){ FIL.fam = b.getAttribute('data-achat'); ONG = 'marche'; history.replaceState(null, '', FIL.fam === 'Galop' ? '#marche-galop' : '#marche-trot'); dessiner(); }; });
     // 20/12/2026 : changer le nom de son écurie
     document.getElementById('renBtn').onclick = function(){
@@ -205,10 +207,10 @@
     else if (ONG === 'concours') {
       P.innerHTML = releveConcours(j);
       var vb = document.getElementById('virB');
-      if (vb) vb.onclick = function(){ var m = +document.getElementById('virM').value; if (!(m > 0)) return; if (!confirm('Virer ' + e(m) + ' vers votre compte principal ?')) return; vb.disabled = true;
+      if (vb) vb.onclick = function(){ var m = +document.getElementById('virM').value; if (!(m > 0)) return; if (!confirm('Basculer ' + e(m) + ' vers votre trésorerie ?')) return; vb.disabled = true;
         api('', { action: 'virer_concours', montant: m }).then(function(r){
           if (r.erreur) { vb.disabled = false; document.getElementById('virMsg').innerHTML = '<div class="msg ko" style="margin:6px 0 0">' + h(r.erreur) + '</div>'; return; }
-          D.joueur = r.joueur; MSG = { ok: true, t: e(r.montant) + ' virés vers votre compte principal.' }; dessiner(); });
+          D.joueur = r.joueur; MSG = { ok: true, t: e(r.montant) + ' basculés vers votre trésorerie.' }; dessiner(); });
       };
     }
     else if (ONG === 'groupes' && D.groupes) grp(P);
@@ -533,8 +535,8 @@
     var solde = j.tresorC;
     return '<div class="carte"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#B8892A;color:#fff"><span style="font-weight:700">Trésorerie de concours</span><b style="font-size:22px">' + e(j.tresorC) + '</b></div>' +
       (function(){ var dispo = Math.max(0, (j.tresorC || 0) - 2500);
-        return '<div style="background:#FBF6E8;border:1px solid #E0C46C;border-radius:10px;padding:10px 12px;margin:0 0 10px"><b>Virer vers mon compte principal</b><br><small style="color:#6b756d">Les 2 500 fers offerts au départ restent ici. Vous pouvez virer tout ce qui dépasse : <b>' + e(dispo) + '</b>.</small>' +
-          (dispo > 0 ? '<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="number" id="virM" min="1" max="' + dispo + '" value="' + dispo + '" style="width:120px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> fers <button type="button" class="btn or2" id="virB" style="padding:8px 12px;font-size:14px">Virer</button></div><div id="virMsg"></div>' : '') + '</div>'; })() +
+        return '<div style="background:#FBF6E8;border:1px solid #E0C46C;border-radius:10px;padding:10px 12px;margin:0 0 10px"><b>Basculer vers ma trésorerie</b><br><small style="color:#6b756d">Les 2 500 fers offerts au départ restent ici. Choisissez le montant à basculer, jusqu\'à tout ce qui dépasse : <b>' + e(dispo) + '</b>.</small>' +
+          (dispo > 0 ? '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px"><label for="virM" style="font-weight:700">Montant à basculer :</label><input type="number" id="virM" min="1" max="' + dispo + '" value="' + dispo + '" style="width:120px;border:1.5px solid #CFE0C3;border-radius:8px;padding:6px"> fers <button type="button" class="btn or2" id="virB" style="padding:8px 12px;font-size:14px">Basculer</button></div><div id="virMsg"></div>' : '') + '</div>'; })() +
       '<div class="kick" style="margin-bottom:6px">Mises, gains et podiums des concours</div><p style="font-size:12.5px;color:#6b756d;margin:0 0 6px">2 500 fers offerts à chaque joueur, réservés aux concours (Quinté+, cheval du jour, un cheval par course). Les mises y sont prises, les gains et les podiums y sont versés. Quand elle est vide, les mises sont prises sur votre compte principal.</p>' +
       ((j.cmouvs || []).length ? j.cmouvs.map(function(m){
         var apres = solde; solde -= m.montant;
