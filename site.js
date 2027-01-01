@@ -368,9 +368,9 @@ window.lienCheval = function(nom, pays, d){
   if (estEcurie) {
     var qst = document.createElement('style');
     qst.textContent = 'body.nt-racing-autonome header .bar .ntml{display:flex!important;flex-direction:row;align-items:center;color:#1F3A24;text-shadow:none;font-size:20px;white-space:nowrap}body.nt-racing-autonome header .bar .ntml-img{height:38px;width:auto}' +
-      '.ntjeu{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:5px 6px;background:#fff;border-top:1px solid #DCE8D8}.ntjeu::-webkit-scrollbar{display:none}' +
-      '.ntjeu a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;background:#fff;border:1px solid #B9CDB4;border-radius:0;padding:6px 10px;color:#1F3A24;font:600 14px/1.2 Barlow,Arial,sans-serif;white-space:nowrap}.ntjeu a:hover{border-color:#B8892A}.ntjeu a.on{background:#1F3A24;color:#fff;border-color:#1F3A24}.ntjeu a.ntjeu-nturf{color:#174A8B;border-color:#C3D0E6}' +
-      '@media(max-width:899px){.ntjeu{padding:4px;gap:3px}.ntjeu a{flex:0 0 auto;padding:6px 8px;font-size:13.5px}}';
+      '.ntjeu{display:flex;gap:4px;align-items:center;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:5px 6px;background:#fff;border-top:1px solid #DCE8D8}.ntjeu::-webkit-scrollbar{display:none}' +
+      '.ntjeu a{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;background:#fff;border:1px solid #B9CDB4;border-radius:0;padding:5px 9px;color:#1F3A24;font:600 13.5px/1.2 Barlow,Arial,sans-serif;white-space:nowrap}.ntjeu a:hover{border-color:#B8892A}.ntjeu a.on{background:#1F3A24;color:#fff;border-color:#1F3A24}.ntjeu a.ntjeu-nturf{color:#174A8B;border-color:#C3D0E6}' +
+      '@media(max-width:899px){.ntjeu{padding:4px;gap:3px;justify-content:flex-start}.ntjeu a{flex:0 0 auto;padding:5px 7px;font-size:13px}}';
     document.head.appendChild(qst);
     var qnav = document.createElement('nav'); qnav.className = 'ntjeu'; qnav.setAttribute('aria-label', 'Racing Life');
     qnav.innerHTML = '<a href="/mon-ecurie.html#chevaux"' + (/^\/mon-ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Mon écurie</a>' +

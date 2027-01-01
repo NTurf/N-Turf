@@ -2,10 +2,12 @@
 const enc = new TextEncoder();
 
 export function json(data, status = 200, headers = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
-  });
+  const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  for (const [k, v] of Object.entries(headers)) {
+    if (Array.isArray(v)) v.forEach((x) => h.append(k, x));
+    else h.set(k, v);
+  }
+  return new Response(JSON.stringify(data), { status, headers: h });
 }
 
 let ready = false;
@@ -73,21 +75,31 @@ export async function createSession(db, userId) {
   const expires = Date.now() + DAYS * 86400000;
   await db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
     .bind(await sha256(token), userId, expires).run();
-  return `session=${token}; Domain=.n-turf.net; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DAYS * 86400}`;
+  // Session commune à n-turf.net et à ses sous-domaines (Racing Life, Paddock).
+  // L'ancien cookie propre à l'adresse visitée est effacé : sinon le navigateur
+  // envoie deux cookies « session » et l'ancien, périmé, masquait le nouveau.
+  return [
+    'session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
+    `session=${token}; Domain=.n-turf.net; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DAYS * 86400}`,
+  ];
 }
 
-function readToken(request) {
-  const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)session=([0-9a-f]{64})/);
-  return m ? m[1] : null;
+function readTokens(request) {
+  // Le navigateur peut envoyer plusieurs cookies « session » (ancien propre à
+  // l'adresse + cookie commun au domaine) : on les essaie tous, dans l'ordre.
+  return [...(request.headers.get('cookie') || '').matchAll(/(?:^|;\s*)session=([0-9a-f]{64})/g)].map((m) => m[1]);
 }
 
 export async function currentUser(db, request) {
-  const token = readToken(request);
-  if (!token) return null;
-  const row = await db.prepare(
-    `SELECT u.id, u.pseudo, u.role, u.moderateur, u.publier, u.banni, u.hippo, u.vu, u.redacteur, u.equipe, u.fanny, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`
-  ).bind(await sha256(token)).first();
-  if (!row || row.expires_at < Date.now() || row.banni) return null;
+  let row = null;
+  for (const token of readTokens(request)) {
+    row = await db.prepare(
+      `SELECT u.id, u.pseudo, u.role, u.moderateur, u.publier, u.banni, u.hippo, u.vu, u.redacteur, u.equipe, u.fanny, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`
+    ).bind(await sha256(token)).first();
+    if (row && row.expires_at >= Date.now() && !row.banni) break;
+    row = null;
+  }
+  if (!row) return null;
   // présence : « vu » mis à jour au plus une fois par minute
   if (!row.vu || Date.now() - row.vu > 60000) { try { await db.prepare('UPDATE users SET vu = ? WHERE id = ?').bind(Date.now(), row.id).run(); } catch (e) {} }
   const admin = row.role === 'admin';
@@ -99,9 +111,13 @@ export async function currentUser(db, request) {
 }
 
 export async function endSession(db, request) {
-  const token = readToken(request);
-  if (token) await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
-  return 'session=; Domain=.n-turf.net; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+  for (const token of readTokens(request)) {
+    await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
+  }
+  return [
+    'session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
+    'session=; Domain=.n-turf.net; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
+  ];
 }
 
 export function noDb() {
