@@ -1,0 +1,199 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon algorithme course par course · N-TURF.net</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/nturf.css?v=20261231algo-nav2">
+<link rel="stylesheet" href="/pronostics.css?v=20261231nav-cpc">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#dbe7f2;color:#243a56;font-family:Arial,Helvetica,sans-serif;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:10px}
+.navc{display:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
+.navc a{flex:1 0 auto;white-space:nowrap;text-align:center;padding:6px 8px;border:1.5px solid #d3b878;background:#fff;color:#243a56;text-decoration:none;font-size:13px}
+.navc a.on{background:#2a4d77;color:#fff}
+.card{background:#fff;border:1px solid #d3deeb;border-top:3px solid #d3b878;padding:10px 12px;margin:0 0 8px}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:0 0 6px}
+.note{color:#5a6b80;font-size:13px;margin:2px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{border:1px solid #243a56;background:#fff;color:#243a56;padding:7px 10px;border-radius:0;font:inherit;cursor:pointer}
+button.on{background:#243a56;color:#fff}button.gold{background:#d3b878;border-color:#d3b878}
+select{font:inherit;padding:7px;border:1px solid #9db2c8;border-radius:0;background:#fff;color:#243a56;max-width:100%}
+/* Critères compacts horizontaux, colonnes repliées (01/01/2027, Bruno) */
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+details.groupe{border:1px solid #d3deeb;background:#fbfdff;padding:6px 8px}
+details.groupe>summary{cursor:pointer;font-size:14px;color:#243a56;list-style-position:inside}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+label.chk{display:inline-flex;align-items:center;gap:4px;border:1px solid #d3deeb;background:#fff;padding:4px 7px;cursor:pointer;font-size:13px;white-space:nowrap}
+label.chk:has(input:checked){background:#2a4d77;color:#fff}
+label.chk input{width:13px;height:13px;accent-color:#d3b878;margin:0}
+.result{background:#fdf6e3;border:1px solid #d3b878;padding:10px 12px;margin:0 0 8px}
+.sel{font-size:32px;letter-spacing:.04em;margin:4px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.hcard{border:1px solid #d3deeb;background:#fff;padding:10px}
+.num{display:inline-block;background:#2a4d77;color:#fff;padding:3px 9px;font-size:18px}
+.hcard h3{margin:6px 0 3px;font-size:16px}.muted{color:#5a6b80;font-size:13px;line-height:1.45}
+.game{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.game div{border:1px solid #d3deeb;padding:8px;background:#fff;font-size:13px}
+.game b{display:block;margin-bottom:3px}.game .pick{border:2px solid #d3b878;background:#fdf6e3}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #d3deeb;padding:4px 6px;text-align:left}
+th{background:#2a4d77;color:#fff;font-weight:normal}
+@media(max-width:900px){.cols{grid-template-columns:1fr 1fr}.game{grid-template-columns:1fr 1fr}h1{font-size:19px}.sel{font-size:27px}}
+@media(max-width:560px){.cols{grid-template-columns:1fr}.game{grid-template-columns:1fr}}
+</style></head><body data-page="membres">
+<main>
+<nav class="navc" aria-label="Navigation course par course"><a href="/jeu.html">Course par course</a><a class="on" aria-current="page" href="/outil-course-par-course.html">Mon algorithme</a><a href="/etudes.html#etout">Études course par course</a><a href="/etudes.html#etout">Outsiders</a><a href="/etudes.html#ettrot">Trotteurs</a><a href="/etudes.html#etperfs">5 dernières performances</a><a href="/stats.html#cpc">Statistiques</a><a href="/arrivees">Arrivées et rapports</a><a href="/archives.html">Archives</a></nav>
+<section class="card" id="refus" hidden><h1>Mon algorithme course par course</h1>
+<p>Cette page est réservée aux membres connectés. <a href="/inscription.html#connexion">Connecte-toi</a> ou <a href="/inscription.html">inscris-toi gratuitement</a>.</p></section>
+<div id="zone" hidden>
+<section class="card"><h1>Mon algorithme course par course</h1>
+<p class="note">Choisis ta course, coche tes critères, ta base et tes associés ressortent. Calibrages gardés sur ton compte, séparés de ceux du Quinté. Aucune promesse de gain.</p>
+<div class="row" style="margin-top:6px"><select id="jourSel" aria-label="Jour"></select><select id="reuSel" aria-label="Réunion"></select><select id="courseSel" aria-label="Course"></select></div>
+<p class="note" id="courseTitre"></p></section>
+
+<section class="card"><h2>Mes critères</h2>
+<div class="cols" id="criteres"></div>
+<div class="row" style="margin-top:8px"><span>Chevaux ressortis :</span><span class="row" id="nombre"></span>
+<button type="button" class="gold" data-cal="1">Mon Choix 1</button><button type="button" data-cal="2">Mon Choix 2</button><button type="button" data-cal="3">Mon Choix 3</button>
+<span class="note" id="calMsg"></span></div></section>
+
+<section class="result"><h2>Ma sélection ressortie</h2><div class="sel" id="sel">—</div><p id="selPhrase" class="note"></p></section>
+<section class="card"><h2>Pourquoi ils ressortent</h2><div class="cards" id="cartes"></div></section>
+<section class="card"><h2>Quel jeu pour cette course ?</h2><div class="game" id="jeu"></div>
+<p class="note">Lecture d’aide seulement, le choix reste le tien. Aucune promesse de gain.</p></section>
+<section class="card"><h2>Tous les partants, dans l’ordre de mon réglage</h2><div id="tableau"></div></section>
+</div>
+</main>
+<script src="/site.js?v=20261230audiopronomenu1"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var D=null, cal={}, nombre=3;
+var GROUPES=[
+ {t:'La base',c:[['synthese','Synthèse N-TURF'],['souvent','Souvent devant'],['regularite','Régularité récente'],['discipline','Forme dans la discipline'],['outsiders','Outsiders possibles'],['objectif','Cheval à l’objectif']]},
+ {t:'Le cheval',c:[['chronos','Chronos'],['ferrure','Ferrure'],['ageSexe','Âge et sexe'],['gains','Gains et classe'],['repos','Repos'],['oeilleres','Œillères et équipement']]},
+ {t:'L’entourage',c:[['driver','Driver / jockey'],['entraineur','Entraîneur'],['cote','Cote']]},
+ {t:'Les conditions',c:[['parcours','Aptitude au parcours'],['terrain','Aptitude au terrain (galop)'],['corde','Corde (galop)'],['distance','Distance du jour'],['recul','Recul (trot)']]}
+];
+var coches={synthese:1,souvent:1,regularite:1};
+function musiqueScore(m){var L=String(m||'').match(/[0-9]+[a-zA-Z]/g)||[];var s=0,n=0;
+ L.slice(0,5).forEach(function(x,i){var p=parseInt(x,10);if(p>0){s+=(p===1?10:p===2?8:p===3?6:p===4?4:p===5?2:0)/(i+1);n++}});
+ return n?s:0}
+function taux(pl,n){return n>=2?pl/n:0}
+function rkTxt(rk){if(!rk)return'';var m=Math.floor(rk/60),s=rk%60;return m+"'"+(s<10?'0':'')+s+'"'}
+function scores(){
+ var part=D.partants||[], sel=(D.site&&D.site.sel)||[], choix=(D.site&&D.site.choix)||[], notes=(D.site&&D.site.notes)||[];
+ var cotes=part.map(function(p){return p.cote||0}).filter(Boolean).sort(function(a,b){return a-b});
+ var rks=part.map(function(p){return p.arch&&p.arch.rkMin||0}).filter(Boolean).sort(function(a,b){return a-b});
+ var gains=part.map(function(p){return p.arch&&p.arch.gains||0}).filter(Boolean).sort(function(a,b){return b-a});
+ return part.map(function(p){
+  var a=p.arch||{}, s=0, pourquoi=[];
+  var add=function(k,v,txt){if(coches[k]&&v){s+=v;pourquoi.push(txt)}};
+  var i=sel.indexOf(p.n); add('synthese',i>=0?(8-i)*3:0,'synthèse n°'+(i+1));
+  add('souvent',taux(a.places,a.courses)*18,'souvent dans les 3 ('+a.places+'/'+a.courses+')');
+  add('regularite',musiqueScore(p.musique)*1.4,'régularité '+E(p.musique||''));
+  add('discipline',taux(a.plDisc,a.nDisc)*14,'forme dans la discipline');
+  var ri=rks.indexOf(a.rkMin); add('chronos',a.rkMin&&ri>=0?Math.max(0,12-ri*2):0,'chrono '+rkTxt(a.rkMin));
+  add('driver',a.formeMonte!=null?a.formeMonte/6:0,'driver/jockey en forme '+a.formeMonte+' %');
+  add('entraineur',a.formeEntr!=null?a.formeEntr/6:0,'entraîneur en forme '+a.formeEntr+' %');
+  add('parcours',taux(a.plHippo,a.nHippo)*14,'à l’aise sur ce parcours');
+  add('terrain',taux(a.plPiste,a.nPiste)*12,'à l’aise sur ce terrain');
+  add('corde',p.corde&&p.corde<=5?6+taux(a.plCordeIn,a.nCordeIn)*8:(p.corde?1:0),'corde '+p.corde);
+  add('distance',taux(a.plDist,a.nDist)*12,'à l’aise sur la distance');
+  add('recul',p.recul?-Math.min(10,p.recul/5):4,p.recul?'recul '+p.recul+' m':'sans recul');
+  add('ageSexe',p.age>=4&&p.age<=7?4:1,(p.sexe||'')+' '+p.age+' ans');
+  var gi=gains.indexOf(a.gains); add('gains',a.gains&&gi>=0?Math.max(0,10-gi):0,'gains '+Number(a.gains).toLocaleString('fr-FR')+' €');
+  var repos=a.dernier?Math.round((Date.parse(D.jour)-Date.parse(a.dernier))/86400000):null;
+  add('repos',repos!=null?(repos>=14&&repos<=60?6:repos>90?2:3):0,'repos '+repos+' jours');
+  add('oeilleres',p.oeil?5:0,E(p.oeil));
+  add('ferrure',/D4|DA|DP/.test(p.fer||'')?7:(p.fer?3:0),'ferrure '+E(p.fer));
+  var ci=cotes.indexOf(p.cote); add('cote',p.cote&&ci>=0?Math.max(0,12-ci*1.5):0,'cote '+p.cote);
+  add('outsiders',p.cote>=8&&p.cote<=25?7:0,'outsider possible, cote '+p.cote);
+  add('objectif',(choix.includes(p.n)?10:0)+(notes.includes(p.n)?8:0)+(repos>60?5:0)+(/D4/.test(p.fer||'')?4:0),'signes d’objectif, engagement visé');
+  return {p:p,s:s,pourquoi:pourquoi};
+ }).sort(function(x,y){return y.s-x.s||x.p.n-y.p.n});
+}
+function rendre(){
+ if(!D||!D.partants)return;
+ var R=scores(), top=R.slice(0,Math.min(nombre,R.length));
+ $('sel').textContent=top.map(function(x){return x.p.n}).join(' · ')||'—';
+ $('selPhrase').textContent=top.length?('Base devant : le '+top[0].p.n+' '+top[0].p.nom+(top.length>1?'. Associés derrière : '+top.slice(1).map(function(x){return 'le '+x.p.n}).join(', ')+'.':'.')):'';
+ $('cartes').innerHTML=top.map(function(x,i){var p=x.p,a=p.arch||{};
+  return '<article class="hcard"><span class="num">'+p.n+'</span><h3>'+E(p.nom)+'</h3><div class="muted">'
+  +[p.monte,p.entr,p.fer?'ferrure '+p.fer:'',p.cote?'cote '+p.cote:'',a.rkMin?'chrono '+rkTxt(a.rkMin):'',p.corde?'corde '+p.corde:'',p.recul?'recul '+p.recul+' m':'',p.oeil||'',(p.sexe||'')+' '+(p.age||'')+' ans'].filter(Boolean).map(E).join(' · ')
+  +'</div><p class="muted"><strong>'+(i===0?'Base.':'Associé.')+'</strong> '+E(x.pourquoi.slice(0,4).join(', ')||'ressort dans ton réglage')+'.</p></article>'}).join('');
+ var base=top[0], ecart=top.length>1?top[0].s-top[1].s:99;
+ var jeuPick=ecart>=8?'Simple':top.length>=4?'Multi':top.length>=3?'Couplé':'Passer';
+ var jeux=[['Simple','Base nette : gagnant et placé, répartition adaptée à la cote.'],
+  ['Couplé','Un seul choix, gagnant ou placé, champ réduit à base unique.'],
+  ['2 sur 4','Seulement si la course appelle la sécurité.'],
+  ['Multi','Seulement avec quatre chevaux solides, jamais un quatrième inventé.'],
+  ['Passer','Si la base, les associés ou la cote ne collent pas.']];
+ $('jeu').innerHTML=jeux.map(function(j){return '<div'+(j[0]===jeuPick?' class="pick"':'')+'><b>'+j[0]+'</b>'+j[1]+'</div>'}).join('');
+ $('tableau').innerHTML='<table><tr><th>N° Cheval</th><th>Driver / jockey</th><th>Entraîneur</th><th>Ferrure</th><th>Cote</th><th>Chrono</th></tr>'
+  +R.map(function(x){var p=x.p;return '<tr><td><strong>'+p.n+'</strong> '+E(p.nom)+'</td><td>'+E(p.monte)+'</td><td>'+E(p.entr)+'</td><td>'+E(p.fer)+'</td><td>'+(p.cote||'')+'</td><td>'+rkTxt(p.arch&&p.arch.rkMin)+'</td></tr>'}).join('')+'</table>';
+}
+function criteresHtml(){
+ $('criteres').innerHTML=GROUPES.map(function(g,gi){
+  return '<details class="groupe"'+(gi<2?' open':'')+'><summary>'+g.t+'</summary><div class="chips">'
+  +g.c.map(function(c){return '<label class="chk"><input type="checkbox" data-crit="'+c[0]+'"'+(coches[c[0]]?' checked':'')+'>'+c[1]+'</label>'}).join('')
+  +'</div></details>'}).join('');
+ document.querySelectorAll('[data-crit]').forEach(function(x){x.onchange=function(){
+  if(x.checked)coches[x.dataset.crit]=1;else delete coches[x.dataset.crit];rendre()}});
+ $('nombre').innerHTML=[1,2,3,4,5,6,7,8].map(function(n){
+  return '<button type="button" data-n="'+n+'"'+(n===nombre?' class="on"':'')+'>'+n+'</button>'}).join('');
+ document.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){nombre=+b.dataset.n;criteresHtml();rendre()}});
+}
+function api(q){return fetch('/api/outil-cpc?'+q,{credentials:'same-origin',cache:'no-store'}).then(function(r){
+ return r.json().then(function(d){if(!r.ok)throw new Error(d.erreur||'Erreur');return d})})}
+var reunions=[];
+function remplirCourses(){
+ var re=reunions[+$('reuSel').value];if(!re)return;
+ $('courseSel').innerHTML=(re.courses||[]).map(function(c,i){
+  return '<option value="'+i+'">C'+c.c+(c.libelle?' · '+E(c.libelle):'')+'</option>'}).join('');
+ chargerCourse();
+}
+function chargerCourse(){
+ var re=reunions[+$('reuSel').value];if(!re)return;
+ var c=(re.courses||[])[+$('courseSel').value];if(!c)return;
+ $('courseTitre').textContent='Chargement…';
+ api('course=1&jour='+$('jourSel').value+'&r='+re.r+'&c='+c.c).then(function(d){
+  D=d;cal=d.calibrages||cal;
+  var h=d.course.heure?new Date(d.course.heure).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+  $('courseTitre').textContent='R'+d.r+'C'+d.c+' · '+d.hippo+' · '+d.course.libelle+(h?' · départ '+h:'')
+   +(d.course.distance?' · '+d.course.distance+' m':'')+(d.course.piste?' · '+d.course.piste:'')
+   +(d.site&&d.site.masques?' · synthèse complète après participation du jour':'');
+  rendre();
+ }).catch(function(e){$('courseTitre').textContent=e.message});
+}
+function chargerJour(){
+ api('jour='+$('jourSel').value).then(function(d){
+  reunions=d.reunions||[];cal=d.calibrages||{};
+  $('reuSel').innerHTML=reunions.map(function(re,i){
+   return '<option value="'+i+'">R'+re.r+' · '+E(re.hippo||'')+'</option>'}).join('');
+  remplirCourses();
+ }).catch(function(e){$('refus').hidden=false;$('zone').hidden=true});
+}
+document.querySelectorAll('[data-cal]').forEach(function(b){b.onclick=function(){
+ var k=b.dataset.cal;
+ if(cal[k]&&cal[k].criteres&&cal[k].criteres.length&&!b.dataset.arme){
+  coches={};cal[k].criteres.forEach(function(c){coches[c]=1});nombre=cal[k].nombre||3;
+  criteresHtml();rendre();b.dataset.arme='1';$('calMsg').textContent='Choix '+k+' chargé. Retouche encore pour enregistrer par-dessus.';
+  setTimeout(function(){delete b.dataset.arme},4000);return;
+ }
+ cal[k]={criteres:Object.keys(coches),nombre:nombre};
+ fetch('/api/outil-cpc',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},
+  body:JSON.stringify({action:'calibrages',choix:cal})}).then(function(r){return r.json()}).then(function(){
+  $('calMsg').textContent='Choix '+k+' enregistré sur ton compte.'});
+}});
+var auj=new Date().toLocaleDateString('fr-CA',{timeZone:'Europe/Paris'});
+var dem=new Date(Date.now()+86400000).toLocaleDateString('fr-CA',{timeZone:'Europe/Paris'});
+$('jourSel').innerHTML='<option value="'+auj+'">Aujourd’hui</option><option value="'+dem+'">Demain</option>';
+$('jourSel').onchange=chargerJour;$('reuSel').onchange=remplirCourses;$('courseSel').onchange=chargerCourse;
+criteresHtml();
+api('jour='+auj).then(function(d){
+ $('zone').hidden=false;reunions=d.reunions||[];cal=d.calibrages||{};
+ $('reuSel').innerHTML=reunions.map(function(re,i){return '<option value="'+i+'">R'+re.r+' · '+E(re.hippo||'')+'</option>'}).join('');
+ remplirCourses();
+}).catch(function(){$('refus').hidden=false});
+})();
+</script>
+</body></html>
