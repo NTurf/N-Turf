@@ -427,7 +427,7 @@ const JS = `
 })();`;
 
 export async function onRequestGet({ request, env }) {
-  const html = (s, code = 200) => new Response(s, { status: code, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store, no-cache, must-revalidate' } });
+  const html = (s, code = 200) => new Response(String(s).replaceAll('Turf Manager', 'Racing Life').replaceAll('TURF MANAGER', 'RACING LIFE'), { status: code, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store, no-cache, must-revalidate' } });
   let billets = [], courses = '', coursesUne = '';
   if (env.DB) {
     try {

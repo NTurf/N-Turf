@@ -38,7 +38,7 @@ ${corps}
 }
 
 export async function onRequestGet({ env, params, request }) {
-  const html = (s, code = 200) => new Response(s, { status: code, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=120' } });
+  const html = (s, code = 200) => new Response(String(s).replaceAll('Turf Manager', 'Racing Life').replaceAll('TURF MANAGER', 'RACING LIFE'), { status: code, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=120' } });
   if (!env.DB) return html(page('Le Journal N-TURF', '', '/journal', '<p class="empty">Indisponible pour le moment.</p>'), 503);
   await initDb(env.DB); await prepJournal(env.DB);
   await assurerRecapJournal(env.DB); // note quotidienne automatique (27/12/2026, Bruno)
