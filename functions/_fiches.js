@@ -369,7 +369,7 @@ function bornes(jour) {
 export const MINIMA = { jour: 3, semaine: 10, mois: 20 };
 // Classement : ce que rapporte chaque euro misé, avec mise et net ; minimum de fiches (publications calculées avec mise)
 export async function classementVitrine(db, auj) {
-  const dj = (await db.prepare("SELECT MAX(jour) AS j FROM fm_pubs WHERE statut = 'calcule' AND mise > 0 AND jour <= ?").bind(auj).first() || {}).j || auj;
+  const dj = auj;
   const b = bornes(auj);
   const periode = async (du, au, min) => {
     const r = (await db.prepare(`SELECT p.user_id, u.pseudo, COUNT(*) AS n, SUM(p.mise) AS mise, SUM(p.gains) AS gains FROM fm_pubs p JOIN users u ON u.id = p.user_id
@@ -379,7 +379,12 @@ export async function classementVitrine(db, auj) {
     const attente = T.filter((x) => x.fiches < min).sort((a, c) => c.fiches - a.fiches);
     return { du, au, minimum: min, classes, attente };
   };
-  return { jour: await periode(dj, dj, MINIMA.jour), semaine: await periode(b.sem[0], b.sem[1], MINIMA.semaine), mois: await periode(b.mois[0], b.mois[1], MINIMA.mois) };
+  const semDu = [b.sem[0], auj.slice(0,8)+'01', auj.slice(0,4)+'-01-01'].sort().pop();
+  const precM = new Date(Date.UTC(+auj.slice(0,4), +auj.slice(5,7)-2, 15)).toISOString().slice(0,10), bp = bornes(precM);
+  return { jour: await periode(dj, dj, MINIMA.jour), semaine: await periode(semDu, b.sem[1], MINIMA.semaine), mois: await periode(b.mois[0], b.mois[1], MINIMA.mois),
+    moisPrecedent: await periode(bp.mois[0], bp.mois[1], MINIMA.mois),
+    annee: await periode(auj.slice(0,4)+'-01-01', auj.slice(0,4)+'-12-31', MINIMA.mois),
+    anneePrecedente: await periode(String(+auj.slice(0,4)-1)+'-01-01', String(+auj.slice(0,4)-1)+'-12-31', MINIMA.mois) };
 }
 
 // ---------- Courses étrangères (programme ATG, 05/12/2026) ----------

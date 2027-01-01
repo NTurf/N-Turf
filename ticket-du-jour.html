@@ -450,7 +450,17 @@
         '<br>Misé ' + EUR(bb.mise) + ' · perçu ' + EUR(bb.percu) + ' · net ' + netH(bb.net) +
         (bb.rendement !== null ? '<br>Rendement <b>' + String(bb.rendement).replace('.', ',') + ' € par euro misé</b>' : '') + '</div>';
     };
-    h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>Les bilans du test</b> (depuis le ' + fr(t.debut) + (b.termine ? ', test terminé' : ', en cours') + '), un par approche, jamais mélangés :' +
+    var perTxt = function(nom, x){ return x ? '<b>' + nom + '</b> : ' + x.regles + ' réglée' + (x.regles > 1 ? 's' : '') + ', misé ' + EUR(x.mise) + ', perçu ' + EUR(x.percu) + ', net ' + netH(x.net) : ''; };
+    var P = t.periodes || {};
+    h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>Ce mois-ci et cette année, repartis à zéro</b><br>' +
+      perTxt('Ticket test Multi, ce mois-ci', P.mois && P.mois.multi) + ' · ' + perTxt('cette année', P.annee && P.annee.multi) + '<br>' +
+      (cj && cj.periodes ? perTxt('Cheval du Quinté, ce mois-ci', cj.periodes.mois) + ' · ' + perTxt('cette année', cj.periodes.annee) + '<br>' : '') +
+      (vj && vj.periodes ? perTxt('Cheval du jour, ce mois-ci', vj.periodes.mois) + ' · ' + perTxt('cette année', vj.periodes.annee) + '<br>' : '') +
+      '<details><summary style="cursor:pointer;font-weight:700">📁 Archives : mois passé et année passée</summary>' +
+      perTxt('Ticket test Multi, mois passé', P.moisPrecedent && P.moisPrecedent.multi) + ' · ' + perTxt('année passée', P.anneePrecedente && P.anneePrecedente.multi) + '<br>' +
+      (cj && cj.periodes ? perTxt('Cheval du Quinté, mois passé', cj.periodes.moisPrecedent) + ' · ' + perTxt('année passée', cj.periodes.anneePrecedente) + '<br>' : '') +
+      (vj && vj.periodes ? perTxt('Cheval du jour, mois passé', vj.periodes.moisPrecedent) + ' · ' + perTxt('année passée', vj.periodes.anneePrecedente) : '') + '</details></div>';
+    h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>📁 Cumul du test, archive</b> (depuis le ' + fr(t.debut) + (b.termine ? ', test terminé' : ', en cours') + '), un par approche, jamais mélangés :' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">' +
       carteBilan('🎯 Multi en 4 combiné · ' + EUR(t.cout) + ' / course', b) +
       carteBilan('🏇 Tiercé combiné · ' + EUR(t.coutTierce) + ' / course', t.bilanTierce || b) +

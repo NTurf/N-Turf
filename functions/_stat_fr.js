@@ -149,9 +149,10 @@ export async function bilanStatFr(db, disc) {
     t.retourG = r2(t.retourG); t.retourP = r2(t.retourP); t.netG = r2(t.retourG - t.miseG); t.netP = r2(t.retourP - t.miseP);
     return t;
   };
-  const lim = (k) => { const d = new Date(Date.now() - k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); return L.filter((x) => x.jour >= d); };
+  const aujS = jourParis(), lim = (k) => { const d = new Date(Date.now() - k * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); const borne = [d, aujS.slice(0,8)+'01', aujS.slice(0,4)+'-01-01'].sort().pop(); return L.filter((x) => x.jour >= borne && x.jour.slice(0,7) === aujS.slice(0,7)); };
   const an = jourParis().slice(0, 4), prec = String(+an - 1);
   return { disc: disc || null, discs, nb: NB, annee: an, anneePrecedente: prec,
+    mois: tot(L.filter((x) => x.jour.slice(0, 7) === aujS.slice(0,7))), moisPrecedent: tot(L.filter((x) => x.jour.slice(0, 7) === new Date(Date.UTC(+an, +aujS.slice(5,7)-2, 1)).toISOString().slice(0,7))),
     bilanAnnee: tot(L.filter((x) => x.jour.slice(0, 4) === an)),
     bilanAnneePrecedente: tot(L.filter((x) => x.jour.slice(0, 4) === prec)),
     tout: tot(L), j30: tot(lim(29)), j7: tot(lim(6)), debut: L.length ? L[0].jour : null };

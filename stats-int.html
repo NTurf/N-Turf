@@ -46,11 +46,11 @@
   var q = new URLSearchParams(location.search);
   var NOMS = { BE: 'Belgique', DE: 'Allemagne', NL: 'Pays-Bas', HK: 'Hong Kong', SE: 'Suède', FI: 'Finlande', NO: 'Norvège', DK: 'Danemark' };
   var pays = (q.get('pays') || window.NT_PAYS || 'SE').toUpperCase(); if (!NOMS[pays]) pays = 'SE';
-  var src = q.get('src') === 'membres' ? 'membres' : 'nturf', per = 'tout', D = null, DISC = q.get('disc') === 'Galop' ? 'Galop' : 'Trot', DISCS = [];
+  var src = q.get('src') === 'membres' ? 'membres' : 'nturf', per = 'mois', D = null, DISC = q.get('disc') === 'Galop' ? 'Galop' : 'Trot', DISCS = [];
   function barres(){
     $('fPays').innerHTML = '<a href="/stats.html">' + (window.NT_DRAP ? NT_DRAP('FR') : '') + ' France</a>' + ['BE', 'DE', 'NL', 'SE', 'FI', 'NO', 'DK', 'HK'].map(function(p){ return '<button type="button" data-p="' + p + '"' + (p === pays ? ' class="on"' : '') + '>' + (window.NT_DRAP ? NT_DRAP(p) : '') + ' ' + NOMS[p] + '</button>'; }).join('');
     $('fSrc').innerHTML = [['nturf', 'Synthèse N-TURF'], ['membres', 'Synthèse des membres']].map(function(x){ return '<button type="button" data-s="' + x[0] + '"' + (x[0] === src ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
-    $('fPer').innerHTML = [['tout','Depuis le début'],['30','30 derniers jours'],['7','7 derniers jours']].map(function(x){ return '<button type="button" class="pill'+(per===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('');
+    $('fPer').innerHTML = [['mois','Ce mois-ci'],['moisPrecedent','Mois passé'],['annee','Cette année'],['anneePrecedente','Année passée'],['tout','Historique complet']].map(function(x){ return '<button type="button" class="pill'+(per===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('');
     // Trot et Galop dans deux onglets, quand le pays a les deux (Allemagne, Belgique…)
     $('fDisc').style.display = DISCS.length < 2 ? 'none' : '';
     $('fDisc').innerHTML = DISCS.map(function(x){ return '<button type="button" data-d="' + x + '"' + (x === DISC ? ' class="on"' : '') + '>' + (x === 'Galop' ? '🏇 Galop' : '🐎 Trot') + '</button>'; }).join('');
@@ -65,8 +65,10 @@
   function filtrer(){
     if (!D) return [];
     var lim = null;
-    if (per !== 'tout') { var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - (per === '7' ? 6 : 29)); lim = d.toLocaleDateString('fr-CA'); }
-    return D.courses.filter(function(c){ return !lim || c.jour >= lim; });
+    var nowI = new Date(), ymI = nowI.getFullYear() * 12 + nowI.getMonth();
+    var gardeI = function(iso){ var d = new Date(iso + 'T12:00:00'), dm = d.getFullYear() * 12 + d.getMonth();
+      return per === 'tout' ? true : per === 'mois' ? dm === ymI : per === 'moisPrecedent' ? dm === ymI - 1 : per === 'annee' ? d.getFullYear() === nowI.getFullYear() : d.getFullYear() === nowI.getFullYear() - 1; };
+    return D.courses.filter(function(c){ return gardeI(c.jour); });
   }
   function dessiner(){
     if (!D) return;

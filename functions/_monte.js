@@ -398,12 +398,20 @@ export async function figerCoeursJoueurs(db) {
 }
 export async function bilanCoeurJoueurs(db) {
   await prepMonte(db);
-  const b = await db.prepare(`SELECT COUNT(*) coeurs,
+  const q = async (cond, binds) => { const b = await db.prepare(`SELECT COUNT(*) coeurs,
       SUM(CASE WHEN place IS NOT NULL THEN 1 ELSE 0 END) courus,
       SUM(CASE WHEN place = 1 THEN 1 ELSE 0 END) gagnants,
       SUM(CASE WHEN place BETWEEN 1 AND 3 THEN 1 ELSE 0 END) dansLes3
-    FROM ec_coeur_joueurs WHERE num IS NOT NULL AND statut != 'annule'`).first();
-  return { coeurs: (b && b.coeurs) || 0, courus: (b && b.courus) || 0, gagnants: (b && b.gagnants) || 0, dansLes3: (b && b.dansLes3) || 0 };
+    FROM ec_coeur_joueurs WHERE num IS NOT NULL AND statut != 'annule' ${cond}`).bind(...binds).first();
+    return { coeurs: (b && b.coeurs) || 0, courus: (b && b.courus) || 0, gagnants: (b && b.gagnants) || 0, dansLes3: (b && b.dansLes3) || 0 }; };
+  const aujC = jourParis(), precC = new Date(Date.UTC(+aujC.slice(0,4), +aujC.slice(5,7)-2, 1)).toISOString().slice(0,7);
+  const tout = await q('', []);
+  return { ...tout, periodes: {
+    mois: await q('AND substr(jour,1,7) = ?', [aujC.slice(0,7)]),
+    moisPrecedent: await q('AND substr(jour,1,7) = ?', [precC]),
+    annee: await q('AND substr(jour,1,4) = ?', [aujC.slice(0,4)]),
+    anneePrecedente: await q('AND substr(jour,1,4) = ?', [String(+aujC.slice(0,4)-1)]),
+  } };
 }
 export async function coeurJoueurCourse(db, jour, R, C) {
   await figerCoeursJoueurs(db);

@@ -131,8 +131,8 @@ export async function bilanRepart(db, disc) {
   return {
     mise: MISE, debut: DEBUT, discs, disc: disc || null, annee: auj.slice(0, 4), anneePrecedente: String(+auj.slice(0, 4) - 1),
     jour: totaux(L.filter((x) => x.jour === auj)),
-    semaine: totaux(L.filter((x) => x.jour >= (lundi < auj.slice(0, 4) + '-01-01' ? auj.slice(0, 4) + '-01-01' : lundi) && x.jour.slice(0, 4) === auj.slice(0, 4))),
-    mois: totaux(L.filter((x) => x.jour.slice(0, 7) === auj.slice(0, 7))),
+    semaine: totaux(L.filter((x) => x.jour >= [lundi, auj.slice(0, 8) + '01', auj.slice(0, 4) + '-01-01'].sort().pop() && x.jour.slice(0, 7) === auj.slice(0, 7))),
+    mois: totaux(L.filter((x) => x.jour.slice(0, 7) === auj.slice(0, 7))), moisPrecedent: totaux(L.filter((x) => x.jour.slice(0, 7) === new Date(Date.UTC(+auj.slice(0,4), +auj.slice(5,7)-2, 1)).toISOString().slice(0,7))),
     bilanAnnee: totaux(L.filter((x) => x.jour.slice(0, 4) === auj.slice(0, 4))),
     bilanAnneePrecedente: totaux(L.filter((x) => x.jour.slice(0, 4) === String(+auj.slice(0, 4) - 1))),
     tout: totaux(L),

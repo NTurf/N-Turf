@@ -448,11 +448,12 @@ export async function ticketTest(db, iso) {
   const histo = rows.map(ligne);
   const joues = histo.filter((t) => t.statut !== 'abandon');
   // Bilan séparé par approche, jamais mélangé : Multi, Tiercé (tierce.*) et 2 sur 4 (deuxSurQuatre.*).
-  const bilanDe = (get) => {
-    const regles = joues.filter((t) => get(t).statut !== 'attente');
+  const bilanDe = (get, filtre) => {
+    const liste = filtre ? joues.filter(filtre) : joues;
+    const regles = liste.filter((t) => get(t).statut !== 'attente');
     const mise = r2(regles.reduce((s, t) => s + get(t).cout, 0));
     const percu = r2(regles.reduce((s, t) => s + (get(t).gain || 0), 0));
-    return { joues: joues.length, regles: regles.length, touches: regles.filter((t) => get(t).statut === 'gagne').length,
+    return { joues: liste.length, regles: regles.length, touches: regles.filter((t) => get(t).statut === 'gagne').length,
       abandons: histo.filter((t) => t.statut === 'abandon').length,
       mise, percu, net: r2(percu - mise), rendement: mise > 0 ? Math.round(percu / mise * 100) / 100 : null,
       termine: joues.length >= TEST_COURSES };
@@ -464,6 +465,9 @@ export async function ticketTest(db, iso) {
     bilan: bilanDe((t) => t),
     bilanTierce: bilanDe((t) => t.tierce),
     bilanDQ: bilanDe((t) => t.deuxSurQuatre),
+    periodes: (() => { const aujP = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); const precP = new Date(Date.UTC(+aujP.slice(0,4), +aujP.slice(5,7)-2, 1)).toISOString().slice(0,7);
+      const F = { mois: (t) => t.date.slice(0,7) === aujP.slice(0,7), moisPrecedent: (t) => t.date.slice(0,7) === precP, annee: (t) => t.date.slice(0,4) === aujP.slice(0,4), anneePrecedente: (t) => t.date.slice(0,4) === String(+aujP.slice(0,4)-1) };
+      const o = {}; for (const k of Object.keys(F)) o[k] = { multi: bilanDe((t) => t, F[k]), tierce: bilanDe((t) => t.tierce, F[k]), dq: bilanDe((t) => t.deuxSurQuatre, F[k]) }; return o; })(),
     historique: histo,
   };
 }

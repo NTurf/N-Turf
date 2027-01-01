@@ -231,6 +231,10 @@ function blocCheval(rows, iso, demain, debut) {
     debut, cout: CDJ_COUT,
     jour: histo.find((x) => x.date === iso) || null,
     prochain: histo.find((x) => x.date === demain) || null,
+    periodes: (() => { const aujP = jourParis(), precP = new Date(Date.UTC(+aujP.slice(0,4), +aujP.slice(5,7)-2, 1)).toISOString().slice(0,7);
+      const bp = (f) => { const L = histo.filter(f), R = L.filter((x) => x.statut !== 'attente'); const mi = r2(R.length * CDJ_COUT), pe = r2(R.reduce((s,x) => s + (x.gain || 0), 0));
+        return { joues: L.length, regles: R.length, dans3: R.filter((x) => x.rang >= 1 && x.rang <= 3).length, gagnants: R.filter((x) => x.rang === 1).length, mise: mi, percu: pe, net: r2(pe - mi) }; };
+      return { mois: bp((x) => x.date.slice(0,7) === aujP.slice(0,7)), moisPrecedent: bp((x) => x.date.slice(0,7) === precP), annee: bp((x) => x.date.slice(0,4) === aujP.slice(0,4)), anneePrecedente: bp((x) => x.date.slice(0,4) === String(+aujP.slice(0,4)-1)) }; })(),
     bilan: { joues: histo.length, regles: regles.length,
       dans3: regles.filter((x) => x.rang >= 1 && x.rang <= 3).length,
       gagnants: regles.filter((x) => x.rang === 1).length,

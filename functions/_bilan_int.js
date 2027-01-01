@@ -169,7 +169,7 @@ export async function bilanInt(db, pays, src, disc) {
   const parJour = {}; for (const x of rep) (parJour[x.jour] = parJour[x.jour] || []).push(x);
   return {
     pays, discs, disc: disc || null, nom: PAYS[pays] ? PAYS[pays].nom : pays, src: src === 'membres' ? 'membres' : 'nturf', debut: DEBUT_INT, mise: NTREP.MISE, courses,
-    repart: { annee: auj.slice(0, 4), anneePrecedente: String(+auj.slice(0, 4) - 1), jour: totaux(rep.filter((x) => x.jour === auj)), semaine: totaux(rep.filter((x) => x.jour >= (lundi < auj.slice(0, 4) + '-01-01' ? auj.slice(0, 4) + '-01-01' : lundi) && x.jour.slice(0, 4) === auj.slice(0, 4))), mois: totaux(rep.filter((x) => x.jour.slice(0, 7) === auj.slice(0, 7))),
+    repart: { annee: auj.slice(0, 4), anneePrecedente: String(+auj.slice(0, 4) - 1), jour: totaux(rep.filter((x) => x.jour === auj)), semaine: totaux(rep.filter((x) => x.jour >= [lundi, auj.slice(0, 8) + '01', auj.slice(0, 4) + '-01-01'].sort().pop() && x.jour.slice(0, 7) === auj.slice(0, 7))), mois: totaux(rep.filter((x) => x.jour.slice(0, 7) === auj.slice(0, 7))), moisPrecedent: totaux(rep.filter((x) => x.jour.slice(0, 7) === new Date(Date.UTC(+auj.slice(0,4), +auj.slice(5,7)-2, 1)).toISOString().slice(0,7))),
       bilanAnnee: totaux(rep.filter((x) => x.jour.slice(0, 4) === auj.slice(0, 4))), bilanAnneePrecedente: totaux(rep.filter((x) => x.jour.slice(0, 4) === String(+auj.slice(0, 4) - 1))),
       tout: totaux(rep), jours: Object.keys(parJour).sort().reverse().map((j) => ({ jour: j, ...totaux(parJour[j]), courses: parJour[j] })) },
   };

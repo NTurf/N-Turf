@@ -711,7 +711,8 @@ var NT = (function(){
     var rep = {}; (d.reperes || []).forEach(function(n){ rep[cle(n)] = 1; });
     var h = '<p class="lead">Course par course du '+esc(d.date)+'</p>';
     var bcj = d.bilanCoeurJoueurs;
-    if (bcj && bcj.coeurs) h += '<p class="sub">💛 <b>Cœur des joueurs</b> : '+bcj.coeurs+' cœur'+(bcj.coeurs>1?'s':'')+' · '+bcj.gagnants+' gagnant'+(bcj.gagnants>1?'s':'')+' · '+bcj.dansLes3+' dans les 3'+(bcj.courus?' (sur '+bcj.courus+' couru'+(bcj.courus>1?'s':'')+')':'')+' — aucune promesse de gain.</p>';
+    if (bcj) { var bp = bcj.periodes || {}, bm = bp.mois || {coeurs:0,gagnants:0,dansLes3:0,courus:0}, ba = bp.annee || bm, bmp = bp.moisPrecedent || {}, bap = bp.anneePrecedente || {};
+      h += '<p class="sub">💛 <b>Cœur des joueurs, ce mois-ci reparti à zéro</b> : '+bm.coeurs+' cœur'+(bm.coeurs>1?'s':'')+' · '+bm.gagnants+' gagnant'+(bm.gagnants>1?'s':'')+' · '+bm.dansLes3+' dans les 3'+(bm.courus?' (sur '+bm.courus+' couru'+(bm.courus>1?'s':'')+')':'')+' · cette année : '+ba.coeurs+' cœurs, '+ba.gagnants+' gagnants — aucune promesse de gain.<br><small>📁 Archives : mois passé '+ (bmp.coeurs||0) +' cœurs, '+ (bmp.gagnants||0) +' gagnants · année passée '+ (bap.coeurs||0) +' cœurs, '+ (bap.gagnants||0) +' gagnants · historique complet '+bcj.coeurs+' cœurs.</small></p>'; }
     h += '<details class="legcpc"'+(LEG?' open':'')+'><summary>ⓘ Comment lire nos pronostics ?</summary><ul>'+
       '<li><span class="ch piv">5</span> notre synthèse en bleu marine doux, les 3 premiers plus soutenus, puis la suite de plus en plus claire, chiffres toujours en bleu marine</li>'+
       '<li><span class="ch">5<i class="cc">❤</i></span> coup de cœur de Bruno</li>'+
