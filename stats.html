@@ -256,11 +256,10 @@ function dessinerCpc(B, D){
   var pct = function(a, n){ return n ? Math.round(a / n * 1000) / 10 + ' %' : '–'; };
   var rd = function(v){ return v === null || v === undefined ? '–' : String(v).replace('.', ',') + ' €/€'; };
   var h = '<p class="sub"><b>Cette année, repartie à zéro : ' + B.courses + ' courses</b>' + (B.depuis ? ' du ' + B.depuis.split('-').reverse().join('/') + ' au ' + B.jusqua.split('-').reverse().join('/') : '') +
-    (D && D.bilanAnneePrecedente ? ' · <b>Archive année passée : ' + D.bilanAnneePrecedente.courses + ' courses</b>' : '') +
-    (D && D.bilanHistorique ? ' · Historique complet : ' + D.bilanHistorique.courses + ' courses' : '') + ' — ' +
-    ' · archive importée : ' + B.archiveImportee + ' courses · cotes du favori connues : ' + B.cotesConnues +
+    ' — cotes du favori connues : ' + B.cotesConnues +
     ' · courses enrichies automatiquement : ' + B.enrichies +
-    (B.rattachees ? ' · rattachées aux partants du site (drivers, entraîneurs) : ' + B.rattachees + ' courses, ' + B.chevauxRattaches + ' chevaux cités' : '') + '</p>';
+    (B.rattachees ? ' · rattachées aux partants du site (drivers, entraîneurs) : ' + B.rattachees + ' courses, ' + B.chevauxRattaches + ' chevaux cités' : '') + '</p>' +
+    '<details><summary style="cursor:pointer;font-weight:700">📁 Archives : année passée et historique complet</summary><p class="sub">' + (D && D.bilanAnneePrecedente ? 'Année passée : ' + D.bilanAnneePrecedente.courses + ' courses · ' : '') + (D && D.bilanHistorique ? 'Historique complet : ' + D.bilanHistorique.courses + ' courses · ' : '') + 'Archive importée : ' + B.archiveImportee + ' courses</p></details>';
   h += '<h3>Par discipline — les 3 premiers de la synthèse</h3><div style="overflow-x:auto"><table class="tb"><tr><th>Discipline</th><th>Courses</th><th>Gagnant dans les 3</th><th>2 dans les 3</th><th>Rendement 1 € G + 1 € P</th></tr>' +
     Object.keys(B.parDiscipline).map(function(k){ var x = B.parDiscipline[k];
       return '<tr><td><b>' + k + '</b></td><td>' + x.courses + '</td><td>' + pct(x.gagnantDans3, x.courses) + '</td><td>' + pct(x.deuxDans3, x.courses) + '</td><td>' + rd(x.rendement) + '</td></tr>'; }).join('') + '</table></div>';
