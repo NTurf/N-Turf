@@ -323,7 +323,7 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
   })
   .then(function(d){
     // une étude d'un autre jour que le Quinté+ en ligne ne s'affiche plus
-    var QD = d.quinteDate || '', qIso = /^\d{2}\/\d{2}\/\d{4}$/.test(QD) ? QD.split('/').reverse().join('-') : '';
+    var QD = d.quinteAfficheDate || d.quinteDate || '', qIso = /^\d{2}\/\d{2}\/\d{4}$/.test(QD) ? QD.split('/').reverse().join('-') : '';
     function jourEtude(h){
       if (h.date && /^\d{2}\/\d{2}\/\d{4}$/.test(h.date)) return { iso: h.date.split('/').reverse().join('-'), sur: 1 };
       var m = String(h.titre || '').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
@@ -334,6 +334,9 @@ fetch('/api/membres/etudes', {credentials:'same-origin'})
     // 19/12/2026 : une étude préparée pour demain (règle n° 1) reste visible aussi : seules les études plus anciennes que le Quinté+ en ligne sont cachées
     var aujIso = new Date().toLocaleDateString('fr-CA', {timeZone:'Europe/Paris'});
     if (qIso) ['etquinte', 'etr1', 'etout', 'ettrot'].forEach(function(g){ var h = d[g]; if (!h || !h.n) return; var j = jourEtude(h); if (j && j.iso !== aujIso && j.iso < qIso) d[g] = null; });
+    // Études Quinté+ (01/01/2027) : photos du Quinté affiché seulement,
+    // à la date exacte ; celles d'une autre date ne se montrent plus.
+    if (qIso && d.etquinte && d.etquinte.n) { var jq = jourEtude(d.etquinte); if (!jq || jq.iso !== qIso) d.etquinte = null; }
     document.getElementById('zone').hidden = false;
     var el = document.getElementById('pages'), lb = document.getElementById('lb');
     // deux familles dans le menu (04/12/2026) : Études Quinté+ et Études course par course ; seuls les onglets de la famille s'affichent
