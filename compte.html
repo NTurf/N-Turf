@@ -125,11 +125,10 @@
     $('bVerif').hidden = d.emailVerifie || !d.mailPret; $('cMail').hidden = !d.mailPret; $('iInfo').checked = d.infoOk;
     $('pDate').textContent = new Date(String(d.inscrit).replace(' ', 'T') + 'Z').toLocaleDateString('fr-FR');
     var h = '';
-    if (d.mois) {
-      h += '<p><b>Ce mois-ci</b> : ' + d.mois.rang + '<sup>' + (d.mois.rang === 1 ? 'er' : 'e') + '</sup> du Globe de Cristal sur ' + d.mois.sur + ' joueur' + (d.mois.sur > 1 ? 's' : '') + '.</p>';
-      h += '<div class="bilan"><div><span>Jours joués</span><b>' + d.mois.joues + ' sur ' + d.mois.jours + '</b></div><div><span>Mises</span><b>' + F(d.mois.mises) + ' fers</b></div><div><span>Gains</span><b>' + F(d.mois.gains) + ' fers</b></div><div class="tot"><span>Net du mois</span><b class="' + (d.mois.net >= 0 ? 'pos' : 'neg') + '">' + (d.mois.net >= 0 ? '+' : '') + F(d.mois.net) + ' fers</b></div></div>';
-    } else h += '<p class="empty">Pas encore de course jouée et calculée ce mois-ci.</p>';
-    if (d.total.joues) h += '<p class="note2">Depuis le début : ' + d.total.joues + ' Quinté+ joué' + (d.total.joues > 1 ? 's' : '') + ', ' + F(d.total.gains) + ' fers gagnés pour ' + F(d.total.misesJouees) + ' fers misés.</p>';
+    var per = function(titre, x){ if (!x) return ''; return '<p><b>' + titre + '</b>' + (x.rang ? ' : ' + x.rang + '<sup>' + (x.rang === 1 ? 'er' : 'e') + '</sup> sur ' + x.sur + ' joueur' + (x.sur > 1 ? 's' : '') : x.joues ? ' : ' + x.joues + '/' + (x.min || 10) + ' pronostics, pas encore classé' : ' : reparti à zéro, aucun Quinté+ réglé') + '.</p><div class="bilan"><div><span>Jours joués</span><b>' + x.joues + ' sur ' + x.jours + '</b></div><div><span>Mises</span><b>' + F(x.mises) + ' fers</b></div><div><span>Gains</span><b>' + F(x.gains) + ' fers</b></div><div class="tot"><span>Net</span><b class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.net >= 0 ? '+' : '') + F(x.net) + ' fers</b></div></div>'; };
+    h += per('Ce mois-ci, Globe de Cristal', d.mois) + per('Cette année ' + (d.anneeNom || ''), d.annee);
+    h += '<details><summary style="cursor:pointer;font-weight:700">📁 Archives : mois passé et année ' + (d.anneePrecedenteNom || '') + '</summary>' + per('Mois passé, Globe clôturé', d.moisPrecedent) + per('Année passée ' + (d.anneePrecedenteNom || '') + ', bilan final', d.anneePrecedente) + '</details>';
+    if (d.total.joues) h += '<p class="note2">Historique complet, toutes périodes : ' + d.total.joues + ' Quinté+ joué' + (d.total.joues > 1 ? 's' : '') + ', ' + F(d.total.gains) + ' fers gagnés pour ' + F(d.total.misesJouees) + ' fers misés.</p>';
     $('bilan').innerHTML = h;
   });
   fetch('/api/social/fiche', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(f){

@@ -134,11 +134,14 @@
   function bilanBr(b){
     if (!b || !(b.cheval.tout.n || b.reports.tout.n || b.autres.tout.n)) return '';
     var nt = function(x){ var n = x.gains - x.mises; return '<b class="' + (n >= 0 ? 'pos' : 'neg') + '">' + (n >= 0 ? '+' : '−') + EUR(Math.abs(n)) + '</b>'; };
-    var ligne = function(titre, x, cdj){ return x.n ? '<tr><td>' + titre + '</td><td>' + x.n + (cdj ? '<br><small>' + x.gagnants + ' gagn. · ' + x.places + ' placés</small>' : '<br><small>' + x.gagnants + ' gagnant' + (x.gagnants > 1 ? 's' : '') + '</small>') + '</td><td>' + EUR(x.mises) + '</td><td>' + EUR(x.gains) + '</td><td>' + nt(x) + '</td></tr>' : ''; };
-    var bloc = function(lab, k){ var h = ligne('❤ Cheval de Bruno', b.cheval[k], true) + ligne('🔁 Reports', b.reports[k]) + ligne('🎟️ Autres courses', b.autres[k]); return h ? '<tr><th colspan="5" style="text-align:left;padding-top:6px">' + lab + '</th></tr>' + h : ''; };
-    var mois = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    var ligne = function(titre, x, cdj){ x = x || {n:0,gagnants:0,places:0,mises:0,gains:0}; return '<tr><td>' + titre + '</td><td>' + x.n + (cdj ? '<br><small>' + x.gagnants + ' gagn. · ' + x.places + ' placés</small>' : '<br><small>' + x.gagnants + ' gagnant' + (x.gagnants > 1 ? 's' : '') + '</small>') + '</td><td>' + EUR(x.mises) + '</td><td>' + EUR(x.gains) + '</td><td>' + nt(x) + '</td></tr>'; };
+    var bloc = function(lab, k){ return '<tr><th colspan="5" style="text-align:left;padding-top:6px">' + lab + '</th></tr>' + ligne('❤ Cheval de Bruno', b.cheval[k], true) + ligne('🔁 Reports', b.reports[k]) + ligne('🎟️ Autres courses', b.autres[k]); };
+    var libMois = function(ym){ return ym ? new Date(ym + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''; };
+    var mois = libMois(b.mois) || new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     return '<div class="rub">Le bilan du Ticket de Bruno</div><div class="case" style="font-family:Arial,sans-serif;font-size:14px"><table style="width:100%;border-collapse:collapse"><tr><th></th><th>Joués</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>' +
-      bloc('Ce mois-ci (' + mois + ')', 'mois') + bloc('Depuis le début' + (b.depuis ? ' (' + fr(b.depuis) + ')' : ''), 'tout') + '</table>' +
+      bloc('Ce mois-ci (' + mois + ') — reparti à zéro', 'mois') + bloc('Cette année (' + (b.annee || new Date().getFullYear()) + ') — repartie à zéro', 'annee') + '</table>' +
+      '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">📁 Archives : ' + libMois(b.moisPrecedent) + ', année ' + (b.anneePrecedente || '') + ' et historique complet</summary><table style="width:100%;border-collapse:collapse"><tr><th></th><th>Joués</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>' +
+      bloc('Mois passé (' + libMois(b.moisPrecedent) + '), clôturé', 'moisPrecedent') + bloc('Année passée (' + (b.anneePrecedente || '') + '), clôturée', 'anneePrecedente') + bloc('Historique complet' + (b.depuis ? ' depuis le ' + fr(b.depuis) : ''), 'tout') + '</table></details>' +
       '<p class="note2" style="margin:6px 0 0">Cheval de Bruno : 1 € gagnant + 1 € placé (2 € par jour). Rapports officiels du PMU. Les tickets du Quinté+ ont leur bilan dans l\'onglet Statistiques.' + (b.enCours ? ' Calcul des journées précédentes en cours…' : '') + '</p></div>';
   }
   // numéros cités dans une publication (pour afficher leur fiche cheval)

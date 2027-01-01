@@ -9,12 +9,16 @@ const CATS = ['sg', 'sp', 'couple', 'tierce', 'quarte', 'multi', 'quinte'];
 const NOMS = { sg: 'Simple gagnant', sp: 'Simple placé', couple: 'Couplé', tierce: 'Tiercé', quarte: 'Quarté+', multi: 'Multi en 4', quinte: 'Quinté+' };
 const vide = () => ({ courses: 0, sel: 0, reussites: 0, ordre: 0, mises: 0, gains: 0 });
 
-export async function statsConcours(db) {
+export async function statsConcours(db, periode = 'mois') {
   const rows = (await db.prepare(`SELECT p.user_id, u.pseudo, u.role, p.date, p.chevaux, p.retenu, p.gains, p.detail, j.arrivee, j.partants, j.rapports, j.hippodrome
     FROM concours_pronos p JOIN concours_jours j ON j.date = p.date JOIN users u ON u.id = p.user_id
     WHERE j.statut = 'calcule' ORDER BY p.date`).all()).results || [];
+  const aujS = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
+  const precS = new Date(Date.UTC(+aujS.slice(0,4), +aujS.slice(5,7)-2, 1)).toISOString().slice(0,7);
+  const garde = (d) => periode === 'tout' ? true : periode === 'mois' ? d.slice(0,7) === aujS.slice(0,7) : periode === 'moisPrecedent' ? d.slice(0,7) === precS : periode === 'anneePrecedente' ? d.slice(0,4) === String(+aujS.slice(0,4)-1) : d.slice(0,4) === aujS.slice(0,4);
+  const rowsPeriode = rows.filter((r) => garde(r.date));
   const J = new Map();
-  for (const r of rows) {
+  for (const r of rowsPeriode) {
     let x = J.get(r.user_id);
     if (!x) { x = { id: r.user_id, pseudo: r.pseudo, robot: r.role === 'robot', courses: 0, mises: 0, gains: 0, cat: {}, chevaux: { sg: [], sp: [] }, mois: {}, annees: {}, courbe: [], histo: [], premier: r.date, dernier: r.date }; CATS.forEach((c) => { x.cat[c] = vide(); }); J.set(r.user_id, x); }
     const M = misesDu(r.date), fmt = formatDu(r.date);
@@ -76,5 +80,5 @@ export async function statsConcours(db) {
     specialites[k] = L;
   });
   specialites.bilan = out.filter((x) => x.courses >= MIN_COURSES).map((x) => ({ pseudo: x.pseudo, robot: x.robot, courses: x.courses, net: x.net, gains: x.gains, mises: x.mises })).sort((a, b) => b.net - a.net);
-  return { joueurs: out.sort((a, b) => b.courses - a.courses || a.pseudo.localeCompare(b.pseudo)), specialites, noms: NOMS, min: MIN_COURSES, courses: new Set(rows.map((r) => r.date)).size };
+  return { joueurs: out.sort((a, b) => b.courses - a.courses || a.pseudo.localeCompare(b.pseudo)), specialites, noms: NOMS, min: MIN_COURSES, courses: new Set(rowsPeriode.map((r) => r.date)).size, periode };
 }

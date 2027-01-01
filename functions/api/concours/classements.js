@@ -19,10 +19,14 @@ export async function onRequestGet({ request, env }) {
   const dj = await dernierJourCalcule(db);
   const [a1, a2] = bornesAnnee(auj), [pa1, pa2] = bornesAnnee(String(+auj.slice(0, 4) - 1) + '-01-01');
   const [bs1, bs2] = bornesSemaine(auj), [m1, m2] = bornesMois(auj);
-  // La semaine qui chevauche le nouvel an est coupée à l'année : le bilan repart à zéro le 1er janvier.
-  const s1 = bs1 < a1 ? a1 : bs1, s2 = bs2 > a2 ? a2 : bs2;
+  const prec = new Date(Date.UTC(+auj.slice(0, 4), +auj.slice(5, 7) - 2, 15)).toISOString().slice(0, 10);
+  const [pm1, pm2] = bornesMois(prec);
+  // La semaine est coupée au mois et à l'année : chaque bilan repart à zéro.
+  const debutPeriode = m1 > a1 ? m1 : a1;
+  const s1 = bs1 < debutPeriode ? debutPeriode : bs1, s2 = bs2 > a2 ? a2 : bs2;
   const sem = await classement(db, s1, s2, false, salle);
   const mois = await classement(db, m1, m2, true, salle);
+  const moisPrecedent = await classement(db, pm1, pm2, true, salle);
   const annee = await classement(db, a1, a2, true, salle, 10);
   const anneePrecedente = await classement(db, pa1, pa2, true, salle, 10);
   const jour = dj ? await classementJour(db, dj, salle) : [];
@@ -33,6 +37,7 @@ export async function onRequestGet({ request, env }) {
     jour: { date: dj, dateFr: dj ? isoVersFr(dj) : null, liste: sansId(jour), moi: moi(jour) },
     semaine: { du: isoVersFr(s1), au: isoVersFr(s2), jours: sem.jours.length, liste: sansId(sem.liste), nonClasses: sansId(sem.nonClasses || []), min: sem.min, moi: moi(sem.liste) || moi(sem.nonClasses || []) },
     globe: { mois: m1.slice(0, 7), du: isoVersFr(m1), au: isoVersFr(m2), restants, jours: mois.jours.length, liste: sansId(mois.liste), nonClasses: sansId(mois.nonClasses || []), min: mois.min, moi: moi(mois.liste) || moi(mois.nonClasses || []) },
+    moisPrecedent: { mois: pm1.slice(0, 7), du: isoVersFr(pm1), au: isoVersFr(pm2), jours: moisPrecedent.jours.length, liste: sansId(moisPrecedent.liste), nonClasses: sansId(moisPrecedent.nonClasses || []), min: moisPrecedent.min, moi: moi(moisPrecedent.liste) || moi(moisPrecedent.nonClasses || []) },
     annee: { annee: a1.slice(0, 4), du: isoVersFr(a1), au: isoVersFr(a2), jours: annee.jours.length, liste: sansId(annee.liste), nonClasses: sansId(annee.nonClasses || []), min: annee.min || 10, moi: moi(annee.liste) || moi(annee.nonClasses || []) },
     anneePrecedente: { annee: pa1.slice(0, 4), du: isoVersFr(pa1), au: isoVersFr(pa2), jours: anneePrecedente.jours.length, liste: sansId(anneePrecedente.liste), nonClasses: sansId(anneePrecedente.nonClasses || []), min: anneePrecedente.min || 10, moi: moi(anneePrecedente.liste) || moi(anneePrecedente.nonClasses || []) },
   });

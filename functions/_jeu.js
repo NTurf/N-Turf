@@ -500,13 +500,15 @@ export async function bilanJoueur(db, uid, per) {
   // Comptabilité par paris de la période : mises des paris du jour/du mois, gains et régularisations
   // réellement perçus sur ces paris (correction comprise). Les régularisations sans pari sont comptées
   // à leur date, sur leur propre ligne, pour que le total des stats retombe sur les totaux du bilan.
-  per = ['jour', 'mois', 'annee', 'anneePrecedente', 'tout'].includes(per) ? per : 'annee';
+  per = ['jour', 'mois', 'moisPrecedent', 'annee', 'anneePrecedente', 'tout'].includes(per) ? per : 'annee';
     const auj = jourParis();
     // 31/12/2026 (Bruno) : bilan annuel clôturé au 31 décembre, nouveau bilan à zéro au 1er janvier.
     // Le solde, la banque et la dette ne sont pas remis à zéro ; l'historique complet reste lisible.
     const an = +auj.slice(0, 4);
-    const debut = per === 'jour' ? auj : per === 'mois' ? auj.slice(0, 8) + '01' : per === 'annee' ? an + '-01-01' : per === 'anneePrecedente' ? (an - 1) + '-01-01' : '0000-01-01';
+    const moisPrec = new Date(Date.UTC(an, +auj.slice(5, 7) - 2, 1)).toISOString().slice(0, 7);
+    const debut = per === 'jour' ? auj : per === 'mois' ? auj.slice(0, 8) + '01' : per === 'moisPrecedent' ? moisPrec + '-01' : per === 'annee' ? an + '-01-01' : per === 'anneePrecedente' ? (an - 1) + '-01-01' : '0000-01-01';
     const fin = per === 'jour' ? jourParis(1)
+      : per === 'moisPrecedent' ? auj.slice(0, 8) + '01'
       : per === 'mois' ? (auj.slice(5, 7) === '12' ? (an + 1) + '-01-01' : auj.slice(0, 5) + String(+auj.slice(5, 7) + 1).padStart(2, '0') + '-01')
       : per === 'annee' ? (an + 1) + '-01-01' : per === 'anneePrecedente' ? an + '-01-01'
       : '9999-12-31';

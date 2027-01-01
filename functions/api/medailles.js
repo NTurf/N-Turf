@@ -10,7 +10,7 @@ export async function onRequestGet({ env }) {
   const db = env.DB;
   // calculé au plus une fois toutes les 10 minutes pour tout le site (et non à chaque page ouverte)
   await initDb(db); await preparer(db);
-  const out = await cache(db, 'medailles', 600, () => calculer(db));
+  const out = await cache(db, 'medailles-' + new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }).slice(0, 7), 600, () => calculer(db));
   return json(out, 200, { 'cache-control': 'public, max-age=300' });
 }
 

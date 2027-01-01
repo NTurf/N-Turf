@@ -29,7 +29,7 @@ select.big{font-size:16px;padding:9px;border-radius:10px;border:1.5px solid var(
 <div id="zone" hidden>
 <p class="fictif">🧲 <b>Fers à cheval : jeu fictif, aucun euro n'est joué.</b> Les gains sont des simulations calculées avec les vrais rapports officiels du PMU. Ce ne sont pas des gains réellement encaissés.</p>
 <p class="note2">Les statistiques reposent uniquement sur les pronostics enregistrés avant la course (fermeture 5 minutes avant le départ) et sur les arrivées et rapports officiels. Le nombre de courses est toujours indiqué : de bons résultats sur 5 courses ne valent pas des résultats réguliers sur 100.</p>
-<nav class="tabs inner" id="ong"><a href="#" data-k="fiche" class="on">Fiche d'un joueur</a><a href="#" data-k="comp">Tableau comparatif</a><a href="#" data-k="spec">Par spécialité</a></nav>
+<nav class="tabs inner" id="per"><a href="#" data-p="mois" class="on">Ce mois-ci</a><a href="#" data-p="moisPrecedent">Mois passé</a><a href="#" data-p="annee">Cette année</a><a href="#" data-p="anneePrecedente">Année passée</a><a href="#" data-p="tout">Historique complet</a></nav><p class="note2" id="perNote">Ce mois-ci et cette année repartent à zéro ; le mois passé et l’année passée sont en archives.</p><nav class="tabs inner" id="ong"><a href="#" data-k="fiche" class="on">Fiche d'un joueur</a><a href="#" data-k="comp">Tableau comparatif</a><a href="#" data-k="spec">Par spécialité</a></nav>
 <section id="s-fiche"><select class="big" id="qui"></select><div id="rFiche"></div></section>
 <section id="s-comp" hidden><div class="card" id="rComp"></div></section>
 <section id="s-spec" hidden><div id="rSpec"></div></section>
@@ -111,7 +111,7 @@ select.big{font-size:16px;padding:9px;border-radius:10px;border:1.5px solid var(
     ['fiche', 'comp', 'spec'].forEach(function(x){ $('s-' + x).hidden = x !== k; });
   }
   document.querySelectorAll('#ong a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); montrer(a.getAttribute('data-k')); }; });
-  fetch('/api/concours/stats', {credentials:'same-origin', cache:'no-store'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
+  var charger = function(per){ fetch('/api/concours/stats?periode=' + per, {credentials:'same-origin', cache:'no-store'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
     S = d; $('zone').hidden = false;
     $('qui').innerHTML = d.joueurs.map(function(x){ return '<option value="' + E(x.pseudo) + '">' + (x.robot ? '🤖 ' : '') + E(x.pseudo) + ' (' + x.courses + ' course' + (x.courses > 1 ? 's' : '') + ')</option>'; }).join('');
     var voulu = decodeURIComponent(location.hash.replace('#', '')) || d.moi || (d.joueurs[0] && d.joueurs[0].pseudo);
@@ -119,7 +119,9 @@ select.big{font-size:16px;padding:9px;border-radius:10px;border:1.5px solid var(
     $('qui').onchange = function(){ fiche(this.value); };
     if (d.verrou) { var lk = '<div class="note">🔒 Le tableau comparatif et les classements sont réservés aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou une course à <a href="/jeu.html">La Balançoire</a> pour les voir. Ta propre fiche reste toujours visible.</div>'; $('rComp').innerHTML = lk; $('rSpec').innerHTML = lk; return; }
     comparatif(); specialites();
-  }).catch(function(){ $('refus').hidden = false; });
+  }).catch(function(){ $('refus').hidden = false; }); };
+  document.querySelectorAll('#per a').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); document.querySelectorAll('#per a').forEach(function(x){ x.classList.toggle('on', x === a); }); charger(a.getAttribute('data-p')); }; });
+  charger('mois');
 })();
 </script>
 </body>

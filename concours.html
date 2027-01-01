@@ -52,7 +52,7 @@
 
 <div class="sectit"><span>Classements</span></div>
 <div class="globe" id="globe"><div class="gi">🔮</div><div><div class="gt">Globe de Cristal</div><div class="gs">Classement du mois : ce que rapporte chaque fer misé</div></div><div class="gd"><b id="gRest">–</b><small>jours restants</small></div></div>
-<nav class="tabs inner" id="ongCl"><a href="#" data-k="jour" class="on">Podium du jour</a><a href="#" data-k="semaine">Podium de la semaine</a><a href="#" data-k="globe">Globe de Cristal</a><a href="#" data-k="annee">Bilan de l’année</a><a href="#" data-k="anneePrecedente">Année passée</a></nav>
+<nav class="tabs inner" id="ongCl"><a href="#" data-k="jour" class="on">Podium du jour</a><a href="#" data-k="semaine">Podium de la semaine</a><a href="#" data-k="globe">Globe de Cristal</a><a href="#" data-k="moisPrecedent">Mois passé</a><a href="#" data-k="annee">Bilan de l’année</a><a href="#" data-k="anneePrecedente">Année passée</a></nav>
 <section class="clsc" id="cl"><p class="empty">Chargement…</p></section>
 
 <section class="card" id="reglement">
@@ -304,13 +304,13 @@
   function dessinerCl(){
     if (!CL || CL.verrou) return;
     var b = CL[ong], z = document.getElementById('cl');
-    var titre = ong === 'jour' ? (b.dateFr ? 'Quinté+ du ' + b.dateFr : 'Pas encore de course calculée') : ong === 'semaine' ? 'Semaine du ' + b.du + ' au ' + b.au : ong === 'globe' ? 'Mois en cours, du ' + b.du + ' au ' + b.au + ' (' + b.restants + ' jours restants)' : (ong === 'anneePrecedente' ? 'Bilan final ' : 'Bilan ') + b.annee + ', du ' + b.du + ' au ' + b.au;
+    var titre = ong === 'jour' ? (b.dateFr ? 'Quinté+ du ' + b.dateFr : 'Pas encore de course calculée') : ong === 'semaine' ? 'Semaine du ' + b.du + ' au ' + b.au : ong === 'globe' ? 'Mois en cours, du ' + b.du + ' au ' + b.au + ' (' + b.restants + ' jours restants)' : ong === 'moisPrecedent' ? 'Globe du mois passé, clôturé, du ' + b.du + ' au ' + b.au : (ong === 'anneePrecedente' ? 'Bilan final ' : 'Bilan ') + b.annee + ', du ' + b.du + ' au ' + b.au;
     var TOUT = b.liste || [];
     // Les joueurs du site (TCR, ALGO, Études, Formule) : affichés en tête, mais jamais sur le podium
     var ROB = TOUT.filter(function(x){ return x.robot; }), L = TOUT.filter(function(x){ return !x.robot; });
     var pod = function(x, r){ if (!x) return '<div class="pod r' + r + '"><div class="pav">–</div><div class="pblk">' + r + '</div></div>';
       return '<div class="pod r' + r + '">' + (r === 1 ? '<div class="pstar">⭐</div>' : '') + '<div class="pav">' + E(x.pseudo.charAt(0).toUpperCase()) + '</div><div class="pnm">' + E(x.pseudo) + '</div><div class="pam ' + (x.rend != null ? (x.rend >= 1 ? 'pos' : 'neg') : (x.net >= 0 ? 'pos' : 'neg')) + '">' + (x.rend != null ? RD(x.rend) : (x.net >= 0 ? '+' : '') + F(x.net)) + '</div><div class="pblk">' + r + '</div></div>'; };
-    var h = '<div class="clh2"><b>' + (ong === 'globe' ? '🔮 Globe de Cristal' : '🏆 ' + (ong === 'jour' ? 'Podium du jour' : ong === 'semaine' ? 'Podium de la semaine' : ong === 'anneePrecedente' ? 'Bilan final de l’année passée' : 'Bilan de l’année')) + '</b><span>' + E(titre) + '</span></div>';
+    var h = '<div class="clh2"><b>' + (ong === 'globe' || ong === 'moisPrecedent' ? '🔮 Globe de Cristal' + (ong === 'moisPrecedent' ? ' du mois passé' : '') : '🏆 ' + (ong === 'jour' ? 'Podium du jour' : ong === 'semaine' ? 'Podium de la semaine' : ong === 'anneePrecedente' ? 'Bilan final de l’année passée' : 'Bilan de l’année')) + '</b><span>' + E(titre) + '</span></div>';
     if (ROB.length) h += '<div class="note" style="margin:8px 0"><b>🤖 À battre : les pronostics du site</b><br>' + ROB.map(function(x){ return E(x.pseudo) + ' <b class="' + (x.net >= 0 ? 'pos' : 'neg') + '">' + (x.rend != null ? RD(x.rend) : (x.net >= 0 ? '+' : '') + F(x.net)) + '</b>'; }).join(' · ') + '<br><small>Ils jouent tous les jours comme vous, mais ne montent pas sur le podium. Faites mieux qu\'eux !</small></div>';
     h += '<div class="podium">' + pod(L[1], 2) + pod(L[0], 1) + pod(L[2], 3) + '</div>';
     var parFer = ong !== 'jour';

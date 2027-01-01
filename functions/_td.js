@@ -317,8 +317,11 @@ export async function extrasResultats(db, iso, X) {
 export async function bilanExtrasBruno(db) {
   const rows = (await db.prepare("SELECT cle, data FROM contenu WHERE cle >= 'tickets-2000' AND cle < 'tickets-3000' ORDER BY cle").all()).results || [];
   const auj = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }), mois = auj.slice(0, 7);
+  const precDate = new Date(Date.UTC(+auj.slice(0, 4), +auj.slice(5, 7) - 2, 1));
+  const moisPrecedent = precDate.toISOString().slice(0, 7), annee = auj.slice(0, 4), anneePrecedente = String(+annee - 1);
   const B = () => ({ n: 0, gagnants: 0, places: 0, mises: 0, gains: 0 });
-  const out = { cheval: { tout: B(), mois: B() }, reports: { tout: B(), mois: B() }, autres: { tout: B(), mois: B() }, enCours: 0, depuis: null };
+  const P = () => ({ tout: B(), mois: B(), moisPrecedent: B(), annee: B(), anneePrecedente: B() });
+  const out = { cheval: P(), reports: P(), autres: P(), enCours: 0, depuis: null, mois, moisPrecedent, annee, anneePrecedente };
   let nouveaux = 0;
   for (const row of rows) {
     const iso = row.cle.slice(8); if (iso > auj) continue;
@@ -338,7 +341,7 @@ export async function bilanExtrasBruno(db) {
         .bind(cle, JSON.stringify(J), Date.now() + (fini ? 60 * 86400000 : 600000)).run();
     }
     if (!out.depuis) out.depuis = iso;
-    const ajout = (k, x) => { for (const b of [out[k].tout, ...(iso.slice(0, 7) === mois ? [out[k].mois] : [])]) { b.n++; b.mises = r2(b.mises + x.mise); b.gains = r2(b.gains + x.gains); if (x.g || (x.g === undefined && x.gains > 0)) b.gagnants++; if (x.p) b.places++; } };
+    const ajout = (k, x) => { const cles = ['tout', ...(iso.slice(0, 7) === mois ? ['mois'] : []), ...(iso.slice(0, 7) === moisPrecedent ? ['moisPrecedent'] : []), ...(iso.slice(0, 4) === annee ? ['annee'] : []), ...(iso.slice(0, 4) === anneePrecedente ? ['anneePrecedente'] : [])]; for (const cle of cles) { const b = out[k][cle]; b.n++; b.mises = r2(b.mises + x.mise); b.gains = r2(b.gains + x.gains); if (x.g || (x.g === undefined && x.gains > 0)) b.gagnants++; if (x.p) b.places++; } };
     if (J.cheval) ajout('cheval', J.cheval);
     for (const x of J.reports) ajout('reports', x);
     for (const x of J.autres) ajout('autres', x);

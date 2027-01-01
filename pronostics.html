@@ -671,7 +671,7 @@ function chargerFanny(){
     var net = function(x){ return '<b class="' + (x >= 0 ? 'pos' : 'neg') + '">' + (x >= 0 ? '+' : '−') + eur(Math.abs(x)) + '</b>'; };
     var lg = function(lib, mi, ga, cl){ return '<div class="fbl' + (cl || '') + '"><div class="fbl1">' + lib + '</div><div class="fbl2"><span>mise ' + eur(mi) + '</span><span>rapporte ' + eur(ga) + '</span><span>net ' + net(ga - mi) + '</span></div></div>'; };
     var bloc = function(t, titre){
-      if (!t || (!t.courses && !t.attente)) return '';
+      if (!t || (!t.courses && !t.attente)) return t ? '<div class="fbk"><h4>' + titre + '</h4><p>Aucune course réglée sur cette période.</p></div>' : '';
       var m = t.miseS + t.miseC, g = t.gainS + t.gainC;
       return '<div class="fbk"><h4>' + titre + '</h4>' +
         '<p>' + t.courses + ' course' + (t.courses > 1 ? 's' : '') + ' courue' + (t.courses > 1 ? 's' : '') + ' · ' + t.chevaux + ' chevaux joués<br>' +
@@ -682,7 +682,16 @@ function chargerFanny(){
     var bilanHtml = function(avecJour){
       if (!B || !B.total) return '';
       var tj = avecJour ? (B.jours || []).filter(function(x){ return x.date === auj; })[0] : null;
-      var hb = bloc(tj, 'Bilan du jour') + bloc(B.total, 'Depuis le ' + B.depuis + (B.total.jours > 1 ? ' (' + B.total.jours + ' jours)' : ''));
+      var iso = function(x){ var p = String(x.date || '').split('/'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : ''; };
+      var aujIso = auj.split('/').reverse().join('-'), mois = aujIso.slice(0, 7), an = aujIso.slice(0, 4);
+      var prec = new Date(Date.UTC(+an, +mois.slice(5, 7) - 2, 1)).toISOString().slice(0, 7);
+      var somme = function(f){ var L = (B.jours || []).filter(f); if (!L.length) return {courses:0,chevaux:0,gagnants:0,places:0,couples:0,miseS:0,gainS:0,miseC:0,gainC:0,attente:0,jours:0}; var o = {jours:L.length}; ['courses','chevaux','gagnants','places','couples','miseS','gainS','miseC','gainC','attente'].forEach(function(k){ o[k] = L.reduce(function(s,x){ return s + (+x[k] || 0); }, 0); }); return o; };
+      var zero = function(t){ return t && (t.courses || t.attente) ? bloc(t, arguments[1]) : '<div class="fbk"><h4>' + arguments[1] + '</h4><p>Reparti à zéro : aucune course réglée pour l’instant.</p></div>'; };
+      var hb = bloc(tj, 'Bilan du jour') + zero(somme(function(x){ return iso(x).slice(0,7) === mois; }), 'Ce mois-ci, reparti à zéro') + zero(somme(function(x){ return iso(x).slice(0,4) === an; }), 'Cette année ' + an + ', repartie à zéro')
+        + '<details><summary style="cursor:pointer;font-weight:700">📁 Archives : mois passé, année passée et historique complet</summary>'
+        + bloc(somme(function(x){ return iso(x).slice(0,7) === prec; }), 'Mois passé, clôturé')
+        + bloc(somme(function(x){ return iso(x).slice(0,4) === String(+an - 1); }), 'Année passée ' + (+an - 1) + ', clôturée')
+        + bloc(B.total, 'Historique complet depuis le ' + B.depuis + (B.total.jours > 1 ? ' (' + B.total.jours + ' jours)' : '')) + '</details>';
       return hb ? '<div class="rub">Le bilan de Fanny</div><div class="fbil">' + hb + '<p class="fnote">Masse égale : chaque cheval 1 € gagnant + 1 € placé, et le couplé gagnant en combiné sur ses chevaux de la course. Non-partant remboursé. Rapports officiels du PMU.</p></div>' : '';
     };
     // Photos et vidéos de Fanny, envoyées depuis le téléphone, validées par Bruno

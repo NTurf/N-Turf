@@ -1,16 +1,21 @@
 import { json, initDb, currentUser, noDb } from '../../_auth.js';
 import { preparer } from '../../_pmu.js';
-import { prepEcurie } from '../../_ecurie.js';
-import { initConcours } from '../../_concours.js';
-import { prepCdj, podiums, payerPodiums, PODIUM, TITRES } from '../../_cdj.js';
+import { prepEcurie, calculJour } from '../../_ecurie.js';
+import { initConcours, calculerSiPret } from '../../_concours.js';
+import { prepCdj, podiums, payerPodiums, reglerRetard, PODIUM, TITRES } from '../../_cdj.js';
 import { jourParis } from '../../_acces.js';
-import { prepMonte, classementsOr, classementsOrMois, payerPrimesOr, PRIMES_OR_MOIS, PRIMES_OR_ANNEE } from '../../_monte.js';
+import { prepMonte, classementsOr, classementsOrMois, payerPrimesOr, regler as reglerMontes, PRIMES_OR_MOIS, PRIMES_OR_ANNEE } from '../../_monte.js';
 
 // Turf Manager — les podiums du mois (21/12/2026, Bruno) : un par concours, visibles de tous
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   const db = env.DB;
   await initDb(db); await preparer(db); await prepEcurie(db); await prepCdj(db); await initConcours(db); await prepMonte(db);
+  // 01/01/2027 : régler décembre avant de payer ses podiums et primes, jamais l'inverse.
+  try { await calculJour(db); } catch (e) {}
+  try { const hier = new Date(Date.now() - 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); await calculerSiPret(db, hier); } catch (e) {}
+  try { await reglerRetard(db); } catch (e) {}
+  try { await reglerMontes(db); } catch (e) {}
   try { await payerPodiums(db); } catch (e) {}
   try { await payerPrimesOr(db); } catch (e) {}
   const q = new URL(request.url).searchParams.get('mois');

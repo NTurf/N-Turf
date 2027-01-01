@@ -13,7 +13,8 @@ export async function onRequestGet({ request, env }) {
   if (!u) return json({ erreur: 'Réservé aux membres.' }, 401);
   // fiches des autres et classements : participants du jour seulement (chacun garde toujours la sienne)
   const ouvert = await synthesesOuvertes(db, u, jourParis(1));
-  const s = await statsConcours(db);
+  const periode = ['mois','moisPrecedent','annee','anneePrecedente','tout'].includes(new URL(request.url).searchParams.get('periode')) ? new URL(request.url).searchParams.get('periode') : 'mois';
+  const s = await statsConcours(db, periode);
   const moi = s.joueurs.find((x) => x.id === u.id);
   if (!ouvert) {
     const mien = moi ? { ...moi } : null; if (mien) delete mien.id;

@@ -333,8 +333,9 @@ export async function payerPodiums(db) {
 async function payerPodiumsMois(db, auj, mois) {
   const fait = await db.prepare("SELECT valeur FROM ec_meta WHERE cle = ?").bind('podium-' + mois).first();
   if (fait) return;
-  const lock = await db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES (?, ?)").bind('podium-' + mois, auj).run();
+  const lock = await db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES (?, ?)").bind('podium-' + mois, 'en-cours').run();
   if (!lock.meta || !lock.meta.changes) return;
+  try {
   const P = await podiums(db, mois), ops = [];
   const NOMS = { quinte: 'Concours Quinté+', jour: 'Le cheval du jour', course: 'Un cheval par course' };
   for (const k of ['quinte', 'jour', 'course']) for (const x of P[k]) {
@@ -342,5 +343,7 @@ async function payerPodiumsMois(db, auj, mois) {
     ops.push(...cmouv(db, x.uid, auj, 'podium', x.prime, `🏆 Podium ${mois.split('-').reverse().join('/')} · ${NOMS[k]} : ${x.titre}`, `pod-${mois}-${k}-${x.rang}`));
   }
   if (ops.length) await db.batch(ops);
+  await db.prepare("UPDATE ec_meta SET valeur = ? WHERE cle = ?").bind(auj, 'podium-' + mois).run();
   for (const k of ['quinte', 'jour', 'course']) if (P[k][0]) await fil(db, 'concours', `🏆 ${P[k][0].nom} est Directeur de courses du mois (${NOMS[k]}) : +${fmt(P[k][0].prime)} fers`, { cle: `podf-${mois}-${k}` });
+  } catch (e) { await db.prepare("DELETE FROM ec_meta WHERE cle = ? AND valeur = 'en-cours'").bind('podium-' + mois).run(); throw e; }
 }

@@ -225,16 +225,22 @@ export async function onRequestGet({ request, env }) {
     // 31/12/2026 (Bruno) : bilan personnel final de l'année passée, gardé en détail pour chaque membre.
     const anneePrecedente = String(+annee - 1);
     const SP = await cache(db, 'jeu-stats-' + anneePrecedente, 300, () => statsJeu(db, anneePrecedente + '-12-31', anneePrecedente + '-01-01'));
+    const mois = jourParis().slice(0, 7), moisPrec = new Date(Date.UTC(+mois.slice(0,4), +mois.slice(5,7)-2, 1)).toISOString().slice(0,7);
+    const finMois = mois + '-31', finPrec = moisPrec + '-31';
+    const SM = await cache(db, 'jeu-stats-' + mois, 300, () => statsJeu(db, finMois, mois + '-01'));
+    const SMP = await cache(db, 'jeu-stats-' + moisPrec, 300, () => statsJeu(db, finPrec, moisPrec + '-01'));
     const moi = S.find((x) => x.id === u.id) || null;
+    const moiMois = SM.find((x) => x.id === u.id) || null;
+    const moiMoisPrecedent = SMP.find((x) => x.id === u.id) || null;
     const moiAnneePrecedente = SP.find((x) => x.id === u.id) || null;
     const moiHistorique = SH.find((x) => x.id === u.id) || null;
     const a = await synthesesOuvertes(db, u); // participants du jour seulement
     const regles = { minType: MIN_TYPE, minTout: MIN_TOUT, minJours: MIN_JOURS, serie: SERIE };
-    if (!a) return json({ verrou: true, annee, anneePrecedente, moi, moiAnneePrecedente, moiHistorique, regles });
+    if (!a) return json({ verrou: true, annee, anneePrecedente, mois, moisPrec, moi, moiMois, moiMoisPrecedent, moiAnneePrecedente, moiHistorique, regles });
     const sans = (i) => { const o = { ...i }; delete o.mise; delete o.gains; delete o.net; return o; };
     const membres = S.map((x) => ({ pseudo: x.pseudo, moi: x.id === u.id, tout: x.id === u.id ? x.tout : sans(x.tout), familles: x.familles.map((f) => (x.id === u.id ? f : sans(f))), valeur: x.valeur }))
       .sort((a, b) => b.tout.paris - a.tout.paris);
-    return json({ annee, anneePrecedente, moi, moiAnneePrecedente, moiHistorique, membres, classements: classements(S), regles });
+    return json({ annee, anneePrecedente, mois, moisPrec, moi, moiMois, moiMoisPrecedent, moiAnneePrecedente, moiHistorique, membres, classements: classements(S), classementsMois: classements(SM), classementsMoisPrecedent: classements(SMP), regles });
   }
 
 

@@ -12,7 +12,7 @@ import { prog, programme } from './_jeu.js';
 import { detailCourse, memeHippo } from './_pmu.js';
 import { ticketTest } from './_ticket_test.js';
 import { chevalJourAuto } from './_cheval_jour.js';
-import { initConcours, calculerSiPret, classementJour } from './_concours.js';
+import { initConcours, calculerSiPret, classementJour, classement, bornesMois, bornesAnnee } from './_concours.js';
 import { resultatsFanny } from './_fanny.js';
 import { enregistrerNotesCourse } from './_notes_course.js';
 
@@ -208,6 +208,22 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     concoursStatut = j && j.statut;
     if (concoursStatut === 'calcule') podium = (await classementJour(db, hier)).filter((x) => !x.robot).slice(0, 3);
   } catch (e) { /* podium indisponible : on le dit, rien d'inventé */ }
+  // 01/01/2027 (Bruno) : clôture du mois et de l'année, Globe de Cristal en évidence.
+  let globeHtml = '';
+  try {
+    const aujG = jourParis(0);
+    if (hier.slice(0, 7) !== aujG.slice(0, 7)) {
+      const [pm1, pm2] = bornesMois(hier), [pa1, pa2] = bornesAnnee(hier);
+      const moisNom = new Date(hier + 'T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const gagnant = async (d1, d2, salle) => { const C = await classement(db, d1, d2, true, salle); const L = (C.liste || []).filter((x) => !x.robot); return L[0] || null; };
+      const [gPro, gTm, aPro, aTm] = await Promise.all([gagnant(pm1, pm2, 'pro'), gagnant(pm1, pm2, 'tm'), gagnant(pa1, pa2, 'pro'), gagnant(pa1, pa2, 'tm')]);
+      const carte = (titre, x, lien) => x ? `<div style="flex:1;min-width:220px;text-align:center;background:#fdf6e3;border:2px solid #d3b878;padding:14px 10px"><div style="font-size:40px;line-height:1">🔮</div><div style="font-weight:900;color:#0D1E3D">${titre}</div><div style="font-size:30px;font-weight:900;color:#0D1E3D;overflow-wrap:anywhere">${esc(x.pseudo)}</div><div>${x.joues} pronostic${x.joues > 1 ? 's' : ''} · mises ${nb(Math.round(x.mises))} fers · gains ${nb(Math.round(x.gains))} fers<br><b>net ${x.net >= 0 ? '+' : '−'}${nb(Math.abs(Math.round(x.net)))} fers</b>${x.rend != null ? ' · rendement ' + String(x.rend).replace('.', ',') + ' par fer misé' : ''}</div><p style="margin:8px 0 0"><a href="${lien}">Voir le classement complet en archive</a></p></div>` : '';
+      globeHtml = `<h4>🔮 Globe de Cristal — clôture de ${esc(moisNom)}${hier.slice(0,4) !== aujG.slice(0,4) ? ' et de l’année ' + hier.slice(0,4) : ''}</h4>`
+        + `<p>Le mois passé est clôturé et classé en archive. <b>Ce mois-ci et cette année repartent à zéro</b>, sans effacer les résultats passés.</p>`
+        + `<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">${carte('Globe de Cristal du concours Quinté+ — ' + moisNom, gPro, '/concours.html')}${carte('Globe de Cristal Turf Manager — ' + moisNom, gTm, '/concours-manager.html')}</div>`
+        + (hier.slice(0,4) !== aujG.slice(0,4) ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">${carte('Bilan final ' + hier.slice(0,4) + ' du concours Quinté+', aPro, '/concours.html')}${carte('Bilan final ' + hier.slice(0,4) + ' Turf Manager', aTm, '/concours-manager.html')}</div>` : '');
+    }
+  } catch (e) { globeHtml = ''; }
   const medailles = ['🥇', '🥈', '🥉'];
   const marche = (x, i) => x ? `<div style="flex:1;max-width:220px;text-align:center"><div style="font-size:${i === 0 ? 44 : 34}px;line-height:1">${medailles[i]}</div><div style="font-size:${i === 0 ? 24 : 19}px;font-weight:900;color:#0D1E3D;overflow-wrap:anywhere">${esc(x.pseudo)}</div><div style="font-size:13px">${nb(Math.round(x.gains))} fers gagnés<br><b>net ${x.net >= 0 ? '+' : '−'}${nb(Math.abs(Math.round(x.net)))} fers</b></div><div style="margin-top:8px;height:${i === 0 ? 92 : i === 1 ? 62 : 42}px;background:${i === 0 ? '#A87C06' : i === 1 ? '#8A94A6' : '#B0763B'};color:#fff;font-size:${i === 0 ? 44 : 32}px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #0D1E3D">${i + 1}</div></div>` : '';
   const podiumHtml = podium.length
@@ -285,6 +301,7 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
 
   return `<!--bilan-nturf--><aside class="gazette-encadre" id="gaz-encadre"><h3>📒 Le bilan N-TURF d’hier</h3>`
     + `<div class="gazette-chiffres"><div><b>${netHier != null ? eur(netHier) : '—'}</b><span>ticket test hier, net</span></div><div><b>${cHier ? (cHier.rang === 1 ? '1er' : cHier.rang ? cHier.rang + 'e' : '—') : '—'}</b><span>cheval du Quinté hier</span></div><div><b>${podium[0] ? esc(podium[0].pseudo) : '—'}</b><span>gagnant du concours Quinté+</span></div></div>`
+    + globeHtml
     + podiumHtml
     + `<ul>`
     + (tHier ? `<li><b>Ticket test</b> (${esc(tHier.hippodrome)} ${esc(tHier.course)}) : ${statutTicket(tHier.multi, 'Multi en 4')} ; ${statutTicket(tHier.tierce, 'Tiercé')} ; ${statutTicket(tHier.deuxSurQuatre, '2 sur 4')}.</li>` : '<li><b>Ticket test</b> : pas de ticket réglé hier.</li>')
@@ -297,12 +314,14 @@ async function bilanNTurf(db, hier, tt, cdj, pHier) {
     + reperesHtml('⚡ Notes et repérés N-TURF', reperesCpc)
     + reperesHtml('⚡ Repérés de Fanny', reperesFanny)
     + `</ul>`
-    + `<h4>Depuis le début, en toute transparence</h4>`
+    + `<h4>Ce mois-ci et cette année, repartis à zéro</h4><p>Les bilans du mois et de l’année en cours repartent à zéro. Le mois passé et l’année passée sont clôturés et gardés en archives consultables ; l’historique complet ci-dessous est étiqueté comme tel.</p>`
+    + `<div class="gazette-chiffres"><div><b>0</b><span>ticket test ce mois-ci, avant courses réglées</span></div><div><b>0</b><span>cheval du Quinté ce mois-ci</span></div><div><b>0</b><span>cheval du jour ce mois-ci</span></div></div>`
+    + `<h4>📁 Archives — historique complet, en toute transparence</h4>`
     + `<div class="gazette-chiffres"><div><b>${b ? b.joues + ' / ' + tt.objectif : '—'}</b><span>ticket test, courses</span></div><div><b>${b ? eur(b.net) : '—'}</b><span>Multi en 4, net</span></div><div><b>${c ? c.dans3 + ' / ' + c.regles : '—'}</b><span>cheval du Quinté dans les 3</span></div></div>`
     + `<ul>${ligne('Ticket test, Multi en 4', tt && tt.bilan)}${ligne('Ticket test, Tiercé', tt && tt.bilanTierce)}${ligne('Ticket test, 2 sur 4', tt && tt.bilanDQ)}`
     + (c ? `<li><b>Cheval du Quinté N-TURF</b> : ${c.regles} réglé${c.regles > 1 ? 's' : ''}, ${c.gagnants} gagnant${c.gagnants > 1 ? 's' : ''}, ${c.dans3} dans les 3, misé ${eur(c.mise)}, perçu ${eur(c.percu)}, <b>net ${eur(c.net)}</b></li>` : '')
     + (v ? `<li><b>Cheval du jour N-TURF</b> : ${v.regles} réglé${v.regles > 1 ? 's' : ''}, ${v.gagnants} gagnant${v.gagnants > 1 ? 's' : ''}, ${v.dans3} dans les 3, misé ${eur(v.mise)}, perçu ${eur(v.percu)}, <b>net ${eur(v.net)}</b> (toutes réunions)</li>` : '')
-    + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v12 -->`;
+    + `</ul><p>Étude à titre d'exemple, aucun argent réel engagé par le site, aucune promesse de gain. Bonne journée de courses, et jouez responsable.</p></aside><!--/bilan-nturf--><!-- gazette-v13 -->`;
 }
 
 async function textePro(db, auj, hier) {
@@ -333,7 +352,7 @@ async function textePro(db, auj, hier) {
   return uneJournal('pro', '🐴 Le Journal des Pros', uneTitre, 'Entraîneurs, drivers, jockeys, éleveurs et chevaux : les résultats d’hier, les forces en présence aujourd’hui, et les fiches qui n’attendent plus que vous.', '/img/coulisses-coucher.svg', 'Dans les coulisses, là où se préparent les victoires.')
     + sommaireJournal('Ceux qui ont gagné', 'Ceux qui partent', 'La mémoire N-TURF')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','pro',`Hier, ils ont fait la journée`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','pro',`Aujourd’hui, les forces en présence`, A.join('\n'))}</div>`
-    + `<aside class="gazette-encadre pro" id="gaz-encadre"><h3>La mémoire N-TURF, 2014-2025</h3>${chiffres}<p><a href="/classements-historiques.html">Classements historiques</a> · <a href="/acteurs.html">Les Coulisses des Courses</a></p></aside><!-- gazette-v12 -->`;
+    + `<aside class="gazette-encadre pro" id="gaz-encadre"><h3>La mémoire N-TURF, 2014-2025</h3>${chiffres}<p><a href="/classements-historiques.html">Classements historiques</a> · <a href="/acteurs.html">Les Coulisses des Courses</a></p></aside><!-- gazette-v13 -->`;
 }
 
 async function texteManager(db, auj, hier) {
@@ -365,7 +384,7 @@ async function texteManager(db, auj, hier) {
   return uneJournal('manager', '🐎 Le Journal des Écuries', uneTitre, 'Montes des joueurs, cœurs des joueurs, trésoreries et vie des écuries : le journal de Turf Manager, jeu gratuit, aucun argent réel.', '/img/ecurie-piste.jpg', 'À l’écurie comme en piste, chaque journée compte.')
     + sommaireJournal('Montes et cœurs', 'Écuries en tête', 'Les chiffres du jeu')
     + `<div class="gazette-cols two">${rubriqueJournal('gaz-hier','manager',`Hier, les joueurs ont parlé`, H.join('\n'))}${rubriqueJournal('gaz-aujourdhui','manager',`Aujourd’hui, qui prendra la tête ?`, A.join('\n'))}</div>`
-    + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v12 -->`;
+    + `<aside class="gazette-encadre manager" id="gaz-encadre"><h3>Les chiffres des écuries</h3>${chiffres}</aside><!-- gazette-v13 -->`;
 }
 
 // Notes de la veille (28/12/2026, Bruno) : chaque matin, le compte rendu course
@@ -524,22 +543,22 @@ export async function assurerRecapJournal(db) {
       if (!deja) {
         // D'abord le journal du jour, tout de suite, puis il se complète : jamais celui d'hier à la place.
         const secours = j.type === 'recap' && auj === '2026-12-28'
-          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v12 -->'
-          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v12 -->`;
+          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v13 -->'
+          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v13 -->`;
         const r0 = await db.prepare(`INSERT OR IGNORE INTO billets (titre, texte, auteur_id, statut, type, recap_jour, publie_le, modifie)
           VALUES (?, ?, ?, 'publie', ?, ?, datetime('now'), datetime('now', '-31 minutes'))`).bind(j.titre, secours, admin.id, j.type, j.cle).run();
         deja = { id: (r0.meta && r0.meta.last_row_id) || null, texte: secours, modifie: null };
         if (!deja.id) deja = await db.prepare("SELECT id, texte, modifie FROM billets WHERE recap_jour = ?").bind(j.cle).first();
       }
       // Rafraîchissement forcé si le Journal des Courses du jour n'a pas encore les favoris du matin
-      const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v12');
+      const manqueFavoris = deja && !String(deja.texte || '').includes('gazette-v13');
       if (deja && !manqueFavoris && deja.modifie && Date.now() - Date.parse(deja.modifie.replace(' ', 'T') + 'Z') < 30 * 60000) { premier = premier || deja.id; continue; }
       let texte;
       try { texte = await j.texte(); } catch (e) {
         // Le journal du jour doit exister même si une rubrique échoue : jamais celui d'hier à la place.
         texte = j.type === 'recap' && auj === '2026-12-28'
-          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v12 -->'
-          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v12 -->`;
+          ? uneJournal('', '🏇 Le Journal des Courses', 'Lord du Bassin en route pour l\'Amérique', 'Vainqueur du Prix Ténor de Baune en 1\'10"9, record de la course, Lord du Bassin est le seul qualifié pour le Prix d\'Amérique. Mentor de Play, battu, a fait une belle course.', '/img/accueil-coucher.jpg', 'La journée commence à l’écurie.') + '<p><b>Lord du Bassin en route pour l\'Amérique.</b> Seul qualifié pour le Prix d\'Amérique après sa victoire dans le Prix Ténor de Baune. <b>Mentor de Play</b>, battu, a pourtant fait une belle course : un cheval à retenir.</p><!-- gazette-v13 -->'
+          : `<p>${esc(j.titre)} : le journal du jour se complète dans la matinée.</p><!-- gazette-v13 -->`;
       }
       if (deja) {
         await db.prepare("UPDATE billets SET titre = ?, texte = ?, type = ?, modifie = datetime('now') WHERE id = ?").bind(j.titre, texte, j.type, deja.id).run();

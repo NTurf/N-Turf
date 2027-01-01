@@ -368,6 +368,8 @@ export async function ficheAJour(db, f) {
   const rows = (await db.prepare('SELECT jour, reunion, course, disc, place FROM an_partants WHERE cheval = ? AND jour >= ? AND place IS NOT NULL')
     .bind(f.nom, f.jour || '').all()).results || [];
   const an = jourParis(0).slice(0, 4);
+  // 01/01/2027 (Bruno) : les gains de l'année repartent à zéro, les gains de carrière sont gardés.
+  if (String(g.jour || '').slice(0, 4) < an) g.gains_an = 0;
   for (const x of rows) {
     if (famille(x.disc) !== f.fam) continue;
     const a = await allocation(db, x, f.fam);
@@ -1039,9 +1041,10 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '', pmi
   else if (/^[2-6]$/.test(age)) { sql += ' AND f.age = ?'; b.push(+age); }
   else if (age === '7p') sql += ' AND f.age >= 7';
   // 20/12/2026 (joueurs) : tri par prix — les moins chers ou les plus chers (ordre approché par les gains, puis tri exact sur le prix)
-  const px = '(COALESCE(f.gains, 0) * 0.10 + COALESCE(f.gains_an, 0) * 0.45 + MAX(0, COALESCE(f.gains_an, 0) - 100000) * 1.5)';
+  const gan = "(CASE WHEN substr(COALESCE(f.jour, ''), 1, 4) >= strftime('%Y', 'now') THEN COALESCE(f.gains_an, 0) ELSE 0 END)";
+  const px = '(COALESCE(f.gains, 0) * 0.10 + ' + gan + ' * 0.45 + MAX(0, ' + gan + ' - 100000) * 1.5)';
   const lim = (pmin || pmax) ? 400 : (tri ? 80 : 60);
-  sql += tri === 'bas' ? ` ORDER BY ${px} ASC LIMIT ${lim}` : tri === 'haut' ? ` ORDER BY ${px} DESC LIMIT ${lim}` : ` ORDER BY f.gains_an DESC LIMIT ${lim}`;
+  sql += tri === 'bas' ? ` ORDER BY ${px} ASC LIMIT ${lim}` : tri === 'haut' ? ` ORDER BY ${px} DESC LIMIT ${lim}` : ` ORDER BY ${gan} DESC LIMIT ${lim}`;
   const rows0 = (await db.prepare(sql).bind(...b).all()).results || [];
   const rows = await Promise.all(rows0.map((r) => ficheAJour(db, r)));
   // poulains qualifiés qui n'ont pas encore couru (trot), en tête quand on regarde les jeunes

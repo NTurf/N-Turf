@@ -162,7 +162,7 @@ function balChercher(pseudo, garderResultat){
 // ---- Vue complète d'un joueur (25/12/2026, Bruno) : exactement le bilan que le joueur voit
 // dans « 📒 Mon bilan », en lecture seule, pour l'administrateur seul. Mêmes chiffres : le calcul
 // est fait côté serveur par bilanJoueur (_jeu.js), partagé avec l'onglet du joueur.
-var BALPER = 'tout', BALFILTRE = 'tout';
+var BALPER = 'annee', BALFILTRE = 'tout';
 function balPct(x){ return x == null ? '—' : (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %'; }
 function balSg(x){ return (x > 0 ? '+' : x < 0 ? '−' : '') + balN(Math.abs(x)); }
 function balCls(x){ return x > 0 ? 'color:#2e7d32' : x < 0 ? 'color:#c62832' : ''; }
@@ -188,7 +188,7 @@ function balStatsHtml(d){
 function balDessinerBilan(){
   var z = $('balBilan'); if (!z || !BAL || !BAL.bilan) return;
   var d = BAL.bilan, so = d.solde, T = d.totaux;
-  var per = [['jour', "Aujourd'hui"], ['mois', 'Ce mois'], ['tout', 'Depuis le début']];
+  var per = [['jour', "Aujourd'hui"], ['mois', 'Ce mois'], ['moisPrecedent', 'Mois passé'], ['annee', 'Cette année'], ['anneePrecedente', 'Année passée'], ['tout', 'Depuis le début']];
   var fil = [['tout', 'Tout'], ['mise', 'Mises'], ['gain', 'Gains'], ['picsou', 'Picsou'], ['regul', 'Régularisations']];
   var bouton = function(attr, val, lib, actif){
     return '<button type="button" class="btn' + (actif ? '' : ' ghost') + '" ' + attr + '="' + val + '" style="padding:5px 12px;margin:2px">' + lib + '</button>';

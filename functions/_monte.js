@@ -343,8 +343,9 @@ export async function payerPrimesOr(db) {
 async function payerPeriodeOr(db, periode, clePeriode, auj) {
   const fait = await db.prepare('SELECT valeur FROM ec_meta WHERE cle = ?').bind(`or-${periode}-${clePeriode}`).first();
   if (fait) return;
-  const lock = await db.prepare('INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES (?, ?)').bind(`or-${periode}-${clePeriode}`, auj).run();
+  const lock = await db.prepare('INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES (?, ?)').bind(`or-${periode}-${clePeriode}`, 'en-cours').run();
   if (!lock.meta || !lock.meta.changes) return;
+  try {
   const C = periode === 'mois' ? await classementsOrMois(db, clePeriode) : await classementsOr(db, clePeriode);
   const primes = periode === 'mois' ? PRIMES_OR_MOIS : PRIMES_OR_ANNEE;
   const ops = [], vainqueurs = [];
@@ -361,12 +362,14 @@ async function payerPeriodeOr(db, periode, clePeriode, auj) {
     }
   }
   if (ops.length) await db.batch(ops);
+  await db.prepare('UPDATE ec_meta SET valeur = ? WHERE cle = ?').bind(auj, `or-${periode}-${clePeriode}`).run();
   for (const v of vainqueurs) {
     const texte = periode === 'mois'
       ? `🏆 ${v.x.nom || 'Une écurie'} remporte le ${v.nom} du mois ${clePeriode.split('-').reverse().join('/')} : +${fmt(v.prime)} fers`
       : `🏆 ${v.x.nom || 'Une écurie'} remporte le ${v.nom} ${clePeriode} : +${fmt(v.prime)} fers`;
     await fil(db, 'monte', texte, { cle: `orf-${periode}-${clePeriode}-${v.cle}` });
   }
+  } catch (e) { await db.prepare("DELETE FROM ec_meta WHERE cle = ? AND valeur = 'en-cours'").bind(`or-${periode}-${clePeriode}`).run(); throw e; }
 }
 
 // 💛 Cœur des joueurs (26/12/2026, Bruno) : calculé sur les choix gelés des montes.
