@@ -36,6 +36,21 @@ const pmuDate = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 
 // Classement commun du fichier N-Turf (TCR 8 + ALGO 8 + PERSO 8 + tableau LA-LD) :
 // plus de sources d'abord, puis meilleur rang moyen. Même calcul que le suivi privé du banc.
+// Cohérence des données Quinté avec la course du jour (01/01/2027, Bruno :
+// ticket figé le 31/12 à 15h54 depuis les données du Quinté du 02/01, 18
+// partants, filtrées sur les 16 partants du 01/01 : sélection d'outsiders
+// 15-10-12-8-13-16, cheval du Quinté 15). On ne fige plus rien si la
+// synthèse, le Perso, les lignes ou les approches citent un numéro absent
+// des partants du jour, ou si le nombre de partants ne correspond pas.
+export function quinteCoherent(q, ok, nbPartants) {
+  if (!q) return false;
+  if (q.partants && +q.partants !== nbPartants) return false;
+  const cites = [...(q.synthese || []), ...(q.perso || []),
+    ...['A', 'B', 'C', 'D'].flatMap((k) => (q.lignes && q.lignes[k]) || []),
+    ...Object.values(q.approches || {}).flatMap((a) => (a && a.selection) || [])];
+  return cites.every((n) => !(+n > 0) || ok.has(+n));
+}
+
 export function classementCommun(q) {
   const pos = new Map();
   const ajoute = (h, r) => { h = +h; if (!(h > 0)) return; if (!pos.has(h)) pos.set(h, []); pos.get(h).push(r); };
@@ -291,7 +306,8 @@ export async function initTicketTest(db) {
   // Colonnes tiercé ajoutées après coup (25/12/2026) : la table peut déjà exister en production.
   const cols = ((await db.prepare('PRAGMA table_info(td_ticket_test)').all()).results || []).map((x) => x.name);
   for (const [nom, def] of [['ti_cout', 'REAL NOT NULL DEFAULT 10'], ['ti_statut', "TEXT NOT NULL DEFAULT 'attente'"], ['ti_gain', 'REAL'], ['ti_detail', 'TEXT'],
-    ['dq_cout', 'REAL NOT NULL DEFAULT 4.5'], ['dq_statut', "TEXT NOT NULL DEFAULT 'attente'"], ['dq_gain', 'REAL'], ['dq_detail', 'TEXT']])
+    ['dq_cout', 'REAL NOT NULL DEFAULT 4.5'], ['dq_statut', "TEXT NOT NULL DEFAULT 'attente'"], ['dq_gain', 'REAL'], ['dq_detail', 'TEXT'],
+    ['correction', 'TEXT']])
     if (!cols.includes(nom)) await db.prepare(`ALTER TABLE td_ticket_test ADD COLUMN ${nom} ${def}`).run();
   pret = true;
 }
@@ -305,6 +321,7 @@ const ligne = (x) => {
   return { date: x.date, r: x.r, c: x.c, hippodrome: x.hippodrome, course: x.course, heure: x.heure,
     chevaux, noms, cout: x.cout, statut: x.statut,
     arrivee: x.arrivee ? JSON.parse(x.arrivee) : [], gain: x.gain, detail: x.detail ? JSON.parse(x.detail) : [], cree: x.cree,
+    correction: x.correction || null,
     multi: { chevaux, noms: nomsDe(chevaux), cout: x.cout, statut: x.statut, gain: x.gain,
       detail: x.detail ? JSON.parse(x.detail) : [] },
     tierce: { chevaux, noms: nomsDe(chevaux), cout: x.ti_cout != null ? x.ti_cout : TEST_COUT_TIERCE, statut: x.ti_statut || x.statut, gain: x.ti_gain,
@@ -318,10 +335,17 @@ const ligne = (x) => {
 // Aucun geste en plus pour Bruno : la sélection vient du classement commun déjà publié avec son Quinté.
 async function figer(db, iso) {
   if (iso < TEST_DEBUT) return;
-  const deja = await db.prepare('SELECT date FROM td_ticket_test WHERE date = ?').bind(iso).first();
-  if (deja) return;
-  const n = await db.prepare("SELECT COUNT(*) AS n FROM td_ticket_test WHERE statut != 'abandon'").first();
-  if (n && n.n >= TEST_COURSES) return; // les 100 courses sont jouées : le test est terminé, on ne prolonge pas en douce
+  const deja = await db.prepare('SELECT * FROM td_ticket_test WHERE date = ?').bind(iso).first();
+  // Correction tracée du 01/01/2027 seulement : ticket figé le 31/12 depuis
+  // les données du Quinté du 02/01 (sélection 15-10-12-8-13-16). Avant le
+  // départ, on le régénère depuis les données du jour, règle gelée inchangée.
+  const aCorriger = deja && iso === '2027-01-01' && deja.statut === 'attente' && !deja.correction
+    && deja.chevaux === JSON.stringify([15, 10, 12, 8, 13, 16]);
+  if (deja && !aCorriger) return;
+  if (!deja) {
+    const n = await db.prepare("SELECT COUNT(*) AS n FROM td_ticket_test WHERE statut != 'abandon'").first();
+    if (n && n.n >= TEST_COURSES) return; // les 100 courses sont jouées : le test est terminé, on ne prolonge pas en douce
+  }
   const q = await quintePourJour(db, iso);
   if (!q) return; // Quinté du jour pas encore publié
   const p = await prog(db, iso);
@@ -335,7 +359,18 @@ async function figer(db, iso) {
   const det = await detailCourse(db, pmuDate(iso), re.numOfficiel, c);
   const partants = (det.partants || []).filter((x) => !x.np);
   const ok = new Set(partants.map((x) => x.n));
+  if (!quinteCoherent(q, ok, partants.length)) return; // données d'un autre jour : on attend les bonnes, rien n'est figé
   const chevaux = classementCommun(q).filter((h) => ok.has(h)).slice(0, 6);
+  if (aCorriger) {
+    if (chevaux.length < 6 || JSON.stringify(chevaux) === deja.chevaux) return;
+    const noms = {}; partants.forEach((x) => { noms[x.n] = x.nom; });
+    await db.prepare(`UPDATE td_ticket_test SET chevaux = ?, noms = ?, correction = ?
+      WHERE date = ? AND statut = 'attente' AND correction IS NULL`)
+      .bind(JSON.stringify(chevaux), JSON.stringify(noms),
+        'Sélection régénérée avant le départ le 01/01/2027 : figée le 31/12 depuis les données du Quinté du 02/01 (18 partants), règle du test inchangée.',
+        iso).run();
+    return;
+  }
   const noms = {}; partants.forEach((x) => { noms[x.n] = x.nom; });
   const hippo = (re.hippodrome && (re.hippodrome.libelleCourt || re.hippodrome.libelleLong)) || '';
   if (chevaux.length < 6) { // sélection ambiguë : course abandonnée, écrite noir sur blanc, pas comptée dans les 100

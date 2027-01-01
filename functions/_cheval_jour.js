@@ -19,7 +19,7 @@ import { lireContenu } from './_auth.js';
 import { detailCourse } from './_pmu.js';
 import { prog, courseBrute, jourParis } from './_jeu.js';
 import { recalculerQuinte } from './_quinte.js';
-import { classementCommun, quintePourJour } from './_ticket_test.js';
+import { classementCommun, quinteCoherent, quintePourJour } from './_ticket_test.js';
 import { cpcDuJour, coursesDe } from './_banc_marqueurs.js';
 
 export const CDJ_DEBUT = '2026-12-26'; // cheval du Quinté : rien de rétroactif
@@ -61,6 +61,7 @@ async function candidatQuinte(db, iso) {
   if (!c.heureDepart || Date.now() > c.heureDepart - 5 * 60000) return null; // jamais après le départ
   const det = await detailCourse(db, pmuDate(iso), re.numOfficiel, c);
   const partants = (det.partants || []).filter((x) => !x.np);
+  if (!quinteCoherent(q, new Set(partants.map((x) => x.n)), partants.length)) return null; // données d'un autre jour : rien n'est figé
   const parNum = new Map(partants.map((x) => [x.n, x]));
   const n = [...new Set(ordre.map(Number))].find((x) => parNum.has(x));
   if (!n) return null;
@@ -125,10 +126,24 @@ async function candidatVraiJour(db, iso) {
 // Fige le cheval du Quinté d'un jour (aujourd'hui ou demain), avant le départ.
 async function figerQuinte(db, iso) {
   if (iso < CDJ_DEBUT) return;
-  const deja = await db.prepare('SELECT date FROM td_cheval_jour WHERE date = ?').bind(iso).first();
-  if (deja) return;
+  const deja = await db.prepare('SELECT * FROM td_cheval_jour WHERE date = ?').bind(iso).first();
+  // Correction tracée du 01/01/2027 seulement : cheval figé le 31/12 depuis
+  // les données du Quinté du 02/01 (n°15). Avant le départ, régénéré depuis
+  // les données du jour, règle inchangée.
+  const aCorriger = deja && iso === '2027-01-01' && deja.statut === 'attente' && deja.n === 15
+    && !(deja.detail || '').includes('régénéré');
+  if (deja && !aCorriger) return;
   const cand = await candidatQuinte(db, iso).catch(() => null);
   if (!cand) return; // Quinté pas encore publié avant le départ : pas de cheval du Quinté ce jour-là, sans rattrapage
+  if (aCorriger) {
+    if (cand.n === deja.n) return;
+    await db.prepare(`UPDATE td_cheval_jour SET r = ?, c = ?, hippodrome = ?, course = ?, heure = ?, n = ?, nom = ?, detail = ?
+      WHERE date = ? AND statut = 'attente' AND n = 15`)
+      .bind(cand.r, cand.c, cand.hippodrome, cand.course, cand.heure, cand.n, cand.nom,
+        JSON.stringify(['Cheval régénéré avant le départ le 01/01/2027 : figé le 31/12 depuis les données du Quinté du 02/01 (18 partants), règle inchangée.']),
+        iso).run();
+    return;
+  }
   await db.prepare(`INSERT OR IGNORE INTO td_cheval_jour (date, r, c, hippodrome, course, heure, n, nom, statut)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'attente')`)
     .bind(iso, cand.r, cand.c, cand.hippodrome, cand.course, cand.heure, cand.n, cand.nom).run();
