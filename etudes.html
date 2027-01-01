@@ -301,13 +301,13 @@ function etPcif(el){
       + (A.length ? '<p style="margin:8px 0 0">Arrivée : <b style="color:#c0161b">' + A.join(' - ') + '</b></p>' : '<p class="note2" style="margin:8px 0 0">Arrivée après la course.</p>') + '</section>';
     var B = d.bilan, nb = 0; d.noms.forEach(function(k){ nb = Math.max(nb, B[k[0]].courses); });
     if (nb) {
-      h += '<section class="card" style="padding:10px 12px;margin:6px 0 12px"><h3 style="margin:0 0 6px">📁 Archive — bilan historique complet</h3><p class="note2" style="margin:0 0 6px"><b>Ce mois-ci et cette année repartent à zéro</b> : leurs bilans se construiront course après course. Ci-dessous, l’historique complet gardé en archive, mois et année passés compris.</p><p class="note2" style="margin:0 0 6px">Le 1er de chaque classement joué 1 € gagnant et 1 € placé à chaque Quinté+ ; puis combien de fois ses 8 chevaux contiennent le Tiercé, le Quarté+ et le Quinté+ (désordre).</p>'
+      h += '<section class="card" style="padding:10px 12px;margin:6px 0 12px"><p class="note2" style="margin:0 0 6px"><b>Ce mois-ci et cette année repartent à zéro</b> : leurs bilans se construiront course après course.</p><details><summary style="cursor:pointer;font-weight:700">📁 Archives : bilan historique complet</summary>' + '<p class="note2" style="margin:6px 0">Historique complet gardé en archive, mois et année passés compris.</p><p class="note2" style="margin:0 0 6px">Le 1er de chaque classement joué 1 € gagnant et 1 € placé à chaque Quinté+ ; puis combien de fois ses 8 chevaux contiennent le Tiercé, le Quarté+ et le Quinté+ (désordre).</p>'
         + d.noms.map(function(k){ var b = B[k[0]]; if (!b.courses) return '';
           return '<div style="border-top:1px solid #c9d6ea;padding:6px 0"><b>' + k[1] + '</b> <span class="note2">· ' + b.courses + ' course' + (b.courses > 1 ? 's' : '') + '</span><br>'
             + 'Gagnant : ' + b.g + ' fois · mise ' + Fe(b.courses) + ' · net ' + net(b.netG) + '<br>'
             + 'Placé : ' + b.p + ' fois · mise ' + Fe(b.courses) + ' · net ' + net(b.netP) + '<br>'
             + 'Dans les 8 : Tiercé ' + b.t + ' · Quarté+ ' + b.q + ' · Quinté+ ' + b.qp + '</div>';
-        }).join('') + '</section>';
+        }).join('') + '</details></section>';
     }
     z.innerHTML = h;
     z.querySelectorAll('[data-pc]').forEach(function(b){ b.onclick = function(){ PCJ = b.getAttribute('data-pc'); etPcif(el); }; });

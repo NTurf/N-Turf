@@ -456,11 +456,11 @@
       perTxt('Ticket test Multi, ce mois-ci', P.mois && P.mois.multi) + ' · ' + perTxt('cette année', P.annee && P.annee.multi) + '<br>' +
       (cj && cj.periodes ? perTxt('Cheval du Quinté, ce mois-ci', cj.periodes.mois) + ' · ' + perTxt('cette année', cj.periodes.annee) + '<br>' : '') +
       (vj && vj.periodes ? perTxt('Cheval du jour, ce mois-ci', vj.periodes.mois) + ' · ' + perTxt('cette année', vj.periodes.annee) + '<br>' : '') +
-      '<details><summary style="cursor:pointer;font-weight:700">📁 Archives : mois passé et année passée</summary>' +
+      '<details><summary style="cursor:pointer;font-weight:700">📁 Archives : mois passé, année passée et cumul du test</summary>' +
       perTxt('Ticket test Multi, mois passé', P.moisPrecedent && P.moisPrecedent.multi) + ' · ' + perTxt('année passée', P.anneePrecedente && P.anneePrecedente.multi) + '<br>' +
       (cj && cj.periodes ? perTxt('Cheval du Quinté, mois passé', cj.periodes.moisPrecedent) + ' · ' + perTxt('année passée', cj.periodes.anneePrecedente) + '<br>' : '') +
-      (vj && vj.periodes ? perTxt('Cheval du jour, mois passé', vj.periodes.moisPrecedent) + ' · ' + perTxt('année passée', vj.periodes.anneePrecedente) : '') + '</details></div>';
-    h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>📁 Cumul du test, archive</b> (depuis le ' + fr(t.debut) + (b.termine ? ', test terminé' : ', en cours') + '), un par approche, jamais mélangés :' +
+      (vj && vj.periodes ? perTxt('Cheval du jour, mois passé', vj.periodes.moisPrecedent) + ' · ' + perTxt('année passée', vj.periodes.anneePrecedente) : '') +
+    '<div style="border-top:1px solid #e5d9ae;margin-top:8px;padding-top:8px"><b>Cumul du test</b> (depuis le ' + fr(t.debut) + (b.termine ? ', test terminé' : ', en cours') + '), un par approche, jamais mélangés :' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">' +
       carteBilan('🎯 Multi en 4 combiné · ' + EUR(t.cout) + ' / course', b) +
       carteBilan('🏇 Tiercé combiné · ' + EUR(t.coutTierce) + ' / course', t.bilanTierce || b) +
@@ -475,10 +475,10 @@
         '<br>Misé ' + EUR(vj.bilan.mise) + ' · perçu ' + EUR(vj.bilan.percu) + ' · net ' + netH(vj.bilan.net) +
         (vj.bilan.rendement !== null ? '<br>Rendement <b>' + String(vj.bilan.rendement).replace('.', ',') + ' € par euro misé</b>' : '') +
         '<br><small>Toutes réunions. Bilan séparé du cheval du Quinté, aucune promesse de gain.</small></div>' : '') +
-      '</div></div>';
+      '</div></div></details></div>';
     var dateAffichee = demainTk ? demainTk.date : (tk && tk.date >= t.aujourdhui ? tk.date : null);
     var histo = (t.historique || []).filter(function(x){ return x.date !== dateAffichee; });
-    if (histo.length) h += '<details style="margin-top:10px;border:1px solid #e5d9ae;border-radius:10px;padding:10px;background:#fff"><summary style="cursor:pointer"><b>📁 Archive des tickets (' + histo.length + ')</b> — bilan résumé : ' + b.joues + ' course' + (b.joues > 1 ? 's' : '') + ' jouée' + (b.joues > 1 ? 's' : '') + ', net Multi ' + netH(b.net) + ', Tiercé ' + netH((t.bilanTierce || b).net) + ', 2 sur 4 ' + netH((t.bilanDQ || b).net) + ' <small>(cliquer pour déplier)</small></summary>' + histo.map(function(x){ return ligneTk(x, false); }).join('') + '</details>';
+    if (histo.length) h += '<details style="margin-top:10px;border:1px solid #e5d9ae;border-radius:10px;padding:10px;background:#fff"><summary style="cursor:pointer"><b>📁 Archive des tickets (' + histo.length + ')</b> <small>(cliquer pour déplier)</small></summary>' + histo.map(function(x){ return ligneTk(x, false); }).join('') + '</details>';
     h += '<p class="note2" style="margin:8px 0 0">Après un an de Quintés suivis jour après jour, je resserre le jeu : une seule sélection, trois approches comptées séparément, suivies en public. Bilan à 50 puis 100 courses, sans changer la règle entre-temps.</p></section>';
     z.innerHTML = h;
   }
