@@ -4,31 +4,224 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Entraîneur – Racing Life</title>
-<meta name="description" content="Racing Life : l’architecture du module entraîneurs qui se prépare, structure, installations, matériel et personnel.">
+<meta name="description" content="Racing Life : le module entraîneurs qui se prépare, boxes, matériel, prix et tâches quotidiennes.">
 <meta name="theme-color" content="#1F3A24">
 <link rel="canonical" href="https://n-turf.net/entraineur-manager">
 <link rel="stylesheet" href="/nturf.css?v=20261230boutonstm1">
-<style>.bx{background:#fff;border:1px solid #d9e3d6;border-top:3px solid #B8892A;padding:12px 14px;margin:0 0 12px;color:#1F3A24}.bx h2{font-size:19px;margin:0 0 6px}.gros{font-size:34px;font-weight:800;line-height:1.1}.ln{display:flex;gap:8px;justify-content:space-between;border-top:1px solid #eef2ec;padding:8px 0;flex-wrap:wrap}.st{color:#6b756d;font-size:13px}.barre{height:14px;background:#eef2ec;border:1px solid #cfd9cc}.barre i{display:block;height:100%;background:#2F8F5B}.liens{display:flex;gap:6px;flex-wrap:wrap}.liens a{border:1px solid #B9CDB4;background:#fff;color:#1F3A24;text-decoration:none;padding:7px 10px;font-weight:700}.act a{background:#1F3A24;color:#fff;border-color:#1F3A24}.act a.alt{background:#fff;color:#1F3A24}.etape{margin:6px 0}.etape b{color:#1F3A24}.archi{background:#fdf6e3}.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}.mod{background:#fff;border:1px solid #d9e3d6;border-top:3px solid #2F8F5B;padding:12px}.mod h3{margin:0 0 6px;font-size:17px;color:#1F3A24}.mod ul{margin:6px 0 10px;padding-left:18px}.mod li{margin:3px 0}.gele{display:inline-block;border:1px solid #B8892A;background:#fdf6e3;color:#6b5a1e;padding:7px 10px;font-weight:700;font:inherit;cursor:not-allowed;opacity:.85}.niv{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.niv span{border:1px solid #B9CDB4;background:#eef6ee;padding:7px 10px;font-weight:700}</style>
+<style>.bx{background:#fff;border:1px solid #d9e3d6;border-top:3px solid #B8892A;padding:12px 14px;margin:0 0 12px;color:#1F3A24}.gele{display:inline-block;border:1px solid #B8892A;background:#fdf6e3;color:#6b5a1e;padding:7px 10px;font-weight:700;font:inherit;cursor:not-allowed;opacity:.85}
+.ent .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.ent .card{background:#fff;border:1px solid #cfe3d4;border-top:3px solid #d3b878;padding:14px;margin:0 0 12px}.ent .big{font-size:26px;color:#1f6b3a;font-variant-numeric:tabular-nums}.ent .row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:baseline;border-bottom:1px solid #e5eee7;padding:8px 0}.ent .row>*{min-width:0}.ent .row>:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ent .row3{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;gap:12px;align-items:baseline;border-bottom:1px solid #e5eee7;padding:8px 0}.ent .row3>*{min-width:0}.ent .row3>:nth-child(2),.ent .row3>:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ent .head{font-weight:bold;color:#1f6b3a;border-bottom:2px solid #d3b878}.ent .clarity{background:#fdf6e3;border:2px solid #d3b878;padding:16px;margin:14px 0;text-align:center}.ent .clarity .gros{font-size:32px;line-height:1.15;color:#1f6b3a;font-weight:bold}.ent .clarity .suite{font-size:18px;line-height:1.35;margin-top:8px}.ent .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.ent .compare .card{border:2px solid #d3b878}.ent .compare .fourni{background:#fdf6e3}.ent .prixglobal{font-size:36px;line-height:1.1;color:#1f6b3a;font-weight:bold;font-variant-numeric:tabular-nums}.ent .prixglobal small{font-size:16px;color:#17351f}.ent .gold{background:#fdf6e3}.ent .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ent h2{color:#1f6b3a}.ent small{color:#555}
+@media(max-width:640px){.ent .row{grid-template-columns:minmax(0,1fr) 125px;gap:8px;font-size:14px}.ent .row3{grid-template-columns:minmax(0,1fr) 102px 102px;gap:7px;font-size:13.5px}.ent .big{font-size:22px}.ent .clarity .gros{font-size:26px}.ent .clarity .suite{font-size:16px}.ent .compare{grid-template-columns:1fr}.ent .prixglobal{font-size:30px}}</style>
 </head>
 <body data-page="ecurie">
 <main>
 <h1>Entraîneur</h1>
-<p class="lead">Le module entraîneurs Racing Life se prépare : voici son architecture, pour comprendre la suite. <a href="/metiers-manager.html">Le règlement des permis</a></p>
-<section class="bx archi" aria-label="Architecture du module entraîneurs">
-<h2>L’architecture du module entraîneurs</h2>
-<p>Voici la suite, pour que chaque membre comprenne ce qui se prépare. <b>Aucun prix n’est indiqué pour le moment.</b> Les actions du module sont <b>gelées</b> : on peut regarder l’architecture, rien ne s’achète, rien ne se loue et rien ne se paie pour l’instant.</p>
-<div class="mods">
-<article class="mod"><h3>1. Ma structure d’entraîneur</h3><p>Un entraîneur a besoin d’une structure. Soit il la loue, soit il l’achète. Sans structure, il ne peut pas recevoir de chevaux à l’entraînement.</p><ul><li>Choisir la taille de l’écurie et le nombre de boxes</li><li>Louer pour démarrer, changer de taille ou arrêter</li><li>Acheter pour s’installer durablement, dans le patrimoine</li><li>Entretien de la structure à prévoir</li></ul><button class="gele" type="button" disabled aria-disabled="true">Louer ou acheter ma structure — en préparation</button></article>
-<article class="mod"><h3>2. Le terrain et les installations</h3><p>Pour que ses chevaux soient performants, il faut un terrain pour les entraîner, à louer ou à acheter.</p><ul><li>Terrain d’entraînement, paddocks et herbe</li><li>Piste d’entraînement, trot et galop</li><li>Marcheur et rond de longe</li><li>Sulky d’entraînement au trot, matériel au galop</li><li>Douche, aire de pansage et sellerie</li><li>Van de transport pour les courses</li></ul><button class="gele" type="button" disabled aria-disabled="true">Choisir mes installations — en préparation</button></article>
-<article class="mod"><h3>3. Tout le matériel à prévoir</h3><p>Il faut penser à tout le matériel, pas seulement aux boxes et à la piste.</p><ul><li>Écurie et boxes : mangeoires, abreuvoirs, stockage, outils</li><li>Alimentation et litière : foin, rations, compléments</li><li>Matériel trot : harnais, sulkys, protections</li><li>Matériel galop : selles, bridons, casaques, protections</li><li>Couvertures, pansage, soins et santé</li><li>Entretien des installations et des machines</li><li>Transport, sécurité, bureau et suivi des chevaux</li></ul><button class="gele" type="button" disabled aria-disabled="true">Équiper mon écurie — en préparation</button></article>
-<article class="mod"><h3>4. Les niveaux d’équipement</h3><p>Plus l’entraîneur investit dans sa structure, ses installations et son matériel, mieux ses chevaux sont préparés, et plus son pourcentage sur les allocations monte.</p><div class="niv"><span>Essentiel</span><span>Confort</span><span>Performance</span></div><ul><li>Essentiel : démarrer proprement</li><li>Confort : mieux suivre chaque cheval</li><li>Performance : le haut niveau, pour attirer les meilleurs chevaux</li></ul><button class="gele" type="button" disabled aria-disabled="true">Mon niveau d’équipement — en préparation</button></article>
-<article class="mod"><h3>5. Les chevaux et les propriétaires</h3><p>Une fois la structure prête, l’entraîneur reçoit des chevaux et suit chaque propriétaire.</p><ul><li>Recevoir un cheval en pension normale</li><li>Ou en carrière, frais à la charge de l’entraîneur</li><li>Contrats, engagements et prochaines courses</li><li>Comptes rendus aux propriétaires</li></ul><button class="gele" type="button" disabled aria-disabled="true">Recevoir des chevaux — en préparation</button></article>
-<article class="mod"><h3>6. Le personnel et les intervenants</h3><p>Un centre d’entraînement ne tourne pas tout seul.</p><ul><li>Palefrenier pour les soins quotidiens</li><li>Driver ou jockey pour le travail et les courses</li><li>Vétérinaire, maréchal-ferrant et dentiste à prévoir</li><li>Planning du personnel et des soins</li></ul><button class="gele" type="button" disabled aria-disabled="true">Mon personnel — en préparation</button></article>
-<article class="mod"><h3>7. Les soins quotidiens</h3><p>La qualité des soins fait la performance des chevaux.</p><ul><li>Le matin : box, foin, ration, brossage et pieds</li><li>Le soir : foin et ration</li><li>Nettoyage complet du box chaque semaine</li><li>Qualité des soins suivie cheval par cheval</li></ul><button class="gele" type="button" disabled aria-disabled="true">Les soins de mon centre — en préparation</button></article>
-<article class="mod"><h3>8. Mon argent d’entraîneur</h3><p>Tout sera suivi au même endroit, en gros et sans se triturer le cerveau.</p><ul><li>Pensions reçues</li><li>Pourcentages sur les allocations</li><li>Frais de structure, de matériel et de soins</li><li>Net du mois et patrimoine du centre</li></ul><button class="gele" type="button" disabled aria-disabled="true">Mon argent d’entraîneur — en préparation</button></article>
-</div>
-<p class="st" style="margin-top:10px">Architecture en préparation, sans prix indiqué et actions gelées. Les modules s’ouvriront un par un, quand ils seront prêts.</p>
+<p class="lead">Le module entraîneurs Racing Life se prépare : voici les boxes, le matériel, les prix et les tâches quotidiennes, pour comprendre la suite. <a href="/metiers-manager.html">Le règlement des permis</a></p>
+<section class="bx" aria-label="Module entraîneurs en préparation">
+<p><b>En préparation, actions gelées :</b> on peut regarder les prix et les tâches, rien ne s’achète, rien ne se loue et rien ne se paie pour l’instant. Les boutons s’ouvriront quand le module sera prêt.</p>
 </section>
+<div class="ent">
+
+
+
+<h2>1<sup>er</sup> point : ma structure d’entraîneur, box par box</h2>
+<p>Un entraîneur a besoin d’une structure. <b>On démarre box par box : soit il loue, soit il achète.</b> Sans box, il ne peut pas recevoir de chevaux à l’entraînement. <b>Le matériel n’est pas inclus</b> : il se loue ou s’achète à part, au point suivant. <b>En location : 1 loyer d’avance payé de suite + 3 mois de caution encaissable de suite, à la commande. En fin de location, la caution est rendue.</b> <b>Achat payable de suite à la commande.</b></p>
+<div class="clarity"><div class="gros">Louer un box : 750 fers / mois + caution</div><div class="suite">À la commande, par box : <b>1 loyer d’avance, 750 fers</b>, + <b>caution 3 mois, 2 250 fers</b>, encaissable de suite.<br><b>Total à payer de suite : 3 000 fers par box.</b><br>En fin de location, <b>la caution de 2 250 fers est rendue</b>.</div></div>
+<h3>Prix global par box en location : matériel non fourni ou fourni</h3>
+<p>Pour démarrer avec <b>1 box au trot</b>, voici le prix complet, sans surprise. Les consommables du cheval, <b>650 fers par mois</b>, sont les mêmes dans les deux cas.</p>
+<section class="compare">
+<article class="card"><h3>Location, matériel NON fourni</h3><div class="prixglobal">750 fers <small>/ mois et par box</small></div>
+<div class="row"><span>Box loué</span><b>750 fers / mois</b></div>
+<div class="row"><span>Matériel de base</span><b>non fourni · 0 fers</b></div>
+<div class="row"><span><b>Prix global, hors consommables</b></span><b>750 fers / mois</b></div>
+<div class="row"><span>Consommables du cheval</span><b>650 fers / mois</b></div>
+<div class="row"><span><b>Prix global avec consommables</b></span><b>1 400 fers / mois</b></div>
+<div class="row"><span>À payer de suite à la commande</span><b>3 000 fers</b></div>
+<p><b>La différence :</b> le box est vide. Il faut louer ou acheter le matériel à part avant de pouvoir entraîner correctement.</p></article>
+<article class="card fourni"><h3>Location, matériel FOURNI</h3><div class="prixglobal">1 680 fers <small>/ mois pour 1 box</small></div>
+<div class="row"><span>Box loué</span><b>750 fers / mois</b></div>
+<div class="row"><span>Matériel de base loué et fourni</span><b>930 fers / mois</b></div>
+<div class="row"><span><b>Prix global, hors consommables</b></span><b>1 680 fers / mois</b></div>
+<div class="row"><span>Consommables du cheval</span><b>650 fers / mois</b></div>
+<div class="row"><span><b>Prix global avec consommables</b></span><b>2 330 fers / mois</b></div>
+<div class="row"><span>À payer de suite à la commande</span><b>3 930 fers</b></div>
+<p><b>La différence : + 930 fers par mois.</b> La liste de base est fournie en location, on peut démarrer tout de suite. Le matériel loué n’appartient pas à l’entraîneur : louer coûte cher, acheter dure.</p></article>
+</section>
+<section class="card"><h3>Exemples en location, prix global par mois, hors consommables</h3>
+<div class="row3 head"><span>Nombre de boxes</span><span>Matériel non fourni</span><span>Matériel fourni</span></div>
+<div class="row3"><span>1 box</span><b>750 fers / mois</b><b>1 680 fers / mois</b></div>
+<div class="row3"><span>3 boxes</span><b>2 250 fers / mois</b><b>3 380 fers / mois</b></div>
+<div class="row3"><span>6 boxes</span><b>4 500 fers / mois</b><b>5 930 fers / mois</b></div>
+<div class="row3"><span>12 boxes</span><b>9 000 fers / mois</b><b>11 030 fers / mois</b></div>
+<div class="row3 head"><span>Prix moyen fourni, par box</span><span>1 box</span><span>3 · 6 · 12 boxes</span></div>
+<div class="row3"><span>Matériel fourni, par box et par mois</span><b>1 680 fers</b><b>1 127 · 988 · 919 fers</b></div>
+<p><small>La piste et le matériel commun ne sont comptés qu’une fois, même avec plusieurs boxes. L’équipement du box et les couvertures sont comptés par box. À la commande, dans les deux cas : 1 loyer d’avance + 3 mois de caution par box, caution rendue en fin de location. En matériel fourni, le premier mois de location du matériel s’ajoute de suite : pour 1 box, 3 000 + 930 = 3 930 fers. Prix en préparation.</small></p></section>
+<div class="clarity"><div class="gros">Acheter un box : 15 000 fers, sans matériel</div><div class="suite"><b>Payable de suite à la commande.</b><br><b>Matériel non inclus</b> : à louer ou à acheter à part.<br>Plus de loyer ensuite, entretien à la charge de l’entraîneur.</div></div>
+<h3>Prix global en achat : sans matériel ou avec matériel</h3>
+<p>Même principe qu’en location, pour démarrer avec <b>1 box au trot</b>. Le prix des matériaux est affiché en évidence, ligne par ligne, pour que chacun voie ce qu’il paie et ce qui lui manque s’il achète sans matériel.</p>
+<section class="compare">
+<article class="card"><h3>Achat, SANS matériel</h3><div class="prixglobal">15 000 fers <small>pour 1 box</small></div>
+<div class="row"><span>Box acheté</span><b>15 000 fers</b></div>
+<div class="row"><span>Matériel de base</span><b>non inclus · 0 fers</b></div>
+<div class="row"><span>Piste de 1 500 m</span><b>non incluse · 0 fers</b></div>
+<div class="row"><span><b>Prix global à payer de suite</b></span><b>15 000 fers</b></div>
+<p><b>La différence :</b> le box est à l’entraîneur, mais il est vide. Sans piste, sans sulky, sans harnais, sans équipement de box, on ne peut pas faire marcher l’écurie correctement.</p>
+<p><b>Sans marcheur, on peut faire marcher ses chevaux soi-même, mais ce n’est pas le même ratio.</b> Proposition : <b>marcheur = 100 points de marche</b> ; <b>les faire marcher soi-même = 60 points</b>, donc mieux que rien, mais moins régulier et moins complet que le marcheur. Si on n’a pas de marcheur <b>et</b> qu’on ne les fait pas marcher soi-même, <b>0 point et perte de points</b> : récupération moins bonne, forme en baisse et pourcentage qui reste au plus bas, <b>15 % trot · 14 % galop</b>.</p></article>
+<article class="card fourni"><h3>Achat, AVEC matériel</h3><div class="prixglobal">30 100 fers <small>pour 1 box, hors piste</small></div>
+<div class="row"><span>Box acheté</span><b>15 000 fers</b></div>
+<div class="row"><span><b>Matériel de base acheté, hors piste</b></span><b>15 100 fers</b></div>
+<div class="row"><span>Sulky d’entraînement</span><b>4 000 fers</b></div>
+<div class="row"><span>Harnais complet</span><b>3 000 fers</b></div>
+<div class="row"><span>Équipement du box</span><b>2 000 fers</b></div>
+<div class="row"><span>Couvertures et licols</span><b>1 500 fers</b></div>
+<div class="row"><span>Pansage</span><b>1 500 fers</b></div>
+<div class="row"><span>Soins de base</span><b>1 200 fers</b></div>
+<div class="row"><span>Nettoyage de l’écurie</span><b>1 000 fers</b></div>
+<div class="row"><span>Sécurité</span><b>900 fers</b></div>
+<div class="row"><span><b>Prix global, hors piste</b></span><b>30 100 fers</b></div>
+<div class="row"><span>Piste de 1 500 m, en plus</span><b>50 000 fers</b></div>
+<div class="row"><span><b>Prix global avec piste</b></span><b>80 100 fers</b></div>
+<p><b>La différence : + 15 100 fers de matériaux</b> hors piste, <b>+ 65 100 fers</b> avec la piste. Le matériel appartient à l’entraîneur, compte dans son patrimoine, les chevaux peuvent travailler et être soignés correctement, et le pourcentage peut monter : <b>18 % trot · 17 % galop</b> en installations achetées, jusqu’à <b>20 % trot · 19 % galop</b> en centre complet.</p>
+<p><b>Le marcheur reste un rajout :</b> louer <b>300 fers / mois</b> ou acheter <b>18 000 fers</b>. Sans marcheur, on peut les faire marcher soi-même, mais au <b>ratio moindre : 60 points au lieu de 100</b> avec le marcheur. <b>Sans marcheur et chevaux pas faits marcher : 0 point et perte de points.</b></p></article>
+</section>
+<section class="card"><h3>Exemples en achat, prix global à payer de suite</h3>
+<div class="row3 head"><span>Nombre de boxes</span><span>Sans matériel</span><span>Avec matériel, hors piste</span></div>
+<div class="row3"><span>1 box</span><b>15 000 fers</b><b>30 100 fers</b></div>
+<div class="row3"><span>3 boxes</span><b>45 000 fers</b><b>67 100 fers</b></div>
+<div class="row3"><span>6 boxes</span><b>90 000 fers</b><b>122 600 fers</b></div>
+<div class="row3"><span>12 boxes</span><b>180 000 fers</b><b>233 600 fers</b></div>
+<div class="row3 head"><span>Avec la piste de 1 500 m en plus</span><span>Piste</span><span>Prix global avec piste</span></div>
+<div class="row3"><span>1 box</span><span>50 000 fers</span><b>80 100 fers</b></div>
+<div class="row3"><span>3 boxes</span><span>50 000 fers</span><b>117 100 fers</b></div>
+<div class="row3"><span>6 boxes</span><span>50 000 fers</span><b>172 600 fers</b></div>
+<div class="row3"><span>12 boxes</span><span>50 000 fers</span><b>283 600 fers</b></div>
+<p><small>La piste et le matériel commun ne sont comptés qu’une fois, même avec plusieurs boxes. L’équipement du box, 2 000 fers, et les couvertures et licols, 1 500 fers, sont comptés par box. Au galop, selle et bridon, 3 000 fers, à la place du sulky et du harnais selon la discipline. Tout est payable de suite à la commande. Sans marcheur et si on ne fait pas marcher les chevaux : perte de points de récupération, de forme et de pourcentage. Prix en préparation.</small></p></section>
+<section class="grid">
+<article class="card"><h3>Louer, box par box</h3><p>Pour démarrer sans immobiliser sa fortune, un box à la fois.</p><div class="clarity"><div class="gros">750 fers / mois + caution</div><div class="suite">1 loyer d’avance + caution 3 mois = <b>3 000 fers de suite par box</b>. Caution rendue en fin de location.</div></div>
+<div class="row"><span>Location par box</span><b>750 fers / mois</b></div>
+<div class="row"><span>À la commande, par box : 1 loyer d’avance</span><b>750 fers</b></div>
+<div class="row"><span>À la commande, par box : caution 3 mois, encaissable de suite</span><b>2 250 fers</b></div>
+<div class="row"><span><b>Total à payer de suite, par box</b></span><b>3 000 fers</b></div>
+<div class="row3 head"><span>Exemple</span><span>Par mois</span><span>De suite</span></div>
+<div class="row3"><span>1 box</span><span>750 fers</span><b>3 000 fers</b></div>
+<div class="row3"><span>3 boxes</span><span>2 250 fers</span><b>9 000 fers</b></div>
+<div class="row3"><span>6 boxes</span><span>4 500 fers</span><b>18 000 fers</b></div>
+<div class="row3"><span>12 boxes</span><span>9 000 fers</span><b>36 000 fers</b></div>
+<div class="row"><span>Caution rendue en fin de location, par box</span><b>2 250 fers</b></div>
+<p><b>1 loyer d’avance payé de suite + 3 mois de caution encaissable de suite, à la commande</b> (750 + 2 250 = 3 000 fers par box), puis le loyer part chaque mois de la trésorerie. <b>En fin de location, la caution est rendue</b> : 2 250 fers par box. On peut ajouter un box, en rendre un, ou arrêter la location. Les boxes loués ne font pas partie du patrimoine.</p>
+<p><b>Matériel non inclus</b> dans la location du box : à louer ou à acheter à part.</p>
+<div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Louer un box · 750 fers / mois — en préparation</button></div></article>
+<article class="card"><h3>Acheter, box par box</h3><p>Pour s’installer durablement et faire grandir son patrimoine, un box à la fois.</p><div class="clarity"><div class="gros">15 000 fers, sans matériel</div><div class="suite"><b>Payable de suite à la commande.</b> Matériel non inclus, à louer ou à acheter à part.</div></div>
+<div class="row"><span>Achat par box</span><b>15 000 fers</b></div>
+<div class="row"><span>Exemple : 1 box</span><b>15 000 fers</b></div>
+<div class="row"><span>Exemple : 3 boxes</span><b>45 000 fers</b></div>
+<div class="row"><span>Exemple : 6 boxes</span><b>90 000 fers</b></div>
+<div class="row"><span>Exemple : 12 boxes</span><b>180 000 fers</b></div>
+<p><b>Payable de suite à la commande.</b> Plus de loyer ensuite, mais l’entretien reste à la charge de l’entraîneur. Chaque box acheté compte dans la fortune globale et peut être revendu.</p>
+<p><b>Matériel non inclus</b> dans l’achat du box : à louer ou à acheter à part.</p>
+<div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Acheter un box · 15 000 fers — en préparation</button></div></article>
+</section>
+<p><small>Règle : démarrer box par box, location 750 fers par mois par box avec 1 loyer d’avance payé de suite + 3 mois de caution encaissable de suite à la commande, soit 3 000 fers par box de suite, caution rendue en fin de location ; achat 15 000 fers par box payable de suite ; matériel non inclus. On peut mélanger : des boxes loués et des boxes achetés dans la même écurie.</small></p>
+
+<h2>2<sup>e</sup> point : le matériel — liste de base et rajouts possibles</h2>
+<p>Le box est loué ou acheté <b>sans matériel</b>. Pour entraîner, il faut ensuite le matériel : <b>une liste de base pour démarrer</b>, puis des <b>rajouts possibles</b> quand l’écurie grandit. Chaque ligne se <b>loue</b> ou s’<b>achète</b>, au choix, ligne par ligne. <b>Louer le matériel coûte cher chaque mois</b> : c’est fait pour démarrer petit. Acheter coûte de suite à la commande, mais ensuite c’est à l’entraîneur, compte dans son patrimoine, et son pourcentage monte.</p>
+<div class="clarity"><div class="gros">Matériel : louer coûte cher, acheter dure</div><div class="suite">Exemple : <b>sulky d’entraînement, louer 100 fers / mois</b> ou acheter 4 000 fers.<br><b>Piste de 1 500 m : louer 500 fers / mois</b> ou acheter 50 000 fers.</div></div>
+
+<h3>La liste de base, pour démarrer</h3>
+<section class="card">
+<div class="row3 head"><span>Matériel de base</span><span>Louer</span><span>Acheter</span></div>
+<div class="row3"><span><b>Piste de 1 500 m</b> · travail quotidien trot et galop</span><b>500 fers / mois</b><b>50 000 fers</b></div>
+<div class="row3"><span><b>Sulky d’entraînement</b> · trot attelé</span><b>100 fers / mois</b><b>4 000 fers</b></div>
+<div class="row3"><span><b>Harnais complet</b> · bridon, mors, guides, œillères, protections</span><b>80 fers / mois</b><b>3 000 fers</b></div>
+<div class="row3"><span><b>Selle et bridon galop</b> · tapis, sangle, étriers, protections</span><b>80 fers / mois</b><b>3 000 fers</b></div>
+<div class="row3"><span><b>Équipement du box, par box</b> · mangeoire, abreuvoir, râtelier à foin</span><b>50 fers / mois</b><b>2 000 fers</b></div>
+<div class="row3"><span><b>Couvertures et licols, par cheval</b> · box, pluie, séchante, licol, longe</span><b>50 fers / mois</b><b>1 500 fers</b></div>
+<div class="row3"><span><b>Pansage</b> · brosses, étrilles, éponges, cure-pieds, tondeuse</span><b>50 fers / mois</b><b>1 500 fers</b></div>
+<div class="row3"><span><b>Soins de base</b> · trousse de secours, thermomètre, bandages, argile, produits des pieds</span><b>40 fers / mois</b><b>1 200 fers</b></div>
+<div class="row3"><span><b>Nettoyage de l’écurie</b> · fourches, pelles, brouette, balais, tuyaux</span><b>30 fers / mois</b><b>1 000 fers</b></div>
+<div class="row3"><span><b>Sécurité</b> · casque, gilet de protection, bottes, gants, extincteur</span><b>30 fers / mois</b><b>900 fers</b></div>
+<div class="row3"><span><b>Consommables, par cheval</b> · foin, litière, rations, compléments, pierre à sel</span><b>650 fers / mois</b><b>—</b></div>
+<p><small>Exemple de départ, 1 box, trot : piste 500 + sulky 100 + harnais 80 + box 50 + couvertures 50 + pansage 50 + soins 40 + nettoyage 30 + sécurité 30 = <b>930 fers / mois de location de matériel</b>, plus 650 fers de consommables par cheval. En achat, la même base hors piste revient à 15 100 fers, piste en plus 50 000 fers. Prix en préparation.</small></p>
+<div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Louer ma liste de base — en préparation</button><button class="gele" type="button" disabled aria-disabled="true">Acheter ma liste de base — en préparation</button></div>
+</section>
+
+<h3>Les rajouts possibles, quand l’écurie grandit</h3>
+<section class="card">
+<div class="row3 head"><span>Rajout</span><span>Louer</span><span>Acheter</span></div>
+<div class="row3"><span><b>Terrain et paddocks</b> · herbe, détente, paddocks clôturés</span><b>400 fers / mois</b><b>40 000 fers</b></div>
+<div class="row3"><span><b>Marcheur</b> · récupération, échauffement, repos actif</span><b>300 fers / mois</b><b>18 000 fers</b></div>
+<p><b>Règle du marcheur, bien claire :</b> on a la possibilité de faire marcher ses chevaux soi-même, <b>mais pas avec le même ratio que le marcheur</b>. Le marcheur fait marcher plusieurs chevaux, régulièrement, sans prendre le temps de l’entraîneur ; soi-même, c’est un cheval après l’autre, donc moins complet.</p>
+<div class="row3 head"><span>Façon de faire marcher les chevaux</span><span>Ratio</span><span>Points de marche</span></div>
+<div class="row3"><span><b>Avec un marcheur</b> · régulier, plusieurs chevaux</span><b>1,00</b><b>100 points</b></div>
+<div class="row3"><span><b>Les faire marcher soi-même</b> · possible, un par un, moins régulier</span><b>0,60</b><b>60 points</b></div>
+<div class="row3"><span><b>Ne pas les faire marcher</b> · sans marcheur et sans marche à la main</span><b>0</b><b>0 point · perte de points</b></div>
+<p><small>Donc : <b>soi-même, ça dépanne et ça évite le zéro, mais ça ne vaut pas le marcheur</b> — 60 points au lieu de 100. Ratios en préparation.</small></p>
+<div class="row3"><span><b>Rond de longe</b> · jeunes chevaux, reprise du travail</span><b>200 fers / mois</b><b>12 000 fers</b></div>
+<div class="row3"><span><b>Sulky de course</b> · roues et pneus de secours</span><b>150 fers / mois</b><b>6 000 fers</b></div>
+<div class="row3"><span><b>Matériel galop complet</b> · selles de course, casaques, toques, protections</span><b>150 fers / mois</b><b>6 000 fers</b></div>
+<div class="row3"><span><b>Douche chaude et aire de pansage</b> · soins après l’effort</span><b>100 fers / mois</b><b>8 000 fers</b></div>
+<div class="row3"><span><b>Sellerie complète</b> · harnais, couvertures, outils, rangement</span><b>250 fers / mois</b><b>15 000 fers</b></div>
+<div class="row3"><span><b>Entretien des installations</b> · herse, rouleau, arrosage, tracteur, tondeuse</span><b>500 fers / mois</b><b>45 000 fers</b></div>
+<div class="row3"><span><b>Van de transport</b> · rampes, séparations, protections de voyage, assurance</span><b>600 fers / mois</b><b>45 000 fers</b></div>
+<div class="row3"><span><b>Pack performance</b> · cardio, balance chevaux, solarium, chronomètre</span><b>700 fers / mois</b><b>60 000 fers</b></div>
+<div class="row3"><span><b>Sécurité renforcée</b> · clôtures électriques, caméras, éclairage de nuit</span><b>200 fers / mois</b><b>12 000 fers</b></div>
+<div class="row3"><span><b>Bureau et suivi des chevaux</b> · ordinateur, planning, carnets de soins, dossiers propriétaires</span><b>150 fers / mois</b><b>8 000 fers</b></div>
+<div class="row3"><span><b>Suivi santé, par cheval</b> · vétérinaire, dentiste, maréchal-ferrant</span><b>150 fers / mois</b><b>—</b></div>
+<p><small>Chaque rajout se loue ou s’achète séparément, payable de suite à la commande pour l’achat, chaque mois pour la location. Plus l’équipement est complet, plus les chevaux sont performants, et plus le pourcentage de l’entraîneur monte. Prix en préparation.</small></p>
+<div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Louer un rajout — en préparation</button><button class="gele" type="button" disabled aria-disabled="true">Acheter un rajout — en préparation</button></div>
+</section>
+
+<h2>3<sup>e</sup> point : les tâches quotidiennes de l’entraîneur</h2>
+<p>Un entraîneur ne fait pas que louer ou acheter des boxes et du matériel : <b>chaque jour, il a des tâches à faire pour chaque cheval</b>. Si une tâche n’est pas faite, le cheval perd des points de forme, de récupération ou de qualité de soins. Le palefrenier peut aider, mais l’entraîneur reste responsable de la journée de ses chevaux.</p>
+<div class="clarity"><div class="gros">Chaque jour, chaque cheval : 100 points à gagner</div><div class="suite">Matin <b>6 h – 12 h</b> · Soir <b>16 h – 23 h</b><br>Tâche faite : points gagnés. Tâche oubliée : <b>points perdus</b>.</div></div>
+<section class="card">
+<div class="row3 head"><span>Tâche quotidienne, par cheval</span><span>Quand</span><span>Points</span></div>
+<div class="row3"><span><b>Foin, ration et eau du matin</b> · vérifier que le cheval mange et boit bien</span><span>Matin</span><b>10 points</b></div>
+<div class="row3"><span><b>Curage du box et rempaillage</b> · crottins retirés, litière propre et sèche</span><span>Matin</span><b>15 points</b></div>
+<div class="row3"><span><b>Pansage et pieds</b> · brossage, cure-pieds, vérifier les membres et les fers</span><span>Matin</span><b>15 points</b></div>
+<div class="row3"><span><b>Travail d’entraînement</b> · piste au trot ou au galop, ou repos prévu au programme</span><span>Matin</span><b>25 points</b></div>
+<div class="row3"><span><b>Marche de récupération</b> · après le travail, ou marche du jour si repos</span><span>Matin</span><b>15 points</b></div>
+<div class="row3"><span><b>Douche et soins après l’effort</b> · douche, argile ou bandages si besoin, couverture adaptée</span><span>Matin</span><b>5 points</b></div>
+<div class="row3"><span><b>Contrôle santé</b> · jambes, appétit, crottins, température si le cheval semble fatigué</span><span>Matin ou soir</span><b>5 points</b></div>
+<div class="row3"><span><b>Foin, ration et eau du soir</b> · dernière tournée, box vérifié pour la nuit</span><span>Soir</span><b>10 points</b></div>
+<div class="row3"><span><b>Total de la journée, par cheval</b></span><span>Matin + soir</span><b>100 points</b></div>
+<p><small>Points en préparation. Une tâche faite à moitié peut donner la moitié des points ; une tâche oubliée donne zéro pour cette tâche. Plusieurs journées incomplètes font baisser la forme du cheval et la qualité des soins : <b>BON +30 % · MOYEN +10 % · MAUVAIS −30 %</b> sur les allocations virtuelles, comme dans le jeu actuel.</small></p>
+</section>
+
+<h3>La marche du jour : marcheur ou soi-même, pas le même ratio</h3>
+<section class="card">
+<p>La marche de récupération vaut <b>15 points</b> dans la journée. Mais selon la façon de faire marcher les chevaux, on ne gagne pas les mêmes points :</p>
+<div class="row3 head"><span>Façon de faire marcher les chevaux</span><span>Ratio</span><span>Points sur 15</span></div>
+<div class="row3"><span><b>Avec un marcheur</b> · régulier, plusieurs chevaux, sans prendre le temps de l’entraîneur</span><b>1,00</b><b>15 points</b></div>
+<div class="row3"><span><b>Les faire marcher soi-même</b> · possible, un cheval après l’autre, moins régulier</span><b>0,60</b><b>9 points</b></div>
+<div class="row3"><span><b>Ne pas les faire marcher</b> · sans marcheur et sans marche à la main</span><b>0</b><b>0 point · perte de points</b></div>
+<p><small>Donc : <b>soi-même, ça dépanne et ça évite le zéro, mais ça ne vaut pas le marcheur</b> — 9 points au lieu de 15 pour la marche du jour, ratio 0,60 au lieu de 1,00. Ratios en préparation.</small></p>
+</section>
+
+<h3>Les tâches de la semaine, en plus du quotidien</h3>
+<section class="card">
+<div class="row3 head"><span>Tâche de la semaine</span><span>Quand</span><span>Si oubliée</span></div>
+<div class="row3"><span><b>Nettoyage complet du box</b> · tout retirer, laver, litière neuve</span><span>1 fois / semaine</span><b>perte de points</b></div>
+<div class="row3"><span><b>Contrôle du matériel</b> · harnais, sulky ou selle, couvertures, protections</span><span>1 fois / semaine</span><b>perte de points</b></div>
+<div class="row3"><span><b>Planning de la semaine</b> · travail, repos, engagements et prochaine course de chaque cheval</span><span>Début de semaine</span><b>perte de points</b></div>
+<div class="row3"><span><b>Compte rendu au propriétaire</b> · comment va le cheval, travail fait, prochaine course</span><span>Chaque semaine</span><b>perte de points</b></div>
+<div class="row3"><span><b>Suivi santé</b> · vétérinaire, dentiste, maréchal-ferrant quand c’est le moment</span><span>Selon le cheval</span><b>perte de points</b></div>
+<p><small>En préparation : les tâches quotidiennes donnent les points du jour, les tâches de la semaine évitent les pertes de points sur la durée.</small></p>
+<div class="actions"><button class="gele" type="button" disabled aria-disabled="true">Faire les tâches du matin — en préparation</button><button class="gele" type="button" disabled aria-disabled="true">Faire les tâches du soir — en préparation</button><button class="gele" type="button" disabled aria-disabled="true">Faire marcher mes chevaux — en préparation</button></div>
+</section>
+
+<h2>Plus j’investis, plus mon pourcentage monte</h2>
+<p>Le pourcentage de l’entraîneur sur les allocations, en pension normale, dépend de son niveau d’équipement. Un entraîneur bien équipé prépare mieux ses chevaux, les propriétaires le voient, et il touche davantage. La carrière 70/30 reste possible à côté.</p>
+<section class="grid">
+<article class="card"><h3>Structure seule</h3><div class="big">15 % trot · 14 % galop</div><p>Boxes loués ou achetés, terrain et piste loués à la séance, pas de marcheur ni de sulky personnel. C’est le départ.</p></article>
+<article class="card"><h3>Installations louées</h3><div class="big">16 % trot · 15 % galop</div><p>Terrain, piste et marcheur loués chaque mois, sulky ou matériel galop loué. Les chevaux travaillent régulièrement dans de bonnes conditions.</p></article>
+<article class="card"><h3>Installations achetées</h3><div class="big">18 % trot · 17 % galop</div><p>Terrain, piste, marcheur et sulky ou matériel galop achetés. L’entraîneur est installé durablement, ses chevaux sont performants au quotidien.</p></article>
+<article class="card gold"><h3>Centre complet</h3><div class="big">20 % trot · 19 % galop</div><p>Tout est acheté : terrain, piste, marcheur, rond de longe, douche, sellerie complète et van. Le haut niveau, pour attirer les meilleurs chevaux.</p></article>
+</section>
+<section class="card"><p>Exemple, allocation de <b>10 000 fers</b> au trot, en pension normale, pourcentage de l’entraîneur :</p><div class="row"><span>Structure seule</span><b>1 500 fers</b></div><div class="row"><span>Installations louées</span><b>1 600 fers</b></div><div class="row"><span>Installations achetées</span><b>1 800 fers</b></div><div class="row"><span>Centre complet</span><b>2 000 fers</b></div><p><small>La pension s’ajoute dans tous les cas. Prix en préparation.</small></p></section>
+
+
+</div>
+<section class="bx"><p>Module entraîneurs en préparation, actions gelées. Les modules s’ouvriront un par un, quand ils seront prêts.</p></section>
 </main>
 <script src="/site.js?v=20270101entraineur1"></script>
 </body>
