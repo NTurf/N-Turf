@@ -1,5 +1,18 @@
 // L'ancienne adresse n-turf.pages.dev renvoie vers n-turf.net (les pages du site ne passent plus par le serveur, pour ne pas épuiser le quota gratuit de Cloudflare)
 if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.net' + location.pathname + location.search + location.hash);
+// Ordinateur : Chrome envoie les liens vers une application installée dans sa fenêtre
+// d'application. Pour Racing Life, le lien doit rester dans le navigateur : on ouvre
+// donc un onglet ordinaire du navigateur (contexte auxiliaire, non capturé par Chrome),
+// uniquement sur ordinateur. Sur téléphone, le lien direct est inchangé.
+document.addEventListener('click', function(e){
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!window.matchMedia('(min-width: 901px) and (pointer: fine)').matches) return;
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="https://racing-life.n-turf.net/"]') : null;
+  if (!a || location.hostname === 'racing-life.n-turf.net') return;
+  e.preventDefault();
+  var onglet = window.open(a.href, '_blank');
+  if (!onglet) location.href = a.href;
+}, true);
 // Économie du quota gratuit Cloudflare : les rafraîchissements automatiques s'arrêtent quand l'onglet est caché
 // ou que personne n'a touché la page depuis 30 minutes (page oubliée ouverte) ; ils repartent au premier geste.
 (function(){
