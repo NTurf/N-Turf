@@ -481,7 +481,9 @@
         return '<article style="flex:1 1 190px;border:1px solid #d3deeb;border-top:5px solid #c9a227;background:#fff;padding:12px;min-width:0">' +
           '<h3 style="margin:0 0 4px;font-size:19px">' + E(c.nom) + '</h3>' +
           '<div style="font-size:30px;line-height:1.1;color:#243a56">' + EUR(c.capital) + '</div>' +
-          '<small>capital de la caisse · départ ' + EUR(c.allocation) + (c.engage ? ' · engagé aujourd’hui ' + EUR(c.engage) : '') + '</small>' +
+          '<small>capital de la caisse · départ ' + EUR(c.allocation) + (c.engage ? ' · engagé aujourd’hui ' + EUR(c.engage) : '') +
+          (c.conditionnelle && c.dateOuverture ? '<br>caisse ouverte le ' + fr(c.dateOuverture) + ', financée par les gains' : '') +
+          (c.transferts ? '<br>transfert d’ouverture vers une caisse conditionnelle : ' + EUR(c.transferts) : '') + '</small>' +
           sel +
           '<dl style="margin:10px 0 0;display:grid;grid-template-columns:1fr auto;gap:5px 8px;font-size:14px">' +
           '<dt style="color:#52657d">Écart connu</dt><dd style="margin:0;text-align:right">' + c.ecartConnu + '</dd>' +
@@ -489,6 +491,20 @@
           '<dt style="color:#52657d">Plafond du jour</dt><dd style="margin:0;text-align:right">' + EUR(c.plafond) + '</dd>' +
           '<dt style="color:#52657d">Palier gagné à</dt><dd style="margin:0;text-align:right">' + EUR(c.seuilPalier) + '</dd></dl>' +
           '<p style="margin:8px 0 0"><small>Palier : ' + E(c.palierTexte) + '.</small></p></article>';
+      }).join('');
+      var cartesCond = (g.conditionnelles || []).filter(function(c){ return !c.ouverte; }).map(function(c){
+        return '<article style="flex:1 1 190px;border:1px dashed #c9a227;border-top:5px solid #52657d;background:#f7fafd;padding:12px;min-width:0">' +
+          '<h3 style="margin:0 0 4px;font-size:19px">' + E(c.nom) + '</h3>' +
+          '<div style="font-size:22px;line-height:1.15;color:#243a56">En attente de trésorerie</div>' +
+          '<small>caisse de ' + EUR(c.allocation) + ', financée uniquement par les gains, sans toucher aux cinq caisses de départ</small>' +
+          '<div style="margin-top:8px;background:#fdf6e3;border:1px solid #d3b878;padding:8px;text-align:center">Ouverture à <b style="font-size:19px">' + EUR(c.seuilOuverture) + '</b> de capital total<br>' +
+          '<small>capital total actuel ' + EUR(c.capitalTotal) + ' · il manque ' + EUR(c.manque) + '</small></div>' +
+          '<dl style="margin:10px 0 0;display:grid;grid-template-columns:1fr auto;gap:5px 8px;font-size:14px">' +
+          '<dt style="color:#52657d">Mise de base</dt><dd style="margin:0;text-align:right">' + EUR(c.base) + '</dd>' +
+          '<dt style="color:#52657d">Écart connu</dt><dd style="margin:0;text-align:right">' + c.ecartConnu + '</dd>' +
+          '<dt style="color:#52657d">Plafond du jour</dt><dd style="margin:0;text-align:right">' + EUR(c.plafond) + '</dd>' +
+          '<dt style="color:#52657d">Palier gagné à</dt><dd style="margin:0;text-align:right">' + EUR(c.seuilPalier) + '</dd></dl>' +
+          '<p style="margin:8px 0 0"><small>' + E(c.baseTexte) + '. Arrêt net si la caisse ne peut plus payer sa mise de base, gains reversés dans cette caisse.</small></p></article>';
       }).join('');
       var bilanLigne = function(c){
         return '<tr><td style="text-align:left">' + E(c.nom) + '</td><td>' + EUR(c.allocation) + '</td><td>' + netH(c.mois.net) + '</td><td>' + netH(c.annee.net) + '</td><td><b>' + EUR(c.capital) + '</b></td></tr>';
@@ -503,8 +519,9 @@
           ((x.arrivee || []).length ? '<br><small>Arrivée : ' + x.arrivee.slice(0, 5).join(' - ') + '</small>' : '') + '</div>';
       }).join('');
       return '<div style="border-top:2px solid #c9a227;padding-top:10px;margin-top:10px">' +
-        '<b style="font-size:22px">Gestion d’étude 2027 : 500 €, cinq caisses séparées</b>' +
+        '<b style="font-size:22px">Gestion d’étude 2027 : 500 €, cinq caisses de départ séparées</b>' +
         '<p style="margin:6px 0">Pas une gestion globale : chaque jeu a sa caisse, son écart connu, sa mise de base et son plafond. Les gains reviennent dans la caisse du jeu qui les a produits. Une caisse qui ne peut plus payer sa mise de base s’arrête et ne pioche jamais dans les autres. Capital fictif d’étude, aucun argent réel engagé par le site, aucune promesse de gain.</p>' +
+        '<p style="margin:6px 0;background:#f7fafd;border-left:5px solid #243a56;padding:10px"><b>Deux caisses en plus, seulement si la trésorerie le permet :</b> le 2 sur 4 en 3 chevaux ouvre une caisse de 75 € quand le capital total atteint 650 €, mise de base 4,50 € en Flexi 50 % ; ensuite seulement, le CGP en 3 chevaux ouvre une caisse de 75 € quand le capital total atteint 800 €, mise de base 6 € en Flexi 50 %. Chaque ouverture est financée par les seuls gains excédentaires des caisses au-dessus de leur capital de départ, sans faire repasser une caisse donneuse sous son départ. Tant que le seuil n’est pas atteint, le jeu ne démarre pas.</p>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;text-align:center">' +
         '<div style="flex:1 1 140px;border:1px solid #d3deeb;background:#f7fafd;padding:10px"><b style="display:block;font-size:26px">500 €</b>capital de départ 2027</div>' +
         '<div style="flex:1 1 140px;border:1px solid #d3deeb;background:#f7fafd;padding:10px"><b style="display:block;font-size:26px">' + EUR(g.capitalRestant) + '</b>capital total des caisses</div>' +
@@ -512,14 +529,14 @@
         '<div style="flex:1 1 140px;border:1px solid #d3deeb;background:#f7fafd;padding:10px"><b style="display:block;font-size:26px">18 €</b>si les cinq jeux partent le même jour aux mises de base</div></div>' +
         '<p style="margin:6px 0;background:#fdf6e3;border-left:5px solid #c9a227;padding:10px"><b>Lecture honnête :</b> jouer les cinq jeux tous les jours aux mises de base coûterait 18 € par jour, donc les 500 € partiraient en moins de 28 jours sans retours. Le déclenchement est donc écrit et toujours le même : chaque jour où la sélection est figée avant le départ, une caisse joue sa mise de base si elle peut la payer ; elle ne passe au palier supérieur que si elle a gagné et atteint 150 % de son capital de départ ; l’écart en cours est affiché à côté de l’écart connu, mais il ne fait jamais doubler la mise. Pas de martingale.</p>' +
         (dateLignes ? '<p style="margin:8px 0 0"><b>Lignes figées du ' + fr(dateLignes) + '</b>, réglées aux rapports officiels.</p>' : '') +
-        '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">' + cartes + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">' + cartes + cartesCond + '</div>' +
         '<b style="font-size:19px">Bilan du mois et de l’année en cours</b>' +
         '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><thead><tr style="background:#243a56;color:#fff">' +
         '<th style="text-align:left;padding:8px 5px">Jeu</th><th style="padding:8px 5px">Départ</th><th style="padding:8px 5px">Mois</th><th style="padding:8px 5px">Année</th><th style="padding:8px 5px">Capital</th></tr></thead><tbody>' +
         g.caisses.map(bilanLigne).join('') +
         '<tr><td style="text-align:left"><b>Total</b></td><td><b>500,00 €</b></td><td>' + netH(g.mois.net) + '</td><td>' + netH(g.annee.net) + '</td><td><b>' + EUR(g.capitalRestant) + '</b></td></tr>' +
         '</tbody></table>' +
-        '<p style="margin:6px 0"><small>Au départ de l’année, le mois et l’année sont à zéro en vue directe. Chaque mois terminé part ensuite dans les archives.</small></p>' +
+        '<p style="margin:6px 0"><small>Au départ de l’année, le mois et l’année sont à zéro en vue directe. Chaque mois terminé part ensuite dans les archives. Les caisses conditionnelles ouvertes apparaissent dans ce bilan dès leur ouverture ; leur capital de 75 € vient d’un transfert interne de gains, le capital de départ de l’année reste 500 €.</small></p>' +
         '<details style="border:1px solid #d3deeb;padding:10px 12px;background:#fff"><summary style="cursor:pointer;font-weight:700">Archives de la gestion : mois passé, année passée et historique jour par jour</summary>' +
         '<p style="margin:8px 0">Mois passé : misé ' + EUR(g.moisPrecedent.mise) + ', rapporté ' + EUR(g.moisPrecedent.percu) + ', net ' + netH(g.moisPrecedent.net) +
         ' · Année passée : misé ' + EUR(g.anneePrecedente.mise) + ', rapporté ' + EUR(g.anneePrecedente.percu) + ', net ' + netH(g.anneePrecedente.net) + '.</p>' +
