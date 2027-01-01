@@ -1,7 +1,8 @@
 // DEUX CHEVAUX N-TURF, BIEN SÉPARÉS (27/12/2026, Bruno) :
 // 1) Le CHEVAL DU QUINTÉ : dans la course du Quinté+ seulement, en plus des trois
-//    approches du ticket test. Critère : le cheval ayant le maximum de chances
-//    d'être dans les trois. Figé avant le départ, jamais modifié ensuite, bilan
+//    approches du ticket test. Depuis le 01/01/2027 (Bruno) : la base du jour
+//    issue des données Quinté du jour passe en premier, repli sur le critère
+//    historique si elle est absente. Figé avant le départ, jamais modifié ensuite, bilan
 //    séparé (1 € gagnant + 1 € placé). Candidat interne le plus solide mesuré
 //    dans les 3 (archive 264 courses, jamais affiché publiquement, aucune promesse).
 //    Table historique td_cheval_jour conservée : le bilan commencé le 26/12 continue.
@@ -49,6 +50,7 @@ async function candidatQuinte(db, iso) {
   if (!q || !q.lignes) return null;
   const m = recalculerQuinte(JSON.parse(JSON.stringify(q)));
   const ordre = [];
+  if (q.perso && q.perso.length) ordre.push(q.perso[0]);
   if (m.signal && m.signal.length === 1) ordre.push(m.signal[0]);
   if (m.plusCiteUnique) ordre.push(m.plusCiteUnique);
   ordre.push(...classementCommun(q));
