@@ -372,7 +372,7 @@ export async function assurerNotesCheval(db, nom, courses) {
       if (notes[x.num]) connues.set(`${x.jour}|${x.r}|${x.c}|${x.num}`, notes[x.num]);
     }));
     for (const x of cinq) {
-      const note = connues.get(`${x.jour}|${x.r}|${x.c}|${x.num}`);
+      const note = connues.get(`${x.jour}|${x.r}|${x.c}|${x.num}`) || noteDetaillee('', x);
       if (note) x.note = note;
     }
   } catch (e) { /* notes indisponibles : la fiche garde ses faits officiels */ }

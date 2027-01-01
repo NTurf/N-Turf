@@ -337,7 +337,7 @@ export async function apercuCheval(db, nom, fam, remplir) {
   await prepNotes(db).catch(() => {});
   let rows = [];
   try {
-    rows = ((await db.prepare(`SELECT x.jour, x.reunion, x.course, x.hippo, x.prix, x.disc, x.place, x.num,
+    rows = ((await db.prepare(`SELECT x.jour, x.reunion, x.course, x.hippo, x.prix, x.disc, x.place, x.num, x.dist, x.spec, x.fer, x.rk, x.recul,
         (SELECT COUNT(*) FROM an_partants y WHERE y.jour = x.jour AND y.reunion = x.reunion AND y.course = x.course AND y.place IS NOT NULL) AS partants,
         n.texte AS note
       FROM an_partants x
@@ -350,9 +350,9 @@ export async function apercuCheval(db, nom, fam, remplir) {
   // synthèse dès l'ouverture de la course) ne lit que la dernière course ;
   // l'aperçu d'un cheval regardé remplit ses cinq dernières courses.
   const manquantes = rows.filter((x) => !x.note && (!remplir || x === rows[0]));
-  if (manquantes.length) {
-    const cibles = manquantes.map((x) => ({ jour: x.jour, r: x.reunion, c: x.course, num: x.num,
-      place: x.place, hippo: x.hippo || '', prix: x.prix || '', ligne: x }));
+  if (rows.length) {
+    const cibles = rows.map((x) => ({ jour: x.jour, r: x.reunion, c: x.course, num: x.num,
+      place: x.place, hippo: x.hippo || '', prix: x.prix || '', partants: x.partants, dist: x.dist, spec: x.spec, fer: x.fer, rk: x.rk, recul: x.recul, ligne: x }));
     await assurerNotesCheval(db, nomBase, cibles).catch(() => {});
     for (const cible of cibles) if (cible.note) cible.ligne.note = cible.note;
   }
