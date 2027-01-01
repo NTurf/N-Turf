@@ -8,7 +8,12 @@
 body>header{display:block;padding:0}
 main{max-width:none;margin:0;padding:calc(var(--espace) + 7px);background:var(--fond)}
 #zone{display:grid;grid-template-columns:minmax(420px,38%) minmax(0,62%);gap:calc(var(--espace) + 3px);align-items:start}
-#zone[hidden],#res[hidden]{display:none}
+#zone[hidden],#res[hidden],#refus[hidden]{display:none}
+#refus{max-width:720px;margin:18px auto;padding:18px;text-align:center;font-size:15px;line-height:1.45}
+#refus h1{font-size:24px;margin:0 0 10px}
+#refus .actions{justify-content:center;margin-top:14px}
+#refus a.btn{display:inline-block;padding:9px 16px;border:1.5px solid var(--marine);background:var(--marine);color:#fff;text-decoration:none}
+#refus a.btn.plain{background:#fff;color:var(--texte);border-color:var(--dore)}
 .c-titre,main .c-res,.c-test{grid-column:1/-1}.c-cal{grid-column:1;grid-row:3}.c-etapes{grid-column:1;grid-row:4}.c-tableau{grid-column:2;grid-row:3/span 2}
 main .card{background:var(--carte);border:var(--bord) solid var(--encadre);border-top:2px solid var(--dore);padding:var(--espace) calc(var(--espace) + 2px);margin:0;border-radius:var(--coin)}
 main .card p{margin:1px 0}main .card h1{font-family:Arial,Helvetica,sans-serif;font-size:calc(var(--taille) + 2.5px);margin:0;font-weight:normal;display:inline;text-transform:none;letter-spacing:normal}main .card h2{font-family:Arial,Helvetica,sans-serif;font-size:calc(var(--taille) + .5px);margin:0;font-weight:normal;color:var(--texte);text-transform:none;letter-spacing:normal}
@@ -94,9 +99,13 @@ body>header{position:sticky;top:0;z-index:10;height:auto;min-height:0;font-famil
 
 <main>
 <nav class="navq" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a class="on" aria-current="page" href="/admin-outil-quinte.html">Mon algorithme</a><a href="/hippodrome.html#quinte">Pronos Hippodrome</a><a href="/hippodrome.html#photos">Photos</a><a href="/ticket-du-jour.html">Ticket Bruno</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
-<section class="card" id="refus" hidden>
+<section class="card" id="refus">
 <h1>Mon algorithme Quinté+</h1>
-<p>Cette page est réservée aux membres connectés. <a href="/inscription.html#connexion">Connecte-toi</a> ou <a href="/inscription.html">inscris-toi gratuitement</a>.</p>
+<p id="refusTexte">Chargement de ton algorithme Quinté+…</p>
+<div class="actions" id="refusActions" hidden>
+<a class="btn" href="/inscription.html#connexion">Se connecter</a>
+<a class="btn plain" href="/inscription.html">S’inscrire gratuitement</a>
+</div>
 </section>
 <div id="zone" hidden>
 <section class="card c-titre">
@@ -615,6 +624,11 @@ function dessinerPanneauDesign(){
   messageDesign('Doux par défaut en aperçu. Enregistre le brouillon ou publie le design pour le garder.');
  };
 }
+function montrerConnexion(message){
+ var r=$('refus');r.hidden=false;$('zone').hidden=true;
+ $('refusTexte').textContent=message||'Cette page est réservée aux membres connectés. Connecte-toi pour retrouver ton algorithme Quinté+ et tes réglages gardés.';
+ $('refusActions').hidden=false;
+}
 function init(){
  $('crit').innerHTML=GROUPES.map(function(g,gi){
   return '<div class="groupe"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><div class="crit">'
@@ -635,11 +649,16 @@ function init(){
  $('btnRien').onclick=function(){document.querySelectorAll('#crit input,#rangs input').forEach(function(x){x.checked=false});montrerResultat();dessinerTableau()};
  $('btnTout').onclick=function(){document.querySelectorAll('#crit input').forEach(function(x){x.checked=true});montrerResultat();dessinerTableau()};
  $('btnTest').onclick=testerArchive;
- fetch(API_OUTIL).then(function(r){
-  if(r.status===403){$('refus').hidden=false;throw new Error('refus')}
+ var controleur=('AbortController' in window)?new AbortController():null;
+ var minuteur=controleur?setTimeout(function(){controleur.abort()},15000):null;
+ fetch(API_OUTIL,controleur?{signal:controleur.signal}:undefined).then(function(r){
+  if(minuteur)clearTimeout(minuteur);
+  if(r.status===401||r.status===403){montrerConnexion();throw new Error('refus')}
+  if(!r.ok)throw new Error('outil indisponible');
   return r.json();
  }).then(function(j){
-  if(j.erreur){$('refus').hidden=false;$('refus').querySelector('p').textContent=j.erreur;return}
+  if(j.erreur){montrerConnexion(j.erreur);return}
+  $('refus').hidden=true;
   D=j;designPublie=D.designPublie||null;designBrouillon=D.designBrouillon||null;
   appliquerDesign(D.estAdmin?(designBrouillon||designPublie):designPublie);
     $('zone').hidden=false;
@@ -654,7 +673,7 @@ function init(){
    +' Quinté déjà courus avec classement, arrivée et rapports. Je coche mes classements dans « Je croise », je choisis combien de chevaux ressortir, je teste, puis je garde le réglage qui me convient dans Choix 1, 2 ou 3.';
   dessinerCalibrages();dessinerTableau();
   appliquerCalibrage(((D.calibrages||{})['1'])||DEFAUTS['1']);
- }).catch(function(e){if(e.message!=='refus'){$('refus').hidden=false}});
+ }).catch(function(e){if(e.message!=='refus'){montrerConnexion('Ton algorithme Quinté+ ne répond pas pour le moment. Si tu es déconnecté, connecte-toi ; sinon recharge la page dans un instant.')}});
 }
 init();
 </script></body></html>
