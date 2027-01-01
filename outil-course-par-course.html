@@ -48,9 +48,10 @@ th{background:#2a4d77;color:#fff;font-weight:normal}
 .arr .maselection .place{font-size:16px;padding:3px 10px}
 .place{display:inline-block;background:#2a4d77;color:#fff;padding:1px 6px;margin-left:4px;font-size:12px;vertical-align:2px}
 .place.p1{background:#d3b878;color:#243a56}.place.hors{background:#fff;color:#5a6b80;border:1px solid #d3deeb}
-.bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:8px 0}
-.bilan div{border:1px solid #d3deeb;background:#fbfdff;padding:8px;font-size:13px}
-.bilan b{display:block;font-size:20px;color:#243a56}
+.testbilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:8px 0}
+.testbilan .case{border:1px solid #d3deeb;background:#fbfdff;padding:8px 6px;text-align:center}
+.testbilan .chiffre{display:block;font-size:24px;line-height:1.1;color:#243a56;white-space:nowrap}
+.testbilan .libelle{display:block;margin-top:3px;font-size:13px;line-height:1.25;color:#243a56}
 tr.choisi td{background:#fdf6e3}td.pts,th.pts{text-align:center;white-space:nowrap}.neg{color:#9c2b2b}.pos{color:#1e6b3a}
 @media(max-width:900px){.cols{grid-template-columns:1fr 1fr}.game{grid-template-columns:1fr 1fr}h1{font-size:19px}.sel{font-size:27px}}
 @media(max-width:560px){.cols{grid-template-columns:1fr 1fr;gap:5px}button.chk{font-size:12px;padding:3px 5px}details.groupe{padding:4px 6px}.game{grid-template-columns:1fr}}
@@ -251,16 +252,16 @@ $('testBtn').onclick=function(){
   var b=d.bilan;
   $('testMsg').textContent=d.courses+' courses testées, du '+d.debut.split('-').reverse().join('/')+' au '+d.fin.split('-').reverse().join('/')+'.';
   var netCls=b.net>=0?'pos':'neg';
-  $('testResultat').innerHTML='<div class="bilan">'
-   +'<div><b>'+b.courses+'</b>courses testées</div>'
-   +'<div><b>'+b.baseGagnante+' / '+b.courses+'</b>base gagnante</div>'
-   +'<div><b>'+b.basePlacee+' / '+b.courses+'</b>base dans les 3 premiers</div>'
-   +'<div><b>'+b.gagnantDansSelection+' / '+b.courses+'</b>gagnant dans ta sélection</div>'
-   +'<div><b>'+b.deuxDans3+' / '+b.courses+'</b>au moins 2 dans les 3 premiers</div>'
-   +'<div><b>'+euros(b.mise)+'</b>mises comptées ('+b.avecRapports+' courses avec rapports)</div>'
-   +'<div><b>'+euros(b.retour)+'</b>retours</div>'
-   +'<div><b class="'+netCls+'">'+(b.net>=0?'+':'')+euros(b.net)+'</b>net</div>'
-   +'<div><b>'+(b.rendement==null?'—':String(b.rendement).replace('.',','))+'</b>rendement</div></div>'
+  $('testResultat').innerHTML='<div class="testbilan">'
+   +'<div class="case"><b class="chiffre">'+b.courses+'</b><span class="libelle">courses testées</span></div>'
+   +'<div class="case"><b class="chiffre">'+b.baseGagnante+' / '+b.courses+'</b><span class="libelle">base gagnante</span></div>'
+   +'<div class="case"><b class="chiffre">'+b.basePlacee+' / '+b.courses+'</b><span class="libelle">base dans les 3 premiers</span></div>'
+   +'<div class="case"><b class="chiffre">'+b.gagnantDansSelection+' / '+b.courses+'</b><span class="libelle">gagnant dans ta sélection</span></div>'
+   +'<div class="case"><b class="chiffre">'+b.deuxDans3+' / '+b.courses+'</b><span class="libelle">au moins 2 dans les 3 premiers</span></div>'
+   +'<div class="case"><b class="chiffre">'+euros(b.mise)+'</b><span class="libelle">mises comptées ('+b.avecRapports+' courses avec rapports)</span></div>'
+   +'<div class="case"><b class="chiffre">'+euros(b.retour)+'</b><span class="libelle">retours</span></div>'
+   +'<div class="case"><b class="chiffre '+netCls+'">'+(b.net>=0?'+':'')+euros(b.net)+'</b><span class="libelle">net</span></div>'
+   +'<div class="case"><b class="chiffre">'+(b.rendement==null?'—':String(b.rendement).replace('.',','))+'</b><span class="libelle">rendement</span></div></div>'
    +(d.ecartees?'<p class="note">'+d.ecartees+' courses écartées faute de partants officiels complets ou d’arrivée, elles ne sont pas comptées.</p>':'')
    +'<table><tr><th>Course</th><th>Ta sélection, place à l’arrivée</th><th>Arrivée officielle</th><th>Mise / retour</th></tr>'
    +d.liste.map(function(c){return '<tr><td>'+c.jour.slice(8,10)+'/'+c.jour.slice(5,7)+' · '+E(c.hippo)+' C'+c.course
