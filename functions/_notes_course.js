@@ -43,7 +43,7 @@ function htmlEnTexte(html) {
   return t.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n');
 }
 
-const MOTS_PARCOURS = /(en tete|a la corde|corde|wagon|nez au vent|a l'abri|dans le dos|en dehors|en dedans|queue de peloton|peloton|ligne droite|dernier tournant|tournant final|montee|plaine|descente|fautif|fautive|galop|bloque|gene|ouverture|effort|termine|finit|sprint|prolonge|soutenu|domine|plafonne|coince|resiste|ajuste|echoue|menacant|rythme|rapproche|progresse|decale|relaye|rabattu|anime|animateur|animatrice|patient|attente|lutte|courage|pointe|obstacle|haie|steeple|fence|poursuite|sur le plat|accessit|detache|ligne opposee|ligne d'en face|tour du but|chute|arrete|faute|saute|sillage|faiblir|cede|debord|relancer|tenace|lassitude|brillante|figure|position|retrait|terrain|mouvement|kilometre|phase finale|second plan|contact des premiers|poteau|endigu|incliner|conserve|serrant|lache|calque|cale|epaule|depose|file au|bon rang|mi-peloton|dernier tiers|avant-postes|plein centre|couloir|acceleration|penche|s'allonge|sollicite|en mains|intraitable|roue libre|trio de tete|brook|relance|foulees|gagne des rangs|parmi les derniers|dans son action|derobe|demarrage|rush|attentiste|fini|compromis|chances|regrets|commandement|sulkys|contenance|epaisseur|honora|plaisamment|passage|tromper|hesitation|pavillon|meilleur|relais|avance|impression|malchance|degager|enferme|ramene|maintenu|installe|prudent|contrainte|accroch|temps de galop|allure|tribunes|intersection|decisif|accessit|bonne contenance|joli bout|bonne fin)/g;
+const MOTS_PARCOURS = /(en tete|a la corde|corde|wagon|nez au vent|a l'abri|dans le dos|en dehors|en dedans|queue de peloton|peloton|ligne droite|dernier tournant|tournant final|montee|plaine|descente|fautif|fautive|galop|bloque|gene|ouverture|effort|termine|finit|sprint|prolonge|soutenu|domine|plafonne|coince|resiste|ajuste|echoue|menacant|rythme|rapproche|progresse|decale|relaye|rabattu|anime|animateur|animatrice|patient|attente|lutte|courage|pointe|obstacle|haie|steeple|fence|poursuite|sur le plat|accessit|detache|ligne opposee|ligne d'en face|tour du but|chute|arrete|faute|saute|sillage|faiblir|cede|debord|relancer|tenace|lassitude|brillante|figure|position|retrait|terrain|mouvement|kilometre|phase finale|second plan|contact des premiers|poteau|endigu|incliner|conserve|serrant|lache|calque|cale|epaule|depose|file au|bon rang|mi-peloton|dernier tiers|avant-postes|plein centre|couloir|acceleration|penche|s'allonge|sollicite|en mains|intraitable|roue libre|trio de tete|brook|relance|foulees|gagne des rangs|parmi les derniers|dans son action|derobe|demarrage|rush|attentiste|fini|compromis|chances|regrets|commandement|sulkys|contenance|epaisseur|honora|plaisamment|passage|tromper|hesitation|pavillon|meilleur|relais|avance|impression|malchance|degager|enferme|ramene|maintenu|installe|prudent|contrainte|accroch|temps de galop|allure|tribunes|intersection|decisif|accessit|bonne contenance|joli bout|bonne fin|controle|difference|suspension|recoll|vitesse|en tete)/g;
 const MOTS_AVANT = /(devrait|pourrait|peut esp|chance|prono|favori de|a suivre|base|outsider|surprise possible|demain|aujourd'hui il)/g;
 const DEBUTS = /(Vite|Longtemps|Rapproch|Rabattu|Relégu|Après|A figuré|S'est|Très|Progressivement|En tête|Au sein|Parti|Venu|Venue|Placé|Placée|Couvert|Couverte|Piégé|Piégée|Animateur|Animatrice|Patient|Attentiste|Bien parti|Mal parti|Fautif|Fautive|Gêné|Gênée|Bloqué|Bloquée|Relayé|Relayée|Décalé|Décalée|Progressé|Progressée|Tardé|Contraint|Contrainte|Installé|Installée|Assuré|Assurée|Mené|Menée|Pointé|Pointée|Un peu|Calé|Calée|Rapidement|Fortement|Patiemment|A chuté|A commis|Monté|Montée|Au début|Dans le|En retrait|Le favori|Son parcours|Sa course|Toujours|Constamment|Patiente|Animatrice d|En troisième|En deuxième|En quatrième|Prudent|Ramené|Ramenée|Maintenu|Maintenue|A perdu|A rapidement|Jamais loin)/;
 
@@ -76,7 +76,7 @@ export function commentairesParcours(html, partants) {
             j = seg.toUpperCase().indexOf(v, j + v.length);
           }
         }
-        const voir = seg.search(/Voir plus|Rapports|Pronostics|Partants en détail|\b\d{1,2}(?:er|e)\s+\d{1,2}\b|Disqualifié/i);
+        const voir = seg.search(/Voir plus|Rapports|Pronostics|Partants en détail|\b\d{1,2}\s*(?:er|e)\s+\d{1,2}\b|Disqualifié/i);
         if (voir > 25 && voir < coupe) coupe = voir;
         seg = seg.slice(0, coupe).replace(/\s+/g, ' ').trim();
         // le commentaire commence après le nom du driver/jockey (en capitales)
@@ -200,6 +200,15 @@ const FAITS = [
   [/comme a la parade|nette superiorite|belle superiorite|superiorite|detache facilement|detache nettement|imperial|autorite/, 'supérieur à ses rivaux ce jour-là'],
   [/bon effort final|effort final/, 'bon effort final malgré le parcours'],
   [/rentree/, 'course de rentrée'],
+  [/vite en tete|en tete des le depart|aux commandes des le depart/, 'vite en tête'],
+  [/controle la course|controle a sa guise|maitrise la course/, 'a contrôlé la course à sa guise'],
+  [/fait la difference|creuse l'ecart|prend le large/, 'a fait la différence dans la ligne droite'],
+  [/reste en suspension|en suspension/, 'un moment en suspension dans le dernier tournant'],
+  [/honorable effort final|tres honorable effort/, 'très honorable effort final'],
+  [/termine a son rythme|fini a son rythme/, 'a terminé à son rythme, en retrait'],
+  [/recolle progressivement|recollant progressivement/, 'a recollé progressivement après le départ'],
+  [/n'a pu changer de vitesse|pas pu changer de vitesse/, 'n\'a pas pu changer de vitesse dans la ligne droite'],
+  [/pas ete inquiete|sans etre inquiete/, 'sans être inquiété pour sa place'],
   // vocabulaire trot des commentaires courts (01/01/2027, notes du 31/12) :
   // un tiers des encadrés de Vincennes restaient sans parcours alors que la
   // page publique le donnait, en phrases brèves.
@@ -247,7 +256,20 @@ export function noteDetaillee(brut, contexte) {
     .filter((f, i, L) => !(f === 'patienté à l\'abri, dans un dos' && L.some((x) => /sillage des animateurs/.test(x))))
     .filter((f, i, L) => !(f === 'sur une troisième ligne pendant le parcours' && L.some((x) => /troisième ligne côté corde/.test(x))))
     .slice(0, 6);
-  if (!faits.length) return '';
+  if (!faits.length) {
+    const pl = +c.place || 0, nb = +c.partants || 0, dist = +c.dist || 0, rk = +c.rk || 0;
+    const chrono = rk > 1000 ? `${Math.floor(rk / 60000)}'${String(Math.floor((rk % 60000) / 1000)).padStart(2, '0')}"${Math.round((rk % 1000) / 100)}` : '';
+    const faitsOfficiels = [
+      pl === 1 ? 'victoire' : pl > 1 ? `${pl}e place` : (/disqualif/.test(bas(c.statut || '')) || c.disq ? 'disqualification' : ''),
+      nb ? `sur ${nb} partants` : '', dist ? `sur ${dist} mètres` : '',
+      chrono ? `réduction kilométrique ${chrono}` : '',
+      +c.recul ? `avec ${c.recul} mètres de recul` : '',
+      c.fer === 'D4' ? 'déferré des quatre pieds' : c.fer === 'DA' ? 'déferré des antérieurs' : c.fer === 'DP' ? 'déferré des postérieurs' : '',
+      +c.cote ? `cote ${String(c.cote).replace('.', ',')} contre 1` : '',
+    ].filter(Boolean);
+    if (!faitsOfficiels.length) return '';
+    return `Faits officiels de la sortie : ${faitsOfficiels.join(', ')}. Le parcours détaillé n'est pas donné sur la page publique de cette course ; on retient le résultat et le chrono, sans rien inventer.`;
+  }
   const parcours = faits.slice(0, 3).join(', ');
   const fin = faits.slice(3).join(', ');
   let verdict = '';
@@ -255,7 +277,7 @@ export function noteDetaillee(brut, contexte) {
   if (/disqualif/.test(bas(c.statut || '')) || c.disq) verdict = faits.some((f) => /effort final|belle fin/.test(f))
     ? 'Disqualifié, mais l\'effort fourni dit qu\'il faudra le reprendre.'
     : 'Disqualifié : course à effacer, à revoir dans de meilleures conditions.';
-  else if (place === 1) verdict = faits.some((f) => /supérieur|reparti nettement|plus fort à la lutte|filé au poteau/.test(f))
+  else if (place === 1) verdict = faits.some((f) => /supérieur|reparti nettement|plus fort à la lutte|filé au poteau|contrôlé la course|fait la différence/.test(f))
     ? 'Victoire nette : un cheval à retenir.'
     : 'Victoire arrachée : il a tout donné jusqu\'au poteau.';
   else if (place >= 2 && place <= 3 && faits.some((f) => /en mesure de gagner|battu de très peu/.test(f)))
@@ -297,14 +319,15 @@ async function enregistrerNotesCourseInterne(db, course) {
     const bruts = commentairesParcours(html, course.partants || []);
     const ops = [];
     for (const p of course.partants || []) {
-      const note = bruts[p.n] ? noteDetaillee(bruts[p.n], p) : '';
+      const noteLue = bruts[p.n] ? noteDetaillee(bruts[p.n], p) : '';
+      const note = noteLue || noteDetaillee('', p);
       if (note) out[p.n] = note;
       ops.push(db.prepare(`INSERT INTO notes_chevaux (jour, reunion, course, num, cheval, hippo, prix, place, texte)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(jour, reunion, course, num) DO UPDATE SET cheval = excluded.cheval, hippo = excluded.hippo,
           prix = excluded.prix, place = excluded.place, cree = datetime('now'),
           texte = CASE WHEN excluded.texte <> '' THEN excluded.texte ELSE notes_chevaux.texte END`)
-        .bind(course.jour, course.reunion, course.course, p.n, p.nom || '', course.hippo || '', course.prix || '', p.place != null ? p.place : null, note));
+        .bind(course.jour, course.reunion, course.course, p.n, p.nom || '', course.hippo || '', course.prix || '', p.place != null ? p.place : null, noteLue));
     }
     for (let i = 0; i < ops.length; i += 40) await db.batch(ops.slice(i, i + 40));
   } catch (e) { /* page illisible : aucune note inventée, on réessaiera */ }
@@ -333,15 +356,15 @@ export async function assurerNotesCheval(db, nom, courses) {
       const cle = `${x.jour}|${x.r}|${x.c}|${x.num}`;
       if (connues.get(cle)) return false;
       const essai = essayees.get(cle);
-      return !(essai && Date.now() - essai < 3600000);
+      return !(essai && essai > Date.parse('2027-01-01T13:15:00Z') && Date.now() - essai < 3600000);
     });
     await Promise.all(manquantes.map(async (x) => {
       // tous les partants de la course, pour reconnaître chaque commentaire
-      let partants = [{ n: x.num, nom, place: x.place, cote: x.cote }];
+      let partants = [{ n: x.num, nom, place: x.place, cote: x.cote, partants: x.partants, dist: x.dist, spec: x.spec, fer: x.fer, rk: x.rk, recul: x.recul, statut: x.statut }];
       try {
-        const P = (await db.prepare('SELECT num, cheval, place FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?')
+        const P = (await db.prepare('SELECT num, cheval, place, dist, spec, fer, rk, recul FROM an_partants WHERE jour = ? AND reunion = ? AND course = ?')
           .bind(x.jour, x.r, x.c).all()).results || [];
-        if (P.length > 1) partants = P.map((p) => ({ n: p.num, nom: p.cheval, place: p.place, cote: p.num === x.num ? x.cote : null }));
+        if (P.length > 1) partants = P.map((p) => ({ n: p.num, nom: p.cheval, place: p.place, cote: p.num === x.num ? x.cote : null, partants: P.filter((y) => y.place !== null).length, dist: p.dist || x.dist, spec: p.spec || x.spec, fer: p.fer || (p.num === x.num ? x.fer : null), rk: p.rk || (p.num === x.num ? x.rk : null), recul: p.recul || (p.num === x.num ? x.recul : null), statut: p.num === x.num ? x.statut : null }));
       } catch (e) { /* annuaire indisponible : le seul cheval suffit */ }
       const notes = await enregistrerNotesCourse(db, {
         jour: x.jour, reunion: x.r, course: x.c, hippo: x.hippo || '', prix: x.prix || '', partants,
