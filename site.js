@@ -1372,7 +1372,8 @@ window.NT_PARTAGER = function(url, titre, bouton){
     { id:'statique-2026-12-30-flash-herve-patricia', jour:'2026-12-30', maj:'2026-12-30 08:47:00' },
     { id:'statique-2026-12-30-derniere-minute-herve-patricia', jour:'2026-12-30', maj:'2026-12-30 13:51:00' },
     { id:'statique-2026-12-31-flash-herve-patricia', jour:'2026-12-31', maj:'2026-12-31 09:32:00' },
-    { id:'statique-2026-12-31-derniere-minute-herve-patricia', jour:'2026-12-31', maj:'2026-12-31 12:00:00' }
+    { id:'statique-2026-12-31-derniere-minute-herve-patricia', jour:'2026-12-31', maj:'2026-12-31 12:00:00' },
+    { id:'statique-2027-01-01-flash-herve-patricia', jour:'2027-01-01', maj:'2027-01-01 09:32:00' }
   ];
   function jourParis(){
     try { return new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
