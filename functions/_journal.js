@@ -29,15 +29,26 @@ export function slug(t) {
 }
 export const lienBillet = (b) => `/journal/${b.id}-${slug(b.titre)}`;
 
+// Anciennes notes déjà publiées (01/01/2027, Bruno) : les membres n'ont pas
+// à lire nos mentions internes, on les retire à l'affichage sans toucher
+// au texte enregistré, notes de Bruno comprises.
+export function textePropre(html) {
+  return String(html || '')
+    .replace(/Parcours non lu sur la page publique pour cette sortie\s*:\s*résultat seul, sans compte rendu inventé\./g, "Le compte rendu de son parcours n'est pas encore publié pour cette sortie.")
+    .replace(/\s*:\s*résultat seul, sans rien inventer\./g, '.')
+    .replace(/\s*:\s*résultat seul pour le moment, il se remplira dès sa parution, sans rien inventer\./g, ', il se remplira dès sa parution.')
+    .replace(/\s*:\s*aucun compte rendu inventé\./g, '.');
+}
+
 // Extrait en texte simple (pour l'accueil et Google)
 export function extrait(html, n = 220) {
-  const t = String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/(p|div|li|h3|h4)>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const t = textePropre(html).replace(/<br\s*\/?>/gi, ' ').replace(/<\/(p|div|li|h3|h4)>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
 }
 
 export async function billetsPublies(db, limite = 200) {
   const r = await db.prepare(`SELECT b.id, b.titre, b.texte, b.publie_le, b.type, b.photo, u.pseudo AS auteur FROM billets b JOIN users u ON u.id = b.auteur_id WHERE b.statut = 'publie' ORDER BY b.publie_le DESC, b.id DESC LIMIT ?`).bind(limite).all();
-  return r.results || [];
+  return (r.results || []).map((b) => ({ ...b, texte: textePropre(b.texte) }));
 }
 
 // Reportages Turf Manager : 500 mots au moins, un par semaine au plus, 10 000 fers à la publication

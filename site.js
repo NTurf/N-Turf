@@ -996,7 +996,7 @@ window.NT_PARTAGER = function(url, titre, bouton){
           + ' · ' + res + (c.partants && c.place ? ' sur ' + c.partants : '');
         var com = c.note ? E(c.note)
           : 'Il termine ' + res + (c.partants ? ' sur ' + c.partants + ' partants' : '')
-            + '. Le compte rendu de son parcours n\'est pas encore publié pour cette sortie : résultat seul, sans rien inventer.';
+            + '. Le compte rendu de son parcours n\'est pas encore publié pour cette sortie.';
         return '<div class="course"><b class="tete">' + tete + '</b><p class="com">' + com + '</p></div>';
       }).join('');
       h += '<div class="pied"><button type="button" class="fiche">Voir sa fiche complète</button>'
@@ -1241,7 +1241,7 @@ window.NT_PARTAGER = function(url, titre, bouton){
           + ' · ' + res + (c.partants && c.place ? ' sur ' + c.partants : '');
         var com = c.note ? E(c.note)
           : 'Il termine ' + res + (c.partants ? ' sur ' + c.partants + ' partants' : '')
-            + '. Le compte rendu de son parcours n\'est pas encore publié pour cette sortie : résultat seul, sans rien inventer.';
+            + '. Le compte rendu de son parcours n\'est pas encore publié pour cette sortie.';
         return '<div class="course"><b class="tete">' + tete + '</b><p class="com">' + com + '</p></div>';
       }).join('');
       h += '<div class="pied"><button type="button" class="fiche">Voir sa fiche complète</button>'

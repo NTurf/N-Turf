@@ -405,9 +405,9 @@ async function notesReunion(db, admin, hier, dateFr, p, re) {
     const existantes = (await db.prepare("SELECT id, texte FROM billets WHERE titre LIKE ? AND statut = 'publie' ORDER BY id DESC")
       .bind('%notes du ' + dateFr + ' - ' + hippo + '%').all()).results || [];
     const dejaAuto = existantes.find((b) => String(b.texte || '').includes('Le compte rendu N-TURF')) || null;
-    // notes-v7 (01/01/2027, Bruno) : vocabulaire trot des commentaires
+    // notes-v8 (01/01/2027, Bruno) : vocabulaire trot des commentaires
     // courts, un tiers des encadrés de Vincennes du 31/12 sans parcours.
-    if (dejaAuto && String(dejaAuto.texte || '').includes('<!--notes-v7-->')) return dejaAuto.id;
+    if (dejaAuto && String(dejaAuto.texte || '').includes('<!--notes-v8-->')) return dejaAuto.id;
     const deja = dejaAuto;
     const courses = (re.courses || []).filter((c) => arriveeDe(c).length);
     if (!courses.length) return null;
@@ -443,7 +443,7 @@ async function notesReunion(db, admin, hier, dateFr, p, re) {
           + `<div><div class="notes-cheval-nom">${esc(nomP(det, n))} <span class="notes-cheval-num">n° ${n}</span></div>`
           + (contexte ? `<div class="notes-cheval-contexte">${contexte}</div>` : '') + '</div></div>'
           + `<p class="notes-cheval-texte">`
-          + (note ? esc(note) : 'Parcours non lu sur la page publique pour cette sortie : résultat seul, sans compte rendu inventé.') + '</p></article>';
+          + (note ? esc(note) : 'Le compte rendu de son parcours n\'est pas encore publié pour cette sortie.') + '</p></article>';
       };
       const lignes = arr.slice(0, 5).map((n, i) => ligneCheval(n, i + 1));
       // le favori battu hors des cinq premiers mérite aussi son explication
@@ -476,7 +476,7 @@ async function notesReunion(db, admin, hier, dateFr, p, re) {
         + '</section>');
     }))).filter(Boolean);
     if (!blocs.length) return null;
-    const texte = `<!--notes-v7--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : le déroulement de chaque course, puis pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
+    const texte = `<!--notes-v8--><p class="notes-intro">Le compte rendu N-TURF de la réunion de ${esc(hippo)} du ${dateFr}, course par course : le déroulement de chaque course, puis pour chaque cheval de l'arrivée, son parcours, son effort, sa fin de course, et ce qu'il faut retenir. Chaque cheval retrouve aussi sa note sur sa fiche, dans le commentaire de ses cinq dernières courses.</p>\n` + blocs.join('\n');
     if (deja && String(deja.texte || '').includes('Le compte rendu N-TURF')) {
       await db.prepare("UPDATE billets SET titre = ?, texte = ?, modifie = datetime('now') WHERE id = ?").bind(titre, texte, deja.id).run();
       return deja.id;

@@ -741,9 +741,9 @@ function compteRendu(){
       var c = res[i] && res[i].courses && res[i].courses[0];
       var tete = '<b>' + n + ' ' + E(noms[n]) + '</b>';
       if (!c) return '<div style="border:1.5px solid #C9DCF8;border-radius:0;padding:9px 11px;margin:0 0 8px">' + tete +
-        '<p style="margin:6px 0 0;background:#EAF2FF;border-left:5px solid #7FA8E0;border-radius:0;padding:9px 11px;line-height:1.5">Pas encore de course connue pour ce cheval sur N-TURF : aucun compte rendu inventé.</p></div>';
+        '<p style="margin:6px 0 0;background:#EAF2FF;border-left:5px solid #7FA8E0;border-radius:0;padding:9px 11px;line-height:1.5">Pas encore de course connue pour ce cheval sur N-TURF.</p></div>';
       var place = c.place === 1 ? '1er' : c.place > 1 ? c.place + 'e' : 'non placé';
-      var com = c.note ? E(c.note) : 'Il termine ' + place + (c.partants ? ' sur ' + c.partants + ' partants' : '') + '. Le compte rendu de son parcours n\'est pas encore publié : résultat seul pour le moment, il se remplira dès sa parution, sans rien inventer.';
+      var com = c.note ? E(c.note) : 'Il termine ' + place + (c.partants ? ' sur ' + c.partants + ' partants' : '') + '. Le compte rendu de son parcours n\'est pas encore publié, il se remplira dès sa parution.';
       return '<div style="border:1.5px solid #C9DCF8;border-radius:0;padding:9px 11px;margin:0 0 8px">' + tete +
         ' <small style="color:#5B6B85;font-weight:700">' + fr(c.jour) + (c.hippo ? ' · ' + E(c.hippo) : '') + ' · ' + place + (c.partants && c.place ? ' sur ' + c.partants : '') + '</small>' +
         '<p style="margin:6px 0 0;background:#EAF2FF;border-left:5px solid #7FA8E0;border-radius:0;padding:9px 11px;line-height:1.5">' + com + '</p></div>';
