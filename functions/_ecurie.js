@@ -649,9 +649,10 @@ export async function faireSoins(db, uid, { cheval = null, tournee = null, tache
       if (!cibles.length) return { erreur: 'Aucun cheval ne vous est confié comme palefrenier.' };
     } else {
       const tous = (await db.prepare("SELECT c.* FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif'").bind(uid).all()).results || [];
-      cibles = [];
-      for (const c of tous) if (!c.carriere && (await responsableSoins(db, c)) === uid) cibles.push(c);
-      if (!cibles.length) return { erreur: 'Aucun cheval dont vous assurez les soins.' };
+      // 01/01/2027 (Bruno) : « tout faire » couvre TOUS les chevaux de l'écurie, matin, soir et box,
+      // y compris un cheval en parts dont le responsable des soins est un autre détenteur (Iron Man oublié).
+      cibles = [...new Map(tous.map((c) => [c.id, c])).values()];
+      if (!cibles.length) return { erreur: 'Aucun cheval dans votre écurie.' };
     }
   } else {
     const c = await db.prepare("SELECT * FROM ec_chevaux WHERE id = ? AND etat = 'actif'").bind(cheval).first();
@@ -678,8 +679,8 @@ export async function faireSoins(db, uid, { cheval = null, tournee = null, tache
     const associe = taches.every((t) => t === 'carotte') &&
       (!!(await db.prepare('SELECT 1 FROM ec_parts WHERE cheval = ? AND uid = ?').bind(c.id, uid).first()) ||
        !!(c.groupe && await db.prepare('SELECT 1 FROM ec_gparts WHERE groupe = ? AND uid = ?').bind(c.groupe, uid).first()));
-    const autorise = (t) => c.carriere ? t === 'carotte' && (estResp || associe || estPalefrenier)
-      : estResp || associe || (estPalefrenier &&
+    const autorise = (t) => c.carriere ? t === 'carotte' && (estResp || associe || estPalefrenier || ecurie)
+      : estResp || associe || ecurie || (estPalefrenier &&
       (t === 'carotte' || couvertureContrat(contrat, TACHES_SOINS[t].tournee)));
     // En un clic « tout », on ne fait que les soins autorisés pour ce cheval (un palefrenier ne fait
     // que les tournées couvertes par son contrat) ; un soin demandé seul et non autorisé reste refusé.

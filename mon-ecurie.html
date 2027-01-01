@@ -286,7 +286,7 @@
       document.getElementById('soinsAcheter').onclick = function(){ ONG = 'marche'; history.replaceState(null, '', '#marche'); dessiner(); };
       return;
     }
-    var resp = j.chevaux.filter(function(c){ return c.soins && c.soins.responsable && !c.soins.carriere; });
+    var resp = j.chevaux.filter(function(c){ return c.soins && !c.soins.carriere; }); // 01/01/2027 (Bruno) : tout faire = tous les chevaux, matin, soir et box
     var matinAFaire = resp.filter(function(c){ return !c.soins.matin.fait; }).length;
     var soirAFaire = resp.filter(function(c){ return !c.soins.soir.fait; }).length;
     var html = '<section class="soinsvue" id="soins">' +
