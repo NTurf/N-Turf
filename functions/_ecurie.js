@@ -129,6 +129,15 @@ export async function prepEcurie(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS ec_contrats_soins_pf ON ec_contrats_soins (palefrenier, fin)'),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_contrats_soins_prop ON ec_contrats_soins (proprietaire, fin)'),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_contrats_soins_cheval ON ec_contrats_soins (cheval, debut)'),
+    // 02/01/2027 (Bruno) : métier de garçon de voyage. Un voyage par jour et par joueur ;
+    // sans clientèle, mission du jour payée par le jeu. Client écurie/entraîneur paiera la prestation réelle.
+    db.prepare(`CREATE TABLE IF NOT EXISTS ec_garcons_voyage (uid INTEGER PRIMARY KEY, presentation TEXT NOT NULL DEFAULT '',
+      disponibilite TEXT NOT NULL DEFAULT '', actif INTEGER NOT NULL DEFAULT 1, cree TEXT NOT NULL, maj TEXT NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS ec_voyages (id INTEGER PRIMARY KEY AUTOINCREMENT, garcon INTEGER NOT NULL,
+      jour TEXT NOT NULL, client INTEGER, payeur TEXT NOT NULL DEFAULT 'jeu', chevaux TEXT NOT NULL DEFAULT '[]',
+      taches TEXT NOT NULL DEFAULT '[]', montant INTEGER NOT NULL, statut TEXT NOT NULL DEFAULT 'termine',
+      cree TEXT NOT NULL, UNIQUE (garcon, jour))`),
+    db.prepare('CREATE INDEX IF NOT EXISTS ec_voyages_garcon ON ec_voyages (garcon, jour)'),
     // le lancement des soins = premier passage après la publication : aucune course d'avant n'est touchée
     db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('soins_lancement', ?)").bind(jourParis(0)),
   ]);
@@ -901,6 +910,108 @@ export async function etatPalefrenier(db, uid) {
       soinsAlerte: !joueur.soins_vu, soinsGraceFin: joueur.soins_vu && diffJours(joueur.soins_vu, auj) < SOINS.graceJours
         ? jPlus(joueur.soins_vu, SOINS.graceJours - 1) : null } : null,
     monProfil, palefreniers: profils, mesChevaux, enCharge, paiements, gains, depenses };
+}
+
+
+// ===== Métier de garçon de voyage (02/01/2027, Bruno) =====
+// Transport d'un cheval jusqu'à l'hippodrome, 2 chevaux maximum par voyage.
+// Base 1 000 fers ; 1 500 fers si toutes les tâches sont faites.
+// Si le cheval appartient à une écurie ou à un entraîneur client, c'est ce client qui paie la prestation.
+// Aujourd'hui, sans clientèle dans le jeu, chaque garçon de voyage a droit, s'il le souhaite,
+// à une mission du jour payée par le jeu : un seul voyage par jour, jamais deux.
+export const GARCON_VOYAGE = {
+  base: 1000, toutFait: 1500, maxChevaux: 2, voyagesParJour: 1,
+  taches: [
+    ['camion', 'Camion propre et prêt'],
+    ['charger', 'Charger le cheval calmement'],
+    ['nourrir', 'Nourrir le cheval'],
+    ['eau', 'Lui donner à boire'],
+    ['rassurer', 'Le rassurer pendant le transport'],
+    ['decharger', 'Le décharger à l’arrivée'],
+    ['marcher', 'Le marcher et vérifier qu’il est calme avant la course'],
+    ['ramener', 'Le ramener à l’écurie après la course'],
+  ],
+};
+export async function inscrireGarconVoyage(db, uid, d = {}) {
+  const j = await db.prepare('SELECT bloque FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  if (!j) return { erreur: 'Créez d\'abord votre écurie pour exercer le métier de garçon de voyage.' };
+  if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
+  const auj = jourParis(0);
+  await db.prepare(`INSERT INTO ec_garcons_voyage (uid, presentation, disponibilite, actif, cree, maj)
+    VALUES (?, ?, ?, 1, ?, ?) ON CONFLICT(uid) DO UPDATE SET presentation = excluded.presentation,
+    disponibilite = excluded.disponibilite, actif = 1, maj = excluded.maj`)
+    .bind(uid, texteCourt(d.presentation, 240), texteCourt(d.disponibilite, 120), auj, auj).run();
+  return { ok: true };
+}
+export async function retirerGarconVoyage(db, uid) {
+  await db.prepare('UPDATE ec_garcons_voyage SET actif = 0, maj = ? WHERE uid = ?').bind(jourParis(0), uid).run();
+  return { ok: true };
+}
+export async function etatGarconVoyage(db, uid) {
+  const auj = jourParis(0), mois = auj.slice(0, 7);
+  const joueur = await db.prepare('SELECT uid, nom, tresor FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  const profils = (await db.prepare(`SELECT g.uid, g.presentation, g.disponibilite, j.nom,
+      COUNT(v.id) voyages, COALESCE(SUM(v.montant),0) gains
+    FROM ec_garcons_voyage g JOIN ec_joueurs j ON j.uid = g.uid
+    LEFT JOIN ec_voyages v ON v.garcon = g.uid AND v.statut = 'termine'
+    WHERE g.actif = 1 AND j.bloque = 0 GROUP BY g.uid ORDER BY voyages DESC, j.nom COLLATE NOCASE`).all()).results || [];
+  for (const p of profils) p.moi = p.uid === uid;
+  let mesChevaux = [], voyageJour = null, historique = [], gains = { total: 0, mois: 0 };
+  if (joueur) {
+    mesChevaux = ((await db.prepare(`SELECT DISTINCT c.id, c.nom, c.fam FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
+      WHERE p.uid = ? AND c.etat = 'actif' ORDER BY c.nom`).bind(uid).all()).results || []);
+    voyageJour = await db.prepare('SELECT * FROM ec_voyages WHERE garcon = ? AND jour = ?').bind(uid, auj).first();
+    if (voyageJour) {
+      try { voyageJour.chevaux = JSON.parse(voyageJour.chevaux || '[]'); } catch (e) { voyageJour.chevaux = []; }
+      try { voyageJour.taches = JSON.parse(voyageJour.taches || '[]'); } catch (e) { voyageJour.taches = []; }
+    }
+    historique = (await db.prepare(`SELECT jour, montant, libelle FROM ec_mouv
+      WHERE uid = ? AND type = 'garcon_voyage' ORDER BY id DESC LIMIT 30`).bind(uid).all()).results || [];
+    const somme = async (depuis) => ((await db.prepare(`SELECT COALESCE(SUM(montant),0) s FROM ec_mouv
+      WHERE uid = ? AND type = 'garcon_voyage' AND montant > 0 ${depuis ? 'AND jour >= ?' : ''}`)
+      .bind(...(depuis ? [uid, depuis] : [uid])).first()) || {}).s || 0;
+    gains = { total: await somme(null), mois: await somme(mois + '-01') };
+  }
+  return { tarifs: GARCON_VOYAGE, jour: auj,
+    joueur: joueur ? { nom: joueur.nom, tresor: joueur.tresor } : null,
+    monProfil: profils.find((p) => p.uid === uid) || null,
+    garcons: profils, mesChevaux, voyageJour, historique, gains };
+}
+export async function faireVoyageJour(db, uid, d = {}) {
+  const j = await db.prepare('SELECT bloque FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  if (!j) return { erreur: 'Créez d\'abord votre écurie.' };
+  if (j.bloque) return { erreur: 'Écurie suspendue. Contactez N-TURF.' };
+  const profil = await db.prepare('SELECT uid FROM ec_garcons_voyage WHERE uid = ? AND actif = 1').bind(uid).first();
+  if (!profil) return { erreur: 'Inscrivez-vous d\'abord comme garçon de voyage.' };
+  const auj = jourParis(0);
+  if (await db.prepare('SELECT id FROM ec_voyages WHERE garcon = ? AND jour = ?').bind(uid, auj).first())
+    return { erreur: 'Votre voyage du jour est déjà fait : un seul voyage par jour.' };
+  const valides = new Set(GARCON_VOYAGE.taches.map((t) => t[0]));
+  const taches = [...new Set((Array.isArray(d.taches) ? d.taches : []).filter((t) => valides.has(t)))];
+  if (!taches.length) return { erreur: 'Cochez au moins une tâche réellement faite.' };
+  const ids = [...new Set((Array.isArray(d.chevaux) ? d.chevaux : []).map((x) => parseInt(x, 10)).filter(Boolean))];
+  if (ids.length > GARCON_VOYAGE.maxChevaux) return { erreur: 'Deux chevaux maximum par voyage.' };
+  let chevaux = [];
+  if (ids.length) {
+    const rows = (await db.prepare(`SELECT DISTINCT c.id, c.nom, c.fam FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
+      WHERE p.uid = ? AND c.etat = 'actif' AND c.id IN (${ids.map(() => '?').join(',')})`).bind(uid, ...ids).all()).results || [];
+    if (rows.length !== ids.length) return { erreur: 'Un des chevaux choisis ne vous appartient pas.' };
+    chevaux = rows.map((c) => ({ id: c.id, nom: capN(c.nom), fam: c.fam }));
+  }
+  const toutFait = taches.length === GARCON_VOYAGE.taches.length;
+  const montant = toutFait ? GARCON_VOYAGE.toutFait : GARCON_VOYAGE.base;
+  const libelle = toutFait
+    ? 'Garçon de voyage · mission du jour, tout est fait'
+    : 'Garçon de voyage · mission du jour';
+  try {
+    await db.batch([
+      db.prepare(`INSERT INTO ec_voyages (garcon, jour, client, payeur, chevaux, taches, montant, statut, cree)
+        VALUES (?, ?, NULL, 'jeu', ?, ?, ?, 'termine', ?)`)
+        .bind(uid, auj, JSON.stringify(chevaux), JSON.stringify(taches), montant, auj),
+      ...mouv(db, uid, auj, 'garcon_voyage', montant, libelle, null, `gv-${uid}-${auj}`),
+    ]);
+  } catch (e) { return { erreur: 'Votre voyage du jour est déjà fait : un seul voyage par jour.' }; }
+  return { ok: true, montant, toutFait, chevaux };
 }
 
 // Suivi pour l'Administration (carte Racing Life) : alerte vue, soins du jour

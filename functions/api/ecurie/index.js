@@ -6,7 +6,7 @@ import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, assoc
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, MAX_PRINCIPALE, MAX_COTE, choisirSpecialite, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsMonteCheval } from '../../_monte.js';
-import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins, changerContratSoins } from '../../_ecurie.js';
+import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins, changerContratSoins, etatGarconVoyage, inscrireGarconVoyage, retirerGarconVoyage, faireVoyageJour } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
 import { avancerAnnuaire } from '../../_annuaire.js';
 import { commentairesAValider, validerCommentaireTM, commentairesCheval } from '../../_commentaires_tm.js';
@@ -103,6 +103,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
     if (!b.u) return json({ erreur: 'connexion' }, 401);
     return json({ acces: true, ouvert: b.ouvert, ...(await etatPalefrenier(b.db, b.u.id)) });
   }
+  if (url.searchParams.has('garcon-voyage')) {
+    if (!b.u) return json({ erreur: 'connexion' }, 401);
+    return json({ acces: true, ouvert: b.ouvert, ...(await etatGarconVoyage(b.db, b.u.id)) });
+  }
   if (url.searchParams.has('marche')) {
     // le marché sans recherche est gardé 15 minutes (calcul des prix assez lourd : fiches + allocations des dernières courses)
     const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', age = ['jeunes', 'confirmes', '2', '3', '4', '5', '6', '7p'].includes(url.searchParams.get('age')) ? url.searchParams.get('age') : '', q = (url.searchParams.get('q') || '').slice(0, 30);
@@ -181,6 +185,12 @@ export async function onRequestPost({ request, env }) {
       : d.action === 'contrat_soins_changer' ? await changerContratSoins(b.db, b.u.id, d)
       : await terminerContratSoins(b.db, b.u.id, d.id);
     return json(r.erreur ? r : { ...r, palefrenier: await etatPalefrenier(b.db, b.u.id) }, r.erreur ? 400 : 200);
+  }
+  if (['garcon_voyage_inscrire', 'garcon_voyage_retirer', 'garcon_voyage_mission'].includes(d.action)) {
+    const r = d.action === 'garcon_voyage_inscrire' ? await inscrireGarconVoyage(b.db, b.u.id, d)
+      : d.action === 'garcon_voyage_retirer' ? await retirerGarconVoyage(b.db, b.u.id)
+      : await faireVoyageJour(b.db, b.u.id, d);
+    return json(r.erreur ? r : { ...r, garconVoyage: await etatGarconVoyage(b.db, b.u.id) }, r.erreur ? 400 : 200);
   }
   const rep0 = async (r) => json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200);
   if (d.action === 'specialite') return rep0(await choisirSpecialite(b.db, b.u.id, d.fam));

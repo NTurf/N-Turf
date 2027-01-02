@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garçon de voyage – Racing Life</title>
+<meta name="description" content="Racing Life : devenez garçon de voyage, transportez les chevaux jusqu’à l’hippodrome et touchez 1 000 à 1 500 fers par voyage.">
+<meta name="theme-color" content="#1F3A24">
+<link rel="canonical" href="https://racing-life.n-turf.net/garcon-voyage-manager">
+<link rel="manifest" href="/manifest-racing-life.webmanifest">
+<link rel="icon" href="/icone-racing-life/192.png">
+<link rel="stylesheet" href="/nturf.css?v=20261230boutonstm1">
+<style>
+.gv{max-width:860px;margin:0 auto;font-family:Barlow,Arial,sans-serif;color:#1f2a22}
+.gv .hero{background:linear-gradient(135deg,#1F3A24,#2F6B45);color:#fff;padding:18px;margin:0 0 10px;border-bottom:3px solid #C9960C}
+.gv .hero h1{color:#fff;margin:0 0 6px;font-size:32px;line-height:1.05}
+.gv .hero p{font-size:16px;line-height:1.45;margin:0;max-width:720px}
+.gv .tarifs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
+.gv .tarifs div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);padding:10px;text-align:center}
+.gv .tarifs b{display:block;font-size:25px;color:#FFD979;line-height:1.1}
+.gv .bx{background:#fff;border:1px solid #d9e3d6;padding:15px;margin:0 0 10px}
+.gv .bx h2{color:#1F3A24;margin:0 0 8px;font-size:23px}
+.gv .bx h3{color:#1F3A24;margin:0 0 4px;font-size:19px}
+.gv .st{color:#5f7163;font-size:14.5px;line-height:1.45}
+.gv .msg{padding:11px;margin:0 0 10px;font-weight:700}
+.gv .msg.ok{background:#E8F5E9;color:#1B5E20}.gv .msg.ko{background:#FDECEA;color:#B71C1C}
+.gv .btn{border:1px solid #1F3A24;border-radius:0;padding:10px 14px;background:#1F3A24;color:#fff;font:700 15px Barlow,Arial,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.gv .btn.clair{background:#fff;color:#1F3A24}.gv .btn.danger{background:#fff;color:#B71C1C;border-color:#E0A3A3}
+.gv .btn:disabled{background:#A8B8A4;border-color:#A8B8A4;cursor:default}
+.gv .gros{display:block;width:100%;border:1px solid #1E4D2E;border-radius:0;padding:14px 12px;margin:12px 0 0;background:#1E4D2E;color:#fff;font:800 17px Barlow,Arial,sans-serif;cursor:pointer}
+.gv .gros:disabled{background:#A8B8A4;border-color:#A8B8A4;cursor:default}
+.gv label{display:block;font-weight:700;margin:10px 0 4px}
+.gv input[type=text],.gv textarea{width:100%;box-sizing:border-box;border:1px solid #CFE0C3;border-radius:0;padding:10px;font:500 16px Barlow,Arial,sans-serif;background:#fff}
+.gv .taches{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.gv .taches label,.gv .chevaux label{display:flex;gap:8px;align-items:flex-start;background:#F2F7F0;border:1px solid #CFE0C3;padding:10px;margin:0;cursor:pointer;font-weight:600;line-height:1.3}
+.gv .taches input,.gv .chevaux input{width:19px;height:19px;flex:0 0 auto;margin-top:1px}
+.gv .chevaux{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.gv .montant{font-size:30px;font-weight:800;color:#1E4D2E}
+.gv .ligne{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF2EC;padding:8px 0;font-size:15px}
+.gv .plus{color:#1E4D2E;font-weight:800}
+.gv .profil{border-top:1px solid #E6EDE1;padding:11px 0}.gv .profil:first-of-type{border-top:0}
+.gv details summary{cursor:pointer;font-weight:700;color:#1E4D2E;padding:6px 0}
+@media(max-width:620px){.gv .tarifs{grid-template-columns:1fr}.gv .hero h1{font-size:28px}.gv .taches,.gv .chevaux{grid-template-columns:1fr}.gv .bx{padding:13px}}
+</style>
+</head>
+<body data-page="ecurie">
+<main class="gv">
+  <section class="hero">
+    <h1>Garçon de voyage</h1>
+    <p>Le métier de celles et ceux qui emmènent le cheval à l’hippodrome et le ramènent à l’écurie : camion propre, chargement calme, nourriture, eau, cheval rassuré pendant le transport, puis marché et vérifié calme avant la course.</p>
+    <div class="tarifs">
+      <div><b>1 000 fers</b>le voyage de base</div>
+      <div><b>1 500 fers</b>si toutes les tâches sont faites</div>
+      <div><b>2 chevaux</b>maximum par voyage</div>
+    </div>
+  </section>
+  <div id="z"><div class="bx">Chargement du métier…</div></div>
+  <section class="bx">
+    <h2>La règle, simplement</h2>
+    <ul style="margin:0;padding-left:20px;line-height:1.6">
+      <li>Un voyage transporte <b>2 chevaux maximum</b>.</li>
+      <li>Le voyage de base rapporte <b>1 000 fers</b>. Si toutes les tâches sont faites, il rapporte <b>1 500 fers</b>.</li>
+      <li>Si le cheval appartient à une écurie ou à un entraîneur client, <b>c’est ce client qui paie la prestation</b>.</li>
+      <li>Aujourd’hui, le garçon de voyage n’a pas encore cette clientèle dans le jeu : il a donc droit, s’il le souhaite, à <b>un voyage par jour</b>, en mission du jour payée par le jeu.</li>
+      <li>Un seul voyage par jour et par joueur : impossible de le refaire ou de le toucher deux fois.</li>
+    </ul>
+  </section>
+</main>
+<script src="/site.js?v=20270102garconvoyage1"></script>
+<script>
+(function(){
+  var E=function(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var F=function(n){return Math.round(n||0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' fers';};
+  var D=null,MSG=null;
+  function api(q,corps){return fetch('/api/ecurie'+(q||''),corps?{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(corps)}:{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json().catch(function(){return {erreur:'Réponse illisible.'};});});}
+  function charger(){api('?garcon-voyage=1').then(function(d){
+    if(d.erreur||d.acces===false){document.getElementById('z').innerHTML='<div class="bx">'+(d.erreur==='connexion'||!d.connecte?'Connectez-vous à Racing Life pour exercer le métier de garçon de voyage. <a href="/inscription.html#connexion">Se connecter</a>':E(d.erreur||'Racing Life ne répond pas.'))+'</div>';return;}
+    D=d;dessiner();
+  }).catch(function(){document.getElementById('z').innerHTML='<div class="bx">Racing Life ne répond pas. Réessayez dans un instant.</div>';});}
+  function nomTache(cle){var t=(D.tarifs.taches||[]).find(function(x){return x[0]===cle;});return t?t[1]:cle;}
+  function dessiner(){
+    var h=MSG?'<div class="msg '+(MSG.ok?'ok':'ko')+'">'+E(MSG.t)+'</div>':'';MSG=null;
+    if(!D.joueur){
+      h+='<section class="bx"><h2>Commencer</h2><p>Créez d’abord votre écurie : c’est là que vivent votre trésorerie et vos futurs gains de garçon de voyage.</p><a class="btn" href="/mon-ecurie.html">Créer mon écurie</a></section>';
+    }else{
+      h+='<section class="bx"><h2>Mon voyage du jour</h2><p class="st">Écurie <b>'+E(D.joueur.nom)+'</b> · Trésorerie : <b>'+F(D.joueur.tresor)+'</b> · Gains du métier : <b class="plus">'+F(D.gains.mois)+'</b> ce mois-ci, <b>'+F(D.gains.total)+'</b> au total.</p>';
+      if(!D.monProfil){
+        h+='<p>Inscrivez-vous comme garçon de voyage ci-dessous, puis revenez ici faire votre mission du jour : un voyage par jour, payé par le jeu tant qu’il n’y a pas de clientèle.</p>';
+      }else if(D.voyageJour){
+        var v=D.voyageJour;
+        h+='<p><span class="montant">'+F(v.montant)+'</span><br><b>Voyage du jour terminé.</b> '+(v.taches.length===D.tarifs.taches.length?'Toutes les tâches ont été faites.':'Voyage de base enregistré.')+'</p>'
+          +(v.chevaux&&v.chevaux.length?'<p class="st">Chevaux transportés : <b>'+v.chevaux.map(function(c){return E(c.nom);}).join(', ')+'</b></p>':'<p class="st">Mission du jour payée par le jeu.</p>')
+          +'<p class="st">Tâches faites : '+v.taches.map(function(t){return E(nomTache(t));}).join(' · ')+'</p>'
+          +'<p class="st">Prochain voyage demain. Un seul voyage par jour.</p>';
+      }else{
+        h+='<p><b>Mission du jour payée par le jeu.</b> Cochez les tâches réellement faites. Toutes cochées : <b>1 500 fers</b>. Sinon : <b>1 000 fers</b>.</p>';
+        if(D.mesChevaux.length){
+          h+='<label>Chevaux du voyage, 2 maximum, facultatif</label><div class="chevaux">'
+            +D.mesChevaux.map(function(c){return '<label><input type="checkbox" class="chv" value="'+c.id+'"><span><b>'+E(c.nom)+'</b><br><span class="st">'+E(c.fam||'')+'</span></span></label>';}).join('')
+            +'</div>';
+        }else h+='<p class="st">Vous n’avez pas encore de cheval : la mission du jour se fait avec les chevaux confiés par le jeu.</p>';
+        h+='<label>Les tâches du voyage</label><div class="taches">'
+          +D.tarifs.taches.map(function(t){return '<label><input type="checkbox" class="tch" value="'+E(t[0])+'"><span>'+E(t[1])+'</span></label>';}).join('')
+          +'</div><p class="st" id="apercu">Montant si vous validez maintenant : <b>1 000 fers</b></p>'
+          +'<button type="button" class="gros" id="mission">Valider mon voyage du jour</button>';
+      }
+      h+='</section>';
+      h+='<section class="bx"><h2>Mon métier de garçon de voyage</h2>'
+        +(D.monProfil?'<p>Vous êtes inscrit comme garçon de voyage. Voyages terminés : <b>'+D.monProfil.voyages+'</b>.</p>':'<p>Vous aimez la route et les chevaux calmes ? Inscrivez-vous : les écuries et les entraîneurs pourront ensuite vous confier leurs chevaux, et ce sont eux qui paieront la prestation.</p>')
+        +'<label>Votre présentation</label><textarea id="pres" maxlength="240" rows="3" placeholder="Ex. : Camion propre, cheval nourri, abreuvé et rassuré du départ au retour.">'+E(D.monProfil?D.monProfil.presentation:'')+'</textarea>'
+        +'<label>Votre disponibilité</label><input type="text" id="dispo" maxlength="120" placeholder="Ex. : Tous les jours, un voyage par jour" value="'+E(D.monProfil?D.monProfil.disponibilite:'')+'">'
+        +'<p><button type="button" class="btn" id="inscrire">'+(D.monProfil?'Mettre à jour ma fiche':'Devenir garçon de voyage')+'</button>'
+        +(D.monProfil?' <button type="button" class="btn danger" id="retirer">Me retirer du métier</button>':'')+'</p></section>';
+      if(D.historique.length)h+='<section class="bx"><h2>Mes voyages payés</h2>'+D.historique.map(function(x){
+        return '<div class="ligne"><span>'+E(x.jour.split('-').reverse().join('/'))+' · '+E(x.libelle||'')+'</span><b class="plus">+'+F(x.montant)+'</b></div>';
+      }).join('')+'</section>';
+    }
+    h+='<section class="bx"><h2>Les garçons de voyage</h2>'+(D.garcons.length?D.garcons.map(function(p){
+      return '<div class="profil"><h3>'+E(p.nom)+(p.moi?' <span class="st">(vous)</span>':'')+'</h3>'
+        +(p.presentation?'<p style="margin:4px 0">'+E(p.presentation)+'</p>':'')
+        +'<div class="st">'+(p.disponibilite?'Disponibilité : '+E(p.disponibilite)+' · ':'')+p.voyages+' voyage'+(p.voyages>1?'s':'')+' terminé'+(p.voyages>1?'s':'')+'</div></div>';
+    }).join(''):'<p class="st">Personne n’est encore inscrit. Le premier garçon de voyage de Racing Life, ce peut être vous.</p>')+'</section>';
+    document.getElementById('z').innerHTML=h;
+    majApercu();
+  }
+  function majApercu(){
+    var a=document.getElementById('apercu');if(!a||!D)return;
+    var n=document.querySelectorAll('.tch:checked').length;
+    a.innerHTML='Montant si vous validez maintenant : <b>'+F(n===D.tarifs.taches.length?D.tarifs.toutFait:D.tarifs.base)+'</b> · '+n+' tâche'+(n>1?'s':'')+' sur '+D.tarifs.taches.length;
+  }
+  function fin(r,t){if(r.erreur){MSG={ok:false,t:r.erreur};dessiner();return;}if(r.garconVoyage)D=r.garconVoyage;MSG={ok:true,t:t};if(r.garconVoyage)dessiner();else charger();}
+  document.getElementById('z').addEventListener('change',function(e){
+    if(e.target.classList.contains('tch'))majApercu();
+    if(e.target.classList.contains('chv')&&document.querySelectorAll('.chv:checked').length>2){
+      e.target.checked=false;MSG={ok:false,t:'Deux chevaux maximum par voyage.'};dessiner();
+    }
+  });
+  document.getElementById('z').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='inscrire'){b.disabled=true;api('',{action:'garcon_voyage_inscrire',presentation:document.getElementById('pres').value,disponibilite:document.getElementById('dispo').value}).then(function(r){fin(r,'Votre fiche de garçon de voyage est en ligne.');});return;}
+    if(b.id==='retirer'){
+      if(!confirm('Vous retirer du métier de garçon de voyage ?'))return;
+      b.disabled=true;api('',{action:'garcon_voyage_retirer'}).then(function(r){fin(r,'Vous êtes retiré du métier.');});return;
+    }
+    if(b.id==='mission'){
+      var taches=[].map.call(document.querySelectorAll('.tch:checked'),function(x){return x.value;});
+      var chevaux=[].map.call(document.querySelectorAll('.chv:checked'),function(x){return +x.value;});
+      if(!taches.length){MSG={ok:false,t:'Cochez au moins une tâche réellement faite.'};dessiner();return;}
+      if(!confirm('Valider votre voyage du jour ? Un seul voyage par jour, choix définitif.'))return;
+      b.disabled=true;b.textContent='Voyage en cours…';
+      api('',{action:'garcon_voyage_mission',taches:taches,chevaux:chevaux}).then(function(r){
+        fin(r,r.montant?'Voyage terminé : '+F(r.montant)+' versés dans votre trésorerie.':'Voyage terminé.');
+      });
+    }
+  });
+  charger();
+})();
+</script>
+</body>
+</html>

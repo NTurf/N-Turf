@@ -241,7 +241,7 @@ window.lienCheval = function(nom, pays, d){
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|carnet|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
-  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
+  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|garcon-voyage-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
   var estRacingLifeAutonome = location.hostname === 'racing-life.n-turf.net';
   var vientDeNturf = false;
   if (estRacingLifeAutonome) { try { if (new URLSearchParams(location.search).get('de')==='nturf' || /^https:\/\/n-turf\.net\//.test(document.referrer||'')) sessionStorage.setItem('nt_de_nturf','1'); vientDeNturf = sessionStorage.getItem('nt_de_nturf')==='1'; } catch(e) {} }
@@ -294,6 +294,7 @@ window.lienCheval = function(nom, pays, d){
     ['#h', '<span>Le jeu</span>'],
     ['/mon-ecurie.html#chevaux', 'Mon écurie'],
     ['/palefrenier-manager.html', 'Palefrenier'],
+    ['/garcon-voyage-manager.html', 'Garçon de voyage'],
     ['/mon-ecurie.html#marche', 'Acheter un cheval ou des parts'],
     ['/montes.html', 'Driver / jockey : montes et forme'],
     ['/eleveur-manager.html', 'Éleveur : mes droits d\'éleveur'],
@@ -382,6 +383,7 @@ window.lienCheval = function(nom, pays, d){
     qnav.innerHTML = '<a href="/mon-ecurie.html#chevaux"' + (/^\/mon-ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Mon écurie</a>' +
       '<a href="/ecurie.html"' + (/^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Présentation</a>' +
       '<a href="/palefrenier-manager.html"' + (/^\/palefrenier-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Palefrenier</a>' +
+      '<a href="/garcon-voyage-manager.html"' + (/^\/garcon-voyage-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Garçon de voyage</a>' +
       '<a href="/montes.html"' + (/^\/montes(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Driver / Jockey</a>' +
       '<a href="/entraineur-manager.html"' + (/^\/entraineur-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Entraîneur</a>' +
       '<a href="/concours-manager.html"' + (/^\/concours-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Concours</a>' +
@@ -598,7 +600,7 @@ window.lienCheval = function(nom, pays, d){
   if (estEcurie) { var tg = document.createElement('script'); tg.src = '/tm-grades.js?v=20261221a'; document.body.appendChild(tg); }
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
   // 20/12/2026 : Racing Life en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
-  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
+  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|garcon-voyage-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
   if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261227c'; document.body.appendChild(tsv); }
 
