@@ -1236,3 +1236,17 @@ body[data-page="jeu"] .jw .slip .go:disabled{background:#fff!important;color:#1d
   body[data-page="jeu"] .jw .slip .pan,body[data-page="jeu"] .jw .slip .poub{width:36px!important}
   body[data-page="jeu"] .jw .slip .go{font-size:14px!important;padding:7px 3px!important}
 }
+
+/* Tout décocher (02/01/2027, Bruno) : bouton écrit en toutes lettres,
+   visible avec le choix des chevaux et dans l'outil de validation,
+   pour repartir sur une nouvelle sélection après un Trio, un Multi
+   ou tout autre jeu, sans toucher aux jeux déjà validés ni au panier.
+   Bouton carré, bleu marine et doré fin, téléphone et ordinateur. */
+.jw .partantsTete .toutDecocher{flex:none;background:#fff;border:1px solid #174A8B;color:#174A8B;border-radius:0;padding:5px 9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.jw .partantsTete .toutDecocher:disabled{opacity:.45;cursor:default}
+body[data-page="jeu"] .jw .slip .poub.toutDecocher{width:auto!important;padding:6px 9px!important;font-size:13px!important;font-weight:600!important;white-space:nowrap!important}
+body[data-page="jeu"] .jw .slip .poub.toutDecocher:disabled{opacity:.55!important;cursor:default!important}
+@media(max-width:700px){
+  .jw .partantsTete .toutDecocher{padding:4px 7px;font-size:12px}
+  body[data-page="jeu"] .jw .slip .poub.toutDecocher{width:auto!important;padding:6px 7px!important;font-size:12px!important}
+}

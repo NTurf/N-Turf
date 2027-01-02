@@ -621,7 +621,8 @@ function dessinerCourse(){
     // Étape 2, les outils (31/12/2026, Bruno) : juste après le type de jeu
     // et avant le choix des chevaux, pas tout en bas de la course.
     h += '<div class="blk oc" id="outilsC"></div>';
-    h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div><div class="spzone"></div></div>' + legForme + legMarques;
+    var nbChoisis = SEL.concat(B, AS).filter(function(n, i, a){ return a.indexOf(n) === i; }).length;
+    h += '<div class="blk partantsBlk" data-spurl="' + spUrl() + '"><div class="partantsTete"><div class="et"><span>3</span><b>Choisis tes chevaux</b></div><button type="button" class="toutDecocher" id="toutDecocher"' + (nbChoisis ? '' : ' disabled') + '>Tout décocher' + (nbChoisis ? ' (' + nbChoisis + ')' : '') + '</button><div class="spzone"></div></div>' + legForme + legMarques;
     if (t.f.length > 1) h += '<div class="form">' + t.f.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (f === F ? 'on' : '') + '">' + FNOM[f].toUpperCase() + '</button>'; }).join('') + '</div>';
     if (T === 'MU' && !PAYS) h += '<div class="form">' + [4, 5, 6, 7].map(function(k){ return '<button type="button" data-en="' + k + '" class="' + (k === EN ? 'on' : '') + '">MULTI EN ' + k + '</button>'; }).join('') + '</div>';
     if (t.o && F === 'unitaire') h += '<label class="tgl"><input type="checkbox" id="tout"' + (TOUT ? ' checked' : '') + '> Tous ordres</label>';
@@ -875,7 +876,7 @@ function slip(){
       '</div>';
   }
   detail += blocCredit(nb ? tot : 0);
-  detail += '<div class="l3"><span class="mz"><button type="button" id="mm" aria-label="Mise moins">−</button><input id="mise" inputmode="decimal" aria-label="Mise en neurones" value="' + N(MISE) + '"><button type="button" id="mp" aria-label="Mise plus">+</button></span><button type="button" class="pan" id="ajout" title="Ajouter au panier" aria-label="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="poub" id="vider" aria-label="Effacer">🗑</button><button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(montant) + ')' : '') + '</button></div>';
+  detail += '<div class="l3"><span class="mz"><button type="button" id="mm" aria-label="Mise moins">−</button><input id="mise" inputmode="decimal" aria-label="Mise en neurones" value="' + N(MISE) + '"><button type="button" id="mp" aria-label="Mise plus">+</button></span><button type="button" class="pan" id="ajout" title="Ajouter au panier" aria-label="Ajouter au panier">🛒' + (PAN.length ? '<span>' + PAN.length + '</span>' : '') + '</button><button type="button" class="poub toutDecocher" id="vider" title="Tout décocher, sans toucher aux jeux déjà validés" aria-label="Tout décocher"' + (SEL.length || B.length || AS.length ? '' : ' disabled') + '>Tout décocher</button><button type="button" class="go" id="parier"' + (nb || PAN.length ? '' : ' disabled') + '>VALIDER MA SÉLECTION' + (PAN.length ? ' (' + N(montant) + ')' : '') + '</button></div>';
 
   return '<div class="slip"><div class="slipMessages">' + messages + '</div>' + detail + '</div>';
 }
@@ -1007,7 +1008,9 @@ function brancherCourse(){
     dessinerCourse(); }; });
   document.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){ var n = +b.getAttribute('data-a'); var k = B.indexOf(n); if (k >= 0) B.splice(k, 1); var q = PL.indexOf(n); if (q >= 0) PL[q] = null; bascule(AS, n); MSG = ''; dessinerCourse(); }; });
   document.querySelectorAll('[data-pr]').forEach(function(b){ b.onclick = function(){ PAN.splice(+b.getAttribute('data-pr'), 1); dessinerCourse(); }; });
-  $('vider').onclick = function(){ SEL = []; B = []; AS = []; PL = []; PCUR = 0; MSG = ''; dessinerCourse(); };
+  function toutDecocher(){ SEL = []; B = []; AS = []; PL = []; PCUR = 0; COEF = 1; TOUT = false; RD_GARDER = false; MSG = 'Sélection décochée : tu peux repartir sur une nouvelle sélection. Tes jeux déjà validés et ton panier ne sont pas touchés.'; dessinerCourse(); }
+  $('vider').onclick = toutDecocher;
+  if ($('toutDecocher')) $('toutDecocher').onclick = toutDecocher;
   // la mise saisie est ramenée au montant permis le plus proche : Flexi (si permis), puis 1, 2, 3… fois le tarif
   function lireMise(){ var v = parseFloat(String($('mise').value).replace(',', '.')); if (isNaN(v)) return; var k = v / tarif(), L = coefs(); COEF = k >= 1 ? Math.max(1, Math.round(k)) : (L.length ? L.reduce(function(a, b){ return Math.abs(b - k) < Math.abs(a - k) ? b : a; }, 1) : 1); }
   // + / − et saisie de la mise : on ne met à jour que la mise et les totaux, sans redessiner la course (la page ne saute plus, 18/12/2026)
