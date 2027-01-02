@@ -11,51 +11,51 @@
 <link rel="apple-touch-icon" href="/icone-racing-life/180.png?v=20270101design3">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#F1F6EA;color:#216B43;font-family:Barlow,Arial,sans-serif}
-.wrap{max-width:640px;margin:0 auto;background:#fff;min-height:100vh;border-left:1px solid #CFE0C3;border-right:1px solid #CFE0C3}
-.hero{background:#fff;color:#216B43;text-align:center;padding:18px 18px 20px;border-bottom:3px solid #D3B878}.hero img{width:min(300px,78vw);height:auto;display:block;margin:0 auto}
-.hero h1{font-family:'Playfair Display',Georgia,serif;font-size:44px;line-height:1;margin:0;letter-spacing:.04em}
-.hero .sous{color:#B8892A;font-weight:800;letter-spacing:.18em;margin-top:8px;text-transform:uppercase}
-.hero p{font-size:17px;line-height:1.5;margin:16px auto 0;max-width:540px}
-.hero .par{margin-top:12px;font-size:14px;color:#5B735F}.hero .par a{color:#243A56;font-weight:800;text-decoration:none}
-.mondes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;background:#fff;border-bottom:1px solid #DCE8D8}
-.mondes a{display:flex;align-items:center;justify-content:center;gap:7px;height:40px;border:1px solid #C3D0E6;background:#fff;color:#0e2a5c;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden}
-.mondes a img{width:40px;height:100%;object-fit:cover;flex:none}.mondes a img.lg{object-fit:contain;padding:2px}.mondes a.on{background:#1E4D2E;color:#fff;border-color:#C9960C}.mondes a:hover{border-color:#B8892A}
-@media(max-width:700px){.mondes{gap:4px;padding:4px}.mondes a{height:36px;font-size:12.5px;gap:3px}.mondes a img{width:22px}}
-.menu-racing{position:sticky;top:0;z-index:60;display:flex;gap:4px;align-items:center;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:5px 6px;background:rgba(255,255,255,.98);border-bottom:2px solid #D3B878}
+.wrap{max-width:860px;margin:0 auto;background:#fff;min-height:100vh;border-left:1px solid #CFE0C3;border-right:1px solid #CFE0C3}
+.hero{background:#fff;color:#216B43;text-align:center;padding:8px 14px 10px;border-bottom:2px solid #D3B878}.hero img{width:82px;height:auto;display:block;margin:0 auto}
+.hero h1{font-family:'Playfair Display',Georgia,serif;font-size:29px;line-height:1;margin:0;letter-spacing:.04em}
+.hero .sous{color:#B8892A;font-weight:800;font-size:11px;letter-spacing:.16em;margin-top:4px;text-transform:uppercase}
+.hero p{font-size:14px;line-height:1.35;margin:7px auto 0;max-width:650px}
+.hero .par{margin-top:5px;font-size:12.5px;color:#5B735F}.hero .par a{color:#243A56;font-weight:800;text-decoration:none}
+.mondes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#fff;border-bottom:1px solid #DCE8D8}
+.mondes a{display:flex;align-items:center;justify-content:center;gap:5px;height:31px;border:1px solid #C3D0E6;background:#fff;color:#0e2a5c;text-decoration:none;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden}
+.mondes a img{width:30px;height:100%;object-fit:cover;flex:none}.mondes a img.lg{object-fit:contain;padding:2px}.mondes a.on{background:#1E4D2E;color:#fff;border-color:#C9960C}.mondes a:hover{border-color:#B8892A}
+@media(max-width:700px){.mondes{gap:3px;padding:3px}.mondes a{height:30px;font-size:11.5px;gap:2px}.mondes a img{width:20px}}
+.menu-racing{position:sticky;top:0;z-index:60;display:flex;gap:4px;align-items:center;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:3px 4px;background:rgba(255,255,255,.98);border-bottom:2px solid #D3B878}
 .menu-racing::-webkit-scrollbar{display:none}
-.menu-racing a{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid #B9CDB4;background:#F7FBF2;color:#216B43;text-decoration:none;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap}
+.menu-racing a{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:3px 7px;border:1px solid #B9CDB4;background:#F7FBF2;color:#216B43;text-decoration:none;font-weight:600;font-size:12.5px;line-height:1.15;white-space:nowrap}
 .menu-racing a:hover,.menu-racing a:focus{background:#EAF4E2}
 .menu-racing a.connexion{background:#2F8F5B;border-color:#2F8F5B;color:#fff}
-.menu-racing a.retour-nturf{background:#fff;border-color:#E3EBDD;color:#5B735F;font-weight:600;font-size:13.5px}
-@media(max-width:700px){.menu-racing{gap:3px;padding:4px;justify-content:flex-start}.menu-racing a{flex:0 0 auto;padding:5px 7px;font-size:13px}}
-main{padding:16px}
-.install{border:1px solid #D3B878;background:#fff;padding:16px;margin-bottom:16px}
-.install h2{font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:1.1;margin:0;text-align:center;color:#216B43}
-.install .intro{text-align:center;line-height:1.45;margin:9px auto 14px;max-width:520px}
-.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.choix article{border:1px solid #B9CDB4;background:#F7FBF2;padding:14px;text-align:center;display:flex;flex-direction:column}
+.menu-racing a.retour-nturf{background:#fff;border-color:#E3EBDD;color:#5B735F;font-weight:600;font-size:12px}
+@media(max-width:700px){.menu-racing{gap:3px;padding:3px;justify-content:flex-start}.menu-racing a{flex:0 0 auto;padding:3px 6px;font-size:12px}}
+main{padding:10px 12px 14px}
+.install{border:1px solid #D3B878;background:#fff;padding:10px 12px;margin-bottom:10px}
+.install h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;line-height:1.1;margin:0;text-align:center;color:#216B43}
+.install .intro{text-align:center;font-size:13.5px;line-height:1.35;margin:5px auto 8px;max-width:650px}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choix article{border:1px solid #B9CDB4;background:#F7FBF2;padding:9px 10px;text-align:center;display:flex;flex-direction:column}
 .choix article.nturf{border-color:#D3B878;background:#FDF6E3}
-.choix h3{font-family:'Playfair Display',Georgia,serif;font-size:23px;line-height:1.1;margin:0;color:#216B43}
-.choix .adresse{font-weight:800;margin:7px 0 0;color:#1F3A24;overflow-wrap:anywhere}
-.choix p{line-height:1.4;margin:8px 0 14px}
+.choix h3{font-family:'Playfair Display',Georgia,serif;font-size:17px;line-height:1.1;margin:0;color:#216B43}
+.choix .adresse{font-weight:800;font-size:13px;margin:3px 0 0;color:#1F3A24;overflow-wrap:anywhere}
+.choix p{font-size:13.5px;line-height:1.3;margin:4px 0 8px}
 .choix .action{margin-top:auto}
-.install button,.install .bouton,.auth button{width:100%;padding:14px;border:0;background:#2F8F5B;color:#fff;font:800 16px Barlow,Arial,sans-serif;cursor:pointer}
+.install button,.install .bouton,.auth button{width:100%;padding:8px;border:0;background:#2F8F5B;color:#fff;font:800 14px Barlow,Arial,sans-serif;cursor:pointer}
 .install .bouton{display:block;text-decoration:none;background:#243A56}
-.aide{margin:10px 0 0;line-height:1.4;text-align:center;font-weight:700}
-.grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grille a{display:block;padding:16px 12px;border:1px solid #B9CDB4;color:#1F3A24;text-decoration:none;font-weight:800;text-align:center;background:#F7FBF2}
-.grille a small{display:block;font-weight:600;color:#4F6B52;margin-top:5px;line-height:1.3}
-.auth{margin-top:18px;border:1px solid #CFE0C3;padding:16px}
-.auth h2{font-family:'Playfair Display',Georgia,serif;margin:0 0 6px;font-size:26px}
-.auth p{line-height:1.45}.auth label{display:block;font-weight:800;margin:12px 0 5px}
-.auth input{width:100%;padding:12px;border:1px solid #9DB79B;font:16px Barlow,Arial,sans-serif}
-.auth .msg{min-height:22px;font-weight:800;margin:10px 0}
-.onglets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.onglets button{padding:11px;border:1px solid #2F8F5B;background:#fff;color:#216B43;font-weight:800;cursor:pointer}.onglets button.on{background:#2F8F5B;color:#fff}
+.aide{margin:6px 0 0;font-size:13px;line-height:1.3;text-align:center;font-weight:700}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.grille a{display:block;padding:9px 8px;font-size:14px;border:1px solid #B9CDB4;color:#1F3A24;text-decoration:none;font-weight:800;text-align:center;background:#F7FBF2}
+.grille a small{display:block;font-weight:600;font-size:12px;color:#4F6B52;margin-top:2px;line-height:1.25}
+.auth{margin-top:10px;border:1px solid #CFE0C3;padding:11px 12px}
+.auth h2{font-family:'Playfair Display',Georgia,serif;margin:0 0 3px;font-size:19px}
+.auth p{font-size:13.5px;line-height:1.35;margin:0}.auth label{display:block;font-weight:800;font-size:13.5px;margin:8px 0 3px}
+.auth input{width:100%;padding:8px;border:1px solid #9DB79B;font:14px Barlow,Arial,sans-serif}
+.auth .msg{min-height:18px;font-weight:800;font-size:13px;margin:6px 0}
+.onglets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.onglets button{padding:7px;font-size:13.5px;border:1px solid #2F8F5B;background:#fff;color:#216B43;font-weight:800;cursor:pointer}.onglets button.on{background:#2F8F5B;color:#fff}
 .majeur{display:flex!important;gap:9px;align-items:flex-start;font-weight:600!important}.majeur input{width:auto;margin-top:3px}
-footer{text-align:center;padding:18px;color:#4F6B52;line-height:1.6}footer a{color:#5B735F;font-weight:700;text-decoration:none}
-@media(min-width:761px){.wrap{max-width:960px}.hero{padding:16px 32px 18px}.hero img{width:150px}.hero h1{font-size:40px}.hero .sous{font-size:13px}.hero p{font-size:16px;max-width:700px;margin-top:12px}.hero .par{font-size:13px}main{padding:16px 24px 24px}.install{padding:18px 24px}.install h2{font-size:24px}.install .intro{max-width:700px;font-size:15px}.choix{gap:12px}.choix article{padding:16px}.choix h3{font-size:20px}.choix p{font-size:15px}.install button,.install .bouton{padding:11px;font-size:15px}.grille{grid-template-columns:repeat(3,1fr);gap:10px}.grille a{padding:14px 10px;font-size:15px}.auth{padding:18px 24px}.auth h2{font-size:22px}.auth input{max-width:520px}.auth button{max-width:520px;padding:11px;font-size:15px}footer{padding:14px;font-size:14px}}
-@media(max-width:560px){.choix{grid-template-columns:1fr}}
-@media(max-width:460px){.hero h1{font-size:38px}.grille{grid-template-columns:1fr}}
+footer{text-align:center;padding:10px;color:#4F6B52;font-size:13px;line-height:1.45}footer a{color:#5B735F;font-weight:700;text-decoration:none}
+@media(min-width:761px){.wrap{max-width:860px}.hero{padding:9px 24px 11px}.hero img{width:88px}.hero h1{font-size:31px}.hero .sous{font-size:11.5px}.hero p{font-size:14.5px;max-width:700px;margin-top:7px}.hero .par{font-size:12.5px}main{padding:11px 18px 16px}.install{padding:11px 16px}.install h2{font-size:21px}.install .intro{max-width:700px;font-size:13.5px}.choix{gap:9px}.choix article{padding:10px 12px}.choix h3{font-size:18px}.choix p{font-size:13.5px}.install button,.install .bouton{padding:8px;font-size:14px}.grille{grid-template-columns:repeat(4,1fr);gap:7px}.grille a{padding:9px 7px;font-size:14px}.auth{padding:12px 16px}.auth h2{font-size:20px}.auth input{max-width:520px}.auth button{max-width:520px;padding:8px;font-size:14px}footer{padding:10px;font-size:13px}}
+@media(max-width:560px){.choix{grid-template-columns:1fr 1fr;gap:6px}.choix article{padding:8px 7px}.choix h3{font-size:15px}.choix .adresse{font-size:11.5px}.choix p{font-size:12.5px}.install button,.install .bouton{font-size:12.5px;padding:7px 4px}.grille{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.hero img{width:72px}.hero h1{font-size:27px}.hero p{font-size:13.5px}.grille{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
