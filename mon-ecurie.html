@@ -493,7 +493,7 @@
     function ligne(c){
       var a = c.assoc;
       var info = a ? (a.libres + ' part' + (a.libres > 1 ? 's' : '') + ' libre' + (a.libres > 1 ? 's' : '') + ' · avec ' + h(a.ecuries) + '<br>' + chez(a.entraineur, a.entrId) + ENT[a.entr] + ' · pension ' + e(a.pension) + ' par mois' + (a.auPre ? ' (au pré)' : ''))
-        : c.qualif ? ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + (c.mere ? ' et ' + h(titre(c.mere)) : '') +
+        : (c.qualif && !(c.courses > 0)) ? ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + (c.mere ? ' et ' + h(titre(c.mere)) : '') +
           '<br>🎓 Qualifié le ' + h(c.qualif.jour.split('-').reverse().slice(0, 2).join('/')) + ' à ' + h(titre(c.qualif.hippo || '')) + ' · pas encore couru · prix selon ses origines<br><span style="display:inline-block;margin-top:5px;padding:5px 9px;background:#fff;border:2px solid #1E4D2E;color:#1F3A24;font-size:15px">Temps de qualification : <b style="font-size:19px;color:#1E4D2E">' + h(c.qualif.red || 'non renseigné') + '</b></span>' +
           '<br>' + chez(c.entr, c.entrId) + ENT[c.cat] + ' · pension ' + e(c.pension) + ' par mois')
         : ((c.age ? c.age + ' ans' : '') + (c.sexe ? ' · ' + c.sexe.toLowerCase() : '') + (c.pere ? ' · par ' + h(titre(c.pere)) : '') + '<br>' + (c.courses || 0) + ' courses · ' + (c.victoires || 0) + ' victoire' + ((c.victoires || 0) > 1 ? 's' : '') + ' · gains ' + e(c.gains) + (c.musique ? ' · ' + h(c.musique) : '') + '<br>' + chez(c.entr, c.entrId) + ENT[c.cat] + ' · pension ' + e(c.pension) + ' par mois');

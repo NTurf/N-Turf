@@ -268,7 +268,7 @@ export async function prixDe(db, f) { return prixCheval(f, jeune(f) ? await orig
 // (LeTrot) qui n'ont pas encore couru. 25/12/2026 (Bruno) : quasiment depuis le début de l'année, pas seulement
 // 90 jours — les résultats anciens sont rattrapés progressivement. Fiche « comme ch_fiches », sans course ni gain.
 export async function qualifiesRecents(db) {
-  return cache(db, 'ec:qualifies:v3', 600, async () => {
+  return cache(db, 'ec:qualifies:v4', 600, async () => {
     let cal = [];
     try { cal = await calendrier(db); } catch (e) {}
     const debutAnnee = jourParis(0).slice(0, 4) + '-01-01';
@@ -294,7 +294,7 @@ export async function qualifiesRecents(db) {
       const R = (await db.prepare(`SELECT nom, courses, qjour FROM ch_fiches WHERE pays = 'FR' AND fam = 'Trot' AND nom IN (${ph})`).bind(...L).all()).results || [];
       R.forEach((x) => { if (!x.qjour || (+x.courses || 0) > 0) deja.add(x.nom); });
       try {
-        const A = (await db.prepare(`SELECT DISTINCT cheval AS nom FROM an_partants WHERE place IS NOT NULL AND cheval IN (${ph})`).bind(...L).all()).results || [];
+        const A = (await db.prepare(`SELECT DISTINCT cheval AS nom FROM an_partants WHERE cheval IN (${ph})`).bind(...L).all()).results || [];
         A.forEach((x) => deja.add(x.nom));
       } catch (e) { /* partants pas encore là */ }
     }
@@ -1070,14 +1070,25 @@ export async function marche(db, { fam = 'Trot', q = '', age = '', tri = '', pmi
     let Q = [];
     try { Q = await qualifiesRecents(db); } catch (e) {}
     const pris = new Set(((await db.prepare("SELECT nom FROM ec_chevaux WHERE etat = 'actif' AND fam = 'Trot'").all()).results || []).map((x) => x.nom));
-    Q = Q.filter((x) => !pris.has(x.nom) && (!q || x.nom.startsWith(String(q).toUpperCase().slice(0, 30))) && (!/^[23]$/.test(age) || +x.age === +age));
+    const dejaMarche = new Set(rows.map((r) => r.nom)); Q = Q.filter((x) => !dejaMarche.has(x.nom) && !pris.has(x.nom) && (!q || x.nom.startsWith(String(q).toUpperCase().slice(0, 30))) && (!/^[23]$/.test(age) || +x.age === +age));
     if (tri) rows.push(...Q.slice(0, 40)); else if (age === 'jeunes') rows.unshift(...Q.slice(0, 40)); else rows.push(...Q.slice(0, 15));
   }
+  // 02/01/2027 (Bruno) : un cheval déjà vu en course ne doit plus être présenté « pas encore couru »,
+  // même si sa fiche garde son ancienne qualification et un compteur en retard (ex. Mon Prestige Nemo).
+  const dejaCouru = new Set();
+  try {
+    const qn = [...new Set(rows.filter((r) => r.qjour).map((r) => r.nom))];
+    for (let i = 0; i < qn.length; i += 80) {
+      const L = qn.slice(i, i + 80), ph = L.map(() => '?').join(',');
+      const A = (await db.prepare(`SELECT DISTINCT cheval AS nom FROM an_partants WHERE cheval IN (${ph})`).bind(...L).all()).results || [];
+      A.forEach((x) => dejaCouru.add(x.nom));
+    }
+  } catch (e) { /* partants pas encore là */ }
   const out = await Promise.all(rows.map(async (r) => {
     const [o, entrId] = await Promise.all([jeune(r) ? origines(db, b[0], r) : null, idEntraineur(db, r.nom, r.entr)]);
     return { nom: r.nom, fam: r.fam, age: r.age, sexe: r.sexe, pere: r.pere, mere: r.mere, entr: r.entr, courses: r.courses, victoires: r.victoires,
       gains: r.gains, gains_an: r.gains_an, musique: r.musique, casaque: r.casaque, prix: prixCheval(r, o), cat: categorie(r), pension: pensionDe(categorie(r)),
-      qualif: r.qjour ? { jour: r.qjour, hippo: r.qhippo, red: r.qred } : null, entrId };
+      qualif: (r.qjour && !dejaCouru.has(r.nom) && !(+r.courses > 0) && !(+r.gains > 0) && !r.musique) ? { jour: r.qjour, hippo: r.qhippo, red: r.qred } : null, entrId };
   }));
   if (tri === 'bas') out.sort((a, b2) => a.prix - b2.prix);
   else if (tri === 'haut') out.sort((a, b2) => b2.prix - a.prix);
