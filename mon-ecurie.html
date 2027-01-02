@@ -143,13 +143,15 @@
   function capaciteHtml(j){
     var c = j.capacite; if (!c) return '';
     var nom = function(f){ return f === 'Trot' ? 'Trot' : 'Galop (plat)'; };
-    var btn = function(f){ return '<button type="button" data-spec="' + f + '" style="flex:1;border:2px solid ' + (c.specialite === f ? '#1F3A24' : '#c9d4c5') + ';background:' + (c.specialite === f ? '#1F3A24' : '#fff') + ';color:' + (c.specialite === f ? '#fff' : '#1F3A24') + ';border-radius:12px;padding:10px;font:800 16px Barlow,Arial,sans-serif;cursor:pointer">' + (f === 'Trot' ? '🐴 6 trotteurs + 2 galopeurs' : '🏇 6 galopeurs + 2 trotteurs') + '</button>'; };
+    var mp = c.maxPrincipale || 6, mc = c.maxCote || 2;
+    var btn = function(f){ return '<button type="button" data-spec="' + f + '" style="flex:1;border:2px solid ' + (c.specialite === f ? '#1F3A24' : '#c9d4c5') + ';background:' + (c.specialite === f ? '#1F3A24' : '#fff') + ';color:' + (c.specialite === f ? '#fff' : '#1F3A24') + ';border-radius:12px;padding:10px;font:800 16px Barlow,Arial,sans-serif;cursor:pointer">' + (f === 'Trot' ? mp + ' trotteurs + ' + mc + ' galopeurs' : mp + ' galopeurs + ' + mc + ' trotteurs') + '</button>'; };
     return '<div style="background:#fff;border:2px solid #d8e2d2;border-radius:14px;padding:14px;margin:0 0 10px">' +
-      '<div style="font:800 20px Barlow,Arial,sans-serif;color:#1F3A24">Mon écurie : 6 + 2</div>' +
+      '<div style="font:800 20px Barlow,Arial,sans-serif;color:#1F3A24">Mon écurie : ' + mp + ' + ' + mc + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
-      '<div style="flex:1;min-width:140px;background:#EEF5EA;border-radius:12px;padding:10px;text-align:center"><div style="font:800 30px Barlow,Arial,sans-serif">' + c.principale + ' / ' + c.maxPrincipale + '</div><div>' + nom(c.specialite) + '<br><b>' + c.placesPrincipale + ' place(s) libre(s)</b></div></div>' +
-      '<div style="flex:1;min-width:140px;background:#EEF3FB;border-radius:12px;padding:10px;text-align:center"><div style="font:800 30px Barlow,Arial,sans-serif">' + c.aCote + ' / ' + c.maxCote + '</div><div>À côté : ' + nom(c.cote) + '<br><b>' + c.placesCote + ' place(s) libre(s)</b></div></div></div>' +
-       '<div style="font-size:15px;margin-bottom:8px"><b>Choisissez :</b> 6 trotteurs + 2 galopeurs, <b>ou</b> 6 galopeurs + 2 trotteurs.</div>' +
+      '<div style="flex:1;min-width:140px;background:#EEF5EA;border-radius:12px;padding:10px;text-align:center"><div style="font:800 30px Barlow,Arial,sans-serif">' + c.principale + ' / ' + mp + '</div><div>' + nom(c.specialite) + '<br><b>' + c.placesPrincipale + ' place(s) libre(s)</b></div></div>' +
+      '<div style="flex:1;min-width:140px;background:#EEF3FB;border-radius:12px;padding:10px;text-align:center"><div style="font:800 30px Barlow,Arial,sans-serif">' + c.aCote + ' / ' + mc + '</div><div>À côté : ' + nom(c.cote) + '<br><b>' + c.placesCote + ' place(s) libre(s)</b></div></div></div>' +
+       '<div style="font-size:15px;margin-bottom:8px"><b>Choisissez :</b> ' + mp + ' trotteurs + ' + mc + ' galopeurs, <b>ou</b> ' + mp + ' galopeurs + ' + mc + ' trotteurs.' +
+       (c.prochainPalier ? '<br>À <b>' + e(c.prochainPalier.min) + ' de fortune globale</b>, votre discipline principale passe à <b>' + c.prochainPalier.principale + ' chevaux</b>.' : '') + '</div>' +
       '<div style="display:flex;gap:8px">' + btn('Trot') + btn('Galop') + '</div></div>';
   }
 

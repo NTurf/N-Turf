@@ -33,6 +33,22 @@ export const PART_PROPRIO = { Trot: 0.76, Galop: 0.775 };
 export const MAX_PRINCIPALE = 6;       // 25/12/2026 (Bruno) : 6 dans sa discipline principale
 export const MAX_COTE = 2;             // + 2 à côté dans l'autre discipline (total 8), échelons ensuite
 export const MAX_CHEVAUX = MAX_PRINCIPALE + MAX_COTE;
+// 02/01/2027 (Bruno) : les échelons annoncés le 25/12 n'étaient pas appliqués, l'écurie restait
+// bloquée à 6 + 2 quelle que soit la fortune. La discipline principale grandit de 2 chevaux à
+// chaque palier de fortune globale, les 2 places à côté restent : 6+2, puis 8+2 dès 150 000 fers,
+// 10+2 à 300 000, 12+2 à 500 000, 14+2 à 1 000 000.
+export const PALIERS_CAPACITE = [
+  { min: 0, principale: 6 },
+  { min: 150000, principale: 8 },
+  { min: 300000, principale: 10 },
+  { min: 500000, principale: 12 },
+  { min: 1000000, principale: 14 },
+];
+export function maxPrincipaleDe(fortune) {
+  let m = MAX_PRINCIPALE;
+  for (const p of PALIERS_CAPACITE) if ((+fortune || 0) >= p.min) m = p.principale;
+  return m;
+}
 export const NOM_MAX = 40;
 
 let _pret = false;
@@ -1086,25 +1102,37 @@ export async function associations(db, uid) {
 }
 
 
-// 25/12/2026 (Bruno) : capacité 6 + 2. Spécialité choisie, sinon déduite de la majorité
-// (Bruno : 6 trotteurs, il peut prendre 2 galopeurs à côté). Écuries actuelles intactes.
-export async function capaciteDe(db, uid) {
-  const j = await db.prepare('SELECT specialite FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+// 25/12/2026 (Bruno) : capacité 6 + 2, puis les échelons normaux. Spécialité choisie, sinon déduite
+// de la majorité (Bruno : 6 trotteurs, il peut prendre 2 galopeurs à côté). Écuries actuelles intactes.
+// 02/01/2027 : échelons appliqués selon la fortune globale (la même que les classements et les
+// paliers d'éleveur), voir PALIERS_CAPACITE. Un achat ne change pas la fortune (trésorerie devenue
+// cheval), le classement gardé 15 minutes suffit donc pour décider.
+export async function capaciteDe(db, uid, fortuneConnue) {
+  const j = await db.prepare('SELECT specialite, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   const rows = ((await db.prepare(`SELECT c.fam, COUNT(*) n FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval
     WHERE p.uid = ? AND c.etat = 'actif' GROUP BY c.fam`).bind(uid).all()).results || []);
   const nb = { Trot: 0, Galop: 0 }; for (const r of rows) if (r.fam in nb) nb[r.fam] = r.n;
   const specialite = (j && (j.specialite === 'Galop' || j.specialite === 'Trot')) ? j.specialite : (nb.Galop > nb.Trot ? 'Galop' : 'Trot');
   const cote = specialite === 'Trot' ? 'Galop' : 'Trot';
+  let fortune = fortuneConnue;
+  if (fortune == null) {
+    try { const C = await classements(db); fortune = C.fortunes ? C.fortunes[uid] : null; } catch (e) {}
+  }
+  if (fortune == null) fortune = j ? (j.tresor || 0) + (j.tresor_c || 0) : 0;
+  const maxPrincipale = maxPrincipaleDe(fortune);
+  const prochain = PALIERS_CAPACITE.find((p) => fortune < p.min) || null;
   return { specialite, cote, nb, principale: nb[specialite], aCote: nb[cote],
-    placesPrincipale: Math.max(0, MAX_PRINCIPALE - nb[specialite]), placesCote: Math.max(0, MAX_COTE - nb[cote]),
-    total: nb.Trot + nb.Galop, maxPrincipale: MAX_PRINCIPALE, maxCote: MAX_COTE, maxTotal: MAX_CHEVAUX };
+    placesPrincipale: Math.max(0, maxPrincipale - nb[specialite]), placesCote: Math.max(0, MAX_COTE - nb[cote]),
+    total: nb.Trot + nb.Galop, maxPrincipale, maxCote: MAX_COTE, maxTotal: maxPrincipale + MAX_COTE,
+    fortune, prochainPalier: prochain ? { min: prochain.min, principale: prochain.principale } : null };
 }
 export async function erreurCapacite(db, uid, fam) {
   const c = await capaciteDe(db, uid);
   if (fam === c.specialite) return c.placesPrincipale > 0 ? null :
-    `Votre discipline principale est pleine : ${MAX_PRINCIPALE} ${fam === 'Trot' ? 'trotteurs' : 'galopeurs'}. Il vous reste ${c.placesCote} place(s) à côté en ${c.cote === 'Trot' ? 'trot' : 'galop'}.`;
+    `Votre discipline principale est pleine : ${c.maxPrincipale} ${fam === 'Trot' ? 'trotteurs' : 'galopeurs'}. Il vous reste ${c.placesCote} place(s) à côté en ${c.cote === 'Trot' ? 'trot' : 'galop'}.` +
+    (c.prochainPalier ? ` À ${fmt(c.prochainPalier.min)} fers de fortune globale, vous pourrez passer à ${c.prochainPalier.principale} ${fam === 'Trot' ? 'trotteurs' : 'galopeurs'}.` : '');
   return c.placesCote > 0 ? null :
-    `Vos ${MAX_COTE} places à côté en ${fam === 'Trot' ? 'trot' : 'galop'} sont pleines (6 + 2). Il vous reste ${c.placesPrincipale} place(s) dans votre discipline principale.`;
+    `Vos ${MAX_COTE} places à côté en ${fam === 'Trot' ? 'trot' : 'galop'} sont pleines (${c.maxPrincipale} + ${MAX_COTE}). Il vous reste ${c.placesPrincipale} place(s) dans votre discipline principale.`;
 }
 export async function choisirSpecialite(db, uid, fam) {
   fam = fam === 'Galop' ? 'Galop' : 'Trot';
@@ -1275,7 +1303,7 @@ export async function ficheEcurie(db, q) {
     tresor: j.tresor, tresorC: j.tresor_c || 0, dette: j.tresor < 0 ? -j.tresor : 0,
     creditFin: j.tresor < 0 && j.credit ? finCredit(j.credit) : null,
     fortune, rang, nbJoueurs, grade: { cle: gr.cle, nom: gr.nom, couleur: gr.couleur },
-    chevaux: out, gains, groupe, gparts, droits, recits, capacite: await capaciteDe(db, uid) };
+    chevaux: out, gains, groupe, gparts, droits, recits, capacite: await capaciteDe(db, uid, fortune) };
 }
 
 // Achat : un cheval entier (10 parts) ou des parts. Le premier acheteur fixe l'entraîneur ; les suivants rejoignent le cheval.
