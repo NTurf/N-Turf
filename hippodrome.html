@@ -95,7 +95,7 @@ body.pronos-uniforme img.hpage{display:block;width:auto;height:auto;max-width:mi
 </head>
 <body class="pronos-uniforme" data-page="membres">
 <main>
-<nav class="pq-boutons-ligne" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a href="/admin-outil-quinte.html">Mon algorithme</a><a href="/hippodrome.html#quinte" class="on" aria-current="page">Pronos Hippodrome</a><a href="/hippodrome.html#photos">Photos</a><a href="/ticket-du-jour.html">Ticket Bruno</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
+<nav class="pq-boutons-ligne" aria-label="Navigation Quinté+"><a href="/pronostics.html#quinte">Quinté+</a><a href="/pronostics.html#pq-lignes">Tableau A·B·C·D</a><a href="/admin-outil-quinte.html">Mon algorithme</a><a href="/hippodrome.html#quinte" class="on" aria-current="page">Pronos Hippodrome</a><a href="/hippodrome.html#pick5">Super Pick 5</a><a href="/hippodrome.html#photos">Photos</a><a href="/ticket-du-jour.html">Ticket Bruno</a><a href="/tickets.html">Tickets</a><a href="/stats.html#quinte">📊 Stats Quinté+</a><a href="/etudes.html#etquinte">Étude Quinté+</a><a href="/pronostics.html#pq-citations">Croisements</a><a href="/pronostics.html#pq-classements">Pondéré · Synthèse · Perso</a><a href="/pronostics.html#pq-approches">Les approches</a><a href="/pronostics.html#pq-cotes">Cotes et rapports</a></nav>
 <div id="refus" class="note" hidden>🔒 Réservé aux membres. <a href="/inscription.html">S'inscrire gratuitement</a> ou <a href="/inscription.html#connexion">se connecter</a>.</div>
 <div id="zone" hidden>
 <div id="pages"></div>
@@ -112,13 +112,13 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.hippo || m.publier)) document.g
 // ---- En-tête de la course mis par le site (plus de copier-coller des conditions) ----
 var DISC = { ATTELE: 'Attelé', MONTE: 'Monté', PLAT: 'Plat', HAIE: 'Haies', STEEPLECHASE: 'Steeple-chase', CROSS: 'Cross' };
 function maj1(t){ t = String(t || '').toLowerCase(); return t.replace(/(^|[\s'’\-])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); }); }
-function banniere(c, I, date){
+function banniere(c, I, date, jeu){
   I = I || {}; c = c || {};
   var hip = maj1(I.hippo || c.hippo), prix = maj1(I.libelle || c.libelle), heure = I.heure || c.heure, dist = I.distance || c.distance, disc = DISC[I.discipline || c.discipline] || maj1(I.discipline || c.discipline);
   var jr = /^\d{2}\/\d{2}\/\d{4}$/.test(date || '') ? new Date(date.split('/').reverse().join('-') + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) : '';
   var hm = heure ? new Date(heure).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris'}).replace(':', 'h') : '';
   var l2 = [disc, dist && Number(dist).toLocaleString('fr-FR') + ' m', I.corde && (/DROITE/.test(I.corde) ? 'corde à droite' : /GAUCHE/.test(I.corde) ? 'corde à gauche' : ''), I.partantsN && I.partantsN + ' partants', I.allocation && Number(I.allocation).toLocaleString('fr-FR') + ' €'].filter(Boolean);
-  return '<div class="ban"><div class="b1">Quinté+ · ' + E(jr) + '</div><h2>' + E(prix || 'Analyse du Quinté+') + '</h2>' +
+  return '<div class="ban"><div class="b1">' + E(jeu || 'Quinté+') + ' · ' + E(jr) + '</div><h2>' + E(prix || ('Analyse du ' + (jeu || 'Quinté+'))) + '</h2>' +
     '<div class="b2">' + [hip, c.r && c.c ? 'R' + c.r + 'C' + c.c : '', hm].filter(Boolean).map(E).join(' · ') + '</div>' +
     (l2.length ? '<div class="b3">' + l2.map(E).join(' · ') + '</div>' : '') + (I.conditions ? '<details class="b4"><summary>Conditions de la course</summary>' + E(I.conditions) + '</details>' : '') + '</div>';
 }
@@ -141,12 +141,13 @@ function carteH(x, i, f, galop){
   var g = { statut: f && f.statut, com: (f && f.com) || (x.texte ? '<p style="margin:0;white-space:pre-line">' + E(textePropre(x.texte)) + '</p>' : ''), pour: f && f.pour, contre: f && f.contre };
   return NTFC.carte(x.n, i, g, galop);
 }
-fetch('/api/membres/hippo', {credentials:'same-origin'})
-  .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-  .then(function(d){
+var NT_HIPPO_D = null;
+function rendreHippo(d){
     document.getElementById('zone').hidden = false;
-    var el = document.getElementById('pages'), h = d.quinte;
-    var tete = '<div class="mast"><small>Analyse Quinté</small><b>Hippodrome</b>' + (h && h.date ? '<span>' + E(h.date) + '</span>' : '') + '</div>';
+    var pick5 = location.hash === '#pick5';
+    var el = document.getElementById('pages'), h = pick5 ? d.pick5 : d.quinte;
+    document.title = (pick5 ? 'Analyse Super Pick 5' : 'Analyse Quinté') + ' – Hippodrome – N-TURF';
+    var tete = '<div class="mast"><small>' + (pick5 ? 'Analyse Super Pick 5' : 'Analyse Quinté') + '</small><b>Hippodrome</b>' + (h && h.date ? '<span>' + E(h.date) + '</span>' : '') + '</div>';
     if (h && h.type === 'journal') {
       var c = h.course || {};
       // outil de statistiques des partants (05/12/2026) : comme sur toutes les pages de courses
@@ -154,7 +155,7 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
       // 11/12/2026 (Bruno) : l'en-tête de la course (prix, hippodrome, heure, distance, conditions) est mis d'office par le site
       var s = '<article class="hj photos-absentes' + (location.hash === '#photos' ? ' mode-photos' : '') + '"' + sp + '>' + tete +
         '<div class="photos-titre" id="hjPhotosTitre" hidden><small>Quinté+</small><b>Photos</b><span>' + E(h.date || '') + '</span></div>' +
-        '<div id="hjBan">' + banniere(c, null, h.date) + '</div>' +
+        '<div id="hjBan">' + banniere(c, null, h.date, pick5 ? 'Super Pick 5' : 'Quinté+') + '</div>' +
         '<div id="hjPhotos" hidden><p class="photos-vide">Chargement des photos du Quinté affiché…</p></div>' +
         // son pronostic en 8 chevaux, en tête de page (06/12/2026)
         ((h.prono || []).length ? '<div class="prono"><small>Le pronostic d\'Hippodrome</small><div class="ps">' + h.prono.map(function(n, i){ return '<span class="pc' + (i >= 3 ? ' a' : '') + '">' + E(n) + '</span>'; }).join('') + '</div></div>' : '') +
@@ -165,8 +166,8 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
         }).join('') + '</div><p class="sig">— Hippodrome</p></article>';
       el.innerHTML = s;
       window.NT_HJ_MODE && window.NT_HJ_MODE();
-      // Photos du même Quinté affiché seulement : jamais celles d'une autre date
-      Promise.all([
+      // Photos du même Quinté affiché seulement : jamais celles d'une autre date, et jamais sur le Super Pick 5
+      if (!pick5) Promise.all([
         fetch('/api/membres/etudes', {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }),
         fetch('/etudes-img/jour.json?t=' + Date.now(), {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
       ]).then(function(R){
@@ -200,7 +201,7 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
       // infos PMU (entraîneur, propriétaire, gains…) et ses fiches cheval (statut, Pour, Contre) : la fiche se complète
       if (c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso)) fetch('/api/fc?qui=td:hippodrome&jour=' + iso + '&courses=' + c.r + '-' + c.c, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(D){
         var I = (D.infos || {})[c.r + '-' + c.c] || {}, F = {};
-        if (I.hippo) document.getElementById('hjBan').innerHTML = banniere(c, I, h.date);
+        if (I.hippo) document.getElementById('hjBan').innerHTML = banniere(c, I, h.date, pick5 ? 'Super Pick 5' : 'Quinté+');
         (D.fiches || []).forEach(function(f){ if (f.r === c.r && f.c === c.c) F[f.n] = f; });
         // tous les chevaux qui ont un texte ou une fiche cheval, dans l'ordre des numéros
         var X = {}; (h.chevaux || []).forEach(function(x){ X[x.n] = x; });
@@ -217,8 +218,12 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
       }).catch(function(){});
       return;
     }
-    el.innerHTML = '<article class="hj">' + tete + '<p class="crs">L\'analyse du jour arrive.</p></article>';
-  }).catch(function(){ document.getElementById('refus').hidden = false; });
+    el.innerHTML = '<article class="hj">' + tete + '<p class="crs">' + (pick5 ? 'L\'analyse Super Pick 5 du jour arrive.' : 'L\'analyse du jour arrive.') + '</p></article>';
+}
+fetch('/api/membres/hippo', {credentials:'same-origin'})
+  .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+  .then(function(d){ NT_HIPPO_D = d; rendreHippo(d); window.NT_HJ_MODE && window.NT_HJ_MODE(); })
+  .catch(function(){ document.getElementById('refus').hidden = false; });
 </script>
 <script>
 // Outil statistiques : filtres puis tri sur la même ligne compacte,
@@ -248,18 +253,20 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
 <script>
 // Bouton Photos (01/01/2027, Bruno) : vue directe photos et fiches du Quinté
 // affiché, sans le doublon de l'analyse ; Pronos Hippodrome garde l'analyse.
-(function(){ function majPhotos(){ var photos = location.hash === '#photos';
-  document.querySelectorAll('.pq-boutons-ligne a').forEach(function(a){ var estPhotos = a.getAttribute('href') === '/hippodrome.html#photos';
-    if (photos && estPhotos) { a.classList.add('on'); a.setAttribute('aria-current','page'); }
-    else if (photos && a.getAttribute('href') === '/hippodrome.html#quinte') { a.classList.remove('on'); a.removeAttribute('aria-current'); }
-    else if (!photos && estPhotos) { a.classList.remove('on'); a.removeAttribute('aria-current'); }
-    else if (!photos && a.getAttribute('href') === '/hippodrome.html#quinte') { a.classList.add('on'); a.setAttribute('aria-current','page'); } });
+(function(){ var modeAffiche = location.hash === '#pick5' ? 'pick5' : 'quinte';
+  function majPhotos(){ var photos = location.hash === '#photos', pick5 = location.hash === '#pick5';
+  var mode = pick5 ? 'pick5' : 'quinte';
+  if (mode !== modeAffiche && window.NT_HIPPO_D) { modeAffiche = mode; rendreHippo(window.NT_HIPPO_D); }
+  document.querySelectorAll('.pq-boutons-ligne a').forEach(function(a){ var href = a.getAttribute('href');
+    var actif = (photos && href === '/hippodrome.html#photos') || (pick5 && href === '/hippodrome.html#pick5') || (!photos && !pick5 && href === '/hippodrome.html#quinte');
+    a.classList.toggle('on', !!actif);
+    if (actif) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   var art = document.querySelector('article.hj');
   if (art) art.classList.toggle('mode-photos', photos);
   var titre = document.getElementById('hjPhotosTitre'); if (titre) titre.hidden = !photos;
   var zone = document.getElementById('hjPhotos'); if (zone) zone.hidden = !photos;
   if (window.NT_HJ_GRILLE) window.NT_HJ_GRILLE();
-  if (photos && art) art.scrollIntoView({block:'start'}); }
+  if ((photos || pick5) && art) art.scrollIntoView({block:'start'}); }
   window.NT_HJ_MODE = majPhotos;
   window.addEventListener('hashchange', majPhotos); majPhotos(); })();
 </script>
