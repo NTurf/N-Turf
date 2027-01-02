@@ -16,7 +16,7 @@
 <div id="zone" hidden>
 <div id="modeJour"></div>
 <section class="card">
-<p style="color:var(--soft)">Choisis la rubrique, puis les images d'étude, dans l'ordre voulu. Les pages Quinté d'Hervé envoyées dans le salon Muse sont déposées automatiquement en mode demain, français et anglais : ce dépôt manuel reste le secours. Chaque publication remplace les études précédentes de la même rubrique seulement.</p>
+<p style="color:var(--soft)">Choisis la rubrique : les pages déjà déposées pour cette journée s'affichent ci-dessous. Ajouter une image la met à la suite des autres, le ✕ sous une page retire cette page seule, et publier garde toutes les pages affichées. Les pages Quinté d'Hervé envoyées dans le salon Muse sont déposées automatiquement en mode demain, français et anglais : ce dépôt manuel reste le secours.</p>
 <div class="pills"><button type="button" class="pill on" data-g="etquinte">Quinté+</button><button type="button" class="pill" data-g="etquinte-en">Quinté+ English</button><button type="button" class="pill" data-g="etout">Outsiders</button><button type="button" class="pill" data-g="ettrot">Trotteurs</button></div>
 <p class="note2" id="gInfo">Tu publies dans <b>Études Quinté+</b>. Les autres rubriques ne sont pas touchées.</p>
 <label class="lab" style="flex-direction:column;align-items:stretch">Titre (facultatif)<input id="titre" placeholder="ex. Étude Quinté+ du 24/11 – Deauville" style="width:100%"></label>
@@ -31,7 +31,7 @@
 <script src="/site.js?v=20261230audiopronomenu1"></script>
 <script src="/attente.js?v=20261129v"></script>
 <script>
-var IMGS = [], G = 'etquinte', NOMS = { etquinte: 'Études Quinté+', 'etquinte-en': 'Études Quinté+ (anglais)', etr1: 'Études Réunion 1', etout: 'Études outsiders', ettrot: 'Études trotteurs' };
+var IMGS = [], G = 'etquinte', CHARGE = false, MODIFIE = false, NOMS = { etquinte: 'Études Quinté+', 'etquinte-en': 'Études Quinté+ (anglais)', etr1: 'Études Réunion 1', etout: 'Études outsiders', ettrot: 'Études trotteurs' };
 function $(i){ return document.getElementById(i); }
 function alleger(file){
   return new Promise(function(ok, ko){
@@ -56,10 +56,48 @@ function dessiner(){
       if (a === 's') IMGS.splice(i,1);
       if (a === 'g' && i > 0) IMGS.splice(i-1, 0, IMGS.splice(i,1)[0]);
       if (a === 'd' && i < IMGS.length-1) IMGS.splice(i+1, 0, IMGS.splice(i,1)[0]);
+      MODIFIE = true;
+      $('msg').className = 'msg'; $('msg').textContent = IMGS.length + ' page(s) affichée(s). Publie pour appliquer, les autres pages restent.';
       dessiner();
     };
   });
-  $('pubAtt').disabled = !IMGS.length;
+  $('pubAtt').disabled = !CHARGE || !MODIFIE;
+  $('pub').disabled = !CHARGE;
+}
+// Charge les pages déjà déposées pour la journée préparée (aujourd'hui ou
+// demain), en attente d'abord, sinon celles en ligne de cette même journée.
+// Sans ce chargement, ajouter une page repartait d'une liste vide et
+// effaçait les anciennes à la publication.
+function chargerExistantes(){
+  var g = G;
+  CHARGE = false; MODIFIE = false; IMGS = []; dessiner();
+  $('msg').className = 'msg'; $('msg').textContent = 'Chargement des pages déjà déposées…';
+  function meta(att){ return fetch('/api/admin/contenu?cle=hippo_' + g + (att ? '&attente=1' : ''), { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(d){ return d.data || null; }).catch(function(){ return null; }); }
+  function bonneDate(d){ return d && d.n > 0 && (!d.date || d.date === NTA.date); }
+  return Promise.all([meta(true), meta(false)]).then(function(R){
+    // Des pages d'une journée plus tardive sont déjà là : ne jamais les
+    // écraser depuis le mode d'une journée plus tôt.
+    var iso = function(x){ return /^\d{2}\/\d{2}\/\d{4}$/.test(x || '') ? x.split('/').reverse().join('-') : ''; };
+    var future = [R[0], R[1]].filter(function(d){ return d && d.n > 0 && iso(d.date) > iso(NTA.date); })[0];
+    if (future) { CHARGE = false; $('msg').className = 'msg err'; $('msg').textContent = 'Des pages du ' + future.date + ' sont déjà déposées dans cette rubrique : publication bloquée ici pour ne pas les effacer. Passe par le mode de cette journée, en haut de la page.'; dessiner(); return; }
+    var att = bonneDate(R[0]), d = att ? R[0] : (bonneDate(R[1]) ? R[1] : null);
+    if (g !== G) return;
+    if (!d) { CHARGE = true; $('titre').value = ''; $('msg').textContent = 'Aucune page déposée pour le ' + NTA.date + ' dans cette rubrique.'; dessiner(); return; }
+    var pages = [];
+    for (var i = 0; i < d.n; i++) pages.push(fetch('/api/admin/hippo-image?g=' + g + '&i=' + i + (att ? '&attente=1' : ''), { credentials:'same-origin' }).then(function(r){ if (!r.ok) throw new Error('page'); return r.json(); }).then(function(x){ return x.data; }));
+    return Promise.all(pages).then(function(imgs){
+      if (g !== G) return;
+      IMGS = imgs; CHARGE = true; MODIFIE = false;
+      $('titre').value = d.titre || '';
+      $('msg').className = 'msg ok'; $('msg').textContent = IMGS.length + ' page(s) déjà déposée(s) pour le ' + NTA.date + (att ? ' (en attente)' : '') + ' : ajoute à la suite ou retire une page avec ✕, les autres restent.';
+      dessiner();
+    });
+  }).catch(function(){
+    if (g !== G) return;
+    CHARGE = false;
+    $('msg').className = 'msg err'; $('msg').textContent = 'Pages déjà déposées illisibles : publication bloquée pour ne rien effacer. Recharge la page.';
+    dessiner();
+  });
 }
 NTURF_MOI.then(function(m){
   if (!(m.connecte && (m.publier || m.hippo))) { $('refus').hidden = false; return; }
@@ -70,14 +108,17 @@ NTURF_MOI.then(function(m){
       G = b.getAttribute('data-g');
       document.querySelectorAll('.pill[data-g]').forEach(function(x){ x.classList.toggle('on', x === b); });
       $('gInfo').innerHTML = 'Tu publies dans <b>' + NOMS[G] + '</b>. Les autres rubriques ne sont pas touchées.';
-      IMGS = []; dessiner(); $('msg').textContent = ''; $('msg2').textContent = '';
+      $('msg2').textContent = '';
+      chargerExistantes();
     };
   });
+  chargerExistantes();
   $('fichiers').onchange = function(){
+    if (!CHARGE) { $('msg').className = 'msg err'; $('msg').textContent = 'Attends le chargement des pages déjà déposées, pour ne pas les effacer.'; this.value = ''; return; }
     var f = [].slice.call(this.files).sort(function(a, b){ return a.name.localeCompare(b.name, 'fr', {numeric:true}); });
     $('msg').className = 'msg'; $('msg').textContent = 'Préparation des images…';
     f.reduce(function(p, file){ return p.then(function(){ return alleger(file).then(function(d){ IMGS.push(d); }); }); }, Promise.resolve())
-      .then(function(){ $('msg').className = 'msg ok'; $('msg').textContent = IMGS.length + ' page(s) prête(s). Vérifie l\'ordre, puis publie.'; dessiner(); })
+      .then(function(){ MODIFIE = true; $('msg').className = 'msg ok'; $('msg').textContent = IMGS.length + ' page(s) affichée(s), anciennes comprises. Vérifie l\'ordre, puis publie.'; dessiner(); })
       .catch(function(e){ $('msg').className = 'msg err'; $('msg').textContent = e.message; dessiner(); });
     this.value = '';
   };
@@ -86,8 +127,10 @@ NTURF_MOI.then(function(m){
   function E2(x){ return String(x).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
   function envoi(b, att){
     var Q1 = att ? '?attente=1' : '';
-    // rien de choisi : « Publier » met en ligne ce qui avait été mis en attente pour cette rubrique
-    if (!att && !IMGS.length) {
+    if (!CHARGE) return;
+    // rien de choisi et rien retiré : « Publier » met en ligne ce qui avait été mis en attente pour cette rubrique
+    // (si les pages ont été retirées une à une, MODIFIE est vrai et on publie la liste affichée, même vide)
+    if (!att && !IMGS.length && !MODIFIE) {
       var m0 = $('msg2'); b.disabled = true; m0.className = 'msg'; m0.textContent = 'Publication de ce qui était en attente…';
       fetch('/api/admin/basculer', { method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G }) }).then(function(r){ return r.json(); })
         .then(function(d){ b.disabled = false; m0.className = 'msg ' + (d.ok ? 'ok' : 'err'); m0.innerHTML = d.ok ? 'Publié dans ' + NOMS[G] + ' : ce qui était en attente est en ligne.' : E2(d.erreur || 'Erreur.'); })
@@ -101,7 +144,7 @@ NTURF_MOI.then(function(m){
         .then(function(r){ if (!r.ok) return r.json().then(function(x){ throw new Error(x.erreur || 'Erreur'); }); });
     }); }, Promise.resolve())
     .then(function(){ return fetch('/api/admin/contenu' + Q1, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ cle: 'hippo_' + G, data: { titre: $('titre').value.trim(), n: IMGS.length, v: v, date: NTA.date } }) }); })
-    .then(function(){ m2.className = 'msg ok'; m2.innerHTML = (att ? 'Mis en attente dans ' + NOMS[G] + ' : rien n\'est visible des membres. Appuie sur « Publier aux membres » quand tu veux. ' : 'Publié dans ' + NOMS[G] + (NTA.demain ? ' pour le ' + NTA.date : '') + ' ! ') + '<a href="/etudes.html#' + G + '">Voir la page des membres</a>'; b.disabled = false; })
+    .then(function(){ MODIFIE = false; m2.className = 'msg ok'; m2.innerHTML = (att ? 'Mis en attente dans ' + NOMS[G] + ' : rien n\'est visible des membres. Appuie sur « Publier aux membres » quand tu veux. ' : 'Publié dans ' + NOMS[G] + (NTA.demain ? ' pour le ' + NTA.date : '') + ' ! ') + IMGS.length + ' page(s) au total, anciennes gardées. <a href="/etudes.html#' + G + '">Voir la page des membres</a>'; dessiner(); })
     .catch(function(e){ m2.className = 'msg err'; m2.textContent = e.message || 'Connexion impossible, réessaie.'; b.disabled = false; });
   }
 });
