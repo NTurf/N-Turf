@@ -241,7 +241,7 @@ window.lienCheval = function(nom, pays, d){
   var estActeurs = /^\/(espace-pro|acteurs|chevaux|cheval|famille|eleveurs|etalons|etalon|croisement|engagements|ecoles|metiers|qualifications|cheval-it|carnet|entraineurs|ecuries|jockeys|pro|ma-fiche|fiche-acteur|hippodromes|fiche-hippodrome|annonces|annonce|deposer-annonce)(\.html)?$/.test(NT_CHEMIN);
   var estAccueil = /^\/(index(\.html)?)?$/.test(NT_CHEMIN);
   // Trois mondes, trois ambiances (18/12/2026, Bruno) : Acteurs (bois, cuir, or), Pronostics (bleu N-TURF), Écurie virtuelle (herbe, crème)
-  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|garcon-voyage-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
+  var estEcurie = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|garcon-voyage-manager|entraineur-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
   var estRacingLifeAutonome = location.hostname === 'racing-life.n-turf.net';
   var vientDeNturf = false;
   if (estRacingLifeAutonome) { try { if (new URLSearchParams(location.search).get('de')==='nturf' || /^https:\/\/n-turf\.net\//.test(document.referrer||'')) sessionStorage.setItem('nt_de_nturf','1'); vientDeNturf = sessionStorage.getItem('nt_de_nturf')==='1'; } catch(e) {} }
@@ -589,7 +589,7 @@ window.lienCheval = function(nom, pays, d){
   if (estEcurie) { var tg = document.createElement('script'); tg.src = '/tm-grades.js?v=20261221a'; document.body.appendChild(tg); }
   // Version suédoise : traduction des textes connus ; le reste reste en français (lang="fr"), le navigateur propose de le traduire
   // 20/12/2026 : Racing Life en anglais pour les visiteurs étrangers (sv/fi/no/da), le reste du site dans leur langue
-  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|garcon-voyage-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
+  var tmEn = NT_LANG !== 'fr' && /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|garcon-voyage-manager|entraineur-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(NT_CHEMIN);
   if (tmEn) document.documentElement.lang = 'en';
   if (NT_LANG !== 'fr') { var tsv = document.createElement('script'); tsv.src = '/i18n-' + (tmEn ? 'en' : NT_LANG) + '.js?v=20261227c'; document.body.appendChild(tsv); }
 
@@ -764,7 +764,7 @@ window.lienCheval = function(nom, pays, d){
           var mn = document.querySelector('main'); if (mn) mn.insertBefore(sj, mn.firstChild);
         }
         // Chat flottant sur toutes les pages, sauf la page Chat elle-même
-        if (!NT_POPUP && !/\/(chat|tchat-manager)(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20261231tchats2'; document.body.appendChild(cs); }
+        if (!NT_POPUP && !/\/(chat|tchat-manager)(\.html)?$/.test(location.pathname)) { var cs = document.createElement('script'); cs.src = '/chatflot.js?v=20270102tchatracingvert'; document.body.appendChild(cs); }
         // Banc d'essai (13/12/2026) : visible seulement pour l'administrateur et les membres choisis, sous « Course par course »
         if (m.banc && NT_MONDE === 'p') { var nav3 = side.querySelector('.mainnav'); if (nav3 && !nav3.querySelector('a[href="/banc.html"]')) { var ref = nav3.querySelector('a[href="/jeu.html"]'); var lb = document.createElement('a'); lb.href = '/banc.html'; lb.innerHTML = '🧪 Banc d\'essai'; if (/^\/banc(\.html)?$/.test(location.pathname)) lb.className = 'on'; if (ref && ref.parentNode) ref.parentNode.insertBefore(lb, ref.nextSibling); else nav3.appendChild(lb); } }
         // Administration : lien direct pour ceux qui ont le droit de publier,

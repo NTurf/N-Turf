@@ -4,7 +4,7 @@
   var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   // 20/12/2026 (Bruno) : dans le monde Racing Life, la bulle ouvre le tchat Racing Life (réservé aux joueurs inscrits),
   // et lui seul ; ailleurs, le tchat N-TURF habituel. Les deux ne se mélangent jamais.
-  var TM = /^\/((mon-)?ecurie|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(location.pathname), CTX = TM ? '&ctx=manager' : '', KO = TM ? 'nt_flot_m' : 'nt_flot';
+  var TM = location.hostname === 'racing-life.n-turf.net' || /^\/((mon-)?ecurie|racing-life|tchat-manager|concours-manager|fil-manager|cheval-du-jour|montes|palefrenier-manager|garcon-voyage-manager|entraineur-manager|metiers-manager|eleveur-manager|reportage-manager|podiums-manager|reglements-manager|mes-commentaires)(\.html)?$/.test(location.pathname), CTX = TM ? '&ctx=manager' : '', KO = TM ? 'nt_flot_m' : 'nt_flot';
   var salon0 = TM ? 'manager' : LS.get('nt_salon', 'general'); if (!TM && salon0 === 'manager') salon0 = 'general';
   var FERME = false;
   var S = { salon: salon0, ouvert: LS.get(KO, '0') === '1', dernier: 0, msgs: {}, ordre: [], moi: null, salons: null, enCours: false, rep: null };
@@ -12,7 +12,7 @@
   var heure = function (t) { var d = new Date(t); return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
 
   if (TM && !document.getElementById('cfTmCss')) { var st = document.createElement('style'); st.id = 'cfTmCss';
-    st.textContent = '.cf-bulle.cf-tm{background:linear-gradient(135deg,#1F3A24,#1E4D2E)}.cf-tm .cf-tete{background:linear-gradient(135deg,#1F3A24,#1E4D2E)}.cf-tm .cf-titre{color:#FFD979}.cf-fen .cf-ecu{color:#B8892A!important;font-weight:700}'; document.head.appendChild(st); }
+    st.textContent = '.cf-bulle.cf-tm{background:linear-gradient(135deg,#1F3A24,#1E4D2E)!important;border:2px solid #B8892A}.cf-fen.cf-tm{border:1.5px solid #1E4D2E!important;color:#1F3A24}.cf-tm .cf-tete{background:linear-gradient(135deg,#1F3A24,#1E4D2E)!important;border-bottom:3px solid #B8892A}.cf-tm .cf-titre{color:#FFD979}.cf-tm .cf-fil{background:#EFF4EA!important}.cf-tm .cf-fil .cm{background:#fff!important;border-color:#B9CDB4!important;color:#1F3A24}.cf-tm .cf-fil .cm.moi{background:#C9DCC2!important}.cf-tm .cf-fil .ct b{color:#1E4D2E!important}.cf-tm .cf-fil .ct b.modo{color:#d8232f!important}.cf-tm .crep{color:#1E4D2E!important}.cf-tm .cq{border-left-color:#1E4D2E!important;background:#EFF4EA!important}.cf-tm .repbar{border-left-color:#1E4D2E!important;background:#EFF4EA!important;color:#1F3A24}.cf-tm .cf-env{border-color:#B9CDB4!important;background:#fff}.cf-tm .cf-env textarea{border:1px solid #1E4D2E!important;color:#1F3A24;background:#fff}.cf-tm .cf-env .btn{background:#1E4D2E!important;color:#fff!important;border:1px solid #B8892A!important}.cf-fen .cf-ecu{color:#B8892A!important;font-weight:700}'; document.head.appendChild(st); }
   var bulle = document.createElement('button');
   bulle.type = 'button'; bulle.className = 'cf-bulle'; bulle.setAttribute('aria-label', 'Ouvrir le tchat');
   bulle.innerHTML = '💬<span class="cf-nb" hidden></span>';
