@@ -16,8 +16,8 @@
 <div id="zone" hidden>
 <div id="modeJour"></div>
 <section class="card">
-<p style="color:var(--soft)">Choisis la rubrique, puis les images d'étude (celles que Claude te prépare), dans l'ordre voulu. Chaque publication remplace les études précédentes de la même rubrique seulement.</p>
-<div class="pills"><button type="button" class="pill on" data-g="etquinte">Quinté+</button><button type="button" class="pill" data-g="etout">Outsiders</button><button type="button" class="pill" data-g="ettrot">Trotteurs</button></div>
+<p style="color:var(--soft)">Choisis la rubrique, puis les images d'étude, dans l'ordre voulu. Les pages Quinté d'Hervé envoyées dans le salon Muse sont déposées automatiquement en mode demain, français et anglais : ce dépôt manuel reste le secours. Chaque publication remplace les études précédentes de la même rubrique seulement.</p>
+<div class="pills"><button type="button" class="pill on" data-g="etquinte">Quinté+</button><button type="button" class="pill" data-g="etquinte-en">Quinté+ English</button><button type="button" class="pill" data-g="etout">Outsiders</button><button type="button" class="pill" data-g="ettrot">Trotteurs</button></div>
 <p class="note2" id="gInfo">Tu publies dans <b>Études Quinté+</b>. Les autres rubriques ne sont pas touchées.</p>
 <label class="lab" style="flex-direction:column;align-items:stretch">Titre (facultatif)<input id="titre" placeholder="ex. Étude Quinté+ du 24/11 – Deauville" style="width:100%"></label>
 <input type="file" id="fichiers" accept="image/*" multiple style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
@@ -31,7 +31,7 @@
 <script src="/site.js?v=20261230audiopronomenu1"></script>
 <script src="/attente.js?v=20261129v"></script>
 <script>
-var IMGS = [], G = 'etquinte', NOMS = { etquinte: 'Études Quinté+', etr1: 'Études Réunion 1', etout: 'Études outsiders', ettrot: 'Études trotteurs' };
+var IMGS = [], G = 'etquinte', NOMS = { etquinte: 'Études Quinté+', 'etquinte-en': 'Études Quinté+ (anglais)', etr1: 'Études Réunion 1', etout: 'Études outsiders', ettrot: 'Études trotteurs' };
 function $(i){ return document.getElementById(i); }
 function alleger(file){
   return new Promise(function(ok, ko){
@@ -63,7 +63,7 @@ function dessiner(){
 }
 NTURF_MOI.then(function(m){
   if (!(m.connecte && (m.publier || m.hippo))) { $('refus').hidden = false; return; }
-  if (!m.publier) { document.querySelectorAll('.pill[data-g]').forEach(function(b){ if (b.getAttribute('data-g') !== 'etquinte') b.hidden = true; }); }
+  if (!m.publier) { document.querySelectorAll('.pill[data-g]').forEach(function(b){ if (!['etquinte','etquinte-en'].includes(b.getAttribute('data-g'))) b.hidden = true; }); }
   $('zone').hidden = false; NTA.barre($('modeJour'));
   document.querySelectorAll('.pill[data-g]').forEach(function(b){
     b.onclick = function(){

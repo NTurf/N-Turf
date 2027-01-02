@@ -5,8 +5,8 @@ import { enrichirQuinte } from '../../_quinte.js';
 import { figerChevalJour } from '../../_cheval_jour.js';
 
 // Journée préparée à l'avance : voir ce qui attend (GET) et basculer quand Bruno le décide (POST)
-const LISTE = ['quinte', 'cpc', 'tickets', 'tickets_brouillon', 'coeurs', 'fanny', 'hippo_quinte', 'hippo_pick5', 'hippo_etquinte', 'hippo_etr1', 'hippo_etout', 'hippo_ettrot'];
-const NOMS = { quinte: 'Quinté+', cpc: 'Course par course', tickets: 'Tickets', coeurs: 'Coups de cœur', fanny: 'Repérés de Fanny', hippo_quinte: 'Hippodrome Quinté+', hippo_pick5: 'Hippodrome Super Pick 5', hippo_etquinte: 'Études Quinté+', hippo_etr1: 'Études Réunion 1', hippo_etout: 'Études outsiders', hippo_ettrot: 'Études trotteurs' };
+const LISTE = ['quinte', 'cpc', 'tickets', 'tickets_brouillon', 'coeurs', 'fanny', 'hippo_quinte', 'hippo_pick5', 'hippo_etquinte', 'hippo_etquinte-en', 'hippo_etr1', 'hippo_etout', 'hippo_ettrot'];
+const NOMS = { quinte: 'Quinté+', cpc: 'Course par course', tickets: 'Tickets', coeurs: 'Coups de cœur', fanny: 'Repérés de Fanny', hippo_quinte: 'Hippodrome Quinté+', hippo_pick5: 'Hippodrome Super Pick 5', hippo_etquinte: 'Études Quinté+', 'hippo_etquinte-en': 'Études Quinté+ (anglais)', hippo_etr1: 'Études Réunion 1', hippo_etout: 'Études outsiders', hippo_ettrot: 'Études trotteurs' };
 const isoDe = (d) => (/^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null);
 
 async function droit(env, request) {
@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env }) {
   const uGet = await droit(env, request);
   if (!uGet) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const out = [];
-  for (const k of (peutPublier(uGet) ? LISTE : ['hippo_quinte', 'hippo_pick5', 'hippo_etquinte'])) {
+  for (const k of (peutPublier(uGet) ? LISTE : ['hippo_quinte', 'hippo_pick5', 'hippo_etquinte', 'hippo_etquinte-en'])) {
     if (k === 'tickets_brouillon') continue;
     const d = await lireContenu(env.DB, k + '_attente');
     if (!d) continue;
@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
   // { cle } : ne publier que cette rubrique (ce qu'on avait mis en attente), le reste ne bouge pas
   let b = {}; try { b = await request.json(); } catch (e) { b = {}; }
   const seule = b && LISTE.includes(b.cle) ? (b.cle === 'tickets' ? ['tickets', 'tickets_brouillon'] : [b.cle]) : null;
-  if (!peutPublier(uBasc) && !(seule && seule.length === 1 && ['hippo_quinte', 'hippo_pick5', 'hippo_etquinte'].includes(seule[0]))) return json({ erreur: 'Réservé à l\'administration.' }, 403);
+  if (!peutPublier(uBasc) && !(seule && seule.length === 1 && ['hippo_quinte', 'hippo_pick5', 'hippo_etquinte', 'hippo_etquinte-en'].includes(seule[0]))) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const qa = await lireContenu(db, 'quinte_attente');
   for (const k of (seule || LISTE)) {
     const d = await lireContenu(db, k + '_attente');

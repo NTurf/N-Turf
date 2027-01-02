@@ -58,6 +58,9 @@ body.pronos-uniforme img.hpage{display:block;width:auto;height:auto;max-width:mi
 .hj .photos-titre small{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#A87C06}
 .hj .photos-titre b{display:block;font-size:26px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#174A8B;line-height:1.15}
 .hj .photos-vide{text-align:center;color:#3B5078;margin:12px 0}
+.hj .langues{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
+.hj .langues button{border:1.5px solid #C9960C;border-radius:0;background:#fff;color:#174A8B;padding:7px 14px;font:inherit;font-size:15px;cursor:pointer}
+.hj .langues button.on{background:#174A8B;color:#fff;border-color:#174A8B;font-weight:600}
 /* Outil statistiques et tri : calibrage validé par Bruno, une seule
    ligne compacte, boutons carrés à la taille de leur libellé, jamais
    étirés pleine largeur. Sur téléphone, la ligne glisse du doigt. */
@@ -169,8 +172,8 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
       ]).then(function(R){
         var d = R[0] || {}, depot = (R[1] || {}).etquinte;
         var vv = function(x){ return x && x.v ? parseInt(x.v, 36) || 0 : 0; };
-        var ph = d.etquinte;
-        if (depot && vv(depot) > vv(ph)) { depot.depot = 1; ph = depot; }
+        var ph = d.etquinte, phEn = d['etquinte-en'];
+        if (depot && vv(depot) > vv(ph)) { depot.depot = 1; ph = depot; if (depot.en) phEn = Object.assign({ depot: 1, v: depot.v, date: depot.date }, depot.en); }
         var zone = document.getElementById('hjPhotos'); if (!zone) return;
         var datePh = ph && ph.date, m = String(ph && ph.titre || '').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
         if (!datePh && m) datePh = ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + (m[3] || String(h.date || '').slice(-4));
@@ -179,9 +182,20 @@ fetch('/api/membres/hippo', {credentials:'same-origin'})
           return;
         }
         var artPh = document.querySelector('article.hj'); if (artPh) artPh.classList.remove('photos-absentes');
-        var imgs = ph.titre ? '<h2>' + E(ph.titre) + '</h2>' : '';
-        for (var k = 0; k < ph.n; k++) imgs += '<img class="hpage" loading="lazy" src="' + (ph.depot ? '/etudes-img/etquinte-' + (k + 1) + '.jpg?v=' + encodeURIComponent(ph.v) : '/api/membres/hippo-image?g=etquinte&i=' + k + '&v=' + encodeURIComponent(ph.v || '')) + '" alt="Photo ' + (k + 1) + ' du Quinté affiché">';
-        zone.innerHTML = imgs + '<p class="photos-vide">Touchez la photo pour l\'agrandir en plein écran, texte lisible, zoom possible.</p>';
+        // Double page Spéciale Quinté (02/01/2027, Bruno et Hervé) : le membre
+        // choisit sa version au drapeau, français ou anglais, choix gardé sur
+        // l'appareil. Sans version anglaise déposée, le français reste seul.
+        var enOk = phEn && phEn.n && (!phEn.date || phEn.date === h.date);
+        var langue = 'fr'; try { langue = localStorage.getItem('nt-langue-quinte') === 'en' && enOk ? 'en' : 'fr'; } catch (e) {}
+        function rendrePhotos(){
+          var src = langue === 'en' && enOk ? phEn : ph, g = langue === 'en' && enOk ? 'etquinte-en' : 'etquinte';
+          var imgs = enOk ? '<div class="langues" role="group" aria-label="Langue des pages du Quinté"><button type="button" data-langue="fr" class="' + (langue === 'fr' ? 'on' : '') + '">🇫🇷 Français</button><button type="button" data-langue="en" class="' + (langue === 'en' ? 'on' : '') + '">🇬🇧 English</button></div>' : '';
+          imgs += src.titre ? '<h2>' + E(src.titre) + '</h2>' : '';
+          for (var k = 0; k < src.n; k++) imgs += '<img class="hpage" loading="lazy" src="' + (src.depot ? '/etudes-img/' + g + '-' + (k + 1) + '.jpg?v=' + encodeURIComponent(src.v) : '/api/membres/hippo-image?g=' + g + '&i=' + k + '&v=' + encodeURIComponent(src.v || '')) + '" alt="' + (langue === 'en' ? 'Quinté page ' : 'Photo ') + (k + 1) + ' du Quinté affiché">';
+          zone.innerHTML = imgs + '<p class="photos-vide">' + (langue === 'en' ? 'Tap a page to enlarge it full screen, readable text, zoom available.' : 'Touchez la photo pour l\'agrandir en plein écran, texte lisible, zoom possible.') + '</p>';
+          zone.querySelectorAll('[data-langue]').forEach(function(b){ b.onclick = function(){ langue = b.getAttribute('data-langue'); try { localStorage.setItem('nt-langue-quinte', langue); } catch (e) {} rendrePhotos(); }; });
+        }
+        rendrePhotos();
       });
       // infos PMU (entraîneur, propriétaire, gains…) et ses fiches cheval (statut, Pour, Contre) : la fiche se complète
       if (c.r && c.c && /^\d{4}-\d{2}-\d{2}$/.test(iso)) fetch('/api/fc?qui=td:hippodrome&jour=' + iso + '&courses=' + c.r + '-' + c.c, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(D){
