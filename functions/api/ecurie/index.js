@@ -6,7 +6,7 @@ import { prepEcurie, accesJeu, estOuvert, ouvertureDe, calculJour, marche, assoc
   CAPITAL, PARTS, PENSIONS, FRAIS_AN, MAX_CHEVAUX, MAX_PRINCIPALE, MAX_COTE, choisirSpecialite, CREDIT_JOURS, SUPPLEMENT_MOIS } from '../../_ecurie.js';
 import { jourParis } from '../../_acces.js';
 import { regler as reglerMontes, recitsMonteAValider, validerRecitMonte, recitsMonteCheval } from '../../_monte.js';
-import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins, changerContratSoins, etatGarconVoyage, inscrireGarconVoyage, retirerGarconVoyage, faireVoyageJour } from '../../_ecurie.js';
+import { gainsDuJour, faireSoins, alerteSoinsVue, suiviSoins, etatPalefrenier, inscrirePalefrenier, retirerPalefrenier, creerContratSoins, terminerContratSoins, changerContratSoins, etatGarconVoyage, inscrireGarconVoyage, retirerGarconVoyage, faireVoyageJour, validerStructureEntraineur } from '../../_ecurie.js';
 import { avancer as avancerPartants } from '../../_alertes.js';
 import { avancerAnnuaire } from '../../_annuaire.js';
 import { commentairesAValider, validerCommentaireTM, commentairesCheval } from '../../_commentaires_tm.js';
@@ -21,10 +21,10 @@ async function base(env, request) {
   // prêtes, un marqueur évite de rejouer toutes les créations/colonnes à chaque visite.
   // À augmenter si prepEcurie/prepChevaux ajoutent un jour une table ou une colonne.
   let dejaPret = false;
-  try { dejaPret = !!(await env.DB.prepare("SELECT 1 FROM ec_meta WHERE cle = 'prep_racing_life_v1'").first()); } catch (e) {}
+  try { dejaPret = !!(await env.DB.prepare("SELECT 1 FROM ec_meta WHERE cle = 'prep_racing_life_v2'").first()); } catch (e) {}
   if (!dejaPret) {
     await Promise.all([preparer(env.DB), prepChevaux(env.DB), prepEcurie(env.DB)]);
-    try { await env.DB.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('prep_racing_life_v1', '1')").run(); } catch (e) {}
+    try { await env.DB.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('prep_racing_life_v2', '1')").run(); } catch (e) {}
   }
   const [, u] = await Promise.all([
     appliquerCadeauNouvelAn(env.DB).catch(() => {}),
@@ -222,6 +222,10 @@ export async function onRequestPost({ request, env }) {
       : d.action === 'garcon_voyage_retirer' ? await retirerGarconVoyage(b.db, b.u.id)
       : await faireVoyageJour(b.db, b.u.id, d);
     return json(r.erreur ? r : { ...r, garconVoyage: await etatGarconVoyage(b.db, b.u.id) }, r.erreur ? 400 : 200);
+  }
+  if (d.action === 'entraineur_structure') {
+    const r = await validerStructureEntraineur(b.db, b.u.id, d);
+    return json(r, r.erreur ? 400 : 200);
   }
   const rep0 = async (r) => json(r.erreur ? r : { ...r, joueur: await etatJoueur(b.db, b.u.id) }, r.erreur ? 400 : 200);
   if (d.action === 'specialite') return rep0(await choisirSpecialite(b.db, b.u.id, d.fam));

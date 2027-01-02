@@ -138,6 +138,11 @@ export async function prepEcurie(db) {
       taches TEXT NOT NULL DEFAULT '[]', montant INTEGER NOT NULL, statut TEXT NOT NULL DEFAULT 'termine',
       cree TEXT NOT NULL, UNIQUE (garcon, jour))`),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_voyages_garcon ON ec_voyages (garcon, jour)'),
+    // 02/01/2027 (Bruno) : module Entraîneur en ligne. Une structure active par joueur,
+    // montant de suite débité une seule fois (clé de mouvement unique), charges mensuelles ensuite.
+    db.prepare(`CREATE TABLE IF NOT EXISTS ec_entraineurs (uid INTEGER PRIMARY KEY, config TEXT NOT NULL,
+      boxes INTEGER NOT NULL, mensuel INTEGER NOT NULL, suite INTEGER NOT NULL, gain REAL NOT NULL DEFAULT 0,
+      cree TEXT NOT NULL, depuis TEXT NOT NULL)`),
     // le lancement des soins = premier passage après la publication : aucune course d'avant n'est touchée
     db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('soins_lancement', ?)").bind(jourParis(0)),
   ]);
@@ -1179,6 +1184,26 @@ export async function calculJour(db) {
     }
     if (gr.depuis !== auj) await db.prepare('UPDATE ec_groupes SET depuis = ? WHERE id = ?').bind(auj, gr.id).run();
   }
+  // 02/01/2027 (Bruno) : charges mensuelles de la structure d'entraîneur, au prorata des jours.
+  // Le premier mois de location/salariés est déjà dans le montant de suite : on ne commence
+  // à prélever qu'après 30 jours, puis chaque jour écoulé, une seule fois (clé unique).
+  try {
+    const structs = (await db.prepare('SELECT * FROM ec_entraineurs WHERE mensuel > 0').all()).results || [];
+    for (const st of structs) {
+      const debut = new Date(Date.parse(st.cree + 'T12:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
+      let j = st.depuis < debut ? debut : st.depuis;
+      const jours = [];
+      while (j < auj && jours.length < 31) { jours.push(j); j = new Date(Date.parse(j + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10); }
+      if (jours.length) {
+        const m = st.mensuel * 12 / 365 * jours.length;
+        await db.batch([...mouv(db, st.uid, auj, 'entraineur', -m,
+          `Structure d'entraîneur : charges mensuelles (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-${st.uid}-${auj}`),
+          db.prepare('UPDATE ec_entraineurs SET depuis = ? WHERE uid = ?').bind(auj, st.uid)]);
+      } else if (st.depuis < auj && auj <= debut) {
+        await db.prepare('UPDATE ec_entraineurs SET depuis = ? WHERE uid = ?').bind(auj < debut ? auj : debut, st.uid).run();
+      }
+    }
+  } catch (e) { /* table pas encore créée : repris demain */ }
   // 20/12/2026 (Bruno) : à découvert, l'entraîneur fait crédit 3 mois, avec un supplément de 5 € par mois pour 100 € dus.
   // Pendant ce temps le joueur peut vendre par annonce ou revendre à la banque (moitié du prix) ; plus d'achats possibles.
   // Au bout des 3 mois sans règlement, la banque rachète d'office le dernier cheval acheté, à moitié prix.
@@ -1414,7 +1439,86 @@ export async function etatEntraineur(db, uid) {
     try { return Math.round((await valeurDuJour(db, c)) * c.nb / PARTS); } catch (e) { return Math.round((c.prix || 0) * c.nb / PARTS); }
   }));
   const fortune = j.tresor + (j.tresor_c || 0) + valeurs.reduce((t, v) => t + v, 0) + gparts;
-  return { nom: j.nom, fortune, seuilPermis: seuilPermis(), chevaux: chevaux.map((c) => ({ nom: c.nom, fam: c.fam, entraineur: c.entraineur, carriere: c.carriere, pension: c.pension, prochaine: c.prochaine })) };
+  let structure = null;
+  try { const st = await db.prepare('SELECT config, boxes, mensuel, suite, gain, cree FROM ec_entraineurs WHERE uid = ?').bind(uid).first();
+    if (st) structure = { ...st, config: JSON.parse(st.config) }; } catch (e) {}
+  return { nom: j.nom, tresor: j.tresor, fortune, seuilPermis: seuilPermis(), structure, chevaux: chevaux.map((c) => ({ nom: c.nom, fam: c.fam, entraineur: c.entraineur, carriere: c.carriere, pension: c.pension, prochaine: c.prochaine })) };
+}
+
+
+// ===== Module Entraîneur en ligne (02/01/2027, Bruno) =====
+// Étape 1 fonctionnelle : boxes, matériel de base, piste et matériel spécifique,
+// chaque chose à louer ou à acheter séparément. Prix recalculés côté serveur,
+// permis dès le seuil en vigueur, solde vérifié avant débit, une seule structure
+// active par joueur et un seul débit du montant de suite (clé de mouvement unique).
+export const ENTRAINEUR_SPECS = {
+  'terrain-et-paddocks': { nom: 'Terrain et paddocks', gain: 13.5, location: 400, prix: 40000 },
+  'entretien-des-installations': { nom: 'Entretien des installations', gain: 4.5, location: 500, prix: 45000 },
+  'securite-renforcee': { nom: 'Sécurité renforcée', gain: 4.5, location: 200, prix: 12000 },
+  'marcheur': { nom: 'Marcheur', gain: 13.5, location: 300, prix: 18000 },
+  'rond-de-longe': { nom: 'Rond de longe', gain: 9, location: 200, prix: 12000 },
+  'pack-performance': { nom: 'Pack performance', gain: 18, location: 700, prix: 60000 },
+  'sulky-de-course': { nom: 'Sulky de course', gain: 4.5, location: 150, prix: 6000 },
+  'materiel-galop-complet': { nom: 'Matériel galop complet', gain: 4.5, location: 150, prix: 6000 },
+  'van-de-transport': { nom: 'Van de transport', gain: 4.5, location: 600, prix: 45000 },
+  'douche-chaude-et-aire-de-pansage': { nom: 'Douche chaude et aire de pansage', gain: 4.5, location: 100, prix: 8000 },
+  'sellerie-complete': { nom: 'Sellerie complète', gain: 4.5, location: 250, prix: 15000 },
+  'bureau-et-suivi-des-chevaux': { nom: 'Bureau et suivi des chevaux', gain: 4.5, location: 150, prix: 8000 },
+};
+export function prixStructureEntraineur(d = {}) {
+  const boxes = Math.max(1, Math.min(12, parseInt(d.boxes, 10) || 1));
+  const modeBox = d.modeBox === 'achat' ? 'achat' : 'location';
+  const materiel = ['louer', 'acheter'].includes(d.materiel) ? d.materiel : 'sans';
+  const piste = ['louer', 'acheter'].includes(d.piste) ? d.piste : 'sans';
+  const specs = [];
+  const vues = new Set();
+  for (const x of (Array.isArray(d.specs) ? d.specs : [])) {
+    const cle = String((x && x.cle) || ''), mode = x && x.mode;
+    if (!ENTRAINEUR_SPECS[cle] || vues.has(cle) || !['louer', 'acheter'].includes(mode)) continue;
+    vues.add(cle); specs.push({ cle, mode });
+  }
+  const matLoc = materiel === 'louer' ? 330 + 100 * boxes : 0;
+  const matAch = materiel === 'acheter' ? 11600 + 3500 * boxes : 0;
+  const pisteLoc = piste === 'louer' ? 500 : 0;
+  const pisteAch = piste === 'acheter' ? 50000 : 0;
+  let specLoc = 0, specAch = 0, gain = 0;
+  for (const x of specs) { const c = ENTRAINEUR_SPECS[x.cle]; gain += c.gain; if (x.mode === 'louer') specLoc += c.location; else specAch += c.prix; }
+  gain = Math.min(90, gain);
+  const salaries = boxes <= 10 ? 0 : Math.ceil((boxes - 10) / 5);
+  const coutSalaries = salaries * 3500;
+  const mensuel = (modeBox === 'location' ? 750 * boxes : 0) + matLoc + pisteLoc + specLoc + coutSalaries;
+  const suite = (modeBox === 'location' ? 3000 * boxes : 15000 * boxes) + matLoc + matAch + pisteLoc + pisteAch + specLoc + specAch + coutSalaries;
+  return { boxes, modeBox, materiel, piste, specs, salaries, mensuel, suite, gain };
+}
+export async function validerStructureEntraineur(db, uid, d = {}) {
+  const j = await db.prepare('SELECT nom, tresor, bloque FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  if (!j) return { erreur: 'Créez d’abord votre écurie pour devenir entraîneur.' };
+  if (j.bloque) return { erreur: 'Compte bloqué.' };
+  let existante = null;
+  try { existante = await db.prepare('SELECT config, boxes, mensuel, suite, gain, cree FROM ec_entraineurs WHERE uid = ?').bind(uid).first(); } catch (e) {}
+  if (existante) return { erreur: 'Ta structure d’entraîneur est déjà active : elle ne sera pas débitée une deuxième fois.',
+    structure: { ...existante, config: JSON.parse(existante.config) }, tresor: j.tresor };
+  const etat = await etatEntraineur(db, uid);
+  const seuil = seuilPermis();
+  if (!etat || etat.fortune < seuil) return { erreur: `Permis d’entraîner : il faut ${fmt(seuil)} fers de fortune globale. Ta fortune actuelle : ${fmt(etat ? etat.fortune : 0)} fers.` };
+  const p = prixStructureEntraineur(d);
+  if (j.tresor < p.suite) return { erreur: `Solde insuffisant : ce choix coûte ${fmt(p.suite)} fers de suite, il te reste ${fmt(j.tresor)} fers. Réduis les boxes ou le matériel.` };
+  const auj = jourParis(0);
+  const config = { modeBox: p.modeBox, materiel: p.materiel, piste: p.piste, specs: p.specs, salaries: p.salaries };
+  try {
+    await db.prepare('INSERT INTO ec_entraineurs (uid, config, boxes, mensuel, suite, gain, cree, depuis) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(uid, JSON.stringify(config), p.boxes, p.mensuel, p.suite, p.gain, auj, auj).run();
+  } catch (e) {
+    const st = await db.prepare('SELECT config, boxes, mensuel, suite, gain, cree FROM ec_entraineurs WHERE uid = ?').bind(uid).first();
+    return { erreur: 'Ta structure d’entraîneur est déjà active : elle ne sera pas débitée une deuxième fois.',
+      structure: st ? { ...st, config: JSON.parse(st.config) } : null, tresor: j.tresor };
+  }
+  await db.batch(mouv(db, uid, auj, 'entraineur', -p.suite,
+    `Structure d’entraîneur validée : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}, ${fmt(p.mensuel)} fers / mois ensuite`, null, 'ent-structure-' + uid));
+  const apres = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+  try { await fil(db, 'ecurie', `🏠 ${j.nom} ouvre sa structure d’entraîneur : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}`); } catch (e) {}
+  return { ok: true, tresor: apres ? apres.tresor : j.tresor - p.suite,
+    structure: { config, boxes: p.boxes, mensuel: p.mensuel, suite: p.suite, gain: p.gain, cree: auj } };
 }
 
 // 25/12/2026 (Bruno) : la fiche publique d'une écurie. L'économie du jeu est visible pour tout un chacun :
