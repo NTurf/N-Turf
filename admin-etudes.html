@@ -23,7 +23,7 @@
 <input type="file" id="fichiers" accept="image/*" multiple style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
 <p class="msg" id="msg"></p>
 <div class="hgrid" id="liste"></div>
-<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="pub">Publier aux membres</button><button type="button" class="btn ghost" id="pubAtt" disabled>Mettre en attente (je publierai plus tard)</button></p>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="pub" style="border-radius:0">Publier aux membres</button><button type="button" class="btn ghost" id="pubAtt" disabled>Mettre en attente (je publierai plus tard)</button></p>
 <p class="msg" id="msg2"></p>
 </section>
 </div>
@@ -102,7 +102,7 @@ function chargerExistantes(){
 NTURF_MOI.then(function(m){
   if (!(m.connecte && (m.publier || m.hippo))) { $('refus').hidden = false; return; }
   if (!m.publier) { document.querySelectorAll('.pill[data-g]').forEach(function(b){ if (!['etquinte','etquinte-en','etpick5'].includes(b.getAttribute('data-g'))) b.hidden = true; }); }
-  $('zone').hidden = false; NTA.barre($('modeJour'));
+  $('zone').hidden = false; NTA.barre($('modeJour')); $('pub').textContent = NTA.demain ? 'Publier demain (' + NTA.date + ') aux membres' : 'Publier aujourd\'hui (' + NTA.date + ') aux membres';
   document.querySelectorAll('.pill[data-g]').forEach(function(b){
     b.onclick = function(){
       G = b.getAttribute('data-g');
