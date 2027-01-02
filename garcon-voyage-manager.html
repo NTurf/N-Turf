@@ -34,7 +34,12 @@
 .gv .taches{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
 .gv .taches label,.gv .chevaux label{display:flex;gap:8px;align-items:flex-start;background:#F2F7F0;border:1px solid #CFE0C3;padding:10px;margin:0;cursor:pointer;font-weight:600;line-height:1.3}
 .gv .taches input,.gv .chevaux input{width:19px;height:19px;flex:0 0 auto;margin-top:1px}
-.gv .chevaux{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.gv .chevaux{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0;max-height:380px;overflow:auto;padding-right:2px}
+.gv .filtres{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.gv .filtres select,.gv .filtres input{flex:1 1 150px;border:1px solid #CFE0C3;border-radius:0;padding:9px;font:500 15px Barlow,Arial,sans-serif;background:#fff}
+.gv .jourbtn{border:1px solid #1F3A24;border-radius:0;padding:9px 14px;background:#fff;color:#1F3A24;font:700 15px Barlow,Arial,sans-serif;cursor:pointer}
+.gv .jourbtn.on{background:#1F3A24;color:#fff}
+.gv .payeur{font-weight:700;color:#1E4D2E}
 .gv .montant{font-size:30px;font-weight:800;color:#1E4D2E}
 .gv .ligne{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF2EC;padding:8px 0;font-size:15px}
 .gv .plus{color:#1E4D2E;font-weight:800}
@@ -71,13 +76,35 @@
 (function(){
   var E=function(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var F=function(n){return Math.round(n||0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' fers';};
-  var D=null,MSG=null;
+  var D=null,MSG=null,JOUR=null,REU='',Q='',CHOISIS=[];
   function api(q,corps){return fetch('/api/ecurie'+(q||''),corps?{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(corps)}:{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json().catch(function(){return {erreur:'Réponse illisible.'};});});}
   function charger(){api('?garcon-voyage=1').then(function(d){
     if(d.erreur||d.acces===false){document.getElementById('z').innerHTML='<div class="bx">'+(d.erreur==='connexion'||!d.connecte?'Connectez-vous à Racing Life pour exercer le métier de garçon de voyage. <a href="/inscription.html#connexion">Se connecter</a>':E(d.erreur||'Racing Life ne répond pas.'))+'</div>';return;}
     D=d;dessiner();
   }).catch(function(){document.getElementById('z').innerHTML='<div class="bx">Racing Life ne répond pas. Réessayez dans un instant.</div>';});}
   function nomTache(cle){var t=(D.tarifs.taches||[]).find(function(x){return x[0]===cle;});return t?t[1]:cle;}
+
+  function heureTxt(h){if(!h)return '';var d=new Date(h);return d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});}
+  function blocPartants(){
+    var P=D.partants||[];
+    if(!P.length)return '<p class="st">Aucun partant lisible pour aujourd’hui et demain pour le moment. Rechargez la page dans un instant.</p>';
+    var jours=[...new Set(P.map(function(c){return c.jour;}))];
+    if(!JOUR||jours.indexOf(JOUR)<0)JOUR=jours[0];
+    var duJour=P.filter(function(c){return c.jour===JOUR;});
+    var reus=[...new Map(duJour.map(function(c){return [c.reunion,c.hippo];})).entries()];
+    if(REU&&!reus.some(function(r){return String(r[0])===REU;}))REU='';
+    var liste=duJour.filter(function(c){return (!REU||String(c.reunion)===REU)&&(!Q||c.nom.toLowerCase().indexOf(Q.toLowerCase())>=0);});
+    var h='<label>Chevaux du voyage, 1 ou 2 partants réels</label><div class="filtres">'
+      +jours.map(function(j,i){return '<button type="button" class="jourbtn'+(j===JOUR?' on':'')+'" data-jour="'+j+'">'+(i===0?'Aujourd’hui':'Demain')+' '+j.split('-').reverse().join('/')+'</button>';}).join('')
+      +'<select id="reu"><option value="">Toutes les réunions</option>'+reus.map(function(r){return '<option value="'+r[0]+'"'+(String(r[0])===REU?' selected':'')+'>R'+r[0]+' · '+E(r[1])+'</option>';}).join('')+'</select>'
+      +'<input type="text" id="qch" placeholder="Chercher un cheval…" value="'+E(Q)+'"></div>';
+    if(CHOISIS.length)h+='<p class="st">Choisi'+(CHOISIS.length>1?'s':'')+' : <b>'+CHOISIS.map(function(k){var c=P.find(function(x){return x.cle===k;});return c?E(c.nom)+' ('+E(c.hippo)+' R'+c.reunion+'C'+c.course+')':'';}).join(', ')+'</b></p>';
+    h+='<div class="chevaux">'+(liste.length?liste.slice(0,300).map(function(c){
+      return '<label><input type="checkbox" class="chv" value="'+E(c.cle)+'"'+(CHOISIS.indexOf(c.cle)>=0?' checked':'')+'><span><b>'+c.n+'. '+E(c.nom)+'</b> <span class="st">'+E(c.fam)+'</span><br><span class="st">'+E(c.hippo)+' · R'+c.reunion+'C'+c.course+(c.heure?' · '+heureTxt(c.heure):'')+(c.entraineur?' · entraîneur '+E(c.entraineur):'')+'</span><br><span class="payeur">'+(c.client?'Écurie cliente : '+E(c.client.ecurie)+' paie sa part':c.mien?'Votre cheval · mission payée par le jeu':'Mission du jour payée par le jeu')+'</span></span></label>';
+    }).join(''):'<p class="st">Aucun partant avec ce filtre.</p>')+'</div>'
+      +(liste.length>300?'<p class="st">300 premiers partants affichés : choisissez une réunion ou cherchez un nom.</p>':'');
+    return h;
+  }
   function dessiner(){
     var h=MSG?'<div class="msg '+(MSG.ok?'ok':'ko')+'">'+E(MSG.t)+'</div>':'';MSG=null;
     if(!D.joueur){
@@ -89,16 +116,12 @@
       }else if(D.voyageJour){
         var v=D.voyageJour;
         h+='<p><span class="montant">'+F(v.montant)+'</span><br><b>Voyage du jour terminé.</b> '+(v.taches.length===D.tarifs.taches.length?'Toutes les tâches ont été faites.':'Voyage de base enregistré.')+'</p>'
-          +(v.chevaux&&v.chevaux.length?'<p class="st">Chevaux transportés : <b>'+v.chevaux.map(function(c){return E(c.nom);}).join(', ')+'</b></p>':'<p class="st">Mission du jour payée par le jeu.</p>')
+          +(v.chevaux&&v.chevaux.length?'<p class="st">Chevaux transportés : <b>'+v.chevaux.map(function(c){return E(c.nom)+(c.hippo?' ('+E(c.hippo)+' R'+c.reunion+'C'+c.course+')':'');}).join(', ')+'</b><br>Payeur : <b>'+E(v.payeur==='client'?'écurie cliente':v.payeur==='mixte'?'écurie cliente et jeu':'mission du jour payée par le jeu')+'</b></p>':'<p class="st">Mission du jour payée par le jeu.</p>')
           +'<p class="st">Tâches faites : '+v.taches.map(function(t){return E(nomTache(t));}).join(' · ')+'</p>'
           +'<p class="st">Prochain voyage demain. Un seul voyage par jour.</p>';
       }else{
-        h+='<p><b>Mission du jour payée par le jeu.</b> Cochez les tâches réellement faites. Toutes cochées : <b>1 500 fers</b>. Sinon : <b>1 000 fers</b>.</p>';
-        if(D.mesChevaux.length){
-          h+='<label>Chevaux du voyage, 2 maximum, facultatif</label><div class="chevaux">'
-            +D.mesChevaux.map(function(c){return '<label><input type="checkbox" class="chv" value="'+c.id+'"><span><b>'+E(c.nom)+'</b><br><span class="st">'+E(c.fam||'')+'</span></span></label>';}).join('')
-            +'</div>';
-        }else h+='<p class="st">Vous n’avez pas encore de cheval : la mission du jour se fait avec les chevaux confiés par le jeu.</p>';
+        h+='<p>Choisissez <b>1 ou 2 chevaux partants</b> parmi les vraies courses d’aujourd’hui et de demain, pas seulement ceux de votre écurie. Si un cheval appartient à une autre écurie du jeu, <b>cette écurie cliente paie sa part</b> ; sinon, c’est la <b>mission du jour payée par le jeu</b>. Cochez ensuite les tâches réellement faites : toutes cochées, <b>1 500 fers</b> ; sinon, <b>1 000 fers</b>.</p>';
+        h+=blocPartants();
         h+='<label>Les tâches du voyage</label><div class="taches">'
           +D.tarifs.taches.map(function(t){return '<label><input type="checkbox" class="tch" value="'+E(t[0])+'"><span>'+E(t[1])+'</span></label>';}).join('')
           +'</div><p class="st" id="apercu">Montant si vous validez maintenant : <b>1 000 fers</b></p>'
@@ -131,12 +154,17 @@
   function fin(r,t){if(r.erreur){MSG={ok:false,t:r.erreur};dessiner();return;}if(r.garconVoyage)D=r.garconVoyage;MSG={ok:true,t:t};if(r.garconVoyage)dessiner();else charger();}
   document.getElementById('z').addEventListener('change',function(e){
     if(e.target.classList.contains('tch'))majApercu();
-    if(e.target.classList.contains('chv')&&document.querySelectorAll('.chv:checked').length>2){
-      e.target.checked=false;MSG={ok:false,t:'Deux chevaux maximum par voyage.'};dessiner();
+    if(e.target.classList.contains('chv')){
+      if(e.target.checked&&CHOISIS.length>=2){e.target.checked=false;MSG={ok:false,t:'Deux chevaux maximum par voyage.'};dessiner();return;}
+      CHOISIS=e.target.checked?CHOISIS.concat([e.target.value]):CHOISIS.filter(function(k){return k!==e.target.value;});
+      dessiner();
     }
+    if(e.target.id==='reu'){REU=e.target.value;dessiner();}
+    if(e.target.id==='qch'){Q=e.target.value;var pos=Q.length;dessiner();var i=document.getElementById('qch');if(i){i.focus();i.setSelectionRange(pos,pos);}}
   });
   document.getElementById('z').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.jour){JOUR=b.dataset.jour;REU='';dessiner();return;}
     if(b.id==='inscrire'){b.disabled=true;api('',{action:'garcon_voyage_inscrire',presentation:document.getElementById('pres').value,disponibilite:document.getElementById('dispo').value}).then(function(r){fin(r,'Votre fiche de garçon de voyage est en ligne.');});return;}
     if(b.id==='retirer'){
       if(!confirm('Vous retirer du métier de garçon de voyage ?'))return;
@@ -144,7 +172,8 @@
     }
     if(b.id==='mission'){
       var taches=[].map.call(document.querySelectorAll('.tch:checked'),function(x){return x.value;});
-      var chevaux=[].map.call(document.querySelectorAll('.chv:checked'),function(x){return +x.value;});
+      var chevaux=CHOISIS.slice();
+      if(!chevaux.length){MSG={ok:false,t:'Choisissez au moins un cheval partant aujourd’hui ou demain.'};dessiner();return;}
       if(!taches.length){MSG={ok:false,t:'Cochez au moins une tâche réellement faite.'};dessiner();return;}
       if(!confirm('Valider votre voyage du jour ? Un seul voyage par jour, choix définitif.'))return;
       b.disabled=true;b.textContent='Voyage en cours…';
