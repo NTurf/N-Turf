@@ -518,8 +518,8 @@
             : ' · ' + (statutTxt[x.statut] || x.statut)) +
           ((x.arrivee || []).length ? '<br><small>Arrivée : ' + x.arrivee.slice(0, 5).join(' - ') + '</small>' : '') + '</div>';
       }).join('');
-      return '<div style="border-top:2px solid #c9a227;padding-top:10px;margin-top:10px">' +
-        '<b style="font-size:22px">Gestion d’étude 2027 : 500 €, cinq caisses de départ séparées</b>' +
+      return '<details style="border-top:2px solid #c9a227;padding-top:10px;margin-top:10px">' +
+        '<summary style="cursor:pointer;list-style-position:outside"><b style="font-size:22px">Gestion d’étude 2027 : 500 €, cinq caisses de départ séparées</b> <small>(cliquer pour déplier)</small></summary>' +
         '<p style="margin:6px 0">Pas une gestion globale : chaque jeu a sa caisse, son écart connu, sa mise de base et son plafond. Les gains reviennent dans la caisse du jeu qui les a produits. Une caisse qui ne peut plus payer sa mise de base s’arrête et ne pioche jamais dans les autres. Capital fictif d’étude, aucun argent réel engagé par le site, aucune promesse de gain.</p>' +
         '<p style="margin:6px 0;background:#f7fafd;border-left:5px solid #243a56;padding:10px"><b>Deux caisses en plus, seulement si la trésorerie le permet :</b> le 2 sur 4 en 3 chevaux ouvre une caisse de 75 € quand le capital total atteint 650 €, mise de base 4,50 € en Flexi 50 % ; ensuite seulement, le CGP en 3 chevaux ouvre une caisse de 75 € quand le capital total atteint 800 €, mise de base 6 € en Flexi 50 %. Chaque ouverture est financée par les seuls gains excédentaires des caisses au-dessus de leur capital de départ, sans faire repasser une caisse donneuse sous son départ. Tant que le seuil n’est pas atteint, le jeu ne démarre pas.</p>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;text-align:center">' +
@@ -540,15 +540,15 @@
         '<details style="border:1px solid #d3deeb;padding:10px 12px;background:#fff"><summary style="cursor:pointer;font-weight:700">Archives de la gestion : mois passé, année passée et historique jour par jour</summary>' +
         '<p style="margin:8px 0">Mois passé : misé ' + EUR(g.moisPrecedent.mise) + ', rapporté ' + EUR(g.moisPrecedent.percu) + ', net ' + netH(g.moisPrecedent.net) +
         ' · Année passée : misé ' + EUR(g.anneePrecedente.mise) + ', rapporté ' + EUR(g.anneePrecedente.percu) + ', net ' + netH(g.anneePrecedente.net) + '.</p>' +
-        (histo || '<p>Aucune ligne réglée pour le moment.</p>') + '</details></div>';
+        (histo || '<p>Aucune ligne réglée pour le moment.</p>') + '</details></details>';
     };
-    h += '<div style="border-top:2px solid #c9a227;padding-top:8px;margin-top:8px"><b style="font-size:20px">La base à ne pas oublier</b>' +
+    h += '<details style="border-top:2px solid #c9a227;padding-top:8px;margin-top:8px"><summary style="cursor:pointer;list-style-position:outside"><b style="font-size:20px">La base à ne pas oublier</b> <small>(cliquer pour déplier)</small></summary>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
       '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">28 / 101</div>gagnants sur les Quintés suivis</div>' +
       '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">55 / 101</div>fois dans les trois premiers</div>' +
       '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">197 €</div>de retours pour 101 € engagés, à 1 € gagnant par course</div></div>' +
       '<p style="margin:6px 0">Sur les 101 Quintés suivis du 13 septembre au 28 décembre 2026, cette base a gagné 28 fois et terminé 55 fois dans les trois premiers. À 1 € gagnant par course, cela représente 197 € de retours pour 101 € engagés, soit un retour de 195 % des mises engagées et un bénéfice net de +95 %. C\'est un résultat passé, suivi en toute transparence : il ne promet rien pour aujourd\'hui, mais c\'est pour cela qu\'elle reste notre base quasi obligatoire.</p>' +
-      '<p style="margin:6px 0"><b>Le jeu associé, à titre d\'étude :</b> simple gagnant-placé sur la base, répartition adaptée à la cote du jour ; couplé en champ réduit à base unique, un seul choix, gagnant ou placé selon la course ; Tiercé ou Multi seulement si quatre chevaux solides sont réellement identifiés, sinon on passe.</p></div>';
+      '<p style="margin:6px 0"><b>Le jeu associé, à titre d\'étude :</b> simple gagnant-placé sur la base, répartition adaptée à la cote du jour ; couplé en champ réduit à base unique, un seul choix, gagnant ou placé selon la course ; Tiercé ou Multi seulement si quatre chevaux solides sont réellement identifiés, sinon on passe.</p></details>';
     h += gestion500Html();
     h += '<div style="border-top:1px solid #e5d9ae;padding-top:8px"><b>Ce mois-ci et cette année, repartis à zéro</b><br>' +
       perTxt('Ticket test Multi, ce mois-ci', P.mois && P.mois.multi) + ' · ' + perTxt('cette année', P.annee && P.annee.multi) + '<br>' +
