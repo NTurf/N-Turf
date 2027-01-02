@@ -1187,9 +1187,11 @@ export async function calculJour(db) {
   // 02/01/2027 (Bruno) : charges mensuelles de la structure d'entraîneur, au prorata des jours.
   // Le premier mois de location/salariés est déjà dans le montant de suite : on ne commence
   // à prélever qu'après 30 jours, puis chaque jour écoulé, une seule fois (clé unique).
-  // Prestataires : le loyer piste (500/mois) et marcheur (300/mois) payé par l'entraîneur
-  // locataire va aux propriétaires joueurs de cet équipement, réparti à parts égales.
-  // S'il n'existe aucun propriétaire, le loyer reste au site comme avant.
+  // Prestataires (correction Bruno 02/01/2027) : chaque entraîneur locataire paie
+  // sa location normale EN ENTIER (piste 500/mois, marcheur 300/mois), jamais divisée
+  // entre propriétaires. Chaque propriétaire touche le loyer entier par locataire,
+  // avec une base virtuelle d'une location dès le jour de l'achat : l'équipement
+  // travaille tout de suite, même sans locataire réel. Voir reglerRevenusPrestataires.
   try {
     const structs = (await db.prepare('SELECT * FROM ec_entraineurs').all()).results || [];
     const proprios = {};
@@ -1205,23 +1207,19 @@ export async function calculJour(db) {
         const ops = [];
         let loyersPrestataires = 0;
         for (const cle of Object.keys(PRESTATAIRE_LOYERS)) {
-          if (equipementStructure(cfg, cle) !== 'louer') continue;
-          const loyer = PRESTATAIRE_LOYERS[cle];
-          loyersPrestataires += loyer;
-          const owners = proprios[cle].filter((o) => o.uid !== st.uid);
-          if (!owners.length) continue; // aucun prestataire : le site garde le loyer, dans les charges ci-dessous
-          const part = loyer * 12 / 365 * jours.length / owners.length;
-          const nomEq = cle === 'piste' ? 'piste de 1 500 m' : 'marcheur';
-          for (const o of owners) ops.push(...mouv(db, o.uid, auj, 'entraineur', part,
-            `Location de ton ${nomEq} payée par un entraîneur locataire (${jours.length} jour${jours.length > 1 ? 's' : ''}, part ${owners.length > 1 ? '1/' + owners.length : 'entière'})`, null, `ent-loc-${cle}-${st.uid}-${o.uid}-${auj}`));
+          if (!locatairePrestataire(st, cle)) continue;
+          loyersPrestataires += PRESTATAIRE_LOYERS[cle];
         }
+        // Les propriétaires sont crédités en entier par reglerRevenusPrestataires
+        // (base virtuelle dès l'achat + loyer entier par locataire réel), pas ici :
+        // le locataire ne paie qu'une fois sa location normale.
         const autres = Math.max(0, st.mensuel - loyersPrestataires);
         const mAutres = autres * 12 / 365 * jours.length;
         const mLoyers = loyersPrestataires * 12 / 365 * jours.length;
         if (mAutres > 0) ops.push(...mouv(db, st.uid, auj, 'entraineur', -mAutres,
           `Structure d'entraîneur : charges mensuelles hors piste/marcheur (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-${st.uid}-${auj}`));
         if (mLoyers > 0) ops.push(...mouv(db, st.uid, auj, 'entraineur', -mLoyers,
-          `Location piste/marcheur payée aux propriétaires prestataires (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-loyers-${st.uid}-${auj}`));
+          `Location piste/marcheur, part normale entière (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-loyers-${st.uid}-${auj}`));
         ops.push(db.prepare('UPDATE ec_entraineurs SET depuis = ? WHERE uid = ?').bind(auj, st.uid));
         await db.batch(ops);
       } else if (st.depuis < auj && auj <= debut) {
@@ -1229,6 +1227,7 @@ export async function calculJour(db) {
       }
     }
   } catch (e) { /* table pas encore créée : repris demain */ }
+  try { await reglerRevenusPrestataires(db, auj); } catch (e) { /* repris à la prochaine visite */ }
   // 20/12/2026 (Bruno) : à découvert, l'entraîneur fait crédit 3 mois, avec un supplément de 5 € par mois pour 100 € dus.
   // Pendant ce temps le joueur peut vendre par annonce ou revendre à la banque (moitié du prix) ; plus d'achats possibles.
   // Au bout des 3 mois sans règlement, la banque rachète d'office le dernier cheval acheté, à moitié prix.
@@ -1452,35 +1451,93 @@ export async function etatJoueur(db, uid) {
 
 // 01/01/2027 (Bruno) : page Entraîneur légère, fortune et chevaux seuls, en parallèle,
 // sans les gros calculs de Mon écurie qui bloquaient le chargement.
-// 02/01/2027 (Bruno) : prestataires Racing Life. Qui achète une piste ou un marcheur
-// devient propriétaire prestataire : les entraîneurs qui louent cet équipement paient
-// les propriétaires joueurs, réparti à parts égales s'ils sont plusieurs. Le site ne
-// reçoit le loyer que s'il n'existe aucun propriétaire prestataire pour cet équipement.
+// 02/01/2027 (Bruno) : prestataires Racing Life, modèle corrigé le jour même.
+// Qui achète une piste ou un marcheur devient propriétaire prestataire.
+// - Chaque entraîneur locataire paie sa location NORMALE EN ENTIER :
+//   piste 500 fers/mois, marcheur 300 fers/mois. Jamais divisée entre propriétaires.
+// - Un entraîneur qui prend des boxes SANS acheter de piste est locataire de la
+//   piste du prestataire : il paie la location normale, le propriétaire la touche en entier.
+// - Chaque propriétaire touche le loyer ENTIER par locataire réel, même s'il y a
+//   plusieurs propriétaires (chacun a sa clientèle, la prestation n'est pas partagée).
+// - Dès le jour de l'achat, l'équipement est déjà loué virtuellement et travaille :
+//   base virtuelle d'UNE location normale minimum, créditée chaque jour dès aujourd'hui,
+//   même sans locataire réel. Avec des locataires réels, c'est le nombre de locataires
+//   qui compte s'il dépasse cette base.
 export const PRESTATAIRE_LOYERS = { piste: 500, marcheur: 300 };
+export const PRESTATAIRE_BASE_VIRTUELLE = 1; // une location normale minimum dès l'achat
 export function configStructure(st) { try { return JSON.parse((st && st.config) || '{}'); } catch (e) { return {}; } }
 export function equipementStructure(cfg, cle) {
   if (cle === 'piste') return cfg.piste || 'sans';
   const x = (cfg.specs || []).find((y) => y.cle === cle);
   return x ? x.mode : 'sans';
 }
+// Locataire prestataire : piste louée, OU boxes pris sans piste achetée (location
+// automatique de la piste du prestataire) ; marcheur loué.
+export function locatairePrestataire(st, cle) {
+  const mode = equipementStructure(configStructure(st), cle);
+  if (mode === 'louer') return true;
+  if (cle === 'piste' && mode !== 'acheter' && (st.boxes || 0) > 0) return true;
+  return false;
+}
+export function revenuPrestataireMensuel(cle, nbLocatairesReels) {
+  return PRESTATAIRE_LOYERS[cle] * Math.max(PRESTATAIRE_BASE_VIRTUELLE, nbLocatairesReels || 0);
+}
+// Crédite le revenu du jour à chaque propriétaire, une seule fois par jour et par
+// équipement (clé unique). Appelé à la validation de l'achat, à l'ouverture de la
+// page Entraîneur et dans le calcul du jour : le revenu du jour d'achat est versé
+// aujourd'hui même, sans rétroactivité sur les jours passés.
+export async function reglerRevenusPrestataires(db, auj = jourParis(0)) {
+  let structs = [];
+  try { structs = (await db.prepare('SELECT uid, config, boxes, cree FROM ec_entraineurs').all()).results || []; } catch (e) { return 0; }
+  const ops = [];
+  for (const cle of Object.keys(PRESTATAIRE_LOYERS)) {
+    const owners = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'acheter' && (!st.cree || st.cree <= auj));
+    if (!owners.length) continue;
+    const locataires = structs.filter((st) => locatairePrestataire(st, cle));
+    const nomEq = cle === 'piste' ? 'piste de 1 500 m' : 'marcheur';
+    for (const o of owners) {
+      const nb = locataires.filter((st) => st.uid !== o.uid).length;
+      const mensuel = revenuPrestataireMensuel(cle, nb);
+      const jour = mensuel * 12 / 365;
+      const detail = nb > PRESTATAIRE_BASE_VIRTUELLE
+        ? `${nb} entraîneurs locataires, loyer entier chacun`
+        : 'déjà louée virtuellement, elle travaille dès aujourd’hui';
+      ops.push(...mouv(db, o.uid, auj, 'entraineur', jour,
+        `Location de ta ${nomEq} touchée en entier (${detail}) : ${fmt(mensuel)} fers / mois`, null, `ent-presta-${cle}-${o.uid}-${auj}`));
+    }
+  }
+  // Entraîneurs avec boxes sans piste achetée : ils paient chaque jour leur part
+  // normale entière de location de piste (500 fers/mois), à partir d'aujourd'hui,
+  // sans rétroactivité. Ceux qui ont coché « Louer la piste » paient via leurs
+  // charges mensuelles, premier mois déjà dans le montant de suite.
+  for (const st of structs) {
+    if ((st.boxes || 0) > 0 && equipementStructure(configStructure(st), 'piste') === 'sans' && (!st.cree || st.cree <= auj)) {
+      ops.push(...mouv(db, st.uid, auj, 'entraineur', -PRESTATAIRE_LOYERS.piste * 12 / 365,
+        'Location de la piste du prestataire, part normale entière : 500 fers / mois', null, `ent-locataire-piste-${st.uid}-${auj}`));
+    }
+  }
+  if (ops.length) await db.batch(ops);
+  return ops.length;
+}
 export async function marchePrestataires(db, uid) {
   const out = {};
   let structs = [];
-  try { structs = (await db.prepare('SELECT uid, config, cree FROM ec_entraineurs').all()).results || []; } catch (e) {}
+  try { structs = (await db.prepare('SELECT uid, config, boxes, cree FROM ec_entraineurs').all()).results || []; } catch (e) {}
   for (const cle of Object.keys(PRESTATAIRE_LOYERS)) {
     const loyer = PRESTATAIRE_LOYERS[cle];
     const proprietaires = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'acheter');
-    const locataires = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'louer');
+    const locataires = structs.filter((st) => locatairePrestataire(st, cle) && st.uid !== uid);
     const deja = proprietaires.some((st) => st.uid === uid);
-    const parts = proprietaires.length + (deja ? 0 : 1);
-    const mensuelEstime = locataires.length ? Math.round(loyer * locataires.length / parts) : 0;
+    const mensuelEstime = revenuPrestataireMensuel(cle, locataires.length);
     out[cle] = { loyer, proprietaires: proprietaires.length, locataires: locataires.length, dejaProprietaire: deja,
+      baseVirtuelle: PRESTATAIRE_BASE_VIRTUELLE,
       mensuelEstime, quotidienEstime: Math.round(mensuelEstime * 12 / 365 * 10) / 10,
-      parLocataireMensuel: Math.round(loyer / parts) };
+      parLocataireMensuel: loyer };
   }
   return out;
 }
 export async function etatEntraineur(db, uid) {
+  try { await reglerRevenusPrestataires(db); } catch (e) {} // revenu prestataire du jour, dès l'achat
   const j = await db.prepare('SELECT nom, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return null;
   const chevaux = (await db.prepare(`SELECT c.id, c.nom, c.fam, c.pays, c.entr, c.carriere, c.prix, p.nb FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif' ORDER BY c.id`).bind(uid).all()).results || [];
@@ -1533,6 +1590,9 @@ export function prixStructureEntraineur(d = {}) {
   }
   const matLoc = materiel === 'louer' ? 330 + 100 * boxes : 0;
   const matAch = materiel === 'acheter' ? 11600 + 3500 * boxes : 0;
+  // Boxes sans piste achetée : location automatique de la piste du prestataire,
+  // part normale entière de 500 fers/mois débitée chaque jour (reglerRevenusPrestataires),
+  // touchée en entier par le propriétaire. Pas de premier mois dans le montant de suite.
   const pisteLoc = piste === 'louer' ? 500 : 0;
   const pisteAch = piste === 'acheter' ? 50000 : 0;
   let specLoc = 0, specAch = 0, gain = 0;
@@ -1542,7 +1602,7 @@ export function prixStructureEntraineur(d = {}) {
   const coutSalaries = salaries * 3500;
   const mensuel = (modeBox === 'location' ? 750 * boxes : 0) + matLoc + pisteLoc + specLoc + coutSalaries;
   const suite = (modeBox === 'location' ? 3000 * boxes : modeBox === 'achat' ? 15000 * boxes : 0) + matLoc + matAch + pisteLoc + pisteAch + specLoc + specAch + coutSalaries;
-  const revenuPiste = 0; // plus de revenu payé par le jeu : loyers des locataires seulement
+  const revenuPiste = 0; // revenu prestataire calculé par marchePrestataires (base virtuelle + locataires)
   const marcheur = specs.find((x) => x.cle === 'marcheur');
   const loyersPotentiels = { piste: piste === 'acheter' ? PRESTATAIRE_LOYERS.piste : 0, marcheur: marcheur && marcheur.mode === 'acheter' ? PRESTATAIRE_LOYERS.marcheur : 0 };
   return { boxes, modeBox, materiel, piste, specs, salaries, mensuel, suite, gain, revenuPiste, loyersPotentiels, netMensuel: mensuel };
@@ -1574,22 +1634,10 @@ export async function validerStructureEntraineur(db, uid, d = {}) {
   }
   await db.batch(mouv(db, uid, auj, 'entraineur', -p.suite,
     `Structure d’entraîneur validée : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.piste === 'acheter' ? ', piste achetée (prestataire : loyers payés par les entraîneurs locataires)' : ''}, ${fmt(p.mensuel)} fers / mois de charges ensuite`, null, 'ent-structure-' + uid));
-  // Premier mois de loyer piste/marcheur déjà payé de suite par ce locataire :
-  // il va tout de suite aux propriétaires prestataires existants, réparti à parts égales.
-  try {
-    const structs = (await db.prepare('SELECT uid, config FROM ec_entraineurs WHERE uid <> ?').bind(uid).all()).results || [];
-    const opsLoc = [];
-    for (const cle of Object.keys(PRESTATAIRE_LOYERS)) {
-      if (equipementStructure(config, cle) !== 'louer') continue;
-      const owners = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'acheter');
-      if (!owners.length) continue;
-      const part = PRESTATAIRE_LOYERS[cle] / owners.length;
-      const nomEq = cle === 'piste' ? 'piste de 1 500 m' : 'marcheur';
-      for (const o of owners) opsLoc.push(...mouv(db, o.uid, auj, 'entraineur', part,
-        `Premier mois de location de ton ${nomEq}, payé par un entraîneur locataire${owners.length > 1 ? ' (part 1/' + owners.length + ')' : ''}`, null, `ent-loc1-${cle}-${uid}-${o.uid}`));
-    }
-    if (opsLoc.length) await db.batch(opsLoc);
-  } catch (e) {}
+  // Dès aujourd'hui, l'équipement acheté travaille : revenu prestataire du jour
+  // crédité tout de suite (base virtuelle d'une location normale, loyer entier
+  // par locataire réel, jamais divisé entre propriétaires).
+  try { await reglerRevenusPrestataires(db, auj); } catch (e) {}
   const apres = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   try { await fil(db, 'ecurie', `🏠 ${j.nom} ouvre sa structure d’entraîneur : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.boxes === 0 && p.piste === 'acheter' ? ' et une piste de 1 500 m' : ''}`); } catch (e) {}
   return { ok: true, tresor: apres ? apres.tresor : j.tresor - p.suite,
