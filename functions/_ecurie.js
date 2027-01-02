@@ -1187,34 +1187,43 @@ export async function calculJour(db) {
   // 02/01/2027 (Bruno) : charges mensuelles de la structure d'entraîneur, au prorata des jours.
   // Le premier mois de location/salariés est déjà dans le montant de suite : on ne commence
   // à prélever qu'après 30 jours, puis chaque jour écoulé, une seule fois (clé unique).
+  // Prestataires : le loyer piste (500/mois) et marcheur (300/mois) payé par l'entraîneur
+  // locataire va aux propriétaires joueurs de cet équipement, réparti à parts égales.
+  // S'il n'existe aucun propriétaire, le loyer reste au site comme avant.
   try {
     const structs = (await db.prepare('SELECT * FROM ec_entraineurs').all()).results || [];
+    const proprios = {};
+    for (const cle of Object.keys(PRESTATAIRE_LOYERS)) proprios[cle] = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'acheter');
     for (const st of structs) {
-      // 02/01/2027 (Bruno) : piste achetée seule ou avec structure = le jeu paie
-      // la location au propriétaire, 500 fers/mois au prorata, chaque jour dès le lendemain.
-      try {
-        const cfg = JSON.parse(st.config || '{}');
-        if (cfg.piste === 'acheter') {
-          let jourPiste = new Date(Date.parse(st.cree + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
-          const joursPiste = [];
-          while (jourPiste <= auj && joursPiste.length < 31) { joursPiste.push(jourPiste); jourPiste = new Date(Date.parse(jourPiste + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10); }
-          // rattrapage borné aux 31 derniers jours si absence longue
-          const debut31 = new Date(Date.parse(auj + 'T12:00:00Z') - 30 * 86400000).toISOString().slice(0, 10);
-          const aPayer = joursPiste.filter((x) => x >= debut31);
-          if (aPayer.length) await db.batch(aPayer.flatMap((x) => mouv(db, st.uid, x, 'entraineur', 500 * 12 / 365,
-            'Location de ta piste de 1 500 m payée par le jeu (1 jour)', null, `ent-piste-${st.uid}-${x}`)));
-        }
-      } catch (e) {}
       if (!(st.mensuel > 0)) continue;
+      const cfg = configStructure(st);
       const debut = new Date(Date.parse(st.cree + 'T12:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
       let j = st.depuis < debut ? debut : st.depuis;
       const jours = [];
       while (j < auj && jours.length < 31) { jours.push(j); j = new Date(Date.parse(j + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10); }
       if (jours.length) {
-        const m = st.mensuel * 12 / 365 * jours.length;
-        await db.batch([...mouv(db, st.uid, auj, 'entraineur', -m,
-          `Structure d'entraîneur : charges mensuelles (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-${st.uid}-${auj}`),
-          db.prepare('UPDATE ec_entraineurs SET depuis = ? WHERE uid = ?').bind(auj, st.uid)]);
+        const ops = [];
+        let loyersPrestataires = 0;
+        for (const cle of Object.keys(PRESTATAIRE_LOYERS)) {
+          if (equipementStructure(cfg, cle) !== 'louer') continue;
+          const loyer = PRESTATAIRE_LOYERS[cle];
+          loyersPrestataires += loyer;
+          const owners = proprios[cle].filter((o) => o.uid !== st.uid);
+          if (!owners.length) continue; // aucun prestataire : le site garde le loyer, dans les charges ci-dessous
+          const part = loyer * 12 / 365 * jours.length / owners.length;
+          const nomEq = cle === 'piste' ? 'piste de 1 500 m' : 'marcheur';
+          for (const o of owners) ops.push(...mouv(db, o.uid, auj, 'entraineur', part,
+            `Location de ton ${nomEq} payée par un entraîneur locataire (${jours.length} jour${jours.length > 1 ? 's' : ''}, part ${owners.length > 1 ? '1/' + owners.length : 'entière'})`, null, `ent-loc-${cle}-${st.uid}-${o.uid}-${auj}`));
+        }
+        const autres = Math.max(0, st.mensuel - loyersPrestataires);
+        const mAutres = autres * 12 / 365 * jours.length;
+        const mLoyers = loyersPrestataires * 12 / 365 * jours.length;
+        if (mAutres > 0) ops.push(...mouv(db, st.uid, auj, 'entraineur', -mAutres,
+          `Structure d'entraîneur : charges mensuelles hors piste/marcheur (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-${st.uid}-${auj}`));
+        if (mLoyers > 0) ops.push(...mouv(db, st.uid, auj, 'entraineur', -mLoyers,
+          `Location piste/marcheur payée aux propriétaires prestataires (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-loyers-${st.uid}-${auj}`));
+        ops.push(db.prepare('UPDATE ec_entraineurs SET depuis = ? WHERE uid = ?').bind(auj, st.uid));
+        await db.batch(ops);
       } else if (st.depuis < auj && auj <= debut) {
         await db.prepare('UPDATE ec_entraineurs SET depuis = ? WHERE uid = ?').bind(auj < debut ? auj : debut, st.uid).run();
       }
@@ -1443,6 +1452,34 @@ export async function etatJoueur(db, uid) {
 
 // 01/01/2027 (Bruno) : page Entraîneur légère, fortune et chevaux seuls, en parallèle,
 // sans les gros calculs de Mon écurie qui bloquaient le chargement.
+// 02/01/2027 (Bruno) : prestataires Racing Life. Qui achète une piste ou un marcheur
+// devient propriétaire prestataire : les entraîneurs qui louent cet équipement paient
+// les propriétaires joueurs, réparti à parts égales s'ils sont plusieurs. Le site ne
+// reçoit le loyer que s'il n'existe aucun propriétaire prestataire pour cet équipement.
+export const PRESTATAIRE_LOYERS = { piste: 500, marcheur: 300 };
+export function configStructure(st) { try { return JSON.parse((st && st.config) || '{}'); } catch (e) { return {}; } }
+export function equipementStructure(cfg, cle) {
+  if (cle === 'piste') return cfg.piste || 'sans';
+  const x = (cfg.specs || []).find((y) => y.cle === cle);
+  return x ? x.mode : 'sans';
+}
+export async function marchePrestataires(db, uid) {
+  const out = {};
+  let structs = [];
+  try { structs = (await db.prepare('SELECT uid, config, cree FROM ec_entraineurs').all()).results || []; } catch (e) {}
+  for (const cle of Object.keys(PRESTATAIRE_LOYERS)) {
+    const loyer = PRESTATAIRE_LOYERS[cle];
+    const proprietaires = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'acheter');
+    const locataires = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'louer');
+    const deja = proprietaires.some((st) => st.uid === uid);
+    const parts = proprietaires.length + (deja ? 0 : 1);
+    const mensuelEstime = locataires.length ? Math.round(loyer * locataires.length / parts) : 0;
+    out[cle] = { loyer, proprietaires: proprietaires.length, locataires: locataires.length, dejaProprietaire: deja,
+      mensuelEstime, quotidienEstime: Math.round(mensuelEstime * 12 / 365 * 10) / 10,
+      parLocataireMensuel: Math.round(loyer / parts) };
+  }
+  return out;
+}
 export async function etatEntraineur(db, uid) {
   const j = await db.prepare('SELECT nom, tresor, tresor_c FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return null;
@@ -1458,7 +1495,7 @@ export async function etatEntraineur(db, uid) {
   let structure = null;
   try { const st = await db.prepare('SELECT config, boxes, mensuel, suite, gain, cree FROM ec_entraineurs WHERE uid = ?').bind(uid).first();
     if (st) structure = { ...st, config: JSON.parse(st.config) }; } catch (e) {}
-  return { nom: j.nom, tresor: j.tresor, fortune, seuilPermis: seuilPermis(), structure, chevaux: chevaux.map((c) => ({ nom: c.nom, fam: c.fam, entraineur: c.entraineur, carriere: c.carriere, pension: c.pension, prochaine: c.prochaine })) };
+  return { nom: j.nom, tresor: j.tresor, fortune, seuilPermis: seuilPermis(), structure, prestataires: await marchePrestataires(db, uid), chevaux: chevaux.map((c) => ({ nom: c.nom, fam: c.fam, entraineur: c.entraineur, carriere: c.carriere, pension: c.pension, prochaine: c.prochaine })) };
 }
 
 
@@ -1505,8 +1542,10 @@ export function prixStructureEntraineur(d = {}) {
   const coutSalaries = salaries * 3500;
   const mensuel = (modeBox === 'location' ? 750 * boxes : 0) + matLoc + pisteLoc + specLoc + coutSalaries;
   const suite = (modeBox === 'location' ? 3000 * boxes : modeBox === 'achat' ? 15000 * boxes : 0) + matLoc + matAch + pisteLoc + pisteAch + specLoc + specAch + coutSalaries;
-  const revenuPiste = piste === 'acheter' ? 500 : 0;
-  return { boxes, modeBox, materiel, piste, specs, salaries, mensuel, suite, gain, revenuPiste, netMensuel: mensuel - revenuPiste };
+  const revenuPiste = 0; // plus de revenu payé par le jeu : loyers des locataires seulement
+  const marcheur = specs.find((x) => x.cle === 'marcheur');
+  const loyersPotentiels = { piste: piste === 'acheter' ? PRESTATAIRE_LOYERS.piste : 0, marcheur: marcheur && marcheur.mode === 'acheter' ? PRESTATAIRE_LOYERS.marcheur : 0 };
+  return { boxes, modeBox, materiel, piste, specs, salaries, mensuel, suite, gain, revenuPiste, loyersPotentiels, netMensuel: mensuel };
 }
 export async function validerStructureEntraineur(db, uid, d = {}) {
   const j = await db.prepare('SELECT nom, tresor, bloque FROM ec_joueurs WHERE uid = ?').bind(uid).first();
@@ -1524,7 +1563,7 @@ export async function validerStructureEntraineur(db, uid, d = {}) {
   if (p.suite <= 0) return { erreur: 'Choisis au moins une chose : par exemple 0 box, sans matériel, et Acheter la piste seule.' };
   if (j.tresor < p.suite) return { erreur: `Solde insuffisant : ce choix coûte ${fmt(p.suite)} fers de suite, il te reste ${fmt(j.tresor)} fers. Réduis les boxes ou le matériel.` };
   const auj = jourParis(0);
-  const config = { modeBox: p.modeBox, materiel: p.materiel, piste: p.piste, specs: p.specs, salaries: p.salaries, revenuPiste: p.revenuPiste };
+  const config = { modeBox: p.modeBox, materiel: p.materiel, piste: p.piste, specs: p.specs, salaries: p.salaries, loyersPotentiels: p.loyersPotentiels };
   try {
     await db.prepare('INSERT INTO ec_entraineurs (uid, config, boxes, mensuel, suite, gain, cree, depuis) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(uid, JSON.stringify(config), p.boxes, p.mensuel, p.suite, p.gain, auj, auj).run();
@@ -1534,7 +1573,23 @@ export async function validerStructureEntraineur(db, uid, d = {}) {
       structure: st ? { ...st, config: JSON.parse(st.config) } : null, tresor: j.tresor };
   }
   await db.batch(mouv(db, uid, auj, 'entraineur', -p.suite,
-    `Structure d’entraîneur validée : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.piste === 'acheter' ? ', piste achetée (location payée par le jeu : 500 fers / mois)' : ''}, ${fmt(p.mensuel)} fers / mois de charges ensuite`, null, 'ent-structure-' + uid));
+    `Structure d’entraîneur validée : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.piste === 'acheter' ? ', piste achetée (prestataire : loyers payés par les entraîneurs locataires)' : ''}, ${fmt(p.mensuel)} fers / mois de charges ensuite`, null, 'ent-structure-' + uid));
+  // Premier mois de loyer piste/marcheur déjà payé de suite par ce locataire :
+  // il va tout de suite aux propriétaires prestataires existants, réparti à parts égales.
+  try {
+    const structs = (await db.prepare('SELECT uid, config FROM ec_entraineurs WHERE uid <> ?').bind(uid).all()).results || [];
+    const opsLoc = [];
+    for (const cle of Object.keys(PRESTATAIRE_LOYERS)) {
+      if (equipementStructure(config, cle) !== 'louer') continue;
+      const owners = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'acheter');
+      if (!owners.length) continue;
+      const part = PRESTATAIRE_LOYERS[cle] / owners.length;
+      const nomEq = cle === 'piste' ? 'piste de 1 500 m' : 'marcheur';
+      for (const o of owners) opsLoc.push(...mouv(db, o.uid, auj, 'entraineur', part,
+        `Premier mois de location de ton ${nomEq}, payé par un entraîneur locataire${owners.length > 1 ? ' (part 1/' + owners.length + ')' : ''}`, null, `ent-loc1-${cle}-${uid}-${o.uid}`));
+    }
+    if (opsLoc.length) await db.batch(opsLoc);
+  } catch (e) {}
   const apres = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   try { await fil(db, 'ecurie', `🏠 ${j.nom} ouvre sa structure d’entraîneur : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.boxes === 0 && p.piste === 'acheter' ? ' et une piste de 1 500 m' : ''}`); } catch (e) {}
   return { ok: true, tresor: apres ? apres.tresor : j.tresor - p.suite,
