@@ -290,7 +290,6 @@ window.lienCheval = function(nom, pays, d){
     null,
     ['#h', '<span>Le jeu</span>'],
     ['/mon-ecurie.html#chevaux', 'Mon écurie'],
-    ['/mon-ecurie.html#annonces', 'Les petites annonces'],
     ['/fil-manager.html', 'Le fil des écuries'],
     // 20/12/2026 (Bruno) : un étage « Les concours » sous le jeu (Concours Quinté+, et d'autres à venir)
     null,
