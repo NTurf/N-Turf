@@ -1,4 +1,4 @@
-import { json, initDb, currentUser, peutPublier, noDb } from '../../_auth.js';
+import { json, initDb, currentUser, peutHippo, noDb } from '../../_auth.js';
 import { stockerAudioHerve, listerAudiosHerve, supprimerAudioHerve } from '../../_audio_herve.js';
 
 // Dépôt direct d'un audio « Hervé et Patricia » depuis l'Administration
@@ -19,7 +19,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB);
   const u = await currentUser(env.DB, request);
-  if (!peutPublier(u)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
+  if (!peutHippo(u)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   return json({ audios: await listerAudiosHerve(env.DB) });
 }
 
@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB);
   const u = await currentUser(env.DB, request);
-  if (!peutPublier(u)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
+  if (!peutHippo(u)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length < 10000) return json({ erreur: 'Fichier audio trop petit ou illisible.' }, 400);
   if (bytes.length > MAX) return json({ erreur: 'Fichier audio trop gros : 6 mégaoctets au maximum, soit environ trois minutes en MP3.' }, 400);
@@ -45,10 +45,11 @@ export async function onRequestPost({ request, env }) {
   const titre = entete(request, 'x-audio-titre', 'Hervé et Patricia');
   const texte = entete(request, 'x-audio-texte', '');
   const jour = entete(request, 'x-audio-jour', '').slice(0, 10);
-  // Trois boutons rapides (29/12/2026, Bruno) : la dernière minute, le
-  // Quinté, ou le course par course rattaché à une réunion et une course.
+  // Boutons rapides : la dernière minute, le Quinté, le course par course
+  // rattaché à une réunion et une course, et le Super Pick 5 (02/01/2027,
+  // Hervé publie lui-même, aujourd'hui ou demain, sans demander à Bruno).
   let categorie = entete(request, 'x-audio-categorie', 'derniere-minute');
-  if (!['derniere-minute', 'quinte', 'course-par-course'].includes(categorie)) categorie = 'derniere-minute';
+  if (!['derniere-minute', 'quinte', 'course-par-course', 'super-pick-5'].includes(categorie)) categorie = 'derniere-minute';
   let reunion = parseInt(entete(request, 'x-audio-reunion', ''), 10);
   let course = parseInt(entete(request, 'x-audio-course', ''), 10);
   if (categorie === 'course-par-course') {
@@ -59,7 +60,12 @@ export async function onRequestPost({ request, env }) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) {
       return json({ erreur: 'Pour le course par course, choisis la date de la course.' }, 400);
     }
-  } else { reunion = null; course = null; }
+  } else {
+    reunion = null; course = null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) {
+      return json({ erreur: 'Choisis le jour de publication : publier aujourd\'hui ou publier demain.' }, 400);
+    }
+  }
   const r = await stockerAudioHerve(env.DB, { titre, texte, jour, type, categorie, reunion, course }, bytes);
   return json({ ok: true, id: r.id, taille: r.taille, audios: await listerAudiosHerve(env.DB) });
 }
@@ -68,7 +74,7 @@ export async function onRequestDelete({ request, env }) {
   if (!env.DB) return noDb();
   await initDb(env.DB);
   const u = await currentUser(env.DB, request);
-  if (!peutPublier(u)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
+  if (!peutHippo(u)) return json({ erreur: 'Réservé à l\'administration.' }, 403);
   const id = parseInt(new URL(request.url).searchParams.get('id') || '', 10);
   if (!Number.isFinite(id)) return json({ erreur: 'Audio introuvable.' }, 400);
   await supprimerAudioHerve(env.DB, id);

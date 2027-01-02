@@ -117,6 +117,9 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 #msg2.ok{font-size:16px;line-height:1.6}
 @media(max-width:640px){main>h1{font-size:22px}.sommaire button{font-size:14px;padding:7px 10px}details.fam{padding:0 9px}}
 .hippoSeul .sommaire,.hippoSeul details.fam{display:none}
+/* Hervé (Hippodrome) publie lui-même ses audios, Super Pick 5 compris :
+   la carte Audioprono reste visible pour lui, seule des familles. */
+.hippoSeul #famAudioprono{display:block}
 </style>
 </head>
 <body data-page="admin">
@@ -124,7 +127,7 @@ details.fam>summary.famt{font-size:16px;font-weight:700;padding:11px 2px}
 <h1>Administration</h1>
 <div id="refus" class="note" hidden>Cette page est réservée à l'administrateur. <a href="/inscription.html#connexion">Se connecter</a></div>
 <div id="zone" hidden>
-<section class="card" id="cHippoPhotos" hidden style="border:2px solid var(--gold);margin-bottom:12px"><h2>Hippodrome · Mes photos Quinté et Super Pick 5</h2><p style="color:var(--soft)">Dépose toi-même tes pages Quinté, Quinté English et Super Pick 5, puis choisis le jour de publication. Ajouter une page la met à la suite, le ✕ retire une page seule, les autres restent.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/admin-etudes.html" style="display:inline-block;padding:14px 20px;font-size:17px;border-radius:0">Publier aujourd'hui</a><a class="btn" href="/admin-etudes.html?demain=1" style="display:inline-block;padding:14px 20px;font-size:17px;border-radius:0">Publier demain</a></p></section>
+<section class="card" id="cHippoPhotos" hidden style="border:2px solid var(--gold);margin-bottom:12px"><h2>Hippodrome · Mes photos Quinté et Super Pick 5</h2><p style="color:var(--soft)">Dépose toi-même tes pages Quinté, Quinté English et Super Pick 5, puis choisis le jour de publication. Ajouter une page la met à la suite, le ✕ retire une page seule, les autres restent.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/admin-etudes.html" style="display:inline-block;padding:14px 20px;font-size:17px;border-radius:0">Publier aujourd'hui</a><a class="btn" href="/admin-etudes.html?demain=1" style="display:inline-block;padding:14px 20px;font-size:17px;border-radius:0">Publier demain</a><a class="btn" href="/admin.html#audio-super-pick-5" style="display:inline-block;padding:14px 20px;font-size:17px;border-radius:0">🎧 Audio Super Pick 5</a></p></section>
 <nav class="sommaire" id="sommaireAdmin" tabindex="-1" aria-label="Sommaire de l'Administration">
 <button type="button" data-cible="famQuinte" class="actif">Mon Quinté</button>
 <button type="button" data-cible="famCpc">Course par course</button>
@@ -229,6 +232,11 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <button type="button" class="btn" data-audio-cat="derniere-minute">⏰ La dernière minute</button>
 <button type="button" class="btn ghost" data-audio-cat="quinte">🏆 Quinté</button>
 <button type="button" class="btn ghost" data-audio-cat="course-par-course">🎧 Course par course</button>
+<button type="button" class="btn ghost" data-audio-cat="super-pick-5">🎧 Super Pick 5</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0" role="group" aria-label="Choisir le jour de publication de l'audio">
+<button type="button" class="btn" data-audio-jour="0" style="border-radius:0;padding:14px 20px;font-size:17px">Publier aujourd'hui</button>
+<button type="button" class="btn ghost" data-audio-jour="1" style="border-radius:0;padding:14px 20px;font-size:17px">Publier demain</button>
 </div>
 <p id="audioHerveOu" style="font-weight:800;margin:6px 0"></p>
 <div id="audioHerveCourse" hidden style="flex-wrap:wrap;gap:10px;margin:8px 0">
@@ -254,11 +262,28 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
       jourEl=document.getElementById('audioHerveJour'), reunionEl=document.getElementById('audioHerveReunion'),
       courseEl=document.getElementById('audioHerveCourseNum');
   var categorie='derniere-minute', titreAuto=true;
-  var LIB={'derniere-minute':'⏰ La dernière minute','quinte':'🏆 Quinté','course-par-course':'🎧 Course par course'};
-  function jourParis(){ return new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}); }
-  jourEl.value=jourParis();
+  var LIB={'derniere-minute':'⏰ La dernière minute','quinte':'🏆 Quinté','course-par-course':'🎧 Course par course','super-pick-5':'🎧 Super Pick 5'};
+  var decalageJour=0;
+  function jourParis(decalage){
+    var d=new Date(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})+'T12:00:00');
+    d.setDate(d.getDate()+(decalage||0));
+    return d.toISOString().slice(0,10);
+  }
+  jourEl.value=jourParis(0);
+  function choisirJour(decalage){
+    decalageJour=decalage;
+    document.querySelectorAll('[data-audio-jour]').forEach(function(b){
+      b.className='btn'+(parseInt(b.getAttribute('data-audio-jour'),10)===decalage?'':' ghost');
+    });
+    if(categorie!=='course-par-course') jourEl.value=jourParis(decalage);
+    bouton.textContent='🎧 Publier l\'audio '+(decalage?'demain':'aujourd\'hui')+' ('+jourParis(decalage).split('-').reverse().join('/')+')';
+  }
+  document.querySelectorAll('[data-audio-jour]').forEach(function(b){
+    b.onclick=function(){ choisirJour(parseInt(b.getAttribute('data-audio-jour'),10)); };
+  });
   function titreParDefaut(){
     if(categorie==='quinte') return 'Quinté — audio';
+    if(categorie==='super-pick-5') return 'Super Pick 5 — audio';
     if(categorie==='course-par-course'){
       var r=reunionEl.value.trim(), c=courseEl.value.trim();
       return (r&&c) ? 'Réunion '+r+', Course '+c+' — audio dernière minute' : 'Course par course — audio dernière minute';
@@ -275,8 +300,10 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
     blocCourse.style.display = cat==='course-par-course' ? 'flex' : 'none';
     ou.textContent = cat==='course-par-course'
       ? 'Cet audio paraîtra sur la réunion et la course écrites ci-dessous, par exemple Réunion 1, Course 4.'
-      : cat==='quinte' ? 'Cet audio paraîtra sur la page Pronos Quinté+ et sur la page Audioprono.'
-      : 'Cet audio paraîtra en premier sur la page Audioprono.';
+      : cat==='quinte' ? 'Cet audio paraîtra sur la page Pronos Quinté+ et sur la page Audioprono, le jour choisi ci-dessus.'
+      : cat==='super-pick-5' ? 'Cet audio paraîtra dans l\'encart Super Pick 5 des pronos Hippodrome et sur la page Audioprono, le jour choisi ci-dessus. Déposé pour demain, il ne paraît que demain.'
+      : 'Cet audio paraîtra en premier sur la page Audioprono, le jour choisi ci-dessus.';
+    choisirJour(decalageJour);
     majTitreAuto();
   }
   document.querySelectorAll('[data-audio-cat]').forEach(function(b){
@@ -290,6 +317,7 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
     if(a.categorie==='course-par-course'&&a.jour&&a.reunion&&a.course)
       return {texte:'Réunion '+a.reunion+', Course '+a.course, lien:'/jeu.html#course/'+a.jour+'/'+a.reunion+'/'+a.course};
     if(a.categorie==='quinte') return {texte:'Quinté', lien:'/pronostics.html#quinte'};
+    if(a.categorie==='super-pick-5') return {texte:'Super Pick 5', lien:'/hippodrome.html#pick5'};
     return {texte:'La dernière minute', lien:'/herve-et-patricia'};
   }
   function afficher(audios){
@@ -326,13 +354,13 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
     var f=fichier.files && fichier.files[0];
     if(!f){ dire('Choisis d’abord le fichier audio, puis appuie sur « Publier l’audio ».'); return; }
     if(f.size>6*1024*1024){ dire('Ce fichier est trop gros : 6 mégaoctets au maximum, soit environ trois minutes en MP3.'); return; }
-    var jour=jourParis(), reunion='', course='';
+    var jour=jourParis(decalageJour), reunion='', course='';
     if(categorie==='course-par-course'){
       jour=jourEl.value; reunion=reunionEl.value.trim(); course=courseEl.value.trim();
       if(!jour||!reunion||!course){ dire('Pour le course par course, écris la date, le numéro de la réunion et le numéro de la course, par exemple Réunion 1, Course 4.'); return; }
     }
     bouton.disabled=true; dire('Envoi de l’audio en cours, ne ferme pas la page…');
-    Promise.resolve(buf).then(function(buf){
+    f.arrayBuffer().then(function(buf){
       return fetch('/api/admin/audio-herve',{method:'POST',credentials:'same-origin',
         headers:{'content-type':f.type||'audio/mpeg',
           'x-audio-titre':encodeURIComponent(titre.value.trim()||titreParDefaut()),
@@ -348,8 +376,9 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
       fichier.value='';
       dire(categorie==='course-par-course'
         ? '✓ Audio publié : il est maintenant sur Réunion '+reunion+', Course '+course+', et sur la page Audioprono avec le lien vers cette course.'
-        : categorie==='quinte' ? '✓ Audio publié : il est maintenant sur la page Pronos Quinté+ et sur la page Audioprono.'
-        : '✓ Audio publié : il est maintenant en premier sur la page Audioprono.', true);
+        : categorie==='quinte' ? '✓ Audio publié : il paraîtra sur la page Pronos Quinté+ et sur la page Audioprono le '+jour.split('-').reverse().join('/')+'.'
+        : categorie==='super-pick-5' ? '✓ Audio Super Pick 5 publié : il paraîtra dans l\'encart Super Pick 5 des pronos Hippodrome et sur la page Audioprono le '+jour.split('-').reverse().join('/')+(decalageJour?' (demain, pas avant).':'.')
+        : '✓ Audio publié : il paraîtra en premier sur la page Audioprono le '+jour.split('-').reverse().join('/')+'.', true);
       afficher(d.audios);
     }).catch(function(){
       bouton.disabled=false;
@@ -515,6 +544,14 @@ document.getElementById('detGo').onclick = function(){
     }).observe(badge, {attributes:true, attributeFilter:['hidden']});
   });
   marquer();
+  if (location.hash === '#audio-super-pick-5') {
+    var famSP = document.getElementById('famAudioprono');
+    if (famSP) { famSP.open = true; }
+    var btnSP = document.querySelector('[data-audio-cat="super-pick-5"]');
+    if (btnSP) btnSP.click();
+    var carteSP = document.getElementById('cAudioHerve');
+    if (carteSP) setTimeout(function(){ carteSP.scrollIntoView({block:'start'}); }, 60);
+  }
   if (location.hash === '#audioprono') {
     var fam = document.getElementById('famAudioprono'), carte = document.getElementById('cAudioHerve');
     if (fam) { fam.open = true; marquer(); }

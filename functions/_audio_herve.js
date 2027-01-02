@@ -30,7 +30,7 @@ export async function initAudioHerve(db) {
 }
 
 const MORCEAU = 60000;
-const MAX_AUDIOS = 12;
+const MAX_AUDIOS = 36;
 function b64(bytes) {
   let s = '';
   for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
@@ -84,7 +84,7 @@ export async function listerAudiosHerve(db, filtre = {}) {
 export async function lireAudioHerve(db, id) {
   await initAudioHerve(db);
   const meta = await db.prepare(
-    'SELECT id, titre, type, taille FROM hp_audios WHERE id = ?').bind(id).first();
+    'SELECT id, titre, type, taille, jour, categorie FROM hp_audios WHERE id = ?').bind(id).first();
   if (!meta) return null;
   const rows = ((await db.prepare(
     'SELECT data FROM hp_audio_morceaux WHERE audio_id = ? ORDER BY idx').bind(id).all()).results) || [];

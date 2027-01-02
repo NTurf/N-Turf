@@ -142,6 +142,25 @@ function carteH(x, i, f, galop){
   return NTFC.carte(x.n, i, g, galop);
 }
 var NT_HIPPO_D = null;
+// Encart audio Super Pick 5 (02/01/2027, Hervé) : seulement l'audio du
+// Super Pick 5 affiché, déposé par Hervé lui-même, aujourd'hui ou demain.
+function chargerAudioPick5(iso){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return;
+  fetch('/api/audio-herve?categorie=super-pick-5&jour=' + encodeURIComponent(iso), {credentials:'same-origin'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if (!d || !d.audios || !d.audios.length) return;
+      var z = document.getElementById('hjAudioPick5'); if (!z) return;
+      z.innerHTML = '<h2 style="margin:0 0 6px;font-size:20px">🎧 Audio Super Pick 5 · Hervé et Patricia</h2>' +
+        d.audios.slice(0, 2).map(function(a){
+          return '<div style="margin-top:8px"><b>' + E(a.titre || 'Audio Super Pick 5') + '</b>' +
+            (a.jour ? ' <span style="color:#3B5078">· ' + E(a.jour.split('-').reverse().join('/')) + '</span>' : '') +
+            (a.texte ? '<p style="margin:3px 0 6px;color:#3B5078">' + E(a.texte) + '</p>' : '') +
+            '<audio controls preload="metadata" style="width:100%;height:48px" src="/api/audio-herve?id=' + encodeURIComponent(a.id) + '&fichier=1"></audio></div>';
+        }).join('');
+      z.hidden = false;
+    }).catch(function(){});
+}
 function rendreHippo(d){
     document.getElementById('zone').hidden = false;
     var pick5 = location.hash === '#pick5' || location.hash === '#photos-pick5';
@@ -157,6 +176,7 @@ function rendreHippo(d){
         '<div class="photos-titre" id="hjPhotosTitre" hidden><small>' + (pick5 ? 'Super Pick 5' : 'Quinté+') + '</small><b>Photos</b><span>' + E(h.date || '') + '</span></div>' +
         '<div id="hjBan">' + banniere(c, null, h.date, pick5 ? 'Super Pick 5' : 'Quinté+') + '</div>' +
         '<div id="hjPhotos" hidden><p class="photos-vide">Chargement des photos affichées…</p></div>' +
+        (pick5 ? '<section id="hjAudioPick5" hidden style="border:2px solid #E3B341;padding:12px 14px;margin:10px 0"></section>' : '') +
         // son pronostic en 8 chevaux, en tête de page (06/12/2026)
         ((h.prono || []).length ? '<div class="prono"><small>Le pronostic d\'Hippodrome</small><div class="ps">' + h.prono.map(function(n, i){ return '<span class="pc' + (i >= 3 ? ' a' : '') + '">' + E(n) + '</span>'; }).join('') + '</div></div>' : '') +
         introPropre(h.intro, c) +
@@ -165,6 +185,7 @@ function rendreHippo(d){
           return '<div class="hjx" data-n="' + x.n + '">' + carteH(x, null, null) + '<span class="spb" data-n="' + x.n + '"></span></div>';
         }).join('') + '</div><p class="sig">— Hippodrome</p></article>';
       el.innerHTML = s;
+      if (pick5) chargerAudioPick5(iso);
       window.NT_HJ_MODE && window.NT_HJ_MODE();
       // Photos du même Quinté affiché seulement : jamais celles d'une autre date, et jamais sur le Super Pick 5
       Promise.all([
@@ -218,7 +239,10 @@ function rendreHippo(d){
       }).catch(function(){});
       return;
     }
-    el.innerHTML = '<article class="hj">' + tete + '<p class="crs">' + (pick5 ? 'L\'analyse Super Pick 5 du jour arrive.' : 'L\'analyse du jour arrive.') + '</p></article>';
+    el.innerHTML = '<article class="hj">' + tete +
+      (pick5 ? '<section id="hjAudioPick5" hidden style="border:2px solid #E3B341;padding:12px 14px;margin:10px 0"></section>' : '') +
+      '<p class="crs">' + (pick5 ? 'L\'analyse Super Pick 5 du jour arrive.' : 'L\'analyse du jour arrive.') + '</p></article>';
+    if (pick5) chargerAudioPick5(new Date().toLocaleDateString('sv-SE', {timeZone:'Europe/Paris'}));
 }
 fetch('/api/membres/hippo', {credentials:'same-origin'})
   .then(function(r){ return r.ok ? r.json() : Promise.reject(); })

@@ -12,6 +12,9 @@ export async function onRequestGet({ request, env }) {
   if (url.searchParams.get('fichier') && Number.isFinite(id)) {
     const a = await lireAudioHerve(env.DB, id);
     if (!a) return json({ erreur: 'Audio introuvable.' }, 404);
+    // Un audio déposé pour demain ne paraît que demain (02/01/2027).
+    const auj = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+    if (a.jour && a.jour > auj) return json({ erreur: 'Audio introuvable.' }, 404);
     return new Response(a.bytes, {
       headers: {
         'content-type': a.type || 'audio/mpeg',
@@ -23,13 +26,15 @@ export async function onRequestGet({ request, env }) {
   }
   const filtre = {};
   const categorie = url.searchParams.get('categorie') || '';
-  if (['derniere-minute', 'quinte', 'course-par-course'].includes(categorie)) filtre.categorie = categorie;
+  if (['derniere-minute', 'quinte', 'course-par-course', 'super-pick-5'].includes(categorie)) filtre.categorie = categorie;
   const jour = url.searchParams.get('jour') || '';
   if (/^\d{4}-\d{2}-\d{2}$/.test(jour)) filtre.jour = jour;
   const reunion = parseInt(url.searchParams.get('reunion') || '', 10);
   if (Number.isFinite(reunion)) filtre.reunion = reunion;
   const course = parseInt(url.searchParams.get('course') || '', 10);
   if (Number.isFinite(course)) filtre.course = course;
-  const audios = await listerAudiosHerve(env.DB, filtre);
+  const auj = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  const audios = (await listerAudiosHerve(env.DB, filtre))
+    .filter((a) => !a.jour || a.jour <= auj);
   return json({ audios });
 }

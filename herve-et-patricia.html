@@ -432,6 +432,8 @@ body{background:linear-gradient(180deg,#F7FAFE 0%,#EEF3FB 320px,#E1EAF6 100%) fi
           ou.innerHTML='Course par course · <a href="/jeu.html#course/'+a.jour+'/'+a.reunion+'/'+a.course+'">Réunion '+a.reunion+', Course '+a.course+'</a> : cet audio paraît aussi sur cette course.';
         } else if(a.categorie==='quinte'){
           ou.innerHTML='Quinté · cet audio paraît aussi sur la <a href="/pronostics.html#quinte">page Pronos Quinté+</a>.';
+        } else if(a.categorie==='super-pick-5'){
+          ou.innerHTML='Super Pick 5 · cet audio paraît aussi dans l\'encart Super Pick 5 des <a href="/hippodrome.html#pick5">pronos Hippodrome</a>.';
         } else {
           ou.textContent='La dernière minute.';
         }
