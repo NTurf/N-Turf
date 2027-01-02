@@ -192,12 +192,12 @@ var TY = {
   CO:{n:'Couplé ordre',c:'CO',k:2,o:1,f:['unitaire','reduit','total'],cl:'k2'}, TR:{n:'Trio',c:'Trio',k:3,f:['unitaire','reduit','total'],cl:'k3'},
   TO:{n:'Trio ordre',c:'TO',k:3,o:1,f:['unitaire','reduit','total'],cl:'k3'}, DQ:{n:'2 sur 4',c:'2/4',k:2,f:['unitaire','reduit','total'],cl:'k4'},
   MU:{n:'Multi',c:'Multi',k:4,max:7,f:['unitaire','combine','reduit','total'],cl:'k4'}, S4:{n:'Super 4',c:'S4',k:4,o:1,f:['unitaire','reduit','total'],cl:'k7'},
-  TI:{n:'Tiercé',c:'Tiercé',k:3,f:['unitaire','reduit','total'],cl:'k5'}, QU:{n:'Quarté+',c:'Quarté+',k:4,f:['unitaire','reduit','total'],cl:'k5'}, QN:{n:'Quinté+',c:'Quinté+',k:5,f:['unitaire','reduit','total'],cl:'k6'}
+  TI:{n:'Tiercé',c:'Tiercé',k:3,f:['unitaire','reduit','total'],cl:'k5'}, QU:{n:'Quarté+',c:'Quarté+',k:4,f:['unitaire','reduit','total'],cl:'k5'}, QN:{n:'Quinté+',c:'Quinté+',k:5,f:['unitaire','reduit','total'],cl:'k6'}, P5:{n:'Super Pick 5',c:'Pick 5',k:5,f:['unitaire','reduit','total'],cl:'k6'}
 };
 var FNOM = {unitaire:'Unitaire', combine:'Combiné', reduit:'Réduit', total:'Total'};
 if (PAYS) { ['SG','SP','SGP','CG','CO','TO','MU'].forEach(function(k){ TY[k].f = ['unitaire']; }); TY.CG.n = 'Couplé gagnant (désordre)'; }
 // Gagnant-placé (simple ou couplé) : une seule coche, le jeu part en deux sélections (gagnant + placé) au même montant
-function typesCourse(P){ var L = []; (P || []).forEach(function(k){ if (k === 'P5' || !TY[k]) return; /* Pick 5 : réducteur seulement (30/12/2026, Bruno), pas dans l'outil de validation ; un type inconnu de cette page est ignoré au lieu de planter l'affichage de la course (30/12/2026, R1C8) */ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
+function typesCourse(P){ var L = []; (P || []).forEach(function(k){ if (!TY[k]) return; /* Super Pick 5 jouable directement dans la rangée des types de jeu (02/01/2027, Bruno, Deauville R4C5) ; un type inconnu de cette page est ignoré au lieu de planter l'affichage de la course (30/12/2026, R1C8) */ L.push(k); if (k === 'SP' && P.indexOf('SG') >= 0) L.push('SGP'); if (k === 'CP' && P.indexOf('CG') >= 0) L.push('CGP'); }); return L; }
 // Message d'erreur toujours en français simple pour le membre (30/12/2026,
 // Bruno : l'erreur technique en anglais s'affichait en clair sur R1C8).
 function msgFr(e){ var m = (e && e.message) || ''; return /cannot|undefined|is not|failed to fetch|network|unexpected/i.test(m) ? 'Cette course ne peut pas s’afficher pour le moment. Ferme complètement la page et rouvre-la dans un instant.' : (m || 'Cette course ne peut pas s’afficher pour le moment.'); }
@@ -360,16 +360,16 @@ function vCourse(){
   api('course=1&jour=' + JP + '&r=' + D.r + '&c=' + D.c).then(function(d){ D = d; if (d.compte) compte(d.compte); d.types = typesCourse(d.paris); if (!T || d.types.indexOf(T) < 0) T = d.types[0] || ''; dessinerCourse(); }).catch(function(e){ $('vue').innerHTML = '<div class="blk">' + E(msgFr(e)) + ' <a href="#" id="ret">Retour au programme</a></div>'; $('ret').onclick = function(ev){ ev.preventDefault(); aller('prog'); }; });
 }
 // Tiercé, Quarté+, Quinté+, Super 4 en réduit ou total : chaque base à la place choisie (sauf « bases sans place fixe »)
-var PLC = ['TI', 'QU', 'QN', 'S4', 'CO', 'TO'];
+var PLC = ['TI', 'QU', 'QN', 'P5', 'S4', 'CO', 'TO'];
 function parPlace(){ return F !== 'unitaire' && PLC.indexOf(T) >= 0 && !LIBP; }
 function prepPL(){ var k = TY[T] ? TY[T].k : 0; if (PL.length !== k) { PL = []; for (var i = 0; i < k; i++) PL.push(null); PCUR = 0; } if (parPlace()) B = PL.filter(function(v){ return v; }); }
 function nomPlace(i){ return i === 0 ? '1er' : (i + 1) + 'e'; }
 function nbComb(){ var t = TY[T]; return t ? nbBase() * (t.duo ? 2 : 1) : 0; }
 // Tarifs réels PMU (18/12/2026) : prix d'une combinaison en neurones ; Flexi 50 % sur les tickets de plusieurs combinaisons
 // (sauf simples), 25 % en plus au Quinté+. Gain = rapport officiel pour 1 × mise réellement engagée. Étranger : 0,25 comme avant.
-var TARIF = {SG:1, SP:1, SGP:1, CG:2, CP:2, CGP:2, CO:2, TR:2, TO:2, DQ:3, MU:3, S4:1, TI:1, QU:1.5, QN:2};
+var TARIF = {SG:1, SP:1, SGP:1, CG:2, CP:2, CGP:2, CO:2, TR:2, TO:2, DQ:3, MU:3, S4:1, TI:1, QU:1.5, QN:2, P5:2};
 function tarif(){ return PAYS ? 0.25 : (TARIF[T] || 1); }
-function coefs(){ var L = [], nb = nbBase(); if (!PAYS && T !== 'SG' && T !== 'SP' && T !== 'SGP' && (nb > 1 || (T === 'MU' && F === 'unitaire' && EN > 4))) { if (T === 'QN' || T === 'DQ' || (T === 'MU' && nb > 1)) L.push(0.25); L.push(0.5); } return L; }
+function coefs(){ var L = [], nb = nbBase(); if (!PAYS && T !== 'SG' && T !== 'SP' && T !== 'SGP' && (nb > 1 || (T === 'MU' && F === 'unitaire' && EN > 4))) { if (T === 'QN' || T === 'P5' || T === 'DQ' || (T === 'MU' && nb > 1)) L.push(0.25); L.push(0.5); } return L; }
 function coefOk(){ var L = coefs(); if (COEF < 1 && L.indexOf(COEF) < 0) COEF = 1; return COEF; }
 function miseU(){ return Math.round(tarif() * coefOk() * 100) / 100; }
 function flexiTxt(){ var c = coefOk(); return c < 1 ? 'Flexi ' + (c * 100) + ' %' : ''; }
@@ -403,7 +403,7 @@ function nbBase(){
 }
 function ecrit(){
   var t = TY[T]; if (!t) return '';
-  if (F === 'unitaire' || F === 'combine') return SEL.length ? SEL.join(t.o && !TOUT && SEL.length === t.k ? ' - ' : ' ') : '';
+  if (F === 'unitaire' || F === 'combine') return SEL.length ? SEL.join((t.o && !TOUT || T === 'P5') && SEL.length === t.k ? ' - ' : ' ') : '';
   if (!B.length) return '';
   if (parPlace()) return PL.map(function(v){ return v || '<i>X</i>'; }).join(' ') + ' / ' + (F === 'total' ? 'tous' : (AS.length ? AS.join(' ') : '?'));
   var kk = (T === 'MU' && !PAYS) ? EN : t.k;
@@ -426,6 +426,7 @@ function nomTicket(){
 function aideFormule(){ return aideBase() + (T === 'SGP' ? ' Chaque cheval est joué à la fois gagnant et placé : 2 sélections par cheval.' : T === 'CGP' ? ' Chaque couplé est joué à la fois gagnant et placé : 2 sélections par combinaison.' : ''); }
 function aideBase(){
   var t = TY[T];
+  if (T === 'P5') return 'Super Pick 5 : désigne les 5 premiers dans l\'ordre où tu les vois arriver, à 2 neurones la combinaison. Ordre exact, super désordre (3 chevaux à leur place, 2 échangés) ou désordre : trois rapports. Avec plus de 5 chevaux, toutes les combinaisons de 5 sont jouées (6 chevaux = 6 combinaisons = 12 neurones) ; Flexi 50 % ou 25 % dès 2 combinaisons. En champ réduit ou total, tes bases gardent la place que tu leur donnes.';
   if (T === 'MU' && !PAYS) {
     if (F === 'combine') return 'Choisis tes chevaux : toutes les combinaisons de ' + EN + ' chevaux sont jouées, à 3 neurones chacune. Exemple : Multi en 4 avec 5 chevaux = 5 combinaisons = 15 neurones ; avec 6 chevaux = 45 ; avec 7 = 105 ; avec 8 = 210. Flexi 50 % ou 25 % possible. Gagnant si les 4 premiers sont dans une de tes combinaisons de ' + EN + ' chevaux.';
     if (F !== 'unitaire') return 'Touche le B de 1 à ' + (EN - 1) + ' bases' + (F === 'reduit' ? ', puis le C des chevaux qui les complètent à ' + EN : ' : tous les autres partants les complètent à ' + EN) + '. Chaque combinaison est un Multi en ' + EN + ' à 3 neurones (gagnant si les 4 premiers sont dans ses ' + EN + ' chevaux).';
@@ -854,7 +855,7 @@ function slip(){
   // descendre (simples, ticket unitaire).
   if (!PAYS && t) {
     var Lfx = coefs(), simples = (T === 'SG' || T === 'SP' || T === 'SGP');
-    var pot = simples ? [] : ((T === 'QN' || T === 'MU' || T === 'DQ') ? [0.5, 0.25] : [0.5]);
+    var pot = simples ? [] : ((T === 'QN' || T === 'P5' || T === 'MU' || T === 'DQ') ? [0.5, 0.25] : [0.5]);
     detail += '<div class="lflex"><span class="flexLab">Mise par combinaison :</span>' +
       '<button type="button" data-flexi="1" class="' + (COEF === 1 ? 'on' : '') + '" aria-pressed="' + (COEF === 1) + '">Plein ' + N(tarif()) + '</button>' +
       pot.map(function(c){ var ok = Lfx.indexOf(c) >= 0; return '<button type="button" data-flexi="' + c + '" class="' + (COEF === c ? 'on' : '') + '" aria-pressed="' + (COEF === c) + '"' + (ok ? '' : ' disabled title="Flexi dès 2 combinaisons, en combiné ou en champ"') + '>Flexi ' + (c * 100) + ' % · ' + N(Math.round(tarif() * c * 100) / 100) + '</button>'; }).join('') +
@@ -877,7 +878,7 @@ function jeuCourant(){ var j = {t:T, formule:F, chevaux:SEL.slice(), bases:B.sli
 // Pick 5 en ligne 2, proposé par le réducteur uniquement sur la course du Pick 5
 // et sur celle du Quinté+ (30/12/2026, Bruno) : le serveur ne l'accepte que là.
 function jouerReducteur(tickets, code){
-  var RDJ = { QN:{nom:'Quinté+', mise:2}, P5:{nom:'Pick 5', mise:2}, QU:{nom:'Quarté+', mise:0.75}, TI:{nom:'Tiercé', mise:0.5}, MU:{nom:'Multi', mise:0.75} };
+  var RDJ = { QN:{nom:'Quinté+', mise:2}, P5:{nom:'Super Pick 5', mise:2}, QU:{nom:'Quarté+', mise:0.75}, TI:{nom:'Tiercé', mise:0.5}, MU:{nom:'Multi', mise:0.75} };
   var j = RDJ[code] || RDJ.MU; code = RDJ[code] ? code : 'MU';
   if (!D || D.paris.indexOf(code) < 0) return Promise.reject(new Error('pas de ' + j.nom + ' proposé sur cette course'));
   var jeux = tickets.map(function(l){ return code === 'MU'
@@ -1291,7 +1292,7 @@ function dessinerStats(){
   h += '<div class="blk"><h2>Mes statistiques ' + E(d.annee || '') + '</h2>' + (d.moi ? blocStats(d.moi.tout, true) + '<p class="aide" style="margin:8px 0 4px"><b>À masse égale</b> : chaque sélection est comptée pour 1 neurone par combinaison, quel que soit ce que tu as engagé. C\'est la qualité de tes pronos. Le <b>net réel</b> montre ta gestion du capital.</p>' + tabFam(d.moi.familles, true) : '<p class="aide">Tes statistiques de l’année apparaîtront dès que tes premières sélections seront réglées. Ton historique complet reste gardé dans Mon bilan, avec « Depuis le début ».</p>') + (d.moiHistorique ? '<details><summary style="cursor:pointer;font-weight:700">📁 Archives : historique complet</summary><p class="aide">Historique complet gardé : ' + d.moiHistorique.tout.paris + ' sélections réglées, net à masse égale <b class="' + cls(d.moiHistorique.tout.refNet) + '">' + sg(d.moiHistorique.tout.refNet) + '</b>.</p></details>' : '') + '</div>';
   if (d.moiAnneePrecedente) h += '<div class="blk"><h2>Mon bilan final ' + E(d.anneePrecedente || '') + '</h2><p class="aide">Année clôturée au 31 décembre, gardée en détail. Le bilan ' + E(d.annee || '') + ' repart à zéro, sans effacer celui-ci.</p>' + blocStats(d.moiAnneePrecedente.tout, true) + '<div style="margin-top:6px">' + tabFam(d.moiAnneePrecedente.familles, true) + '</div></div>';
   if (d.verrou) { $('vue').innerHTML = h + '<div class="blk">🔒 Les statistiques des autres joueurs et les classements sont réservés aux participants du jour. Joue aujourd\'hui le <a href="/concours.html">concours Quinté+</a> ou au moins une course à La Balançoire pour les débloquer.</div>'; return; }
-  var C = d.classements, K = [['general','Général'],['gestion','Gestion du capital'],['regularite','Régularité']].concat(Object.keys(C.familles).filter(function(k){ return C.familles[k].length; }).map(function(k){ return [k, ({SG:'Simple gagnant',SP:'Simple placé',CO:'Couplé',TR:'Trio',DQ:'2 sur 4',MU:'Multi',S4:'Super 4',TI:'Tiercé',QU:'Quarté+',QN:'Quinté+'})[k]]; }));
+  var C = d.classements, K = [['general','Général'],['gestion','Gestion du capital'],['regularite','Régularité']].concat(Object.keys(C.familles).filter(function(k){ return C.familles[k].length; }).map(function(k){ return [k, ({SG:'Simple gagnant',SP:'Simple placé',CO:'Couplé',TR:'Trio',DQ:'2 sur 4',MU:'Multi',S4:'Super 4',TI:'Tiercé',QU:'Quarté+',QN:'Quinté+',P5:'Super Pick 5'})[k]]; }));
   h += '<div class="blk"><h2>Classements ' + E(d.annee || '') + '</h2><p class="aide">Les classements repartent à zéro chaque 1er janvier. Les soldes et la banque sont conservés ; les dettes Picsou d’avant 2027 ont été effacées, un prêt pris en 2027 reste dû.</p><div class="jrs" style="flex-wrap:wrap">' + K.map(function(k){ return '<button type="button" data-ck="' + k[0] + '" class="' + (k[0] === STK ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div>';
   var L, ligne;
   if (STK === 'gestion') { L = C.gestion; ligne = function(x){ return '<b>' + N(x.valeur) + '</b> neurones <small>(' + x.paris + ' sélections · ' + (x.dette > 0 ? 'dette Picsou ' + N(x.dette) + ' en ' + jj(x.joursJeu) : 'aucune dette') + ')</small>'; }; h += '<p class="aide">Valeur du compte : disponible + banque + sélections en cours − <b>2 fois</b> la dette envers Picsou. La dette compte double : rembourser Picsou fait monter au classement. ' + d.regles.minTout + ' sélections minimum.</p>'; }
@@ -1308,7 +1309,7 @@ function vRegles(){
     '<p><b>Le neurone</b> est une unité fictive de N-TURF, sans aucune valeur en argent. Pas de dépôt, pas de retrait, pas d\'achat : c\'est un jeu pour apprendre.</p>' +
     '<p><b>20 neurones de budget par course.</b> Si ton capital est en dessous de 20 quand tu joues une course, Picsou te prête le complément pour revenir à 20 : ce que tu perds augmente ta dette envers lui. Picsou ne prête jamais au-delà de ces 20 neurones par course, mais si tu as accumulé un gros capital grâce à tes gains, rien ne t\'interdit un gros ticket payé avec ton propre capital.</p>' +
     '<p><b>La banque de Picsou</b> garde ta réserve. Ta dette baisse quand tu rembourses toi-même ; celle d’avant 2027 a été effacée pour la nouvelle année, sans toucher ton capital ni ta banque. Au classement « Gestion du capital », la dette compte double : chaque neurone remboursé te fait monter.</p>' +
-    '<p><b>Les jeux</b> sont ceux proposés sur chaque course (simple, couplé, trio, multi, tiercé, quarté+, quinté+…), avec les résultats officiels : chaque combinaison gagnante rapporte selon le rapport officiel pour 1 neurone engagé.' + (PAYS ? ' Minimum : 0,25 neurone par combinaison.' : '') + '</p>' + (PAYS ? '' : '<p><b>Prix d\'une combinaison</b>, comme au PMU : simple gagnant ou placé 1 · couplé 2 · trio 2 · 2 sur 4 3 · multi 3 · super 4 1 · tiercé 1 · quarté+ 1,50 · quinté+ 2. Tu peux jouer 2, 3… fois ce prix. <b>Flexi</b> : sur un ticket de plusieurs combinaisons (sauf simples), tu peux jouer à 50 % du prix, et aussi à 25 % au Quinté+ ; ton gain est alors réduit d\'autant.</p>') + '' +
+    '<p><b>Les jeux</b> sont ceux proposés sur chaque course (simple, couplé, trio, multi, tiercé, quarté+, quinté+…), avec les résultats officiels : chaque combinaison gagnante rapporte selon le rapport officiel pour 1 neurone engagé.' + (PAYS ? ' Minimum : 0,25 neurone par combinaison.' : '') + '</p>' + (PAYS ? '' : '<p><b>Prix d\'une combinaison</b>, comme au PMU : simple gagnant ou placé 1 · couplé 2 · trio 2 · 2 sur 4 3 · multi 3 · super 4 1 · tiercé 1 · quarté+ 1,50 · quinté+ 2 · super pick 5 2 (sur sa course du jour). Tu peux jouer 2, 3… fois ce prix. <b>Flexi</b> : sur un ticket de plusieurs combinaisons (sauf simples), tu peux jouer à 50 % du prix, et aussi à 25 % au Quinté+ et au Super Pick 5 ; ton gain est alors réduit d\'autant.</p>') + '' +
     '<p><b>Clôture</b> 5 minutes avant le départ : jusque-là, tu peux annuler une sélection (tes neurones te sont rendus). Ensuite, plus rien ne change. Course annulée ou reportée : remboursée.</p>' +
     '<p><b>Gagnant-placé</b> : la case SGP (simple) ou CGP (couplé) joue d\'un seul coup le gagnant et le placé, au même montant. Tu retrouves ensuite tes deux sélections (gagnant et placé) dans Mes sélections.</p>' +
     '<p><b>Formules</b> : unitaire (tes chevaux, toutes les combinaisons s\'il y en a plus que le jeu n\'en demande), réduit (bases B + chevaux C) et total (bases avec tous les autres partants).</p>' +

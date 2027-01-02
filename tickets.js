@@ -251,6 +251,8 @@ var NTT = (function(){
           else if (contient(R, T3)) ajoute('Quarté bonus 3');
           return;
         }
+        if (t.pari === 'Super Pick 5') { if (contient(R, T4)) ajoute('Super Pick 5 1NP'); return;
+        }
       }
       switch (t.pari) {
         case 'Tiercé': if (contient(S, T3)) ajoute(ordreExact === true ? 'Tiercé ordre' : 'Tiercé désordre'); break;
@@ -304,7 +306,7 @@ var NTT = (function(){
         if (contient(pl, T4) && contient(T4, bs)) ajoute('Super 4');
         garder();
       } else {
-        sousEnsembles(pool(t, partants), P.k, t.formule === 'champ' || t.formule === 'reduit' ? (t.bases || []) : [], function(S){ cleC = S.join('-'); evalue(S, false); garder(); });
+        sousEnsembles(pool(t, partants), P.k, t.formule === 'champ' || t.formule === 'reduit' ? (t.bases || []) : [], function(S){ cleC = S.join('-'); evalue(S, t.pari === 'Super Pick 5' ? (S.every(function(n, i){ return A[i] === n; }) ? true : 'rang') : false); garder(); });
       }
     });
     // une ligne par pari et par rapport (en cas de dead-heat, un même pari peut avoir deux rapports)

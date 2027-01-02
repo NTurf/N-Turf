@@ -18,11 +18,11 @@ export const CREDIT = 20, MISE_MIN = 1, CLOTURE = 5 * 60000;
 // Le gain reste « rapport officiel pour 1 × mise engagée » : en Flexi, il est donc réduit d'autant.
 export const TARIF = { SG: 1, SP: 1, CG: 2, CP: 2, CO: 2, TR: 2, TO: 2, DQ: 3, MU: 3, S4: 1, TI: 1, QU: 1.5, QN: 2, P5: 2 };
 export function flexisPermis(t, nb, nChevaux) {
-  if (t === 'SG' || t === 'SP' || t === 'P5') return []; // Pick 5 : ligne à 2 neurones, pas de Flexi
+  if (t === 'SG' || t === 'SP') return [];
   if (!(nb > 1 || (t === 'MU' && nChevaux > 4))) return [];
   // Multi : Flexi 50 % et 25 % sur les formules à plusieurs combinaisons (combiné, champ réduit/total), comme au PMU
   // 2 sur 4 : Flexi 50 % et 25 % aussi, comme au PMU.
-  return (t === 'QN' || t === 'DQ' || (t === 'MU' && nb > 1)) ? [0.25, 0.5] : [0.5];
+  return (t === 'QN' || t === 'P5' || t === 'DQ' || (t === 'MU' && nb > 1)) ? [0.25, 0.5] : [0.5]; // Super Pick 5 : Flexi 50 % et 25 % dès 2 combinaisons, comme au PMU
 }
 // Remise à zéro de La Balançoire (Bruno, 18/12/2026) : au premier passage du 19/12, cagnottes, dettes, sélections,
 // mouvements, classements et statistiques repartent de zéro. Avant, les sélections du 19/12 attendent minuit.
@@ -57,7 +57,7 @@ export const TYPES = {
   // Pick 5 (30/12/2026, Bruno) : équivaut à un Quinté, proposé par le réducteur de chevaux
   // uniquement sur la course du Pick 5 et sur celle du Quinté+ (voir parisCourse).
   // Tarif du site : 2 neurones la ligne de 5 chevaux, règlement par le moteur des tickets.
-  P5: { nom: 'Pick 5', court: 'Pick 5', code: 'SUPER_PICK_5', k: 5, ntt: 'Super Pick 5', f: ['unitaire', 'reduit', 'total'] },
+  P5: { nom: 'Super Pick 5', court: 'Pick 5', code: 'SUPER_PICK_5', k: 5, ntt: 'Super Pick 5', f: ['unitaire', 'reduit', 'total'] },
 };
 export const ORDRE = ['SG', 'SP', 'CG', 'CP', 'CO', 'TR', 'TO', 'DQ', 'MU', 'S4', 'TI', 'QU', 'QN', 'P5'];
 // paris proposés par le PMU sur une course (E_… = mêmes paris sur internet, MINI_MULTI = Multi)
@@ -194,7 +194,7 @@ function arrangements(L, k) {
   return out;
 }
 // paris où le joueur peut mettre chaque base à la place de son choix
-export const PLACES = ['TI', 'QU', 'QN', 'S4', 'CO', 'TO'];
+export const PLACES = ['TI', 'QU', 'QN', 'P5', 'S4', 'CO', 'TO'];
 const uniq = (L) => { const o = []; for (const v of Array.isArray(L) ? L : []) { const n = +v; if (n > 0 && !o.includes(n)) o.push(n); } return o; };
 
 // Contrôle d'un jeu envoyé par la page. partants = [{n, np}]. Renvoie { jeu } (normalisé, avec nb de combinaisons) ou { erreur }

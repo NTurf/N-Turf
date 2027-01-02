@@ -300,8 +300,8 @@ export function rapportsPick5(blocs) {
     for (const r of b.rapports || []) {
       // libellés PMU : « Super Pick5 Ordre », « Super Pick5 Désordre », « Super Pick5 Super Désordre », « … Tirelire », « … 1NP »
       const e = Number(r.dividendePourUnEuro), lib = String(r.libelle || '').toLowerCase().replace(/^\s*(super\s*)?pick\s*5\s*/, '');
-      if (!(e > 0) || /tirelire|np/.test(lib) || String(r.combinaison || '').includes('NP')) continue;
-      const type = /super/.test(lib) && /d[ée]sordre/.test(lib) ? 'super désordre' : /d[ée]sordre/.test(lib) ? 'désordre' : /ordre/.test(lib) ? 'ordre' : 'désordre';
+      if (!(e > 0) || /tirelire/.test(lib)) continue;
+      const type = /1\s*np|np/.test(lib) || String(r.combinaison || '').includes('NP') ? '1NP' : /super/.test(lib) && /d[ée]sordre/.test(lib) ? 'super désordre' : /d[ée]sordre/.test(lib) ? 'désordre' : /ordre/.test(lib) ? 'ordre' : 'désordre';
       out.push({ type, euros: e / 100, comb: numsComb(r.combinaison) });
     }
   }
