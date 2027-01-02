@@ -287,9 +287,6 @@ window.lienCheval = function(nom, pays, d){
     TCHAT_TM,
     CREATEURS,
     ['/ecurie.html', 'Présentation'],
-    ['/ecurie.html#metiers', 'Les quatre métiers'],
-    ['/ecurie.html#exemple', 'À quoi ressemble une écurie'],
-    ['/ecurie.html#regles', 'Comme en vrai : les règles'],
     null,
     ['#h', '<span>Le jeu</span>'],
     ['/mon-ecurie.html#chevaux', 'Mon écurie'],
@@ -377,8 +374,8 @@ window.lienCheval = function(nom, pays, d){
       '@media(max-width:899px){.ntjeu{padding:4px;gap:3px;justify-content:flex-start}.ntjeu a{flex:0 0 auto;padding:5px 7px;font-size:13px}}';
     document.head.appendChild(qst);
     var qnav = document.createElement('nav'); qnav.className = 'ntjeu'; qnav.setAttribute('aria-label', 'Racing Life');
-    qnav.innerHTML = '<a href="/mon-ecurie.html#chevaux"' + (/^\/mon-ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Mon écurie</a>' +
-      '<a href="/ecurie.html"' + (/^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Présentation</a>' +
+    qnav.innerHTML = '<a href="/ecurie.html"' + (/^\/ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Présentation</a>' +
+      '<a href="/mon-ecurie.html#chevaux"' + (/^\/mon-ecurie(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Mon écurie</a>' +
       '<a href="/palefrenier-manager.html"' + (/^\/palefrenier-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Palefrenier</a>' +
       '<a href="/garcon-voyage-manager.html"' + (/^\/garcon-voyage-manager(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Garçon de voyage</a>' +
       '<a href="/montes.html"' + (/^\/montes(\.html)?$/.test(NT_CHEMIN) ? ' class="on"' : '') + '>Driver / Jockey</a>' +

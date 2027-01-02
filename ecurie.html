@@ -3,205 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Racing Life – Vivez le rêve de propriétaire, en virtuel</title>
-<meta name="description" content="Racing Life, bientôt sur N-TURF : choisissez votre cheval de rêve et son entraîneur, gérez votre budget, pensions et frais, et vivez sa saison course après course. Trot et galop, vrais chevaux, vraies courses, argent virtuel.">
-<meta property="og:title" content="Racing Life – Vivez le rêve de propriétaire, en virtuel">
+<title>Présentation de Racing Life – Métiers, écurie et règles</title>
+<meta name="description" content="Présentation de Racing Life : propriétaire, palefrenier, garçon de voyage, driver, jockey, entraîneur et éleveur. Vrais chevaux, vraies courses, trot et galop, fers virtuels sans argent réel.">
+<meta property="og:title" content="Présentation de Racing Life">
 <meta property="og:image" content="https://n-turf.net/img/ecurie-piste.jpg">
-<meta name="theme-color" content="#0D1E3D">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="icon" href="/icone-nturf-192.png">
+<meta name="theme-color" content="#1F3A24">
+<link rel="manifest" href="/manifest-racing-life.webmanifest">
+<link rel="icon" href="/icone-racing-life/192.png">
 <link rel="stylesheet" href="/nturf.css?v=20261230boutonstm1">
 <style>
-/* Racing Life : page de présentation validée par Bruno le 18/12/2026 (maquette), jeu pas encore jouable */
-.pf{font-family:'Playfair Display',Georgia,serif}
-.or{color:#B8892A}
-.ecu{font-family:'Barlow',Arial,sans-serif}
+.rlp{max-width:980px;margin:0 auto;padding:10px 12px 22px;box-sizing:border-box;color:#1f2a22;font-family:Barlow,Arial,sans-serif}
+.rlp *{box-sizing:border-box}.rlp a{color:#1E4D2E}
+.rlp-hero{display:grid;grid-template-columns:1.35fr .65fr;gap:12px;align-items:stretch;background:#fff;border:1px solid #C9D8C4;border-top:3px solid #B8892A}
+.rlp-hero-txt{padding:16px 18px}.rlp-k{font-size:12px;letter-spacing:.16em;font-weight:800;color:#9A741F;text-transform:uppercase}
+.rlp h1{font-family:'Playfair Display',Georgia,serif;font-size:34px;line-height:1.05;color:#1F3A24;margin:4px 0 7px}
+.rlp-lead{font-size:15.5px;line-height:1.45;margin:0;color:#34443A}.rlp-lead b{color:#1F3A24}
+.rlp-hero img{width:100%;height:100%;min-height:178px;object-fit:cover;object-position:40% 58%;display:block}
+.rlp-chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:9px 0}
+.rlp-chiffres div{background:#F3F7F0;border:1px solid #C9D8C4;padding:8px 9px;text-align:center}
+.rlp-chiffres b{display:block;font-size:19px;color:#1F3A24}.rlp-chiffres span{font-size:12.5px;color:#526458}
+.rlp-sommaire{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 13px}
+.rlp-sommaire a,.rlp-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #8FAE8B;background:#fff;color:#1F3A24;font-weight:800;font-size:14px;padding:8px 11px;border-radius:0}
+.rlp-sommaire a:hover,.rlp-btn:hover{border-color:#B8892A}.rlp-btn.plein{background:#1F3A24;color:#fff;border-color:#1F3A24}.rlp-btn.or{background:#B8892A;color:#fff;border-color:#B8892A}
+.rlp section{scroll-margin-top:118px;margin-top:16px}.rlp h2{font-family:'Playfair Display',Georgia,serif;font-size:25px;color:#1F3A24;margin:0 0 3px}
+.rlp-intro{font-size:14.5px;line-height:1.45;color:#46564B;margin:0 0 9px}
+.rlp-metiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rlp-carte{background:#fff;border:1px solid #C9D8C4;border-top:3px solid #B8892A;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+.rlp-carte h3{font-size:18px;color:#1F3A24;margin:0}.rlp-carte p{font-size:14px;line-height:1.42;color:#3d4a40;margin:0;flex:1}
+.rlp-carte .rlp-btn{align-self:flex-start;padding:6px 9px;font-size:13px}
+.rlp-exemple{background:#fff;border:1px solid #C9D8C4;overflow:hidden}
+.rlp-ex-tete{display:flex;align-items:center;gap:11px;padding:10px 12px;background:#1F3A24;color:#fff}
+.rlp-ex-tete h3{margin:0;font-size:19px}.rlp-ex-tete p{margin:1px 0 0;font-size:13px;color:#DCE8D8}
+.rlp-ex-tete .tres{margin-left:auto;text-align:right}.rlp-ex-tete .tres b{display:block;font-size:20px;color:#E9C46A}.rlp-ex-tete .tres span{font-size:12px}
+.rlp-ex-lignes{display:grid;grid-template-columns:1fr 1fr}.rlp-ex-ligne{padding:10px 12px;border-top:1px solid #E4EBDD}
+.rlp-ex-ligne:nth-child(odd){border-right:1px solid #E4EBDD}.rlp-ex-ligne b{font-size:15.5px;color:#1F3A24}
+.rlp-ex-ligne span{display:block;font-size:13.5px;line-height:1.4;color:#526458;margin-top:2px}.rlp-plus{color:#1E6B35!important;font-weight:800}.rlp-moins{color:#A33A2E!important;font-weight:800}
+.rlp-faq{display:flex;flex-direction:column;gap:7px}
+.rlp details{background:#fff;border:1px solid #C9D8C4;border-radius:0}
+.rlp summary{cursor:pointer;list-style:none;padding:10px 12px;font-weight:800;font-size:15.5px;color:#1F3A24;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.rlp summary::-webkit-details-marker{display:none}.rlp summary::after{content:'+';font-size:20px;line-height:1;color:#9A741F;flex:0 0 auto}
+.rlp details[open] summary::after{content:'−'}.rlp details[open]{border-color:#8FAE8B}
+.rlp-rep{border-top:1px solid #E4EBDD;padding:10px 12px 12px;font-size:14.5px;line-height:1.52;color:#34443A}
+.rlp-rep p{margin:0 0 8px}.rlp-rep p:last-child{margin-bottom:0}.rlp-rep ul{margin:4px 0 8px;padding-left:19px}.rlp-rep li{margin:3px 0}
+.rlp-rep .rlp-btn{margin-top:5px;padding:6px 9px;font-size:13px}
+.rlp-note{background:#F3F7F0;border:1px solid #C9D8C4;border-left:4px solid #B8892A;padding:10px 12px;font-size:14px;line-height:1.45;color:#34443A;margin-top:9px}
+.rlp-fin{margin-top:17px;background:#1F3A24;color:#fff;padding:15px 16px;text-align:center}
+.rlp-fin h2{color:#fff;font-size:23px}.rlp-fin p{margin:4px auto 11px;max-width:680px;font-size:14.5px;line-height:1.45;color:#E7F0E2}
+.rlp-fin .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+@media(max-width:760px){.rlp{padding:8px 8px 18px}.rlp-hero{grid-template-columns:1fr}.rlp-hero-txt{padding:13px 14px}.rlp h1{font-size:29px}.rlp-hero img{min-height:0;height:132px}.rlp-chiffres{grid-template-columns:1fr 1fr}.rlp-metiers{grid-template-columns:1fr 1fr}.rlp-ex-lignes{grid-template-columns:1fr}.rlp-ex-ligne:nth-child(odd){border-right:0}.rlp section{scroll-margin-top:104px}}
+@media(max-width:460px){.rlp-metiers{grid-template-columns:1fr}.rlp-sommaire a{flex:1 1 44%;padding:8px 6px}.rlp-ex-tete{align-items:flex-start}.rlp-ex-tete .tres b{font-size:17px}}
 </style>
 </head>
 <body data-page="ecurie">
 <main>
-<div class="ecu" style="max-width:640px;margin:0 auto;box-sizing:border-box;background:#F7F5EE;border-radius:18px;overflow:hidden;padding-bottom:4px;font-family:'Barlow',sans-serif;color:#1f2a22;display:flex;flex-direction:column">
-
-  <!-- Photo -->
-  <div style="position:relative;height:clamp(260px,52vw,380px);overflow:hidden">
-    <img src="/img/ecurie-piste.jpg" width="790" height="560" alt="Trotteur sur la piste en herbe, montagnes corses au fond" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 60%">
-    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 72%,#F7F5EE 100%)"></div>
-    <div style="position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center">
-      <a href="/" style="background:rgba(255,255,255,.9);color:#0B3A8C;font-weight:700;font-size:13px;letter-spacing:.12em;padding:5px 10px;border-radius:6px;text-decoration:none">N-TURF</a>
-      <span id="ecuBadge" style="background:#B8892A;color:#fff;font-weight:700;font-size:12.5px;letter-spacing:.14em;padding:6px 12px;border-radius:999px">BIENTÔT</span>
-    </div>
-  </div>
-  <div style="padding:6px 20px 10px">
-    <div style="font-size:12.5px;letter-spacing:.2em;font-weight:700;color:#B8892A">LE JEU DU PROPRIÉTAIRE</div>
-    <div class="pf" style="font-size:38px;font-weight:700;color:#0e2a5c;line-height:1.05;margin-top:4px">Racing Life</div>
-  </div>
-  <div style="margin:10px 20px 14px;padding:14px 16px;border:1px solid #DDD6C4;border-left:4px solid #B8892A;border-radius:12px;background:#fff;text-align:center;box-shadow:0 2px 10px rgba(14,42,92,.06)">
-    <div class="pf" style="font-size:18px;font-style:italic;font-weight:600;line-height:1.4;color:#0e2a5c">Plusieurs disciplines, un seul monde, pour tous les passionnés réunis par la même passion : <span style="color:#B8892A">la passion du cheval, avant tout.</span></div>
-  </div>
-
-  <div style="padding:2px 20px 0">
-    <div class="pf" style="font-size:19px;font-style:italic;font-weight:500;line-height:1.35;color:#1f2a22">Vos couleurs sur la piste, votre cheval en tête au poteau… Vivez le rêve de propriétaire, en virtuel.</div>
-    <div style="width:48px;height:2px;background:#B8892A;margin:16px 0"></div>
-    <div style="font-size:15.5px;line-height:1.55;color:#1f2a22">Choisissez votre cheval de rêve. Faites vos comptes : le prix du cheval ou de votre part, la pension chaque mois, les frais… Puis vivez sa saison avec lui, course après course, jusqu'au jour où il franchit la ligne en tête avec votre casaque. Et quand vous le voudrez, remettez-le en vente.</div>
-    <div style="font-size:15px;line-height:1.5;color:#3d4a40;margin-top:12px">De vrais chevaux, de vraies courses PMU, au trot comme au galop. Votre cheval gagne quand il gagne pour de vrai.</div>
-  </div>
-
-  <!-- Trot / Galop + capital -->
-  <div style="margin:20px 20px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid #DDD6C4;border-radius:14px;background:#fff;overflow:hidden">
-    <div style="padding:14px;border-right:1px solid #DDD6C4">
-      <div style="font-size:12px;letter-spacing:.16em;font-weight:700" class="or">TROT</div>
-      <div style="font-size:14.5px;margin-top:3px">Attelé et monté</div>
-    </div>
-    <div style="padding:14px">
-      <div style="font-size:12px;letter-spacing:.16em;font-weight:700" class="or">GALOP</div>
-      <div style="font-size:14.5px;margin-top:3px">Plat <span style="color:#6b756d">(obstacle bientôt)</span></div>
-    </div>
-    <div style="grid-column:1/3;border-top:1px solid #DDD6C4;padding:14px;display:flex;align-items:baseline;justify-content:space-between;background:#0e2a5c;color:#fff">
-      <span style="font-size:14px;opacity:.9">Capital de départ</span>
-      <span class="pf" style="font-size:30px;font-weight:700;color:#E9C46A">50 000 fers</span>
-    </div>
-  </div>
-
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 20px 0"><a href="/mon-ecurie.html#marche-trot" style="flex:1;min-width:150px;background:#0e2a5c;color:#fff;padding:10px;text-align:center;text-decoration:none;font:700 15px Barlow,Arial,sans-serif">Choisir ses trotteurs</a><a href="/mon-ecurie.html#marche-galop" style="flex:1;min-width:150px;background:#0e2a5c;color:#fff;padding:10px;text-align:center;text-decoration:none;font:700 15px Barlow,Arial,sans-serif">Choisir ses galopeurs</a></div>
-
-  <!-- Métiers -->
-  <div id="metiers" style="scroll-margin-top:90px;padding:30px 20px 6px">
-    <div style="font-size:12px;letter-spacing:.2em;font-weight:700" class="or">QUATRE MÉTIERS</div>
-    <div class="pf" style="font-size:25px;font-weight:700;color:#0e2a5c;margin-top:2px">Choisissez le vôtre</div>
-  </div>
-  <div style="padding:0 20px;display:flex;flex-direction:column">
-    <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #DDD6C4">
-      <div class="pf or" style="font-size:24px;font-weight:700;width:28px">1</div>
-      <div style="flex:1">
-        <div style="display:flex;justify-content:space-between;align-items:center"><span class="pf" style="font-size:19px;font-weight:700">Propriétaire</span><span style="font-size:11px;letter-spacing:.12em;font-weight:700;color:#fff;background:#B8892A;padding:3px 8px;border-radius:999px">EN PREMIER</span></div>
-        <div style="font-size:14.5px;line-height:1.45;color:#3d4a40;margin-top:2px">Achetez un cheval entier ou des parts, seul ou entre amis. Payez la pension, touchez les gains.</div>
+<div class="rlp">
+  <header class="rlp-hero">
+    <div class="rlp-hero-txt">
+      <div class="rlp-k">Présentation · Racing Life</div>
+      <h1>Le jeu du propriétaire virtuel</h1>
+      <p class="rlp-lead">Votre écurie, vos chevaux, vos couleurs. Achetez, soignez, transportez, montez, entraînez et élevez, au <b>trot comme au galop</b>, avec de vrais chevaux et de vraies courses. Les fers sont virtuels : <b>aucun argent réel</b>.</p>
+      <div class="rlp-sommaire" style="margin-bottom:0">
+        <a class="rlp-btn plein" href="/mon-ecurie.html#chevaux">Entrer dans le jeu</a>
+        <a class="rlp-btn" href="#metiers">Les métiers</a>
+        <a class="rlp-btn" href="#faq">Questions et règles</a>
       </div>
     </div>
-    <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #DDD6C4">
-      <div class="pf or" style="font-size:24px;font-weight:700;width:28px">2</div>
-      <div style="flex:1"><div class="pf" style="font-size:19px;font-weight:700">Driver / Jockey</div>
-        <div style="font-size:14.5px;line-height:1.45;color:#3d4a40;margin-top:2px">Choisissez une monte par course et touchez votre part quand le cheval rapporte.</div></div>
-    </div>
-    <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #DDD6C4">
-      <div class="pf or" style="font-size:24px;font-weight:700;width:28px">3</div>
-      <div style="flex:1"><div class="pf" style="font-size:19px;font-weight:700">Éleveur</div>
-        <div style="font-size:14.5px;line-height:1.45;color:#3d4a40;margin-top:2px">Repérez les jeunes avant leurs débuts et touchez la prime d'éleveur sur leurs gains.</div><a href="/metiers-manager.html" style="display:inline-block;margin-top:4px;font-size:13.5px;font-weight:700;color:#B8892A">🔜 Bientôt · lire les règles ›</a></div>
-    </div>
-    <div style="display:flex;gap:14px;padding:14px 0">
-      <div class="pf or" style="font-size:24px;font-weight:700;width:28px">4</div>
-      <div style="flex:1"><div class="pf" style="font-size:19px;font-weight:700">Entraîneur</div>
-        <div style="font-size:14.5px;line-height:1.45;color:#3d4a40;margin-top:2px">Gérez vos boxes, accueillez des pensionnaires et touchez votre pourcentage.</div><a href="/metiers-manager.html" style="display:inline-block;margin-top:4px;font-size:13.5px;font-weight:700;color:#B8892A">🔜 Bientôt · lire les règles ›</a></div>
-    </div>
+    <img src="/img/ecurie-piste.jpg" width="790" height="560" alt="Trotteur sur la piste, montagnes corses au fond">
+  </header>
+
+  <div class="rlp-chiffres" aria-label="Racing Life en chiffres">
+    <div><b>50 000 fers</b><span>capital de départ</span></div>
+    <div><b>Trot + galop</b><span>vrais chevaux, vraies courses</span></div>
+    <div><b>6 + 2 chevaux</b><span>au départ, puis échelons</span></div>
+    <div><b>0 € réel</b><span>jeu gratuit, fers virtuels</span></div>
   </div>
 
-  <!-- Exemple d'écurie -->
-  <div id="exemple" style="scroll-margin-top:90px;padding:26px 20px 8px">
-    <div style="font-size:12px;letter-spacing:.2em;font-weight:700" class="or">EXEMPLE · CHEVAUX IMAGINAIRES</div>
-    <div class="pf" style="font-size:25px;font-weight:700;color:#0e2a5c;margin-top:2px">Votre écurie</div>
-  </div>
-  <div style="margin:0 20px;background:#fff;border:1px solid #DDD6C4;border-radius:14px;overflow:hidden">
-    <div style="padding:14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #EEE8DA">
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-label="Casaque créée par le joueur"><path d="M10 6 L16 4 Q20 8 24 4 L30 6 L38 14 L33 19 L30 16 L30 36 L10 36 L10 16 L7 19 L2 14Z" fill="#fff" stroke="#0e2a5c" stroke-width="1.5"/><path d="M10 16 L30 16 L30 22 L10 22Z" fill="#1E5BB5"/><path d="M10 28 L30 28 L30 32 L10 32Z" fill="#E9C46A"/></svg>
-      <div style="flex:1"><div class="pf" style="font-size:18px;font-weight:700">Écurie du Maquis</div><div style="font-size:13px;color:#6b756d">Votre casaque, vos couleurs</div></div>
-      <div style="text-align:right"><div style="font-size:12px;color:#6b756d">Trésorerie</div><div style="font-size:18px;font-weight:700;color:#1E4D2E">31 450 fers</div></div>
-    </div>
-    <div style="padding:12px 14px;border-bottom:1px solid #EEE8DA">
-      <div style="display:flex;justify-content:space-between"><span style="font-weight:700;font-size:16px">Ivoire du Lac <span style="font-size:11px;letter-spacing:.12em;color:#B8892A;margin-left:4px">TROT</span></span><span style="font-weight:700;color:#1E4D2E">+4 200 fers</span></div>
-      <div style="font-size:13.5px;color:#3d4a40">5 ans · 3 parts sur 10 · pension 2 250 fers par mois</div>
-      <div style="font-size:13.5px;color:#0B3A8C;font-weight:600">Court dimanche à Vincennes</div>
-    </div>
-    <div style="padding:12px 14px;border-bottom:1px solid #EEE8DA">
-      <div style="display:flex;justify-content:space-between"><span style="font-weight:700;font-size:16px">Brise des Pins <span style="font-size:11px;letter-spacing:.12em;color:#B8892A;margin-left:4px">GALOP</span></span><span style="font-weight:700;color:#C62828">−1 800 fers</span></div>
-      <div style="font-size:13.5px;color:#3d4a40">3 ans · cheval entier · pension 3 000 fers par mois</div>
-      <div style="font-size:13.5px;color:#0B3A8C;font-weight:600">Engagé jeudi à Deauville</div>
-    </div>
-    <div style="padding:12px 14px;display:flex;justify-content:space-between;font-size:13.5px;background:#FBF9F3"><span>Frais du mois (pensions + frais annexes)</span><b>3 783 fers</b></div>
-  </div>
+  <nav class="rlp-sommaire" aria-label="Sommaire de la présentation">
+    <a href="#metiers">Les métiers</a>
+    <a href="#ecurie-exemple">À quoi ressemble une écurie</a>
+    <a href="#regles">Comme en vrai : les règles</a>
+    <a href="#faq">FAQ complète</a>
+  </nav>
 
-  <!-- Comme en vrai -->
-  <div id="regles" style="scroll-margin-top:90px;padding:26px 20px 8px">
-    <div style="font-size:12px;letter-spacing:.2em;font-weight:700" class="or">LES RÈGLES</div>
-    <div class="pf" style="font-size:25px;font-weight:700;color:#0e2a5c;margin-top:2px">Comme en vrai</div>
-  </div>
-  <div style="padding:0 20px;display:flex;flex-direction:column;gap:12px;font-size:14.5px;line-height:1.45;color:#3d4a40">
-    <div><b style="color:#1f2a22">Acheter.</b> Un jeune de 2 ou 3 ans, un cheval qui court, ou un réclamer à son vrai prix.</div>
-    <div><b style="color:#1f2a22">La pension.</b> Votre cheval reste chez son vrai entraîneur. Le prix dépend de son niveau : 1 500 fers par mois en province, 2 250 fers au niveau national, 3 000 fers pour l'élite.</div>
-    <div><b style="color:#1f2a22">Les frais annexes.</b> Environ 1 000 fers par an : maréchal, vétérinaire, engagements…</div>
-    <div><b style="color:#1f2a22">S'associer.</b> 10 parts par cheval, à partager entre joueurs.</div>
-    <div><b style="color:#1f2a22">Les soins.</b> Tournée du matin (6h–12h : box et rempaillage, foin, ration, brossage, pieds), tournée du soir (16h–23h : foin, ration, attention) et nettoyage complet du box une fois par semaine. La qualité des soins des 7 jours avant la course joue sur les allocations : <b>BON +30 %</b>, <b>MOYEN +10 %</b>, <b>MAUVAIS −30 %</b>. Hors tranche horaire, la tournée compte à moitié. En carrière 70/30, l'entraîneur assure les soins : BON d'office. Au pré, une tournée par jour suffit. Et la carotte quotidienne, pour le plaisir, ne change rien aux gains. <a href="/palefrenier-manager.html" style="font-weight:800;color:#1E4D2E">Ouvrir l’onglet Palefrenier →</a></div>
-    <div><b style="color:#1f2a22">Le palefrenier.</b> Tout joueur peut exercer ce métier : il nourrit et soigne les chevaux que les propriétaires lui confient, pour <b>15 fers par tournée</b> et <b>20 fers le nettoyage du box</b>. Payé seulement quand la tournée est terminée, jamais deux fois pour le même soin. Contrat résiliable à tout moment, 12 chevaux au maximum par palefrenier. <a href="/palefrenier-manager.html" style="font-weight:800;color:#1E4D2E">Découvrir le métier →</a></div>
-    <div><b style="color:#1f2a22">Les gains.</b> Partagés comme dans la réalité, au trot comme au galop.</div>
-  </div>
+  <section id="metiers">
+    <div class="rlp-k">Les métiers</div>
+    <h2>Choisissez votre place dans le monde des courses</h2>
+    <p class="rlp-intro">Vous pouvez exercer plusieurs métiers avec le même compte. Chaque métier a sa page dans le jeu, ses tâches, ses gains en fers et ses règles. Ouvrez la FAQ plus bas pour le détail, seulement si vous voulez tout lire.</p>
+    <div class="rlp-metiers">
+      <article class="rlp-carte"><h3>Propriétaire</h3><p>Achetez un cheval entier ou des parts, seul ou entre joueurs. Payez la pension, suivez ses courses et touchez votre part des allocations.</p><a class="rlp-btn" href="/mon-ecurie.html#chevaux">Mon écurie</a></article>
+      <article class="rlp-carte"><h3>Palefrenier</h3><p>Soignez vos chevaux ou ceux que d’autres propriétaires vous confient : tournées du matin et du soir, box propre et carotte.</p><a class="rlp-btn" href="/palefrenier-manager.html">Ouvrir Palefrenier</a></article>
+      <article class="rlp-carte"><h3>Garçon de voyage</h3><p>Préparez le camion, chargez, nourrissez, donnez à boire, rassurez le cheval, puis ramenez-le calmement à l’écurie après la course.</p><a class="rlp-btn" href="/garcon-voyage-manager.html">Ouvrir Garçon de voyage</a></article>
+      <article class="rlp-carte"><h3>Driver / Jockey</h3><p>Choisissez vos montes en aveugle, entretenez votre forme et touchez un fixe plus votre pourcentage quand le cheval rapporte.</p><a class="rlp-btn" href="/montes.html">Ouvrir Driver / Jockey</a></article>
+      <article class="rlp-carte"><h3>Entraîneur</h3><p>Préparez votre structure, vos boxes, votre matériel et vos pensionnaires. La page Entraîneur se construit prix par prix.</p><a class="rlp-btn" href="/entraineur-manager.html">Ouvrir Entraîneur</a></article>
+      <article class="rlp-carte"><h3>Éleveur</h3><p>Repérez de jeunes chevaux avant leurs débuts et touchez des primes d’éleveur quand ils rapportent en course.</p><a class="rlp-btn" href="/eleveur-manager.html">Ouvrir Éleveur</a></article>
+    </div>
+  </section>
 
-  <!-- Appel -->
-  <div style="margin:22px 20px 0;background:#fff;border:1px solid #DDD6C4;border-radius:14px;padding:14px;font-size:14px;line-height:1.5;color:#3d4a40" id="cadre">
-    <div style="font-size:12px;letter-spacing:.2em;font-weight:700;color:#B8892A">LE CADRE DU JEU</div>
-    <ul style="margin:6px 0 0;padding-left:18px">
-      <li><b>Les engagements</b> : vous ne choisissez pas les courses. C'est le vrai entraîneur du cheval qui l'engage ; vous suivez ses engagements et vous touchez ses gains.</li>
-      <li><b>Pas d'achat après la course</b> : un cheval qui a déjà couru aujourd'hui ne peut être acheté que le lendemain.</li>
-      <li><b>Gratuit</b> : l'inscription et le jeu sont gratuits. Si une option payante est proposée un jour, elle sera facultative et annoncée à l'avance, avec ses conditions ; personne ne sera obligé de payer pour jouer.</li>
-      <li><b>La monnaie du jeu : le fer à cheval</b> (1 fer = 1 € pour garder les vrais ordres de grandeur). 50 000 fers au départ, plus 2 500 fers offerts pour les concours. Les fers sont 100 % virtuels : ils ne se retirent pas et ne s'échangent jamais contre de l'argent réel. Aucun lot n'est à gagner.</li>
-      <li><b>Les grades</b>, selon votre fortune globale (fers en banque + valeur de vos chevaux et de vos parts) : <span style="color:#A0612A;font-weight:700">Fer de bronze</span> (jusqu'à 49 999 fers), <span style="color:#6E7B87;font-weight:700">Fer d'argent</span> (50 000 à 199 999), <span style="color:#B8860B;font-weight:700">Fer d'or</span> (200 000 à 999 999), <span style="color:#2E86AB;font-weight:700">Sabot de platine</span> (1 000 000 à 2 999 999), <span style="color:#7B3FC4;font-weight:700">Sabot de diamant</span> (3 000 000 et plus). Dans tout Racing Life, votre nom prend la couleur de votre grade.</li>
-      <li><b>Gagner des fers autrement</b> : 400 fers pour le compte rendu d'une course de votre cheval (5 mots au moins, après validation ; un seul compte rendu payé par cheval et par course, le premier écrit). 10 000 fers pour un reportage publié (texte et photos personnels, 500 mots au moins, un par semaine au plus, publié aussi dans le Journal N-TURF).</li>
-      <li><b>Les concours</b> : Concours Quinté+, cheval du jour et un cheval par course, sur la réunion 1. Mises et gains en fers, dans votre trésorerie de concours. Chaque mois, un podium par concours : Directeur de courses (5 000 fers), Palefrenier (3 000), Lad (1 500).</li>
-      <li><b>Les permis</b> : à partir de <span class="nt-seuil-permis">1 000 000</span> de fers de fortune, permis d'entraîner ou d'élever. Les droits d'éleveur sont ouverts à tous dès maintenant.</li>
-      <li><b>Aucun lien avec les paris</b> : Racing Life est un jeu de gestion. Les vraies courses servent seulement à calculer les gains de vos chevaux virtuels.</li>
-      <li><b>Une écurie par personne</b>. Nom d'écurie et casaque inventés : ni vraie écurie, ni vraie casaque.</li>
-      <li><b>Vendre</b> : par annonce, au prix que vous voulez (il faut trouver un acheteur parmi les joueurs), ou tout de suite à la banque, à moitié prix.</li>
-      <li><b>Gestion réelle</b> : à découvert, votre entraîneur vous fait crédit 3 mois, avec un supplément. Sans règlement, la banque rachète d'office votre dernier cheval acheté, à moitié prix. Un cheval qui ne court pas pendant 60 jours d'affilée passe au pré : sa pension tombe à 500 fers par mois jusqu'à sa prochaine course, et la banque vous rend la différence payée depuis sa dernière course.</li>
-      <li><b>Écuries de groupe</b> : achetez un cheval, puis vendez-en des parts au prix et à la pension que vous fixez. Les charges du cheval restent à votre charge, les gains sont partagés selon les parts. Rompre une association coûte cher : chaque actionnaire récupère le prix payé + 50 % + ses pensions.</li>
-      <li><b>Carrière de course</b> : confiez votre cheval à son entraîneur sans aucun frais, contre 30 % de ses allocations (70 % pour l'entraîneur). Le contrat peut être rompu à tout moment.</li>
-      <li><b>Les soins quotidiens</b> : deux tournées par jour et par cheval (matin 6h–12h, soir 16h–23h), nettoyage complet du box une fois par semaine. Qualité sur les 7 jours avant la course : BON (au moins 80 % des soins) +30 % d'allocations, MOYEN +10 %, MAUVAIS (moins de 40 %) −30 %. Le responsable est le plus gros détenteur de parts, ou le fondateur pour un cheval d'écurie de groupe ; les associés voient l'état des soins. Cheval nouvellement acheté : neutre pendant sa première semaine. Au pré : soins allégés, course de reprise neutre. À la première connexion après le lancement des soins, une alerte explique la nouveauté et ouvre 14 jours de grâce sans −30 % : tant que vous n'êtes pas revenu sur le site, vous n'êtes pas pénalisé.</li>
-      <li><b>Le palefrenier</b> : tout joueur peut s'inscrire depuis l'onglet Palefrenier (menu de gauche, sous le Tchat). Le responsable d'un cheval peut lui déléguer le matin, le soir et/ou le nettoyage hebdomadaire, aux tarifs officiels de 15 fers par tournée et 20 fers le nettoyage. Paiement uniquement pour les tournées terminées, au prorata si le propriétaire en avait fait une partie ; une tournée déjà faite est verrouillée et le journal nomme son auteur. Contrat résiliable à tout moment par les deux parties, effet immédiat. Maximum 12 chevaux en charge, pas d'auto-paiement. Si le propriétaire est à découvert, le palefrenier est payé quand même et la dette augmente dans le crédit existant.</li>
-      <li><b>Entre propriétaires</b> : racontez les courses de vos chevaux et discutez dans le tchat réservé aux joueurs de Racing Life.</li>
-      <li>Réservé aux personnes majeures inscrites sur N-TURF. N-TURF peut suspendre une écurie en cas de triche (comptes multiples).</li>
-    </ul>
-  </div>
-  <p style="text-align:center;margin:18px 20px 0"><a class="btn" href="/journal?j=manager">🐎 Journal des Écuries</a></p>
-  <div id="ouverture" style="scroll-margin-top:90px;margin:28px 20px 30px;border-top:2px solid #B8892A;padding-top:20px;text-align:center;display:flex;flex-direction:column;gap:10px">
-    <div class="pf" style="font-size:22px;font-weight:700;color:#0e2a5c">Bienvenue dans Racing Life</div>
-    <div style="font-size:14.5px;color:#3d4a40">Créez votre écurie, choisissez vos chevaux et vivez les courses de l'intérieur, au trot comme au galop.</div>
-    <a href="/inscription.html" id="ecuIns" style="display:block;border-radius:10px;background:#0e2a5c;color:#fff;font-weight:700;font-size:16px;padding:12px;text-decoration:none">Créer mon compte N-TURF</a>
-    <button type="button" disabled aria-disabled="true" style="border:1px solid #DDD6C4;border-radius:10px;background:#EEE8DA;color:#8a8574;font-family:'Barlow',sans-serif;font-size:16px;letter-spacing:.12em;font-weight:700;padding:13px">ENTRER DANS MON ÉCURIE</button>
+  <section id="ecurie-exemple">
+    <div class="rlp-k">Exemple · chevaux imaginaires</div>
+    <h2>À quoi ressemble une écurie</h2>
+    <p class="rlp-intro">Dans Mon écurie, tout est regroupé au même endroit : trésorerie, chevaux, soins, marché, relevé, concours et classement.</p>
+    <div class="rlp-exemple">
+      <div class="rlp-ex-tete">
+        <div><h3>Écurie du Maquis</h3><p>Votre casaque, vos couleurs · trot et galop</p></div>
+        <div class="tres"><span>Trésorerie</span><b>31 450 fers</b></div>
+      </div>
+      <div class="rlp-ex-lignes">
+        <div class="rlp-ex-ligne"><b>Ivoire du Lac · Trot</b><span>5 ans · 3 parts sur 10 · pension 2 250 fers par mois</span><span>Court dimanche à Vincennes</span><span class="rlp-plus">Gains pour vous : +4 200 fers</span></div>
+        <div class="rlp-ex-ligne"><b>Brise des Pins · Galop</b><span>3 ans · cheval entier · pension 3 000 fers par mois</span><span>Engagée jeudi à Deauville</span><span class="rlp-moins">Résultat jusqu’ici : −1 800 fers</span></div>
+        <div class="rlp-ex-ligne"><b>Soins de la semaine</b><span>Matin, soir, box et carotte suivis cheval par cheval</span><span>Qualité BON : +30 % sur les allocations virtuelles</span></div>
+        <div class="rlp-ex-ligne"><b>Frais du mois</b><span>Pensions et frais annexes, visibles avant de décider</span><span><strong>3 783 fers</strong> dans cet exemple</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="regles">
+    <div class="rlp-k">Comme en vrai</div>
+    <h2>Les règles, sans roman</h2>
+    <p class="rlp-intro">Le principe tient en quelques lignes. Le règlement complet de chaque compartiment est juste en dessous, plié : ouvrez seulement ce que vous voulez lire.</p>
+    <div class="rlp-note"><b>Le vrai cheval court pour de vrai.</b> Son entraîneur réel l’engage, le vrai résultat décide, et Racing Life partage les allocations virtuelles selon vos parts, vos soins et votre métier. Vous ne choisissez pas ses courses à sa place.</div>
+  </section>
+
+  <section id="faq">
+    <div class="rlp-k">FAQ complète</div>
+    <h2>Questions et règlements de tout le jeu</h2>
+    <p class="rlp-intro">Tous les blocs sont fermés au départ. Cliquez sur une question pour la déplier, cliquez de nouveau pour la replier.</p>
+
+    <div class="rlp-faq">
+      <details><summary>Comment commencer dans Racing Life ?</summary><div class="rlp-rep"><p>Créez votre compte membre, puis votre écurie. Vous recevez <b>50 000 fers</b> de capital de départ, plus une trésorerie de concours séparée. Choisissez ensuite vos premiers trotteurs ou galopeurs, entiers ou en parts.</p><p>Le même compte sert pour N-TURF, Paddock et Racing Life. Racing Life garde sa propre adresse et peut être enregistré seul sur le téléphone, ou à côté de N-TURF.</p><a class="rlp-btn plein" href="/mon-ecurie.html#chevaux">Créer ou ouvrir mon écurie</a></div></details>
+
+      <details><summary>Propriétaire : acheter, associer, vendre, combien de chevaux ?</summary><div class="rlp-rep"><ul><li>Au départ : <b>6 chevaux dans votre discipline principale et 2 dans l’autre</b>, dans les deux sens trot/galop. La capacité monte ensuite par échelons selon votre fortune globale : 8 + 2 à 150 000 fers, 10 + 2 à 300 000, 12 + 2 à 500 000, 14 + 2 à 1 000 000.</li><li>Un cheval peut être acheté entier ou en <b>10 parts</b>, à partager entre joueurs.</li><li>Un cheval qui a déjà couru aujourd’hui ne peut être acheté que le lendemain.</li><li>Revente par annonce au prix choisi s’il faut trouver un acheteur, ou rachat immédiat par la banque à <b>50 %</b>.</li><li>Écurie de groupe : vous achetez le cheval, vendez des parts au prix et à la pension que vous fixez, gardez les charges et partagez les gains selon les parts. Rompre l’association rembourse chaque actionnaire du prix payé, de 50 % en plus et de ses pensions.</li><li>Carrière de course : le cheval est confié à son entraîneur sans frais, contre 30 % de ses allocations pour l’entraîneur et 70 % pour vous. Le contrat peut être rompu.</li></ul></div></details>
+
+      <details><summary>Pensions, frais, découvert et cheval au pré : comment ça marche ?</summary><div class="rlp-rep"><ul><li>Pension selon le niveau du cheval : <b>1 500 fers par mois</b> en province, <b>2 250</b> au niveau national, <b>3 000</b> pour l’élite.</li><li>Frais annexes : environ <b>1 000 fers par an</b> pour maréchal, vétérinaire, engagements et petits frais.</li><li>À découvert, l’entraîneur fait crédit trois mois avec un supplément. Sans règlement, la banque peut racheter d’office le dernier cheval acheté, à moitié prix.</li><li>Un cheval sans course pendant 60 jours passe au pré : pension réduite à <b>500 fers par mois</b> jusqu’à sa reprise, avec remboursement de la différence depuis sa dernière course.</li><li>Les gains sont partagés comme dans la réalité, au trot comme au galop, selon vos parts.</li></ul></div></details>
+
+      <details><summary>Soins quotidiens : matin, soir, box, carotte et qualité</summary><div class="rlp-rep"><ul><li>Tournée du matin de 6h à 12h, tournée du soir de 16h à 23h, nettoyage complet du box une fois par semaine, et la carotte pour le plaisir.</li><li>Qualité des sept jours avant la course : <b>BON +30 %</b>, <b>MOYEN +10 %</b>, <b>MAUVAIS −30 %</b> sur les allocations virtuelles.</li><li>Hors tranche horaire, une tournée compte à moitié. Au pré, les soins sont allégés. Un cheval nouvellement acheté reste neutre sa première semaine.</li><li>Le bouton « Tout faire » fait la tournée de toute l’écurie en un clic quand les soins sont ouverts.</li><li>À la première alerte de soins, une période de grâce évite d’être pénalisé avant d’avoir compris le fonctionnement.</li></ul><a class="rlp-btn" href="/palefrenier-manager.html">Ouvrir les soins</a></div></details>
+
+      <details><summary>Palefrenier : tâches, tarifs, délégation et paiement</summary><div class="rlp-rep"><ul><li>Tout joueur peut exercer le métier et soigner les chevaux confiés par d’autres propriétaires.</li><li>Tarifs officiels : <b>15 fers par tournée</b> et <b>20 fers le nettoyage du box</b>.</li><li>Payé seulement quand le soin est réellement terminé, jamais deux fois pour le même soin. Le journal nomme qui a fait quoi.</li><li>Maximum <b>12 chevaux en charge</b>, pas d’auto-paiement, contrat résiliable à tout moment par les deux parties.</li><li>Si le propriétaire est à découvert, le palefrenier est payé quand même et la dette suit le crédit existant.</li><li>Si le palefrenier est absent, les soins manqués restent visibles, sans remboursement, et le propriétaire peut reprendre la main ou changer de palefrenier.</li></ul><a class="rlp-btn" href="/palefrenier-manager.html">Ouvrir Palefrenier</a></div></details>
+
+      <details><summary>Garçon de voyage : tâches, chevaux, 1 000 ou 1 500 fers</summary><div class="rlp-rep"><ul><li>Tâches : camion propre, charger calmement, nourrir, donner à boire, rassurer pendant le transport, décharger, marcher, vérifier que le cheval est calme, puis le ramener à l’écurie.</li><li><b>2 chevaux maximum</b> par voyage, choisis parmi les partants réels d’aujourd’hui ou de demain, pas seulement dans votre écurie.</li><li><b>1 000 fers</b> le voyage de base, <b>1 500 fers si toutes les tâches sont faites</b>.</li><li>Si le cheval appartient à une écurie cliente, cette écurie paie sa part. Sans clientèle, le jeu paie une mission du jour, <b>un seul voyage par jour</b>, impossible à toucher deux fois.</li></ul><a class="rlp-btn" href="/garcon-voyage-manager.html">Ouvrir Garçon de voyage</a></div></details>
+
+      <details><summary>Driver / Jockey : montes, forme, fixe et pourcentage</summary><div class="rlp-rep"><ul><li>Choix en aveugle, comme un concours : vous ne voyez pas les choix des autres avant d’avoir validé.</li><li>Une monte par course, <b>quatre montes par jour au maximum</b>, choix possible jusqu’à une minute avant le départ, puis choix gelé.</li><li>Plusieurs joueurs peuvent choisir le même cheval. Après le départ, les montes de tous deviennent visibles.</li><li>Fixe de <b>100 à 400 fers</b> selon le niveau, plus <b>5 % au trot</b> ou <b>8,5 % au galop</b> sur ce que rapporte le cheval.</li><li>Forme entretenue chaque jour par entraînement, diète et repos : jusqu’à <b>+10 %</b> si elle est au top, <b>−10 %</b> si elle est négligée, avec période de grâce.</li><li>Non-partant : monte annulée. Gains versés dans la trésorerie après la course.</li><li>Classements de l’année : Cravache d’or au plat, Sulky d’or à l’attelé, Étrier d’or au monté.</li></ul><a class="rlp-btn" href="/montes.html">Ouvrir Driver / Jockey</a></div></details>
+
+      <details><summary>Entraîneur : boxes, matériel, salariés et pourcentage</summary><div class="rlp-rep"><p>Le module Entraîneur se construit petit à petit et reste gelé tant qu’il n’est pas terminé : on peut le regarder, sans acheter ni louer pour le moment.</p><ul><li>Chaque chose se choisit séparément : box, matériel de base, piste, matériel spécifique, à louer ou à acheter.</li><li>Repères déjà décidés : box <b>750 fers par mois</b> en location ou <b>15 000 fers</b> à l’achat, matériel non inclus ; piste de 1 500 m <b>500 fers par mois</b> ou <b>50 000 fers</b> à l’achat.</li><li>Si tout le matériel spécifique est pris, l’allocation peut être quasiment doublée : <b>+90 %</b>, soit ×1,90.</li><li>Jusqu’à 10 chevaux seul, ensuite des salariés, un par tranche de 5 chevaux. Le garçon de voyage reste un métier et un prestataire à part.</li><li>Cheval à soi chez soi : pas de pension à se payer à soi-même. Pensionnaires des autres : pensions reçues et pourcentage sur les allocations.</li><li>Logements pour entraîneurs et salariés : à prévoir dans la suite du module.</li></ul><a class="rlp-btn" href="/entraineur-manager.html">Voir la page Entraîneur</a></div></details>
+
+      <details><summary>Éleveur : droits, jeunes chevaux et primes</summary><div class="rlp-rep"><ul><li>Les droits d’éleveur sont ouverts à tout joueur ayant une écurie.</li><li>Capacité de départ : <b>5 chevaux</b> d’élevage, puis 8 à 150 000 fers de fortune globale, 12 à 300 000, 16 à 500 000 et 20 à 1 000 000.</li><li>Repérez les jeunes avant leurs débuts, suivez leur qualification et leurs premières courses.</li><li>Les primes d’éleveur sont versées à partir de <b>150 000 fers</b> de fortune globale.</li></ul><a class="rlp-btn" href="/eleveur-manager.html">Ouvrir Éleveur</a></div></details>
+
+      <details><summary>Concours : Quinté+, cheval du jour, un cheval par course</summary><div class="rlp-rep"><ul><li>Trois concours : <b>Concours Quinté+</b>, <b>cheval du jour</b> et <b>un cheval par course</b>, en fers virtuels.</li><li>La trésorerie de concours est séparée de la trésorerie de l’écurie. Le solde au-dessus du départ peut être basculé vers la trésorerie, au montant choisi.</li><li>Chaque mois et chaque année, les bilans repartent à zéro en façade ; les mois et années précédents restent en archives repliées, rien n’est effacé.</li><li>Les podiums et les classements Cravache, Sulky et Étrier d’or récompensent les meilleurs en fers.</li></ul><a class="rlp-btn" href="/concours-manager.html">Ouvrir les concours</a></div></details>
+
+      <details><summary>Commentaires, comptes rendus et fiche unique du cheval</summary><div class="rlp-rep"><ul><li>Une seule fiche par cheval et par course : si vous sélectionnez le même cheval comme propriétaire, en monte, dans le jeu et en concours, vous ne remplissez qu’une fiche, et vous êtes payé pour chaque chose.</li><li>Repères : compte rendu propriétaire <b>400 fers</b>, monte <b>500 fers</b>, commentaire <b>50 fers</b> selon le compartiment, après validation.</li><li>Vos commentaires alimentent la vraie fiche du cheval, sans recopier le même texte partout.</li><li>Reportage publié, texte et photos personnels : <b>10 000 fers</b>, un par semaine au maximum.</li></ul><a class="rlp-btn" href="/mes-commentaires.html">Mes commentaires</a></div></details>
+
+      <details><summary>Fers, grades, permis et argent réel</summary><div class="rlp-rep"><ul><li>Le fer est la monnaie du jeu, calée sur les vrais ordres de grandeur. Il est <b>100 % virtuel</b> : aucun retrait, aucun échange contre de l’argent réel, aucun lot à gagner.</li><li>Grades selon la fortune globale : Fer de bronze, Fer d’argent, Fer d’or, Sabot de platine, Sabot de diamant. Votre nom prend la couleur de votre grade dans Racing Life.</li><li>Permis d’entraîner ou d’élever à partir de <b>1 000 000 de fers</b> de fortune globale, les droits d’éleveur étant ouverts plus tôt.</li><li>Inscription et jeu gratuits. Si une option payante existait un jour, elle serait facultative et annoncée à l’avance.</li><li>Racing Life est un jeu de gestion, sans lien avec les paris : les vraies courses servent seulement à calculer les gains virtuels.</li></ul></div></details>
+
+      <details><summary>Écurie, casaque, tchat et règles de bonne conduite</summary><div class="rlp-rep"><ul><li>Une écurie par personne, nom et casaque inventés : ni vraie écurie, ni vraie casaque.</li><li>La fiche de votre écurie est visible par les autres joueurs, économie comprise, comme dans le monde des courses.</li><li>Le tchat Racing Life est réservé aux joueurs inscrits au jeu, pour raconter les courses et discuter entre propriétaires.</li><li>Réservé aux personnes majeures inscrites. Triche et comptes multiples peuvent entraîner la suspension de l’écurie.</li><li>Obstacle : pas encore ouvert. Plat, attelé et monté sont les disciplines jouées.</li></ul><a class="rlp-btn" href="/tchat-manager.html">Ouvrir le tchat Racing Life</a></div></details>
+    </div>
+  </section>
+
+  <div class="rlp-fin">
+    <h2>Prêt à vivre les courses de l’intérieur ?</h2>
+    <p>Créez votre écurie, choisissez vos chevaux et vos métiers, puis suivez chaque course au trot comme au galop.</p>
+    <div class="actions">
+      <a class="rlp-btn or" href="/mon-ecurie.html#chevaux">Entrer dans mon écurie</a>
+      <a class="rlp-btn" href="/inscription.html">Créer mon compte</a>
+      <a class="rlp-btn" href="/">Retour Racing Life</a>
+    </div>
   </div>
 </div>
 </main>
-<script src="/site.js?v=20261231tchattm2"></script>
-<script>
-// Membre connecté : pas besoin de l'inviter à créer un compte
-if (window.NTURF_MOI) NTURF_MOI.then(function(m){ var a = document.getElementById('ecuIns'); if (a && m && m.connecte) a.remove(); }).catch(function(){});
-// Accès au jeu (testeurs, puis tout le monde à l'ouverture) : le bouton grisé devient « Entrer dans mon écurie »
-fetch('/api/ecurie', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
-  // Accès au jeu ouvert
-  var O = document.getElementById('ouverture'), t1 = O && O.querySelector('.pf'), t2 = t1 && t1.nextElementSibling;
-  if (d && d.ouvert) { var hb0 = document.getElementById('ecuBadge'); if (hb0) { hb0.textContent = 'OUVERT'; hb0.style.background = '#1E4D2E'; } }
-  if (d && d.ouvert && t1) { t1.textContent = 'Bienvenue dans Racing Life'; t2.textContent = 'Créez votre écurie, choisissez vos chevaux et vivez les courses de l\'intérieur, au trot comme au galop.'; }
-  else if (d && d.ouverture && t1) {
-    var fin = d.ouverture, dt = new Date(fin);
-    var jour = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
-    t1.textContent = 'Ouverture ' + jour + ' à ' + dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).replace(':', 'h').replace('h00', 'h');
-    var cd = document.createElement('div'); cd.style.cssText = 'font:700 26px Barlow,Arial,sans-serif;color:#1E4D2E;letter-spacing:.04em'; t1.after(cd);
-    var tic = function(){ var r = Math.max(0, fin - Date.now()), h = Math.floor(r / 3600000), m = Math.floor(r / 60000) % 60, sec = Math.floor(r / 1000) % 60;
-      cd.textContent = r ? (h ? h + ' h ' : '') + ('0' + m).slice(-2) + ' min ' + ('0' + sec).slice(-2) + ' s' : 'C\'est ouvert : rechargez la page';
-      if (!r) clearInterval(iv); };
-    // 19/12/2026 : le compte à rebours aussi tout en haut de la page, bien visible
-    var hb = document.getElementById('ecuBadge'); if (hb) hb.textContent = 'OUVERTURE ' + dt.toLocaleDateString('fr-FR', { weekday: 'short', timeZone: 'Europe/Paris' }).replace('.', '').toUpperCase() + ' ' + dt.toLocaleTimeString('fr-FR', { hour: '2-digit', timeZone: 'Europe/Paris' }).replace(' h', 'H').replace(/^0/, '') ;
-    var top = document.createElement('a'); top.href = '#ouverture';
-    top.style.cssText = 'display:block;max-width:720px;margin:0 auto 12px;padding:12px 14px;border-radius:12px;background:#1E4D2E;color:#fff;text-align:center;text-decoration:none;font:700 16px Barlow,Arial,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.12)';
-    var main = document.querySelector('main'); if (main) main.insertBefore(top, main.firstChild);
-    var tic0 = tic; tic = function(){ tic0(); top.innerHTML = '🏇 Racing Life ouvre ' + jour + ' à midi · <span style="font-size:19px">' + cd.textContent + '</span><br><small style="font-weight:600">Bienvenue dans Racing Life</small>'; };
-    var iv = setInterval(tic, 1000); tic();
-    t2.textContent = 'Créez votre écurie et vivez les courses de l\'intérieur.';
-  }
-  // 20/12/2026 : jeu ouvert, visiteur pas connecté : le bouton grisé devient « Se connecter pour jouer »
-  if (d && d.ouvert && !d.acces && !d.connecte) { var b0 = document.querySelector('#ouverture button[disabled]'); if (b0) { var a0 = document.createElement('a'); a0.href = '/inscription.html#connexion'; a0.textContent = 'SE CONNECTER POUR JOUER';
-    a0.style.cssText = 'display:block;border-radius:10px;background:#1E4D2E;color:#fff;font:700 16px Barlow,Arial,sans-serif;letter-spacing:.12em;padding:13px;text-decoration:none'; b0.replaceWith(a0); } }
-  if (!d || !d.acces) return;
-  var b = document.querySelector('#ouverture button[disabled]'); if (!b) return;
-  var a = document.createElement('a'); a.href = '/mon-ecurie.html'; a.textContent = d.joueur ? 'ENTRER DANS MON ÉCURIE' : 'CRÉER MON ÉCURIE';
-  a.style.cssText = 'display:block;border-radius:10px;background:#1E4D2E;color:#fff;font:700 16px Barlow,Arial,sans-serif;letter-spacing:.12em;padding:13px;text-decoration:none';
-  b.replaceWith(a);
-}).catch(function(){});
-</script>
+<script src="/site.js?v=20270102presentation"></script>
 </body>
 </html>
