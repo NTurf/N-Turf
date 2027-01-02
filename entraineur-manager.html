@@ -30,10 +30,11 @@
 
 <section class="choix" id="choix-boxes" aria-label="Choisir ses boxes">
 <h2>Étape 1 : coche tes boxes</h2>
-<p>Choisis séparément chaque chose : <b>l’écurie, le matériel de base, la piste et chaque matériel spécifique se louent ou s’achètent</b>, par exemple acheter les boxes et louer le matériel. Le total se met à jour à chaque case ; <b>rien n’est payé avant la validation</b>.</p>
+<p>Choisis séparément chaque chose : <b>l’écurie, le matériel de base, la piste et chaque matériel spécifique se louent ou s’achètent</b>. Tu peux mettre <b>0 box</b>, sans matériel, et <b>acheter seulement la piste</b> : le jeu te paiera ensuite sa location, <b>500 fers par mois au prorata chaque jour</b>. Le total se met à jour à chaque case ; <b>rien n’est payé avant la validation</b>.</p>
 <fieldset><legend>Nombre de boxes</legend><div class="opts" id="nb-boxes"></div></fieldset>
 <fieldset><legend>L’écurie, les boxes</legend><div class="opts">
-<label class="opt"><input type="radio" name="mode-box" value="location" checked> Louer les boxes · 750 fers / mois par box + caution</label>
+<label class="opt"><input type="radio" name="mode-box" value="sans" checked> Sans box</label>
+<label class="opt"><input type="radio" name="mode-box" value="location"> Louer les boxes · 750 fers / mois par box + caution</label>
 <label class="opt"><input type="radio" name="mode-box" value="achat"> Acheter l’écurie · 15 000 fers par box</label>
 </div></fieldset>
 <fieldset><legend>Le matériel de base, séparément</legend><div class="opts">
@@ -45,15 +46,16 @@
 <label class="opt"><input type="radio" name="piste-mode" value="sans" checked> Sans piste</label>
 <label class="opt"><input type="radio" name="piste-mode" value="louer"> Louer la piste · 500 fers / mois</label>
 <label class="opt"><input type="radio" name="piste-mode" value="acheter"> Acheter la piste · 50 000 fers de suite</label>
-</div><p><small>Chaque chose se loue ou s’achète, au choix : louée, la piste coûte 500 fers par mois, premier mois payé de suite ; achetée, elle est à toi, 50 000 fers de suite et plus de location ensuite.</small></p></fieldset>
+</div><p><small>Chaque chose se loue ou s’achète, au choix : louée, la piste coûte 500 fers par mois, premier mois payé de suite ; achetée, elle est à toi, 50 000 fers de suite, plus de location à payer, et <b>le jeu te paie sa location : 500 fers par mois, versés au prorata chaque jour dès le lendemain</b>, même avec 0 box et sans matériel.</small></p></fieldset>
 <fieldset><legend>Ensuite : chaque matériel spécifique, à louer ou à acheter</legend><div class="spec-head"><span>Matériel spécifique</span><span style="text-align:right">Louer</span><span style="text-align:right">Acheter</span><span style="text-align:right">Allocation</span></div><div class="spec"><div class="spec-g"><h4>Installations</h4><div class="spec-r"><span><label><input type="radio" name="spec-terrain-et-paddocks" value="sans" checked>Non</label> Terrain et paddocks</span><label class="p"><input type="radio" name="spec-terrain-et-paddocks" value="louer" data-nom="Terrain et paddocks" data-gain="13.5" data-location="400"> Louer<br>400 fers / mois</label><label class="p"><input type="radio" name="spec-terrain-et-paddocks" value="acheter" data-nom="Terrain et paddocks" data-gain="13.5" data-prix="40000"> Acheter<br>40 000 fers</label><span class="g">+13,5 %</span></div><div class="spec-r"><span><label><input type="radio" name="spec-entretien-des-installations" value="sans" checked>Non</label> Entretien des installations</span><label class="p"><input type="radio" name="spec-entretien-des-installations" value="louer" data-nom="Entretien des installations" data-gain="4.5" data-location="500"> Louer<br>500 fers / mois</label><label class="p"><input type="radio" name="spec-entretien-des-installations" value="acheter" data-nom="Entretien des installations" data-gain="4.5" data-prix="45000"> Acheter<br>45 000 fers</label><span class="g">+4,5 %</span></div><div class="spec-r"><span><label><input type="radio" name="spec-securite-renforcee" value="sans" checked>Non</label> Sécurité renforcée</span><label class="p"><input type="radio" name="spec-securite-renforcee" value="louer" data-nom="Sécurité renforcée" data-gain="4.5" data-location="200"> Louer<br>200 fers / mois</label><label class="p"><input type="radio" name="spec-securite-renforcee" value="acheter" data-nom="Sécurité renforcée" data-gain="4.5" data-prix="12000"> Acheter<br>12 000 fers</label><span class="g">+4,5 %</span></div></div><div class="spec-g"><h4>Travail du cheval</h4><div class="spec-r"><span><label><input type="radio" name="spec-marcheur" value="sans" checked>Non</label> Marcheur</span><label class="p"><input type="radio" name="spec-marcheur" value="louer" data-nom="Marcheur" data-gain="13.5" data-location="300"> Louer<br>300 fers / mois</label><label class="p"><input type="radio" name="spec-marcheur" value="acheter" data-nom="Marcheur" data-gain="13.5" data-prix="18000"> Acheter<br>18 000 fers</label><span class="g">+13,5 %</span></div><div class="spec-r"><span><label><input type="radio" name="spec-rond-de-longe" value="sans" checked>Non</label> Rond de longe</span><label class="p"><input type="radio" name="spec-rond-de-longe" value="louer" data-nom="Rond de longe" data-gain="9" data-location="200"> Louer<br>200 fers / mois</label><label class="p"><input type="radio" name="spec-rond-de-longe" value="acheter" data-nom="Rond de longe" data-gain="9" data-prix="12000"> Acheter<br>12 000 fers</label><span class="g">+9 %</span></div><div class="spec-r"><span><label><input type="radio" name="spec-pack-performance" value="sans" checked>Non</label> Pack performance</span><label class="p"><input type="radio" name="spec-pack-performance" value="louer" data-nom="Pack performance" data-gain="18" data-location="700"> Louer<br>700 fers / mois</label><label class="p"><input type="radio" name="spec-pack-performance" value="acheter" data-nom="Pack performance" data-gain="18" data-prix="60000"> Acheter<br>60 000 fers</label><span class="g">+18 %</span></div></div><div class="spec-g"><h4>Course et transport</h4><div class="spec-r"><span><label><input type="radio" name="spec-sulky-de-course" value="sans" checked>Non</label> Sulky de course</span><label class="p"><input type="radio" name="spec-sulky-de-course" value="louer" data-nom="Sulky de course" data-gain="4.5" data-location="150"> Louer<br>150 fers / mois</label><label class="p"><input type="radio" name="spec-sulky-de-course" value="acheter" data-nom="Sulky de course" data-gain="4.5" data-prix="6000"> Acheter<br>6 000 fers</label><span class="g">+4,5 %</span></div><div class="spec-r"><span><label><input type="radio" name="spec-materiel-galop-complet" value="sans" checked>Non</label> Matériel galop complet</span><label class="p"><input type="radio" name="spec-materiel-galop-complet" value="louer" data-nom="Matériel galop complet" data-gain="4.5" data-location="150"> Louer<br>150 fers / mois</label><label class="p"><input type="radio" name="spec-materiel-galop-complet" value="acheter" data-nom="Matériel galop complet" data-gain="4.5" data-prix="6000"> Acheter<br>6 000 fers</label><span class="g">+4,5 %</span></div><div class="spec-r"><span><label><input type="radio" name="spec-van-de-transport" value="sans" checked>Non</label> Van de transport</span><label class="p"><input type="radio" name="spec-van-de-transport" value="louer" data-nom="Van de transport" data-gain="4.5" data-location="600"> Louer<br>600 fers / mois</label><label class="p"><input type="radio" name="spec-van-de-transport" value="acheter" data-nom="Van de transport" data-gain="4.5" data-prix="45000"> Acheter<br>45 000 fers</label><span class="g">+4,5 %</span></div></div><div class="spec-g"><h4>Confort et suivi</h4><div class="spec-r"><span><label><input type="radio" name="spec-douche-chaude-et-aire-de-pansage" value="sans" checked>Non</label> Douche chaude et aire de pansage</span><label class="p"><input type="radio" name="spec-douche-chaude-et-aire-de-pansage" value="louer" data-nom="Douche chaude et aire de pansage" data-gain="4.5" data-location="100"> Louer<br>100 fers / mois</label><label class="p"><input type="radio" name="spec-douche-chaude-et-aire-de-pansage" value="acheter" data-nom="Douche chaude et aire de pansage" data-gain="4.5" data-prix="8000"> Acheter<br>8 000 fers</label><span class="g">+4,5 %</span></div><div class="spec-r"><span><label><input type="radio" name="spec-sellerie-complete" value="sans" checked>Non</label> Sellerie complète</span><label class="p"><input type="radio" name="spec-sellerie-complete" value="louer" data-nom="Sellerie complète" data-gain="4.5" data-location="250"> Louer<br>250 fers / mois</label><label class="p"><input type="radio" name="spec-sellerie-complete" value="acheter" data-nom="Sellerie complète" data-gain="4.5" data-prix="15000"> Acheter<br>15 000 fers</label><span class="g">+4,5 %</span></div><div class="spec-r"><span><label><input type="radio" name="spec-bureau-et-suivi-des-chevaux" value="sans" checked>Non</label> Bureau et suivi des chevaux</span><label class="p"><input type="radio" name="spec-bureau-et-suivi-des-chevaux" value="louer" data-nom="Bureau et suivi des chevaux" data-gain="4.5" data-location="150"> Louer<br>150 fers / mois</label><label class="p"><input type="radio" name="spec-bureau-et-suivi-des-chevaux" value="acheter" data-nom="Bureau et suivi des chevaux" data-gain="4.5" data-prix="8000"> Acheter<br>8 000 fers</label><span class="g">+4,5 %</span></div></div></div><p><small>Pour chaque matériel, choisis Non, Louer ou Acheter : la location s’ajoute au prix par mois, premier mois payé de suite, l’achat s’ajoute au montant de suite, et le même ratio d’allocation s’ajoute, loué ou acheté, avant de valider. <b>Tout le matériel spécifique pris : +90 % d’allocation, donc allocation ×1,90, quasiment doublée.</b> Exemple : une allocation de 10 000 fers devient 19 000 fers, soit 9 000 fers en plus.</small></p></fieldset>
 <div class="total" aria-live="polite">
-<div id="resume-choix">1 box en location, sans matériel</div>
-<div class="gros" id="prix-global">750 fers / mois</div>
-<div class="row"><span id="detail-mensuel-label">Prix global hors consommables</span><b id="detail-mensuel">750 fers / mois</b></div>
-<div class="row"><span>Consommables, par cheval et par mois</span><b id="detail-conso">650 fers / mois</b></div>
+<div id="resume-choix">Rien choisi pour le moment</div>
+<div class="gros" id="prix-global">0 fers</div>
+<div class="row"><span id="detail-mensuel-label">Charges par mois, hors consommables</span><b id="detail-mensuel">0 fers / mois</b></div>
+<div class="row"><span><b>Location de ta piste payée par le jeu</b></span><b id="detail-revenu-piste">0 fers / mois</b></div>
+<div class="row"><span>Consommables, par cheval et par mois</span><b id="detail-conso">0 fers / mois</b></div>
 <div class="row"><span><b>Salariés obligatoires</b> · jusqu’à 10 chevaux seul, après 1 salarié par tranche de 5</span><b id="detail-salaries">0 salarié · 0 fers / mois</b></div>
-<div class="row"><span>À payer de suite à la commande</span><b id="detail-suite">3 000 fers</b></div>
+<div class="row"><span>À payer de suite à la commande</span><b id="detail-suite">0 fers</b></div>
 <div class="row"><span><b>Ton solde actuel</b></span><b id="detail-solde">chargement…</b></div>
 <div class="row"><span><b>Il te restera après ce paiement</b></span><b id="detail-reste">—</b></div>
 <div class="row"><span><b>Plus-value d’allocation, matériel spécifique</b></span><b id="detail-gain">+0 % · ×1,00</b></div>
@@ -358,12 +360,12 @@
 <script>
 (function(){
  var nb=document.getElementById('nb-boxes'); if(!nb)return;
- for(var i=1;i<=12;i++){var l=document.createElement('label');l.className='opt';l.innerHTML='<input type="radio" name="nb-box" value="'+i+'"'+(i===1?' checked':'')+'> '+i+(i>1?' boxes':' box');nb.appendChild(l);}
+ for(var i=0;i<=12;i++){var l=document.createElement('label');l.className='opt';l.innerHTML='<input type="radio" name="nb-box" value="'+i+'"'+(i===0?' checked':'')+'> '+(i===0?'0 box':i+(i>1?' boxes':' box'));nb.appendChild(l);}
  function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:'';}
  function fmt(n){return n.toLocaleString('fr-FR')+' fers';}
  function fmtGain(n){return n.toFixed(1).replace('.',',').replace(',0','');}
  function fmtRatio(n){return (1+n/100).toFixed(2).replace('.',',');}
- var solde=null, suiteActuelle=3000;
+ var solde=null, suiteActuelle=0, choixValide=false;
  function majSolde(){
   var s=document.getElementById('detail-solde'), r=document.getElementById('detail-reste');
   if(solde===null){s.textContent='connecte-toi pour voir ton solde';r.textContent='—';return;}
@@ -376,7 +378,7 @@
  function afficherStructure(st){
   structureActive=st||null;
   var z=document.getElementById('etat-structure'), btn=document.getElementById('valider-structure');
-  if(st){z.innerHTML='<b>Ta structure d’entraîneur est active :</b> '+st.boxes+' box'+(st.boxes>1?'es':'')+', '+fmt(st.mensuel)+' / mois, plus-value d’allocation +'+String(st.gain).replace('.',',')+' %. Elle ne sera pas débitée une deuxième fois.';btn.disabled=true;btn.textContent='Structure déjà active';btn.style.opacity='.65';}
+  if(st){var cfg=st.config||{};z.innerHTML='<b>Ta structure d’entraîneur est active :</b> '+st.boxes+' box'+(st.boxes>1?'es':'')+(cfg.piste==='acheter'?', piste achetée, location payée par le jeu 500 fers / mois au prorata chaque jour':'')+', charges '+fmt(st.mensuel)+' / mois, plus-value d’allocation +'+String(st.gain).replace('.',',')+' %. Elle ne sera pas débitée une deuxième fois.';btn.disabled=true;btn.textContent='Structure déjà active';btn.style.opacity='.65';}
  }
  fetch('/api/ecurie?entraineur=1',{credentials:'same-origin',cache:'no-store'}).then(function(x){return x.json();}).then(function(d){
   if(d&&d.joueur&&typeof d.joueur.tresor==='number')solde=d.joueur.tresor;
@@ -386,20 +388,21 @@
  document.getElementById('valider-structure').addEventListener('click',function(){
   var btn=this,msg=document.getElementById('msg-structure');
   if(structureActive)return;
+  if(!choixValide||suiteActuelle<=0){msg.textContent='Choisis au moins une chose : par exemple 0 box, sans matériel, et Acheter la piste seule.';return;}
   if(solde!==null&&solde<suiteActuelle){msg.textContent='Solde insuffisant pour ce choix : réduis les boxes ou le matériel.';return;}
   if(!confirm('Valider ta structure d’entraîneur pour '+fmt(suiteActuelle)+' de suite ? Les charges mensuelles affichées suivront ensuite.'))return;
   btn.disabled=true;msg.textContent='Validation…';
   var specs=[].slice.call(document.querySelectorAll('input[name^="spec-"]:checked')).filter(function(e){return e.value!=='sans';}).map(function(e){return {cle:e.name.slice(5),mode:e.value};});
-  fetch('/api/ecurie',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'entraineur_structure',boxes:parseInt(val('nb-box'),10)||1,modeBox:val('mode-box'),materiel:val('materiel-box'),piste:val('piste-mode'),specs:specs})})
+  fetch('/api/ecurie',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'entraineur_structure',boxes:parseInt(val('nb-box'),10)||0,modeBox:val('mode-box'),materiel:val('materiel-box'),piste:val('piste-mode'),specs:specs})})
    .then(function(x){return x.json();}).then(function(d){
     if(d.erreur){msg.textContent=d.erreur;btn.disabled=false;return;}
     if(typeof d.tresor==='number')solde=d.tresor;
     afficherStructure(d.structure);majSolde();
-    msg.textContent='Structure validée : '+fmt(d.structure.suite)+' débités une seule fois. Il te reste '+fmt(solde)+'.';
+    msg.textContent='Structure validée : '+fmt(d.structure.suite)+' débités une seule fois. Il te reste '+fmt(solde)+'.'+(d.structure.config&&d.structure.config.piste==='acheter'?' Le jeu te paiera la location de ta piste, 500 fers par mois au prorata chaque jour dès demain.':'');
    }).catch(function(){msg.textContent='Validation impossible pour le moment, rien n’a été débité de ton côté visible. Réessaie dans un instant.';btn.disabled=false;});
  });
  function calc(){
-  var b=parseInt(val('nb-box'),10)||1, mode=val('mode-box'), matMode=val('materiel-box');
+  var b=parseInt(val('nb-box'),10)||0, modeBrut=val('mode-box'), mode=b===0?'sans':modeBrut, matMode=val('materiel-box');
   var pisteMode=val('piste-mode');
   var specEls=[].slice.call(document.querySelectorAll('input[name^="spec-"]:checked')).filter(function(e){return e.value!=='sans';});
   var specAchEls=specEls.filter(function(e){return e.value==='acheter';});
@@ -413,30 +416,30 @@
   var pisteAch=pisteMode==='acheter'?50000:0;
   var nbSalaries=b<=10?0:Math.ceil((b-10)/5); var coutSalaries=nbSalaries*3500;
   var mensuel=(mode==='location'?750*b:0)+matLoc+pisteLoc+specLoc+coutSalaries;
-  var suite=(mode==='location'?3000*b:15000*b)+matLoc+matAch+pisteLoc+pisteAch+specTotal+specLoc+coutSalaries;
+  var suite=(mode==='location'?3000*b:mode==='achat'?15000*b:0)+matLoc+matAch+pisteLoc+pisteAch+specTotal+specLoc+coutSalaries;
+  var revenuPiste=pisteMode==='acheter'?500:0;
+  choixValide=suite>0&&!(b>0&&mode==='sans');
   var parts=[];
-  parts.push(mode==='location'?'Boxes loués : 1 loyer d’avance + 3 mois de caution par box ('+fmt(2250*b)+' de caution rendue en fin de location)':'Écurie achetée : '+fmt(15000*b)+' de suite, plus de loyer de boxes ensuite');
+  parts.push(b===0?'0 box : aucun box loué ni acheté':mode==='location'?'Boxes loués : 1 loyer d’avance + 3 mois de caution par box ('+fmt(2250*b)+' de caution rendue en fin de location)':mode==='achat'?'Écurie achetée : '+fmt(15000*b)+' de suite, plus de loyer de boxes ensuite':'Choisis Louer les boxes ou Acheter l’écurie, ou mets 0 box');
   if(matMode==='louer')parts.push('matériel de base loué fourni, hors piste : '+fmt(matLoc)+' / mois, premier mois payé de suite');
   else if(matMode==='acheter')parts.push('matériel acheté hors piste : '+fmt(matAch)+' de suite');
-  else parts.push('sans matériel : box vide, matériel à louer ou acheter à part');
+  else parts.push(b===0?'sans matériel':'sans matériel : box vide, matériel à louer ou acheter à part');
   if(pisteMode==='louer')parts.push('piste de 1 500 m louée : 500 fers / mois, premier mois payé de suite');
-  else if(pisteMode==='acheter')parts.push('piste de 1 500 m achetée : 50 000 fers de suite, plus de location de piste ensuite');
+  else if(pisteMode==='acheter')parts.push('piste de 1 500 m achetée : 50 000 fers de suite, plus de location à payer, et le jeu te paie sa location 500 fers par mois au prorata chaque jour dès le lendemain');
   else parts.push('sans piste');
   if(specLoc>0)parts.push('matériel spécifique loué ('+specLocEls.map(function(e){return e.getAttribute('data-nom');}).join(', ')+') : '+fmt(specLoc)+' / mois, premier mois payé de suite');
   if(specTotal>0)parts.push('matériel spécifique acheté ('+specAchEls.map(function(e){return e.getAttribute('data-nom');}).join(', ')+') : '+fmt(specTotal)+' de suite');
   if(nbSalaries>0)parts.push(nbSalaries+' salarié'+(nbSalaries>1?'s':'')+' obligatoire'+(nbSalaries>1?'s':'')+' après 10 chevaux, 1 par tranche de 5 : '+fmt(coutSalaries)+' / mois, premier mois payé de suite'); else parts.push('jusqu’à 10 chevaux, aucun salarié obligatoire');
   if(specEls.length>0)parts.push('matériel spécifique loué ou acheté : +'+fmtGain(specGain)+' % d’allocation, allocation ×'+fmtRatio(specGain)+' ; tout le matériel spécifique pris = +90 %, allocation ×1,90, quasiment doublée');
   var note=parts.join(' ; ')+'.';
-  if(mensuel>0){
-   document.getElementById('prix-global').textContent=fmt(mensuel)+' / mois';
-   document.getElementById('detail-mensuel-label').textContent='Prix global hors consommables';
-   document.getElementById('detail-mensuel').textContent=fmt(mensuel)+' / mois';
-  }else{
-   document.getElementById('prix-global').textContent=fmt(suite)+' de suite';
-   document.getElementById('detail-mensuel-label').textContent='Loyer ensuite';
-   document.getElementById('detail-mensuel').textContent='0 fers / mois';
-  }
-  document.getElementById('resume-choix').textContent=b+(b>1?' boxes':' box')+(mode==='location'?' loués':' achetés')+(matMode==='louer'?', matériel loué':matMode==='acheter'?', matériel acheté':', sans matériel')+(pisteMode==='louer'?', piste louée':pisteMode==='acheter'?', piste achetée':', sans piste')+(nbSalaries>0?', '+nbSalaries+' salarié'+(nbSalaries>1?'s':''):'')+(specEls.length>0?', + '+specEls.length+' matériel'+(specEls.length>1?'s':'')+' spécifique'+(specEls.length>1?'s':'')+' loué ou acheté':'');
+  document.getElementById('detail-mensuel-label').textContent='Charges par mois, hors consommables';
+  document.getElementById('detail-mensuel').textContent=fmt(mensuel)+' / mois';
+  document.getElementById('detail-revenu-piste').textContent=revenuPiste?('+ '+fmt(revenuPiste)+' / mois, payés chaque jour par le jeu'):'0 fers / mois';
+  if(suite<=0)document.getElementById('prix-global').textContent='Rien choisi';
+  else if(mensuel>0)document.getElementById('prix-global').textContent=fmt(mensuel)+' / mois de charges';
+  else if(revenuPiste>0)document.getElementById('prix-global').textContent=fmt(suite)+' de suite · + '+fmt(revenuPiste)+' / mois de location de piste';
+  else document.getElementById('prix-global').textContent=fmt(suite)+' de suite';
+  document.getElementById('resume-choix').textContent=(b===0?'0 box':b+(b>1?' boxes':' box')+(mode==='location'?' loués':mode==='achat'?' achetés':' · choisis louer ou acheter'))+(matMode==='louer'?', matériel loué':matMode==='acheter'?', matériel acheté':', sans matériel')+(pisteMode==='louer'?', piste louée':pisteMode==='acheter'?', piste achetée':', sans piste')+(nbSalaries>0?', '+nbSalaries+' salarié'+(nbSalaries>1?'s':''):'')+(specEls.length>0?', + '+specEls.length+' matériel'+(specEls.length>1?'s':'')+' spécifique'+(specEls.length>1?'s':'')+' loué ou acheté':'');
   document.getElementById('detail-conso').textContent=fmt(650*b)+' / mois';
   document.getElementById('detail-salaries').textContent=nbSalaries+' salarié'+(nbSalaries>1?'s':'')+' · '+fmt(coutSalaries)+' / mois';
   document.getElementById('detail-suite').textContent=fmt(suite);

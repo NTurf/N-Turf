@@ -1188,8 +1188,24 @@ export async function calculJour(db) {
   // Le premier mois de location/salariés est déjà dans le montant de suite : on ne commence
   // à prélever qu'après 30 jours, puis chaque jour écoulé, une seule fois (clé unique).
   try {
-    const structs = (await db.prepare('SELECT * FROM ec_entraineurs WHERE mensuel > 0').all()).results || [];
+    const structs = (await db.prepare('SELECT * FROM ec_entraineurs').all()).results || [];
     for (const st of structs) {
+      // 02/01/2027 (Bruno) : piste achetée seule ou avec structure = le jeu paie
+      // la location au propriétaire, 500 fers/mois au prorata, chaque jour dès le lendemain.
+      try {
+        const cfg = JSON.parse(st.config || '{}');
+        if (cfg.piste === 'acheter') {
+          let jourPiste = new Date(Date.parse(st.cree + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+          const joursPiste = [];
+          while (jourPiste <= auj && joursPiste.length < 31) { joursPiste.push(jourPiste); jourPiste = new Date(Date.parse(jourPiste + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10); }
+          // rattrapage borné aux 31 derniers jours si absence longue
+          const debut31 = new Date(Date.parse(auj + 'T12:00:00Z') - 30 * 86400000).toISOString().slice(0, 10);
+          const aPayer = joursPiste.filter((x) => x >= debut31);
+          if (aPayer.length) await db.batch(aPayer.flatMap((x) => mouv(db, st.uid, x, 'entraineur', 500 * 12 / 365,
+            'Location de ta piste de 1 500 m payée par le jeu (1 jour)', null, `ent-piste-${st.uid}-${x}`)));
+        }
+      } catch (e) {}
+      if (!(st.mensuel > 0)) continue;
       const debut = new Date(Date.parse(st.cree + 'T12:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
       let j = st.depuis < debut ? debut : st.depuis;
       const jours = [];
@@ -1466,8 +1482,9 @@ export const ENTRAINEUR_SPECS = {
   'bureau-et-suivi-des-chevaux': { nom: 'Bureau et suivi des chevaux', gain: 4.5, location: 150, prix: 8000 },
 };
 export function prixStructureEntraineur(d = {}) {
-  const boxes = Math.max(1, Math.min(12, parseInt(d.boxes, 10) || 1));
-  const modeBox = d.modeBox === 'achat' ? 'achat' : 'location';
+  const boxesBrut = parseInt(d.boxes, 10);
+  const boxes = Math.max(0, Math.min(12, Number.isNaN(boxesBrut) ? 0 : boxesBrut));
+  const modeBox = boxes === 0 ? 'sans' : (d.modeBox === 'achat' ? 'achat' : d.modeBox === 'location' ? 'location' : 'sans');
   const materiel = ['louer', 'acheter'].includes(d.materiel) ? d.materiel : 'sans';
   const piste = ['louer', 'acheter'].includes(d.piste) ? d.piste : 'sans';
   const specs = [];
@@ -1487,8 +1504,9 @@ export function prixStructureEntraineur(d = {}) {
   const salaries = boxes <= 10 ? 0 : Math.ceil((boxes - 10) / 5);
   const coutSalaries = salaries * 3500;
   const mensuel = (modeBox === 'location' ? 750 * boxes : 0) + matLoc + pisteLoc + specLoc + coutSalaries;
-  const suite = (modeBox === 'location' ? 3000 * boxes : 15000 * boxes) + matLoc + matAch + pisteLoc + pisteAch + specLoc + specAch + coutSalaries;
-  return { boxes, modeBox, materiel, piste, specs, salaries, mensuel, suite, gain };
+  const suite = (modeBox === 'location' ? 3000 * boxes : modeBox === 'achat' ? 15000 * boxes : 0) + matLoc + matAch + pisteLoc + pisteAch + specLoc + specAch + coutSalaries;
+  const revenuPiste = piste === 'acheter' ? 500 : 0;
+  return { boxes, modeBox, materiel, piste, specs, salaries, mensuel, suite, gain, revenuPiste, netMensuel: mensuel - revenuPiste };
 }
 export async function validerStructureEntraineur(db, uid, d = {}) {
   const j = await db.prepare('SELECT nom, tresor, bloque FROM ec_joueurs WHERE uid = ?').bind(uid).first();
@@ -1502,9 +1520,11 @@ export async function validerStructureEntraineur(db, uid, d = {}) {
   const seuil = seuilPermis();
   if (!etat || etat.fortune < seuil) return { erreur: `Permis d’entraîner : il faut ${fmt(seuil)} fers de fortune globale. Ta fortune actuelle : ${fmt(etat ? etat.fortune : 0)} fers.` };
   const p = prixStructureEntraineur(d);
+  if (p.boxes > 0 && p.modeBox === 'sans') return { erreur: 'Choisis Louer les boxes ou Acheter l’écurie, ou mets 0 box pour prendre seulement la piste ou le matériel.' };
+  if (p.suite <= 0) return { erreur: 'Choisis au moins une chose : par exemple 0 box, sans matériel, et Acheter la piste seule.' };
   if (j.tresor < p.suite) return { erreur: `Solde insuffisant : ce choix coûte ${fmt(p.suite)} fers de suite, il te reste ${fmt(j.tresor)} fers. Réduis les boxes ou le matériel.` };
   const auj = jourParis(0);
-  const config = { modeBox: p.modeBox, materiel: p.materiel, piste: p.piste, specs: p.specs, salaries: p.salaries };
+  const config = { modeBox: p.modeBox, materiel: p.materiel, piste: p.piste, specs: p.specs, salaries: p.salaries, revenuPiste: p.revenuPiste };
   try {
     await db.prepare('INSERT INTO ec_entraineurs (uid, config, boxes, mensuel, suite, gain, cree, depuis) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(uid, JSON.stringify(config), p.boxes, p.mensuel, p.suite, p.gain, auj, auj).run();
@@ -1514,9 +1534,9 @@ export async function validerStructureEntraineur(db, uid, d = {}) {
       structure: st ? { ...st, config: JSON.parse(st.config) } : null, tresor: j.tresor };
   }
   await db.batch(mouv(db, uid, auj, 'entraineur', -p.suite,
-    `Structure d’entraîneur validée : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}, ${fmt(p.mensuel)} fers / mois ensuite`, null, 'ent-structure-' + uid));
+    `Structure d’entraîneur validée : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.piste === 'acheter' ? ', piste achetée (location payée par le jeu : 500 fers / mois)' : ''}, ${fmt(p.mensuel)} fers / mois de charges ensuite`, null, 'ent-structure-' + uid));
   const apres = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(uid).first();
-  try { await fil(db, 'ecurie', `🏠 ${j.nom} ouvre sa structure d’entraîneur : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}`); } catch (e) {}
+  try { await fil(db, 'ecurie', `🏠 ${j.nom} ouvre sa structure d’entraîneur : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.boxes === 0 && p.piste === 'acheter' ? ' et une piste de 1 500 m' : ''}`); } catch (e) {}
   return { ok: true, tresor: apres ? apres.tresor : j.tresor - p.suite,
     structure: { config, boxes: p.boxes, mensuel: p.mensuel, suite: p.suite, gain: p.gain, cree: auj } };
 }
