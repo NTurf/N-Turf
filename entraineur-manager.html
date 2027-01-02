@@ -30,11 +30,11 @@
 </section>
 
 <section class="choix" id="choix-boxes" aria-label="Choisir ses boxes">
-<h2>Étape 1 : coche tes boxes</h2>
+<h2 id="titre-choix">Étape 1 : coche tes boxes</h2>
 <p id="etat-structure" aria-live="polite"></p>
 <p class="intro-choix">Choisis séparément chaque chose : <b>l’écurie, le matériel de base, la piste et chaque matériel spécifique se louent ou s’achètent</b>. Tu peux mettre <b>0 box</b>, sans matériel, et <b>acheter seulement la piste</b> : tu deviens <b>propriétaire prestataire</b>, et <b>dès aujourd’hui ta piste est déjà louée virtuellement, elle travaille</b> : tu touches <b>500 fers par mois en entier</b>, versés chaque jour, et <b>chaque entraîneur locataire paie sa part normale entière, jamais divisée entre propriétaires</b>. Un entraîneur qui prend des boxes sans acheter de piste paie cette location au propriétaire de la piste. Le total se met à jour à chaque case ; <b>rien n’est payé avant la validation</b>.</p>
 <div class="barre-validation"><div class="compte-barre" aria-live="polite"><span>Trésorerie <b id="compte-tresor">chargement…</b></span><span>Fortune <b id="compte-fortune">chargement…</b></span><span>À payer de suite <b id="compte-suite">0 fers</b></span><span>Il te restera <b id="compte-reste">—</b></span></div><span id="barre-resume">Rien coché pour le moment : coche ce que tu veux, par exemple « Acheter la piste » seule.</span><button id="valider-structure-haut" type="button" disabled>Valider mon choix</button></div>
-<fieldset><legend>Nombre de boxes</legend><div class="opts" id="nb-boxes"></div></fieldset>
+<fieldset><legend id="legende-boxes">Nombre de boxes</legend><div class="opts" id="nb-boxes"></div></fieldset>
 <fieldset><legend>L’écurie, les boxes</legend><div class="opts">
 <label class="opt"><input type="radio" name="mode-box" value="sans"> Sans box</label>
 <label class="opt"><input type="radio" name="mode-box" value="location"> Louer les boxes · 750 fers / mois par box + caution</label>
@@ -45,7 +45,7 @@
 <label class="opt"><input type="radio" name="materiel-box" value="louer"> Louer le matériel fourni</label>
 <label class="opt"><input type="radio" name="materiel-box" value="acheter"> Acheter le matériel, hors piste</label>
 </div></fieldset>
-<fieldset><legend>Piste de 1 500 m, à louer ou à acheter</legend><div class="opts">
+<fieldset><legend id="legende-piste">Piste de 1 500 m, à louer ou à acheter</legend><p id="piste-deja" aria-live="polite"></p><div class="opts">
 <label class="opt"><input type="radio" name="piste-mode" value="sans"> Sans piste à moi · je paie la location au prestataire</label>
 <label class="opt"><input type="radio" name="piste-mode" value="louer"> Louer la piste · 500 fers / mois</label>
 <label class="opt"><input type="radio" name="piste-mode" value="acheter"> Acheter la piste · 50 000 fers de suite</label>
@@ -359,16 +359,23 @@
 
 
 </div>
-<section class="bx"><p>Module entraîneurs en ligne : structure validée une seule fois, montant de suite débité une seule fois, charges mensuelles ensuite au prorata des jours.</p></section>
+<section class="bx"><p>Module entraîneurs en ligne : chaque validation débite une seule fois le montant de suite des éléments choisis ; ce qui est déjà dans ta structure, piste achetée comprise, n’est jamais repayé, et les charges mensuelles suivent au prorata des jours.</p></section>
 </main>
 <script>
 (function(){
  var nb=document.getElementById('nb-boxes'); if(!nb)return;
- for(var i=0;i<=12;i++){var l=document.createElement('label');l.className='opt';l.innerHTML='<input type="radio" name="nb-box" value="'+i+'"'+'> '+(i===0?'0 box':i+(i>1?' boxes':' box'));nb.appendChild(l);}
+ function construireBoxes(max,ajout){
+  var actuel=val('nb-box'); nb.innerHTML='';
+  for(var i=0;i<=max;i++){var l=document.createElement('label');l.className='opt';
+   l.innerHTML='<input type="radio" name="nb-box" value="'+i+'"> '+(i===0?(ajout?'0 box à ajouter':'0 box'):i+(i>1?' boxes':' box')+(ajout?' à ajouter':''));
+   nb.appendChild(l);}
+  if(actuel!==''&&parseInt(actuel,10)<=max){var e=document.querySelector('input[name="nb-box"][value="'+actuel+'"]');if(e)e.checked=true;}
+ }
  function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:'';}
  function fmt(n){return n.toLocaleString('fr-FR')+' fers';}
  function fmtGain(n){return n.toFixed(1).replace('.',',').replace(',0','');}
  function fmtRatio(n){return (1+n/100).toFixed(2).replace('.',',');}
+ construireBoxes(12,false);
  var solde=null, fortune=null, suiteActuelle=0, choixValide=false, marchePrestataires=null;
  function majSolde(){
   var s=document.getElementById('detail-solde'), r=document.getElementById('detail-reste');
@@ -384,106 +391,191 @@
   if(cr){cr.textContent=fmt(reste)+(reste<0?' · pas assez':'');cr.className=reste<0?'reste-neg':'';}
  }
  var structureActive=null;
+ function cfgActive(){return structureActive?(structureActive.config||{}):{};}
+ function specsActives(){var m={};(cfgActive().specs||[]).forEach(function(x){m[x.cle]=x.mode;});return m;}
+ function appliquerStructure(){
+  var st=structureActive, cfg=cfgActive();
+  document.getElementById('titre-choix').textContent=st?'Ta structure : ajoute des boxes ou du matériel':'Étape 1 : coche tes boxes';
+  document.getElementById('legende-boxes').textContent=st?'Boxes à ajouter à ta structure ('+st.boxes+' déjà là, 12 maximum au total)':'Nombre de boxes';
+  construireBoxes(st?Math.max(0,12-st.boxes):12,!!st);
+  // Piste déjà là : reconnue, conservée, jamais repayée.
+  var piste=cfg.piste||'sans', pd=document.getElementById('piste-deja');
+  document.querySelectorAll('input[name="piste-mode"]').forEach(function(e){
+   if(st&&piste==='acheter'){e.checked=e.value==='acheter';e.disabled=true;}
+   else if(st&&piste==='louer'){e.checked=e.value==='louer';e.disabled=e.value!=='acheter';}
+   else e.disabled=false;
+  });
+  document.getElementById('legende-piste').textContent=st&&piste==='acheter'?'Piste de 1 500 m : déjà achetée, à toi':'Piste de 1 500 m, à louer ou à acheter';
+  pd.innerHTML=st&&piste==='acheter'
+   ?'<b>Ta piste est déjà achetée : elle est reconnue ici, conservée, et tu ne la repayes pas.</b> Aucun loyer de piste à payer, et tes revenus prestataire continuent : 500 fers par mois en entier, versés chaque jour. Coche seulement les boxes ou le matériel à ajouter.'
+   :st&&piste==='louer'?'<b>Ta piste est déjà louée</b> : sa location est déjà dans tes charges. Tu peux seulement passer à l’achat si tu le coches.'
+   :'';
+  // Matériel de base déjà là : jamais repayé, seul l’achat après location reste possible.
+  var mat=cfg.materiel||'sans';
+  document.querySelectorAll('input[name="materiel-box"]').forEach(function(e){
+   if(st&&mat==='acheter'){e.checked=e.value==='acheter';e.disabled=true;}
+   else if(st&&mat==='louer'){e.checked=e.value==='louer';e.disabled=e.value!=='acheter';}
+   else e.disabled=false;
+  });
+  // Matériel spécifique déjà là : jamais repayé, gain jamais compté deux fois.
+  var deja=specsActives();
+  document.querySelectorAll('input[name^="spec-"]').forEach(function(e){
+   var mode=deja[e.name.slice(5)];
+   if(st&&mode==='acheter'){e.checked=e.value==='acheter';e.disabled=true;}
+   else if(st&&mode==='louer'){e.checked=e.value==='louer';e.disabled=e.value!=='acheter';}
+   else e.disabled=false;
+  });
+ }
  function afficherStructure(st){
   structureActive=st||null;
-  var z=document.getElementById('etat-structure'), btn=document.getElementById('valider-structure'), btnH=document.getElementById('valider-structure-haut');
-  if(st){var cfg=st.config||{};z.innerHTML='<b>Ta structure d’entraîneur est active :</b> '+st.boxes+' box'+(st.boxes>1?'es':'')+(cfg.piste==='acheter'?', piste achetée, prestataire : déjà louée virtuellement, elle travaille, loyer touché en entier chaque jour':'')+', charges '+fmt(st.mensuel)+' / mois, plus-value d’allocation +'+String(st.gain).replace('.',',')+' %. Elle ne sera pas débitée une deuxième fois.';btn.disabled=true;btn.textContent='Structure déjà active';btn.style.opacity='.65';if(btnH){btnH.disabled=true;btnH.textContent='Structure déjà active';}}
+  var z=document.getElementById('etat-structure');
+  if(st){var cfg=st.config||{};
+   z.innerHTML='<b>Ta structure d’entraîneur est active :</b> '+st.boxes+' box'+(st.boxes>1?'es':'')
+    +(cfg.piste==='acheter'?', <b>piste déjà achetée, prestataire : déjà louée virtuellement, elle travaille, loyer touché en entier chaque jour</b>':'')
+    +', charges '+fmt(st.mensuel)+' / mois, plus-value d’allocation +'+String(st.gain).replace('.',',')+' %. '
+    +'<b>Tu peux ajouter des boxes ou du matériel ci-dessous : ce qui est déjà là, piste comprise, ne sera jamais repayé.</b>';
+  } else z.innerHTML='';
+  appliquerStructure(); calc();
  }
  fetch('/api/ecurie?entraineur=1',{credentials:'same-origin',cache:'no-store'}).then(function(x){return x.json();}).then(function(d){
   if(d&&d.joueur&&typeof d.joueur.tresor==='number')solde=d.joueur.tresor;
   if(d&&d.joueur&&typeof d.joueur.fortune==='number')fortune=d.joueur.fortune;
-  if(d&&d.joueur){afficherStructure(d.joueur.structure);marchePrestataires=d.joueur.prestataires||null;calc();}
+  if(d&&d.joueur){marchePrestataires=d.joueur.prestataires||null;afficherStructure(d.joueur.structure);}
   majSolde();
  }).catch(function(){majSolde();});
- var envoiStructure=false, confirmationStructure=false;
+ var envoiStructure=false, confirmationStructure=false, cleAjout='';
  function messageStructure(t){document.getElementById('msg-structure').textContent=t;document.getElementById('barre-resume').textContent=t;}
  function validerStructure(){
   var btn=document.getElementById('valider-structure'),btnH=document.getElementById('valider-structure-haut');
   if(envoiStructure)return;
-  if(structureActive){messageStructure('Ta structure d’entraîneur est déjà active : elle ne sera pas débitée une deuxième fois.');return;}
-  if(!choixValide||suiteActuelle<=0){messageStructure('Coche au moins une chose : par exemple « Acheter la piste » seule, sans box et sans matériel.');return;}
+  if(!choixValide||suiteActuelle<=0){messageStructure(structureActive
+    ?'Coche des boxes ou du matériel à ajouter : ce qui est déjà dans ta structure, piste comprise, ne sera pas repayé.'
+    :'Coche au moins une chose : par exemple « Acheter la piste » seule, sans box et sans matériel.');return;}
   if(solde===null){messageStructure('Connecte-toi à ton compte membre, puis recharge cette page pour valider. Rien n’a été débité.');return;}
   if(solde<suiteActuelle){messageStructure('Solde insuffisant : ce choix coûte '+fmt(suiteActuelle)+' de suite, il te reste '+fmt(solde)+'. Rien n’a été débité.');return;}
-  if(!confirmationStructure){confirmationStructure=true;var libelle=(val('piste-mode')==='acheter'&&suiteActuelle===50000?'Confirmer l’achat de la piste · ':'Confirmer · ')+fmt(suiteActuelle)+' de suite';btn.textContent=libelle;btnH.textContent=libelle;messageStructure('Clique encore une fois sur « '+libelle+' » pour valider. Rien n’est encore débité.');return;}
+  if(!confirmationStructure){confirmationStructure=true;
+   if(!cleAjout)cleAjout=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+   var libelle='Confirmer · '+fmt(suiteActuelle)+' de suite';btn.textContent=libelle;btnH.textContent=libelle;
+   messageStructure('Clique encore une fois sur « '+libelle+' » pour valider'+(structureActive?' cet ajout, sans repayer ce qui est déjà là':'')+'. Rien n’est encore débité.');return;}
   envoiStructure=true;btn.disabled=true;btnH.disabled=true;btn.textContent='Validation en cours…';btnH.textContent='Validation en cours…';messageStructure('Validation en cours…');
-  var specs=[].slice.call(document.querySelectorAll('input[name^="spec-"]:checked')).filter(function(e){return e.value!=='sans';}).map(function(e){return {cle:e.name.slice(5),mode:e.value};});
-  fetch('/api/ecurie',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'entraineur_structure',boxes:parseInt(val('nb-box'),10)||0,modeBox:val('mode-box'),materiel:val('materiel-box'),piste:val('piste-mode'),specs:specs})})
+  var specs=[].slice.call(document.querySelectorAll('input[name^="spec-"]:checked')).filter(function(e){return e.value!=='sans'&&!e.disabled;}).map(function(e){return {cle:e.name.slice(5),mode:e.value};});
+  fetch('/api/ecurie',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'entraineur_structure',boxes:parseInt(val('nb-box'),10)||0,modeBox:val('mode-box'),materiel:val('materiel-box'),piste:val('piste-mode'),specs:specs,cleAjout:cleAjout})})
    .then(function(x){return x.text().then(function(t){var d;try{d=JSON.parse(t);}catch(e){throw new Error('Réponse illisible du serveur (code '+x.status+').');}if(!x.ok&&!d.erreur)throw new Error('Le serveur a refusé la validation (code '+x.status+').');return d;});})
    .then(function(d){
     envoiStructure=false;confirmationStructure=false;
-    if(d.erreur){var me=d.erreur+' Rien n’a été débité une deuxième fois.';if(d.structure)afficherStructure(d.structure);else calc();messageStructure(me);return;}
+    if(d.erreur){if(d.structure)afficherStructure(d.structure);else calc();messageStructure(d.erreur);return;}
+    cleAjout='';
     if(typeof d.tresor==='number')solde=d.tresor;
+    var debite=typeof d.ajoutSuite==='number'?d.ajoutSuite:(d.structure?d.structure.suite:suiteActuelle);
     afficherStructure(d.structure);majSolde();
-    var ok='C’est validé : '+fmt(d.structure.suite)+' débités une seule fois. Il te reste '+fmt(solde)+'.'+(d.structure.config&&d.structure.config.piste==='acheter'?' Ta piste est achetée : tu es prestataire, elle est déjà louée virtuellement et travaille dès aujourd’hui, tu touches son loyer en entier chaque jour.':'');
+    var ok=(d.ajout?'Ajout validé : ':'C’est validé : ')+fmt(debite)+' débités une seule fois. Il te reste '+fmt(solde)+'.'
+     +(d.structure&&d.structure.config&&d.structure.config.piste==='acheter'?' Ta piste déjà achetée est conservée, sans rien repayer : tu restes prestataire, elle travaille et tu touches son loyer en entier chaque jour.':'');
     messageStructure(ok);document.getElementById('etat-structure').innerHTML='<b>'+ok+'</b>';
-   }).catch(function(e){envoiStructure=false;confirmationStructure=false;var me='Validation impossible : '+(e&&e.message?e.message:'erreur inconnue')+' Vérifie ta structure avant de réessayer, pour ne pas payer deux fois.';calc();messageStructure(me);});
+   }).catch(function(e){envoiStructure=false;confirmationStructure=false;calc();messageStructure('Validation impossible : '+(e&&e.message?e.message:'erreur inconnue')+' Vérifie ta structure avant de réessayer, pour ne pas payer deux fois.');});
  }
  document.getElementById('valider-structure').addEventListener('click',validerStructure);
  document.getElementById('valider-structure-haut').addEventListener('click',validerStructure);
  function calc(){
-  var b=parseInt(val('nb-box'),10)||0, modeBrut=val('mode-box'), mode=b===0?'sans':modeBrut, matMode=val('materiel-box');
-  var pisteMode=val('piste-mode');
+  var st=structureActive, cfg=cfgActive(), deja=specsActives();
+  var boxesExist=st?st.boxes:0, mensuelExist=st?st.mensuel:0;
+  var b=parseInt(val('nb-box'),10)||0, modeBrut=val('mode-box'), mode=b===0?'sans':modeBrut;
+  var totalBoxes=boxesExist+b;
+  var matExist=st?(cfg.materiel||'sans'):'sans', matMode=val('materiel-box');
+  var pisteExist=st?(cfg.piste||'sans'):'sans', pisteMode=val('piste-mode');
   var specEls=[].slice.call(document.querySelectorAll('input[name^="spec-"]:checked')).filter(function(e){return e.value!=='sans';});
-  var specAchEls=specEls.filter(function(e){return e.value==='acheter';});
-  var specLocEls=specEls.filter(function(e){return e.value==='louer';});
+  var specNouveaux=specEls.filter(function(e){var d=deja[e.name.slice(5)];return !st||!d||(d==='louer'&&e.value==='acheter');});
+  var specAchEls=specNouveaux.filter(function(e){return e.value==='acheter';});
+  var specLocEls=specNouveaux.filter(function(e){return e.value==='louer';});
   var specTotal=specAchEls.reduce(function(t,e){return t+(parseInt(e.getAttribute('data-prix'),10)||0);},0);
   var specLoc=specLocEls.reduce(function(t,e){return t+(parseInt(e.getAttribute('data-location'),10)||0);},0);
+  var specReduction=specAchEls.reduce(function(t,e){return t+(st&&deja[e.name.slice(5)]==='louer'?(parseInt(e.getAttribute('data-location'),10)||0):0);},0);
   var specGain=Math.min(90,specEls.reduce(function(t,e){return t+(parseFloat(e.getAttribute('data-gain'))||0);},0));
-  var matLoc=matMode==='louer'?(330+100*b):0;
-  var matAch=matMode==='acheter'?(11600+3500*b):0;
-  var pisteLoc=pisteMode==='louer'?500:0;
-  var pistePrestataire=(b>0&&pisteMode!=='acheter')?500:0;
-  var pisteAch=pisteMode==='acheter'?50000:0;
-  var nbSalaries=b<=10?0:Math.ceil((b-10)/5); var coutSalaries=nbSalaries*3500;
-  var mensuel=(mode==='location'?750*b:0)+matLoc+Math.max(pisteLoc,pistePrestataire)+specLoc+coutSalaries;
+  // Matériel de base : déjà là jamais repayé, équipement des nouveaux boxes seul.
+  var matLoc=0, matAch=0, matReduction=0;
+  if(st&&matExist==='louer'&&matMode==='acheter'){matAch=11600+3500*totalBoxes;matReduction=330+100*boxesExist;}
+  else if(st&&matExist==='louer'){matLoc=100*b;}
+  else if(st&&matExist==='acheter'){matAch=3500*b;}
+  else if(matMode==='louer'){matLoc=330+100*totalBoxes;}
+  else if(matMode==='acheter'){matAch=11600+3500*totalBoxes;}
+  // Piste : déjà achetée = 0 à repayer, 0 loyer, revenus conservés.
+  var pisteLoc=0, pisteAch=0, pisteReduction=0, pistePrestataire=0;
+  if(st&&pisteExist==='acheter'){}
+  else if(st&&pisteExist==='louer'&&pisteMode==='acheter'){pisteAch=50000;pisteReduction=500;}
+  else if(st&&pisteExist==='louer'){}
+  else if(pisteMode==='louer'){pisteLoc=500;}
+  else if(pisteMode==='acheter'){pisteAch=50000;}
+  else if(totalBoxes>0&&!(st&&boxesExist>0))pistePrestataire=500;
+  var pisteEffective=st&&pisteExist==='acheter'?'acheter':pisteMode==='acheter'?'acheter':st&&pisteExist==='louer'?'louer':pisteMode;
+  var salariesExist=boxesExist<=10?0:Math.ceil((boxesExist-10)/5);
+  var nbSalaries=totalBoxes<=10?0:Math.ceil((totalBoxes-10)/5);
+  var salariesAjout=st?Math.max(0,nbSalaries-salariesExist):nbSalaries;
+  var coutSalaries=salariesAjout*3500;
+  var mensuelDelta=(mode==='location'?750*b:0)+matLoc+pisteLoc+specLoc+coutSalaries-matReduction-pisteReduction-specReduction;
+  var mensuel=mensuelExist+mensuelDelta+pistePrestataire+(st&&boxesExist>0&&pisteExist==='sans'?500:0);
   var suite=(mode==='location'?3000*b:mode==='achat'?15000*b:0)+matLoc+matAch+pisteLoc+pisteAch+specTotal+specLoc+coutSalaries;
   var marcheurMode=(specEls.find(function(e){return e.name==='spec-marcheur';})||{}).value||'sans';
   function estime(cle,actif){if(!actif||!marchePrestataires||!marchePrestataires[cle])return 0;return marchePrestataires[cle].mensuelEstime||0;}
-  var revenuPiste=estime('piste',pisteMode==='acheter')+estime('marcheur',marcheurMode==='acheter');
+  var revenuPiste=estime('piste',pisteEffective==='acheter')+estime('marcheur',marcheurMode==='acheter');
   choixValide=suite>0&&!(b>0&&mode==='sans');
   var parts=[];
-  parts.push(b===0?'0 box : aucun box loué ni acheté':mode==='location'?'Boxes loués : 1 loyer d’avance + 3 mois de caution par box ('+fmt(2250*b)+' de caution rendue en fin de location)':mode==='achat'?'Écurie achetée : '+fmt(15000*b)+' de suite, plus de loyer de boxes ensuite':'Choisis Louer les boxes ou Acheter l’écurie, ou mets 0 box');
-  if(matMode==='louer')parts.push('matériel de base loué fourni, hors piste : '+fmt(matLoc)+' / mois, premier mois payé de suite');
+  if(st&&pisteExist==='acheter')parts.push('ta piste déjà achetée est conservée : 0 fers à repayer, aucun loyer de piste, revenus prestataire inchangés');
+  if(st)parts.push('ajout à ta structure active ('+boxesExist+' box'+(boxesExist>1?'es':'')+' déjà là)');
+  parts.push(b===0?'0 box '+(st?'à ajouter':'')+': aucun box loué ni acheté':mode==='location'?'Boxes loués : 1 loyer d’avance + 3 mois de caution par box ('+fmt(2250*b)+' de caution rendue en fin de location)':mode==='achat'?'Écurie achetée : '+fmt(15000*b)+' de suite, plus de loyer de boxes ensuite':'Choisis Louer les boxes ou Acheter l’écurie, ou mets 0 box');
+  if(st&&matExist!=='sans'&&!(matExist==='louer'&&matMode==='acheter'))parts.push('matériel de base déjà là : non repayé'+(b>0?', seul l’équipement des nouveaux boxes s’ajoute':''));
+  else if(matMode==='louer')parts.push('matériel de base loué fourni, hors piste : '+fmt(matLoc)+' / mois, premier mois payé de suite');
   else if(matMode==='acheter')parts.push('matériel acheté hors piste : '+fmt(matAch)+' de suite');
-  else parts.push(b===0?'sans matériel':'sans matériel : box vide, matériel à louer ou acheter à part');
-  if(pisteMode==='louer')parts.push('piste de 1 500 m louée : 500 fers / mois, premier mois payé de suite');
-  else if(pisteMode==='acheter')parts.push('piste de 1 500 m achetée : 50 000 fers de suite, plus de location à payer, et tu deviens prestataire : dès aujourd’hui elle est déjà louée virtuellement, tu touches 500 fers par mois en entier, et chaque entraîneur locataire paie sa part normale entière, jamais divisée');
-  else if(b>0)parts.push('boxes sans piste à toi : tu paies la location normale de la piste du prestataire, 500 fers par mois en entier, débités chaque jour');
+  else parts.push(totalBoxes===0?'sans matériel':'sans matériel : box vide, matériel à louer ou acheter à part');
+  if(st&&pisteExist==='acheter')parts.push('piste déjà à toi, prestataire : déjà louée virtuellement, tu touches 500 fers par mois en entier, chaque entraîneur locataire paie sa part normale entière, jamais divisée');
+  else if(pisteAch>0)parts.push('piste de 1 500 m achetée : 50 000 fers de suite, plus de location à payer, et tu deviens prestataire : dès aujourd’hui elle est déjà louée virtuellement, tu touches 500 fers par mois en entier, jamais divisé');
+  else if(pisteLoc>0)parts.push('piste de 1 500 m louée : 500 fers / mois, premier mois payé de suite');
+  else if(st&&pisteExist==='louer')parts.push('piste déjà louée : location déjà dans tes charges, rien à repayer');
+  else if(totalBoxes>0)parts.push('boxes sans piste à toi : tu paies la location normale de la piste du prestataire, 500 fers par mois en entier, débités chaque jour');
   else parts.push('sans piste');
   if(specLoc>0)parts.push('matériel spécifique loué ('+specLocEls.map(function(e){return e.getAttribute('data-nom');}).join(', ')+') : '+fmt(specLoc)+' / mois, premier mois payé de suite');
   if(specTotal>0)parts.push('matériel spécifique acheté ('+specAchEls.map(function(e){return e.getAttribute('data-nom');}).join(', ')+') : '+fmt(specTotal)+' de suite');
-  if(nbSalaries>0)parts.push(nbSalaries+' salarié'+(nbSalaries>1?'s':'')+' obligatoire'+(nbSalaries>1?'s':'')+' après 10 chevaux, 1 par tranche de 5 : '+fmt(coutSalaries)+' / mois, premier mois payé de suite'); else parts.push('jusqu’à 10 chevaux, aucun salarié obligatoire');
+  if(salariesAjout>0)parts.push(salariesAjout+' salarié'+(salariesAjout>1?'s':'')+' obligatoire'+(salariesAjout>1?'s':'')+' après 10 chevaux, 1 par tranche de 5 : '+fmt(coutSalaries)+' / mois, premier mois payé de suite');
+  else parts.push('jusqu’à 10 chevaux, aucun salarié obligatoire');
   if(specEls.length>0)parts.push('matériel spécifique loué ou acheté : +'+fmtGain(specGain)+' % d’allocation, allocation ×'+fmtRatio(specGain)+' ; tout le matériel spécifique pris = +90 %, allocation ×1,90, quasiment doublée');
   var note=parts.join(' ; ')+'.';
-  document.getElementById('detail-mensuel-label').textContent='Charges par mois, hors consommables';
+  document.getElementById('detail-mensuel-label').textContent=st?'Charges par mois au total, structure actuelle + ajout, hors consommables':'Charges par mois, hors consommables';
   document.getElementById('detail-mensuel').textContent=fmt(mensuel)+' / mois';
   document.getElementById('detail-revenu-piste').textContent=revenuPiste?('+ '+fmt(revenuPiste)+' / mois touchés en entier, dès aujourd’hui'):'0 fers / mois pour le moment';
   var mp=marchePrestataires||{}, pp=mp.piste||{}, mm=mp.marcheur||{};
-  document.getElementById('detail-marche-prestataires').textContent='Marché aujourd’hui : piste '+ (pp.locataires||0) +' locataire(s), '+(pp.proprietaires||0)+' propriétaire(s) · marcheur '+(mm.locataires||0)+' locataire(s), '+(mm.proprietaires||0)+' propriétaire(s). Dès l’achat, piste et marcheur sont déjà loués virtuellement et travaillent : loyer entier touché chaque jour.';
+  document.getElementById('detail-marche-prestataires').textContent='Marché aujourd’hui : piste '+(pp.locataires||0)+' locataire(s), '+(pp.proprietaires||0)+' propriétaire(s) · marcheur '+(mm.locataires||0)+' locataire(s), '+(mm.proprietaires||0)+' propriétaire(s). Dès l’achat, piste et marcheur sont déjà loués virtuellement et travaillent : loyer entier touché chaque jour.';
   document.getElementById('detail-revenu-jour').textContent='≈ '+String(Math.round(revenuPiste*12/365*10)/10).replace('.',',')+' fers / jour estimés';
-  if(suite<=0)document.getElementById('prix-global').textContent='Rien choisi';
-  else if(mensuel>0)document.getElementById('prix-global').textContent=fmt(mensuel)+' / mois de charges';
+  if(suite<=0)document.getElementById('prix-global').textContent=st?'Rien à ajouter pour le moment':'Rien choisi';
+  else if(mensuel>0)document.getElementById('prix-global').textContent=fmt(suite)+' de suite pour '+(st?'l’ajout':'ce choix')+' · '+fmt(mensuel)+' / mois de charges au total';
   else if(revenuPiste>0)document.getElementById('prix-global').textContent=fmt(suite)+' de suite · + '+fmt(revenuPiste)+' / mois estimés en loyers prestataire';
   else document.getElementById('prix-global').textContent=fmt(suite)+' de suite';
-  document.getElementById('resume-choix').textContent=(b===0?'0 box':b+(b>1?' boxes':' box')+(mode==='location'?' loués':mode==='achat'?' achetés':' · choisis louer ou acheter'))+(matMode==='louer'?', matériel loué':matMode==='acheter'?', matériel acheté':', sans matériel')+(pisteMode==='louer'?', piste louée':pisteMode==='acheter'?', piste achetée':', sans piste')+(nbSalaries>0?', '+nbSalaries+' salarié'+(nbSalaries>1?'s':''):'')+(specEls.length>0?', + '+specEls.length+' matériel'+(specEls.length>1?'s':'')+' spécifique'+(specEls.length>1?'s':'')+' loué ou acheté':'');
-  document.getElementById('detail-conso').textContent=fmt(650*b)+' / mois';
-  document.getElementById('detail-salaries').textContent=nbSalaries+' salarié'+(nbSalaries>1?'s':'')+' · '+fmt(coutSalaries)+' / mois';
-  document.getElementById('detail-suite').textContent=fmt(suite);
+  document.getElementById('resume-choix').textContent=(st?'Structure actuelle : '+boxesExist+' box'+(boxesExist>1?'es':'')+(pisteExist==='acheter'?', piste déjà achetée conservée':'')+' · ajout : ':'')
+   +(b===0?'0 box':b+(b>1?' boxes':' box')+(mode==='location'?' loués':mode==='achat'?' achetés':' · choisis louer ou acheter'))
+   +(matMode==='louer'?', matériel loué':matMode==='acheter'?', matériel acheté':', sans matériel')
+   +(pisteEffective==='louer'?', piste louée':pisteEffective==='acheter'?', piste achetée':', sans piste')
+   +(nbSalaries>0?', '+nbSalaries+' salarié'+(nbSalaries>1?'s':''):'')
+   +(specEls.length>0?', + '+specEls.length+' matériel'+(specEls.length>1?'s':'')+' spécifique'+(specEls.length>1?'s':'')+' loué ou acheté':'');
+  document.getElementById('detail-conso').textContent=fmt(650*totalBoxes)+' / mois';
+  document.getElementById('detail-salaries').textContent=nbSalaries+' salarié'+(nbSalaries>1?'s':'')+' · '+fmt(nbSalaries*3500)+' / mois';
+  document.getElementById('detail-suite').textContent=fmt(suite)+(st?' pour l’ajout seul':'');
   document.getElementById('detail-gain').textContent='+'+fmtGain(specGain)+' % · ×'+fmtRatio(specGain);
   document.getElementById('detail-allocation').textContent=fmt(Math.round(10000*(1+specGain/100)));
   suiteActuelle=suite; majSolde();
-  var rienCoche=!document.querySelector('#choix-boxes input:checked');
-  if(rienCoche)document.getElementById('resume-choix').textContent='Rien coché pour le moment';
+  var rienCoche=!document.querySelector('#choix-boxes input:checked:not(:disabled)');
+  if(rienCoche&&!st)document.getElementById('resume-choix').textContent='Rien coché pour le moment';
   var br=document.getElementById('barre-resume'), bh=document.getElementById('valider-structure-haut'), bb=document.getElementById('valider-structure');
-  if(structureActive){br.textContent='Ta structure d’entraîneur est déjà active.';}
-  else if(rienCoche){br.textContent='Rien coché pour le moment : coche ce que tu veux, par exemple « Acheter la piste » seule.';}
-  else if(pisteMode==='acheter'&&b===0&&!matMode&&specEls.length===0){br.textContent='Piste seule cochée : 50 000 fers de suite. Clique sur Valider mon choix pour l’acheter.';}
-  else if(choixValide){br.textContent='Ton choix : '+fmt(suite)+' de suite'+(mensuel>0?', puis '+fmt(mensuel)+' / mois de charges':'')+'. Clique sur Valider mon choix quand tu es prêt.';}
-  else{br.textContent='Choix incomplet : si tu coches des boxes, choisis aussi Louer ou Acheter.';}
-  if(!structureActive){bh.disabled=!choixValide;bb.disabled=!choixValide;bh.textContent=pisteMode==='acheter'&&b===0?'Valider l’achat de la piste':'Valider mon choix';bb.textContent=bh.textContent;}
+  if(rienCoche)br.textContent=st
+    ?'Ta structure est active'+(pisteExist==='acheter'?', piste déjà achetée conservée et revenus prestataire en cours':'')+' : coche les boxes ou le matériel à ajouter, sans rien repayer de ce qui est déjà là.'
+    :'Rien coché pour le moment : coche ce que tu veux, par exemple « Acheter la piste » seule.';
+  else if(!st&&pisteMode==='acheter'&&b===0&&!matMode&&specEls.length===0)br.textContent='Piste seule cochée : 50 000 fers de suite. Clique sur Valider mon choix pour l’acheter.';
+  else if(choixValide)br.textContent=(st?'Ajout : ':'Ton choix : ')+fmt(suite)+' de suite'+(mensuel>0?', charges au total '+fmt(mensuel)+' / mois':'')
+    +(st&&pisteExist==='acheter'?', piste déjà achetée non repayée, revenus prestataire conservés':'')
+    +'. Clique sur '+(st?'Valider l’ajout':'Valider mon choix')+' quand tu es prêt.';
+  else br.textContent='Choix incomplet : si tu coches des boxes, choisis aussi Louer ou Acheter.';
+  bh.disabled=!choixValide;bb.disabled=!choixValide;
+  bh.textContent=st?'Valider l’ajout à ma structure':(pisteMode==='acheter'&&b===0?'Valider l’achat de la piste':'Valider mon choix');
+  bb.textContent=bh.textContent;
   document.getElementById('detail-note').innerHTML='<small>'+note+' Rien n’est payé à cette étape.</small>';
  }
- document.getElementById('choix-boxes').addEventListener('change',function(){confirmationStructure=false;calc();}); calc();
+ document.getElementById('choix-boxes').addEventListener('change',function(){confirmationStructure=false;cleAjout='';calc();}); calc();
 })();
 </script>
 <script src="/site.js?v=20270101entraineur1"></script>

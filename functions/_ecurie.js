@@ -1197,31 +1197,39 @@ export async function calculJour(db) {
     const proprios = {};
     for (const cle of Object.keys(PRESTATAIRE_LOYERS)) proprios[cle] = structs.filter((st) => equipementStructure(configStructure(st), cle) === 'acheter');
     for (const st of structs) {
-      if (!(st.mensuel > 0)) continue;
       const cfg = configStructure(st);
       const debut = new Date(Date.parse(st.cree + 'T12:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
-      let j = st.depuis < debut ? debut : st.depuis;
-      const jours = [];
-      while (j < auj && jours.length < 31) { jours.push(j); j = new Date(Date.parse(j + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10); }
-      if (jours.length) {
+      // Composantes mensuelles : la structure initiale et chaque ajout ont leur
+      // premier mois payé de suite, leurs charges démarrent 30 jours après leur
+      // validation, sans repayer ni retarder les charges déjà en cours.
+      const composantes = Array.isArray(cfg.composantes) && cfg.composantes.length
+        ? cfg.composantes : [{ mensuel: st.mensuel || 0, debut, depuis: st.depuis || st.cree }];
+      let totalDue = 0, joursMax = 0, configChange = false;
+      for (const comp of composantes) {
+        let j = (comp.depuis || comp.debut) < comp.debut ? comp.debut : (comp.depuis || comp.debut);
+        let n = 0;
+        while (j < auj && n < 31) { n++; j = new Date(Date.parse(j + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10); }
+        if (n > 0) { totalDue += (comp.mensuel || 0) * 12 / 365 * n; joursMax = Math.max(joursMax, n); comp.depuis = auj; configChange = true; }
+      }
+      if (joursMax > 0 && Math.round(totalDue) !== 0) {
         const ops = [];
         let loyersPrestataires = 0;
         for (const cle of Object.keys(PRESTATAIRE_LOYERS)) {
           if (!locatairePrestataire(st, cle)) continue;
           loyersPrestataires += PRESTATAIRE_LOYERS[cle];
         }
-        // Les propriétaires sont crédités en entier par reglerRevenusPrestataires
-        // (base virtuelle dès l'achat + loyer entier par locataire réel), pas ici :
-        // le locataire ne paie qu'une fois sa location normale.
-        const autres = Math.max(0, st.mensuel - loyersPrestataires);
-        const mAutres = autres * 12 / 365 * jours.length;
-        const mLoyers = loyersPrestataires * 12 / 365 * jours.length;
-        if (mAutres > 0) ops.push(...mouv(db, st.uid, auj, 'entraineur', -mAutres,
-          `Structure d'entraîneur : charges mensuelles hors piste/marcheur (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-${st.uid}-${auj}`));
+        const mLoyers = totalDue > 0 ? Math.min(totalDue, loyersPrestataires * 12 / 365 * joursMax) : 0;
+        const mAutres = totalDue - mLoyers;
+        if (Math.round(mAutres) !== 0) ops.push(...mouv(db, st.uid, auj, 'entraineur', -mAutres,
+          `Structure d'entraîneur : charges mensuelles hors piste/marcheur (${joursMax} jour${joursMax > 1 ? 's' : ''})`, null, `ent-${st.uid}-${auj}`));
         if (mLoyers > 0) ops.push(...mouv(db, st.uid, auj, 'entraineur', -mLoyers,
-          `Location piste/marcheur, part normale entière (${jours.length} jour${jours.length > 1 ? 's' : ''})`, null, `ent-loyers-${st.uid}-${auj}`));
-        ops.push(db.prepare('UPDATE ec_entraineurs SET depuis = ? WHERE uid = ?').bind(auj, st.uid));
+          `Location piste/marcheur, part normale entière (${joursMax} jour${joursMax > 1 ? 's' : ''})`, null, `ent-loyers-${st.uid}-${auj}`));
+        cfg.composantes = composantes;
+        ops.push(db.prepare('UPDATE ec_entraineurs SET depuis = ?, config = ? WHERE uid = ?').bind(auj, JSON.stringify(cfg), st.uid));
         await db.batch(ops);
+      } else if (configChange) {
+        cfg.composantes = composantes;
+        await db.prepare('UPDATE ec_entraineurs SET depuis = ?, config = ? WHERE uid = ?').bind(auj, JSON.stringify(cfg), st.uid).run();
       } else if (st.depuis < auj && auj <= debut) {
         await db.prepare('UPDATE ec_entraineurs SET depuis = ? WHERE uid = ?').bind(auj < debut ? auj : debut, st.uid).run();
       }
@@ -1607,14 +1615,153 @@ export function prixStructureEntraineur(d = {}) {
   const loyersPotentiels = { piste: piste === 'acheter' ? PRESTATAIRE_LOYERS.piste : 0, marcheur: marcheur && marcheur.mode === 'acheter' ? PRESTATAIRE_LOYERS.marcheur : 0 };
   return { boxes, modeBox, materiel, piste, specs, salaries, mensuel, suite, gain, revenuPiste, loyersPotentiels, netMensuel: mensuel };
 }
+
+// 02/01/2027 (Bruno) : ajout à une structure déjà active. Exemple : piste déjà
+// achetée seule, puis simulation de boxes : la piste est reconnue, jamais repayée,
+// aucun loyer de piste à payer, revenus prestataire conservés. Seuls les nouveaux
+// boxes, le nouveau matériel et les nouveaux équipements sont débités, une fois.
+export function prixAjoutStructureEntraineur(existante, d = {}) {
+  const cfg = configStructure(existante);
+  const boxesExist = existante.boxes || 0;
+  const brut = parseInt(d.boxes, 10);
+  const boxesAjout = Math.max(0, Math.min(12 - boxesExist, Number.isNaN(brut) ? 0 : brut));
+  const boxes = boxesExist + boxesAjout;
+  const modeBoxAjout = boxesAjout === 0 ? 'sans' : (d.modeBox === 'achat' ? 'achat' : d.modeBox === 'location' ? 'location' : 'sans');
+  const materielExist = cfg.materiel || 'sans';
+  const materielChoisi = ['louer', 'acheter'].includes(d.materiel) ? d.materiel : 'sans';
+  const pisteExist = cfg.piste || 'sans';
+  const pisteChoisie = ['louer', 'acheter'].includes(d.piste) ? d.piste : 'sans';
+  const specsExist = Array.isArray(cfg.specs) ? cfg.specs : [];
+  const specsMap = new Map(specsExist.map((x) => [x.cle, x.mode]));
+  const specsChoisis = [];
+  const vues = new Set();
+  for (const x of (Array.isArray(d.specs) ? d.specs : [])) {
+    const cle = String((x && x.cle) || ''), mode = x && x.mode;
+    if (!ENTRAINEUR_SPECS[cle] || vues.has(cle) || !['louer', 'acheter'].includes(mode)) continue;
+    vues.add(cle); specsChoisis.push({ cle, mode });
+  }
+  let suite = 0, mensuelPositif = 0, mensuelReduction = 0;
+  // Boxes ajoutés
+  if (modeBoxAjout === 'location') { suite += 3000 * boxesAjout; mensuelPositif += 750 * boxesAjout; }
+  if (modeBoxAjout === 'achat') suite += 15000 * boxesAjout;
+  // Matériel de base : déjà là = jamais repayé, seul l'équipement des nouveaux
+  // boxes s'ajoute ; nouveau matériel = prix selon le total de boxes ;
+  // passage location -> achat = achat complet, location arrêtée ensuite.
+  let materiel = materielExist;
+  if (materielExist === 'louer' && materielChoisi === 'acheter') {
+    suite += 11600 + 3500 * boxes; mensuelReduction += 330 + 100 * boxesExist; materiel = 'acheter';
+  } else if (materielExist === 'louer') {
+    suite += 100 * boxesAjout; mensuelPositif += 100 * boxesAjout;
+  } else if (materielExist === 'acheter') {
+    suite += 3500 * boxesAjout;
+  } else if (materielChoisi === 'louer') {
+    const m = 330 + 100 * boxes; suite += m; mensuelPositif += m; materiel = 'louer';
+  } else if (materielChoisi === 'acheter') {
+    suite += 11600 + 3500 * boxes; materiel = 'acheter';
+  }
+  // Piste : déjà achetée = conservée, 0 à repayer, 0 loyer, revenus prestataire
+  // inchangés. Louée -> achetée = 50 000 et location arrêtée. Nouvelle = prix normal.
+  let piste = pisteExist;
+  if (pisteExist === 'acheter') piste = 'acheter';
+  else if (pisteExist === 'louer' && pisteChoisie === 'acheter') { suite += 50000; mensuelReduction += 500; piste = 'acheter'; }
+  else if (pisteExist === 'sans' && pisteChoisie === 'acheter') { suite += 50000; piste = 'acheter'; }
+  else if (pisteExist === 'sans' && pisteChoisie === 'louer') { suite += 500; mensuelPositif += 500; piste = 'louer'; }
+  // Matériel spécifique : déjà là = jamais repayé ni gain compté deux fois ;
+  // location -> achat = prix d'achat et location arrêtée ; nouveau = prix normal.
+  const specs = specsExist.map((x) => ({ cle: x.cle, mode: x.mode }));
+  for (const x of specsChoisis) {
+    const c = ENTRAINEUR_SPECS[x.cle], deja = specsMap.get(x.cle);
+    if (deja === 'acheter') continue;
+    if (deja === 'louer' && x.mode === 'acheter') {
+      suite += c.prix; mensuelReduction += c.location;
+      specs.find((y) => y.cle === x.cle).mode = 'acheter';
+    } else if (!deja) {
+      if (x.mode === 'louer') { suite += c.location; mensuelPositif += c.location; } else suite += c.prix;
+      specs.push({ cle: x.cle, mode: x.mode });
+    }
+  }
+  const gain = Math.min(90, specs.reduce((t, x) => t + (ENTRAINEUR_SPECS[x.cle] ? ENTRAINEUR_SPECS[x.cle].gain : 0), 0));
+  const salariesExist = boxesExist <= 10 ? 0 : Math.ceil((boxesExist - 10) / 5);
+  const salaries = boxes <= 10 ? 0 : Math.ceil((boxes - 10) / 5);
+  const salariesAjout = Math.max(0, salaries - salariesExist);
+  suite += salariesAjout * 3500; mensuelPositif += salariesAjout * 3500;
+  const mensuelDelta = mensuelPositif - mensuelReduction;
+  const mensuel = Math.max(0, (existante.mensuel || 0) + mensuelDelta);
+  const marcheur = specs.find((x) => x.cle === 'marcheur');
+  const loyersPotentiels = { piste: piste === 'acheter' ? PRESTATAIRE_LOYERS.piste : 0,
+    marcheur: marcheur && marcheur.mode === 'acheter' ? PRESTATAIRE_LOYERS.marcheur : 0 };
+  const modeBox = boxesAjout === 0 ? (cfg.modeBox || 'sans')
+    : (boxesExist === 0 || cfg.modeBox === modeBoxAjout ? modeBoxAjout : 'mixte');
+  return { boxes, boxesAjout, modeBox, modeBoxAjout, materiel, piste, specs, salaries,
+    mensuel, mensuelDelta, mensuelPositif, mensuelReduction, suite, gain, loyersPotentiels };
+}
+
 export async function validerStructureEntraineur(db, uid, d = {}) {
   const j = await db.prepare('SELECT nom, tresor, bloque FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return { erreur: 'Créez d’abord votre écurie pour devenir entraîneur.' };
   if (j.bloque) return { erreur: 'Compte bloqué.' };
   let existante = null;
-  try { existante = await db.prepare('SELECT config, boxes, mensuel, suite, gain, cree FROM ec_entraineurs WHERE uid = ?').bind(uid).first(); } catch (e) {}
-  if (existante) return { erreur: 'Ta structure d’entraîneur est déjà active : elle ne sera pas débitée une deuxième fois.',
-    structure: { ...existante, config: JSON.parse(existante.config) }, tresor: j.tresor };
+  try { existante = await db.prepare('SELECT config, boxes, mensuel, suite, gain, cree, depuis FROM ec_entraineurs WHERE uid = ?').bind(uid).first(); } catch (e) {}
+  if (existante) {
+    // Ajout à la structure active : ce qui est déjà là (piste achetée comprise)
+    // n'est jamais repayé, seuls les nouveaux éléments sont débités, une fois.
+    const cfgExist = configStructure(existante);
+    const cleAjout = String(d.cleAjout || '').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 60);
+    if (cleAjout) {
+      const deja = await db.prepare('SELECT id FROM ec_mouv WHERE cle = ?').bind(`ent-ajout-${uid}-${cleAjout}`).first();
+      if (deja) return { erreur: 'Cet ajout est déjà validé : il ne sera pas débité une deuxième fois.',
+        structure: { ...existante, config: cfgExist }, tresor: j.tresor };
+    }
+    const p = prixAjoutStructureEntraineur(existante, d);
+    if (p.boxesAjout > 0 && p.modeBoxAjout === 'sans') return { erreur: 'Choisis Louer les boxes ou Acheter l’écurie pour les boxes à ajouter, ou mets 0 box à ajouter.',
+      structure: { ...existante, config: cfgExist }, tresor: j.tresor };
+    if (p.suite <= 0) return { erreur: cfgExist.piste === 'acheter'
+        ? 'Ta piste déjà achetée est bien reconnue et conservée, sans rien à repayer. Coche des boxes ou du matériel à ajouter pour valider un ajout.'
+        : 'Coche des boxes ou du matériel à ajouter à ta structure : ce qui est déjà là ne sera pas repayé.',
+      structure: { ...existante, config: cfgExist }, tresor: j.tresor };
+    if (j.tresor < p.suite) return { erreur: `Solde insuffisant : cet ajout coûte ${fmt(p.suite)} fers de suite, il te reste ${fmt(j.tresor)} fers. Ta structure actuelle, piste comprise, reste inchangée.`,
+      structure: { ...existante, config: cfgExist }, tresor: j.tresor };
+    const auj = jourParis(0);
+    const debutInitial = new Date(Date.parse(existante.cree + 'T12:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
+    const composantes = Array.isArray(cfgExist.composantes) && cfgExist.composantes.length
+      ? cfgExist.composantes.map((c) => ({ ...c }))
+      : [{ mensuel: existante.mensuel || 0, debut: debutInitial, depuis: existante.depuis || existante.cree }];
+    if (p.mensuelPositif > 0) {
+      const debut = new Date(Date.parse(auj + 'T12:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
+      composantes.push({ mensuel: p.mensuelPositif, debut, depuis: debut });
+    }
+    if (p.mensuelReduction > 0) {
+      const debut = auj > debutInitial ? auj : debutInitial;
+      composantes.push({ mensuel: -p.mensuelReduction, debut, depuis: debut });
+    }
+    const config = { ...cfgExist, modeBox: p.modeBox, materiel: p.materiel, piste: p.piste, specs: p.specs,
+      salaries: p.salaries, loyersPotentiels: p.loyersPotentiels, composantes,
+      ajouts: [...(Array.isArray(cfgExist.ajouts) ? cfgExist.ajouts : []),
+        { cle: cleAjout || auj, jour: auj, boxesAjout: p.boxesAjout, suite: p.suite, mensuelDelta: p.mensuelDelta }] };
+    const suiteTotale = (existante.suite || 0) + p.suite;
+    const cleMouv = cleAjout ? `ent-ajout-${uid}-${cleAjout}` : `ent-ajout-${uid}-${auj}-${suiteTotale}`;
+    // Mise à jour conditionnelle + débit dans le même lot : un double clic ou un
+    // renvoi ne peut ni ajouter deux fois ni débiter deux fois.
+    await db.batch([
+      db.prepare('UPDATE ec_entraineurs SET config = ?, boxes = ?, mensuel = ?, suite = ?, gain = ? WHERE uid = ? AND config = ? AND boxes = ?')
+        .bind(JSON.stringify(config), p.boxes, p.mensuel, suiteTotale, p.gain, uid, existante.config, existante.boxes),
+      db.prepare(`INSERT OR IGNORE INTO ec_mouv (uid, jour, type, montant, libelle, cheval, cle)
+        SELECT ?, ?, 'entraineur', ?, ?, NULL, ? WHERE changes() > 0`)
+        .bind(uid, auj, -p.suite,
+          `Ajout à la structure d’entraîneur : ${p.boxesAjout} box${p.boxesAjout > 1 ? 'es' : ''} ajouté${p.boxesAjout > 1 ? 's' : ''}${cfgExist.piste === 'acheter' ? ', piste déjà achetée conservée sans rien repayer, revenus prestataire inchangés' : ''}, ${fmt(p.mensuel)} fers / mois de charges ensuite`,
+          cleMouv),
+      db.prepare('UPDATE ec_joueurs SET tresor = tresor + ? WHERE uid = ? AND changes() > 0').bind(-p.suite, uid),
+    ]);
+    const stApres = await db.prepare('SELECT config, boxes, mensuel, suite, gain, cree FROM ec_entraineurs WHERE uid = ?').bind(uid).first();
+    const mouvApres = await db.prepare('SELECT id FROM ec_mouv WHERE cle = ?').bind(cleMouv).first();
+    if (!mouvApres) return { erreur: 'Cet ajout est déjà validé : il ne sera pas débité une deuxième fois.',
+      structure: stApres ? { ...stApres, config: JSON.parse(stApres.config) } : { ...existante, config: cfgExist }, tresor: j.tresor };
+    try { await reglerRevenusPrestataires(db, auj); } catch (e) {}
+    const apres = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(uid).first();
+    try { await fil(db, 'ecurie', `🏠 ${j.nom} agrandit sa structure d’entraîneur : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.piste === 'acheter' ? ' et sa piste de 1 500 m' : ''}`); } catch (e) {}
+    return { ok: true, ajout: true, ajoutSuite: p.suite, tresor: apres ? apres.tresor : j.tresor - p.suite,
+      structure: { config, boxes: p.boxes, mensuel: p.mensuel, suite: suiteTotale, gain: p.gain, cree: existante.cree } };
+  }
   const etat = await etatEntraineur(db, uid);
   const seuil = seuilPermis();
   if (!etat || etat.fortune < seuil) return { erreur: `Permis d’entraîner : il faut ${fmt(seuil)} fers de fortune globale. Ta fortune actuelle : ${fmt(etat ? etat.fortune : 0)} fers.` };
@@ -1623,7 +1770,9 @@ export async function validerStructureEntraineur(db, uid, d = {}) {
   if (p.suite <= 0) return { erreur: 'Choisis au moins une chose : par exemple 0 box, sans matériel, et Acheter la piste seule.' };
   if (j.tresor < p.suite) return { erreur: `Solde insuffisant : ce choix coûte ${fmt(p.suite)} fers de suite, il te reste ${fmt(j.tresor)} fers. Réduis les boxes ou le matériel.` };
   const auj = jourParis(0);
-  const config = { modeBox: p.modeBox, materiel: p.materiel, piste: p.piste, specs: p.specs, salaries: p.salaries, loyersPotentiels: p.loyersPotentiels };
+  const debutCharges = new Date(Date.parse(auj + 'T12:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
+  const config = { modeBox: p.modeBox, materiel: p.materiel, piste: p.piste, specs: p.specs, salaries: p.salaries, loyersPotentiels: p.loyersPotentiels,
+    composantes: [{ mensuel: p.mensuel, debut: debutCharges, depuis: debutCharges }], ajouts: [] };
   try {
     await db.prepare('INSERT INTO ec_entraineurs (uid, config, boxes, mensuel, suite, gain, cree, depuis) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(uid, JSON.stringify(config), p.boxes, p.mensuel, p.suite, p.gain, auj, auj).run();
@@ -1640,7 +1789,7 @@ export async function validerStructureEntraineur(db, uid, d = {}) {
   try { await reglerRevenusPrestataires(db, auj); } catch (e) {}
   const apres = await db.prepare('SELECT tresor FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   try { await fil(db, 'ecurie', `🏠 ${j.nom} ouvre sa structure d’entraîneur : ${p.boxes} box${p.boxes > 1 ? 'es' : ''}${p.boxes === 0 && p.piste === 'acheter' ? ' et une piste de 1 500 m' : ''}`); } catch (e) {}
-  return { ok: true, tresor: apres ? apres.tresor : j.tresor - p.suite,
+  return { ok: true, ajoutSuite: p.suite, tresor: apres ? apres.tresor : j.tresor - p.suite,
     structure: { config, boxes: p.boxes, mensuel: p.mensuel, suite: p.suite, gain: p.gain, cree: auj } };
 }
 
