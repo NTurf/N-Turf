@@ -363,11 +363,6 @@ Pour consulter toutes les courses enregistrées depuis 2014, pour toi seul : <a 
 <details class="fam" id="famPronos"><summary class="famt">Autres pronostics</summary><div class="grille">
 <section class="card" id="cCtrl"><h2>🔎 Contre-contrôle des tickets</h2><p style="color:var(--soft)">Pour chaque Quinté+ : rapports reçus du PMU, rapports lus par le site, et alerte si une combinaison gagnante n'a pas trouvé son rapport.</p><div id="ctrl"><p class="empty">Chargement…</p></div></section>
 
-<section class="card" id="cVideosVitrine" hidden style="grid-column:1/-1;border:2px solid var(--gold)">
-<h2>🎬📷 TA-GA-DADA · modération après coup <span class="alerte" id="badgeVideos" hidden></span></h2>
-<p style="color:var(--soft)">Publication directe, comme sur TikTok : les vidéos et les photos des pronostiqueurs, des Coulisses des Courses et des Repérés de Fanny paraissent tout de suite, tu n’as pas à tout visionner. Les membres peuvent signaler ; dès trois signalements, l’envoi est masqué en attendant ton contrôle. Ici, tu remets en ligne ou tu retires, seulement au cas où.</p>
-<div id="videosVitrine"><p class="empty">Chargement…</p></div>
-</section>
 <section class="card"><h2>📰 Ticket du jour</h2><p style="color:var(--soft)">Qui peut publier (Hippodrome, modérateurs…), sous quel nom, et quels tickets. Publications supprimées.</p><p><a class="btn" href="/admin-td.html">Gérer les contributeurs</a></p></section>
 <section class="card" id="cConcours" hidden><h2>Joueurs du concours</h2><p style="color:var(--soft)">Qui a joué le Quinté+ du jour et avec quels chevaux, même avant la course. Visible de toi seul.</p><p><a class="btn" href="/admin-concours.html">Voir les joueurs</a></p></section>
 <section class="card"><h2>Fiches pronostic ✍</h2><p style="color:var(--soft)">Le modèle commun à toutes les fiches pronostic du site : statut, commentaire, Pour et Contre de chaque cheval (Ticket de Bruno, Hippodrome, Fanny, pronostiqueurs).</p><p><a class="btn" href="/fiche-cheval.html">Fiches du jour</a> <a class="btn ghost" href="/fiche-cheval.html?demain=1">Préparer demain</a></p></section>
@@ -451,6 +446,12 @@ document.getElementById('detGo').onclick = function(){
 <section class="card" style="border-color:var(--gold)"><h2>Historique des tickets (une seule fois)</h2><p style="color:var(--soft)">Reprend dans le site les tickets de l'ancienne page (bilan du 17 au 21/11, puis 22 et 23/11). L'historique du course par course, lui, se met tout seul quand tu publies ton fichier course par course.</p><p><a class="btn" href="/admin-import-historique.html">Importer l&#39;historique des tickets</a></p></section>
 </div></details>
 </div>
+<!-- Envois Paddock tout en bas (02/01/2027, demande de Bruno) : ils ne doivent pas écraser les cartes importantes de l’Administration. -->
+<section class="card" id="cVideosVitrine" hidden style="border:1px solid var(--line);margin-top:18px">
+<h2>Paddock · envois signalés et derniers envois publiés <span class="alerte" id="badgeVideos" hidden></span></h2>
+<p style="color:var(--soft);margin:4px 0 8px">En bas de page, après les cartes importantes. Publication directe, modération après coup seulement si un envoi est signalé.</p>
+<div id="videosVitrine"><p class="empty">Chargement…</p></div>
+</section>
 </main>
 <script>
 // Sommaire de l'Administration : une seule partie ouverte à la fois.
