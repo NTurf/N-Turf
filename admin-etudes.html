@@ -16,8 +16,8 @@
 <div id="zone" hidden>
 <div id="modeJour"></div>
 <section class="card">
-<p style="color:var(--soft)">Choisis la rubrique : les pages déjà déposées pour cette journée s'affichent ci-dessous. Ajouter une image la met à la suite des autres, le ✕ sous une page retire cette page seule, et publier garde toutes les pages affichées. Les pages Quinté d'Hervé envoyées dans le salon Muse sont déposées automatiquement en mode demain, français et anglais : ce dépôt manuel reste le secours.</p>
-<div class="pills"><button type="button" class="pill on" data-g="etquinte">Quinté+</button><button type="button" class="pill" data-g="etquinte-en">Quinté+ English</button><button type="button" class="pill" data-g="etout">Outsiders</button><button type="button" class="pill" data-g="ettrot">Trotteurs</button></div>
+<p style="color:var(--soft)">Choisis la rubrique : les pages déjà déposées pour cette journée s'affichent ci-dessous. Ajouter une image la met à la suite des autres, le ✕ sous une page retire cette page seule, et publier garde toutes les pages affichées. Les pages Quinté et Super Pick 5 d'Hervé envoyées dans le salon Muse sont déposées automatiquement en mode demain : ce dépôt manuel reste le secours, chaque rubrique séparée.</p>
+<div class="pills"><button type="button" class="pill on" data-g="etquinte">Quinté+</button><button type="button" class="pill" data-g="etquinte-en">Quinté+ English</button><button type="button" class="pill" data-g="etpick5">Super Pick 5</button><button type="button" class="pill" data-g="etout">Outsiders</button><button type="button" class="pill" data-g="ettrot">Trotteurs</button></div>
 <p class="note2" id="gInfo">Tu publies dans <b>Études Quinté+</b>. Les autres rubriques ne sont pas touchées.</p>
 <label class="lab" style="flex-direction:column;align-items:stretch">Titre (facultatif)<input id="titre" placeholder="ex. Étude Quinté+ du 24/11 – Deauville" style="width:100%"></label>
 <input type="file" id="fichiers" accept="image/*" multiple style="width:100%;padding:12px;background:var(--navy2);border:1px dashed var(--gold);border-radius:10px;color:var(--txt)">
@@ -31,7 +31,7 @@
 <script src="/site.js?v=20261230audiopronomenu1"></script>
 <script src="/attente.js?v=20261129v"></script>
 <script>
-var IMGS = [], G = 'etquinte', CHARGE = false, MODIFIE = false, NOMS = { etquinte: 'Études Quinté+', 'etquinte-en': 'Études Quinté+ (anglais)', etr1: 'Études Réunion 1', etout: 'Études outsiders', ettrot: 'Études trotteurs' };
+var IMGS = [], G = 'etquinte', CHARGE = false, MODIFIE = false, NOMS = { etquinte: 'Études Quinté+', 'etquinte-en': 'Études Quinté+ (anglais)', etr1: 'Études Réunion 1', etout: 'Études outsiders', ettrot: 'Études trotteurs', etpick5: 'Photos Super Pick 5' };
 function $(i){ return document.getElementById(i); }
 function alleger(file){
   return new Promise(function(ok, ko){
@@ -101,7 +101,7 @@ function chargerExistantes(){
 }
 NTURF_MOI.then(function(m){
   if (!(m.connecte && (m.publier || m.hippo))) { $('refus').hidden = false; return; }
-  if (!m.publier) { document.querySelectorAll('.pill[data-g]').forEach(function(b){ if (!['etquinte','etquinte-en'].includes(b.getAttribute('data-g'))) b.hidden = true; }); }
+  if (!m.publier) { document.querySelectorAll('.pill[data-g]').forEach(function(b){ if (!['etquinte','etquinte-en','etpick5'].includes(b.getAttribute('data-g'))) b.hidden = true; }); }
   $('zone').hidden = false; NTA.barre($('modeJour'));
   document.querySelectorAll('.pill[data-g]').forEach(function(b){
     b.onclick = function(){

@@ -1,8 +1,8 @@
 import { json, initDb, currentUser, peutPublier, peutHippo, lireContenu, ecrireContenu, noDb } from '../../_auth.js';
 
-const RUBRIQUES = ['quinte', 'pick5', 'etquinte', 'etquinte-en', 'etr1', 'etout', 'ettrot'];
+const RUBRIQUES = ['quinte', 'pick5', 'etquinte', 'etquinte-en', 'etpick5', 'etr1', 'etout', 'ettrot'];
 function droit(u, g) {
-  return peutHippo(u) && (peutPublier(u) || ['quinte', 'pick5', 'etquinte', 'etquinte-en'].includes(g));
+  return peutHippo(u) && (peutPublier(u) || ['quinte', 'pick5', 'etquinte', 'etquinte-en', 'etpick5'].includes(g));
 }
 
 // Relit une image déjà déposée, pour que l'éditeur affiche les pages

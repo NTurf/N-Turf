@@ -7,7 +7,7 @@ export async function onRequestGet({ request, env }) {
   const u = await currentUser(env.DB, request);
   if (!u) return json({ erreur: 'Connectez-vous pour voir cette page.' }, 401);
   const out = {};
-  for (const g of ['etquinte', 'etquinte-en', 'etr1', 'etout', 'ettrot']) out[g] = await lireContenu(env.DB, 'hippo_' + g);
+  for (const g of ['etquinte', 'etquinte-en', 'etpick5', 'etr1', 'etout', 'ettrot']) out[g] = await lireContenu(env.DB, 'hippo_' + g);
   // Date du Quinté+ réellement affiché : le soir, l'analyse Hippodrome peut
   // déjà être sur demain alors que le contenu Quinté+ est encore sur
   // aujourd'hui. On retient la plus récente des deux dates, pour que les
