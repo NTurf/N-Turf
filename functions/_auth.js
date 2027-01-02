@@ -13,6 +13,11 @@ export function json(data, status = 200, headers = {}) {
 let ready = false;
 export async function initDb(db) {
   if (ready) return;
+  // 02/01/2027 (Bruno : pages longues à afficher) : marqueur en base, sinon chaque
+  // nouvelle instance rejouait créations + colonnes avant la moindre réponse.
+  try {
+    if (await db.prepare("SELECT 1 FROM contenu WHERE cle = 'prep_auth_v1'").first()) { ready = true; return; }
+  } catch (e) { /* première fois : on prépare ci-dessous */ }
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,6 +45,7 @@ export async function initDb(db) {
   for (const col of ['moderateur INTEGER NOT NULL DEFAULT 0', 'publier INTEGER NOT NULL DEFAULT 0', 'banni INTEGER NOT NULL DEFAULT 0', 'hippo INTEGER NOT NULL DEFAULT 0', 'vu INTEGER', 'redacteur INTEGER NOT NULL DEFAULT 0', 'equipe INTEGER NOT NULL DEFAULT 0', 'fanny INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE users ADD COLUMN ' + col).run(); } catch (e) { /* déjà là */ }
   }
+  try { await db.prepare("INSERT OR IGNORE INTO contenu (cle, data) VALUES ('prep_auth_v1', '1')").run(); } catch (e) {}
   ready = true;
 }
 
