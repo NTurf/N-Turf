@@ -387,22 +387,31 @@
   if(d&&d.joueur){afficherStructure(d.joueur.structure);marchePrestataires=d.joueur.prestataires||null;calc();}
   majSolde();
  }).catch(function(){majSolde();});
- document.getElementById('valider-structure').addEventListener('click',function(){
-  var btn=this,msg=document.getElementById('msg-structure');
-  if(structureActive)return;
-  if(!choixValide||suiteActuelle<=0){msg.textContent='Coche au moins une chose : par exemple « Acheter la piste » seule, sans box et sans matériel.';document.getElementById('barre-resume').textContent=msg.textContent;return;}
-  if(solde!==null&&solde<suiteActuelle){msg.textContent='Solde insuffisant pour ce choix : réduis les boxes ou le matériel.';return;}
-  if(!confirm('Valider ta structure d’entraîneur pour '+fmt(suiteActuelle)+' de suite ? Les charges mensuelles affichées suivront ensuite.'))return;
-  btn.disabled=true;if(btnH)btnH.disabled=true;msg.textContent='Validation…';document.getElementById('barre-resume').textContent='Validation…';
+ var envoiStructure=false, confirmationStructure=false;
+ function messageStructure(t){document.getElementById('msg-structure').textContent=t;document.getElementById('barre-resume').textContent=t;}
+ function validerStructure(){
+  var btn=document.getElementById('valider-structure'),btnH=document.getElementById('valider-structure-haut');
+  if(envoiStructure)return;
+  if(structureActive){messageStructure('Ta structure d’entraîneur est déjà active : elle ne sera pas débitée une deuxième fois.');return;}
+  if(!choixValide||suiteActuelle<=0){messageStructure('Coche au moins une chose : par exemple « Acheter la piste » seule, sans box et sans matériel.');return;}
+  if(solde===null){messageStructure('Connecte-toi à ton compte membre, puis recharge cette page pour valider. Rien n’a été débité.');return;}
+  if(solde<suiteActuelle){messageStructure('Solde insuffisant : ce choix coûte '+fmt(suiteActuelle)+' de suite, il te reste '+fmt(solde)+'. Rien n’a été débité.');return;}
+  if(!confirmationStructure){confirmationStructure=true;var libelle=(val('piste-mode')==='acheter'&&suiteActuelle===50000?'Confirmer l’achat de la piste · ':'Confirmer · ')+fmt(suiteActuelle)+' de suite';btn.textContent=libelle;btnH.textContent=libelle;messageStructure('Clique encore une fois sur « '+libelle+' » pour valider. Rien n’est encore débité.');return;}
+  envoiStructure=true;btn.disabled=true;btnH.disabled=true;btn.textContent='Validation en cours…';btnH.textContent='Validation en cours…';messageStructure('Validation en cours…');
   var specs=[].slice.call(document.querySelectorAll('input[name^="spec-"]:checked')).filter(function(e){return e.value!=='sans';}).map(function(e){return {cle:e.name.slice(5),mode:e.value};});
   fetch('/api/ecurie',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'entraineur_structure',boxes:parseInt(val('nb-box'),10)||0,modeBox:val('mode-box'),materiel:val('materiel-box'),piste:val('piste-mode'),specs:specs})})
-   .then(function(x){return x.json();}).then(function(d){
-    if(d.erreur){msg.textContent=d.erreur;document.getElementById('barre-resume').textContent=d.erreur;btn.disabled=false;if(btnH)btnH.disabled=false;return;}
+   .then(function(x){return x.text().then(function(t){var d;try{d=JSON.parse(t);}catch(e){throw new Error('Réponse illisible du serveur (code '+x.status+').');}if(!x.ok&&!d.erreur)throw new Error('Le serveur a refusé la validation (code '+x.status+').');return d;});})
+   .then(function(d){
+    envoiStructure=false;confirmationStructure=false;
+    if(d.erreur){var me=d.erreur+' Rien n’a été débité une deuxième fois.';if(d.structure)afficherStructure(d.structure);else calc();messageStructure(me);return;}
     if(typeof d.tresor==='number')solde=d.tresor;
     afficherStructure(d.structure);majSolde();
-    document.getElementById('barre-resume').textContent='Structure validée.';msg.textContent='Structure validée : '+fmt(d.structure.suite)+' débités une seule fois. Il te reste '+fmt(solde)+'.'+(d.structure.config&&d.structure.config.piste==='acheter'?' Tu es prestataire : les entraîneurs qui louent une piste te paieront son loyer, réparti entre propriétaires.':'');
-   }).catch(function(){msg.textContent='Validation impossible pour le moment, rien n’a été débité de ton côté visible. Réessaie dans un instant.';btn.disabled=false;});
- });
+    var ok='C’est validé : '+fmt(d.structure.suite)+' débités une seule fois. Il te reste '+fmt(solde)+'.'+(d.structure.config&&d.structure.config.piste==='acheter'?' Ta piste est achetée : tu es prestataire, les entraîneurs qui louent une piste te paieront son loyer, réparti entre propriétaires.':'');
+    messageStructure(ok);document.getElementById('etat-structure').innerHTML='<b>'+ok+'</b>';
+   }).catch(function(e){envoiStructure=false;confirmationStructure=false;var me='Validation impossible : '+(e&&e.message?e.message:'erreur inconnue')+' Vérifie ta structure avant de réessayer, pour ne pas payer deux fois.';calc();messageStructure(me);});
+ }
+ document.getElementById('valider-structure').addEventListener('click',validerStructure);
+ document.getElementById('valider-structure-haut').addEventListener('click',validerStructure);
  function calc(){
   var b=parseInt(val('nb-box'),10)||0, modeBrut=val('mode-box'), mode=b===0?'sans':modeBrut, matMode=val('materiel-box');
   var pisteMode=val('piste-mode');
@@ -464,7 +473,7 @@
   if(!structureActive){bh.disabled=!choixValide;bb.disabled=!choixValide;bh.textContent=pisteMode==='acheter'&&b===0?'Valider l’achat de la piste':'Valider mon choix';bb.textContent=bh.textContent;}
   document.getElementById('detail-note').innerHTML='<small>'+note+' Rien n’est payé à cette étape.</small>';
  }
- document.getElementById('choix-boxes').addEventListener('change',calc); calc();
+ document.getElementById('choix-boxes').addEventListener('change',function(){confirmationStructure=false;calc();}); calc();
 })();
 </script>
 <script src="/site.js?v=20270101entraineur1"></script>
