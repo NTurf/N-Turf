@@ -169,8 +169,10 @@ window.NTMedia = (function () {
       var jour = libelleJour ? libelleJour(v) : '';
       var tete;
       if (v.type === 'photo') {
-        tete = '<a class="ntmed-photo" href="' + E(v.embedUrl) + '" target="_blank" rel="noopener noreferrer">' +
-          '<img src="' + E(v.embedUrl) + '" alt="' + E(v.titre) + '" loading="lazy"></a>';
+        // 02/01/2027 (Bruno) : aucun clic sortant vers l'hébergeur (sa page
+        // demande un don). La photo s'agrandit dans N-TURF (visionneuse).
+        tete = '<span class="ntmed-photo">' +
+          '<img class="hpage" src="' + E(v.embedUrl) + '" alt="' + E(v.titre) + '" loading="lazy"></span>';
       } else {
         tete = '<button type="button" class="ntmed-cover" data-ntmed="' + E(v.embedUrl) + '" data-ntplat="' + E(v.plateforme) +
           '" aria-label="Lire la vidéo : ' + E(v.titre) + '">' +
@@ -180,8 +182,8 @@ window.NTMedia = (function () {
       return '<article class="ntmed-card">' + tete + '<div class="ntmed-txt">' +
         (jour ? '<small>' + E(jour) + '</small>' : '') + '<h3>' + E(v.titre) + '</h3>' +
         (v.description ? '<p>' + E(v.description) + '</p>' : '') +
-        '<a href="' + E(v.url) + '" target="_blank" rel="noopener noreferrer">' +
-        (v.type === 'photo' ? 'Voir la photo en grand ↗' : 'Ouvrir sur ' + E(v.plateformeNom) + ' ↗') + '</a></div></article>';
+        (v.type === 'photo' ? '' : '<a href="' + E(v.url) + '" target="_blank" rel="noopener noreferrer">' +
+        'Ouvrir sur ' + E(v.plateformeNom) + ' ↗</a>') + '</div></article>';
     }).join('') + '</div>';
   }
 
