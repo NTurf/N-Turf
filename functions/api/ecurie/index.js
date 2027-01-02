@@ -17,17 +17,29 @@ import { appliquerCadeauNouvelAn } from '../../_cadeau_nouvel_an.js';
 async function base(env, request) {
   if (!env.DB) return { r: noDb() };
   await initDb(env.DB);
-  // 02/01/2027 (Bruno : pages Racing Life longues à afficher) : préparations en parallèle.
-  await Promise.all([preparer(env.DB), prepChevaux(env.DB), prepEcurie(env.DB)]);
+  // 02/01/2027 (Bruno : pages Racing Life longues à afficher) : une fois les tables
+  // prêtes, un marqueur évite de rejouer toutes les créations/colonnes à chaque visite.
+  // À augmenter si prepEcurie/prepChevaux ajoutent un jour une table ou une colonne.
+  let dejaPret = false;
+  try { dejaPret = !!(await env.DB.prepare("SELECT 1 FROM ec_meta WHERE cle = 'prep_racing_life_v1'").first()); } catch (e) {}
+  if (!dejaPret) {
+    await Promise.all([preparer(env.DB), prepChevaux(env.DB), prepEcurie(env.DB)]);
+    try { await env.DB.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('prep_racing_life_v1', '1')").run(); } catch (e) {}
+  }
   const [, u] = await Promise.all([
     appliquerCadeauNouvelAn(env.DB).catch(() => {}),
     currentUser(env.DB, request),
   ]);
-  let testeur = false; try { testeur = await peutBanc(env.DB, u); } catch (e) { testeur = false; }
-  const ouvert = await estOuvert(env.DB);
-  // 20/12/2026 : écuries de groupe et carrière de course d'abord réservées à l'administrateur et aux testeurs, jusqu'à ce que Bruno les ouvre
-  const grOuv = (await meta(env.DB, 'groupes_ouvert', '0')) === '1';
-  return { db: env.DB, u, testeur, acces: await accesJeu(env.DB, u, testeur), ouvert, ouverture: ouvert ? 0 : await ouvertureDe(env.DB),
+  const [testeur, ouvert, grOuv] = await Promise.all([
+    peutBanc(env.DB, u).catch(() => false),
+    estOuvert(env.DB),
+    meta(env.DB, 'groupes_ouvert', '0').then((v) => v === '1'),
+  ]);
+  const [acces, ouverture] = await Promise.all([
+    accesJeu(env.DB, u, testeur),
+    ouvert ? Promise.resolve(0) : ouvertureDe(env.DB),
+  ]);
+  return { db: env.DB, u, testeur, acces, ouvert, ouverture,
     groupes: grOuv || !!(u && (u.role === 'admin' || testeur)), grOuv };
 }
 const regles = { capital: CAPITAL, parts: PARTS, pensions: PENSIONS, frais_an: FRAIS_AN, max_chevaux: MAX_CHEVAUX, max_principale: MAX_PRINCIPALE, max_cote: MAX_COTE, credit_jours: CREDIT_JOURS, supplement_mois: SUPPLEMENT_MOIS };

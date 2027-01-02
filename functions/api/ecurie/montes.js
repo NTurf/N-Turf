@@ -10,7 +10,12 @@ async function base(env, request) {
   if (!env.DB) return { r: noDb() };
   const db = env.DB;
   await initDb(db);
-  await Promise.all([preparer(db), prepEcurie(db), prepMonte(db)]);
+  let dejaPret = false;
+  try { dejaPret = !!(await db.prepare("SELECT 1 FROM ec_meta WHERE cle = 'prep_montes_v1'").first()); } catch (e) {}
+  if (!dejaPret) {
+    await Promise.all([preparer(db), prepEcurie(db), prepMonte(db)]);
+    try { await db.prepare("INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES ('prep_montes_v1', '1')").run(); } catch (e) {}
+  }
   const u = await currentUser(db, request);
   if (!u) return { r: json({ erreur: 'connexion' }, 401) };
   let testeur = false; try { testeur = await peutBanc(db, u); } catch (e) {}
