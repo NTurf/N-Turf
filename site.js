@@ -493,7 +493,8 @@ window.lienCheval = function(nom, pays, d){
   document.addEventListener('click', function(e){ if (!e.target.closest('.compart .cpd')) fermerCd(null); });
 
   // Bandeau défilant, le même sur toutes les pages
-  NTC('/api/public', 90).then(function(d){
+  // Bandeau pronostics seulement : ne pas lancer cet appel lourd dans Racing Life / Coulisses.
+  if (NT_MONDE === 'p') NTC('/api/public', 90).then(function(d){
     // 19/12/2026 (Bruno) : le bandeau défilant des pronostics n'apparaît que dans le monde Pronostics
     if (NT_MONDE !== 'p' || !d.bandeau || !d.bandeau.length) return;
     var e = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -505,7 +506,7 @@ window.lienCheval = function(nom, pays, d){
   }).catch(function(){});
   // 20/12/2026 (Bruno) : le bandeau défilant de Racing Life, vert, seulement dans le monde Racing Life : les dernières nouvelles
   // du fil des écuries (achats, ventes, courses, récits) et l'écurie en tête. Un appui ouvre le fil complet.
-  if (NT_MONDE === 'e') fetch('/api/ecurie?fil=1&n=15', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  if (NT_MONDE === 'e') setTimeout(function(){ fetch('/api/ecurie?fil=1&n=15', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
     var e = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var T = ((d && d.fil) || []).map(function(x){ return x.texte; });
     var mil = function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
@@ -522,7 +523,7 @@ window.lienCheval = function(nom, pays, d){
     sp.innerHTML = T.map(e).join(' &nbsp;<b style="color:#FFD15C">•</b>&nbsp; ');
     tk.hidden = false;
     requestAnimationFrame(function(){ sp.style.animationDuration = Math.max(25, Math.round(sp.scrollWidth / 55)) + 's'; });
-  }).catch(function(){});
+  }).catch(function(){}); }, 900);
 
   // Emplacements réservés aux futures publicités (vides et invisibles pour l'instant)
   var main = document.querySelector('main');

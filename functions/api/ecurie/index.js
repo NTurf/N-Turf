@@ -16,9 +16,13 @@ import { appliquerCadeauNouvelAn } from '../../_cadeau_nouvel_an.js';
 // Racing Life (18/12/2026) — API du jeu. Tant que Bruno ne l'a pas ouvert, seuls l'administrateur et les testeurs du Banc d'essai jouent.
 async function base(env, request) {
   if (!env.DB) return { r: noDb() };
-  await initDb(env.DB); await preparer(env.DB); await prepChevaux(env.DB); await prepEcurie(env.DB);
-  try { await appliquerCadeauNouvelAn(env.DB); } catch (e) { /* repris à la prochaine visite */ }
-  const u = await currentUser(env.DB, request);
+  await initDb(env.DB);
+  // 02/01/2027 (Bruno : pages Racing Life longues à afficher) : préparations en parallèle.
+  await Promise.all([preparer(env.DB), prepChevaux(env.DB), prepEcurie(env.DB)]);
+  const [, u] = await Promise.all([
+    appliquerCadeauNouvelAn(env.DB).catch(() => {}),
+    currentUser(env.DB, request),
+  ]);
   let testeur = false; try { testeur = await peutBanc(env.DB, u); } catch (e) { testeur = false; }
   const ouvert = await estOuvert(env.DB);
   // 20/12/2026 : écuries de groupe et carrière de course d'abord réservées à l'administrateur et aux testeurs, jusqu'à ce que Bruno les ouvre
@@ -56,20 +60,31 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // 25/12/2026 (Bruno) : fiche publique d'une écurie — l'économie du jeu est visible pour tout un chacun
   if (url.searchParams.has('fiche')) { const f = await ficheEcurie(b.db, url.searchParams.get('fiche')); return f ? json({ fiche: f }) : json({ erreur: 'Écurie introuvable.' }, 404); }
   // 20/12/2026 (Bruno) : allocations versées le jour même, une demi-heure après la course (le bandeau appelle souvent cette adresse)
-  if (url.searchParams.has('eleveur') || url.searchParams.has('entraineur')) { const fond2 = (async () => { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) {} })(); if (waitUntil) waitUntil(fond2); }
-  else { try { await avancerPartants(b.db, 4); await gainsDuJour(b.db); } catch (e) { /* repris au prochain passage */ } }
-  try { const p = avancerAnnuaire(b.db, 3).catch(() => {}); if (waitUntil) waitUntil(p); } catch (e) {} // marché à jour, sans latence d'affichage
+  // 02/01/2027 (Bruno) : les règlements de fond ne bloquent plus l'affichage des pages
+  // Racing Life. Ils tournent en arrière-plan à chaque visite, comme déjà pour Éleveur.
+  const fondGeneral = (async () => {
+    try { await avancerPartants(b.db, 4); } catch (e) {}
+    try { await gainsDuJour(b.db); } catch (e) {}
+    try { await calculJour(b.db); } catch (e) {}
+    try { await reglerMontes(b.db); } catch (e) {}
+    try { await avancerAnnuaire(b.db, 3); } catch (e) {}
+  })();
+  if (waitUntil) waitUntil(fondGeneral);
   // 20/12/2026 : le fil des écuries (public) et le bandeau de Racing Life (?fil=1&n=…&avant=id)
   if (url.searchParams.has('fil')) {
     const n = Math.max(1, Math.min(100, parseInt(url.searchParams.get('n') || '60', 10) || 60));
-    let tete = null, teteT = null;
-    try { const C = await classements(b.db); tete = C.patrimoine[0] || null; teteT = C.tresorerie[0] || null; } catch (e) {}
-    // 28/12/2026 (Bruno) : le gros score du concours Quinté+ Racing Life dans le bandeau, automatique chaque jour
-    let grosScore = null;
-    try { await initConcours(b.db); await calculerSiPret(b.db, parisJour()); grosScore = await grosScoreJour(b.db, 'tm'); } catch (e) {}
-    let ecuries = []; try { ecuries = ((await b.db.prepare('SELECT nom FROM ec_joueurs WHERE bloque = 0 ORDER BY LENGTH(nom) DESC LIMIT 200').all()).results || []).map((x) => x.nom); } catch (e) {}
-    return json({ ecuries, fil: await filLire(b.db, n, parseInt(url.searchParams.get('avant') || '0', 10) || 0), grosScore,
-      tete: tete ? { nom: tete.nom, patrimoine: tete.patrimoine } : null, teteT: teteT ? { nom: teteT.nom, tresor: teteT.tresor } : null });
+    const avant = parseInt(url.searchParams.get('avant') || '0', 10) || 0;
+    // Bandeau demandé à chaque page : réponse gardée 60 secondes, le fil reste frais à la minute.
+    const reponseFil = await cache(b.db, 'ec-fil-bandeau-' + n + '-' + avant, 60, async () => {
+      let tete = null, teteT = null;
+      try { const C = await classements(b.db); tete = C.patrimoine[0] || null; teteT = C.tresorerie[0] || null; } catch (e) {}
+      let grosScore = null;
+      try { await initConcours(b.db); await calculerSiPret(b.db, parisJour()); grosScore = await grosScoreJour(b.db, 'tm'); } catch (e) {}
+      let ecuries = []; try { ecuries = ((await b.db.prepare('SELECT nom FROM ec_joueurs WHERE bloque = 0 ORDER BY LENGTH(nom) DESC LIMIT 200').all()).results || []).map((x) => x.nom); } catch (e) {}
+      return { ecuries, fil: await filLire(b.db, n, avant), grosScore,
+        tete: tete ? { nom: tete.nom, patrimoine: tete.patrimoine } : null, teteT: teteT ? { nom: teteT.nom, tresor: teteT.tresor } : null };
+    });
+    return json(reponseFil);
   }
   if (!b.acces) return json({ acces: false, ouvert: b.ouvert, ouverture: b.ouverture, connecte: !!b.u, regles });
   // 26/12/2026 (Bruno : page Éleveur très lente) : servie avant les gros calculs, en parallèle,
@@ -77,8 +92,6 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (url.searchParams.has('eleveur')) {
     if (!b.u) return json({ erreur: 'connexion' }, 401);
     const fam = url.searchParams.get('fam') === 'Galop' ? 'Galop' : 'Trot', q = (url.searchParams.get('q') || '').slice(0, 30);
-    const fond = (async () => { try { await calculJour(b.db); } catch (e) {} try { await reglerMontes(b.db); } catch (e) {} })();
-    if (waitUntil) waitUntil(fond);
     let dispo = [], err = false, compteurs = { trot: 0, galop: 0 };
     const [dj, ann, joueur] = await Promise.all([
       droitsJoueur(b.db, b.u.id), annoncesDroits(b.db, b.u.id),
@@ -92,13 +105,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   }
   if (url.searchParams.has('entraineur')) {
     if (!b.u) return json({ erreur: 'connexion' }, 401);
-    const fond = (async () => { try { await calculJour(b.db); } catch (e) {} try { await reglerMontes(b.db); } catch (e) {} })();
-    if (waitUntil) waitUntil(fond);
     return json({ acces: true, ouvert: b.ouvert, joueur: await etatEntraineur(b.db, b.u.id) });
   }
-  try { await calculJour(b.db); } catch (e) { /* calcul repris au prochain passage */ }
-  // 20/12/2026 : les montes des jockeys / drivers du jeu, payées après la course
-  try { await reglerMontes(b.db); } catch (e) { /* repris au prochain passage */ }
   if (url.searchParams.has('palefrenier')) {
     if (!b.u) return json({ erreur: 'connexion' }, 401);
     return json({ acces: true, ouvert: b.ouvert, ...(await etatPalefrenier(b.db, b.u.id)) });
