@@ -296,7 +296,6 @@ window.lienCheval = function(nom, pays, d){
     ['/montes.html', 'Driver / jockey : montes et forme'],
     ['/eleveur-manager.html', 'Éleveur : mes droits d\'éleveur'],
     ['/entraineur-manager.html', 'Entraîneur'],
-    ['/metiers-manager.html', 'Permis d\'entraîner et d\'élever'],
     ['/reportage-manager.html', 'Écrire un reportage'],
     ['/mon-ecurie.html#annonces', 'Les petites annonces'],
     ['/fil-manager.html', 'Le fil des écuries'],
