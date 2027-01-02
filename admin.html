@@ -979,19 +979,22 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
     return 'Les pronostiqueurs';
   }
   function apercu(v){
-    if(v.type==='photo')return '<details style="margin-top:8px" open><summary style="cursor:pointer;font-weight:700">Voir la photo ici</summary><img src="'+H(v.embedUrl)+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="display:block;width:min(100%,430px);max-height:460px;object-fit:contain;border-radius:12px;background:#0D1E3D;margin-top:8px"></details>';
-    if(v.plateforme==='catbox'||v.plateforme==='quax'||v.plateforme==='pixeldrain')return '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Regarder la vidéo ici</summary><video src="'+H(v.embedUrl)+'" controls playsinline preload="metadata"'+(v.couverture?' poster="'+H(v.couverture)+'"':'')+' style="display:block;width:min(100%,430px);max-height:520px;border-radius:12px;background:#000;margin-top:8px"></video></details>';
-    return '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Voir l’aperçu ici</summary><iframe src="'+H(v.embedUrl)+'" title="'+H(v.titre)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="display:block;width:min(100%,430px);aspect-ratio:'+(v.plateforme==='tiktok'?'4/5':'16/9')+';border:0;border-radius:12px;background:#000;margin-top:8px"></iframe></details>';
+    // Fermé au départ : même avec beaucoup d'envois, la liste reste courte.
+    // On ouvre seulement l'envoi que Bruno veut contrôler.
+    if(v.type==='photo')return '<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:700">Voir la photo ici</summary><img src="'+H(v.embedUrl)+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="display:block;width:min(100%,520px);max-height:70vh;object-fit:contain;border:1px solid var(--line);background:#0D1E3D;margin-top:6px"></details>';
+    if(v.plateforme==='catbox'||v.plateforme==='quax'||v.plateforme==='pixeldrain')return '<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:700">Regarder la vidéo ici</summary><video src="'+H(v.embedUrl)+'" controls playsinline preload="none"'+(v.couverture?' poster="'+H(v.couverture)+'"':'')+' style="display:block;width:min(100%,520px);max-height:70vh;background:#000;margin-top:6px"></video></details>';
+    return '<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:700">Voir l’aperçu ici</summary><iframe src="'+H(v.embedUrl)+'" title="'+H(v.titre)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="display:block;width:min(100%,520px);aspect-ratio:'+(v.plateforme==='tiktok'?'4/5':'16/9')+';border:0;background:#000;margin-top:6px"></iframe></details>';
   }
   function carteVideo(v,actions){
-    return '<div style="display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0;flex-wrap:wrap">' +
-      (v.couverture?'<img src="'+H(v.couverture)+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:150px;max-width:42vw;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#0D1E3D">':'<span style="width:150px;max-width:42vw;aspect-ratio:16/9;border-radius:10px;background:#0D1E3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px">🎬</span>') +
-      '<div style="flex:1;min-width:220px"><b style="font-size:17px">'+H(v.pseudo)+'</b> · '+(v.type==='photo'?'📷 Photo':'🎬 Vidéo')+' · '+H(ou(v))+' · '+H(jour(v))+' · hébergé chez '+H(v.plateformeNom)+
-      (v.signalements?'<br><span style="color:#c62832;font-weight:800">⚑ '+v.signalements+' signalement'+(v.signalements>1?'s':'')+(v.motifs?' : '+H(v.motifs):'')+'</span>':'')+'<br><b>'+H(v.titre)+'</b>' +
-      (v.description?'<br><span style="white-space:pre-wrap">'+H(v.description)+'</span>':'') +
-      '<br><a href="'+H(v.url)+'" target="_blank" rel="noopener noreferrer">'+(v.type==='photo'?'Voir la photo en grand':'Ouvrir chez '+H(v.plateformeNom))+' ↗</a>' +
+    var vignette=(v.couverture||(v.type==='photo'?v.embedUrl:''));
+    return '<div style="display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:7px 0">' +
+      (vignette?'<img src="'+H(vignette)+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:72px;height:54px;flex:0 0 72px;object-fit:cover;border:1px solid var(--line);background:#0D1E3D">':'<span style="width:72px;height:54px;flex:0 0 72px;background:#0D1E3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">🎬</span>') +
+      '<div style="flex:1;min-width:0;line-height:1.35"><b>'+H(v.pseudo)+'</b> · '+(v.type==='photo'?'Photo':'Vidéo')+' · '+H(ou(v))+' · '+H(jour(v))+' · hébergé chez '+H(v.plateformeNom) +
+      (v.signalements?' · <span style="color:#c62832;font-weight:800">⚑ '+v.signalements+' signalement'+(v.signalements>1?'s':'')+(v.motifs?' : '+H(v.motifs):'')+'</span>':'') +
+      '<br><b>'+H(v.titre)+'</b>' +
+      (v.description?' · <span style="white-space:pre-wrap">'+H(v.description)+'</span>':'') +
       apercu(v) +
-      '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">'+actions+'</div></div></div>';
+      '<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+actions+'</div></div></div>';
   }
   function charger(){
     fetch('/api/admin/videos-vitrine',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.erreur||'Erreur');return d;});}).then(function(d){
@@ -999,10 +1002,28 @@ NTURF_MOI.then(function(m){ if (m.connecte && (m.role === 'admin' || m.publier))
       badge.hidden=!n; badge.textContent='⚠ '+n+' envoi'+(n>1?'s':'')+' signalé'+(n>1?'s':'');
       var bouton=document.querySelector('.sommaire button[data-cible="famPronos"]');
       if(bouton) bouton.textContent='📰 Autres pronostics'+(n?' · '+n+' envoi'+(n>1?'s':'')+' signalé'+(n>1?'s':''):'');
-      zone.innerHTML='<h3>Signalés, masqués en attendant ton contrôle ('+n+')</h3>' +
-        (n?d.attente.map(function(v){return carteVideo(v,'<button type="button" class="btn" data-vv="'+v.id+'">Remettre en ligne</button><button type="button" class="btn ghost" data-vx="'+v.id+'" style="color:#c62832;border-color:#c62832">Retirer définitivement</button>');}).join(''):'<p style="color:var(--soft)">Aucun envoi signalé pour le moment. Tu n’as rien à visionner.</p>') +
-        '<h3 style="margin-top:18px">Derniers envois publiés</h3>' +
-        ((d.recentes||[]).length?d.recentes.map(function(v){return carteVideo(v,'<button type="button" class="btn ghost" data-vx="'+v.id+'" style="color:#c62832;border-color:#c62832">Retirer du site</button>');}).join(''):'<p style="color:var(--soft)">Aucun envoi publié pour le moment.</p>');
+      // Liste courte même si beaucoup de membres publient : 8 lignes à la
+      // fois, puis « Afficher plus » par 8. Rien n'est chargé en grand.
+      var PAR_PAGE=8;
+      function liste(items,actions,quoi){
+        if(!items.length)return '<p style="color:var(--soft);margin:4px 0">Aucun envoi '+quoi+' pour le moment.</p>';
+        var html=items.map(function(v,i){
+          return '<div data-ligne-envoi'+(i>=PAR_PAGE?' hidden':'')+'>'+carteVideo(v,actions(v))+'</div>';
+        }).join('');
+        if(items.length>PAR_PAGE)html+='<button type="button" class="btn ghost" data-plus-envois style="margin-top:8px">Afficher plus d’envois ('+items.length+' au total)</button>';
+        return html;
+      }
+      zone.innerHTML='<h3 style="margin:0 0 4px">Signalés, masqués en attendant ton contrôle ('+n+')</h3>' +
+        liste(d.attente||[],function(v){return '<button type="button" class="btn" data-vv="'+v.id+'">Remettre en ligne</button><button type="button" class="btn ghost" data-vx="'+v.id+'" style="color:#c62832;border-color:#c62832">Retirer définitivement</button>';},'signalé') +
+        '<h3 style="margin:14px 0 4px">Derniers envois publiés ('+(d.recentes||[]).length+')</h3>' +
+        liste(d.recentes||[],function(v){return '<button type="button" class="btn ghost" data-vx="'+v.id+'" style="color:#c62832;border-color:#c62832">Retirer du site</button>';},'publié');
+      zone.querySelectorAll('[data-plus-envois]').forEach(function(b){b.onclick=function(){
+        // les lignes de cette liste seulement : celles avant ce bouton, jusqu'au titre
+        var avant=[];var el=b.previousElementSibling;
+        while(el&&el.tagName!=='H3'){if(el.hasAttribute&&el.hasAttribute('data-ligne-envoi')&&el.hidden)avant.unshift(el);el=el.previousElementSibling;}
+        avant.slice(0,PAR_PAGE).forEach(function(x){x.hidden=false;});
+        if(avant.length<=PAR_PAGE)b.remove();else b.textContent='Afficher plus d’envois ('+(avant.length-PAR_PAGE)+' restants)';
+      };});
       zone.querySelectorAll('[data-vv],[data-vr],[data-vx]').forEach(function(b){b.onclick=function(){
         if(b.hasAttribute('data-vx')&&!b.getAttribute('data-ok')){b.setAttribute('data-ok','1');b.textContent='Toucher encore pour retirer';return;}
         var action=b.hasAttribute('data-vv')?'valider':b.hasAttribute('data-vr')?'refuser':'supprimer';
