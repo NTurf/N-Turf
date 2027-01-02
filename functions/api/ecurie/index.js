@@ -75,6 +75,17 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // 02/01/2027 (Bruno) : les règlements de fond ne bloquent plus l'affichage des pages
   // Racing Life. Ils tournent en arrière-plan à chaque visite, comme déjà pour Éleveur.
   const fondGeneral = (async () => {
+    // 02/01/2027 (Bruno : toujours lent) : un seul passage de fond toutes les
+    // 3 minutes pour tout le site. Avant, chaque page relançait les cinq
+    // règlements en arrière-plan et ils se gênaient dans la même base.
+    let lancer = false;
+    try {
+      const maintenant = Date.now();
+      const r = await b.db.prepare("INSERT INTO ec_meta (cle, valeur) VALUES ('fond_racing_life', ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur WHERE CAST(ec_meta.valeur AS INTEGER) < ?")
+        .bind(String(maintenant), maintenant - 180000).run();
+      lancer = !!(r && r.meta && r.meta.changes > 0);
+    } catch (e) {}
+    if (!lancer) return;
     try { await avancerPartants(b.db, 4); } catch (e) {}
     try { await gainsDuJour(b.db); } catch (e) {}
     try { await calculJour(b.db); } catch (e) {}

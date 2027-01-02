@@ -7,7 +7,7 @@ if (location.hostname === 'n-turf.pages.dev') location.replace('https://n-turf.n
 document.addEventListener('click', function(e){
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   var a = e.target && e.target.closest ? e.target.closest('a[href^="https://racing-life.n-turf.net/"]') : null;
-  if (a && location.hostname !== 'racing-life.n-turf.net') { var u=new URL(a.href); if(u.pathname==='/'||u.pathname===''){u.pathname='/mon-ecurie.html';u.search='?de=nturf';u.hash='#chevaux';a.href=u.href;} }
+  // 02/01/2027 (Bruno) : le bouton Racing Life ouvre l'accueil Racing Life, pas Mon écurie.
   if (!window.matchMedia('(min-width: 901px) and (pointer: fine)').matches) return;
   if (!a || location.hostname === 'racing-life.n-turf.net') return;
   e.preventDefault();
@@ -358,7 +358,7 @@ window.lienCheval = function(nom, pays, d){
       return '<nav class="ntm" aria-label="Les trois mondes N-TURF">' +
         '<a href="' + base + '/acteurs.html"' + (m === 'a' ? ' class="on"' : '') + '><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>' +
         '<a href="' + base + '/#pronos"' + (m === 'p' ? ' class="on"' : '') + '><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>' +
-        '<a href="https://racing-life.n-turf.net/mon-ecurie.html?de=nturf#chevaux"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
+        '<a href="https://racing-life.n-turf.net/?de=nturf"' + (m === 'e' ? ' class="on"' : '') + '><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg tm"><span>Racing Life</span></a></nav>' +
         ''; })()) +
     (estRacingLifeAutonome ? '' : '<div class="ntrech" role="search"><input id="ntQ" type="search" placeholder="🔍 Rechercher un cheval, un entraîneur, un driver…" autocomplete="off" aria-label="Rechercher sur le site"><div class="ntrl" id="ntR" hidden></div></div>') +
     '<div class="ticker" id="ticker" hidden><span id="tickerText"></span></div>';
@@ -503,7 +503,7 @@ window.lienCheval = function(nom, pays, d){
   }).catch(function(){});
   // 20/12/2026 (Bruno) : le bandeau défilant de Racing Life, vert, seulement dans le monde Racing Life : les dernières nouvelles
   // du fil des écuries (achats, ventes, courses, récits) et l'écurie en tête. Un appui ouvre le fil complet.
-  if (NT_MONDE === 'e') setTimeout(function(){ fetch('/api/ecurie?fil=1&n=15', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+  if (NT_MONDE === 'e') setTimeout(function(){ NTC('/api/ecurie?fil=1&n=15', 60).then(function(d){
     var e = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var T = ((d && d.fil) || []).map(function(x){ return x.texte; });
     var mil = function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };

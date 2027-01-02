@@ -63,7 +63,7 @@ footer{text-align:center;padding:18px;color:#4F6B52;line-height:1.6}footer a{col
 <nav class="mondes" aria-label="Les trois mondes N-TURF">
 <a href="https://n-turf.net/acteurs.html"><img src="/img/accueil-coucher-720.jpg" alt=""><span>Coulisses des Courses</span></a>
 <a href="https://n-turf.net/#pronos"><img src="/banniere.png?v=3" alt="" class="lg"><span>Pronostics</span></a>
-<a href="/mon-ecurie.html#chevaux" class="on"><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg"><span>Racing Life</span></a>
+<a href="/" class="on"><img src="/icone-racing-life/512.png?v=20270101design3" alt="" class="lg"><span>Racing Life</span></a>
 </nav>
 <nav class="menu-racing" aria-label="Menu Racing Life">
 <a href="/mon-ecurie.html#chevaux">Mon écurie</a>
@@ -131,7 +131,7 @@ footer{text-align:center;padding:18px;color:#4F6B52;line-height:1.6}footer a{col
 // à un membre déjà connecté avec le compte commun.
 fetch('/api/moi',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(m){
   if(!m||!m.connecte)return;
-  if(location.hostname==='racing-life.n-turf.net' && !location.hash){location.replace('/mon-ecurie.html#chevaux');return;}
+  // 02/01/2027 (Bruno) : connecté ou non, l'accueil Racing Life reste l'accueil ; Mon écurie s'ouvre par son bouton.
   var b=document.querySelector('.menu-racing a.connexion');
   if(b){b.textContent=m.pseudoAffiche||m.pseudo||'Mon compte';b.href='/mon-ecurie.html#chevaux';}
   var h=document.querySelector('.auth h2'); if(h)h.textContent='Vous êtes connecté';

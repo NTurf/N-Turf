@@ -1325,7 +1325,9 @@ export async function etatJoueur(db, uid) {
   const j = await db.prepare('SELECT * FROM ec_joueurs WHERE uid = ?').bind(uid).first();
   if (!j) return null;
   const chevaux = (await db.prepare(`SELECT c.*, p.nb FROM ec_parts p JOIN ec_chevaux c ON c.id = p.cheval WHERE p.uid = ? AND c.etat = 'actif' ORDER BY c.id`).bind(uid).all()).results || [];
-  for (const c of chevaux) {
+  // 02/01/2027 (Bruno : Mon écurie lente) : les chevaux sont préparés en
+  // parallèle, au lieu d'attendre toutes les lectures d'un cheval puis du suivant.
+  await Promise.all(chevaux.map(async (c) => {
     c.pension = pensionDe(c.entr);
     const fe = await db.prepare('SELECT entr FROM ch_fiches WHERE pays = ? AND fam = ? AND nom = ?').bind(c.pays, c.fam, c.nom).first();
     c.entraineur = (fe && fe.entr) || '';
@@ -1376,17 +1378,22 @@ export async function etatJoueur(db, uid) {
       c.prochaine = pr ? { jour: pr.jour, reunion: pr.r, course: pr.c, hippo: pr.hippo, heure: pr.heure, prix: pr.prix } : null;
     } catch (e) { c.prochaine = null; }
     try { c.soins = await etatSoins(db, c, uid); } catch (e) { c.soins = null; }
-  }
-  const mouvs = ((await db.prepare('SELECT jour, type, montant, libelle FROM ec_mouv WHERE uid = ? ORDER BY id DESC LIMIT 40').bind(uid).all()).results || []).map((m) => ({ ...m, libelle: enFers(m.libelle) }));
-  // 21/12/2026 : trésorerie de concours, fortune globale et grade, primes d'éleveur mises de côté
-  const cmouvs = (await db.prepare('SELECT jour, type, montant, libelle FROM ec_cmouv WHERE uid = ? ORDER BY id DESC LIMIT 30').bind(uid).all()).results || [];
-  let fortune = null; try { const C = await classements(db); fortune = C.fortunes ? C.fortunes[uid] : null; } catch (e) {}
+  }));
+  const [mouvsBruts, cmouvs, fortuneClassement, reserveBrute] = await Promise.all([
+    db.prepare('SELECT jour, type, montant, libelle FROM ec_mouv WHERE uid = ? ORDER BY id DESC LIMIT 40').bind(uid).all(),
+    db.prepare('SELECT jour, type, montant, libelle FROM ec_cmouv WHERE uid = ? ORDER BY id DESC LIMIT 30').bind(uid).all(),
+    classements(db).then((C) => C.fortunes ? C.fortunes[uid] : null).catch(() => null),
+    db.prepare('SELECT COALESCE(SUM(montant), 0) s FROM ec_eprimes WHERE uid = ? AND paye = 0').bind(uid).first(),
+  ]);
+  const mouvs = ((mouvsBruts && mouvsBruts.results) || []).map((m) => ({ ...m, libelle: enFers(m.libelle) }));
+  const cmouvsListe = (cmouvs && cmouvs.results) || [];
+  let fortune = fortuneClassement;
   if (fortune == null) fortune = j.tresor + (j.tresor_c || 0) + chevaux.reduce((t, c) => t + Math.round((c.valeur || 0) * c.nb / PARTS), 0);
-  const reserve = ((await db.prepare('SELECT COALESCE(SUM(montant), 0) s FROM ec_eprimes WHERE uid = ? AND paye = 0').bind(uid).first()) || {}).s || 0;
+  const reserve = (reserveBrute || {}).s || 0;
   const moisFrais = chevaux.reduce((s, c) => s + (c.carriere ? 0 : (c.pension + FRAIS_AN / 12) * c.nb / PARTS), 0);
   const credit = j.tresor < 0 && j.credit ? { debut: j.credit, fin: finCredit(j.credit), dette: -j.tresor, supMois: Math.round(-j.tresor * SUPPLEMENT_MOIS) } : (j.tresor < 0 ? { debut: null, fin: null, dette: -j.tresor, supMois: Math.round(-j.tresor * SUPPLEMENT_MOIS) } : null);
   const gr = gradeDe(fortune);
-  return { nom: j.nom, casaque: j.casaque ? JSON.parse(j.casaque) : null, tresor: j.tresor, tresorC: j.tresor_c || 0, cree: j.cree, chevaux, mouvs, cmouvs, moisFrais: Math.round(moisFrais), credit,
+  return { nom: j.nom, casaque: j.casaque ? JSON.parse(j.casaque) : null, tresor: j.tresor, tresorC: j.tresor_c || 0, cree: j.cree, chevaux, mouvs, cmouvs: cmouvsListe, moisFrais: Math.round(moisFrais), credit,
     fortune, grade: { cle: gr.cle, nom: gr.nom, couleur: gr.couleur }, primesReserve: reserve, seuilPermis: seuilPermis(),
     // soins : alerte à la première connexion après le lancement, grâce de 14 jours à partir de cette alerte
     soinsAlerte: !j.soins_vu, soinsVu: j.soins_vu || null,
