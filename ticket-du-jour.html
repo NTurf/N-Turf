@@ -20,6 +20,43 @@
 <link rel="alternate" hreflang="da" href="https://n-turf.net/da/ticket-du-jour">
 <link rel="alternate" hreflang="x-default" href="https://n-turf.net/ticket-du-jour">
 <!--/seo-langues-->
+<style>
+/* 02/01/2027 (Bruno) : page Ticket compacte, tout le contenu reste, dépliable */
+#ticketTest .card{padding:10px 12px!important}
+#ticketTest h2{font-size:20px!important;margin:0 0 4px!important}
+.tk-titre{font-size:17px!important}
+.tk-affiche{padding:8px 10px!important;border-radius:8px!important}
+.tk-affiche .tk-lab{font-size:12px!important;letter-spacing:1px!important}
+.tk-affiche .tk-num{font-size:38px!important;line-height:1!important}
+.tk-affiche .tk-nom{font-size:20px!important;line-height:1.1!important}
+.tk-affiche .tk-crs{margin-top:3px!important;font-size:14px!important}
+.tk-affiche .tk-cote{margin-top:2px!important;font-size:14px!important}
+.tk-affiche .tk-sous{margin-top:3px!important}
+.tk-sel{padding:6px 8px!important;border-radius:6px!important}
+.tk-chip{min-width:28px!important;padding:3px 3px!important;font-size:16px!important;border-radius:5px!important}
+#ticketTest details>summary{padding-top:4px;padding-bottom:4px}
+#rendu .journal{padding:8px 10px 10px!important;margin:6px 0!important}
+#rendu .mast img{max-width:130px!important;margin-bottom:0!important}
+#rendu .mast .titre{font-size:22px!important;letter-spacing:1px!important}
+#rendu .mast .titre2{font-size:20px!important;margin:0!important}
+#rendu .mast .devise{font-size:12px!important}
+#rendu .rub{margin:8px 0 6px!important;padding:2px 0!important;font-size:13px!important}
+#rendu .case{padding:6px 8px!important;margin:0 0 8px!important}
+#rendu .case h2.sig{font-size:18px!important;margin:0 0 4px!important}
+#rendu .encadre{padding:6px 8px!important;margin:6px 0!important}
+#rendu .encadre .cnum{width:42px!important;height:42px!important;line-height:42px!important;font-size:22px!important;margin:4px 0 2px!important}
+#rendu .encadre .cnom{font-size:19px!important}
+#rendu .encadre .ccrs{font-size:15px!important;margin:3px 0!important}
+#rendu .journal .ch{min-width:26px!important;height:26px!important;font-size:15px!important}
+#rendu .journal .tkt{padding:5px 7px!important}
+#rendu .journal .case .tq .tkt,#rendu .journal .case .tkt{padding:4px 0!important}
+#rendu table td,#rendu table th{padding:3px 5px!important}
+@media(max-width:700px){
+ .tk-affiche .tk-num{font-size:34px!important}.tk-affiche .tk-nom{font-size:19px!important}
+ #ticketTest .card{padding:8px!important}
+ #rendu .mast .titre{font-size:19px!important}#rendu .mast .titre2{font-size:18px!important}
+}
+</style>
 </head>
 <body class="pronos-uniforme" data-page="membres">
 <main>
@@ -138,11 +175,11 @@
     var bloc = function(lab, k){ return '<tr><th colspan="5" style="text-align:left;padding-top:6px">' + lab + '</th></tr>' + ligne('❤ Cheval de Bruno', b.cheval[k], true) + ligne('🔁 Reports', b.reports[k]) + ligne('🎟️ Autres courses', b.autres[k]); };
     var libMois = function(ym){ return ym ? new Date(ym + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''; };
     var mois = libMois(b.mois) || new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-    return '<div class="rub">Le bilan du Ticket de Bruno</div><div class="case" style="font-family:Arial,sans-serif;font-size:14px"><table style="width:100%;border-collapse:collapse"><tr><th></th><th>Joués</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>' +
+    return '<details class="tk-bilan"><summary class="rub" style="cursor:pointer">Le bilan du Ticket de Bruno <small>(cliquer pour déplier)</small></summary><div class="case" style="font-family:Arial,sans-serif;font-size:14px"><table style="width:100%;border-collapse:collapse"><tr><th></th><th>Joués</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>' +
       bloc('Ce mois-ci (' + mois + ') — reparti à zéro', 'mois') + bloc('Cette année (' + (b.annee || new Date().getFullYear()) + ') — repartie à zéro', 'annee') + '</table>' +
       '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">📁 Archives : ' + libMois(b.moisPrecedent) + ', année ' + (b.anneePrecedente || '') + ' et historique complet</summary><table style="width:100%;border-collapse:collapse"><tr><th></th><th>Joués</th><th>Misé</th><th>Rapporté</th><th>Net</th></tr>' +
       bloc('Mois passé (' + libMois(b.moisPrecedent) + '), clôturé', 'moisPrecedent') + bloc('Année passée (' + (b.anneePrecedente || '') + '), clôturée', 'anneePrecedente') + bloc('Historique complet' + (b.depuis ? ' depuis le ' + fr(b.depuis) : ''), 'tout') + '</table></details>' +
-      '<p class="note2" style="margin:6px 0 0">Cheval de Bruno : 1 € gagnant + 1 € placé (2 € par jour). Rapports officiels du PMU. Les tickets du Quinté+ ont leur bilan dans l\'onglet Statistiques.' + (b.enCours ? ' Calcul des journées précédentes en cours…' : '') + '</p></div>';
+      '<p class="note2" style="margin:6px 0 0">Cheval de Bruno : 1 € gagnant + 1 € placé (2 € par jour). Rapports officiels du PMU. Les tickets du Quinté+ ont leur bilan dans l\'onglet Statistiques.' + (b.enCours ? ' Calcul des journées précédentes en cours…' : '') + '</p></div></details>';
   }
   // numéros cités dans une publication (pour afficher leur fiche cheval)
   function numsDe(p){
@@ -365,14 +402,14 @@
         res = '<div style="margin-top:8px;font-size:15px">' + (k.rang ? (k.rang === 1 ? '🏆 1er' : k.rang + 'e') + ' · ' : '') +
           'rapporté <b>' + EUR(k.gain || 0) + '</b> pour ' + EUR(k.cout) + ' · net ' + netH((k.gain || 0) - k.cout) +
           ((k.arrivee || []).length ? '<br><small>Arrivée : ' + k.arrivee.slice(0, limiteArr(infoCourse(k).c)).join(' - ') + '</small>' : '') + '</div>';
-      return '<div style="flex:1 1 230px;border:2px solid ' + bord + ';border-radius:12px;padding:14px 10px;background:' + fond + ';color:#fff;text-align:center;min-width:0">' +
-        '<div style="color:' + accent + ';font-weight:800;letter-spacing:2px;font-size:14px">' + titre + '</div>' +
-        '<div style="font-size:64px;line-height:1.05;font-weight:900;color:' + accent + '">' + k.n + '</div>' +
-        '<div style="font-size:26px;line-height:1.15;font-weight:800;text-transform:uppercase">' + E(k.nom || ('N° ' + k.n)) + '</div>' +
-        '<div style="margin-top:6px;color:#e8ddba;font-size:15px">R' + k.r + 'C' + k.c + (k.heure ? ' · ' + hm(k.heure) : '') + (k.hippodrome ? ' · ' + E(k.hippodrome) : '') + '</div>' +
+      return '<div class="tk-affiche" style="flex:1 1 230px;border:2px solid ' + bord + ';background:' + fond + ';color:#fff;text-align:center;min-width:0">' +
+         '<div class="tk-lab" style="color:' + accent + ';font-weight:800">' + titre + '</div>' +
+         '<div class="tk-num" style="font-weight:900;color:' + accent + '">' + k.n + '</div>' +
+         '<div class="tk-nom" style="font-weight:800;text-transform:uppercase">' + E(k.nom || ('N° ' + k.n)) + '</div>' +
+         '<div class="tk-crs" style="color:#e8ddba">R' + k.r + 'C' + k.c + (k.heure ? ' · ' + hm(k.heure) : '') + (k.hippodrome ? ' · ' + E(k.hippodrome) : '') + '</div>' +
         (k.course ? '<div style="color:#e8ddba"><small>' + E(k.course) + '</small></div>' : '') +
-        (k.cote ? '<div style="margin-top:4px;font-size:16px">Cote relevée au moment du choix : <b>' + coteTxt(k.cote) + ' contre 1</b></div>' : '') +
-        '<div style="margin-top:6px"><small>' + sousTitre + '</small></div>' + res + '</div>';
+        (k.cote ? '<div class="tk-cote">Cote relevée au moment du choix : <b>' + coteTxt(k.cote) + ' contre 1</b></div>' : '') +
+         '<div class="tk-sous"><small>' + sousTitre + '</small></div>' + res + '</div>';
     };
     var afficheQuinte = function(date){
       return afficheCheval(cj, date, '⭐ LE CHEVAL DU QUINTÉ DE BRUNO',
@@ -390,10 +427,10 @@
       // 2 sur 4 ses 3 chevaux, bien visibles dans l'encadré du ticket du jour.
       var selection = function(titre, a, repli){
         var L = (a && a.chevaux && a.chevaux.length ? a.chevaux : repli) || [], N = (a && a.noms) || x.noms || {};
-        var ch = L.map(function(n){ return '<span style="display:inline-block;min-width:34px;text-align:center;padding:6px 4px;margin:2px;border-radius:8px;background:#0D1E3D;color:#f5c542;font-weight:800;font-size:' + (gros ? 19 : 15) + 'px">' + n + '</span>'; }).join('');
+        var ch = L.map(function(n){ return '<span class="tk-chip" style="display:inline-block;background:#0D1E3D;color:#f5c542;font-weight:800">' + n + '</span>'; }).join('');
         var noms = L.filter(function(n){ return N[n]; }).map(function(n){ return '<b>' + n + '</b> ' + E(N[n]); }).join(' · ');
-        return '<div style="flex:1 1 230px;border:1px solid #e5d9ae;border-radius:10px;padding:8px;background:#fff;min-width:0"><b>' + titre + '</b>' +
-          '<div style="margin:6px 0">' + ch + '</div>' + (noms ? '<div><small>' + noms + '</small></div>' : '') + '</div>';
+        return '<div class="tk-sel" style="flex:1 1 210px;border:1px solid #e5d9ae;background:#fff;min-width:0"><b>' + titre + '</b>' +
+          '<div style="margin:4px 0">' + ch + '</div>' + (noms ? '<div><small>' + noms + '</small></div>' : '') + '</div>';
       };
       var selections = '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
         selection('🎯 Multi en 4 — ses 6 chevaux', x.multi, x.chevaux) +
@@ -420,20 +457,20 @@
       'La sélection est figée avant le départ, réglée tout seul aux rapports officiels du PMU. Étude à titre d\'exemple, aucun argent réel engagé par le site, aucune promesse de gain : sur un an d\'archive, le Multi et le Tiercé restaient perdants en moyenne, le tiercé combiné autour de 0,30 à 0,36 € rendu par euro misé ; le 2 sur 4 en 3 chevaux touchait 130 fois sur 264, mais ses rapports n\'étaient pas archivés, son rendement se mesurera ici, en vrai. Jouez responsable.</p></details>';
     // Le vrai cheval du jour en tête : celui du jour affiché, sinon celui de demain déjà figé.
     var vraiDate = vj && vj.jour && vj.jour.date === D.date ? D.date : (vj && vj.prochain ? vj.prochain.date : null);
-    if (vraiDate) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour' + (vraiDate > D.date ? ' de demain, ' + new Date(vraiDate + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : '') + '</b>' +
+    if (vraiDate) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b class="tk-titre">🌟 Le cheval du jour' + (vraiDate > D.date ? ' de demain, ' + new Date(vraiDate + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : '') + '</b>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + afficheVraiJour(vraiDate) + '</div>';
-    else if (vj && D.date >= vj.debut) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Pas encore figé pour le ' + fr(D.date) + ' : il arrive dès la publication des courses du jour, un seul cheval dans n\'importe quelle réunion. On ne rattrape jamais après le départ.</p></div>';
-    else if (vj) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b style="font-size:20px">🌟 Le cheval du jour</b><p>Premier vrai cheval du jour le ' + fr(vj.debut) + ' : un seul cheval, dans n\'importe quelle réunion, susceptible de faire l\'arrivée. Rien de rétroactif.</p></div>';
+    else if (vj && D.date >= vj.debut) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b class="tk-titre">🌟 Le cheval du jour</b><p>Pas encore figé pour le ' + fr(D.date) + ' : il arrive dès la publication des courses du jour, un seul cheval dans n\'importe quelle réunion. On ne rattrape jamais après le départ.</p></div>';
+    else if (vj) h += '<div style="border-top:2px solid #c9a227;padding-top:8px"><b class="tk-titre">🌟 Le cheval du jour</b><p>Premier vrai cheval du jour le ' + fr(vj.debut) + ' : un seul cheval, dans n\'importe quelle réunion, susceptible de faire l\'arrivée. Rien de rétroactif.</p></div>';
     // 26/12/2026 (Bruno) : demain ou aujourd'hui en gros seulement. Dès que demain est
     // publié, aujourd'hui et tous les tickets passés partent dans l'archive repliée,
     // fermée par défaut, pour ne pas polluer la page au fil des semaines.
     var jourLong = function(iso){ return new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}); };
     var demainTk = t.prochain && t.prochain.date > D.date ? t.prochain : null;
     if (demainTk) {
-      h += '<div style="border-top:2px solid #c9a227;padding-top:6px"><b style="font-size:20px">🎟️ Le ticket de demain, ' + jourLong(demainTk.date) + '</b>' + ligneTk(demainTk, true) + '</div>';
+      h += '<div style="border-top:2px solid #c9a227;padding-top:6px"><b class="tk-titre">🎟️ Le ticket de demain, ' + jourLong(demainTk.date) + '</b>' + ligneTk(demainTk, true) + '</div>';
     }
     else if (tk) {
-      h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b' + (tk.date > t.aujourdhui ? ' style="font-size:20px">🎟️ Le ticket de demain, ' + jourLong(tk.date) : '>Le ticket du ' + fr(tk.date)) + '</b>' + ligneTk(tk, true) + '</div>';
+      h += '<div style="border-top:1px solid #e5d9ae;padding-top:4px"><b' + (tk.date > t.aujourdhui ? ' class="tk-titre">🎟️ Le ticket de demain, ' + jourLong(tk.date) : '>Le ticket du ' + fr(tk.date)) + '</b>' + ligneTk(tk, true) + '</div>';
     }
     else if (D.date < t.debut) h += '<p><b>Premier ticket le ' + fr(t.debut) + '</b>, dès que le Quinté du jour est publié. Rien de rétroactif : on part de zéro, devant tout le monde.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
@@ -464,7 +501,7 @@
         var x = parJeu[c.id];
         var sel = '';
         if (x) {
-          var chips = (x.selection || []).map(function(n){ return '<span style="display:inline-block;min-width:32px;text-align:center;padding:5px 3px;margin:2px;background:#243a56;color:#f5c542;font-size:17px">' + n + '</span>'; }).join('');
+          var chips = (x.selection || []).map(function(n){ return '<span class="tk-chip" style="display:inline-block;min-width:32px;text-align:center;padding:5px 3px;margin:2px;background:#243a56;color:#f5c542;font-size:17px">' + n + '</span>'; }).join('');
           var noms = (x.selection || []).filter(function(n){ return x.noms && x.noms[n]; }).map(function(n){ return '<b>' + n + '</b> ' + E(x.noms[n]); }).join(' · ');
           sel = '<div style="margin:8px 0">' + chips + '</div>' + (noms ? '<div><small>' + noms + '</small></div>' : '') +
             '<div style="margin-top:6px"><small>R' + x.r + 'C' + x.c + (x.heure ? ' · ' + hm(x.heure) : '') + (x.hippodrome ? ' · ' + E(x.hippodrome) : '') + '</small></div>' +
@@ -519,7 +556,7 @@
           ((x.arrivee || []).length ? '<br><small>Arrivée : ' + x.arrivee.slice(0, 5).join(' - ') + '</small>' : '') + '</div>';
       }).join('');
       return '<details style="border-top:2px solid #c9a227;padding-top:10px;margin-top:10px">' +
-        '<summary style="cursor:pointer;list-style-position:outside"><b style="font-size:22px">Gestion d’étude 2027 : 500 €, cinq caisses de départ séparées</b> <small>(cliquer pour déplier)</small></summary>' +
+        '<summary style="cursor:pointer;list-style-position:outside"><b class="tk-titre">Gestion d’étude 2027 : 500 €, cinq caisses de départ séparées</b> <small>(cliquer pour déplier)</small></summary>' +
         '<p style="margin:6px 0">Pas une gestion globale : chaque jeu a sa caisse, son écart connu, sa mise de base et son plafond. Les gains reviennent dans la caisse du jeu qui les a produits. Une caisse qui ne peut plus payer sa mise de base s’arrête et ne pioche jamais dans les autres. Capital fictif d’étude, aucun argent réel engagé par le site, aucune promesse de gain.</p>' +
         '<p style="margin:6px 0;background:#f7fafd;border-left:5px solid #243a56;padding:10px"><b>Deux caisses en plus, seulement si la trésorerie le permet :</b> le 2 sur 4 en 3 chevaux ouvre une caisse de 75 € quand le capital total atteint 650 €, mise de base 4,50 € en Flexi 50 % ; ensuite seulement, le CGP en 3 chevaux ouvre une caisse de 75 € quand le capital total atteint 800 €, mise de base 6 € en Flexi 50 %. Chaque ouverture est financée par les seuls gains excédentaires des caisses au-dessus de leur capital de départ, sans faire repasser une caisse donneuse sous son départ. Tant que le seuil n’est pas atteint, le jeu ne démarre pas.</p>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;text-align:center">' +
@@ -542,7 +579,7 @@
         ' · Année passée : misé ' + EUR(g.anneePrecedente.mise) + ', rapporté ' + EUR(g.anneePrecedente.percu) + ', net ' + netH(g.anneePrecedente.net) + '.</p>' +
         (histo || '<p>Aucune ligne réglée pour le moment.</p>') + '</details></details>';
     };
-    h += '<details style="border-top:2px solid #c9a227;padding-top:8px;margin-top:8px"><summary style="cursor:pointer;list-style-position:outside"><b style="font-size:20px">La base à ne pas oublier</b> <small>(cliquer pour déplier)</small></summary>' +
+    h += '<details style="border-top:2px solid #c9a227;padding-top:8px;margin-top:8px"><summary style="cursor:pointer;list-style-position:outside"><b class="tk-titre">La base à ne pas oublier</b> <small>(cliquer pour déplier)</small></summary>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' +
       '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">28 / 101</div>gagnants sur les Quintés suivis</div>' +
       '<div style="flex:1 1 170px;border:1px solid #d3deeb;padding:12px;background:#fff;text-align:center;min-width:0"><div style="font-size:30px;font-weight:800;color:#243a56">55 / 101</div>fois dans les trois premiers</div>' +
