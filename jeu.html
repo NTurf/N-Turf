@@ -17,6 +17,17 @@
 #bjPays>*{flex:1 1 0;min-width:0;justify-content:center;padding:4px 2px!important;font-size:13px;font-weight:600!important;gap:4px!important;border:1px solid #C9A227!important;border-radius:0!important;white-space:nowrap;line-height:1.2}
 #bjPays img.drap,#bjPays svg{width:18px!important;height:auto!important;border-radius:0!important;flex:none}
 @media (max-width:700px){#bjPays{justify-content:flex-start!important;overflow-x:auto;padding-bottom:2px}#bjPays>*{flex:0 0 auto;padding:3px 6px!important;font-size:11px!important}#bjPays img.drap,#bjPays svg{width:14px!important}#bjPays .fl{display:none}}
+/* 02/01/2027 (Bruno) : course déjà courue = fond bleu foncé, écriture blanche, bien visible.
+   La règle générale des boutons pronostics repeignait toutes les cartes en blanc. */
+body.pronos-uniforme .jw button.tc.couru{background:#123E73!important;color:#fff!important;border:1px solid #123E73!important}
+body.pronos-uniforme .jw button.tc.couru b,body.pronos-uniforme .jw button.tc.couru small{color:#fff!important}
+body.pronos-uniforme .jw button.tc.ferme{background:#E7EBF1!important;color:#66758C!important;border:1px solid #C3D0E6!important}
+body.pronos-uniforme .jw button.tc.ferme b,body.pronos-uniforme .jw button.tc.ferme small{color:#66758C!important}
+.jw .legendeCourses{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 2px 0;color:#174A8B;font-size:13px}
+.jw .legendeCourses span{display:inline-flex;align-items:center;gap:6px}
+.jw .legendeCourses i{width:18px;height:14px;display:inline-block;border:1px solid #C9960C;background:#fff}
+.jw .legendeCourses i.ferme{background:#E7EBF1;border-color:#C3D0E6}
+.jw .legendeCourses i.couru{background:#123E73;border-color:#123E73}
 /* Stats par type de jeu, en haut du bilan (25/12/2026, Bruno : propre comme un comptable, cadré) */
 .jw .bstats{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:4px 0 2px}
 .jw .bstats th{background:#174A8B;color:#fff;font-size:11.5px;padding:6px 4px;text-align:right;white-space:normal;line-height:1.15}
@@ -345,9 +356,9 @@ function dessinerProg(){
     var disc = {}; r.courses.forEach(function(c){ if (c.discipline) disc[c.discipline] = 1; });
     var q = r.courses.some(function(c){ return c.quinte; }); var q5 = r.courses.some(function(c){ return c.pick5; });
     var h = '<div class="reu"><div class="reuh" data-or="' + r.r + '"><div class="rn">R' + r.r + '</div><div class="hp"><b>' + E(r.hippo) + '</b><div class="chips">' + Object.keys(disc).map(function(x){ return '<span>' + E(x.charAt(0) + x.slice(1).toLowerCase().replace(/_/g, ' ')) + '</span>'; }).join('') + (q ? '<span class="q">Quinté+</span>' : '') + (q5 ? '<span class="q" style="background:#6A1B9A;color:#fff">Super Pick 5</span>' : '') + (PPMU[r.pays] && window.NT_DRAP ? '<span>' + NT_DRAP(PPMU[r.pays][0]) + ' ' + PPMU[r.pays][1] + '</span>' : r.pays && r.pays !== 'FRA' ? '<span>' + E(r.pays) + '</span>' : '') + '</div></div><div class="hr">' + hm(r.debut) + '</div><div class="fl">' + (OUV[r.r] ? '▴' : '▾') + '</div></div>';
-    if (OUV[r.r]) h += '<div class="crsg">' + r.courses.map(function(c){ var n = mes[r.r + '-' + c.c]; return '<button type="button" class="tc ' + c.etat + '" data-rc="' + r.r + '-' + c.c + '">' + (c.quinte ? '<span class="bq" style="background:#C8102E;color:#fff">Quinté+</span>' : '') + (c.pick5 ? '<span class="bq" style="background:#6A1B9A;color:#fff">Pick 5</span>' : '') + (n ? '<span class="bm">' + n + '</span>' : '') + '<b>C' + c.c + '</b><small>' + hm(c.heure) + '</small></button>'; }).join('') + '</div>';
+    if (OUV[r.r]) h += '<div class="crsg">' + r.courses.map(function(c){ var n = mes[r.r + '-' + c.c]; var etat = (c.etat === 'couru' || (JOUR === iso(0) && c.heure && c.heure <= Date.now())) ? 'couru' : c.etat; return '<button type="button" class="tc ' + etat + '" data-rc="' + r.r + '-' + c.c + '"' + (etat === 'couru' ? ' aria-label="Course ' + c.c + ', déjà courue, départ ' + hm(c.heure) + '"' : '') + '>' + (c.quinte ? '<span class="bq" style="background:#C8102E;color:#fff">Quinté+</span>' : '') + (c.pick5 ? '<span class="bq" style="background:#6A1B9A;color:#fff">Pick 5</span>' : '') + (n ? '<span class="bm">' + n + '</span>' : '') + '<b>C' + c.c + '</b><small>' + hm(c.heure) + '</small></button>'; }).join('') + '</div>';
     return h + '</div>';
-  }).join('') + '<p class="note2" style="color:#B5D4F4">Courses en clair : sélections ouvertes · en gris : sélections closes · en bleu : courues.</p>';
+  }).join('') + '<p class="legendeCourses"><span><i></i>En clair : sélections ouvertes</span><span><i class="ferme"></i>En gris : sélections closes</span><span><i class="couru"></i>En bleu foncé, écriture blanche : course déjà courue</span></p>';
   document.querySelectorAll('[data-dj]').forEach(function(b){ b.onclick = function(){ DISCJ = b.getAttribute('data-dj'); try { localStorage.setItem('nt_disc', DISCJ); } catch (e) {} OUV = {}; dessinerProg(); }; });
   document.querySelectorAll('[data-or]').forEach(function(x){ x.onclick = function(){ var r = x.getAttribute('data-or'); OUV[r] = !OUV[r]; dessinerProg(); }; });
   document.querySelectorAll('[data-rc]').forEach(function(x){ x.onclick = function(){ var t = x.getAttribute('data-rc').split('-'); ouvrir(JOUR, +t[0], +t[1]); }; });
