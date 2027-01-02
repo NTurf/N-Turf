@@ -123,6 +123,27 @@ export async function prepMonte(db) {
     ]);
   }
   await db.prepare('CREATE TABLE IF NOT EXISTS ec_meta (cle TEXT PRIMARY KEY, valeur TEXT)').run();
+  // 02/01/2027 (Bruno, exceptionnel) : Jmarc a validé par lag une monte pour
+  // demain 03/01 à Pornichet. Remise à zéro de cette seule monte, une seule
+  // fois (marqueur ec_meta), pour qu'il puisse rechoisir ; aucune autre monte
+  // touchée, et un nouveau choix de Jmarc ne sera jamais effacé par ceci.
+  try {
+    const marqueur = 'correction-monte-jmarc-pornichet-2027-01-03';
+    if (!(await db.prepare('SELECT 1 FROM ec_meta WHERE cle = ?').bind(marqueur).first())) {
+      const cible = await db.prepare(`SELECT m.id, m.reunion, m.course, m.num, m.cheval FROM ec_montes m
+        JOIN users u ON u.id = m.uid
+        WHERE lower(u.pseudo) = 'jmarc' AND m.jour = '2027-01-03'
+          AND lower(COALESCE(m.hippo, '')) LIKE '%pornichet%' AND m.statut = 'attente'
+        ORDER BY m.cree ASC, m.id ASC LIMIT 1`).first();
+      if (cible) {
+        await db.batch([
+          db.prepare('DELETE FROM ec_montes WHERE id = ? AND statut = ?').bind(cible.id, 'attente'),
+          db.prepare('INSERT OR IGNORE INTO ec_meta (cle, valeur) VALUES (?, ?)').bind(marqueur,
+            JSON.stringify({ id: cible.id, reunion: cible.reunion, course: cible.course, num: cible.num, cheval: cible.cheval })),
+        ]);
+      }
+    }
+  } catch (e) { /* correction ponctuelle : ne jamais bloquer les montes */ }
   await db.batch([
     db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_jour ON ec_montes (jour, reunion)'),
     db.prepare('CREATE INDEX IF NOT EXISTS ec_montes_uid ON ec_montes (uid, jour)'),
